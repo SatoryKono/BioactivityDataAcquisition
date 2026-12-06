@@ -1,47 +1,25 @@
-name: Validate Grafana Scenes dependencies
+name: Verify frozen Gold qualification subjects
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  rebuild:
+  replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: grafana/plugins/bioetl-scenes-app
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      - uses: ./.github/actions/setup-python-uv
         with:
-          node-version: "24"
-          package-manager-cache: false
-      - name: Resolve compatible TypeScript and ESLint releases
+          python-version: "3.12"
+      - name: Replay all published subjects and verify individual decisions
         run: |
-          npm pkg set 'devDependencies.typescript=>=6.0.3 <6.1' 'devDependencies.eslint=^9.39.5'
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Install locked dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Run Scenes tests
-        run: npm run test:ci
-      - name: Check types
-        run: npm run typecheck
-      - name: Compile Scenes
-        run: npm run build
-      - name: Collect the validated lock and manifest
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import base64
-          from pathlib import Path
-          import textwrap
-
-          for path in [Path("package.json"), Path("package-lock.json")]:
-              if path.is_file():
-                  content = base64.b64encode(path.read_bytes()).decode("ascii")
-                  for index, line in enumerate(textwrap.wrap(content, 4096, break_on_hyphens=False)):
-                      print(f"BIOETL_BUNDLE {path.as_posix()} {index} {line}")
-          PY
+          uv run --frozen --no-build pytest -q --tb=short \
+            tests/unit/iuphar_target_class/test_gold_subject_qualification.py \
+            tests/unit/iuphar_target_class/test_gold_subject_13798.py \
+            tests/unit/iuphar_target_class/test_gold_subject_13799.py \
+            tests/unit/iuphar_target_class/test_gold_subject_13800.py \
+            tests/unit/iuphar_target_class/test_gold_subject_13801.py

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from hashlib import sha256
 from pathlib import Path
 from typing import Final
 
@@ -206,10 +207,14 @@ def test_production_v33_guard_and_isolated_path() -> None:
     assert transition.destination_contract_version == "3.3.0"
 
 
-def test_active_config_still_pins_historical_release() -> None:
+def test_active_config_pins_v31_and_preserves_historical_profile() -> None:
     text = (ROOT / "configs/entities/chembl/target.yaml").read_text(encoding="utf-8")
     assert 'table_contract: "3.1.0"' in text
-    assert "configs/reference/iuphar/2026.3.1/profile.json" in text
+    assert "configs/reference/iuphar/2026.3.1/profile-exchanger-v2.json" in text
+    historical = ROOT / "configs/reference/iuphar/2026.3.1/profile.json"
+    assert sha256(historical.read_bytes()).hexdigest() == (
+        "b02152d8cce606caa43915f9039c2275b99a098861e52acf47643a128640dd15"
+    )
     extended = ROOT / "configs/reference/iuphar/extended-v1"
     profile = json.loads((extended / "profile.json").read_text(encoding="utf-8"))
     acceptance = json.loads((extended / "acceptance.json").read_text(encoding="utf-8"))

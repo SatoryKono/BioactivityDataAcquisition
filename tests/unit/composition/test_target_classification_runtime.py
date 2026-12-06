@@ -805,13 +805,12 @@ def test_snapshot_and_profile_anchored_in_both_artifact_refs(shadow_config):
 
 def test_canonical_target_replay_references_are_portable():
     config = load_pipeline_config("chembl_target")
-    relative = config.target_classification.snapshot_manifest
-    assert relative is not None
+    release = "configs/reference/iuphar/2026.3.1"
     source = target_classification_source_refs(config, portable=True)[0]
     assert [item.immutable_uri for item in source.input_snapshots] == [
-        relative.removesuffix("profile.json") + "snapshot.json",
-        relative,
-        relative.removesuffix("profile.json") + "acceptance.json",
+        f"{release}/snapshot.json",
+        f"{release}/profile-exchanger-v2.json",
+        f"{release}/acceptance-exchanger-v2.json",
     ]
     assert all(
         ref.source_path.startswith("file:///")

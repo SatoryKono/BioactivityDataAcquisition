@@ -9,7 +9,7 @@ from types import MappingProxyType
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     MATCHING_POLICY_VERSION,
-    REVIEWED_CLASS_POLICY_VERSION,
+    REVIEWED_CLASS_POLICIES,
 )
 from iuphar_target_class.policy import LOCAL_CATALOG_VERSION
 from iuphar_target_class.stage0.io import canonical_json_bytes
@@ -76,7 +76,7 @@ def compile_snapshot_bundle(
     )
     reviewed_sources = dict(supplemental_csvs or {})
     if reviewed_inputs is not None:
-        if matching_policy_version != REVIEWED_CLASS_POLICY_VERSION:
+        if matching_policy_version not in REVIEWED_CLASS_POLICIES:
             raise ValueError("reviewed inputs require the reviewed matching policy")
         review = parse_reviewed_inputs(reviewed_inputs)
         if {

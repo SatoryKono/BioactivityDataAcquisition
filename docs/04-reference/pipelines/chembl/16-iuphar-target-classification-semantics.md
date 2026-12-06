@@ -77,12 +77,25 @@ end-to-end qualification, migration, or activation. T01–T80 require actual
 execution evidence rather than an inferred result from issue status.
 
 The current standalone config selects `enrich`, table contract `3.1.0`, and the
-pinned `configs/reference/iuphar/2026.3.1/profile.json`; that profile selects
-`hgnc-uniprot-reviewed-target-class-v1`. Its base contract/hash settings describe
+pinned `configs/reference/iuphar/2026.3.1/profile-exchanger-v2.json`. Its
+`hgnc-uniprot-reviewed-target-class-v2` policy assigns
+`Transporters.SLC superfamily of solute carriers` when a single protein has
+no effective class after all V1 rules and its preferred name contains
+`exchanger` (case-insensitive). The assignment has local keyword provenance.
+The base contract/hash settings describe
 historical V30 and shadow runs; the classifier selects the active write/hash
 contract from `table_contract`. The extended policy is not selected by this
 active configuration. Preserve the historical profile and its snapshot, acceptance and raw
 dependencies byte-for-byte for replay and rollback; a future release is separate.
+
+The optional `hgnc-uniprot-reviewed-target-class-v3` policy runs the complete
+v2 decision first. For unresolved single proteins it checks the primary ChEMBL
+component ID, accession and taxon. Molecular function, cellular component and
+biological process terms keep their GO identifiers and aspects. The primary
+gene symbol comes from the same component. A local assignment requires a
+qualified rule for that exact protein and a matching fingerprint of its input
+features. The resulting evidence records the rule, its source and the observed
+features. Conflicting primary identities remain available for review.
 
 `matching.py` implements extended direct/text resolution under
 `EXTENDED_POLICY_VERSION` (R1–R3 on EX-003 reference interfaces): stable-ID AND/OR,
