@@ -1,23 +1,35 @@
-name: Rebind reviewed external-resource inventory
+name: Regenerate reviewed IUPHAR profile evidence
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  catalog:
+  regenerate:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ef4157444515821da47e370ee1a3b882fba86a58
+          ref: 943bc2851d3556553ae5599da4aee0d46c840b70
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: "3.12"
-      - name: Update the catalog for four reviewed resource-free files
+      - name: Regenerate and check the script inventory
+        run: |
+          set -euo pipefail
+          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update --deprecation-report reports/quality/scripts_deprecation_backlog.md
+          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --check --check-lifecycle
+      - name: Regenerate architecture and coverage artifacts
+        if: always()
+        run: |
+          set -euo pipefail
+          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
+          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
+      - name: Rebind approved resource provenance
+        if: always()
         run: |
           set -euo pipefail
           uv run --frozen --no-build python - <<'PY'
@@ -27,10 +39,9 @@ jobs:
           import sys
 
           reviewed = [
-              "src/bioetl/application/composite/helpers/target_classification_features.py",
+              "src/bioetl/infrastructure/control_plane/replay_object_verifier.py",
               "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py",
-              "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_base.py",
-              "src/bioetl/infrastructure/control_plane/evidence_location_path_safety.py",
+              "src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py",
           ]
           cmd = [
               sys.executable,
@@ -38,7 +49,7 @@ jobs:
               "scripts.engineering.qa.external_resource_inventory",
               "--update",
               "--source-commit",
-              "ef4157444515821da47e370ee1a3b882fba86a58",
+              "943bc2851d3556553ae5599da4aee0d46c840b70",
           ]
           for path in reviewed:
               source = Path(path).read_bytes().replace(b"\r\n", b"\n")
@@ -46,8 +57,10 @@ jobs:
           subprocess.run(cmd, check=True)
           PY
           uv run --frozen --no-build python -m scripts.engineering.qa.external_resource_inventory --check
-      - name: Record the verified catalog changes
+      - name: Record regenerated changes
+        if: always()
         run: |
+          git status --short
           python - <<'PY'
           import base64
           import subprocess
