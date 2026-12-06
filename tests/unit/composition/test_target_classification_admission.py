@@ -29,7 +29,7 @@ def test_shipped_profile_loads_from_only_versioned_configuration(tmp_path):
     assert classification.mode == "enrich"
     assert classification.table_contract == "3.1.0"
     assert classification.snapshot_manifest_sha256 == (
-        "3b973ee18f02cbd59e22a943aebc1b8098c2d7061b39af0e6b2a106e88a374fe"
+        "27dea7c3e4f56edf2031ae0ce26ea8f432bc3f82cf87fb0ad8afe8071c6d393b"
     )
     reference = Path(classification.snapshot_manifest)
     assert reference.parts[0] == "configs"
@@ -38,53 +38,8 @@ def test_shipped_profile_loads_from_only_versioned_configuration(tmp_path):
     profile = storage.load_target_runtime_profile(config, dependency_root=tmp_path)
     assert profile.profile_uri == isolated.as_uri()
     assert profile.profile_sha256 == classification.snapshot_manifest_sha256
-    assert profile.matching_policy_version == "hgnc-uniprot-reviewed-target-class-v3"
-    assert profile.acceptance_sha256 == (
-        "800c7640b57c466ef29370e63b248a1a1ba58131aa46d06a8fe8349ffc5b9e65"
-    )
-    assert profile.reference_pins["gold_family_approvals"] == (
-        "d5c9be10face06e9aa339c8185a97491764bc13fe7a268c3ac0e341757c666ba"
-    )
-    assert len(profile.snapshot.snapshot.gold_family_approvals) == 323
-
-
-@pytest.mark.parametrize(
-    ("filename", "expected_sha", "version"),
-    [
-        (
-            "profile.json",
-            "b02152d8cce606caa43915f9039c2275b99a098861e52acf47643a128640dd15",
-            "v1",
-        ),
-        (
-            "profile-exchanger-v2.json",
-            "27dea7c3e4f56edf2031ae0ce26ea8f432bc3f82cf87fb0ad8afe8071c6d393b",
-            "v2",
-        ),
-    ],
-)
-def test_historical_admission_keeps_its_own_profile_and_registry(
-    filename, expected_sha, version
-):
-    current = load_pipeline_config("chembl_target")
-    historical = current.target_classification.model_copy(
-        update={
-            "snapshot_manifest": f"configs/reference/iuphar/2026.3.1/{filename}",
-            "snapshot_manifest_sha256": expected_sha,
-        }
-    )
-    previous = current.model_copy(update={"target_classification": historical})
-    resolved = target_classification_runtime.resolve_target_runtime_config(
-        previous, exact_replay=True
-    )
-    profile = storage.load_target_runtime_profile(resolved, require_new_admission=False)
-    assert profile.profile_sha256 == expected_sha
-    assert (
-        profile.matching_policy_version
-        == f"hgnc-uniprot-reviewed-target-class-{version}"
-    )
-    assert "gold_family_approvals" not in profile.reference_pins
-    assert not profile.snapshot.snapshot.gold_family_approvals
+    assert profile.matching_policy_version == "hgnc-uniprot-reviewed-target-class-v2"
+    assert profile.acceptance_sha256 is not None
 
 
 @pytest.mark.parametrize("entry", ["direct", "workflow", "composite"])

@@ -5,7 +5,7 @@
 - Kind: `workflow`
 - Typed identity: `workflow:chembl_tissue`
 - Schema: `1.0.0`
-- Source revision: `sha256:98cd7b5470f750e13da87406a960605e413cb3035c38902d72dea34fe4d23afb`
+- Source revision: `sha256:1e1b100fcec2c5ce58ade06432007ee4f9cbb7c14c7cd4f3c32877549ef8a843`
 
 ## Evidence
 
@@ -75,7 +75,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:a857a41f69deaa9647c4d78c945750a9e057df30880fdb5747517906229319f9",
-    "source_revision": "sha256:98cd7b5470f750e13da87406a960605e413cb3035c38902d72dea34fe4d23afb"
+    "source_revision": "sha256:1e1b100fcec2c5ce58ade06432007ee4f9cbb7c14c7cd4f3c32877549ef8a843"
   },
   "source_references": [
     {

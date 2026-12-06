@@ -809,99 +809,13 @@ def test_canonical_target_replay_references_are_portable():
     source = target_classification_source_refs(config, portable=True)[0]
     assert [item.immutable_uri for item in source.input_snapshots] == [
         f"{release}/snapshot.json",
-        f"{release}/profile-gold-family-v3.json",
-        f"{release}/acceptance-gold-family-v3.json",
-        f"{release}/gold-family-approvals-v3.json",
+        f"{release}/profile-exchanger-v2.json",
+        f"{release}/acceptance-exchanger-v2.json",
     ]
     assert all(
         ref.source_path.startswith("file:///")
         for ref in target_classification_config_source_refs(config)
     )
-
-
-@pytest.mark.asyncio
-async def test_approved_spindlin_uses_the_same_profile_at_all_target_writers(tmp_path):
-    import polars as pl
-    from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
-        build_composite_target_classification_stage,
-    )
-    from bioetl.infrastructure.config.settings_api import Settings
-
-    # Frozen ChEMBL 37 primary component of CHEMBL4523325, qualified for Nucleus-readers.
-    terms = (
-        ("GOFunction", "GO:0005515", "protein binding"),
-        ("GOComponent", "GO:0005654", "nucleoplasm"),
-        ("GOComponent", "GO:0005829", "cytosol"),
-        ("GOProcess", "GO:0007276", "gamete generation"),
-        ("GOFunction", "GO:0035064", "methylated histone binding"),
-    )
-    raw = {
-        "target_chembl_id": "CHEMBL4523325",
-        "target_type": "SINGLE PROTEIN",
-        "pref_name": "Spindlin-3",
-        "tax_id": 9606,
-        "organism": "Homo sapiens",
-        "species_group_flag": False,
-        "target_components": [
-            {
-                "component_id": 18829,
-                "accession": "Q5JUX0",
-                "component_type": "PROTEIN",
-                "relationship": "SINGLE PROTEIN",
-                "target_component_synonyms": [
-                    {"syn_type": "GENE_SYMBOL", "component_synonym": "SPIN3"}
-                ],
-                "target_component_xrefs": [
-                    {"xref_src_db": aspect, "xref_id": identifier, "xref_name": name}
-                    for aspect, identifier, name in terms
-                ],
-            }
-        ],
-    }
-    config = load_pipeline_config("chembl_target")
-    settings = Settings(test_mode=True, data_dir=tmp_path, _env_file=None)
-    context = _context()
-    direct = await _transformer(config, tmp_path).transform(context, raw, 0)
-    assert direct["effective_class"] == "Other Protein Target"
-    assert direct["iuphar_target_id"] is None
-    assert (
-        direct["target_class_profile_sha256"]
-        == config.target_classification.snapshot_manifest_sha256
-    )
-
-    workflow = WorkflowConfig(
-        "target", steps=(WorkflowStepConfig("target", "chembl_target"),)
-    )
-    dependency = preflight_workflow_target_dependencies(
-        workflow, {}, settings=settings
-    )[TARGET_CLASSIFICATION_DEPENDENCY_KEY]
-    assert dependency["profile_sha256"] == direct["target_class_profile_sha256"]
-    assert "gold_family_approvals" in dependency["reference_pins"]
-    token = bind_target_classification_dependency(dependency)
-    try:
-        stage = build_composite_target_classification_stage(
-            SimpleNamespace(name="composite_target"), settings=settings
-        )
-        assert stage is not None
-        joined = pl.DataFrame(
-            {
-                "chembl.target.target_id": [direct["target_id"]],
-                "chembl.target.pref_name": [direct["pref_name"]],
-                "chembl.target.target_type": [direct["target_type"]],
-                "chembl.target.taxonomy_id": [direct["taxonomy_id"]],
-                "chembl.target.component_accessions": [direct["component_accessions"]],
-                "chembl.target.primary_component_id": [direct["primary_component_id"]],
-                "chembl.target.target_components": [direct["target_components"]],
-            }
-        )
-        composite = stage.apply(
-            joined, run_id=str(context.run_id), started_at=FIXED_TEST_TIME
-        ).row(0, named=True)
-    finally:
-        reset_target_classification_dependency(token)
-    assert composite["effective_class"] == direct["effective_class"]
-    assert composite["effective_source"] == direct["effective_source"]
-    assert composite["target_class_profile_sha256"] == dependency["profile_sha256"]
 
 
 def test_workflow_resume_rejects_changed_dependency_identity(

@@ -1,44 +1,55 @@
-name: Verify documented IUPHAR snapshot validation
+name: Verify selector provenance after updating Grafana minimatch
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  verify:
+  rebuild:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: grafana/plugins/bioetl-selectorshell-panel
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 9b256697d571af17cad7ed4e8a8dbdb0c16deaba
-          fetch-depth: 0
+          ref: c83187f7be95b0ece52bc91a64c3251130c46ac7
           persist-credentials: false
-      - uses: ./.github/actions/setup-python-uv
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
-          python-version: "3.12"
-      - name: Check repository docstring coverage
-        run: uv run --frozen --no-build python -m scripts.docs.checks.check_docstrings --summary
-      - name: Regenerate the source fingerprints and validate documentation
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run selector tests
+        run: npm run test:ci
+      - name: Check types
+        run: npm run typecheck
+      - name: Compile adaptive selector
+        run: npm exec -- webpack -c ./webpack.adaptive.config.ts --env production
+      - name: Compare rebuilt bundle and record the verified receipt
         run: |
-          set -euo pipefail
-          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
-          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
-          digest=$(git show '9b256697d571af17cad7ed4e8a8dbdb0c16deaba:src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py' | sha256sum | cut -d' ' -f1)
-          uv run --frozen --no-build python -m scripts.engineering.qa.external_resource_inventory \
-            --update --source-commit '9b256697d571af17cad7ed4e8a8dbdb0c16deaba' --reviewed-source 'src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py='"$digest"
-          uv run --frozen --no-build python -m scripts.engineering.qa.external_resource_inventory --check
-          uv run --frozen --no-build python -m scripts.docs verify --skip-links
-      - name: Record regenerated changes
-        if: always()
-        run: |
-          git status --short
-          python - <<'PY'
+          python3 - <<'PY'
           import base64
+          import json
           import subprocess
+          from pathlib import Path
+          import textwrap
 
-          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
-          encoded = base64.b64encode(diff).decode("ascii")
-          for offset in range(0, len(encoded), 4096):
-              print(f"BIOETL_CATALOG_DIFF {offset // 4096} {encoded[offset:offset + 4096]}")
+          receipt = Path("dist-adaptive/build-provenance.json")
+          root = Path.cwd().parents[2]
+          rel = receipt.relative_to(root)
+          new = json.loads(receipt.read_text())
+          previous = json.loads(subprocess.check_output(["git", "show", f"HEAD:{rel}"], cwd=root))
+          changed = {p for p in new["inputs_sha256_lf"] if new["inputs_sha256_lf"][p] != previous["inputs_sha256_lf"].get(p)}
+          assert changed == {"grafana/tooling/router-v7-bridge/host-image.json"}, changed
+          assert previous.keys() == new.keys()
+          print("Verified changed input:", changed)
+          paths = subprocess.check_output(["git", "diff", "--name-only", "--", "dist-adaptive"]).decode().splitlines()
+          assert paths == [str(rel)], paths
+          print("Verified compiled assets are byte-identical")
+          b64 = base64.b64encode(receipt.read_bytes()).decode("ascii")
+          for i, chunk in enumerate(textwrap.wrap(b64, 4096, break_on_hyphens=False)):
+              print(f"BIOETL_SELECTOR_RECEIPT {i} {chunk}")
           PY

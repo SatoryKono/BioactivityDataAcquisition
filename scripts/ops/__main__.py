@@ -8,7 +8,6 @@ Usage:
 Stable commands:
     target-fk-repair    Build additive V30 candidates for missing target FKs
     iuphar-target-cohort Export canonical targets and assemble Stage 0 evidence
-    iuphar-gold-rehearsal  Reclassify Gold v21 twice and verify the physical readback
     target-classification-migration
                        Prepare, promote, restore, or report target classification acceptance
     salt-rotate        Rotate PII hashing salt
@@ -111,7 +110,6 @@ COMMAND_SPECS.update(
         ),
         "target-fk-repair": module_command("scripts.ops.target_fk_repair"),
         "iuphar-target-cohort": module_command("scripts.ops.iuphar_target_cohort"),
-        "iuphar-gold-rehearsal": module_command("scripts.ops.iuphar_gold_rehearsal"),
         "target-classification-migration": module_command(
             "scripts.ops.target_classification_migration"
         ),
