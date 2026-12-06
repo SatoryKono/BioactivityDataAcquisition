@@ -249,3 +249,34 @@ def test_scope_hashes_are_canonical_and_known():
         gr.indexed_approvals(
             {**document, "approved": list(reversed(document["approved"]))}
         )
+
+
+def test_wrong_or_dirty_runtime_revision_aborts(tmp_path, monkeypatch):
+    commit = "a" * 40
+    answers = iter([commit + "\n", " M src/iuphar_target_class/pipeline.py\n"])
+    monkeypatch.setattr(
+        gr.subprocess, "check_output", lambda *_args, **_kwargs: next(answers)
+    )
+    with pytest.raises(ValueError, match="runtime or Gold hash-policy"):
+        gr.verify_revision(tmp_path, commit)
+    monkeypatch.setattr(
+        gr.subprocess, "check_output", lambda *_args, **_kwargs: "b" * 40
+    )
+    with pytest.raises(ValueError, match="runtime revision changed"):
+        gr.verify_revision(tmp_path, commit)
+
+
+def test_published_report_binds_two_full_revisions_and_receipt():
+    from pathlib import Path
+
+    path = (
+        Path(__file__).resolve().parents[4]
+        / "data/iuphar_target_class/gold-qualification/rehearsal/result.json"
+    )
+    report = json.loads(path.read_bytes())
+    assert report["status"] == "REHEARSAL_PASS"
+    gr.verify_portable(report)
+    assert report["run_1"] == report["run_2"]
+    bad = dict(report["run_2"], revision_after="a" * 40)
+    with pytest.raises(ValueError, match="repeat mismatch"):
+        gr.verify_portable(dict(report, run_2=bad))

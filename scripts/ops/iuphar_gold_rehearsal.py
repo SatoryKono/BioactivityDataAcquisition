@@ -6,6 +6,7 @@ import argparse
 import json
 import re
 import stat
+import subprocess
 import sys
 from collections import Counter
 from dataclasses import asdict
@@ -426,6 +427,40 @@ def classify(repo, sd, grows, args, approved, reviews):
     return projections, evidence, modules, profile.acceptance_sha256
 
 
+def verify_revision(repo, expected):
+    """Read the checked-out commit and the state of kernel, adapter and hash-policy inputs."""
+    require(
+        bool(re.fullmatch("[a-f0-9]{40}", expected)),
+        "an independently known full Git commit is required",
+    )
+    command = ["git", "--no-optional-locks", "-C", str(repo)]
+    actual = subprocess.check_output(
+        [*command, "rev-parse", "--verify", "HEAD"], text=True
+    ).strip()
+    require(
+        actual == expected,
+        f"runtime revision changed: expected {expected}, found {actual}",
+    )
+    surface = subprocess.check_output(
+        [
+            *command,
+            "status",
+            "--porcelain=v1",
+            "--untracked-files=all",
+            "--",
+            "src/iuphar_target_class",
+            "src/bioetl",
+            "configs/entities/chembl/target.yaml",
+        ],
+        text=True,
+    )
+    require(
+        not surface.strip(),
+        "tracked runtime or Gold hash-policy inputs differ from the expected commit",
+    )
+    return actual
+
+
 def one_copy(args, out, pinned_sources, approved, reviews, iteration):
     import yaml
     from deltalake import DeltaTable
@@ -444,6 +479,7 @@ def one_copy(args, out, pinned_sources, approved, reviews, iteration):
         scoped_target_hash,
     )
 
+    starting_revision = verify_revision(args.repo, args.expected_revision)
     gd, sd, grows = pinned_sources
     projections, evidence, modules, receipt = classify(
         args.repo, sd, grows, args, approved, reviews
@@ -532,6 +568,8 @@ def one_copy(args, out, pinned_sources, approved, reviews, iteration):
         (occurrence / file).write_bytes(stable(obj))
     return {
         "counts": dict(counts),
+        "revision_before": starting_revision,
+        "revision_after": verify_revision(args.repo, args.expected_revision),
         "semantic_sha256": digest(occurrence / "readback.json"),
         "kernel_evidence_sha256": digest(occurrence / "kernel-evidence.json"),
         "runtime_source_sha256": digest(occurrence / "runtime-source.json"),
@@ -580,7 +618,9 @@ def verify_portable(report):
     )
     require(
         report.keys()
-        == expected.keys() | actual.keys() | {"profile_sha256", "run_1", "run_2"},
+        == expected.keys()
+        | actual.keys()
+        | {"source_revision", "profile_sha256", "run_1", "run_2"},
         "unexpected portable report fields",
     )
     require(
@@ -596,7 +636,17 @@ def verify_portable(report):
         "accepted_receipt_sha256",
     }
     require(
-        run.keys() == hashes | {"counts", "physical_table_id", "gold_version"}
+        run.keys()
+        == hashes
+        | {
+            "counts",
+            "physical_table_id",
+            "gold_version",
+            "revision_before",
+            "revision_after",
+        }
+        and re.fullmatch("[a-f0-9]{40}", report["source_revision"])
+        and run["revision_before"] == run["revision_after"] == report["source_revision"]
         and all(re.fullmatch("[0-9a-f]{64}", run[k]) for k in hashes)
         and run["physical_table_id"] == GOLD_ID
         and run["gold_version"] == 22,
@@ -628,6 +678,7 @@ def main(argv: list[str] | None = None) -> int:
         for name in ("gold", "silver", "out"):
             command.add_argument("--" + name, type=Path, required=True)
         if mode == "rehearse":
+            command.add_argument("--expected-revision", required=True)
             command.add_argument("--profile", type=Path, required=True)
             command.add_argument("--profile-sha256", required=True)
         else:
@@ -716,6 +767,7 @@ def main(argv: list[str] | None = None) -> int:
             profile_sha256=args.profile_sha256,
             approved_sha256=args.approvals_sha256,
             review_exceptions_sha256=args.review_exceptions_sha256,
+            source_revision=args.expected_revision,
             classified_after=8377 + len(approved),
             null_after=765 - len(approved),
             denominator=9142,

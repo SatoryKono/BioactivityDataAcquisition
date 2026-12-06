@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-06T12:39:04.776933+00:00",
+  "generated_at": "2026-12-06T12:56:22.438507+00:00",
   "summary": {
     "total_scripts": 791,
     "status_counts": {
@@ -16,7 +16,7 @@
       "other": 22,
       "scripts": 684,
       "skills": 13,
-      "tests": 608
+      "tests": 609
     }
   },
   "scripts": [
@@ -17521,7 +17521,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1585,
+          "line": 1601,
           "source_group": "docs",
           "text": "python -m scripts.engineering.qa.iuphar_ledger_report --check"
         }
@@ -17571,7 +17571,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1558,
+          "line": 1574,
           "source_group": "docs",
           "text": "- Acceptance CLI: `scripts/engineering/qa/iuphar_target_acceptance.py`"
         },
@@ -24794,7 +24794,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 2,
+      "reference_count": 3,
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
@@ -24807,6 +24807,12 @@
           "line": 114,
           "source_group": "scripts",
           "text": "\"iuphar-gold-rehearsal\": module_command(\"scripts.ops.iuphar_gold_rehearsal\"),"
+        },
+        {
+          "path": "tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py",
+          "line": 5,
+          "source_group": "tests",
+          "text": "from scripts.ops import iuphar_gold_rehearsal as gr"
         }
       ]
     },
@@ -30436,13 +30442,13 @@
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1559,
+          "line": 1575,
           "source_group": "docs",
           "text": "- Physical migration and journal: `src/bioetl/infrastructure/storage/target_classification_migration.py`"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1562,
+          "line": 1578,
           "source_group": "docs",
           "text": "- Physical migration CLI: `scripts/ops/target_classification_migration.py`"
         },
@@ -30479,7 +30485,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1121,
+          "line": 1137,
           "source_group": "docs",
           "text": "`python -m scripts.ops.target_classification_rehearsal_receipt` is equivalent)."
         },
