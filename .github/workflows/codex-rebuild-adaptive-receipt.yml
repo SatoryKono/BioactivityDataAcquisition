@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 3bc3b8f4220f6fa9aeab08b1700e668154266b1b
+          ref: fbc8ed8096f80c1ac2c99a9212b2dfbf51870985
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
@@ -35,7 +35,7 @@ jobs:
           set -euo pipefail
           uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
           uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
-      - name: Requalify the eight Gold writer sources against their resource census
+      - name: Requalify the four Gold writer sources against their resource census
         if: always()
         run: |
           set -euo pipefail
@@ -51,7 +51,7 @@ jobs:
 
           from scripts.engineering.qa import external_resource_inventory as inventory
 
-          commit = "3bc3b8f4220f6fa9aeab08b1700e668154266b1b"
+          commit = "fbc8ed8096f80c1ac2c99a9212b2dfbf51870985"
           review_file = Path("configs/quality/external_resource_inventory_pr13835_review.json")
           payload = inventory.load_catalog(verify_manifest=True)
           old_commit = payload["source_commit"]
@@ -62,12 +62,8 @@ jobs:
               path for path in tracked if payload["source_files"][path] != new_blobs[path].oid
           }
           assert changed == {
-              "src/bioetl/infrastructure/storage/gold/io_delta_mixins.py",
-              "src/bioetl/infrastructure/storage/gold/io_delta_protocols.py",
               "src/bioetl/infrastructure/storage/gold/io_delta_runtime.py",
               "src/bioetl/infrastructure/storage/gold/io_helpers.py",
-              "src/bioetl/infrastructure/storage/gold/io_mixin.py",
-              "src/bioetl/infrastructure/storage/gold/io_preparation.py",
               "src/bioetl/infrastructure/storage/gold/io_protocols.py",
               "src/bioetl/infrastructure/storage/gold/writer_schema_helpers.py",
           }, changed
@@ -112,23 +108,15 @@ jobs:
               for s in row["creation_sites"]
           )
 
-          review = {
-              "schema_version": 1,
-              "catalog_ref": old_commit,
-              "source_ref": commit,
-              "source_reviews": {
-                  path: (
-                      "Nullable-field handling computes typed Arrow values in memory and validates the "
-                      "existing Delta schema through the already opened table. Direct acquisitions, "
-                      "call expressions and resource ownership remain unchanged."
-                  )
-                  for path in sorted(changed)
-              },
-          }
+          review = json.loads(review_file.read_text(encoding="utf-8"))
+          review["source_ref"] = commit
+          for path in changed:
+              review["source_reviews"][path] += (
+                  " Arrow schema types now use the existing concrete runtime dependency. "
+                  "The acquisition expressions, lifetime, and cleanup obligations are unchanged."
+              )
           review_bytes = (json.dumps(review, indent=2, ensure_ascii=False) + "\n").encode()
           review_file.write_bytes(review_bytes)
-          print("BIOETL_GOLD_REVIEW " + base64.b64encode(review_bytes).decode("ascii"))
-          payload["source_requalification"]["catalog_ref"] = old_commit
           payload["source_requalification"]["source_ref"] = commit
           payload["source_requalification"]["review_sha256"] = hashlib.sha256(review_bytes).hexdigest()
           errors = inventory.validate_inventory(payload, sources, new_blobs)
