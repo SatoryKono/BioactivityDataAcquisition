@@ -2569,6 +2569,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-12-11"
     },
+    "scripts/ops/runtime/mcp/shared_deja_v2.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain the release, workspace and private registry checks used by the registered Deja adapter.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-11"
+    },
     "scripts/ops/runtime/mcp/shared_env_proxy.mjs": {
       "decision": "shared_helper_module",
       "next_step": "Retain as the imported stdio proxy factory for the authenticated Windows launcher.",

@@ -96,6 +96,132 @@ Assert-DejaGitCommonDirectory $env:BIOETL_FIXTURE_DEJA_WORKSPACE $env:BIOETL_FIX
         assert b"linked worktree Git metadata differs" in result.stderr
 
 
+def _run_deja_powershell_fixture(function: str, commands: str, **variables: str) -> str:
+    repo = Path(__file__).resolve().parents[3]
+    bootstrap = r"""
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+$definitions = [ordered]@{
+    'Assert-McpPilotPathAcl' = $env:BIOETL_FIXTURE_PROBE
+    $env:BIOETL_FIXTURE_FUNCTION = $env:BIOETL_FIXTURE_WRAPPER
+}
+foreach ($name in $definitions.Keys) {
+    $tokens = $null
+    $errors = $null
+    $ast = [Management.Automation.Language.Parser]::ParseFile(
+        $definitions[$name], [ref]$tokens, [ref]$errors)
+    if ($errors.Count) { throw "Invalid fixture source for $name" }
+    $definition = $ast.Find({param($node)
+        $node -is [Management.Automation.Language.FunctionDefinitionAst] -and
+        $node.Name -eq $name
+    }, $false)
+    if ($null -eq $definition) { throw "Missing fixture target $name" }
+    . ([ScriptBlock]::Create($definition.Extent.Text))
+}
+$fixtureAcl = New-Object Security.AccessControl.FileSecurity
+$fixtureAcl.SetSecurityDescriptorSddlForm($env:BIOETL_FIXTURE_SDDL)
+"""
+    encoded = base64.b64encode((bootstrap + commands).encode("utf-16-le")).decode()
+    powershell = (
+        Path(os.environ["SystemRoot"])
+        / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    )
+    result = subprocess.run(
+        [str(powershell), "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
+        env={
+            **{
+                name: os.environ[name]
+                for name in ("SYSTEMROOT", "WINDIR", "TEMP", "TMP")
+            },
+            "BIOETL_FIXTURE_WRAPPER": str(repo / "scripts/ai/mcp/mcp_deja_wrapper.ps1"),
+            "BIOETL_FIXTURE_PROBE": str(
+                repo / "scripts/ops/runtime/mcp/shared-auth-probe.ps1"
+            ),
+            "BIOETL_FIXTURE_FUNCTION": function,
+            **{f"BIOETL_FIXTURE_{name}": value for name, value in variables.items()},
+        },
+        capture_output=True,
+        timeout=20,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    return result.stdout.decode().strip()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows DACL policy")
+@pytest.mark.parametrize(
+    ("sddl", "outcome"),
+    [
+        ("O:SYG:SYD:P(A;;FA;;;SY)", "accepted"),
+        (
+            "O:SYG:SYD:P(A;;FA;;;SY)(A;;FW;;;WD)",
+            "grants access to an untrusted principal",
+        ),
+        ("O:SYG:SYD:(A;;FA;;;SY)", "requires a trusted owner and a private cache root"),
+    ],
+    ids=["private", "untrusted-write", "unprotected"],
+)
+def test_private_acl_policy_uses_the_supplied_security_descriptor(
+    tmp_path: Path, sddl: str, outcome: str
+) -> None:
+    item = tmp_path / "dummy.txt"
+    item.write_text("fixture", encoding="ascii")
+    # Only the in-memory descriptor is varied. The file keeps its original DACL.
+    result = _run_deja_powershell_fixture(
+        "Assert-DejaV2Acl",
+        r"""
+function Get-Acl {
+    [CmdletBinding()]
+    param([string] $LiteralPath)
+    if ($LiteralPath -ne $env:BIOETL_FIXTURE_ITEM) { throw 'Unexpected ACL scope' }
+    return $fixtureAcl
+}
+try {
+    Assert-DejaV2Acl -Item (Get-Item -LiteralPath $env:BIOETL_FIXTURE_ITEM) -TrustedSids @('S-1-5-18') -ForbiddenRights Write -RequireProtectedAcl
+    'accepted'
+} catch { $_.Exception.Message }
+""",
+        ITEM=str(item),
+        SDDL=sddl,
+    )
+    assert outcome in result
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows DACL receipt")
+@pytest.mark.parametrize("drift", [False, True], ids=["current", "changed"])
+def test_private_acl_receipt_matches_measured_directory_permissions(
+    tmp_path: Path, drift: bool
+) -> None:
+    sddl = "O:SYD:P(A;;FA;;;SY)"
+    digest = hashlib.sha256(sddl.encode("utf-8")).hexdigest()
+    result = _run_deja_powershell_fixture(
+        "Assert-DejaV2AclReceipt",
+        r"""
+$directories = [ordered]@{}
+foreach ($label in 'root','owner','profiles') {
+    $directories[$label] = [IO.DirectoryInfo]::new((Join-Path $env:BIOETL_FIXTURE_ROOT $label))
+}
+function Get-Acl {
+    [CmdletBinding()]
+    param([string] $LiteralPath)
+    if ($LiteralPath -notin $directories.Values.FullName) { throw 'Unexpected ACL scope' }
+    return $fixtureAcl
+}
+$receipt = $env:BIOETL_FIXTURE_RECEIPT | ConvertFrom-Json
+try {
+    Assert-DejaV2AclReceipt $directories $receipt
+    'accepted'
+} catch { $_.Exception.Message }
+""",
+        ROOT=str(tmp_path),
+        RECEIPT=json.dumps(
+            {"root": digest, "owner": digest, "profiles": "0" * 64 if drift else digest}
+        ),
+        SDDL=sddl,
+    )
+    assert result == ("Deja v2 installation ACL changed." if drift else "accepted")
+
+
 def _encode(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
 
@@ -299,11 +425,18 @@ def test_authentic_catalogue_drift_is_rejected(
 
 @pytest.fixture
 def _registration(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, request: pytest.FixtureRequest
 ) -> tuple[Path, Path, Path, dict[str, Any], list[str]]:
-    state = tmp_path / "AppData/Local/pc-agent/mcp-shared/deja-v1/bioetl-main"
+    v2_root = tmp_path / "private-release"
+    monkeypatch.setattr(deja, "_V2_ROOT", v2_root)
+    private_release = getattr(request, "param", "v1") == "v2"
+    if private_release:
+        state = v2_root / "profiles/bioetl-v2-main"
+        owner_dir = v2_root / "owner"
+    else:
+        state = tmp_path / "AppData/Local/pc-agent/mcp-shared/deja-v1/bioetl-main"
+        owner_dir = tmp_path / "pinned"
     state.mkdir(parents=True)
-    owner_dir = tmp_path / "pinned"
     owner_dir.mkdir()
     sources = {}
     for name in deja._OWNER_SOURCE_NAMES:
@@ -314,7 +447,31 @@ def _registration(
     workspace.mkdir()
     git_common = workspace / ".git"
     git_common.mkdir()
+    if private_release:
+        monkeypatch.chdir(workspace)
     python = owner_dir / "python.exe"
+    if private_release:
+        local = tmp_path / "AppData/Local"
+        python = local / "Programs/Python/Python313/python.exe"
+        python.parent.mkdir(parents=True)
+
+        def fixture_local_appdata(
+            hwnd: None, csidl: int, token: None, flag: int, output: Any
+        ) -> int:
+            assert (hwnd, csidl, token, flag) == (None, 0x1C, None, 0)
+            output.value = str(local)
+            return 0
+
+        shell32 = SimpleNamespace(SHGetFolderPathW=fixture_local_appdata)
+        monkeypatch.setattr(
+            deja.shared_deja_v2.ctypes,
+            "windll",
+            SimpleNamespace(shell32=shell32),
+            raising=False,
+        )
+        monkeypatch.setattr(
+            deja.shared_deja_v2, "sys", SimpleNamespace(platform="win32")
+        )
     python.write_bytes(b"pinned fixture")
     profile = {
         "allow_notes": False,
@@ -322,6 +479,29 @@ def _registration(
         "workspace_identity": "fixture-workspace",
         "sources": sources,
     }
+    if private_release:
+        profile.update(name=state.name, image="sha256:" + "a" * 64)
+        directories = {"root": v2_root, "owner": owner_dir, "profiles": state.parent}
+        identities = {
+            label: {
+                "device": str(path.stat().st_dev),
+                "file_id": str(path.stat().st_ino),
+            }
+            for label, path in directories.items()
+        }
+        acl = {label: _digest(label.encode()) for label in directories}
+        release = {
+            "schema": 2,
+            "version": "0.17.0",
+            "image": profile["image"],
+            "sources": sources,
+            "identities": identities,
+            "acl": acl,
+        }
+        (v2_root / "release.json").write_bytes(_encode(release))
+        (state / "auth.dpapi").write_bytes(b"synthetic placeholder")
+        (state / "state.json").write_bytes(_encode({}))
+        monkeypatch.setattr(deja, "_validate_v2_acl", lambda _selector: None)
     (state / "profile.json").write_bytes(_encode(profile))
     manifest = tmp_path / ".config/pc-agent/codex-routes.json"
     manifest.parent.mkdir(parents=True)
@@ -378,6 +558,7 @@ def _registration(
     return manifest, workspace, state, profile, loaded
 
 
+@pytest.mark.parametrize("_registration", ["v1", "v2"], indirect=True)
 def test_attachment_only_loads_pinned_runtime_and_existing_owner(
     monkeypatch: pytest.MonkeyPatch, _registration: Any, _owner: Any
 ) -> None:
@@ -396,7 +577,10 @@ def test_attachment_only_loads_pinned_runtime_and_existing_owner(
     monkeypatch.setattr(
         deja.socket, "create_connection", lambda *_args, **_kwargs: next(responses)
     )
-    assert isinstance(deja.attach_deja_owner(workspace), deja.DejaOwnerAttachment)
+    attachment = deja.attach_deja_owner(workspace)
+    assert isinstance(attachment, deja.DejaOwnerAttachment)
+    with pytest.raises(deja.DejaOwnerRequestRejected):
+        attachment.call("tools/call", {"name": "remember", "arguments": {}})
     assert len(loaded) == 1
     assert health.forwarded() == [{"method": "health"}]
     assert catalogue.forwarded() == [{"method": "tools/list"}]
@@ -414,6 +598,7 @@ def test_attachment_only_loads_pinned_runtime_and_existing_owner(
         "fallback-python",
     ],
 )
+@pytest.mark.parametrize("_registration", ["v1", "v2"], indirect=True)
 def test_rejects_unapproved_registration_before_loading_owner(
     tmp_path: Path, _registration: Any, violation: str
 ) -> None:
@@ -429,7 +614,8 @@ def test_rejects_unapproved_registration_before_loading_owner(
         data["git_common"] = str(tmp_path / "foreign" / ".git")
         manifest.write_bytes(_encode(data))
     elif violation == "source-drift":
-        (tmp_path / "pinned/supervisor.py").write_bytes(b"changed")
+        route = json.loads(manifest.read_bytes())["entries"]["deja"]
+        Path(route["args"][3]).with_name("supervisor.py").write_bytes(b"changed")
     elif violation == "unknown-arguments":
         data = json.loads(manifest.read_bytes())
         data["entries"]["deja"]["args"].append("--allow-notes")
@@ -438,6 +624,140 @@ def test_rejects_unapproved_registration_before_loading_owner(
         other_python = tmp_path / "python.exe"
         other_python.write_bytes(b"unregistered fixture")
         deja.sys.executable = str(other_python)
+    with pytest.raises(deja.DejaOwnerUnavailable):
+        deja.attach_deja_owner(workspace)
+    assert loaded == []
+
+
+@pytest.mark.parametrize("_registration", ["v2"], indirect=True)
+def test_unsafe_private_acl_refuses_before_profile_read_or_owner_load(
+    monkeypatch: pytest.MonkeyPatch, _registration: Any
+) -> None:
+    _, workspace, state, _, loaded = _registration
+    checked = []
+
+    def deny(selector: str) -> None:
+        checked.append(selector)
+        raise ValueError("Fixture ACL rejected")
+
+    monkeypatch.setattr(deja, "_validate_v2_acl", deny)
+    read_bytes = deja._read_profile_bytes
+
+    def read_route_only(path: Path) -> bytes:
+        assert not path.is_relative_to(deja._V2_ROOT), (
+            "private file read before ACL check"
+        )
+        return read_bytes(path)
+
+    monkeypatch.setattr(deja, "_read_profile_bytes", read_route_only)
+    with pytest.raises(deja.DejaOwnerUnavailable):
+        deja.attach_deja_owner(workspace)
+    assert checked == [state.name]
+    assert loaded == []
+
+
+@pytest.mark.parametrize("_registration", ["v2"], indirect=True)
+def test_private_owner_rejects_different_client_working_directory(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, _registration: Any
+) -> None:
+    _, workspace, _, _, loaded = _registration
+    other = tmp_path / "other-project"
+    (other / ".git").mkdir(parents=True)
+    monkeypatch.chdir(other)
+    with pytest.raises(deja.DejaOwnerUnavailable):
+        deja.attach_deja_owner(workspace)
+    assert loaded == []
+
+
+@pytest.mark.parametrize("_registration", ["v2"], indirect=True)
+def test_private_interpreter_must_match_the_os_registered_installation(
+    tmp_path: Path, _registration: Any
+) -> None:
+    manifest, workspace, _, _, loaded = _registration
+    other = tmp_path / "other-install/python.exe"
+    other.parent.mkdir()
+    other.write_bytes(b"fixture interpreter")
+    data = json.loads(manifest.read_bytes())
+    data["entries"]["deja"]["command"] = str(other)
+    manifest.write_bytes(_encode(data))
+    deja.sys.executable = str(other)
+    with pytest.raises(deja.DejaOwnerUnavailable):
+        deja.attach_deja_owner(workspace)
+    assert loaded == []
+
+
+def test_private_release_root_is_fixed() -> None:
+    assert deja._V2_ROOT == Path("C:/ProgramData/pc-agent/bioetl-deja-v2")
+
+
+@pytest.mark.parametrize("_registration", ["v2"], indirect=True)
+@pytest.mark.parametrize(
+    "violation", ["wrong-owner", "v1-selector", "invalid-v2-selector"]
+)
+def test_private_registry_requires_matching_owner_and_selector(
+    tmp_path: Path, _registration: Any, violation: str
+) -> None:
+    manifest, workspace, state, _, loaded = _registration
+    data = json.loads(manifest.read_bytes())
+    args = data["entries"]["deja"]["args"]
+    if violation == "wrong-owner":
+        other = tmp_path / "other" / "deja-owner.py"
+        other.parent.mkdir()
+        for source in Path(args[3]).parent.glob("*.py"):
+            (other.parent / source.name).write_bytes(source.read_bytes())
+        args[3] = str(other)
+    else:
+        args[5] = "bioetl-main" if violation == "v1-selector" else "bioetl-v2-"
+        legacy_dir = tmp_path / "AppData/Local/pc-agent/mcp-shared/deja-v1" / args[5]
+        legacy_dir.mkdir(parents=True)
+        copied_profile = json.loads((state / "profile.json").read_bytes())
+        copied_profile["name"] = args[5]
+        (legacy_dir / "profile.json").write_bytes(_encode(copied_profile))
+    manifest.write_bytes(_encode(data))
+    with pytest.raises(deja.DejaOwnerUnavailable):
+        deja.attach_deja_owner(workspace)
+    assert loaded == []
+
+
+@pytest.mark.parametrize("_registration", ["v2"], indirect=True)
+@pytest.mark.parametrize("violation", ["moved-profile", "profile-name"])
+def test_private_profile_requires_registered_location_and_name(
+    tmp_path: Path, _registration: Any, violation: str
+) -> None:
+    _, workspace, state, profile, loaded = _registration
+    if violation == "moved-profile":
+        state.rename(tmp_path / "foreign-profile")
+    else:
+        profile["name"] = "bioetl-v2-other"
+        (state / "profile.json").write_bytes(_encode(profile))
+    with pytest.raises(deja.DejaOwnerUnavailable):
+        deja.attach_deja_owner(workspace)
+    assert loaded == []
+
+
+@pytest.mark.parametrize("_registration", ["v2"], indirect=True)
+@pytest.mark.parametrize(
+    ("keys", "replacement"),
+    [
+        (("schema",), 1),
+        (("version",), "0.16.0"),
+        (("image",), "sha256:" + "b" * 64),
+        (("sources", "supervisor.py"), "b" * 64),
+        (("identities", "owner", "file_id"), "0"),
+    ],
+    ids=["schema", "version", "image", "source-pin", "directory-id"],
+)
+def test_private_release_rejects_drift_before_loading_owner(
+    _registration: Any, keys: tuple[str, ...], replacement: int | str
+) -> None:
+    _, workspace, _, _, loaded = _registration
+    path = deja._V2_ROOT / "release.json"
+    release = json.loads(path.read_bytes())
+    target = release
+    for key in keys[:-1]:
+        target = target[key]
+    target[keys[-1]] = replacement
+    path.write_bytes(_encode(release))
     with pytest.raises(deja.DejaOwnerUnavailable):
         deja.attach_deja_owner(workspace)
     assert loaded == []

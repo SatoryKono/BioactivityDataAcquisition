@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from scripts.ai.codex.local_mcp_routes import apply_local_routes
+from scripts.ops.runtime.mcp import shared_deja_v2
 
 DEJA_READ_TOOLS = frozenset({"recall", "recall_context", "blame", "fix", "how"})
 _OWNER_SOURCE_NAMES = frozenset(
@@ -32,6 +33,9 @@ _MAX_REQUEST_BYTES = 64 * 1024
 _MAX_RESPONSE_BYTES = 1024 * 1024
 _ROUTE_MANIFEST = Path(".config/pc-agent/codex-routes.json")
 _TOOLS_LIST = "tools/list"
+_V2_ROOT = Path("C:/ProgramData/pc-agent/bioetl-deja-v2")
+_V2_SELECTOR = re.compile(r"bioetl-v2-[a-z0-9][a-z0-9-]{0,37}")
+_validate_v2_acl = shared_deja_v2.validate_acl
 
 
 class DejaOwnerUnavailable(RuntimeError):
@@ -244,8 +248,10 @@ def _registered_route(workspace: Path) -> tuple[Path, Path, str]:
     args = route["args"]
     if len(args) != 6 or args[:3] != ["-I", "-S", "-B"] or args[4] != "client":
         raise ValueError("Deja is not bound to its registered native owner")
-    python, owner = _physical(Path(route["command"])), _physical(Path(args[3]))
     selector = args[5]
+    owner_path = Path(args[3])
+    _uses_v2(owner_path, selector)
+    python, owner = _physical(Path(route["command"])), _physical(owner_path)
     if (
         python.name.casefold() != "python.exe"
         or not python.is_file()
@@ -254,6 +260,43 @@ def _registered_route(workspace: Path) -> tuple[Path, Path, str]:
     ):
         raise ValueError("Invalid registered Deja owner route")
     return python, owner, selector
+
+
+def _uses_v2(owner: Path, selector: str) -> bool:
+    reserved = selector.startswith("bioetl-v2-") or selector == "bioetl-v2"
+    if not reserved and not owner.is_relative_to(_V2_ROOT):
+        return False
+    if (
+        not _V2_SELECTOR.fullmatch(selector)
+        or owner != _V2_ROOT / "owner/deja-owner.py"
+    ):
+        raise ValueError("Deja v2 selector and registered owner disagree")
+    return True
+
+
+def _registered_state(owner: Path, selector: str) -> Path:
+    if not _uses_v2(owner, selector):
+        registry = _physical(Path.home() / "AppData/Local/pc-agent/mcp-shared/deja-v1")
+        return _physical(registry / selector)
+    state = _V2_ROOT / "profiles" / selector
+    for folder in (_V2_ROOT, owner.parent, state.parent, state):
+        shared_deja_v2.check_physical(folder, directory=True)
+    for path in (
+        _V2_ROOT / "release.json",
+        state / "profile.json",
+        state / "auth.dpapi",
+        state / "state.json",
+        *(owner.parent / name for name in _OWNER_SOURCE_NAMES),
+    ):
+        shared_deja_v2.check_physical(path, directory=False)
+    _validate_v2_acl(selector)
+    return state
+
+
+def _check_v2_release(owner: Path, profile: dict[str, Any]) -> None:
+    root = owner.parent.parent
+    release = _read_record(root / "release.json")
+    shared_deja_v2.check_release(root, release, profile, _OWNER_SOURCE_NAMES)
 
 
 def attach_deja_owner(workspace: Path) -> DejaOwnerAttachment:
@@ -269,9 +312,15 @@ def attach_deja_owner(workspace: Path) -> DejaOwnerAttachment:
         python, owner, selector = _registered_route(workspace)
         if _physical(Path(sys.executable)) != python:
             raise ValueError("Deja attachment requires the registered Python")
-        registry = _physical(Path.home() / "AppData/Local/pc-agent/mcp-shared/deja-v1")
-        state_dir = _physical(registry / selector)
+        if _V2_SELECTOR.fullmatch(selector):
+            shared_deja_v2.check_interpreter(python)
+            shared_deja_v2.check_workspace(workspace)
+        state_dir = _registered_state(owner, selector)
         profile = _read_record(state_dir / "profile.json")
+        if _V2_SELECTOR.fullmatch(selector):
+            if profile.get("name") != selector:
+                raise ValueError("Deja v2 profile name changed")
+            _check_v2_release(owner, profile)
         if profile.get("allow_notes") is not False or workspace != _physical(
             Path(profile["workspace"])
         ):
