@@ -225,6 +225,9 @@ MCP_GITHUB_PROJECT_TRANSPORT_TEST = "tests/integration/test_github_project_trans
 MCP_HOST_TRANSPORT_DISPATCH_TEST = (
     "tests/unit/repo_backed/scripts/ai/mcp/test_host_transport_dispatch.py"
 )
+FETCH_REGISTERED_WINDOWS_TEST = (
+    "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py"
+)
 MCP_WRAPPER_CONTRACTS_TEST = (
     "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py"
 )
@@ -2992,7 +2995,18 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/test_shared_deja_owner.py",
     ),
     "scripts/ai/mcp/mcp_fetch_wrapper.sh": (MCP_WRAPPER_CONTRACTS_TEST,),
-    "scripts/ai/mcp/mcp_fetch_wrapper.ps1": (MCP_WRAPPER_CONTRACTS_TEST,),
+    **dict.fromkeys(
+        (
+            "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
+            "scripts/ai/mcp/support/protected_mcp_python.ps1",
+        ),
+        (MCP_WRAPPER_CONTRACTS_TEST, FETCH_REGISTERED_WINDOWS_TEST),
+    ),
+    "reports/acceptance/receipt-13834.md": (
+        MCP_WRAPPER_CONTRACTS_TEST,
+        FETCH_REGISTERED_WINDOWS_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
     # Keep exact routes so deleting the retired launchers still selects their
     # replacement catalog and projection contracts in the same diff.
     **dict.fromkeys(
