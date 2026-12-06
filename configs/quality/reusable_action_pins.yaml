@@ -22,6 +22,6 @@ pins:
   - path: "SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv"
     sha: "e890a12b5232f1feb50722de6433c7391bc30a7d"
   - path: "SatoryKono/BioactivityDataAcquisition/.github/workflows/docker.yml"
-    sha: "cfc518a21c94eba702157209946b38cd21a9ce7a"
+    sha: "fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c"
   - path: "SatoryKono/BioactivityDataAcquisition/.github/workflows/docs.yml"
-    sha: "cfc518a21c94eba702157209946b38cd21a9ce7a"
+    sha: "fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c"
