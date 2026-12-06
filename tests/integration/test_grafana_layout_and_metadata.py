@@ -258,6 +258,36 @@ def test_control_plane_row_sequence_matches_operator_flow() -> None:
     assert [p["id"] for p in rows[1]["panels"]] == [9413, 9406]
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize(
+    ("uid", "minimum_widths"),
+    [
+        ("bioetl-control-plane-v1", {9422: 11}),
+        (
+            "bioetl-incident-v1",
+            {
+                9401: 9,
+                9491: 9,
+                237: 12,
+                16: 12,
+                891: 12,
+                892: 12,
+                4: 12,
+                5: 12,
+                104: 12,
+            },
+        ),
+    ],
+)
+def test_narrow_viewport_preserves_native_panel_title_width(
+    profile: str, uid: str, minimum_widths: dict[int, int]
+) -> None:
+    dashboard = load_dashboard(Path("grafana") / profile / f"{uid}.json")
+    panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
+    for panel_id, minimum in minimum_widths.items():
+        assert panels[panel_id]["gridPos"]["w"] >= minimum, (uid, panel_id)
+
+
 def test_control_plane_named_review_surfaces_are_findable() -> None:
     """Exact readiness is first-window; provenance is explicitly disclosed below."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
@@ -318,8 +348,8 @@ def test_control_plane_trust_panels_follow_reference_widths() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
     panels = {p["id"]: p for p in dashboard["panels"]}
     scope, verdict, checks = (panels[pid]["gridPos"] for pid in (9400, 9422, 9423))
-    assert scope == {"x": 0, "y": 2, "w": 15, "h": 3}
-    assert verdict == {"x": 15, "y": 2, "w": 9, "h": 3}
+    assert scope == {"x": 0, "y": 2, "w": 13, "h": 3}
+    assert verdict == {"x": 13, "y": 2, "w": 11, "h": 3}
     assert checks == {"x": 0, "y": 5, "w": 24, "h": 11}
     _assert_panels_stay_in_grid_without_overlap(
         [panels[9400], panels[9422], panels[9423]], context="Replay first-window"

@@ -28,6 +28,7 @@ selection_serialization:
   all_value: $__all
   multiple_values: repeated_var_parameters
   row_fields: concrete_row_values
+  recent_run_missing_workflow: $__all
   selected_run_range: retained_hidden_from_ms_to_ms
   unavailable_run_range: no_active_action
   ranked_suspect_action: null

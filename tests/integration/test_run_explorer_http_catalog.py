@@ -270,12 +270,17 @@ def test_run_explorer_visible_selectors_use_ops_http_catalog() -> None:
         assert query.startswith("/ops/control-plane/filter-options?dimension=")
         assert "label_values(" not in query
         assert "$__all" not in query
-    run_catalog = variables["run_catalog_status"]["query"]["infinityQuery"]
-    assert "dimension=run_id" in run_catalog["url"]
-    assert "dashboard_snapshot=1" in run_catalog["url"]
-    run_id_query = variables["run_id"]["query"]["infinityQuery"]
-    assert run_id_query["source"] == "inline"
-    assert run_id_query["data"] == "${run_catalog_status:raw}"
+    snapshot = variables["run_catalog_status"]["query"]["infinityQuery"]["url"]
+    params = parse_qs(urlparse(snapshot).query)
+    assert params["dimension"] == ["run_id"]
+    assert params["dashboard_snapshot"] == ["1"]
+    options = variables["run_id"]["query"]["infinityQuery"]
+    assert options["source"] == "inline"
+    assert options["data"] == "${run_catalog_status:raw}"
+    assert (
+        variables["run_id"]["datasource"]
+        == variables["run_catalog_status"]["datasource"]
+    )
     assert "dimension=workflow" in variables["workflow"]["definition"]
     assert variables["run_type"]["multi"] is False
     assert variables["workflow"]["allValue"] == ".*"

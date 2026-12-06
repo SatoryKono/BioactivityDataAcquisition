@@ -49,7 +49,7 @@ RAW_SRS_URL = SRS_URL.replace("${selected_pipeline}", "${pipeline}").replace(
     "${selected_run_id}", "${run_id}"
 )
 _REQUIRE_EXACT_RUN = "&require_exact_run=1"
-EXACT_SRS_URL = SRS_URL.replace("${selected_run_id}", "${run_id}") + _REQUIRE_EXACT_RUN
+EXACT_SRS_URL = RAW_SRS_URL + _REQUIRE_EXACT_RUN
 FRAME = "_bioetl_frame"
 VIEW_PANEL_TRUST_SELF = "viewPanel=9418"
 # Trust reasons live on panel 9418 (Review Selected-Run Trust). Do not rewrite
@@ -280,11 +280,15 @@ _OV_IDENTITY = (
     "'Not recorded'}; "
     "$s := summary[0]; "
     + _TIMESTAMP_SECONDS
-    + "$start := $s.started_at ? $secs($s.started_at) : null; "
+    + "$identityPipeline := $type(pipeline) = 'string' and $trim(pipeline) != '' and "
+    "$not($lowercase($trim(pipeline)) in ['all','$__all','.*','unknown','-']) "
+    "and $not(evidence_availability = 'UNAVAILABLE') ? pipeline : "
+    "($s.status_display ? $s.status_display : 'Not recorded'); "
+    "$start := $s.started_at ? $secs($s.started_at) : null; "
     "$end := $s.completed_at ? $secs($s.completed_at) : null; "
     f"$map(["
     "{'parameter':'Run ID','value':$v(run_id)},"
-    "{'parameter':'Pipeline','value':$v(pipeline)},"
+    "{'parameter':'Pipeline','value':$identityPipeline},"
     "{'parameter':'Run Type','value':$v(run_type)},"
     "{'parameter':'Started at','value':started_at ? "
     "$substring(started_at,0,10) & ' ' & $substring(started_at,11,5) & ' ' & "
@@ -1225,7 +1229,7 @@ def apply_overview(data: dict[str, Any]) -> None:
     stages["datasource"] = dict(OPS)
     prr_url = (
         "/ops/observability/selected-run-status"
-        "?pipeline=${selected_pipeline:percentencode}"
+        "?pipeline=${pipeline:percentencode}"
         "&run_id=${run_id:percentencode}"
         "&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
     )
@@ -1406,9 +1410,11 @@ def apply_dq(data: dict[str, Any]) -> None:
                         "{'parameter': $p, "
                         "'count in': $f[stage_id = $layerName].records_in}) }))"
                     ),
+                    # StageInput is an exact status read: validate the visible pipeline.
+                    # The processed-records target uses the resolved artifact location.
                     "url": (
                         "/ops/observability/selected-run-status"
-                        "?pipeline=${selected_pipeline}&run_id=${run_id}&require_exact_run=1"
+                        "?pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1"
                     ),
                     "url_options": {"method": "GET", "data": ""},
                     # parser=backend evaluates root_selector; do not leave a

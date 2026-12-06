@@ -146,7 +146,7 @@ def _assert_processed_records_target_contract(processed: dict[str, object]) -> N
     assert "$exists(quality_evidence.funnel)" in stage_input_selector
     assert (
         targets[1]["url"] == "/ops/observability/selected-run-status?"
-        "pipeline=${selected_pipeline}&run_id=${run_id}&require_exact_run=1"
+        "pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1"
     )
     assert "records_in" in stage_input_selector
     assert targets[0] == {
