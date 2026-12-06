@@ -15,8 +15,6 @@ from bioetl.infrastructure.storage.gold.commit_outcome import (
 if TYPE_CHECKING:
     from datetime import datetime
 
-    import pyarrow as pa
-
     from bioetl.domain.types import GoldRecord, ScdConfig
 
 
@@ -48,9 +46,9 @@ def initialize_scd2_records(
 class _GoldWriterSCDHostProtocol(Protocol):
     """Typed host contract used by SCD2 helper functions."""
 
-    async def _run_in_executor[ResultT](
-        self, func: Callable[..., ResultT], *args: object
-    ) -> ResultT: ...
+    async def _run_in_executor(
+        self, func: Callable[..., object], *args: object
+    ) -> object: ...
 
     async def _merge_scd2(
         self,
@@ -60,14 +58,10 @@ class _GoldWriterSCDHostProtocol(Protocol):
         scd_config: ScdConfig,
         ingestion_ts: datetime,
         column_order: list[str] | None = None,
-        field_types: pa.Schema | None = None,
     ) -> None: ...
 
     def _to_arrow_table(
-        self,
-        records: list[GoldRecord],
-        column_order: list[str] | None = None,
-        field_types: pa.Schema | None = None,
+        self, records: list[GoldRecord], column_order: list[str] | None = None
     ) -> object: ...
 
 
@@ -82,7 +76,6 @@ async def write_scd2_once(
     ingestion_ts: datetime,
     partition_cols: list[str] | None,
     column_order: list[str] | None,
-    field_types: pa.Schema | None = None,
 ) -> None:
     """Execute one SCD2 write attempt with merge-or-create flow."""
     with GoldOutcomeBoundary(
@@ -90,17 +83,6 @@ async def write_scd2_once(
     ):
         try:
             dt = await writer._run_in_executor(lambda: module.DeltaTable(table_path))
-            if field_types is not None:
-                from bioetl.infrastructure.storage.delta.schema_ops import (
-                    delta_schema_to_pyarrow,
-                )
-                from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
-                    validate_gold_scd2_target,
-                )
-
-                validate_gold_scd2_target(
-                    delta_schema_to_pyarrow(dt.schema()), field_types, table_path
-                )
             await writer._merge_scd2(
                 dt,
                 records,
@@ -108,12 +90,9 @@ async def write_scd2_once(
                 scd_config,
                 ingestion_ts,
                 column_order,
-                field_types=field_types,
             )
         except module.TableNotFoundError:
-            arrow_data = writer._to_arrow_table(
-                records, column_order=column_order, field_types=field_types
-            )
+            arrow_data = writer._to_arrow_table(records, column_order=column_order)
             await await_physical_commit(
                 lambda: writer._run_in_executor(
                     lambda: module.write_deltalake(

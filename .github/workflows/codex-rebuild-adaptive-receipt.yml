@@ -1,22 +1,55 @@
-name: Diagnose Gold nullable field regression
+name: Verify selector provenance after updating Grafana minimatch
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  gold-types:
+  rebuild:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: grafana/plugins/bioetl-selectorshell-panel
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 05f85d08da55e3b15e8283a8111dc512ebc7e851
+          ref: c83187f7be95b0ece52bc91a64c3251130c46ac7
           persist-credentials: false
-      - uses: ./.github/actions/setup-python-uv
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
-          python-version: "3.12"
-      - name: Report the physical column type from synthetic fixtures
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run selector tests
+        run: npm run test:ci
+      - name: Check types
+        run: npm run typecheck
+      - name: Compile adaptive selector
+        run: npm exec -- webpack -c ./webpack.adaptive.config.ts --env production
+      - name: Compare rebuilt bundle and record the verified receipt
         run: |
-          uv run --frozen --no-build pytest -q --tb=long --showlocals --maxfail=1 \
-            'tests/unit/infrastructure/storage/test_target_migration_composite.py::test_valid_real_delta_snapshots[True-V32]'
+          python3 - <<'PY'
+          import base64
+          import json
+          import subprocess
+          from pathlib import Path
+          import textwrap
+
+          receipt = Path("dist-adaptive/build-provenance.json")
+          root = Path.cwd().parents[2]
+          rel = receipt.resolve().relative_to(root)
+          new = json.loads(receipt.read_text())
+          previous = json.loads(subprocess.check_output(["git", "show", f"HEAD:{rel}"], cwd=root))
+          changed = {p for p in new["inputs_sha256_lf"] if new["inputs_sha256_lf"][p] != previous["inputs_sha256_lf"].get(p)}
+          assert changed == {"grafana/tooling/router-v7-bridge/host-image.json"}, changed
+          assert previous.keys() == new.keys()
+          print("Verified changed input:", changed)
+          paths = subprocess.check_output(["git", "diff", "--name-only", "--", str(rel.parent)], cwd=root).decode().splitlines()
+          assert paths == [str(rel)], paths
+          print("Verified compiled assets are byte-identical")
+          b64 = base64.b64encode(receipt.read_bytes()).decode("ascii")
+          for i, chunk in enumerate(textwrap.wrap(b64, 4096, break_on_hyphens=False)):
+              print(f"BIOETL_SELECTOR_RECEIPT {i} {chunk}")
+          PY
