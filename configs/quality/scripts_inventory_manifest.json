@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T14:46:27.008347+00:00",
+  "generated_at": "2026-12-07T15:51:21.447893+00:00",
   "summary": {
     "total_scripts": 793,
     "status_counts": {
@@ -1274,31 +1274,31 @@
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 676,
+          "line": 737,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_http_probe import HttpProbeClient"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 811,
+          "line": 872,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_http_probe import HttpProbeClient"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 840,
+          "line": 901,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_http_probe import _connect_before_deadline"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 870,
+          "line": 931,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_http_probe import _open_socket"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 954,
+          "line": 1015,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_http_probe import HttpProbeClient"
         }
@@ -1329,37 +1329,37 @@
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 463,
+          "line": 524,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_probe_client import client_for"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 534,
+          "line": 595,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_probe_client import StdioProbeClient"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 623,
+          "line": 684,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_probe_client import probe_environment"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 659,
+          "line": 720,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_probe_client import client_for"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 692,
+          "line": 753,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_probe_client import StdioProbeClient"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 710,
+          "line": 771,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_probe_client import StdioProbeClient"
         }
@@ -3781,7 +3781,7 @@
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 653,
+          "line": 714,
           "source_group": "tests",
           "text": "\"mcp_ast_grep_wrapper.sh\","
         }
@@ -4067,7 +4067,7 @@
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 652,
+          "line": 713,
           "source_group": "tests",
           "text": "\"mcp_context7_wrapper.sh\","
         }
@@ -4118,7 +4118,7 @@
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 654,
+          "line": 715,
           "source_group": "tests",
           "text": "\"mcp_deja_wrapper.ps1\","
         },
@@ -4567,7 +4567,7 @@
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 526,
+          "line": 587,
           "source_group": "tests",
           "text": "(\"mcp_memory_wrapper.ps1\", \"ADAPTER_DISABLED_BY_POLICY\"),"
         }

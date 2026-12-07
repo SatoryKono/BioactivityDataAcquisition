@@ -538,3 +538,22 @@ Do not bypass an automatic approval rejection or weaken workspace/account/policy
 boundaries. Retain the existing technical-debt limits. Internal implementation
 modules belong to the existing MCP operational entrypoint and remain classified
 through the scripts lifecycle registry.
+
+## Context7 provider failures
+
+Run the public pytest control in two new, ordinary Windows Codex sessions.
+Resolve the library with `resolve-library-id`, then pass the returned ID to
+`query-docs` and verify the `first_entry` fixture example. Record the two
+results and the route in use.
+
+A diagnostic run that receives a complete, known Context7 error result for
+either operation reports `CONTEXT7_UPSTREAM_FETCH_FAILED` after successful
+MCP initialization and tool discovery. It reports a single declared call
+and suppresses the raw result. Auth errors, transport timeouts and successful
+documents keep their existing classifications. Check the ordinary session
+and the agent connector separately before attributing an error to their
+registered backend.
+
+On 7 December 2026 two ordinary sessions passed both calls after a transient
+error in an earlier agent session. A later agent lookup and two documentation
+reads also passed. The cause of the earlier provider response was undetermined.
