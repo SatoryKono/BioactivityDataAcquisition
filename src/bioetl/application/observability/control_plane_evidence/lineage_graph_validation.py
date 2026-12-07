@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 from bioetl.domain.lineage import LineageGraphFragment, LineageNodeRef, LineageNodeType
 
 # Successor adoption (`MetadataCoordinator.adopt_manifest_successor`) rebinds
@@ -10,18 +12,25 @@ from bioetl.domain.lineage import LineageGraphFragment, LineageNodeRef, LineageN
 _RUN_MANIFEST_DEPENDENT_ATTRIBUTES = frozenset({"manifest_id", "execution_fingerprint"})
 
 
+def fragment_nodes(fragment: LineageGraphFragment) -> Iterator[LineageNodeRef]:
+    """Include partial definitions carried by edge endpoints."""
+    yield from fragment.nodes
+    for edge in fragment.edges:
+        yield edge.source
+        yield edge.target
+
+
 def conflicting_node_ids(
     fragments: tuple[LineageGraphFragment, ...],
+    *,
+    published_gold_nodes: frozenset[str] = frozenset(),
 ) -> list[str]:
     """Reject contradictory definitions while allowing partial node references."""
     definitions: dict[str, dict[str, object]] = {}
     run_definitions: dict[tuple[str, str | None], dict[str, object]] = {}
     conflicts: set[str] = set()
     for fragment in fragments:
-        nodes: list[LineageNodeRef] = list(fragment.nodes)
-        for edge in fragment.edges:
-            nodes.extend((edge.source, edge.target))
-        for node in nodes:
+        for node in fragment_nodes(fragment):
             definition = node.to_dict()
             if node.node_type is LineageNodeType.RUN:
                 definition = _merge_run_scoped_definition(
@@ -31,6 +40,8 @@ def conflicting_node_ids(
                     run_definitions=run_definitions,
                     conflicts=conflicts,
                 )
+            elif node.node_id in published_gold_nodes:
+                definition = _shared_definition(definition, frozenset({"manifest_id"}))
             previous = definitions.setdefault(node.node_id, {})
             if _merge_definition(previous, definition):
                 conflicts.add(node.node_id)
@@ -51,7 +62,7 @@ def _merge_run_scoped_definition(
         conflicts.add(node.node_id)
     if node.attributes.get("manifest_id") not in (None, fragment_manifest_id):
         conflicts.add(node.node_id)
-    return _shared_run_definition(definition)
+    return _shared_definition(definition, _RUN_MANIFEST_DEPENDENT_ATTRIBUTES)
 
 
 def _merge_definition(previous: dict[str, object], incoming: dict[str, object]) -> bool:
@@ -72,15 +83,17 @@ def _merge_definition(previous: dict[str, object], incoming: dict[str, object]) 
     return conflict
 
 
-def _shared_run_definition(definition: dict[str, object]) -> dict[str, object]:
-    """Compare shared RUN fields after checking each manifest's full definition."""
+def _shared_definition(
+    definition: dict[str, object], scoped_attributes: frozenset[str]
+) -> dict[str, object]:
+    """Project attributes shared across the verified manifest scopes."""
     shared = dict(definition)
     attributes = shared.get("attributes")
     if isinstance(attributes, dict):
         shared["attributes"] = {
             key: value
             for key, value in attributes.items()
-            if key not in _RUN_MANIFEST_DEPENDENT_ATTRIBUTES
+            if key not in scoped_attributes
         }
     return shared
 
@@ -129,4 +142,4 @@ def cycle_nodes(fragments: tuple[LineageGraphFragment, ...]) -> list[str]:
     return sorted(cycle)
 
 
-__all__ = ["conflicting_node_ids", "cycle_nodes"]
+__all__ = ["conflicting_node_ids", "cycle_nodes", "fragment_nodes"]
