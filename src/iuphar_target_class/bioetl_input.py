@@ -399,6 +399,17 @@ def _component_scope(data: Mapping[str, object]) -> str:
     return "component_only"
 
 
+def _has_bound_ec_for_eligibility(data: Mapping[str, object], *, ranked: bool) -> bool:
+    projected = _with_qualified_ec(data)
+    evidence = projected.get("target_ec_reconciliation_v1")
+    if isinstance(evidence, Mapping) and evidence.get("groups"):
+        return True
+    ec = "|".join(_tokens(projected.get("target_ec_numbers")))
+    return any(
+        number.valid for number in parse_ec_numbers(ec, allow_preliminary=ranked)
+    )
+
+
 def target_input_eligibility(
     data: Mapping[str, object],
     species: frozenset[str],
@@ -419,11 +430,8 @@ def target_input_eligibility(
         reason = _taxonomy_name_ineligibility(taxon, data.get("organism"))
         if reason is not None:
             return taxon, reason
-        ec = "|".join(_tokens(_with_qualified_ec(data).get("target_ec_numbers")))
         ranked = policy in RANKED_CLASS_POLICIES
-        valid_ec = any(
-            number.valid for number in parse_ec_numbers(ec, allow_preliminary=ranked)
-        )
+        valid_ec = _has_bound_ec_for_eligibility(data, ranked=ranked)
         if not valid_ec and not (
             ranked
             and name_keyword_class(

@@ -279,6 +279,23 @@ def test_bound_ec_is_eligible_for_an_unlisted_species(tmp_path, name):
     assert _catalytic_evidence(result)["status"] == "single_group"
 
 
+def test_bound_activity_conflict_survives_an_unlisted_species(tmp_path):
+    adapter = _channel_ec_adapter(_profile(tmp_path), RANKED_CLASS_POLICY_VERSION)
+    result = _classify(
+        adapter,
+        taxonomy_id=9823,
+        organism="Sus scrofa",
+        pref_name="Protein kinase (inactive)",
+        component_accessions=["Q99999"],
+        target_protein_synonyms=None,
+        target_ec_numbers=None,
+        target_ec_policy="validated_activity_v1",
+        target_ec_sources_v1={"chembl": {"raw": "2.7.11.1", "bound": True}},
+    )
+    assert result.projection["effective_class"] is None
+    assert _catalytic_evidence(result)["reason"] == "declared_inactivity"
+
+
 def test_catalytic_group_name_disagrees_with_an_independent_ec(tmp_path):
     adapter = _channel_ec_adapter(_profile(tmp_path), RANKED_CLASS_POLICY_VERSION)
     result = _classify(
