@@ -28,6 +28,7 @@ from iuphar_target_class.identity_channels import (
     IdentityChannel,
     channels_to_json,
     chembl_silver_channel_projection,
+    classify_ec_input_state,
     declared_channel_projection,
     digest_source_payload,
     strip_classifier_owned_fields,
@@ -160,6 +161,14 @@ def _with_qualified_ec(
         allow_preliminary=allow_preliminary,
     )
     if clean.get("target_ec_policy") == "validated_activity_v1":
+        raw_ec = _text(clean.get("target_ec_numbers"))
+        if (
+            ec is None
+            and evidence["status"] == "unassigned"
+            and classify_ec_input_state(raw_ec) == "unavailable"
+        ):
+            # Preserve the explicit marker, never an EC rejected by source binding.
+            ec = raw_ec
         name = clean.get("pref_name")
         inactive = catalytic_inactivity(name)
         qualifier = inactive or conflicting_catalytic_name(name, evidence["groups"])
