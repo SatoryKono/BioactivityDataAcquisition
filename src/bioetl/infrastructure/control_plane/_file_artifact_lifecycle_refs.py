@@ -47,6 +47,9 @@ from bioetl.infrastructure.control_plane.file_artifact_lifecycle_reasons import 
 from bioetl.infrastructure.control_plane.file_artifact_lifecycle_types import (
     _ProtectedRefs,
 )
+from bioetl.infrastructure.control_plane.iuphar_archive_inputs import (
+    retained_iuphar_refs,
+)
 
 __all__ = [
     "_append_planned_bronze_candidate",
@@ -129,6 +132,7 @@ def plan_manifest_artifact_refs(
     # map preserves input/error order and the context joins all workers.
     with ThreadPoolExecutor(max_workers=4) as executor:
         refs = [ref for ref in executor.map(read_candidate, candidates) if ref]
+    refs.extend(retained_iuphar_refs(base_path, manifest, issues))
     return (
         tuple(sorted(refs, key=lambda ref: (ref.surface.value, ref.path))),
         tuple(issues),

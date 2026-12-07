@@ -61,7 +61,7 @@ def test_selected_reads_overlap_preserve_results_and_refresh_files(
         "base_path": tmp_path,
         "cutoff": cutoff,
         "protected_refs": protected,
-        "manifest": Mock(),
+        "manifest": Mock(source_refs=()),
     }
     first, issues = refs.plan_manifest_artifact_refs(**args)
     assert first == expected
