@@ -966,6 +966,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_receptor_groups.py",
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
+    "src/iuphar_target_class/transporter_groups.py": (
+        "tests/unit/iuphar_target_class/test_transporter_groups.py",
+        COMPOSITE_TARGET_POST_JOIN_TEST,
+    ),
     "src/iuphar_target_class/__init__.py": (IUPHAR_STAGE0_TEST,),
     "src/bioetl/domain/normalization/target_subclass_decision.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
@@ -981,6 +985,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "docs/04-reference/contracts/gold/chembl_target_v3.4.json": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
+    ),
+    "src/iuphar_target_class/family_candidates.py": (
+        "tests/unit/iuphar_target_class/test_family_candidates.py",
     ),
     **dict.fromkeys(
         (
@@ -1815,6 +1822,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13730_typecheck_review.json",
             "configs/quality/external_resource_inventory_pr13730_architecture_review.json",
             "configs/quality/external_resource_inventory_pr13821_review.json",
+            "configs/quality/external_resource_inventory_pr13864_review.json",
+            "configs/quality/external_resource_inventory_pr13869_review.json",
+            "configs/quality/external_resource_inventory_pr13869_main_review.json",
             "configs/quality/external_resource_inventory_13846_review.json",
             "configs/quality/external_resource_inventory_security_aud003_extraction_review.json",
             "configs/quality/external_resource_inventory_security_aud004_review.json",
@@ -2285,6 +2295,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/coverage/pr13591-iuphar-candidate-modules.xml",
             "reports/coverage/pr13690-c78413e6-missing-modules.xml",
             "reports/coverage/pr13690-5879f9ca-architecture-module-coverage.xml",
+            "reports/coverage/rf13862-iuphar-archive-coverage.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
             "reports/quality/ex007-candidate-coverage.xml",
         ),
@@ -3286,6 +3297,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/00-project/governance/root-local-clutter-cleanup.md": (
         TECH_DEBT_5847_5852_CLOSEOUT_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "reports/quality/issue-5376-coverage-tail-closeout.json": (
+        "tests/architecture/test_module_coverage_inventory.py",
     ),
     "reports/quality/tech-debt-issues-5847-5852-closeout.json": (
         TECH_DEBT_5847_5852_CLOSEOUT_TEST,

@@ -1297,6 +1297,15 @@ _RECEPTOR_CONTROLS = {
     "CHEMBL2034": ("3-Ketosteroid receptors", "98"),
 }
 
+_TRANSPORTER_CONTROLS = {
+    "CHEMBL2781": ("SLC", "SLC9", "181"),
+    "CHEMBL3133": ("SLC", "SLC9", "181"),
+    "CHEMBL4302": ("ABC", "ABCB", "152"),
+    "CHEMBL1807": ("P-type ATPases", None, "158"),
+    "CHEMBL2062351": ("F-type ATPases", None, "156"),
+    "CHEMBL4295756": ("V-type ATPases", None, "157"),
+}
+
 # Direct GtoPdb target/family IDs from the pinned 2026.3.1 release.
 _CHANNEL_FAMILIES = {
     "CHEMBL2015": ("455", "75"),  # GRIN1
@@ -1341,6 +1350,11 @@ _SUBCLASS_CONTROL_ROWS = (
     ("CHEMBL4439", "P36897", "Catalytic receptors"),
     ("CHEMBL1988", "P16066", "Catalytic receptors"),
     ("CHEMBL2034", "P04150", "Nuclear hormone receptors"),
+    ("CHEMBL3133", "Q9UBY0", "Transporters"),
+    ("CHEMBL4302", "P08183", "Transporters"),
+    ("CHEMBL1807", "P05023", "Transporters"),
+    ("CHEMBL2062351", "P25705", "Transporters"),
+    ("CHEMBL4295756", "P38606", "Transporters"),
     ("CHEMBL4805", "Q99572", "Ligand-gated ion channels"),
     ("CHEMBL4296", "Q15858", "Voltage-gated ion channels"),
     ("CHEMBL1940", "Q13936", "Voltage-gated ion channels"),
@@ -1474,8 +1488,19 @@ async def test_v140_real_provider_subclasses_survive_standalone_and_composite_wr
         assert json.loads(result["iuphar_subclasses"]) == [label]
         if target_id in _CHANNEL_FAMILIES:
             _check_channel_family(target_id, result)
-        assert result["target_working_subclass"] == label
-        assert result["target_subclass_status"] == "official"
+        if target_id in _TRANSPORTER_CONTROLS:
+            working, subgroup, family = _TRANSPORTER_CONTROLS[target_id]
+            assert result["target_working_subclass"] == working
+            assert result["target_subgroup"] == subgroup
+            assert result["target_subclass_status"] == "local"
+            assert family in json.loads(result["iuphar_family_ids"])
+            assert (
+                json.loads(result["target_subclass_evidence"])["reason"]
+                == "reviewed_transporter_branch"
+            )
+        else:
+            assert result["target_working_subclass"] == label
+            assert result["target_subclass_status"] == "official"
         if target_id in _RECEPTOR_CONTROLS:
             group, family_id = _RECEPTOR_CONTROLS[target_id]
             assert result["target_subgroup"] == group
@@ -1558,4 +1583,148 @@ async def test_v140_real_provider_subclasses_survive_standalone_and_composite_wr
         DeltaTable(tmp_path / "gold/composite/target").to_pyarrow_table(),
         expected,
         tmp_path / "composite-exports",
+    )
+
+
+@pytest.mark.asyncio
+async def test_transporter_fallback_reasons_read_back_on_controlled_source(
+    tmp_path: Path,
+) -> None:
+    """The pinned release has no human direct family outside the five branches."""
+    from dataclasses import replace
+    from iuphar_target_class.hierarchy import FamilyNode
+    from iuphar_target_class.matching import CatalogTarget
+    from iuphar_target_class.models import ProviderAnnotation
+    from iuphar_target_class.pipeline import IndexedSnapshot
+    from bioetl.infrastructure.adapters.iuphar import (
+        IupharTargetClassificationAdapter,
+        load_profile,
+    )
+    from bioetl.domain.contracts.gold.chembl_target_classification import (
+        ChEMBLTargetGoldSchemaV34,
+    )
+
+    cases = (
+        ("990001", "P12345", (), "transporter_class_only"),
+        ("990002", "Q12345", ("999",), "other_transporter_branch"),
+        ("990003", "O12345", ("181", "152"), "conflicting_transporter_branches"),
+    )
+    from hashlib import sha256
+
+    annotations = {}
+    for provider_id, _, leaves, _ in cases:
+        payload = json.dumps(
+            {"id": provider_id, "type": "transporter", "familyIds": list(leaves)}
+        )
+        annotations[provider_id] = ProviderAnnotation(
+            provider_id,
+            "transporter",
+            leaves,
+            sha256(payload.encode()).hexdigest(),
+            "9606",
+            payload,
+        )
+    snap = IndexedSnapshot.build(
+        snapshot_id="synthetic-transporter-fallback",
+        mapping_version="2026.3.1",
+        complete=True,
+        catalog=tuple(
+            CatalogTarget(i, (acc,), None, None, "9606", (), ())
+            for i, acc, _, _ in cases
+        ),
+        annotations=annotations,
+        family_nodes=tuple(
+            FamilyNode(node, parents, "")
+            for node, parents in (
+                ("691", ()),
+                ("999", ("691",)),
+                ("863", ("691",)),
+                ("136", ("691",)),
+                ("181", ("863",)),
+                ("152", ("136",)),
+            )
+        ),
+        type_to_class={"transporter": "Transporter"},
+        family_to_class={
+            "999": "Transporter",
+            "181": "Transporter",
+            "152": "Transporter",
+        },
+        type_to_subclass={"transporter": "Transporters"},
+    )
+    profile = load_profile(
+        Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+        require_acceptance=True,
+    )
+    adapter = IupharTargetClassificationAdapter(
+        replace(profile, snapshot=replace(profile.snapshot, snapshot=snap)),
+        table_contract="3.4.0",
+    )
+    schema = ChEMBLTargetGoldSchemaV34.to_schema()
+    records = []
+    for index, (provider, accession, leaves, reason) in enumerate(cases):
+        target_id = "CHEMBL" + provider
+        business = {
+            "target_id": target_id,
+            "component_accessions": json.dumps([accession]),
+            "target_type": "SINGLE PROTEIN",
+            "taxonomy_id": 9606,
+        }
+        result = adapter.classify_record(
+            business,
+            input_row_id=target_id,
+            run_id="fixture-fallback",
+            run_started_at=_STARTED.isoformat(),
+        ).projection
+        assert result["target_working_subclass"] == "Other Transporter"
+        assert result["target_subclass_status"] == "fallback"
+        assert json.loads(result["target_subclass_evidence"])["reason"] == reason
+        assert set(json.loads(result["iuphar_family_ids"] or "[]")) == set(leaves)
+        records.append(
+            {
+                **dict.fromkeys(schema.columns),
+                **business,
+                **result,
+                "entity_id": "chembl:" + target_id,
+                "content_hash": _SOURCE_HASH,
+                "species_group_flag": False,
+                "_dq_warn": False,
+                "_dq_error": False,
+                "_index": index,
+            }
+        )
+    for name, accession in (
+        ("generic exchanger", "P00001"),
+        ("CFTR ATP-binding cassette channel", "P00002"),
+    ):
+        result = adapter.classify_record(
+            {
+                "target_id": "negative",
+                "component_accessions": json.dumps([accession]),
+                "target_type": "SINGLE PROTEIN",
+                "taxonomy_id": 9606,
+                "pref_name": name,
+            },
+            input_row_id=accession,
+            run_id="negative",
+            run_started_at=_STARTED.isoformat(),
+        ).projection
+        assert result["target_working_subclass"] not in {
+            "SLC",
+            "ABC",
+            "Other Transporter",
+        }
+    writer = GoldWriter(base_path=tmp_path / "gold", logger=NoOpLogger())
+    await writer.write_gold(
+        table_name="chembl.target",
+        records=records,
+        schema=schema,
+        primary_keys=["target_id"],
+        mode="overwrite",
+    )
+    _check_subclass_exports(
+        DeltaTable(tmp_path / "gold/chembl/target").to_pyarrow_table(),
+        _subclass_snapshot(records),
+        tmp_path / "exports",
     )

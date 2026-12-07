@@ -17,6 +17,7 @@ from typing import Any
 
 from memory.artifact_readiness import rag_chunks_ready, timeline_events_ready
 from memory.graph import query as graph_query
+from memory.graph.build_expanded import build_expanded_graph
 from memory.graph.importers.expanded_json import (
     default_expanded_graph_path,
     load_entity_relation_index,
@@ -44,6 +45,7 @@ from memory.graph.importers.expanded_json import (
 )
 from memory.rag.filters import WORKFLOW_RAG_MAX_SOURCES
 from memory.rag.retrieval import TASK_PROFILES, load_chunk_manifest, rank_chunks
+from memory.rag.validation import capture_rag_git_identity
 from memory.resources import (
     CATALOG_DIR,
     MEMORY_ROOT,
@@ -51,6 +53,7 @@ from memory.resources import (
     discover_memory_root,
     load_yaml_resource,
 )
+from memory.storage import atomic_write_json
 from memory.timeline._common import read_jsonl
 from memory.tooling.refresh_all import refresh_all
 
@@ -230,124 +233,62 @@ def _refresh_query_artifacts(
     return output_root, report
 
 
-def _refresh_file_relation_index(
-    *,
-    refresh_output_root: Path | None,
-    expanded_graph_path: Path | None,
-    refresh_repo_root: Path | None,
-) -> tuple[Path, Path, dict[str, Any]]:
-    output_root = _resolve_refresh_output_root(refresh_output_root)
-    repo_root = refresh_repo_root or Path(__file__).resolve().parents[2]
-    snapshot_path = expanded_graph_path or default_expanded_graph_path(repo_root)
-    if not snapshot_path.exists():
-        raise _missing_graph_snapshot_error(snapshot_path)
-    _, index_path, report = write_expanded_graph_relation_artifacts(
-        snapshot_path.resolve(),
-        output_root.resolve(),
-    )
-    return index_path, output_root, report
+def _relation_index_is_current(index: dict[str, Any], repo_root: Path) -> bool:
+    head = capture_rag_git_identity(repo_root, include_untracked=False)["git_head_sha"]
+    return bool(head) and index.get("git_head_sha") == head
 
 
-def _refresh_module_relation_index(
-    *,
-    refresh_output_root: Path | None,
-    expanded_graph_path: Path | None,
-    refresh_repo_root: Path | None,
-) -> tuple[Path, Path, dict[str, Any]]:
-    output_root = _resolve_refresh_output_root(refresh_output_root)
-    repo_root = refresh_repo_root or Path(__file__).resolve().parents[2]
-    snapshot_path = expanded_graph_path or default_expanded_graph_path(repo_root)
-    if not snapshot_path.exists():
-        raise _missing_graph_snapshot_error(snapshot_path)
-    _, _, report = write_expanded_graph_relation_artifacts(
-        snapshot_path.resolve(),
-        output_root.resolve(),
-    )
-    return (
-        output_root / "graph" / "indexes" / "module_relations.json",
-        output_root,
-        report,
+def _stale_relation_index_error(index_path: Path) -> FileNotFoundError:
+    return FileNotFoundError(
+        f"Stale or unversioned graph relation index at {index_path}. "
+        "Run with `--auto-refresh` to build an index from the current commit."
     )
 
 
-def _refresh_entity_relation_index(
+def _resolve_relation_index(
     *,
+    index_path: Path,
+    kind: str,
+    auto_refresh: bool,
     refresh_output_root: Path | None,
     expanded_graph_path: Path | None,
     refresh_repo_root: Path | None,
-) -> tuple[Path, Path, dict[str, Any]]:
-    output_root = _resolve_refresh_output_root(refresh_output_root)
-    repo_root = refresh_repo_root or Path(__file__).resolve().parents[2]
+) -> tuple[Path, dict[str, Any], Path | None, dict[str, Any] | None]:
+    default_path, load_index = {
+        "file": (DEFAULT_FILE_RELATION_INDEX, load_file_relation_index),
+        "module": (DEFAULT_MODULE_RELATION_INDEX, load_module_relation_index),
+        "entity": (DEFAULT_ENTITY_RELATION_INDEX, load_entity_relation_index),
+    }[kind]
+    repo_root = (refresh_repo_root or Path(__file__).resolve().parents[2]).resolve()
+    managed = (
+        index_path.resolve() == default_path.resolve() and (repo_root / ".git").exists()
+    )
+    if index_path.is_file():
+        index = load_index(index_path)
+        if not managed or _relation_index_is_current(index, repo_root):
+            return index_path, index, None, None
+        if not auto_refresh:
+            raise _stale_relation_index_error(index_path)
+    elif not auto_refresh:
+        raise _missing_manifest_error(index_path, f"{kind} relation index")
+
+    output_root = _resolve_refresh_output_root(refresh_output_root).resolve()
     snapshot_path = expanded_graph_path or default_expanded_graph_path(repo_root)
-    if not snapshot_path.exists():
+    if managed and expanded_graph_path is None:
+        snapshot_path = output_root / "graph" / "projections" / snapshot_path.name
+        atomic_write_json(snapshot_path, build_expanded_graph(repo_root))
+    if not snapshot_path.is_file():
         raise _missing_graph_snapshot_error(snapshot_path)
     _, _, report = write_expanded_graph_relation_artifacts(
         snapshot_path.resolve(),
-        output_root.resolve(),
-        repo_root=repo_root.resolve(),
-    )
-    return (
-        output_root / "graph" / "indexes" / "entity_relations.json",
         output_root,
-        report,
+        repo_root=repo_root,
     )
-
-
-def _resolve_file_relation_index(
-    *,
-    index_path: Path,
-    auto_refresh: bool,
-    refresh_output_root: Path | None,
-    expanded_graph_path: Path | None,
-    refresh_repo_root: Path | None,
-) -> tuple[Path, Path | None, dict[str, Any] | None]:
-    if index_path.exists():
-        return index_path, None, None
-    if not auto_refresh:
-        raise _missing_manifest_error(index_path, "file relation index")
-    return _refresh_file_relation_index(
-        refresh_output_root=refresh_output_root,
-        expanded_graph_path=expanded_graph_path,
-        refresh_repo_root=refresh_repo_root,
-    )
-
-
-def _resolve_module_relation_index(
-    *,
-    index_path: Path,
-    auto_refresh: bool,
-    refresh_output_root: Path | None,
-    expanded_graph_path: Path | None,
-    refresh_repo_root: Path | None,
-) -> tuple[Path, Path | None, dict[str, Any] | None]:
-    if index_path.exists():
-        return index_path, None, None
-    if not auto_refresh:
-        raise _missing_manifest_error(index_path, "module relation index")
-    return _refresh_module_relation_index(
-        refresh_output_root=refresh_output_root,
-        expanded_graph_path=expanded_graph_path,
-        refresh_repo_root=refresh_repo_root,
-    )
-
-
-def _resolve_entity_relation_index(
-    *,
-    index_path: Path,
-    auto_refresh: bool,
-    refresh_output_root: Path | None,
-    expanded_graph_path: Path | None,
-    refresh_repo_root: Path | None,
-) -> tuple[Path, Path | None, dict[str, Any] | None]:
-    if index_path.exists():
-        return index_path, None, None
-    if not auto_refresh:
-        raise _missing_manifest_error(index_path, "entity relation index")
-    return _refresh_entity_relation_index(
-        refresh_output_root=refresh_output_root,
-        expanded_graph_path=expanded_graph_path,
-        refresh_repo_root=refresh_repo_root,
-    )
+    refreshed_path = output_root / "graph" / "indexes" / default_path.name
+    index = load_index(refreshed_path)
+    if managed and not _relation_index_is_current(index, repo_root):
+        raise _stale_relation_index_error(refreshed_path)
+    return refreshed_path, index, output_root, report
 
 
 def _pick_refreshed_chunks(
@@ -455,15 +396,16 @@ def query_file_refs(
     refresh_repo_root: Path | None = None,
 ) -> dict[str, Any]:
     """Return direct file-reference relations for one source path."""
-    resolved_index_path, output_root, refresh_report = _resolve_file_relation_index(
+    resolved_index_path, index, output_root, refresh_report = _resolve_relation_index(
         index_path=index_path,
+        kind="file",
         auto_refresh=auto_refresh,
         refresh_output_root=refresh_output_root,
         expanded_graph_path=expanded_graph_path,
         refresh_repo_root=refresh_repo_root,
     )
     payload = _query_file_relations(
-        load_file_relation_index(resolved_index_path),
+        index,
         source_path,
         direction=direction,
         limit=limit,
@@ -519,15 +461,16 @@ def query_file_neighborhood(
     refresh_repo_root: Path | None = None,
 ) -> dict[str, Any]:
     """Return a bounded graph neighborhood over file-reference relations."""
-    resolved_index_path, output_root, refresh_report = _resolve_file_relation_index(
+    resolved_index_path, index, output_root, refresh_report = _resolve_relation_index(
         index_path=index_path,
+        kind="file",
         auto_refresh=auto_refresh,
         refresh_output_root=refresh_output_root,
         expanded_graph_path=expanded_graph_path,
         refresh_repo_root=refresh_repo_root,
     )
     payload = _query_file_neighborhood(
-        load_file_relation_index(resolved_index_path),
+        index,
         source_path,
         depth=depth,
         limit=limit,
@@ -550,15 +493,16 @@ def query_module_refs(
     refresh_repo_root: Path | None = None,
 ) -> dict[str, Any]:
     """Return direct module-reference relations for one module."""
-    resolved_index_path, output_root, refresh_report = _resolve_module_relation_index(
+    resolved_index_path, index, output_root, refresh_report = _resolve_relation_index(
         index_path=index_path,
+        kind="module",
         auto_refresh=auto_refresh,
         refresh_output_root=refresh_output_root,
         expanded_graph_path=expanded_graph_path,
         refresh_repo_root=refresh_repo_root,
     )
     payload = _query_module_relations(
-        load_module_relation_index(resolved_index_path),
+        index,
         module_name,
         direction=direction,
         limit=limit,
@@ -614,15 +558,16 @@ def query_module_neighborhood(
     refresh_repo_root: Path | None = None,
 ) -> dict[str, Any]:
     """Return a bounded graph neighborhood over module-reference relations."""
-    resolved_index_path, output_root, refresh_report = _resolve_module_relation_index(
+    resolved_index_path, index, output_root, refresh_report = _resolve_relation_index(
         index_path=index_path,
+        kind="module",
         auto_refresh=auto_refresh,
         refresh_output_root=refresh_output_root,
         expanded_graph_path=expanded_graph_path,
         refresh_repo_root=refresh_repo_root,
     )
     payload = _query_module_neighborhood(
-        load_module_relation_index(resolved_index_path),
+        index,
         module_name,
         depth=depth,
         limit=limit,
@@ -646,15 +591,16 @@ def query_entity_refs(
     refresh_repo_root: Path | None = None,
 ) -> dict[str, Any]:
     """Return direct generic entity relation records for one graph entity."""
-    resolved_index_path, output_root, refresh_report = _resolve_entity_relation_index(
+    resolved_index_path, index, output_root, refresh_report = _resolve_relation_index(
         index_path=index_path,
+        kind="entity",
         auto_refresh=auto_refresh,
         refresh_output_root=refresh_output_root,
         expanded_graph_path=expanded_graph_path,
         refresh_repo_root=refresh_repo_root,
     )
     payload = _query_entity_relations(
-        load_entity_relation_index(resolved_index_path),
+        index,
         entity,
         direction=direction,
         relation=relation,
@@ -711,15 +657,16 @@ def query_entity_neighborhood(
     refresh_repo_root: Path | None = None,
 ) -> dict[str, Any]:
     """Return a bounded graph neighborhood over generic entity relations."""
-    resolved_index_path, output_root, refresh_report = _resolve_entity_relation_index(
+    resolved_index_path, index, output_root, refresh_report = _resolve_relation_index(
         index_path=index_path,
+        kind="entity",
         auto_refresh=auto_refresh,
         refresh_output_root=refresh_output_root,
         expanded_graph_path=expanded_graph_path,
         refresh_repo_root=refresh_repo_root,
     )
     payload = _query_entity_neighborhood(
-        load_entity_relation_index(resolved_index_path),
+        index,
         entity,
         depth=depth,
         limit=limit,
@@ -742,15 +689,16 @@ def _rag_file_relation_context(
 ) -> tuple[str | None, set[str], dict[str, Any] | None]:
     if file_context is None:
         return None, set(), None
-    resolved_index_path, output_root, refresh_report = _resolve_file_relation_index(
+    resolved_index_path, index, output_root, refresh_report = _resolve_relation_index(
         index_path=index_path,
+        kind="file",
         auto_refresh=auto_refresh,
         refresh_output_root=refresh_output_root,
         expanded_graph_path=expanded_graph_path,
         refresh_repo_root=refresh_repo_root,
     )
     neighborhood = _query_file_neighborhood(
-        load_file_relation_index(resolved_index_path),
+        index,
         file_context,
         depth=depth,
         limit=500,
@@ -1075,7 +1023,7 @@ def query_all(
             {
                 "kind": "rag_chunks",
                 "path": str(resolved_chunks_path),
-                "reason": "missing_or_empty_rag_chunk_manifest",
+                "reason": "rag_manifest_unavailable_or_invalid",
             }
         )
 
@@ -1094,7 +1042,7 @@ def query_all(
             {
                 "kind": "timeline_events",
                 "path": str(resolved_events_dir),
-                "reason": "missing_or_empty_timeline_event_projections",
+                "reason": "timeline_projections_unavailable_or_invalid",
             }
         )
 

@@ -100,9 +100,12 @@ def timeline_events_ready(events_dir: Path, *, repo_root: Path | None = None) ->
     entries = manifest.get("files")
     if manifest.get("schema_version") != 2 or not isinstance(entries, list):
         return False
-    if not _timeline_manifest_files_valid(events_dir, event_files, entries):
+    try:
+        return _timeline_manifest_files_valid(
+            events_dir, event_files, entries
+        ) and _timeline_manifest_matches_repository(manifest, resolved_root)
+    except OSError:
         return False
-    return _timeline_manifest_matches_repository(manifest, resolved_root)
 
 
 def _timeline_manifest_files_valid(
@@ -127,10 +130,13 @@ def _timeline_manifest_matches_repository(
     if resolved_root is None:
         return True
     current = capture_rag_git_identity(resolved_root, include_untracked=False)
+    # The source digest includes every timeline input, including untracked runs.
+    # Unrelated checkout edits do not alter those inputs.
     return (
-        manifest.get("git_head_sha") == current["git_head_sha"]
-        and manifest.get("working_tree_state") == "clean"
-        and current["working_tree_state"] == "clean"
+        current["git_head_sha"] is not None
+        and manifest.get("git_head_sha") == current["git_head_sha"]
+        and current["working_tree_state"] in {"clean", "dirty"}
+        and manifest.get("working_tree_state") in ("clean", "dirty")
         and manifest.get("source_surface_sha256")
         == timeline_source_surface_sha256(resolved_root)
     )

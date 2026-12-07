@@ -28,6 +28,10 @@ READ_TOOLS_BY_SERVER = {
     "memory": frozenset({"search_nodes", "open_nodes"}),
     "deja": frozenset({"recall", "recall_context", "blame", "how", "fix"}),
 }
+CONTEXT7_FETCH_ERRORS = {
+    "resolve-library-id": "Error searching libraries: TypeError: fetch failed",
+    "query-docs": "Error fetching library context. Please try again later. TypeError: fetch failed",
+}
 SERVICE_EFFECTS = [
     "network requests",
     "ordinary adapter/backend cache and logs",
@@ -132,7 +136,18 @@ def _catalog(client, timeout: float) -> list[str]:
     raise ProbeError("CATALOG_PAGE_LIMIT")
 
 
-def _semantic_call(client, control: Mapping, timeout: float) -> None:
+def _tool_error_category(server: str, tool: str, result: Mapping) -> str:
+    message = CONTEXT7_FETCH_ERRORS.get(tool) if server == "context7" else None
+    if (
+        message
+        and result.get("isError") is True
+        and result.get("content") == [{"type": "text", "text": message}]
+    ):
+        return "CONTEXT7_UPSTREAM_FETCH_FAILED"
+    return "TOOL_REPORTED_ERROR"
+
+
+def _semantic_call(client, control: Mapping, timeout: float, *, server: str) -> None:
     result = client.request(
         "tools/call",
         {
@@ -142,7 +157,7 @@ def _semantic_call(client, control: Mapping, timeout: float) -> None:
         timeout,
     )
     if result.get("isError"):
-        raise ProbeError("TOOL_REPORTED_ERROR")
+        raise ProbeError(_tool_error_category(server, control["tool"], result))
     if control.get("expected_policy_reason"):
         raise ProbeError("EXPECTED_POLICY_DENIAL_NOT_OBSERVED")
     rendered = _render_tool_result(result)
@@ -230,7 +245,11 @@ def _run_session(
         )
         if control["tool"] not in effective_names:
             raise ProbeError("CONTROL_TOOL_MISSING")
-        _phase(row, "tool", lambda: _semantic_call(client, control, tool_limit))
+        _phase(
+            row,
+            "tool",
+            lambda: _semantic_call(client, control, tool_limit, server=row["server"]),
+        )
         row["control_status"] = "PASS"
     row["detail"] = (
         "tool control passed; independent backend/access identity NOT_TESTED"
