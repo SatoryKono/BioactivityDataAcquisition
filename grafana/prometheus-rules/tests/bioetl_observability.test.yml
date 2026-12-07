@@ -539,6 +539,20 @@ tests:
               description: "At least one pipeline run was observed for pipeline=chembl run_type=incremental over the last 30m with records telemetry present, but bioetl_records_processed_total did not increase. Group-level signal: mixed groups read as healthy and empty-by-design runs are included; exact per-run totals come only from RunLedger."
               runbook: docs/05-operations/runbooks/pipeline-failure-critical.md
 
+  - name: pipeline-runs-incomplete-record-series-with-observed-zero
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "0+1x50"
+      - series: 'bioetl_records_processed_total{pipeline="chembl",run_type="incremental",stage="gold",instance="healthy"}'
+        values: "0x50"
+      - series: 'bioetl_records_processed_total{pipeline="chembl",run_type="incremental",stage="bronze",instance="partial"}'
+        values: "_x9 100 _x40"
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: BioETLNoRecordsProcessed
+        exp_alerts: []
+
   - name: dq-quarantine-rate-warning
     interval: 1m
     input_series:
