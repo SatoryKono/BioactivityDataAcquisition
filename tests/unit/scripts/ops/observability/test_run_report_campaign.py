@@ -48,14 +48,16 @@ def _write_json(path: Path, value: dict) -> None:
     path.write_text(json.dumps(value), encoding="utf-8")
 
 
-def _stage(root: Path, *, relative_data_root: str = "batch") -> None:
+def _stage(
+    root: Path, *, relative_data_root: str = "batch", status: str = "success"
+) -> None:
     payload = {
         "schema_version": "pipeline_run_report_v2",
         "identity": {
             "pipeline_name": PIPELINE.owner,
             "run_id": PIPELINE.run_id,
             "workflow_run_id": WORKFLOW.run_id,
-            "status": "success",
+            "status": status,
         },
     }
     snapshot = build_snapshot(payload)
@@ -73,14 +75,14 @@ def _stage(root: Path, *, relative_data_root: str = "batch") -> None:
             "identity": {
                 "workflow_name": WORKFLOW.owner,
                 "workflow_run_id": WORKFLOW.run_id,
-                "status": "success",
+                "status": status,
             },
             "execution": [
                 {
                     "kind": "pipeline",
                     "pipeline_name": PIPELINE.owner,
                     "pipeline_run_id": PIPELINE.run_id,
-                    "status": "success",
+                    "status": status,
                 }
             ],
         },
@@ -115,13 +117,15 @@ def attempt(tmp_path, monkeypatch):
 @pytest.mark.parametrize(
     "mode_args", [(), ("--mode", "publish")], ids=["default", "explicit-publish"]
 )
+@pytest.mark.parametrize("etl_exit", [0, 82])
 @pytest.mark.parametrize(
-    "failure_phase", ["preflight_timeout", "grafana_timeout", "grafana_missing"]
+    "failure_phase", ["none", "preflight_timeout", "grafana_timeout", "grafana_missing"]
 )
 def test_campaign_retries_publication_for_original_run(
-    monkeypatch, attempt, mode_args, failure_phase
+    monkeypatch, attempt, mode_args, failure_phase, etl_exit
 ):
     output, data, target = attempt
+    status = "failed" if etl_exit else "success"
     retrying = False
     launch_count = 0
 
@@ -137,8 +141,8 @@ def test_campaign_retries_publication_for_original_run(
         assert env["BIOETL_DASHBOARD_DATA_ROOT"] == str(data.parent)
         assert env["BIOETL_RUNTIME_SOURCE_ID"] == SOURCE_ID
         assert not (target / PIPELINE.commit_file).exists()
-        _stage(Path(env["BIOETL_REPORT_ROOT"]))
-        return CompletedProcess(cmd, 0)
+        _stage(Path(env["BIOETL_REPORT_ROOT"]), status=status)
+        return CompletedProcess(cmd, etl_exit)
 
     def preflight(self, report_root):
         assert report_root == target
@@ -170,7 +174,12 @@ def test_campaign_retries_publication_for_original_run(
         assert "lookup_run_id=pipeline-id" in body["queries"][0]["url"]
         if failure_phase == "grafana_timeout" and not retrying:
             raise TimeoutError("Grafana exact-ID query timed out")
-        states = ["AVAILABLE" if retrying else "MISSING", "AVAILABLE"]
+        states = [
+            "MISSING"
+            if failure_phase == "grafana_missing" and not retrying
+            else "AVAILABLE",
+            "AVAILABLE",
+        ]
         return {
             "results": {
                 "A": {
@@ -195,34 +204,34 @@ def test_campaign_retries_publication_for_original_run(
     monkeypatch.setattr(DashboardAccess, "preflight", preflight)
     monkeypatch.setattr(DashboardAccess, "request", request)
     monkeypatch.setattr("builtins.input", lambda *_: pytest.fail("publish prompted"))
-    assert (
-        ops_main(
-            [
-                "run-report-campaign",
-                "run",
-                "workflow",
-                WORKFLOW.owner,
-                *mode_args,
-                "--data-root",
-                str(data),
-                "--output",
-                str(output),
-                "--",
-                "--limit",
-                "1000",
-            ]
-        )
-        == 1
-    )
+    assert ops_main(
+        [
+            "run-report-campaign",
+            "run",
+            "workflow",
+            WORKFLOW.owner,
+            *mode_args,
+            "--data-root",
+            str(data),
+            "--output",
+            str(output),
+            "--",
+            "--limit",
+            "1000",
+        ]
+    ) == (etl_exit or int(failure_phase != "none"))
     receipt = read_json(output / campaign.RECEIPT)
     assert receipt["mode"] == "publish"
-    assert receipt["execution_status"] == "success"
+    assert receipt["execution_status"] == status
+    assert receipt["exit_code"] == etl_exit
     staged_report = (output / "run-reports" / PIPELINE.commit_file).read_bytes()
     if failure_phase == "preflight_timeout":
         assert receipt["publication_status"] == "failed"
         assert "post-execution preflight timed out" in receipt["publication_error"]
         assert not (target / PIPELINE.commit_file).exists()
         assert not (target / WORKFLOW.commit_file).exists()
+    elif failure_phase == "none":
+        assert receipt["publication_status"] == "verified"
     else:
         assert receipt["publication_status"] == "published_unverified"
         assert receipt["missing_reports"] == [PIPELINE.label]
@@ -239,6 +248,7 @@ def test_campaign_retries_publication_for_original_run(
         target / PIPELINE.commit_file
     ]
     verified = read_json(output / campaign.RECEIPT)
+    assert (verified["execution_status"], verified["exit_code"]) == (status, etl_exit)
     assert verified["publication_status"] == "verified"
     assert verified["missing_reports"] == []
     assert set(verified["expected_reports"]) == {PIPELINE.label, WORKFLOW.label}
@@ -455,6 +465,101 @@ def test_publish_rejects_foreign_locator_and_conflicting_run(tmp_path):
         )
     assert read_json(target / PIPELINE.commit_file) == {"existing": True}
     assert not (target / WORKFLOW.commit_file).exists()
+
+
+def test_linked_checkout_retry_is_bounded_to_its_primary_workspace(
+    tmp_path, monkeypatch
+):
+    primary = tmp_path / "primary"
+    metadata = primary / ".git"
+    metadata.mkdir(parents=True)
+    linked = tmp_path / "linked"
+    linked.mkdir()
+    (linked / ".git").write_text("gitdir: " + str(metadata / "worktrees" / "linked"))
+    monkeypatch.setattr(campaign, "REPO_ROOT", linked)
+
+    def locate_git(cmd, *, cwd, **kwargs):
+        assert cwd == linked
+        assert cmd == ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"]
+        return CompletedProcess(cmd, 0, stdout=str(metadata))
+
+    monkeypatch.setattr(campaign.subprocess, "run", locate_git)
+    assert campaign._retry_workspace(linked / "attempt") == linked
+    output = primary / "reports" / "attempt"
+    assert campaign._inside(output, campaign._retry_workspace(output)) == output
+    foreign = tmp_path / "foreign" / "attempt"
+    with pytest.raises(ValueError, match="inside"):
+        campaign._inside(foreign, campaign._retry_workspace(foreign))
+
+
+@pytest.mark.parametrize(
+    ("child_status", "outcome"), [("dry_run", "success"), ("shutdown", "failed")]
+)
+def test_child_report_retains_its_original_status(tmp_path, child_status, outcome):
+    _stage(tmp_path, status=child_status)
+    workflow = read_json(tmp_path / WORKFLOW.commit_file)
+    workflow["identity"]["status"] = outcome
+    workflow["execution"][0]["status"] = outcome
+    _write_json(tmp_path / WORKFLOW.commit_file, workflow)
+    reports = collect_reports(
+        tmp_path, kind="workflow", owner=WORKFLOW.owner, execution_status=outcome
+    )
+    assert reports[PIPELINE]["identity"]["status"] == child_status
+
+
+def test_failed_step_before_child_allocation_can_publish_workflow_report(tmp_path):
+    _write_json(
+        tmp_path / WORKFLOW.commit_file,
+        {
+            "schema_version": "workflow_run_report_v1",
+            "identity": {
+                "workflow_name": WORKFLOW.owner,
+                "workflow_run_id": WORKFLOW.run_id,
+                "status": "failed",
+            },
+            "execution": [
+                {
+                    "kind": "pipeline",
+                    "pipeline_name": PIPELINE.owner,
+                    "status": "failed",
+                    "pipeline_run_id": None,
+                }
+            ],
+        },
+    )
+    assert set(
+        collect_reports(
+            tmp_path, kind="workflow", owner=WORKFLOW.owner, execution_status="failed"
+        )
+    ) == {WORKFLOW}
+
+
+def test_failed_receipt_cannot_publish_a_successful_report(tmp_path):
+    _stage(tmp_path)
+    with pytest.raises(ValueError, match="differs from execution outcome"):
+        collect_reports(
+            tmp_path, kind="workflow", owner=WORKFLOW.owner, execution_status="failed"
+        )
+
+
+def test_failed_workflow_rejects_unrelated_staged_reports(tmp_path):
+    _stage(tmp_path, status="failed")
+    extra = RunReport("pipeline", "other", "extra")
+    _write_json(
+        tmp_path / extra.commit_file,
+        {
+            "schema_version": "pipeline_run_report_v1",
+            "identity": {
+                "pipeline_name": "other",
+                "run_id": "extra",
+                "status": "failed",
+            },
+        },
+    )
+    with pytest.raises(ValueError, match="Unrelated reports"):
+        collect_reports(
+            tmp_path, kind="workflow", owner=WORKFLOW.owner, execution_status="failed"
+        )
 
 
 def test_missing_child_prevents_publication(tmp_path):
