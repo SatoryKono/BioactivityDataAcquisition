@@ -22,8 +22,8 @@
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "a5ca8f6ed19986aa9f2e17c001d9d1137b80352b158312c962ea3975832fa5e8",
     "bioetl-dq-v2": "d015c837ce04abc1bf3e313f44d9c2ced5c11b11c1b92c51726233b46e15882d",
-    "bioetl-incident-v1": "008eaf7e43858b48ba5ce5c05a644e419c16137ac6e0dd892b54df209fe6726e",
-    "bioetl-overview-v2": "2363cf2ae11e5d351a866ae901c8488445130245a33bdc82486d3b1e4f1fd2f8",
+    "bioetl-incident-v1": "130c4ec2637bcd8cd0a55ba587ea51c632b21f537bfb182ec44cb01344f8b902",
+    "bioetl-overview-v2": "dfe1b75cf02d5874a4930a4119c71c6deefd91da0eac7324db9a49fc3ac078b9",
     "bioetl-run-explorer-v1": "4f52254d5ffbabb1a155f174b3c56120ab1a61873d216505570364d02c1f4bf1"
   },
   "panels": [
@@ -947,7 +947,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0)"
+          "(sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0)"
         ],
         "target_count": 1
       }
@@ -985,7 +985,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "sum(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0))) or ((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) * 0)"
+          "(((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) and (count((increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))) > bool 0)) * 0) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))) and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))))) > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) unless bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) unless bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})))"
         ],
         "target_count": 1
       }
@@ -2023,7 +2023,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"})"
+          "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_replace(max(bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\")"
         ],
         "target_count": 1
       }
@@ -2159,23 +2159,6 @@
       "basis": "preserved-from-json",
       "component": "JSON fallback",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
-      "panel_id": 1000,
-      "panel_title": "Navigate Dashboards",
-      "route": "dependency-health",
-      "source": {
-        "datasource_type": null,
-        "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
-    },
-    {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
-      "dashboard_uid": "bioetl-overview-v2",
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
@@ -2207,6 +2190,23 @@
           "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))"
         ],
         "target_count": 2
+      }
+    },
+    {
+      "basis": "preserved-from-json",
+      "component": "JSON fallback",
+      "dashboard_uid": "bioetl-overview-v2",
+      "disposition": "fallback-only",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2",
+      "panel_id": 1000,
+      "panel_title": "Navigate Dashboards",
+      "route": "dependency-health",
+      "source": {
+        "datasource_type": null,
+        "datasource_uid": null,
+        "expressions": [],
+        "target_count": 0
       }
     },
     {

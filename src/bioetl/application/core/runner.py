@@ -10,7 +10,11 @@ from typing import TYPE_CHECKING, cast
 from bioetl.application.core._runner_dependency_support import (
     PipelineRunnerDependencies,
 )
-from bioetl.application.core._runner_finalize import _RUN_FAILURE_EXCEPTIONS
+from bioetl.application.core._runner_finalize import (
+    _RUN_FAILURE_EXCEPTIONS,
+    finalize_debug_export_safely,
+    record_terminal_exposure_safely,
+)
 from bioetl.application.core._runner_support import PipelineRunnerSupportMixin
 from bioetl.application.core.lifecycle.shutdown import (
     PipelineShutdownError,
@@ -197,7 +201,7 @@ class PipelineRunner(PipelineRunnerSupportMixin):
 
     async def _run_with_cleanup(self) -> None:
         record_run_started(self)
-        debug_export_status = "success"
+        debug_export_status = "failed"
         try:
             await self._run_pipeline_lifecycle()
         except (PipelineShutdownError, CancelledError) as exc:
@@ -217,18 +221,12 @@ class PipelineRunner(PipelineRunnerSupportMixin):
             raise
         else:
             self._record_successful_completion()
+            debug_export_status = "success"
         finally:
-            # Guard each finalizer independently so cleanup still runs when
-            # debug-export finalization fails (and vice versa).
-            try:
-                await self._finalize_debug_export(debug_export_status)
-            except _RUN_FAILURE_EXCEPTIONS as error:
-                self._logger.warning(
-                    "debug_export_finalize_outer_failed",
-                    error=str(error),
-                    error_type=type(error).__name__,
-                    run_id=str(self._context.run_id),
-                )
+            record_terminal_exposure_safely(
+                self, qualified=debug_export_status == "success"
+            )
+            await finalize_debug_export_safely(self, debug_export_status)
             try:
                 await self._cleanup_after_run()
             except _RUN_FAILURE_EXCEPTIONS as error:

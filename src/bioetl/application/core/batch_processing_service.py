@@ -75,6 +75,10 @@ class BatchProcessingService:
         self._batch_id_factory = batch_id_factory
         self._support = support_service
 
+    def record_terminal_exposure(self, completed_timestamp: float) -> None:
+        """Record this processing service's completed-run metrics."""
+        self._batch_metrics.record_terminal_exposure(completed_timestamp)
+
     async def extract_records(
         self,
         *,

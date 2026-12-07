@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Protocol, cast
 
+from bioetl.application.runtime_clock import current_utc_time
 from bioetl.application.services.export_lineage.debug_export_service import (
     DebugExportResult,
 )
@@ -67,6 +68,36 @@ class _RunnerFinalizeHost(Protocol):
 
     @property
     def _config(self) -> PipelineConfig: ...
+
+    async def _finalize_debug_export(self, terminal_status: str) -> None: ...
+
+
+def record_terminal_exposure_safely(
+    runner: _RunnerFinalizeHost, *, qualified: bool
+) -> None:
+    """Publish the measured pair; reserve timestamp zero for incomplete runs."""
+    try:
+        timestamp = current_utc_time().timestamp() if qualified else 0.0
+        runner._executor.record_terminal_exposure(timestamp)
+    except _RUN_FAILURE_EXCEPTIONS as error:
+        runner._logger.warning(
+            "terminal_exposure_unavailable", error_type=type(error).__name__
+        )
+
+
+async def finalize_debug_export_safely(
+    runner: _RunnerFinalizeHost, terminal_status: str
+) -> None:
+    """Protect subsequent cleanup if debug-export finalization fails."""
+    try:
+        await runner._finalize_debug_export(terminal_status)
+    except _RUN_FAILURE_EXCEPTIONS as error:
+        runner._logger.warning(
+            "debug_export_finalize_outer_failed",
+            error=str(error),
+            error_type=type(error).__name__,
+            run_id=str(runner._context.run_id),
+        )
 
 
 def finalize_contract_evidence(runner: _RunnerFinalizeHost) -> None:

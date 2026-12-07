@@ -720,8 +720,13 @@ def _ingestion_age_card() -> dict:
 def place_overview_evidence(panels: dict) -> None:
     """Keep the shared scope pass on the approved saved/current evidence layout."""
     # Give the age indicator its own band and keep the two identity tables above y=18.
+    # Accepted Run Overview layout (GF-03/#13832): the saved-verdict and fleet
+    # cards stand before the full-width navigation bus. The nav renderer pins
+    # panel 1000 at y=0, so the bus is moved below the cards explicitly here.
     if 9604 in panels:
-        panels[9604]["gridPos"].update(x=0, y=3, w=11, h=3)
+        panels[9604]["gridPos"].update(x=0, y=0, w=11, h=3)
+    if 1000 in panels:
+        panels[1000]["gridPos"].update(x=0, y=3, w=24, h=3)
     panels[9603]["gridPos"].update(x=0, y=6, w=10, h=4)
     panels[9300]["gridPos"].update(x=0, y=12, w=10, h=6)
     panels[99]["gridPos"].update(x=10, y=6, w=14, h=5)

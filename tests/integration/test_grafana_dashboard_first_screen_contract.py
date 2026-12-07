@@ -533,8 +533,12 @@ def test_navigation_bus_panels_document_handoff_policy() -> None:
         assert panel is not None, (
             f"{dashboard_path.name} must expose top navigation guidance panel"
         )
-        assert panel.get("gridPos", {}).get("y", 999) == 0, (
-            f"{dashboard_path.name}:navigation panel must remain at y=0"
+        # GF-03/#13832: the accepted Run Overview layout places the saved-verdict
+        # and fleet cards before the full-width navigation bus; other boards keep
+        # the bus at the top.
+        expected_y = 3 if dashboard_path.name == "bioetl-overview-v2.json" else 0
+        assert panel.get("gridPos", {}).get("y", 999) == expected_y, (
+            f"{dashboard_path.name}:navigation panel must remain at y={expected_y}"
         )
         description = str(panel.get("description", "")).lower()
         assert description, (

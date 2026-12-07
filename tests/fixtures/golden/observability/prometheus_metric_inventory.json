@@ -106,6 +106,9 @@
         "bioetl_workflow_row_reconciliation_excluded_rows_total"
       ],
       "gauges": [
+        "bioetl_terminal_run_error_events",
+        "bioetl_terminal_run_bronze_records",
+        "bioetl_terminal_run_exposure_timestamp_seconds",
         "bioetl_memory_pressure_state",
         "bioetl_control_plane_lifecycle_delete_candidates",
         "bioetl_control_plane_manifest_present",

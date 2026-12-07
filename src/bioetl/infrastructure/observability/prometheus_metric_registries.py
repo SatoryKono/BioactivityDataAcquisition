@@ -8,6 +8,11 @@ from dataclasses import dataclass
 from prometheus_client.metrics import Counter, Gauge, Histogram
 
 from . import metrics_definitions as _metrics
+from ._metrics_defs_core import (
+    TERMINAL_RUN_BRONZE_RECORDS,
+    TERMINAL_RUN_ERROR_EVENTS,
+    TERMINAL_RUN_EXPOSURE_TIMESTAMP_SECONDS,
+)
 from ._metrics_defs_pipeline_workflow import (
     WORKFLOW_EXPECTED,
     WORKFLOW_PIPELINE_EXPECTED,
@@ -105,6 +110,9 @@ PIPELINE_RUNTIME_REGISTRY = MetricRegistryFamily(
         ),
     },
     gauges={
+        "bioetl_terminal_run_error_events": TERMINAL_RUN_ERROR_EVENTS,
+        "bioetl_terminal_run_bronze_records": TERMINAL_RUN_BRONZE_RECORDS,
+        "bioetl_terminal_run_exposure_timestamp_seconds": TERMINAL_RUN_EXPOSURE_TIMESTAMP_SECONDS,
         "bioetl_memory_pressure_state": _metrics.MEMORY_PRESSURE_STATE,
         "bioetl_control_plane_lifecycle_delete_candidates": _metrics.CONTROL_PLANE_LIFECYCLE_DELETE_CANDIDATES,
         "bioetl_control_plane_manifest_present": _metrics.CONTROL_PLANE_MANIFEST_PRESENT,

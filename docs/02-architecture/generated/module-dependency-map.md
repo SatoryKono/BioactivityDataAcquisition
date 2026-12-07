@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2771`
-- Internal import edges (raw): `9478`
+- Internal import edges (raw): `9480`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -21,7 +21,7 @@ flowchart LR
     infrastructure[infrastructure]
     composition[composition]
     interfaces[interfaces]
-    application -->|1722 OK| application
+    application -->|1723 OK| application
     application -->|1194 OK| domain
     composition -->|271 OK| application
     composition -->|702 OK| composition
@@ -29,7 +29,7 @@ flowchart LR
     composition -->|383 OK| infrastructure
     domain -->|1367 OK| domain
     infrastructure -->|890 OK| domain
-    infrastructure -->|1842 OK| infrastructure
+    infrastructure -->|1843 OK| infrastructure
     interfaces -->|87 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|104 OK| domain
@@ -40,7 +40,7 @@ flowchart LR
 
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
-| `application`    | `application`    |    1722 | allowed |
+| `application`    | `application`    |    1723 | allowed |
 | `application`    | `domain`         |    1194 | allowed |
 | `composition`    | `application`    |     271 | allowed |
 | `composition`    | `composition`    |     702 | allowed |
@@ -48,7 +48,7 @@ flowchart LR
 | `composition`    | `infrastructure` |     383 | allowed |
 | `domain`         | `domain`         |    1367 | allowed |
 | `infrastructure` | `domain`         |     890 | allowed |
-| `infrastructure` | `infrastructure` |    1842 | allowed |
+| `infrastructure` | `infrastructure` |    1843 | allowed |
 | `interfaces`     | `application`    |      87 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     104 | allowed |
