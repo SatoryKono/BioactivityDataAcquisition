@@ -17,6 +17,7 @@ from bioetl.infrastructure.control_plane.evidence_location_path_safety import (
     IUPHAR_PROFILE_REFERENCE,
     IUPHAR_SNAPSHOT_NAME,
     assert_path_within_trusted_base,
+    matches_iuphar_reference,
     safe_iuphar_release_relative,
 )
 from bioetl.infrastructure.control_plane.evidence_location_path_safety import (
@@ -30,7 +31,6 @@ from bioetl.infrastructure.control_plane.file_effective_config_artifact_store im
 )
 from bioetl.infrastructure.storage.atomic import atomic_write_bytes
 
-_LEGACY_WINDOWS_FILE = re.compile(r"file:///[A-Za-z]:/(?P<path>[^?#\\\x00-\x20]+)")
 _IUPHAR_ADDITIONAL_PINS = (
     "acceptance",
     "reference_bundle",
@@ -53,27 +53,6 @@ def iuphar_profile_pin(manifest: RunManifest) -> tuple[PurePosixPath, str] | Non
     if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
         return None
     return PurePosixPath(path), digest
-
-
-def _matches_reference(uri: str | None, reference: PurePosixPath, path: Path) -> bool:
-    if uri is None:
-        return False
-    if uri in {reference.as_posix(), path.as_uri()}:
-        return True
-    legacy = _LEGACY_WINDOWS_FILE.fullmatch(uri)
-    if legacy is None:
-        return False
-    try:
-        relative = safe_iuphar_release_relative(legacy["path"], encoded=True)
-    except UnicodeDecodeError:
-        return False
-    if relative is None:
-        return False
-    parts = relative.parts
-    return len(parts) > len(reference.parts) and (
-        tuple(part.casefold() for part in parts[-len(reference.parts) :])
-        == tuple(part.casefold() for part in reference.parts)
-    )
 
 
 def _checked_document(
@@ -151,7 +130,7 @@ def _verify_iuphar_dependency(
         )
     except EvidenceLocationInvalidError:
         return None
-    if not _matches_reference(
+    if not matches_iuphar_reference(
         ref.immutable_uri, reference.parent / relative, pinned_path
     ):
         return None
@@ -198,8 +177,10 @@ def verify_iuphar_source(
     except EvidenceLocationInvalidError:
         return None
     if not (
-        _matches_reference(profile_ref.immutable_uri, profile_reference, profile_path)
-        and _matches_reference(
+        matches_iuphar_reference(
+            profile_ref.immutable_uri, profile_reference, profile_path
+        )
+        and matches_iuphar_reference(
             snapshot_ref.immutable_uri, snapshot_reference, snapshot_path
         )
     ):

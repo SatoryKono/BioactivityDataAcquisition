@@ -5,10 +5,11 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import replace
-from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+
+from tests.helpers.clock import FIXED_TEST_TIME
 
 from bioetl.domain.control_plane import (
     ControlPlaneArtifactLifecyclePolicy,
@@ -137,9 +138,7 @@ def test_mixed_run_archive_preserves_all_pinned_inputs(mixed_run, tmp_path, uri_
 
     retain_iuphar_inputs(control, manifest, configs_root=configs)
     store = FileControlPlaneArtifactLifecycleStore(control)
-    policy = ControlPlaneArtifactLifecyclePolicy(
-        retention_days=90, now=datetime.now(UTC)
-    )
+    policy = ControlPlaneArtifactLifecyclePolicy(retention_days=90, now=FIXED_TEST_TIME)
     plan = store.plan_for_manifest(policy, manifest=manifest)
     assert not plan.resolution_issues
     expected = {
@@ -190,7 +189,7 @@ def test_invalid_reference_prevents_archive(mixed_run, tmp_path, damage):
     with pytest.raises(ValueError, match="iuphar_archive_reference_unverified"):
         retain_iuphar_inputs(control, manifest, configs_root=configs)
     plan = FileControlPlaneArtifactLifecycleStore(control).plan_for_manifest(
-        ControlPlaneArtifactLifecyclePolicy(90, datetime.now(UTC)), manifest=manifest
+        ControlPlaneArtifactLifecyclePolicy(90, FIXED_TEST_TIME), manifest=manifest
     )
     assert any(
         issue.code.value == "reference_snapshot_unverified"
@@ -199,6 +198,54 @@ def test_invalid_reference_prevents_archive(mixed_run, tmp_path, damage):
     archive = FileArchiveStore(control.parent.parent, tmp_path / "archive")
     with pytest.raises(ValueError, match="archive_source_evidence_incomplete"):
         archive.create(manifest=manifest, plan=plan)
+
+
+def test_first_capture_rejects_foreign_posix_source(mixed_run):
+    control, manifest, configs = mixed_run
+    bronze, source = manifest.source_refs
+    source = replace(
+        source,
+        input_snapshots=tuple(
+            replace(
+                ref, immutable_uri="file:///unrelated/location/" + ref.immutable_uri
+            )
+            for ref in source.input_snapshots
+        ),
+    )
+    with pytest.raises(ValueError, match="iuphar_archive_reference_unverified"):
+        retain_iuphar_inputs(
+            control,
+            replace(manifest, source_refs=(bronze, source)),
+            configs_root=configs,
+        )
+
+
+def test_native_file_uris_verify_after_source_is_removed(mixed_run, tmp_path):
+    control, manifest, configs = mixed_run
+    bronze, source = manifest.source_refs
+    refs = tuple(
+        replace(ref, immutable_uri=(configs.parent / ref.immutable_uri).as_uri())
+        for ref in source.input_snapshots
+    )
+    version = replace(
+        manifest, source_refs=(bronze, replace(source, input_snapshots=refs))
+    )
+    retain_iuphar_inputs(control, version, configs_root=configs)
+    configs.rename(tmp_path / "moved-configs")
+    retain_iuphar_inputs(control, version, configs_root=configs)
+    policy = ControlPlaneArtifactLifecyclePolicy(90, FIXED_TEST_TIME)
+    planner = FileControlPlaneArtifactLifecycleStore(control)
+    assert not planner.plan_for_manifest(policy, manifest=version).resolution_issues
+    changed = replace(
+        refs[0],
+        immutable_uri="file:///other-host-copy/"
+        + source.input_snapshots[0].immutable_uri,
+    )
+    foreign = replace(
+        version,
+        source_refs=(bronze, replace(source, input_snapshots=(changed, *refs[1:]))),
+    )
+    assert planner.plan_for_manifest(policy, manifest=foreign).resolution_issues
 
 
 def test_same_profile_with_different_recorded_pins(mixed_run):
@@ -237,7 +284,7 @@ def test_same_profile_with_different_recorded_pins(mixed_run):
             ),
         ),
     )
-    policy = ControlPlaneArtifactLifecyclePolicy(90, datetime.now(UTC))
+    policy = ControlPlaneArtifactLifecyclePolicy(90, FIXED_TEST_TIME)
     for version in (historic, modern, historic):
         retain_iuphar_inputs(control, version, configs_root=configs)
         plan = FileControlPlaneArtifactLifecycleStore(control).plan_for_manifest(
@@ -256,7 +303,7 @@ def test_existing_capture_is_idempotent_and_corruption_is_rejected(mixed_run, tm
     retain_iuphar_inputs(control, manifest, configs_root=configs)
     retain_iuphar_inputs(control, manifest, configs_root=configs)
     store = FileControlPlaneArtifactLifecycleStore(control)
-    policy = ControlPlaneArtifactLifecyclePolicy(90, datetime.now(UTC))
+    policy = ControlPlaneArtifactLifecyclePolicy(90, FIXED_TEST_TIME)
     plan = store.plan_for_manifest(policy, manifest=manifest)
     pinned = next(control.rglob("families.json"))
     pinned.write_bytes(b"bad data")

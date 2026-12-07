@@ -16,7 +16,6 @@ from bioetl.application.services.execution.pipeline_runner_models import (
 from bioetl.application.services.run_reports.paths import resolve_report_root
 from bioetl.domain.control_plane import ControlPlaneArtifactLifecyclePolicy, RunManifest
 from bioetl.domain.types import RunID
-from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.control_plane.iuphar_archive_inputs import (
     retain_iuphar_inputs,
 )
@@ -114,9 +113,7 @@ def _create_or_verify_pack(
     control_root: Path,
 ) -> tuple[bool | None, str]:
     try:
-        retain_iuphar_inputs(
-            control_root, manifest, configs_root=resolve_configs_root()
-        )
+        retain_iuphar_inputs(control_root, manifest)
     except (OSError, ValueError):
         return False, "archive_reference_capture_failed"
     archive_root.mkdir(parents=True, exist_ok=True)
