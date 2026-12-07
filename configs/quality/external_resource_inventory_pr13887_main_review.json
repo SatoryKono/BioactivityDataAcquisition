@@ -1,0 +1,104 @@
+{
+  "catalog_ref": "726b7b0d99e16cdf1d6550b8f8a4b6b7e134ce98",
+  "new_resources": [
+    {
+      "call_path": [
+        "_verified_files",
+        "_verified_dependencies",
+        "_dependency_edges or _remember_verified_file"
+      ],
+      "cleanup_selectors": [],
+      "closer": "Path.read_bytes owns its temporary handle; the binary checksum stream is owned and closed by its with block.",
+      "creator": [
+        "parent.read_bytes",
+        "path.open"
+      ],
+      "identity": "control.iuphar_archive_inputs.dependency-file",
+      "lifetime": "owner/operation",
+      "owner": "The IUPHAR archive dependency verifier for a single confined, checksum-pinned release.",
+      "production_entrypoint": "retain_iuphar_inputs -> _capture_release -> _verified_files -> _verified_dependencies",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "scenarios": {
+        "cancellation": {
+          "applicability": "Synchronous read without a dedicated cancellation owner.",
+          "expected": "No independent asynchronous file operation outlives the verifier.",
+          "observation": "Observe cleanup while unwinding an interrupted dependency read.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "Read, parse or checksum failure.",
+          "expected": "Verification stops and the current file handle closes.",
+          "observation": "Observe closure when a dependency is unreadable or has different content.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "Each approved dependency read or digest.",
+          "expected": "The handle closes before dependent verification progresses.",
+          "observation": "Observe each confined path read and closure before admitting the release.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "Each repeated verification of the same release.",
+          "expected": "A new path read uses a new operation-owned handle.",
+          "observation": "Re-run retention and check that earlier reads left no handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "No separate timer is acquired for these local reads.",
+          "expected": "There is no timer or file handle transferred across a caller boundary.",
+          "observation": "Inspect dependency ownership under the caller timeout.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "shutdown_contract": "Each dependency manifest is read once within its verification step. The digest handle closes before the next dependency, on success or on any read or checksum error.",
+      "site_selectors": [
+        {
+          "call": "parent.read_bytes",
+          "expression": "parent.read_bytes()",
+          "file": "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py",
+          "scope": "_dependency_edges"
+        },
+        {
+          "call": "path.open",
+          "expression": "path.open('rb')",
+          "file": "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py",
+          "scope": "_remember_verified_file"
+        }
+      ],
+      "type": "file"
+    }
+  ],
+  "schema_version": 1,
+  "source_ref": "daae4161169dacf083716618ab0bca4bdbf2fc00",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "Selects compatible versions and projects the already prepared row values into verified Composite layouts.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Routes the prepared EC policy through the existing post-join stage.",
+    "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Binds the existing transformer to the prepared entity and contract version in memory.",
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "Continues to create storage through the existing factory with prepared schema selection.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Checks physical version and mode selection across the configured classifier boundary.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Constructs target classification using preexisting source provider wiring and explicit versions.",
+    "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Selects version-qualified normalization for already assembled batch components.",
+    "src/bioetl/domain/composite/config_models.py": "Adds a validated optional policy field to the immutable configuration object.",
+    "src/bioetl/domain/composite/enriched_target_features.py": "Adds a family-path field to the versioned tuple of business fields.",
+    "src/bioetl/domain/config/target_classification.py": "Declares prepared version constants and their compatibility rules.",
+    "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py": "Declares version-qualified Gold lookup schema fields and semantic hash inputs.",
+    "src/bioetl/domain/contracts/gold/chembl_target_classification.py": "Extends the existing in-memory Pandera contract registry exports.",
+    "src/bioetl/domain/contracts/gold/composite_target_v140.py": "Adds nullable official and working classification fields to the Pandera Composite contract.",
+    "src/bioetl/domain/contracts/gold/composite_target_v150.py": "Adds nullable, independently checked catalytic fields to the Pandera Composite contract.",
+    "src/bioetl/domain/entities/chembl_target_classification.py": "Declares prepared classified entity versions and nullable business fields in memory.",
+    "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Includes expanded field sets in canonical normalization and hash policy.",
+    "src/bioetl/domain/normalization/target_ec_decision.py": "Validates catalyst group depth, source identity, ownership and state in memory.",
+    "src/bioetl/domain/normalization/target_subclass_decision.py": "Validates official and working subclass evidence against candidate rows.",
+    "src/bioetl/domain/schemas/chembl/target.py": "Exposes the new standalone version-qualified Pandera schemas.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Uses the existing in-memory kernel and versioned source features for prepared subclass and EC projection.",
+    "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": "Reconciles in-memory scoped source observations and produces typed EC and activity evidence.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Validates supported physical contracts for already loaded, pinned IUPHAR inputs.",
+    "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": "Resolves official versus working labels from in-memory family and identity evidence.",
+    "src/bioetl/infrastructure/config/_composite_gold_schema_registry.py": "Selects the new in-memory schema class by explicit version.",
+    "src/bioetl/infrastructure/config/target_classification_profile.py": "Binds the explicit prepared contract to existing checked profile configuration paths.",
+    "src/bioetl/infrastructure/control_plane/file_archive_store.py": "Keeps context-managed SHA reads, copied or restored manifests, bounded executor ownership and exclusive index publication. Existing resource expressions are retained.",
+    "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py": "Extends checksum validation to traversed release dependencies confined under the profile root. Temporary staging and local copies remain owned by the existing retention operation.",
+    "src/bioetl/infrastructure/schemas/silver_chembl_target_classification.py": "Defines additive Arrow schema projections alongside unchanged historical contracts.",
+    "src/bioetl/infrastructure/storage/target_classification_guard.py": "Moves schema inspection into a dedicated function. Delta table and directory enumeration remain local checks before any destructive write."
+  }
+}
