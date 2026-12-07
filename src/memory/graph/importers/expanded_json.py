@@ -1034,6 +1034,15 @@ def write_expanded_graph_relation_artifacts(
         entity_records,
         source_snapshot=str(snapshot_path),
     )
+    metadata = payload.get("meta")
+    if isinstance(metadata, dict):
+        revision = {
+            key: metadata[key]
+            for key in ("git_head_sha", "git_tree_sha")
+            if isinstance(metadata.get(key), str)
+        }
+        for relation_index in (index, module_index, entity_index):
+            relation_index.update(revision)
     index_path.write_text(
         json.dumps(index, indent=2, sort_keys=True, ensure_ascii=True) + "\n",
         encoding="utf-8",
