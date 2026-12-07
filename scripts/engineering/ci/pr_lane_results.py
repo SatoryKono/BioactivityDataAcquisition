@@ -1508,6 +1508,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(
         (
             "configs/quality/promql_max_over_time_counter_policy.yaml",
+            "configs/quality/observability_coverage_classes.yaml",
+            "configs/quality/observability_metric_declarations.yaml",
+            "configs/quality/observability_slo_alert_contract.yaml",
+            "grafana/prometheus.yml",
             "docs/05-operations/runbooks/pipeline-failure-dq.md",
             "docs/03-guides/dashboards/panel-contract-inventory.json",
             "grafana/prometheus-rules/bioetl_observability.yml",
@@ -1808,6 +1812,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13869_review.json",
             "configs/quality/external_resource_inventory_pr13869_main_review.json",
             "configs/quality/external_resource_inventory_pr13882_main_review.json",
+            "configs/quality/external_resource_inventory_13886_terminal_review.json",
+            "configs/quality/external_resource_inventory_13886_ci_review.json",
             "configs/quality/external_resource_inventory_13846_review.json",
             "configs/quality/external_resource_inventory_security_aud003_extraction_review.json",
             "configs/quality/external_resource_inventory_security_aud004_review.json",

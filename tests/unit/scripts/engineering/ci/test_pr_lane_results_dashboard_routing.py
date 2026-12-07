@@ -127,3 +127,17 @@ def test_operator_campaign_docs_route_to_campaign_contract(path: str) -> None:
         "tests/architecture/test_documentation_cleanup_inventory.py"
         in report["selected"]
     )
+
+
+def test_terminal_observability_contract_paths_route_to_owning_tests() -> None:
+    """Exercise the promotion guard for terminal observability configuration."""
+    from scripts.engineering.ci.pr_lane_results import build_shadow_compare
+
+    paths = [
+        "configs/quality/observability_coverage_classes.yaml",
+        "configs/quality/observability_metric_declarations.yaml",
+        "configs/quality/observability_slo_alert_contract.yaml",
+        "grafana/prometheus.yml",
+    ]
+    payload = build_shadow_compare(paths, repo_root=Path(__file__).resolve().parents[5])
+    assert payload["covers_full_suite"] is False
