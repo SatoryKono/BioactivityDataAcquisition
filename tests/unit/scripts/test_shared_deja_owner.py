@@ -26,6 +26,32 @@ _KEY = b"fixture-only"
 _GENERATION = "1" * 32
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows registration preflight")
+@pytest.mark.parametrize(
+    ("status", "message"),
+    [
+        (0, None),
+        (23, "registration checks rejected"),
+        (1, "checker could not complete"),
+    ],
+)
+def test_registry_preflight_reports_only_qualified_refusals(
+    monkeypatch: pytest.MonkeyPatch, status: int, message: str | None
+) -> None:
+    def checker(args: list[str], **settings: Any) -> subprocess.CompletedProcess:
+        assert args[-2:] == ["-CheckV2Acl", "bioetl-v2-fixture"]
+        assert "-ExecutionPolicy" not in args
+        assert set(settings["env"]) == {"SystemRoot", "PSModulePath"}
+        return subprocess.CompletedProcess(args, status)
+
+    monkeypatch.setattr(deja.shared_deja_v2.subprocess, "run", checker)
+    if message is None:
+        deja.shared_deja_v2.validate_acl("bioetl-v2-fixture")
+    else:
+        with pytest.raises(deja.shared_deja_v2.RegistryCheckError, match=message):
+            deja.shared_deja_v2.validate_acl("bioetl-v2-fixture")
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows child profile selection")
 @pytest.mark.parametrize("explicit", [False, True])
 def test_stdio_child_uses_its_selected_profile(tmp_path: Path, explicit: bool) -> None:

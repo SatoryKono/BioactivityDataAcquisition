@@ -32,6 +32,10 @@ def check_physical(path: Path, *, directory: bool) -> None:
         raise ValueError("Invalid Deja v2 path type")
 
 
+class RegistryCheckError(ValueError):
+    """Expose a bounded diagnostic from the registered PowerShell checker."""
+
+
 def validate_acl(selector: str) -> None:
     """Use the OS PowerShell and its own modules for the fixed registry ACL check."""
     if sys.platform != "win32":
@@ -66,9 +70,15 @@ def validate_acl(selector: str) -> None:
             check=False,
         )
     except subprocess.TimeoutExpired as error:
-        raise ValueError("Deja v2 ACL verification timed out") from error
+        raise RegistryCheckError("Deja v2 ACL verification timed out") from error
+    except OSError as error:
+        raise RegistryCheckError("Deja v2 ACL checker could not start") from error
+    if result.returncode == 23:
+        raise RegistryCheckError("Deja v2 registration checks rejected the profile")
     if result.returncode:
-        raise ValueError("Deja v2 registry permissions could not be verified")
+        raise RegistryCheckError(
+            "Deja v2 ACL checker could not complete. Check host execution policy and runtime"
+        )
 
 
 def check_interpreter(python: Path) -> None:

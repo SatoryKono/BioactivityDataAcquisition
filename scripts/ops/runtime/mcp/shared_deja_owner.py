@@ -290,7 +290,11 @@ def _registered_state(owner: Path, selector: str) -> Path:
         *(owner.parent / name for name in _OWNER_SOURCE_NAMES),
     ):
         shared_deja_v2.check_physical(path, directory=False)
-    _validate_v2_acl(selector)
+    try:
+        _validate_v2_acl(selector)
+    except shared_deja_v2.RegistryCheckError as error:
+        print(error, file=sys.stderr)
+        raise
     return state
 
 

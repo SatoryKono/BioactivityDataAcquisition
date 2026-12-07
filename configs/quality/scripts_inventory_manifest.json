@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T09:54:22.293914+00:00",
+  "generated_at": "2026-12-07T10:15:15.213119+00:00",
   "summary": {
     "total_scripts": 793,
     "status_counts": {
@@ -4094,7 +4094,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/shared_deja_v2.py",
-          "line": 45,
+          "line": 49,
           "source_group": "scripts",
           "text": "wrapper = Path(__file__).resolve().parents[3] / \"ai/mcp/mcp_deja_wrapper.ps1\""
         },
@@ -4124,7 +4124,7 @@
         },
         {
           "path": "tests/unit/scripts/test_shared_deja_owner.py",
-          "line": 96,
+          "line": 122,
           "source_group": "tests",
           "text": "Path(__file__).resolve().parents[3] / \"scripts/ai/mcp/mcp_deja_wrapper.ps1\""
         }
@@ -6072,7 +6072,7 @@
         },
         {
           "path": "tests/unit/scripts/test_shared_deja_owner.py",
-          "line": 61,
+          "line": 87,
           "source_group": "tests",
           "text": "\"RELAY_SCRIPT\": str(scripts / \"support/run_owned_stdio.ps1\"),"
         }
@@ -29591,7 +29591,7 @@
         },
         {
           "path": "tests/unit/scripts/test_shared_deja_owner.py",
-          "line": 180,
+          "line": 206,
           "source_group": "tests",
           "text": "repo / \"scripts/ops/runtime/mcp/shared-auth-probe.ps1\""
         }

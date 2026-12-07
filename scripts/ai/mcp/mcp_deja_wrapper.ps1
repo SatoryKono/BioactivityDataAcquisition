@@ -208,7 +208,14 @@ if ($MyInvocation.InvocationName -eq '.') { return }
 if ($PSBoundParameters.ContainsKey('CheckV2Acl')) {
     if ($AttachRegistered) { throw 'Conflicting Deja operations.' }
     $null = Get-DejaV2Python
-    Assert-DejaV2Registration $CheckV2Acl
+    try {
+        Assert-DejaV2Registration $CheckV2Acl
+    } catch [System.Management.Automation.PSSecurityException] {
+        throw
+    } catch {
+        # Only a checker that started can report a registration refusal.
+        exit 23
+    }
     exit 0
 }
 

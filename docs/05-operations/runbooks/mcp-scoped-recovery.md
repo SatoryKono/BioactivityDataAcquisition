@@ -180,10 +180,24 @@ and preserve the existing argument order, `-I -S -B <owner> client <selector>`.
 3. Before transferring a working profile, establish the origin of the
    selected inputs. Keep its file list, content hashes, identity records
    and index in operator-private storage. Preserve its original registration.
-4. Change the project route after qualification. Open a new ordinary Codex
+4. From the registered checkout, under the operator account, run the exact
+   inner ACL check before changing the route. Set `$selector` to the registered
+   profile name. The adapter launches system Windows PowerShell with its normal
+   host policy and the same restricted child environment used on attachment.
+
+   ```powershell
+   $python = 'C:\ProgramData\pc-agent\bioetl-mcp-python-3137\runtime\python.exe'
+   & $python -I -S -B -c "import sys; from pathlib import Path; sys.path.insert(0, str(Path.cwd())); from scripts.ops.runtime.mcp.shared_deja_v2 import validate_acl; validate_acl(sys.argv[1])" $selector
+   ```
+
+   Proceed on exit 0. A registration refusal identifies a checker that ran and
+   rejected the profile. A checker startup, timeout or completion error requires
+   checking the protected interpreter and effective host policy before a retry.
+   Keep the route inactive until this preflight succeeds.
+5. Change the project route after qualification. Open a new ordinary Codex
    session in the project and run the agreed bounded search. Record only the
    match verdict. Check the other client's project boundary separately.
-5. To roll back, restore the affected selector fields from the operator's
+6. To roll back, restore the affected selector fields from the operator's
    snapshot after checking they still match the deployed values. Stop the
    new owner after its clients have disconnected.
 
