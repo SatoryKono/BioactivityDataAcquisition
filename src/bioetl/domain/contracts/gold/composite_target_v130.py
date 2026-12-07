@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 import pandera.pandas as pa
-from pandera.typing import Series
 
 from bioetl.domain.contracts.gold.composite_target_v120 import (
     CompositeTargetGoldSchemaV120,
 )
-from bioetl.domain.schemas.chembl._target_classification_detail_fields import (
+from bioetl.domain.schemas.chembl.target import (
     register_canonical_classification_detail,
 )
+
+Series = pa.typing.Series
 
 register_canonical_classification_detail()
 

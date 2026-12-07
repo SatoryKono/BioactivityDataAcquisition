@@ -706,7 +706,7 @@ async def test_v130_official_family_paths_survive_gold_export(tmp_path: Path) ->
     profile = load_profile(
         Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
         "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
-        require_acceptance=False,
+        require_acceptance=True,
     )
     contract = "3.2.0"
     session = TargetClassificationRunState(
@@ -764,15 +764,35 @@ async def test_v130_official_family_paths_survive_gold_export(tmp_path: Path) ->
         {"family_id": "0181", "root_to_leaf": ["9", "0181"]},
     ]
     candidate = projected.to_dicts()
+    for target, value in (("CHEMBL4", None), ("CHEMBL5", multiple)):
+        candidate.append(
+            {
+                **candidate[2],
+                "target_id": target,
+                "entity_id": f"chembl:{target}",
+                field: value,
+            }
+        )
     save = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
     receipt = await save.write_gold_merged("composite/target", candidate, schema=schema)
     assert receipt.category == GoldWriteCategory.COMPLETE
     assert receipt.contract_version == "1.3.0"
     table = DeltaTable(str(tmp_path / "composite/target")).to_pyarrow_table()
-    expected_rows = {"CHEMBL1": expected, "CHEMBL2": expected, "CHEMBL3": []}
+    expected_rows = {
+        "CHEMBL1": expected,
+        "CHEMBL2": expected,
+        "CHEMBL3": [],
+        "CHEMBL4": None,
+        "CHEMBL5": json.loads(multiple),
+    }
 
-    def paths(records):
-        return {row["target_id"]: json.loads(row[field]) for row in records}
+    def paths(records, *, null_encoding=None):
+        return {
+            row["target_id"]: None
+            if row[field] == null_encoding
+            else json.loads(row[field])
+            for row in records
+        }
 
     assert paths(table.to_pylist()) == expected_rows
     writer = ExportWriterAdapter()
@@ -789,7 +809,8 @@ async def test_v130_official_family_paths_survive_gold_export(tmp_path: Path) ->
         else:
             with Path(export).open(encoding="utf-8", newline="") as handle:
                 assert (
-                    paths(csv.DictReader(handle, delimiter=delimiter)) == expected_rows
+                    paths(csv.DictReader(handle, delimiter=delimiter), null_encoding="")
+                    == expected_rows
                 )
 
 
