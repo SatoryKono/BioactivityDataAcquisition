@@ -1,0 +1,20 @@
+{
+  "acceptance": {
+    "path": "acceptance-gold-family-v3.1.json",
+    "sha256": "438cc2bf299ab81830193e1892bf37c67b603e12c21670ce01bd6fd0a4f26f29"
+  },
+  "artifact": "bioetl_iuphar_profile",
+  "classification_schema_version": "3.1.0",
+  "gold_family_approvals": {
+    "path": "gold-family-approvals-v3.1.json",
+    "sha256": "b172a2ed38ccdb32a5dbaca9c61d16d6694f3ca795fdfccf42f66cdc8b95eac8"
+  },
+  "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v3",
+  "normalization_version": "bioetl-iuphar-input-v1",
+  "rules_version": "local-rules-2026.11.23",
+  "schema_version": 2,
+  "snapshot": {
+    "path": "snapshot.json",
+    "sha256": "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e"
+  }
+}

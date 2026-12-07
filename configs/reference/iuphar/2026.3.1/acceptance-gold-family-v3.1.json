@@ -1,0 +1,805 @@
+{
+  "artifact": "bioetl_iuphar_acceptance",
+  "artifact_references": [
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/inputs/stage0/manifest.json",
+      "kind": "stage0_manifest",
+      "sha256": "0ecd81c227190ea2226c4f1e526c035c84024a4d664be4fc5cf1dc630886226f"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/reference/expected-labels.json",
+      "kind": "expected_labels",
+      "sha256": "9227d3bb73763214d651557dc004fe4a72a1f77a2704946e3835abe636bf7a84"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/shadow-a157ff8419/data/output/control/target_classification/c7f2720d-74da-5e41-af93-4bd9b0a8c89d/manifest.json",
+      "kind": "pipeline_proof",
+      "sha256": "ebac82813df056d13a2f95c18bb9d31a585be8744a06b8e64eddc9e24743cf15"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/shadow-a157ff8419/reports/pipeline/chembl_target/c7f2720d-74da-5e41-af93-4bd9b0a8c89d/pipeline-run-report.json",
+      "kind": "pipeline_report",
+      "sha256": "2200909dfc780e223ee56354900d8d7d6cce283fda06228bb6604ec21f643ce8"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/inputs/stage0/cohort_manifest.json",
+      "kind": "cohort_manifest",
+      "sha256": "f60c745ebe145c4d0cfd9540c13a276eeadf3637ea3c0bf33f916874da49ac77"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/inputs/stage0/content_checks.json",
+      "kind": "stage0_proof:content_checks.json",
+      "sha256": "68fc4495cdbecdba7b0cea314e8f7b7f02a739bd99e7bf7471e3df8030558f16"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/inputs/stage0/conversion_ledgers.json",
+      "kind": "conversion_ledger",
+      "sha256": "edebd9654faa0e6cdbd28d1adef964df36fbc0e20830440a70ca520fc42688de"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/inputs/stage0/provenance_map.json",
+      "kind": "stage0_proof:provenance_map.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/inputs/stage0/stage_report.json",
+      "kind": "stage0_proof:stage_report.json",
+      "sha256": "354c466caff9b586bc9e3db4183fa5d7e197f1094105b8a77cd52eabc08f4504"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/inputs/stage0/copies/0000-3a0c345fc59c94e9cbafc9b5e9e7930c3835f2ce7c1eef46d0c6800f2e2e63d1.bin",
+      "kind": "stage0_cohort",
+      "sha256": "3a0c345fc59c94e9cbafc9b5e9e7930c3835f2ce7c1eef46d0c6800f2e2e63d1"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/inputs/stage0/copies/0001-5e52ccf2f8be764767d1764c505653eaf56b4ada30f6dece8c9b80a69e407930.bin",
+      "kind": "stage0_evidence",
+      "sha256": "5e52ccf2f8be764767d1764c505653eaf56b4ada30f6dece8c9b80a69e407930"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/inputs/stage0/copies/0002-6f969339add0dbfe2d678337ac32fe8b7101eb7fe522be0cc162016d48a4e0d2.bin",
+      "kind": "stage0_evidence",
+      "sha256": "6f969339add0dbfe2d678337ac32fe8b7101eb7fe522be0cc162016d48a4e0d2"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/inputs/stage0/copies/0003-22680502ea12757be0da06fa85967adabb5d5f7c1be1d01ef0563ff2ac05c7ae.bin",
+      "kind": "stage0_evidence",
+      "sha256": "22680502ea12757be0da06fa85967adabb5d5f7c1be1d01ef0563ff2ac05c7ae"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/inputs/stage0/copies/0004-2b0b67f42b206aedafad5dce75da1a11cf660668a9334c674eff0ffe15d333b0.bin",
+      "kind": "stage0_evidence",
+      "sha256": "2b0b67f42b206aedafad5dce75da1a11cf660668a9334c674eff0ffe15d333b0"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/qualification-bdf6c891-ef53-412b-9db9-480d9ccaf955/rf008/classification.json",
+      "kind": "classification.json",
+      "sha256": "3f1747bd7d87d423ef2d13b251fbceef77b81c352e8e5cdc497f284432ac9b2b"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/qualification-bdf6c891-ef53-412b-9db9-480d9ccaf955/rf008/evidence.json",
+      "kind": "evidence.json",
+      "sha256": "358fee3ce793daacc7455ab28253d057d21f5e05778a5ff5401e8a7f98d196a3"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/qualification-bdf6c891-ef53-412b-9db9-480d9ccaf955/rf008/candidates.json",
+      "kind": "candidates.json",
+      "sha256": "0cbed5dd63b19e7ed066fa3192e9f036f2c11b36bf358d0a9fdceaf63bd3a5ef"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/qualification-bdf6c891-ef53-412b-9db9-480d9ccaf955/rf008/components.json",
+      "kind": "components.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/qualification-bdf6c891-ef53-412b-9db9-480d9ccaf955/rf008/diagnostics.json",
+      "kind": "diagnostics.json",
+      "sha256": "1c9f3cac51b7fe8be625e68d2c2cfde3999b9458818de7a06a4188483f6a1eb4"
+    },
+    {
+      "immutable_uri": "file:///D:/github/BioactivityDataAcquisition-worktrees/iuphar-gold-13795-closeout/reports/local/trpa1-qualification/bounded-r2/qualification-bdf6c891-ef53-412b-9db9-480d9ccaf955/rf008/metrics.json",
+      "kind": "metrics.json",
+      "sha256": "f4f256f10da2af37c1808be6add7cff0632ebac50868e0f18423e725e42fbdce"
+    }
+  ],
+  "biological_accuracy_accepted": false,
+  "checks": {
+    "evidence_integrity": "PASS",
+    "pipeline_integration": "PASS",
+    "reference_cases": "PASS",
+    "semantic_determinism": "PASS",
+    "stage0_admission": "PASS"
+  },
+  "classification_schema_version": "3.1.0",
+  "cohort_manifest_sha256": "f60c745ebe145c4d0cfd9540c13a276eeadf3637ea3c0bf33f916874da49ac77",
+  "conversion_ledger_sha256": "edebd9654faa0e6cdbd28d1adef964df36fbc0e20830440a70ca520fc42688de",
+  "elapsed_seconds": 0.2506468999199569,
+  "expected_labels_sha256": "9227d3bb73763214d651557dc004fe4a72a1f77a2704946e3835abe636bf7a84",
+  "gold_family_approvals_sha256": "b172a2ed38ccdb32a5dbaca9c61d16d6694f3ca795fdfccf42f66cdc8b95eac8",
+  "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v3",
+  "normalization_version": "bioetl-iuphar-input-v1",
+  "output_sha256": {
+    "candidates.json": "0cbed5dd63b19e7ed066fa3192e9f036f2c11b36bf358d0a9fdceaf63bd3a5ef",
+    "classification.json": "3f1747bd7d87d423ef2d13b251fbceef77b81c352e8e5cdc497f284432ac9b2b",
+    "components.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "diagnostics.json": "1c9f3cac51b7fe8be625e68d2c2cfde3999b9458818de7a06a4188483f6a1eb4",
+    "evidence.json": "358fee3ce793daacc7455ab28253d057d21f5e05778a5ff5401e8a7f98d196a3",
+    "metrics.json": "f4f256f10da2af37c1808be6add7cff0632ebac50868e0f18423e725e42fbdce"
+  },
+  "pipeline_proof_sha256": "ebac82813df056d13a2f95c18bb9d31a585be8744a06b8e64eddc9e24743cf15",
+  "pipeline_report_sha256": "2200909dfc780e223ee56354900d8d7d6cce283fda06228bb6604ec21f643ce8",
+  "qualification_profile_sha256": "a87bf2fae8f4f3f7fb1e257eeb15e28f77ec27b1999daf44fac592d9a42336e0",
+  "reference_cases_accepted": true,
+  "reference_coverage": {
+    "categories": {
+      "ambiguous": {
+        "case_row_ids": [],
+        "rationale": "The case set was selected to verify unique same-species direct anchors and one outside-taxonomy case. It contains no independently established ambiguous identity. The review makes no claim about other text-channel candidates.",
+        "source_references": [
+          {
+            "path": "independent-evidence.json",
+            "sha256": "0e40ee4c6368b6555ebe8c35b3ed0e00ae1f3f3017c9daf9dc9a5ac5ce6fc516"
+          },
+          {
+            "path": "reference-input-identities.json",
+            "sha256": "f841a841059460fad274a8c0091df0e93ffd0c2234e7ac1fa35073b605f1ab34"
+          },
+          {
+            "path": "reference-policy/reference_contract.py",
+            "sha256": "e285cd0c33058a3bed08bab63d1ecd051d480f83de61a403b3ee13e048e1a42c"
+          }
+        ],
+        "status": "out_of_scope"
+      },
+      "direct_family": {
+        "case_row_ids": [
+          "chembl.target:CHEMBL1075164",
+          "chembl.target:CHEMBL1255154",
+          "chembl.target:CHEMBL1781",
+          "chembl.target:CHEMBL1851",
+          "chembl.target:CHEMBL1860",
+          "chembl.target:CHEMBL1868",
+          "chembl.target:CHEMBL1869",
+          "chembl.target:CHEMBL1874",
+          "chembl.target:CHEMBL1944",
+          "chembl.target:CHEMBL1950",
+          "chembl.target:CHEMBL1989",
+          "chembl.target:CHEMBL2000",
+          "chembl.target:CHEMBL2016",
+          "chembl.target:CHEMBL209",
+          "chembl.target:CHEMBL2107",
+          "chembl.target:CHEMBL2116",
+          "chembl.target:CHEMBL212",
+          "chembl.target:CHEMBL2123",
+          "chembl.target:CHEMBL2124",
+          "chembl.target:CHEMBL2201",
+          "chembl.target:CHEMBL2212",
+          "chembl.target:CHEMBL222",
+          "chembl.target:CHEMBL233",
+          "chembl.target:CHEMBL2339",
+          "chembl.target:CHEMBL2346494",
+          "chembl.target:CHEMBL2493",
+          "chembl.target:CHEMBL2497",
+          "chembl.target:CHEMBL250",
+          "chembl.target:CHEMBL2609",
+          "chembl.target:CHEMBL2642",
+          "chembl.target:CHEMBL267",
+          "chembl.target:CHEMBL2692",
+          "chembl.target:CHEMBL279",
+          "chembl.target:CHEMBL2814",
+          "chembl.target:CHEMBL2840",
+          "chembl.target:CHEMBL2959",
+          "chembl.target:CHEMBL3159",
+          "chembl.target:CHEMBL3337",
+          "chembl.target:CHEMBL3369",
+          "chembl.target:CHEMBL3379",
+          "chembl.target:CHEMBL3511",
+          "chembl.target:CHEMBL3516",
+          "chembl.target:CHEMBL3580492",
+          "chembl.target:CHEMBL3650",
+          "chembl.target:CHEMBL3721",
+          "chembl.target:CHEMBL3759",
+          "chembl.target:CHEMBL3764",
+          "chembl.target:CHEMBL3837",
+          "chembl.target:CHEMBL3974",
+          "chembl.target:CHEMBL4054",
+          "chembl.target:CHEMBL4072",
+          "chembl.target:CHEMBL4105982",
+          "chembl.target:CHEMBL4172",
+          "chembl.target:CHEMBL4295724",
+          "chembl.target:CHEMBL4295910",
+          "chembl.target:CHEMBL4310",
+          "chembl.target:CHEMBL4315",
+          "chembl.target:CHEMBL4345",
+          "chembl.target:CHEMBL4637",
+          "chembl.target:CHEMBL4708",
+          "chembl.target:CHEMBL4713",
+          "chembl.target:CHEMBL4921",
+          "chembl.target:CHEMBL5169099",
+          "chembl.target:CHEMBL5291",
+          "chembl.target:CHEMBL5445"
+        ],
+        "rationale": "Frozen primary accession and taxonomy identify the official target family in 64 historical cases. A separately confirmed supplemental primary accession identifies the existing official family for CHEMBL3580492.",
+        "source_references": [
+          {
+            "path": "independent-evidence.json",
+            "sha256": "0e40ee4c6368b6555ebe8c35b3ed0e00ae1f3f3017c9daf9dc9a5ac5ce6fc516"
+          },
+          {
+            "path": "reference-input-identities.json",
+            "sha256": "f841a841059460fad274a8c0091df0e93ffd0c2234e7ac1fa35073b605f1ab34"
+          },
+          {
+            "path": "reference-policy/family_capability.py",
+            "sha256": "ba5ae2d512b0db78ae0bc5f4c6ab1bfce26e47dc932387cd45e85e90d626a51a"
+          },
+          {
+            "path": "reference-policy/annotations.py",
+            "sha256": "23c6e4a578f4053eda4117b9522380fdf33037baba97a7118baa7b0e573e41b3"
+          }
+        ],
+        "status": "real_reference"
+      },
+      "direct_type": {
+        "case_row_ids": [],
+        "rationale": "The reviewed snapshot carries family-only provider annotation. The export Type column describes family rows.",
+        "source_references": [
+          {
+            "path": "independent-evidence.json",
+            "sha256": "0e40ee4c6368b6555ebe8c35b3ed0e00ae1f3f3017c9daf9dc9a5ac5ce6fc516"
+          },
+          {
+            "path": "reference-input-identities.json",
+            "sha256": "f841a841059460fad274a8c0091df0e93ffd0c2234e7ac1fa35073b605f1ab34"
+          },
+          {
+            "path": "reference-policy/family_capability.py",
+            "sha256": "ba5ae2d512b0db78ae0bc5f4c6ab1bfce26e47dc932387cd45e85e90d626a51a"
+          }
+        ],
+        "status": "out_of_scope"
+      },
+      "identity_conflict": {
+        "case_row_ids": [],
+        "rationale": "No reviewed case has divergent positive same-species primary UniProt and HGNC owners. CHEMBL4471 has a legacy mixed-species row rather than two incompatible admitted exact channels.",
+        "source_references": [
+          {
+            "path": "independent-evidence.json",
+            "sha256": "0e40ee4c6368b6555ebe8c35b3ed0e00ae1f3f3017c9daf9dc9a5ac5ce6fc516"
+          },
+          {
+            "path": "reference-input-identities.json",
+            "sha256": "f841a841059460fad274a8c0091df0e93ffd0c2234e7ac1fa35073b605f1ab34"
+          },
+          {
+            "path": "reference-policy/reference_contract.py",
+            "sha256": "e285cd0c33058a3bed08bab63d1ecd051d480f83de61a403b3ee13e048e1a42c"
+          },
+          {
+            "path": "reference-policy/scope_rules.py",
+            "sha256": "32e5569cb99edf434dc11e00b3a1037aea3365c75afb35f298dbbfa5fcc09db0"
+          }
+        ],
+        "status": "out_of_scope"
+      },
+      "local_vs_direct": {
+        "case_row_ids": [
+          "chembl.target:CHEMBL1075164",
+          "chembl.target:CHEMBL1255154",
+          "chembl.target:CHEMBL1781",
+          "chembl.target:CHEMBL1851",
+          "chembl.target:CHEMBL1868",
+          "chembl.target:CHEMBL1869",
+          "chembl.target:CHEMBL1944",
+          "chembl.target:CHEMBL1989",
+          "chembl.target:CHEMBL2000",
+          "chembl.target:CHEMBL2016",
+          "chembl.target:CHEMBL209",
+          "chembl.target:CHEMBL2116",
+          "chembl.target:CHEMBL2201",
+          "chembl.target:CHEMBL2212",
+          "chembl.target:CHEMBL2339",
+          "chembl.target:CHEMBL2493",
+          "chembl.target:CHEMBL2609",
+          "chembl.target:CHEMBL2642",
+          "chembl.target:CHEMBL267",
+          "chembl.target:CHEMBL279",
+          "chembl.target:CHEMBL2814",
+          "chembl.target:CHEMBL2840",
+          "chembl.target:CHEMBL2959",
+          "chembl.target:CHEMBL3159",
+          "chembl.target:CHEMBL3337",
+          "chembl.target:CHEMBL3369",
+          "chembl.target:CHEMBL3379",
+          "chembl.target:CHEMBL3511",
+          "chembl.target:CHEMBL3516",
+          "chembl.target:CHEMBL3650",
+          "chembl.target:CHEMBL3721",
+          "chembl.target:CHEMBL3837",
+          "chembl.target:CHEMBL4072",
+          "chembl.target:CHEMBL4295910",
+          "chembl.target:CHEMBL4310",
+          "chembl.target:CHEMBL4637",
+          "chembl.target:CHEMBL4708",
+          "chembl.target:CHEMBL4713",
+          "chembl.target:CHEMBL5169099",
+          "chembl.target:CHEMBL5291"
+        ],
+        "rationale": "Frozen ChEMBL EC supports a local Enzyme class in 40 rows. It agrees with 35 direct Enzyme classes. Five catalytic receptors have direct Receptor class and require review because the local class differs.",
+        "source_references": [
+          {
+            "path": "independent-evidence.json",
+            "sha256": "0e40ee4c6368b6555ebe8c35b3ed0e00ae1f3f3017c9daf9dc9a5ac5ce6fc516"
+          },
+          {
+            "path": "reference-input-identities.json",
+            "sha256": "f841a841059460fad274a8c0091df0e93ffd0c2234e7ac1fa35073b605f1ab34"
+          },
+          {
+            "path": "reference-policy/ec.py",
+            "sha256": "bbf822dd268aecd8f87eff9487aca6caededb572784cb0809417963f49e782fb"
+          },
+          {
+            "path": "reference-policy/resolution.py",
+            "sha256": "158d55011104c59ec644ff6129dfab85812875df3713e3e43831ec6c437ca0c4"
+          },
+          {
+            "path": "reference-policy/effective.py",
+            "sha256": "f25d68368cf4dd5faa846374d81a5d5aba4a18bcfa489a1f13f0d1f6a965a056"
+          }
+        ],
+        "status": "real_reference"
+      },
+      "non_applicable": {
+        "case_row_ids": [],
+        "rationale": "All frozen Silver v23 source records inspected are SINGLE PROTEIN and all 66 reviewed rows have positive taxonomy and well-formed own primary identity. No reviewed invalid_input predicate is claimed.",
+        "source_references": [
+          {
+            "path": "independent-evidence.json",
+            "sha256": "0e40ee4c6368b6555ebe8c35b3ed0e00ae1f3f3017c9daf9dc9a5ac5ce6fc516"
+          },
+          {
+            "path": "reference-input-identities.json",
+            "sha256": "f841a841059460fad274a8c0091df0e93ffd0c2234e7ac1fa35073b605f1ab34"
+          },
+          {
+            "path": "reference-policy/reference_contract.py",
+            "sha256": "e285cd0c33058a3bed08bab63d1ecd051d480f83de61a403b3ee13e048e1a42c"
+          },
+          {
+            "path": "reference-policy/scope_rules.py",
+            "sha256": "32e5569cb99edf434dc11e00b3a1037aea3365c75afb35f298dbbfa5fcc09db0"
+          }
+        ],
+        "status": "out_of_scope"
+      },
+      "partial_direct": {
+        "case_row_ids": [
+          "chembl.target:CHEMBL1075164",
+          "chembl.target:CHEMBL1255154",
+          "chembl.target:CHEMBL1781",
+          "chembl.target:CHEMBL1851",
+          "chembl.target:CHEMBL1860",
+          "chembl.target:CHEMBL1868",
+          "chembl.target:CHEMBL1869",
+          "chembl.target:CHEMBL1874",
+          "chembl.target:CHEMBL1944",
+          "chembl.target:CHEMBL1950",
+          "chembl.target:CHEMBL1989",
+          "chembl.target:CHEMBL2000",
+          "chembl.target:CHEMBL2016",
+          "chembl.target:CHEMBL209",
+          "chembl.target:CHEMBL2107",
+          "chembl.target:CHEMBL2116",
+          "chembl.target:CHEMBL212",
+          "chembl.target:CHEMBL2123",
+          "chembl.target:CHEMBL2124",
+          "chembl.target:CHEMBL2201",
+          "chembl.target:CHEMBL2212",
+          "chembl.target:CHEMBL222",
+          "chembl.target:CHEMBL233",
+          "chembl.target:CHEMBL2339",
+          "chembl.target:CHEMBL2346494",
+          "chembl.target:CHEMBL2493",
+          "chembl.target:CHEMBL2497",
+          "chembl.target:CHEMBL250",
+          "chembl.target:CHEMBL2609",
+          "chembl.target:CHEMBL2642",
+          "chembl.target:CHEMBL267",
+          "chembl.target:CHEMBL2692",
+          "chembl.target:CHEMBL279",
+          "chembl.target:CHEMBL2814",
+          "chembl.target:CHEMBL2840",
+          "chembl.target:CHEMBL2959",
+          "chembl.target:CHEMBL3159",
+          "chembl.target:CHEMBL3337",
+          "chembl.target:CHEMBL3369",
+          "chembl.target:CHEMBL3379",
+          "chembl.target:CHEMBL3511",
+          "chembl.target:CHEMBL3516",
+          "chembl.target:CHEMBL3580492",
+          "chembl.target:CHEMBL3650",
+          "chembl.target:CHEMBL3721",
+          "chembl.target:CHEMBL3759",
+          "chembl.target:CHEMBL3764",
+          "chembl.target:CHEMBL3837",
+          "chembl.target:CHEMBL3974",
+          "chembl.target:CHEMBL4054",
+          "chembl.target:CHEMBL4072",
+          "chembl.target:CHEMBL4105982",
+          "chembl.target:CHEMBL4172",
+          "chembl.target:CHEMBL4295724",
+          "chembl.target:CHEMBL4295910",
+          "chembl.target:CHEMBL4310",
+          "chembl.target:CHEMBL4315",
+          "chembl.target:CHEMBL4345",
+          "chembl.target:CHEMBL4637",
+          "chembl.target:CHEMBL4708",
+          "chembl.target:CHEMBL4713",
+          "chembl.target:CHEMBL4921",
+          "chembl.target:CHEMBL5169099",
+          "chembl.target:CHEMBL5291",
+          "chembl.target:CHEMBL5445"
+        ],
+        "rationale": "The 65 family-supported direct classifications are partial under family-only annotation.",
+        "source_references": [
+          {
+            "path": "independent-evidence.json",
+            "sha256": "0e40ee4c6368b6555ebe8c35b3ed0e00ae1f3f3017c9daf9dc9a5ac5ce6fc516"
+          },
+          {
+            "path": "reference-input-identities.json",
+            "sha256": "f841a841059460fad274a8c0091df0e93ffd0c2234e7ac1fa35073b605f1ab34"
+          },
+          {
+            "path": "reference-policy/family_capability.py",
+            "sha256": "ba5ae2d512b0db78ae0bc5f4c6ab1bfce26e47dc932387cd45e85e90d626a51a"
+          },
+          {
+            "path": "reference-policy/annotations.py",
+            "sha256": "23c6e4a578f4053eda4117b9522380fdf33037baba97a7118baa7b0e573e41b3"
+          },
+          {
+            "path": "reference-policy/resolution.py",
+            "sha256": "158d55011104c59ec644ff6129dfab85812875df3713e3e43831ec6c437ca0c4"
+          }
+        ],
+        "status": "real_reference"
+      },
+      "taxonomy_boundary": {
+        "case_row_ids": [
+          "chembl.target:CHEMBL4471",
+          "chembl.target:CHEMBL3879868",
+          "chembl.target:CHEMBL2865",
+          "chembl.target:CHEMBL3770"
+        ],
+        "rationale": "CHEMBL4471 has validated taxon 9913, outside 9606, 10090 and 10116, so it remains eligible for local EC and orthology evidence. The four predeclared exchanger checks use a rule specified by the project owner and retained target inputs.",
+        "source_references": [
+          {
+            "path": "independent-evidence.json",
+            "sha256": "0e40ee4c6368b6555ebe8c35b3ed0e00ae1f3f3017c9daf9dc9a5ac5ce6fc516"
+          },
+          {
+            "path": "reference-input-identities.json",
+            "sha256": "f841a841059460fad274a8c0091df0e93ffd0c2234e7ac1fa35073b605f1ab34"
+          },
+          {
+            "path": "reference-policy/taxonomy.py",
+            "sha256": "fa75fc21c12788de63bd6f2e02e4ec7df50c941a206c7551334bda5cd4314995"
+          },
+          {
+            "path": "reference-policy/scope_rules.py",
+            "sha256": "32e5569cb99edf434dc11e00b3a1037aea3365c75afb35f298dbbfa5fcc09db0"
+          },
+          {
+            "path": "exchanger-rule-reference.json",
+            "sha256": "9da3e6a04d176d946ac36c8890c9fce39e3099375d750ba846ca9ee8f1bc25f8"
+          },
+          {
+            "path": "_IUPHAR_family.csv",
+            "sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"
+          }
+        ],
+        "status": "real_reference"
+      },
+      "unmatched": {
+        "case_row_ids": [
+          "chembl.target:CHEMBL4471",
+          "chembl.target:CHEMBL3879868",
+          "chembl.target:CHEMBL3714292",
+          "chembl.target:CHEMBL2865",
+          "chembl.target:CHEMBL3770",
+          "chembl.target:CHEMBL1229013",
+          "chembl.target:CHEMBL1275217",
+          "chembl.target:CHEMBL1293274",
+          "chembl.target:CHEMBL1293296",
+          "chembl.target:CHEMBL1293304",
+          "chembl.target:CHEMBL1293321",
+          "chembl.target:CHEMBL1741193",
+          "chembl.target:CHEMBL1764940",
+          "chembl.target:CHEMBL1795102",
+          "chembl.target:CHEMBL1932893",
+          "chembl.target:CHEMBL2073715",
+          "chembl.target:CHEMBL2139",
+          "chembl.target:CHEMBL2685",
+          "chembl.target:CHEMBL3707465",
+          "chembl.target:CHEMBL4105726",
+          "chembl.target:CHEMBL4105733",
+          "chembl.target:CHEMBL4105803",
+          "chembl.target:CHEMBL4105857",
+          "chembl.target:CHEMBL4295541",
+          "chembl.target:CHEMBL4295656",
+          "chembl.target:CHEMBL4295680",
+          "chembl.target:CHEMBL4295825",
+          "chembl.target:CHEMBL4295918",
+          "chembl.target:CHEMBL4296007",
+          "chembl.target:CHEMBL4523139",
+          "chembl.target:CHEMBL5724678",
+          "chembl.target:CHEMBL6066835",
+          "chembl.target:CHEMBL6066916",
+          "chembl.target:CHEMBL6090"
+        ],
+        "rationale": "The valid Bos taurus case is outside authorized official species and has no admitted same-species provider ID. Its own EC supports a local class. The four predeclared exchanger checks use a rule specified by the project owner and retained target inputs. Gold family representatives retain provider status; local outcomes are governed by pinned blind judgments and admission.",
+        "source_references": [
+          {
+            "path": "independent-evidence.json",
+            "sha256": "0e40ee4c6368b6555ebe8c35b3ed0e00ae1f3f3017c9daf9dc9a5ac5ce6fc516"
+          },
+          {
+            "path": "reference-input-identities.json",
+            "sha256": "f841a841059460fad274a8c0091df0e93ffd0c2234e7ac1fa35073b605f1ab34"
+          },
+          {
+            "path": "reference-policy/taxonomy.py",
+            "sha256": "fa75fc21c12788de63bd6f2e02e4ec7df50c941a206c7551334bda5cd4314995"
+          },
+          {
+            "path": "reference-policy/effective.py",
+            "sha256": "f25d68368cf4dd5faa846374d81a5d5aba4a18bcfa489a1f13f0d1f6a965a056"
+          },
+          {
+            "path": "exchanger-rule-reference.json",
+            "sha256": "9da3e6a04d176d946ac36c8890c9fce39e3099375d750ba846ca9ee8f1bc25f8"
+          },
+          {
+            "path": "_IUPHAR_family.csv",
+            "sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"
+          },
+          {
+            "path": "blind-review.json",
+            "sha256": "2b0b67f42b206aedafad5dce75da1a11cf660668a9334c674eff0ffe15d333b0"
+          },
+          {
+            "path": "v2-bounded-inputs.json",
+            "sha256": "f0ffad346c5476a3eeaa08e7153b5c8905e21366828f94094d11419cbf157523"
+          }
+        ],
+        "status": "real_reference"
+      }
+    },
+    "cohort_row_count": 99,
+    "reviewed_row_ids": [
+      "chembl.target:CHEMBL1075164",
+      "chembl.target:CHEMBL1229013",
+      "chembl.target:CHEMBL1255154",
+      "chembl.target:CHEMBL1275217",
+      "chembl.target:CHEMBL1293274",
+      "chembl.target:CHEMBL1293296",
+      "chembl.target:CHEMBL1293304",
+      "chembl.target:CHEMBL1293321",
+      "chembl.target:CHEMBL1741193",
+      "chembl.target:CHEMBL1764940",
+      "chembl.target:CHEMBL1781",
+      "chembl.target:CHEMBL1795102",
+      "chembl.target:CHEMBL1851",
+      "chembl.target:CHEMBL1860",
+      "chembl.target:CHEMBL1868",
+      "chembl.target:CHEMBL1869",
+      "chembl.target:CHEMBL1874",
+      "chembl.target:CHEMBL1932893",
+      "chembl.target:CHEMBL1944",
+      "chembl.target:CHEMBL1950",
+      "chembl.target:CHEMBL1989",
+      "chembl.target:CHEMBL2000",
+      "chembl.target:CHEMBL2016",
+      "chembl.target:CHEMBL2073715",
+      "chembl.target:CHEMBL209",
+      "chembl.target:CHEMBL2107",
+      "chembl.target:CHEMBL2116",
+      "chembl.target:CHEMBL212",
+      "chembl.target:CHEMBL2123",
+      "chembl.target:CHEMBL2124",
+      "chembl.target:CHEMBL2139",
+      "chembl.target:CHEMBL2201",
+      "chembl.target:CHEMBL2212",
+      "chembl.target:CHEMBL222",
+      "chembl.target:CHEMBL233",
+      "chembl.target:CHEMBL2339",
+      "chembl.target:CHEMBL2346494",
+      "chembl.target:CHEMBL2493",
+      "chembl.target:CHEMBL2497",
+      "chembl.target:CHEMBL250",
+      "chembl.target:CHEMBL2609",
+      "chembl.target:CHEMBL2642",
+      "chembl.target:CHEMBL267",
+      "chembl.target:CHEMBL2685",
+      "chembl.target:CHEMBL2692",
+      "chembl.target:CHEMBL279",
+      "chembl.target:CHEMBL2814",
+      "chembl.target:CHEMBL2840",
+      "chembl.target:CHEMBL2865",
+      "chembl.target:CHEMBL2959",
+      "chembl.target:CHEMBL3159",
+      "chembl.target:CHEMBL3337",
+      "chembl.target:CHEMBL3369",
+      "chembl.target:CHEMBL3379",
+      "chembl.target:CHEMBL3511",
+      "chembl.target:CHEMBL3516",
+      "chembl.target:CHEMBL3580492",
+      "chembl.target:CHEMBL3650",
+      "chembl.target:CHEMBL3707465",
+      "chembl.target:CHEMBL3714292",
+      "chembl.target:CHEMBL3721",
+      "chembl.target:CHEMBL3759",
+      "chembl.target:CHEMBL3764",
+      "chembl.target:CHEMBL3770",
+      "chembl.target:CHEMBL3837",
+      "chembl.target:CHEMBL3879868",
+      "chembl.target:CHEMBL3974",
+      "chembl.target:CHEMBL4054",
+      "chembl.target:CHEMBL4072",
+      "chembl.target:CHEMBL4105726",
+      "chembl.target:CHEMBL4105733",
+      "chembl.target:CHEMBL4105803",
+      "chembl.target:CHEMBL4105857",
+      "chembl.target:CHEMBL4105982",
+      "chembl.target:CHEMBL4172",
+      "chembl.target:CHEMBL4295541",
+      "chembl.target:CHEMBL4295656",
+      "chembl.target:CHEMBL4295680",
+      "chembl.target:CHEMBL4295724",
+      "chembl.target:CHEMBL4295825",
+      "chembl.target:CHEMBL4295910",
+      "chembl.target:CHEMBL4295918",
+      "chembl.target:CHEMBL4296007",
+      "chembl.target:CHEMBL4310",
+      "chembl.target:CHEMBL4315",
+      "chembl.target:CHEMBL4345",
+      "chembl.target:CHEMBL4471",
+      "chembl.target:CHEMBL4523139",
+      "chembl.target:CHEMBL4637",
+      "chembl.target:CHEMBL4708",
+      "chembl.target:CHEMBL4713",
+      "chembl.target:CHEMBL4921",
+      "chembl.target:CHEMBL5169099",
+      "chembl.target:CHEMBL5291",
+      "chembl.target:CHEMBL5445",
+      "chembl.target:CHEMBL5724678",
+      "chembl.target:CHEMBL6066835",
+      "chembl.target:CHEMBL6066916",
+      "chembl.target:CHEMBL6090"
+    ],
+    "schema_version": 2,
+    "unreviewed_row_ids": []
+  },
+  "reviewer_reference": "Retained 70 prior independent cases plus frozen Gold family reference judgments and controls",
+  "rows": 99,
+  "rules_version": "local-rules-2026.11.23",
+  "run_id": "bdf6c891-ef53-412b-9db9-480d9ccaf955",
+  "schema_version": 2,
+  "scientific_status": "bounded_reference_cases_only",
+  "scope": "offline_target_integration",
+  "scope_declaration": {
+    "approval_reference": "Frozen independent scientific judgments 2b0b67f42b206aedafad5dce75da1a11cf660668a9334c674eff0ffe15d333b0 and approved input scopes b172a2ed38ccdb32a5dbaca9c61d16d6694f3ca795fdfccf42f66cdc8b95eac8",
+    "kind": "bounded_reviewed_reference",
+    "limitations": [
+      "70 historical cases, a deterministic representative of each approved rule, and held controls; no broad biological accuracy assertion."
+    ],
+    "reviewed_row_ids": [
+      "chembl.target:CHEMBL1075164",
+      "chembl.target:CHEMBL1229013",
+      "chembl.target:CHEMBL1255154",
+      "chembl.target:CHEMBL1275217",
+      "chembl.target:CHEMBL1293274",
+      "chembl.target:CHEMBL1293296",
+      "chembl.target:CHEMBL1293304",
+      "chembl.target:CHEMBL1293321",
+      "chembl.target:CHEMBL1741193",
+      "chembl.target:CHEMBL1764940",
+      "chembl.target:CHEMBL1781",
+      "chembl.target:CHEMBL1795102",
+      "chembl.target:CHEMBL1851",
+      "chembl.target:CHEMBL1860",
+      "chembl.target:CHEMBL1868",
+      "chembl.target:CHEMBL1869",
+      "chembl.target:CHEMBL1874",
+      "chembl.target:CHEMBL1932893",
+      "chembl.target:CHEMBL1944",
+      "chembl.target:CHEMBL1950",
+      "chembl.target:CHEMBL1989",
+      "chembl.target:CHEMBL2000",
+      "chembl.target:CHEMBL2016",
+      "chembl.target:CHEMBL2073715",
+      "chembl.target:CHEMBL209",
+      "chembl.target:CHEMBL2107",
+      "chembl.target:CHEMBL2116",
+      "chembl.target:CHEMBL212",
+      "chembl.target:CHEMBL2123",
+      "chembl.target:CHEMBL2124",
+      "chembl.target:CHEMBL2139",
+      "chembl.target:CHEMBL2201",
+      "chembl.target:CHEMBL2212",
+      "chembl.target:CHEMBL222",
+      "chembl.target:CHEMBL233",
+      "chembl.target:CHEMBL2339",
+      "chembl.target:CHEMBL2346494",
+      "chembl.target:CHEMBL2493",
+      "chembl.target:CHEMBL2497",
+      "chembl.target:CHEMBL250",
+      "chembl.target:CHEMBL2609",
+      "chembl.target:CHEMBL2642",
+      "chembl.target:CHEMBL267",
+      "chembl.target:CHEMBL2685",
+      "chembl.target:CHEMBL2692",
+      "chembl.target:CHEMBL279",
+      "chembl.target:CHEMBL2814",
+      "chembl.target:CHEMBL2840",
+      "chembl.target:CHEMBL2865",
+      "chembl.target:CHEMBL2959",
+      "chembl.target:CHEMBL3159",
+      "chembl.target:CHEMBL3337",
+      "chembl.target:CHEMBL3369",
+      "chembl.target:CHEMBL3379",
+      "chembl.target:CHEMBL3511",
+      "chembl.target:CHEMBL3516",
+      "chembl.target:CHEMBL3580492",
+      "chembl.target:CHEMBL3650",
+      "chembl.target:CHEMBL3707465",
+      "chembl.target:CHEMBL3714292",
+      "chembl.target:CHEMBL3721",
+      "chembl.target:CHEMBL3759",
+      "chembl.target:CHEMBL3764",
+      "chembl.target:CHEMBL3770",
+      "chembl.target:CHEMBL3837",
+      "chembl.target:CHEMBL3879868",
+      "chembl.target:CHEMBL3974",
+      "chembl.target:CHEMBL4054",
+      "chembl.target:CHEMBL4072",
+      "chembl.target:CHEMBL4105726",
+      "chembl.target:CHEMBL4105733",
+      "chembl.target:CHEMBL4105803",
+      "chembl.target:CHEMBL4105857",
+      "chembl.target:CHEMBL4105982",
+      "chembl.target:CHEMBL4172",
+      "chembl.target:CHEMBL4295541",
+      "chembl.target:CHEMBL4295656",
+      "chembl.target:CHEMBL4295680",
+      "chembl.target:CHEMBL4295724",
+      "chembl.target:CHEMBL4295825",
+      "chembl.target:CHEMBL4295910",
+      "chembl.target:CHEMBL4295918",
+      "chembl.target:CHEMBL4296007",
+      "chembl.target:CHEMBL4310",
+      "chembl.target:CHEMBL4315",
+      "chembl.target:CHEMBL4345",
+      "chembl.target:CHEMBL4471",
+      "chembl.target:CHEMBL4523139",
+      "chembl.target:CHEMBL4637",
+      "chembl.target:CHEMBL4708",
+      "chembl.target:CHEMBL4713",
+      "chembl.target:CHEMBL4921",
+      "chembl.target:CHEMBL5169099",
+      "chembl.target:CHEMBL5291",
+      "chembl.target:CHEMBL5445",
+      "chembl.target:CHEMBL5724678",
+      "chembl.target:CHEMBL6066835",
+      "chembl.target:CHEMBL6066916",
+      "chembl.target:CHEMBL6090"
+    ],
+    "scope_id": "gold-family-v3-bounded",
+    "unreviewed_row_ids": []
+  },
+  "snapshot_manifest_sha256": "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e",
+  "stage0_manifest_sha256": "0ecd81c227190ea2226c4f1e526c035c84024a4d664be4fc5cf1dc630886226f",
+  "status": "PASS"
+}

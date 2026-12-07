@@ -809,9 +809,9 @@ def test_canonical_target_replay_references_are_portable():
     source = target_classification_source_refs(config, portable=True)[0]
     assert [item.immutable_uri for item in source.input_snapshots] == [
         f"{release}/snapshot.json",
-        f"{release}/profile-gold-family-v3.json",
-        f"{release}/acceptance-gold-family-v3.json",
-        f"{release}/gold-family-approvals-v3.json",
+        f"{release}/profile-gold-family-v3.1.json",
+        f"{release}/acceptance-gold-family-v3.1.json",
+        f"{release}/gold-family-approvals-v3.1.json",
     ]
     assert all(
         ref.source_path.startswith("file:///")

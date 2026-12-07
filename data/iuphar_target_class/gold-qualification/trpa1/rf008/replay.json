@@ -1,0 +1,119 @@
+{
+  "acceptance_sha256": "438cc2bf299ab81830193e1892bf37c67b603e12c21670ce01bd6fd0a4f26f29",
+  "accepted_profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+  "archive": {
+    "members": 730,
+    "path": "rf008-replay.zip",
+    "sha256": "5e25c316952318ce951cf6db3b896a3d2e046942f80f511734daac68a2507fa1"
+  },
+  "native_run_id": "c7f2720d-74da-5e41-af93-4bd9b0a8c89d",
+  "qualification_profile_sha256": "a87bf2fae8f4f3f7fb1e257eeb15e28f77ec27b1999daf44fac592d9a42336e0",
+  "reference_registry_sha256": "b172a2ed38ccdb32a5dbaca9c61d16d6694f3ca795fdfccf42f66cdc8b95eac8",
+  "references": [
+    {
+      "kind": "stage0_manifest",
+      "path": "stage0/manifest.json",
+      "sha256": "0ecd81c227190ea2226c4f1e526c035c84024a4d664be4fc5cf1dc630886226f"
+    },
+    {
+      "kind": "expected_labels",
+      "path": "reference/expected-labels.json",
+      "sha256": "9227d3bb73763214d651557dc004fe4a72a1f77a2704946e3835abe636bf7a84"
+    },
+    {
+      "kind": "pipeline_proof",
+      "path": "proof/manifest.json",
+      "sha256": "ebac82813df056d13a2f95c18bb9d31a585be8744a06b8e64eddc9e24743cf15"
+    },
+    {
+      "kind": "pipeline_report",
+      "path": "native-report/pipeline-run-report.json",
+      "sha256": "2200909dfc780e223ee56354900d8d7d6cce283fda06228bb6604ec21f643ce8"
+    },
+    {
+      "kind": "cohort_manifest",
+      "path": "stage0/cohort_manifest.json",
+      "sha256": "f60c745ebe145c4d0cfd9540c13a276eeadf3637ea3c0bf33f916874da49ac77"
+    },
+    {
+      "kind": "stage0_proof:content_checks.json",
+      "path": "stage0/content_checks.json",
+      "sha256": "68fc4495cdbecdba7b0cea314e8f7b7f02a739bd99e7bf7471e3df8030558f16"
+    },
+    {
+      "kind": "conversion_ledger",
+      "path": "stage0/conversion_ledgers.json",
+      "sha256": "edebd9654faa0e6cdbd28d1adef964df36fbc0e20830440a70ca520fc42688de"
+    },
+    {
+      "kind": "stage0_proof:provenance_map.json",
+      "path": "stage0/provenance_map.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "kind": "stage0_proof:stage_report.json",
+      "path": "stage0/stage_report.json",
+      "sha256": "354c466caff9b586bc9e3db4183fa5d7e197f1094105b8a77cd52eabc08f4504"
+    },
+    {
+      "kind": "stage0_cohort",
+      "path": "stage0/copies/0000-3a0c345fc59c94e9cbafc9b5e9e7930c3835f2ce7c1eef46d0c6800f2e2e63d1.bin",
+      "sha256": "3a0c345fc59c94e9cbafc9b5e9e7930c3835f2ce7c1eef46d0c6800f2e2e63d1"
+    },
+    {
+      "kind": "stage0_evidence",
+      "path": "stage0/copies/0001-5e52ccf2f8be764767d1764c505653eaf56b4ada30f6dece8c9b80a69e407930.bin",
+      "sha256": "5e52ccf2f8be764767d1764c505653eaf56b4ada30f6dece8c9b80a69e407930"
+    },
+    {
+      "kind": "stage0_evidence",
+      "path": "stage0/copies/0002-6f969339add0dbfe2d678337ac32fe8b7101eb7fe522be0cc162016d48a4e0d2.bin",
+      "sha256": "6f969339add0dbfe2d678337ac32fe8b7101eb7fe522be0cc162016d48a4e0d2"
+    },
+    {
+      "kind": "stage0_evidence",
+      "path": "stage0/copies/0003-22680502ea12757be0da06fa85967adabb5d5f7c1be1d01ef0563ff2ac05c7ae.bin",
+      "sha256": "22680502ea12757be0da06fa85967adabb5d5f7c1be1d01ef0563ff2ac05c7ae"
+    },
+    {
+      "kind": "stage0_evidence",
+      "path": "stage0/copies/0004-2b0b67f42b206aedafad5dce75da1a11cf660668a9334c674eff0ffe15d333b0.bin",
+      "sha256": "2b0b67f42b206aedafad5dce75da1a11cf660668a9334c674eff0ffe15d333b0"
+    },
+    {
+      "kind": "classification.json",
+      "path": "outputs/classification.json",
+      "sha256": "3f1747bd7d87d423ef2d13b251fbceef77b81c352e8e5cdc497f284432ac9b2b"
+    },
+    {
+      "kind": "evidence.json",
+      "path": "outputs/evidence.json",
+      "sha256": "358fee3ce793daacc7455ab28253d057d21f5e05778a5ff5401e8a7f98d196a3"
+    },
+    {
+      "kind": "candidates.json",
+      "path": "outputs/candidates.json",
+      "sha256": "0cbed5dd63b19e7ed066fa3192e9f036f2c11b36bf358d0a9fdceaf63bd3a5ef"
+    },
+    {
+      "kind": "components.json",
+      "path": "outputs/components.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "kind": "diagnostics.json",
+      "path": "outputs/diagnostics.json",
+      "sha256": "1c9f3cac51b7fe8be625e68d2c2cfde3999b9458818de7a06a4188483f6a1eb4"
+    },
+    {
+      "kind": "metrics.json",
+      "path": "outputs/metrics.json",
+      "sha256": "f4f256f10da2af37c1808be6add7cff0632ebac50868e0f18423e725e42fbdce"
+    }
+  ],
+  "run_id": "bdf6c891-ef53-412b-9db9-480d9ccaf955",
+  "run_started_at": "2026-12-07T08:35:51.999604+00:00",
+  "schema_version": 1,
+  "scope": "bounded_rf008_replay",
+  "source_head": "fa6e45f206e1a49f469e112010d34a1f4be2e76e"
+}
