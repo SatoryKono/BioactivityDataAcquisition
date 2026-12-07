@@ -18,6 +18,7 @@ from .comparison import (
 )
 from .csv_io import read_csv_records
 from .delivery import _create_new, _path_inside_root, result_names
+from .family_candidates import FamilyAssertion, render_family_candidate_companion
 from .models import EXTENDED_RESULT_FIELDS, RawTargetRow, RunProvenance
 from .pipeline import BatchResult, IndexedSnapshot, RowResult, classify_batch
 from .reference_annotations import (
@@ -465,6 +466,22 @@ def render_batch(
     if tuple(artifacts) != OUTPUT_ARTIFACT_NAMES:
         raise ValueError("classification output package must keep the six named files")
     return MappingProxyType(artifacts)
+
+
+def publish_family_candidate_companion(
+    result: BatchResult,
+    *,
+    snapshot: IndexedSnapshot,
+    assertions: tuple[FamilyAssertion, ...],
+    destination: Path,
+    root: Path,
+) -> str:
+    """Write one optional, immutable candidate artifact and return its SHA-256."""
+    path = _path_inside_root(destination, root)
+    payload = render_family_candidate_companion(result, snapshot, assertions)
+    if not _create_new(path, payload, root=root):
+        raise FileExistsError("family candidate destination already exists")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def render_candidate_reference_companion(

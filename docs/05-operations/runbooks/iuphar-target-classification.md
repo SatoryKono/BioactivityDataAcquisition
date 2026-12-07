@@ -1603,3 +1603,20 @@ python -m scripts.engineering.qa.iuphar_ledger_report --check
 
 The check ties the saved report to the reviewed CSV records. It does not
 adjudicate biological classification or qualify the extended release.
+
+
+### Independent family candidates
+
+For candidate qualification, classify the target batch with its pinned profile and retain the
+`BatchResult` and the corresponding `IndexedSnapshot`. Supply independently curated assertions
+as a JSON object with `version` set to `1.0.0` and an `assertions` array. Each assertion binds
+`target_id`, `taxon`, `accession`, `component_id`, `family_id`, `graph_release`, `level`
+(`family` or `ancestor`), `rule_version`, `source`, `source_release` and `evidence`.
+
+Read the frozen document with `parse_family_assertions(content, expected_sha256=...)` from
+`iuphar_target_class.family_candidates`. Pass the returned tuple to
+`iuphar_target_class.pipeline_io.publish_family_candidate_companion` together with the batch,
+snapshot, approved output root and a fresh destination. The function returns the SHA-256 of
+the companion. An empty assertion array permits direct official results and records abstentions.
+Inspect `status`, `level`, evidence and competing assignments before qualifying candidate rules.
+This procedure is opt-in and writes a separate qualification artifact.
