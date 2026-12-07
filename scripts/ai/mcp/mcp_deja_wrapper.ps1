@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-param([switch]$AttachRegistered)
+param([switch]$AttachRegistered, [string]$CheckV2Acl)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -60,10 +60,100 @@ function Assert-DejaGitCommonDirectory([string]$Workspace, [string]$Expected) {
     }
 }
 
-$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "../../..")).Path
-if ($AttachRegistered) {
+function Assert-DejaV2Acl {
+    param(
+        [IO.FileSystemInfo]$Item, [string[]]$TrustedSids,
+        [Security.AccessControl.FileSystemRights]$ForbiddenRights, [switch]$RequireProtectedAcl
+    )
+    Assert-McpPilotPathAcl -Item $Item -TrustedSids $TrustedSids -ForbiddenRights $ForbiddenRights -RequireProtectedAcl:$RequireProtectedAcl
+    $acl = Get-Acl -LiteralPath $Item.FullName -ErrorAction Stop
+    $descriptor = [Security.AccessControl.RawSecurityDescriptor]::new($acl.GetSecurityDescriptorBinaryForm(), 0)
+    if ($null -eq $descriptor.DiscretionaryAcl -or
+        -not ($descriptor.ControlFlags -band [Security.AccessControl.ControlFlags]::DiscretionaryAclPresent)) {
+        throw 'Deja v2 requires a discretionary ACL.'
+    }
+    $privateTree = $ForbiddenRights -eq [Security.AccessControl.FileSystemRights]::FullControl
+    # For common ancestors, the extra raw-mask check covers generic write and all.
+    $deniedMask = 0x50000000
+    if ($privateTree) { $deniedMask = -1 }
+    foreach ($ace in $descriptor.DiscretionaryAcl) {
+        if (-not $privateTree -and (([int]$ace.AceFlags -band [int][Security.AccessControl.AceFlags]::InheritOnly) -ne 0)) {
+            continue # Common ancestors can grant inherited access to unrelated children.
+        }
+        if ($ace -isnot [Security.AccessControl.CommonAce] -or $ace.IsCallback -or
+            $ace.AceType -notin @('AccessAllowed', 'AccessDenied')) {
+            throw 'Deja v2 requires an auditable discretionary ACL.'
+        }
+        if ($ace.AceType -ne 'AccessAllowed' -or $ace.SecurityIdentifier.Value -in $TrustedSids) { continue }
+        if (($ace.AccessMask -band $deniedMask) -ne 0) {
+            throw 'Deja v2 grants access to another principal.'
+        }
+    }
+}
+
+function Assert-DejaV2AclReceipt($Directories, $Receipt) {
+    if (@($Receipt.PSObject.Properties).Count -ne 3) { throw 'Unexpected Deja v2 ACL receipt.' }
+    $sections = [Security.AccessControl.AccessControlSections]'Owner,Access'
+    $hash = [Security.Cryptography.SHA256]::Create()
+    try {
+        foreach ($name in $Directories.Keys) {
+            $acl = Get-Acl -LiteralPath $Directories[$name].FullName -ErrorAction Stop
+            $sddl = $acl.GetSecurityDescriptorSddlForm($sections)
+            $digest = [BitConverter]::ToString($hash.ComputeHash([Text.Encoding]::UTF8.GetBytes($sddl))).Replace('-','').ToLowerInvariant()
+            if ($digest -cne $Receipt.$name) { throw 'Deja v2 installation ACL changed.' }
+        }
+    } finally { $hash.Dispose() }
+}
+
+function Get-DejaV2Python([string]$Requested) {
+    . (Join-Path $PSScriptRoot 'support/protected_mcp_python.ps1')
+    $pinned = Get-ProtectedMcpPython
+    if ($Requested -and [IO.Path]::GetFullPath($Requested) -ine $pinned) { throw 'Unexpected Deja v2 base Python.' }
+    return $pinned
+}
+
+function Assert-DejaV2Registration([string]$Selector) {
+    if ($Selector -cnotmatch '\Abioetl-v2-[a-z0-9][a-z0-9-]{0,37}\z') { throw 'Invalid Deja v2 selector.' }
+    Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1') -ErrorAction Stop
+    . (Join-Path $PSScriptRoot '../../ops/runtime/mcp/shared-auth-probe.ps1')
+    $root = Get-DejaPhysicalGitItem 'C:\ProgramData\pc-agent\bioetl-deja-v2-py3137-r1'
+    $trusted = @(Get-McpPilotTrustedSids)
+    $systemOwners = $trusted + 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
+    $replace = [Security.AccessControl.FileSystemRights]'DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
+    for ($parent = $root.Parent; $null -ne $parent; $parent = $parent.Parent) {
+        $rights = $replace
+        if ($null -ne $parent.Parent) { $rights = $rights -bor [Security.AccessControl.FileSystemRights]::Delete }
+        Assert-DejaV2Acl -Item $parent -TrustedSids $systemOwners -ForbiddenRights $rights
+    }
+    $directories = [ordered]@{
+        root = $root
+        owner = Get-DejaPhysicalGitItem (Join-Path $root.FullName 'owner')
+        profiles = Get-DejaPhysicalGitItem (Join-Path $root.FullName 'profiles')
+    }
+    $state = Get-DejaPhysicalGitItem (Join-Path $directories.profiles.FullName $Selector)
+    foreach ($directory in @($directories.Values) + @($state)) {
+        if (-not $directory.PSIsContainer) { throw 'Invalid Deja v2 directory.' }
+        Assert-DejaV2Acl -Item $directory -TrustedSids $trusted -ForbiddenRights FullControl -RequireProtectedAcl
+    }
+    $releaseFile = Get-DejaPhysicalGitItem (Join-Path $root.FullName 'release.json')
+    $files = @($releaseFile)
+    foreach ($name in @('deja-owner.py','fetch-owner.py','filesystem-owner.py','filesystem-provider.py','filesystem-win32.py','supervisor.py')) {
+        $files += Get-DejaPhysicalGitItem (Join-Path $directories.owner.FullName $name)
+    }
+    foreach ($name in @('profile.json','auth.dpapi','state.json')) {
+        $files += Get-DejaPhysicalGitItem (Join-Path $state.FullName $name)
+    }
+    foreach ($file in $files) {
+        if ($file.PSIsContainer) { throw 'Invalid Deja v2 registration file.' }
+        Assert-DejaV2Acl -Item $file -TrustedSids $trusted -ForbiddenRights FullControl
+    }
+    if ($releaseFile.Length -gt 65536) { throw 'Deja v2 release exceeds the size limit.' }
+    $release = Get-Content -LiteralPath $releaseFile.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+    Assert-DejaV2AclReceipt $directories $release.acl
+}
+
+function Invoke-RegisteredDeja([string]$RepoRoot, [string]$ProfileRoot) {
     . (Join-Path $PSScriptRoot "support/run_owned_stdio.ps1")
-    $profileRoot = [Environment]::GetFolderPath([Environment+SpecialFolder]::UserProfile)
     $manifestPath = Join-Path $profileRoot '.config\pc-agent\codex-routes.json'
     $manifestFile = Get-Item -LiteralPath $manifestPath -ErrorAction Stop
     if ($manifestFile.PSIsContainer -or $manifestFile.Length -gt 65536 -or
@@ -81,6 +171,17 @@ if ($AttachRegistered) {
         $registration.command -notmatch '^[A-Za-z]:[\\/].*[\\/]python\.exe$') {
         throw 'Registered Deja route does not match the project or attach policy.'
     }
+    $v2Root = 'C:\ProgramData\pc-agent\bioetl-deja-v2-py3137-r1'
+    $ownerPath = [IO.Path]::GetFullPath($nativeArgs[3])
+    if ($nativeArgs[5] -clike 'bioetl-v2-*' -or $nativeArgs[5] -ceq 'bioetl-v2' -or
+        $ownerPath.StartsWith($v2Root + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        if ($nativeArgs[5] -cnotmatch '\Abioetl-v2-[a-z0-9][a-z0-9-]{0,37}\z' -or
+            $ownerPath -ine (Join-Path $v2Root 'owner\deja-owner.py')) {
+            throw 'Deja v2 owner and selector must match.'
+        }
+        $null = Get-DejaV2Python $registration.command
+    }
+
     $python = Get-Item -LiteralPath $registration.command -ErrorAction Stop
     if ($python.PSIsContainer -or ($python.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
         (Get-AuthenticodeSignature -LiteralPath $python.FullName -ErrorAction Stop).Status -ne 'Valid') {
@@ -98,7 +199,30 @@ raise SystemExit(run_registered_deja_stdio(workspace))
     $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($bootstrap))
     $eval = "exec(__import__('base64').b64decode('$encoded'))"
     $arguments = '-I -S -B -c "' + $eval + '" "' + $repoRoot + '"'
-    exit (Invoke-OwnedMcpStdio -Python $python.FullName -Arguments $arguments)
+    return (Invoke-OwnedMcpStdio -Python $python.FullName -Arguments $arguments -ProfileRoot $ProfileRoot)
+}
+
+# Dot-sourcing exposes the same attach operation to the isolated qualification harness.
+if ($MyInvocation.InvocationName -eq '.') { return }
+
+if ($PSBoundParameters.ContainsKey('CheckV2Acl')) {
+    if ($AttachRegistered) { throw 'Conflicting Deja operations.' }
+    $null = Get-DejaV2Python
+    try {
+        Assert-DejaV2Registration $CheckV2Acl
+    } catch [System.Management.Automation.PSSecurityException] {
+        throw
+    } catch {
+        # Only a checker that started can report a registration refusal.
+        exit 23
+    }
+    exit 0
+}
+
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "../../..")).Path
+if ($AttachRegistered) {
+    $userProfile = [Environment]::GetFolderPath([Environment+SpecialFolder]::UserProfile)
+    exit (Invoke-RegisteredDeja $repoRoot $userProfile)
 }
 . (Join-Path $PSScriptRoot "support/load_repo_env.ps1")
 $env:BIOETL_SKIP_ENV_LOCAL = "1"
