@@ -361,6 +361,7 @@ def _aligned_list_ops_payload(
                 },
             }
         if selected_run is not None and "selected-run-status" in url:
+            assert "require_exact_run=1" in url
             return selected_run
         return {
             "status": "ok",
@@ -516,6 +517,8 @@ def test_host_pipeline_summary_reads_composed_store(tmp_path: Path) -> None:
 def _ready_selected_run_payload() -> dict[str, object]:
     """Shape matches load_selected_run_status / _present_status for READY runs."""
     return {
+        "run_id": "run-a",
+        "pipeline": "chembl_assay",
         "verdict": "OK",
         "evidence_completeness": "COMPLETE",
         "replay_readiness": [
@@ -641,6 +644,13 @@ def test_verify_run_id_success(
 @pytest.mark.parametrize(
     ("mutation", "fail_needle"),
     [
+        (("top", "run_id", "run-b"), "selected-run-status identity mismatch"),
+        (("top", "pipeline", None), "selected-run-status identity mismatch"),
+        (("readiness", "run_id", None), "replay_readiness identity mismatch"),
+        (
+            ("readiness", "pipeline", "chembl_target"),
+            "replay_readiness identity mismatch",
+        ),
         (("readiness", "verdict", "INSUFFICIENT"), "replay_readiness is not READY"),
         (
             ("top", "evidence_completeness", "INCOMPLETE"),
@@ -665,6 +675,10 @@ def test_verify_run_id_success(
         ),
     ],
     ids=[
+        "foreign_run",
+        "missing_pipeline",
+        "missing_readiness_run",
+        "foreign_readiness_pipeline",
         "verdict",
         "evidence_completeness",
         "empty_replay_readiness",
