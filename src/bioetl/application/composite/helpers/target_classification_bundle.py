@@ -16,6 +16,8 @@ from bioetl.application.composite.helpers.target_classification_values import (
     sha256_text,
 )
 from bioetl.application.composite.helpers.target_ec_sources import (
+    CHEMBL_EC_COLUMNS,
+    UNIPROT_EC_COLUMNS,
     bound_ec_sources,
     ec_origins,
 )
@@ -38,11 +40,6 @@ _RELEASE_COLUMNS: Final = (
     "chembl.target_protein_classification.chembl_release",
     "chembl_release",
 )
-_EC_COLUMNS: Final = (
-    "uniprot.protein.protein_ec_numbers",
-    "protein_ec_numbers",
-)
-_CHEMBL_EC_COLUMNS: Final = ("chembl.target.target_ec_numbers", "target_ec_numbers")
 _KEYWORD_COLUMNS: Final = ("uniprot.protein.keywords", "keywords")
 _IDMAPPING_ACCESSION: Final = "uniprot.idmapping.uniprot_accession"
 _ACCESSION_COLUMNS: Final = (
@@ -68,7 +65,7 @@ def feature_bundle(
     """Build the whitelist, its origins, and the completeness flag."""
     _target_column, target_id = first_text(row, TARGET_ID_COLUMNS)
     accession_column, accession = first_text(row, _ACCESSION_COLUMNS)
-    ec_column, ec_value = first_ec(row, (*_EC_COLUMNS, *_CHEMBL_EC_COLUMNS))
+    ec_column, ec_value = first_ec(row, (*UNIPROT_EC_COLUMNS, *CHEMBL_EC_COLUMNS))
     keyword_column, keyword_value = first_present(row, _KEYWORD_COLUMNS)
     keyword_ids = controlled_keyword_ids(keyword_value)
     hierarchy, hierarchy_columns = hierarchy_levels(row)
@@ -141,7 +138,7 @@ def _origins(
         row.get("chembl.target.content_hash")
     )
     protein_hash = hashes.get(("uniprot_protein", accession or ""))
-    chembl_ec = ec_column in _CHEMBL_EC_COLUMNS
+    chembl_ec = ec_column in CHEMBL_EC_COLUMNS
     return (
         _origin(
             "ec",

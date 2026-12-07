@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import asdict
 
+from .identity_channels import classify_ec_input_state
 from .normalization import parse_ec_numbers
 
 
@@ -46,9 +47,10 @@ def _source_evidence(
         else accession,
         "taxonomy_id": source.get("taxonomy_id"),
         "component_bound": bound,
-        "preliminary_allowed": allow_preliminary,
+        "availability": classify_ec_input_state("|".join(tokens) or None),
         "raw": raw,
         "malformed_source_encoding": malformed,
+        "preliminary_allowed": allow_preliminary,
         "parsed": [asdict(token) for token in parsed],
         "groups": sorted(groups),
     }
@@ -81,6 +83,11 @@ def reconcile_ec_sources(
     selected = None
     if not reported:
         status = "unassigned"
+        if any(
+            item["component_bound"] and item["availability"] == "unavailable"
+            for item in evidence
+        ):
+            selected = "unavailable"
     elif len(accepted) == 2 and accepted[0].keys() != accepted[1].keys():
         status = "conflicting_sources"
     elif len(reported) > 1:

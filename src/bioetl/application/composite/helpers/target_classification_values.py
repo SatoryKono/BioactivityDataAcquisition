@@ -53,6 +53,7 @@ def first_ec(
 
 
 def has_ec_tokens(value: object) -> bool:
+    """Distinguish reported EC tokens from provider placeholders and empty values."""
     if isinstance(value, (list, tuple)):
         return any(has_ec_tokens(item) for item in value)
     if not isinstance(value, str):
