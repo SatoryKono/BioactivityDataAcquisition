@@ -4469,7 +4469,7 @@
       "retrieved_at_utc": "2026-12-07T14:08:58.269111+00:00",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13864",
       "reviewed_source_commits": [
-        "eb021fa9357be6a9f9da080ae1b9002e5d7b490f"
+        "86461f2869012112ce276b74f601d5117a8ef5e1"
       ],
       "schema_version": 1,
       "trust_statement": "The reviewed source is a Git ancestor of the pull request head. Verify its published mapping from the live GitHub response and compare the full trees before using it.",

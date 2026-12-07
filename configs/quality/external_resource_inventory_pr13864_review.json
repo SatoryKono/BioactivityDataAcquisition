@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "d3cfef0b8070fd9aa0d150faeb6d278f72d6d24b",
-  "source_ref": "eb021fa9357be6a9f9da080ae1b9002e5d7b490f",
+  "source_ref": "86461f2869012112ce276b74f601d5117a8ef5e1",
   "source_reviews": {
     "src/bioetl/application/observability/control_plane_evidence/retention_checks.py": "Include retained reference snapshot identities in the existing retention assessment. Computes coverage in memory.",
     "src/bioetl/composition/control_plane_archive.py": "Call the retained-reference adapter before archive planning. The adapter owns staging and copy operations.",
@@ -20,14 +20,14 @@
       "identity": "control.iuphar_archive_inputs.staging",
       "type": "temp",
       "creator": [
-        "retain_iuphar_inputs"
+        "_capture_release"
       ],
-      "owner": "retain_iuphar_inputs owns the staging directory.",
+      "owner": "The _capture_release context owns the staging directory.",
       "closer": "TemporaryDirectory removes staging on context exit.",
       "shutdown_contract": "TemporaryDirectory removes staging on context exit.",
       "production_entrypoint": "Pipeline archive completion and explicit archive-control-plane maintenance",
       "call_path": [
-        "retain_iuphar_inputs -> TemporaryDirectory"
+        "retain_iuphar_inputs -> _capture_release -> TemporaryDirectory"
       ],
       "lifetime": "operation",
       "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
@@ -37,7 +37,7 @@
       "site_selectors": [
         {
           "file": "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py",
-          "scope": "retain_iuphar_inputs",
+          "scope": "_capture_release",
           "call": "TemporaryDirectory"
         }
       ],
@@ -78,14 +78,14 @@
       "identity": "control.iuphar_archive_inputs.file-copy",
       "type": "file-copy",
       "creator": [
-        "retain_iuphar_inputs"
+        "_capture_release"
       ],
       "owner": "shutil.copyfile owns source and destination streams.",
       "closer": "shutil.copyfile closes both internal streams before returning or raising.",
       "shutdown_contract": "shutil.copyfile closes both internal streams before returning or raising.",
       "production_entrypoint": "Pipeline archive completion and explicit archive-control-plane maintenance",
       "call_path": [
-        "retain_iuphar_inputs -> shutil.copyfile"
+        "retain_iuphar_inputs -> _capture_release -> shutil.copyfile"
       ],
       "lifetime": "operation",
       "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
@@ -95,7 +95,7 @@
       "site_selectors": [
         {
           "file": "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py",
-          "scope": "retain_iuphar_inputs",
+          "scope": "_capture_release",
           "call": "shutil.copyfile"
         }
       ],
