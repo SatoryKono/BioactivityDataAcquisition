@@ -10,12 +10,31 @@ import subprocess
 import uuid
 from deltalake import DeltaTable
 
-import sys
 
-root = Path(sys.argv[1])
-ref = Path("configs/reference/iuphar/2026.3.1")
-out = Path(sys.argv[2])
-out.mkdir(exist_ok=True, parents=True)
+def _campaign_locations():
+    repo = Path(__file__).resolve().parents[3]
+    common = Path(
+        subprocess.check_output(
+            [
+                "git",
+                "-C",
+                str(repo),
+                "rev-parse",
+                "--path-format=absolute",
+                "--git-common-dir",
+            ],
+            text=True,
+        ).strip()
+    ).resolve()
+    source = common.parent / "data/campaigns/chembl-target-20261207-v31-xlsx/output"
+    destination = repo / "reports/local/qualification-13858-reproduction"
+    for path, parent in ((source, common.parent), (destination, repo)):
+        if path.resolve() != path or not path.is_relative_to(parent):
+            raise ValueError(f"Expected a physically confined campaign path: {path}")
+    return source, repo / "configs/reference/iuphar/2026.3.1", destination
+
+
+root, ref, out = _campaign_locations()
 
 
 def b(x):
@@ -30,6 +49,9 @@ def dig(v):
 
 def save(name, x):
     p = out / name
+    if p.resolve() != p:
+        raise ValueError(f"Refusing a linked evidence file: {p}")
+    p.parent.mkdir(exist_ok=True, parents=True)
     data = b(x) + b"\n"
     if p.exists():
         assert p.read_bytes() == data, name

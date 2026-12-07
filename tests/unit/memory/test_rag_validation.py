@@ -39,7 +39,7 @@ def test_valid_full_manifest_covers_current_source_surface(tmp_path: Path) -> No
     report = validate_rag_manifest_payload(
         tmp_path,
         catalog,
-        chunks,
+        iter(chunks),
         require_build_scope="full",
     )
 
@@ -180,6 +180,21 @@ def test_invalid_file_report_generates_correct_report() -> None:
     assert report.missing_path_count == 0
     assert report.stale_chunk_count == 0
     assert report.source_surface_sha256 is None
+
+
+@pytest.mark.parametrize("row", ["[", "[]"])
+def test_manifest_file_validator_rejects_malformed_rows(
+    tmp_path: Path, row: str
+) -> None:
+    _write_source(tmp_path, "docs/00-project/overview.md", "# Overview\n")
+    catalog_path, chunks_path = write_rag_manifests(tmp_path, tmp_path / "out")
+    with chunks_path.open("a", encoding="utf-8") as stream:
+        stream.write(f"\n{row}\n")
+
+    report = validate_rag_manifest_files(tmp_path, catalog_path, chunks_path)
+    assert not report.ok
+    assert [issue.code for issue in report.issues] == ["manifest_io_error"]
+    assert report.issues[0].path == str(chunks_path)
 
 
 def test_manifest_file_validator_requires_requested_scope(tmp_path: Path) -> None:

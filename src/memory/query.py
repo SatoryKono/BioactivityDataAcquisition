@@ -44,7 +44,7 @@ from memory.graph.importers.expanded_json import (
     query_module_relations as _query_module_relations,
 )
 from memory.rag.filters import WORKFLOW_RAG_MAX_SOURCES
-from memory.rag.retrieval import TASK_PROFILES, load_chunk_manifest, rank_chunks
+from memory.rag.retrieval import TASK_PROFILES, iter_chunk_manifest, rank_chunks
 from memory.rag.validation import capture_rag_git_identity
 from memory.resources import (
     CATALOG_DIR,
@@ -734,7 +734,6 @@ def query_rag(options: RagQueryOptions) -> dict[str, Any]:
     )
     if not rag_chunks_ready(resolved_chunks_path):
         raise _missing_manifest_error(resolved_chunks_path, "RAG chunk manifest")
-    chunks = load_chunk_manifest(resolved_chunks_path)
     resolved_file_context, related_file_paths, file_relation_context = (
         _rag_file_relation_context(
             file_context=options.file_context,
@@ -747,7 +746,7 @@ def query_rag(options: RagQueryOptions) -> dict[str, Any]:
         )
     )
     matches = rank_chunks(
-        chunks,
+        iter_chunk_manifest(resolved_chunks_path),
         source_type=options.source_type,
         domain=options.domain,
         repo_zone=options.repo_zone,
@@ -756,7 +755,8 @@ def query_rag(options: RagQueryOptions) -> dict[str, Any]:
         profile=options.profile,
         file_context_path=resolved_file_context,
         related_file_paths=related_file_paths,
-    )[: options.limit]
+        limit=options.limit,
+    )
     return {
         "kind": "rag",
         "query": options.query,
