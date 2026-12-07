@@ -247,20 +247,38 @@ def _registered_route(workspace: Path) -> tuple[Path, Path, str]:
         manifest=manifest,
         snapshot=_read_profile_bytes(manifest),
     )["deja"]
+    python, owner, selector = validate_deja_owner_route(route)
+    python, owner = _physical(python), _physical(owner)
+    if not python.is_file():
+        raise ValueError("Invalid registered Deja interpreter")
+    return python, owner, selector
+
+
+def _is_local_absolute_path(path: Path) -> bool:
+    return (
+        path.is_absolute()
+        and len(path.parts) > 2
+        and (not path.drive or re.fullmatch(r"[A-Za-z]:", path.drive) is not None)
+        and ".." not in path.parts
+    )
+
+
+def validate_deja_owner_route(route: Mapping[str, Any]) -> tuple[Path, Path, str]:
+    """Check the registered paths and selector without touching the owner."""
     args = route["args"]
     if len(args) != 6 or args[:3] != ["-I", "-S", "-B"] or args[4] != "client":
         raise ValueError("Deja is not bound to its registered native owner")
-    selector = args[5]
-    owner_path = Path(args[3])
-    _uses_v2(owner_path, selector)
-    python, owner = _physical(Path(route["command"])), _physical(owner_path)
+    python, owner, selector = Path(route["command"]), Path(args[3]), args[5]
     if (
-        python.name.casefold() != "python.exe"
-        or not python.is_file()
+        not _is_local_absolute_path(python)
+        or not _is_local_absolute_path(owner)
+        or python.name.casefold() != "python.exe"
         or owner.name != "deja-owner.py"
         or re.fullmatch(r"[a-z][a-z0-9-]{1,47}", selector) is None
     ):
         raise ValueError("Invalid registered Deja owner route")
+    if _uses_v2(owner, selector):
+        shared_deja_v2.check_interpreter_path(python)
     return python, owner, selector
 
 
