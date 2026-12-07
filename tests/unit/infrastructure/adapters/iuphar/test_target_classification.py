@@ -257,6 +257,13 @@ def test_activity_candidate_preserves_valid_ec_and_records_name_conflict(
     assert conflict.projection["effective_class"] == "Enzyme"
     assert conflict.projection["decision_status"] == "requires_review"
     assert active.projection["decision_status"] == "resolved"
+    conflict_row = json.loads(
+        next(
+            part for part in conflict.artifacts if part.name == "classification.json"
+        ).payload
+    )[0]
+    assert "conflicting_activity_name" in conflict_row["conflict_codes"]
+    assert conflict_row["decision_status"] == "requires_review"
     evidence = _catalytic_evidence(conflict)
     assert evidence["status"] == "conflicting_activity_name"
     assert evidence["name_qualification"] == qualifier
