@@ -79,7 +79,9 @@ def test_invalid_rag_pair_does_not_hide_healthy_timeline(tmp_path: Path) -> None
     assert payload["degraded"] is True
     assert payload["results"]["rag"] == []
     assert payload["results"]["timeline"][0]["id"] == "run-1"
-    assert [item["kind"] for item in payload["missing_artifacts"]] == ["rag_chunks"]
+    assert [
+        (item["kind"], item["reason"]) for item in payload["missing_artifacts"]
+    ] == [("rag_chunks", "rag_manifest_unavailable_or_invalid")]
 
 
 @pytest.mark.parametrize("requested_layer", ["rag", "timeline"])
