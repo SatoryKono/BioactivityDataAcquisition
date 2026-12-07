@@ -9,6 +9,7 @@ from bioetl.domain.run_reports.context import get_stage_accounting
 from bioetl.domain.run_reports.models import StageId
 
 if TYPE_CHECKING:
+    from bioetl.domain.ports import MetricsPort
     from bioetl.domain.types import JsonDict
 
 _FLOW_ACCOUNTING_STAGES = frozenset({"bronze", "silver", "gold", "filtered_out"})
@@ -24,6 +25,35 @@ _GOLD_REMOVAL_REASONS = {
     "skipped": "OPERATOR_SKIPPED",
     "deduplicated": "DEDUP_KEY_COLLISION",
 }
+
+
+def _record_error_event_metric(
+    metrics: MetricsPort | None, pipeline: str, stage: str, error_code: str
+) -> None:
+    """Emit the same stage-scoped counter for live error accounting."""
+    if metrics:
+        metrics.increment_counter(
+            "bioetl_errors_total",
+            1,
+            {"pipeline": pipeline, "stage": stage, "error_code": error_code},
+        )
+
+
+def _record_terminal_exposure_metrics(
+    metrics: MetricsPort | None,
+    labels: dict[str, str],
+    exposure: tuple[int, int],
+    completed_timestamp: float,
+) -> None:
+    """Emit a bounded, paired snapshot for one completed run."""
+    if metrics is None:
+        return
+    errors, bronze = exposure
+    metrics.set_gauge("bioetl_terminal_run_error_events", errors, labels)
+    metrics.set_gauge("bioetl_terminal_run_bronze_records", bronze, labels)
+    metrics.set_gauge(
+        "bioetl_terminal_run_exposure_timestamp_seconds", completed_timestamp, labels
+    )
 
 
 def _record_silver_removal_accounting(

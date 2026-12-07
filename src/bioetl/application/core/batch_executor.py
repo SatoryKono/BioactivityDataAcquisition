@@ -141,16 +141,6 @@ class BatchExecutor(BatchExecutorRuntimeStateMixin, _BatchExecutorDQMixin):  # p
             None,
         )
 
-    def record_terminal_exposure(self, completed_timestamp: float) -> None:
-        """Record completed-run exposure when instrumented by composition."""
-        if self._terminal_exposure is not None:
-            self._terminal_exposure(completed_timestamp)
-
-    @property
-    def entity_type(self) -> str:
-        """Get entity type being processed."""
-        return self._config.entity_type
-
     async def execute(
         self, limit: int | None, query: str | None = None, offset: int | None = None
     ) -> None:

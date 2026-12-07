@@ -1206,15 +1206,19 @@ groups:
             )
             +
             (
-              bioetl_runtime_pipeline_run_type_universe
-              * on (pipeline) group_left()
               (
-                max by (pipeline) (
-                  bioetl_runtime_alert_condition_runtime_error_rate_high_30m
-                  or (bioetl_runtime_terminal_run_error_rate > bool 0.05)
+                (
+                  (bioetl_runtime_pipeline_run_type_universe
+                    * on (pipeline) group_left()
+                      (max by (pipeline) (bioetl_runtime_alert_condition_runtime_error_rate_high_30m)))
+                  or (bioetl_runtime_pipeline_run_type_universe * 0)
                 )
-                or (bioetl_overview_pipeline_universe * 0)
-              )
+                + on (pipeline, run_type)
+                (
+                  (bioetl_runtime_terminal_run_error_rate > bool 0.05)
+                  or (bioetl_runtime_pipeline_run_type_universe * 0)
+                )
+              ) > bool 0
             )
           )
 

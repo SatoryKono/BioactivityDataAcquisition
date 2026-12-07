@@ -20,6 +20,8 @@ import pytest
 from scripts.engineering.qa import check_prometheus_rules
 import yaml
 
+from tests.integration._prometheus_exposure_labels import add_exposure_scrape_label
+
 RULES_PATH = Path("grafana/prometheus-rules/bioetl_observability.yml")
 DASHBOARDS_DIR = Path("grafana/dashboards")
 CONTROL_PLANE_CURRENT_STATUS_RULES_PATH = Path(
@@ -187,22 +189,6 @@ def _extract_selector_labels(selector_body: str) -> set[str]:
     return labels
 
 
-def _add_exposure_scrape_label(label_sets: dict[str, frozenset[str]]) -> None:
-    # The scoped exposure label is assigned at ingestion, never at emission.
-    # Infer only the source label that the actual scrape configs attach.
-    scrape_config = yaml.safe_load(Path("grafana/prometheus.yml").read_text("utf-8"))
-    for scrape in scrape_config["scrape_configs"]:
-        for relabel in scrape.get("metric_relabel_configs", ()):
-            if relabel.get("source_labels") != ["__name__"]:
-                continue
-            if relabel.get("target_label") != "exposure_source":
-                continue
-            metric_name_pattern = re.compile(relabel["regex"])
-            for name, labels in label_sets.items():
-                if metric_name_pattern.fullmatch(name):
-                    label_sets[name] = labels | {"exposure_source"}
-
-
 def _build_metric_label_sets(payload: dict) -> dict[str, frozenset[str]]:
     from bioetl.infrastructure.observability.prometheus_metric_registries import (
         COUNTERS,
@@ -235,7 +221,7 @@ def _build_metric_label_sets(payload: dict) -> dict[str, frozenset[str]]:
         label_sets[f"{name}_sum"] = base_labels
         label_sets[f"{name}_count"] = base_labels
 
-    _add_exposure_scrape_label(label_sets)
+    add_exposure_scrape_label(label_sets)
 
     for group in payload.get("groups", []) + _extra_recording_rule_groups():
         for rule in group.get("rules", []):

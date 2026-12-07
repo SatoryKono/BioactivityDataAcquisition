@@ -11,9 +11,11 @@ from bioetl.application.core._quarantine_metrics_support import (
 from bioetl.application.core.batch_metrics_accounting import (
     _FLOW_ACCOUNTING_STAGES,
     _record_batch_lifecycle_event,
+    _record_error_event_metric,
     _record_filtered_out_stage_metrics,
     _record_processed_stage_accounting,
     _record_stage_outcome_accounting,
+    _record_terminal_exposure_metrics,
 )
 from bioetl.application.observability.pipeline_metrics import PipelineMetricsRecorder
 from bioetl.domain.run_reports.context import get_stage_accounting
@@ -52,6 +54,7 @@ class BatchMetricsRecorderService:
 
     @property
     def batch_error_count(self) -> int:
+        """Return errors recorded for the current batch."""
         return self._batch_error_count
 
     def begin_batch(self) -> None:
@@ -154,16 +157,9 @@ class BatchMetricsRecorderService:
         """Record one stage-scoped error occurrence."""
         self._error_count += 1
         self._batch_error_count += 1
-        if self._metrics:
-            self._metrics.increment_counter(
-                "bioetl_errors_total",
-                1,
-                {
-                    "pipeline": self._pipeline_label,
-                    "stage": stage,
-                    "error_code": error_type.value,
-                },
-            )
+        _record_error_event_metric(
+            self._metrics, self._pipeline_label, stage, error_type.value
+        )
 
     def terminal_exposure(self) -> tuple[int, int]:
         """Return paired error events and Bronze records from this run only."""
@@ -171,16 +167,11 @@ class BatchMetricsRecorderService:
 
     def record_terminal_exposure(self, completed_timestamp: float) -> None:
         """Emit the last run's paired exposure without interpreting it as a counter."""
-        if self._metrics is None:
-            return
-        labels = {"pipeline": self._pipeline_label, "run_type": self._run_type_label}
-        errors, bronze = self.terminal_exposure()
-        self._metrics.set_gauge("bioetl_terminal_run_error_events", errors, labels)
-        self._metrics.set_gauge("bioetl_terminal_run_bronze_records", bronze, labels)
-        self._metrics.set_gauge(
-            "bioetl_terminal_run_exposure_timestamp_seconds",
+        _record_terminal_exposure_metrics(
+            self._metrics,
+            {"pipeline": self._pipeline_label, "run_type": self._run_type_label},
+            self.terminal_exposure(),
             completed_timestamp,
-            labels,
         )
 
     def track_dq_validation_failure(

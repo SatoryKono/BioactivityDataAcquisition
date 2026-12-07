@@ -823,6 +823,28 @@ tests:
         alertname: BioETLTerminalRunErrorRateHigh
         exp_alerts: []
 
+  - name: terminal-error-ratio-count-isolated-by-run-type
+    interval: 1m
+    input_series:
+      - series: 'bioetl_workflow_pipeline_expected{workflow="daily",pipeline="chembl",run_type="incremental"}'
+        values: "1+0x35"
+      - series: 'bioetl_workflow_pipeline_expected{workflow="daily",pipeline="chembl",run_type="rebuild"}'
+        values: "1+0x35"
+      - series: 'bioetl_terminal_run_bronze_records{exposure_source="terminal",pipeline="chembl",run_type="incremental"}'
+        values: "50+0x35"
+      - series: 'bioetl_terminal_run_error_events{exposure_source="terminal",pipeline="chembl",run_type="incremental"}'
+        values: "15+0x35"
+      - series: 'bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal",pipeline="chembl",run_type="incremental"}'
+        values: "60+0x35"
+    promql_expr_test:
+      - expr: bioetl_runtime_pipeline_alert_count{pipeline="chembl"}
+        eval_time: 15m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_pipeline_alert_count",pipeline="chembl",run_type="incremental"}'
+            value: 1
+          - labels: '{__name__="bioetl_runtime_pipeline_alert_count",pipeline="chembl",run_type="rebuild"}'
+            value: 0
+
   - name: provider-failure-rate-high
     interval: 1m
     input_series:
