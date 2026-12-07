@@ -58,6 +58,7 @@ REQUIRED_SCHEMAS = (
     "composite_target_v1.0.json",
     "composite_target_v1.1.json",
     "composite_target_v1.2.json",
+    "composite_target_v1.3.json",
     "crossref_publication_v1.0.json",
     "openalex_publication_v1.0.json",
     "pubchem_compound_v1.0.json",

@@ -20,6 +20,7 @@ CHEMBL_EC_COLUMNS: Final = ("chembl.target.target_ec_numbers", "target_ec_number
 
 
 def _matching_taxon(target_taxon: object, protein_taxon: object) -> bool:
+    """Reject a known UniProt taxon that cannot be bound to the target taxon."""
     return protein_taxon is None or (
         target_taxon is not None and str(protein_taxon) == str(target_taxon)
     )
@@ -31,6 +32,7 @@ def bound_ec_sources(
     target_id: str | None,
     accession: str | None,
 ) -> JsonDict:
+    """Capture both EC source values and their join-specific identity evidence."""
     chembl_column, chembl_value = first_present(row, CHEMBL_EC_COLUMNS)
     uniprot_column, uniprot_value = first_present(row, UNIPROT_EC_COLUMNS)
     protein = first_text(row, ("uniprot.protein.accession",))[1]
@@ -78,6 +80,7 @@ def bound_ec_sources(
 def ec_origins(
     origins: tuple[dict[str, object], ...], ec_sources: JsonDict
 ) -> tuple[dict[str, object], ...]:
+    """Record both EC origins alongside the unchanged non-EC feature origins."""
     observed = tuple(
         feature_origin(
             "ec",
@@ -108,6 +111,7 @@ def feature_origin(
     source_hash: str | None,
     status: str | None = None,
 ) -> dict[str, object]:
+    """Describe a feature and attach its source column and hash when available."""
     origin: dict[str, object] = {
         "feature_id": feature_id,
         "present": present,

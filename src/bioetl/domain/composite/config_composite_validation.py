@@ -68,6 +68,7 @@ def coerce_composite_collections(config: CompositeConfigProtocol) -> None:
 
 
 def _validate_target_ec_policy(config: CompositeConfigProtocol) -> None:
+    """Restrict source-validated EC to the composite target pipeline."""
     if config.target_ec_policy is not None and (
         config.name != "composite_target"
         or config.target_ec_policy != "validated_sources_v1"

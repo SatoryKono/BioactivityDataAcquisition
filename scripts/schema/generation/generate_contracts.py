@@ -31,6 +31,9 @@ from bioetl.domain.contracts.gold.composite_bioassay import (
 from bioetl.domain.contracts.gold.composite_target_v120 import (
     CompositeTargetGoldSchemaV120,
 )
+from bioetl.domain.contracts.gold.composite_target_v130 import (
+    CompositeTargetGoldSchemaV130,
+)
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v32_normalization_profile,
@@ -374,20 +377,25 @@ def _expected_artifacts() -> dict[Path, str]:
         json.dumps(target_v33, indent=2, ensure_ascii=False) + "\n"
     )
 
-    composite_v12 = _build_contract(
-        CompositeTargetGoldSchemaV120, "composite_target", "1.2.0"
-    )
-    composite_v12["properties"]["target_class_profile_sha256"]["pattern"] = (
-        _TARGET_PROFILE_SHA256_PATTERN
-    )
-    composite_v12["x-bioetl-schema-sha256"] = hashlib.sha256(
-        canonical_json_dumps(CompositeTargetGoldSchemaV120.to_json_schema()).encode(
-            "utf-8"
+    for schema, version in (
+        (CompositeTargetGoldSchemaV120, "1.2.0"),
+        (CompositeTargetGoldSchemaV130, "1.3.0"),
+    ):
+        contract = _build_contract(schema, "composite_target", version)
+        contract["properties"]["target_class_profile_sha256"]["pattern"] = (
+            _TARGET_PROFILE_SHA256_PATTERN
         )
-    ).hexdigest()
-    artifacts[CONTRACTS_DIR / "composite_target_v1.2.json"] = (
-        json.dumps(composite_v12, indent=2, ensure_ascii=False) + "\n"
-    )
+        if version == "1.3.0":
+            contract["properties"]["iuphar_family_paths"].update(
+                _detail_logical_contract()["iuphar_family_paths"]
+            )
+        contract["x-bioetl-schema-sha256"] = hashlib.sha256(
+            canonical_json_dumps(schema.to_json_schema()).encode("utf-8")
+        ).hexdigest()
+        minor = version.removesuffix(".0")
+        artifacts[CONTRACTS_DIR / f"composite_target_v{minor}.json"] = (
+            json.dumps(contract, indent=2, ensure_ascii=False) + "\n"
+        )
 
     return artifacts
 

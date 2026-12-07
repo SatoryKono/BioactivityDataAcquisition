@@ -1049,6 +1049,7 @@ JSON exports для Gold-схем хранятся в `docs/04-reference/contrac
 - `composite_target_v1.0.json`
 - `composite_target_v1.1.json`
 - `composite_target_v1.2.json` — inactive version-qualified candidate.
+- `composite_target_v1.3.json` — inactive candidate with canonical IUPHAR family paths.
 - `crossref_publication_v1.0.json`
 - `openalex_publication_v1.0.json`
 - `pubchem_compound_v1.0.json`
