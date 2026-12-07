@@ -60,6 +60,7 @@ class CompositeTargetClassification:
         *,
         table_contract: str = "3.1.0",
         replay_capture: CompositeTargetReplayRecorder | None = None,
+        capture_ec_sources: bool = False,
     ) -> None:
         if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
             raise ValueError(
@@ -72,6 +73,7 @@ class CompositeTargetClassification:
         self._write_fields = (*fields, *METADATA_FIELDS)
         self._decisions: dict[str, dict[str, str | None]] = {}
         self._replay_capture = replay_capture
+        self._capture_ec_sources = capture_ec_sources
 
     def apply(
         self,
@@ -109,6 +111,7 @@ class CompositeTargetClassification:
             started_at=anchor,
             hashes=source_hashes(dependency_frames),
             classification_fields=self._classification_fields,
+            capture_ec_sources=self._capture_ec_sources,
             capture_input=self._replay_capture._record_input
             if self._replay_capture is not None
             else None,

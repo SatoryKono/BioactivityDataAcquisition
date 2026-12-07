@@ -8,6 +8,7 @@ import re
 from collections.abc import Mapping
 from typing import Literal
 
+from iuphar_target_class.ec_reconciliation import reconcile_ec_sources
 from iuphar_target_class.effective_policy import name_keyword_class
 from iuphar_target_class.identifier_roles import (
     EC_EFFECTIVE_POLICIES,
@@ -167,6 +168,20 @@ def project_target_fields(
         if input_contract_version == KERNEL_EXTENDED_V1
         else data
     )
+    ec_sources = clean.get("target_ec_sources_v1")
+    if isinstance(ec_sources, Mapping):
+        ec, evidence = reconcile_ec_sources(
+            ec_sources,
+            component_accessions=tuple(
+                dict.fromkeys(_tokens(clean.get("component_accessions")))
+            ),
+            tokenize=_tokens,
+        )
+        clean = {
+            **clean,
+            "target_ec_numbers": ec,
+            "target_ec_reconciliation_v1": evidence,
+        }
     primary = tuple(
         dict.fromkeys(
             (

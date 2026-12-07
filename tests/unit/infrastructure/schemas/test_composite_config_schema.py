@@ -746,6 +746,23 @@ def test_real_composite_configs_keep_domain_and_declared_policies() -> None:
     assert join_policy.publication_identity.primary_join_keys == []
 
 
+def test_candidate_target_ec_policy_round_trips_without_changing_legacy() -> None:
+    raw = yaml.safe_load(
+        Path("configs/composites/target.yaml").read_text(encoding="utf-8")
+    )
+    legacy = validate_composite_config_payload(raw).to_domain()
+    assert "target_ec_policy" not in legacy.to_dict()
+
+    raw["composite"]["target_ec_policy"] = "validated_sources_v1"
+    candidate = validate_composite_config_payload(raw).to_domain()
+    assert type(candidate).from_dict(candidate.to_dict()) == candidate
+    assert candidate.to_dict()["target_ec_policy"] == "validated_sources_v1"
+
+    raw["composite"]["target_ec_policy"] = "unknown"
+    with pytest.raises(ValueError, match="invalid target EC policy"):
+        validate_composite_config_payload(raw)
+
+
 def test_forbid_schemas_keep_valid_defaults_and_to_domain() -> None:
     """Declared defaults and domain conversion stay intact."""
     field = AggregationFieldSchema(source="term", agg="first")

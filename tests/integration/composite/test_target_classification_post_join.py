@@ -167,6 +167,7 @@ def _stage(
     *,
     table_contract: str = "3.1.0",
     replay_capture: CompositeTargetReplayRecorder | None = None,
+    capture_ec_sources: bool = False,
 ) -> tuple[CompositeTargetClassification, _Classifier, _Evidence]:
     classifier = _Classifier()
     evidence = _Evidence()
@@ -182,7 +183,10 @@ def _stage(
     )
     return (
         CompositeTargetClassification(
-            session, table_contract=table_contract, replay_capture=replay_capture
+            session,
+            table_contract=table_contract,
+            replay_capture=replay_capture,
+            capture_ec_sources=capture_ec_sources,
         ),
         classifier,
         evidence,
@@ -1151,3 +1155,72 @@ def test_pinned_replay_classification_uses_supplied_settings(
     finally:
         reset_target_classification_dependency(token)
     session.assert_called_once_with(yaml_config, settings)
+
+
+@pytest.mark.parametrize(
+    ("uniprot", "chembl", "protein", "expected_ec", "status", "groups"),
+    [
+        ("8.1.1.1", "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
+        ("invalid", "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
+        ("unknown", "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
+        (None, "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
+        ("3.-.-.-", "3.4.21.5", "P00734", "3.-.-.-|3.4.21.5", "single_group", [3]),
+        ("2.-.-.-", "3.4.21.5", "P00734", None, "conflicting_sources", [2, 3]),
+        ("2.-.-.-", "3.4.21.5", "P19634", "3.4.21.5", "single_group", [3]),
+        (
+            "3.4.21.5|invalid|3.-.-.-|3.-.-.-",
+            None,
+            "P00734",
+            "3.-.-.-|3.4.21.5",
+            "single_group",
+            [3],
+        ),
+        ("8.1.1.1", None, "P00734", None, "unassigned", []),
+    ],
+)
+def test_candidate_ec_validates_each_joined_source(
+    uniprot: str | None,
+    chembl: str | None,
+    protein: str,
+    expected_ec: str | None,
+    status: str,
+    groups: list[int],
+) -> None:
+    import json
+
+    stage, classifier, _evidence = _stage(capture_ec_sources=True)
+    joined = _joined_frame().with_columns(
+        pl.lit(protein).alias("uniprot.protein.accession"),
+        pl.lit('["P00734"]').alias("chembl.target.component_accessions"),
+        pl.lit(uniprot, dtype=pl.String).alias("uniprot.protein.protein_ec_numbers"),
+        pl.lit(chembl, dtype=pl.String).alias("chembl.target.target_ec_numbers"),
+    )
+    stage.apply(joined, run_id="validated-ec", started_at=_STARTED)
+    projected = project_target_fields(classifier.seen[0], "9606")
+    assert projected["ec"] == expected_ec
+    data = json.loads(projected["source_business_data"])
+    reconciled = data["target_ec_reconciliation_v1"]
+    assert reconciled["status"] == status
+    assert reconciled["groups"] == groups
+    chembl_evidence, uniprot_evidence = reconciled["sources"]
+    assert chembl_evidence.get("raw") == chembl
+    assert uniprot_evidence.get("raw") == uniprot
+    assert uniprot_evidence["component_bound"] == (protein == "P00734")
+    assert chembl_evidence["target_id"] == "CHEMBL1"
+    assert chembl_evidence["accession"] == "P00734"
+    ec_origins = [
+        item for item in data["feature_origins"] if item["feature_id"] == "ec"
+    ]
+    assert [item["source_pipeline"] for item in ec_origins] == [
+        "chembl_target",
+        "uniprot_protein",
+    ]
+    assert "target_ec_numbers" not in classifier.seen[0]
+    if uniprot == "3.4.21.5|invalid|3.-.-.-|3.-.-.-":
+        assert {
+            item["depth"] for item in uniprot_evidence["parsed"] if item["valid"]
+        } == {1, 4}
+
+    legacy, original_classifier, _evidence = _stage()
+    legacy.apply(joined, run_id="legacy-ec", started_at=_STARTED)
+    assert "target_ec_sources_v1" not in original_classifier.seen[0]

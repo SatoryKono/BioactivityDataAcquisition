@@ -274,6 +274,8 @@ def build_composite_target_classification_stage(
         session,
         table_contract=versions.composite_physical,
         replay_capture=replay_capture,
+        capture_ec_sources=getattr(config, "target_ec_policy", None)
+        == "validated_sources_v1",
     )
 
 
