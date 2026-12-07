@@ -1,7 +1,7 @@
 {
   "additive_coverage_xml_path": "reports/coverage/rf13862-iuphar-archive-coverage.xml",
-  "additive_coverage_xml_sha256": "0a58b055be07f0af4cd184fe7bc5b394c12c88b6c6d2f6c5b4ebc5718bc9f92b",
-  "additive_measured_module_count": 1,
+  "additive_coverage_xml_sha256": "efc36ed701a2d59dde0388a555c6741d33e4af603de749212775b15c8947dc0a",
+  "additive_measured_module_count": 0,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -55233,7 +55233,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "5f5233711ff28bc85c7b870f957029565e56da39a03a04ea33ce4ea204f53318",
+  "source_tree_sha256": "d5027b56da3434d5cf546e37365d48f2e218bb357cf334f02b95eb761ef6d0f9",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

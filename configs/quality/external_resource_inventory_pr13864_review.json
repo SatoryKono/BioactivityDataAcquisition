@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "d3cfef0b8070fd9aa0d150faeb6d278f72d6d24b",
+  "source_ref": "fd6488c965e8c7ac7ca9aa03854f526673d299ba",
+  "source_reviews": {
+    "src/bioetl/application/observability/control_plane_evidence/retention_checks.py": "Include retained reference snapshot identities in the existing retention assessment. Computes coverage in memory.",
+    "src/bioetl/composition/control_plane_archive.py": "Call the retained-reference adapter before archive planning. The adapter owns staging and copy operations.",
+    "src/bioetl/domain/control_plane/artifact_lifecycle.py": "Declare the reference-input surface and unresolved reference diagnostic.",
+    "src/bioetl/infrastructure/control_plane/_file_artifact_lifecycle_bronze_refs.py": "Route IUPHAR sources away from Bronze candidate enumeration. Existing Bronze reads retain the same ownership.",
+    "src/bioetl/infrastructure/control_plane/_file_artifact_lifecycle_refs.py": "Include retained references in manifest planning. Delegates verification to the adapter and leaves parallel reads scoped to each request.",
+    "src/bioetl/infrastructure/control_plane/evidence_location_path_safety.py": "Reuse contained paths and share lexical comparison for historical URI forms. No new acquisition site or owner.",
+    "src/bioetl/infrastructure/control_plane/file_archive_store.py": "Check existing archive source reads against the expected reference digests. Uses the same bounded threading and hashing ownership.",
+    "src/bioetl/infrastructure/control_plane/file_artifact_lifecycle_payloads.py": "Read reference-input file identities through the existing digest helper.",
+    "src/bioetl/infrastructure/control_plane/file_artifact_lifecycle_reasons.py": "Retain shared reference files through the existing in-memory lifecycle policy.",
+    "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py": "Stage verified reference bytes in a private temporary directory. The context cleans staging, copyfile closes its own streams, and rename publishes verified data.",
+    "src/bioetl/infrastructure/control_plane/replay_object_verifier.py": "Return trusted paths in memory after the existing verification succeeds. Profile, snapshot and file hash reads retain their owners."
+  },
+  "new_resources": [
+    {
+      "identity": "control.iuphar_archive_inputs.staging",
+      "type": "temp",
+      "creator": [
+        "retain_iuphar_inputs"
+      ],
+      "owner": "retain_iuphar_inputs owns the staging directory.",
+      "closer": "TemporaryDirectory removes staging on context exit.",
+      "shutdown_contract": "TemporaryDirectory removes staging on context exit.",
+      "production_entrypoint": "Pipeline archive completion and explicit archive-control-plane maintenance",
+      "call_path": [
+        "retain_iuphar_inputs -> TemporaryDirectory"
+      ],
+      "lifetime": "operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "cleanup_selectors": [],
+      "shutdown_by_site": {},
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py",
+          "scope": "retain_iuphar_inputs",
+          "call": "TemporaryDirectory"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "Successful archive staging",
+          "expected": "TemporaryDirectory removes staging on context exit.",
+          "observation": "Inspect staging after success and after a failed hash check.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "Failure during staging",
+          "expected": "TemporaryDirectory removes staging on context exit.",
+          "observation": "Inspect staging after success and after a failed hash check.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "Outer caller cancellation",
+          "expected": "The synchronous staging operation exits and owns cleanup.",
+          "observation": "Inspect staging after success and after a failed hash check.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "Caller retries capture",
+          "expected": "Each attempt owns its transient resources.",
+          "observation": "Inspect staging after success and after a failed hash check.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "Outer deadline",
+          "expected": "Synchronous filesystem work owns cleanup when it exits.",
+          "observation": "Inspect staging after success and after a failed hash check.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    },
+    {
+      "identity": "control.iuphar_archive_inputs.file-copy",
+      "type": "file-copy",
+      "creator": [
+        "retain_iuphar_inputs"
+      ],
+      "owner": "shutil.copyfile owns source and destination streams.",
+      "closer": "shutil.copyfile closes both internal streams before returning or raising.",
+      "shutdown_contract": "shutil.copyfile closes both internal streams before returning or raising.",
+      "production_entrypoint": "Pipeline archive completion and explicit archive-control-plane maintenance",
+      "call_path": [
+        "retain_iuphar_inputs -> shutil.copyfile"
+      ],
+      "lifetime": "operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "cleanup_selectors": [],
+      "shutdown_by_site": {},
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py",
+          "scope": "retain_iuphar_inputs",
+          "call": "shutil.copyfile"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "Successful archive staging",
+          "expected": "shutil.copyfile closes both internal streams before returning or raising.",
+          "observation": "Verify copy and cleanup after a source read or destination write failure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "Failure during staging",
+          "expected": "shutil.copyfile closes both internal streams before returning or raising.",
+          "observation": "Verify copy and cleanup after a source read or destination write failure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "Outer caller cancellation",
+          "expected": "The synchronous staging operation exits and owns cleanup.",
+          "observation": "Verify copy and cleanup after a source read or destination write failure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "Caller retries capture",
+          "expected": "Each attempt owns its transient resources.",
+          "observation": "Verify copy and cleanup after a source read or destination write failure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "Outer deadline",
+          "expected": "Synchronous filesystem work owns cleanup when it exits.",
+          "observation": "Verify copy and cleanup after a source read or destination write failure.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ],
+  "line_updates": {
+    "src/bioetl/infrastructure/control_plane/file_artifact_lifecycle_payloads.py": {
+      "50": 50,
+      "41": 41
+    }
+  }
+}
