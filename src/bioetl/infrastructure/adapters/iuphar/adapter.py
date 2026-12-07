@@ -20,7 +20,7 @@ from iuphar_target_class.bioetl_input import (
 from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
 from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
 from iuphar_target_class.models import RawTargetRow, RunProvenance
-from iuphar_target_class.pipeline import classify_batch
+from iuphar_target_class.pipeline import BatchResult, classify_batch
 
 from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
@@ -116,6 +116,45 @@ class IupharTargetClassificationAdapter:
         )
         return batch.results[0]
 
+    def _add_subclass_fields(
+        self,
+        inputs: tuple[TargetClassificationInput, ...],
+        classified: BatchResult,
+        results: dict[str, TargetClassificationResult],
+    ) -> None:
+        profile = self._profile
+        rows_by_id = {row.result.input_row_id: row for row in classified.rows}
+        release = profile.snapshot.manifest.get("provider_release")
+        for item in inputs:
+            result = results[item.input_row_id]
+            row = rows_by_id.get(item.input_row_id)
+            reason = (
+                result.diagnostic_codes[0]
+                if row is None and result.diagnostic_codes
+                else None
+            )
+            extra = subclass_projection(
+                item.business_data,
+                row,
+                release=release if isinstance(release, str) else None,
+                snapshot_id=self.snapshot_id,
+                profile_sha256=self.profile_sha256,
+                rejected=reason,
+                family_to_subclass=profile.snapshot.snapshot.family_to_subclass,
+            )
+            if self._include_ec:
+                extra.update(
+                    ec_projection(
+                        item.business_data,
+                        allow_preliminary=allows_preliminary_ec(
+                            profile.matching_policy_version
+                        ),
+                    )
+                )
+            results[item.input_row_id] = replace(
+                result, projection={**result.projection, **extra}
+            )
+
     def classify_batch(
         self,
         inputs: tuple[TargetClassificationInput, ...],
@@ -168,36 +207,7 @@ class IupharTargetClassificationAdapter:
             )
         )
         if self._include_subclass:
-            rows_by_id = {row.result.input_row_id: row for row in classified.rows}
-            release = profile.snapshot.manifest.get("provider_release")
-            for item in inputs:
-                result = results[item.input_row_id]
-                row = rows_by_id.get(item.input_row_id)
-                reason = (
-                    result.diagnostic_codes[0]
-                    if row is None and result.diagnostic_codes
-                    else None
-                )
-                extra = subclass_projection(
-                    item.business_data,
-                    row,
-                    release=release if isinstance(release, str) else None,
-                    snapshot_id=self.snapshot_id,
-                    profile_sha256=self.profile_sha256,
-                    rejected=reason,
-                )
-                if self._include_ec:
-                    extra.update(
-                        ec_projection(
-                            item.business_data,
-                            allow_preliminary=allows_preliminary_ec(
-                                profile.matching_policy_version
-                            ),
-                        )
-                    )
-                results[item.input_row_id] = replace(
-                    result, projection={**result.projection, **extra}
-                )
+            self._add_subclass_fields(inputs, classified, results)
         for result in results.values():
             if result.projection.keys() != self._expected_fields:
                 raise ValueError(

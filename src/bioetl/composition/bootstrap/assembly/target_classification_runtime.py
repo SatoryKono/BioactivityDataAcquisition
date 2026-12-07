@@ -202,6 +202,23 @@ def select_target_transformer(
     )
 
 
+def _validate_composite_gold_version(
+    gold_contract_version: str | None, physical: str
+) -> None:
+    if gold_contract_version == "1.5.0" and physical != "3.5.0":
+        raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
+    if gold_contract_version == "1.4.0" and physical != "3.4.0":
+        raise ValueError(
+            "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
+        )
+    if gold_contract_version == "1.3.0" and physical not in {
+        "3.2.0",
+        "3.3.0",
+        "3.4.0",
+    }:
+        raise ValueError("Composite target Gold 1.3.0 requires a detail contract")
+
+
 def build_composite_target_classification_stage(
     config: object,
     *,
@@ -231,18 +248,7 @@ def build_composite_target_classification_stage(
     yaml_config.target_classification.to_domain().require_active()
     versions = select_target_classification_versions(yaml_config, None)
     gold_contract_version = getattr(config, "gold_contract_version", None)
-    if gold_contract_version == "1.5.0" and versions.composite_physical != "3.5.0":
-        raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
-    if gold_contract_version == "1.4.0" and versions.composite_physical != "3.4.0":
-        raise ValueError(
-            "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
-        )
-    if gold_contract_version == "1.3.0" and versions.composite_physical not in {
-        "3.2.0",
-        "3.3.0",
-        "3.4.0",
-    }:
-        raise ValueError("Composite target Gold 1.3.0 requires a detail contract")
+    _validate_composite_gold_version(gold_contract_version, versions.composite_physical)
     opts = {"joined_ec_sources": True} if versions.composite_physical == "3.5.0" else {}
     session = build_target_classification_session(
         yaml_config, settings or get_settings(), **opts

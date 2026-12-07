@@ -260,9 +260,10 @@ async def test_enrich_uses_v31_schema_and_identical_direct_staged_hash(
     )
 
 
+@pytest.mark.parametrize(("version", "field_count"), [("3.3.0", 24), ("3.4.0", 28)])
 @pytest.mark.asyncio
-async def test_batch_factory_finalizes_v33_enrich_with_all_classification_fields(
-    shadow_config, tmp_path
+async def test_batch_factory_finalizes_enrich_with_all_classification_fields(
+    shadow_config, tmp_path, version, field_count
 ):
     from bioetl.application.core.record_processor_config import RecordProcessorConfig
     from bioetl.composition.factories.services.pipeline_processing_components_builder import (
@@ -273,17 +274,18 @@ async def test_batch_factory_finalizes_v33_enrich_with_all_classification_fields
     )
     from bioetl.domain.normalization.profiles.chembl_target_classification import (
         target_v33_normalization_profile,
+        target_v34_normalization_profile,
     )
 
     admitted = _admitted_synthetic_config(shadow_config)
     config = admitted.model_copy(
         update={
             "target_classification": admitted.target_classification.model_copy(
-                update={"table_contract": "3.3.0"}
+                update={"table_contract": version}
             )
         }
     )
-    transformer = _transformer(config, tmp_path / "v33")
+    transformer = _transformer(config, tmp_path)
     pipeline = SimpleNamespace(transformer=transformer)
     includes, excludes = extract_hash_policy(pipeline)
     processor_config = RecordProcessorConfig(
@@ -313,7 +315,11 @@ async def test_batch_factory_finalizes_v33_enrich_with_all_classification_fields
     )
     normalizer = components.transformer._normalization_processor
     assert isinstance(normalizer, RecordNormalizationProcessor)
-    assert normalizer.profile.identity == target_v33_normalization_profile().identity
+    expected = {
+        "3.3.0": target_v33_normalization_profile,
+        "3.4.0": target_v34_normalization_profile,
+    }
+    assert normalizer.profile.identity == expected[version]().identity
     payload = await transformer.transform_pre_silver(
         context,
         {
@@ -339,8 +345,8 @@ async def test_batch_factory_finalizes_v33_enrich_with_all_classification_fields
     assert payload is not None
     result = normalizer.finalize_pre_silver(payload, context, 0)
     assert result is not None
-    fields = target_classification_fields_for_version("3.3.0")
-    assert len(fields) == 24
+    fields = target_classification_fields_for_version(version)
+    assert len(fields) == field_count
     assert set(fields) <= result.keys()
     assert result["iuphar_class"] == "Receptor"
     assert (
