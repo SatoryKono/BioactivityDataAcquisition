@@ -2046,4 +2046,6 @@ def test_reconciled_preliminary_ec_respects_the_computational_policy(
     assert parsed["raw"] == "2.7.11.n1"
     assert parsed["valid"] is allowed
     assert parsed.get("depth") == depth
-    assert parsed.get("confirmed_levels", []) == (["2", "2.7", "2.7.11"] if allowed else [])
+    assert parsed.get("confirmed_levels", []) == (
+        ["2", "2.7", "2.7.11"] if allowed else []
+    )
