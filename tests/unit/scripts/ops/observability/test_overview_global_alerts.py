@@ -124,7 +124,10 @@ def test_subtitle_lives_on_nav_bus_chrome_without_extra_panel() -> None:
     assert "flex:1 1 100%" not in nav["options"]["content"]
     assert nav["gridPos"]["h"] == 3
     place_overview_evidence(panels)
-    assert panels[9604]["gridPos"]["y"] == 3
+    # GF-03/#13832: accepted Run Overview layout places the saved-verdict
+    # and fleet cards before the full-width navigation bus.
+    assert panels[9604]["gridPos"]["y"] == 0
+    assert panels[1000]["gridPos"]["y"] == 3
     assert (
         panels[9300]["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9300]
     )

@@ -393,7 +393,13 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
         panels[panel_id]["gridPos"]["y"] + panels[panel_id]["gridPos"]["h"]
         for panel_id in (9604, 9605)
     )
-    assert panels[9603]["gridPos"]["y"] == panels[99]["gridPos"]["y"] == stat_bottom
+    nav = panels[1000]["gridPos"]
+    assert nav["y"] == stat_bottom
+    assert (
+        panels[9603]["gridPos"]["y"]
+        == panels[99]["gridPos"]["y"]
+        == nav["y"] + nav["h"]
+    )
     anchor = panels[9606]["gridPos"]
     summary = panels[9603]["gridPos"]
     context = panels[99]["gridPos"]
