@@ -64,20 +64,7 @@ def _published_gold_nodes(
     fragments: tuple[LineageGraphFragment, ...],
 ) -> frozenset[str]:
     """Only independent Gold writes attested by the selected run ledger may rebind."""
-    if (
-        not ledger
-        or not manifest.predecessor_manifest_id
-        or ledger[-1].manifest_id != manifest.manifest_id
-        or any(entry.run_id != manifest.run_id for entry in ledger)
-    ):
-        return frozenset()
-    publications = {
-        (entry.manifest_id, entry.lineage_fragment_id, entry.dataset_ref)
-        for entry in ledger
-        if entry.event_type == "artifact_published"
-        and entry.stage == "gold"
-        and entry.status == "published"
-    }
+    publications = _gold_publication_keys(manifest, ledger)
     if not publications:
         return frozenset()
     verified: set[str] = set()
@@ -102,6 +89,26 @@ def _published_gold_nodes(
             else:
                 unverified.add(node.node_id)
     return frozenset(verified - unverified)
+
+
+def _gold_publication_keys(
+    manifest: RunManifest, ledger: tuple[RunLedgerEntry, ...]
+) -> set[tuple[str, str | None, str | None]]:
+    """Index the table and fragment published by each manifest on the selected run."""
+    if (
+        not ledger
+        or not manifest.predecessor_manifest_id
+        or ledger[-1].manifest_id != manifest.manifest_id
+        or any(entry.run_id != manifest.run_id for entry in ledger)
+    ):
+        return set()
+    return {
+        (entry.manifest_id, entry.lineage_fragment_id, entry.dataset_ref)
+        for entry in ledger
+        if entry.event_type == "artifact_published"
+        and entry.stage == "gold"
+        and entry.status == "published"
+    }
 
 
 def _gold_write_matches(
