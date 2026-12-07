@@ -702,6 +702,9 @@ tests:
       - eval_time: 40m
         alertname: BioETLRuntimeErrorRateHigh
         exp_alerts: []
+      - eval_time: 50m
+        alertname: BioETLRuntimeErrorRateHigh
+        exp_alerts: []
 
   - name: runtime-error-rate-boundary-above-five-percent
     interval: 1m

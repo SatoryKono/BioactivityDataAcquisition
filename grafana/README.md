@@ -1547,8 +1547,10 @@ instead of coercing missing metrics to `0`.
 `Monitor Failed Runs` shows `0` only when
 `bioetl_runtime_pipeline_run_type_universe` confirms the selected scope;
 `Monitor No-Records Runs` additionally requires runs and records counter
-telemetry for the scope. Missing selected scope or missing counters remain
-`UNKNOWN`.
+telemetry for the scope. Missing selected scope remains `UNKNOWN`; a group
+with a runs increase but without a computable records series stays `UNKNOWN`,
+while a scope without a runs increase stays `0`. Group-level signal, exact
+per-run totals come only from RunLedger.
 Runtime error-rate thresholds follow the shipped alert policy (`WARN >=5%`,
 `CRIT >=20%` dashboard escalation) only when the 30m Bronze denominator is
 meaningful (`>=20`); below that gate the panel stays `UNKNOWN` instead of
