@@ -26,6 +26,7 @@ def collect(
     hashes: Mapping[tuple[str, str], str],
     classification_fields: tuple[str, ...],
     capture_input: Callable[[str, JsonDict], None] | None = None,
+    capture_ec_sources: bool = False,
     target_ec_policy: str | None = None,
 ) -> tuple[dict[str, list[str | None]], dict[str, dict[str, str | None]]]:
     """Project joined rows and retain decisions by target identifier."""
@@ -43,6 +44,7 @@ def collect(
             started_at=started_at,
             seen=seen,
             capture_input=capture_input,
+            capture_ec_sources=capture_ec_sources,
             target_ec_policy=target_ec_policy,
         )
         target_id = text_value(row.get("target_id")) or text_value(

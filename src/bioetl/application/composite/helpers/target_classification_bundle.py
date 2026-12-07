@@ -60,9 +60,11 @@ def feature_bundle(
     row: Mapping[str, object],
     hashes: Mapping[tuple[str, str], str],
     *,
+    capture_ec_sources: bool = False,
     target_ec_policy: str | None = None,
 ) -> dict[str, object]:
     """Build the whitelist, its origins, and the completeness flag."""
+    capture_sources = capture_ec_sources or target_ec_policy is not None
     _target_column, target_id = first_text(row, TARGET_ID_COLUMNS)
     accession_column, accession = first_text(row, _ACCESSION_COLUMNS)
     ec_column, ec_value = first_ec(row, (*UNIPROT_EC_COLUMNS, *CHEMBL_EC_COLUMNS))
@@ -86,7 +88,7 @@ def feature_bundle(
     )
     ec_sources = (
         bound_ec_sources(row, hashes, target_id, accession)
-        if target_ec_policy is not None
+        if capture_sources
         else None
     )
     if ec_sources is not None:
@@ -97,7 +99,7 @@ def feature_bundle(
         hashes=hashes,
         target_id=target_id,
         accession=accession,
-        ec_value=None if target_ec_policy is not None else ec_value,
+        ec_value=None if capture_sources else ec_value,
         keyword_ids=keyword_ids,
         hierarchy=hierarchy,
         release=release,

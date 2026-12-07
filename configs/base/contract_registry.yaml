@@ -270,6 +270,29 @@ entries:
     normalization_profile_hash: "fe87a870ebca0d4d4a589b5ba172af5e525dcc9079a03ab9b65a636b645d133a"
 
   chembl.target:
+    prepared_versions:
+      3.5.0:
+        status: inactive
+        identity:
+          contract_version: 3.5.0
+          compatibility_level: minor
+          schema_hash: 4054febb375e90ad4131db4bc9601349d8abab1cb2c0a8653f24f09243f8cf64
+          dq_policy_ref: chembl.dq.v1
+          rule_bundle_version: dq-rules.v1.0
+          normalization_profile_ref: chembl.target
+          normalization_profile_version: 1.0.0
+          normalization_profile_hash: 405e1c297c896711caeddafdd3082aba47ac4bffffa13a0f87069dbc77ec6dd8
+      3.4.0:
+        status: inactive
+        identity:
+          contract_version: 3.4.0
+          compatibility_level: minor
+          schema_hash: 0d75bb3a7289ea5d78c2c13e0b4531fdb23806ec0df67380229a0e7cd1ad1862
+          dq_policy_ref: chembl.dq.v1
+          rule_bundle_version: dq-rules.v1.0
+          normalization_profile_ref: chembl.target
+          normalization_profile_version: 1.0.0
+          normalization_profile_hash: e88fae55cb50d05879f264dd43e050345892d1d3e70512477d4b935e86237b94
     identity:
       contract_version: "3.0.0"
       compatibility_level: "major"
@@ -642,6 +665,28 @@ entries:
       normalization_profile_version: "1.0.0"
       normalization_profile_hash: "cc730198b861c74be4251c3ee013153c8f0397efdbcc588e150c01d8c044df20"
     prepared_versions:
+      1.5.0:
+        status: inactive
+        identity:
+          contract_version: 1.5.0
+          compatibility_level: minor
+          schema_hash: 1b107847d8766eb94373a66818abe43f8197c34ffc34c21751e666f804064cdd
+          dq_policy_ref: composite.dq.v1
+          rule_bundle_version: dq-rules.v1.0
+          normalization_profile_ref: composite.target
+          normalization_profile_version: 1.0.0
+          normalization_profile_hash: cc730198b861c74be4251c3ee013153c8f0397efdbcc588e150c01d8c044df20
+      1.4.0:
+        status: inactive
+        identity:
+          contract_version: 1.4.0
+          compatibility_level: minor
+          schema_hash: 180ff993f95925932acb56c1c9383906231d62deb74d64358a137b1ae7177e07
+          dq_policy_ref: composite.dq.v1
+          rule_bundle_version: dq-rules.v1.0
+          normalization_profile_ref: composite.target
+          normalization_profile_version: 1.0.0
+          normalization_profile_hash: cc730198b861c74be4251c3ee013153c8f0397efdbcc588e150c01d8c044df20
       "1.2.0":
         status: "inactive"
         identity:
@@ -681,6 +726,54 @@ entries:
 
 inactive_versions:
   chembl.target:
+    3.5.0:
+      identity:
+        contract_version: 3.5.0
+        compatibility_level: minor
+        schema_hash: 4054febb375e90ad4131db4bc9601349d8abab1cb2c0a8653f24f09243f8cf64
+        dq_policy_ref: chembl.dq.v1
+        rule_bundle_version: dq-rules.v1.0
+        normalization_profile_ref: chembl.target
+        normalization_profile_version: 1.0.0
+        normalization_profile_hash: 405e1c297c896711caeddafdd3082aba47ac4bffffa13a0f87069dbc77ec6dd8
+      status: experimental
+      source_path: ../../src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py
+      published_artifacts:
+      - ../../docs/04-reference/contracts/gold/chembl_target_v3.5.json
+      supported_versions:
+      - 3.5.0
+      last_updated: '2026-12-07T00:00:00Z'
+      owners:
+      - chembl-team
+      dq_policy_ref: chembl.dq.v1
+      rule_bundle_version: dq-rules.v1.0
+      normalization_profile_ref: chembl.target
+      normalization_profile_version: 1.0.0
+      normalization_profile_hash: 405e1c297c896711caeddafdd3082aba47ac4bffffa13a0f87069dbc77ec6dd8
+    3.4.0:
+      identity:
+        contract_version: 3.4.0
+        compatibility_level: minor
+        schema_hash: 0d75bb3a7289ea5d78c2c13e0b4531fdb23806ec0df67380229a0e7cd1ad1862
+        dq_policy_ref: chembl.dq.v1
+        rule_bundle_version: dq-rules.v1.0
+        normalization_profile_ref: chembl.target
+        normalization_profile_version: 1.0.0
+        normalization_profile_hash: e88fae55cb50d05879f264dd43e050345892d1d3e70512477d4b935e86237b94
+      status: experimental
+      source_path: ../../src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py
+      published_artifacts:
+      - ../../docs/04-reference/contracts/gold/chembl_target_v3.4.json
+      supported_versions:
+      - 3.4.0
+      last_updated: '2026-12-07T00:00:00Z'
+      owners:
+      - chembl-team
+      dq_policy_ref: chembl.dq.v1
+      rule_bundle_version: dq-rules.v1.0
+      normalization_profile_ref: chembl.target
+      normalization_profile_version: 1.0.0
+      normalization_profile_hash: e88fae55cb50d05879f264dd43e050345892d1d3e70512477d4b935e86237b94
     "3.3.0":
       identity:
         contract_version: "3.3.0"
@@ -703,6 +796,54 @@ inactive_versions:
       normalization_profile_version: "1.0.0"
       normalization_profile_hash: "1749566fcc78c415ebb3b70731e3dcd52dac3f9df74f3b6df409a46c99cfb930"
   composite.target:
+    1.5.0:
+      identity:
+        contract_version: 1.5.0
+        compatibility_level: minor
+        schema_hash: 1b107847d8766eb94373a66818abe43f8197c34ffc34c21751e666f804064cdd
+        dq_policy_ref: composite.dq.v1
+        rule_bundle_version: dq-rules.v1.0
+        normalization_profile_ref: composite.target
+        normalization_profile_version: 1.0.0
+        normalization_profile_hash: cc730198b861c74be4251c3ee013153c8f0397efdbcc588e150c01d8c044df20
+      status: experimental
+      source_path: ../../src/bioetl/domain/contracts/gold/composite_target_v150.py
+      published_artifacts:
+      - ../../docs/04-reference/contracts/gold/composite_target_v1.5.json
+      supported_versions:
+      - 1.5.0
+      last_updated: '2026-12-07T00:00:00Z'
+      owners:
+      - platform-team
+      dq_policy_ref: composite.dq.v1
+      rule_bundle_version: dq-rules.v1.0
+      normalization_profile_ref: composite.target
+      normalization_profile_version: 1.0.0
+      normalization_profile_hash: cc730198b861c74be4251c3ee013153c8f0397efdbcc588e150c01d8c044df20
+    1.4.0:
+      identity:
+        contract_version: 1.4.0
+        compatibility_level: minor
+        schema_hash: 180ff993f95925932acb56c1c9383906231d62deb74d64358a137b1ae7177e07
+        dq_policy_ref: composite.dq.v1
+        rule_bundle_version: dq-rules.v1.0
+        normalization_profile_ref: composite.target
+        normalization_profile_version: 1.0.0
+        normalization_profile_hash: cc730198b861c74be4251c3ee013153c8f0397efdbcc588e150c01d8c044df20
+      status: experimental
+      source_path: ../../src/bioetl/domain/contracts/gold/composite_target_v140.py
+      published_artifacts:
+      - ../../docs/04-reference/contracts/gold/composite_target_v1.4.json
+      supported_versions:
+      - 1.4.0
+      last_updated: '2026-12-07T00:00:00Z'
+      owners:
+      - platform-team
+      dq_policy_ref: composite.dq.v1
+      rule_bundle_version: dq-rules.v1.0
+      normalization_profile_ref: composite.target
+      normalization_profile_version: 1.0.0
+      normalization_profile_hash: cc730198b861c74be4251c3ee013153c8f0397efdbcc588e150c01d8c044df20
     "1.2.0":
       identity:
         contract_version: "1.2.0"

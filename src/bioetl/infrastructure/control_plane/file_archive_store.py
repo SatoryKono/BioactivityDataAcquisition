@@ -21,6 +21,9 @@ from bioetl.infrastructure.control_plane.archive_run_reports import (
     selected_report_archive_key,
     selected_report_sources,
 )
+from bioetl.infrastructure.control_plane.iuphar_archive_inputs import (
+    archived_dependency_hash,
+)
 
 _SCHEMA = "bioetl_local_archive_v1"
 _ARCHIVE_READ_WORKERS = 16
@@ -135,6 +138,12 @@ def _source_entry(
             for ref in source.input_snapshots
             if ref.snapshot_id == artifact.artifact_id
         }
+        if not hashes and (
+            dependency_hash := archived_dependency_hash(
+                manifest, artifact.artifact_id, resolved
+            )
+        ):
+            hashes.add(dependency_hash)
         if hashes != {_digest(resolved)}:
             raise ValueError("archive_reference_hash_mismatch")
     is_manifest = (

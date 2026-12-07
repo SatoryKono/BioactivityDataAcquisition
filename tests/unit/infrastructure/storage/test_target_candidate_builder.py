@@ -646,7 +646,9 @@ def test_v33_candidate_retains_source_delta_history(
             historical.to_pyarrow_table().to_pylist()
             == original.to_pyarrow_table().to_pylist()
         )
-        if name == "gold" and "_is_current" in original.schema().to_arrow().names:
+        if name == "gold" and "_is_current" in {
+            field.name for field in original.schema().fields
+        }:
             before = validation._by_id(validation._read_delta(getattr(paths, name)))
             after = validation._by_id(validation._read_delta(candidate_path))
             closed = next(key for key, row in before.items() if not row["_is_current"])
@@ -758,7 +760,7 @@ def test_restored_v33_rows_accept_extended_fields_but_not_unknown_contracts():
             "CHEMBL1", restored, current, contract="3.2.0"
         )
     with pytest.raises(ValueError, match="unknown target table contract"):
-        validation.classification_fields("3.4.0")
+        validation.classification_fields("3.99.0")
 
 
 def test_fresh_classification_excludes_all_prior_derived_versions() -> None:

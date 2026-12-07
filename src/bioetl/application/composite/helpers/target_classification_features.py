@@ -24,7 +24,11 @@ from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
+    TARGET_CLASSIFICATION_V34_FIELDS,
+    TARGET_CLASSIFICATION_V35_FIELDS,
     composite_classification_row_id,
+    target_classification_fields_for_version,
 )
 from bioetl.domain.composite.target_classification_hash import (
     SOURCE_HASH_FIELD,
@@ -39,6 +43,25 @@ METADATA_FIELDS: Final = (
     "target_classification_absent_features",
 )
 FRAME_FIELDS: Final = (*TARGET_CLASSIFICATION_FIELDS, *METADATA_FIELDS)
+
+
+def composite_classification_fields(
+    table_contract: str, gold_contract_version: str | None
+) -> tuple[str, ...]:
+    """Resolve the versioned set accepted at the post-join/write boundary."""
+    if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0"}:
+        raise ValueError(f"unknown target classification contract: {table_contract}")
+    if gold_contract_version == "1.4.0" and table_contract != "3.4.0":
+        raise ValueError(
+            "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
+        )
+    if gold_contract_version == "1.5.0" and table_contract != "3.5.0":
+        raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
+    selected_fields = target_classification_fields_for_version(table_contract)
+    if gold_contract_version == "1.3.0" and table_contract == "3.2.0":
+        # V32 computes no scoped scalars. Seal explicit nulls for Gold.
+        selected_fields = (*selected_fields, *TARGET_CLASSIFICATION_V33_FIELDS)
+    return selected_fields
 
 
 def schema_column_names(schema: object) -> frozenset[str] | None:
@@ -72,6 +95,8 @@ def project_gold_classification_frame(df: pl.DataFrame, schema: object) -> pl.Da
             *FRAME_FIELDS,
             *TARGET_CLASSIFICATION_DETAIL_FIELDS,
             *COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
+            *TARGET_CLASSIFICATION_V34_FIELDS,
+            *TARGET_CLASSIFICATION_V35_FIELDS,
         )
         if column not in names and column in df.columns
     ]
@@ -90,17 +115,24 @@ def project_row(
     started_at: str,
     seen: set[str],
     capture_input: Callable[[str, JsonDict], None] | None = None,
+    capture_ec_sources: bool = False,
     target_ec_policy: str | None = None,
 ) -> dict[str, str | None]:
     """Project one joined row and classify it when a target id is present."""
     features = feature_bundle(
-        row, source_hashes_index, target_ec_policy=target_ec_policy
+        row,
+        source_hashes_index,
+        capture_ec_sources=capture_ec_sources,
+        target_ec_policy=target_ec_policy,
     )
     business = cast(JsonDict, features["business"])
     if session.classification_schema_version != "3.3.0":
         # Historical inputs and evidence bytes must not acquire V33 features.
         business.pop("scoped_identifiers", None)
-    if session.matching_policy_version == "hgnc-uniprot-reviewed-target-class-v3":
+    if (
+        "ec_assignment_status" in classification_fields
+        or session.matching_policy_version == "hgnc-uniprot-reviewed-target-class-v3"
+    ):
         # Only the ChEMBL seed owns primary component provenance.
         for field in ("target_components", "primary_component_id"):
             qualified = f"chembl.target.{field}"

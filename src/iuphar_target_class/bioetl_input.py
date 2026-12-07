@@ -144,6 +144,26 @@ def _declared_projection_fields(data: Mapping[str, object]) -> dict[str, str | N
     return result
 
 
+def allows_preliminary_ec(policy: str | None) -> bool:
+    """Whether the selected computational policy accepts preliminary EC codes."""
+    return policy in RANKED_CLASS_POLICIES or policy == EXTENDED_POLICY_VERSION
+
+
+def reconciled_target_ec(
+    data: Mapping[str, object], *, allow_preliminary: bool = False
+) -> tuple[str | None, dict[str, object]]:
+    """Reconcile a prepared provider pair with the same tokenizer used for kernel input."""
+    sources = data.get("target_ec_sources_v1")
+    return reconcile_ec_sources(
+        sources if isinstance(sources, Mapping) else {},
+        component_accessions=tuple(
+            dict.fromkeys(_tokens(data.get("component_accessions")))
+        ),
+        tokenize=_tokens,
+        allow_preliminary=allow_preliminary,
+    )
+
+
 def _with_qualified_ec(
     clean: Mapping[str, object], *, allow_preliminary: bool
 ) -> Mapping[str, object]:
@@ -151,14 +171,7 @@ def _with_qualified_ec(
     ec_sources = clean.get("target_ec_sources_v1")
     if not isinstance(ec_sources, Mapping):
         return clean
-    ec, evidence = reconcile_ec_sources(
-        ec_sources,
-        component_accessions=tuple(
-            dict.fromkeys(_tokens(clean.get("component_accessions")))
-        ),
-        tokenize=_tokens,
-        allow_preliminary=allow_preliminary,
-    )
+    ec, evidence = reconciled_target_ec(clean, allow_preliminary=allow_preliminary)
     if clean.get("target_ec_policy") == "validated_activity_v1":
         name = clean.get("pref_name")
         inactive = catalytic_inactivity(name)
@@ -190,6 +203,7 @@ def project_target_fields(
     source_record: str | None = None,
     source_hash: str | None = None,
     matching_policy_version: str | None = None,
+    allow_preliminary_ec: bool | None = None,
 ) -> dict[str, str | None]:
     """Project ChEMBL target fields onto the offline classification kernel.
 
@@ -211,13 +225,14 @@ def project_target_fields(
         if input_contract_version == KERNEL_EXTENDED_V1
         else data
     )
-    clean = _with_qualified_ec(
-        clean,
-        allow_preliminary=(
+    if allow_preliminary_ec is None:
+        allow_preliminary = (
             matching_policy_version in RANKED_CLASS_POLICIES
             or input_contract_version == KERNEL_EXTENDED_V1
-        ),
-    )
+        )
+    else:
+        allow_preliminary = allow_preliminary_ec
+    clean = _with_qualified_ec(clean, allow_preliminary=allow_preliminary)
     primary = tuple(
         dict.fromkeys(
             (
