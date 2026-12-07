@@ -153,6 +153,19 @@
           "default": null,
           "title": "Gold Contract Version"
         },
+        "target_ec_policy": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Ec Policy"
+        },
         "expected_normalization_profile_hash": {
           "anyOf": [
             {

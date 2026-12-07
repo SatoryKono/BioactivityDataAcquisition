@@ -175,6 +175,9 @@ IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST = (
 IUPHAR_REFERENCE_CATALOG_CONTRACT_TEST = (
     "tests/unit/iuphar_target_class/test_reference_catalog_contract.py"
 )
+COMPOSITE_TARGET_POST_JOIN_TEST = (
+    "tests/integration/composite/test_target_classification_post_join.py"
+)
 COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST = (
     "tests/integration/composite/test_target_versioned_gold_bootstrap.py"
 )
@@ -960,7 +963,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         NO_PARTIAL_TREE_TEST,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
+    "src/bioetl/application/composite/helpers/target_ec_sources.py": (
+        COMPOSITE_TARGET_POST_JOIN_TEST,
+    ),
     "src/iuphar_target_class/__init__.py": (IUPHAR_STAGE0_TEST,),
+    "src/iuphar_target_class/ec_reconciliation.py": (COMPOSITE_TARGET_POST_JOIN_TEST,),
     "src/iuphar_target_class/family_candidates.py": (
         "tests/unit/iuphar_target_class/test_family_candidates.py",
     ),
@@ -1388,7 +1395,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "configs/contracts/composite/target.yaml": (
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
-        "tests/integration/composite/test_target_classification_post_join.py",
+        COMPOSITE_TARGET_POST_JOIN_TEST,
         "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
     ),
     "configs/composites/target.yaml": (COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,),
@@ -1800,6 +1807,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13864_review.json",
             "configs/quality/external_resource_inventory_pr13869_review.json",
             "configs/quality/external_resource_inventory_pr13869_main_review.json",
+            "configs/quality/external_resource_inventory_pr13882_main_review.json",
             "configs/quality/external_resource_inventory_13846_review.json",
             "configs/quality/external_resource_inventory_security_aud003_extraction_review.json",
             "configs/quality/external_resource_inventory_security_aud004_review.json",
@@ -2271,6 +2279,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/coverage/pr13690-c78413e6-missing-modules.xml",
             "reports/coverage/pr13690-5879f9ca-architecture-module-coverage.xml",
             "reports/coverage/rf13862-iuphar-archive-coverage.xml",
+            "reports/coverage/iuphar-ec-13865-scope.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
             "reports/quality/ex007-candidate-coverage.xml",
         ),
@@ -3339,7 +3348,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         IUPHAR_EX010_CLOSING_PASSPORT_TEST,
         IUPHAR_EX013_CLOSING_EVIDENCE_TEST,
         IUPHAR_EX013_CLOSING_PASSPORT_TEST,
-        "tests/integration/composite/test_target_classification_post_join.py",
+        COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
     "configs/ide/zed/": (
         "tests/integration/ide/test_zed_portability.py",

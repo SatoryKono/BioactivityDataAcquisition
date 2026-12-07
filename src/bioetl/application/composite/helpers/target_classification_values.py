@@ -47,18 +47,19 @@ def first_ec(
     """Skip empty token sequences and preserve the selected source value."""
     for column in columns:
         value = row.get(column)
-        if _has_ec_tokens(value):
+        if has_ec_tokens(value):
             return column, value
     return None, None
 
 
-def _has_ec_tokens(value: object) -> bool:
+def has_ec_tokens(value: object) -> bool:
+    """Distinguish reported EC tokens from provider placeholders and empty values."""
     if isinstance(value, (list, tuple)):
-        return any(_has_ec_tokens(item) for item in value)
+        return any(has_ec_tokens(item) for item in value)
     if not isinstance(value, str):
         return False
     if value.lstrip().startswith("["):
-        return _has_ec_tokens(_json_items(value))
+        return has_ec_tokens(_json_items(value))
     return any(text_value(item) not in (None, "unknown") for item in _json_items(value))
 
 
