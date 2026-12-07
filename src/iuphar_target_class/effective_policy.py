@@ -37,6 +37,7 @@ _ASSIGNED_NAME_WORDS = {
     )
     for label, pattern in _NAME_KEYWORDS.items()
 }
+_ENZYME_PREFIX = "Enzyme."
 _EC_LABELS = dict(EC_SINGULAR)
 _FUNCTIONAL_RELATION = re.compile(
     r"\b(?:inhibitors?|blockers?|activators?|agonists?|antagonists?|ligands?|"
@@ -77,7 +78,7 @@ def select_channel_priority(outcome: Resolution) -> Resolution:
     enzyme_classes = {
         label
         for label in confirmed
-        if label == "Enzyme" or (label or "").startswith("Enzyme.")
+        if label == "Enzyme" or (label or "").startswith(_ENZYME_PREFIX)
     }
     if (
         ION_CHANNEL not in confirmed
@@ -105,11 +106,11 @@ def name_keyword_class(
     matches = {
         label: hit.group().lower()
         for label, expression in _ASSIGNED_NAME_WORDS.items()
-        if allow_catalytic_labels or not label.startswith("Enzyme.")
+        if allow_catalytic_labels or not label.startswith(_ENZYME_PREFIX)
         if (hit := _functional_name_hit(name or "", expression)) is not None
     }
     if ION_CHANNEL in matches and all(
-        label == ION_CHANNEL or label.startswith("Enzyme.") for label in matches
+        label == ION_CHANNEL or label.startswith(_ENZYME_PREFIX) for label in matches
     ):
         return ION_CHANNEL, matches[ION_CHANNEL]
     if not matches and allow_transcription_factor and name:
@@ -141,9 +142,9 @@ def conflicting_catalytic_name(name: object, groups: object) -> str | None:
     if not isinstance(name, str) or not isinstance(groups, list) or not groups:
         return None
     hint = name_keyword_class(name)
-    if hint is None or not hint[0].startswith("Enzyme."):
+    if hint is None or not hint[0].startswith(_ENZYME_PREFIX):
         return None
-    labels = {f"Enzyme.{_EC_LABELS[group]}" for group in groups}
+    labels = {f"{_ENZYME_PREFIX}{_EC_LABELS[group]}" for group in groups}
     return hint[1] if hint[0] not in labels else None
 
 
@@ -178,7 +179,9 @@ def _functional_name_hit(
 
 def select_ec_class(outcome: Resolution, categories: frozenset[int]) -> Resolution:
     label = "Multitarget" if len(categories) > 1 else _EC_LABELS[next(iter(categories))]
-    return _select_local_class(outcome, f"Enzyme.{label}", "ec_rule", EC_CLASS_RULE)
+    return _select_local_class(
+        outcome, f"{_ENZYME_PREFIX}{label}", "ec_rule", EC_CLASS_RULE
+    )
 
 
 def select_keyword_class(outcome: Resolution, label: str) -> Resolution:

@@ -147,36 +147,36 @@ def _declared_projection_fields(data: Mapping[str, object]) -> dict[str, str | N
 def _with_qualified_ec(clean: Mapping[str, object]) -> Mapping[str, object]:
     """Bind provider evidence before taxonomy eligibility and kernel projection."""
     ec_sources = clean.get("target_ec_sources_v1")
-    if isinstance(ec_sources, Mapping):
-        ec, evidence = reconcile_ec_sources(
-            ec_sources,
-            component_accessions=tuple(
-                dict.fromkeys(_tokens(clean.get("component_accessions")))
-            ),
-            tokenize=_tokens,
-        )
-        if clean.get("target_ec_policy") == "validated_activity_v1":
-            name = clean.get("pref_name")
-            inactive = catalytic_inactivity(name)
-            qualifier = inactive or conflicting_catalytic_name(name, evidence["groups"])
-            if qualifier:
-                evidence["name_qualification"] = qualifier
-                evidence["qualified_name"] = name
-                if evidence["groups"]:
-                    evidence["reason"] = (
-                        "declared_inactivity"
-                        if inactive
-                        else "catalytic_name_disagrees_with_ec"
-                    )
-                    evidence["ec_status"] = evidence["status"]
-                    evidence["status"] = "conflicting_activity_name"
-                    ec = None
-        clean = {
-            **clean,
-            "target_ec_numbers": ec,
-            "target_ec_reconciliation_v1": evidence,
-        }
-    return clean
+    if not isinstance(ec_sources, Mapping):
+        return clean
+    ec, evidence = reconcile_ec_sources(
+        ec_sources,
+        component_accessions=tuple(
+            dict.fromkeys(_tokens(clean.get("component_accessions")))
+        ),
+        tokenize=_tokens,
+    )
+    if clean.get("target_ec_policy") == "validated_activity_v1":
+        name = clean.get("pref_name")
+        inactive = catalytic_inactivity(name)
+        qualifier = inactive or conflicting_catalytic_name(name, evidence["groups"])
+        if qualifier:
+            evidence["name_qualification"] = qualifier
+            evidence["qualified_name"] = name
+            if evidence["groups"]:
+                evidence["reason"] = (
+                    "declared_inactivity"
+                    if inactive
+                    else "catalytic_name_disagrees_with_ec"
+                )
+                evidence["ec_status"] = evidence["status"]
+                evidence["status"] = "conflicting_activity_name"
+                ec = None
+    return {
+        **clean,
+        "target_ec_numbers": ec,
+        "target_ec_reconciliation_v1": evidence,
+    }
 
 
 def project_target_fields(
