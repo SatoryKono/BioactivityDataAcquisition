@@ -725,6 +725,12 @@ Variable handoff policy for dashboard links remains strict and bounded:
   `0` на этих handoff cards допустим только когда selected runtime
   `pipeline/run_type` universe или GLOBAL provider current-status telemetry
   существует; отсутствующий scope остаётся `UNKNOWN`, а не synthetic OK.
+  Для `Monitor No-Records Runs` проверяется вычислимость прироста обоих
+  счётчиков (`runs` и `records`) в каждой выбранной ожидаемой группе,
+  включая группы без новых запусков. При неполной телеметрии панель
+  показывает `UNKNOWN`. При полной телеметрии скоп без прироста запусков
+  показывает `0`. Сигнал рассчитывается по группам. RunLedger содержит
+  точные итоги по запускам.
 
 - Known missing runtime panels:
   `Retry vs Failure` и `Batch Size Distribution` не shipped, пока repo не
@@ -755,8 +761,8 @@ Variable handoff policy for dashboard links remains strict and bounded:
   rule/series guard, not all required telemetry; the first-screen scope text
   therefore keeps full telemetry UNVERIFIED. The existing non-zero trust-gap
   rule still makes Pipeline Status INCOMPLETE, independently of presentation.
-- `runtime.id=205/id=236 (Failed Runs / Monitor No-Records Runs)`: `0` is valid only when `bioetl_runtime_pipeline_run_type_universe` confirms the selected scope; missing selected scope remains `UNKNOWN`.
-- `runtime.id=220 (Runtime Error Rate)`: elevated ratio with meaningful 30m Bronze denominator (`>=20`) = degradation risk; WARN starts at 5%, dashboard CRIT escalation at 20%, and lower/missing denominator stays `UNKNOWN`. Next action: `Inspect Errors by Stage / Error Code / Range` + failed runs/backlog/lag panels.
+- `runtime.id=205 (Failed Runs)`: `0` is valid only when `bioetl_runtime_pipeline_run_type_universe` confirms the selected scope; missing selected scope remains `UNKNOWN`. `runtime.id=236 (Monitor No-Records Runs)` additionally requires computable runs and records increases in each selected expected group, including idle groups. Missing, single-sample, or now-stale evidence yields `UNKNOWN`. The alert suppresses incomplete groups but includes confirmed empty-by-design groups; use RunLedger for the exact per-run totals and expected emptiness.
+- `runtime.id=220 (Runtime Error Rate)`. The live 30m cumulative rate follows Pipeline. The terminal value follows Pipeline and Run Type and uses the last accepted Pushgateway publication in arrival order. Both require at least 20 Bronze records; terminal evidence expires 30 minutes after completion. For the live rate, every observed series must be measurable and current, and each observed publisher must have paired error and Bronze evidence. Panel 230 makes a single evaluation at the selected period end and suppresses the total when a selected pipeline lacks a qualifying live ratio. It does not carry an earlier result forward. Each measurement independently reports `UNKNOWN` if it has no qualified data. Within the same bounded Pushgateway partition, a failed or interrupted run replaces the preceding snapshot with timestamp zero while preserving its actual counts, so no previous value is carried forward for that partition. Dashboard WARN starts at 5%, CRIT at 20%; alerts use >5%. Next action: inspect errors by stage/code and the run ledger.
 - `runtime` current-triage panels normalize a manually selected `workflow_<pipeline>` value back to the entity pipeline before reading current runtime recording rules and error-rate/lag evidence. For example, `workflow_chembl_assay` resolves to the same current status and blocker scope as `chembl_assay`; `UNKNOWN` on error-rate still remains valid when the 30m Bronze denominator is absent or `<20`.
 - `control-plane.id=9401 (Status)`: `0=OK`, `1=WARN`, `2=CRIT`,
   `3=INCOMPLETE`, `null=UNKNOWN`; it reads

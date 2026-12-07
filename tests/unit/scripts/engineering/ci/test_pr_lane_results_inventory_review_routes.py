@@ -151,3 +151,16 @@ def test_effective_class_policy_keeps_classifier_and_pipeline_owners() -> None:
 def test_ex007_files_route_to_their_validation(path: str, owner: str) -> None:
     assert owner in affected_pytest_targets([path], repo_root=ROOT)
     assert build_shadow_compare([path], repo_root=ROOT)["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "configs/quality/external_resource_inventory_13886_terminal_review.json",
+        "configs/quality/external_resource_inventory_13886_ci_review.json",
+    ],
+)
+def test_grafana_13886_catalog_reviews_have_bounded_owners(path: str) -> None:
+    selected = affected_pytest_targets([path], repo_root=ROOT)
+    assert OWNERS.issubset(selected)
+    assert build_shadow_compare([path], repo_root=ROOT)["covers_full_suite"] is False

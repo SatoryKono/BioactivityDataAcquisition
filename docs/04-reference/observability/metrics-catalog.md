@@ -2,7 +2,7 @@
 
 Complete catalog of all Prometheus metrics defined in BioETL observability system.
 
-**Runtime Metrics: 180** (excluding aliases; derived from
+**Runtime Metrics: 183** (excluding aliases; derived from
 `REGISTERED_PROMETHEUS_METRIC_NAMES`)
 **Governed Recording/Current-State Metrics: 41**
 
@@ -78,6 +78,9 @@ Canonical reconciliation command:
 | `bioetl_composite_phase_loss_total` | Counter | pipeline, phase, loss_kind | Total bounded loss projections across canonical composite phases |
 | `bioetl_composite_phase_retries_total` | Counter | pipeline, phase, retry_kind | Total bounded retry or resume projections across canonical composite phases |
 | `bioetl_errors_total` | Counter | pipeline, stage, error_code | Total number of errors encountered |
+| `bioetl_terminal_run_error_events` | Gauge | pipeline, run_type | Error events from the terminal snapshot most recently accepted by Pushgateway |
+| `bioetl_terminal_run_bronze_records` | Gauge | pipeline, run_type | Bronze records processed by that same run |
+| `bioetl_terminal_run_exposure_timestamp_seconds` | Gauge | pipeline, run_type | Completion time of that qualified terminal exposure; zero marks a failed or interrupted run whose ratio is unknown |
 | `bioetl_batch_size_records` | Histogram | pipeline, stage | Distribution of batch sizes (number of records) |
 | `bioetl_filter_ids_loaded_total` | Counter | pipeline, source_kind | Total unique IDs loaded from input filter source |
 | `bioetl_filter_ids_duplicates_total` | Counter | pipeline, source_kind | Total duplicate IDs found in input filter source |
@@ -423,7 +426,7 @@ separate from actual `record:` outputs and direct runtime collector families.
 
 ## Summary
 
-- **Runtime Metrics**: 180 (excluding aliases; canonical registry-backed count)
+- **Runtime Metrics**: 183 (excluding aliases; canonical registry-backed count)
 - **Governed Recording/Current-State Metrics**: 41
 - **Total Categories**: 15
 - **Metric Types Distribution**:

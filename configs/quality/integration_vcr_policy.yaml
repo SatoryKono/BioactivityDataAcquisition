@@ -271,6 +271,7 @@ tracked_suite_inventory:
       - tests/integration/test_grafana_empty_state_contracts.py
       - tests/integration/test_grafana_evidence_readability.py
       - tests/integration/test_grafana_failed_runs_window.py
+      - tests/integration/test_grafana_incident_exposure.py
       - tests/integration/test_grafana_layout_and_metadata.py
       - tests/integration/test_grafana_navigation_matrix.py
       - tests/integration/test_grafana_no_data_contract.py

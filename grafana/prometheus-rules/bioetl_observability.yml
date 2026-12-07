@@ -13,11 +13,56 @@ groups:
       - record: bioetl_runtime_alert_condition_pipeline_runs_failed_15m
         expr: sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{status="failed"}[15m])) > bool 0
 
+      # Terminal Pushgateway publications are replaceable and excluded here.
       - record: bioetl_runtime_error_rate_30m
-        expr: sum by (pipeline) (increase(bioetl_errors_total[30m])) / clamp_min(sum by (pipeline) (max_over_time(bioetl_records_processed_total{stage="bronze"}[30m])), 1)
+        expr: >-
+          (
+            (sum by (pipeline) (increase(bioetl_errors_total{exposure_source="live"}[30m]))
+              / (sum by (pipeline) (increase(bioetl_records_processed_total{stage="bronze",exposure_source="live"}[30m])) >= 20))
+            unless on (pipeline) (
+              count by (pipeline) (
+                (count_over_time(bioetl_errors_total{exposure_source="live"}[30m]) < 2)
+                or
+                (present_over_time(bioetl_errors_total{exposure_source="live"}[30m]) unless bioetl_errors_total{exposure_source="live"})
+              )
+              or on (pipeline)
+              count by (pipeline) (
+                (count_over_time(bioetl_records_processed_total{stage="bronze",exposure_source="live"}[30m]) < 2)
+                or
+                (present_over_time(bioetl_records_processed_total{stage="bronze",exposure_source="live"}[30m]) unless bioetl_records_processed_total{stage="bronze",exposure_source="live"})
+              )
+            )
+          )
+          unless on (pipeline) (
+            (
+              group by (pipeline, job, instance) (present_over_time(bioetl_errors_total{exposure_source="live"}[30m]))
+              unless on (pipeline, job, instance)
+              group by (pipeline, job, instance) (present_over_time(bioetl_records_processed_total{stage="bronze",exposure_source="live"}[30m]))
+            )
+            or
+            (
+              group by (pipeline, job, instance) (present_over_time(bioetl_records_processed_total{stage="bronze",exposure_source="live"}[30m]))
+              unless on (pipeline, job, instance)
+              group by (pipeline, job, instance) (present_over_time(bioetl_errors_total{exposure_source="live"}[30m]))
+            )
+          )
 
       - record: bioetl_runtime_alert_condition_runtime_error_rate_high_30m
-        expr: (bioetl_runtime_error_rate_30m > bool 0.05) and (sum by (pipeline) (max_over_time(bioetl_records_processed_total{stage="bronze"}[30m])) >= bool 20)
+        expr: bioetl_runtime_error_rate_30m > bool 0.05
+
+      # Explicitly distinct from the cumulative 30-minute live rate. Only the
+      # latest completed run for this pipeline/run_type can supply exposure.
+      - record: bioetl_runtime_terminal_run_error_rate
+        expr: >-
+          max by (pipeline, run_type) (
+            (bioetl_terminal_run_error_events{exposure_source="terminal"}
+              / (bioetl_terminal_run_bronze_records{exposure_source="terminal"} >= 20))
+            and on (pipeline, run_type, job, instance)
+              topk by (pipeline, run_type) (1,
+                (bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal"} > time() - 1800)
+                  and (bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal"} <= time())
+                  and (bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal"} > 0))
+          )
 
       - record: bioetl_runtime_alert_condition_record_flow_invariant_violated_15m
         expr: sum by (pipeline, run_type, invariant) (increase(bioetl_record_flow_invariants_total{status="violated"}[15m])) > bool 0
@@ -1191,12 +1236,19 @@ groups:
             )
             +
             (
-              bioetl_runtime_pipeline_run_type_universe
-              * on (pipeline) group_left()
               (
-                max by (pipeline) (bioetl_runtime_alert_condition_runtime_error_rate_high_30m)
-                or (bioetl_overview_pipeline_universe * 0)
-              )
+                (
+                  (bioetl_runtime_pipeline_run_type_universe
+                    * on (pipeline) group_left()
+                      (max by (pipeline) (bioetl_runtime_alert_condition_runtime_error_rate_high_30m)))
+                  or (bioetl_runtime_pipeline_run_type_universe * 0)
+                )
+                + on (pipeline, run_type)
+                (
+                  (bioetl_runtime_terminal_run_error_rate > bool 0.05)
+                  or (bioetl_runtime_pipeline_run_type_universe * 0)
+                )
+              ) > bool 0
             )
           )
 
@@ -1615,17 +1667,36 @@ groups:
           runbook: "docs/05-operations/runbooks/pipeline-failure-critical.md"
 
       - alert: BioETLNoRecordsProcessed
-        expr: ((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total[30m])) > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (max_over_time(bioetl_records_processed_total[30m])) > 0))
+        expr: >-
+          (
+            (sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total[30m])) > 0)
+            and on (pipeline, run_type)
+            (sum by (pipeline, run_type) (increase(bioetl_records_processed_total[30m])) == 0)
+          )
+          unless on (pipeline, run_type)
+          (
+            count by (pipeline, run_type) (
+              (count_over_time(bioetl_pipeline_runs_total[30m]) < 2)
+              or
+              (present_over_time(bioetl_pipeline_runs_total[30m]) unless bioetl_pipeline_runs_total)
+            )
+            or on (pipeline, run_type)
+            count by (pipeline, run_type) (
+              (count_over_time(bioetl_records_processed_total[30m]) < 2)
+              or
+              (present_over_time(bioetl_records_processed_total[30m]) unless bioetl_records_processed_total)
+            )
+          )
         for: 10m
         labels:
           severity: warning
         annotations:
           summary: "Pipeline runs completed without processing records"
-          description: "At least one pipeline run was observed for pipeline={{ $labels.pipeline }} run_type={{ $labels.run_type }} over the last 30m, but bioetl_records_processed_total did not increase."
+          description: "At least one pipeline run was observed for pipeline={{ $labels.pipeline }} run_type={{ $labels.run_type }} over the last 30m with records telemetry present, but bioetl_records_processed_total did not increase. Group-level signal: mixed groups read as healthy and empty-by-design runs are included; exact per-run totals come only from RunLedger."
           runbook: "docs/05-operations/runbooks/pipeline-failure-critical.md"
 
       - alert: BioETLRuntimeErrorRateHigh
-        expr: ((sum by (pipeline) (increase(bioetl_errors_total[30m])) / clamp_min(sum by (pipeline) (max_over_time(bioetl_records_processed_total{stage="bronze"}[30m])), 1)) > 0.05) and (sum by (pipeline) (max_over_time(bioetl_records_processed_total{stage="bronze"}[30m])) >= 20)
+        expr: bioetl_runtime_error_rate_30m > 0.05
         for: 10m
         labels:
           severity: warning
@@ -1692,6 +1763,16 @@ groups:
         annotations:
           summary: "Adaptive memory pressure is active"
           description: "bioetl_memory_pressure_state stayed active for pipeline={{ $labels.pipeline }} within the last 15m."
+          runbook: "docs/05-operations/runbooks/observability-checklist.md"
+
+      - alert: BioETLTerminalRunErrorRateHigh
+        expr: bioetl_runtime_terminal_run_error_rate > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latest terminal run error ratio is elevated"
+          description: "The latest fresh terminal run for pipeline={{ $labels.pipeline }} run_type={{ $labels.run_type }} exceeded a 5% error ratio with at least 20 bronze records; this is not a 30m cumulative rate."
           runbook: "docs/05-operations/runbooks/observability-checklist.md"
 
   - name: bioetl_control_plane_traceability_observability

@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from bioetl.application.core.record_processor_config import RecordProcessorConfig
     from bioetl.domain.types import BronzeRecord, GoldRecord
 
 __all__ = ["BatchExecutorRuntimeState", "BatchExecutorRuntimeStateMixin"]
@@ -38,7 +40,24 @@ class BatchExecutorRuntimeState:
     query_string: str | None = None
 
 
-class BatchExecutorRuntimeStateMixin:
+class _BatchExecutorObservationMixin:
+    """Expose the configured entity and terminal-run instrumentation."""
+
+    _config: RecordProcessorConfig
+    _terminal_exposure: Callable[[float], None] | None
+
+    def record_terminal_exposure(self, completed_timestamp: float) -> None:
+        """Record completed-run exposure when instrumented by composition."""
+        if self._terminal_exposure is not None:
+            self._terminal_exposure(completed_timestamp)
+
+    @property
+    def entity_type(self) -> str:
+        """Get entity type being processed."""
+        return self._config.entity_type
+
+
+class BatchExecutorRuntimeStateMixin(_BatchExecutorObservationMixin):
     """Expose legacy executor state attributes backed by one state object."""
 
     # Host sets this in BatchExecutor.__init__ (or test fixtures) before access.

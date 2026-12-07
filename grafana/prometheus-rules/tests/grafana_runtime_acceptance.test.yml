@@ -1,0 +1,560 @@
+rule_files:
+  - ../bioetl_observability.yml
+evaluation_interval: 1m
+fuzzy_compare: true
+tests:
+  - name: gf01-panel-236-absent
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="absent",run_type="incremental"}
+        values: 1x50
+    promql_expr_test:
+      - expr: (((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"absent",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"absent",run_type=~"incremental"}[30m]))
+          > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"absent",run_type=~"incremental"}[30m])
+          > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"absent",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"absent",run_type=~"incremental"}[30m])
+          > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"absent",run_type=~"incremental"}) > bool 0)
+          and (count((increase(bioetl_pipeline_runs_total{pipeline=~"absent",run_type=~"incremental"}[30m]))) > bool 0)) * 0) unless
+          (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"absent",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"absent",run_type=~"incremental"}[30m])
+          > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"absent",run_type=~"incremental"}))
+          unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"absent",run_type=~"incremental"}[30m])))
+          and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"absent",run_type=~"incremental"}[30m])))))
+          > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~"absent",run_type=~"incremental"}[30m]) < 2) or
+          (present_over_time(bioetl_pipeline_runs_total{pipeline=~"absent",run_type=~"incremental"}[30m]) unless bioetl_pipeline_runs_total{pipeline=~"absent",run_type=~"incremental"}))
+          or count((count_over_time(bioetl_records_processed_total{pipeline=~"absent",run_type=~"incremental"}[30m]) < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~"absent",run_type=~"incremental"}[30m])
+          unless bioetl_records_processed_total{pipeline=~"absent",run_type=~"incremental"})))
+        eval_time: 40m
+        exp_samples: []
+  - name: gf01-panel-236-mixed
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="mixed",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="mixed",run_type="incremental",status="success"}
+        values: 0+1x50
+      - series: bioetl_records_processed_total{pipeline="mixed",run_type="incremental",stage="gold"}
+        values: 0+4x50
+    promql_expr_test:
+      - expr: (((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"mixed",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"mixed",run_type=~"incremental"}[30m]))
+          > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"mixed",run_type=~"incremental"}[30m])
+          > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"mixed",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"mixed",run_type=~"incremental"}[30m])
+          > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"mixed",run_type=~"incremental"}) > bool 0)
+          and (count((increase(bioetl_pipeline_runs_total{pipeline=~"mixed",run_type=~"incremental"}[30m]))) > bool 0)) * 0) unless
+          (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"mixed",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"mixed",run_type=~"incremental"}[30m])
+          > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"mixed",run_type=~"incremental"}))
+          unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"mixed",run_type=~"incremental"}[30m])))
+          and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"mixed",run_type=~"incremental"}[30m])))))
+          > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~"mixed",run_type=~"incremental"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~"mixed",run_type=~"incremental"}[30m])
+          unless bioetl_pipeline_runs_total{pipeline=~"mixed",run_type=~"incremental"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~"mixed",run_type=~"incremental"}[30m])
+          < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~"mixed",run_type=~"incremental"}[30m]) unless bioetl_records_processed_total{pipeline=~"mixed",run_type=~"incremental"})))
+        eval_time: 40m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+  - name: gf01-panel-236-missing
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="missing",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="missing",run_type="incremental",status="success"}
+        values: 0+1x50
+    promql_expr_test:
+      - expr: (((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"missing",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"missing",run_type=~"incremental"}[30m]))
+          > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"missing",run_type=~"incremental"}[30m])
+          > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"missing",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"missing",run_type=~"incremental"}[30m])
+          > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"missing",run_type=~"incremental"}) > bool 0)
+          and (count((increase(bioetl_pipeline_runs_total{pipeline=~"missing",run_type=~"incremental"}[30m]))) > bool 0)) * 0) unless
+          (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"missing",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"missing",run_type=~"incremental"}[30m])
+          > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"missing",run_type=~"incremental"}))
+          unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"missing",run_type=~"incremental"}[30m])))
+          and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"missing",run_type=~"incremental"}[30m])))))
+          > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~"missing",run_type=~"incremental"}[30m]) < 2) or
+          (present_over_time(bioetl_pipeline_runs_total{pipeline=~"missing",run_type=~"incremental"}[30m]) unless bioetl_pipeline_runs_total{pipeline=~"missing",run_type=~"incremental"}))
+          or count((count_over_time(bioetl_records_processed_total{pipeline=~"missing",run_type=~"incremental"}[30m]) < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~"missing",run_type=~"incremental"}[30m])
+          unless bioetl_records_processed_total{pipeline=~"missing",run_type=~"incremental"})))
+        eval_time: 40m
+        exp_samples: []
+  - name: gf01-panel-236-empty
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="empty",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="empty",run_type="incremental",status="success"}
+        values: 0+1x50
+      - series: bioetl_records_processed_total{pipeline="empty",run_type="incremental",stage="gold"}
+        values: '0x50'
+    promql_expr_test:
+      - expr: (((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"empty",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"empty",run_type=~"incremental"}[30m]))
+          > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"empty",run_type=~"incremental"}[30m])
+          > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"empty",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"empty",run_type=~"incremental"}[30m])
+          > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"empty",run_type=~"incremental"}) > bool 0)
+          and (count((increase(bioetl_pipeline_runs_total{pipeline=~"empty",run_type=~"incremental"}[30m]))) > bool 0)) * 0) unless
+          (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"empty",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"empty",run_type=~"incremental"}[30m])
+          > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"empty",run_type=~"incremental"}))
+          unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"empty",run_type=~"incremental"}[30m])))
+          and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"empty",run_type=~"incremental"}[30m])))))
+          > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~"empty",run_type=~"incremental"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~"empty",run_type=~"incremental"}[30m])
+          unless bioetl_pipeline_runs_total{pipeline=~"empty",run_type=~"incremental"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~"empty",run_type=~"incremental"}[30m])
+          < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~"empty",run_type=~"incremental"}[30m]) unless bioetl_records_processed_total{pipeline=~"empty",run_type=~"incremental"})))
+        eval_time: 40m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: gf01-panel-236-idle
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="idle",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="idle",run_type="incremental",status="success"}
+        values: '0x50'
+      - series: bioetl_records_processed_total{pipeline="idle",run_type="incremental",stage="gold"}
+        values: '0x50'
+    promql_expr_test:
+      - expr: (((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"idle",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"idle",run_type=~"incremental"}[30m]))
+          > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"idle",run_type=~"incremental"}[30m])
+          > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"idle",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"idle",run_type=~"incremental"}[30m])
+          > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"idle",run_type=~"incremental"}) > bool 0) and
+          (count((increase(bioetl_pipeline_runs_total{pipeline=~"idle",run_type=~"incremental"}[30m]))) > bool 0)) * 0) unless (count((sum
+          by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"idle",run_type=~"incremental"}[30m])) > 0) unless
+          on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"idle",run_type=~"incremental"}[30m])
+          > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"idle",run_type=~"incremental"}))
+          unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"idle",run_type=~"incremental"}[30m])))
+          and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"idle",run_type=~"incremental"}[30m])))))
+          > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~"idle",run_type=~"incremental"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~"idle",run_type=~"incremental"}[30m])
+          unless bioetl_pipeline_runs_total{pipeline=~"idle",run_type=~"incremental"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~"idle",run_type=~"incremental"}[30m])
+          < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~"idle",run_type=~"incremental"}[30m]) unless bioetl_records_processed_total{pipeline=~"idle",run_type=~"incremental"})))
+        eval_time: 40m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+  - name: gf01-partial-run-series-suppresses-both-panel-and-alert
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="p",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="p",run_type="incremental",status="success"}
+        values: 0+1x50
+      - series: bioetl_pipeline_runs_total{pipeline="p",run_type="incremental",status="failed"}
+        values: _x39 15 _x10
+      - series: bioetl_records_processed_total{pipeline="p",run_type="incremental",stage="gold"}
+        values: '0x50'
+    promql_expr_test:
+      - expr: (((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m]))
+          > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m])
+          > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m])
+          > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"}) > bool 0) and
+          (count((increase(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m]))) > bool 0)) * 0) unless (count((sum
+          by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m])) > 0) unless on
+          (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m])
+          > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"}))
+          unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m])))
+          and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m])))))
+          > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m])
+          unless bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m])
+          < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m]) unless bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"})))
+        eval_time: 40m
+        exp_samples: []
+    alert_rule_test:
+      - alertname: BioETLNoRecordsProcessed
+        eval_time: 40m
+        exp_alerts: []
+  - name: gf01-stale-record-series-suppresses-both-panel-and-alert
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="p",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="p",run_type="incremental",status="success"}
+        values: 0+1x50
+      - series: bioetl_records_processed_total{pipeline="p",run_type="incremental",stage="gold"}
+        values: 0x32 stale _x17
+      - series: bioetl_records_processed_total{pipeline="p",run_type="incremental",stage="bronze"}
+        values: '0x50'
+    promql_expr_test:
+      - expr: (((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m]))
+          > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m])
+          > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m]))
+          > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m])
+          > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"}) > bool 0) and
+          (count((increase(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m]))) > bool 0)) * 0) unless (count((sum
+          by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m])) > 0) unless on
+          (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m])
+          > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"}))
+          unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m])))
+          and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m])))))
+          > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"}[30m])
+          unless bioetl_pipeline_runs_total{pipeline=~"p",run_type=~"incremental"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m])
+          < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"}[30m]) unless bioetl_records_processed_total{pipeline=~"p",run_type=~"incremental"})))
+        eval_time: 40m
+        exp_samples: []
+    alert_rule_test:
+      - alertname: BioETLNoRecordsProcessed
+        eval_time: 40m
+        exp_alerts: []
+  - name: gf02-volume-and-ratio-boundary-nineteen
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="nineteen",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="nineteen",run_type="incremental",status="failed"}
+        values: '0x50'
+      - series: bioetl_pipeline_stage_expected{pipeline="nineteen",stage="bronze"}
+        values: 1x50
+      - series: bioetl_pipeline_health_check_passed{pipeline="nineteen",component="data_source"}
+        values: 1x50
+      - series: bioetl_infrastructure_validated{pipeline="nineteen"}
+        values: 1x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="nineteen",job="bioetl",instance="one",stage="processing",error_code="timeout"}
+        values: 0+0x39 0+0x11
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="nineteen",job="bioetl",instance="one",stage="bronze",run_type="incremental"}
+        values: 0+0x39 19+0x11
+    promql_expr_test:
+      - expr: bioetl_runtime_error_rate_30m{pipeline="nineteen"}
+        eval_time: 40m
+        exp_samples: []
+      - expr: bioetl_runtime_alert_condition_runtime_error_rate_high_30m{pipeline="nineteen"}
+        eval_time: 40m
+        exp_samples: []
+      - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"nineteen",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"nineteen",run_type=~"incremental"})
+          > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"nineteen",run_type=~"incremental"})
+          unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"nineteen"}) > 0)
+        eval_time: 40m
+        exp_samples: []
+    alert_rule_test:
+      - alertname: BioETLRuntimeErrorRateHigh
+        eval_time: 40m
+        exp_alerts: []
+  - name: gf02-volume-and-ratio-boundary-twenty
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="twenty",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="twenty",run_type="incremental",status="failed"}
+        values: '0x50'
+      - series: bioetl_pipeline_stage_expected{pipeline="twenty",stage="bronze"}
+        values: 1x50
+      - series: bioetl_pipeline_health_check_passed{pipeline="twenty",component="data_source"}
+        values: 1x50
+      - series: bioetl_infrastructure_validated{pipeline="twenty"}
+        values: 1x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="twenty",job="bioetl",instance="one",stage="processing",error_code="timeout"}
+        values: 0+0x39 0+0x11
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="twenty",job="bioetl",instance="one",stage="bronze",run_type="incremental"}
+        values: 0+0x39 20+0x11
+    promql_expr_test:
+      - expr: bioetl_runtime_error_rate_30m{pipeline="twenty"}
+        eval_time: 40m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_error_rate_30m",pipeline="twenty"}'
+            value: 0
+      - expr: bioetl_runtime_alert_condition_runtime_error_rate_high_30m{pipeline="twenty"}
+        eval_time: 40m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_runtime_error_rate_high_30m",pipeline="twenty"}'
+            value: 0
+      - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"twenty",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"twenty",run_type=~"incremental"})
+          > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"twenty",run_type=~"incremental"})
+          unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"twenty"}) > 0)
+        eval_time: 40m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+    alert_rule_test:
+      - alertname: BioETLRuntimeErrorRateHigh
+        eval_time: 40m
+        exp_alerts: []
+  - name: gf02-volume-and-ratio-boundary-five
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="five",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="five",run_type="incremental",status="failed"}
+        values: '0x50'
+      - series: bioetl_pipeline_stage_expected{pipeline="five",stage="bronze"}
+        values: 1x50
+      - series: bioetl_pipeline_health_check_passed{pipeline="five",component="data_source"}
+        values: 1x50
+      - series: bioetl_infrastructure_validated{pipeline="five"}
+        values: 1x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="five",job="bioetl",instance="one",stage="processing",error_code="timeout"}
+        values: 0+0x39 1+0x11
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="five",job="bioetl",instance="one",stage="bronze",run_type="incremental"}
+        values: 0+0x39 20+0x11
+    promql_expr_test:
+      - expr: bioetl_runtime_error_rate_30m{pipeline="five"}
+        eval_time: 40m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_error_rate_30m",pipeline="five"}'
+            value: 0.05
+      - expr: bioetl_runtime_alert_condition_runtime_error_rate_high_30m{pipeline="five"}
+        eval_time: 40m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_runtime_error_rate_high_30m",pipeline="five"}'
+            value: 0
+      - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"five",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"five",run_type=~"incremental"})
+          > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"five",run_type=~"incremental"})
+          unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"five"}) > 0)
+        eval_time: 40m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+    alert_rule_test:
+      - alertname: BioETLRuntimeErrorRateHigh
+        eval_time: 40m
+        exp_alerts: []
+  - name: gf02-volume-and-ratio-boundary-twenty-percent
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="twenty-percent",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="twenty-percent",run_type="incremental",status="failed"}
+        values: '0x50'
+      - series: bioetl_pipeline_stage_expected{pipeline="twenty-percent",stage="bronze"}
+        values: 1x50
+      - series: bioetl_pipeline_health_check_passed{pipeline="twenty-percent",component="data_source"}
+        values: 1x50
+      - series: bioetl_infrastructure_validated{pipeline="twenty-percent"}
+        values: 1x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="twenty-percent",job="bioetl",instance="one",stage="processing",error_code="timeout"}
+        values: 0+0x39 4+0x11
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="twenty-percent",job="bioetl",instance="one",stage="bronze",run_type="incremental"}
+        values: 0+0x39 20+0x11
+    promql_expr_test:
+      - expr: bioetl_runtime_error_rate_30m{pipeline="twenty-percent"}
+        eval_time: 40m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_error_rate_30m",pipeline="twenty-percent"}'
+            value: 0.2
+      - expr: bioetl_runtime_alert_condition_runtime_error_rate_high_30m{pipeline="twenty-percent"}
+        eval_time: 40m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_runtime_error_rate_high_30m",pipeline="twenty-percent"}'
+            value: 1
+      - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"twenty-percent",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"twenty-percent",run_type=~"incremental"})
+          > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"twenty-percent",run_type=~"incremental"})
+          unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"twenty-percent"}) > 0)
+        eval_time: 40m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+  - name: gf02-partial-live-single-error
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="p",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="p",run_type="incremental",status="failed"}
+        values: '0x50'
+      - series: bioetl_pipeline_stage_expected{pipeline="p",stage="bronze"}
+        values: 1x50
+      - series: bioetl_pipeline_health_check_passed{pipeline="p",component="data_source"}
+        values: 1x50
+      - series: bioetl_infrastructure_validated{pipeline="p"}
+        values: 1x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="processing",error_code="timeout"}
+        values: '0x50'
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="bronze",run_type="incremental"}
+        values: 0+10x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="processing",error_code="unknown"}
+        values: _x39 15 _x10
+    promql_expr_test:
+      - expr: bioetl_runtime_error_rate_30m{pipeline="p"}
+        eval_time: 40m
+        exp_samples: []
+      - expr: bioetl_runtime_alert_condition_runtime_error_rate_high_30m{pipeline="p"}
+        eval_time: 40m
+        exp_samples: []
+      - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"p",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0)
+        eval_time: 40m
+        exp_samples: []
+    alert_rule_test:
+      - alertname: BioETLRuntimeErrorRateHigh
+        eval_time: 40m
+        exp_alerts: []
+  - name: gf02-partial-live-single-bronze
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="p",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="p",run_type="incremental",status="failed"}
+        values: '0x50'
+      - series: bioetl_pipeline_stage_expected{pipeline="p",stage="bronze"}
+        values: 1x50
+      - series: bioetl_pipeline_health_check_passed{pipeline="p",component="data_source"}
+        values: 1x50
+      - series: bioetl_infrastructure_validated{pipeline="p"}
+        values: 1x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="processing",error_code="timeout"}
+        values: '0x50'
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="bronze",run_type="incremental"}
+        values: 0+10x50
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="p",job="bioetl",instance="partial",stage="bronze",run_type="incremental"}
+        values: _x39 15 _x10
+      - series: bioetl_errors_total{exposure_source="live",pipeline="p",job="bioetl",instance="partial",stage="processing",error_code="timeout"}
+        values: '0x50'
+    promql_expr_test:
+      - expr: bioetl_runtime_error_rate_30m{pipeline="p"}
+        eval_time: 40m
+        exp_samples: []
+      - expr: bioetl_runtime_alert_condition_runtime_error_rate_high_30m{pipeline="p"}
+        eval_time: 40m
+        exp_samples: []
+      - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"p",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0)
+        eval_time: 40m
+        exp_samples: []
+    alert_rule_test:
+      - alertname: BioETLRuntimeErrorRateHigh
+        eval_time: 40m
+        exp_alerts: []
+  - name: gf02-partial-live-missing-paired-bronze
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="p",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="p",run_type="incremental",status="failed"}
+        values: '0x50'
+      - series: bioetl_pipeline_stage_expected{pipeline="p",stage="bronze"}
+        values: 1x50
+      - series: bioetl_pipeline_health_check_passed{pipeline="p",component="data_source"}
+        values: 1x50
+      - series: bioetl_infrastructure_validated{pipeline="p"}
+        values: 1x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="processing",error_code="timeout"}
+        values: '0x50'
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="bronze",run_type="incremental"}
+        values: 0+10x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="p",job="bioetl",instance="partial",stage="processing",error_code="timeout"}
+        values: 3+1x50
+    promql_expr_test:
+      - expr: bioetl_runtime_error_rate_30m{pipeline="p"}
+        eval_time: 40m
+        exp_samples: []
+      - expr: bioetl_runtime_alert_condition_runtime_error_rate_high_30m{pipeline="p"}
+        eval_time: 40m
+        exp_samples: []
+      - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"p",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0)
+        eval_time: 40m
+        exp_samples: []
+    alert_rule_test:
+      - alertname: BioETLRuntimeErrorRateHigh
+        eval_time: 40m
+        exp_alerts: []
+  - name: gf02-partial-live-missing-paired-error
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="p",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="p",run_type="incremental",status="failed"}
+        values: '0x50'
+      - series: bioetl_pipeline_stage_expected{pipeline="p",stage="bronze"}
+        values: 1x50
+      - series: bioetl_pipeline_health_check_passed{pipeline="p",component="data_source"}
+        values: 1x50
+      - series: bioetl_infrastructure_validated{pipeline="p"}
+        values: 1x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="processing",error_code="timeout"}
+        values: '0x50'
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="bronze",run_type="incremental"}
+        values: 0+10x50
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="p",job="bioetl",instance="partial",stage="bronze",run_type="incremental"}
+        values: 3+1x50
+    promql_expr_test:
+      - expr: bioetl_runtime_error_rate_30m{pipeline="p"}
+        eval_time: 40m
+        exp_samples: []
+      - expr: bioetl_runtime_alert_condition_runtime_error_rate_high_30m{pipeline="p"}
+        eval_time: 40m
+        exp_samples: []
+      - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"p",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0)
+        eval_time: 40m
+        exp_samples: []
+    alert_rule_test:
+      - alertname: BioETLRuntimeErrorRateHigh
+        eval_time: 40m
+        exp_alerts: []
+  - name: gf02-partial-live-stale-error
+    interval: 1m
+    input_series:
+      - series: bioetl_workflow_pipeline_expected{pipeline="p",run_type="incremental"}
+        values: 1x50
+      - series: bioetl_pipeline_runs_total{pipeline="p",run_type="incremental",status="failed"}
+        values: '0x50'
+      - series: bioetl_pipeline_stage_expected{pipeline="p",stage="bronze"}
+        values: 1x50
+      - series: bioetl_pipeline_health_check_passed{pipeline="p",component="data_source"}
+        values: 1x50
+      - series: bioetl_infrastructure_validated{pipeline="p"}
+        values: 1x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="processing",error_code="timeout"}
+        values: '0x50'
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="bronze",run_type="incremental"}
+        values: 0+10x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="processing",error_code="unknown"}
+        values: 1x32 stale _x17
+    promql_expr_test:
+      - expr: bioetl_runtime_error_rate_30m{pipeline="p"}
+        eval_time: 40m
+        exp_samples: []
+      - expr: bioetl_runtime_alert_condition_runtime_error_rate_high_30m{pipeline="p"}
+        eval_time: 40m
+        exp_samples: []
+      - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"p",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0)
+        eval_time: 20m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"p",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0)
+        eval_time: 40m
+        exp_samples: []
+    alert_rule_test:
+      - alertname: BioETLRuntimeErrorRateHigh
+        eval_time: 40m
+        exp_alerts: []
+  - name: gf02-multiple-complete-paired-publishers
+    interval: 1m
+    input_series:
+      - series: bioetl_errors_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="processing",error_code="timeout"}
+        values: 0+1x50
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="p",job="bioetl",instance="one",stage="bronze",run_type="incremental"}
+        values: 10000+10x50
+      - series: bioetl_errors_total{exposure_source="live",pipeline="p",job="bioetl",instance="two",stage="processing",error_code="timeout"}
+        values: 0+2x50
+      - series: bioetl_records_processed_total{exposure_source="live",pipeline="p",job="bioetl",instance="two",stage="bronze",run_type="incremental"}
+        values: 5000+20x50
+    promql_expr_test:
+      - expr: bioetl_runtime_error_rate_30m{pipeline="p"}
+        eval_time: 40m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_error_rate_30m",pipeline="p"}'
+            value: 0.1
+      - expr: bioetl_runtime_alert_condition_runtime_error_rate_high_30m{pipeline="p"}
+        eval_time: 40m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_runtime_error_rate_high_30m",pipeline="p"}'
+            value: 1
