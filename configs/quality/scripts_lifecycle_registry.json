@@ -523,6 +523,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2027-01-31"
     },
+    "scripts/ai/mcp/support/protected_mcp_python.ps1": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep the protected Python lookup and file access checks internal to the Windows Fetch wrapper.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-31"
+    },
     "scripts/ai/mcp/support/public_fetch_runtime.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain as the package-closure verifier and owning profile reporter for the isolated Linux Fetch launcher; emit originals, accept only individually reviewed platform profiles, and refuse unqualified code before imports.",
@@ -540,12 +546,6 @@
       "next_step": "Retain as the reviewed public-only transport used by public_fetch_stdio.py; preserve literal-address connection, TLS hostname, actual-peer checks, proxy refusal, redirect checks, size and deadline limits.",
       "owner": "@bioetl-platform",
       "review_by": "2026-12-18"
-    },
-    "scripts/ai/mcp/support/protected_mcp_python.ps1": {
-      "decision": "shared_helper_module",
-      "next_step": "Keep the protected Python lookup and file access checks internal to the Windows Fetch wrapper.",
-      "owner": "@bioetl-platform",
-      "review_by": "2026-12-31"
     },
     "scripts/ai/mcp/support/run_owned_stdio.ps1": {
       "decision": "shared_helper_module",
@@ -1195,6 +1195,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-11-30"
     },
+    "scripts/engineering/ops/check_actions_health.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep the implementation behind python -m scripts.engineering.ci actions-health and retain the previous direct invocation for compatibility.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-31"
+    },
     "scripts/engineering/performance/capture_delta_merge.py": {
       "decision": "legacy_manual_utility",
       "next_step": "Keep the manual evidence recorder documented in benchmark_provenance.md. Tests with synthetic results verified preservation of raw data and rejection of incomplete execution or an unverified source SHA.",
@@ -1230,12 +1236,6 @@
       "next_step": "Retain as the manual driver for eager versus lazy Silver read measurements; do not promote it to a product entrypoint.",
       "owner": "@bioetl-platform",
       "review_by": "2026-11-30"
-    },
-    "scripts/engineering/ops/check_actions_health.py": {
-      "decision": "shared_helper_module",
-      "next_step": "Keep the implementation behind python -m scripts.engineering.ci actions-health and retain the previous direct invocation for compatibility.",
-      "owner": "@bioetl-platform",
-      "review_by": "2026-12-31"
     },
     "scripts/engineering/qa/_gen_cyclic_workflows.py": {
       "decision": "legacy_manual_utility",
@@ -1417,6 +1417,30 @@
       "owner": "@bioetl-platform",
       "review_by": "2027-01-03"
     },
+    "scripts/engineering/qa/iuphar_family_cohort.py": {
+      "decision": "internal_helper_orphan",
+      "next_step": "Replay the frozen IUPHAR family holdout using read-only copies of the registered Delta campaign. Retain for reproducibility of issue #13858.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-03-07"
+    },
+    "scripts/engineering/qa/iuphar_family_replay.py": {
+      "decision": "internal_helper_orphan",
+      "next_step": "Verify the independently assessed IUPHAR family candidate against its sealed outputs. Retain for reproducibility of issue #13858.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-03-07"
+    },
+    "scripts/engineering/qa/iuphar_family_score.py": {
+      "decision": "internal_helper_orphan",
+      "next_step": "Recompute the registered precision, coverage and discordance of the IUPHAR family candidate. Retain for reproducibility of issue #13858.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-03-07"
+    },
+    "scripts/engineering/qa/iuphar_ledger_report.py": {
+      "decision": "legacy_manual_utility",
+      "next_step": "Retain as a bounded source-evidence report for the IUPHAR ledger. It does not adjudicate classification records; retire the direct entrypoint when evidence generation is moved into the governed QA dispatcher.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-01-03"
+    },
     "scripts/engineering/qa/iuphar_snapshot_build.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain behind python -m scripts.engineering.qa so active_script_count_max stays unchanged.",
@@ -1500,12 +1524,6 @@
       "next_step": "Retain as a bounded architecture scorecard reporter while closeout audits and debt-governance artifacts still depend on the direct script surface; promote it into the canonical scripts.engineering.qa command router or retire it after scorecard generation fully consolidates there. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/engineering/qa/refresh_governance_artifacts.py:357; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18.",
       "owner": "@bioetl-platform",
       "review_by": "2026-12-18"
-    },
-    "scripts/engineering/qa/iuphar_ledger_report.py": {
-      "decision": "legacy_manual_utility",
-      "next_step": "Retain as a bounded source-evidence report for the IUPHAR ledger. It does not adjudicate classification records; retire the direct entrypoint when evidence generation is moved into the governed QA dispatcher.",
-      "owner": "@bioetl-platform",
-      "review_by": "2027-01-03"
     },
     "scripts/engineering/qa/report_architecture_suite_burndown.py": {
       "decision": "shared_helper_module",
@@ -2611,12 +2629,6 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-12-11"
     },
-    "scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs": {
-      "decision": "shared_helper_module",
-      "next_step": "Keep the synthetic Node test fixture with the environment-authenticated Windows proxy.",
-      "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
-    },
     "scripts/ops/runtime/mcp/start-shared.sh": {
       "decision": "shared_helper_module",
       "next_step": "Keep the shell selector used by ensure-mcp.sh and documented in OPERATOR.md. Offline daily, all and explicit selection probes ran without sockets or subprocesses; daily excluded Docker and all selections excluded the retired monitoring routes.",
@@ -2628,6 +2640,12 @@
       "next_step": "Retain as the Linux/WSL companion shutdown helper for the shared MCP runtime plane while cross-platform local tooling depends on it; remove it together with the shared-plane launcher if that workflow is retired.",
       "owner": "@bioetl-platform",
       "review_by": "2026-09-30"
+    },
+    "scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep the synthetic Node test fixture with the environment-authenticated Windows proxy.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-11"
     },
     "scripts/ops/runtime/mcp/windows_tcp_relay.ps1": {
       "decision": "shared_helper_module",

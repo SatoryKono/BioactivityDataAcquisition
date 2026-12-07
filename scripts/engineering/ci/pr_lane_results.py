@@ -1898,6 +1898,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13869_main_review.json",
             "configs/quality/external_resource_inventory_pr13882_main_review.json",
             "configs/quality/external_resource_inventory_issue13867_review.json",
+            "configs/quality/external_resource_inventory_pr13897_review.json",
             "configs/quality/external_resource_inventory_pr13902_review.json",
             "configs/quality/external_resource_inventory_pr13897_13902_merge_review.json",
             "configs/quality/external_resource_inventory_13846_review.json",
@@ -3600,6 +3601,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "configs/quality/entities/composite/": (
         "tests/unit/composition/bootstrap/runtime/test_composite_config_loader.py",
         "tests/unit/infrastructure/schemas/test_composite_gold_dq.py",
+    ),
+    "reports/evidence/13858/": (
+        "tests/architecture/test_iuphar_family_qualification_evidence.py",
     ),
     "reports/evidence/12461/": (
         "tests/architecture/test_provider_contract_interoperability_governance.py",
