@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -361,6 +362,9 @@ def _aligned_list_ops_payload(
                 },
             }
         if selected_run is not None and "selected-run-status" in url:
+            query = parse_qs(urlsplit(url).query)
+            assert query["require_exact_run"] == ["1"]
+            assert query["run_id"] == ["run-a"]
             return selected_run
         return {
             "status": "ok",
@@ -516,6 +520,8 @@ def test_host_pipeline_summary_reads_composed_store(tmp_path: Path) -> None:
 def _ready_selected_run_payload() -> dict[str, object]:
     """Shape matches load_selected_run_status / _present_status for READY runs."""
     return {
+        "run_id": "run-a",
+        "pipeline": "chembl_assay",
         "verdict": "OK",
         "evidence_completeness": "COMPLETE",
         "replay_readiness": [
@@ -612,9 +618,11 @@ def _assert_run_id_verify_fails(
     assert any(fail_needle in line for line in state.findings), state.findings
 
 
+@pytest.mark.parametrize("run_id", ["run-a", "  run-a\t"])
 def test_verify_run_id_success(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    run_id: str,
 ) -> None:
     expected_source_id = _seed_aligned_host_with_run(tmp_path, monkeypatch)
     monkeypatch.setattr(
@@ -632,7 +640,7 @@ def test_verify_run_id_success(
             container="bioetl",
             pipeline="chembl_assay",
             require_ops=True,
-            run_id="run-a",
+            run_id=run_id,
         )
         == 0
     )
@@ -641,6 +649,13 @@ def test_verify_run_id_success(
 @pytest.mark.parametrize(
     ("mutation", "fail_needle"),
     [
+        (("top", "run_id", "run-b"), "selected-run-status identity mismatch"),
+        (("top", "pipeline", None), "selected-run-status identity mismatch"),
+        (("readiness", "run_id", None), "replay_readiness identity mismatch"),
+        (
+            ("readiness", "pipeline", "chembl_target"),
+            "replay_readiness identity mismatch",
+        ),
         (("readiness", "verdict", "INSUFFICIENT"), "replay_readiness is not READY"),
         (
             ("top", "evidence_completeness", "INCOMPLETE"),
@@ -665,6 +680,10 @@ def test_verify_run_id_success(
         ),
     ],
     ids=[
+        "foreign_run",
+        "missing_pipeline",
+        "missing_readiness_run",
+        "foreign_readiness_pipeline",
         "verdict",
         "evidence_completeness",
         "empty_replay_readiness",
@@ -716,19 +735,29 @@ def test_verify_run_id_fails_when_endpoint_unreachable(
     )
 
 
-def test_verify_run_id_requires_pipeline(
+@pytest.mark.parametrize(
+    ("pipeline", "run_id", "message"),
+    [
+        (None, "run-a", "--run-id requires --pipeline"),
+        ("chembl_assay", "  ", "--run-id requires a concrete run ID"),
+    ],
+)
+def test_verify_run_id_requires_concrete_selection(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    pipeline: str | None,
+    run_id: str,
+    message: str,
 ) -> None:
     _seed_aligned_host_with_run(tmp_path, monkeypatch)
     state = mod._VerificationState()
     mod._verify_run_id_endpoint(
         state,
         ops_url="http://127.0.0.1:8000",
-        pipeline=None,
-        run_id="run-a",
+        pipeline=pipeline,
+        run_id=run_id,
         require_ops=False,
         bind_aligned=True,
     )
     assert state.ok is False
-    assert any("--run-id requires --pipeline" in line for line in state.findings)
+    assert any(message in line for line in state.findings)
