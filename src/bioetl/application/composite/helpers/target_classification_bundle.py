@@ -15,6 +15,13 @@ from bioetl.application.composite.helpers.target_classification_values import (
     put_value,
     sha256_text,
 )
+from bioetl.application.composite.helpers.target_ec_sources import (
+    bound_ec_sources,
+    ec_origins,
+)
+from bioetl.application.composite.helpers.target_ec_sources import (
+    feature_origin as _origin,
+)
 from bioetl.application.composite.helpers.target_gene_origins import gene_origins
 from bioetl.application.composite.target_protein_classification_summary import (
     agreed_chembl_release,
@@ -81,28 +88,12 @@ def feature_bundle(
         hierarchy_columns=hierarchy_columns,
     )
     ec_sources = (
-        _ec_sources(row, hashes, target_id, accession) if capture_ec_sources else None
+        bound_ec_sources(row, hashes, target_id, accession)
+        if capture_ec_sources
+        else None
     )
     if ec_sources is not None:
-        observed = tuple(
-            _origin(
-                "ec",
-                present=source["raw"] is not None,
-                column=source["column"],
-                pipeline=pipeline,
-                source_hash=source["source_hash"],
-                status="source_observed" if source["bound"] else "unbound_source",
-            )
-            for name, pipeline in (
-                ("chembl", "chembl_target"),
-                ("uniprot", "uniprot_protein"),
-            )
-            for source in (ec_sources[name],)
-        )
-        origins = (
-            *observed,
-            *(origin for origin in origins if origin["feature_id"] != "ec"),
-        )
+        origins = ec_origins(origins, ec_sources)
     absent = _absent(origins)
     business = _business(
         row,
@@ -120,58 +111,6 @@ def feature_bundle(
         business["target_ec_sources_v1"] = ec_sources
     completeness = "limited" if absent else "full"
     return {"business": business, "completeness": completeness, "absent": absent}
-
-
-def _ec_sources(
-    row: Mapping[str, object],
-    hashes: Mapping[tuple[str, str], str],
-    target_id: str | None,
-    accession: str | None,
-) -> JsonDict:
-    chembl_column, chembl_value = first_present(row, _CHEMBL_EC_COLUMNS)
-    uniprot_column, uniprot_value = first_present(row, _EC_COLUMNS)
-    protein = first_text(row, ("uniprot.protein.accession",))[1]
-    linked = first_text(row, (_IDMAPPING_ACCESSION,))[1]
-    target_taxon = first_present(row, _TAXON_COLUMNS)[1]
-    protein_taxon = row.get("uniprot.protein.taxonomy_id")
-    matching_taxon = protein_taxon is None or (
-        target_taxon is not None and str(protein_taxon) == str(target_taxon)
-    )
-    single_protein = (
-        first_text(row, ("chembl.target.target_type", "target_type"))[1]
-        == "SINGLE PROTEIN"
-    )
-    component_id = first_present(
-        row, ("chembl.target.primary_component_id", "primary_component_id")
-    )[1]
-    return {
-        "chembl": {
-            "target_id": target_id,
-            "taxonomy_id": target_taxon,
-            "primary_component_id": component_id,
-            "column": chembl_column,
-            "raw": chembl_value,
-            "source_hash": hashes.get(("chembl_target", target_id or ""))
-            or sha256_text(row.get("chembl.target.content_hash")),
-            "bound": bool(target_id and single_protein),
-        },
-        "uniprot": {
-            "target_id": target_id,
-            "column": uniprot_column,
-            "raw": uniprot_value,
-            "accession": protein,
-            "taxonomy_id": protein_taxon,
-            "primary_component_id": component_id,
-            "source_hash": hashes.get(("uniprot_protein", protein or ""))
-            or sha256_text(row.get("uniprot.protein.content_hash")),
-            "bound": bool(
-                single_protein
-                and matching_taxon
-                and protein
-                and protein == linked == accession
-            ),
-        },
-    }
 
 
 def _absent(origins: tuple[dict[str, object], ...]) -> tuple[str, ...]:
@@ -299,25 +238,3 @@ def _business(
     ]
     business["feature_origins"] = [dict(item) for item in origins]
     return business
-
-
-def _origin(
-    feature_id: str,
-    *,
-    present: bool,
-    column: str | None,
-    pipeline: str,
-    source_hash: str | None,
-    status: str | None = None,
-) -> dict[str, object]:
-    origin: dict[str, object] = {
-        "feature_id": feature_id,
-        "present": present,
-        "source_pipeline": pipeline,
-        "status": status or ("present" if present else "absent"),
-    }
-    if column is not None and present:
-        origin["qualified_column"] = column
-    if present and source_hash is not None:
-        origin["source_content_hash"] = source_hash
-    return origin
