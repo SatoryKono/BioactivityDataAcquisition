@@ -477,6 +477,41 @@ identity evidence. Keep credentials private. The owner must review a dedicated
 profile-local completion or cancellation against these records before writes;
 restoring the entire shared registry is not a recovery procedure.
 
+### Retire an explicitly cancelled legacy generation
+
+For #13777 the operator chose to take one blocked legacy registration out of
+service and preserve its unknown request outcome. The incident kit retains the
+qualified `retire_generation.py` procedure and private plan. Its modes are
+`qualify` (synthetic registration), `plan` (private snapshot), `apply` and
+`verify`. Use the pinned Windows owner interpreter with `-I -S -B`. The qualified
+procedure has SHA-256
+`0e7591b842b041d657ab477cf97cc6c6690816344292913ad0d5fb8def57f79a`.
+Its production target is fixed to this incident.
+
+1. Match the live registration, physical workspace, account, branch and graph
+   claim to the independent archive. Verify the graph with the pinned engine
+   and compare its bytes and sequence with the original generation stamp.
+   Compare the descriptor, activation, block, work, status and owner-launch
+   records with their archived bytes. Require a dormant generation, the
+   original unknown-outcome block, and absence of a migration, grant or binding.
+2. Qualify first publication, repeat verification and refusal on changed evidence,
+   a stale plan, a competing binding or a pending migration. Keep the operator's
+   plan outside the live registry. It records the exact generation, registration,
+   claim, archive identity and hashes of the six control records.
+3. Hold the physical registry, profile and archive directories against replacement.
+   Take the existing registry, transition and owner locks. Revalidate the plan
+   and hold its inputs stable. Atomically publish one complete, flushed
+   `runtime-binding.json` with schema 2, state `disabled`, the target profile,
+   generation, plan digest and the recorded unknown outcome. Publication must
+   refuse to replace an existing destination. An identical existing decision
+   takes the verification path. A different binding requires a separate review.
+4. Verify the disabled-binding refusal through the workspace selector. Preserve
+   the original legacy block and check the old owner's refusal before launch.
+   In a fresh process repeat the operation and verify the file bytes and
+   modification time, archived graph, original controls and neighbor registrations.
+   Retain the terminal binding for future launches and preserve the private
+   evidence for any later service restoration decision.
+
 ## Post-incident
 
 Attach sanitized command results, UTC, profile/version references and source
