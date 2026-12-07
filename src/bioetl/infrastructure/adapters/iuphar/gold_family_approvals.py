@@ -22,6 +22,7 @@ from ._manifest import checked_document, referenced_path, require_sha256
 
 GOLD_FAMILY_ROLE = "gold_family_approvals"
 GOLD_FAMILY_FILENAME = "gold-family-approvals-v3.json"
+_GOLD_REGISTRIES = (GOLD_FAMILY_FILENAME, "gold-family-approvals-v3.1.json")
 _RULE_CLASSES = {
     rule.rule_id: rule.proposed_class
     for rule in (*GO_FAMILIES, *SPECIFIC_FAMILIES, *GENE_FAMILIES, GEF, *RNA_FAMILIES)
@@ -106,13 +107,13 @@ def load_gold_family_approvals(
     if (
         not isinstance(reference, dict)
         or set(reference) != {"path", "sha256"}
-        or reference["path"] != GOLD_FAMILY_FILENAME
+        or reference["path"] not in _GOLD_REGISTRIES
     ):
         raise ValueError(
             "Gold family policy requires a confined relative registry reference"
         )
     path, digest = referenced_path(root, reference)
-    if path != root.resolve() / GOLD_FAMILY_FILENAME:
+    if path != root.resolve() / reference["path"]:
         raise ValueError("Gold family registry path cannot be redirected")
     return (
         parse_approved_gold_families(checked_document(path, require_sha256(digest))),
