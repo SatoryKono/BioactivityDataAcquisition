@@ -25,6 +25,7 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
     target_v32_normalization_profile,
     target_v33_normalization_profile,
+    target_v34_normalization_profile,
 )
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.contract_identity_resolution import (
@@ -40,6 +41,7 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_v31_schema_hash,
     target_v32_schema_hash,
     target_v33_schema_hash,
+    target_v34_schema_hash,
 )
 from bioetl.infrastructure.config.composite_config_api import (
     build_composite_runtime_policy as build_composite_runtime_policy,
@@ -66,6 +68,7 @@ def target_classification_contract_schema_identity(
         "3.1.0": target_v31_schema_hash,
         "3.2.0": target_v32_schema_hash,
         "3.3.0": target_v33_schema_hash,
+        "3.4.0": target_v34_schema_hash,
     }
     try:
         return version, hashes[version]()
@@ -84,6 +87,7 @@ def target_classification_normalization_identity(
         "3.1.0": target_v31_normalization_profile,
         "3.2.0": target_v32_normalization_profile,
         "3.3.0": target_v33_normalization_profile,
+        "3.4.0": target_v34_normalization_profile,
     }
     try:
         profile = profiles[schema_identity[0]]()

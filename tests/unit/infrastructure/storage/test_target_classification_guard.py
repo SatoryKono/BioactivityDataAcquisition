@@ -305,3 +305,42 @@ def test_v33_accepts_empty_destinations_and_rejects_mixed_profiles(
     )
     with pytest.raises(ValueError, match="mixed V32/V33"):
         get_target_table_profile(silver_path=silver, gold_path=gold)
+
+
+def test_v34_compatibility_is_checked_before_writing_either_destination(
+    tmp_path: Path,
+) -> None:
+    v33 = (
+        *TARGET_CLASSIFICATION_FIELDS,
+        *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+        *guard.TARGET_CLASSIFICATION_V33_FIELDS,
+    )
+    v34 = (*v33, *guard.TARGET_CLASSIFICATION_V34_FIELDS)
+    silver, gold = tmp_path / "silver", tmp_path / "gold"
+    kwargs = {"silver_path": silver, "gold_path": gold, "mode": "enrich"}
+    assert_target_table_compatibility(**kwargs, table_contract="3.4.0")
+    _table(silver, v34)
+    assert get_target_table_profile(silver_path=silver, gold_path=gold) == "V34"
+    assert contract_version_for_profile("V34") == "3.4.0"
+    assert_target_table_compatibility(**kwargs, table_contract="3.4.0")
+    with pytest.raises(ValueError, match="before destructive writes"):
+        assert_target_table_compatibility(
+            **kwargs, table_contract="3.4.0", destructive=True
+        )
+    for older in ("3.1.0", "3.2.0", "3.3.0"):
+        with pytest.raises(ValueError, match="V34 target requires physical rollback"):
+            assert_target_table_compatibility(**kwargs, table_contract=older)
+    with pytest.raises(ValueError, match="V34 target requires physical rollback"):
+        assert_target_table_compatibility(
+            silver_path=silver, gold_path=gold, mode="off"
+        )
+    _table(gold, v33)
+    with pytest.raises(ValueError, match="mixed V33/V34"):
+        get_target_table_profile(silver_path=silver, gold_path=gold)
+    with pytest.raises(
+        ValueError, match="requires an empty destination or an existing V34"
+    ):
+        assert_target_table_compatibility(**kwargs, table_contract="3.4.0")
+    for name in v34:
+        with pytest.raises(ValueError, match="incomplete target classification"):
+            classification_profile_name(frozenset(v34) - {name})

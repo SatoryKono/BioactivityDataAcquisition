@@ -28,6 +28,7 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
+    TARGET_CLASSIFICATION_V34_FIELDS,
     target_classification_fields_for_version,
 )
 
@@ -46,6 +47,14 @@ def composite_classification_fields_for_version(version: str) -> tuple[str, ...]
         return COMPOSITE_CLASSIFICATION_V12_FIELDS
     if version == "1.3.0":
         return (*COMPOSITE_CLASSIFICATION_V12_FIELDS, "iuphar_family_paths")
+    if version == "1.4.0":
+        return (
+            *COMPOSITE_CLASSIFICATION_V12_FIELDS,
+            "iuphar_family_paths",
+            "iuphar_family_ids",
+            "iuphar_subclasses",
+            *TARGET_CLASSIFICATION_V34_FIELDS,
+        )
     raise ValueError(f"unknown composite target contract: {version}")
 
 
@@ -100,6 +109,7 @@ __all__ = [
     "TARGET_CLASSIFICATION_DETAIL_FIELDS",
     "TARGET_CLASSIFICATION_FIELDS",
     "TARGET_CLASSIFICATION_V33_FIELDS",
+    "TARGET_CLASSIFICATION_V34_FIELDS",
     "composite_classification_fields_for_version",
     "composite_classification_row_id",
     "composite_classification_run_id",

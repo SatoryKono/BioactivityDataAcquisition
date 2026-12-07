@@ -10,6 +10,7 @@ import pyarrow as pa
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
+    TARGET_CLASSIFICATION_V34_FIELDS,
     TargetClassificationConfig,
     target_classification_fields_for_version,
 )
@@ -18,17 +19,21 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV31,
     ChEMBLTargetGoldSchemaV32,
     ChEMBLTargetGoldSchemaV33,
+    ChEMBLTargetGoldSchemaV34,
     Target,
     TargetSchema,
     TargetSchemaV31,
     TargetSchemaV32,
     TargetSchemaV33,
+    TargetSchemaV34,
     TargetV31,
     TargetV32,
     TargetV33,
+    TargetV34,
     target_v31_schema_hash,
     target_v32_schema_hash,
     target_v33_schema_hash,
+    target_v34_schema_hash,
 )
 from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
     validate_adapter_compatibility,
@@ -42,6 +47,7 @@ from bioetl.infrastructure.schemas.silver_chembl_target_classification import (
     CHEMBL_TARGET_SCHEMA_V31,
     CHEMBL_TARGET_SCHEMA_V32,
     CHEMBL_TARGET_SCHEMA_V33,
+    CHEMBL_TARGET_SCHEMA_V34,
 )
 
 if TYPE_CHECKING:
@@ -51,9 +57,9 @@ if TYPE_CHECKING:
         AuthoritativeContentHashPolicyConfig,
     )
 
-STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
+STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0"})
 COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
-COMPOSITE_PHYSICAL_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
+COMPOSITE_PHYSICAL_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0", "3.4.0"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,6 +160,8 @@ def _extend_data_schema(
 
 
 def _accepted_source_versions(table_contract: str) -> frozenset[str]:
+    if table_contract == "3.4.0":
+        return STANDALONE_PHYSICAL_VERSIONS
     if table_contract == "3.3.0":
         return frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
     if table_contract == "3.2.0":
@@ -164,6 +172,10 @@ def _accepted_source_versions(table_contract: str) -> frozenset[str]:
 
 
 def _migration_note(table_contract: str) -> str:
+    if table_contract == "3.4.0":
+        return (
+            "Add nullable working subclass and provenance beside official family paths."
+        )
     if table_contract == "3.3.0":
         return "Add nullable IUPHAR classification detail and reference annotations."
     if table_contract == "3.2.0":
@@ -248,6 +260,13 @@ def _target_schemas(
     table_contract: str,
 ) -> tuple[type[Target], pa.Schema, type[TargetSchema], type[ChEMBLTargetGoldSchema]]:
     """Select all four schema representations as one coherent physical version."""
+    if table_contract == "3.4.0":
+        return (
+            TargetV34,
+            CHEMBL_TARGET_SCHEMA_V34,
+            cast(type[TargetSchema], TargetSchemaV34),
+            cast(type[ChEMBLTargetGoldSchema], ChEMBLTargetGoldSchemaV34),
+        )
     if table_contract == "3.3.0":
         return (
             TargetV33,
@@ -278,7 +297,7 @@ def resolve_target_classification_profile(
     yaml_config: PipelineYamlConfig,
     contract_policy: PipelineContractPolicy | None = None,
 ) -> TargetClassificationSchemaProfile:
-    """Select V30, V31, V32 or V33 without reading files."""
+    """Select the requested physical schema without reading files."""
     if (yaml_config.provider, yaml_config.entity_type) != ("chembl", "target"):
         raise ValueError("target classification profiles require chembl_target")
     config = yaml_config.target_classification.to_domain()
@@ -328,9 +347,11 @@ def resolve_target_classification_profile(
 __all__ = [
     "TARGET_CLASSIFICATION_DETAIL_FIELDS",
     "TARGET_CLASSIFICATION_V33_FIELDS",
+    "TARGET_CLASSIFICATION_V34_FIELDS",
     "ChEMBLTargetGoldSchemaV31",
     "ChEMBLTargetGoldSchemaV32",
     "ChEMBLTargetGoldSchemaV33",
+    "ChEMBLTargetGoldSchemaV34",
     "TargetClassificationSchemaProfile",
     "TargetClassificationVersionTuple",
     "resolve_target_classification_profile",
@@ -339,4 +360,5 @@ __all__ = [
     "target_v31_schema_hash",
     "target_v32_schema_hash",
     "target_v33_schema_hash",
+    "target_v34_schema_hash",
 ]

@@ -1281,3 +1281,177 @@ def test_pinned_replay_classification_uses_supplied_settings(
     finally:
         reset_target_classification_dependency(token)
     session.assert_called_once_with(yaml_config, settings)
+
+
+# These are bounded developer controls from the pinned ChEMBL/GtoPdb records.
+_SUBCLASS_CONTROL_ROWS = (
+    ("CHEMBL214", "P08908", "G protein-coupled receptors"),
+    ("CHEMBL203", "P00533", "Catalytic receptors"),
+    ("CHEMBL206", "P03372", "Nuclear hormone receptors"),
+    ("CHEMBL2015", "Q05586", "Ligand-gated ion channels"),
+    ("CHEMBL2476", "O43526", "Voltage-gated ion channels"),
+    ("CHEMBL4051", "P13569", "Other ion channels"),
+    ("CHEMBL402", "P04035", "Enzymes"),
+    ("CHEMBL2781", "P19634", "Transporters"),
+    ("CHEMBL4860", "P10415", "Other protein targets"),
+)
+
+
+def _subclass_snapshot(records):
+    keys = (
+        "iuphar_subclasses",
+        "iuphar_family_ids",
+        "iuphar_family_paths",
+        "target_working_subclass",
+        "target_subgroup",
+        "target_subclass_status",
+        "target_subclass_evidence",
+    )
+    return {
+        row["target_id"]: tuple(None if row[k] == "" else row[k] for k in keys)
+        for row in records
+    }
+
+
+def _check_subclass_exports(table, expected, directory):
+    from bioetl.infrastructure.export.export_writer_adapter import (
+        ExportWriterAdapter,
+        restore_xlsx_table,
+    )
+
+    assert _subclass_snapshot(table.to_pylist()) == expected
+    writer = ExportWriterAdapter()
+    for fmt, delimiter in (("xlsx", None), ("tsv", "\t"), ("csv", ",")):
+        path = writer.write_export(
+            table=table,
+            table_name="target",
+            layer="gold",
+            fmt=fmt,
+            output_dir=str(directory),
+        )
+        if delimiter is None:
+            restored = restore_xlsx_table(path).to_pylist()
+        else:
+            with Path(path).open(encoding="utf-8", newline="") as stream:
+                restored = list(csv.DictReader(stream, delimiter=delimiter))
+        assert _subclass_snapshot(restored) == expected
+
+
+@pytest.mark.asyncio
+async def test_v140_real_provider_subclasses_survive_standalone_and_composite_writers(
+    tmp_path: Path,
+) -> None:
+    from bioetl.domain.contracts.gold.chembl_target_classification import (
+        ChEMBLTargetGoldSchemaV34,
+    )
+    from bioetl.domain.normalization.target_subclass_decision import (
+        valid_subclass_decision,
+    )
+    from bioetl.infrastructure.adapters.iuphar import (
+        IupharTargetClassificationAdapter,
+        load_profile,
+    )
+    from bioetl.infrastructure.config._composite_gold_schema_registry import (
+        resolve_composite_target_gold_schema,
+    )
+
+    profile = load_profile(
+        Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+        require_acceptance=True,
+    )
+    adapter = IupharTargetClassificationAdapter(profile, table_contract="3.4.0")
+    standalone_schema = ChEMBLTargetGoldSchemaV34.to_schema()
+    standalone = []
+    joined = []
+    for index, (target_id, accession, label) in enumerate(_SUBCLASS_CONTROL_ROWS):
+        inputs = {
+            "target_id": target_id,
+            "target_type": "SINGLE PROTEIN",
+            "taxonomy_id": 9606,
+            "component_accessions": json.dumps([accession]),
+        }
+        result = adapter.classify_record(
+            inputs,
+            input_row_id=target_id,
+            run_id="subclass-readback",
+            run_started_at=_STARTED.isoformat(),
+        ).projection
+        assert json.loads(result["iuphar_subclasses"]) == [label]
+        assert result["target_working_subclass"] == label
+        assert result["target_subclass_status"] == "official"
+        assert json.loads(result["target_subclass_evidence"])["release"] == "2026.3.1"
+        assert valid_subclass_decision({**inputs, **result})
+        assert not valid_subclass_decision(
+            {**inputs, **result, "target_id": "CHEMBL99999"}
+        )
+        assert not valid_subclass_decision(
+            {**inputs, **result, "iuphar_subclasses": '["local candidate"]'}
+        )
+        identity = f"chembl:{target_id}"
+        standalone.append(
+            {
+                **dict.fromkeys(standalone_schema.columns),
+                **inputs,
+                **result,
+                "entity_id": identity,
+                "content_hash": _SOURCE_HASH,
+                "species_group_flag": False,
+                "_dq_warn": False,
+                "_dq_error": False,
+                "_index": index,
+            }
+        )
+        joined.append(
+            {
+                **{f"chembl.target.{key}": value for key, value in inputs.items()},
+                "uniprot.idmapping.uniprot_accession": accession,
+                "entity_id": identity,
+                "_source_providers": '["chembl"]',
+                "_enrichment_status": "complete",
+                "content_hash": _SOURCE_HASH,
+            }
+        )
+    writer = GoldWriter(base_path=tmp_path / "gold", logger=NoOpLogger())
+    await writer.write_gold(
+        table_name="chembl.target",
+        records=standalone,
+        schema=standalone_schema,
+        primary_keys=["target_id"],
+        mode="overwrite",
+    )
+    expected = _subclass_snapshot(standalone)
+    _check_subclass_exports(
+        DeltaTable(tmp_path / "gold/chembl/target").to_pyarrow_table(),
+        expected,
+        tmp_path / "standalone-exports",
+    )
+    session = TargetClassificationRunState(
+        classifier=adapter,
+        evidence=_Evidence(),
+        mode="enrich",
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+        occurrence_id_factory=lambda: "subclass-readback",
+    )
+    stage = CompositeTargetClassification(
+        session, table_contract="3.4.0", gold_contract_version="1.4.0"
+    )
+    classified = stage.apply(
+        pl.DataFrame(joined), run_id="subclass-readback", started_at=_STARTED
+    )
+    sealed = stage.refresh_content_hash(stage.seal_decision(classified))
+    schema = resolve_composite_target_gold_schema("1.4.0").to_schema()
+    records = project_gold_classification_frame(sealed, schema).to_dicts()
+    receipt = await writer.write_gold_merged("composite/target", records, schema=schema)
+    assert (
+        receipt.contract_version == "1.4.0"
+        and receipt.category == GoldWriteCategory.COMPLETE
+    )
+    _check_subclass_exports(
+        DeltaTable(tmp_path / "gold/composite/target").to_pyarrow_table(),
+        expected,
+        tmp_path / "composite-exports",
+    )

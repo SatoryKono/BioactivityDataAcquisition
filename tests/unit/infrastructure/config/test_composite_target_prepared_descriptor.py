@@ -9,8 +9,17 @@ from pathlib import Path
 import pytest
 
 from bioetl.domain.contracts.gold import CompositeTargetGoldSchemaV120
+from bioetl.domain.contracts.gold.chembl_target_classification import (
+    target_v34_schema_hash,
+)
+from bioetl.domain.normalization.profiles.chembl_target_classification import (
+    target_v34_normalization_profile,
+)
 from bioetl.domain.contracts.gold.composite_target_v130 import (
     CompositeTargetGoldSchemaV130,
+)
+from bioetl.domain.contracts.gold.composite_target_v140 import (
+    CompositeTargetGoldSchemaV140,
 )
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.infrastructure.config.contract_identity_resolution import (
@@ -32,6 +41,7 @@ pytestmark = pytest.mark.unit
     [
         ("1.2.0", CompositeTargetGoldSchemaV120),
         ("1.3.0", CompositeTargetGoldSchemaV130),
+        ("1.4.0", CompositeTargetGoldSchemaV140),
     ],
 )
 def test_prepared_target_identity_and_dq_are_opt_in(
@@ -78,3 +88,23 @@ def test_prepared_descriptor_rejects_unknown_and_malformed() -> None:
         DQContractConfigLoader(Path("configs")).load_dq_config_for_pipeline(
             "composite_target", contract_version="9.9.9"
         )
+
+
+def test_standalone_subclass_identity_and_dq_require_explicit_selection() -> None:
+    entry = load_contract_registry_entry("chembl.target")
+    assert select_contract_registry_identity(entry)["contract_version"] == "3.0.0"
+    assert "3.4.0" not in entry["supported_versions"]
+    prepared = select_contract_registry_identity(entry, "3.4.0")
+    assert prepared["schema_hash"] == target_v34_schema_hash()
+    assert (
+        prepared["normalization_profile_hash"]
+        == target_v34_normalization_profile().identity.profile_hash
+    )
+    loader = DQContractConfigLoader(Path("configs"))
+    active = loader.load_dq_config_for_pipeline("chembl_target")
+    shadow = loader.load_dq_config_for_pipeline(
+        "chembl_target", contract_version="3.4.0"
+    )
+    assert active.contract_version == "3.0.0"
+    assert shadow.contract_version == "3.4.0"
+    assert shadow.invalid_record_policy == active.invalid_record_policy

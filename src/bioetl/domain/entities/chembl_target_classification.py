@@ -49,4 +49,14 @@ class TargetV33(TargetV32):
     iuphar_type_index: str | None = None
 
 
-__all__ = ["TargetV31", "TargetV32", "TargetV33"]
+@dataclass(frozen=True, kw_only=True)
+class TargetV34(TargetV33):
+    """Persist the qualified working subclass and its source separately."""
+
+    target_working_subclass: str | None = None
+    target_subgroup: str | None = None
+    target_subclass_status: str | None = None
+    target_subclass_evidence: str | None = None
+
+
+__all__ = ["TargetV31", "TargetV32", "TargetV33", "TargetV34"]

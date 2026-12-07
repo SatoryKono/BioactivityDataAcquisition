@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2759`
-- Internal import edges (raw): `9438`
+- Scanned modules: `2762`
+- Internal import edges (raw): `9450`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -27,9 +27,9 @@ flowchart LR
     composition -->|702 OK| composition
     composition -->|342 OK| domain
     composition -->|384 OK| infrastructure
-    domain -->|1350 OK| domain
-    infrastructure -->|880 OK| domain
-    infrastructure -->|1833 OK| infrastructure
+    domain -->|1356 OK| domain
+    infrastructure -->|885 OK| domain
+    infrastructure -->|1834 OK| infrastructure
     interfaces -->|87 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|104 OK| domain
@@ -46,9 +46,9 @@ flowchart LR
 | `composition`    | `composition`    |     702 | allowed |
 | `composition`    | `domain`         |     342 | allowed |
 | `composition`    | `infrastructure` |     384 | allowed |
-| `domain`         | `domain`         |    1350 | allowed |
-| `infrastructure` | `domain`         |     880 | allowed |
-| `infrastructure` | `infrastructure` |    1833 | allowed |
+| `domain`         | `domain`         |    1356 | allowed |
+| `infrastructure` | `domain`         |     885 | allowed |
+| `infrastructure` | `infrastructure` |    1834 | allowed |
 | `interfaces`     | `application`    |      87 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     104 | allowed |
@@ -59,7 +59,7 @@ flowchart LR
 | From Group                     | To Group                       | Imports |
 | ------------------------------ | ------------------------------ | ------: |
 | `application.services`         | `domain.control_plane`         |     160 |
-| `infrastructure.adapters`      | `domain.types`                 |     128 |
+| `infrastructure.adapters`      | `domain.types`                 |     129 |
 | `application.composite`        | `domain.composite`             |     127 |
 | `application.core`             | `domain.types`                 |     107 |
 | `infrastructure.storage`       | `domain.types`                 |      95 |

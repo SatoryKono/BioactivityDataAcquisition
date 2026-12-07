@@ -175,6 +175,9 @@ IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST = (
 IUPHAR_REFERENCE_CATALOG_CONTRACT_TEST = (
     "tests/unit/iuphar_target_class/test_reference_catalog_contract.py"
 )
+COMPOSITE_TARGET_POST_JOIN_TEST = (
+    "tests/integration/composite/test_target_classification_post_join.py"
+)
 COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST = (
     "tests/integration/composite/test_target_versioned_gold_bootstrap.py"
 )
@@ -960,6 +963,21 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
     "src/iuphar_target_class/__init__.py": (IUPHAR_STAGE0_TEST,),
+    "src/bioetl/domain/normalization/target_subclass_decision.py": (
+        COMPOSITE_TARGET_POST_JOIN_TEST,
+    ),
+    "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": (
+        COMPOSITE_TARGET_POST_JOIN_TEST,
+    ),
+    "src/bioetl/domain/contracts/gold/composite_target_v140.py": (
+        COMPOSITE_TARGET_POST_JOIN_TEST,
+    ),
+    "docs/04-reference/contracts/gold/composite_target_v1.4.json": (
+        COMPOSITE_TARGET_POST_JOIN_TEST,
+    ),
+    "docs/04-reference/contracts/gold/chembl_target_v3.4.json": (
+        COMPOSITE_TARGET_POST_JOIN_TEST,
+    ),
     **dict.fromkeys(
         (
             "src/iuphar_target_class/gold_cohort.py",
@@ -1384,7 +1402,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "configs/contracts/composite/target.yaml": (
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
-        "tests/integration/composite/test_target_classification_post_join.py",
+        COMPOSITE_TARGET_POST_JOIN_TEST,
         "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
     ),
     "configs/composites/target.yaml": (COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,),
@@ -3328,7 +3346,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         IUPHAR_EX010_CLOSING_PASSPORT_TEST,
         IUPHAR_EX013_CLOSING_EVIDENCE_TEST,
         IUPHAR_EX013_CLOSING_PASSPORT_TEST,
-        "tests/integration/composite/test_target_classification_post_join.py",
+        COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
     "configs/ide/zed/": (
         "tests/integration/ide/test_zed_portability.py",

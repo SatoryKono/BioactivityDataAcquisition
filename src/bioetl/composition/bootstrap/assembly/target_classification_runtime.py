@@ -57,9 +57,9 @@ from bioetl.infrastructure.storage.composite_replay_bundle import (
 )
 
 PIPELINE_COMPOSITE_TARGET = "composite_target"
-STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
+STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0"})
 COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
-COMPOSITE_PHYSICAL_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
+COMPOSITE_PHYSICAL_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0", "3.4.0"})
 
 _isolated_v30_repair: ContextVar[PipelineYamlConfig | None] = ContextVar(
     "isolated_v30_target_fk_repair", default=None
@@ -223,7 +223,7 @@ def select_target_transformer(
     selected = transformer_class
     if target_profile.config.enabled and (
         target_profile.config.mode == "enrich"
-        or versions.standalone_physical in {"3.2.0", "3.3.0"}
+        or versions.standalone_physical in {"3.2.0", "3.3.0", "3.4.0"}
     ):
         selected = TargetClassifiedTransformer.for_physical_contract(
             versions.standalone_physical
@@ -266,9 +266,14 @@ def build_composite_target_classification_stage(
     yaml_config.target_classification.to_domain().require_active()
     versions = select_target_classification_versions(yaml_config, None)
     gold_contract_version = getattr(config, "gold_contract_version", None)
+    if gold_contract_version == "1.4.0" and versions.composite_physical != "3.4.0":
+        raise ValueError(
+            "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
+        )
     if gold_contract_version == "1.3.0" and versions.composite_physical not in {
         "3.2.0",
         "3.3.0",
+        "3.4.0",
     }:
         raise ValueError("Composite target Gold 1.3.0 requires a detail contract")
     session = build_target_classification_session(

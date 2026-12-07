@@ -63,9 +63,13 @@ class CompositeTargetClassification:
         replay_capture: CompositeTargetReplayRecorder | None = None,
         gold_contract_version: str | None = None,
     ) -> None:
-        if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
+        if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0"}:
             raise ValueError(
                 f"unknown target classification contract: {table_contract}"
+            )
+        if gold_contract_version == "1.4.0" and table_contract != "3.4.0":
+            raise ValueError(
+                "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
             )
         self._session = session
         selected_fields = target_classification_fields_for_version(table_contract)

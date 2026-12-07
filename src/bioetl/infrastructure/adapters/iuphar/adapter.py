@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationBatch,
@@ -28,6 +29,7 @@ from .snapshot_models import (
     request_classification_identities,
     validate_adapter_compatibility,
 )
+from .subclass_projection import subclass_projection
 
 
 def _adapt_inputs(
@@ -73,8 +75,9 @@ class IupharTargetClassificationAdapter:
         # shadow overlays require a snapshot-bound V33 reference.
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
-        self._include_detail = table_contract in {"3.2.0", "3.3.0"}
-        self._include_extended = table_contract == "3.3.0"
+        self._include_detail = table_contract in {"3.2.0", "3.3.0", "3.4.0"}
+        self._include_extended = table_contract in {"3.3.0", "3.4.0"}
+        self._include_subclass = table_contract == "3.4.0"
         self._extended_reference = profile.extended_reference
         # 3.0 retains the historical adapter projection used by shadow mode.
         self._expected_fields = frozenset(
@@ -143,6 +146,28 @@ class IupharTargetClassificationAdapter:
                 project_row=_row_result,
             )
         )
+        if self._include_subclass:
+            rows_by_id = {row.result.input_row_id: row for row in classified.rows}
+            release = profile.snapshot.manifest.get("provider_release")
+            for item in inputs:
+                result = results[item.input_row_id]
+                row = rows_by_id.get(item.input_row_id)
+                reason = (
+                    result.diagnostic_codes[0]
+                    if row is None and result.diagnostic_codes
+                    else None
+                )
+                extra = subclass_projection(
+                    item.business_data,
+                    row,
+                    release=release if isinstance(release, str) else None,
+                    snapshot_id=self.snapshot_id,
+                    profile_sha256=self.profile_sha256,
+                    rejected=reason,
+                )
+                results[item.input_row_id] = replace(
+                    result, projection={**result.projection, **extra}
+                )
         for result in results.values():
             if result.projection.keys() != self._expected_fields:
                 raise ValueError(

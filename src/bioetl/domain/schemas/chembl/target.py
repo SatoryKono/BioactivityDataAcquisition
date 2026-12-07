@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pandas as pd
 import pandera.pandas as pa
-from pandera.typing import Series
 
+from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_V34_FIELDS
 from bioetl.domain.schemas.base import ETLRecordSchema
 from bioetl.domain.schemas.chembl._target_classification_detail_fields import (
     build_target_classification_detail_model,
@@ -20,13 +20,17 @@ from bioetl.domain.schemas.constants import (
     TARGET_TYPES,
 )
 
+Series = pa.typing.Series
+
 __all__ = [
     "TargetSchema",
     "TargetSchemaV31",
     "TargetSchemaV32",
     "TargetSchemaV33",
+    "TargetSchemaV34",
     "build_target_classification_detail_model",
     "build_target_classification_scalar_model",
+    "build_target_classification_subclass_model",
     "register_canonical_classification_detail",
 ]
 
@@ -276,4 +280,42 @@ TargetSchemaV32 = build_target_classification_detail_model(
 
 TargetSchemaV33 = build_target_classification_scalar_model(
     TargetSchemaV32, "TargetSchemaV33", __name__
+)
+
+
+def build_target_classification_subclass_model(
+    base: type[pa.DataFrameModel],
+    name: str,
+    module: str,
+) -> type[pa.DataFrameModel]:
+    """Share the same nullable fields and cross-column DQ across both writers."""
+
+    @pa.dataframe_check
+    def subclass_decision(_cls: type, frame: pd.DataFrame) -> pd.Series:
+        from bioetl.domain.normalization.target_subclass_decision import (
+            valid_subclass_decision,
+        )
+
+        records = (
+            frame.astype(object).where(frame.notna(), None).to_dict(orient="records")
+        )
+        return pd.Series(
+            (valid_subclass_decision(row) for row in records),
+            index=frame.index,
+            dtype=bool,
+        )
+
+    namespace: dict[str, object] = {
+        "__annotations__": dict.fromkeys(TARGET_CLASSIFICATION_V34_FIELDS, Series[str]),
+        "__module__": module,
+        "__doc__": "Nullable working subclass, subgroup, decision status and canonical provenance.",
+        "subclass_decision": subclass_decision,
+    }
+    for field_name in TARGET_CLASSIFICATION_V34_FIELDS:
+        namespace[field_name] = pa.Field(nullable=True)
+    return type(name, (base,), namespace)
+
+
+TargetSchemaV34 = build_target_classification_subclass_model(
+    TargetSchemaV33, "TargetSchemaV34", __name__
 )

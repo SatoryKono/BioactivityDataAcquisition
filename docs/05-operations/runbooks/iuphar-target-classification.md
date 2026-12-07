@@ -1603,3 +1603,11 @@ python -m scripts.engineering.qa.iuphar_ledger_report --check
 
 The check ties the saved report to the reviewed CSV records. It does not
 adjudicate biological classification or qualify the extended release.
+
+## Read the prepared subclass contracts
+
+Standalone physical 3.4.0 and Composite Gold 1.4.0 add a working target subclass, an optional subgroup, a decision status and source evidence. Use the explicit versions on qualification copies. Read the field list from the selected physical schema before decoding records. A historical version can omit the field. In a version that declares it, a null official array means the row was not evaluated, and an empty JSON array means the row was evaluated without confirmed official membership.
+
+Read `iuphar_subclasses`, `iuphar_family_ids` and `iuphar_family_paths` for provider membership. The working decision uses `target_working_subclass`, `target_subgroup`, `target_subclass_status` and `target_subclass_evidence`. The evidence records the selected ChEMBL target, GtoPdb identifier, taxon, entity and component scope, release, profile digest, rule version and reason. Direct family type can establish an official subclass for a family-only snapshot. For channel families, the subclass records the provider branch. Ligand dependence or a gating mechanism requires independent evidence.
+
+Open exported XLSX with the supported evidence workbook reader. Read the canonical JSON arrays and evidence objects from TSV and CSV after decoding the table format. Compare every declared column by target ID with Delta. A change to the working profile or table version requires separate release approval.

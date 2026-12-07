@@ -1,0 +1,107 @@
+"""Project confirmed provider subclass membership for the prepared physical contract."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_classification_values import (
+    canonical_string_set,
+)
+from bioetl.domain.normalization.target_subclass_decision import (
+    OFFICIAL_SUBCLASS_CLASSES,
+)
+from bioetl.domain.types import JsonDict
+from iuphar_target_class.gtopdb_2026_3_1 import TYPE_SUBCLASS_PAIRS
+from iuphar_target_class.pipeline import RowResult
+from iuphar_target_class.primary_component import project_primary_component
+
+_OFFICIAL_BY_TYPE = dict(TYPE_SUBCLASS_PAIRS)
+
+
+def _id(value: object) -> str | None:
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (str, int)):
+        return str(value).strip() or None
+    return None
+
+
+def _membership(
+    row: RowResult | None, entity: str | None, rejected: str | None
+) -> tuple[str | None, str, str]:
+    if entity != "SINGLE PROTEIN":
+        return None, "out_of_scope", "outside_single_protein"
+    if rejected:
+        return None, "unassigned", rejected
+    if row is None or row.result.input_validation_status == "invalid_input":
+        return None, "unassigned", "invalid_input"
+    result = row.result
+    if (
+        result.match_status in {"identity_conflict", "ambiguous"}
+        or result.iuphar_annotation_status == "conflicting"
+    ):
+        return None, "conflicting", "conflicting_provider_evidence"
+    if result.match_status != "matched" or not result.matched_target_id:
+        return None, "unassigned", result.match_status or "no_bound_target"
+    if row.annotation is None:
+        return None, "unassigned", "no_bound_provider_annotation"
+    direct_type = _OFFICIAL_BY_TYPE.get(result.iuphar_type_raw or "")
+    family_type = result.iuphar_subclass if row.direct and row.direct.paths else None
+    if family_type not in OFFICIAL_SUBCLASS_CLASSES:
+        family_type = None
+    if direct_type and family_type and direct_type != family_type:
+        return None, "conflicting", "provider_type_and_family_disagree"
+    label = direct_type or family_type
+    if label is None or OFFICIAL_SUBCLASS_CLASSES[label] != result.iuphar_class:
+        return None, "unassigned", "no_confirmed_provider_type"
+    return (
+        label,
+        "official",
+        "direct_provider_type" if direct_type else "direct_provider_family_type",
+    )
+
+
+def subclass_projection(
+    business: Mapping[str, object],
+    row: RowResult | None,
+    *,
+    release: str | None,
+    snapshot_id: str,
+    profile_sha256: str,
+    rejected: str | None,
+) -> dict[str, str | None]:
+    """Keep computation scope, direct ID and component provenance visible after export."""
+    entity = _id(business.get("target_type"))
+    label, status, reason = _membership(row, entity, rejected)
+    if status == "official" and not release:
+        label, status, reason = None, "unassigned", "provider_release_unavailable"
+    taxon = row.validated.taxon if row is not None else _id(business.get("taxonomy_id"))
+    component = project_primary_component(business, taxon=taxon).features
+    provider_id = row.result.matched_target_id if row is not None else None
+    evidence: JsonDict = {
+        "source": "GtoPdb" if provider_id else None,
+        "release": release,
+        "provider_target_id": provider_id,
+        "target_id": _id(business.get("target_id")),
+        "taxon": taxon,
+        "entity": entity,
+        "scope": "target" if status != "out_of_scope" else "out_of_scope",
+        "component_id": component.component_id if component else None,
+        "accession": component.accession if component else None,
+        "snapshot_id": snapshot_id,
+        "profile_sha256": profile_sha256,
+        "rule_version": "target-subclass-1.0.0",
+        "reason": reason,
+    }
+    if row is not None and row.annotation is not None:
+        evidence["provider_payload_sha256"] = row.annotation.payload_sha256
+    return {
+        "iuphar_subclasses": canonical_string_set((label,) if label else ())
+        if row is not None and row.result.input_validation_status != "invalid_input"
+        else None,
+        "target_working_subclass": label,
+        "target_subgroup": None,
+        "target_subclass_status": status,
+        "target_subclass_evidence": serialize_json_canonical(evidence),
+    }

@@ -24,6 +24,7 @@ from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
+    TARGET_CLASSIFICATION_V34_FIELDS,
     composite_classification_row_id,
 )
 from bioetl.domain.composite.target_classification_hash import (
@@ -72,6 +73,7 @@ def project_gold_classification_frame(df: pl.DataFrame, schema: object) -> pl.Da
             *FRAME_FIELDS,
             *TARGET_CLASSIFICATION_DETAIL_FIELDS,
             *COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
+            *TARGET_CLASSIFICATION_V34_FIELDS,
         )
         if column not in names and column in df.columns
     ]

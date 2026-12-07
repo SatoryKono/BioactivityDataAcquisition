@@ -284,7 +284,7 @@ def test_v33_ownership_preserves_v32_semantics_and_negative_controls() -> None:
     assert set(TARGET_CLASSIFICATION_DETAIL_FIELDS).issubset(fields_v33)
     assert set(TARGET_CLASSIFICATION_V33_FIELDS).isdisjoint(fields_v32)
     with pytest.raises(ValueError, match="unknown target table contract"):
-        _target_schemas("3.4.0")
+        _target_schemas("3.4.1")
     with pytest.raises(ValueError, match="live target promotion is refused"):
         assert_live_promotion_allowed({"table_contract": "3.3.0"})
 

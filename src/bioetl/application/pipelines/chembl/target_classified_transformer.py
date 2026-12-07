@@ -18,11 +18,13 @@ from bioetl.domain.entities.chembl_target_classification import (
     TargetV31,
     TargetV32,
     TargetV33,
+    TargetV34,
 )
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
     target_v32_normalization_profile,
     target_v33_normalization_profile,
+    target_v34_normalization_profile,
 )
 from bioetl.domain.types import ContentHash, GoldRecord, JsonDict
 
@@ -34,7 +36,7 @@ class TargetClassifiedTransformer(TargetTransformer):
 
     def _classification_contract(self) -> str:
         version = getattr(self._contract_policy, "active_version", None)
-        if isinstance(version, str) and version in {"3.1.0", "3.2.0", "3.3.0"}:
+        if isinstance(version, str) and version in {"3.1.0", "3.2.0", "3.3.0", "3.4.0"}:
             return version
         raise ValueError(f"unknown classified target contract: {version}")
 
@@ -43,6 +45,7 @@ class TargetClassifiedTransformer(TargetTransformer):
             "3.1.0": target_v31_normalization_profile,
             "3.2.0": target_v32_normalization_profile,
             "3.3.0": target_v33_normalization_profile,
+            "3.4.0": target_v34_normalization_profile,
         }
         profile = profiles[self._classification_contract()]()
         return RecordNormalizationProcessor(
@@ -66,6 +69,7 @@ class TargetClassifiedTransformer(TargetTransformer):
             "3.1.0": TargetV31,
             "3.2.0": TargetV32,
             "3.3.0": TargetV33,
+            "3.4.0": TargetV34,
         }[self._classification_contract()]
         entity = self._create_entity(
             entity_class,
@@ -99,6 +103,8 @@ class TargetClassifiedTransformer(TargetTransformer):
             return TargetClassifiedDetailTransformer
         if contract_version == "3.3.0":
             return TargetClassifiedV33Transformer
+        if contract_version == "3.4.0":
+            return TargetClassifiedV34Transformer
         if contract_version == "3.1.0":
             return cls
         raise ValueError(f"unknown classified target contract: {contract_version}")
@@ -126,8 +132,15 @@ class TargetClassifiedV33Transformer(TargetClassifiedTransformer):
     entity_class = TargetV33
 
 
+class TargetClassifiedV34Transformer(TargetClassifiedTransformer):
+    """Select the subclass decision entity and matching normalization profile."""
+
+    entity_class = TargetV34
+
+
 __all__ = [
     "TargetClassifiedDetailTransformer",
     "TargetClassifiedTransformer",
     "TargetClassifiedV33Transformer",
+    "TargetClassifiedV34Transformer",
 ]
