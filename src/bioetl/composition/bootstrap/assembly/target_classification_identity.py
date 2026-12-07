@@ -129,6 +129,7 @@ def target_classification_source_refs(
     *,
     portable: bool = False,
 ) -> tuple[RunSourceRef, ...]:
+    """Return the pinned source references used in target classification identity."""
     if not isinstance(config, PipelineYamlConfig):
         return ()
     profile = load_target_runtime_profile(config)
@@ -287,6 +288,7 @@ def load_target_aware_pipeline_config(
     settings: Settings | None = None,
     resolve_parent: Callable[..., RunManifest] | None = None,
 ) -> PipelineYamlConfig:
+    """Load and validate configuration, restoring a pinned target replay when requested."""
     yaml_config = load_pipeline_config_fn(pipeline_name)
     if pipeline_name == "chembl_target":
         if ctx is not None and settings is not None:

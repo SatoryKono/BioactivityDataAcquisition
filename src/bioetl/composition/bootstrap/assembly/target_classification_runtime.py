@@ -166,6 +166,7 @@ def select_target_transformer(
     object | None,
     TargetClassificationSchemaProfile | None,
 ]:
+    """Select the configured ChEMBL target variant and leave other pipelines intact."""
     if pipeline_name != "chembl_target":
         return (
             transformer_class,

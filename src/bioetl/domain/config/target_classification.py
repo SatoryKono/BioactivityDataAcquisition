@@ -226,6 +226,7 @@ class TargetClassificationConfig:
 
     @property
     def enabled(self) -> bool:
+        """Report whether the selected target classification mode runs."""
         return self.mode != "off"
 
     def require_active(self) -> None:
