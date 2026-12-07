@@ -201,7 +201,7 @@ class PipelineRunner(PipelineRunnerSupportMixin):
 
     async def _run_with_cleanup(self) -> None:
         record_run_started(self)
-        debug_export_status = "success"
+        debug_export_status = "failed"
         try:
             await self._run_pipeline_lifecycle()
         except (PipelineShutdownError, CancelledError) as exc:
@@ -221,8 +221,11 @@ class PipelineRunner(PipelineRunnerSupportMixin):
             raise
         else:
             self._record_successful_completion()
+            debug_export_status = "success"
         finally:
-            record_terminal_exposure_safely(self)
+            record_terminal_exposure_safely(
+                self, qualified=debug_export_status == "success"
+            )
             await finalize_debug_export_safely(self, debug_export_status)
             try:
                 await self._cleanup_after_run()

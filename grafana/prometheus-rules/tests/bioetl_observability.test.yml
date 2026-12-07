@@ -791,6 +791,61 @@ tests:
         alertname: BioETLRuntimeErrorRateHigh
         exp_alerts: []
 
+  - name: runtime-error-rate-panel-two-independent-unknown-states
+    interval: 1m
+    input_series:
+      - series: 'bioetl_errors_total{exposure_source="live",pipeline="live-only",stage="processing",error_code="timeout"}'
+        values: "0+1x40"
+      - series: 'bioetl_records_processed_total{exposure_source="live",pipeline="live-only",stage="bronze",run_type="incremental"}'
+        values: "0+10x40"
+      - series: 'bioetl_terminal_run_bronze_records{exposure_source="terminal",pipeline="terminal-only",run_type="incremental"}'
+        values: "50+0x40"
+      - series: 'bioetl_terminal_run_error_events{exposure_source="terminal",pipeline="terminal-only",run_type="incremental"}'
+        values: "15+0x40"
+      - series: 'bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal",pipeline="terminal-only",run_type="incremental"}'
+        values: "60+0x40"
+    promql_expr_test:
+      - expr: "(label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"live-only\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_replace(max(bioetl_runtime_terminal_run_error_rate{pipeline=~\"live-only\",run_type=~\"incremental\"}) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\")) > bool -Inf"
+        eval_time: 10m
+        exp_samples:
+          - labels: '{basis="Live · 30m cumulative"}'
+            value: 1
+          - labels: '{basis="Latest terminal run"}'
+            value: 0
+      - expr: "(label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"terminal-only\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_replace(max(bioetl_runtime_terminal_run_error_rate{pipeline=~\"terminal-only\",run_type=~\"incremental\"}) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\")) > bool -Inf"
+        eval_time: 10m
+        exp_samples:
+          - labels: '{basis="Live · 30m cumulative"}'
+            value: 0
+          - labels: '{basis="Latest terminal run"}'
+            value: 1
+      - expr: "(label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"missing\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_replace(max(bioetl_runtime_terminal_run_error_rate{pipeline=~\"missing\",run_type=~\"incremental\"}) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\")) > bool -Inf"
+        eval_time: 10m
+        exp_samples:
+          - labels: '{basis="Live · 30m cumulative"}'
+            value: 0
+          - labels: '{basis="Latest terminal run"}'
+            value: 0
+
+  - name: terminal-error-ratio-aborted-run-is-unknown
+    interval: 1m
+    input_series:
+      - series: 'bioetl_terminal_run_bronze_records{exposure_source="terminal",pipeline="chembl",run_type="incremental"}'
+        values: "50+0x30"
+      - series: 'bioetl_terminal_run_error_events{exposure_source="terminal",pipeline="chembl",run_type="incremental"}'
+        values: "5+0x14 0+0x15"
+      - series: 'bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal",pipeline="chembl",run_type="incremental"}'
+        values: "60+0x14 0+0x15"
+    promql_expr_test:
+      - expr: bioetl_runtime_terminal_run_error_rate{pipeline="chembl",run_type="incremental"}
+        eval_time: 10m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_terminal_run_error_rate",pipeline="chembl",run_type="incremental"}'
+            value: 0.1
+      - expr: bioetl_runtime_terminal_run_error_rate{pipeline="chembl",run_type="incremental"}
+        eval_time: 20m
+        exp_samples: []
+
   - name: terminal-error-ratio-replaced-equal-bronze-and-expires
     interval: 1m
     input_series:

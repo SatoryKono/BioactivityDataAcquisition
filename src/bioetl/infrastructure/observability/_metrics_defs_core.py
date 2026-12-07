@@ -174,7 +174,7 @@ TERMINAL_RUN_BRONZE_RECORDS = Gauge(
 
 TERMINAL_RUN_EXPOSURE_TIMESTAMP_SECONDS = Gauge(
     "bioetl_terminal_run_exposure_timestamp_seconds",
-    "Completion timestamp of the latest terminal run exposure",
+    "Completion timestamp of qualified terminal exposure; zero if unqualified",
     ["pipeline", "run_type"],
 )
 

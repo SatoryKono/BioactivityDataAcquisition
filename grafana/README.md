@@ -1559,7 +1559,7 @@ last accepted Pushgateway publication per pipeline and run type. Pushgateway
 replaces snapshots in arrival order. Delayed publication can replace the
 result of a run that completed later. Both ratios need at least 20 Bronze
 records. The terminal value expires 30 minutes after run completion.
-Missing or insufficient evidence displays `UNKNOWN`.
+Each value independently displays `UNKNOWN` for missing or insufficient evidence. An incomplete or failed run (including an extraction failure) retains its observed counts but replaces the prior snapshot within the same bounded Pushgateway grouping key with timestamp zero. That snapshot does not qualify for the terminal ratio. This does not establish completeness across separate publisher instances or grouping keys.
 
 Apply the scrape relabeling and the corresponding recording and alert rules
 together. Before relying on the live alert, verify that new counter samples

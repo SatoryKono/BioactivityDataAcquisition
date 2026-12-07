@@ -883,3 +883,10 @@ def test_terminal_exposure_pairs_equal_bronze_from_separate_runs(mock_metrics) -
     mock_metrics.set_gauge.assert_any_call(
         "bioetl_terminal_run_exposure_timestamp_seconds", 1500, labels
     )
+    mock_metrics.set_gauge.reset_mock()
+    second.record_terminal_exposure(0.0)
+    assert [entry.args for entry in mock_metrics.set_gauge.call_args_list] == [
+        ("bioetl_terminal_run_error_events", 15, labels),
+        ("bioetl_terminal_run_bronze_records", 50, labels),
+        ("bioetl_terminal_run_exposure_timestamp_seconds", 0.0, labels),
+    ]

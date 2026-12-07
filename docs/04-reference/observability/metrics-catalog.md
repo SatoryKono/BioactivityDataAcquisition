@@ -80,7 +80,7 @@ Canonical reconciliation command:
 | `bioetl_errors_total` | Counter | pipeline, stage, error_code | Total number of errors encountered |
 | `bioetl_terminal_run_error_events` | Gauge | pipeline, run_type | Error events from the terminal snapshot most recently accepted by Pushgateway |
 | `bioetl_terminal_run_bronze_records` | Gauge | pipeline, run_type | Bronze records processed by that same run |
-| `bioetl_terminal_run_exposure_timestamp_seconds` | Gauge | pipeline, run_type | Completion time of that paired terminal exposure |
+| `bioetl_terminal_run_exposure_timestamp_seconds` | Gauge | pipeline, run_type | Completion time of that qualified terminal exposure; zero marks a failed or interrupted run whose ratio is unknown |
 | `bioetl_batch_size_records` | Histogram | pipeline, stage | Distribution of batch sizes (number of records) |
 | `bioetl_filter_ids_loaded_total` | Counter | pipeline, source_kind | Total unique IDs loaded from input filter source |
 | `bioetl_filter_ids_duplicates_total` | Counter | pipeline, source_kind | Total duplicate IDs found in input filter source |

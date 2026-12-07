@@ -41,7 +41,8 @@ def _record_error_event_metric(
 
 def _record_terminal_exposure_metrics(
     metrics: MetricsPort | None,
-    labels: dict[str, str],
+    pipeline: str,
+    run_type: str,
     exposure: tuple[int, int],
     completed_timestamp: float,
 ) -> None:
@@ -49,10 +50,20 @@ def _record_terminal_exposure_metrics(
     if metrics is None:
         return
     errors, bronze = exposure
-    metrics.set_gauge("bioetl_terminal_run_error_events", errors, labels)
-    metrics.set_gauge("bioetl_terminal_run_bronze_records", bronze, labels)
     metrics.set_gauge(
-        "bioetl_terminal_run_exposure_timestamp_seconds", completed_timestamp, labels
+        "bioetl_terminal_run_error_events",
+        errors,
+        {"pipeline": pipeline, "run_type": run_type},
+    )
+    metrics.set_gauge(
+        "bioetl_terminal_run_bronze_records",
+        bronze,
+        {"pipeline": pipeline, "run_type": run_type},
+    )
+    metrics.set_gauge(
+        "bioetl_terminal_run_exposure_timestamp_seconds",
+        completed_timestamp,
+        {"pipeline": pipeline, "run_type": run_type},
     )
 
 

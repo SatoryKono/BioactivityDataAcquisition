@@ -580,6 +580,7 @@ class TestPipelineRunnerRun:
         """Test successful pipeline run."""
         await runner.run()
 
+        assert mock_executor.record_terminal_exposure.call_args.args[0] > 0
         mock_checkpoint_manager.load_checkpoint.assert_called_once()
         mock_executor.execute.assert_called_once()
         mock_checkpoint_manager.delete_checkpoint.assert_called_once()
@@ -636,12 +637,13 @@ class TestPipelineRunnerRun:
     async def test_run_raises_general_exception(
         self, runner, mock_executor, mock_logger
     ):
-        """Test run re-raises general exceptions."""
-        mock_executor.execute.side_effect = RuntimeError("Test error")
+        """An extraction failure cannot qualify partial terminal exposure."""
+        mock_executor.execute.side_effect = OSError("Extraction interrupted")
 
-        with pytest.raises(RuntimeError, match="Test error"):
+        with pytest.raises(OSError, match="Extraction interrupted"):
             await runner.run()
 
+        mock_executor.record_terminal_exposure.assert_called_once_with(0.0)
         mock_logger.error.assert_called()
 
     @pytest.mark.asyncio

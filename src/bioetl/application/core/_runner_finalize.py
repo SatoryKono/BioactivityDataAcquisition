@@ -72,10 +72,13 @@ class _RunnerFinalizeHost(Protocol):
     async def _finalize_debug_export(self, terminal_status: str) -> None: ...
 
 
-def record_terminal_exposure_safely(runner: _RunnerFinalizeHost) -> None:
-    """Record terminal exposure without disrupting other finalizers."""
+def record_terminal_exposure_safely(
+    runner: _RunnerFinalizeHost, *, qualified: bool
+) -> None:
+    """Publish the measured pair; reserve timestamp zero for incomplete runs."""
     try:
-        runner._executor.record_terminal_exposure(current_utc_time().timestamp())
+        timestamp = current_utc_time().timestamp() if qualified else 0.0
+        runner._executor.record_terminal_exposure(timestamp)
     except _RUN_FAILURE_EXCEPTIONS as error:
         runner._logger.warning(
             "terminal_exposure_unavailable", error_type=type(error).__name__

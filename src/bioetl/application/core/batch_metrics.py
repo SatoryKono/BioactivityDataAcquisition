@@ -169,7 +169,8 @@ class BatchMetricsRecorderService:
         """Emit the last run's paired exposure without interpreting it as a counter."""
         _record_terminal_exposure_metrics(
             self._metrics,
-            {"pipeline": self._pipeline_label, "run_type": self._run_type_label},
+            self._pipeline_label,
+            self._run_type_label,
             self.terminal_exposure(),
             completed_timestamp,
         )

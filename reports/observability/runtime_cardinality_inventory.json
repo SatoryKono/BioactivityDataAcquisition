@@ -4773,7 +4773,7 @@
       "src/bioetl/application/services/quality/data_quality_anomalies.py"
     ],
     "bioetl_errors_total": [
-      "src/bioetl/application/core/batch_metrics.py"
+      "src/bioetl/application/core/batch_metrics_accounting.py"
     ],
     "bioetl_filter_combinations_loaded_total": [
       "src/bioetl/application/core/_filtered_data_source_support.py"
@@ -5026,13 +5026,13 @@
       "src/bioetl/application/core/_base_transformer_structural_support.py"
     ],
     "bioetl_terminal_run_bronze_records": [
-      "src/bioetl/application/core/batch_metrics.py"
+      "src/bioetl/application/core/batch_metrics_accounting.py"
     ],
     "bioetl_terminal_run_error_events": [
-      "src/bioetl/application/core/batch_metrics.py"
+      "src/bioetl/application/core/batch_metrics_accounting.py"
     ],
     "bioetl_terminal_run_exposure_timestamp_seconds": [
-      "src/bioetl/application/core/batch_metrics.py"
+      "src/bioetl/application/core/batch_metrics_accounting.py"
     ],
     "bioetl_traced_runs_total": [
       "src/bioetl/application/composite/_lifecycle_observer_span_management.py",
@@ -5082,11 +5082,7 @@
       "src/bioetl/application/services/workflow/workflow_transform_service.py"
     ]
   },
-  "runtime_label_contract_unresolved": [
-    "bioetl_terminal_run_bronze_records @ src/bioetl/application/core/batch_metrics.py:179",
-    "bioetl_terminal_run_error_events @ src/bioetl/application/core/batch_metrics.py:178",
-    "bioetl_terminal_run_exposure_timestamp_seconds @ src/bioetl/application/core/batch_metrics.py:180"
-  ],
+  "runtime_label_contract_unresolved": [],
   "runtime_label_contract_violations": [],
   "runtime_without_registry": [],
   "unused_declared_metrics": [],
