@@ -46,6 +46,11 @@ def _membership(
         return None, "unassigned", result.match_status or "no_bound_target"
     if row.annotation is None:
         return None, "unassigned", "no_bound_provider_annotation"
+    return _matched_membership(row)
+
+
+def _matched_membership(row: RowResult) -> tuple[str | None, str, str]:
+    result = row.result
     direct_type = _OFFICIAL_BY_TYPE.get(result.iuphar_type_raw or "")
     family_type = result.iuphar_subclass if row.direct and row.direct.paths else None
     if family_type not in OFFICIAL_SUBCLASS_CLASSES:
@@ -96,10 +101,11 @@ def subclass_projection(
     }
     if row is not None and row.annotation is not None:
         evidence["provider_payload_sha256"] = row.annotation.payload_sha256
+    labels = None
+    if row is not None and row.result.input_validation_status != "invalid_input":
+        labels = canonical_string_set((label,) if label else ())
     return {
-        "iuphar_subclasses": canonical_string_set((label,) if label else ())
-        if row is not None and row.result.input_validation_status != "invalid_input"
-        else None,
+        "iuphar_subclasses": labels,
         "target_working_subclass": label,
         "target_subgroup": None,
         "target_subclass_status": status,

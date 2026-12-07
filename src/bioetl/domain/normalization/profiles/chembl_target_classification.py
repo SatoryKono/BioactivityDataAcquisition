@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import replace
 
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
@@ -149,6 +148,13 @@ def target_v34_normalization_profile() -> NormalizationProfile:
             normalizer=_subclass_normalizer(field_name),
             include_in_hash=True,
         )
-    result = replace(profile, field_rules=rules)
+    result = NormalizationProfile(
+        profile_name=profile.profile_name,
+        field_rules=rules,
+        profile_version=profile.profile_version,
+        meta_fields=profile.meta_fields,
+        field_aliases=profile.field_aliases,
+        description=profile.description,
+    )
     result.assert_covers_schema(tuple(TargetSchemaV34.to_schema().columns))
     return result
