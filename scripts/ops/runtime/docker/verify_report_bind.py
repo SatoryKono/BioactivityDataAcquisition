@@ -671,6 +671,10 @@ def _verify_run_id_endpoint(
     if not pipeline:
         state.fail("FAIL: --run-id requires --pipeline")
         return
+    run_id = run_id.strip()
+    if not run_id:
+        state.fail("FAIL: --run-id requires a concrete run ID")
+        return
     query = urlencode({"pipeline": pipeline, "run_id": run_id, "require_exact_run": 1})
     url = f"{ops_url.rstrip('/')}/ops/observability/selected-run-status?{query}"
     del require_ops, bind_aligned
@@ -813,7 +817,7 @@ def verify(
         bind_aligned=bind_aligned,
     )
 
-    if run_id:
+    if run_id is not None:
         _verify_run_id_endpoint(
             state,
             ops_url=ops_url,
