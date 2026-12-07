@@ -57,7 +57,9 @@ def read_json(path: Path) -> dict:
     return payload
 
 
-def collect_reports(source: Path, *, kind: str, owner: str) -> dict[RunReport, dict]:
+def collect_reports(
+    source: Path, *, kind: str, owner: str, execution_status: str = "success"
+) -> dict[RunReport, dict]:
     """Select committed reports by identity and check parent/child coverage."""
     reports = {}
     for report_kind, fields in (
@@ -81,20 +83,28 @@ def collect_reports(source: Path, *, kind: str, owner: str) -> dict[RunReport, d
                 raise ValueError(f"Report identity or schema mismatch: {run.label}")
             reports[run] = payload
     roots = [run for run in reports if (run.kind, run.owner) == (kind, owner)]
-    if len(roots) != 1 or reports[roots[0]]["identity"].get("status") != "success":
-        raise ValueError(f"Expected one successful committed {kind} report for {owner}")
-    for run, payload in reports.items():
-        if run.kind == "workflow":
-            _check_children(run, payload, reports)
+    if execution_status not in ("success", "failed") or len(roots) != 1:
+        raise ValueError(f"Expected one committed {kind} report for {owner}")
+    root = roots[0]
+    if reports[root]["identity"].get("status") != execution_status:
+        raise ValueError(
+            f"Committed status differs from execution outcome: {root.label}"
+        )
+    children = (
+        _check_children(root, reports[root], reports) if kind == "workflow" else set()
+    )
+    if set(reports) != {root, *children}:
+        raise ValueError(f"Unrelated reports in campaign attempt: {root.label}")
     return reports
 
 
 def _check_children(
     parent: RunReport, payload: dict, reports: dict[RunReport, dict]
-) -> None:
+) -> set[RunReport]:
+    children = set()
     for step in payload["execution"]:
         if step.get("kind") != "pipeline" or not (
-            step.get("status") == "success" or step.get("pipeline_run_id")
+            step.get("status") in ("success", "failed") or step.get("pipeline_run_id")
         ):
             continue
         child = RunReport(
@@ -107,6 +117,12 @@ def _check_children(
             raise ValueError(
                 f"Missing or unbound child report: {child.label} for {parent.label}"
             )
+        if identity.get("status") != step.get("status"):
+            raise ValueError(
+                f"Child report status differs from workflow step: {child.label}"
+            )
+        children.add(child)
+    return children
 
 
 def _check_source_path(path: Path, root: Path) -> None:
