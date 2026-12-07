@@ -10,3 +10,10 @@
 # accidentally bind `model = "..."` under [agents] (AgentRoleToml flatten).
 agents.max_threads = 3
 
+
+# Machine-local BioETL Deja registration for this checkout.
+[mcp_servers.deja]
+enabled = true
+command = "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+args = ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", "D:\\github\\BioactivityDataAcquisition\\scripts\\ai\\mcp\\mcp_deja_wrapper.ps1", "-AttachRegistered"]
+enabled_tools = ["blame", "fix", "how", "recall", "recall_context"]
