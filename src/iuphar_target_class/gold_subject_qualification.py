@@ -142,7 +142,9 @@ def _sequence_hold(case: Json, policy: Json, accession: str) -> str | None:
     return None
 
 
-def _decision(case: Json, policy: Json) -> Json:
+def _decision(
+    case: Json, policy: Json, *, class_evidence: GoldFamilyApproval | None = None
+) -> Json:
     review = case["review"]
     rule, label = case["rule_id"], case["proposed_class"]
     reference = (review["additional_sources"] or [review["source_url"]])[0]
@@ -182,10 +184,8 @@ def _decision(case: Json, policy: Json) -> Json:
         raise ValueError("subject EC differs from the runtime field projection")
     fingerprint = gold_family_input_sha256(rid, name, features, ec_numbers=ec)
     result["input_sha256"] = fingerprint
-    reason = (
-        _review_hold(case, features, policy["rules"][rule])
-        or _function_hold(case, policy, features)
-        or _sequence_hold(case, policy, features.accession)
+    reason = _review_hold(case, features, policy["rules"][rule]) or _function_hold(
+        case, policy, features
     )
     if reason:
         return {**result, "reason": reason}
@@ -199,6 +199,10 @@ def _decision(case: Json, policy: Json) -> Json:
         fingerprint,
         reference,
     )
+    # The scoped TRP review can support a functional class across sequence versions.
+    class_only = (rule, label) == ("TRP", "Ion Channel") and approval == class_evidence
+    if not class_only and (reason := _sequence_hold(case, policy, features.accession)):
+        return {**result, "reason": reason}
     decision = decide_gold_family(
         rid, name, features, ec_numbers=ec, approved=frozenset({approval})
     )
@@ -209,7 +213,11 @@ def _decision(case: Json, policy: Json) -> Json:
     return {
         **result,
         "status": "qualified",
-        "reason": "matched_primary_component_and_independent_function",
+        "reason": (
+            "qualified_channel_domain_same_gene_and_taxon"
+            if class_only
+            else "matched_primary_component_and_independent_function"
+        ),
         "primary_component_evidence": hits[0],
     }
 

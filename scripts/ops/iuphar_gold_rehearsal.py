@@ -40,6 +40,8 @@ SOURCE_TREES = {
     "silver": "32882cdb364dfba3a3f4492ae2cbda70f93f7fed9449812ebe9833fc7e7acbcc",  # pragma: allowlist secret
 }
 APPROVALS_SHA256 = "d5c9be10face06e9aa339c8185a97491764bc13fe7a268c3ac0e341757c666ba"  # pragma: allowlist secret
+TRPA1_APPROVALS_SHA256 = "b172a2ed38ccdb32a5dbaca9c61d16d6694f3ca795fdfccf42f66cdc8b95eac8"  # pragma: allowlist secret
+RELEASES = {APPROVALS_SHA256: ("v3", 323), TRPA1_APPROVALS_SHA256: ("v3.1", 324)}
 REVIEW_SHA256 = "b98d94b24b6154be16deec05a724a46f97d109515dee19e1a32429623368dcf7"  # pragma: allowlist secret
 APPLICATION = {"local_class", LABEL, "effective_source", "decision_status"}
 APPROVAL_KEYS = {
@@ -747,11 +749,17 @@ def verify_portable(report):
             report.keys() == expected.keys() | {"status"}, "unexpected baseline fields"
         )
         return
+    registry_pin = report.get("approved_sha256")
+    require(
+        isinstance(registry_pin, str) and registry_pin in RELEASES,
+        "unrecognized Gold registry",
+    )
+    version, count = RELEASES[registry_pin]
     actual = {
         "status": "REHEARSAL_PASS",
-        "classified_after": 8700,
-        "null_after": 442,
-        "approved_sha256": APPROVALS_SHA256,
+        "classified_after": 8377 + count,
+        "null_after": 765 - count,
+        "approved_sha256": registry_pin,
         "denominator": 9142,
         "minimum_new_for_95_percent": 308,
         "review_exceptions_sha256": REVIEW_SHA256,
@@ -774,7 +782,8 @@ def verify_portable(report):
     )
     run = report["run_1"]
     release_profile = (
-        LAUNCH_ROOT / "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.json"
+        LAUNCH_ROOT
+        / f"configs/reference/iuphar/2026.3.1/profile-gold-family-{version}.json"
     ).read_bytes()
     require(
         sha256(release_profile).hexdigest() == report["profile_sha256"]
@@ -810,9 +819,9 @@ def verify_portable(report):
         == {
             "closed": 37,
             "prior_class_preserved": 8377,
-            "newly_classified": 323,
+            "newly_classified": count,
             "newly_requires_review": 1,
-            "still_null": 441,
+            "still_null": 765 - count - 1,
         },
         "incorrect readback counts",
     )
@@ -847,11 +856,17 @@ def rehearsal(args):
     if args.mode == "rehearse":
         verify_revision(args.repo, args.expected_revision)
         scope = args.repo / "data/iuphar_target_class/gold-qualification"
-        args.approvals = args.approvals or scope / "independent/approvals.json"
         args.review_exceptions = (
             args.review_exceptions or scope / "rehearsal/review-exceptions.json"
         )
         args.profile, _ = checked_input(args.profile, roots)
+        candidate = pinned(args.profile, args.profile_sha256, roots=roots)
+        registry_pin = candidate["gold_family_approvals"]["sha256"]
+        require(registry_pin in RELEASES, "unrecognized Gold registry")
+        version, count = RELEASES[registry_pin]
+        args.approvals = args.approvals or args.profile.with_name(
+            f"gold-family-approvals-{version}.json"
+        )
         args.approvals, _ = checked_input(args.approvals, roots)
         args.review_exceptions, _ = checked_input(args.review_exceptions, roots)
     args.gold, _ = checked_input(args.gold, roots)
@@ -886,24 +901,22 @@ def rehearsal(args):
         report["status"] = "BASELINE_VERIFIED_V3_NOT_RUN"
     else:
         pinned(args.profile, args.profile_sha256, roots=roots)
-        approved = indexed_approvals(
-            pinned(args.approvals, APPROVALS_SHA256, roots=roots)
-        )
+        approved = indexed_approvals(pinned(args.approvals, registry_pin, roots=roots))
         reviews = review_exceptions(args.review_exceptions, REVIEW_SHA256, roots=roots)
-        require(len(approved) == 323, "expected the 323 independent #13802 approvals")
+        require(len(approved) == count, "unexpected number of reviewed Gold approvals")
         first = one_copy(args, out, sources, approved, reviews, 1)
         second = one_copy(args, out, sources, approved, reviews, 2)
         require(first == second, "independent runs differ")
         for path, pin in (
             (args.profile, args.profile_sha256),
-            (args.approvals, APPROVALS_SHA256),
+            (args.approvals, registry_pin),
             (args.review_exceptions, REVIEW_SHA256),
         ):
             pinned(path, pin, roots=roots)
         report.update(
             status="REHEARSAL_PASS",
             profile_sha256=args.profile_sha256,
-            approved_sha256=APPROVALS_SHA256,
+            approved_sha256=registry_pin,
             review_exceptions_sha256=REVIEW_SHA256,
             source_revision=args.expected_revision,
             classified_after=8377 + len(approved),
