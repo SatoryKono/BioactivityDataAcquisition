@@ -51,6 +51,9 @@ class CompositeConfigProtocol(Protocol):
     @property
     def dependencies(self) -> Sequence[_DependencyConfigProtocol]: ...
 
+    @property
+    def target_ec_policy(self) -> str | None: ...
+
 
 def coerce_composite_collections(config: CompositeConfigProtocol) -> None:
     """Coerce mutable list inputs to tuples for immutable dataclass fields.
@@ -80,6 +83,14 @@ def validate_composite_config(config: CompositeConfigProtocol) -> None:
     _validate_dependency_join_keys(config)
     _validate_unique_enrichers(config)
     _validate_unique_dependencies(config)
+    _validate_target_ec_policy(config.name, config.target_ec_policy)
+
+
+def _validate_target_ec_policy(name: str, policy: str | None) -> None:
+    if policy is not None and (
+        name != "composite_target" or policy != "validated_sources_v1"
+    ):
+        raise ValueError("invalid target EC policy for this composite pipeline")
 
 
 def _validate_join_keys(config: CompositeConfigProtocol) -> None:

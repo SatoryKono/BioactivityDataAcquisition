@@ -40,28 +40,28 @@ MODERN_CHEMBL_HIERARCHY_COLUMNS: Mapping[str, str] = {
 }
 
 
+_COMPOSITE_V13 = (*COMPOSITE_CLASSIFICATION_V12_FIELDS, "iuphar_family_paths")
+_COMPOSITE_V14 = (
+    *_COMPOSITE_V13,
+    "iuphar_family_ids",
+    "iuphar_subclasses",
+    *TARGET_CLASSIFICATION_V34_FIELDS,
+)
+_COMPOSITE_FIELDS = {
+    "1.1.0": TARGET_CLASSIFICATION_FIELDS,
+    "1.2.0": COMPOSITE_CLASSIFICATION_V12_FIELDS,
+    "1.3.0": _COMPOSITE_V13,
+    "1.4.0": _COMPOSITE_V14,
+    "1.5.0": (*_COMPOSITE_V14, *TARGET_CLASSIFICATION_V35_FIELDS),
+}
+
+
 def composite_classification_fields_for_version(version: str) -> tuple[str, ...]:
     """Select public classification fields for an exact Composite Gold version."""
-    if version == "1.1.0":
-        return TARGET_CLASSIFICATION_FIELDS
-    if version == "1.2.0":
-        return COMPOSITE_CLASSIFICATION_V12_FIELDS
-    if version == "1.3.0":
-        return (*COMPOSITE_CLASSIFICATION_V12_FIELDS, "iuphar_family_paths")
-    if version == "1.4.0":
-        return (
-            *COMPOSITE_CLASSIFICATION_V12_FIELDS,
-            "iuphar_family_paths",
-            "iuphar_family_ids",
-            "iuphar_subclasses",
-            *TARGET_CLASSIFICATION_V34_FIELDS,
-        )
-    if version == "1.5.0":
-        return (
-            *composite_classification_fields_for_version("1.4.0"),
-            *TARGET_CLASSIFICATION_V35_FIELDS,
-        )
-    raise ValueError(f"unknown composite target contract: {version}")
+    try:
+        return _COMPOSITE_FIELDS[version]
+    except KeyError as exc:
+        raise ValueError(f"unknown composite target contract: {version}") from exc
 
 
 def hierarchy_fields_are_equivalent(

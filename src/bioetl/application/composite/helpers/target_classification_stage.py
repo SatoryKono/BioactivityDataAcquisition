@@ -19,6 +19,7 @@ from bioetl.application.composite.helpers.target_classification_features import 
     METADATA_FIELDS,
     SOURCE_HASH_FIELD,
     TARGET_ID_COLUMNS,
+    composite_classification_fields,
 )
 from bioetl.application.composite.helpers.target_classification_features import (
     row_hash as _row_hash,
@@ -37,9 +38,7 @@ from bioetl.application.services.target_runtime.classification import (
 )
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
-    TARGET_CLASSIFICATION_V33_FIELDS,
     composite_classification_run_id,
-    target_classification_fields_for_version,
 )
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.types.merged_transaction import MergedTransactionTargets
@@ -65,25 +64,12 @@ class CompositeTargetClassification:
         gold_contract_version: str | None = None,
         capture_ec_sources: bool = False,
     ) -> None:
-        if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0"}:
-            raise ValueError(
-                f"unknown target classification contract: {table_contract}"
-            )
-        if gold_contract_version == "1.4.0" and table_contract != "3.4.0":
-            raise ValueError(
-                "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
-            )
-        if gold_contract_version == "1.5.0" and table_contract != "3.5.0":
-            raise ValueError(
-                "Composite Gold 1.5.0 requires the catalytic contract 3.5.0"
-            )
         self._ec_axis = table_contract == "3.5.0"
         self._capture_ec_sources = capture_ec_sources or self._ec_axis
         self._session = session
-        selected_fields = target_classification_fields_for_version(table_contract)
-        if gold_contract_version == "1.3.0" and table_contract == "3.2.0":
-            # V32 computes no scoped scalars. Seal explicit nulls for Gold.
-            selected_fields = (*selected_fields, *TARGET_CLASSIFICATION_V33_FIELDS)
+        selected_fields = composite_classification_fields(
+            table_contract, gold_contract_version
+        )
         fields = selected_fields if session.mode == "enrich" else ()
         self._classification_fields = fields
         self._write_fields = (*fields, *METADATA_FIELDS)
@@ -136,7 +122,7 @@ class CompositeTargetClassification:
 
     def seal_decision(self, df: pl.DataFrame) -> pl.DataFrame:
         """Rewrite the decision after seed coalesce, including explicit nulls."""
-        if not _can_seal(df, self._decisions):
+        if df.is_empty() or not self._decisions or not _has_targets(df):
             return df
         sealed = _write_columns(
             df, _sealed_columns(df, self._decisions, self._write_fields)
@@ -246,12 +232,6 @@ async def commit_joined_classification(
 
 def _has_targets(df: pl.DataFrame) -> bool:
     if df.is_empty():
-        return False
-    return any(column in df.columns for column in TARGET_ID_COLUMNS)
-
-
-def _can_seal(df: pl.DataFrame, decisions: Mapping[str, object]) -> bool:
-    if df.is_empty() or not decisions:
         return False
     return any(column in df.columns for column in TARGET_ID_COLUMNS)
 

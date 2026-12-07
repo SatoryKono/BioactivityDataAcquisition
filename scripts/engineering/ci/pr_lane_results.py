@@ -1001,6 +1001,26 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         _TARGET_EC_INTEGRATION_TEST,
         "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
     ),
+    "src/bioetl/domain/schemas/chembl/_target_model_factories.py": (
+        GOLD_SCHEMA_SNAPSHOT_TEST,
+        _TARGET_EC_CONTRACT_TEST,
+    ),
+    "src/bioetl/domain/contracts/gold/_chembl_target_contract_versions.py": (
+        GOLD_SCHEMA_SNAPSHOT_TEST,
+        _TARGET_EC_CONTRACT_TEST,
+    ),
+    "src/bioetl/application/composite/helpers/target_ec_sources.py": (
+        COMPOSITE_TARGET_POST_JOIN_TEST,
+        _TARGET_EC_INTEGRATION_TEST,
+    ),
+    "src/bioetl/infrastructure/adapters/iuphar/_ec_source.py": (
+        _TARGET_EC_INTEGRATION_TEST,
+        _TARGET_EC_CONTRACT_TEST,
+    ),
+    "src/bioetl/domain/normalization/target_ec_tokens.py": (
+        _TARGET_EC_INTEGRATION_TEST,
+        _TARGET_EC_CONTRACT_TEST,
+    ),
     "src/bioetl/domain/normalization/target_ec_decision.py": (
         _TARGET_EC_INTEGRATION_TEST,
         _TARGET_EC_CONTRACT_TEST,

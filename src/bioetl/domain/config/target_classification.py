@@ -181,31 +181,25 @@ TARGET_CLASSIFICATION_V35_FIELDS: tuple[str, ...] = (
 )
 
 
+_TARGET_V32 = (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIELDS)
+_TARGET_V33 = (*_TARGET_V32, *TARGET_CLASSIFICATION_V33_FIELDS)
+_TARGET_V34 = (*_TARGET_V33, *TARGET_CLASSIFICATION_V34_FIELDS)
+_TARGET_FIELDS = {
+    "3.0.0": (),
+    "3.1.0": TARGET_CLASSIFICATION_FIELDS,
+    "3.2.0": _TARGET_V32,
+    "3.3.0": _TARGET_V33,
+    "3.4.0": _TARGET_V34,
+    "3.5.0": (*_TARGET_V34, *TARGET_CLASSIFICATION_V35_FIELDS),
+}
+
+
 def target_classification_fields_for_version(version: str) -> tuple[str, ...]:
     """Return standalone classification fields for an exact physical version."""
-    if version == "3.0.0":
-        return ()
-    if version == "3.1.0":
-        return TARGET_CLASSIFICATION_FIELDS
-    if version == "3.2.0":
-        return (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIELDS)
-    if version == "3.3.0":
-        return (
-            *TARGET_CLASSIFICATION_FIELDS,
-            *TARGET_CLASSIFICATION_DETAIL_FIELDS,
-            *TARGET_CLASSIFICATION_V33_FIELDS,
-        )
-    if version == "3.4.0":
-        return (
-            *target_classification_fields_for_version("3.3.0"),
-            *TARGET_CLASSIFICATION_V34_FIELDS,
-        )
-    if version == "3.5.0":
-        return (
-            *target_classification_fields_for_version("3.4.0"),
-            *TARGET_CLASSIFICATION_V35_FIELDS,
-        )
-    raise ValueError(f"unknown target table contract: {version}")
+    try:
+        return _TARGET_FIELDS[version]
+    except KeyError as exc:
+        raise ValueError(f"unknown target table contract: {version}") from exc
 
 
 @dataclass(frozen=True, slots=True)
