@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "3b5671e1861dd0bf8f45d59a155632ab331c8c80",
+  "source_ref": "70116d96595e4d7410f68e9a76f3caa334d7a495",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_bundle.py": "Selects the activity policy and builds evidence in memory from the same joined provider values.",
+    "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Forwards the selected policy into the existing per-row decision path.",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "Records the requested EC activity policy in the existing in-memory feature payload.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Preserves Gold family controls and passes the activity policy to feature projection.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Uses the existing adapter constructor and the decoded policy value.",
+    "src/bioetl/domain/composite/config_composite_validation.py": "Checks both supported policy names on the composite target pipeline in memory."
+  }
+}
