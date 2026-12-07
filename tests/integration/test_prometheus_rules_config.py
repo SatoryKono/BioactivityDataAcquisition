@@ -411,15 +411,7 @@ _TUNED_ALERT_EXPECTATIONS: dict[str, dict[str, object]] = {
     "BioETLRuntimeErrorRateHigh": {
         "severity": "warning",
         "for": "10m",
-        "fragments": [
-            "bioetl_errors_total",
-            'stage="bronze"',
-            "bioetl_records_processed_total",
-            "clamp_min",
-            "> 0.05",
-            ">= 20",
-            "[30m]",
-        ],
+        "fragments": ["bioetl_runtime_error_rate_30m", "> 0.05"],
     },
     "BioETLRecordFlowInvariantViolated": {
         "severity": "critical",
@@ -1791,7 +1783,7 @@ def test_pipeline_runtime_alerts_reference_expected_metrics() -> None:
             "docs/05-operations/runbooks/pipeline-failure-critical.md",
         ),
         "BioETLRuntimeErrorRateHigh": (
-            "bioetl_errors_total",
+            "bioetl_runtime_error_rate_30m",
             "docs/05-operations/runbooks/observability-checklist.md",
         ),
         "BioETLRecordFlowInvariantViolated": (

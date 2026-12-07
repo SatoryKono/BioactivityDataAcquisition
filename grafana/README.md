@@ -1551,7 +1551,10 @@ telemetry for every selected expected group, including idle groups. It
 shows `UNKNOWN` when the selected scope is missing or any expected group
 lacks a computable runs or records increase. If telemetry is complete, an
 idle scope displays `0`. This is a group-level signal. Exact per-run
-counts are available in RunLedger.
+counts are available in RunLedger. The alert and panel reject any observed run or
+record counter with fewer than two samples or a now-stale series. The alert
+includes intentionally empty runs as documented; use RunLedger to
+distinguish them before escalation.
 
 The runtime error rate panel shows the live 30m ratio from directly scraped
 cumulative counters and the terminal ratio from paired counts in the
@@ -1559,7 +1562,13 @@ last accepted Pushgateway publication per pipeline and run type. Pushgateway
 replaces snapshots in arrival order. Delayed publication can replace the
 result of a run that completed later. Both ratios need at least 20 Bronze
 records. The terminal value expires 30 minutes after run completion.
-Each value independently displays `UNKNOWN` for missing or insufficient evidence. An incomplete or failed run (including an extraction failure) retains its observed counts but replaces the prior snapshot within the same bounded Pushgateway grouping key with timestamp zero. That snapshot does not qualify for the terminal ratio. This does not establish completeness across separate publisher instances or grouping keys.
+The live rate discards a pipeline-wide result if any observed counter series
+has fewer than two samples or is no longer current, or if an observed scrape
+publisher lacks the paired error or Bronze stream. This cannot establish
+coverage of publishers with neither counter observed. Panel 230 reports no
+total if any selected pipeline lacks a qualifying live ratio; inspect the
+separate measurements and alerts instead of treating incomplete sums as zero.
+Panel 220 independently displays `UNKNOWN` for missing or insufficient evidence. An incomplete or failed run (including an extraction failure) retains its observed counts but replaces the prior snapshot within the same bounded Pushgateway grouping key with timestamp zero. That snapshot does not qualify for the terminal ratio. This does not establish completeness across separate publisher instances or grouping keys.
 
 Apply the scrape relabeling and the corresponding recording and alert rules
 together. Before relying on the live alert, verify that new counter samples

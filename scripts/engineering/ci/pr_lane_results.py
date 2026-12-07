@@ -1518,6 +1518,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "grafana/prometheus-rules/bioetl_workflow_scope.yml",
             "grafana/prometheus-rules/tests/bioetl_observability.test.yml",
             "grafana/prometheus-rules/tests/workflow_selector_isolation.test.yml",
+            "grafana/prometheus-rules/tests/grafana_runtime_acceptance.test.yml",
         ),
         (
             PROMETHEUS_RULES_CONFIG_TEST,

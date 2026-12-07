@@ -106,8 +106,9 @@ slo_contracts:
         for: 10m
         runbook: docs/05-operations/runbooks/pipeline-failure-critical.md
   runtime_error_ratio:
-    target: "<= 5% runtime processing errors per pipeline over 30m when bronze >= 20"
+    target: "<= 5% runtime processing errors per pipeline over 30m when Bronze >= 20 and the observed live exposure is complete"
     metrics:
+      - bioetl_runtime_error_rate_30m
       - bioetl_errors_total
       - bioetl_records_processed_total
     alerts:

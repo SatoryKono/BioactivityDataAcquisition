@@ -138,6 +138,7 @@ def test_terminal_observability_contract_paths_route_to_owning_tests() -> None:
         "configs/quality/observability_metric_declarations.yaml",
         "configs/quality/observability_slo_alert_contract.yaml",
         "grafana/prometheus.yml",
+        "grafana/prometheus-rules/tests/grafana_runtime_acceptance.test.yml",
     ]
     payload = build_shadow_compare(paths, repo_root=Path(__file__).resolve().parents[5])
     assert payload["covers_full_suite"] is False
