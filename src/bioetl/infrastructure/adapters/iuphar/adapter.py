@@ -164,7 +164,7 @@ class IupharTargetClassificationAdapter:
                     snapshot_id=self.snapshot_id,
                     profile_sha256=self.profile_sha256,
                     rejected=reason,
-                    family_to_subclass=profile.snapshot.snapshot.family_to_subclass,
+                    family_snapshot=profile.snapshot.snapshot,
                 )
                 results[item.input_row_id] = replace(
                     result, projection={**result.projection, **extra}

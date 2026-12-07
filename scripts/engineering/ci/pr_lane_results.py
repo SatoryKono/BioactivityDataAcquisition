@@ -962,6 +962,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         NO_PARTIAL_TREE_TEST,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
+    **dict.fromkeys(
+        (
+            "src/iuphar_target_class/other_protein_review.py",
+            "src/iuphar_target_class/other_protein_groups.py",
+            "tests/integration/composite/other_protein_group_controls.json",
+        ),
+        ("tests/integration/composite/test_other_protein_group_readback.py",),
+    ),
     "src/iuphar_target_class/receptor_groups.py": (
         "tests/unit/iuphar_target_class/test_receptor_groups.py",
         COMPOSITE_TARGET_POST_JOIN_TEST,
