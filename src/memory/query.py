@@ -1075,7 +1075,7 @@ def query_all(
             {
                 "kind": "rag_chunks",
                 "path": str(resolved_chunks_path),
-                "reason": "missing_or_empty_rag_chunk_manifest",
+                "reason": "rag_manifest_unavailable_or_invalid",
             }
         )
 
@@ -1094,7 +1094,7 @@ def query_all(
             {
                 "kind": "timeline_events",
                 "path": str(resolved_events_dir),
-                "reason": "missing_or_empty_timeline_event_projections",
+                "reason": "timeline_projections_unavailable_or_invalid",
             }
         )
 
