@@ -24,6 +24,7 @@ from iuphar_target_class.identity_channels import (
     IdentityChannel,
     channels_to_json,
     chembl_silver_channel_projection,
+    classify_ec_input_state,
     declared_channel_projection,
     digest_source_payload,
     strip_classifier_owned_fields,
@@ -194,6 +195,15 @@ def project_target_fields(
         ec, evidence = reconciled_target_ec(
             clean, allow_preliminary=allow_preliminary_ec
         )
+        raw_ec = _text(clean.get("target_ec_numbers"))
+        if (
+            ec is None
+            and evidence.get("status") == "unassigned"
+            and classify_ec_input_state(raw_ec) == "unavailable"
+        ):
+            # Preserve the row's explicit unavailable marker for the synonym
+            # gate, never an EC token that reconciliation rejected.
+            ec = raw_ec
         clean = {
             **clean,
             "target_ec_numbers": ec,
