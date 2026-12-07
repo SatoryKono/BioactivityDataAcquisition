@@ -220,7 +220,7 @@
   "provenance": {
     "projector_version": "1.1.0",
     "semantic_content_hash": "sha256:a213e26d61a8bc2da42f41b730bf47b0e08e8cfd84531b71f8574d21163b51e4",
-    "source_revision": "sha256:fb0e11b1a1a65bdb6a88c0f1bc0d91e5fe7d22dfc8e0c707f9af263da1d30a8c"
+    "source_revision": "sha256:91d02ff82064f7a817f2e6c7e75b0cbef4ee28b9db202d910a6d14a1e68b029c"
   },
   "silver": {
     "column_projection": {

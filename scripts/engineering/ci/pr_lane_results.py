@@ -2280,6 +2280,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/coverage/pr13690-c78413e6-missing-modules.xml",
             "reports/coverage/pr13690-5879f9ca-architecture-module-coverage.xml",
             "reports/coverage/rf13862-iuphar-archive-coverage.xml",
+            "reports/coverage/iuphar-ec-13865-scope.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
             "reports/quality/ex007-candidate-coverage.xml",
         ),

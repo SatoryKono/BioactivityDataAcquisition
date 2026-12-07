@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "a0797bd05a3d6ada0ffee9d945ce22f16e999f3d",
-  "source_ref": "ff4c8d8d28abbcdfe34fba3cd606cbe03df7a3b3",
+  "catalog_ref": "0bca2fb3c020d7d85c5d0c4829d63df210189d39",
+  "source_ref": "1930a06e0e8cccc1c239ec135e1b5080a5790234",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_bundle.py": "Adds validated provider EC sources to the per-row feature bundle using supplied records.",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Passes the configured EC capture flag while projecting per-row decisions.",
@@ -14,6 +14,7 @@
     "src/bioetl/domain/composite/config_models.py": "Adds a validated optional policy field to the immutable configuration object.",
     "src/bioetl/infrastructure/schemas/composite_config.py": "Validates and forwards the policy name in the existing Composite configuration loader.",
     "src/bioetl/domain/composite/config_composite_validation.py": "Validates the optional scoped EC policy on the prepared configuration in memory.",
-    "src/bioetl/application/composite/helpers/target_ec_sources.py": "Produces bound provider EC sources and row provenance from the supplied records in memory."
+    "src/bioetl/application/composite/helpers/target_ec_sources.py": "Produces bound provider EC sources and row provenance from the supplied records in memory.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Passes the selected in-memory matching policy to the existing preliminary EC parser. No provider access or filesystem discovery added."
   }
 }

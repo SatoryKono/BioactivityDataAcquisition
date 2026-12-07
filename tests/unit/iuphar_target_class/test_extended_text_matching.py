@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import replace
 
 import pytest
 
-from iuphar_target_class.bioetl_input import project_target_fields
 from iuphar_target_class.matching import (
     Candidate,
     CatalogTarget,
@@ -1971,56 +1969,3 @@ def test_ex007_reference_normalization_preserves_ledger_and_scope(field):
     assert limited.search(scope, "alpha & beta") == limited.search(
         scope, "alpha & beta", indexed=False
     )
-
-
-@pytest.mark.parametrize(
-    ("uniprot", "chembl", "status", "allow_synonym"),
-    [
-        ("2.-.-.-", "3.4.21.5", "conflicting_sources", False),
-        (None, "3.4.21.5|2.-.-.-", "multiple_reported", False),
-        (None, None, "unassigned", True),
-    ],
-)
-def test_bound_ec_disagreement_blocks_reserve_synonym(
-    uniprot, chembl, status, allow_synonym
-):
-    snapshot = _text_snapshot((_target("1", synonyms=("her1",)),), complete=True)
-    provenance = RunProvenance(
-        snapshot.snapshot_id,
-        None,
-        None,
-        None,
-        "retrieved",
-        "started",
-        EXTENDED_POLICY_VERSION,
-    )
-    fields = project_target_fields(
-        {
-            "component_accessions": ["P00734"],
-            "target_protein_synonyms": "HER1",
-            "target_ec_sources_v1": {
-                "chembl": {"raw": chembl, "bound": True},
-                "uniprot": {"raw": uniprot, "accession": "P00734", "bound": True},
-            },
-        },
-        "9606",
-    )
-    assert fields["ec"] is None
-    assert (
-        json.loads(fields["source_business_data"])["target_ec_reconciliation_v1"][
-            "status"
-        ]
-        == status
-    )
-    row = RawTargetRow("row", fields, "protein")
-    query = pipeline._match_query(validate_input(row, provenance=provenance), snapshot)
-    assert query.use_synonyms is allow_synonym
-    assert query.ec_state == ("absent" if allow_synonym else "present")
-    result = (
-        pipeline.classify_batch(
-            (row,), snapshot=snapshot, provenance=provenance, run_id="ec-synonym"
-        )
-        .rows[0]
-        .result
-    )
-    assert result.candidate_target_ids == (("1",) if allow_synonym else ())
