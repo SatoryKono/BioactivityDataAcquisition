@@ -372,6 +372,23 @@ def _stdio_error(
     }
 
 
+def _owner_tool_params(
+    method: str, params: dict[str, Any] | None
+) -> dict[str, Any] | None:
+    """Omit local discovery metadata while preserving operation parameters."""
+    if method != _TOOLS_LIST or not params or "_meta" not in params:
+        return params
+    metadata = params["_meta"]
+    if not isinstance(metadata, dict):
+        raise DejaOwnerRequestRejected("Invalid Deja catalogue metadata")
+    if "progressToken" in metadata and type(metadata["progressToken"]) not in (
+        str,
+        int,
+    ):
+        raise DejaOwnerRequestRejected("Invalid MCP progress token")
+    return {key: value for key, value in params.items() if key != "_meta"}
+
+
 def _stdio_reply(
     request: object, attachment: DejaOwnerAttachment
 ) -> dict[str, Any] | None:
@@ -402,7 +419,7 @@ def _stdio_reply(
         result = {}
     elif method in (_TOOLS_LIST, "tools/call"):
         try:
-            result = attachment.call(method, params)
+            result = attachment.call(method, _owner_tool_params(method, params))
         except DejaOwnerRequestRejected:
             return _stdio_error(request_id, -32602, "Deja request rejected")
         code = result.get("rpc_error")
