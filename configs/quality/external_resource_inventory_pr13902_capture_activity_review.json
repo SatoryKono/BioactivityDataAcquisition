@@ -1,10 +1,14 @@
 {
   "catalog_ref": "58c1ed6683576d02cbee2798755eaabc8e7b7b3a",
   "schema_version": 1,
-  "source_ref": "7976157260b94f8fb60e76df10ea17ad84ffeefa",
+  "source_ref": "c9e4e1f90bac92b0be3adfa53c23b20fb3a5c111",
   "source_reviews": {
+    "src/bioetl/domain/normalization/target_ec_decision.py": "Checks types of decoded source observations and preserves the existing in-memory EC decision checks.",
+    "src/bioetl/domain/normalization/target_ec_tokens.py": "Narrows decoded EC token and depth types before applying the same parsed-prefix check.",
+    "src/bioetl/domain/normalization/target_subclass_decision.py": "Types in-memory provider evidence as a mapping of names to values without modifying subclass DQ.",
     "src/bioetl/domain/schemas/chembl/_target_model_factories.py": "Adds postponed annotations to the contract aliases. Factory ownership, schema data and dependencies are unchanged.",
     "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": "Uses the shared in-memory activity-name objection for the existing stored classification and its evidence.",
+    "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": "Keeps an optional resolved subclass separate from the validated family subclass comprehension; no I/O.",
     "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py": "Verifies old persisted captures and uses the existing staging and digest logic to create a sibling version if pinned transitive dependencies are missing; existing bytes are preserved."
   }
 }
