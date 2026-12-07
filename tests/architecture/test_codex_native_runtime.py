@@ -524,3 +524,101 @@ def test_rule_inventory_rejects_resolved_source_before_reading(
     result = native_runtime_contract._rule_source(tmp_path, source, "native_candidate")
     assert result["presence"] == "ERROR"
     assert "sha256" not in result
+
+
+@pytest.fixture
+def local_deja_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def git(*args: str) -> None:
+        subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=Config test",
+                "-c",
+                "user.email=config@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                *args,
+            ],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+        )
+
+    config = tmp_path / ".codex/config.toml"
+    config.parent.mkdir()
+    portable = "agents.max_threads = 3\n"
+    config.write_text(portable, encoding="utf-8")
+    git("init", "-q")
+    git("add", ".codex/config.toml")
+    git("commit", "-qm", "Portable fixture")
+    powershell = tmp_path / "powershell.exe"
+    monkeypatch.setattr(
+        native_runtime_contract, "_windows_powershell", lambda: powershell
+    )
+    home = tmp_path / "user"
+    monkeypatch.setattr(Path, "home", classmethod(lambda _: home))
+    manifest = home / ".config/pc-agent/codex-routes.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text(
+        json.dumps(
+            {
+                "schema": 1,
+                "git_common": str(tmp_path / ".git"),
+                "entries": {
+                    "deja": {
+                        "command": "python.exe",
+                        "args": ["-I", "-S", "-B", "deja-owner.py", "client", "test"],
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    overlay = native_runtime_contract._registered_deja_overlay(tmp_path, powershell)
+    config.write_text(
+        portable + "\n" + native_runtime_contract._LOCAL_DEJA_HEADER + overlay + "\n",
+        encoding="utf-8",
+    )
+    return config, manifest, portable, git
+
+
+def test_static_config_distinguishes_exact_registered_unstaged_deja(
+    tmp_path: Path, local_deja_config
+) -> None:
+    config, manifest, portable, _ = local_deja_config
+    before = config.read_bytes()
+    baseline = native_runtime_contract.registered_deja_project_baseline(tmp_path)
+    assert baseline == portable
+    assert not native_runtime_contract.validate_project_config(
+        tmp_path, content=baseline
+    )
+    assert native_runtime_contract.validate_project_config(tmp_path)
+    assert config.read_bytes() == before
+
+    data = json.loads(manifest.read_bytes())
+    data["git_common"] = str(tmp_path / "unregistered" / ".git")
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+    assert native_runtime_contract.registered_deja_project_baseline(tmp_path) is None
+
+
+@pytest.mark.parametrize("stage_kind", ["staged", "committed", "modified"])
+def test_static_config_never_exempts_deja_changes_from_the_git_contract(
+    tmp_path: Path, local_deja_config, stage_kind: str
+) -> None:
+    config, _, _, git = local_deja_config
+    if stage_kind in {"staged", "committed"}:
+        git("add", ".codex/config.toml")
+        if stage_kind == "committed":
+            git("commit", "-qm", "Nonportable fixture")
+    else:
+        with config.open("a", encoding="utf-8") as stream:
+            stream.write('\napi_key = "fake-key"\n')
+    assert native_runtime_contract.registered_deja_project_baseline(tmp_path) is None
+    assert {
+        finding.code
+        for finding in native_runtime_contract.validate_project_config(tmp_path)
+    } >= {
+        "config.nonportable",
+        "config.portability",
+    }

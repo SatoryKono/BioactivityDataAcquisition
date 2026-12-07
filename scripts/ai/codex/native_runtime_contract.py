@@ -4,13 +4,16 @@
 from __future__ import annotations
 
 import ast
+import ctypes
 import dataclasses
 import hashlib
 import json
 import re
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -349,15 +352,113 @@ def validate_ai_launcher_safety(repo_root: Path = REPO_ROOT) -> list[Finding]:
     return findings
 
 
-def validate_project_config(repo_root: Path = REPO_ROOT) -> list[Finding]:
+_PROJECT_CONFIG_PATH = ".codex/config.toml"
+_LOCAL_DEJA_HEADER = "# Machine-local BioETL Deja registration for this checkout.\n"
+_LOCAL_DEJA_TOOLS = ["blame", "fix", "how", "recall", "recall_context"]
+
+
+def _windows_powershell() -> Path | None:
+    if sys.platform != "win32":
+        return None
+    buffer = ctypes.create_unicode_buffer(32768)
+    length = cast(Any, ctypes).windll.kernel32.GetSystemDirectoryW(buffer, len(buffer))
+    if not 0 < length < len(buffer):
+        return None
+    return Path(buffer.value) / "WindowsPowerShell/v1.0/powershell.exe"
+
+
+def _git_project_config(repo_root: Path, ref: str) -> str | None:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(repo_root), "show", f"{ref}:{_PROJECT_CONFIG_PATH}"],
+            capture_output=True,
+            check=True,
+            timeout=8,
+        )
+        return result.stdout.decode("utf-8").replace("\r\n", "\n")
+    except (OSError, UnicodeError, subprocess.SubprocessError):
+        return None
+
+
+def _registered_deja_overlay(repo_root: Path, powershell: Path) -> str:
+    args = [
+        "-NoLogo",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        str(repo_root / "scripts/ai/mcp/mcp_deja_wrapper.ps1"),
+        "-AttachRegistered",
+    ]
+    return "\n".join(
+        (
+            "[mcp_servers.deja]",
+            "enabled = true",
+            f"command = {json.dumps(str(powershell), ensure_ascii=False)}",
+            f"args = {json.dumps(args, ensure_ascii=False)}",
+            f"enabled_tools = {json.dumps(_LOCAL_DEJA_TOOLS)}",
+        )
+    )
+
+
+def _matches_registered_deja_overlay(
+    overlay: str, repo_root: Path, powershell: Path
+) -> bool:
+    # Windows path identity is case-insensitive. Require the rest of the
+    # overlay to match the approved launcher and tool permissions verbatim.
+    command = tomllib.loads(overlay)["mcp_servers"]["deja"]["command"]
+    return (
+        isinstance(command, str)
+        and Path(command) == powershell
+        and overlay == _registered_deja_overlay(repo_root, Path(command))
+    )
+
+
+def registered_deja_project_baseline(repo_root: Path) -> str | None:
+    """Return HEAD config only for the exact unstaged local Windows overlay."""
+    from scripts.ai.codex.local_mcp_routes import apply_local_routes
+
+    repo_root = repo_root.resolve()
+    path = repo_root / _PROJECT_CONFIG_PATH
+    try:
+        working = path.read_text(encoding="utf-8")
+        if "[mcp_servers.deja]" not in working or path.resolve(strict=True) != path:
+            return None
+        powershell = _windows_powershell()
+        if powershell is None:
+            return None
+        baseline = _git_project_config(repo_root, "HEAD")
+        if not baseline or _git_project_config(repo_root, "") != baseline:
+            return None
+        if not working.startswith(baseline):
+            return None
+        overlay = working[len(baseline) :].lstrip().removeprefix(_LOCAL_DEJA_HEADER)
+        if not _matches_registered_deja_overlay(overlay.strip(), repo_root, powershell):
+            return None
+        manifest = Path.home() / ".config/pc-agent/codex-routes.json"
+        route = apply_local_routes({"deja": {}}, repo_root, manifest=manifest)["deja"]
+    except (KeyError, OSError, TypeError, ValueError):
+        return None
+    args = route.get("args", [])
+    if len(args) != 6 or args[:3] != ["-I", "-S", "-B"] or args[4] != "client":
+        return None
+    if Path(args[3]).name != "deja-owner.py":
+        return None
+    return baseline
+
+
+def validate_project_config(
+    repo_root: Path = REPO_ROOT, *, content: str | None = None
+) -> list[Finding]:
     path = repo_root / ".codex/config.toml"
     if not path.is_file():
         return [
             Finding("config.missing", "tracked project config is missing", str(path))
         ]
     try:
-        parsed = tomllib.loads(path.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError) as exc:
+        if content is None:
+            content = path.read_text(encoding="utf-8")
+        parsed = tomllib.loads(content)
+    except (OSError, ValueError) as exc:
         return [Finding("config.invalid", str(exc), str(path))]
 
     findings: list[Finding] = []
@@ -384,7 +485,7 @@ def validate_project_config(repo_root: Path = REPO_ROOT) -> list[Finding]:
                 str(path),
             )
         )
-    if "max_concurrent_threads_per_session" in agents:
+    if isinstance(agents, dict) and "max_concurrent_threads_per_session" in agents:
         findings.append(
             Finding(
                 "config.agents",
@@ -394,7 +495,6 @@ def validate_project_config(repo_root: Path = REPO_ROOT) -> list[Finding]:
                 str(path),
             )
         )
-    content = path.read_text(encoding="utf-8")
     forbidden_patterns = {
         "secret-bearing key": r"(?i)(?:api[_-]?key|access[_-]?token|password)\s*=",
         "home-relative path": r"(?:^|[\s='\"])(?:~[/\\]|\$HOME[/\\])",
@@ -856,11 +956,13 @@ def validate_devin_permission_contract(repo_root: Path) -> list[Finding]:
     return findings
 
 
-def validate_native_runtime(repo_root: Path = REPO_ROOT) -> list[Finding]:
+def validate_native_runtime(
+    repo_root: Path = REPO_ROOT, *, project_config_content: str | None = None
+) -> list[Finding]:
     """Validate every repository-native Codex discovery surface."""
 
     return [
-        *validate_project_config(repo_root),
+        *validate_project_config(repo_root, content=project_config_content),
         *validate_agents(repo_root),
         *validate_canonical_skills(repo_root),
         *validate_skill_routes(repo_root),
