@@ -122,7 +122,9 @@ def test_predecessor_or_unbound_selection_keeps_strict_comparison() -> None:
         {"manifest_id": "previous"},
     ],
 )
-def test_successor_contradiction_in_edge_endpoint_is_rejected(change: dict[str, object]) -> None:
+def test_successor_contradiction_in_edge_endpoint_is_rejected(
+    change: dict[str, object],
+) -> None:
     first, first_event = _write("previous")
     last, last_event = _write("head")
     node = last.nodes[0]
