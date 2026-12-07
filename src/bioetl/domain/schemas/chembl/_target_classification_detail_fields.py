@@ -6,11 +6,12 @@ from collections.abc import Callable
 from typing import cast
 
 import pandera.pandas as pa
-from pandera.typing import Series
 
 from bioetl.domain.normalization.target_classification_values import (
     detail_is_canonical,
 )
+
+Series = pa.typing.Series
 
 DETAIL_FIELD_SPECS: tuple[tuple[str, str], ...] = (
     ("iuphar_type_raw", "Raw IUPHAR source type. Null means not computed."),
