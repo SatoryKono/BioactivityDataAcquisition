@@ -55233,7 +55233,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "46e526e8e23c96a815a02323689c1ac163cc513f0ace7c5756cb3b102e9edd97",
+  "source_tree_sha256": "e703f3df22cd48043095e4b386ba214cdf12e31cdb79ebacfc3694a3808547b1",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
