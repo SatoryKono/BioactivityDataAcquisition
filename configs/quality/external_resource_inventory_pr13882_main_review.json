@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "catalog_ref": "f03d3f682d586c676efd275363bfe10f3d6480c3",
-  "source_ref": "3208b368c62faab6d3e5feafd9ee027052cf3d26",
+  "catalog_ref": "ad3136965cc2f3b81e4181e38e739f5483c349b6",
+  "source_ref": "fef6e307e1cca00638a1091d530a41c015426205",
   "source_reviews": {
-    "src/bioetl/application/composite/helpers/target_classification_bundle.py": "Captures provider-specific values, selected accessions and existing row hashes in an in-memory decision bundle.",
+    "src/bioetl/application/composite/helpers/target_classification_bundle.py": "Adds validated provider EC sources to the per-row feature bundle using supplied records.",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Passes the configured EC capture flag while projecting per-row decisions.",
     "src/bioetl/application/composite/helpers/target_classification_features.py": "Carries bound EC features in the in-memory classification input.",
     "src/bioetl/application/composite/helpers/target_classification_stage.py": "Routes the prepared EC policy through the existing post-join stage.",
@@ -12,6 +12,8 @@
     "src/bioetl/domain/composite/config_composite_encoder.py": "Serializes the optional policy name as an in-memory configuration entry.",
     "src/bioetl/domain/composite/config_composite_protocols.py": "Declares the optional policy as a property on the existing configuration protocol.",
     "src/bioetl/domain/composite/config_models.py": "Adds a validated optional policy field to the immutable configuration object.",
-    "src/bioetl/infrastructure/schemas/composite_config.py": "Validates and forwards the policy name in the existing Composite configuration loader."
+    "src/bioetl/infrastructure/schemas/composite_config.py": "Validates and forwards the policy name in the existing Composite configuration loader.",
+    "src/bioetl/domain/composite/config_composite_validation.py": "Validates the optional scoped EC policy on the prepared configuration in memory.",
+    "src/bioetl/application/composite/helpers/target_ec_sources.py": "Produces bound provider EC sources and row provenance from the supplied records in memory."
   }
 }
