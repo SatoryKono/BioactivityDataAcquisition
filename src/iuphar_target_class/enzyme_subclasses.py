@@ -25,13 +25,23 @@ UMPS_FORM_REVIEW = {
     "accession": "P11172",
     "taxon": "9606",
     "length": 480,
-    "sequence_sha256": "c303d7e7724c7beedc8089712b3939a89de9ef2ec912b0e488240d9c7393bb88",
-    "chembl_component_sha256": "acb38202e380178c0f1f3213b3c6cf9e730a02648128b509105a2da82551ceda",
-    "chembl_target_sha256": "bb81b902f572679456bd3b3ec5df8e17e594ccb31095d557b5e0c00a37fa4741",
+    "sequence_sha256": (
+        "c303d7e7724c7beedc8089712b3939a89de9ef2ec912b0e488240d9c7393bb88"  # pragma: allowlist secret
+    ),
+    "chembl_component_sha256": (
+        "acb38202e380178c0f1f3213b3c6cf9e730a02648128b509105a2da82551ceda"  # pragma: allowlist secret
+    ),
+    "chembl_target_sha256": (
+        "bb81b902f572679456bd3b3ec5df8e17e594ccb31095d557b5e0c00a37fa4741"  # pragma: allowlist secret
+    ),
     "chembl_classification_id": 1,
-    "chembl_classification_sha256": "dba76e79e8d29d31b814c22445b0257c571a5fbfad1d6bf53750888f0355daca",
+    "chembl_classification_sha256": (
+        "dba76e79e8d29d31b814c22445b0257c571a5fbfad1d6bf53750888f0355daca"  # pragma: allowlist secret
+    ),
     "uniprot_entry_version": 249,
-    "uniprot_record_sha256": "dad869a3d77bd217fac356293b2f1d0c49245f70a9af939f1b66a55208148f75",
+    "uniprot_record_sha256": (
+        "dad869a3d77bd217fac356293b2f1d0c49245f70a9af939f1b66a55208148f75"  # pragma: allowlist secret
+    ),
     "form_publication": "PMID:8631878",
 }
 
