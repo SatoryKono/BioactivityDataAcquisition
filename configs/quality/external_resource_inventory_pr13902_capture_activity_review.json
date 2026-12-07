@@ -1,5 +1,5 @@
 {
-  "catalog_ref": "8dd485f2e06c08a17b23100ebc3faefd4e05fca2",
+  "catalog_ref": "2e55cfaeb163ee2bf823e9d1b71453a727d7ee9d",
   "new_resources": [
     {
       "call_path": [
@@ -117,10 +117,10 @@
     }
   ],
   "schema_version": 1,
-  "source_ref": "1c7d16ab44fbfba84c092f9dbf68a64f9a54d10d",
+  "source_ref": "4d6d73ace1955bb8338351e95efccbc23c9a744d",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_features.py": "Projects business fields from sealed classification payloads without I/O.",
-    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Routes lookup evidence by explicit contract version in the existing stage; no new acquisition.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Routes lookup evidence by explicit contract version in the existing stage; no new acquisition. Equivalent early-return expressions keep the composite source size within its unchanged bound.",
     "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Extracts component-scoped enzyme observations and projects classified fields when available; no new resource acquisition.",
     "src/bioetl/composition/bootstrap/assembly/storage.py": "Passes the selected joined-evidence flag through the existing IUPHAR adapter constructor; storage ownership unchanged.",
     "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Accounts for explicit composite contract versions in existing run identity inputs.",
