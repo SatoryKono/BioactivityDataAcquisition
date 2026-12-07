@@ -21,7 +21,7 @@
       "run_ledger": true,
       "run_manifest": true
     },
-    "effective_config_hash": "sha256:4c7e88a1e60f2b96dd82aa85c88a5e4e6053928ca3d801d7a82344da7ffc50a1",
+    "effective_config_hash": "sha256:6e92be20111a3b855007b7a79201790de745d353389c03d1b9a0e3756f8ed1a5",
     "projection_profiles": [
       "batch",
       "http"
@@ -377,8 +377,8 @@
   "passport_schema_version": "1.0.0",
   "provenance": {
     "projector_version": "1.1.0",
-    "semantic_content_hash": "sha256:5ac8fada6bc9256d952ab980a877994c378e78c140dbed2e671d9306ea57aa23",
-    "source_revision": "sha256:3dc64ae3398497d91cce3138b328b50dbe5e6d420f39fff70ac71faf65472d82"
+    "semantic_content_hash": "sha256:1c00c243aa1d4025eb0d89b72ba74a1489e930a09fee1c53aa94d94ec1b092c6",
+    "source_revision": "sha256:a2100f50a52144b8cbffc16dd40454c4e3eaa5e7e5a45ca0fcf6bd3f13d60c57"
   },
   "silver": {
     "column_projection": {

@@ -316,12 +316,15 @@ def test_pinned_loader_reports_the_bytes_it_compiles(tmp_path):
     assert loader.sha256 == sha256(original).hexdigest()
 
 
-def test_published_report_binds_two_full_revisions_and_receipt():
+@pytest.mark.parametrize("directory", ["rehearsal", "trpa1/rehearsal"])
+def test_published_report_binds_two_full_revisions_and_receipt(directory):
     from pathlib import Path
 
     path = (
         Path(__file__).resolve().parents[4]
-        / "data/iuphar_target_class/gold-qualification/rehearsal/result.json"
+        / "data/iuphar_target_class/gold-qualification"
+        / directory
+        / "result.json"
     )
     report = json.loads(path.read_bytes())
     assert report["status"] == "REHEARSAL_PASS"
@@ -335,6 +338,34 @@ def test_published_report_binds_two_full_revisions_and_receipt():
     bad_receipt = dict(report["run_1"], accepted_receipt_sha256="a" * 64)
     with pytest.raises(ValueError, match="released profile"):
         gr.verify_portable(dict(report, run_1=bad_receipt, run_2=bad_receipt))
+
+
+def test_trpa1_comparison_binds_both_physical_releases():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[4]
+    directory = root / "data/iuphar_target_class/gold-qualification/trpa1/rehearsal"
+    comparison = json.loads((directory / "v3-comparison.json").read_bytes())
+    paths = [directory / name for name in ("v3-baseline.json", "result.json")]
+    reports = [json.loads(path.read_bytes()) for path in paths]
+    for report in reports:
+        gr.verify_portable(report)
+    assert comparison["report_sha256"] == [gr.digest(path) for path in paths]
+    assert comparison["profiles"] == [report["profile_sha256"] for report in reports]
+    assert [comparison["null_before"], comparison["null_after"]] == [
+        report["null_after"] for report in reports
+    ]
+    assert comparison["identical_closed_rows"] == 37
+    assert comparison["current_rows"] == 9142
+    assert comparison["paired_physical_runs"] == 2
+    assert comparison["changed_targets"] == {
+        "CHEMBL6066835": {
+            "decision_status": ["unresolved", "resolved"],
+            "effective_class": [None, "Ion Channel"],
+            "effective_source": ["none", "local_rule"],
+            "local_class": [None, "Ion Channel"],
+        }
+    }
 
 
 def test_paths_for_local_and_archived_results(tmp_path, monkeypatch):
