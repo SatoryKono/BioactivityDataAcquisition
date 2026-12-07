@@ -233,15 +233,16 @@ def _refresh_query_artifacts(
     return output_root, report
 
 
-def _require_current_relation_index(
-    index: dict[str, Any], index_path: Path, repo_root: Path
-) -> None:
+def _relation_index_is_current(index: dict[str, Any], repo_root: Path) -> bool:
     head = capture_rag_git_identity(repo_root, include_untracked=False)["git_head_sha"]
-    if not head or index.get("git_head_sha") != head:
-        raise FileNotFoundError(
-            f"Stale or unversioned graph relation index at {index_path}. "
-            "Run with `--auto-refresh` to build an index from the current commit."
-        )
+    return bool(head) and index.get("git_head_sha") == head
+
+
+def _stale_relation_index_error(index_path: Path) -> FileNotFoundError:
+    return FileNotFoundError(
+        f"Stale or unversioned graph relation index at {index_path}. "
+        "Run with `--auto-refresh` to build an index from the current commit."
+    )
 
 
 def _resolve_relation_index(
@@ -264,14 +265,10 @@ def _resolve_relation_index(
     )
     if index_path.is_file():
         index = load_index(index_path)
-        try:
-            if managed:
-                _require_current_relation_index(index, index_path, repo_root)
-        except FileNotFoundError:
-            if not auto_refresh:
-                raise
-        else:
+        if not managed or _relation_index_is_current(index, repo_root):
             return index_path, index, None, None
+        if not auto_refresh:
+            raise _stale_relation_index_error(index_path)
     elif not auto_refresh:
         raise _missing_manifest_error(index_path, f"{kind} relation index")
 
@@ -285,12 +282,12 @@ def _resolve_relation_index(
     _, _, report = write_expanded_graph_relation_artifacts(
         snapshot_path.resolve(),
         output_root,
-        repo_root=repo_root if managed or kind == "entity" else None,
+        repo_root=repo_root,
     )
     refreshed_path = output_root / "graph" / "indexes" / default_path.name
     index = load_index(refreshed_path)
-    if managed:
-        _require_current_relation_index(index, refreshed_path, repo_root)
+    if managed and not _relation_index_is_current(index, repo_root):
+        raise _stale_relation_index_error(refreshed_path)
     return refreshed_path, index, output_root, report
 
 
