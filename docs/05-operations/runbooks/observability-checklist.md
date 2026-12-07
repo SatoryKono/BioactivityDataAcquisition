@@ -9,7 +9,7 @@ Reviewers:
 - BioETL Team
   Priority: P2
   Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, MemoryLock.
-  Last verified: '2026-12-01'
+  Last verified: '2026-12-07'
 
 ______________________________________________________________________
 
@@ -144,10 +144,12 @@ report-root identity and runs the Run Explorer query through the existing
 Grafana and Ops HTTP services. A failed preflight stops the attempt before
 ETL. Resolve the preflight error before trying again.
 
-After successful ETL the launcher publishes the reports, status revisions
+After ETL the launcher publishes committed success or failure reports, status revisions
 and evidence locators into `run-reports` under the dashboard reports mount.
 Keep the attempt's data available to Ops HTTP. Publication preserves the
-source reports and the attempt's archive.
+source reports and the attempt's archive. A failed ETL run returns its original
+exit code even when publication succeeds. If a required report is missing, the
+publication receipt records the failure.
 
 To keep an approved attempt local, explicitly select `--mode isolated` and
 enter `y` or `yes` at the interactive terminal prompt. An unconfirmed
@@ -164,16 +166,20 @@ lookup to verify older runs that have left the recent list. A successful ETL
 run can still have `REPORT MISSING`. Check the exact report identity in Ops HTTP
 and the exact `run_id` with `AVAILABLE` in the Run Explorer panel 3010.
 
-If ETL succeeded and publication failed, resolve the error and retry from the
+To retry publication after a completed ETL attempt, use the
 original output directory. The original `publication.json` must record
-`mode=publish` and `execution_status=success`. Use the same dashboard source,
+`mode=publish` and an execution status of `success` or `failed`. The publish
+command returns the outcome of publication. Use the same dashboard source,
 data alias and report root:
 
 ```powershell
 .\.venv-win\Scripts\python.exe -m scripts.ops run-report-campaign publish --output reports/local/assay-01
 ```
 
-The retry uses the saved reports. Preserve isolated or older campaign outputs
+The retry uses the saved reports. From a linked Git checkout, pass the absolute
+attempt path under its primary checkout and supply the same dashboard credentials
+in the process environment. The retry verifies the saved report root, data alias
+and runtime source identity before publishing. Preserve isolated or older campaign outputs
 outside the retry route for separate verification. When originals are missing,
 retain the observed report and execution status for each run.
 Identical reports can be published again safely.

@@ -57,7 +57,10 @@ def _publish(
     receipt.pop("publication_error", None)
     receipt["visibility_errors"] = {}
     reports = collect_reports(
-        output / "run-reports", kind=receipt["kind"], owner=receipt["owner"]
+        output / "run-reports",
+        kind=receipt["kind"],
+        owner=receipt["owner"],
+        execution_status=receipt["execution_status"],
     )
     expected = [run.label for run in sorted(reports)]
     if receipt.get("expected_reports", expected) != expected:
@@ -226,11 +229,34 @@ def _parse_command(argv: list[str] | None) -> tuple[argparse.Namespace, list[str
     return args, cli_args
 
 
-def _dashboard_roots() -> tuple[Path, Path]:
-    mount = Path(
-        os.environ.get("BIOETL_DASHBOARD_REPORT_ROOT") or REPO_ROOT / "reports"
+def _retry_workspace(output: Path) -> Path:
+    """Allow a linked checkout to publish an attempt from its own primary checkout."""
+    if output.is_relative_to(REPO_ROOT) or not (REPO_ROOT / ".git").is_file():
+        return REPO_ROOT
+    result = subprocess.run(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        cwd=REPO_ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        env={
+            name: value
+            for name, value in os.environ.items()
+            if not name.startswith("GIT_")
+        },
     )
-    alias = Path(os.environ.get("BIOETL_DASHBOARD_DATA_ROOT") or REPO_ROOT / "data")
+    metadata = Path(result.stdout.strip()).resolve()
+    if metadata.name != ".git" or not metadata.is_dir():
+        raise ValueError("Cannot locate the primary campaign workspace")
+    return metadata.parent
+
+
+def _dashboard_roots(workspace: Path) -> tuple[Path, Path]:
+    mount = Path(
+        os.environ.get("BIOETL_DASHBOARD_REPORT_ROOT") or workspace / "reports"
+    )
+    alias = Path(os.environ.get("BIOETL_DASHBOARD_DATA_ROOT") or workspace / "data")
     return (mount / "run-reports").resolve(), alias.resolve()
 
 
@@ -253,8 +279,11 @@ def _new_attempt(args: argparse.Namespace, output: Path, alias: Path) -> dict:
 
 def _retry_attempt(output: Path) -> dict:
     receipt = read_json(output / RECEIPT)
-    if (receipt.get("mode"), receipt.get("execution_status")) != ("publish", "success"):
-        raise ValueError("Retry requires a successful attempt started in publish mode")
+    if receipt.get("mode") != "publish" or receipt.get("execution_status") not in (
+        "success",
+        "failed",
+    ):
+        raise ValueError("Retry requires a completed attempt started in publish mode")
     return receipt
 
 
@@ -265,6 +294,7 @@ def _publish_or_retry(
     target: Path,
     alias: Path,
     receipt: dict,
+    workspace: Path,
 ) -> int:
     try:
         from filelock import FileLock
@@ -273,8 +303,8 @@ def _publish_or_retry(
             "Campaign publication requires the filelock package from the dev or tests extra"
         ) from exc
 
-    target = _inside(target, REPO_ROOT)
-    alias = _inside(alias, REPO_ROOT)
+    target = _inside(target, workspace)
+    alias = _inside(alias, workspace)
     relative = _inside(Path(receipt["data_root"]), alias).relative_to(alias).as_posix()
     access = DashboardAccess(args.ops_url, args.grafana_url, args.timeout)
     source_id, _ = access.preflight(target)
@@ -283,17 +313,23 @@ def _publish_or_retry(
         "dashboard_data_root": str(alias),
         "dashboard_report_root": str(target),
     }
+    execution_exit = 0
     if args.action == "run":
         receipt.update(binding)
-        exit_code = _run(args, cli_args, output, receipt)
-        if exit_code:
-            return exit_code
+        execution_exit = _run(args, cli_args, output, receipt)
     elif any(receipt.get(key) != value for key, value in binding.items()):
         raise ValueError(
             "Publication target or runtime source changed since the attempt"
         )
-    with FileLock(output / "publication.lock", timeout=0):
-        return _finish_publication(output, target, relative, access, source_id)
+    try:
+        with FileLock(output / "publication.lock", timeout=0):
+            publication_exit = _finish_publication(
+                output, target, relative, access, source_id
+            )
+    except TimeoutError:
+        print(f"Publication already in progress for {output}", file=sys.stderr)
+        publication_exit = 1
+    return execution_exit or publication_exit
 
 
 def _confirm_isolated() -> int:
@@ -326,9 +362,14 @@ def _run_command(argv: list[str] | None) -> int:
         confirmation = _confirm_isolated()
         if confirmation:
             return confirmation
-    output = _inside(args.output, REPO_ROOT)
+    workspace = (
+        _retry_workspace(args.output.resolve())
+        if args.action == "publish"
+        else REPO_ROOT
+    )
+    output = _inside(args.output, workspace)
     _load_repo_environment()
-    target, alias = _dashboard_roots()
+    target, alias = _dashboard_roots(workspace)
     if output.is_relative_to(target) or target.is_relative_to(output):
         raise ValueError("Attempt output and dashboard report roots must be disjoint")
     if args.action == "run":
@@ -337,14 +378,14 @@ def _run_command(argv: list[str] | None) -> int:
             return _run(args, cli_args, output, receipt)
     else:
         receipt = _retry_attempt(output)
-    return _publish_or_retry(args, cli_args, output, target, alias, receipt)
+    return _publish_or_retry(args, cli_args, output, target, alias, receipt, workspace)
 
 
 def main(argv: list[str] | None = None) -> int:
     """Entry point for the canonical scripts.ops router."""
     try:
         return _run_command(argv)
-    except (OSError, ValueError, KeyError) as error:
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print(f"Campaign setup failed: {error}", file=sys.stderr)
         return 1
 
