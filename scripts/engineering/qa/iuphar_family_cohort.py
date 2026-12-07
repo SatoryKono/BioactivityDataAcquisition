@@ -34,53 +34,49 @@ def _campaign_locations():
     return source, repo / "configs/reference/iuphar/2026.3.1", destination
 
 
-def main() -> int:
-    """Recreate the registered IUPHAR family cohort."""
-    root, ref, out = _campaign_locations()
+def _canonical_json(x):
+    return json.dumps(
+        x, ensure_ascii=False, separators=(",", ":"), sort_keys=True, default=str
+    ).encode()
 
-    def b(x):
-        return json.dumps(
-            x, ensure_ascii=False, separators=(",", ":"), sort_keys=True, default=str
-        ).encode()
 
-    def dig(v):
-        return sha256(v).hexdigest()
+def _digest(v):
+    return sha256(v).hexdigest()
 
-    def save(name, x):
-        p = out / name
-        if p.resolve() != p:
-            raise ValueError(f"Refusing a linked evidence file: {p}")
-        p.parent.mkdir(exist_ok=True, parents=True)
-        data = b(x) + b"\n"
-        if p.exists():
-            assert p.read_bytes() == data, name
-        else:
-            p.write_bytes(data)
-        return dig(data)
 
-    def values(raw):
-        if not raw:
-            return []
-        if isinstance(raw, str):
-            try:
-                raw = json.loads(raw)
-            except ValueError:
-                return [raw]
-        return raw if isinstance(raw, list) else [raw]
+def _save(out, name, x):
+    p = out / name
+    if p.resolve() != p:
+        raise ValueError(f"Refusing a linked evidence file: {p}")
+    p.parent.mkdir(exist_ok=True, parents=True)
+    data = _canonical_json(x) + b"\n"
+    if p.exists():
+        assert p.read_bytes() == data, name
+    else:
+        p.write_bytes(data)
+    return _digest(data)
 
-    def iso(v):
-        return (
-            str(int(v))
-            if isinstance(v, (float, int)) and not isinstance(v, bool)
-            else str(v)
-        )
 
-    gold = DeltaTable(root / "gold/chembl/target", version=11)
-    silver = DeltaTable(root / "silver/chembl/target", version=22)
-    rows = gold.to_pyarrow_table().to_pylist()
-    current = [r for r in rows if r["_is_current"] is True]
-    assert len({r["target_id"] for r in current}) == len(current) == 9142
-    silver_rows = silver.to_pyarrow_table().to_pylist()
+def _list_value(raw):
+    if not raw:
+        return []
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            return [raw]
+    return raw if isinstance(raw, list) else [raw]
+
+
+def _taxonomy_key(v):
+    return (
+        str(int(v))
+        if isinstance(v, (float, int)) and not isinstance(v, bool)
+        else str(v)
+    )
+
+
+def _reference_indexes(ref):
     refs = json.loads((ref / "targets.json").read_bytes())
     by_acc = defaultdict(list)
     by_gene = defaultdict(list)
@@ -89,6 +85,10 @@ def main() -> int:
             by_acc[a].append(x)
         if x.get("geneSymbol"):
             by_gene[x["geneSymbol"].casefold()].append(x)
+    return by_acc, by_gene
+
+
+def _development_exclusions(ref, silver_rows):
     all_dev = set()
     for d in (
         Path("tests/unit/iuphar_target_class"),
@@ -116,56 +116,132 @@ def main() -> int:
         a
         for r in silver_rows
         if r["target_id"] in dev
-        for a in values(r["component_accessions"])
+        for a in _list_value(r["component_accessions"])
     }
-    selected = {}
+    return dev, dev_acc
+
+
+def _source_terms(r, by_acc, by_gene):
+    comp = _list_value(r.get("target_components"))
+    acc = _list_value(r.get("component_accessions"))
+    genes = set()
+    for c in comp:
+        if not isinstance(c, dict):
+            continue
+        for z in c.get("target_component_synonyms") or ():
+            if z.get("syn_type") == "GENE_SYMBOL" and z.get("component_synonym"):
+                genes.add(z["component_synonym"].casefold())
+    exact = {
+        (x["targetId"], x["taxonId"], x["name"]): x for a in acc for x in by_acc[a]
+    }
+    nearby = {
+        (x["targetId"], x["taxonId"], x["name"]): x for g in genes for x in by_gene[g]
+    }
+    return acc, genes, exact, nearby
+
+
+def _stratum(r, by_acc, by_gene):
+    _, _, exact, _ = _source_terms(r, by_acc, by_gene)
+    if r["target_type"] != "SINGLE PROTEIN":
+        return "supplement_non_single"
+    tax = _taxonomy_key(r["taxonomy_id"])
+    specific = [x for x in exact.values() if _taxonomy_key(x["taxonId"]) == tax]
+    if r["iuphar_match_status"] == "ambiguous":
+        return "prior_ambiguous"
+    if len({f for x in specific for f in x["familyIds"]}) > 1:
+        return "multiple_reference_families"
+    if tax not in {"9606", "10090", "10116"}:
+        return "rare_taxon"
+    if re.search(r"exchanger|subfamily|superfamily", r["pref_name"] or "", re.I):
+        return "broad_name"
+    if specific:
+        return "direct_accession"
+    if r["iuphar_target_id"]:
+        return "other_prior_provider_identity"
+    if r["effective_class"]:
+        return "no_provider_id_with_class"
+    return "no_provider_id_no_class"
+
+
+def _eligible_pools(current, silver_rows, dev, dev_acc, by_acc, by_gene):
     pools = defaultdict(list)
     population = Counter()
     eligibility = Counter()
-    duplicate_count = Counter()
+    all_rows = [("gold", r) for r in current] + [
+        ("silver", r)
+        for r in silver_rows
+        if r["target_type"]
+        in {"PROTEIN COMPLEX", "PROTEIN COMPLEX GROUP", "PROTEIN-PROTEIN INTERACTION"}
+    ]
+    for layer, r in all_rows:
+        g = _stratum(r, by_acc, by_gene)
+        population[g] += 1
+        acc = _list_value(r.get("component_accessions"))
+        if r["target_id"] in dev or dev_acc.intersection(acc):
+            continue
+        eligibility[g] += 1
+        order = _digest(("bioetl-family-13858-20261207-v1\0" + r["target_id"]).encode())
+        pools[g].append((order, layer, r))
+    return pools, population, eligibility
 
-    def source_terms(r):
-        comp = values(r.get("target_components"))
-        acc = values(r.get("component_accessions"))
-        genes = set()
-        for c in comp:
-            if not isinstance(c, dict):
-                continue
-            for z in c.get("target_component_synonyms") or ():
-                if z.get("syn_type") == "GENE_SYMBOL" and z.get("component_synonym"):
-                    genes.add(z["component_synonym"].casefold())
-        exact = {
-            (x["targetId"], x["taxonId"], x["name"]): x for a in acc for x in by_acc[a]
+
+def _review_packet(r, token, acc, genes, exact, nearby):
+    candidates = {**nearby, **exact}
+    provider = [
+        {
+            k: x.get(k)
+            for k in (
+                "targetId",
+                "taxonId",
+                "uniprotIds",
+                "geneId",
+                "geneSymbol",
+                "name",
+                "familyIds",
+                "familyRows",
+                "source_sha256",
+            )
         }
-        nearby = {
-            (x["targetId"], x["taxonId"], x["name"]): x
-            for g in genes
-            for x in by_gene[g]
+        for x in candidates.values()
+    ]
+    raw_parts = [
+        {
+            k: c.get(k)
+            for k in (
+                "component_id",
+                "accession",
+                "component_type",
+                "relationship",
+                "component_description",
+            )
         }
-        return acc, genes, exact, nearby
+        for c in _list_value(r.get("target_components"))
+        if isinstance(c, dict)
+    ]
+    return {
+        "case": token,
+        "subject": {
+            "target_id": r["target_id"],
+            "type": r["target_type"],
+            "taxon": _taxonomy_key(r["taxonomy_id"]),
+            "name": r["pref_name"],
+            "components": raw_parts,
+            "accessions": acc,
+            "record_content_hash": r["content_hash"],
+        },
+        "reference_rows": sorted(
+            provider,
+            key=lambda v: (
+                str(v["targetId"]),
+                str(v["taxonId"]),
+                str(v["name"]),
+            ),
+        ),
+        "gene_strings": sorted(genes),
+    }
 
-    def group(r):
-        _, _, exact, _ = source_terms(r)
-        if r["target_type"] != "SINGLE PROTEIN":
-            return "supplement_non_single"
-        tax = iso(r["taxonomy_id"])
-        specific = [x for x in exact.values() if iso(x["taxonId"]) == tax]
-        if r["iuphar_match_status"] == "ambiguous":
-            return "prior_ambiguous"
-        if len({f for x in specific for f in x["familyIds"]}) > 1:
-            return "multiple_reference_families"
-        if tax not in {"9606", "10090", "10116"}:
-            return "rare_taxon"
-        if re.search(r"exchanger|subfamily|superfamily", r["pref_name"] or "", re.I):
-            return "broad_name"
-        if specific:
-            return "direct_accession"
-        if r["iuphar_target_id"]:
-            return "other_prior_provider_identity"
-        if r["effective_class"]:
-            return "no_provider_id_with_class"
-        return "no_provider_id_no_class"
 
+def _select_cohort(pools, by_acc, by_gene):
     caps = {
         "direct_accession": 36,
         "no_provider_id_with_class": 6,
@@ -177,21 +253,6 @@ def main() -> int:
         "other_prior_provider_identity": 4,
         "supplement_non_single": 6,
     }
-    all_rows = [("gold", r) for r in current] + [
-        ("silver", r)
-        for r in silver_rows
-        if r["target_type"]
-        in {"PROTEIN COMPLEX", "PROTEIN COMPLEX GROUP", "PROTEIN-PROTEIN INTERACTION"}
-    ]
-    for layer, r in all_rows:
-        g = group(r)
-        population[g] += 1
-        acc = values(r.get("component_accessions"))
-        if r["target_id"] in dev or dev_acc.intersection(acc):
-            continue
-        eligibility[g] += 1
-        order = dig(("bioetl-family-13858-20261207-v1\0" + r["target_id"]).encode())
-        pools[g].append((order, layer, r))
     hold_acc = set()
     packet = []
     registry = []
@@ -199,11 +260,11 @@ def main() -> int:
         for _, layer, r in sorted(pools[group_id], key=lambda v: v[0]):
             if sum(e["stratum"] == group_id for e in registry) >= limit:
                 break
-            acc, genes, exact, nearby = source_terms(r)
+            acc, genes, exact, nearby = _source_terms(r, by_acc, by_gene)
             if hold_acc.intersection(acc):
                 continue
             hold_acc.update(acc)
-            token = dig(("review-13858:" + r["target_id"]).encode())[:18]
+            token = _digest(("review-13858:" + r["target_id"]).encode())[:18]
             registry.append(
                 {
                     "case": token,
@@ -213,65 +274,31 @@ def main() -> int:
                     "accessions": acc,
                 }
             )
-            candidates = {**nearby, **exact}
-            provider = [
-                {
-                    k: x.get(k)
-                    for k in (
-                        "targetId",
-                        "taxonId",
-                        "uniprotIds",
-                        "geneId",
-                        "geneSymbol",
-                        "name",
-                        "familyIds",
-                        "familyRows",
-                        "source_sha256",
-                    )
-                }
-                for x in candidates.values()
-            ]
-            raw_parts = [
-                {
-                    k: c.get(k)
-                    for k in (
-                        "component_id",
-                        "accession",
-                        "component_type",
-                        "relationship",
-                        "component_description",
-                    )
-                }
-                for c in values(r.get("target_components"))
-                if isinstance(c, dict)
-            ]
-            packet.append(
-                {
-                    "case": token,
-                    "subject": {
-                        "target_id": r["target_id"],
-                        "type": r["target_type"],
-                        "taxon": iso(r["taxonomy_id"]),
-                        "name": r["pref_name"],
-                        "components": raw_parts,
-                        "accessions": acc,
-                        "record_content_hash": r["content_hash"],
-                    },
-                    "reference_rows": sorted(
-                        provider,
-                        key=lambda v: (
-                            str(v["targetId"]),
-                            str(v["taxonId"]),
-                            str(v["name"]),
-                        ),
-                    ),
-                    "gene_strings": sorted(genes),
-                }
-            )
+            packet.append(_review_packet(r, token, acc, genes, exact, nearby))
+    return packet, registry, hold_acc
+
+
+def main() -> int:
+    """Recreate the registered IUPHAR family cohort."""
+    root, ref, out = _campaign_locations()
+    gold = DeltaTable(root / "gold/chembl/target", version=11)
+    silver = DeltaTable(root / "silver/chembl/target", version=22)
+    rows = gold.to_pyarrow_table().to_pylist()
+    current = [r for r in rows if r["_is_current"] is True]
+    assert len({r["target_id"] for r in current}) == len(current) == 9142
+    silver_rows = silver.to_pyarrow_table().to_pylist()
+    by_acc, by_gene = _reference_indexes(ref)
+    dev, dev_acc = _development_exclusions(ref, silver_rows)
+    pools, population, eligibility = _eligible_pools(
+        current, silver_rows, dev, dev_acc, by_acc, by_gene
+    )
+    packet, registry, hold_acc = _select_cohort(pools, by_acc, by_gene)
     assert not hold_acc.intersection(dev_acc)
-    pack_hash = save("source-packet.json", sorted(packet, key=lambda x: x["case"]))
-    reg_hash = save("cohort-registry.json", registry)
-    current_sha = dig(b(sorted(r["target_id"] for r in current)))
+    pack_hash = _save(
+        out, "source-packet.json", sorted(packet, key=lambda x: x["case"])
+    )
+    reg_hash = _save(out, "cohort-registry.json", registry)
+    current_sha = _digest(_canonical_json(sorted(r["target_id"] for r in current)))
     manifest = next(
         (root / "control/run_manifest").glob(
             "51bc6620-131d-5af6-b822-42e9fb41a64f.json"
@@ -291,7 +318,7 @@ def main() -> int:
         "version": "1.0.0",
         "code_sha": "a0797bd05a3d6ada0ffee9d945ce22f16e999f3d",
         "run_id": "7088f360-9210-52ea-846f-176b89deacdd",
-        "manifest_sha256": dig(manifest.read_bytes()),
+        "manifest_sha256": _digest(manifest.read_bytes()),
         "gold_uuid": gold.metadata().id,
         "gold_version": 11,
         "silver_uuid": silver.metadata().id,
@@ -305,21 +332,23 @@ def main() -> int:
         "source_packet_sha256": pack_hash,
         "registry_sha256": reg_hash,
         "gtopdb": "2026.3.1",
-        "graph_sha256": dig((ref / "sources/reviewed/_IUPHAR_family.csv").read_bytes()),
-        "raw_provider_sha256": dig(
+        "graph_sha256": _digest(
+            (ref / "sources/reviewed/_IUPHAR_family.csv").read_bytes()
+        ),
+        "raw_provider_sha256": _digest(
             next(ref.rglob("targets_and_families.csv")).read_bytes()
         ),
-        "profile_sha256": dig((ref / "profile-gold-family-v3.1.json").read_bytes()),
+        "profile_sha256": _digest((ref / "profile-gold-family-v3.1.json").read_bytes()),
         "population": dict(population),
         "eligible": dict(eligibility),
         "selected": dict(Counter(r["stratum"] for r in registry)),
         "target_and_accession_development_exclusions": len(dev),
         "closed_vs_dev_accession_overlap": len(hold_acc & dev_acc),
         "rules": rules,
-        "candidate_input_sha256": save("candidate-assertions.json", empty),
+        "candidate_input_sha256": _save(out, "candidate-assertions.json", empty),
         "chembl_release": "27 pinned run inputs including 23 Bronze batches; numeric upstream release not recorded by this manifest",
     }
-    ps = save("protocol.json", protocol)
+    ps = _save(out, "protocol.json", protocol)
     print(
         ps,
         reg_hash,
