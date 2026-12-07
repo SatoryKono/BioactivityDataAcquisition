@@ -13,12 +13,19 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
+    TARGET_CLASSIFICATION_V34_FIELDS,
+    TARGET_CLASSIFICATION_V35_FIELDS,
     target_classification_fields_for_version,
 )
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV33,
+    ChEMBLTargetGoldSchemaV34,
 )
 from bioetl.domain.contracts.gold.composite import CompositeTargetGoldSchemaV120
+from bioetl.domain.contracts.gold.composite_target_v140 import (
+    CompositeTargetGoldSchemaV140,
+)
+from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.infrastructure.adapters.iuphar import load_isolated_extended_qualification
 from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
     SupplementalCsv,
@@ -1109,6 +1116,15 @@ def test_composite_rejects_standalone_detail_fields(name: str) -> None:
             (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIELDS),
         ),
         ("3.3.0", STANDALONE),
+        ("3.4.0", (*STANDALONE, *TARGET_CLASSIFICATION_V34_FIELDS)),
+        (
+            "3.5.0",
+            (
+                *STANDALONE,
+                *TARGET_CLASSIFICATION_V34_FIELDS,
+                *TARGET_CLASSIFICATION_V35_FIELDS,
+            ),
+        ),
     ],
 )
 def test_exact_physical_version_fields(version, expected) -> None:
@@ -1132,3 +1148,58 @@ def test_identifier_namespace_and_version_are_not_conflated() -> None:
     assert not parse_approved_symbol(parsed.raw_token).valid
     assert not parse_entrez_gene(parsed.raw_token).valid
     assert not parse_ensembl_gene("ENSG00000000001.0").valid
+
+
+@pytest.mark.parametrize(
+    "schema", [ChEMBLTargetGoldSchemaV34, CompositeTargetGoldSchemaV140]
+)
+def test_versioned_subclass_dq_preserves_ownership_and_checks_record_binding(
+    schema,
+) -> None:
+    frame = _frame(schema)
+    frame["target_id"] = "CHEMBL204"
+    if "target_type" in frame:
+        frame["target_type"] = "SINGLE PROTEIN"
+    if "taxonomy_id" in frame:
+        frame["taxonomy_id"] = 9606
+    frame["iuphar_family_ids"] = "[]"
+    frame["iuphar_family_paths"] = "[]"
+    frame["iuphar_subclasses"] = '["G protein-coupled receptors"]'
+    frame["iuphar_target_id"] = "0042"
+    frame["iuphar_match_status"] = "matched"
+    frame["iuphar_annotation_status"] = "available"
+    frame["iuphar_class"] = "Receptor"
+    frame["target_working_subclass"] = "G protein-coupled receptors"
+    frame["target_subclass_status"] = "official"
+    frame["target_class_profile_sha256"] = "a" * 64
+    evidence = {
+        "source": "GtoPdb",
+        "release": "test-release",
+        "provider_target_id": "0042",
+        "target_id": "CHEMBL204",
+        "taxon": "9606",
+        "entity": "SINGLE PROTEIN",
+        "scope": "target",
+        "component_id": None,
+        "accession": None,
+        "snapshot_id": "test-snapshot",
+        "profile_sha256": "a" * 64,
+        "rule_version": "test-v1",
+        "reason": "direct_provider_subclass",
+    }
+    frame["target_subclass_evidence"] = serialize_json_canonical(evidence)
+    validated = schema.validate(frame)
+    assert validated.loc[0, "iuphar_target_id"] == "0042"
+    rejects = (
+        {"iuphar_subclasses": '["Local GPCR set"]'},
+        {
+            "target_subclass_evidence": serialize_json_canonical(
+                {**evidence, "target_id": "CHEMBL111"}
+            )
+        },
+        {"target_subclass_status": "unassigned"},
+        {"target_subclass_evidence": json.dumps(evidence, indent=2)},
+    )
+    for changed in rejects:
+        with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+            schema.validate(frame.assign(**changed))

@@ -18,9 +18,11 @@ from dataclasses import dataclass
 from typing import Literal
 
 TargetClassificationMode = Literal["off", "shadow", "enrich"]
-TargetTableContract = Literal["3.0.0", "3.1.0", "3.2.0", "3.3.0"]
+TargetTableContract = Literal["3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0"]
 _TARGET_CLASSIFICATION_MODES = frozenset({"off", "shadow", "enrich"})
-_TARGET_TABLE_CONTRACTS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
+_TARGET_TABLE_CONTRACTS = frozenset(
+    {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0"}
+)
 
 # RF-001 baseline identity for the additive V31 column set and profile rules.
 RF001_SEMANTICS_CONTRACT = "rf001-2026-11-23"
@@ -50,6 +52,13 @@ FIELD_LAYER_BY_NAME: dict[str, str] = {
     "iuphar_family_id": "iuphar_reference",
     "iuphar_type_name": "iuphar_reference",
     "iuphar_type_index": "iuphar_reference",
+    "target_working_subclass": "effective",
+    "target_subgroup": "effective",
+    "target_subclass_status": "effective",
+    "target_subclass_evidence": "effective",
+    "ec_top_level_categories": "catalytic",
+    "ec_assignment_status": "catalytic",
+    "ec_evidence": "catalytic",
 }
 
 
@@ -78,13 +87,15 @@ def resolve_physical_table_contract(mode: str, table_contract: str | None) -> st
 
     Computational classification_schema_version stays on the loaded profile.
     off and shadow stay on 3.0.0. enrich stays on 3.1.0 unless the caller
-    explicitly selects 3.2.0 or 3.3.0. This does not authorize a migration.
+    explicitly selects a later physical contract.
     """
     _validate_target_classification_mode(mode)
     if table_contract is None:
         return _default_physical_table_contract(mode)
     if table_contract not in _TARGET_TABLE_CONTRACTS:
-        raise ValueError("target table contract must be 3.0.0, 3.1.0, 3.2.0 or 3.3.0")
+        raise ValueError(
+            "target table contract must be 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.4.0 or 3.5.0"
+        )
     _reject_incompatible_table_contract(mode, table_contract)
     return table_contract
 
@@ -155,6 +166,21 @@ TARGET_CLASSIFICATION_V33_FIELDS: tuple[str, ...] = (
 )
 
 
+TARGET_CLASSIFICATION_V34_FIELDS: tuple[str, ...] = (
+    "target_working_subclass",
+    "target_subgroup",
+    "target_subclass_status",
+    "target_subclass_evidence",
+)
+
+
+TARGET_CLASSIFICATION_V35_FIELDS: tuple[str, ...] = (
+    "ec_top_level_categories",
+    "ec_assignment_status",
+    "ec_evidence",
+)
+
+
 def target_classification_fields_for_version(version: str) -> tuple[str, ...]:
     """Return standalone classification fields for an exact physical version."""
     if version == "3.0.0":
@@ -168,6 +194,16 @@ def target_classification_fields_for_version(version: str) -> tuple[str, ...]:
             *TARGET_CLASSIFICATION_FIELDS,
             *TARGET_CLASSIFICATION_DETAIL_FIELDS,
             *TARGET_CLASSIFICATION_V33_FIELDS,
+        )
+    if version == "3.4.0":
+        return (
+            *target_classification_fields_for_version("3.3.0"),
+            *TARGET_CLASSIFICATION_V34_FIELDS,
+        )
+    if version == "3.5.0":
+        return (
+            *target_classification_fields_for_version("3.4.0"),
+            *TARGET_CLASSIFICATION_V35_FIELDS,
         )
     raise ValueError(f"unknown target table contract: {version}")
 
@@ -223,6 +259,8 @@ __all__ = [
     "TARGET_CLASSIFICATION_DETAIL_FIELDS",
     "TARGET_CLASSIFICATION_FIELDS",
     "TARGET_CLASSIFICATION_V33_FIELDS",
+    "TARGET_CLASSIFICATION_V34_FIELDS",
+    "TARGET_CLASSIFICATION_V35_FIELDS",
     "TargetClassificationConfig",
     "TargetClassificationMode",
     "TargetTableContract",

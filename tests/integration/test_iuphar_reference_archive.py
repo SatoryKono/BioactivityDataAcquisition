@@ -355,3 +355,78 @@ def test_existing_capture_is_idempotent_and_corruption_is_rejected(mixed_run, tm
         FileArchiveStore(control.parent.parent, tmp_path / "archive").create(
             manifest=manifest, plan=plan
         )
+
+
+def test_archive_restores_admitted_profile_without_original_release(
+    mixed_run, tmp_path
+):
+    import shutil
+
+    from bioetl.infrastructure.adapters.iuphar import load_profile
+
+    control, manifest, configs = mixed_run
+    bronze, source = manifest.source_refs
+    release = Path("reference/iuphar/2026.3.1")
+    shutil.rmtree(configs / release)
+    shutil.copytree(Path("configs") / release, configs / release)
+    name = "profile-gold-family-v3.1.json"
+    profile_path = configs / release / name
+    digest = hashlib.sha256(profile_path.read_bytes()).hexdigest()
+    profile = load_profile(profile_path, digest)
+    references = [
+        RunInputSnapshotRef(
+            snapshot_id=f"profile:{digest}",
+            content_hash=digest,
+            immutable_uri=(Path("configs") / release / name).as_posix(),
+        ),
+        RunInputSnapshotRef(
+            snapshot_id=profile.snapshot.snapshot.snapshot_id,
+            content_hash=profile.snapshot.snapshot_manifest_sha256,
+            immutable_uri=(Path("configs") / release / "snapshot.json").as_posix(),
+        ),
+    ]
+    doc = json.loads(profile_path.read_bytes())
+    for role in ("acceptance", "gold_family_approvals"):
+        pin = doc[role]
+        sha = pin["sha256"]
+        identity = (
+            f"acceptance:{sha}" if role == "acceptance" else f"reference:{role}:{sha}"
+        )
+        references.append(
+            RunInputSnapshotRef(
+                snapshot_id=identity,
+                content_hash=sha,
+                immutable_uri=(Path("configs") / release / pin["path"]).as_posix(),
+            )
+        )
+    manifest = replace(
+        manifest,
+        resolved_config={
+            "target_classification": {
+                "snapshot_manifest": (Path("configs") / release / name).as_posix(),
+                "snapshot_manifest_sha256": digest,
+            }
+        },
+        source_refs=(bronze, replace(source, input_snapshots=tuple(references))),
+    )
+    _write(
+        control / "run_manifest/mixed-run.json", json.dumps(manifest.to_dict()).encode()
+    )
+
+    retain_iuphar_inputs(control, manifest, configs_root=configs)
+    shutil.rmtree(configs / release)
+    store = FileControlPlaneArtifactLifecycleStore(control)
+    policy = ControlPlaneArtifactLifecyclePolicy(retention_days=90, now=FIXED_TEST_TIME)
+    plan = store.plan_for_manifest(policy, manifest=manifest)
+    assert not plan.resolution_issues
+    names = {Path(a.path).name for a in plan.artifacts}
+    assert {"targets.json", "reviewed-inputs.json", "_IUPHAR_family.csv"} <= names
+    archive = FileArchiveStore(control.parent.parent, tmp_path / "archive")
+    pack = archive.create(manifest=manifest, plan=plan)
+    restored = next((pack / "restored").rglob(name))
+    assert load_profile(restored, digest).snapshot.snapshot.snapshot_id == (
+        profile.snapshot.snapshot.snapshot_id
+    )
+    assert archive.verify(manifest=manifest, plan=plan)[0]
+    (restored.parent / "targets.json").unlink()
+    assert not archive.verify(manifest=manifest, plan=plan)[0]

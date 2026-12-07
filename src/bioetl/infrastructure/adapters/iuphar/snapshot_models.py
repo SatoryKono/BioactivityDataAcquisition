@@ -177,9 +177,13 @@ def validate_adapter_compatibility(
     tuples require a verified reference; live admission additionally requires
     the bound acceptance receipt. Historical profiles may use a shadow overlay.
     """
-    if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
+    if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0"}:
         raise ValueError("unknown or unsupported target table contract")
-    if profile.extended_reference is not None and table_contract != "3.3.0":
+    if profile.extended_reference is not None and table_contract not in {
+        "3.3.0",
+        "3.4.0",
+        "3.5.0",
+    }:
         raise ValueError("extended reference requires the V33 table contract")
     if (
         profile.extended_reference is not None
@@ -194,7 +198,10 @@ def validate_adapter_compatibility(
         profile.matching_policy_version,
     )
     if versions == EXTENDED_PROFILE_VERSIONS:
-        if table_contract != "3.3.0" or profile.extended_reference is None:
+        if (
+            table_contract not in {"3.3.0", "3.4.0", "3.5.0"}
+            or profile.extended_reference is None
+        ):
             raise ValueError("unsupported IUPHAR computational profile tuple")
         return
     try:

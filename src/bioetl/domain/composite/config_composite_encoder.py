@@ -207,4 +207,6 @@ def composite_to_dict(config: CompositeConfigProtocol) -> dict[str, object]:
     }
     if config.gold_contract_version is not None:
         payload["gold_contract_version"] = config.gold_contract_version
+    if config.target_ec_policy is not None:
+        payload["target_ec_policy"] = config.target_ec_policy
     return payload

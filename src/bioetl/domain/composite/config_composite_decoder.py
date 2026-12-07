@@ -203,6 +203,9 @@ def _attach_optional_composite_sections(
     kwargs["gold_contract_version"] = optional_str(
         data.get("gold_contract_version"), "gold_contract_version"
     )
+    kwargs["target_ec_policy"] = optional_str(
+        data.get("target_ec_policy"), "target_ec_policy"
+    )
 
 
 def composite_from_dict[CompositeT, SeedT, DependencyT, EnricherT, MergeT](
