@@ -35,6 +35,7 @@ ROOT_CONTRACT_FILE = "AGENTS.md"
 DEVIN_CONFIG_FILE = ".devin/config.json"
 DEVIN_RUNTIME_FILE = ".devin/agents/DEVIN-RUNTIME.md"
 CODEX_RUNTIME_FILE = ".codex/agents/CODEX-RUNTIME.md"
+_PROJECT_CONFIG_PATH = ".codex/config.toml"
 RULE_NATIVE_CANDIDATE = "native_candidate"
 RULE_CONFIGURATION = "configuration"
 RULE_INSTRUCTION_DRIVEN = "instruction_driven"
@@ -45,7 +46,7 @@ RULE_SOURCE_PATTERNS = {
     "codex": (
         (RULE_NATIVE_CANDIDATE, "AGENTS.override.md"),
         (RULE_NATIVE_CANDIDATE, ROOT_CONTRACT_FILE),
-        (RULE_CONFIGURATION, ".codex/config.toml"),
+        (RULE_CONFIGURATION, _PROJECT_CONFIG_PATH),
         (RULE_INSTRUCTION_DRIVEN, CODEX_RUNTIME_FILE),
         (RULE_SELECTED_PROFILE, ".codex/agents/py-*.toml"),
         (RULE_SELECTED_PROFILE, ".codex/agents/py-*.md"),
@@ -352,7 +353,6 @@ def validate_ai_launcher_safety(repo_root: Path = REPO_ROOT) -> list[Finding]:
     return findings
 
 
-_PROJECT_CONFIG_PATH = ".codex/config.toml"
 _LOCAL_DEJA_HEADER = "# Machine-local BioETL Deja registration for this checkout.\n"
 _LOCAL_DEJA_TOOLS = ["blame", "fix", "how", "recall", "recall_context"]
 
@@ -449,7 +449,7 @@ def registered_deja_project_baseline(repo_root: Path) -> str | None:
 def validate_project_config(
     repo_root: Path = REPO_ROOT, *, content: str | None = None
 ) -> list[Finding]:
-    path = repo_root / ".codex/config.toml"
+    path = repo_root / _PROJECT_CONFIG_PATH
     if not path.is_file():
         return [
             Finding("config.missing", "tracked project config is missing", str(path))
