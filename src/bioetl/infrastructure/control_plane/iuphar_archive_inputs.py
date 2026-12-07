@@ -110,6 +110,25 @@ def _verified_files(
     return [(ref, paths[ref.snapshot_id]) for ref in source.input_snapshots]
 
 
+def _capture_release(
+    manifest: RunManifest, source: RunSourceRef, source_root: Path, target: Path
+) -> None:
+    files = _verified_files(manifest, source, source_root)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=target.parent) as temporary:
+        stage = Path(temporary) / "release"
+        for _, path in files:
+            copy = stage / "configs" / path.relative_to(source_root)
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, copy)
+        _verified_files(manifest, source, stage / "configs", captured=True)
+        try:
+            stage.rename(target)
+        except OSError:
+            if not target.is_dir():
+                raise
+
+
 def retain_iuphar_inputs(
     control: Path, manifest: RunManifest, *, configs_root: Path | None = None
 ) -> None:
@@ -118,24 +137,11 @@ def retain_iuphar_inputs(
         if not is_iuphar_reference(source):
             continue
         retained = _retained_configs(control, source)
-        target = retained.parent
-        if not target.exists():
+        if not retained.parent.exists():
             source_root = (
                 resolve_configs_root() if configs_root is None else configs_root
             )
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with TemporaryDirectory(dir=target.parent) as temporary:
-                stage = Path(temporary) / "release"
-                for _, path in _verified_files(manifest, source, source_root):
-                    copy = stage / "configs" / path.relative_to(source_root)
-                    copy.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(path, copy)
-                _verified_files(manifest, source, stage / "configs", captured=True)
-                try:
-                    stage.rename(target)
-                except OSError:
-                    if not target.is_dir():
-                        raise
+            _capture_release(manifest, source, source_root, retained.parent)
         _verified_files(
             manifest, source, _retained_configs(control, source), captured=True
         )

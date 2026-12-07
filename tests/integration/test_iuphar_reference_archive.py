@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
+from threading import Barrier
 
 import pytest
 
@@ -308,6 +310,33 @@ def test_same_profile_with_different_recorded_pins(mixed_run):
             for a in plan.artifacts
             if a.surface.value == "reference_inputs"
         } == {ref.snapshot_id for ref in version.source_refs[1].input_snapshots}
+
+
+def test_concurrent_captures_publish_one_verified_release(mixed_run, monkeypatch):
+    control, manifest, configs = mixed_run
+    barrier = Barrier(2)
+    original = Path.rename
+
+    def synchronized_publish(path, target):
+        if path.name == "release":
+            barrier.wait(timeout=10)
+        return original(path, target)
+
+    monkeypatch.setattr(Path, "rename", synchronized_publish)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        captures = [
+            pool.submit(retain_iuphar_inputs, control, manifest, configs_root=configs)
+            for _ in range(2)
+        ]
+        for capture in captures:
+            capture.result(timeout=20)
+
+    (retained,) = (control / "reference_inputs").iterdir()
+    assert len(list(retained.rglob("*.json"))) == 4
+    planner = FileControlPlaneArtifactLifecycleStore(control)
+    assert not planner.plan_for_manifest(
+        ControlPlaneArtifactLifecyclePolicy(90, FIXED_TEST_TIME), manifest=manifest
+    ).resolution_issues
 
 
 def test_existing_capture_is_idempotent_and_corruption_is_rejected(mixed_run, tmp_path):
