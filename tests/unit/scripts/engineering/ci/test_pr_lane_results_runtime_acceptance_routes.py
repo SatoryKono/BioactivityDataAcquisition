@@ -49,11 +49,23 @@ def test_unrelated_audit_path_still_fails_closed():
         )
 
 
-def test_deja_receipt_selects_owner_and_documentation_contracts():
+@pytest.mark.parametrize(
+    ("receipt", "runtime_tests"),
+    [
+        ("13776", {"tests/unit/scripts/test_shared_deja_owner.py"}),
+        (
+            "13777",
+            {
+                "tests/unit/scripts/test_memory_versions.py",
+                "tests/unit/scripts/test_memory_reconciliation.py",
+            },
+        ),
+    ],
+)
+def test_receipt_selects_runtime_and_documentation_contracts(receipt, runtime_tests):
     report = build_shadow_compare(
-        ["reports/acceptance/receipt-13776.md"], repo_root=ROOT
+        [f"reports/acceptance/receipt-{receipt}.md"], repo_root=ROOT
     )
-    assert set(report["selected"]) == {
-        "tests/unit/scripts/test_shared_deja_owner.py",
+    assert set(report["selected"]) == runtime_tests | {
         "tests/architecture/test_documentation_cleanup_inventory.py",
     }
