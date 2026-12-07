@@ -1,5 +1,5 @@
 {
-  "catalog_ref": "726b7b0d99e16cdf1d6550b8f8a4b6b7e134ce98",
+  "catalog_ref": "ae2ba995597345629c170291807ac1c00a616ec7",
   "new_resources": [
     {
       "call_path": [
@@ -69,26 +69,29 @@
     }
   ],
   "schema_version": 1,
-  "source_ref": "daae4161169dacf083716618ab0bca4bdbf2fc00",
+  "source_ref": "67888c21d6e1b313a5a0a48b5867afceb5e0e2a9",
   "source_reviews": {
-    "src/bioetl/application/composite/helpers/target_classification_features.py": "Selects compatible versions and projects the already prepared row values into verified Composite layouts.",
-    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Routes the prepared EC policy through the existing post-join stage.",
+    "src/bioetl/application/composite/helpers/target_classification_bundle.py": "Selects the activity policy and builds evidence in memory from the same joined provider values.",
+    "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Forwards the selected policy into the existing per-row decision path.",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "Records the requested EC activity policy in the existing in-memory feature payload.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Preserves Gold family controls and passes the activity policy to feature projection.",
     "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Binds the existing transformer to the prepared entity and contract version in memory.",
     "src/bioetl/composition/bootstrap/assembly/storage.py": "Continues to create storage through the existing factory with prepared schema selection.",
     "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Checks physical version and mode selection across the configured classifier boundary.",
-    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Constructs target classification using preexisting source provider wiring and explicit versions.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Uses the existing adapter constructor and the decoded policy value.",
     "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Selects version-qualified normalization for already assembled batch components.",
-    "src/bioetl/domain/composite/config_models.py": "Adds a validated optional policy field to the immutable configuration object.",
+    "src/bioetl/domain/composite/config_composite_validation.py": "Accepts explicit source and activity EC selectors only for composite_target, without I/O.",
     "src/bioetl/domain/composite/enriched_target_features.py": "Adds a family-path field to the versioned tuple of business fields.",
     "src/bioetl/domain/config/target_classification.py": "Declares prepared version constants and their compatibility rules.",
     "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py": "Declares version-qualified Gold lookup schema fields and semantic hash inputs.",
-    "src/bioetl/domain/contracts/gold/chembl_target_classification.py": "Extends the existing in-memory Pandera contract registry exports.",
+    "src/bioetl/domain/contracts/gold/chembl_target_classification.py": "Re-exports the versioned target schemas and hashes their canonical JSON bytes without acquiring resources.",
     "src/bioetl/domain/contracts/gold/composite_target_v140.py": "Adds nullable official and working classification fields to the Pandera Composite contract.",
     "src/bioetl/domain/contracts/gold/composite_target_v150.py": "Adds nullable, independently checked catalytic fields to the Pandera Composite contract.",
     "src/bioetl/domain/entities/chembl_target_classification.py": "Declares prepared classified entity versions and nullable business fields in memory.",
     "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Includes expanded field sets in canonical normalization and hash policy.",
     "src/bioetl/domain/normalization/target_ec_decision.py": "Validates catalyst group depth, source identity, ownership and state in memory.",
     "src/bioetl/domain/normalization/target_subclass_decision.py": "Validates official and working subclass evidence against candidate rows.",
+    "src/bioetl/domain/schemas/chembl/_target_catalytic_models.py": "Builds Pandera target subclasses and EC evidence checks in memory from the existing domain validators.",
     "src/bioetl/domain/schemas/chembl/target.py": "Exposes the new standalone version-qualified Pandera schemas.",
     "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Uses the existing in-memory kernel and versioned source features for prepared subclass and EC projection.",
     "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": "Reconciles in-memory scoped source observations and produces typed EC and activity evidence.",
