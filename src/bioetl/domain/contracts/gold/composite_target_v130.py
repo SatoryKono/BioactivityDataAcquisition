@@ -26,6 +26,7 @@ class CompositeTargetGoldSchemaV130(CompositeTargetGoldSchemaV120):
 
     @classmethod
     def build_schema_(cls, **kwargs: object) -> pa.DataFrameSchema:
+        """Bind the prepared 1.3.0 identity to the inherited Gold schema."""
         schema = super().build_schema_(**kwargs)
         schema.metadata = {"contract_version": "1.3.0"}
         return schema
