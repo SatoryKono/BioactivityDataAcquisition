@@ -1294,6 +1294,7 @@ def test_pinned_replay_classification_uses_supplied_settings(
         ("invalid", "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
         ("unknown", "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
         (None, "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
+        ("[]", "unknown", "P00734", None, "unassigned", []),
         ("3.-.-.-", "3.4.21.5", "P00734", "3.-.-.-|3.4.21.5", "single_group", [3]),
         ("2.-.-.-", "3.4.21.5", "P00734", None, "conflicting_sources", [2, 3]),
         ("2.-.-.-", "3.4.21.5", "P19634", "3.4.21.5", "single_group", [3]),
@@ -1348,6 +1349,10 @@ def test_candidate_ec_validates_each_joined_source(
     assert [item["source_pipeline"] for item in ec_origins] == [
         "chembl_target",
         "uniprot_protein",
+    ]
+    assert [item["present"] for item in ec_origins] == [
+        chembl not in {None, "unknown", "[]"},
+        uniprot not in {None, "unknown", "[]"},
     ]
     assert "target_ec_numbers" not in classifier.seen[0]
     if uniprot == "3.4.21.5|invalid|3.-.-.-|3.-.-.-":
