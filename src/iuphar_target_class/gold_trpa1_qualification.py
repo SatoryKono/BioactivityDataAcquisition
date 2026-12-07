@@ -18,9 +18,9 @@ from .stage0.io import canonical_json_bytes
 ROOT = Path(__file__).resolve().parents[2]
 SUBJECT = ROOT / "data/iuphar_target_class/gold-qualification"
 RELEASE = ROOT / "configs/reference/iuphar/2026.3.1"
-SOURCE_SHA = "7c74afa4e30182c0d3fbc22db3389eca088ef644defd628f9ff6e32ec79d8c56"
-INPUT_SHA = "5cb1f4c3e8af35d10871e5852031e4507052ef712aa3bcdb3d984d67d9752b69"
-BASE_SHA = "d5c9be10face06e9aa339c8185a97491764bc13fe7a268c3ac0e341757c666ba"
+SOURCE_SHA = "7c74afa4e30182c0d3fbc22db3389eca088ef644defd628f9ff6e32ec79d8c56"  # pragma: allowlist secret
+INPUT_SHA = "5cb1f4c3e8af35d10871e5852031e4507052ef712aa3bcdb3d984d67d9752b69"  # pragma: allowlist secret
+BASE_SHA = "d5c9be10face06e9aa339c8185a97491764bc13fe7a268c3ac0e341757c666ba"  # pragma: allowlist secret
 PAPER = "https://pubmed.ncbi.nlm.nih.gov/22319196/"
 TARGET = "CHEMBL6066835"
 ACCESSION = "A0A1D5QMT1"
