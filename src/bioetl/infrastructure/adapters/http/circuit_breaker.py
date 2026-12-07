@@ -10,7 +10,6 @@ __all__ = [
     "P",
     "T",
     "is_circuit_breaker_error",
-    "preview_attempt",
 ]
 
 import asyncio
@@ -25,9 +24,6 @@ from bioetl.infrastructure.adapters.circuit_breaker_contract import (
     CircuitBreakerAttemptDecision,
     CircuitBreakerSnapshot,
     evaluate_attempt,
-)
-from bioetl.infrastructure.adapters.decorators._circuit_breaker_snapshot import (
-    snapshot_from_port,
 )
 from bioetl.infrastructure.adapters.http._circuit_breaker_support import (
     CALL_OPERATION_ERRORS,
@@ -45,7 +41,7 @@ from bioetl.infrastructure.adapters.http._circuit_breaker_support import (
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Awaitable, Callable
 
-    from bioetl.domain.ports import CircuitBreakerPort, MetricsPort
+    from bioetl.domain.ports import MetricsPort
 
 P = ParamSpec("P")
 T = TypeVar("T")
@@ -53,11 +49,6 @@ T = TypeVar("T")
 
 def _now() -> float:
     return time.monotonic()
-
-
-def preview_attempt(guard: CircuitBreakerPort) -> CircuitBreakerAttemptDecision:
-    """Check admission at the current time without reserving the recovery slot."""
-    return evaluate_attempt(snapshot_from_port(guard), now=_now())
 
 
 @dataclass
@@ -115,6 +106,10 @@ class CircuitBreakerGuard:
             recovery_in_progress=self._recovery_in_progress,
         )
 
+    def preview_attempt(self) -> CircuitBreakerAttemptDecision:
+        """Check admission at the current time without reserving the recovery slot."""
+        return evaluate_attempt(self.snapshot(), now=_now())
+
     def get_trips_total(self) -> int:
         """Return cumulative OPEN transitions since initialization."""
         return self._trips_total
@@ -122,7 +117,7 @@ class CircuitBreakerGuard:
     async def _reserve(self) -> CircuitBreakerAttempt:
         """Admit concurrent CLOSED calls or reserve the sole recovery slot."""
         async with self._lock:
-            decision = evaluate_attempt(self.snapshot(), now=_now())
+            decision = self.preview_attempt()
             if not decision.allow_request:
                 emit_counter_metric(
                     self.metrics,

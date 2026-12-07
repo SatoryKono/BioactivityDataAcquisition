@@ -25,7 +25,7 @@ from bioetl.infrastructure.adapters.chembl._health_probe import (
     max_health_status,
     probe_chembl_status,
 )
-from bioetl.infrastructure.adapters.http.circuit_breaker import preview_attempt
+from bioetl.infrastructure.adapters.http.circuit_breaker import CircuitBreakerGuard
 from bioetl.infrastructure.adapters.http.health import (
     HealthProbeCoordinator,
     assess_health_from_circuit_breaker,
@@ -88,10 +88,12 @@ class ChemblHealthMixin:
         The first page fetch must react to a degraded preflight probe.
         """
         circuit_status = self._get_health_status()
+        breaker = self.http_client.circuit_breaker
         if (
             for_fetch
             and circuit_status is HealthStatus.UNHEALTHY
-            and preview_attempt(self.http_client.circuit_breaker).allow_request
+            and isinstance(breaker, CircuitBreakerGuard)
+            and breaker.preview_attempt().allow_request
         ):
             circuit_status = HealthStatus.DEGRADED
         probe_status = getattr(self, "_last_probe_health_status", None)
