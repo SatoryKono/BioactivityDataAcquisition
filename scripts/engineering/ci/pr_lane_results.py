@@ -960,6 +960,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
     "src/iuphar_target_class/__init__.py": (IUPHAR_STAGE0_TEST,),
+    "src/iuphar_target_class/family_candidates.py": (
+        "tests/unit/iuphar_target_class/test_family_candidates.py",
+    ),
     **dict.fromkeys(
         (
             "src/iuphar_target_class/gold_cohort.py",
