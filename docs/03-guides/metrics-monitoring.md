@@ -994,6 +994,12 @@ current report is replaced; previous revisions remain available. Other failing
 domains retain their verdicts. `assessment_at` records the later evaluation time
 without changing the original completion time.
 
+For a historical enriched `chembl_target` run, pass
+`--reference-configs-root <saved-run-settings>/configs` when creating its pack.
+The archive command verifies the manifested IUPHAR release and retains its files
+under the run's control directory. Subsequent verification reads those retained
+files. A missing or mismatched reference prevents archive verification.
+
 To reassess an existing run without rerunning ETL, add
 `--report-root reports/run-reports --refresh-assessment` to the manual archive
 command above. This option cannot be combined with `--verify-only`. A verified

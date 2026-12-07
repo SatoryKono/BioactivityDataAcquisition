@@ -231,7 +231,11 @@ def _snapshot_evidence_check(
     observed_snapshot_ids = {
         artifact.artifact_id
         for artifact in artifacts
-        if artifact.surface is ControlPlaneArtifactSurface.CACHED_BRONZE
+        if artifact.surface
+        in (
+            ControlPlaneArtifactSurface.CACHED_BRONZE,
+            ControlPlaneArtifactSurface.REFERENCE_INPUT,
+        )
         and artifact.artifact_id in snapshot_ids
     }
     missing_count = len(snapshot_ids - observed_snapshot_ids)
@@ -240,13 +244,13 @@ def _snapshot_evidence_check(
             "snapshot_evidence",
             "OK",
             "snapshot_lifecycle_evidence_present",
-            "The lifecycle plan contains every manifested cached snapshot.",
+            "The lifecycle plan contains every manifested input snapshot.",
         )
     return EvidenceCheckResult(
         "snapshot_evidence",
         "UNKNOWN",
         "snapshot_lifecycle_evidence_incomplete",
-        f"Missing cached snapshot lifecycle evidence count: {missing_count}.",
+        f"Missing input snapshot lifecycle evidence count: {missing_count}.",
     )
 
 
