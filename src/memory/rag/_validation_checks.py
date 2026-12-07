@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -249,7 +249,7 @@ def _validate_chunk_content_hash(
 
 
 def validate_chunks(
-    chunks: Sequence[object],
+    chunks: Iterable[object],
     sources: dict[str, dict[str, Any]],
     issues: list[RagValidationIssue],
 ) -> tuple[dict[str, int], dict[int, str | None], set[int]]:
@@ -296,7 +296,7 @@ def validate_chunks(
 def validate_counts(
     catalog: dict[str, Any],
     sources: dict[str, dict[str, Any]],
-    chunks: list[dict[str, Any]],
+    chunk_count: int,
     chunks_by_source: dict[str, int],
     issues: list[RagValidationIssue],
 ) -> None:
@@ -310,7 +310,7 @@ def validate_counts(
             "catalog.source_count",
             "declared source_count does not match catalog sources",
         )
-    if catalog.get("chunk_count") != len(chunks):
+    if catalog.get("chunk_count") != chunk_count:
         add_issue(
             issues,
             "chunk_count_mismatch",
