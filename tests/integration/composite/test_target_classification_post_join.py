@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -682,6 +684,113 @@ async def test_v120_gold_projection_and_delta_write(tmp_path: Path) -> None:
     assert len(persisted) == 1
     assert {field: persisted[0][field] for field in classification} == classification
     assert not set(TARGET_CLASSIFICATION_DETAIL_FIELDS) & persisted[0].keys()
+
+
+@pytest.mark.asyncio
+async def test_v130_official_family_paths_survive_gold_export(tmp_path: Path) -> None:
+    from bioetl.domain.normalization.target_classification_values import (
+        canonical_family_paths,
+    )
+    from bioetl.infrastructure.adapters.iuphar import (
+        IupharTargetClassificationAdapter,
+        load_profile,
+    )
+    from bioetl.infrastructure.config._composite_gold_schema_registry import (
+        resolve_composite_target_gold_schema,
+    )
+    from bioetl.infrastructure.export.export_writer_adapter import (
+        ExportWriterAdapter,
+        restore_xlsx_table,
+    )
+
+    profile = load_profile(
+        Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+        require_acceptance=False,
+    )
+    contract = "3.2.0"
+    session = TargetClassificationRunState(
+        classifier=IupharTargetClassificationAdapter(profile, table_contract=contract),
+        evidence=_Evidence(),
+        mode="enrich",
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+        occurrence_id_factory=lambda: "family-path-test",
+    )
+    rows = pl.DataFrame(
+        {
+            "entity_id": ["chembl:CHEMBL1", "chembl:CHEMBL2", "chembl:CHEMBL3"],
+            "chembl.target.target_id": ["CHEMBL1", "CHEMBL2", "CHEMBL3"],
+            "chembl.target.target_type": ["SINGLE PROTEIN"] * 3,
+            "chembl.target.pref_name": ["SLC9A1", "SLC9A2", "Exchanger"],
+            "chembl.target.taxonomy_id": ["9606"] * 3,
+            "uniprot.idmapping.uniprot_accession": ["P19634", "Q9UBY0", None],
+            "_source_providers": ['["chembl"]'] * 3,
+            "_enrichment_status": ["complete"] * 3,
+            "content_hash": [_SOURCE_HASH] * 3,
+        }
+    )
+    stage = CompositeTargetClassification(
+        session, table_contract=contract, gold_contract_version="1.3.0"
+    )
+    classified = stage.apply(rows, run_id="family-paths", started_at=_STARTED)
+    sealed = stage.refresh_content_hash(stage.seal_decision(classified))
+    schema = resolve_composite_target_gold_schema("1.3.0").to_schema()
+    projected = project_gold_classification_frame(sealed, schema)
+    expected = [{"family_id": "181", "root_to_leaf": ["691", "863", "181"]}]
+    field = "iuphar_family_paths"
+
+    assert projected["iuphar_target_id"].to_list() == ["948", "949", None]
+    assert projected["iuphar_family_id"].null_count() == 3
+    assert all(
+        field
+        not in project_gold_classification_frame(
+            sealed, resolve_composite_target_gold_schema(version)
+        ).columns
+        for version in ("1.1.0", "1.2.0")
+    )
+    assert projected["content_hash"].to_list() == sealed["content_hash"].to_list()
+    assert json.loads(projected[field][0]) == expected
+    assert json.loads(projected[field][1]) == expected
+    assert projected[field][2] == "[]"
+
+    multiple = canonical_family_paths(
+        (("0181", ("9", "0181")), ("0181", ("02", "0181")), ("0181", ("9", "0181")))
+    )
+    assert json.loads(multiple) == [
+        {"family_id": "0181", "root_to_leaf": ["02", "0181"]},
+        {"family_id": "0181", "root_to_leaf": ["9", "0181"]},
+    ]
+    candidate = projected.to_dicts()
+    save = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
+    receipt = await save.write_gold_merged("composite/target", candidate, schema=schema)
+    assert receipt.category == GoldWriteCategory.COMPLETE
+    assert receipt.contract_version == "1.3.0"
+    table = DeltaTable(str(tmp_path / "composite/target")).to_pyarrow_table()
+    expected_rows = {"CHEMBL1": expected, "CHEMBL2": expected, "CHEMBL3": []}
+
+    def paths(records):
+        return {row["target_id"]: json.loads(row[field]) for row in records}
+
+    assert paths(table.to_pylist()) == expected_rows
+    writer = ExportWriterAdapter()
+    for fmt, delimiter in (("xlsx", None), ("tsv", "\t"), ("csv", ",")):
+        export = writer.write_export(
+            table=table,
+            table_name="composite.target",
+            layer="gold",
+            fmt=fmt,
+            output_dir=str(tmp_path / "exports"),
+        )
+        if delimiter is None:
+            assert paths(restore_xlsx_table(export).to_pylist()) == expected_rows
+        else:
+            with Path(export).open(encoding="utf-8", newline="") as handle:
+                assert (
+                    paths(csv.DictReader(handle, delimiter=delimiter)) == expected_rows
+                )
 
 
 @pytest.mark.parametrize("empty_ec", [[], "[]", '["  ", "unknown"]'])
