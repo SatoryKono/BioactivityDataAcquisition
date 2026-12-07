@@ -79,6 +79,36 @@ def _matched_membership(
     )
 
 
+def _working_transport_membership(
+    row: RowResult | None,
+    evidence: JsonDict,
+    label: str | None,
+    status: str,
+) -> tuple[str | None, str | None, str]:
+    if (
+        evidence.get("entity") == "SINGLE PROTEIN"
+        and evidence.get("release") == "2026.3.1"
+        and row is not None
+        and row.result.match_status == "matched"
+        and row.result.matched_target_id
+        and row.result.iuphar_class == "Transporter"
+        and status in {"official", "conflicting"}
+    ):
+        paths = row.direct.paths if row.direct is not None else ()
+        working, subgroup, transport_reason = transporter_group(
+            paths, conflicting=status == "conflicting"
+        )
+        status = "fallback" if working == "Other Transporter" else "local"
+        evidence.update(
+            source="BioETL",
+            provider_source="GtoPdb",
+            rule_version=TRANSPORTER_RULE,
+            reason=transport_reason,
+        )
+        return working, subgroup, status
+    return label, None, status
+
+
 def subclass_projection(
     business: Mapping[str, object],
     row: RowResult | None,
@@ -114,31 +144,14 @@ def subclass_projection(
     }
     if row is not None and row.annotation is not None:
         evidence["provider_payload_sha256"] = row.annotation.payload_sha256
-    working, subgroup = label, None
-    if (
-        entity == "SINGLE PROTEIN"
-        and release == "2026.3.1"
-        and row is not None
-        and row.result.match_status == "matched"
-        and row.result.matched_target_id
-        and row.result.iuphar_class == "Transporter"
-        and status in {"official", "conflicting"}
-    ):
-        paths = row.direct.paths if row.direct is not None else ()
-        working, subgroup, transport_reason = transporter_group(
-            paths, conflicting=status == "conflicting"
-        )
-        status = "fallback" if working == "Other Transporter" else "local"
-        evidence.update(
-            source="BioETL",
-            provider_source="GtoPdb",
-            rule_version=TRANSPORTER_RULE,
-            reason=transport_reason,
-        )
+    working, subgroup, status = _working_transport_membership(
+        row, evidence, label, status
+    )
+    official_subclasses = None
+    if row is not None and row.result.input_validation_status != "invalid_input":
+        official_subclasses = canonical_string_set((label,) if label else ())
     return {
-        "iuphar_subclasses": canonical_string_set((label,) if label else ())
-        if row is not None and row.result.input_validation_status != "invalid_input"
-        else None,
+        "iuphar_subclasses": official_subclasses,
         "target_working_subclass": working,
         "target_subgroup": subgroup,
         "target_subclass_status": status,
