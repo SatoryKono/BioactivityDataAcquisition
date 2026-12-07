@@ -1,0 +1,21 @@
+{
+  "catalog_ref": "3f37ff2da58b7c0213f3b141d83cba1cb14d0695",
+  "schema_version": 1,
+  "source_ref": "f736c42cc0b80c2ab175063a629d689ea39f4ac8",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_bundle.py": "Adds validated provider EC sources to the per-row feature bundle using supplied records.",
+    "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Passes the configured EC capture flag while projecting per-row decisions.",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "Selects compatible versions and projects the already prepared row values into verified Composite layouts.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Routes the prepared EC policy through the existing post-join stage.",
+    "src/bioetl/application/composite/helpers/target_classification_values.py": "Shares existing EC token parsing in memory and treats empty values as absent.",
+    "src/bioetl/application/composite/helpers/target_ec_sources.py": "Produces bound provider EC sources and row provenance from the supplied records in memory.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Constructs target classification using preexisting source provider wiring and explicit versions.",
+    "src/bioetl/domain/composite/config_composite_decoder.py": "Decodes the optional EC policy name from the supplied configuration.",
+    "src/bioetl/domain/composite/config_composite_encoder.py": "Serializes the optional policy name as an in-memory configuration entry.",
+    "src/bioetl/domain/composite/config_composite_protocols.py": "Declares the optional policy as a property on the existing configuration protocol.",
+    "src/bioetl/domain/composite/config_composite_validation.py": "Admits named versioned source and activity selections through immutable Composite candidate validation.",
+    "src/bioetl/domain/composite/config_models.py": "Adds a validated optional policy field to the immutable configuration object.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Uses the existing in-memory kernel and versioned source features for prepared subclass and EC projection.",
+    "src/bioetl/infrastructure/schemas/composite_config.py": "Validates and forwards the policy name in the existing Composite configuration loader."
+  }
+}
