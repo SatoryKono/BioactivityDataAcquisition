@@ -126,7 +126,7 @@ class CompositeTargetClassification:
 
     def seal_decision(self, df: pl.DataFrame) -> pl.DataFrame:
         """Rewrite the decision after seed coalesce, including explicit nulls."""
-        if not _can_seal(df, self._decisions):
+        if not self._decisions or not _has_targets(df):
             return df
         return _write_columns(
             df, _sealed_columns(df, self._decisions, self._write_fields)
@@ -229,12 +229,6 @@ async def commit_joined_classification(
 
 def _has_targets(df: pl.DataFrame) -> bool:
     if df.is_empty():
-        return False
-    return any(column in df.columns for column in TARGET_ID_COLUMNS)
-
-
-def _can_seal(df: pl.DataFrame, decisions: Mapping[str, object]) -> bool:
-    if df.is_empty() or not decisions:
         return False
     return any(column in df.columns for column in TARGET_ID_COLUMNS)
 
