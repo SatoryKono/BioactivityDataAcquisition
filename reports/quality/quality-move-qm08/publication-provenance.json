@@ -4525,6 +4525,30 @@
       "schema_version": 1,
       "trust_statement": "The reviewed source is a Git ancestor of the pull request head. Verify its published mapping from the live GitHub response and compare the full trees before using it.",
       "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "f736c42cc0b80c2ab175063a629d689ea39f4ac8"
+        },
+        "merge_commit_sha": null,
+        "merged": false,
+        "number": 13897
+      },
+      "retrieved_at_utc": "2026-12-07T18:33:35.170771+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13897",
+      "reviewed_source_commits": [
+        "70116d96595e4d7410f68e9a76f3caa334d7a495",
+        "f736c42cc0b80c2ab175063a629d689ea39f4ac8"
+      ],
+      "schema_version": 1,
+      "trust_statement": "The reviewed source is a Git ancestor of the pull request head. Verify its published mapping from the live GitHub response and compare the full trees before using it.",
+      "verification_mode": "live_github"
     }
   ],
   "schema_version": 1,

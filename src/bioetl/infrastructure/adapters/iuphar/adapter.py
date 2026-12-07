@@ -17,10 +17,6 @@ from iuphar_target_class.bioetl_input import (
 )
 from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
 from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
-from iuphar_target_class.identifier_roles import (
-    EXTENDED_POLICY_VERSION,
-    RANKED_CLASS_POLICIES,
-)
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.pipeline import classify_batch
 
@@ -62,10 +58,7 @@ def _adapt_inputs(
                 row.business_data,
                 taxon,
                 input_contract_version=_input_contract(profile.matching_policy_version),
-                allow_preliminary_ec=(
-                    profile.matching_policy_version in RANKED_CLASS_POLICIES
-                    or profile.matching_policy_version == EXTENDED_POLICY_VERSION
-                ),
+                matching_policy_version=profile.matching_policy_version,
             )
             eligible.append(RawTargetRow(row.input_row_id, fields, "protein"))
     return eligible, results
