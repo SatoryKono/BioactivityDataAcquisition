@@ -23,6 +23,7 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV35,
 )
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
+from bioetl.domain.normalization.target_subclass_decision import valid_subclass_decision
 from bioetl.infrastructure.adapters.iuphar import (
     IupharTargetClassificationAdapter,
     load_profile,
@@ -55,7 +56,19 @@ from tests.integration.composite.test_target_classification_post_join import (
 
 pytestmark = [pytest.mark.integration, pytest.mark.no_api]
 _RUN = "3b7ed7fc-6377-47c3-b266-8e5e13de3f75"
-# Compact source-bound controls from ChEMBL target records plus two synthetic rare EC classes.
+# Target and selected component names in the named controls agree in standalone Gold v11.
+_CHEMBL_NAMES = {
+    "CHEMBL402": "3-hydroxy-3-methylglutaryl-coenzyme A reductase",
+    "CHEMBL301": "Cyclin-dependent kinase 2",
+    "CHEMBL204": "Prothrombin",
+    "CHEMBL205": "Carbonic anhydrase 2",
+    "CHEMBL1807": "Sodium/potassium-transporting ATPase subunit alpha-1",
+    "CHEMBL203": "Epidermal growth factor receptor",
+    "CHEMBL5216": "Uridine 5'-monophosphate synthase",
+    "CHEMBL4411": "Prostaglandin E synthase 2",
+    "CHEMBL4829": "Acetyl-CoA carboxylase 2",
+}
+# Named controls carry ChEMBL fields. CHEMBL98 identifiers are synthetic controls.
 _CASES = (
     ("CHEMBL402", "P04035", 312, "1.1.1.34", "Enzyme", [1]),
     ("CHEMBL301", "P24941", 36, "2.7.11.22", "Enzyme", [2]),
@@ -63,10 +76,16 @@ _CASES = (
     ("CHEMBL205", "P00918", 94, "4.2.1.1|4.2.1.69", "Enzyme", [4]),
     ("CHEMBL1807", "P05023", 101, "7.2.2.13", "Transporter", [7]),
     ("CHEMBL203", "P00533", 147, "2.7.10.1", "Receptor", [2]),
-    ("CHEMBL5216", "P11172", 3516, "2.4.2.10|4.1.1.23", None, [2, 4]),
+    ("CHEMBL5216", "P11172", 3516, "2.4.2.10|4.1.1.23", "Enzyme", [2, 4]),
+    ("CHEMBL4411", "Q9H7Z7", 2727, "5.3.99.3", "Enzyme", [5]),
+    ("CHEMBL4829", "O00763", 3146, "6.4.1.2", "Enzyme", [6]),
+    # Deliberately synthetic EC7 on an independently matched enzyme anchor.
+    ("CHEMBL980007", "P04035", 7007, "7.1.1.1", "Enzyme", [7]),
     ("CHEMBL980005", "Q00005", 5, "5.1.-.-", None, [5]),
     ("CHEMBL980006", "Q00006", 6, "6.1.-.-", None, [6]),
     ("CHEMBL980008", "Q00008", 8, None, None, []),
+    # Mutated CDK2 input retains its EC annotation despite the declared inactivity.
+    ("CHEMBL980009", "P24941", 7009, "2.7.11.22", "Enzyme", []),
 )
 
 
@@ -82,11 +101,16 @@ def _business(case):
             {"syn_type": "EC_NUMBER", "component_synonym": token} for token in codes
         ],
     }
+    name = _CHEMBL_NAMES.get(target, target)
+    if target == "CHEMBL980009":
+        name = "Catalytically inactive cyclin-dependent kinase 2"
+    if name != target:
+        obj["component_description"] = name
     return {
         "target_id": target,
         "target_type": "SINGLE PROTEIN",
         "organism": "Homo sapiens",
-        "pref_name": target,
+        "pref_name": name,
         "taxonomy_id": 9606,
         "primary_component_id": component,
         "component_accessions": json.dumps([accession]),
@@ -103,9 +127,14 @@ def _observations(records):
             row.get(key) or None
             for key in (
                 "effective_class",
+                "iuphar_class",
+                "iuphar_subclasses",
                 "ec_top_level_categories",
                 "ec_assignment_status",
                 "ec_evidence",
+                "target_working_subclass",
+                "target_subclass_status",
+                "target_subclass_evidence",
             )
         )
     return result
@@ -168,7 +197,54 @@ def _prepare_records(adapter, schema):
                 "content_hash": _SOURCE_HASH,
             }
         )
+    _assert_enzyme_subclasses(standalone)
     return standalone, joined
+
+
+def _assert_enzyme_subclasses(records):
+    expected = {
+        "CHEMBL402": "Oxidoreductase",
+        "CHEMBL301": "Transferase",
+        "CHEMBL204": "Hydrolase",
+        "CHEMBL205": "Lyase",
+        "CHEMBL4411": "Isomerase",
+        "CHEMBL4829": "Ligase",
+        "CHEMBL980007": "Translocase",
+        "CHEMBL5216": "Multifunctional",
+    }
+    for record in records:
+        target = record.get("target_id") or record["chembl.target.target_id"]
+        assert valid_subclass_decision(record)
+        if target in expected:
+            assert record["target_working_subclass"] == expected[target], target
+            assert record["target_subclass_status"] == "local"
+        if target == "CHEMBL5216":
+            assert record["iuphar_class"] is None
+            witness = json.loads(record["target_subclass_evidence"])["form_review"]
+            assert (
+                witness["component_id"] == "3516"
+                and witness["uniprot_entry_version"] == 249
+            )
+        if target == "CHEMBL205":
+            evidence = json.loads(record["ec_evidence"])
+            assert evidence["component_codes"] == ["4.2.1.1", "4.2.1.69"]
+            assert evidence["reported_groups"] == [4]
+        if target == "CHEMBL980009":
+            assert record["effective_class"] == "Enzyme"
+            assert record["ec_assignment_status"] == "conflicting_activity_name"
+            assert record["ec_top_level_categories"] == "[]"
+            assert record["target_working_subclass"] is None
+            assert record["target_subclass_status"] == "conflicting"
+            evidence = json.loads(record["ec_evidence"])
+            assert evidence["reason"] == "declared_inactivity"
+            assert evidence["reported_groups"] == [2]
+            assert evidence["sources"][0]["raw"] == ["2.7.11.22"]
+        if target == "CHEMBL1807":
+            assert record["effective_class"] == "Transporter"
+            assert record["ec_top_level_categories"] == "[7]"
+            assert json.loads(record["iuphar_subclasses"]) == ["Transporters"]
+            assert record["target_subclass_status"] == "local"
+            assert record["target_working_subclass"] == "P-type ATPases"
 
 
 @pytest.mark.asyncio
@@ -238,6 +314,7 @@ async def test_catalytic_axis_survives_silver_gold_and_exports(tmp_path):
         )
     )
     composite = sealed.to_dicts()
+    _assert_enzyme_subclasses(composite)
     collision = next(
         row for row in composite if row["chembl.target.target_id"] == "CHEMBL203"
     )

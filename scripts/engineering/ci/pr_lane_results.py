@@ -984,6 +984,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
     "src/iuphar_target_class/__init__.py": (IUPHAR_STAGE0_TEST,),
+    "src/iuphar_target_class/enzyme_subclasses.py": (
+        "tests/unit/iuphar_target_class/test_enzyme_subclasses.py",
+        "tests/integration/composite/test_target_ec_axis_readback.py",
+    ),
     "src/bioetl/domain/normalization/target_ec_decision.py": (
         _TARGET_EC_INTEGRATION_TEST,
         _TARGET_EC_CONTRACT_TEST,
