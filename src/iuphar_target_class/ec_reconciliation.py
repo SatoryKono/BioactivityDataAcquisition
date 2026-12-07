@@ -98,3 +98,16 @@ def reconcile_ec_sources(
         "groups": reported,
         "sources": evidence,
     }
+
+
+def has_reported_ec_without_selection(business: Mapping[str, object]) -> bool:
+    """Bound observations still constrain identity matching when no EC was selected."""
+    if not isinstance(business.get("target_ec_sources_v1"), Mapping):
+        return False
+    observed = business.get("target_ec_reconciliation_v1")
+    if not isinstance(observed, Mapping):
+        return False
+    return observed.get("status") in {
+        "multiple_reported",
+        "conflicting_sources",
+    } and bool(observed.get("groups"))

@@ -37,6 +37,7 @@ from bioetl.application.services.target_runtime.classification import (
 )
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
+    TARGET_CLASSIFICATION_V33_FIELDS,
     composite_classification_run_id,
     target_classification_fields_for_version,
 )
@@ -60,7 +61,8 @@ class CompositeTargetClassification:
         *,
         table_contract: str = "3.1.0",
         replay_capture: CompositeTargetReplayRecorder | None = None,
-        target_ec_policy: str | None = None,
+        gold_contract_version: str | None = None,
+        capture_ec_sources: bool = False,
     ) -> None:
         if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
             raise ValueError(
@@ -68,12 +70,15 @@ class CompositeTargetClassification:
             )
         self._session = session
         selected_fields = target_classification_fields_for_version(table_contract)
+        if gold_contract_version == "1.3.0" and table_contract == "3.2.0":
+            # V32 computes no scoped scalars. Seal explicit nulls for Gold.
+            selected_fields = (*selected_fields, *TARGET_CLASSIFICATION_V33_FIELDS)
         fields = selected_fields if session.mode == "enrich" else ()
         self._classification_fields = fields
         self._write_fields = (*fields, *METADATA_FIELDS)
         self._decisions: dict[str, dict[str, str | None]] = {}
         self._replay_capture = replay_capture
-        self._target_ec_policy = target_ec_policy
+        self._capture_ec_sources = capture_ec_sources
 
     def apply(
         self,
@@ -111,7 +116,7 @@ class CompositeTargetClassification:
             started_at=anchor,
             hashes=source_hashes(dependency_frames),
             classification_fields=self._classification_fields,
-            target_ec_policy=self._target_ec_policy,
+            capture_ec_sources=self._capture_ec_sources,
             capture_input=self._replay_capture._record_input
             if self._replay_capture is not None
             else None,

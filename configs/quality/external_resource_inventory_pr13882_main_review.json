@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "ad3136965cc2f3b81e4181e38e739f5483c349b6",
-  "source_ref": "fef6e307e1cca00638a1091d530a41c015426205",
+  "catalog_ref": "a0797bd05a3d6ada0ffee9d945ce22f16e999f3d",
+  "source_ref": "ff4c8d8d28abbcdfe34fba3cd606cbe03df7a3b3",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_bundle.py": "Adds validated provider EC sources to the per-row feature bundle using supplied records.",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Passes the configured EC capture flag while projecting per-row decisions.",

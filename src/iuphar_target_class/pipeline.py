@@ -12,13 +12,13 @@ from types import MappingProxyType
 from typing import Literal
 
 from .bioetl_input import target_gene_aliases
+from .ec_reconciliation import has_reported_ec_without_selection
 from .effective_policy import (
     CHANNEL_PRIORITY_RULE,
     EXCHANGER_CLASS,
     ION_CHANNEL,
     REVIEWED_CLASS_RULE,
     TRANSCRIPTION_FACTOR_CLASS,
-    allows_catalytic_name_fallback,
     ec_categories,
     name_keyword_class,
     select_channel_priority,
@@ -960,7 +960,10 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
     ec_state: Literal["absent", "present", "unknown"] = (
         "unknown" if row.ec_input_state == "unavailable" else "absent"
     )
-    if any(number.valid for number in row.ec_numbers):
+    has_valid_ec = any(
+        number.valid for number in row.ec_numbers
+    ) or has_reported_ec_without_selection(business)
+    if has_valid_ec:
         ec_state = "present"
     query = MatchQuery(
         row.target_id,
@@ -979,8 +982,8 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         prioritize_anchors=prioritize_anchors,
         ranked_text=ranked or extended,
         use_synonyms=synonym_allowed_for_ec_state(
-            row.ec_input_state,
-            has_valid_ec=any(number.valid for number in row.ec_numbers),
+            "present" if has_valid_ec else row.ec_input_state,
+            has_valid_ec=has_valid_ec,
             ranked_or_extended=ranked or extended,
         ),
         gene_aliases=target_gene_aliases(business) if ranked else (),
@@ -1451,9 +1454,6 @@ def _fallback_keyword_class(
         return None
     keyword = name_keyword_class(
         row.name,
-        allow_catalytic_labels=allows_catalytic_name_fallback(
-            row.raw_fields.get("source_business_data")
-        ),
         allow_transcription_factor=(
             row.provenance.matching_policy_version in TRANSCRIPTION_FACTOR_POLICIES
         ),
