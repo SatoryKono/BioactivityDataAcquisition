@@ -12,8 +12,10 @@ from bioetl.domain.normalization.target_subclass_decision import (
     OFFICIAL_SUBCLASS_CLASSES,
 )
 from bioetl.domain.types import JsonDict
+from iuphar_target_class.family_candidates import resolve_candidate_family
 from iuphar_target_class.gtopdb_2026_3_1 import TYPE_SUBCLASS_PAIRS
-from iuphar_target_class.pipeline import RowResult
+from iuphar_target_class.other_protein_groups import reviewed_other_group
+from iuphar_target_class.pipeline import IndexedSnapshot, RowResult
 from iuphar_target_class.primary_component import project_primary_component
 from iuphar_target_class.receptor_groups import RECEPTOR_RULE, receptor_group
 from iuphar_target_class.transporter_groups import TRANSPORTER_RULE, transporter_group
@@ -110,6 +112,58 @@ def _working_transport_membership(
     return label, None, status
 
 
+def _other_protein_membership(
+    business: Mapping[str, object],
+    row: RowResult | None,
+    evidence: JsonDict,
+    status: str,
+    family_snapshot: IndexedSnapshot | None,
+    *,
+    allow_local: bool,
+) -> tuple[str | None, str] | None:
+    if (
+        row
+        and family_snapshot
+        and status == "unassigned"
+        and allow_local
+        and evidence.get("release") == "2026.3.1"
+    ):
+        reviewed = reviewed_other_group(
+            business,
+            evidence,
+            resolve_candidate_family(row, family_snapshot),
+            row.result.effective_class,
+        )
+        if reviewed is not None:
+            working, facts = reviewed
+            evidence.update(facts)
+            return working, "local" if working else "unassigned"
+    return None
+
+
+def _receptor_subgroup(
+    row: RowResult | None,
+    evidence: JsonDict,
+    label: str | None,
+    status: str,
+    release: str | None,
+) -> str | None:
+    if (
+        status == "official"
+        and row is not None
+        and row.result.iuphar_class == "Receptor"
+        and label
+        and release
+    ):
+        subgroup, detail_reason = receptor_group(
+            label, row.direct.paths if row.direct else (), release
+        )
+        evidence["subgroup_rule_version"] = RECEPTOR_RULE
+        evidence["subgroup_reason"] = detail_reason
+        return subgroup
+    return None
+
+
 def subclass_projection(
     business: Mapping[str, object],
     row: RowResult | None,
@@ -118,11 +172,16 @@ def subclass_projection(
     snapshot_id: str,
     profile_sha256: str,
     rejected: str | None,
-    family_to_subclass: Mapping[str, str],
+    family_snapshot: IndexedSnapshot | None = None,
 ) -> dict[str, str | None]:
     """Keep computation scope, direct ID and component provenance visible after export."""
     entity = _id(business.get("target_type"))
-    label, status, reason = _membership(row, entity, rejected, family_to_subclass)
+    label, status, reason = _membership(
+        row,
+        entity,
+        rejected,
+        family_snapshot.family_to_subclass if family_snapshot is not None else {},
+    )
     if status == "official" and not release:
         label, status, reason = None, "unassigned", "provider_release_unavailable"
     taxon = row.validated.taxon if row is not None else _id(business.get("taxonomy_id"))
@@ -148,18 +207,12 @@ def subclass_projection(
     working, subgroup, status = _working_transport_membership(
         row, evidence, label, status
     )
-    if (
-        status == "official"
-        and row is not None
-        and row.result.iuphar_class == "Receptor"
-        and label
-        and release
-    ):
-        subgroup, detail_reason = receptor_group(
-            label, row.direct.paths if row.direct else (), release
-        )
-        evidence["subgroup_rule_version"] = RECEPTOR_RULE
-        evidence["subgroup_reason"] = detail_reason
+    local = _other_protein_membership(
+        business, row, evidence, status, family_snapshot, allow_local=not rejected
+    )
+    if local is not None:
+        working, status = local
+    subgroup = _receptor_subgroup(row, evidence, label, status, release) or subgroup
     official_subclasses = None
     if row is not None and row.result.input_validation_status != "invalid_input":
         official_subclasses = canonical_string_set((label,) if label else ())
