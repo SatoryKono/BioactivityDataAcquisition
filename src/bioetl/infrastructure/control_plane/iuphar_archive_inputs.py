@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+import re
 import shutil
+from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
@@ -88,6 +92,130 @@ def _rebase_captured_refs(
     return replace(source, input_snapshots=tuple(map(rebase, source.input_snapshots)))
 
 
+_DEPENDENCY_ID = re.compile(r"iuphar-dependency:([a-f0-9]{64}):([a-f0-9]{64}):(.+)")
+
+# Descend only into manifests with an admitted dependency vocabulary.
+_MANIFEST_REFS = {
+    "bioetl_iuphar_profile": (
+        ("snapshot", True),
+        ("reference_bundle", True),
+        ("extended_reference", False),
+    ),
+    "bioetl_iuphar_snapshot": (
+        ("targets", False),
+        ("reviewed_inputs", False),
+        ("projection_audit", False),
+        ("acquisition", True),
+        ("coverage", True),
+    ),
+    "bioetl_iuphar_coverage": (("review", True),),
+    "bioetl_iuphar_exact_scope_reference": (("reviewed_inputs", False),),
+}
+
+_MANIFEST_TABLES = {
+    "bioetl_iuphar_snapshot": ("supplemental_csvs",),
+    "bioetl_iuphar_acquisition": ("raw_artifacts",),
+    "bioetl_iuphar_exact_scope_reference": ("sources",),
+}
+
+
+def _dependency_specs(document: dict) -> Iterator[tuple[object, bool]]:
+    artifact = document.get("artifact")
+    if not isinstance(artifact, str):
+        return
+    for key, descend in _MANIFEST_REFS.get(artifact, ()):
+        if key in document:
+            yield document[key], descend
+    for key in _MANIFEST_TABLES.get(artifact, ()):
+        if key in document:
+            table = document[key]
+            if not isinstance(table, dict):
+                raise ValueError("iuphar_archive_reference_unverified")
+            yield from ((spec, False) for spec in table.values())
+    if artifact == "bioetl_iuphar_scope_review":
+        refs = document.get("evidence_references", [])
+        if not isinstance(refs, list):
+            raise ValueError("iuphar_archive_reference_unverified")
+        yield from ((spec, False) for spec in refs)
+
+
+def _verified_dependencies(
+    root: Path, profile: Path, profile_digest: str, existing: set[Path]
+) -> Iterator[tuple[RunInputSnapshotRef, Path]]:
+    release = profile.parent.resolve()
+    pending = [profile]
+    visited: set[Path] = set()
+    seen: dict[Path, str] = {}
+    while pending:
+        parent = pending.pop()
+        if parent in visited:
+            continue
+        visited.add(parent)
+        document = json.loads(parent.read_bytes())
+        if not isinstance(document, dict):
+            raise ValueError("iuphar_archive_reference_unverified")
+        for spec, descend in _dependency_specs(document):
+            if not isinstance(spec, dict):
+                raise ValueError("iuphar_archive_reference_unverified")
+            name, digest = spec.get("path"), spec.get("sha256")
+            relative = (
+                safe_iuphar_release_relative(name) if isinstance(name, str) else None
+            )
+            if (
+                relative is None
+                or not isinstance(digest, str)
+                or not re.fullmatch(r"[a-f0-9]{64}", digest)
+            ):
+                raise ValueError("iuphar_archive_reference_unverified")
+            path = assert_path_within_trusted_base(
+                parent.parent / relative,
+                trusted_base=release,
+                field_name="retained IUPHAR dependency",
+            )
+            if descend:
+                pending.append(path)
+            if path in seen:
+                if seen[path] != digest:
+                    raise ValueError("iuphar_archive_reference_unverified")
+                continue
+            with path.open("rb") as stream:
+                actual = hashlib.file_digest(stream, "sha256").hexdigest()
+            if actual != digest:
+                raise ValueError("iuphar_archive_reference_unverified")
+            seen[path] = digest
+            if path not in existing:
+                rel = path.relative_to(root.resolve()).as_posix()
+                yield (
+                    RunInputSnapshotRef(
+                        snapshot_id=f"iuphar-dependency:{profile_digest}:{digest}:{rel}",
+                        content_hash=digest,
+                        immutable_uri="configs/" + rel,
+                    ),
+                    path,
+                )
+
+
+def archived_dependency_hash(
+    manifest: RunManifest, artifact_id: str, path: Path
+) -> str | None:
+    """Validate a derived archive artifact against its pin and physical suffix."""
+    matched = _DEPENDENCY_ID.fullmatch(artifact_id)
+    pin = iuphar_profile_pin(manifest)
+    if matched is None or pin is None:
+        return None
+    profile, profile_digest = pin
+    owner, digest, rel = matched.groups()
+    dependency = safe_iuphar_release_relative(rel)
+    if (
+        owner != profile_digest
+        or dependency is None
+        or not (PurePosixPath("configs") / dependency).is_relative_to(profile.parent)
+        or not path.as_posix().endswith("/configs/" + dependency.as_posix())
+    ):
+        return None
+    return digest
+
+
 def _verified_files(
     manifest: RunManifest,
     source: RunSourceRef,
@@ -107,7 +235,14 @@ def _verified_files(
         is not True
     ):
         raise ValueError("iuphar_archive_reference_unverified")
-    return [(ref, paths[ref.snapshot_id]) for ref in source.input_snapshots]
+    pinned = [(ref, paths[ref.snapshot_id]) for ref in source.input_snapshots]
+    profile = paths[f"profile:{pin[1]}"]
+    return [
+        *pinned,
+        *_verified_dependencies(
+            configs_root, profile, pin[1], {path.resolve() for _, path in pinned}
+        ),
+    ]
 
 
 def _capture_release(

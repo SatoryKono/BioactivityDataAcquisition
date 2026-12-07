@@ -1680,3 +1680,67 @@ async def test_transporter_fallback_reasons_read_back_on_controlled_source(
         _subclass_snapshot(records),
         tmp_path / "exports",
     )
+
+
+@pytest.mark.parametrize("type_token", ["gpcr", "GPCR", " GPCR "])
+def test_subclass_projection_detects_bound_family_disagreement(type_token: str) -> None:
+    from dataclasses import replace
+    from hashlib import sha256
+
+    from bioetl.infrastructure.adapters.iuphar import (
+        IupharTargetClassificationAdapter,
+        load_profile,
+    )
+    from iuphar_target_class.hierarchy import FamilyNode
+    from iuphar_target_class.matching import CatalogTarget
+    from iuphar_target_class.models import ProviderAnnotation
+    from iuphar_target_class.pipeline import IndexedSnapshot
+
+    payload = json.dumps({"id": "1234", "type": type_token, "familyIds": ["84"]})
+    snapshot = IndexedSnapshot.build(
+        snapshot_id="synthetic-receptor-conflict",
+        mapping_version="2026.3.1",
+        complete=True,
+        catalog=(CatalogTarget("1234", ("P12345",), None, None, "9606", (), ()),),
+        annotations={
+            "1234": ProviderAnnotation(
+                "1234",
+                type_token,
+                ("84",),
+                sha256(payload.encode()).hexdigest(),
+                "9606",
+                payload,
+            )
+        },
+        family_nodes=(FamilyNode("84", (), ""),),
+        type_to_class={"gpcr": "Receptor"},
+        family_to_class={"84": "Receptor"},
+        type_to_subclass={"gpcr": "G protein-coupled receptors"},
+        family_to_subclass={"84": "Nuclear hormone receptors"},
+    )
+    profile = load_profile(
+        Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+        require_acceptance=True,
+    )
+    adapter = IupharTargetClassificationAdapter(
+        replace(profile, snapshot=replace(profile.snapshot, snapshot=snapshot)),
+        table_contract="3.4.0",
+    )
+    projection = adapter.classify_record(
+        {
+            "target_id": "CHEMBL1234",
+            "target_type": "SINGLE PROTEIN",
+            "taxonomy_id": 9606,
+            "component_accessions": '["P12345"]',
+        },
+        input_row_id="family-disagreement",
+        run_id="family-disagreement",
+        run_started_at=_STARTED.isoformat(),
+    ).projection
+    assert projection["iuphar_class"] == "Receptor"
+    assert projection["target_working_subclass"] is None
+    assert projection["target_subclass_status"] == "conflicting"
+    assert json.loads(projection["target_subclass_evidence"])["reason"] == (
+        "provider_type_and_family_disagree"
+    )

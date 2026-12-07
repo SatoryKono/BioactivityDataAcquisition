@@ -31,7 +31,10 @@ def _id(value: object) -> str | None:
 
 
 def _membership(
-    row: RowResult | None, entity: str | None, rejected: str | None
+    row: RowResult | None,
+    entity: str | None,
+    rejected: str | None,
+    family_to_subclass: Mapping[str, str],
 ) -> tuple[str | None, str, str]:
     if entity != "SINGLE PROTEIN":
         return None, "out_of_scope", "outside_single_protein"
@@ -49,15 +52,23 @@ def _membership(
         return None, "unassigned", result.match_status or "no_bound_target"
     if row.annotation is None:
         return None, "unassigned", "no_bound_provider_annotation"
-    return _matched_membership(row)
+    return _matched_membership(row, family_to_subclass)
 
 
-def _matched_membership(row: RowResult) -> tuple[str | None, str, str]:
+def _matched_membership(
+    row: RowResult, family_to_subclass: Mapping[str, str]
+) -> tuple[str | None, str, str]:
     result = row.result
-    direct_type = _OFFICIAL_BY_TYPE.get(result.iuphar_type_raw or "")
-    family_type = result.iuphar_subclass if row.direct and row.direct.paths else None
-    if family_type not in OFFICIAL_SUBCLASS_CLASSES:
-        family_type = None
+    direct_type = _OFFICIAL_BY_TYPE.get((result.iuphar_type_raw or "").strip().lower())
+    family_types = {
+        label
+        for path in (row.direct.paths if row.direct else ())
+        if (label := family_to_subclass.get(path.family_id, "").strip())
+        in OFFICIAL_SUBCLASS_CLASSES
+    }
+    if len(family_types) > 1:
+        return None, "conflicting", "provider_families_disagree"
+    family_type = next(iter(family_types), None)
     if direct_type and family_type and direct_type != family_type:
         return None, "conflicting", "provider_type_and_family_disagree"
     label = direct_type or family_type
@@ -68,6 +79,65 @@ def _matched_membership(row: RowResult) -> tuple[str | None, str, str]:
         "official",
         "direct_provider_type" if direct_type else "direct_provider_family_type",
     )
+
+
+def _working_transport_membership(
+    row: RowResult | None,
+    evidence: JsonDict,
+    label: str | None,
+    status: str,
+) -> tuple[str | None, str | None, str]:
+    if (
+        evidence.get("entity") == "SINGLE PROTEIN"
+        and evidence.get("release") == "2026.3.1"
+        and row is not None
+        and row.result.match_status == "matched"
+        and row.result.matched_target_id
+        and row.result.iuphar_class == "Transporter"
+        and status in {"official", "conflicting"}
+    ):
+        paths = row.direct.paths if row.direct is not None else ()
+        working, subgroup, transport_reason = transporter_group(
+            paths, conflicting=status == "conflicting"
+        )
+        status = "fallback" if working == "Other Transporter" else "local"
+        evidence.update(
+            source="BioETL",
+            provider_source="GtoPdb",
+            rule_version=TRANSPORTER_RULE,
+            reason=transport_reason,
+        )
+        return working, subgroup, status
+    return label, None, status
+
+
+def _other_protein_membership(
+    business: Mapping[str, object],
+    row: RowResult | None,
+    evidence: JsonDict,
+    status: str,
+    family_snapshot: IndexedSnapshot | None,
+    *,
+    allow_local: bool,
+) -> tuple[str | None, str] | None:
+    if (
+        row
+        and family_snapshot
+        and status == "unassigned"
+        and allow_local
+        and evidence.get("release") == "2026.3.1"
+    ):
+        reviewed = reviewed_other_group(
+            business,
+            evidence,
+            resolve_candidate_family(row, family_snapshot),
+            row.result.effective_class,
+        )
+        if reviewed is not None:
+            working, facts = reviewed
+            evidence.update(facts)
+            return working, "local" if working else "unassigned"
+    return None
 
 
 def subclass_projection(
@@ -82,7 +152,12 @@ def subclass_projection(
 ) -> dict[str, str | None]:
     """Keep computation scope, direct ID and component provenance visible after export."""
     entity = _id(business.get("target_type"))
-    label, status, reason = _membership(row, entity, rejected)
+    label, status, reason = _membership(
+        row,
+        entity,
+        rejected,
+        family_snapshot.family_to_subclass if family_snapshot is not None else {},
+    )
     if status == "official" and not release:
         label, status, reason = None, "unassigned", "provider_release_unavailable"
     taxon = row.validated.taxon if row is not None else _id(business.get("taxonomy_id"))
@@ -105,48 +180,19 @@ def subclass_projection(
     }
     if row is not None and row.annotation is not None:
         evidence["provider_payload_sha256"] = row.annotation.payload_sha256
-    working, subgroup = label, None
-    if (
-        entity == "SINGLE PROTEIN"
-        and release == "2026.3.1"
-        and row is not None
-        and row.result.match_status == "matched"
-        and row.result.matched_target_id
-        and row.result.iuphar_class == "Transporter"
-        and status in {"official", "conflicting"}
-    ):
-        paths = row.direct.paths if row.direct is not None else ()
-        working, subgroup, transport_reason = transporter_group(
-            paths, conflicting=status == "conflicting"
-        )
-        status = "fallback" if working == "Other Transporter" else "local"
-        evidence.update(
-            source="BioETL",
-            provider_source="GtoPdb",
-            rule_version=TRANSPORTER_RULE,
-            reason=transport_reason,
-        )
-    if (
-        row
-        and family_snapshot
-        and status == "unassigned"
-        and not rejected
-        and release == "2026.3.1"
-    ):
-        reviewed = reviewed_other_group(
-            business,
-            evidence,
-            resolve_candidate_family(row, family_snapshot),
-            row.result.effective_class,
-        )
-        if reviewed is not None:
-            working, facts = reviewed
-            evidence.update(facts)
-            status = "local" if working else "unassigned"
+    working, subgroup, status = _working_transport_membership(
+        row, evidence, label, status
+    )
+    local = _other_protein_membership(
+        business, row, evidence, status, family_snapshot, allow_local=not rejected
+    )
+    if local is not None:
+        working, status = local
+    official_subclasses = None
+    if row is not None and row.result.input_validation_status != "invalid_input":
+        official_subclasses = canonical_string_set((label,) if label else ())
     return {
-        "iuphar_subclasses": canonical_string_set((label,) if label else ())
-        if row is not None and row.result.input_validation_status != "invalid_input"
-        else None,
+        "iuphar_subclasses": official_subclasses,
         "target_working_subclass": working,
         "target_subgroup": subgroup,
         "target_subclass_status": status,
