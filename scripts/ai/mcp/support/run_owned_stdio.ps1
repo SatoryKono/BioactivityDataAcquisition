@@ -91,17 +91,16 @@ function Invoke-OwnedMcpStdio {
                 $clientOutput.Flush()
                 $responseRead = $adapterOutput.ReadAsync($responseBytes, 0, $responseBytes.Length)
             }
-            if ($requestRead -and $requestRead.IsCompleted) {
-                $count = $requestRead.GetAwaiter().GetResult()
-                if ($count -eq 0) {
-                    $adapter.StandardInput.Close()
-                    $requestRead = $null
-                } else {
-                    $adapterInput.Write($requestBytes, 0, $count)
-                    $adapterInput.Flush()
-                    $requestRead = $clientInput.ReadAsync($requestBytes, 0, $requestBytes.Length)
-                }
+            if (-not $requestRead -or -not $requestRead.IsCompleted) { continue }
+            $count = $requestRead.GetAwaiter().GetResult()
+            if ($count -eq 0) {
+                $adapter.StandardInput.Close()
+                $requestRead = $null
+                continue
             }
+            $adapterInput.Write($requestBytes, 0, $count)
+            $adapterInput.Flush()
+            $requestRead = $clientInput.ReadAsync($requestBytes, 0, $requestBytes.Length)
         }
         $adapter.WaitForExit()
         return $adapter.ExitCode

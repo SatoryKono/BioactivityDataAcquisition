@@ -33,6 +33,7 @@ _MAX_REQUEST_BYTES = 64 * 1024
 _MAX_RESPONSE_BYTES = 1024 * 1024
 _ROUTE_MANIFEST = Path(".config/pc-agent/codex-routes.json")
 _TOOLS_LIST = "tools/list"
+_OWNER_STATE_FILE = "state.json"
 _V2_ROOT = Path("C:/ProgramData/pc-agent/bioetl-deja-v2-py3137-r1")
 _V2_SELECTOR = re.compile(r"bioetl-v2-[a-z0-9][a-z0-9-]{0,37}")
 _validate_v2_acl = shared_deja_v2.validate_acl
@@ -152,7 +153,7 @@ class DejaOwnerAttachment:
         identity = self._identity
         try:
             current = _OwnerIdentity.from_record(
-                _read_record(self._state / "state.json")
+                _read_record(self._state / _OWNER_STATE_FILE)
             )
             if (
                 current != identity
@@ -285,7 +286,7 @@ def _registered_state(owner: Path, selector: str) -> Path:
         _V2_ROOT / "release.json",
         state / "profile.json",
         state / "auth.dpapi",
-        state / "state.json",
+        state / _OWNER_STATE_FILE,
         *(owner.parent / name for name in _OWNER_SOURCE_NAMES),
     ):
         shared_deja_v2.check_physical(path, directory=False)
@@ -337,7 +338,7 @@ def attach_deja_owner(workspace: Path) -> DejaOwnerAttachment:
             state, verified_profile, key = owned["load"](selector)
         if state != state_dir or verified_profile != profile:
             raise ValueError("Deja registration changed during attachment")
-        identity = _OwnerIdentity.from_record(_read_record(state / "state.json"))
+        identity = _OwnerIdentity.from_record(_read_record(state / _OWNER_STATE_FILE))
         if identity.stamp != wire["digest"](wire["encode"](profile)):
             raise ValueError("The Deja owner serves a different profile")
         attachment = DejaOwnerAttachment(state, identity, key, wire, core.process_birth)

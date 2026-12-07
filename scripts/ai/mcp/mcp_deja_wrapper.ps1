@@ -72,8 +72,11 @@ function Assert-DejaV2Acl {
         -not ($descriptor.ControlFlags -band [Security.AccessControl.ControlFlags]::DiscretionaryAclPresent)) {
         throw 'Deja v2 requires a discretionary ACL.'
     }
+    $privateTree = $ForbiddenRights -eq [Security.AccessControl.FileSystemRights]::FullControl
+    # For common ancestors, the extra raw-mask check covers generic write and all.
+    $deniedMask = 0x50000000
+    if ($privateTree) { $deniedMask = -1 }
     foreach ($ace in $descriptor.DiscretionaryAcl) {
-        $privateTree = $ForbiddenRights -eq [Security.AccessControl.FileSystemRights]::FullControl
         if (-not $privateTree -and (([int]$ace.AceFlags -band [int][Security.AccessControl.AceFlags]::InheritOnly) -ne 0)) {
             continue # Common ancestors can grant inherited access to unrelated children.
         }
@@ -82,10 +85,7 @@ function Assert-DejaV2Acl {
             throw 'Deja v2 requires an auditable discretionary ACL.'
         }
         if ($ace.AceType -ne 'AccessAllowed' -or $ace.SecurityIdentifier.Value -in $TrustedSids) { continue }
-        # .NET FileSystemRights does not enumerate the generic access mask bits.
-        $genericWriteOrAll = 0x50000000
-        if (($ace.AccessMask -band $genericWriteOrAll) -or
-            ($privateTree -and $ace.AccessMask -ne 0)) {
+        if (($ace.AccessMask -band $deniedMask) -ne 0) {
             throw 'Deja v2 grants access to another principal.'
         }
     }

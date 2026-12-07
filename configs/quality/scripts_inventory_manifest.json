@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T08:39:24.939301+00:00",
+  "generated_at": "2026-12-07T09:54:22.293914+00:00",
   "summary": {
     "total_scripts": 793,
     "status_counts": {
@@ -28853,7 +28853,7 @@
         },
         {
           "path": "scripts/ops/runtime/docker/verify_report_bind.py",
-          "line": 62,
+          "line": 63,
           "source_group": "scripts",
           "text": "from scripts.ops.runtime.docker import docker_runtime_preflight as runtime_preflight"
         },
