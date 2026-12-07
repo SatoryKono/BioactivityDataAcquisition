@@ -15,6 +15,7 @@ from bioetl.domain.types import JsonDict
 from iuphar_target_class.gtopdb_2026_3_1 import TYPE_SUBCLASS_PAIRS
 from iuphar_target_class.pipeline import RowResult
 from iuphar_target_class.primary_component import project_primary_component
+from iuphar_target_class.transporter_groups import TRANSPORTER_RULE, transporter_group
 
 _OFFICIAL_BY_TYPE = dict(TYPE_SUBCLASS_PAIRS)
 
@@ -96,12 +97,33 @@ def subclass_projection(
     }
     if row is not None and row.annotation is not None:
         evidence["provider_payload_sha256"] = row.annotation.payload_sha256
+    working, subgroup = label, None
+    if (
+        entity == "SINGLE PROTEIN"
+        and release == "2026.3.1"
+        and row is not None
+        and row.result.match_status == "matched"
+        and row.result.matched_target_id
+        and row.result.iuphar_class == "Transporter"
+        and status in {"official", "conflicting"}
+    ):
+        paths = row.direct.paths if row.direct is not None else ()
+        working, subgroup, transport_reason = transporter_group(
+            paths, conflicting=status == "conflicting"
+        )
+        status = "fallback" if working == "Other Transporter" else "local"
+        evidence.update(
+            source="BioETL",
+            provider_source="GtoPdb",
+            rule_version=TRANSPORTER_RULE,
+            reason=transport_reason,
+        )
     return {
         "iuphar_subclasses": canonical_string_set((label,) if label else ())
         if row is not None and row.result.input_validation_status != "invalid_input"
         else None,
-        "target_working_subclass": label,
-        "target_subgroup": None,
+        "target_working_subclass": working,
+        "target_subgroup": subgroup,
         "target_subclass_status": status,
         "target_subclass_evidence": serialize_json_canonical(evidence),
     }
