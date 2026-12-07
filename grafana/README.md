@@ -1544,9 +1544,11 @@ the canonical current status recording rule. `Runtime Error Rate`,
 `Monitor Active Blocker Count`, `Worst Stage Lag`, and
 `Monitor Memory Pressure Active` preserve `UNKNOWN` when telemetry is absent
 instead of coercing missing metrics to `0`.
-`Monitor Failed Runs` and `Monitor No-Records Runs` show `0` only when
+`Monitor Failed Runs` shows `0` only when
 `bioetl_runtime_pipeline_run_type_universe` confirms the selected scope;
-missing selected scope remains `UNKNOWN`.
+`Monitor No-Records Runs` additionally requires runs and records counter
+telemetry for the scope. Missing selected scope or missing counters remain
+`UNKNOWN`.
 Runtime error-rate thresholds follow the shipped alert policy (`WARN >=5%`,
 `CRIT >=20%` dashboard escalation) only when the 30m Bronze denominator is
 meaningful (`>=20`); below that gate the panel stays `UNKNOWN` instead of
