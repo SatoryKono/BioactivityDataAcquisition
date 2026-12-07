@@ -3510,6 +3510,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/unit/composition/bootstrap/runtime/test_composite_config_loader.py",
         "tests/unit/infrastructure/schemas/test_composite_gold_dq.py",
     ),
+    "reports/evidence/13858/": (
+        "tests/architecture/test_iuphar_family_qualification_evidence.py",
+    ),
     "reports/evidence/12461/": (
         "tests/architecture/test_provider_contract_interoperability_governance.py",
         "tests/contract/test_provider_contract_snapshot_registry.py",

@@ -1,0 +1,27 @@
+{
+  "candidate_v11_by_target_ledger_sha256": "b543da6e5d5fac90e73c543a9982f8edb18d1406a95bec48f73c42f4531f6dc9",
+  "candidate_v11_status": {
+    "conflicting": 107,
+    "official": 3840,
+    "unassigned": 5195
+  },
+  "empty_local_assertions_sha256": "c59ec9f42947a60f6c7b8090755140e1f137eda5277157b44e11ed20894d2731",
+  "gold_v10": {
+    "class": 8653,
+    "historical": 0,
+    "id": 3830,
+    "no_id_no_class": 436,
+    "no_id_with_class": 4823,
+    "total": 9089
+  },
+  "gold_v11": {
+    "class": 8701,
+    "historical": 0,
+    "id": 3844,
+    "no_id_no_class": 441,
+    "no_id_with_class": 4857,
+    "total": 9142
+  },
+  "profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+  "run_id": "7088f360-9210-52ea-846f-176b89deacdd"
+}

@@ -1,0 +1,2197 @@
+{
+  "reviewer": "A",
+  "role": "automated",
+  "method": "Независимая слепая оценка 82 случаев по двум зафиксированным пакетам. Для каждой строки проверены таксон, уровень цели, компоненты, идентификаторы, официальные рубрики и доступная версия записи UniProt. Сравнение выполнено по данным данного случая.",
+  "evaluated_object": "Статус относится к членству представленной сущности в числовой рубрике GtoPdb. Семейственные утверждения UniProt сохранены на своём уровне.",
+  "status_interpretation": {
+    "official": "Тождественный таксон и accession выбранного одиночного белка с явной рубрикой в строке GtoPdb.",
+    "local": "Локальный вывод с явной рубрикой GtoPdb по таксону, символу и дополнительным признакам идентичности белка. Связь accession с GtoPdb не подтверждена.",
+    "ancestor": "Только явно обоснованная вышестоящая рубрика GtoPdb.",
+    "conflicting": "Несовместимые семейства, которые доказательства для оцениваемого объекта не позволяют разрешить.",
+    "abstain": "Даже при допустимой научной аннотации или кандидате оснований для присвоения числовой рубрики этой сущности недостаточно.",
+    "out_of_scope": "Явно исключённая предметной постановкой сущность."
+  },
+  "source_versions": "Приведены версии отдельных записей UniProt и поставляемые исходные SHA256. Номера релизов баз в двух пакетах не указаны. Хеши двух пакетов проверены по байтам. Вложенные хеши переписаны из пакетов.",
+  "input_sha256": {
+    "blind-reviewer-source.json": "0f3dd4df58f326e93ed7453247e7d3cd8721bf1d1cd4c0bcdc9cb4fa7a47be9c",
+    "supplemental-blind-source.json": "aac6f132ecaa6bf151dd3069cfd3b705ba9a5001fbdc026318740a57bee8fdaf"
+  },
+  "input_counts": {
+    "blind-reviewer-source.json": 76,
+    "supplemental-blind-source.json": 6
+  },
+  "counts": {
+    "abstain": 29,
+    "official": 46,
+    "local": 7
+  },
+  "rows": [
+    {
+      "case": "02557c9ba5203a8808",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует O93344, taxon 9031. Аннотация «Belongs to the aldehyde dehydrogenase family». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL4295683|taxon=9031|components=18104:O93344|record_sha256=a83a3b40d2231b0ad44078084ca138db94b305aad31cb95dba82a405e0b7e66d",
+        "UniProtKB/Swiss-Prot:O93344|taxon=9031|entry_version=147|record_sha256=70ed941219f04e72630b29b3b10389e340612822335e0ae27cf554ec3def0f15|uri=https://www.ebi.ac.uk/proteins/api/proteins/O93344"
+      ],
+      "target_id": "CHEMBL4295683",
+      "taxon": "9031",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "O93344"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 147,
+        "statements_as_supplied": [
+          "Belongs to the aldehyde dehydrogenase family"
+        ],
+        "applies_to": "O93344"
+      }
+    },
+    {
+      "case": "048bd5ac9573709982",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Для ADP-ribose glycohydrolase OARD1 (Q9Y530, taxon 9606) нет строки GtoPdb. В выдержке Swiss-Prot отсутствует семейственная аннотация. Название мишени и символ гена сами по себе не устанавливают ID семейства.",
+      "sources": [
+        "ChEMBL:CHEMBL4295991|taxon=9606|components=18410:Q9Y530|record_sha256=5b56f4acff48569c0e5affea8db3bc18820e7cc45f32d91abf94fff97058ef0f",
+        "UniProtKB/Swiss-Prot:Q9Y530|taxon=9606|entry_version=175|record_sha256=5c447d1c41b4cc53b48b242d2dbd5b20ef01cc8b143c12950317fc71bc2764d6|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9Y530"
+      ],
+      "target_id": "CHEMBL4295991",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9Y530"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 175,
+        "statements_as_supplied": [],
+        "applies_to": "Q9Y530"
+      }
+    },
+    {
+      "case": "04d46607424490ad80",
+      "status": "official",
+      "family_ids": [
+        "853"
+      ],
+      "reason": "У отдельного компонента P13726 и строки GtoPdb 3192 совпадают accession, таксон 9606 и символ F3. Строка явно перечисляет 853 (Blood coagulation components).",
+      "sources": [
+        "ChEMBL:CHEMBL4081|taxon=9606|components=2400:P13726|record_sha256=4917535ab66629fb56a63962cb081d711f2f01159915e89cd412dfd7908cf4e2",
+        "GtoPdb:target=3192|taxon=9606|symbol=F3|gene_id=absent|uniprot=P13726|family_id@record=853@1167|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P13726|taxon=9606|entry_version=244|record_sha256=09e9424dc055209c2cbda1a85c9633be890db1829a50bbcaa81677fe767b2b2b|uri=https://www.ebi.ac.uk/proteins/api/proteins/P13726"
+      ],
+      "target_id": "CHEMBL4081",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P13726"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 244,
+        "statements_as_supplied": [
+          "Belongs to the tissue factor family"
+        ],
+        "applies_to": "P13726"
+      }
+    },
+    {
+      "case": "0574798937aaad99e5",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует P11245, taxon 9606. Аннотация «Belongs to the arylamine N-acetyltransferase family». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL2194|taxon=9606|components=535:P11245|record_sha256=282dc49640bad2866a79c8192197efa6ec20cb7dc4d6e847b764b4148a4823df",
+        "UniProtKB/Swiss-Prot:P11245|taxon=9606|entry_version=211|record_sha256=68b65fa84e99933d400d1baaab1d7d581ddeb1aeeb26c3c660f29ac307311ccb|uri=https://www.ebi.ac.uk/proteins/api/proteins/P11245"
+      ],
+      "target_id": "CHEMBL2194",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P11245"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 211,
+        "statements_as_supplied": [
+          "Belongs to the arylamine N-acetyltransferase family"
+        ],
+        "applies_to": "P11245"
+      }
+    },
+    {
+      "case": "05ed6dece5eda3a6c7",
+      "status": "official",
+      "family_ids": [
+        "284"
+      ],
+      "reason": "У отдельного компонента P22694 и строки GtoPdb 1477 совпадают accession, таксон 9606 и символ PRKACB. Строка явно перечисляет 284 (Protein kinase A (PKA) family).",
+      "sources": [
+        "ChEMBL:CHEMBL2918|taxon=9606|components=1248:P22694|record_sha256=6b3a4ce1c0093ddbaebdd0ae6ae402825a32391225672d7006b9b7b531e12e1e",
+        "GtoPdb:target=1477|taxon=9606|symbol=PRKACB|gene_id=5567|uniprot=P22694|family_id@record=284@2167|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P22694|taxon=9606|entry_version=242|record_sha256=da0cc35f6a41a45cb1ea828176b8ea10664d7016a69545627fcb94c53c9dadce|uri=https://www.ebi.ac.uk/proteins/api/proteins/P22694"
+      ],
+      "target_id": "CHEMBL2918",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P22694"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 242,
+        "statements_as_supplied": [
+          "Belongs to the protein kinase superfamily. AGC Ser/Thr protein kinase family. cAMP subfamily"
+        ],
+        "applies_to": "P22694"
+      }
+    },
+    {
+      "case": "06f8ac971fedc44b07",
+      "status": "official",
+      "family_ids": [
+        "78"
+      ],
+      "reason": "У отдельного компонента Q13507 и строки GtoPdb 488 совпадают accession, таксон 9606 и символ TRPC3. Строка явно перечисляет 78 (Transient Receptor Potential channels (TRP)).",
+      "sources": [
+        "ChEMBL:CHEMBL2417348|taxon=9606|components=8197:Q13507|record_sha256=5e379dc8dd017e72eb9b691729fa4df73a07d0b38326363798dfc9be702a2197",
+        "GtoPdb:target=488|taxon=9606|symbol=TRPC3|gene_id=7222|uniprot=Q13507|family_id@record=78@508|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q13507|taxon=9606|entry_version=218|record_sha256=56a98f83807e6abe2a9dc3c306428bff000bd96570af444b22b053af53e29666|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q13507"
+      ],
+      "target_id": "CHEMBL2417348",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q13507"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 218,
+        "statements_as_supplied": [
+          "Belongs to the transient receptor (TC 1.A.4) family. STrpC subfamily. TRPC3 sub-subfamily"
+        ],
+        "applies_to": "Q13507"
+      }
+    },
+    {
+      "case": "0aabb76c9f2c8b62cf",
+      "status": "official",
+      "family_ids": [
+        "326"
+      ],
+      "reason": "У отдельного компонента Q6VNS1 и строки GtoPdb 1819 совпадают accession, таксон 10090 и символ Ntrk3. Строка явно перечисляет 326 (Type VII RTKs: Neurotrophin receptor/Trk family).",
+      "sources": [
+        "ChEMBL:CHEMBL2791|taxon=10090|components=1122:Q6VNS1|record_sha256=1634b3481ee32f4d20ca28faec4381c079d9465cff0cd59683b4fb47090111eb",
+        "GtoPdb:target=1819|taxon=10090|symbol=Ntrk3|gene_id=18213|uniprot=Q6VNS1|family_id@record=326@1031|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q6VNS1|taxon=10090|entry_version=178|record_sha256=0fbb12b294be0a236215d473d65af2892085775cac58fbd536170e4a3e482319|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q6VNS1"
+      ],
+      "target_id": "CHEMBL2791",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q6VNS1"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 178,
+        "statements_as_supplied": [
+          "Belongs to the protein kinase superfamily. Tyr protein kinase family. Insulin receptor subfamily"
+        ],
+        "applies_to": "Q6VNS1"
+      }
+    },
+    {
+      "case": "0bf5f214fb256b2173",
+      "status": "official",
+      "family_ids": [
+        "72"
+      ],
+      "reason": "У отдельного компонента P28471 и строки GtoPdb 407 совпадают accession, таксон 10116 и символ Gabra4. Строка явно перечисляет 72 (GABAA receptors).",
+      "sources": [
+        "ChEMBL:CHEMBL292|taxon=10116|components=38:P28471|record_sha256=c8177e762c4fb3d9fdfa87744849761f5791720ebf69191f6781dcedfa85124b",
+        "GtoPdb:target=407|taxon=10116|symbol=Gabra4|gene_id=140675|uniprot=P28471|family_id@record=72@626|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P28471|taxon=10116|entry_version=181|record_sha256=2be671e428229ddb012ffe51cc1ae262238d240c2b21c741bb621306c412ec60|uri=https://www.ebi.ac.uk/proteins/api/proteins/P28471"
+      ],
+      "target_id": "CHEMBL292",
+      "taxon": "10116",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P28471"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 181,
+        "statements_as_supplied": [
+          "Belongs to the ligand-gated ion channel (TC 1.A.9) family. Gamma-aminobutyric acid receptor (TC 1.A.9.5) subfamily. GABRA4 sub-subfamily"
+        ],
+        "applies_to": "P28471"
+      }
+    },
+    {
+      "case": "14639e35b57ddfc506",
+      "status": "official",
+      "family_ids": [
+        "751",
+        "853"
+      ],
+      "reason": "У отдельного компонента Q91Y47 и строки GtoPdb 2360 совпадают accession, таксон 10090 и символ F11. Строка явно перечисляет 751 (S1: Chymotrypsin), 853 (Blood coagulation components).",
+      "sources": [
+        "ChEMBL:CHEMBL5169185|taxon=10090|components=20230:Q91Y47|record_sha256=4717231c9548140bf42b0d3a12d924f952471fc574898cc094938742a6a2d6c1",
+        "GtoPdb:target=2360|taxon=10090|symbol=F11|gene_id=109821|uniprot=Q91Y47|family_id@record=853@1171,751@2254|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q91Y47|taxon=10090|entry_version=173|record_sha256=014640a3b8ab19ccfb9cbb9f6492e3cd02f7f674b9db31f67b77b49643f9a8ad|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q91Y47"
+      ],
+      "target_id": "CHEMBL5169185",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q91Y47"
+      ],
+      "scientific_note": "Официальные рубрики отражают как S1-пептидазы, так и участие в свёртывании. Swiss-Prot поддерживает принадлежность к S1.",
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 173,
+        "statements_as_supplied": [
+          "Belongs to the peptidase S1 family. Plasma kallikrein subfamily"
+        ],
+        "applies_to": "Q91Y47"
+      }
+    },
+    {
+      "case": "14ebd56f3d79ea2129",
+      "status": "official",
+      "family_ids": [
+        "576"
+      ],
+      "reason": "У отдельного компонента P49842 и строки GtoPdb 2216 совпадают accession, таксон 9606 и символ WHR1. Строка явно перечисляет 576 (G11 family).",
+      "sources": [
+        "ChEMBL:CHEMBL4879437|taxon=9606|components=19841:P49842|record_sha256=029a8a32ca14f43949dd0db45ba63b6211d92717d29f5ea4a127879f4f375a1f",
+        "GtoPdb:target=2216|taxon=9606|symbol=WHR1|gene_id=8859|uniprot=P49842|family_id@record=576@1474|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P49842|taxon=9606|entry_version=198|record_sha256=baaedf4821f6fa04fbaa6a7de18ef0e3cbed7ab07644e4eab037a01ccdad797f|uri=https://www.ebi.ac.uk/proteins/api/proteins/P49842"
+      ],
+      "target_id": "CHEMBL4879437",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P49842"
+      ],
+      "scientific_note": "Имя мишени ChEMBL говорит о киназе STK19. Компонент, GtoPdb и тот же accession связывают запись с WHR1. Строка о семействе STK19 не устанавливает киназную активность.",
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 198,
+        "statements_as_supplied": [
+          "Belongs to the STK19 family"
+        ],
+        "applies_to": "P49842"
+      }
+    },
+    {
+      "case": "160e22cbc47f594c6e",
+      "status": "official",
+      "family_ids": [
+        "587"
+      ],
+      "reason": "У отдельного компонента Q9NRM7 и строки GtoPdb 1516 совпадают accession, таксон 9606 и символ LATS2. Строка явно перечисляет 587 (NDR family).",
+      "sources": [
+        "ChEMBL:CHEMBL5907|taxon=9606|components=4381:Q9NRM7|record_sha256=5d43a20a671b3abb002e58895b326233f4d39bdba1f8928fef825631c3df58b5",
+        "GtoPdb:target=1516|taxon=9606|symbol=LATS2|gene_id=26524|uniprot=Q9NRM7|family_id@record=587@1905|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q9NRM7|taxon=9606|entry_version=214|record_sha256=458a0ff48488c6918195cf08a576d9c38e8d4d48d852c6e0fa84ebf50b0697d6|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9NRM7"
+      ],
+      "target_id": "CHEMBL5907",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9NRM7"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 214,
+        "statements_as_supplied": [
+          "Belongs to the protein kinase superfamily. AGC Ser/Thr protein kinase family"
+        ],
+        "applies_to": "Q9NRM7"
+      }
+    },
+    {
+      "case": "188bbee4fcf17f2429",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует Q6ZMV9, taxon 9606. Аннотация «Belongs to the TRAFAC class myosin-kinesin ATPase superfamily. Kinesin family». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL3308907|taxon=9606|components=8883:Q6ZMV9|record_sha256=ae475e4fcf3905e9868390335d3bc0121bccae9f172ceff9adf9e67f39fab5f4",
+        "UniProtKB/Swiss-Prot:Q6ZMV9|taxon=9606|entry_version=166|record_sha256=58bf73c8dd315208ff29efa913f2adcb1991f8f1864b170f1b71caae8b623b1e|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q6ZMV9"
+      ],
+      "target_id": "CHEMBL3308907",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q6ZMV9"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 166,
+        "statements_as_supplied": [
+          "Belongs to the TRAFAC class myosin-kinesin ATPase superfamily. Kinesin family"
+        ],
+        "applies_to": "Q6ZMV9"
+      }
+    },
+    {
+      "case": "1d59e6e0553911401d",
+      "status": "official",
+      "family_ids": [
+        "272",
+        "737",
+        "799"
+      ],
+      "reason": "У отдельного компонента P24527 и строки GtoPdb 1395 совпадают accession, таксон 10090 и символ Lta4h. Строка явно перечисляет 272 (Leukotriene and lipoxin metabolism), 737 (M1: Aminopeptidase N), 799 (Hydrolases & Lipases).",
+      "sources": [
+        "ChEMBL:CHEMBL3738|taxon=10090|components=2054:P24527|record_sha256=8eb1f2f7e58b26a63c82a050463cb61c8b5e4c5cbe0b02c4b07d88525fb5d17a",
+        "GtoPdb:target=1395|taxon=10090|symbol=Lta4h|gene_id=16993|uniprot=P24527|family_id@record=799@1606,272@1697,737@1818|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P24527|taxon=10090|entry_version=216|record_sha256=fa693b59917c2879fb46bdb69c017a0f3cbb7f5ceb86d7025544f9bf3f5a75af|uri=https://www.ebi.ac.uk/proteins/api/proteins/P24527"
+      ],
+      "target_id": "CHEMBL3738",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P24527"
+      ],
+      "scientific_note": "GtoPdb относит белок одновременно к метаболической группе, пептидазам M1 и гидролазам. Swiss-Prot прямо поддерживает семейство M1.",
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 216,
+        "statements_as_supplied": [
+          "Belongs to the peptidase M1 family"
+        ],
+        "applies_to": "P24527"
+      }
+    },
+    {
+      "case": "247966da0b9acc51c8",
+      "status": "official",
+      "family_ids": [
+        "77"
+      ],
+      "reason": "У отдельного компонента Q3UR32 и строки GtoPdb 480 совпадают accession, таксон 10090 и символ P2rx3. Строка явно перечисляет 77 (P2X receptors).",
+      "sources": [
+        "ChEMBL:CHEMBL2401608|taxon=10090|components=8181:Q3UR32|record_sha256=4888777127e2aa981c787778105e4eb42c8b7094751f5738226f61eca6132cab",
+        "GtoPdb:target=480|taxon=10090|symbol=P2rx3|gene_id=228139|uniprot=Q3UR32|family_id@record=77@688|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q3UR32|taxon=10090|entry_version=143|record_sha256=3a03f1e107bb1b13dc91cd1140715c5eb02170abfb8b46c431cadc6a180afc1f|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q3UR32"
+      ],
+      "target_id": "CHEMBL2401608",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q3UR32"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 143,
+        "statements_as_supplied": [
+          "Belongs to the P2X receptor family"
+        ],
+        "applies_to": "Q3UR32"
+      }
+    },
+    {
+      "case": "2ab1f1f2640e88424c",
+      "status": "official",
+      "family_ids": [
+        "81"
+      ],
+      "reason": "У отдельного компонента P17658 и строки GtoPdb 543 совпадают accession, таксон 9606 и символ KCNA6. Строка явно перечисляет 81 (Voltage-gated potassium channels (Kv)).",
+      "sources": [
+        "ChEMBL:CHEMBL5279|taxon=9606|components=3577:P17658|record_sha256=bbb5188641d2325b2c880a94042de4717fa18d6dc246726406ef6e89b54b82b9",
+        "GtoPdb:target=543|taxon=9606|symbol=KCNA6|gene_id=3742|uniprot=P17658|family_id@record=81@563|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P17658|taxon=9606|entry_version=208|record_sha256=02dad9959947dc34c84e1d007d89496c2c8cc432eb3c52743f96d22ac4a8a451|uri=https://www.ebi.ac.uk/proteins/api/proteins/P17658"
+      ],
+      "target_id": "CHEMBL5279",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P17658"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 208,
+        "statements_as_supplied": [
+          "Belongs to the potassium channel family. A (Shaker) (TC 1.A.1.2) subfamily. Kv1.6/KCNA6 sub-subfamily"
+        ],
+        "applies_to": "P17658"
+      }
+    },
+    {
+      "case": "340018985a16e64a0e",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Для Chromodomain Y-like protein (Q9WTK2, taxon 10090) нет строки GtoPdb. В выдержке Swiss-Prot отсутствует семейственная аннотация. Название мишени и символ гена сами по себе не устанавливают ID семейства.",
+      "sources": [
+        "ChEMBL:CHEMBL4523497|taxon=10090|components=19001:Q9WTK2|record_sha256=4dc63ecdc0d4b3b2db27581e5ba7b26f198cbb5b920c58f6bbd559d432f82e21",
+        "UniProtKB/Swiss-Prot:Q9WTK2|taxon=10090|entry_version=177|record_sha256=17cc2e065c06c8e9738f4f4c9601b4ca4f3c804620165cca25f374cb92ba97bb|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9WTK2"
+      ],
+      "target_id": "CHEMBL4523497",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9WTK2"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 177,
+        "statements_as_supplied": [],
+        "applies_to": "Q9WTK2"
+      }
+    },
+    {
+      "case": "34318f074a6e031f84",
+      "status": "official",
+      "family_ids": [
+        "980"
+      ],
+      "reason": "У отдельного компонента Q9Y2R2 и строки GtoPdb 3084 совпадают accession, таксон 9606 и символ PTPN22. Строка явно перечисляет 980 (Protein tyrosine phosphatases non-receptor type (PTPN)).",
+      "sources": [
+        "ChEMBL:CHEMBL2889|taxon=9606|components=1219:Q9Y2R2|record_sha256=80d387127a5ce973971cbddf75b9f9fdb1931b7aec125aa5909759d783be0028",
+        "GtoPdb:target=3084|taxon=9606|symbol=PTPN22|gene_id=26191|uniprot=Q9Y2R2|family_id@record=980@2184|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q9Y2R2|taxon=9606|entry_version=205|record_sha256=97d888552e496a569bd26f2e83e9cee935509f10e8a9f02a987b300c7f0b5e65|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9Y2R2"
+      ],
+      "target_id": "CHEMBL2889",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9Y2R2"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 205,
+        "statements_as_supplied": [
+          "Belongs to the protein-tyrosine phosphatase family. Non-receptor class 4 subfamily"
+        ],
+        "applies_to": "Q9Y2R2"
+      }
+    },
+    {
+      "case": "4013831223211e1321",
+      "status": "official",
+      "family_ids": [
+        "738"
+      ],
+      "reason": "У отдельного компонента P33434 и строки GtoPdb 1629 совпадают accession, таксон 10090 и символ Mmp2. Строка явно перечисляет 738 (M10: Matrix metallopeptidase).",
+      "sources": [
+        "ChEMBL:CHEMBL3095|taxon=10090|components=1422:P33434|record_sha256=513fc0624034227867671df7abedd235029996e7d4c66a505b82b25e2a1cde22",
+        "GtoPdb:target=1629|taxon=10090|symbol=Mmp2|gene_id=17390|uniprot=P33434|family_id@record=738@1720|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P33434|taxon=10090|entry_version=214|record_sha256=6f48240e1d3f362de703478b8f2bd66e4dd71e57b10a80a00cb7e27a321d1632|uri=https://www.ebi.ac.uk/proteins/api/proteins/P33434"
+      ],
+      "target_id": "CHEMBL3095",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P33434"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 214,
+        "statements_as_supplied": [
+          "Belongs to the peptidase M10A family"
+        ],
+        "applies_to": "P33434"
+      }
+    },
+    {
+      "case": "40ab7e79dd34d62d9e",
+      "status": "official",
+      "family_ids": [
+        "58"
+      ],
+      "reason": "У отдельного компонента Q9Z2J6 и строки GtoPdb 339 совпадают accession, таксон 10090 и символ Ptgdr2. Строка явно перечисляет 58 (Prostanoid receptors).",
+      "sources": [
+        "ChEMBL:CHEMBL2291|taxon=10090|components=632:Q9Z2J6|record_sha256=c707297a03b804085b3f527e60db2f601676650a30ef28296494a181b92e0bef",
+        "GtoPdb:target=339|taxon=10090|symbol=Ptgdr2|gene_id=14764|uniprot=Q9Z2J6|family_id@record=58@341|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q9Z2J6|taxon=10090|entry_version=180|record_sha256=7171f9b8a46cd2c4dd15a633a8694d3e8062c01753f881db60c22205543512d3|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9Z2J6"
+      ],
+      "target_id": "CHEMBL2291",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9Z2J6"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 180,
+        "statements_as_supplied": [
+          "Belongs to the G protein-coupled receptor 1 family"
+        ],
+        "applies_to": "Q9Z2J6"
+      }
+    },
+    {
+      "case": "42c83f0a9ac65e287a",
+      "status": "official",
+      "family_ids": [
+        "643"
+      ],
+      "reason": "У отдельного компонента Q9Y3S1 и строки GtoPdb 2281 совпадают accession, таксон 9606 и символ WNK2. Строка явно перечисляет 643 (Wnk family).",
+      "sources": [
+        "ChEMBL:CHEMBL5639|taxon=9606|components=3939:Q9Y3S1|record_sha256=85380b2a41691329f02baf24636757f45aefdecfcaaa90389aff03cf0b378b80",
+        "GtoPdb:target=2281|taxon=9606|symbol=WNK2|gene_id=65268|uniprot=Q9Y3S1|family_id@record=643@2458|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q9Y3S1|taxon=9606|entry_version=207|record_sha256=94b4a9be4d0669ad60dc9d63018515144ba129e8234bcb7b33f4e65864b28f87|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9Y3S1"
+      ],
+      "target_id": "CHEMBL5639",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9Y3S1"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 207,
+        "statements_as_supplied": [
+          "Belongs to the protein kinase superfamily. Ser/Thr protein kinase family. WNK subfamily"
+        ],
+        "applies_to": "Q9Y3S1"
+      }
+    },
+    {
+      "case": "451c6642dcba02779c",
+      "status": "official",
+      "family_ids": [
+        "275"
+      ],
+      "reason": "У отдельного компонента O60733 и строки GtoPdb 1431 совпадают accession, таксон 9606 и символ PLA2G6. Строка явно перечисляет 275 (Phospholipase A2).",
+      "sources": [
+        "ChEMBL:CHEMBL3213|taxon=9606|components=1535:O60733|record_sha256=64751aeabee55ffa3e7ea3f482170c6a36fb38feed0205b9abce267e4558d498",
+        "GtoPdb:target=1431|taxon=9606|symbol=PLA2G6|gene_id=8398|uniprot=O60733|family_id@record=275@2113|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:O60733|taxon=9606|entry_version=231|record_sha256=fc9a9a705e6256a46a22efbbce5870ce0dddf2501250fe375ba25f57b87784ba|uri=https://www.ebi.ac.uk/proteins/api/proteins/O60733"
+      ],
+      "target_id": "CHEMBL3213",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "O60733"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 231,
+        "statements_as_supplied": [],
+        "applies_to": "O60733"
+      }
+    },
+    {
+      "case": "4759a2741e0fc4de50",
+      "status": "official",
+      "family_ids": [
+        "620"
+      ],
+      "reason": "У отдельного компонента Q9UPE1 и строки GtoPdb 2210 совпадают accession, таксон 9606 и символ SRPK3. Строка явно перечисляет 620 (SRPK family).",
+      "sources": [
+        "ChEMBL:CHEMBL5415|taxon=9606|components=3709:Q9UPE1|record_sha256=4d37fc7775a34c6451d41baa8b59081a876440c0e925c82461a1c92385ea1aeb",
+        "GtoPdb:target=2210|taxon=9606|symbol=SRPK3|gene_id=26576|uniprot=Q9UPE1|family_id@record=620@2356|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q9UPE1|taxon=9606|entry_version=198|record_sha256=d960611ad5cf1eab4a472cf1d66ebd031046317391fa43351228bc2002df5bd1|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9UPE1"
+      ],
+      "target_id": "CHEMBL5415",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9UPE1"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 198,
+        "statements_as_supplied": [
+          "Belongs to the protein kinase superfamily. CMGC Ser/Thr protein kinase family"
+        ],
+        "applies_to": "Q9UPE1"
+      }
+    },
+    {
+      "case": "4b99e220ed8e4efedc",
+      "status": "official",
+      "family_ids": [
+        "80"
+      ],
+      "reason": "У отдельного компонента P27732 и строки GtoPdb 530 совпадают accession, таксон 10116 и символ Cacna1d. Строка явно перечисляет 80 (Voltage-gated calcium channels  (CaV)).",
+      "sources": [
+        "ChEMBL:CHEMBL4132|taxon=10116|components=2450:P27732|record_sha256=9895c9b89befef915ce02bfd7593012c29c39160b11d71369372169d37a0e680",
+        "GtoPdb:target=530|taxon=10116|symbol=Cacna1d|gene_id=29716|uniprot=P27732|family_id@record=80@550|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P27732|taxon=10116|entry_version=186|record_sha256=82f8972b1cd1ed75228ed1923044f2abd2736e80fd82716a96803da2f1846cf9|uri=https://www.ebi.ac.uk/proteins/api/proteins/P27732"
+      ],
+      "target_id": "CHEMBL4132",
+      "taxon": "10116",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P27732"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 186,
+        "statements_as_supplied": [
+          "Belongs to the calcium channel alpha-1 subunit (TC 1.A.1.11) family. CACNA1D subfamily"
+        ],
+        "applies_to": "P27732"
+      }
+    },
+    {
+      "case": "4da19d24c976b31e91",
+      "status": "official",
+      "family_ids": [
+        "50"
+      ],
+      "reason": "У отдельного компонента P41146 и строки GtoPdb 320 совпадают accession, таксон 9606 и символ OPRL1. Строка явно перечисляет 50 (Opioid receptors).",
+      "sources": [
+        "ChEMBL:CHEMBL2014|taxon=9606|components=344:P41146|record_sha256=106663d3147c89442279585fc9865074de99b33ba6ba4a7cbe6172df863f9d22",
+        "GtoPdb:target=320|taxon=9606|symbol=OPRL1|gene_id=4987|uniprot=P41146|family_id@record=50@311|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P41146|taxon=9606|entry_version=223|record_sha256=65506c3261dca1d7aca304de7bffcdcc8fd2c81a5c83a7c15973fa349553aace|uri=https://www.ebi.ac.uk/proteins/api/proteins/P41146"
+      ],
+      "target_id": "CHEMBL2014",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P41146"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 223,
+        "statements_as_supplied": [
+          "Belongs to the G protein-coupled receptor 1 family"
+        ],
+        "applies_to": "P41146"
+      }
+    },
+    {
+      "case": "585e196fc0397ed2ab",
+      "status": "official",
+      "family_ids": [
+        "93"
+      ],
+      "reason": "У отдельного компонента P49117 и строки GtoPdb 614 совпадают accession, таксон 10090 и символ Nr2c2. Строка явно перечисляет 93 (2C. Testicular receptors).",
+      "sources": [
+        "ChEMBL:CHEMBL4295769|taxon=10090|components=18189:P49117|record_sha256=f09b1a8dfc690beac995a85f940df484fec572d259a1c7b6b6c68d89f983621c",
+        "GtoPdb:target=614|taxon=10090|symbol=Nr2c2|gene_id=22026|uniprot=P49117|family_id@record=93@442|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P49117|taxon=10090|entry_version=203|record_sha256=a38c8dba906a4dd4e0ad3f54a61ef52092df38c7a1d01a68caa14afd69d95a65|uri=https://www.ebi.ac.uk/proteins/api/proteins/P49117"
+      ],
+      "target_id": "CHEMBL4295769",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P49117"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 203,
+        "statements_as_supplied": [
+          "Belongs to the nuclear hormone receptor family. NR2 subfamily"
+        ],
+        "applies_to": "P49117"
+      }
+    },
+    {
+      "case": "5da3848525e775b0f9",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует Q01538, taxon 9606. Аннотация «Belongs to the MYT1 family». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL2331044|taxon=9606|components=7276:Q01538|record_sha256=504748f40c2069af46c383ec936c5f0c9b007c3b5a3ee09c8dc8d7bcd6910474",
+        "UniProtKB/Swiss-Prot:Q01538|taxon=9606|entry_version=215|record_sha256=388ab5f16d25185db025706f4b59a91480e1bc02e6ef47d74ad60785b52d2b44|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q01538"
+      ],
+      "target_id": "CHEMBL2331044",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q01538"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 215,
+        "statements_as_supplied": [
+          "Belongs to the MYT1 family"
+        ],
+        "applies_to": "Q01538"
+      }
+    },
+    {
+      "case": "6123626b4eb3087b17",
+      "status": "official",
+      "family_ids": [
+        "612"
+      ],
+      "reason": "У отдельного компонента Q04859 и строки GtoPdb 2061 совпадают accession, таксон 10090 и символ Mak. Строка явно перечисляет 612 (RCK family).",
+      "sources": [
+        "ChEMBL:CHEMBL2176784|taxon=10090|components=6998:Q04859|record_sha256=1b0e22b27bb727b7e8e9797efb11ad0c484b903eff53412e719113c9d31c1d00",
+        "GtoPdb:target=2061|taxon=10090|symbol=Mak|gene_id=17152|uniprot=Q04859|family_id@record=612@2210|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q04859|taxon=10090|entry_version=174|record_sha256=b8f59836da081e9ccacaae006a4562efbb2fdb49e3dfa0ce2bcc5b92db234c29|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q04859"
+      ],
+      "target_id": "CHEMBL2176784",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q04859"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 174,
+        "statements_as_supplied": [
+          "Belongs to the protein kinase superfamily. CMGC Ser/Thr protein kinase family. CDC2/CDKX subfamily"
+        ],
+        "applies_to": "Q04859"
+      }
+    },
+    {
+      "case": "6331d6628032262492",
+      "status": "official",
+      "family_ids": [
+        "926"
+      ],
+      "reason": "У отдельного компонента P54687 и строки GtoPdb 3210 совпадают accession, таксон 9606 и символ BCAT1. Строка явно перечисляет 926 (Branched-chain-amino-acid transaminase).",
+      "sources": [
+        "ChEMBL:CHEMBL4679|taxon=9606|components=2997:P54687|record_sha256=08c5795f0165b88eab75b9a1271caa3207392df4c3f7cbfb9a1043b64c5fe133",
+        "GtoPdb:target=3210|taxon=9606|symbol=BCAT1|gene_id=586|uniprot=P54687|family_id@record=926@1173|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P54687|taxon=9606|entry_version=219|record_sha256=c5702a0c9be2f66fff1fc4dc6a2c32645ed5f69a7dc46644953e8c6ef08c1c50|uri=https://www.ebi.ac.uk/proteins/api/proteins/P54687"
+      ],
+      "target_id": "CHEMBL4679",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P54687"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 219,
+        "statements_as_supplied": [
+          "Belongs to the class-IV pyridoxal-phosphate-dependent aminotransferase family"
+        ],
+        "applies_to": "P54687"
+      }
+    },
+    {
+      "case": "652acd6cf0811b6533",
+      "status": "official",
+      "family_ids": [
+        "843",
+        "920"
+      ],
+      "reason": "У отдельного компонента P04818 и строки GtoPdb 2642 совпадают accession, таксон 9606 и символ TYMS. Строка явно перечисляет 843 (Methyltransferases), 920 (Nucleoside synthesis and metabolism).",
+      "sources": [
+        "ChEMBL:CHEMBL1952|taxon=9606|components=276:P04818|record_sha256=6e97141e8f95fb8f44016f00f6b9ad2bdd4f11a17ab8a270a6ea33b6ca8117b0",
+        "GtoPdb:target=2642|taxon=9606|symbol=TYMS|gene_id=7298|uniprot=P04818|family_id@record=843@1861,920@1953|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P04818|taxon=9606|entry_version=246|record_sha256=55a34257c3d442bbafb80995ab1990a7b6efe1e53b99a2a1a3847b53f3c14dff|uri=https://www.ebi.ac.uk/proteins/api/proteins/P04818"
+      ],
+      "target_id": "CHEMBL1952",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P04818"
+      ],
+      "scientific_note": "Обе официальные рубрики относятся к одному TYMS. Swiss-Prot отдельно называет семейство тимидилатсинтаз.",
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 246,
+        "statements_as_supplied": [
+          "Belongs to the thymidylate synthase family"
+        ],
+        "applies_to": "P04818"
+      }
+    },
+    {
+      "case": "6a4a18dad0d371d83a",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует Q14683, taxon 9606. Аннотация «Belongs to the SMC family. SMC1 subfamily». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL4105747|taxon=9606|components=17601:Q14683|record_sha256=063345a91f55aa7e6a4f8fe1134f690c0b8ff64e6e841472a9adb37fa954d869",
+        "UniProtKB/Swiss-Prot:Q14683|taxon=9606|entry_version=242|record_sha256=9553518ab1571f83178c9e5af6ca729e0a05de8120f968e3479cf90364d12ea6|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q14683"
+      ],
+      "target_id": "CHEMBL4105747",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q14683"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 242,
+        "statements_as_supplied": [
+          "Belongs to the SMC family. SMC1 subfamily"
+        ],
+        "applies_to": "Q14683"
+      }
+    },
+    {
+      "case": "6b8705fb2739fe5874",
+      "status": "official",
+      "family_ids": [
+        "1"
+      ],
+      "reason": "У отдельного компонента P28565 и строки GtoPdb 3 совпадают accession, таксон 10116 и символ Htr1d. Строка явно перечисляет 1 (5-Hydroxytryptamine receptors).",
+      "sources": [
+        "ChEMBL:CHEMBL5450|taxon=10116|components=3743:P28565|record_sha256=4935802175a60a267b9193966d8bd3bb19392c0a00b2c2fcaff59c05a2228b72",
+        "GtoPdb:target=3|taxon=10116|symbol=Htr1d|gene_id=25323|uniprot=P28565|family_id@record=1@3|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P28565|taxon=10116|entry_version=168|record_sha256=421ba5b23e4878cbc0e19edee0941dcdd76b496d6b8091391e30ab9b279f99b1|uri=https://www.ebi.ac.uk/proteins/api/proteins/P28565"
+      ],
+      "target_id": "CHEMBL5450",
+      "taxon": "10116",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P28565"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 168,
+        "statements_as_supplied": [
+          "Belongs to the G protein-coupled receptor 1 family"
+        ],
+        "applies_to": "P28565"
+      }
+    },
+    {
+      "case": "757f1630c1133188b6",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "В GtoPdb 1677 представлены ADAMTS4 других таксонов. Для бычьего Q9TT93, taxon 9913, нет строки GtoPdb и семейственной аннотации в выдержке Swiss-Prot. Остаётся ортологический кандидат 739.",
+      "sources": [
+        "ChEMBL:CHEMBL3874|taxon=9913|components=2193:Q9TT93|record_sha256=be6e66e13f28049835b02fd55dc4d80816b2ac59c01ff2fed25bd7ce2df57a5d",
+        "GtoPdb:target=1677|taxon=10090|symbol=Adamts4|gene_id=240913|uniprot=Q8BNJ2|family_id@record=739@1765|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "GtoPdb:target=1677|taxon=10116|symbol=Adamts4|gene_id=66015|uniprot=Q9ESP7|family_id@record=739@1765|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "GtoPdb:target=1677|taxon=9606|symbol=ADAMTS4|gene_id=9507|uniprot=O75173|family_id@record=739@1765|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q9TT93|taxon=9913|entry_version=153|record_sha256=fa093287170f5d80bc507ccbd5c834f20d958f93fabebfda08c9b174ca74d7b3|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9TT93"
+      ],
+      "target_id": "CHEMBL3874",
+      "taxon": "9913",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9TT93"
+      ],
+      "alternatives": [
+        {
+          "family_ids": [
+            "739"
+          ],
+          "basis": "foreign_taxon_only",
+          "accepted": false
+        }
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 153,
+        "statements_as_supplied": [],
+        "applies_to": "Q9TT93"
+      }
+    },
+    {
+      "case": "765e176201313c071c",
+      "status": "official",
+      "family_ids": [
+        "908",
+        "920"
+      ],
+      "reason": "У отдельного компонента P23492 и строки GtoPdb 2841 совпадают accession, таксон 10090 и символ Pnp. Строка явно перечисляет 908 (Purine-nucleoside phosphorylase), 920 (Nucleoside synthesis and metabolism).",
+      "sources": [
+        "ChEMBL:CHEMBL2215|taxon=10090|components=556:P23492|record_sha256=a124b5ebbda9ff9b553706b5173f6c93743994c276e856b211e84bf0d3bd12f2",
+        "GtoPdb:target=2841|taxon=10090|symbol=Pnp|gene_id=18950|uniprot=P23492|family_id@record=920@1948,908@2188|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P23492|taxon=10090|entry_version=180|record_sha256=2777fa39748afda556038efe30f1ecc3629a2df143eed1ee45395651b53394c6|uri=https://www.ebi.ac.uk/proteins/api/proteins/P23492"
+      ],
+      "target_id": "CHEMBL2215",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P23492"
+      ],
+      "scientific_note": "Рубрика метаболизма нуклеозидов и семейство пуриннуклеозидфосфорилаз перечислены для одного PNP.",
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 180,
+        "statements_as_supplied": [
+          "Belongs to the PNP/MTAP phosphorylase family"
+        ],
+        "applies_to": "P23492"
+      }
+    },
+    {
+      "case": "78a0dbf62974dbc893",
+      "status": "local",
+      "family_ids": [
+        "1096"
+      ],
+      "reason": "У мыши совпадают символ Tiparp и описание моно-АДФ-рибозилирования. Swiss-Prot подтверждает ARTD/PARP для Q8C1B2. В GtoPdb 3266 указан Q3UD50. Семейство 1096 выводится локально, эквивалентность двух accession в пакете не установлена.",
+      "sources": [
+        "ChEMBL:CHEMBL5465543|taxon=10090|components=22925:Q8C1B2|record_sha256=6b9a1684add5a38a42713c7067899d185f1696701eb8a9a0c7b5967e83268b4c",
+        "GtoPdb:target=3266|taxon=10090|symbol=Tiparp|gene_id=99929|uniprot=Q3UD50|family_id@record=1096@1875|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q8C1B2|taxon=10090|entry_version=149|record_sha256=8a5ec7711a56f355ba175fe4c019381c3bf594bcc915da01a29a51d583c4efac|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q8C1B2"
+      ],
+      "target_id": "CHEMBL5465543",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q8C1B2"
+      ],
+      "accession_discrepancy": {
+        "subject": [
+          "Q8C1B2"
+        ],
+        "same_taxon_gtopdb": [
+          "Q3UD50"
+        ],
+        "identity_equivalence": "unresolved"
+      },
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 149,
+        "statements_as_supplied": [
+          "Belongs to the ARTD/PARP family"
+        ],
+        "applies_to": "Q8C1B2"
+      }
+    },
+    {
+      "case": "8101e620e988e5b996",
+      "status": "official",
+      "family_ids": [
+        "261"
+      ],
+      "reason": "У отдельного компонента Q16678 и строки GtoPdb 1320 совпадают accession, таксон 9606 и символ CYP1B1. Строка явно перечисляет 261 (CYP1 family).",
+      "sources": [
+        "ChEMBL:CHEMBL4878|taxon=9606|components=3194:Q16678|record_sha256=a9a59a9c477c9997c69ef431191603b32ddcdf78be6b3e173bae5d80fb6db001",
+        "GtoPdb:target=1320|taxon=9606|symbol=CYP1B1|gene_id=1545|uniprot=Q16678|family_id@record=261@1351|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q16678|taxon=9606|entry_version=255|record_sha256=907ee66498de82837fdbc682871948db730882c1598d5613d08286ee3f14816f|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q16678"
+      ],
+      "target_id": "CHEMBL4878",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q16678"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 255,
+        "statements_as_supplied": [
+          "Belongs to the cytochrome P450 family"
+        ],
+        "applies_to": "Q16678"
+      }
+    },
+    {
+      "case": "82489093369a00cecc",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует Q8WVC0, taxon 9606. Аннотация «Belongs to the LEO1 family». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL5724636|taxon=9606|components=23027:Q8WVC0|record_sha256=4ee3c9147c3720854f1908f5a6b1bd12d11f953fca6f2d9b032d3c157fb1b98c",
+        "UniProtKB/Swiss-Prot:Q8WVC0|taxon=9606|entry_version=180|record_sha256=34fb56b287eb4383568769c8b36778518a2f39edbe88d6365368c067ae688cf8|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q8WVC0"
+      ],
+      "target_id": "CHEMBL5724636",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q8WVC0"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 180,
+        "statements_as_supplied": [
+          "Belongs to the LEO1 family"
+        ],
+        "applies_to": "Q8WVC0"
+      }
+    },
+    {
+      "case": "8325098cf666173202",
+      "status": "local",
+      "family_ids": [
+        "63"
+      ],
+      "reason": "У крысы GtoPdb 754 и ChEMBL согласуются по символу Mlnr и названию рецептора TRH2. В строке 754 нет accession. Запись 297 с тем же символом описывает человеческий мотилиновый рецептор. TrEMBL A6IZR3 v17 указывает лишь широкое семейство GPCR.",
+      "sources": [
+        "ChEMBL:CHEMBL3875|taxon=10116|components=2195:A6IZR3|record_sha256=a9f1bc1503a4c7444f49bb08ce1561c5850dfd98c84a4b7955118a9048082264",
+        "GtoPdb:target=297|taxon=9606|symbol=MLNR|gene_id=2862|uniprot=O43193|family_id@record=41@293|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "GtoPdb:target=754|taxon=10116|symbol=Mlnr|gene_id=252859|uniprot=absent|family_id@record=63@404|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/TrEMBL:A6IZR3|taxon=10116|entry_version=17|record_sha256=6180122c8460e41bc2a0de133ab9beae3351d4d1e5255c7aa97eaa4e43edf44e|uri=https://www.ebi.ac.uk/proteins/api/proteins/A6IZR3"
+      ],
+      "target_id": "CHEMBL3875",
+      "taxon": "10116",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "A6IZR3"
+      ],
+      "excluded_alternative": {
+        "family_ids": [
+          "41"
+        ],
+        "reason": "Другая сущность и другой таксон в записи GtoPdb 297."
+      },
+      "uniprot_family_evidence": {
+        "dataset": "TrEMBL",
+        "entry_version": 17,
+        "statements_as_supplied": [
+          "Belongs to the G protein-coupled receptor 1 family"
+        ],
+        "applies_to": "A6IZR3"
+      }
+    },
+    {
+      "case": "858ec6cc989fc330f8",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует P41212, taxon 9606. Аннотация «Belongs to the ETS family». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL2401606|taxon=9606|components=8179:P41212|record_sha256=68b8b9c19d46923bc4826467de801c629ea72c6289519759840e43519abe9cef",
+        "UniProtKB/Swiss-Prot:P41212|taxon=9606|entry_version=239|record_sha256=ff9b93a4e8480f8391efa71a02a17aba0f94fcf4a1130a8f840f629530d642f5|uri=https://www.ebi.ac.uk/proteins/api/proteins/P41212"
+      ],
+      "target_id": "CHEMBL2401606",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P41212"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 239,
+        "statements_as_supplied": [
+          "Belongs to the ETS family"
+        ],
+        "applies_to": "P41212"
+      }
+    },
+    {
+      "case": "88af8eeecb16b84726",
+      "status": "official",
+      "family_ids": [
+        "99"
+      ],
+      "reason": "У отдельного компонента P43354 и строки GtoPdb 630 совпадают accession, таксон 9606 и символ NR4A2. Строка явно перечисляет 99 (4A. Nerve growth factor IB-like receptors).",
+      "sources": [
+        "ChEMBL:CHEMBL5002|taxon=9606|components=3314:P43354|record_sha256=da3b7b6cc5726b39117686d2f42188deef44e7adc6cedb6e09d6e225fe5e6d47",
+        "GtoPdb:target=630|taxon=9606|symbol=NR4A2|gene_id=4929|uniprot=P43354|family_id@record=99@458|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P43354|taxon=9606|entry_version=240|record_sha256=7ee6a26654424386d0957b5b95b03e580365d5df5df6ab0300bfdcb8882f682e|uri=https://www.ebi.ac.uk/proteins/api/proteins/P43354"
+      ],
+      "target_id": "CHEMBL5002",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P43354"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 240,
+        "statements_as_supplied": [
+          "Belongs to the nuclear hormone receptor family. NR4 subfamily"
+        ],
+        "applies_to": "P43354"
+      }
+    },
+    {
+      "case": "8a7228304861143c97",
+      "status": "local",
+      "family_ids": [
+        "125"
+      ],
+      "reason": "У мыши совпадают Ryr3, идентичность рецептора и специальная аннотация Swiss-Prot RYR3 subfamily для A2AGL3. GtoPdb 749 указывает E9PW34. Локальная принадлежность к семейству 125 поддержана, связь двух accession прямо не показана.",
+      "sources": [
+        "ChEMBL:CHEMBL2365|taxon=10090|components=707:A2AGL3|record_sha256=98bf7f823321608f61e1c3fb3960b2811df677cd4f09d2b71a7e9b0b0e6a6c58",
+        "GtoPdb:target=749|taxon=10090|symbol=Ryr3|gene_id=20192|uniprot=E9PW34|family_id@record=125@504|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:A2AGL3|taxon=10090|entry_version=137|record_sha256=e095a0234e1527c0c05fc11abd5007aaf17a0b7f097ac96b9df6446b89dc6de3|uri=https://www.ebi.ac.uk/proteins/api/proteins/A2AGL3"
+      ],
+      "target_id": "CHEMBL2365",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "A2AGL3"
+      ],
+      "accession_discrepancy": {
+        "subject": [
+          "A2AGL3"
+        ],
+        "same_taxon_gtopdb": [
+          "E9PW34"
+        ],
+        "identity_equivalence": "unresolved"
+      },
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 137,
+        "statements_as_supplied": [
+          "Belongs to the ryanodine receptor (TC 1.A.3.1) family. RYR3 subfamily"
+        ],
+        "applies_to": "A2AGL3"
+      }
+    },
+    {
+      "case": "9676cdedbf3a0fb345",
+      "status": "official",
+      "family_ids": [
+        "20"
+      ],
+      "reason": "У отдельного компонента P30728 и строки GtoPdb 216 совпадают accession, таксон 10090 и символ Drd3. Строка явно перечисляет 20 (Dopamine receptors).",
+      "sources": [
+        "ChEMBL:CHEMBL3441|taxon=10090|components=1763:P30728|record_sha256=775759e326f0e25446c08119e74786b6afa431e5973295e402a0dd7187b462bf",
+        "GtoPdb:target=216|taxon=10090|symbol=Drd3|gene_id=13490|uniprot=P30728|family_id@record=20@207|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P30728|taxon=10090|entry_version=200|record_sha256=ca21ff598479ef8969ecfb5c9d7367db771ee1825b79ccc4290ea49515b7e921|uri=https://www.ebi.ac.uk/proteins/api/proteins/P30728"
+      ],
+      "target_id": "CHEMBL3441",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P30728"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 200,
+        "statements_as_supplied": [
+          "Belongs to the G protein-coupled receptor 1 family"
+        ],
+        "applies_to": "P30728"
+      }
+    },
+    {
+      "case": "9a06cace362f73c1a5",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Для DnaJ homolog subfamily C member 13 (O75165, taxon 9606) нет строки GtoPdb. В выдержке Swiss-Prot отсутствует семейственная аннотация. Название мишени и символ гена сами по себе не устанавливают ID семейства.",
+      "sources": [
+        "ChEMBL:CHEMBL6067017|taxon=9606|components=23875:O75165|record_sha256=2477970fe851a12ba1123bef68483448aa386dc730c26644b26b982655c24cd2",
+        "UniProtKB/Swiss-Prot:O75165|taxon=9606|entry_version=196|record_sha256=813bf81ef451123afba6a7bf075ff024fd466771dac8827d6d5cd7a28fcd3770|uri=https://www.ebi.ac.uk/proteins/api/proteins/O75165"
+      ],
+      "target_id": "CHEMBL6067017",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "O75165"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 196,
+        "statements_as_supplied": [],
+        "applies_to": "O75165"
+      }
+    },
+    {
+      "case": "9e1af75e163186bf13",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует Q8WXI2, taxon 9606. Аннотация «Belongs to the CNKSR family». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL1938216|taxon=9606|components=5754:Q8WXI2|record_sha256=9afff578e96a454eb8ea9d52c275f663a0aef6f1a94a69c5f0ac982b2d0358c3",
+        "UniProtKB/Swiss-Prot:Q8WXI2|taxon=9606|entry_version=195|record_sha256=11d67e793a55a57b9b5b81b53108a371c5ac3ff339f272b1329d03f48673ab9d|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q8WXI2"
+      ],
+      "target_id": "CHEMBL1938216",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q8WXI2"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 195,
+        "statements_as_supplied": [
+          "Belongs to the CNKSR family"
+        ],
+        "applies_to": "Q8WXI2"
+      }
+    },
+    {
+      "case": "a36a4e512dd8e0c28d",
+      "status": "official",
+      "family_ids": [
+        "82"
+      ],
+      "reason": "У отдельного компонента P35498 и строки GtoPdb 578 совпадают accession, таксон 9606 и символ SCN1A. Строка явно перечисляет 82 (Voltage-gated sodium channels (NaV)).",
+      "sources": [
+        "ChEMBL:CHEMBL1845|taxon=9606|components=150:P35498|record_sha256=e73cc3761693a94eca0a0de79db35df05f9d0c219bdba527ac29438395bc9e4d",
+        "GtoPdb:target=578|taxon=9606|symbol=SCN1A|gene_id=6323|uniprot=P35498|family_id@record=82@599|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P35498|taxon=9606|entry_version=246|record_sha256=6d34126a8119b0ac46664c57f7992e9965464bc595d4952d206412761b0ced62|uri=https://www.ebi.ac.uk/proteins/api/proteins/P35498"
+      ],
+      "target_id": "CHEMBL1845",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P35498"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 246,
+        "statements_as_supplied": [
+          "Belongs to the sodium channel (TC 1.A.1.10) family. Nav1.1/SCN1A subfamily"
+        ],
+        "applies_to": "P35498"
+      }
+    },
+    {
+      "case": "a448747d84da2eeaa3",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует Q9BT78, taxon 9606. Аннотация «Belongs to the CSN4 family». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL5724761|taxon=9606|components=23115:Q9BT78|record_sha256=c8ede2c84f049bb3c5e0277b617bdf60fe18d035e8e38a182ec465e2d96a6973",
+        "UniProtKB/Swiss-Prot:Q9BT78|taxon=9606|entry_version=197|record_sha256=baf92034f2ebe9939550ca46d00aec5600c6b2b9dc8c01e394d848aa3b48dd7c|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9BT78"
+      ],
+      "target_id": "CHEMBL5724761",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9BT78"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 197,
+        "statements_as_supplied": [
+          "Belongs to the CSN4 family"
+        ],
+        "applies_to": "Q9BT78"
+      }
+    },
+    {
+      "case": "a8e9e5005e2458ec2c",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Для Interleukin 31 (C7G0W1, taxon 9615) нет строки GtoPdb. В выдержке TrEMBL отсутствует семейственная аннотация. Название мишени и символ гена сами по себе не устанавливают ID семейства.",
+      "sources": [
+        "ChEMBL:CHEMBL5303553|taxon=9615|components=20464:C7G0W1|record_sha256=7fc978ecafa9215ea05663f84f72ca0efc4b494fe519fa884abb485434be0e6e",
+        "UniProtKB/TrEMBL:C7G0W1|taxon=9615|entry_version=77|record_sha256=5cec2d62636caf25d211f94a975f81fa0cef1411818f237dda2877c3f452734d|uri=https://www.ebi.ac.uk/proteins/api/proteins/C7G0W1"
+      ],
+      "target_id": "CHEMBL5303553",
+      "taxon": "9615",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "C7G0W1"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "TrEMBL",
+        "entry_version": 77,
+        "statements_as_supplied": [],
+        "applies_to": "C7G0W1"
+      }
+    },
+    {
+      "case": "acab9530b07bbdbf44",
+      "status": "local",
+      "family_ids": [
+        "255"
+      ],
+      "reason": "В строке GtoPdb 1264 для мыши совпадают Acacb и полное имя Acetyl-CoA carboxylase 2. Поле accession пусто. Swiss-Prot E9Q4Z2 не содержит семейственной аннотации в выдержке.",
+      "sources": [
+        "ChEMBL:CHEMBL3108631|taxon=10090|components=8277:E9Q4Z2|record_sha256=f33fa897d5f44591195de36690c5ca147c6cf0c5385dd9e80e9a2bdadccd6a0f",
+        "GtoPdb:target=1264|taxon=10090|symbol=Acacb|gene_id=100705|uniprot=absent|family_id@record=255@1256|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:E9Q4Z2|taxon=10090|entry_version=107|record_sha256=6b9b2277c7de9b0186c2298ccc69a296aff8220dd35a69e7988ed643102b023d|uri=https://www.ebi.ac.uk/proteins/api/proteins/E9Q4Z2"
+      ],
+      "target_id": "CHEMBL3108631",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "E9Q4Z2"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 107,
+        "statements_as_supplied": [],
+        "applies_to": "E9Q4Z2"
+      }
+    },
+    {
+      "case": "ae98106977bba0f2d6",
+      "status": "official",
+      "family_ids": [
+        "19"
+      ],
+      "reason": "У отдельного компонента P47866 и строки GtoPdb 213 совпадают accession, таксон 10116 и символ Crhr2. Строка явно перечисляет 19 (Corticotropin-releasing factor receptors).",
+      "sources": [
+        "ChEMBL:CHEMBL3581|taxon=10116|components=1901:P47866|record_sha256=4548cded140bca99cc43471fde8805bcfea3b67cf1bbc8ca25329e886ae26e9b",
+        "GtoPdb:target=213|taxon=10116|symbol=Crhr2|gene_id=64680|uniprot=P47866|family_id@record=19@204|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P47866|taxon=10116|entry_version=178|record_sha256=6bf00f9c3e1df3ef702c78d970fde59547f32dc5e4ab6ca6a0f63eb21c6124f7|uri=https://www.ebi.ac.uk/proteins/api/proteins/P47866"
+      ],
+      "target_id": "CHEMBL3581",
+      "taxon": "10116",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P47866"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 178,
+        "statements_as_supplied": [
+          "Belongs to the G protein-coupled receptor 2 family"
+        ],
+        "applies_to": "P47866"
+      }
+    },
+    {
+      "case": "b1711bd8e0ad12ec0f",
+      "status": "official",
+      "family_ids": [
+        "476",
+        "609"
+      ],
+      "reason": "У отдельного компонента O96017 и строки GtoPdb 1988 совпадают accession, таксон 9606 и символ CHEK2. Строка явно перечисляет 476 (CHK1 subfamily), 609 (RAD53 family).",
+      "sources": [
+        "ChEMBL:CHEMBL2527|taxon=9606|components=866:O96017|record_sha256=3cbbc3c9413b44158d3d93bf816bfb4861528185e1b9e2d23d94a56357a7e20b",
+        "GtoPdb:target=1988|taxon=9606|symbol=CHEK2|gene_id=11200|uniprot=O96017|family_id@record=476@1318,609@2198|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:O96017|taxon=9606|entry_version=259|record_sha256=2a687dd8152ee596b0e1aa1d3017119c1d9b7daa00c69265685f2974ac88cbe0|uri=https://www.ebi.ac.uk/proteins/api/proteins/O96017"
+      ],
+      "target_id": "CHEMBL2527",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "O96017"
+      ],
+      "scientific_note": "GtoPdb прямо перечисляет 476 (CHK1 subfamily) и 609 (RAD53 family) для CHEK2. Swiss-Prot отдельно называет CHK2 subfamily. Формальные членства сохранены. Биологическое отнесение CHEK2 к CHK1 по этим данным спорно.",
+      "scientific_family_interpretation": "conflicting",
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 259,
+        "statements_as_supplied": [
+          "Belongs to the protein kinase superfamily. CAMK Ser/Thr protein kinase family. CHK2 subfamily"
+        ],
+        "applies_to": "O96017"
+      }
+    },
+    {
+      "case": "b22d9115fa86d7ab7d",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует P14859, taxon 9606. Аннотация «Belongs to the POU transcription factor family. Class-2 subfamily». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL3509601|taxon=9606|components=9836:P14859|record_sha256=8cf130aa76da51b15422bb08d276e60ecf955bd1828fb09d35a2d382a6b9272e",
+        "UniProtKB/Swiss-Prot:P14859|taxon=9606|entry_version=261|record_sha256=e9e9985faa02296fa41dd36355f3cd91bb48b6bdcfb7ebfa4f47a1c9c233db09|uri=https://www.ebi.ac.uk/proteins/api/proteins/P14859"
+      ],
+      "target_id": "CHEMBL3509601",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P14859"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 261,
+        "statements_as_supplied": [
+          "Belongs to the POU transcription factor family. Class-2 subfamily"
+        ],
+        "applies_to": "P14859"
+      }
+    },
+    {
+      "case": "b31927b90858da780d",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует Q9NXF1, taxon 9606. Аннотация «Belongs to the IPI1/TEX10 family». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL6067270|taxon=9606|components=24128:Q9NXF1|record_sha256=334a49ff60c8bde01f1c784523480b2c9b20b3768a8aeb662c4e4e233e15db87",
+        "UniProtKB/Swiss-Prot:Q9NXF1|taxon=9606|entry_version=198|record_sha256=b636d6f9466f258d01aa92267db01271f31bca356b66df08356679a11c55cc7f|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9NXF1"
+      ],
+      "target_id": "CHEMBL6067270",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9NXF1"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 198,
+        "statements_as_supplied": [
+          "Belongs to the IPI1/TEX10 family"
+        ],
+        "applies_to": "Q9NXF1"
+      }
+    },
+    {
+      "case": "b9f2328b832b4a929d",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует P48076, taxon 10090. Аннотация «Belongs to the phospholipase A2 family». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL5169135|taxon=10090|components=20182:P48076|record_sha256=fa84275fb1b04111fe52f777ec085f20542fce440c20499b74fb068a2a306138",
+        "UniProtKB/Swiss-Prot:P48076|taxon=10090|entry_version=173|record_sha256=19d26745b569bc60809d12b82c0d33b5cabdaf96d9ab69e24887ff86b9f79b39|uri=https://www.ebi.ac.uk/proteins/api/proteins/P48076"
+      ],
+      "target_id": "CHEMBL5169135",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P48076"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 173,
+        "statements_as_supplied": [
+          "Belongs to the phospholipase A2 family"
+        ],
+        "applies_to": "P48076"
+      }
+    },
+    {
+      "case": "c2381d16a6275f73af",
+      "status": "official",
+      "family_ids": [
+        "21"
+      ],
+      "reason": "У отдельного компонента P25101 и строки GtoPdb 219 совпадают accession, таксон 9606 и символ EDNRA. Строка явно перечисляет 21 (Endothelin receptors).",
+      "sources": [
+        "ChEMBL:CHEMBL252|taxon=9606|components=234:P25101|record_sha256=92301e0430cbb203825f5dcd24c9f25f2b2ef16bb1b31b0545244c12ec4209b7",
+        "GtoPdb:target=219|taxon=9606|symbol=EDNRA|gene_id=1909|uniprot=P25101|family_id@record=21@210|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P25101|taxon=9606|entry_version=235|record_sha256=6c91772b563f64933014ab214309d7a37ee80d4ff9af14de37b7b3c76aa7fe9f|uri=https://www.ebi.ac.uk/proteins/api/proteins/P25101"
+      ],
+      "target_id": "CHEMBL252",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P25101"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 235,
+        "statements_as_supplied": [
+          "Belongs to the G protein-coupled receptor 1 family. Endothelin receptor subfamily. EDNRA sub-subfamily"
+        ],
+        "applies_to": "P25101"
+      }
+    },
+    {
+      "case": "c3aa63eb0d9337b5f9",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует Q9UM00, taxon 9606. Аннотация «Belongs to the TMCO1 family». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL6067368|taxon=9606|components=24225:Q9UM00|record_sha256=d023207f291f4007f5dd2db2c7e1041b1cd352988c8b580e721f2afda64752d0",
+        "UniProtKB/Swiss-Prot:Q9UM00|taxon=9606|entry_version=191|record_sha256=70c43b6782a62bd301eb3bca6575b8ec51fd80f7dc8de88e8edd2a2273f51f26|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9UM00"
+      ],
+      "target_id": "CHEMBL6067368",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9UM00"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 191,
+        "statements_as_supplied": [
+          "Belongs to the TMCO1 family"
+        ],
+        "applies_to": "Q9UM00"
+      }
+    },
+    {
+      "case": "c7cc90ff4ce700e98c",
+      "status": "official",
+      "family_ids": [
+        "169"
+      ],
+      "reason": "У отдельного компонента Q9Z127 и строки GtoPdb 896 совпадают accession, таксон 10090 и символ Slc7a5. Строка явно перечисляет 169 (SLC7 family).",
+      "sources": [
+        "ChEMBL:CHEMBL4523516|taxon=10090|components=19020:Q9Z127|record_sha256=0bd5d63c0615f7e10e1c2317cc6cb54d5badc843abd98654acdbfd0759d15723",
+        "GtoPdb:target=896|taxon=10090|symbol=Slc7a5|gene_id=20539|uniprot=Q9Z127|family_id@record=169@2935|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q9Z127|taxon=10090|entry_version=186|record_sha256=38e18692313b230791416faf54829c7a1fe1592ae8a69a907316079a57323c9e|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9Z127"
+      ],
+      "target_id": "CHEMBL4523516",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9Z127"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 186,
+        "statements_as_supplied": [
+          "Belongs to the amino acid-polyamine-organocation (APC) superfamily. L-type amino acid transporter (LAT) (TC 2.A.3.8) family"
+        ],
+        "applies_to": "Q9Z127"
+      }
+    },
+    {
+      "case": "caa693f2beb719098e",
+      "status": "official",
+      "family_ids": [
+        "119"
+      ],
+      "reason": "У отдельного компонента Q8R2N1 и строки GtoPdb 690 совпадают accession, таксон 10090 и символ Aqp3. Строка явно перечисляет 119 (Aquaporins).",
+      "sources": [
+        "ChEMBL:CHEMBL6196113|taxon=10090|components=27941:Q8R2N1|record_sha256=2c931843d8681d23308576c97ec4132435f3796424e4f582ed3ac14864377903",
+        "GtoPdb:target=690|taxon=10090|symbol=Aqp3|gene_id=11828|uniprot=Q8R2N1|family_id@record=119@697|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q8R2N1|taxon=10090|entry_version=152|record_sha256=51ab2db00b0fd4178aec689db2ad5dcd73e2425cf3574442b298c85dccab65a3|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q8R2N1"
+      ],
+      "target_id": "CHEMBL6196113",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q8R2N1"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 152,
+        "statements_as_supplied": [
+          "Belongs to the MIP/aquaporin (TC 1.A.8) family"
+        ],
+        "applies_to": "Q8R2N1"
+      }
+    },
+    {
+      "case": "cff5c5d9c73a3d3d8e",
+      "status": "official",
+      "family_ids": [
+        "78"
+      ],
+      "reason": "У отдельного компонента Q13563 и строки GtoPdb 504 совпадают accession, таксон 9606 и символ PKD2. Строка явно перечисляет 78 (Transient Receptor Potential channels (TRP)).",
+      "sources": [
+        "ChEMBL:CHEMBL5465|taxon=9606|components=3757:Q13563|record_sha256=125f3d04a0c57a2ec441c9a817a4ee815d8f19180467c305bf7013194c7ff28c",
+        "GtoPdb:target=504|taxon=9606|symbol=PKD2|gene_id=5133|uniprot=Q13563|family_id@record=78@524|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q13563|taxon=9606|entry_version=237|record_sha256=c60aae3ead632254d25b9a312157dd6fedfc50167e4330c05e595f1c25485a26|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q13563"
+      ],
+      "target_id": "CHEMBL5465",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q13563"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 237,
+        "statements_as_supplied": [
+          "Belongs to the polycystin family"
+        ],
+        "applies_to": "Q13563"
+      }
+    },
+    {
+      "case": "d0c1760513472e40f3",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Для DnaJ homolog subfamily C member 10 (Q8IXB1, taxon 9606) нет строки GtoPdb. В выдержке Swiss-Prot отсутствует семейственная аннотация. Название мишени и символ гена сами по себе не устанавливают ID семейства.",
+      "sources": [
+        "ChEMBL:CHEMBL5725117|taxon=9606|components=23264:Q8IXB1|record_sha256=11888d2940201fbd229e6e20e9a076a2be85982cb88521d223c076ede7f93bf7",
+        "UniProtKB/Swiss-Prot:Q8IXB1|taxon=9606|entry_version=189|record_sha256=cc5398411c617e572f90a96caebb9afa492a99a243dd8aa04dfc0fce03daad1e|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q8IXB1"
+      ],
+      "target_id": "CHEMBL5725117",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q8IXB1"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 189,
+        "statements_as_supplied": [],
+        "applies_to": "Q8IXB1"
+      }
+    },
+    {
+      "case": "d4a391ad686a3d867b",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "GtoPdb 318 относится к OPRK1 других таксонов. У H9FL65, taxon 9544, доступна только непроверенная TrEMBL-аннотация GPCR family 1. Каппа-рецептор в ChEMBL согласуется с кандидатом 50, но связь ортологов для этого accession не приложена.",
+      "sources": [
+        "ChEMBL:CHEMBL4295551|taxon=9544|components=17973:H9FL65|record_sha256=8394e2e0330df102d99b9b69903e9de24e411da563616626593b3c4316afaed8",
+        "GtoPdb:target=318|taxon=10090|symbol=Oprk1|gene_id=18387|uniprot=P33534|family_id@record=50@309|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "GtoPdb:target=318|taxon=10116|symbol=Oprk1|gene_id=29335|uniprot=P34975|family_id@record=50@309|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "GtoPdb:target=318|taxon=9606|symbol=OPRK1|gene_id=4986|uniprot=P41145|family_id@record=50@309|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/TrEMBL:H9FL65|taxon=9544|entry_version=52|record_sha256=0748690d26a39881a52f990debb86bcc93bb0c89ceb568cf4748533a5f108c5b|uri=https://www.ebi.ac.uk/proteins/api/proteins/H9FL65"
+      ],
+      "target_id": "CHEMBL4295551",
+      "taxon": "9544",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "H9FL65"
+      ],
+      "alternatives": [
+        {
+          "family_ids": [
+            "50"
+          ],
+          "basis": "foreign_taxon_only",
+          "accepted": false
+        }
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "TrEMBL",
+        "entry_version": 52,
+        "statements_as_supplied": [
+          "Belongs to the G protein-coupled receptor 1 family"
+        ],
+        "applies_to": "H9FL65"
+      }
+    },
+    {
+      "case": "d95af52bb4eb7d4430",
+      "status": "official",
+      "family_ids": [
+        "852",
+        "949"
+      ],
+      "reason": "У отдельного компонента Q8TDQ0 и строки GtoPdb 2940 совпадают accession, таксон 9606 и символ HAVCR2. Строка явно перечисляет 852 (CD molecules), 949 (Other immune checkpoint proteins).",
+      "sources": [
+        "ChEMBL:CHEMBL4630879|taxon=9606|components=19493:Q8TDQ0|record_sha256=061307bec9810e88a2f0e668320be466b01ed72da8857f0ec73b3278b8827411",
+        "GtoPdb:target=2940|taxon=9606|symbol=HAVCR2|gene_id=84868|uniprot=Q8TDQ0|family_id@record=852@3117,949@3305|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q8TDQ0|taxon=9606|entry_version=179|record_sha256=eca31a9de3e1f4773a86a3068e12bf00775035f6857f90139461f69813262188|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q8TDQ0"
+      ],
+      "target_id": "CHEMBL4630879",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q8TDQ0"
+      ],
+      "scientific_note": "CD molecules и Other immune checkpoint proteins приведены в одной официальной записи. Swiss-Prot описывает эволюционную классификацию TIM внутри иммуноглобулинового надсемейства.",
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 179,
+        "statements_as_supplied": [
+          "Belongs to the immunoglobulin superfamily. TIM family"
+        ],
+        "applies_to": "Q8TDQ0"
+      }
+    },
+    {
+      "case": "da18e8fe6cc7147bac",
+      "status": "local",
+      "family_ids": [
+        "739"
+      ],
+      "reason": "В строке GtoPdb 1678 для крысы совпадают Adamts5, название мишени ADAMTS5 и развёрнутое название компонента ChEMBL. Accession в GtoPdb отсутствует. Справка Q6TY19 относится к TrEMBL и не содержит семейственной аннотации.",
+      "sources": [
+        "ChEMBL:CHEMBL4523351|taxon=10116|components=18855:Q6TY19|record_sha256=e0b8f17f0eda5d162803ce8621dda2e36851bc528a98a1a33ad08297fced091b",
+        "GtoPdb:target=1678|taxon=10116|symbol=Adamts5|gene_id=304135|uniprot=absent|family_id@record=739@1766|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/TrEMBL:Q6TY19|taxon=10116|entry_version=144|record_sha256=6600bdd840c089c2ba100ef6503470559db701448ab8a080c7fe056eff6c478b|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q6TY19"
+      ],
+      "target_id": "CHEMBL4523351",
+      "taxon": "10116",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q6TY19"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "TrEMBL",
+        "entry_version": 144,
+        "statements_as_supplied": [],
+        "applies_to": "Q6TY19"
+      }
+    },
+    {
+      "case": "dc65fcd01f88de67e5",
+      "status": "official",
+      "family_ids": [
+        "119"
+      ],
+      "reason": "У отдельного компонента O43315 и строки GtoPdb 696 совпадают accession, таксон 9606 и символ AQP9. Строка явно перечисляет 119 (Aquaporins).",
+      "sources": [
+        "ChEMBL:CHEMBL6196059|taxon=9606|components=27887:O43315|record_sha256=13c1474e7dea3c6da5a6c57d09560787ec481243677192b380a15c308851a48e",
+        "GtoPdb:target=696|taxon=9606|symbol=AQP9|gene_id=366|uniprot=O43315|family_id@record=119@703|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:O43315|taxon=9606|entry_version=200|record_sha256=fd1b6bbcb76afc3587c7200d921b59df0019749c6fef7061861566aebd5df463|uri=https://www.ebi.ac.uk/proteins/api/proteins/O43315"
+      ],
+      "target_id": "CHEMBL6196059",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "O43315"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 200,
+        "statements_as_supplied": [
+          "Belongs to the MIP/aquaporin (TC 1.A.8) family"
+        ],
+        "applies_to": "O43315"
+      }
+    },
+    {
+      "case": "dcffb603ba5632a02f",
+      "status": "official",
+      "family_ids": [
+        "488"
+      ],
+      "reason": "У отдельного компонента P11802 и строки GtoPdb 1976 совпадают accession, таксон 9606 и символ CDK4. Строка явно перечисляет 488 (CDK4 subfamily).",
+      "sources": [
+        "ChEMBL:CHEMBL331|taxon=9606|components=17:P11802|record_sha256=cbb9170445eb25e1b1a76ef5ebf848fead072e66e7ac544813d3e539d81259d9",
+        "GtoPdb:target=1976|taxon=9606|symbol=CDK4|gene_id=1019|uniprot=P11802|family_id@record=488@1298|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P11802|taxon=9606|entry_version=268|record_sha256=034b5b5fc5e7fa7b13ef05e0b05d1781d352e504d870cb650b4dfa2aa5fe97e4|uri=https://www.ebi.ac.uk/proteins/api/proteins/P11802"
+      ],
+      "target_id": "CHEMBL331",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P11802"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 268,
+        "statements_as_supplied": [
+          "Belongs to the protein kinase superfamily. CMGC Ser/Thr protein kinase family. CDC2/CDKX subfamily"
+        ],
+        "applies_to": "P11802"
+      }
+    },
+    {
+      "case": "de64883dd23b03c92e",
+      "status": "official",
+      "family_ids": [
+        "249"
+      ],
+      "reason": "У отдельного компонента Q8CGU9 и строки GtoPdb 1242 совпадают accession, таксон 10116 и символ Tph2. Строка явно перечисляет 249 (Amino acid hydroxylases).",
+      "sources": [
+        "ChEMBL:CHEMBL3286063|taxon=10116|components=8608:Q8CGU9|record_sha256=45ee7a5f53fa4b27c21129b0aec1d29987610ff1e93deee1d2a9114a0e34100d",
+        "GtoPdb:target=1242|taxon=10116|symbol=Tph2|gene_id=317675|uniprot=Q8CGU9|family_id@record=249@1145|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q8CGU9|taxon=10116|entry_version=152|record_sha256=88fef8f4764591fe852be7fc6b1d86af05dca0a0040f013b9037eef14c6fdbbb|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q8CGU9"
+      ],
+      "target_id": "CHEMBL3286063",
+      "taxon": "10116",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q8CGU9"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 152,
+        "statements_as_supplied": [
+          "Belongs to the biopterin-dependent aromatic amino acid hydroxylase family"
+        ],
+        "applies_to": "Q8CGU9"
+      }
+    },
+    {
+      "case": "ded9bddc443f94f642",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "GtoPdb 361 содержит TACR2 в других таксонах. Для Q64077, taxon 10141, Swiss-Prot подтверждает широкий класс GPCR family 1. Этого недостаточно для переноса точной рубрики 62.",
+      "sources": [
+        "ChEMBL:CHEMBL2647|taxon=10141|components=983:Q64077|record_sha256=860bdac62437fcdd156266674522eec24711374d2d044ea8579a5e35316780bf",
+        "GtoPdb:target=361|taxon=10090|symbol=Tacr2|gene_id=21337|uniprot=P30549|family_id@record=62@372|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "GtoPdb:target=361|taxon=10116|symbol=Tacr2|gene_id=25007|uniprot=P16610|family_id@record=62@372|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "GtoPdb:target=361|taxon=9606|symbol=TACR2|gene_id=6865|uniprot=P21452|family_id@record=62@372|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q64077|taxon=10141|entry_version=125|record_sha256=2c7fde550833cffdda5977f7d6f3e1a9a2ded975f601a15029e15a03e4ac69d9|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q64077"
+      ],
+      "target_id": "CHEMBL2647",
+      "taxon": "10141",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q64077"
+      ],
+      "alternatives": [
+        {
+          "family_ids": [
+            "62"
+          ],
+          "basis": "foreign_taxon_only",
+          "accepted": false
+        }
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 125,
+        "statements_as_supplied": [
+          "Belongs to the G protein-coupled receptor 1 family"
+        ],
+        "applies_to": "Q64077"
+      }
+    },
+    {
+      "case": "df910aa6be61396b30",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "Swiss-Prot прямо характеризует P48444, taxon 9606. Аннотация «Belongs to the adaptor complexes medium subunit family. Delta-COP subfamily». В этом случае нет строки или сопоставления с ID семейства GtoPdb.",
+      "sources": [
+        "ChEMBL:CHEMBL6066887|taxon=9606|components=23786:P48444|record_sha256=24db9b084c9a924cd728309f13b8eb508f1b9e7bf5040794fcce762d23516c47",
+        "UniProtKB/Swiss-Prot:P48444|taxon=9606|entry_version=205|record_sha256=921a348a64abf7ef3d13f8e13882ca49c41f1818103b7a3de70206a249d0df06|uri=https://www.ebi.ac.uk/proteins/api/proteins/P48444"
+      ],
+      "target_id": "CHEMBL6066887",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P48444"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 205,
+        "statements_as_supplied": [
+          "Belongs to the adaptor complexes medium subunit family. Delta-COP subfamily"
+        ],
+        "applies_to": "P48444"
+      }
+    },
+    {
+      "case": "e06d93af0db30eed4c",
+      "status": "local",
+      "family_ids": [
+        "1120"
+      ],
+      "reason": "У человека совпадают символ MCU и наименование белка. Swiss-Prot Q8NE86 подтверждает семейство MCU (TC 1.A.77). GtoPdb 3321 не содержит accession или Gene ID. Рубрика 1120 с названием комплекса применима локально к представленному MCU как компоненту. Полная сборка и состав комплекса этим не установлены.",
+      "sources": [
+        "ChEMBL:CHEMBL6067356|taxon=9606|components=24213:Q8NE86|record_sha256=6d2854d8875d5d4641f66b84a3997a15d0fe43b7ff65ccd5a77e594dea647f7f",
+        "GtoPdb:target=3321|taxon=9606|symbol=MCU|gene_id=absent|uniprot=absent|family_id@record=1120@742|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q8NE86|taxon=9606|entry_version=171|record_sha256=744f57b408b0c8a900082f3f8f5e0aeb3bab10df0621a9468b6222f2b74b8622|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q8NE86"
+      ],
+      "target_id": "CHEMBL6067356",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q8NE86"
+      ],
+      "entity_scope_note": "Вывод о членстве относится только к строке одиночного белка. Тип мишени GtoPdb 3321 в пакете явно не указан.",
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 171,
+        "statements_as_supplied": [
+          "Belongs to the MCU (TC 1.A.77) family"
+        ],
+        "applies_to": "Q8NE86"
+      }
+    },
+    {
+      "case": "eb582497603cc99f92",
+      "status": "official",
+      "family_ids": [
+        "176"
+      ],
+      "reason": "У отдельного компонента P31645 и строки GtoPdb 928 совпадают accession, таксон 9606 и символ SLC6A4. Строка явно перечисляет 176 (Monoamine transporter subfamily).",
+      "sources": [
+        "ChEMBL:CHEMBL228|taxon=9606|components=226:P31645|record_sha256=63594a8c56991990c24bc2c0a765f9894fc822638ba55880e31953d7a81236bc",
+        "GtoPdb:target=928|taxon=9606|symbol=SLC6A4|gene_id=6532|uniprot=P31645|family_id@record=176@2616|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P31645|taxon=9606|entry_version=228|record_sha256=6ea4d0460a8c78fee835cf9e6d823526158c45fb2c33674daa4fb04bb8fb8c09|uri=https://www.ebi.ac.uk/proteins/api/proteins/P31645"
+      ],
+      "target_id": "CHEMBL228",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P31645"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 228,
+        "statements_as_supplied": [
+          "Belongs to the sodium:neurotransmitter symporter (SNF) (TC 2.A.22) family. SLC6A4 subfamily"
+        ],
+        "applies_to": "P31645"
+      }
+    },
+    {
+      "case": "eb8d031c67ef30f99d",
+      "status": "official",
+      "family_ids": [
+        "40"
+      ],
+      "reason": "У отдельного компонента Q13255 и строки GtoPdb 289 совпадают accession, таксон 9606 и символ GRM1. Строка явно перечисляет 40 (Metabotropic glutamate receptors).",
+      "sources": [
+        "ChEMBL:CHEMBL3772|taxon=9606|components=2089:Q13255|record_sha256=917ba4d9e0bcbf00dfbd5438bc79f4491879fb4d31cce55b5bf3959d0c67c99d",
+        "GtoPdb:target=289|taxon=9606|symbol=GRM1|gene_id=2911|uniprot=Q13255|family_id@record=40@285|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q13255|taxon=9606|entry_version=218|record_sha256=b7e514c5f0f0792ca0dfa5ba57f83769e24ded3e297519d6f3703da7a5601471|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q13255"
+      ],
+      "target_id": "CHEMBL3772",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q13255"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 218,
+        "statements_as_supplied": [
+          "Belongs to the G protein-coupled receptor 3 family"
+        ],
+        "applies_to": "Q13255"
+      }
+    },
+    {
+      "case": "ef0f1eab2477b0e7f3",
+      "status": "official",
+      "family_ids": [
+        "81"
+      ],
+      "reason": "У отдельного компонента P15388 и строки GtoPdb 548 совпадают accession, таксон 10090 и символ Kcnc1. Строка явно перечисляет 81 (Voltage-gated potassium channels (Kv)).",
+      "sources": [
+        "ChEMBL:CHEMBL4105978|taxon=10090|components=17830:P15388|record_sha256=70cfced64db8c40f78d78486efea476ddc1a3a36b5fe987f9dab55699d58d556",
+        "GtoPdb:target=548|taxon=10090|symbol=Kcnc1|gene_id=16502|uniprot=P15388|family_id@record=81@568|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P15388|taxon=10090|entry_version=206|record_sha256=b6861db89347a0c66c3d90b2fe8e1978e595eb4fdae8cb712ae0b862e1e09916|uri=https://www.ebi.ac.uk/proteins/api/proteins/P15388"
+      ],
+      "target_id": "CHEMBL4105978",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P15388"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 206,
+        "statements_as_supplied": [
+          "Belongs to the potassium channel family. C (Shaw) (TC 1.A.1.2) subfamily. Kv3.1/KCNC1 sub-subfamily"
+        ],
+        "applies_to": "P15388"
+      }
+    },
+    {
+      "case": "ef7640440b20ddd9b0",
+      "status": "official",
+      "family_ids": [
+        "78"
+      ],
+      "reason": "У отдельного компонента Q9EPK8 и строки GtoPdb 510 совпадают accession, таксон 10090 и символ Trpv4. Строка явно перечисляет 78 (Transient Receptor Potential channels (TRP)).",
+      "sources": [
+        "ChEMBL:CHEMBL6126|taxon=10090|components=4691:Q9EPK8|record_sha256=bb04150719cfac8a380acfaf42be57e704d09326b52b21befa50d338904d7780",
+        "GtoPdb:target=510|taxon=10090|symbol=Trpv4|gene_id=63873|uniprot=Q9EPK8|family_id@record=78@530|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q9EPK8|taxon=10090|entry_version=185|record_sha256=96df92c40f5a410e9a5d4c2cba96654b0481dc2702698f73f8286c540ff6f601|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q9EPK8"
+      ],
+      "target_id": "CHEMBL6126",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q9EPK8"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 185,
+        "statements_as_supplied": [
+          "Belongs to the transient receptor (TC 1.A.4) family. TrpV subfamily. TRPV4 sub-subfamily"
+        ],
+        "applies_to": "Q9EPK8"
+      }
+    },
+    {
+      "case": "f3f866d39c8e086f3a",
+      "status": "official",
+      "family_ids": [
+        "574"
+      ],
+      "reason": "У отдельного компонента Q14289 и строки GtoPdb 2181 совпадают accession, таксон 9606 и символ PTK2B. Строка явно перечисляет 574 (Fak family).",
+      "sources": [
+        "ChEMBL:CHEMBL5469|taxon=9606|components=3761:Q14289|record_sha256=09ddfe32b5cbde6a016849c41047a4e3b2ac6ce841c285879bad28845dfc36a1",
+        "GtoPdb:target=2181|taxon=9606|symbol=PTK2B|gene_id=2185|uniprot=Q14289|family_id@record=574@1468|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:Q14289|taxon=9606|entry_version=258|record_sha256=81835a89c17707413c45e445cf7bde711c6ae38432fa2657b87330ff57750103|uri=https://www.ebi.ac.uk/proteins/api/proteins/Q14289"
+      ],
+      "target_id": "CHEMBL5469",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "Q14289"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 258,
+        "statements_as_supplied": [
+          "Belongs to the protein kinase superfamily. Tyr protein kinase family. FAK subfamily"
+        ],
+        "applies_to": "Q14289"
+      }
+    },
+    {
+      "case": "fa2ce7af1ba38d9b88",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "GtoPdb 32 содержит C5AR1 в других таксонах. У O70129, taxon 10141, Swiss-Prot прямо подтверждает GPCR family 1. Кандидат 5 согласуется с названием, но точный перенос между таксонами первичными записями пакета не установлен.",
+      "sources": [
+        "ChEMBL:CHEMBL2861|taxon=10141|components=1191:O70129|record_sha256=485c4504df0afcae6a4f9e5c99bb37925ea06ab7b4d87ef056bf2ec02f00dfa2",
+        "GtoPdb:target=32|taxon=10090|symbol=C5ar1|gene_id=12273|uniprot=P30993|family_id@record=5@201|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "GtoPdb:target=32|taxon=10116|symbol=C5ar1|gene_id=113959|uniprot=P97520|family_id@record=5@201|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "GtoPdb:target=32|taxon=9606|symbol=C5AR1|gene_id=728|uniprot=P21730|family_id@record=5@201|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:O70129|taxon=10141|entry_version=123|record_sha256=f2893198a771097eb7407451c081db2f663a74a116e8e627dfb7cc2c8a7ae207|uri=https://www.ebi.ac.uk/proteins/api/proteins/O70129"
+      ],
+      "target_id": "CHEMBL2861",
+      "taxon": "10141",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "O70129"
+      ],
+      "alternatives": [
+        {
+          "family_ids": [
+            "5"
+          ],
+          "basis": "foreign_taxon_only",
+          "accepted": false
+        }
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 123,
+        "statements_as_supplied": [
+          "Belongs to the G protein-coupled receptor 1 family"
+        ],
+        "applies_to": "O70129"
+      }
+    },
+    {
+      "case": "fa4eabcedd0e795aaa",
+      "status": "official",
+      "family_ids": [
+        "218"
+      ],
+      "reason": "У отдельного компонента O15431 и строки GtoPdb 1131 совпадают accession, таксон 9606 и символ SLC31A1. Строка явно перечисляет 218 (SLC31 family of copper transporters).",
+      "sources": [
+        "ChEMBL:CHEMBL5724591|taxon=9606|components=22987:O15431|record_sha256=3b114764bfc1c9b78d1dad96657e13801ea16e37876b4993f524a0d7d3133d32",
+        "GtoPdb:target=1131|taxon=9606|symbol=SLC31A1|gene_id=1317|uniprot=O15431|family_id@record=218@2796|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:O15431|taxon=9606|entry_version=196|record_sha256=46e9d570f1ed99f0009b5567fce885b2069ca8d5c8dca4433c8991d49a2bb470|uri=https://www.ebi.ac.uk/proteins/api/proteins/O15431"
+      ],
+      "target_id": "CHEMBL5724591",
+      "taxon": "9606",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "O15431"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 196,
+        "statements_as_supplied": [
+          "Belongs to the copper transporter (Ctr) (TC 1.A.56) family. SLC31A subfamily"
+        ],
+        "applies_to": "O15431"
+      }
+    },
+    {
+      "case": "fefbd3ffdfcae0337e",
+      "status": "local",
+      "family_ids": [
+        "90"
+      ],
+      "reason": "У мыши символ Nr1i3 и название одиночного компонента прямо указывают группу 1I. Swiss-Prot O35627 поддерживает семейство ядерных рецепторов, подсемейство NR1. В GtoPdb 607 указан Q3V008. Локальный вывод касается семейства 90, эквивалентность accession остаётся открытой.",
+      "sources": [
+        "ChEMBL:CHEMBL3069|taxon=10090|components=1396:O35627|record_sha256=5442cdcef42d9dd08158d7e6fdf8eed0b72f2e61541f1f98ad684c01fa11ac96",
+        "GtoPdb:target=607|taxon=10090|symbol=Nr1i3|gene_id=12355|uniprot=Q3V008|family_id@record=90@435|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:O35627|taxon=10090|entry_version=207|record_sha256=a208389e9cb18e19016cf1bf8d81304a0e5d8b3993557fe28e2f9d071f19d886|uri=https://www.ebi.ac.uk/proteins/api/proteins/O35627"
+      ],
+      "target_id": "CHEMBL3069",
+      "taxon": "10090",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "O35627"
+      ],
+      "accession_discrepancy": {
+        "subject": [
+          "O35627"
+        ],
+        "same_taxon_gtopdb": [
+          "Q3V008"
+        ],
+        "identity_equivalence": "unresolved"
+      },
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 207,
+        "statements_as_supplied": [
+          "Belongs to the nuclear hormone receptor family. NR1 subfamily"
+        ],
+        "applies_to": "O35627"
+      }
+    },
+    {
+      "case": "ffc3542f6b8cab65a7",
+      "status": "official",
+      "family_ids": [
+        "266"
+      ],
+      "reason": "У отдельного компонента P15393 и строки GtoPdb 1359 совпадают accession, таксон 10116 и символ Cyp11b1. Строка явно перечисляет 266 (CYP11, CYP17, CYP19, CYP20 and CYP21 families).",
+      "sources": [
+        "ChEMBL:CHEMBL4970|taxon=10116|components=3282:P15393|record_sha256=2ba83065c831b20162d9063183b34ffa95b6f9ba0a8da93776f025105477a144",
+        "GtoPdb:target=1359|taxon=10116|symbol=Cyp11b1|gene_id=500892|uniprot=P15393|family_id@record=266@1343|source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+        "UniProtKB/Swiss-Prot:P15393|taxon=10116|entry_version=169|record_sha256=c894dc45802f1b07d1bad865f7560bcb0c7a9657c36273bf647774dddcc00fad|uri=https://www.ebi.ac.uk/proteins/api/proteins/P15393"
+      ],
+      "target_id": "CHEMBL4970",
+      "taxon": "10116",
+      "entity": "SINGLE PROTEIN",
+      "component_accessions": [
+        "P15393"
+      ],
+      "uniprot_family_evidence": {
+        "dataset": "Swiss-Prot",
+        "entry_version": 169,
+        "statements_as_supplied": [
+          "Belongs to the cytochrome P450 family"
+        ],
+        "applies_to": "P15393"
+      }
+    },
+    {
+      "case": "f194d9ebf74231c324",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "ChEMBL описывает ацетилхолиновый рецептор alpha1/beta1/delta/gamma. Четыре accession идентифицируют субъединицы. Отдельная запись GtoPdb для этой сборки и выбор одной субъединицы отсутствуют.",
+      "sources": [
+        "ChEMBL:CHEMBL1907588|taxon=9606|components=2:P02708,9:P07510,16:P11230,57:Q07001|response_sha256=95e116fc4829c6003b4e1594660445b5336599faa966ecd7ffb451049e301c09|uri=https://www.ebi.ac.uk/chembl/api/data/target.json?target_type=PROTEIN+COMPLEX&organism=Homo+sapiens&limit=25&order_by=target_chembl_id"
+      ],
+      "target_id": "CHEMBL1907588",
+      "taxon": "9606",
+      "entity": "PROTEIN COMPLEX",
+      "component_accessions": [
+        "P02708",
+        "P07510",
+        "P11230",
+        "Q07001"
+      ],
+      "entity_scope_note": "Объект оценки — целая запись комплекса. Проецирование семейства любой из субъединиц на этот объект выходит за рамки доказательств."
+    },
+    {
+      "case": "b8a23abfd7277127d2",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "В мишени ChEMBL объединены субъединицы alpha4 и beta2 нейронального ацетилхолинового рецептора. Полный комплекс не связан с записью GtoPdb, и отдельный компонент не выбран.",
+      "sources": [
+        "ChEMBL:CHEMBL1907589|taxon=9606|components=26:P17787,46:P43681|response_sha256=95e116fc4829c6003b4e1594660445b5336599faa966ecd7ffb451049e301c09|uri=https://www.ebi.ac.uk/chembl/api/data/target.json?target_type=PROTEIN+COMPLEX&organism=Homo+sapiens&limit=25&order_by=target_chembl_id"
+      ],
+      "target_id": "CHEMBL1907589",
+      "taxon": "9606",
+      "entity": "PROTEIN COMPLEX",
+      "component_accessions": [
+        "P17787",
+        "P43681"
+      ],
+      "entity_scope_note": "Объект оценки — целая запись комплекса. Проецирование семейства любой из субъединиц на этот объект выходит за рамки доказательств."
+    },
+    {
+      "case": "f865227fc1211aaf2a",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "В мишени ChEMBL объединены субъединицы alpha3 и beta4 нейронального ацетилхолинового рецептора. Прямой строки семейства для комплекса и выбранной субъединицы в пакете нет.",
+      "sources": [
+        "ChEMBL:CHEMBL1907594|taxon=9606|components=42:P30926,43:P32297|response_sha256=95e116fc4829c6003b4e1594660445b5336599faa966ecd7ffb451049e301c09|uri=https://www.ebi.ac.uk/chembl/api/data/target.json?target_type=PROTEIN+COMPLEX&organism=Homo+sapiens&limit=25&order_by=target_chembl_id"
+      ],
+      "target_id": "CHEMBL1907594",
+      "taxon": "9606",
+      "entity": "PROTEIN COMPLEX",
+      "component_accessions": [
+        "P30926",
+        "P32297"
+      ],
+      "entity_scope_note": "Объект оценки — целая запись комплекса. Проецирование семейства любой из субъединиц на этот объект выходит за рамки доказательств."
+    },
+    {
+      "case": "5cd1e4a43dd100663f",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "ChEMBL указывает участок GABA-A на интерфейсе alpha1/beta2. Оба accession относятся к субъединицам. В пакете нет строки GtoPdb для интерфейса или полной сборки.",
+      "sources": [
+        "ChEMBL:CHEMBL1907597|taxon=9606|components=23:P14867,47:P47870|response_sha256=95e116fc4829c6003b4e1594660445b5336599faa966ecd7ffb451049e301c09|uri=https://www.ebi.ac.uk/chembl/api/data/target.json?target_type=PROTEIN+COMPLEX&organism=Homo+sapiens&limit=25&order_by=target_chembl_id"
+      ],
+      "target_id": "CHEMBL1907597",
+      "taxon": "9606",
+      "entity": "PROTEIN COMPLEX",
+      "component_accessions": [
+        "P14867",
+        "P47870"
+      ],
+      "entity_scope_note": "Объект оценки — целая запись комплекса. Проецирование семейства любой из субъединиц на этот объект выходит за рамки доказательств."
+    },
+    {
+      "case": "57d6a6eb276da47f18",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "ChEMBL называет комплекс интегрина alpha-V/beta-3 и перечисляет два отдельных accession. Нет официальной строки GtoPdb, связывающей именно этот гетеродимер с семейством.",
+      "sources": [
+        "ChEMBL:CHEMBL1907598|taxon=9606|components=5:P05106,8:P06756|response_sha256=95e116fc4829c6003b4e1594660445b5336599faa966ecd7ffb451049e301c09|uri=https://www.ebi.ac.uk/chembl/api/data/target.json?target_type=PROTEIN+COMPLEX&organism=Homo+sapiens&limit=25&order_by=target_chembl_id"
+      ],
+      "target_id": "CHEMBL1907598",
+      "taxon": "9606",
+      "entity": "PROTEIN COMPLEX",
+      "component_accessions": [
+        "P05106",
+        "P06756"
+      ],
+      "entity_scope_note": "Объект оценки — целая запись комплекса. Проецирование семейства любой из субъединиц на этот объект выходит за рамки доказательств."
+    },
+    {
+      "case": "9a10c4c0895999ce9a",
+      "status": "abstain",
+      "family_ids": [],
+      "reason": "ChEMBL называет комплекс интегрина alpha-4/beta-1 и перечисляет два отдельных accession. Нет официальной строки GtoPdb, связывающей именно этот гетеродимер с семейством.",
+      "sources": [
+        "ChEMBL:CHEMBL1907599|taxon=9606|components=6:P05556,21:P13612|response_sha256=95e116fc4829c6003b4e1594660445b5336599faa966ecd7ffb451049e301c09|uri=https://www.ebi.ac.uk/chembl/api/data/target.json?target_type=PROTEIN+COMPLEX&organism=Homo+sapiens&limit=25&order_by=target_chembl_id"
+      ],
+      "target_id": "CHEMBL1907599",
+      "taxon": "9606",
+      "entity": "PROTEIN COMPLEX",
+      "component_accessions": [
+        "P05556",
+        "P13612"
+      ],
+      "entity_scope_note": "Объект оценки — целая запись комплекса. Проецирование семейства любой из субъединиц на этот объект выходит за рамки доказательств."
+    }
+  ]
+}
