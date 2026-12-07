@@ -29,7 +29,10 @@ def _id(value: object) -> str | None:
 
 
 def _membership(
-    row: RowResult | None, entity: str | None, rejected: str | None
+    row: RowResult | None,
+    entity: str | None,
+    rejected: str | None,
+    family_to_subclass: Mapping[str, str],
 ) -> tuple[str | None, str, str]:
     if entity != "SINGLE PROTEIN":
         return None, "out_of_scope", "outside_single_protein"
@@ -47,15 +50,23 @@ def _membership(
         return None, "unassigned", result.match_status or "no_bound_target"
     if row.annotation is None:
         return None, "unassigned", "no_bound_provider_annotation"
-    return _matched_membership(row)
+    return _matched_membership(row, family_to_subclass)
 
 
-def _matched_membership(row: RowResult) -> tuple[str | None, str, str]:
+def _matched_membership(
+    row: RowResult, family_to_subclass: Mapping[str, str]
+) -> tuple[str | None, str, str]:
     result = row.result
     direct_type = _OFFICIAL_BY_TYPE.get(result.iuphar_type_raw or "")
-    family_type = result.iuphar_subclass if row.direct and row.direct.paths else None
-    if family_type not in OFFICIAL_SUBCLASS_CLASSES:
-        family_type = None
+    family_types = {
+        label
+        for path in (row.direct.paths if row.direct else ())
+        if (label := family_to_subclass.get(path.family_id, "").strip())
+        in OFFICIAL_SUBCLASS_CLASSES
+    }
+    if len(family_types) > 1:
+        return None, "conflicting", "provider_families_disagree"
+    family_type = next(iter(family_types), None)
     if direct_type and family_type and direct_type != family_type:
         return None, "conflicting", "provider_type_and_family_disagree"
     label = direct_type or family_type
@@ -76,10 +87,11 @@ def subclass_projection(
     snapshot_id: str,
     profile_sha256: str,
     rejected: str | None,
+    family_to_subclass: Mapping[str, str],
 ) -> dict[str, str | None]:
     """Keep computation scope, direct ID and component provenance visible after export."""
     entity = _id(business.get("target_type"))
-    label, status, reason = _membership(row, entity, rejected)
+    label, status, reason = _membership(row, entity, rejected, family_to_subclass)
     if status == "official" and not release:
         label, status, reason = None, "unassigned", "provider_release_unavailable"
     taxon = row.validated.taxon if row is not None else _id(business.get("taxonomy_id"))
