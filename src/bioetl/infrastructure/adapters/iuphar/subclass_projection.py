@@ -17,6 +17,7 @@ from iuphar_target_class.gtopdb_2026_3_1 import TYPE_SUBCLASS_PAIRS
 from iuphar_target_class.other_protein_groups import reviewed_other_group
 from iuphar_target_class.pipeline import IndexedSnapshot, RowResult
 from iuphar_target_class.primary_component import project_primary_component
+from iuphar_target_class.receptor_groups import RECEPTOR_RULE, receptor_group
 from iuphar_target_class.transporter_groups import TRANSPORTER_RULE, transporter_group
 
 _OFFICIAL_BY_TYPE = dict(TYPE_SUBCLASS_PAIRS)
@@ -140,6 +141,29 @@ def _other_protein_membership(
     return None
 
 
+def _receptor_subgroup(
+    row: RowResult | None,
+    evidence: JsonDict,
+    label: str | None,
+    status: str,
+    release: str | None,
+) -> str | None:
+    if (
+        status == "official"
+        and row is not None
+        and row.result.iuphar_class == "Receptor"
+        and label
+        and release
+    ):
+        subgroup, detail_reason = receptor_group(
+            label, row.direct.paths if row.direct else (), release
+        )
+        evidence["subgroup_rule_version"] = RECEPTOR_RULE
+        evidence["subgroup_reason"] = detail_reason
+        return subgroup
+    return None
+
+
 def subclass_projection(
     business: Mapping[str, object],
     row: RowResult | None,
@@ -188,6 +212,7 @@ def subclass_projection(
     )
     if local is not None:
         working, status = local
+    subgroup = _receptor_subgroup(row, evidence, label, status, release) or subgroup
     official_subclasses = None
     if row is not None and row.result.input_validation_status != "invalid_input":
         official_subclasses = canonical_string_set((label,) if label else ())

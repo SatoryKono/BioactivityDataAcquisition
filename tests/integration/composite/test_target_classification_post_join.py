@@ -1284,6 +1284,19 @@ def test_pinned_replay_classification_uses_supplied_settings(
 
 
 # These are bounded developer controls from the pinned ChEMBL/GtoPdb records.
+_RECEPTOR_CONTROLS = {
+    "CHEMBL214": ("A", "1"),
+    "CHEMBL1784": ("B", "29"),
+    "CHEMBL3227": ("C", "40"),
+    "CHEMBL4523491": ("Frizzled", "25"),
+    "CHEMBL4523929": ("Adhesion", "17"),
+    "CHEMBL203": ("Receptor tyrosine kinases", "320"),
+    "CHEMBL4439": ("Receptor serine/threonine kinases", "318"),
+    "CHEMBL1988": ("Receptor guanylyl cyclases", "662"),
+    "CHEMBL206": ("Estrogen receptors", "96"),
+    "CHEMBL2034": ("3-Ketosteroid receptors", "98"),
+}
+
 _TRANSPORTER_CONTROLS = {
     "CHEMBL2781": ("SLC", "SLC9", "181"),
     "CHEMBL3133": ("SLC", "SLC9", "181"),
@@ -1330,6 +1343,13 @@ _SUBCLASS_CONTROL_ROWS = (
     ("CHEMBL2015", "Q05586", "Ligand-gated ion channels"),
     ("CHEMBL2476", "O43526", "Voltage-gated ion channels"),
     ("CHEMBL4051", "P13569", "Other ion channels"),
+    ("CHEMBL1784", "P43220", "G protein-coupled receptors"),
+    ("CHEMBL3227", "P41594", "G protein-coupled receptors"),
+    ("CHEMBL4523491", "Q9ULV1", "G protein-coupled receptors"),
+    ("CHEMBL4523929", "Q9Y653", "G protein-coupled receptors"),
+    ("CHEMBL4439", "P36897", "Catalytic receptors"),
+    ("CHEMBL1988", "P16066", "Catalytic receptors"),
+    ("CHEMBL2034", "P04150", "Nuclear hormone receptors"),
     ("CHEMBL3133", "Q9UBY0", "Transporters"),
     ("CHEMBL4302", "P08183", "Transporters"),
     ("CHEMBL1807", "P05023", "Transporters"),
@@ -1410,6 +1430,26 @@ async def test_v140_real_provider_subclasses_survive_standalone_and_composite_wr
         require_acceptance=True,
     )
     adapter = IupharTargetClassificationAdapter(profile, table_contract="3.4.0")
+    for name in (
+        "7TM protein",
+        "transcription factor",
+        "receptor ligand",
+        "nuclear receptor-binding protein",
+    ):
+        control = adapter.classify_record(
+            {
+                "target_id": "name-control",
+                "target_type": "SINGLE PROTEIN",
+                "taxonomy_id": 9606,
+                "component_accessions": '["Q00000"]',
+                "pref_name": name,
+            },
+            input_row_id="name-control",
+            run_id="receptor-controls",
+            run_started_at=_STARTED.isoformat(),
+        ).projection
+        assert control["target_subgroup"] is None
+        assert not json.loads(control["iuphar_subclasses"] or "[]")
     for input_id, accession, entity, taxon, name in (
         ("CHEMBL6066835", "A0A1D5QMT1", "SINGLE PROTEIN", 9544, "TRPA1"),
         ("complex-control", "Q99572", "PROTEIN COMPLEX", 9606, "P2X receptor complex"),
@@ -1461,6 +1501,14 @@ async def test_v140_real_provider_subclasses_survive_standalone_and_composite_wr
         else:
             assert result["target_working_subclass"] == label
             assert result["target_subclass_status"] == "official"
+        if target_id in _RECEPTOR_CONTROLS:
+            group, family_id = _RECEPTOR_CONTROLS[target_id]
+            assert result["target_subgroup"] == group
+            assert family_id in json.loads(result["iuphar_family_ids"])
+            assert (
+                json.loads(result["target_subclass_evidence"])["subgroup_rule_version"]
+                == "gtopdb-2026.3.1-receptor-groups-v1"
+            )
         assert json.loads(result["target_subclass_evidence"])["release"] == "2026.3.1"
         assert valid_subclass_decision({**inputs, **result})
         assert not valid_subclass_decision(

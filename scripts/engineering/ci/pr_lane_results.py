@@ -970,6 +970,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         ("tests/integration/composite/test_other_protein_group_readback.py",),
     ),
+    "src/iuphar_target_class/receptor_groups.py": (
+        "tests/unit/iuphar_target_class/test_receptor_groups.py",
+        COMPOSITE_TARGET_POST_JOIN_TEST,
+    ),
     "src/iuphar_target_class/transporter_groups.py": (
         "tests/unit/iuphar_target_class/test_transporter_groups.py",
         COMPOSITE_TARGET_POST_JOIN_TEST,
