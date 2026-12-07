@@ -52,7 +52,7 @@ _FUNCTIONAL_RELATION_PREFIX = re.compile(
 )
 _TRANSCRIPTION_FACTOR = re.compile(r"\btranscription[\s-]+factors?\b", re.IGNORECASE)
 _CATALYTIC_INACTIVE = re.compile(
-    r"^(?:catalytically[\s-]+)?inactive\b|\bpseudo[\s-]?kinases?\b|"
+    r"^inactive\b|\binactive\b(?=[\s)\]]*$)|\bpseudo[\s-]?kinases?\b|"
     r"\bcatalytically[\s-]+inactive\b",
     re.IGNORECASE,
 )

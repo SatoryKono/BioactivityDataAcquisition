@@ -144,34 +144,8 @@ def _declared_projection_fields(data: Mapping[str, object]) -> dict[str, str | N
     return result
 
 
-def project_target_fields(
-    data: Mapping[str, object],
-    taxon: str | None,
-    *,
-    input_contract_version: InputContractVersion = KERNEL_V1,
-    source_record: str | None = None,
-    source_hash: str | None = None,
-) -> dict[str, str | None]:
-    """Project ChEMBL target fields onto the offline classification kernel.
-
-    RF-002 (#13310): ``component_accessions`` are primary UniProt anchors;
-    ``target_xref_uniprot_ids`` are split into proven equivalents (overlap with
-    primary) and auxiliary xrefs. Only primary values fill ``uniprot`` so
-    unknown auxiliary tokens cannot open empty exact-channels. A joined
-    ``uniprot_accession`` is a primary anchor from the dependency join, not an
-    auxiliary xref. All original business fields remain in
-    ``source_business_data``.
-
-    EX-004 extended contract adds source-bound HGNC_NAME / Ensembl / Entrez /
-    gene_name channels with explicit absent/blocked provenance when ChEMBL
-    Silver has no proven binding. Classifier-owned outputs are stripped from
-    the extended business payload and never become identity anchors.
-    """
-    clean: Mapping[str, object] = (
-        strip_classifier_owned_fields(data)
-        if input_contract_version == KERNEL_EXTENDED_V1
-        else data
-    )
+def _with_qualified_ec(clean: Mapping[str, object]) -> Mapping[str, object]:
+    """Bind provider evidence before taxonomy eligibility and kernel projection."""
     ec_sources = clean.get("target_ec_sources_v1")
     if isinstance(ec_sources, Mapping):
         ec, evidence = reconcile_ec_sources(
@@ -202,6 +176,38 @@ def project_target_fields(
             "target_ec_numbers": ec,
             "target_ec_reconciliation_v1": evidence,
         }
+    return clean
+
+
+def project_target_fields(
+    data: Mapping[str, object],
+    taxon: str | None,
+    *,
+    input_contract_version: InputContractVersion = KERNEL_V1,
+    source_record: str | None = None,
+    source_hash: str | None = None,
+) -> dict[str, str | None]:
+    """Project ChEMBL target fields onto the offline classification kernel.
+
+    RF-002 (#13310): ``component_accessions`` are primary UniProt anchors;
+    ``target_xref_uniprot_ids`` are split into proven equivalents (overlap with
+    primary) and auxiliary xrefs. Only primary values fill ``uniprot`` so
+    unknown auxiliary tokens cannot open empty exact-channels. A joined
+    ``uniprot_accession`` is a primary anchor from the dependency join, not an
+    auxiliary xref. All original business fields remain in
+    ``source_business_data``.
+
+    EX-004 extended contract adds source-bound HGNC_NAME / Ensembl / Entrez /
+    gene_name channels with explicit absent/blocked provenance when ChEMBL
+    Silver has no proven binding. Classifier-owned outputs are stripped from
+    the extended business payload and never become identity anchors.
+    """
+    clean: Mapping[str, object] = (
+        strip_classifier_owned_fields(data)
+        if input_contract_version == KERNEL_EXTENDED_V1
+        else data
+    )
+    clean = _with_qualified_ec(clean)
     primary = tuple(
         dict.fromkeys(
             (
@@ -413,7 +419,7 @@ def target_input_eligibility(
         reason = _taxonomy_name_ineligibility(taxon, data.get("organism"))
         if reason is not None:
             return taxon, reason
-        ec = "|".join(_tokens(data.get("target_ec_numbers")))
+        ec = "|".join(_tokens(_with_qualified_ec(data).get("target_ec_numbers")))
         ranked = policy in RANKED_CLASS_POLICIES
         valid_ec = any(
             number.valid for number in parse_ec_numbers(ec, allow_preliminary=ranked)

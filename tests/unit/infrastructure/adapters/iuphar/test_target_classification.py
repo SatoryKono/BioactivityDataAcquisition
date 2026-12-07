@@ -222,7 +222,24 @@ def test_activity_candidate_preserves_names_as_unconfirmed_hints(tmp_path, name)
         )
 
 
-def test_activity_candidate_preserves_valid_ec_and_records_name_conflict(tmp_path):
+def _catalytic_evidence(result):
+    artifact = next(
+        part for part in result.artifacts if part.name == "classification.json"
+    )
+    raw = json.loads(artifact.payload)[0]["raw_fields"]["source_business_data"]
+    return json.loads(raw)["target_ec_reconciliation_v1"]
+
+
+@pytest.mark.parametrize(
+    ("inactive_name", "qualifier"),
+    [
+        ("Catalytically inactive kinase", "catalytically inactive"),
+        ("Protein kinase (inactive)", "inactive"),
+    ],
+)
+def test_activity_candidate_preserves_valid_ec_and_records_name_conflict(
+    tmp_path, inactive_name, qualifier
+):
     adapter = _channel_ec_adapter(_profile(tmp_path), RANKED_CLASS_POLICY_VERSION)
     fields = {
         "target_protein_synonyms": None,
@@ -233,19 +250,33 @@ def test_activity_candidate_preserves_valid_ec_and_records_name_conflict(tmp_pat
         adapter, **fields, pref_name="Protein kinase", component_accessions=["Q99999"]
     )
     assert active.projection["effective_class"] == "Enzyme.Transferase"
-    conflict = _classify(adapter, **fields, pref_name="Catalytically inactive kinase")
+    conflict = _classify(adapter, **fields, pref_name=inactive_name)
     assert conflict.projection["iuphar_class"] == "Enzyme"
     assert conflict.projection["effective_class"] == "Enzyme"
-    artifact = next(
-        part for part in conflict.artifacts if part.name == "classification.json"
-    )
-    raw = json.loads(artifact.payload)[0]["raw_fields"]["source_business_data"]
-    evidence = json.loads(raw)["target_ec_reconciliation_v1"]
+    evidence = _catalytic_evidence(conflict)
     assert evidence["status"] == "conflicting_activity_name"
-    assert evidence["name_qualification"] == "catalytically inactive"
+    assert evidence["name_qualification"] == qualifier
     assert evidence["reason"] == "declared_inactivity"
     assert evidence["ec_status"] == "single_group"
     assert evidence["sources"][0]["raw"] == "2.7.11.1"
+
+
+@pytest.mark.parametrize("name", ["Protein kinase", "Protein kinase (not inactive)"])
+def test_bound_ec_is_eligible_for_an_unlisted_species(tmp_path, name):
+    adapter = _channel_ec_adapter(_profile(tmp_path), RANKED_CLASS_POLICY_VERSION)
+    result = _classify(
+        adapter,
+        taxonomy_id=9823,
+        organism="Sus scrofa",
+        pref_name=name,
+        component_accessions=["Q99999"],
+        target_protein_synonyms=None,
+        target_ec_numbers=None,
+        target_ec_policy="validated_activity_v1",
+        target_ec_sources_v1={"chembl": {"raw": "2.7.11.1", "bound": True}},
+    )
+    assert result.projection["effective_class"] == "Enzyme.Transferase"
+    assert _catalytic_evidence(result)["status"] == "single_group"
 
 
 def test_catalytic_group_name_disagrees_with_an_independent_ec(tmp_path):
@@ -256,11 +287,7 @@ def test_catalytic_group_name_disagrees_with_an_independent_ec(tmp_path):
         target_ec_policy="validated_activity_v1",
         target_ec_sources_v1={"chembl": {"raw": "3.4.21.5", "bound": True}},
     )
-    artifact = next(
-        part for part in result.artifacts if part.name == "classification.json"
-    )
-    raw = json.loads(artifact.payload)[0]["raw_fields"]["source_business_data"]
-    record = json.loads(raw)["target_ec_reconciliation_v1"]
+    record = _catalytic_evidence(result)
     assert record["reason"] == "catalytic_name_disagrees_with_ec"
     assert record["qualified_name"] == "Protein kinase"
     assert record["sources"][0]["raw"] == "3.4.21.5"
