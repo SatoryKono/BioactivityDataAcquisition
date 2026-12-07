@@ -227,7 +227,11 @@ class CompositeConfig:
         _validate_composite_config(self)
         if self.target_ec_policy is not None and (
             self.name != "composite_target"
-            or self.target_ec_policy != "validated_sources_v1"
+            or self.target_ec_policy
+            not in {
+                "validated_sources_v1",
+                "validated_activity_v1",
+            }
         ):
             raise ValueError("invalid target EC policy for this composite pipeline")
 

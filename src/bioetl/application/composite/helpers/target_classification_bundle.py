@@ -56,7 +56,7 @@ def feature_bundle(
     row: Mapping[str, object],
     hashes: Mapping[tuple[str, str], str],
     *,
-    capture_ec_sources: bool = False,
+    target_ec_policy: str | None = None,
 ) -> dict[str, object]:
     """Build the whitelist, its origins, and the completeness flag."""
     _target_column, target_id = first_text(row, TARGET_ID_COLUMNS)
@@ -81,7 +81,9 @@ def feature_bundle(
         hierarchy_columns=hierarchy_columns,
     )
     ec_sources = (
-        _ec_sources(row, hashes, target_id, accession) if capture_ec_sources else None
+        _ec_sources(row, hashes, target_id, accession)
+        if target_ec_policy is not None
+        else None
     )
     if ec_sources is not None:
         observed = tuple(
@@ -109,7 +111,7 @@ def feature_bundle(
         hashes=hashes,
         target_id=target_id,
         accession=accession,
-        ec_value=None if capture_ec_sources else ec_value,
+        ec_value=None if target_ec_policy is not None else ec_value,
         keyword_ids=keyword_ids,
         hierarchy=hierarchy,
         release=release,
@@ -118,6 +120,8 @@ def feature_bundle(
     )
     if ec_sources is not None:
         business["target_ec_sources_v1"] = ec_sources
+        if target_ec_policy == "validated_activity_v1":
+            business["target_ec_policy"] = target_ec_policy
     completeness = "limited" if absent else "full"
     return {"business": business, "completeness": completeness, "absent": absent}
 

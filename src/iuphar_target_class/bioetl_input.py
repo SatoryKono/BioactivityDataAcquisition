@@ -9,7 +9,11 @@ from collections.abc import Mapping
 from typing import Literal
 
 from iuphar_target_class.ec_reconciliation import reconcile_ec_sources
-from iuphar_target_class.effective_policy import name_keyword_class
+from iuphar_target_class.effective_policy import (
+    catalytic_inactivity,
+    conflicting_catalytic_name,
+    name_keyword_class,
+)
 from iuphar_target_class.identifier_roles import (
     EC_EFFECTIVE_POLICIES,
     EXTENDED_POLICY_VERSION,
@@ -177,6 +181,22 @@ def project_target_fields(
             ),
             tokenize=_tokens,
         )
+        if clean.get("target_ec_policy") == "validated_activity_v1":
+            name = clean.get("pref_name")
+            inactive = catalytic_inactivity(name)
+            qualifier = inactive or conflicting_catalytic_name(name, evidence["groups"])
+            if qualifier:
+                evidence["name_qualification"] = qualifier
+                evidence["qualified_name"] = name
+                if evidence["groups"]:
+                    evidence["reason"] = (
+                        "declared_inactivity"
+                        if inactive
+                        else "catalytic_name_disagrees_with_ec"
+                    )
+                    evidence["ec_status"] = evidence["status"]
+                    evidence["status"] = "conflicting_activity_name"
+                    ec = None
         clean = {
             **clean,
             "target_ec_numbers": ec,
@@ -403,6 +423,8 @@ def target_input_eligibility(
             and name_keyword_class(
                 _text(data.get("pref_name")),
                 allow_transcription_factor=policy in TRANSCRIPTION_FACTOR_POLICIES,
+                allow_catalytic_labels=data.get("target_ec_policy")
+                != "validated_activity_v1",
             )
         ):
             return taxon, "unsupported_taxon"
