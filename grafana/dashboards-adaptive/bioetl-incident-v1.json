@@ -5744,7 +5744,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Pipeline and Run Type, not a single Run ID. Group-level signal over the last 30 minutes: counts (pipeline, run_type) groups with runs but no records increase. A mixed group (some runs with records, some without) reads as healthy; exact per-run totals come only from RunLedger because run_id is not a Prometheus label. Zero is valid only when runs and records telemetry exist for the scope. UNKNOWN when any mandatory series is absent, the scope is unconfigured, or a run has not started; partial or delayed telemetry is inconclusive. Inspect checkpoint/resume and stage expectedness next",
+          "description": "TIME RANGE · Pipeline and Run Type, not a single Run ID. Group-level signal over the last 30 minutes: counts (pipeline, run_type) groups with runs but no records increase. A mixed group (some runs with records, some without) reads as healthy; exact per-run totals come only from RunLedger because run_id is not a Prometheus label. Zero is valid only when runs and records telemetry exist for the scope. UNKNOWN when any mandatory series is absent, no matching scope is configured, or a run has not started; partial or delayed telemetry is inconclusive. Inspect checkpoint/resume and stage expectedness next",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11493,6 +11493,8 @@
             {
               "expr": "max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"})",
               "refId": "A",
+              "instant": true,
+              "range": false,
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
