@@ -7,7 +7,10 @@ import json
 import pytest
 
 from iuphar_target_class import pipeline
-from iuphar_target_class.bioetl_input import input_contract_for_policy, project_target_fields
+from iuphar_target_class.bioetl_input import (
+    input_contract_for_policy,
+    project_target_fields,
+)
 from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.normalization import validate_input
