@@ -612,6 +612,79 @@ def test_historical_audit_uses_the_same_unknown_identity_normalization():
     )
 
 
+@pytest.mark.parametrize("missing_parent", [False, True])
+def test_historical_audit_reports_missing_graph_without_changing_state(
+    tmp_path, missing_parent
+):
+    identity = "a" * 64
+    state = tmp_path / identity
+    state.mkdir()
+    graph = (tmp_path / "absent" if missing_parent else tmp_path) / "graph.json"
+    scope = {"directory": True, "branch": None, "account": "fixture"}
+    descriptor = {"profile": {"graph": str(graph), "scope": scope}, "service_pins": {}}
+    descriptor_path = state / versions.PROFILE_DESCRIPTOR
+    descriptor_path.write_bytes(versions.canonical(descriptor))
+    records = {
+        descriptor_path: descriptor,
+        tmp_path / versions.PROFILE_INDEX: {
+            identity: {
+                "state": str(state),
+                "descriptor_sha256": versions.sha(descriptor_path),
+            }
+        },
+        tmp_path / "graphs.json": {"claim": identity},
+        state / "work.json": {"phase": "starting"},
+    }
+
+    def physical(path, *, exists):
+        assert path == graph and not exists
+        return path.resolve(strict=exists)
+
+    def graph_stamp(_descriptor):
+        return graph.resolve(strict=True).read_bytes()
+
+    owner = SimpleNamespace(
+        registry=SimpleNamespace(
+            ROOT=tmp_path,
+            claim=lambda _: "claim",
+            provider=SimpleNamespace(hashes=dict),
+        ),
+        state=SimpleNamespace(
+            scope=SimpleNamespace(physical=physical, account_sid=lambda: "fixture"),
+            read=records.get,
+            graph_stamp=graph_stamp,
+            identity=lambda *_: "ABSENT",
+        ),
+    )
+    before = {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
+    report = versions.audit_profile(owner, identity)
+    assert report["verdict"] == "BLOCKED"
+    assert report["reasons"] == [
+        "BLOCK_GRAPH_MISSING",
+        "BLOCK_INSUFFICIENT_LEGACY_EVIDENCE",
+    ]
+    assert report["graph_verified"] is False and report["graph_sequence"] is None
+    assert report["files_changed"] is False and report["request_replayed"] is False
+    assert report["account_matches"] and report["branch_matches"]
+    assert not graph.exists() and graph.parent.exists() != missing_parent
+    assert before == {
+        path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()
+    }
+
+
+def test_historical_graph_stamp_propagates_missing_dependency(tmp_path):
+    graph = tmp_path / "graph.json"
+    graph.write_bytes(b"{}")
+
+    def missing_engine(_descriptor):
+        return (tmp_path / "absent-engine.py").read_bytes()
+
+    owner = SimpleNamespace(state=SimpleNamespace(graph_stamp=missing_engine))
+    with pytest.raises(FileNotFoundError) as error:
+        versions._historical_graph_stamp(owner, {"profile": {"graph": str(graph)}})
+    assert Path(error.value.filename).name == "absent-engine.py"
+
+
 def test_duplicate_build_cleanup_never_accepts_a_foreign_directory(
     tmp_path, monkeypatch
 ):

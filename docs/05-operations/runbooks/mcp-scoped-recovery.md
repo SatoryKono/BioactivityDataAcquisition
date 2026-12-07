@@ -455,6 +455,16 @@ without that snapshot can use only its unchanged preserved migration snapshot;
 recovery never guesses a later graph state. Management imports, including lazy
 runtime imports, suppress bytecode and restore the caller's previous mode.
 
+Run `memory-runtime audit-profile` against the historical registration before
+selecting a transition. If the registered graph is missing, the audit reports
+`BLOCK_GRAPH_MISSING`, `graph_verified=false` and a null sequence. Check all
+reported reasons. Verify any archived graph separately with the original engine,
+its manifest, profile identity, and the graph stamp in the generation's receipt.
+Matching archive bytes establish the saved graph state at the recorded point.
+Startup admission still requires the original evidence for the same generation.
+A legacy `starting` receipt without an accepted-request count cannot grant a
+restart. Preserve the archive and the block while the outcome is unknown.
+
 Unknown state, source drift, unqualified predecessor, changed coordination or graph
 remain refusals. Do not edit records or restore the shared registry to bypass them.
 Escalate to repository/runtime owner `@SatoryKono` and the bound account operator.
