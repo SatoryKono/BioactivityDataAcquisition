@@ -139,5 +139,11 @@ def calculate():
     }
 
 
-if __name__ == "__main__":
+def main() -> int:
+    """Recompute independent IUPHAR family metrics."""
     print(json.dumps(calculate(), ensure_ascii=False, sort_keys=True, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
