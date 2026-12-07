@@ -108,7 +108,10 @@ def _artifact_id(
             or _payload_text(payload, "run_id")
             or path.stem
         )
-    if surface is ControlPlaneArtifactSurface.CACHED_BRONZE:
+    if surface in (
+        ControlPlaneArtifactSurface.CACHED_BRONZE,
+        ControlPlaneArtifactSurface.REFERENCE_INPUT,
+    ):
         return _content_addressed_file_snapshot_id(path)
     assert_never(surface)
 

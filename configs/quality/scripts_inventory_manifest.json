@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T14:26:42.806294+00:00",
+  "generated_at": "2026-12-07T15:51:21.447893+00:00",
   "summary": {
     "total_scripts": 793,
     "status_counts": {
@@ -1274,31 +1274,31 @@
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 676,
+          "line": 737,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_http_probe import HttpProbeClient"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 811,
+          "line": 872,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_http_probe import HttpProbeClient"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 840,
+          "line": 901,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_http_probe import _connect_before_deadline"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 870,
+          "line": 931,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_http_probe import _open_socket"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 954,
+          "line": 1015,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_http_probe import HttpProbeClient"
         }
@@ -1329,37 +1329,37 @@
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 463,
+          "line": 524,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_probe_client import client_for"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 534,
+          "line": 595,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_probe_client import StdioProbeClient"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 623,
+          "line": 684,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_probe_client import probe_environment"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 659,
+          "line": 720,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_probe_client import client_for"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 692,
+          "line": 753,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_probe_client import StdioProbeClient"
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 710,
+          "line": 771,
           "source_group": "tests",
           "text": "from scripts.ai.codex.mcp_probe_client import StdioProbeClient"
         }
@@ -3363,7 +3363,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3059,
+          "line": 3061,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -3781,7 +3781,7 @@
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 653,
+          "line": 714,
           "source_group": "tests",
           "text": "\"mcp_ast_grep_wrapper.sh\","
         }
@@ -4067,7 +4067,7 @@
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 652,
+          "line": 713,
           "source_group": "tests",
           "text": "\"mcp_context7_wrapper.sh\","
         }
@@ -4088,7 +4088,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3011,
+          "line": 3013,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.ps1\": ("
         },
@@ -4118,7 +4118,7 @@
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 654,
+          "line": 715,
           "source_group": "tests",
           "text": "\"mcp_deja_wrapper.ps1\","
         },
@@ -4281,7 +4281,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3017,
+          "line": 3019,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         },
@@ -4354,7 +4354,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3014,
+          "line": 3016,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4387,7 +4387,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3010,
+          "line": 3012,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4442,7 +4442,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3009,
+          "line": 3011,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -4567,7 +4567,7 @@
         },
         {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 526,
+          "line": 587,
           "source_group": "tests",
           "text": "(\"mcp_memory_wrapper.ps1\", \"ADAPTER_DISABLED_BY_POLICY\"),"
         }
@@ -5451,7 +5451,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3055,
+          "line": 3057,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5858,7 +5858,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3018,
+          "line": 3020,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/protected_mcp_python.ps1\","
         },
@@ -6054,7 +6054,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3051,
+          "line": 3053,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6217,7 +6217,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3050,
+          "line": 3052,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -11853,7 +11853,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2999,
+          "line": 3001,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -12024,7 +12024,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2861,
+          "line": 2863,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/presubmit_gate.py\": ("
         },
@@ -12067,7 +12067,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3078,
+          "line": 3080,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -14502,7 +14502,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2420,
+          "line": 2422,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/zed_mypy.py\","
         },
@@ -22638,7 +22638,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3234,
+          "line": 3236,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -27042,7 +27042,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3523,
+          "line": 3528,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -28704,7 +28704,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3550,
+          "line": 3555,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }

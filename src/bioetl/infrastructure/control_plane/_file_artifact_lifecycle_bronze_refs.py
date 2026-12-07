@@ -11,6 +11,9 @@ from bioetl.domain.control_plane import (
     ControlPlaneArtifactSurface,
     RunManifest,
 )
+from bioetl.infrastructure.control_plane.iuphar_archive_inputs import (
+    is_iuphar_reference,
+)
 
 _BRONZE_URI_PREFIX = "bronze://"
 
@@ -38,6 +41,7 @@ def _append_cached_bronze_candidates(
     snapshots = [
         (bronze_root / source.provider / source.entity, snapshot)
         for source in manifest.source_refs
+        if not is_iuphar_reference(source)
         for snapshot in source.input_snapshots
     ]
 
