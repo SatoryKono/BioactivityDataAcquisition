@@ -29,7 +29,7 @@ def test_shipped_profile_loads_from_only_versioned_configuration(tmp_path):
     assert classification.mode == "enrich"
     assert classification.table_contract == "3.1.0"
     assert classification.snapshot_manifest_sha256 == (
-        "3b973ee18f02cbd59e22a943aebc1b8098c2d7061b39af0e6b2a106e88a374fe"
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
     )
     reference = Path(classification.snapshot_manifest)
     assert reference.parts[0] == "configs"
@@ -40,12 +40,12 @@ def test_shipped_profile_loads_from_only_versioned_configuration(tmp_path):
     assert profile.profile_sha256 == classification.snapshot_manifest_sha256
     assert profile.matching_policy_version == "hgnc-uniprot-reviewed-target-class-v3"
     assert profile.acceptance_sha256 == (
-        "800c7640b57c466ef29370e63b248a1a1ba58131aa46d06a8fe8349ffc5b9e65"
+        "438cc2bf299ab81830193e1892bf37c67b603e12c21670ce01bd6fd0a4f26f29"
     )
     assert profile.reference_pins["gold_family_approvals"] == (
-        "d5c9be10face06e9aa339c8185a97491764bc13fe7a268c3ac0e341757c666ba"
+        "b172a2ed38ccdb32a5dbaca9c61d16d6694f3ca795fdfccf42f66cdc8b95eac8"
     )
-    assert len(profile.snapshot.snapshot.gold_family_approvals) == 323
+    assert len(profile.snapshot.snapshot.gold_family_approvals) == 324
 
 
 @pytest.mark.parametrize(

@@ -203,11 +203,14 @@ def test_replay_revalidates_portable_registry_bytes(tmp_path, damage, expected):
     )
 
 
-def test_shipped_replay_preserves_all_receipt_objects():
+@pytest.mark.parametrize(
+    ("version", "directory"), [("v3", "rf008"), ("v3.1", "trpa1/rf008")]
+)
+def test_shipped_replay_preserves_all_receipt_objects(version, directory):
     root = Path(__file__).resolve().parents[5]
     release = root / "configs/reference/iuphar/2026.3.1"
-    replay = root / "data/iuphar_target_class/gold-qualification/rf008"
-    profile = (release / "profile-gold-family-v3.json").read_bytes()
+    replay = root / "data/iuphar_target_class/gold-qualification" / directory
+    profile = (release / f"profile-gold-family-{version}.json").read_bytes()
     index = json.loads((replay / "replay.json").read_bytes())
     assert sha256(profile).hexdigest() == index["accepted_profile_sha256"]
     acceptance = json.loads(profile)["acceptance"]

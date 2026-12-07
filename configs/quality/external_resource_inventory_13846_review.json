@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "6be2265bc06a27ff9417528a9b403b5a7e3e8a0d",
+  "source_ref": "fa6e45f206e1a49f469e112010d34a1f4be2e76e",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/gold_family_approvals.py": "Accept the two versioned registry filenames in the validated release directory. Both reuse the existing checked_document reader and its lifecycle.",
+    "src/bioetl/infrastructure/control_plane/evidence_location_path_safety.py": "Extend the lexical allowlist for released profile names to v3.1. Path validation acquires no external resource."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

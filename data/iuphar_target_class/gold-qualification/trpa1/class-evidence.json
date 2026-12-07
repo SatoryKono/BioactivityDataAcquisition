@@ -1,0 +1,96 @@
+{
+  "added_n_terminal_residues": 25,
+  "approval": {
+    "accession": "A0A1D5QMT1",
+    "component_id": "23745",
+    "input_sha256": "5cb1f4c3e8af35d10871e5852031e4507052ef712aa3bcdb3d984d67d9752b69",
+    "proposed_class": "Ion Channel",
+    "reference": "https://pubmed.ncbi.nlm.nih.gov/22319196/",
+    "rule_id": "TRP",
+    "target_id": "CHEMBL6066835",
+    "taxon": "9544"
+  },
+  "article_refseq": "XP_001083172",
+  "chembl_uniprot_length": 1144,
+  "chembl_uniprot_sequence_sha256": "bfae82d106b90aa1ab734cd7abb0b686f1bdac4c87f5743c1b8cd8e62b0e162e",
+  "decision": {
+    "accession": "A0A1D5QMT1",
+    "chembl_reference": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL6066835.json",
+    "component_id": "23745",
+    "independent_class": "Ion Channel",
+    "input_sha256": "5cb1f4c3e8af35d10871e5852031e4507052ef712aa3bcdb3d984d67d9752b69",
+    "primary_component_evidence": {
+      "gene_symbols": [
+        "TRPA1"
+      ],
+      "pref_name": "Transient receptor potential cation channel subfamily A member 1"
+    },
+    "proposed_class": "Ion Channel",
+    "rationale": "Rhesus TRPA1 was cloned and functionally characterized; the paper supports function for the same species/gene. Sequence identity to this specific UniProt translation was not established from the paper.",
+    "reason": "qualified_channel_domain_same_gene_and_taxon",
+    "reference": "https://pubmed.ncbi.nlm.nih.gov/22319196/",
+    "research_evidence": {
+      "gene_symbols": [
+        "TRPA1"
+      ],
+      "pref_name": "Transient receptor potential cation channel subfamily A member 1"
+    },
+    "review_role": "trp_channel",
+    "review_sha256": "0f147f88f0ba3220d4cfeaf817ac8b24649fb7a63f252618208dc7f119a982d9",
+    "rule_id": "TRP",
+    "source_evidence": "intracellularly gated calcium channel activity",
+    "source_field": "GO",
+    "status": "qualified",
+    "target_id": "CHEMBL6066835",
+    "taxon": "9544",
+    "uniprot_reference": "https://www.uniprot.org/uniprotkb/A0A1D5QMT1/entry"
+  },
+  "identical_channel_region": [
+    745,
+    996
+  ],
+  "ion_transport_domain": [
+    770,
+    996
+  ],
+  "paper": "https://pubmed.ncbi.nlm.nih.gov/22319196/",
+  "refseq_at_publication": "XP_001083172.1",
+  "refseq_length": 1119,
+  "refseq_sequence_sha256": "9f9deb75cd88628d5983cf1b2d517df6f730aafbd74719ca4f6a3f93068a648e",
+  "scope": "functional class only",
+  "sequence_identity_to_experimental_construct_confirmed": false,
+  "source_archive_sha256": "7c74afa4e30182c0d3fbc22db3389eca088ef644defd628f9ff6e32ec79d8c56",
+  "substitutions_in_uniprot_coordinates": [
+    [
+      122,
+      "Y",
+      "C"
+    ]
+  ],
+  "transmembrane_segments": [
+    [
+      745,
+      765
+    ],
+    [
+      793,
+      811
+    ],
+    [
+      831,
+      849
+    ],
+    [
+      855,
+      875
+    ],
+    [
+      895,
+      917
+    ],
+    [
+      963,
+      986
+    ]
+  ]
+}
