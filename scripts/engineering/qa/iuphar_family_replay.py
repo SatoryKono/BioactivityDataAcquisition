@@ -1,4 +1,7 @@
-import json, hashlib
+"""Replay the fixed, blinded IUPHAR family evidence package."""
+
+import json
+import hashlib
 from pathlib import Path
 from collections import Counter
 import pyarrow.parquet as pq
@@ -15,7 +18,7 @@ from iuphar_target_class.family_candidates import (
 )
 from iuphar_target_class.identity_channels import strip_classifier_owned_fields
 
-q = Path(__file__).resolve().parent
+q = Path(__file__).resolve().parents[3] / "reports/evidence/13858"
 release = "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
 p = load_profile(
     Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),

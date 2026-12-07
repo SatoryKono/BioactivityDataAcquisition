@@ -1,10 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T17:10:00.136087+00:00",
+  "generated_at": "2026-12-07T17:57:15.267466+00:00",
   "summary": {
-    "total_scripts": 793,
+    "total_scripts": 796,
     "status_counts": {
       "active": 335,
+      "orphan": 3,
       "supporting": 456,
       "temporary_diagnostic": 2
     },
@@ -17572,6 +17573,30 @@
       "lifecycle_decision": "shared_helper_module",
       "review_by": "2027-01-03",
       "next_step": "Keep this as the implementation behind python -m scripts.engineering.qa iuphar-ex013-self-qualify. It produces isolated engineering evidence, not release admission or a final profile."
+    },
+    {
+      "path": "scripts/engineering/qa/iuphar_family_cohort.py",
+      "type": "py",
+      "status": "orphan",
+      "agent_usage": [],
+      "reference_count": 0,
+      "references": []
+    },
+    {
+      "path": "scripts/engineering/qa/iuphar_family_replay.py",
+      "type": "py",
+      "status": "orphan",
+      "agent_usage": [],
+      "reference_count": 0,
+      "references": []
+    },
+    {
+      "path": "scripts/engineering/qa/iuphar_family_score.py",
+      "type": "py",
+      "status": "orphan",
+      "agent_usage": [],
+      "reference_count": 0,
+      "references": []
     },
     {
       "path": "scripts/engineering/qa/iuphar_ledger_report.py",

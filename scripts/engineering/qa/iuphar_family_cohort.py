@@ -1,7 +1,13 @@
+"""Recreate the registered IUPHAR holdout from a pinned campaign."""
+
 from collections import Counter, defaultdict
 from hashlib import sha256
 from pathlib import Path
-import csv, json, re, subprocess, uuid
+import csv
+import json
+import re
+import subprocess
+import uuid
 from deltalake import DeltaTable
 
 import sys
@@ -81,7 +87,12 @@ for d in (
         all_dev.update(re.findall(rb"\bCHEMBL[0-9]+\b", p.read_bytes()))
 dev = {x.decode() for x in all_dev}
 dev.update(
-    json.loads((Path(__file__).parent / "named-development-targets.json").read_bytes())
+    json.loads(
+        (
+            Path(__file__).resolve().parents[3]
+            / "reports/evidence/13858/named-development-targets.json"
+        ).read_bytes()
+    )
 )
 dev_acc = {
     a
@@ -116,7 +127,7 @@ def source_terms(r):
 
 
 def group(r):
-    acc, genes, exact, nearby = source_terms(r)
+    _, _, exact, _ = source_terms(r)
     if r["target_type"] != "SINGLE PROTEIN":
         return "supplement_non_single"
     tax = iso(r["taxonomy_id"])

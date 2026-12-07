@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from math import sqrt
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3] / "reports/evidence/13858"
 
 
 def read(name):
@@ -112,8 +112,7 @@ def calculate():
             and interval[0] >= 0.90
             and (
                 name != "direct_accession"
-                or direct_coverage is not None
-                and direct_coverage >= 0.90
+                or (direct_coverage is not None and direct_coverage >= 0.90)
             )
         )
         strata[name] = {
