@@ -167,7 +167,7 @@ def _stage(
     *,
     table_contract: str = "3.1.0",
     replay_capture: CompositeTargetReplayRecorder | None = None,
-    capture_ec_sources: bool = False,
+    target_ec_policy: str | None = None,
 ) -> tuple[CompositeTargetClassification, _Classifier, _Evidence]:
     classifier = _Classifier()
     evidence = _Evidence()
@@ -186,7 +186,7 @@ def _stage(
             session,
             table_contract=table_contract,
             replay_capture=replay_capture,
-            capture_ec_sources=capture_ec_sources,
+            target_ec_policy=target_ec_policy,
         ),
         classifier,
         evidence,
@@ -1192,7 +1192,7 @@ def test_candidate_ec_validates_each_joined_source(
 ) -> None:
     import json
 
-    stage, classifier, _evidence = _stage(capture_ec_sources=True)
+    stage, classifier, _evidence = _stage(target_ec_policy="validated_sources_v1")
     joined = _joined_frame().with_columns(
         pl.lit(protein).alias("uniprot.protein.accession"),
         pl.lit('["P00734"]').alias("chembl.target.component_accessions"),
