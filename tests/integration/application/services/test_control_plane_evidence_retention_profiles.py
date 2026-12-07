@@ -231,6 +231,6 @@ def test_retention_requires_every_manifested_snapshot_in_lifecycle_plan(
     assert snapshot_row["reason"] == expected_reason
     if observed_count == 1:
         assert snapshot_row["detail"] == (
-            "Missing cached snapshot lifecycle evidence count: 1."
+            "Missing input snapshot lifecycle evidence count: 1."
         )
         assert "sha256:" not in str(snapshot_row)

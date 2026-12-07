@@ -26,6 +26,7 @@ class ControlPlaneArtifactSurface(StrEnum):
     CHECKPOINT = "checkpoints"
     EFFECTIVE_CONFIG = "effective_config"
     LINEAGE = "lineage"
+    REFERENCE_INPUT = "reference_inputs"
     RUN_LEDGER = "run_ledger"
     RUN_MANIFEST = "run_manifest"
 
@@ -55,6 +56,7 @@ class ControlPlaneArtifactResolutionIssueCode(StrEnum):
     LINEAGE_INDEX_CORRUPT = "lineage_index_corrupt"
     CHECKPOINT_INDEX_MISSING = "checkpoint_index_missing"
     CHECKPOINT_INDEX_CORRUPT = "checkpoint_index_corrupt"
+    REFERENCE_SNAPSHOT_UNVERIFIED = "reference_snapshot_unverified"
     SNAPSHOT_URI_NOT_RECORDED = "snapshot_uri_not_recorded"
 
 
