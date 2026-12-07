@@ -8,6 +8,8 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
+    TARGET_CLASSIFICATION_V34_FIELDS,
+    TARGET_CLASSIFICATION_V35_FIELDS,
 )
 from bioetl.domain.normalization.profiles.base import FieldRule, NormalizationProfile
 from bioetl.domain.normalization.profiles.chembl_target import CHEMBL_TARGET_PROFILE
@@ -21,12 +23,16 @@ from bioetl.domain.schemas.chembl.target import (
     TargetSchemaV31,
     TargetSchemaV32,
     TargetSchemaV33,
+    TargetSchemaV34,
+    TargetSchemaV35,
 )
 
 __all__ = [
     "target_v31_normalization_profile",
     "target_v32_normalization_profile",
     "target_v33_normalization_profile",
+    "target_v34_normalization_profile",
+    "target_v35_normalization_profile",
 ]
 
 
@@ -120,4 +126,70 @@ def target_v33_normalization_profile() -> NormalizationProfile:
         description=profile.description,
     )
     result.assert_covers_schema(tuple(TargetSchemaV33.to_schema().columns))
+    return result
+
+
+def _subclass_normalizer(field_name: str) -> Callable[[object], object]:
+    from bioetl.domain.normalization.target_subclass_decision import (
+        normalize_subclass_value,
+    )
+
+    def normalize(value: object) -> object:
+        return normalize_subclass_value(field_name, value)
+
+    normalize.__name__ = normalize.__qualname__ = f"normalize_{field_name}"
+    return normalize
+
+
+def target_v34_normalization_profile() -> NormalizationProfile:
+    """Extend the V33 hash inputs with normalized subclass evidence."""
+    profile = target_v33_normalization_profile()
+    rules = dict(profile.field_rules)
+    for field_name in TARGET_CLASSIFICATION_V34_FIELDS:
+        rules[field_name] = FieldRule(
+            field_name=field_name,
+            normalizer=_subclass_normalizer(field_name),
+            include_in_hash=True,
+        )
+    result = NormalizationProfile(
+        profile_name=profile.profile_name,
+        field_rules=rules,
+        profile_version=profile.profile_version,
+        meta_fields=profile.meta_fields,
+        field_aliases=profile.field_aliases,
+        description=profile.description,
+    )
+    result.assert_covers_schema(tuple(TargetSchemaV34.to_schema().columns))
+    return result
+
+
+def _ec_normalizer(field_name: str) -> Callable[[object], object]:
+    def normalize(value: object) -> object:
+        from bioetl.domain.normalization.target_ec_decision import normalize_ec_value
+
+        return normalize_ec_value(field_name, value)
+
+    normalize.__name__ = normalize.__qualname__ = f"normalize_{field_name}"
+    return normalize
+
+
+def target_v35_normalization_profile() -> NormalizationProfile:
+    """Hash the canonical EC groups, decision and evidence alongside V34 fields."""
+    profile = target_v34_normalization_profile()
+    rules = dict(profile.field_rules)
+    for field_name in TARGET_CLASSIFICATION_V35_FIELDS:
+        rules[field_name] = FieldRule(
+            field_name=field_name,
+            normalizer=_ec_normalizer(field_name),
+            include_in_hash=True,
+        )
+    result = NormalizationProfile(
+        profile_name=profile.profile_name,
+        field_rules=rules,
+        profile_version=profile.profile_version,
+        meta_fields=profile.meta_fields,
+        field_aliases=profile.field_aliases,
+        description=profile.description,
+    )
+    result.assert_covers_schema(tuple(TargetSchemaV35.to_schema().columns))
     return result

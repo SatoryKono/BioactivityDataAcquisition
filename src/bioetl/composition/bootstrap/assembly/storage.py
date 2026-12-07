@@ -252,7 +252,7 @@ def _profile_versions(profile: LoadedIupharProfile) -> dict[str, str]:
 
 
 def build_target_classification_session(
-    config: PipelineYamlConfig, settings: Settings
+    config: PipelineYamlConfig, settings: Settings, *, joined_ec_sources: bool = False
 ) -> TargetClassificationRunState | None:
     profile = load_target_runtime_profile(config)
     if profile is None:
@@ -263,6 +263,7 @@ def build_target_classification_session(
     classifier = IupharTargetClassificationAdapter(
         profile,
         table_contract=config.target_classification.to_domain().contract_version,
+        joined_ec_sources=joined_ec_sources,
     )
     versions = _profile_versions(profile)
     store = LocalTargetClassificationEvidenceStore(

@@ -9,11 +9,13 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
+    TARGET_CLASSIFICATION_V34_FIELDS,
+    TARGET_CLASSIFICATION_V35_FIELDS,
     resolve_physical_table_contract,
 )
 
-_TargetProfile = Literal["empty", "V30", "V31", "V32", "V33"]
-_INCOMPLETE_TARGET_SCHEMA = "incomplete target classification schema; recovery required"
+_StoredProfile = Literal["V30", "V31", "V32", "V33", "V34", "V35"]
+_TargetProfile = Literal["empty"] | _StoredProfile
 
 TARGET_CLASSIFICATION_V32_FIELDS = TARGET_CLASSIFICATION_DETAIL_FIELDS
 _PROFILE_CONTRACT_VERSIONS = {
@@ -21,59 +23,32 @@ _PROFILE_CONTRACT_VERSIONS = {
     "V31": "3.1.0",
     "V32": "3.2.0",
     "V33": "3.3.0",
+    "V34": "3.4.0",
+    "V35": "3.5.0",
 }
 _INCOMPLETE_CLASSIFICATION = (
     "incomplete target classification schema; recovery required"
 )
 
 
-def _reject_partial_base(present: frozenset[str], required: frozenset[str]) -> None:
-    if present and present != required:
-        raise ValueError(_INCOMPLETE_CLASSIFICATION)
-
-
-def _reject_partial_v33(
-    fields: frozenset[str],
-    present: frozenset[str],
-    required: frozenset[str],
-    v32: frozenset[str],
-    v33_present: frozenset[str],
-    v33: frozenset[str],
-) -> None:
-    if v33_present and (
-        v33_present != v33 or not v32.issubset(fields) or present != required
-    ):
-        raise ValueError(_INCOMPLETE_CLASSIFICATION)
-
-
-def _reject_partial_v32(
-    present: frozenset[str],
-    required: frozenset[str],
-    v32_present: frozenset[str],
-    v32: frozenset[str],
-) -> None:
-    if v32_present and (v32_present != v32 or present != required):
-        raise ValueError(_INCOMPLETE_CLASSIFICATION)
-
-
-def classification_profile_name(
-    fields: frozenset[str],
-) -> Literal["V30", "V31", "V32", "V33"]:
-    """Name one physical table contract from its classification columns."""
-    required = frozenset(TARGET_CLASSIFICATION_FIELDS)
-    present = required.intersection(fields)
-    _reject_partial_base(present, required)
-    v32 = frozenset(TARGET_CLASSIFICATION_V32_FIELDS)
-    v33 = frozenset(TARGET_CLASSIFICATION_V33_FIELDS)
-    v33_present = v33.intersection(fields)
-    _reject_partial_v33(fields, present, required, v32, v33_present, v33)
-    if v33_present == v33:
-        return "V33"
-    v32_present = v32.intersection(fields)
-    _reject_partial_v32(present, required, v32_present, v32)
-    if v32_present == v32:
-        return "V32"
-    return "V31" if present else "V30"
+def classification_profile_name(fields: frozenset[str]) -> _StoredProfile:
+    """Resolve the latest complete additive layer and reject any partial layer."""
+    layers: tuple[tuple[_StoredProfile, tuple[str, ...]], ...] = (
+        ("V31", TARGET_CLASSIFICATION_FIELDS),
+        ("V32", TARGET_CLASSIFICATION_V32_FIELDS),
+        ("V33", TARGET_CLASSIFICATION_V33_FIELDS),
+        ("V34", TARGET_CLASSIFICATION_V34_FIELDS),
+        ("V35", TARGET_CLASSIFICATION_V35_FIELDS),
+    )
+    profile: _StoredProfile = "V30"
+    required: set[str] = set()
+    for version, columns in layers:
+        required.update(columns)
+        if not fields.isdisjoint(columns):
+            if not fields.issuperset(required):
+                raise ValueError(_INCOMPLETE_CLASSIFICATION)
+            profile = version
+    return profile
 
 
 def contract_version_for_profile(profile: str) -> str:
@@ -86,7 +61,7 @@ def contract_version_for_profile(profile: str) -> str:
 
 def get_target_table_profile(*, silver_path: Path, gold_path: Path) -> _TargetProfile:
     """Inspect both destinations without constructing or mutating writers."""
-    profiles: set[str] = set()
+    profiles: set[_StoredProfile] = set()
     for path in (silver_path, gold_path):
         fields = _target_table_fields(path)
         if fields is None:
@@ -97,18 +72,7 @@ def get_target_table_profile(*, silver_path: Path, gold_path: Path) -> _TargetPr
             raise ValueError("mixed V30/V31 target destinations; recovery required")
         joined = "/".join(sorted(profiles))
         raise ValueError(f"mixed {joined} target destinations; recovery required")
-    if not profiles:
-        return "empty"
-    found = next(iter(profiles))
-    if found == "V30":
-        return "V30"
-    if found == "V31":
-        return "V31"
-    if found == "V32":
-        return "V32"
-    if found == "V33":
-        return "V33"
-    raise ValueError(_INCOMPLETE_TARGET_SCHEMA)
+    return next(iter(profiles), "empty")
 
 
 def assert_target_table_compatibility(
@@ -169,16 +133,17 @@ def _assert_v32_contract(profile: str, table_contract: str) -> None:
         )
 
 
-def _assert_v33_contract(profile: str, table_contract: str) -> None:
-    if table_contract == "3.3.0" and profile != "V33":
+def _assert_scoped_contract(profile: str, table_contract: str) -> None:
+    expected = {"3.3.0": "V33", "3.4.0": "V34", "3.5.0": "V35"}.get(table_contract)
+    if expected is not None and profile != expected:
         raise ValueError(
-            "physical table contract 3.3.0 requires an empty destination or an existing "
-            "V33 table; migration is a later task"
+            f"physical table contract {table_contract} requires an empty destination or an existing "
+            f"{expected} table; migration is a later task"
         )
 
 
 def _assert_destructive_profile(profile: str, destructive: bool) -> None:
-    if destructive and profile in {"V31", "V32", "V33"}:
+    if destructive and profile in {"V31", "V32", "V33", "V34", "V35"}:
         raise ValueError(
             f"{profile} target requires staged complete-cohort migration before destructive writes"
         )
@@ -189,9 +154,16 @@ def _assert_target_schema_compatibility(
 ) -> None:
     """Require one coherent contract and preserve existing enriched tables."""
     profile = classification_profile_name(fields)
+    if profile in {"V34", "V35"} and table_contract not in {
+        contract_version_for_profile(profile),
+        "3.5.0",
+    }:
+        raise ValueError(
+            f"{profile} target requires physical rollback before writing contract {table_contract}"
+        )
     _assert_legacy_contract(profile, table_contract)
     _assert_v32_contract(profile, table_contract)
-    _assert_v33_contract(profile, table_contract)
+    _assert_scoped_contract(profile, table_contract)
     _assert_destructive_profile(profile, destructive)
 
 

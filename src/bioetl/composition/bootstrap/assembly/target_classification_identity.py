@@ -25,6 +25,8 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
     target_v32_normalization_profile,
     target_v33_normalization_profile,
+    target_v34_normalization_profile,
+    target_v35_normalization_profile,
 )
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.contract_identity_resolution import (
@@ -40,6 +42,8 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_v31_schema_hash,
     target_v32_schema_hash,
     target_v33_schema_hash,
+    target_v34_schema_hash,
+    target_v35_schema_hash,
 )
 from bioetl.infrastructure.config.composite_config_api import (
     build_composite_runtime_policy as build_composite_runtime_policy,
@@ -66,6 +70,8 @@ def target_classification_contract_schema_identity(
         "3.1.0": target_v31_schema_hash,
         "3.2.0": target_v32_schema_hash,
         "3.3.0": target_v33_schema_hash,
+        "3.4.0": target_v34_schema_hash,
+        "3.5.0": target_v35_schema_hash,
     }
     try:
         return version, hashes[version]()
@@ -84,6 +90,8 @@ def target_classification_normalization_identity(
         "3.1.0": target_v31_normalization_profile,
         "3.2.0": target_v32_normalization_profile,
         "3.3.0": target_v33_normalization_profile,
+        "3.4.0": target_v34_normalization_profile,
+        "3.5.0": target_v35_normalization_profile,
     }
     try:
         profile = profiles[schema_identity[0]]()
@@ -121,6 +129,7 @@ def target_classification_source_refs(
     *,
     portable: bool = False,
 ) -> tuple[RunSourceRef, ...]:
+    """Return the pinned source references used in target classification identity."""
     if not isinstance(config, PipelineYamlConfig):
         return ()
     profile = load_target_runtime_profile(config)
@@ -279,6 +288,7 @@ def load_target_aware_pipeline_config(
     settings: Settings | None = None,
     resolve_parent: Callable[..., RunManifest] | None = None,
 ) -> PipelineYamlConfig:
+    """Load and validate configuration, restoring a pinned target replay when requested."""
     yaml_config = load_pipeline_config_fn(pipeline_name)
     if pipeline_name == "chembl_target":
         if ctx is not None and settings is not None:

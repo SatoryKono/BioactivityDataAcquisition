@@ -7,12 +7,16 @@ from __future__ import annotations
 
 import pandas as pd
 import pandera.pandas as pa
-from pandera.typing import Series
 
 from bioetl.domain.schemas.base import ETLRecordSchema
 from bioetl.domain.schemas.chembl._target_classification_detail_fields import (
     build_target_classification_detail_model,
     register_canonical_classification_detail,
+)
+from bioetl.domain.schemas.chembl._target_model_factories import (
+    build_target_classification_scalar_model,
+    build_target_classification_subclass_model,
+    build_target_ec_model,
 )
 from bioetl.domain.schemas.constants import (
     CHEMBL_ID_PATTERN,
@@ -20,13 +24,19 @@ from bioetl.domain.schemas.constants import (
     TARGET_TYPES,
 )
 
+Series = pa.typing.Series
+
 __all__ = [
     "TargetSchema",
     "TargetSchemaV31",
     "TargetSchemaV32",
     "TargetSchemaV33",
+    "TargetSchemaV34",
+    "TargetSchemaV35",
     "build_target_classification_detail_model",
     "build_target_classification_scalar_model",
+    "build_target_classification_subclass_model",
+    "build_target_ec_model",
     "register_canonical_classification_detail",
 ]
 
@@ -230,43 +240,6 @@ class TargetSchemaV31(TargetSchema):
 register_canonical_classification_detail()
 
 
-def build_target_classification_scalar_model(
-    base: type[pa.DataFrameModel], name: str, module: str
-) -> type[pa.DataFrameModel]:
-    """Add V33 scalar columns and enforce atomic family/type pairs."""
-
-    @pa.dataframe_check
-    def scalar_pairs(_cls: type, frame: pd.DataFrame) -> pd.Series:
-        family = frame["iuphar_family_name"].notna()
-        family_id = frame["iuphar_family_id"].notna()
-        type_name = frame["iuphar_type_name"].notna()
-        type_index = frame["iuphar_type_index"].notna()
-        match = frame["iuphar_match_status"]
-        identity = frame["iuphar_target_id"].notna()
-        annotation = frame["iuphar_annotation_status"].notna()
-        return (
-            (family == family_id)
-            & (type_name == type_index)
-            & match.eq("matched").fillna(False).eq(identity)
-            & (~annotation | (match.eq("matched") & identity))
-        ).fillna(False)
-
-    fields = (
-        "iuphar_family_name",
-        "iuphar_family_id",
-        "iuphar_type_name",
-        "iuphar_type_index",
-    )
-    namespace: dict[str, object] = {
-        "__annotations__": dict.fromkeys(fields, Series[str]),
-        "__module__": module,
-        "scalar_pairs": scalar_pairs,
-    }
-    for field in fields:
-        namespace[field] = pa.Field(nullable=True, str_matches=r"^\S(?:.*\S)?$")
-    return type(name, (base,), namespace)
-
-
 TargetSchemaV32 = build_target_classification_detail_model(
     TargetSchemaV31,
     "TargetSchemaV32",
@@ -277,3 +250,11 @@ TargetSchemaV32 = build_target_classification_detail_model(
 TargetSchemaV33 = build_target_classification_scalar_model(
     TargetSchemaV32, "TargetSchemaV33", __name__
 )
+
+
+TargetSchemaV34 = build_target_classification_subclass_model(
+    TargetSchemaV33, "TargetSchemaV34", __name__
+)
+
+
+TargetSchemaV35 = build_target_ec_model(TargetSchemaV34, "TargetSchemaV35", __name__)

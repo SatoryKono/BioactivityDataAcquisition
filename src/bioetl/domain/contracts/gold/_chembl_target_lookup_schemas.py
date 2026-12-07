@@ -3,23 +3,19 @@
 
 from __future__ import annotations
 
-import hashlib
-from collections.abc import Callable
-from typing import cast
-
 import pandera.pandas as pa
 
+from bioetl.domain.contracts.gold._chembl_target_contract_versions import (
+    build_gold_target_contract_versions,
+    gold_target_contract_hash,
+)
 from bioetl.domain.contracts.gold._strict_gold_contract_schema import (
     CONTENT_HASH_HEX64_PATTERN,
     StrictGoldContractSchema,
 )
 from bioetl.domain.schemas.chembl.target import (
-    build_target_classification_detail_model,
-    build_target_classification_scalar_model,
     register_canonical_classification_detail,
 )
-from bioetl.domain.transformations import canonical_json_dumps
-from bioetl.domain.types import JsonDict
 
 Series = pa.typing.Series
 
@@ -260,31 +256,34 @@ class ChEMBLTargetGoldSchemaV31(ChEMBLTargetGoldSchema):
     )
 
 
-ChEMBLTargetGoldSchemaV32 = build_target_classification_detail_model(
-    ChEMBLTargetGoldSchemaV31,
-    "ChEMBLTargetGoldSchemaV32",
-    "Additive 3.2.0 detail. Existing V31 columns stay nullable strings.",
-    __name__,
-)
-
-ChEMBLTargetGoldSchemaV33 = build_target_classification_scalar_model(
-    ChEMBLTargetGoldSchemaV32, "ChEMBLTargetGoldSchemaV33", __name__
-)
+(
+    ChEMBLTargetGoldSchemaV32,
+    ChEMBLTargetGoldSchemaV33,
+    ChEMBLTargetGoldSchemaV34,
+    ChEMBLTargetGoldSchemaV35,
+) = build_gold_target_contract_versions(ChEMBLTargetGoldSchemaV31, __name__)
 
 
 def target_v31_schema_hash() -> str:
-    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV31.to_json_schema)
-    return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
+    return gold_target_contract_hash(ChEMBLTargetGoldSchemaV31)
 
 
 def target_v32_schema_hash() -> str:
-    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV32.to_json_schema)
-    return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
+    return gold_target_contract_hash(ChEMBLTargetGoldSchemaV32)
 
 
 def target_v33_schema_hash() -> str:
-    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV33.to_json_schema)
-    return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
+    return gold_target_contract_hash(ChEMBLTargetGoldSchemaV33)
+
+
+def target_v34_schema_hash() -> str:
+    """Fingerprint the ChEMBL Target Gold 3.4.0 contract."""
+    return gold_target_contract_hash(ChEMBLTargetGoldSchemaV34)
+
+
+def target_v35_schema_hash() -> str:
+    """Fingerprint the ChEMBL Target Gold 3.5.0 contract."""
+    return gold_target_contract_hash(ChEMBLTargetGoldSchemaV35)
 
 
 __all__ = [
@@ -294,9 +293,13 @@ __all__ = [
     "ChEMBLTargetGoldSchemaV31",
     "ChEMBLTargetGoldSchemaV32",
     "ChEMBLTargetGoldSchemaV33",
+    "ChEMBLTargetGoldSchemaV34",
+    "ChEMBLTargetGoldSchemaV35",
     "ChEMBLTargetProteinClassificationGoldSchema",
     "ChEMBLTissueGoldSchema",
     "target_v31_schema_hash",
     "target_v32_schema_hash",
     "target_v33_schema_hash",
+    "target_v34_schema_hash",
+    "target_v35_schema_hash",
 ]

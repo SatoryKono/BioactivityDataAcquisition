@@ -10,9 +10,9 @@ from typing import Literal
 
 from iuphar_target_class.ec_reconciliation import reconcile_ec_sources
 from iuphar_target_class.effective_policy import (
-    catalytic_inactivity,
-    conflicting_catalytic_name,
+    activity_name_objection,
     name_keyword_class,
+    uses_activity_validation,
 )
 from iuphar_target_class.identifier_roles import (
     EC_EFFECTIVE_POLICIES,
@@ -145,45 +145,60 @@ def _declared_projection_fields(data: Mapping[str, object]) -> dict[str, str | N
     return result
 
 
-def _with_qualified_ec(
-    clean: Mapping[str, object], *, allow_preliminary: bool
-) -> Mapping[str, object]:
-    """Bind provider evidence before taxonomy eligibility and kernel projection."""
-    ec_sources = clean.get("target_ec_sources_v1")
-    if not isinstance(ec_sources, Mapping):
-        return clean
-    ec, evidence = reconcile_ec_sources(
-        ec_sources,
+def allows_preliminary_ec(policy: str | None) -> bool:
+    """Whether the selected computational policy accepts preliminary EC codes."""
+    return policy in RANKED_CLASS_POLICIES or policy == EXTENDED_POLICY_VERSION
+
+
+def reconciled_target_ec(
+    data: Mapping[str, object], *, allow_preliminary: bool = False
+) -> tuple[str | None, dict[str, object]]:
+    """Reconcile a prepared provider pair with the same tokenizer used for kernel input."""
+    sources = data.get("target_ec_sources_v1")
+    return reconcile_ec_sources(
+        sources if isinstance(sources, Mapping) else {},
         component_accessions=tuple(
-            dict.fromkeys(_tokens(clean.get("component_accessions")))
+            dict.fromkeys(_tokens(data.get("component_accessions")))
         ),
         tokenize=_tokens,
         allow_preliminary=allow_preliminary,
     )
-    if clean.get("target_ec_policy") == "validated_activity_v1":
-        raw_ec = _text(clean.get("target_ec_numbers"))
-        if (
-            ec is None
-            and evidence["status"] == "unassigned"
-            and classify_ec_input_state(raw_ec) == "unavailable"
-        ):
-            # Preserve the explicit marker, never an EC rejected by source binding.
-            ec = raw_ec
-        name = clean.get("pref_name")
-        inactive = catalytic_inactivity(name)
-        qualifier = inactive or conflicting_catalytic_name(name, evidence["groups"])
-        if qualifier:
-            evidence["name_qualification"] = qualifier
-            evidence["qualified_name"] = name
-            if evidence["groups"]:
-                evidence["reason"] = (
-                    "declared_inactivity"
-                    if inactive
-                    else "catalytic_name_disagrees_with_ec"
-                )
-                evidence["ec_status"] = evidence["status"]
-                evidence["status"] = "conflicting_activity_name"
-                ec = None
+
+
+def _reconcile_projected_ec(
+    clean: Mapping[str, object], *, allow_preliminary: bool
+) -> tuple[str | None, dict[str, object]]:
+    ec, evidence = reconciled_target_ec(clean, allow_preliminary=allow_preliminary)
+    if uses_activity_validation(clean) and evidence["status"] in {
+        "single_group",
+        "multiple_reported",
+    }:
+        objection = activity_name_objection(clean, evidence["groups"])
+        if objection:
+            return None, {
+                **evidence,
+                "status": "conflicting_activity_name",
+                "ec_status": evidence["status"],
+                **objection,
+            }
+    return ec, evidence
+
+
+def _with_qualified_ec(
+    clean: Mapping[str, object], *, allow_preliminary: bool
+) -> Mapping[str, object]:
+    """Bind the source pair before eligibility and kernel projection."""
+    if not isinstance(clean.get("target_ec_sources_v1"), Mapping):
+        return clean
+    ec, evidence = _reconcile_projected_ec(clean, allow_preliminary=allow_preliminary)
+    raw_ec = _text(clean.get("target_ec_numbers"))
+    if (
+        ec is None
+        and evidence["status"] == "unassigned"
+        and classify_ec_input_state(raw_ec) == "unavailable"
+        and uses_activity_validation(clean)
+    ):
+        ec = raw_ec
     return {
         **clean,
         "target_ec_numbers": ec,
@@ -198,6 +213,7 @@ def project_target_fields(
     input_contract_version: InputContractVersion = KERNEL_V1,
     source_record: str | None = None,
     source_hash: str | None = None,
+    allow_preliminary_ec: bool = False,
     matching_policy_version: str | None = None,
 ) -> dict[str, str | None]:
     """Project ChEMBL target fields onto the offline classification kernel.
@@ -223,7 +239,8 @@ def project_target_fields(
     clean = _with_qualified_ec(
         clean,
         allow_preliminary=(
-            matching_policy_version in RANKED_CLASS_POLICIES
+            allow_preliminary_ec
+            or allows_preliminary_ec(matching_policy_version)
             or input_contract_version == KERNEL_EXTENDED_V1
         ),
     )
@@ -456,8 +473,7 @@ def target_input_eligibility(
             and name_keyword_class(
                 _text(data.get("pref_name")),
                 allow_transcription_factor=policy in TRANSCRIPTION_FACTOR_POLICIES,
-                allow_catalytic_labels=data.get("target_ec_policy")
-                != "validated_activity_v1",
+                allow_catalytic_labels=not uses_activity_validation(data),
             )
         ):
             return taxon, "unsupported_taxon"

@@ -86,3 +86,43 @@ def test_identifier_normalizer_selects_its_contract_tests():
         "tests/unit/iuphar_target_class/test_hgnc_name_casefold.py",
     }
     assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
+    ("path", "owners"),
+    [
+        (
+            "configs/contracts/chembl/target.yaml",
+            {
+                "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+                "tests/contract/test_target_ec_axis.py",
+                "tests/unit/composition/test_target_classification_runtime.py",
+            },
+        ),
+        (
+            "src/iuphar_target_class/ec_reconciliation.py",
+            {
+                "tests/integration/composite/test_target_ec_axis_readback.py",
+                "tests/integration/composite/test_target_classification_post_join.py",
+                "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
+            },
+        ),
+    ],
+)
+def test_published_ec_axis_has_bounded_test_routes(path, owners):
+    report = build_shadow_compare([path], repo_root=Path(__file__).resolve().parents[5])
+    assert set(report["selected"]) == owners
+    assert report["covers_full_suite"] is False
+
+
+def test_pr13902_measured_coverage_has_bounded_owners():
+    """Route source-bound evidence without falling back to the full suite."""
+    bounds = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        ["reports/coverage/pr13902-merge-missing-modules.xml"], repo_root=bounds
+    )
+    assert (
+        "tests/architecture/test_module_coverage_inventory_freshness.py"
+        in report["selected"]
+    )
+    assert report["covers_full_suite"] is False

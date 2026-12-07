@@ -13,6 +13,7 @@ from bioetl.application.pipelines.chembl.target_classified_transformer import (
     TargetClassifiedDetailTransformer,
     TargetClassifiedTransformer,
     TargetClassifiedV33Transformer,
+    TargetClassifiedV34Transformer,
 )
 from bioetl.domain.config.target_classification import (
     FIELD_LAYER_BY_NAME,
@@ -96,7 +97,7 @@ def test_proposed_fields_and_ownership() -> None:
     )
 
 
-@pytest.mark.parametrize("version", ["", "3.3", "3.4.0", "1.2.0"])
+@pytest.mark.parametrize("version", ["", "3.3", "3.4.1", "1.2.0"])
 def test_unknown_standalone_version_fails_closed(version: str) -> None:
     with pytest.raises(ValueError, match="unknown target table contract"):
         target_classification_fields_for_version(version)
@@ -173,7 +174,7 @@ def test_v33_gold_and_profile_select_consistent_contracts() -> None:
         profile.content_hash_include_fields
     )
     with pytest.raises(ValueError, match="unknown target table contract"):
-        _target_schemas("3.4.0")
+        _target_schemas("3.4.1")
 
 
 @pytest.mark.parametrize(
@@ -182,6 +183,7 @@ def test_v33_gold_and_profile_select_consistent_contracts() -> None:
         ("3.1.0", TargetClassifiedTransformer),
         ("3.2.0", TargetClassifiedDetailTransformer),
         ("3.3.0", TargetClassifiedV33Transformer),
+        ("3.4.0", TargetClassifiedV34Transformer),
     ],
 )
 def test_transformer_version_binding(version: str, expected: type) -> None:
@@ -209,7 +211,7 @@ def test_v33_transformer_normalizes_and_hashes_reference_annotations() -> None:
     )
 
 
-@pytest.mark.parametrize("version", ["3.0.0", "3.4.0", ""])
+@pytest.mark.parametrize("version", ["3.0.0", "3.4.1", ""])
 def test_transformer_unknown_version_fails_closed(version: str) -> None:
     with pytest.raises(ValueError, match="unknown classified"):
         TargetClassifiedTransformer.for_physical_contract(version)

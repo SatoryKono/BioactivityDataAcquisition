@@ -21,9 +21,13 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV31,
     ChEMBLTargetGoldSchemaV32,
     ChEMBLTargetGoldSchemaV33,
+    ChEMBLTargetGoldSchemaV34,
+    ChEMBLTargetGoldSchemaV35,
     target_v31_schema_hash,
     target_v32_schema_hash,
     target_v33_schema_hash,
+    target_v34_schema_hash,
+    target_v35_schema_hash,
 )
 from bioetl.domain.contracts.gold.composite_bioassay import (
     COMPOSITE_TARGET_GOLD_VERSION,
@@ -34,10 +38,18 @@ from bioetl.domain.contracts.gold.composite_target_v120 import (
 from bioetl.domain.contracts.gold.composite_target_v130 import (
     CompositeTargetGoldSchemaV130,
 )
+from bioetl.domain.contracts.gold.composite_target_v140 import (
+    CompositeTargetGoldSchemaV140,
+)
+from bioetl.domain.contracts.gold.composite_target_v150 import (
+    CompositeTargetGoldSchemaV150,
+)
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v32_normalization_profile,
     target_v33_normalization_profile,
+    target_v34_normalization_profile,
+    target_v35_normalization_profile,
 )
 from bioetl.domain.normalization.profiles import (
     resolve_normalization_profile_identity,
@@ -193,6 +205,58 @@ def _map_dtype_to_json_type(dtype_value: Any) -> str:
     return "object"
 
 
+def _describe_working_subclasses(properties: dict[str, dict[str, Any]]) -> None:
+    for field in (
+        "target_working_subclass",
+        "target_subgroup",
+        "target_subclass_status",
+    ):
+        properties[field]["x-bioetl-logical-type"] = "string"
+    properties["target_subclass_evidence"].update(
+        {
+            "x-bioetl-logical-type": "struct",
+            "x-bioetl-serialization": "canonical-json-string",
+            "x-bioetl-null": "not-computed",
+            "x-bioetl-content-hash": "include",
+        }
+    )
+
+
+def _describe_ec_axis(properties: dict[str, dict[str, Any]]) -> None:
+    from bioetl.domain.normalization.target_ec_decision import EC_STATUSES
+
+    encoded = {
+        "x-bioetl-serialization": "canonical-json-string",
+        "x-bioetl-null": "not-computed",
+        "x-bioetl-content-hash": "include",
+    }
+    properties["ec_top_level_categories"].update(
+        {
+            **encoded,
+            "x-bioetl-logical-type": "set<integer>",
+            "x-bioetl-order": "ascending-numeric",
+            "x-bioetl-empty": "[]",
+            "x-bioetl-items": {"type": "integer", "minimum": 1, "maximum": 7},
+        }
+    )
+    properties["ec_evidence"].update({**encoded, "x-bioetl-logical-type": "struct"})
+    properties["ec_assignment_status"].update(
+        {
+            "x-bioetl-logical-type": "enum",
+            "x-bioetl-enum": "|".join(sorted(EC_STATUSES)),
+            "x-bioetl-null": "not-computed",
+            "x-bioetl-content-hash": "include",
+        }
+    )
+
+
+def _describe_target_axes(properties: dict[str, dict[str, Any]]) -> None:
+    if "target_working_subclass" in properties:
+        _describe_working_subclasses(properties)
+    if "ec_top_level_categories" in properties:
+        _describe_ec_axis(properties)
+
+
 def _build_property_schema(
     column: Any,
     json_schema_property: dict[str, Any],
@@ -313,6 +377,25 @@ def _schema_classes() -> list[type[Any]]:
     return schema_classes
 
 
+def _composite_target_contract(schema: type[Any], version: str) -> dict[str, Any]:
+    contract = _build_contract(schema, "composite_target", version)
+    contract["properties"]["target_class_profile_sha256"]["pattern"] = (
+        _TARGET_PROFILE_SHA256_PATTERN
+    )
+    if version in {"1.3.0", "1.4.0", "1.5.0"}:
+        contract["properties"]["iuphar_family_paths"].update(
+            _detail_logical_contract()["iuphar_family_paths"]
+        )
+    if version in {"1.4.0", "1.5.0"}:
+        for field in ("iuphar_family_ids", "iuphar_subclasses"):
+            contract["properties"][field].update(_detail_logical_contract()[field])
+    _describe_target_axes(contract["properties"])
+    contract["x-bioetl-schema-sha256"] = hashlib.sha256(
+        canonical_json_dumps(schema.to_json_schema()).encode("utf-8")
+    ).hexdigest()
+    return contract
+
+
 def _expected_artifacts() -> dict[Path, str]:
     schema_classes = _schema_classes()
     artifacts: dict[Path, str] = {}
@@ -358,40 +441,53 @@ def _expected_artifacts() -> dict[Path, str]:
         json.dumps(target_v32, indent=2, ensure_ascii=False) + "\n"
     )
 
-    target_v33 = _build_contract(ChEMBLTargetGoldSchemaV33, "chembl_target", "3.3.0")
-    target_v33["properties"]["target_class_profile_sha256"]["pattern"] = (
-        _TARGET_PROFILE_SHA256_PATTERN
-    )
-    for name, annotation in _detail_logical_contract().items():
-        target_v33["properties"][name].update(annotation)
-    profile_v33 = target_v33_normalization_profile().identity
-    target_v33["normalization_profile"] = {
-        "ref": profile_v33.profile_name,
-        "version": profile_v33.profile_version,
-        "hash": profile_v33.profile_hash,
-    }
-    target_v33["x-bioetl-schema-sha256"] = target_v33_schema_hash()
-    target_v33["x-bioetl-physical-contract"] = "3.3.0"
-    target_v33["x-bioetl-computational-contract"] = "independent"
-    artifacts[CONTRACTS_DIR / "chembl_target_v3.3.json"] = (
-        json.dumps(target_v33, indent=2, ensure_ascii=False) + "\n"
-    )
+    for schema, version, profile, schema_hash in (
+        (
+            ChEMBLTargetGoldSchemaV33,
+            "3.3.0",
+            target_v33_normalization_profile,
+            target_v33_schema_hash,
+        ),
+        (
+            ChEMBLTargetGoldSchemaV34,
+            "3.4.0",
+            target_v34_normalization_profile,
+            target_v34_schema_hash,
+        ),
+        (
+            ChEMBLTargetGoldSchemaV35,
+            "3.5.0",
+            target_v35_normalization_profile,
+            target_v35_schema_hash,
+        ),
+    ):
+        contract = _build_contract(schema, "chembl_target", version)
+        contract["properties"]["target_class_profile_sha256"]["pattern"] = (
+            _TARGET_PROFILE_SHA256_PATTERN
+        )
+        for name, annotation in _detail_logical_contract().items():
+            contract["properties"][name].update(annotation)
+        _describe_target_axes(contract["properties"])
+        identity = profile().identity
+        contract["normalization_profile"] = {
+            "ref": identity.profile_name,
+            "version": identity.profile_version,
+            "hash": identity.profile_hash,
+        }
+        contract["x-bioetl-schema-sha256"] = schema_hash()
+        contract["x-bioetl-physical-contract"] = version
+        contract["x-bioetl-computational-contract"] = "independent"
+        artifacts[
+            CONTRACTS_DIR / f"chembl_target_v{version.removesuffix('.0')}.json"
+        ] = json.dumps(contract, indent=2, ensure_ascii=False) + "\n"
 
     for schema, version in (
         (CompositeTargetGoldSchemaV120, "1.2.0"),
         (CompositeTargetGoldSchemaV130, "1.3.0"),
+        (CompositeTargetGoldSchemaV140, "1.4.0"),
+        (CompositeTargetGoldSchemaV150, "1.5.0"),
     ):
-        contract = _build_contract(schema, "composite_target", version)
-        contract["properties"]["target_class_profile_sha256"]["pattern"] = (
-            _TARGET_PROFILE_SHA256_PATTERN
-        )
-        if version == "1.3.0":
-            contract["properties"]["iuphar_family_paths"].update(
-                _detail_logical_contract()["iuphar_family_paths"]
-            )
-        contract["x-bioetl-schema-sha256"] = hashlib.sha256(
-            canonical_json_dumps(schema.to_json_schema()).encode("utf-8")
-        ).hexdigest()
+        contract = _composite_target_contract(schema, version)
         minor = version.removesuffix(".0")
         artifacts[CONTRACTS_DIR / f"composite_target_v{minor}.json"] = (
             json.dumps(contract, indent=2, ensure_ascii=False) + "\n"

@@ -27,6 +27,7 @@ from .effective_policy import (
     select_keyword_class,
     select_reviewed_class,
 )
+from .enzyme_subclasses import ENZYME_SUBCLASS_RULE, reviewed_multifunctional_form
 from .evidence import (
     ContractDefect,
     EvidenceDraft,
@@ -1510,6 +1511,29 @@ def _keeps_effective_class(
     return bool(outcome.effective_class) and not outside_scope
 
 
+def _reviewed_enzyme_fallback(
+    row: ValidatedInput, match: MatchResult, outcome: Resolution
+) -> tuple[Resolution, EvidenceDraft] | None:
+    """Keep construct-specific evidence separate from the generic EC policy."""
+    if (
+        outcome.effective_class is None
+        and outcome.decision_status == "unresolved"
+        and match.match_status in {"not_found", "source_unavailable"}
+        and reviewed_multifunctional_form(_source_business(row))
+    ):
+        selected = replace(
+            select_reviewed_class(outcome, "Enzyme"), rule_id=ENZYME_SUBCLASS_RULE
+        )
+        return selected, EvidenceDraft(
+            row.input_row_id,
+            "local_rule",
+            selected.rule_id,
+            "ChEMBL_37/5216/3516/class-1;Swiss-Prot/P11172/v249;PMID:8631878",
+            "local",
+        )
+    return None
+
+
 def _effective_policy(
     row: ValidatedInput,
     snapshot: IndexedSnapshot,
@@ -1526,6 +1550,14 @@ def _effective_policy(
         or "contract_error" in outcome.conflict_codes
     ):
         return outcome, None
+    if (
+        outcome.iuphar_class is not None
+        and _source_business(row).get("target_catalytic_axis_version") == "1.0.0"
+    ):
+        return outcome, None
+    enzyme = _reviewed_enzyme_fallback(row, match, outcome)
+    if enzyme is not None:
+        return enzyme
     selected = select_channel_priority(outcome)
     if selected.rule_id == CHANNEL_PRIORITY_RULE:
         content = "Ion Channel and Enzyme in the matched annotation or supported local evidence"

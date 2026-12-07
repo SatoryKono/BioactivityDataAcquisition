@@ -1,0 +1,9 @@
+{
+  "catalog_ref": "e82610b363e486976f8d75214b807d14470eac7d",
+  "new_resources": [],
+  "schema_version": 1,
+  "source_ref": "e82610b363e486976f8d75214b807d14470eac7d",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Routes the prepared EC policy and the joined-evidence capture flag through the existing post-join stage. Wires the explicit policy version into the existing stage; no new acquisition."
+  }
+}

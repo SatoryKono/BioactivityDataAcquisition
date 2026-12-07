@@ -300,7 +300,9 @@ tracked_suite_inventory:
     - tests/integration/composite/test_composite_config_schema_contract.py
     - tests/integration/composite/test_composite_cross_validation.py
     - tests/integration/composite/test_molecule_pipeline.py
+    - tests/integration/composite/test_other_protein_group_readback.py
     - tests/integration/composite/test_target_classification_post_join.py
+    - tests/integration/composite/test_target_ec_axis_readback.py
     - tests/integration/composite/test_target_versioned_gold_bootstrap.py
     config_and_storage_surfaces:
     - tests/integration/application/core/test_cf_medallion_strict_wiring.py
