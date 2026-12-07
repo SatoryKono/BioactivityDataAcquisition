@@ -139,10 +139,53 @@ def _dependency_specs(document: dict) -> Iterator[tuple[object, bool]]:
         yield from ((spec, False) for spec in refs)
 
 
+def _read_dependency(spec: object, *, parent: Path, release: Path) -> tuple[Path, str]:
+    if not isinstance(spec, dict):
+        raise ValueError("iuphar_archive_reference_unverified")
+    name, digest = spec.get("path"), spec.get("sha256")
+    relative = safe_iuphar_release_relative(name) if isinstance(name, str) else None
+    if (
+        relative is None
+        or not isinstance(digest, str)
+        or not re.fullmatch(r"[a-f0-9]{64}", digest)
+    ):
+        raise ValueError("iuphar_archive_reference_unverified")
+    path = assert_path_within_trusted_base(
+        parent.parent / relative,
+        trusted_base=release,
+        field_name="retained IUPHAR dependency",
+    )
+    return path, digest
+
+
+def _dependency_edges(parent: Path, release: Path) -> Iterator[tuple[Path, str, bool]]:
+    document = json.loads(parent.read_bytes())
+    if not isinstance(document, dict):
+        raise ValueError("iuphar_archive_reference_unverified")
+    for spec, descend in _dependency_specs(document):
+        path, digest = _read_dependency(spec, parent=parent, release=release)
+        yield path, digest, descend
+
+
+def _remember_verified_file(path: Path, digest: str, seen: dict[Path, str]) -> bool:
+    """Verify each physical dependency once and reject conflicting digest claims."""
+    previous = seen.get(path)
+    if previous is not None:
+        if previous != digest:
+            raise ValueError("iuphar_archive_reference_unverified")
+        return False
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+            raise ValueError("iuphar_archive_reference_unverified")
+    seen[path] = digest
+    return True
+
+
 def _verified_dependencies(
     root: Path, profile: Path, profile_digest: str, existing: set[Path]
 ) -> Iterator[tuple[RunInputSnapshotRef, Path]]:
     release = profile.parent.resolve()
+    root = root.resolve()
     pending = [profile]
     visited: set[Path] = set()
     seen: dict[Path, str] = {}
@@ -151,48 +194,20 @@ def _verified_dependencies(
         if parent in visited:
             continue
         visited.add(parent)
-        document = json.loads(parent.read_bytes())
-        if not isinstance(document, dict):
-            raise ValueError("iuphar_archive_reference_unverified")
-        for spec, descend in _dependency_specs(document):
-            if not isinstance(spec, dict):
-                raise ValueError("iuphar_archive_reference_unverified")
-            name, digest = spec.get("path"), spec.get("sha256")
-            relative = (
-                safe_iuphar_release_relative(name) if isinstance(name, str) else None
-            )
-            if (
-                relative is None
-                or not isinstance(digest, str)
-                or not re.fullmatch(r"[a-f0-9]{64}", digest)
-            ):
-                raise ValueError("iuphar_archive_reference_unverified")
-            path = assert_path_within_trusted_base(
-                parent.parent / relative,
-                trusted_base=release,
-                field_name="retained IUPHAR dependency",
-            )
+        for path, digest, descend in _dependency_edges(parent, release):
             if descend:
                 pending.append(path)
-            if path in seen:
-                if seen[path] != digest:
-                    raise ValueError("iuphar_archive_reference_unverified")
+            if not _remember_verified_file(path, digest, seen) or path in existing:
                 continue
-            with path.open("rb") as stream:
-                actual = hashlib.file_digest(stream, "sha256").hexdigest()
-            if actual != digest:
-                raise ValueError("iuphar_archive_reference_unverified")
-            seen[path] = digest
-            if path not in existing:
-                rel = path.relative_to(root.resolve()).as_posix()
-                yield (
-                    RunInputSnapshotRef(
-                        snapshot_id=f"iuphar-dependency:{profile_digest}:{digest}:{rel}",
-                        content_hash=digest,
-                        immutable_uri="configs/" + rel,
-                    ),
-                    path,
-                )
+            rel = path.relative_to(root).as_posix()
+            yield (
+                RunInputSnapshotRef(
+                    snapshot_id=f"iuphar-dependency:{profile_digest}:{digest}:{rel}",
+                    content_hash=digest,
+                    immutable_uri="configs/" + rel,
+                ),
+                path,
+            )
 
 
 def archived_dependency_hash(

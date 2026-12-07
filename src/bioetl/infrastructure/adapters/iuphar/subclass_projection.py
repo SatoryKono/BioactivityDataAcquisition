@@ -164,6 +164,12 @@ def _receptor_subgroup(
     return None
 
 
+def _official_subclasses(row: RowResult | None, label: str | None) -> str | None:
+    if row is None or row.result.input_validation_status == "invalid_input":
+        return None
+    return canonical_string_set((label,) if label else ())
+
+
 def subclass_projection(
     business: Mapping[str, object],
     row: RowResult | None,
@@ -213,11 +219,8 @@ def subclass_projection(
     if local is not None:
         working, status = local
     subgroup = _receptor_subgroup(row, evidence, label, status, release) or subgroup
-    official_subclasses = None
-    if row is not None and row.result.input_validation_status != "invalid_input":
-        official_subclasses = canonical_string_set((label,) if label else ())
     return {
-        "iuphar_subclasses": official_subclasses,
+        "iuphar_subclasses": _official_subclasses(row, label),
         "target_working_subclass": working,
         "target_subgroup": subgroup,
         "target_subclass_status": status,
