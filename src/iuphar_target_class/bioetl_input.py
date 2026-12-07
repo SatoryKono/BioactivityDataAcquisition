@@ -173,13 +173,15 @@ def _with_qualified_ec(
     if not isinstance(ec_sources, Mapping):
         return clean
     ec, evidence = reconciled_target_ec(clean, allow_preliminary=allow_preliminary)
-    if ec is None and evidence.get("status") == "unassigned":
-        raw_ec = _text(clean.get("target_ec_numbers"))
-        if raw_ec and classify_ec_input_state(raw_ec) == "unavailable":
-            # Preserve the row's explicit unavailable marker for the synonym
-            # gate, never an EC token that reconciliation rejected.
-            ec = raw_ec
     if clean.get("target_ec_policy") == "validated_activity_v1":
+        raw_ec = _text(clean.get("target_ec_numbers"))
+        if (
+            ec is None
+            and evidence["status"] == "unassigned"
+            and classify_ec_input_state(raw_ec) == "unavailable"
+        ):
+            # Preserve the explicit marker, never an EC rejected by source binding.
+            ec = raw_ec
         name = clean.get("pref_name")
         inactive = catalytic_inactivity(name)
         qualifier = inactive or conflicting_catalytic_name(name, evidence["groups"])
