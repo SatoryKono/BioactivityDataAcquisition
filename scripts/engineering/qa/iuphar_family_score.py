@@ -33,6 +33,35 @@ def wilson(correct, assigned):
     return [round(max(center - margin, 0), 7), round(min(center + margin, 1), 7)]
 
 
+def summarize_strata(counts):
+    strata = {}
+    for name, count in sorted(counts.items()):
+        n, assigned, correct = count["n"], count["assigned"], count["correct"]
+        interval = wilson(correct, assigned)
+        official = count["reference_official"]
+        direct_coverage = count["official_correct"] / official if official else None
+        allow = (
+            assigned >= 35
+            and not count["wrong"]
+            and interval[0] >= 0.90
+            and (
+                name != "direct_accession"
+                or (direct_coverage is not None and direct_coverage >= 0.90)
+            )
+        )
+        strata[name] = {
+            **count,
+            "precision": correct / assigned if assigned else None,
+            "wilson95": interval,
+            "assignment_coverage": assigned / n,
+            "direct_coverage": direct_coverage,
+            "decision": "PASS" if allow else "No-Go",
+        }
+        if name == "supplemental_protein_complex":
+            strata[name]["decision"] = "OUT_OF_SCOPE"
+    return strata
+
+
 def calculate():
     registry = {r["case"]: r for r in read("cohort-registry")}
     for r in read("supplemental-blind-source"):
@@ -100,31 +129,7 @@ def calculate():
                 "reference_reason": reference["reason"],
             }
         )
-    strata = {}
-    for name, count in sorted(counts.items()):
-        n, assigned, correct = count["n"], count["assigned"], count["correct"]
-        interval = wilson(correct, assigned)
-        official = count["reference_official"]
-        direct_coverage = count["official_correct"] / official if official else None
-        allow = (
-            assigned >= 35
-            and not count["wrong"]
-            and interval[0] >= 0.90
-            and (
-                name != "direct_accession"
-                or (direct_coverage is not None and direct_coverage >= 0.90)
-            )
-        )
-        strata[name] = {
-            **count,
-            "precision": correct / assigned if assigned else None,
-            "wilson95": interval,
-            "assignment_coverage": assigned / n,
-            "direct_coverage": direct_coverage,
-            "decision": "PASS" if allow else "No-Go",
-        }
-        if name == "supplemental_protein_complex":
-            strata[name]["decision"] = "OUT_OF_SCOPE"
+    strata = summarize_strata(counts)
     return {
         "decision": "FAIL"
         if any(x["wrong"] or x["decision"] == "No-Go" for x in strata.values())

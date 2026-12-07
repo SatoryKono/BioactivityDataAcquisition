@@ -106,7 +106,7 @@ for d in (
             or p.name == "targets.json"
         ):
             continue
-        all_dev.update(re.findall(rb"\bCHEMBL[0-9]+\b", p.read_bytes()))
+        all_dev.update(re.findall(rb"\bCHEMBL\d+\b", p.read_bytes()))
 dev = {x.decode() for x in all_dev}
 dev.update(
     json.loads(
