@@ -40,6 +40,9 @@ from bioetl.domain.contracts import gold as gold_contracts
 from bioetl.domain.contracts.gold.composite_target_v120 import (
     CompositeTargetGoldSchemaV120,
 )
+from bioetl.domain.contracts.gold.composite_target_v130 import (
+    CompositeTargetGoldSchemaV130,
+)
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV31,
     ChEMBLTargetGoldSchemaV32,
@@ -75,6 +78,10 @@ VERSIONED_GOLD_SCHEMAS: dict[tuple[str, str], tuple[type[Any], str]] = {
     ("composite_target", "1.2.0"): (
         CompositeTargetGoldSchemaV120,
         "docs/04-reference/contracts/gold/composite_target_v1.2.json",
+    ),
+    ("composite_target", "1.3.0"): (
+        CompositeTargetGoldSchemaV130,
+        "docs/04-reference/contracts/gold/composite_target_v1.3.json",
     ),
 }
 
