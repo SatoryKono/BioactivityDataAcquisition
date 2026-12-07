@@ -1,0 +1,159 @@
+"""Pure BioETL projection onto the existing offline classification kernel."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+from bioetl.domain.entities.target_classification_boundary import (
+    TargetClassificationBatch,
+    TargetClassificationInput,
+    TargetClassificationResult,
+)
+from bioetl.infrastructure.config.target_classification_profile import (
+    target_classification_fields_for_version,
+)
+from iuphar_target_class.bioetl_input import (
+    input_contract_for_policy as _input_contract,
+)
+from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
+from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
+from iuphar_target_class.models import RawTargetRow, RunProvenance
+from iuphar_target_class.pipeline import classify_batch
+
+from .detail_projection import project_rows as _project_rows
+from .detail_projection import row_result as _row_result
+from .detail_projection import unclassified_result
+from .snapshot_loader import LoadedIupharProfile
+from .snapshot_models import (
+    request_classification_identities,
+    validate_adapter_compatibility,
+)
+
+
+def _adapt_inputs(
+    inputs: tuple[TargetClassificationInput, ...],
+    profile: LoadedIupharProfile,
+    *,
+    include_detail: bool,
+    include_extended: bool = False,
+) -> tuple[list[RawTargetRow], dict[str, TargetClassificationResult]]:
+    results: dict[str, TargetClassificationResult] = {}
+    eligible: list[RawTargetRow] = []
+    for row in inputs:
+        taxon, reason = _eligibility(
+            row.business_data,
+            profile.snapshot.species_taxon_ids,
+            policy=profile.matching_policy_version,
+        )
+        if reason is not None:
+            results[row.input_row_id] = unclassified_result(
+                row,
+                profile.profile_sha256,
+                reason,
+                include_detail=include_detail,
+                include_extended=include_extended,
+            )
+        else:
+            fields = _raw_fields(
+                row.business_data,
+                taxon,
+                input_contract_version=_input_contract(profile.matching_policy_version),
+                matching_policy_version=profile.matching_policy_version,
+            )
+            eligible.append(RawTargetRow(row.input_row_id, fields, "protein"))
+    return eligible, results
+
+
+class IupharTargetClassificationAdapter:
+    """Classify without HTTP or file writes after verified profile loading."""
+
+    def __init__(
+        self, profile: LoadedIupharProfile, *, table_contract: str = "3.1.0"
+    ) -> None:
+        # Historical physical contracts remain usable. Extended policy and
+        # shadow overlays require a snapshot-bound V33 reference.
+        validate_adapter_compatibility(profile, table_contract=table_contract)
+        self._profile = profile
+        self._include_detail = table_contract in {"3.2.0", "3.3.0"}
+        self._include_extended = table_contract == "3.3.0"
+        self._extended_reference = profile.extended_reference
+        # 3.0 retains the historical adapter projection used by shadow mode.
+        self._expected_fields = frozenset(
+            target_classification_fields_for_version(
+                "3.1.0" if table_contract == "3.0.0" else table_contract
+            )
+        )
+        self.profile_sha256 = profile.profile_sha256
+        self.snapshot_id = profile.snapshot.snapshot.snapshot_id
+        self.snapshot_manifest_sha256 = profile.snapshot.snapshot_manifest_sha256
+        self.immutable_uri = profile.snapshot.immutable_uri
+
+    def classify_record(
+        self,
+        business_data: Mapping[str, object],
+        *,
+        input_row_id: str,
+        run_id: str,
+        run_started_at: str,
+    ) -> TargetClassificationResult:
+        batch = self.classify_batch(
+            (TargetClassificationInput(input_row_id, business_data),),
+            run_id=run_id,
+            run_started_at=run_started_at,
+        )
+        return batch.results[0]
+
+    def classify_batch(
+        self,
+        inputs: tuple[TargetClassificationInput, ...],
+        *,
+        run_id: str,
+        run_started_at: str,
+    ) -> TargetClassificationBatch:
+        identities = request_classification_identities(inputs, run_id, run_started_at)
+        profile = self._profile
+        eligible, results = _adapt_inputs(
+            inputs,
+            profile,
+            include_detail=self._include_detail,
+            include_extended=self._include_extended,
+        )
+        classified = classify_batch(
+            tuple(eligible),
+            snapshot=profile.snapshot.snapshot,
+            provenance=RunProvenance(
+                self.snapshot_id,
+                profile.normalization_version,
+                profile.rules_version,
+                profile.classification_schema_version,
+                profile.snapshot.retrieved_at,
+                run_started_at,
+                matching_policy_version=profile.matching_policy_version,
+            ),
+            run_id=run_id,
+            extended_reference=self._extended_reference,
+            require_extended_reference=self._extended_reference is not None,
+        )
+        results.update(
+            _project_rows(
+                classified,
+                self.profile_sha256,
+                include_detail=self._include_detail,
+                include_extended=self._include_extended,
+                extended_reference=self._extended_reference,
+                project_row=_row_result,
+            )
+        )
+        for result in results.values():
+            if result.projection.keys() != self._expected_fields:
+                raise ValueError(
+                    "classification projection fields do not match table contract"
+                )
+        metrics = dict(classified.metrics)
+        metrics.update(rows=len(inputs), not_applicable=len(inputs) - len(eligible))
+        return TargetClassificationBatch(
+            tuple(results[key] for key in identities), metrics, self.profile_sha256
+        )
+
+
+__all__ = ["IupharTargetClassificationAdapter", "validate_adapter_compatibility"]

@@ -1,0 +1,369 @@
+{
+  "summary": {
+    "scanned_modules": 2761,
+    "total_internal_imports": 9452,
+    "layer_edges": 13,
+    "cross_layer_group_edges": 55,
+    "cross_layer_group_edges_total": 330,
+    "violations": 0,
+    "source_fingerprint": "5c0aec01f5271a910c3f2b908078709e2274a6e88e49eaf14178481cb18c21b5"
+  },
+  "layer_edges": [
+    {
+      "source": "application",
+      "target": "application",
+      "imports": 1723,
+      "allowed": true
+    },
+    {
+      "source": "application",
+      "target": "domain",
+      "imports": 1193,
+      "allowed": true
+    },
+    {
+      "source": "composition",
+      "target": "application",
+      "imports": 271,
+      "allowed": true
+    },
+    {
+      "source": "composition",
+      "target": "composition",
+      "imports": 702,
+      "allowed": true
+    },
+    {
+      "source": "composition",
+      "target": "domain",
+      "imports": 342,
+      "allowed": true
+    },
+    {
+      "source": "composition",
+      "target": "infrastructure",
+      "imports": 385,
+      "allowed": true
+    },
+    {
+      "source": "domain",
+      "target": "domain",
+      "imports": 1350,
+      "allowed": true
+    },
+    {
+      "source": "infrastructure",
+      "target": "domain",
+      "imports": 882,
+      "allowed": true
+    },
+    {
+      "source": "infrastructure",
+      "target": "infrastructure",
+      "imports": 1839,
+      "allowed": true
+    },
+    {
+      "source": "interfaces",
+      "target": "application",
+      "imports": 87,
+      "allowed": true
+    },
+    {
+      "source": "interfaces",
+      "target": "composition",
+      "imports": 64,
+      "allowed": true
+    },
+    {
+      "source": "interfaces",
+      "target": "domain",
+      "imports": 104,
+      "allowed": true
+    },
+    {
+      "source": "interfaces",
+      "target": "interfaces",
+      "imports": 510,
+      "allowed": true
+    }
+  ],
+  "cross_layer_group_edges": [
+    {
+      "source": "application.services",
+      "target": "domain.control_plane",
+      "imports": 160
+    },
+    {
+      "source": "infrastructure.adapters",
+      "target": "domain.types",
+      "imports": 128
+    },
+    {
+      "source": "application.composite",
+      "target": "domain.composite",
+      "imports": 127
+    },
+    {
+      "source": "application.core",
+      "target": "domain.types",
+      "imports": 107
+    },
+    {
+      "source": "infrastructure.storage",
+      "target": "domain.types",
+      "imports": 95
+    },
+    {
+      "source": "application.services",
+      "target": "domain.types",
+      "imports": 90
+    },
+    {
+      "source": "infrastructure.storage",
+      "target": "domain.ports",
+      "imports": 71
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "application.services",
+      "imports": 65
+    },
+    {
+      "source": "application.services",
+      "target": "domain.ports",
+      "imports": 59
+    },
+    {
+      "source": "application.pipelines",
+      "target": "domain.types",
+      "imports": 58
+    },
+    {
+      "source": "application.composite",
+      "target": "domain.ports",
+      "imports": 56
+    },
+    {
+      "source": "composition.factories",
+      "target": "application.core",
+      "imports": 50
+    },
+    {
+      "source": "infrastructure.storage",
+      "target": "domain.value_objects",
+      "imports": 44
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.config",
+      "imports": 43
+    },
+    {
+      "source": "composition.runtime_builders",
+      "target": "domain.control_plane",
+      "imports": 42
+    },
+    {
+      "source": "application.composite",
+      "target": "domain.exceptions",
+      "imports": 39
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.storage",
+      "imports": 38
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "domain.ports",
+      "imports": 37
+    },
+    {
+      "source": "composition.factories",
+      "target": "domain.ports",
+      "imports": 37
+    },
+    {
+      "source": "infrastructure.control_plane",
+      "target": "domain.control_plane",
+      "imports": 37
+    },
+    {
+      "source": "infrastructure.storage",
+      "target": "domain.models",
+      "imports": 36
+    },
+    {
+      "source": "composition.factories",
+      "target": "infrastructure.config",
+      "imports": 35
+    },
+    {
+      "source": "interfaces.cli",
+      "target": "application.services",
+      "imports": 34
+    },
+    {
+      "source": "interfaces.http",
+      "target": "domain.control_plane",
+      "imports": 33
+    },
+    {
+      "source": "application.core",
+      "target": "domain.ports",
+      "imports": 32
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.control_plane",
+      "imports": 31
+    },
+    {
+      "source": "infrastructure.storage",
+      "target": "domain.medallion",
+      "imports": 31
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "application.composite",
+      "imports": 30
+    },
+    {
+      "source": "infrastructure.adapters",
+      "target": "domain.exceptions",
+      "imports": 29
+    },
+    {
+      "source": "composition.factories",
+      "target": "infrastructure.adapters",
+      "imports": 27
+    },
+    {
+      "source": "infrastructure.adapters",
+      "target": "domain.ports",
+      "imports": 26
+    },
+    {
+      "source": "infrastructure.config",
+      "target": "domain.types",
+      "imports": 26
+    },
+    {
+      "source": "application.core",
+      "target": "domain.exceptions",
+      "imports": 25
+    },
+    {
+      "source": "application.services",
+      "target": "domain.exceptions",
+      "imports": 25
+    },
+    {
+      "source": "application.services",
+      "target": "domain.value_objects",
+      "imports": 25
+    },
+    {
+      "source": "composition.runtime_builders",
+      "target": "infrastructure.config",
+      "imports": 25
+    },
+    {
+      "source": "interfaces.http",
+      "target": "application.services",
+      "imports": 25
+    },
+    {
+      "source": "application.pipelines",
+      "target": "domain.entities",
+      "imports": 23
+    },
+    {
+      "source": "composition.factories",
+      "target": "infrastructure.storage",
+      "imports": 23
+    },
+    {
+      "source": "interfaces.cli",
+      "target": "composition.runtime_builders",
+      "imports": 23
+    },
+    {
+      "source": "application.core",
+      "target": "domain.normalization",
+      "imports": 22
+    },
+    {
+      "source": "application.services",
+      "target": "domain.normalization",
+      "imports": 22
+    },
+    {
+      "source": "composition.factories",
+      "target": "domain.schemas",
+      "imports": 22
+    },
+    {
+      "source": "composition.factories",
+      "target": "application.services",
+      "imports": 21
+    },
+    {
+      "source": "composition.factories",
+      "target": "domain.types",
+      "imports": 21
+    },
+    {
+      "source": "composition.runtime_builders",
+      "target": "application.services",
+      "imports": 20
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.observability",
+      "imports": 19
+    },
+    {
+      "source": "infrastructure.schemas",
+      "target": "domain.config",
+      "imports": 19
+    },
+    {
+      "source": "application.composite",
+      "target": "domain.types",
+      "imports": 18
+    },
+    {
+      "source": "application.services",
+      "target": "domain.run_reports",
+      "imports": 18
+    },
+    {
+      "source": "infrastructure.storage",
+      "target": "domain.exceptions",
+      "imports": 18
+    },
+    {
+      "source": "application.observability",
+      "target": "domain.control_plane",
+      "imports": 17
+    },
+    {
+      "source": "application.pipelines",
+      "target": "domain.value_objects",
+      "imports": 17
+    },
+    {
+      "source": "application.services",
+      "target": "domain.lineage",
+      "imports": 17
+    },
+    {
+      "source": "application.services",
+      "target": "domain.workflow",
+      "imports": 17
+    }
+  ],
+  "violations": []
+}

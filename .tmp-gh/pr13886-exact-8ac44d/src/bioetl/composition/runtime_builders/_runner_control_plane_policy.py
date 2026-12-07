@@ -1,0 +1,158 @@
+# Boundary object/payload typing residual at this module.
+"""Control-plane policy resolution helpers for runtime runner assembly."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from bioetl.composition.runtime_builders._runner_control_plane_policy_support import (
+    requires_artifact_publication_closure as requires_artifact_publication_closure,
+    resolve_required_artifact_lineage_layers as resolve_required_artifact_lineage_layers,
+    validate_artifact_recorder_attachment as _validate_artifact_recorder_attachment,
+    validate_manifest_persistence_requirements as _validate_manifest_persistence_requirements,
+    validate_required_persistence_profile as _validate_required_persistence_profile,
+    validate_strict_data_root_policy as validate_strict_data_root_policy,
+)
+from bioetl.domain.control_plane.reproducibility_policy import (
+    DEFAULT_REQUIRED_PERSISTENCE_PROFILE,
+    is_critical_reproducibility_runtime,
+    normalize_required_persistence_profile,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class ResolvedRunnerControlPlanePolicy:
+    manifest_enabled: bool
+    ledger_enabled: bool
+    required_profile: str
+
+
+def validate_manifest_persistence_requirements(
+    *,
+    yaml_config: object,
+    skip_gold: bool,
+    ledger_enabled: bool,
+    required_profile: str,
+    strict_exact_replay_supported: bool,
+) -> None:
+    _validate_manifest_persistence_requirements(
+        yaml_config=yaml_config,
+        skip_gold=skip_gold,
+        ledger_enabled=ledger_enabled,
+        required_profile=required_profile,
+        strict_exact_replay_supported=strict_exact_replay_supported,
+    )
+
+
+validate_required_persistence_profile = _validate_required_persistence_profile
+
+
+def validate_artifact_recorder_attachment(
+    *,
+    required_profile: object,
+    candidate_count: int,
+    attached_count: int,
+    missing_attach_method_count: int,
+    failed_count: int,
+) -> None:
+    _validate_artifact_recorder_attachment(
+        required_profile=required_profile,
+        candidate_count=candidate_count,
+        attached_count=attached_count,
+        missing_attach_method_count=missing_attach_method_count,
+        failed_count=failed_count,
+    )
+
+
+def resolve_control_plane_flags(
+    settings: object,
+    *,
+    yaml_config: object | None = None,
+    skip_gold: bool = False,
+    required_profile_override: object | None = None,
+    exact_replay: bool = False,
+    critical_runtime: bool | None = None,
+) -> tuple[bool, bool]:
+    pipeline_settings = getattr(settings, "pipeline", None)
+    control_plane = getattr(pipeline_settings, "control_plane", None)
+    manifest_enabled = bool(getattr(control_plane, "run_manifest_enabled", True))
+    ledger_enabled = bool(getattr(control_plane, "run_ledger_enabled", True))
+    required_profile = getattr(
+        control_plane,
+        "required_persistence_profile",
+        DEFAULT_REQUIRED_PERSISTENCE_PROFILE,
+    )
+    if required_profile_override is not None and str(required_profile_override).strip():
+        required_profile = required_profile_override
+    critical = (
+        is_critical_reproducibility_runtime(
+            runtime_environment=getattr(settings, "env", None),
+            debug_mode=getattr(settings, "debug", False),
+        )
+        if critical_runtime is None
+        else critical_runtime
+    )
+    if (exact_replay or critical) and normalize_required_persistence_profile(
+        required_profile
+    ) == "degraded_observable":
+        required_profile = DEFAULT_REQUIRED_PERSISTENCE_PROFILE
+    if not manifest_enabled:
+        raise RuntimeError(
+            "Pipeline execution requires run manifests; set "
+            "pipeline.control_plane.run_manifest_enabled=true"
+        )
+    _validate_manifest_persistence_requirements(
+        yaml_config=yaml_config,
+        skip_gold=skip_gold,
+        ledger_enabled=ledger_enabled,
+        required_profile=required_profile,  # pyright: ignore[reportArgumentType]
+        strict_exact_replay_supported=True,
+    )
+    return True, ledger_enabled
+
+
+def resolve_runner_control_plane_policy(
+    settings: object,
+    *,
+    yaml_config: object | None = None,
+    skip_gold: bool = False,
+    required_profile_override: object | None = None,
+    exact_replay: bool = False,
+) -> ResolvedRunnerControlPlanePolicy:
+    pipeline_settings = getattr(settings, "pipeline", None)
+    control_plane = getattr(pipeline_settings, "control_plane", None)
+    configured_profile = getattr(
+        control_plane,
+        "required_persistence_profile",
+        DEFAULT_REQUIRED_PERSISTENCE_PROFILE,
+    )
+    requested_profile = (
+        required_profile_override
+        if required_profile_override is not None
+        and str(required_profile_override).strip()
+        else configured_profile
+    )
+    critical_runtime = is_critical_reproducibility_runtime(
+        runtime_environment=getattr(settings, "env", None),
+        debug_mode=getattr(settings, "debug", False),
+    )
+    if (exact_replay or critical_runtime) and normalize_required_persistence_profile(
+        requested_profile
+    ) == "degraded_observable":
+        requested_profile = DEFAULT_REQUIRED_PERSISTENCE_PROFILE
+    required_profile = normalize_required_persistence_profile(requested_profile)
+    manifest_enabled, ledger_enabled = resolve_control_plane_flags(
+        settings,
+        yaml_config=yaml_config,
+        skip_gold=skip_gold,
+        exact_replay=exact_replay,
+        critical_runtime=critical_runtime,
+        required_profile_override=(
+            requested_profile if requested_profile != configured_profile else None
+        ),
+    )
+    return ResolvedRunnerControlPlanePolicy(
+        manifest_enabled=manifest_enabled,
+        ledger_enabled=ledger_enabled,
+        required_profile=required_profile,
+    )
