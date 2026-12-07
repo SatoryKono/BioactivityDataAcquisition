@@ -46,11 +46,15 @@ from bioetl.domain.contracts.gold.composite_target_v130 import (
 from bioetl.domain.contracts.gold.composite_target_v140 import (
     CompositeTargetGoldSchemaV140,
 )
+from bioetl.domain.contracts.gold.composite_target_v150 import (
+    CompositeTargetGoldSchemaV150,
+)
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV31,
     ChEMBLTargetGoldSchemaV32,
     ChEMBLTargetGoldSchemaV33,
     ChEMBLTargetGoldSchemaV34,
+    ChEMBLTargetGoldSchemaV35,
 )
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.infrastructure.config.contract_registry_loader import (
@@ -83,6 +87,10 @@ VERSIONED_GOLD_SCHEMAS: dict[tuple[str, str], tuple[type[Any], str]] = {
         ChEMBLTargetGoldSchemaV34,
         "docs/04-reference/contracts/gold/chembl_target_v3.4.json",
     ),
+    ("chembl_target", "3.5.0"): (
+        ChEMBLTargetGoldSchemaV35,
+        "docs/04-reference/contracts/gold/chembl_target_v3.5.json",
+    ),
     ("composite_target", "1.2.0"): (
         CompositeTargetGoldSchemaV120,
         "docs/04-reference/contracts/gold/composite_target_v1.2.json",
@@ -94,6 +102,10 @@ VERSIONED_GOLD_SCHEMAS: dict[tuple[str, str], tuple[type[Any], str]] = {
     ("composite_target", "1.4.0"): (
         CompositeTargetGoldSchemaV140,
         "docs/04-reference/contracts/gold/composite_target_v1.4.json",
+    ),
+    ("composite_target", "1.5.0"): (
+        CompositeTargetGoldSchemaV150,
+        "docs/04-reference/contracts/gold/composite_target_v1.5.json",
     ),
 }
 

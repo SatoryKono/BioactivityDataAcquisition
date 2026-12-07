@@ -13,17 +13,19 @@ from bioetl.domain.entities.target_classification_boundary import (
 from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
+from iuphar_target_class.bioetl_input import allows_preliminary_ec
 from iuphar_target_class.bioetl_input import (
     input_contract_for_policy as _input_contract,
 )
 from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
 from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
 from iuphar_target_class.models import RawTargetRow, RunProvenance
-from iuphar_target_class.pipeline import classify_batch
+from iuphar_target_class.pipeline import BatchResult, classify_batch
 
 from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
 from .detail_projection import unclassified_result
+from .ec_projection import ec_projection, prepare_ec_input
 from .snapshot_loader import LoadedIupharProfile
 from .snapshot_models import (
     request_classification_identities,
@@ -60,6 +62,9 @@ def _adapt_inputs(
                 row.business_data,
                 taxon,
                 input_contract_version=_input_contract(profile.matching_policy_version),
+                allow_preliminary_ec=allows_preliminary_ec(
+                    profile.matching_policy_version
+                ),
             )
             eligible.append(RawTargetRow(row.input_row_id, fields, "protein"))
     return eligible, results
@@ -69,15 +74,21 @@ class IupharTargetClassificationAdapter:
     """Classify without HTTP or file writes after verified profile loading."""
 
     def __init__(
-        self, profile: LoadedIupharProfile, *, table_contract: str = "3.1.0"
+        self,
+        profile: LoadedIupharProfile,
+        *,
+        table_contract: str = "3.1.0",
+        joined_ec_sources: bool = False,
     ) -> None:
         # Historical physical contracts remain usable. Extended policy and
         # shadow overlays require a snapshot-bound V33 reference.
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
-        self._include_detail = table_contract in {"3.2.0", "3.3.0", "3.4.0"}
-        self._include_extended = table_contract in {"3.3.0", "3.4.0"}
-        self._include_subclass = table_contract == "3.4.0"
+        self._include_detail = table_contract in {"3.2.0", "3.3.0", "3.4.0", "3.5.0"}
+        self._include_extended = table_contract in {"3.3.0", "3.4.0", "3.5.0"}
+        self._include_subclass = table_contract in {"3.4.0", "3.5.0"}
+        self._include_ec = table_contract == "3.5.0"
+        self._joined_ec_sources = joined_ec_sources
         self._extended_reference = profile.extended_reference
         # 3.0 retains the historical adapter projection used by shadow mode.
         self._expected_fields = frozenset(
@@ -105,6 +116,45 @@ class IupharTargetClassificationAdapter:
         )
         return batch.results[0]
 
+    def _add_subclass_fields(
+        self,
+        inputs: tuple[TargetClassificationInput, ...],
+        classified: BatchResult,
+        results: dict[str, TargetClassificationResult],
+    ) -> None:
+        profile = self._profile
+        rows_by_id = {row.result.input_row_id: row for row in classified.rows}
+        release = profile.snapshot.manifest.get("provider_release")
+        for item in inputs:
+            result = results[item.input_row_id]
+            row = rows_by_id.get(item.input_row_id)
+            reason = (
+                result.diagnostic_codes[0]
+                if row is None and result.diagnostic_codes
+                else None
+            )
+            extra = subclass_projection(
+                item.business_data,
+                row,
+                release=release if isinstance(release, str) else None,
+                snapshot_id=self.snapshot_id,
+                profile_sha256=self.profile_sha256,
+                rejected=reason,
+                family_snapshot=profile.snapshot.snapshot,
+            )
+            if self._include_ec:
+                extra.update(
+                    ec_projection(
+                        item.business_data,
+                        allow_preliminary=allows_preliminary_ec(
+                            profile.matching_policy_version
+                        ),
+                    )
+                )
+            results[item.input_row_id] = replace(
+                result, projection={**result.projection, **extra}
+            )
+
     def classify_batch(
         self,
         inputs: tuple[TargetClassificationInput, ...],
@@ -114,6 +164,16 @@ class IupharTargetClassificationAdapter:
     ) -> TargetClassificationBatch:
         identities = request_classification_identities(inputs, run_id, run_started_at)
         profile = self._profile
+        if self._include_ec:
+            inputs = tuple(
+                TargetClassificationInput(
+                    item.input_row_id,
+                    prepare_ec_input(
+                        item.business_data, joined=self._joined_ec_sources
+                    ),
+                )
+                for item in inputs
+            )
         eligible, results = _adapt_inputs(
             inputs,
             profile,
@@ -147,28 +207,7 @@ class IupharTargetClassificationAdapter:
             )
         )
         if self._include_subclass:
-            rows_by_id = {row.result.input_row_id: row for row in classified.rows}
-            release = profile.snapshot.manifest.get("provider_release")
-            for item in inputs:
-                result = results[item.input_row_id]
-                row = rows_by_id.get(item.input_row_id)
-                reason = (
-                    result.diagnostic_codes[0]
-                    if row is None and result.diagnostic_codes
-                    else None
-                )
-                extra = subclass_projection(
-                    item.business_data,
-                    row,
-                    release=release if isinstance(release, str) else None,
-                    snapshot_id=self.snapshot_id,
-                    profile_sha256=self.profile_sha256,
-                    rejected=reason,
-                    family_snapshot=profile.snapshot.snapshot,
-                )
-                results[item.input_row_id] = replace(
-                    result, projection={**result.projection, **extra}
-                )
+            self._add_subclass_fields(inputs, classified, results)
         for result in results.values():
             if result.projection.keys() != self._expected_fields:
                 raise ValueError(

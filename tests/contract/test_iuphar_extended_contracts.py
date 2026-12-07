@@ -14,6 +14,7 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
     TARGET_CLASSIFICATION_V34_FIELDS,
+    TARGET_CLASSIFICATION_V35_FIELDS,
     target_classification_fields_for_version,
 )
 from bioetl.domain.contracts.gold.chembl_target_classification import (
@@ -1116,6 +1117,14 @@ def test_composite_rejects_standalone_detail_fields(name: str) -> None:
         ),
         ("3.3.0", STANDALONE),
         ("3.4.0", (*STANDALONE, *TARGET_CLASSIFICATION_V34_FIELDS)),
+        (
+            "3.5.0",
+            (
+                *STANDALONE,
+                *TARGET_CLASSIFICATION_V34_FIELDS,
+                *TARGET_CLASSIFICATION_V35_FIELDS,
+            ),
+        ),
     ],
 )
 def test_exact_physical_version_fields(version, expected) -> None:

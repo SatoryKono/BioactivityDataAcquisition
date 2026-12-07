@@ -31,6 +31,11 @@ from scripts.engineering.ci._python_dependency_changes import (
     repository_cli_affected,
 )
 
+_TARGET_EC_INTEGRATION_TEST = (
+    "tests/integration/composite/test_target_ec_axis_readback.py"
+)
+_TARGET_EC_CONTRACT_TEST = "tests/contract/test_target_ec_axis.py"
+
 SUCCESS = "success"
 FAILURE = "failure"
 SKIPPED = "skipped"
@@ -979,6 +984,26 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
     "src/iuphar_target_class/__init__.py": (IUPHAR_STAGE0_TEST,),
+    "src/bioetl/domain/normalization/target_ec_decision.py": (
+        _TARGET_EC_INTEGRATION_TEST,
+        _TARGET_EC_CONTRACT_TEST,
+    ),
+    "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": (
+        _TARGET_EC_INTEGRATION_TEST,
+        _TARGET_EC_CONTRACT_TEST,
+    ),
+    "src/bioetl/domain/contracts/gold/composite_target_v150.py": (
+        _TARGET_EC_INTEGRATION_TEST,
+        _TARGET_EC_CONTRACT_TEST,
+    ),
+    "docs/04-reference/contracts/gold/composite_target_v1.5.json": (
+        _TARGET_EC_INTEGRATION_TEST,
+        _TARGET_EC_CONTRACT_TEST,
+    ),
+    "docs/04-reference/contracts/gold/chembl_target_v3.5.json": (
+        _TARGET_EC_INTEGRATION_TEST,
+        _TARGET_EC_CONTRACT_TEST,
+    ),
     "src/bioetl/domain/normalization/target_subclass_decision.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),

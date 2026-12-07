@@ -41,6 +41,7 @@ from bioetl.domain.composite.enriched_target_features import (
     composite_classification_run_id,
     target_classification_fields_for_version,
 )
+from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 
 
@@ -62,8 +63,9 @@ class CompositeTargetClassification:
         table_contract: str = "3.1.0",
         replay_capture: CompositeTargetReplayRecorder | None = None,
         gold_contract_version: str | None = None,
+        capture_ec_sources: bool = False,
     ) -> None:
-        if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0"}:
+        if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0"}:
             raise ValueError(
                 f"unknown target classification contract: {table_contract}"
             )
@@ -71,6 +73,12 @@ class CompositeTargetClassification:
             raise ValueError(
                 "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
             )
+        if gold_contract_version == "1.5.0" and table_contract != "3.5.0":
+            raise ValueError(
+                "Composite Gold 1.5.0 requires the catalytic contract 3.5.0"
+            )
+        self._ec_axis = table_contract == "3.5.0"
+        self._capture_ec_sources = capture_ec_sources or self._ec_axis
         self._session = session
         selected_fields = target_classification_fields_for_version(table_contract)
         if gold_contract_version == "1.3.0" and table_contract == "3.2.0":
@@ -118,6 +126,7 @@ class CompositeTargetClassification:
             started_at=anchor,
             hashes=source_hashes(dependency_frames),
             classification_fields=self._classification_fields,
+            capture_ec_sources=self._capture_ec_sources,
             capture_input=self._replay_capture._record_input
             if self._replay_capture is not None
             else None,
@@ -129,9 +138,16 @@ class CompositeTargetClassification:
         """Rewrite the decision after seed coalesce, including explicit nulls."""
         if not _can_seal(df, self._decisions):
             return df
-        return _write_columns(
+        sealed = _write_columns(
             df, _sealed_columns(df, self._decisions, self._write_fields)
         )
+        if self._ec_axis and not all(
+            valid_ec_decision(row) for row in sealed.iter_rows(named=True)
+        ):
+            raise ValueError(
+                "invalid joined target EC evidence before merged Silver write"
+            )
+        return sealed
 
     def refresh_content_hash(self, df: pl.DataFrame) -> pl.DataFrame:
         """Bind the surviving classification fields into ``content_hash``."""

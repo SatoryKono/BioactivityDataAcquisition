@@ -59,4 +59,13 @@ class TargetV34(TargetV33):
     target_subclass_evidence: str | None = None
 
 
-__all__ = ["TargetV31", "TargetV32", "TargetV33", "TargetV34"]
+@dataclass(frozen=True, kw_only=True)
+class TargetV35(TargetV34):
+    """Persist scoped EC assignments independently of the pharmacological class."""
+
+    ec_top_level_categories: str | None = None
+    ec_assignment_status: str | None = None
+    ec_evidence: str | None = None
+
+
+__all__ = ["TargetV31", "TargetV32", "TargetV33", "TargetV34", "TargetV35"]

@@ -344,3 +344,38 @@ def test_v34_compatibility_is_checked_before_writing_either_destination(
     for name in v34:
         with pytest.raises(ValueError, match="incomplete target classification"):
             classification_profile_name(frozenset(v34) - {name})
+
+
+def test_ec_contract_rejects_partial_columns_and_cross_version_writes(
+    tmp_path: Path,
+) -> None:
+    from bioetl.domain.config.target_classification import (
+        target_classification_fields_for_version,
+    )
+
+    previous = target_classification_fields_for_version("3.4.0")
+    current = target_classification_fields_for_version("3.5.0")
+    silver, gold = tmp_path / "silver", tmp_path / "gold"
+    options = {"silver_path": silver, "gold_path": gold, "mode": "enrich"}
+    assert_target_table_compatibility(**options, table_contract="3.5.0")
+    _table(silver, current)
+    assert get_target_table_profile(silver_path=silver, gold_path=gold) == "V35"
+    assert contract_version_for_profile("V35") == "3.5.0"
+    assert_target_table_compatibility(**options, table_contract="3.5.0")
+    with pytest.raises(ValueError, match="before destructive writes"):
+        assert_target_table_compatibility(
+            **options, table_contract="3.5.0", destructive=True
+        )
+    for older in ("3.1.0", "3.2.0", "3.3.0", "3.4.0"):
+        with pytest.raises(ValueError, match="V35 target requires physical rollback"):
+            assert_target_table_compatibility(**options, table_contract=older)
+    _table(gold, previous)
+    with pytest.raises(ValueError, match="mixed V34/V35"):
+        get_target_table_profile(silver_path=silver, gold_path=gold)
+    with pytest.raises(
+        ValueError, match="requires an empty destination or an existing V35"
+    ):
+        assert_target_table_compatibility(**options, table_contract="3.5.0")
+    for name in current:
+        with pytest.raises(ValueError, match="incomplete target classification"):
+            classification_profile_name(frozenset(current) - {name})
