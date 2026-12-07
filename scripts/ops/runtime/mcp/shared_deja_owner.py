@@ -372,6 +372,15 @@ def _stdio_error(
     }
 
 
+def _owner_tool_params(
+    method: str, params: dict[str, Any] | None
+) -> dict[str, Any] | None:
+    """Omit local discovery metadata while preserving operation parameters."""
+    if method == _TOOLS_LIST and params and isinstance(params.get("_meta"), dict):
+        return {key: value for key, value in params.items() if key != "_meta"}
+    return params
+
+
 def _stdio_reply(
     request: object, attachment: DejaOwnerAttachment
 ) -> dict[str, Any] | None:
@@ -401,12 +410,8 @@ def _stdio_reply(
         attachment.check_ready()
         result = {}
     elif method in (_TOOLS_LIST, "tools/call"):
-        # MCP clients may attach request metadata to catalogue discovery.
-        # Keep it local and let the owner validate every operation parameter.
-        if method == _TOOLS_LIST and params and isinstance(params.get("_meta"), dict):
-            params = {key: value for key, value in params.items() if key != "_meta"}
         try:
-            result = attachment.call(method, params)
+            result = attachment.call(method, _owner_tool_params(method, params))
         except DejaOwnerRequestRejected:
             return _stdio_error(request_id, -32602, "Deja request rejected")
         code = result.get("rpc_error")
