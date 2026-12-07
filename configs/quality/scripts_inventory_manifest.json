@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-06T16:48:02.414812+00:00",
+  "generated_at": "2026-12-07T09:53:51.943909+00:00",
   "summary": {
     "total_scripts": 792,
     "status_counts": {
@@ -26419,7 +26419,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1779,
+          "line": 1780,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
@@ -28835,7 +28835,7 @@
         },
         {
           "path": "scripts/ops/runtime/docker/verify_report_bind.py",
-          "line": 62,
+          "line": 63,
           "source_group": "scripts",
           "text": "from scripts.ops.runtime.docker import docker_runtime_preflight as runtime_preflight"
         },
