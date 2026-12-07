@@ -9,7 +9,11 @@ from collections.abc import Mapping
 from typing import Literal
 
 from iuphar_target_class.ec_reconciliation import reconcile_ec_sources
-from iuphar_target_class.effective_policy import name_keyword_class
+from iuphar_target_class.effective_policy import (
+    catalytic_inactivity,
+    conflicting_catalytic_name,
+    name_keyword_class,
+)
 from iuphar_target_class.identifier_roles import (
     EC_EFFECTIVE_POLICIES,
     EXTENDED_POLICY_VERSION,
@@ -24,6 +28,7 @@ from iuphar_target_class.identity_channels import (
     IdentityChannel,
     channels_to_json,
     chembl_silver_channel_projection,
+    classify_ec_input_state,
     declared_channel_projection,
     digest_source_payload,
     strip_classifier_owned_fields,
@@ -140,14 +145,60 @@ def _declared_projection_fields(data: Mapping[str, object]) -> dict[str, str | N
     return result
 
 
+def _with_qualified_ec(
+    clean: Mapping[str, object], *, allow_preliminary: bool
+) -> Mapping[str, object]:
+    """Bind provider evidence before taxonomy eligibility and kernel projection."""
+    ec_sources = clean.get("target_ec_sources_v1")
+    if not isinstance(ec_sources, Mapping):
+        return clean
+    ec, evidence = reconcile_ec_sources(
+        ec_sources,
+        component_accessions=tuple(
+            dict.fromkeys(_tokens(clean.get("component_accessions")))
+        ),
+        tokenize=_tokens,
+        allow_preliminary=allow_preliminary,
+    )
+    if clean.get("target_ec_policy") == "validated_activity_v1":
+        raw_ec = _text(clean.get("target_ec_numbers"))
+        if (
+            ec is None
+            and evidence["status"] == "unassigned"
+            and classify_ec_input_state(raw_ec) == "unavailable"
+        ):
+            # Preserve the explicit marker, never an EC rejected by source binding.
+            ec = raw_ec
+        name = clean.get("pref_name")
+        inactive = catalytic_inactivity(name)
+        qualifier = inactive or conflicting_catalytic_name(name, evidence["groups"])
+        if qualifier:
+            evidence["name_qualification"] = qualifier
+            evidence["qualified_name"] = name
+            if evidence["groups"]:
+                evidence["reason"] = (
+                    "declared_inactivity"
+                    if inactive
+                    else "catalytic_name_disagrees_with_ec"
+                )
+                evidence["ec_status"] = evidence["status"]
+                evidence["status"] = "conflicting_activity_name"
+                ec = None
+    return {
+        **clean,
+        "target_ec_numbers": ec,
+        "target_ec_reconciliation_v1": evidence,
+    }
+
+
 def project_target_fields(
     data: Mapping[str, object],
     taxon: str | None,
     *,
     input_contract_version: InputContractVersion = KERNEL_V1,
     source_record: str | None = None,
-    allow_preliminary_ec: bool = False,
     source_hash: str | None = None,
+    matching_policy_version: str | None = None,
 ) -> dict[str, str | None]:
     """Project ChEMBL target fields onto the offline classification kernel.
 
@@ -169,21 +220,13 @@ def project_target_fields(
         if input_contract_version == KERNEL_EXTENDED_V1
         else data
     )
-    ec_sources = clean.get("target_ec_sources_v1")
-    if isinstance(ec_sources, Mapping):
-        ec, evidence = reconcile_ec_sources(
-            ec_sources,
-            component_accessions=tuple(
-                dict.fromkeys(_tokens(clean.get("component_accessions")))
-            ),
-            tokenize=_tokens,
-            allow_preliminary=allow_preliminary_ec,
-        )
-        clean = {
-            **clean,
-            "target_ec_numbers": ec,
-            "target_ec_reconciliation_v1": evidence,
-        }
+    clean = _with_qualified_ec(
+        clean,
+        allow_preliminary=(
+            matching_policy_version in RANKED_CLASS_POLICIES
+            or input_contract_version == KERNEL_EXTENDED_V1
+        ),
+    )
     primary = tuple(
         dict.fromkeys(
             (
@@ -375,6 +418,17 @@ def _component_scope(data: Mapping[str, object]) -> str:
     return "component_only"
 
 
+def _has_bound_ec_for_eligibility(data: Mapping[str, object], *, ranked: bool) -> bool:
+    projected = _with_qualified_ec(data, allow_preliminary=ranked)
+    evidence = projected.get("target_ec_reconciliation_v1")
+    if isinstance(evidence, Mapping) and evidence.get("groups"):
+        return True
+    ec = "|".join(_tokens(projected.get("target_ec_numbers")))
+    return any(
+        number.valid for number in parse_ec_numbers(ec, allow_preliminary=ranked)
+    )
+
+
 def target_input_eligibility(
     data: Mapping[str, object],
     species: frozenset[str],
@@ -395,16 +449,15 @@ def target_input_eligibility(
         reason = _taxonomy_name_ineligibility(taxon, data.get("organism"))
         if reason is not None:
             return taxon, reason
-        ec = "|".join(_tokens(data.get("target_ec_numbers")))
         ranked = policy in RANKED_CLASS_POLICIES
-        valid_ec = any(
-            number.valid for number in parse_ec_numbers(ec, allow_preliminary=ranked)
-        )
+        valid_ec = _has_bound_ec_for_eligibility(data, ranked=ranked)
         if not valid_ec and not (
             ranked
             and name_keyword_class(
                 _text(data.get("pref_name")),
                 allow_transcription_factor=policy in TRANSCRIPTION_FACTOR_POLICIES,
+                allow_catalytic_labels=data.get("target_ec_policy")
+                != "validated_activity_v1",
             )
         ):
             return taxon, "unsupported_taxon"

@@ -759,6 +759,11 @@ def test_candidate_target_ec_policy_round_trips_without_changing_legacy() -> Non
     assert type(candidate).from_dict(candidate.to_dict()) == candidate
     assert candidate.to_dict()["target_ec_policy"] == "validated_sources_v1"
 
+    raw["composite"]["target_ec_policy"] = "validated_activity_v1"
+    activity = validate_composite_config_payload(raw).to_domain()
+    assert type(activity).from_dict(activity.to_dict()) == activity
+    assert activity.to_dict()["target_ec_policy"] == "validated_activity_v1"
+
     raw["composite"]["target_ec_policy"] = "unknown"
     with pytest.raises(ValueError, match="invalid target EC policy"):
         validate_composite_config_payload(raw)

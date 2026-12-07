@@ -14,6 +14,7 @@ def _source_evidence(
     source: Mapping[str, object],
     component_accessions: tuple[str, ...],
     tokenize: Callable[[object], tuple[str, ...]],
+    *,
     allow_preliminary: bool,
 ) -> tuple[dict[str, object], dict[int, set[str]]]:
     raw = source.get("raw")
@@ -74,7 +75,7 @@ def reconcile_ec_sources(
             source if isinstance(source, Mapping) else {},
             component_accessions,
             tokenize,
-            allow_preliminary,
+            allow_preliminary=allow_preliminary,
         )
         evidence.append(record)
         if groups:
@@ -115,4 +116,5 @@ def has_reported_ec_without_selection(business: Mapping[str, object]) -> bool:
     return observed.get("status") in {
         "multiple_reported",
         "conflicting_sources",
+        "conflicting_activity_name",
     } and bool(observed.get("groups"))

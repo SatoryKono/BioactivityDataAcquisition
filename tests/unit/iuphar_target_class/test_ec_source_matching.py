@@ -7,7 +7,10 @@ import json
 import pytest
 
 from iuphar_target_class import pipeline
-from iuphar_target_class.bioetl_input import project_target_fields
+from iuphar_target_class.bioetl_input import (
+    input_contract_for_policy,
+    project_target_fields,
+)
 from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.normalization import validate_input
@@ -84,7 +87,10 @@ def test_reconciled_preliminary_ec_respects_the_computational_policy(
             "target_ec_sources_v1": {"chembl": {"raw": "2.7.11.n1", "bound": True}},
         },
         "9606",
-        allow_preliminary_ec=allowed,
+        matching_policy_version=EXTENDED_POLICY_VERSION if allowed else None,
+        input_contract_version=input_contract_for_policy(
+            EXTENDED_POLICY_VERSION if allowed else None
+        ),
     )
     assert row["ec"] == selected
     evidence = json.loads(row["source_business_data"])["target_ec_reconciliation_v1"]
@@ -95,3 +101,62 @@ def test_reconciled_preliminary_ec_respects_the_computational_policy(
     assert parsed.get("confirmed_levels", []) == (
         ["2", "2.7", "2.7.11"] if allowed else []
     )
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("unavailable", "unavailable"),
+        ("#unavailable", "#unavailable"),
+        ("2.3.1.199", None),
+        ("invalid", None),
+    ],
+)
+def test_opt_in_ec_projection_preserves_only_explicit_unavailable_marker(raw, expected):
+    data = {
+        "component_accessions": ["P00734"],
+        "target_protein_synonyms": "HER1",
+        "target_ec_numbers": raw,
+        "target_ec_sources_v1": {"chembl": {"raw": raw, "bound": False}},
+    }
+    historical = project_target_fields(data, "9606")
+    validated = project_target_fields(
+        {**data, "target_ec_policy": "validated_activity_v1"},
+        "9606",
+    )
+    assert historical["ec"] is None
+    assert validated["ec"] == expected
+    assert (
+        json.loads(validated["source_business_data"])["target_ec_reconciliation_v1"][
+            "status"
+        ]
+        == "unassigned"
+    )
+
+
+def test_opt_in_unavailable_marker_blocks_ranked_synonym():
+    snapshot = _text_snapshot((_target("1", synonyms=("her1",)),), complete=True)
+    provenance = RunProvenance(
+        snapshot.snapshot_id,
+        None,
+        None,
+        None,
+        "retrieved",
+        "started",
+        EXTENDED_POLICY_VERSION,
+    )
+    fields = project_target_fields(
+        {
+            "component_accessions": ["P00734"],
+            "target_protein_synonyms": "HER1",
+            "target_ec_numbers": "unavailable",
+            "target_ec_sources_v1": {"chembl": {"raw": "unavailable", "bound": False}},
+            "target_ec_policy": "validated_activity_v1",
+        },
+        "9606",
+    )
+    row = validate_input(RawTargetRow("row", fields, "protein"), provenance=provenance)
+    assert row.ec_input_state == "unavailable"
+    query = pipeline._match_query(row, snapshot)
+    assert query.ec_state == "unknown"
+    assert not query.use_synonyms
