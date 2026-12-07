@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "b18cb144a30b65dbf26fa4bafbd7932a1846c1ef",
+  "source_ref": "edc27ea46b1f19755e376ea52b23a80671f8df2f",
+  "source_reviews": {
+    "src/bioetl/application/core/batch_executor.py": "Add optional local terminal-exposure callback. Existing asyncio.to_thread debug export is unchanged; relocate its shifted source references.",
+    "src/bioetl/application/core/batch_metrics.py": "Collect and emit paired run-local error and Bronze exposure via existing MetricsPort; no new resource acquisition or transport.",
+    "src/bioetl/application/core/batch_processing_service.py": "Delegate terminal-exposure emission to the existing run-local batch recorder; no new acquisition.",
+    "src/bioetl/application/core/runner.py": "Emit in terminal cleanup using existing run-owned executor; no new acquisition or shutdown ownership.",
+    "src/bioetl/composition/factories/services/pipeline_batch_executor_builder.py": "Bind callback to the existing batch-processing service. Existing construction/resource passing is unchanged; relocate source bindings as needed.",
+    "src/bioetl/infrastructure/observability/_metrics_defs_core.py": "Declare bounded gauges (pipeline, run_type) in the existing Prometheus registry; no new external resource.",
+    "src/bioetl/infrastructure/observability/metrics_definitions.py": "Expose the three gauges through the existing module facade; imports only.",
+    "src/bioetl/infrastructure/observability/metrics_export_names.py": "Extend the canonical metric export name list; no executable acquisition.",
+    "src/bioetl/infrastructure/observability/prometheus_metric_registries.py": "Register the bounded gauges in the existing runtime metric family; no new transport/resource."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {}
+}

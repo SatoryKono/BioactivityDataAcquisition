@@ -130,6 +130,7 @@ metric_coverage_classes:
   bioetl_runtime_current_blocker_reason_scoped: required_current
   bioetl_runtime_current_status_trusted: required_current
   bioetl_runtime_error_rate_30m: event_optional
+  bioetl_runtime_terminal_run_error_rate: event_optional
   bioetl_runtime_expected_signal_stage: required_current
   bioetl_runtime_expected_stage_scope: required_current
   bioetl_runtime_missing_stage_signal: required_current
@@ -154,6 +155,9 @@ metric_coverage_classes:
   bioetl_stage_records_total: event_optional
   bioetl_trust_replay_blocker_events_total: event_optional
   bioetl_trust_replay_blocker_integrity: required_current
+  bioetl_terminal_run_bronze_records: event_optional
+  bioetl_terminal_run_error_events: event_optional
+  bioetl_terminal_run_exposure_timestamp_seconds: event_optional
   bioetl_workflow_publication_scope_status: required_current
   bioetl_workflow_scope_input_status: required_current
   bioetl_workflow_scope_priority_by_input: required_current

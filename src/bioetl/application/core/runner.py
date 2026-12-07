@@ -218,8 +218,7 @@ class PipelineRunner(PipelineRunnerSupportMixin):
         else:
             self._record_successful_completion()
         finally:
-            # Guard each finalizer independently so cleanup still runs when
-            # debug-export finalization fails (and vice versa).
+            self._finalize_terminal_exposure()
             try:
                 await self._finalize_debug_export(debug_export_status)
             except _RUN_FAILURE_EXCEPTIONS as error:

@@ -539,6 +539,16 @@ boundaries. Retain the existing technical-debt limits. Internal implementation
 modules belong to the existing MCP operational entrypoint and remain classified
 through the scripts lifecycle registry.
 
+## Portable Codex configuration check
+
+On Windows the static doctor reports an exact, registered, unstaged Deja
+overlay as `registered_local_mcp_overrides`. It checks the Git version of the
+portable project configuration and requires the index copy to match it. The
+local section must retain the authorized launcher and five read tools for
+the registered repository. Staged, committed or unrecognized paths remain
+subject to the strict portability check. Verify Deja availability through
+a separate ordinary session.
+
 ## Context7 provider failures
 
 Run the public pytest control in two new, ordinary Windows Codex sessions.

@@ -265,6 +265,12 @@ def build_composite_target_classification_stage(
         return None
     yaml_config.target_classification.to_domain().require_active()
     versions = select_target_classification_versions(yaml_config, None)
+    gold_contract_version = getattr(config, "gold_contract_version", None)
+    if gold_contract_version == "1.3.0" and versions.composite_physical not in {
+        "3.2.0",
+        "3.3.0",
+    }:
+        raise ValueError("Composite target Gold 1.3.0 requires a detail contract")
     session = build_target_classification_session(
         yaml_config, settings or get_settings()
     )
@@ -274,6 +280,9 @@ def build_composite_target_classification_stage(
         session,
         table_contract=versions.composite_physical,
         replay_capture=replay_capture,
+        gold_contract_version=gold_contract_version,
+        capture_ec_sources=getattr(config, "target_ec_policy", None)
+        == "validated_sources_v1",
     )
 
 

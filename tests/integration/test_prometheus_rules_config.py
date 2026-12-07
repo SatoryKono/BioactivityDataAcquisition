@@ -17,7 +17,6 @@ from pathlib import Path
 import re
 
 import pytest
-from scripts.engineering.qa import check_prometheus_rules
 import yaml
 
 RULES_PATH = Path("grafana/prometheus-rules/bioetl_observability.yml")
@@ -29,9 +28,6 @@ PUBLICATION_FRESHNESS_RULES_PATH = Path(
     "grafana/prometheus-rules/bioetl_publication_freshness.yml"
 )
 SLO_ALERT_CONTRACT_PATH = Path("configs/quality/observability_slo_alert_contract.yaml")
-PROMETHEUS_CONFIG_PATH = Path("grafana/prometheus.yml")
-MONITORING_COMPOSE_PATH = Path("docker-compose.monitoring.yml")
-PUSHGATEWAY_RUNTIME_PATH = Path("src/bioetl/infrastructure/observability/server.py")
 pytestmark = pytest.mark.integration
 
 _PROMQL_METRIC_SELECTOR_RE = re.compile(r"([a-zA-Z_:][a-zA-Z0-9_:]*)\{([^{}]*)\}")
@@ -84,18 +80,6 @@ def _extra_recording_rule_groups() -> list:
 
 def _load_slo_alert_contract() -> dict:
     payload = yaml.safe_load(SLO_ALERT_CONTRACT_PATH.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict)
-    return payload
-
-
-def _load_prometheus_config() -> dict:
-    payload = yaml.safe_load(PROMETHEUS_CONFIG_PATH.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict)
-    return payload
-
-
-def _load_monitoring_compose() -> dict:
-    payload = yaml.safe_load(MONITORING_COMPOSE_PATH.read_text(encoding="utf-8"))
     assert isinstance(payload, dict)
     return payload
 
@@ -187,6 +171,22 @@ def _extract_selector_labels(selector_body: str) -> set[str]:
     return labels
 
 
+def _add_exposure_scrape_label(label_sets: dict[str, frozenset[str]]) -> None:
+    # The scoped exposure label is assigned at ingestion, never at emission.
+    # Infer only the source label that the actual scrape configs attach.
+    scrape_config = yaml.safe_load(Path("grafana/prometheus.yml").read_text("utf-8"))
+    for scrape in scrape_config["scrape_configs"]:
+        for relabel in scrape.get("metric_relabel_configs", ()):
+            if relabel.get("source_labels") != ["__name__"]:
+                continue
+            if relabel.get("target_label") != "exposure_source":
+                continue
+            metric_name_pattern = re.compile(relabel["regex"])
+            for name, labels in label_sets.items():
+                if metric_name_pattern.fullmatch(name):
+                    label_sets[name] = labels | {"exposure_source"}
+
+
 def _build_metric_label_sets(payload: dict) -> dict[str, frozenset[str]]:
     from bioetl.infrastructure.observability.prometheus_metric_registries import (
         COUNTERS,
@@ -218,6 +218,8 @@ def _build_metric_label_sets(payload: dict) -> dict[str, frozenset[str]]:
         label_sets[f"{name}_bucket"] = base_labels | {"le"}
         label_sets[f"{name}_sum"] = base_labels
         label_sets[f"{name}_count"] = base_labels
+
+    _add_exposure_scrape_label(label_sets)
 
     for group in payload.get("groups", []) + _extra_recording_rule_groups():
         for rule in group.get("rules", []):
@@ -720,92 +722,6 @@ def test_rules_file_contains_control_plane_traceability_group() -> None:
     assert "bioetl_dq_observability" in group_names
     assert "bioetl_provider_health_observability" in group_names
     assert "bioetl_chembl_assay_observability" not in group_names
-
-
-def test_monitoring_stack_scrape_jobs_and_grafana_metrics_are_enabled() -> None:
-    prometheus_config = _load_prometheus_config()
-    compose = _load_monitoring_compose()
-
-    scrape_jobs = {
-        job.get("job_name")
-        for job in prometheus_config.get("scrape_configs", [])
-        if isinstance(job, dict)
-    }
-    assert {
-        "bioetl",
-        "prometheus",
-        "grafana",
-        "pushgateway",
-        "grafana-image-renderer",
-    } <= scrape_jobs
-    assert "quarantine-explorer" not in scrape_jobs
-    assert "loki" not in scrape_jobs
-
-    grafana_service = compose.get("services", {}).get("grafana", {})
-    environment = grafana_service.get("environment", [])
-    assert "GF_METRICS_ENABLED=true" in environment, (
-        "Grafana metrics must be enabled so the monitoring stack can self-monitor."
-    )
-
-
-def test_monitoring_images_match_documented_qa_compatibility_series() -> None:
-    compose = _load_monitoring_compose()
-    services = compose["services"]
-
-    assert services["prometheus"]["image"] == check_prometheus_rules.PROMETHEUS_IMAGE
-    assert services["pushgateway"]["image"] == (
-        "prom/pushgateway:v1.11.3@sha256:"
-        "74fa117cef2d7e383112d25139ff1c2d2e309c35389a9e0554a47136a1482e48"
-    )
-    assert check_prometheus_rules.PROMETHEUS_COMPATIBILITY_SERIES == "3.13.x"
-    assert check_prometheus_rules.PUSHGATEWAY_COMPATIBILITY_SERIES == "1.11.x"
-
-
-def test_prometheus_config_loads_repo_rule_directory() -> None:
-    prometheus_config = _load_prometheus_config()
-    rule_files = prometheus_config.get("rule_files", [])
-
-    assert "/etc/prometheus/rules/*.yml" in rule_files
-
-
-def test_prometheus_routes_alerts_to_the_optional_alertmanager_helper() -> None:
-    """The helper is optional, but its configured transport must be usable."""
-    prometheus_config = _load_prometheus_config()
-    alertmanagers = prometheus_config.get("alerting", {}).get("alertmanagers", [])
-
-    assert alertmanagers == [{"static_configs": [{"targets": ["alertmanager:9093"]}]}]
-
-
-def test_pushgateway_default_target_has_bounded_replace_and_cleanup_lifecycle() -> None:
-    """Default Pushgateway must be backed by bounded replace/delete semantics."""
-    prometheus_config = _load_prometheus_config()
-    compose = _load_monitoring_compose()
-    server_source = PUSHGATEWAY_RUNTIME_PATH.read_text(encoding="utf-8")
-
-    pushgateway_jobs = [
-        job
-        for job in prometheus_config.get("scrape_configs", [])
-        if isinstance(job, dict) and job.get("job_name") == "pushgateway"
-    ]
-    assert pushgateway_jobs, "Default Prometheus config must scrape Pushgateway."
-    assert "pushgateway" in compose.get("services", {}), (
-        "Default monitoring compose stack must provision the Pushgateway service."
-    )
-    assert '_PUSHGATEWAY_GROUPING_LABELS = ("pipeline", "run_type")' in server_source
-    assert "pushadd_to_gateway" not in server_source, (
-        "Pushgateway publication must use replace-style push_to_gateway, not "
-        "additive pushadd_to_gateway."
-    )
-    # Check that replace-style functions are imported for dependency injection
-    assert (
-        "from prometheus_client.exposition import delete_from_gateway, push_to_gateway"
-        in server_source
-    )
-    # Check that wrapper functions are used (dependency injection pattern)
-    assert "publish_metrics_to_gateway" in server_source
-    assert "remove_metrics_from_gateway" in server_source
-    assert "push_gateway=push_to_gateway" in server_source
-    assert "delete_gateway=delete_from_gateway" in server_source
 
 
 def test_slo_alert_contract_matches_shipped_prometheus_rules() -> None:

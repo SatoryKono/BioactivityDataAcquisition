@@ -44,6 +44,8 @@ def composite_classification_fields_for_version(version: str) -> tuple[str, ...]
         return TARGET_CLASSIFICATION_FIELDS
     if version == "1.2.0":
         return COMPOSITE_CLASSIFICATION_V12_FIELDS
+    if version == "1.3.0":
+        return (*COMPOSITE_CLASSIFICATION_V12_FIELDS, "iuphar_family_paths")
     raise ValueError(f"unknown composite target contract: {version}")
 
 

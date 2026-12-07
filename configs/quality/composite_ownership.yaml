@@ -114,6 +114,7 @@ areas:
       - src/bioetl/application/composite/helpers/target_classification_replay.py
       - src/bioetl/application/composite/helpers/target_classification_stage.py
       - src/bioetl/application/composite/helpers/target_classification_values.py
+      - src/bioetl/application/composite/helpers/target_ec_sources.py
       - src/bioetl/application/composite/helpers/target_gene_origins.py
   - name: coordinator
     responsibility: "Enrichment coordination, planning, result handling."

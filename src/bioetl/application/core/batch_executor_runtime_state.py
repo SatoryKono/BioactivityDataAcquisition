@@ -9,7 +9,17 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from bioetl.domain.types import BronzeRecord, GoldRecord
 
-__all__ = ["BatchExecutorRuntimeState", "BatchExecutorRuntimeStateMixin"]
+__all__ = ["BatchExecutorRuntimeState", "BatchExecutorRuntimeStateMixin", "BatchResult"]
+
+
+@dataclass(frozen=True, slots=True)
+class BatchResult:
+    """Result of processing a batch of records."""
+
+    bronze_count: int
+    silver_count: int
+    gold_count: int
+    quarantined_count: int
 
 
 @dataclass(slots=True)

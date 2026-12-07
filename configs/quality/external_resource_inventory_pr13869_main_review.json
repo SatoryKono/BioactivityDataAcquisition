@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "f03d3f682d586c676efd275363bfe10f3d6480c3",
+  "source_ref": "bead32df54c4b0d1671a934cd6b68bb687159eb6",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Extends the tuple of classification fields sealed in memory for the 1.3.0 projection.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Checks the chosen physical contract and passes the Gold version to the existing stage.",
+    "src/bioetl/domain/composite/enriched_target_features.py": "Adds a family-path field to the versioned tuple of business fields.",
+    "src/bioetl/domain/contracts/gold/composite_target_v130.py": "Declares the nullable Pandera column and reuses the registered canonical detail validator.",
+    "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py": "Resolves the existing Series annotation from the already imported Pandera module.",
+    "src/bioetl/infrastructure/config/_composite_gold_schema_registry.py": "Selects the new in-memory schema class by explicit version."
+  }
+}

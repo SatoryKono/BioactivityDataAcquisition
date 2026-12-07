@@ -14,6 +14,7 @@ from bioetl.application.core.batch_metrics_accounting import (
     _record_filtered_out_stage_metrics,
     _record_processed_stage_accounting,
     _record_stage_outcome_accounting,
+    BatchTerminalExposureMixin,
 )
 from bioetl.application.observability.pipeline_metrics import PipelineMetricsRecorder
 from bioetl.domain.run_reports.context import get_stage_accounting
@@ -25,7 +26,7 @@ if TYPE_CHECKING:
     from bioetl.domain.types import JsonDict
 
 
-class BatchMetricsRecorderService:
+class BatchMetricsRecorderService(BatchTerminalExposureMixin):
     """Record bounded batch-processing metrics; methods are metrics-safe no-ops."""
 
     def __init__(
@@ -44,6 +45,8 @@ class BatchMetricsRecorderService:
         self._pipeline_metrics = pipeline_metrics
         self._error_count = 0
         self._batch_error_count = 0
+        self._bronze_records_observed = 0
+        self._extraction_failed = False
 
     @property
     def error_count(self) -> int:
@@ -122,6 +125,8 @@ class BatchMetricsRecorderService:
 
     def track_processed_records(self, stage: str, count: int) -> None:
         """Record processed-record counters and canonical flow projections."""
+        if stage == "bronze":
+            self._bronze_records_observed += count
         if self._metrics:
             self._metrics.increment_counter(
                 "bioetl_records_processed_total",

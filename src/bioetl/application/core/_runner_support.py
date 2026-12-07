@@ -93,6 +93,11 @@ class PipelineRunnerSupportMixin:
 
         await finalize_debug_export(self, status)
 
+    def _finalize_terminal_exposure(self: _RunnerFinalizeHost) -> None:
+        from bioetl.application.core._runner_finalize import finalize_terminal_exposure
+
+        finalize_terminal_exposure(self)
+
     def _update_manifest_context(
         self: _RunnerManifestContextHost,
         manifest: RunManifest,

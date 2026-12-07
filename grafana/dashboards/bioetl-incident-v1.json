@@ -5708,7 +5708,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Pipeline and Run Type, not a single Run ID. Shows no-records runs from the last 30 minutes for Pipeline and Run Type. Zero is valid only when runs and telemetry exist; UNKNOWN, no matching scope, or a run not started is inconclusive. Inspect checkpoint/resume and stage expectedness next",
+          "description": "TIME RANGE · Pipeline and Run Type, not a single Run ID. Group-level signal over the last 30 minutes: counts (pipeline, run_type) groups with runs but no records increase. A mixed group (some runs with records, some without) reads as healthy; exact per-run totals come only from RunLedger because run_id is not a Prometheus label. Zero is valid only when runs and records telemetry exist for the scope. UNKNOWN when no scope matches or any selected expected group lacks a computable runs or records increase, including idle groups; partial or delayed telemetry is inconclusive. Inspect checkpoint/resume and stage expectedness next",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5788,8 +5788,10 @@
           },
           "targets": [
             {
-              "expr": "sum(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0))) or ((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) * 0)",
+              "expr": "(((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) and (count((increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))) > bool 0)) * 0) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))) and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))))) > 0)) unless (count(count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) < 2) or count(count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) < 2))",
               "refId": "A",
+              "instant": true,
+              "range": false,
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
@@ -11367,7 +11369,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Pipeline only, not a single Run ID. Shows the current 30-minute Runtime Error Rate for Pipeline; Run Type does not affect this panel. Below 5%=OK, >=5%=WARN, >=20%=CRIT when the Bronze denominator is at least 20; insufficient or missing input is UNKNOWN. Review errors by Stage and code next",
+          "description": "TIME RANGE · Two separate measurements: 30-minute live cumulative rate by Pipeline, and latest terminal run ratio by Pipeline and Run Type. Both require at least 20 Bronze records. Terminal samples expire 30 minutes after completion; they are never summed or differenced. Missing or insufficient exposure is UNKNOWN. Review errors by Stage and code next",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11378,6 +11380,16 @@
                   "type": "special",
                   "options": {
                     "match": "null",
+                    "result": {
+                      "text": "UNKNOWN",
+                      "color": "text"
+                    }
+                  }
+                },
+                {
+                  "type": "special",
+                  "options": {
+                    "match": "nan",
                     "result": {
                       "text": "UNKNOWN",
                       "color": "text"
@@ -11406,7 +11418,7 @@
                 ]
               },
               "unit": "percentunit",
-              "displayName": "Monitor Runtime Error Rate"
+              "displayName": "${__field.labels.basis}"
             },
             "overrides": []
           },
@@ -11424,12 +11436,12 @@
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
-                "lastNotNull"
+                "last"
               ],
               "fields": "",
               "values": false
             },
-            "textMode": "value",
+            "textMode": "value_and_name",
             "text": {
               "valueSize": 20,
               "titleSize": 14
@@ -11437,8 +11449,10 @@
           },
           "targets": [
             {
-              "expr": "max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"})",
+              "expr": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_replace(max(bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\")",
               "refId": "A",
+              "instant": true,
+              "range": false,
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"

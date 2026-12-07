@@ -90,9 +90,12 @@ def project_row(
     started_at: str,
     seen: set[str],
     capture_input: Callable[[str, JsonDict], None] | None = None,
+    capture_ec_sources: bool = False,
 ) -> dict[str, str | None]:
     """Project one joined row and classify it when a target id is present."""
-    features = feature_bundle(row, source_hashes_index)
+    features = feature_bundle(
+        row, source_hashes_index, capture_ec_sources=capture_ec_sources
+    )
     business = cast(JsonDict, features["business"])
     if session.classification_schema_version != "3.3.0":
         # Historical inputs and evidence bytes must not acquire V33 features.

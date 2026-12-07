@@ -101,9 +101,14 @@ family/type pair and status checks exist, and the contract registry and DQ
 configuration identify it as an inactive prepared version. The active version
 remains `1.1.0`; historical reads and replay must keep that version available.
 These prepared artifacts do not establish a migrated or activated release.
-The 11 standalone `3.2.0` detail fields are not implicitly added to
-Composite13; a separate detail companion is the planned surface for detail,
-not a claim that one is already published or activated.
+Gold `1.3.0` adds `iuphar_family_paths` to the `1.2.0` projection as an
+inactive prepared contract. A run must pin standalone detail contract
+`3.2.0` or `3.3.0`. The field stores canonical JSON objects with `family_id`
+and `root_to_leaf` string identifiers, ordered by family and then path. Null
+denotes uncomputed detail and `[]` denotes computed detail without a path.
+The snapshot normalizes SLC9 `0181` to graph identifier `181`. The path
+retains provider provenance. The scalar family identifier retains its own
+scope. The `1.1.0` and `1.2.0` write and replay projections remain available.
 
 The extended gene-name input preserves distinct UniProt protein and idmapping
 origins instead of silently coalescing differing values. Its actual coverage
@@ -118,6 +123,17 @@ refreshes the hash at the existing final point. Activation is a separate gated
 release after acceptance, migration and rollback rehearsal; issue publication,
 a standalone `3.3.0` selector, or config changes alone do not establish a
 completed release.
+
+## Candidate EC inputs
+
+For an isolated EC candidate run, set the optional
+composite configuration field `target_ec_policy` to `validated_sources_v1`.
+It independently parses ChEMBL and UniProt Enzyme Commission codes and records
+raw values, source columns, component scope and parsed depth. The classifier
+consumes reconciled codes when they establish one group. Conflicting sources
+and multiple reported groups enter the evidence without selecting a group
+for effective classification. An omitted selector uses the historical policy
+and is omitted from the serialized replay configuration.
 
 ## Contract References
 

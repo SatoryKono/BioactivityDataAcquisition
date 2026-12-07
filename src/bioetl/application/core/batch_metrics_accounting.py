@@ -9,6 +9,7 @@ from bioetl.domain.run_reports.context import get_stage_accounting
 from bioetl.domain.run_reports.models import StageId
 
 if TYPE_CHECKING:
+    from bioetl.domain.ports import MetricsPort
     from bioetl.domain.types import JsonDict
 
 _FLOW_ACCOUNTING_STAGES = frozenset({"bronze", "silver", "gold", "filtered_out"})
@@ -24,6 +25,63 @@ _GOLD_REMOVAL_REASONS = {
     "skipped": "OPERATOR_SKIPPED",
     "deduplicated": "DEDUP_KEY_COLLISION",
 }
+
+
+def record_terminal_exposure(
+    metrics: MetricsPort | None,
+    pipeline: str,
+    run_type: str,
+    exposure: tuple[int, int],
+    completed_timestamp: float,
+) -> None:
+    """Publish one coherent terminal snapshot with bounded labels."""
+    if metrics is None:
+        return
+    errors, bronze = exposure
+    metrics.set_gauge(
+        "bioetl_terminal_run_error_events",
+        errors,
+        {"pipeline": pipeline, "run_type": run_type},
+    )
+    metrics.set_gauge(
+        "bioetl_terminal_run_bronze_records",
+        bronze,
+        {"pipeline": pipeline, "run_type": run_type},
+    )
+    metrics.set_gauge(
+        "bioetl_terminal_run_exposure_timestamp_seconds",
+        completed_timestamp,
+        {"pipeline": pipeline, "run_type": run_type},
+    )
+
+
+class BatchTerminalExposureMixin:
+    """Account for terminal exposure independently of the live counters."""
+
+    _metrics: MetricsPort | None
+    _pipeline_label: str
+    _run_type_label: str
+    _error_count: int
+    _bronze_records_observed: int
+    _extraction_failed: bool
+
+    def terminal_exposure(self) -> tuple[int, int]:
+        """Return error events and Bronze records from this run."""
+        return self._error_count + int(self._extraction_failed), self._bronze_records_observed
+
+    def track_terminal_extraction_failure(self) -> None:
+        """Count a terminal extraction failure once per run."""
+        self._extraction_failed = True
+
+    def record_terminal_exposure(self, completed_timestamp: float) -> None:
+        """Emit the final exposure for the completed run."""
+        record_terminal_exposure(
+            self._metrics,
+            self._pipeline_label,
+            self._run_type_label,
+            self.terminal_exposure(),
+            completed_timestamp,
+        )
 
 
 def _record_silver_removal_accounting(

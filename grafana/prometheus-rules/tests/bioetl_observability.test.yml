@@ -482,8 +482,76 @@ tests:
               run_type: incremental
             exp_annotations:
               summary: Pipeline runs completed without processing records
-              description: At least one pipeline run was observed for pipeline=chembl run_type=incremental over the last 30m, but bioetl_records_processed_total did not increase.
+              description: "At least one pipeline run was observed for pipeline=chembl run_type=incremental over the last 30m with records telemetry present, but bioetl_records_processed_total did not increase. Group-level signal: mixed groups read as healthy and empty-by-design runs are included; exact per-run totals come only from RunLedger."
               runbook: docs/05-operations/runbooks/pipeline-failure-critical.md
+
+  - name: pipeline-runs-without-processed-records-absent-series
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "0+1x50"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: BioETLNoRecordsProcessed
+        exp_alerts: []
+
+  - name: pipeline-runs-without-processed-records-multi-group
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "0+1x50"
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl",run_type="full",status="success"}'
+        values: "0+1x50"
+      - series: 'bioetl_records_processed_total{pipeline="chembl",run_type="incremental",stage="gold"}'
+        values: "0+5x50"
+      - series: 'bioetl_records_processed_total{pipeline="chembl",run_type="full",stage="gold"}'
+        values: "0x50"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: BioETLNoRecordsProcessed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              pipeline: chembl
+              run_type: full
+            exp_annotations:
+              summary: Pipeline runs completed without processing records
+              description: "At least one pipeline run was observed for pipeline=chembl run_type=full over the last 30m with records telemetry present, but bioetl_records_processed_total did not increase. Group-level signal: mixed groups read as healthy and empty-by-design runs are included; exact per-run totals come only from RunLedger."
+              runbook: docs/05-operations/runbooks/pipeline-failure-critical.md
+
+  - name: pipeline-runs-without-processed-records-counter-reset
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "0+1x20 5+1x30"
+      - series: 'bioetl_records_processed_total{pipeline="chembl",run_type="incremental",stage="gold"}'
+        values: "0x50"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: BioETLNoRecordsProcessed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              pipeline: chembl
+              run_type: incremental
+            exp_annotations:
+              summary: Pipeline runs completed without processing records
+              description: "At least one pipeline run was observed for pipeline=chembl run_type=incremental over the last 30m with records telemetry present, but bioetl_records_processed_total did not increase. Group-level signal: mixed groups read as healthy and empty-by-design runs are included; exact per-run totals come only from RunLedger."
+              runbook: docs/05-operations/runbooks/pipeline-failure-critical.md
+
+  - name: pipeline-runs-incomplete-record-series-with-observed-zero
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="chembl",run_type="incremental",status="success"}'
+        values: "0+1x50"
+      - series: 'bioetl_records_processed_total{pipeline="chembl",run_type="incremental",stage="gold",instance="healthy"}'
+        values: "0x50"
+      - series: 'bioetl_records_processed_total{pipeline="chembl",run_type="incremental",stage="bronze",instance="partial"}'
+        values: "_x9 100 _x40"
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: BioETLNoRecordsProcessed
+        exp_alerts: []
 
   - name: dq-quarantine-rate-warning
     interval: 1m
@@ -584,9 +652,9 @@ tests:
   - name: runtime-error-rate-high
     interval: 1m
     input_series:
-      - series: 'bioetl_errors_total{pipeline="chembl",stage="processing",error_code="timeout"}'
+      - series: 'bioetl_errors_total{exposure_source="live",pipeline="chembl",stage="processing",error_code="timeout"}'
         values: "0+1x50"
-      - series: 'bioetl_records_processed_total{pipeline="chembl",stage="bronze",run_type="incremental"}'
+      - series: 'bioetl_records_processed_total{exposure_source="live",pipeline="chembl",stage="bronze",run_type="incremental"}'
         values: "0+10x50"
     alert_rule_test:
       - eval_time: 40m
@@ -599,6 +667,175 @@ tests:
               summary: Pipeline runtime error ratio is elevated
               description: Pipeline runtime error ratio exceeded 5% for pipeline=chembl over the last 30m, with at least 20 bronze records observed.
               runbook: docs/05-operations/runbooks/observability-checklist.md
+
+  - name: runtime-error-rate-large-base-denominator
+    interval: 1m
+    input_series:
+      - series: 'bioetl_errors_total{exposure_source="live",pipeline="chembl",stage="processing",error_code="timeout"}'
+        values: "0+1x50"
+      - series: 'bioetl_records_processed_total{exposure_source="live",pipeline="chembl",stage="bronze",run_type="incremental"}'
+        values: "10000+1x50"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: BioETLRuntimeErrorRateHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              pipeline: chembl
+            exp_annotations:
+              summary: Pipeline runtime error ratio is elevated
+              description: Pipeline runtime error ratio exceeded 5% for pipeline=chembl over the last 30m, with at least 20 bronze records observed.
+              runbook: docs/05-operations/runbooks/observability-checklist.md
+    promql_expr_test:
+      - expr: bioetl_runtime_error_rate_30m{pipeline="chembl"}
+        eval_time: 40m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_error_rate_30m",pipeline="chembl"}'
+            value: 1
+
+  - name: runtime-error-rate-low-window-volume
+    interval: 1m
+    input_series:
+      - series: 'bioetl_errors_total{exposure_source="live",pipeline="chembl",stage="processing",error_code="timeout"}'
+        values: "0+1x50"
+      - series: 'bioetl_records_processed_total{exposure_source="live",pipeline="chembl",stage="bronze",run_type="incremental"}'
+        values: "10000+0x50"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: BioETLRuntimeErrorRateHigh
+        exp_alerts: []
+
+  - name: runtime-error-rate-boundary-exact-five-percent
+    interval: 1m
+    input_series:
+      - series: 'bioetl_errors_total{exposure_source="live",pipeline="chembl",stage="processing",error_code="timeout"}'
+        values: "0+0x39 1+0x11"
+      - series: 'bioetl_records_processed_total{exposure_source="live",pipeline="chembl",stage="bronze",run_type="incremental"}'
+        values: "0+0x39 20+0x11"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: BioETLRuntimeErrorRateHigh
+        exp_alerts: []
+      - eval_time: 50m
+        alertname: BioETLRuntimeErrorRateHigh
+        exp_alerts: []
+
+  - name: runtime-error-rate-boundary-above-five-percent
+    interval: 1m
+    input_series:
+      - series: 'bioetl_errors_total{exposure_source="live",pipeline="chembl",stage="processing",error_code="timeout"}'
+        values: "0+0x39 2+0x11"
+      - series: 'bioetl_records_processed_total{exposure_source="live",pipeline="chembl",stage="bronze",run_type="incremental"}'
+        values: "0+0x39 20+0x11"
+    alert_rule_test:
+      - eval_time: 50m
+        alertname: BioETLRuntimeErrorRateHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              pipeline: chembl
+            exp_annotations:
+              summary: Pipeline runtime error ratio is elevated
+              description: Pipeline runtime error ratio exceeded 5% for pipeline=chembl over the last 30m, with at least 20 bronze records observed.
+              runbook: docs/05-operations/runbooks/observability-checklist.md
+
+  - name: runtime-error-rate-multi-pipeline
+    interval: 1m
+    input_series:
+      - series: 'bioetl_errors_total{exposure_source="live",pipeline="chembl",stage="processing",error_code="timeout"}'
+        values: "0+1x50"
+      - series: 'bioetl_records_processed_total{exposure_source="live",pipeline="chembl",stage="bronze",run_type="incremental"}'
+        values: "10000+10x50"
+      - series: 'bioetl_errors_total{exposure_source="live",pipeline="pubmed",stage="processing",error_code="timeout"}'
+        values: "0x50"
+      - series: 'bioetl_records_processed_total{exposure_source="live",pipeline="pubmed",stage="bronze",run_type="incremental"}'
+        values: "0+10x50"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: BioETLRuntimeErrorRateHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              pipeline: chembl
+            exp_annotations:
+              summary: Pipeline runtime error ratio is elevated
+              description: Pipeline runtime error ratio exceeded 5% for pipeline=chembl over the last 30m, with at least 20 bronze records observed.
+              runbook: docs/05-operations/runbooks/observability-checklist.md
+
+  - name: runtime-error-rate-bronze-reset
+    interval: 1m
+    input_series:
+      - series: 'bioetl_errors_total{exposure_source="live",pipeline="chembl",stage="processing",error_code="timeout"}'
+        values: "0+1x50"
+      - series: 'bioetl_records_processed_total{exposure_source="live",pipeline="chembl",stage="bronze",run_type="incremental"}'
+        values: "100+10x20 5+10x29"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: BioETLRuntimeErrorRateHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              pipeline: chembl
+            exp_annotations:
+              summary: Pipeline runtime error ratio is elevated
+              description: Pipeline runtime error ratio exceeded 5% for pipeline=chembl over the last 30m, with at least 20 bronze records observed.
+              runbook: docs/05-operations/runbooks/observability-checklist.md
+
+  - name: runtime-error-rate-missing-bronze-series
+    interval: 1m
+    input_series:
+      - series: 'bioetl_errors_total{exposure_source="live",pipeline="chembl",stage="processing",error_code="timeout"}'
+        values: "0+1x50"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: BioETLRuntimeErrorRateHigh
+        exp_alerts: []
+
+  - name: terminal-error-ratio-replaced-equal-bronze-and-expires
+    interval: 1m
+    input_series:
+      - series: 'bioetl_terminal_run_bronze_records{exposure_source="terminal",pipeline="chembl",run_type="incremental"}'
+        values: "50+0x60"
+      - series: 'bioetl_terminal_run_error_events{exposure_source="terminal",pipeline="chembl",run_type="incremental"}'
+        values: "5+0x24 15+0x35"
+      - series: 'bioetl_terminal_run_exposure_timestamp_seconds{exposure_source="terminal",pipeline="chembl",run_type="incremental"}'
+        values: "60+0x24 1500+0x35"
+      - series: 'bioetl_errors_total{pipeline="chembl",stage="processing",error_code="timeout",job="bioetl"}'
+        values: "5+0x24 15+0x35"
+      - series: 'bioetl_records_processed_total{pipeline="chembl",stage="bronze",run_type="incremental",job="bioetl"}'
+        values: "50+0x60"
+    promql_expr_test:
+      - expr: bioetl_runtime_terminal_run_error_rate{pipeline="chembl",run_type="incremental"}
+        eval_time: 5m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_terminal_run_error_rate",pipeline="chembl",run_type="incremental"}'
+            value: 0.1
+      - expr: bioetl_runtime_terminal_run_error_rate{pipeline="chembl",run_type="incremental"}
+        eval_time: 35m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_terminal_run_error_rate",pipeline="chembl",run_type="incremental"}'
+            value: 0.3
+      - expr: bioetl_runtime_terminal_run_error_rate{pipeline="chembl",run_type="incremental"}
+        eval_time: 56m
+        exp_samples: []
+      - expr: bioetl_runtime_error_rate_30m{pipeline="chembl"}
+        eval_time: 35m
+        exp_samples: []
+    alert_rule_test:
+      - eval_time: 35m
+        alertname: BioETLTerminalRunErrorRateHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              pipeline: chembl
+              run_type: incremental
+            exp_annotations:
+              summary: Latest terminal run error ratio is elevated
+              description: "The latest fresh terminal run for pipeline=chembl run_type=incremental exceeded a 5% error ratio with at least 20 bronze records; this is not a 30m cumulative rate."
+              runbook: docs/05-operations/runbooks/observability-checklist.md
+      - eval_time: 56m
+        alertname: BioETLTerminalRunErrorRateHigh
+        exp_alerts: []
 
   - name: provider-failure-rate-high
     interval: 1m

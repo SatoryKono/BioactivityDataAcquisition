@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -167,6 +169,7 @@ def _stage(
     *,
     table_contract: str = "3.1.0",
     replay_capture: CompositeTargetReplayRecorder | None = None,
+    capture_ec_sources: bool = False,
 ) -> tuple[CompositeTargetClassification, _Classifier, _Evidence]:
     classifier = _Classifier()
     evidence = _Evidence()
@@ -182,7 +185,10 @@ def _stage(
     )
     return (
         CompositeTargetClassification(
-            session, table_contract=table_contract, replay_capture=replay_capture
+            session,
+            table_contract=table_contract,
+            replay_capture=replay_capture,
+            capture_ec_sources=capture_ec_sources,
         ),
         classifier,
         evidence,
@@ -684,6 +690,134 @@ async def test_v120_gold_projection_and_delta_write(tmp_path: Path) -> None:
     assert not set(TARGET_CLASSIFICATION_DETAIL_FIELDS) & persisted[0].keys()
 
 
+@pytest.mark.asyncio
+async def test_v130_official_family_paths_survive_gold_export(tmp_path: Path) -> None:
+    from bioetl.domain.normalization.target_classification_values import (
+        canonical_family_paths,
+    )
+    from bioetl.infrastructure.adapters.iuphar import (
+        IupharTargetClassificationAdapter,
+        load_profile,
+    )
+    from bioetl.infrastructure.config._composite_gold_schema_registry import (
+        resolve_composite_target_gold_schema,
+    )
+    from bioetl.infrastructure.export.export_writer_adapter import (
+        ExportWriterAdapter,
+        restore_xlsx_table,
+    )
+
+    profile = load_profile(
+        Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+        require_acceptance=True,
+    )
+    contract = "3.2.0"
+    session = TargetClassificationRunState(
+        classifier=IupharTargetClassificationAdapter(profile, table_contract=contract),
+        evidence=_Evidence(),
+        mode="enrich",
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+        occurrence_id_factory=lambda: "family-path-test",
+    )
+    rows = pl.DataFrame(
+        {
+            "entity_id": ["chembl:CHEMBL1", "chembl:CHEMBL2", "chembl:CHEMBL3"],
+            "chembl.target.target_id": ["CHEMBL1", "CHEMBL2", "CHEMBL3"],
+            "chembl.target.target_type": ["SINGLE PROTEIN"] * 3,
+            "chembl.target.pref_name": ["SLC9A1", "SLC9A2", "Exchanger"],
+            "chembl.target.taxonomy_id": ["9606"] * 3,
+            "uniprot.idmapping.uniprot_accession": ["P19634", "Q9UBY0", None],
+            "_source_providers": ['["chembl"]'] * 3,
+            "_enrichment_status": ["complete"] * 3,
+            "content_hash": [_SOURCE_HASH] * 3,
+        }
+    )
+    stage = CompositeTargetClassification(
+        session, table_contract=contract, gold_contract_version="1.3.0"
+    )
+    classified = stage.apply(rows, run_id="family-paths", started_at=_STARTED)
+    sealed = stage.refresh_content_hash(stage.seal_decision(classified))
+    schema = resolve_composite_target_gold_schema("1.3.0").to_schema()
+    projected = project_gold_classification_frame(sealed, schema)
+    expected = [{"family_id": "181", "root_to_leaf": ["691", "863", "181"]}]
+    field = "iuphar_family_paths"
+
+    assert projected["iuphar_target_id"].to_list() == ["948", "949", None]
+    assert projected["iuphar_family_id"].null_count() == 3
+    assert all(
+        field
+        not in project_gold_classification_frame(
+            sealed, resolve_composite_target_gold_schema(version)
+        ).columns
+        for version in ("1.1.0", "1.2.0")
+    )
+    assert projected["content_hash"].to_list() == sealed["content_hash"].to_list()
+    assert json.loads(projected[field][0]) == expected
+    assert json.loads(projected[field][1]) == expected
+    assert projected[field][2] == "[]"
+
+    multiple = canonical_family_paths(
+        (("0181", ("9", "0181")), ("0181", ("02", "0181")), ("0181", ("9", "0181")))
+    )
+    assert json.loads(multiple) == [
+        {"family_id": "0181", "root_to_leaf": ["02", "0181"]},
+        {"family_id": "0181", "root_to_leaf": ["9", "0181"]},
+    ]
+    candidate = projected.to_dicts()
+    for target, value in (("CHEMBL4", None), ("CHEMBL5", multiple)):
+        candidate.append(
+            {
+                **candidate[2],
+                "target_id": target,
+                "entity_id": f"chembl:{target}",
+                field: value,
+            }
+        )
+    save = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
+    receipt = await save.write_gold_merged("composite/target", candidate, schema=schema)
+    assert receipt.category == GoldWriteCategory.COMPLETE
+    assert receipt.contract_version == "1.3.0"
+    table = DeltaTable(str(tmp_path / "composite/target")).to_pyarrow_table()
+    expected_rows = {
+        "CHEMBL1": expected,
+        "CHEMBL2": expected,
+        "CHEMBL3": [],
+        "CHEMBL4": None,
+        "CHEMBL5": json.loads(multiple),
+    }
+
+    def paths(records, *, null_encoding=None):
+        return {
+            row["target_id"]: None
+            if row[field] == null_encoding
+            else json.loads(row[field])
+            for row in records
+        }
+
+    assert paths(table.to_pylist()) == expected_rows
+    writer = ExportWriterAdapter()
+    for fmt, delimiter in (("xlsx", None), ("tsv", "\t"), ("csv", ",")):
+        export = writer.write_export(
+            table=table,
+            table_name="composite.target",
+            layer="gold",
+            fmt=fmt,
+            output_dir=str(tmp_path / "exports"),
+        )
+        if delimiter is None:
+            assert paths(restore_xlsx_table(export).to_pylist()) == expected_rows
+        else:
+            with Path(export).open(encoding="utf-8", newline="") as handle:
+                assert (
+                    paths(csv.DictReader(handle, delimiter=delimiter), null_encoding="")
+                    == expected_rows
+                )
+
+
 @pytest.mark.parametrize("empty_ec", [[], "[]", '["  ", "unknown"]'])
 def test_ec_fallback_uses_seed_provenance_and_keeps_synonyms(empty_ec: object) -> None:
     seed_hash, protein_hash = "a" * 64, "b" * 64
@@ -1151,3 +1285,81 @@ def test_pinned_replay_classification_uses_supplied_settings(
     finally:
         reset_target_classification_dependency(token)
     session.assert_called_once_with(yaml_config, settings)
+
+
+@pytest.mark.parametrize(
+    ("uniprot", "chembl", "protein", "expected_ec", "status", "groups"),
+    [
+        ("8.1.1.1", "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
+        ("invalid", "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
+        ("unknown", "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
+        (None, "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
+        ("[]", "unknown", "P00734", None, "unassigned", []),
+        ("3.-.-.-", "3.4.21.5", "P00734", "3.-.-.-|3.4.21.5", "single_group", [3]),
+        ("2.-.-.-", "3.4.21.5", "P00734", None, "conflicting_sources", [2, 3]),
+        ("2.-.-.-", "3.4.21.5", "P19634", "3.4.21.5", "single_group", [3]),
+        (
+            "3.4.21.5|invalid|3.-.-.-|3.-.-.-",
+            None,
+            "P00734",
+            "3.-.-.-|3.4.21.5",
+            "single_group",
+            [3],
+        ),
+        ("8.1.1.1", None, "P00734", None, "unassigned", []),
+        ("#unavailable", None, "P00734", "unavailable", "unassigned", []),
+        (None, "unavailable", "P00734", "unavailable", "unassigned", []),
+        ("unavailable", "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
+        ("#unavailable", None, "P19634", None, "unassigned", []),
+    ],
+)
+def test_candidate_ec_validates_each_joined_source(
+    uniprot: str | None,
+    chembl: str | None,
+    protein: str,
+    expected_ec: str | None,
+    status: str,
+    groups: list[int],
+) -> None:
+    import json
+
+    stage, classifier, _evidence = _stage(capture_ec_sources=True)
+    joined = _joined_frame().with_columns(
+        pl.lit(protein).alias("uniprot.protein.accession"),
+        pl.lit('["P00734"]').alias("chembl.target.component_accessions"),
+        pl.lit(uniprot, dtype=pl.String).alias("uniprot.protein.protein_ec_numbers"),
+        pl.lit(chembl, dtype=pl.String).alias("chembl.target.target_ec_numbers"),
+    )
+    stage.apply(joined, run_id="validated-ec", started_at=_STARTED)
+    projected = project_target_fields(classifier.seen[0], "9606")
+    assert projected["ec"] == expected_ec
+    data = json.loads(projected["source_business_data"])
+    reconciled = data["target_ec_reconciliation_v1"]
+    assert reconciled["status"] == status
+    assert reconciled["groups"] == groups
+    chembl_evidence, uniprot_evidence = reconciled["sources"]
+    assert chembl_evidence.get("raw") == chembl
+    assert uniprot_evidence.get("raw") == uniprot
+    assert uniprot_evidence["component_bound"] == (protein == "P00734")
+    assert chembl_evidence["target_id"] == "CHEMBL1"
+    assert chembl_evidence["accession"] == "P00734"
+    ec_origins = [
+        item for item in data["feature_origins"] if item["feature_id"] == "ec"
+    ]
+    assert [item["source_pipeline"] for item in ec_origins] == [
+        "chembl_target",
+        "uniprot_protein",
+    ]
+    assert [item["present"] for item in ec_origins] == [
+        chembl not in {None, "unknown", "[]"},
+        uniprot not in {None, "unknown", "[]"},
+    ]
+    assert "target_ec_numbers" not in classifier.seen[0]
+    if uniprot == "3.4.21.5|invalid|3.-.-.-|3.-.-.-":
+        assert {
+            item["depth"] for item in uniprot_evidence["parsed"] if item["valid"]
+        } == {1, 4}
+
+    legacy, original_classifier, _evidence = _stage()
+    legacy.apply(joined, run_id="legacy-ec", started_at=_STARTED)
+    assert "target_ec_sources_v1" not in original_classifier.seen[0]

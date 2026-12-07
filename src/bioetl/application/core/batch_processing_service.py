@@ -75,6 +75,10 @@ class BatchProcessingService:
         self._batch_id_factory = batch_id_factory
         self._support = support_service
 
+    def record_terminal_exposure(self, completed_timestamp: float) -> None:
+        """Record this processing service's completed-run metrics."""
+        self._batch_metrics.record_terminal_exposure(completed_timestamp)
+
     async def extract_records(
         self,
         *,
@@ -88,13 +92,17 @@ class BatchProcessingService:
             query: Optional query string forwarded to the data source.
             offset: Optional pagination offset for resuming extraction.
         """
-        async for record in self._services.data_source.fetch(
-            entity_type=self._config.entity_type,
-            limit=limit,
-            query=query,
-            offset=offset,
-        ):
-            yield record
+        try:
+            async for record in self._services.data_source.fetch(
+                entity_type=self._config.entity_type,
+                limit=limit,
+                query=query,
+                offset=offset,
+            ):
+                yield record
+        except Exception:
+            self._batch_metrics.track_terminal_extraction_failure()
+            raise
 
     async def process_batch(
         self,

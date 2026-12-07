@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Protocol, cast
 
+from bioetl.application.runtime_clock import current_utc_time
 from bioetl.application.services.export_lineage.debug_export_service import (
     DebugExportResult,
 )
@@ -67,6 +68,16 @@ class _RunnerFinalizeHost(Protocol):
 
     @property
     def _config(self) -> PipelineConfig: ...
+
+
+def finalize_terminal_exposure(runner: _RunnerFinalizeHost) -> None:
+    """Isolate terminal metric publication from the other runner finalizers."""
+    try:
+        runner._executor.record_terminal_exposure(current_utc_time().timestamp())
+    except _RUN_FAILURE_EXCEPTIONS as error:
+        runner._logger.warning(
+            "terminal_exposure_unavailable", error_type=type(error).__name__
+        )
 
 
 def finalize_contract_evidence(runner: _RunnerFinalizeHost) -> None:

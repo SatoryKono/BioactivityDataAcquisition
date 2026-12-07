@@ -859,3 +859,27 @@ def test_batch_start_publishes_measured_quarantine_zero_without_reset(monkeypatc
         )
         == 3
     )
+
+
+def test_terminal_exposure_pairs_equal_bronze_from_separate_runs(mock_metrics) -> None:
+    """Terminal snapshots keep each run's real errors rather than a delta."""
+    first = BatchMetricsRecorderService(mock_metrics, "chembl_activity", "incremental")
+    second = BatchMetricsRecorderService(mock_metrics, "chembl_activity", "incremental")
+    for recorder, errors in ((first, 5), (second, 15)):
+        recorder.track_processed_records("bronze", 50)
+        recorder.track_processed_records("silver", 41)
+        for _ in range(errors):
+            recorder.track_error("extraction", next(iter(ErrorType)))
+    assert first.terminal_exposure() == (5, 50)
+    assert second.terminal_exposure() == (15, 50)
+    second.record_terminal_exposure(1500)
+    labels = {"pipeline": "chembl_activity", "run_type": "incremental"}
+    mock_metrics.set_gauge.assert_any_call(
+        "bioetl_terminal_run_error_events", 15, labels
+    )
+    mock_metrics.set_gauge.assert_any_call(
+        "bioetl_terminal_run_bronze_records", 50, labels
+    )
+    mock_metrics.set_gauge.assert_any_call(
+        "bioetl_terminal_run_exposure_timestamp_seconds", 1500, labels
+    )
