@@ -215,29 +215,34 @@ def _candidate_decision(
     }
 
 
+def resolve_candidate_family(
+    row: RowResult,
+    snapshot: IndexedSnapshot,
+    assertions: tuple[FamilyAssertion, ...] = (),
+) -> dict[str, object]:
+    """Evaluate one row against the same graph and release used for its match."""
+    if row.result.snapshot_id != snapshot.snapshot_id:
+        raise ValueError("result and family graph snapshot differ")
+    if row.result.input_validation_status != "invalid_input" and (
+        row.provider_release != snapshot.mapping_version
+        or row.result.iuphar_mapping_version not in {None, snapshot.mapping_version}
+    ):
+        raise ValueError("result and family graph release differ")
+    return _decision(row, snapshot, assertions)
+
+
 def render_family_candidate_companion(
     batch: BatchResult,
     snapshot: IndexedSnapshot,
     assertions: tuple[FamilyAssertion, ...],
 ) -> bytes:
     """Serialize the optional candidate result without mutating kernel outputs."""
-    if any(row.result.snapshot_id != snapshot.snapshot_id for row in batch.rows):
-        raise ValueError("result and family graph snapshot differ")
-    if any(
-        row.result.input_validation_status != "invalid_input"
-        and (
-            row.provider_release != snapshot.mapping_version
-            or row.result.iuphar_mapping_version not in {None, snapshot.mapping_version}
-        )
-        for row in batch.rows
-    ):
-        raise ValueError("result and family graph release differ")
     return canonical_json_bytes(
         {
             "version": "1.0.0",
             "snapshot_id": snapshot.snapshot_id,
             "rows": [
-                _decision(row, snapshot, assertions)
+                resolve_candidate_family(row, snapshot, assertions)
                 for row in sorted(
                     batch.rows, key=lambda item: item.validated.input_row_id
                 )
