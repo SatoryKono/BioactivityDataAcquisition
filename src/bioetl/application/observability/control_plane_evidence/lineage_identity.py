@@ -65,8 +65,8 @@ def _published_gold_nodes(
 ) -> frozenset[str]:
     """Only independent Gold writes attested by the selected run ledger may rebind."""
     if (
-        not manifest.predecessor_manifest_id
-        or not ledger
+        not ledger
+        or not manifest.predecessor_manifest_id
         or ledger[-1].manifest_id != manifest.manifest_id
         or any(entry.run_id != manifest.run_id for entry in ledger)
     ):
