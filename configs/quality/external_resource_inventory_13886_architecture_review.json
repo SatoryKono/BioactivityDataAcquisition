@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "8ac44d87fabc67947a2af8a09f72ad8e314fd4ed",
+  "source_ref": "17cfba507cbc9db51d251586c99e8cbd9e41bf4d",
+  "source_reviews": {
+    "src/bioetl/application/core/batch_executor_runtime_state.py": "Split the existing entity and terminal metric accessors away from mutable executor state; call sites, resource acquisition and cleanup are unchanged."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {}
+}

@@ -20,6 +20,8 @@ import pytest
 from scripts.engineering.qa import check_prometheus_rules
 import yaml
 
+from tests.integration._prometheus_exposure_labels import add_exposure_scrape_label
+
 RULES_PATH = Path("grafana/prometheus-rules/bioetl_observability.yml")
 DASHBOARDS_DIR = Path("grafana/dashboards")
 CONTROL_PLANE_CURRENT_STATUS_RULES_PATH = Path(
@@ -219,6 +221,8 @@ def _build_metric_label_sets(payload: dict) -> dict[str, frozenset[str]]:
         label_sets[f"{name}_sum"] = base_labels
         label_sets[f"{name}_count"] = base_labels
 
+    add_exposure_scrape_label(label_sets)
+
     for group in payload.get("groups", []) + _extra_recording_rule_groups():
         for rule in group.get("rules", []):
             record_name = rule.get("record")
@@ -407,15 +411,7 @@ _TUNED_ALERT_EXPECTATIONS: dict[str, dict[str, object]] = {
     "BioETLRuntimeErrorRateHigh": {
         "severity": "warning",
         "for": "10m",
-        "fragments": [
-            "bioetl_errors_total",
-            'stage="bronze"',
-            "bioetl_records_processed_total",
-            "clamp_min",
-            "> 0.05",
-            ">= 20",
-            "[30m]",
-        ],
+        "fragments": ["bioetl_runtime_error_rate_30m", "> 0.05"],
     },
     "BioETLRecordFlowInvariantViolated": {
         "severity": "critical",
@@ -1787,7 +1783,7 @@ def test_pipeline_runtime_alerts_reference_expected_metrics() -> None:
             "docs/05-operations/runbooks/pipeline-failure-critical.md",
         ),
         "BioETLRuntimeErrorRateHigh": (
-            "bioetl_errors_total",
+            "bioetl_runtime_error_rate_30m",
             "docs/05-operations/runbooks/observability-checklist.md",
         ),
         "BioETLRecordFlowInvariantViolated": (

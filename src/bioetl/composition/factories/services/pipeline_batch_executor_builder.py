@@ -236,6 +236,7 @@ def _build_batch_executor_dependencies(
             Any, execution_state_service
         ),  # Any: builder protocol compatibility
         processing_port=batch_processing_service,
+        terminal_exposure=batch_processing_service.record_terminal_exposure,
         fsm=BatchExecutionFSM(),
     )
 

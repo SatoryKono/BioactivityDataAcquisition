@@ -106,12 +106,25 @@ slo_contracts:
         for: 10m
         runbook: docs/05-operations/runbooks/pipeline-failure-critical.md
   runtime_error_ratio:
-    target: "<= 5% runtime processing errors per pipeline over 30m when bronze >= 20"
+    target: "<= 5% runtime processing errors per pipeline over 30m when Bronze >= 20 and the observed live exposure is complete"
     metrics:
+      - bioetl_runtime_error_rate_30m
       - bioetl_errors_total
       - bioetl_records_processed_total
     alerts:
       - name: BioETLRuntimeErrorRateHigh
+        severity: warning
+        for: 10m
+        runbook: docs/05-operations/runbooks/observability-checklist.md
+  terminal_run_error_ratio:
+    target: "latest successful terminal run ratio <= 5% with at least 20 Bronze records; failed or interrupted runs have unqualified exposure (timestamp 0), including extraction failures"
+    metrics:
+      - bioetl_runtime_terminal_run_error_rate
+      - bioetl_terminal_run_error_events
+      - bioetl_terminal_run_bronze_records
+      - bioetl_terminal_run_exposure_timestamp_seconds
+    alerts:
+      - name: BioETLTerminalRunErrorRateHigh
         severity: warning
         for: 10m
         runbook: docs/05-operations/runbooks/observability-checklist.md

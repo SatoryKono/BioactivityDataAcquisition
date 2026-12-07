@@ -25,6 +25,12 @@ scrape_configs:
     honor_labels: true
     static_configs:
       - targets: ["pushgateway:9091"]
+    metric_relabel_configs:
+      # Terminal exposure is only paired after the scoped Pushgateway PUT.
+      - source_labels: [__name__]
+        regex: 'bioetl_terminal_run_(error_events|bronze_records|exposure_timestamp_seconds)'
+        target_label: exposure_source
+        replacement: terminal
 
   # BioETL health-server scrape (process liveness + in-process registry).
   # Host-side override example (not default): host.docker.internal:8000
@@ -36,6 +42,12 @@ scrape_configs:
     scrape_interval: 30s
     static_configs:
       - targets: ["bioetl:8000"]
+    metric_relabel_configs:
+      # Only the direct process scrape is a cumulative source for this rate.
+      - source_labels: [__name__]
+        regex: 'bioetl_(errors|records_processed)_total'
+        target_label: exposure_source
+        replacement: live
 
   - job_name: "grafana"
     static_configs:

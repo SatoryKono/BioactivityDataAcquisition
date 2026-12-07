@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "4a1c310458e0dfeeaafd20538f402ab8fde35797",
+  "source_ref": "9ab27b7f18004e0fe04903219a5cdc891003d5c0",
+  "source_reviews": {
+    "src/bioetl/application/core/_runner_finalize.py": "Move guarded terminal metric and debug-export dispatch into existing finalizer helpers; the called resources and their cleanup are unchanged.",
+    "src/bioetl/application/core/batch_executor.py": "Move simple state accessors to their existing mixin; asyncio.to_thread still occurs at the original scoped debug-export operation.",
+    "src/bioetl/application/core/batch_executor_runtime_state.py": "Make terminal notification and associated executor context accessors owned by the existing state mixin; no new resource or transport.",
+    "src/bioetl/application/core/batch_metrics.py": "Delegate existing stage error counter and paired terminal snapshots to the accounting helper; no resource acquisition.",
+    "src/bioetl/application/core/batch_metrics_accounting.py": "Emit unchanged stage and terminal metrics through the existing injected MetricsPort; no new registry, transport, or resource.",
+    "src/bioetl/application/core/runner.py": "Delegate guarded callbacks into the existing finalizer module; lifecycle order and cleanup ownership are unchanged."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {}
+}

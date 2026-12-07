@@ -233,15 +233,11 @@ async def commit_joined_classification(
 
 
 def _has_targets(df: pl.DataFrame) -> bool:
-    if df.is_empty():
-        return False
-    return any(column in df.columns for column in TARGET_ID_COLUMNS)
+    return not df.is_empty() and any(name in df.columns for name in TARGET_ID_COLUMNS)
 
 
 def _started_at(value: datetime | None) -> str:
-    if value is None:
-        return HASH_ANCHOR
-    return value.isoformat()
+    return HASH_ANCHOR if value is None else value.isoformat()
 
 
 __all__ = [

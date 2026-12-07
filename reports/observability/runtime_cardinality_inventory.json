@@ -128,6 +128,7 @@
     "bioetl_runtime_stage_evidence_present_ratio",
     "bioetl_runtime_stage_evidence_status",
     "bioetl_runtime_stage_progress",
+    "bioetl_runtime_terminal_run_error_rate",
     "bioetl_runtime_trust_gap_status_10m",
     "bioetl_scope_publication_status",
     "bioetl_silver_filter_reject_total_mismatch_15m",
@@ -136,6 +137,9 @@
     "bioetl_stage_backlog_records",
     "bioetl_stage_lag_seconds",
     "bioetl_stage_records_total",
+    "bioetl_terminal_run_bronze_records",
+    "bioetl_terminal_run_error_events",
+    "bioetl_terminal_run_exposure_timestamp_seconds",
     "bioetl_workflow_current_status",
     "bioetl_workflow_expected",
     "bioetl_workflow_pipeline_expected",
@@ -384,6 +388,7 @@
     "bioetl_runtime_stage_evidence_detail",
     "bioetl_runtime_stage_progress_by_scope",
     "bioetl_runtime_status",
+    "bioetl_runtime_terminal_run_error_rate",
     "bioetl_runtime_trust_gap_active_10m",
     "bioetl_runtime_trust_gap_status_10m",
     "bioetl_shutdown_completed_total",
@@ -413,6 +418,9 @@
     "bioetl_storage_optimization_total",
     "bioetl_structural_policy_events_total",
     "bioetl_structural_policy_shadow_comparisons_total",
+    "bioetl_terminal_run_bronze_records",
+    "bioetl_terminal_run_error_events",
+    "bioetl_terminal_run_exposure_timestamp_seconds",
     "bioetl_traced_runs_total",
     "bioetl_transform_duration_seconds",
     "bioetl_transform_errors_total",
@@ -808,6 +816,7 @@
     "bioetl_runtime_stage_progress",
     "bioetl_runtime_stage_progress_by_scope",
     "bioetl_runtime_status",
+    "bioetl_runtime_terminal_run_error_rate",
     "bioetl_runtime_trust_gap_active_10m",
     "bioetl_runtime_trust_gap_status_10m",
     "bioetl_scope_publication_status",
@@ -839,6 +848,9 @@
     "bioetl_structural_policy_events_total",
     "bioetl_structural_policy_shadow_comparisons_total",
     "bioetl_terminal_events_15m",
+    "bioetl_terminal_run_bronze_records",
+    "bioetl_terminal_run_error_events",
+    "bioetl_terminal_run_exposure_timestamp_seconds",
     "bioetl_traced_runs_total",
     "bioetl_transform_duration_seconds",
     "bioetl_transform_errors_total",
@@ -1112,6 +1124,9 @@
     "bioetl_storage_optimization_total",
     "bioetl_structural_policy_events_total",
     "bioetl_structural_policy_shadow_comparisons_total",
+    "bioetl_terminal_run_bronze_records",
+    "bioetl_terminal_run_error_events",
+    "bioetl_terminal_run_exposure_timestamp_seconds",
     "bioetl_traced_runs_total",
     "bioetl_transform_duration_seconds",
     "bioetl_transform_errors_total",
@@ -2266,6 +2281,10 @@
     "bioetl_runtime_status": [
       "docs/04-reference/observability/metrics-catalog.md"
     ],
+    "bioetl_runtime_terminal_run_error_rate": [
+      "docs/03-guides/dashboards/panel-contract-inventory.json",
+      "grafana/dashboards/bioetl-incident-v1.json"
+    ],
     "bioetl_runtime_trust_gap_active_10m": [
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
@@ -2385,6 +2404,15 @@
       "docs/04-reference/observability/metrics-catalog.md"
     ],
     "bioetl_structural_policy_shadow_comparisons_total": [
+      "docs/04-reference/observability/metrics-catalog.md"
+    ],
+    "bioetl_terminal_run_bronze_records": [
+      "docs/04-reference/observability/metrics-catalog.md"
+    ],
+    "bioetl_terminal_run_error_events": [
+      "docs/04-reference/observability/metrics-catalog.md"
+    ],
+    "bioetl_terminal_run_exposure_timestamp_seconds": [
       "docs/04-reference/observability/metrics-catalog.md"
     ],
     "bioetl_traced_runs_total": [
@@ -2682,6 +2710,9 @@
     "bioetl_storage_optimization_total",
     "bioetl_structural_policy_events_total",
     "bioetl_structural_policy_shadow_comparisons_total",
+    "bioetl_terminal_run_bronze_records",
+    "bioetl_terminal_run_error_events",
+    "bioetl_terminal_run_exposure_timestamp_seconds",
     "bioetl_traced_runs_total",
     "bioetl_transform_duration_seconds",
     "bioetl_transform_errors_total",
@@ -2991,6 +3022,9 @@
     "bioetl_storage_optimization_total",
     "bioetl_structural_policy_events_total",
     "bioetl_structural_policy_shadow_comparisons_total",
+    "bioetl_terminal_run_bronze_records",
+    "bioetl_terminal_run_error_events",
+    "bioetl_terminal_run_exposure_timestamp_seconds",
     "bioetl_traced_runs_total",
     "bioetl_transform_duration_seconds",
     "bioetl_transform_errors_total",
@@ -3363,6 +3397,7 @@
     "bioetl_runtime_stage_progress",
     "bioetl_runtime_stage_progress_by_scope",
     "bioetl_runtime_status",
+    "bioetl_runtime_terminal_run_error_rate",
     "bioetl_runtime_trust_gap_active_10m",
     "bioetl_runtime_trust_gap_status_10m",
     "bioetl_scope_publication_status",
@@ -3394,6 +3429,9 @@
     "bioetl_structural_policy_events_total",
     "bioetl_structural_policy_shadow_comparisons_total",
     "bioetl_terminal_events_15m",
+    "bioetl_terminal_run_bronze_records",
+    "bioetl_terminal_run_error_events",
+    "bioetl_terminal_run_exposure_timestamp_seconds",
     "bioetl_traced_runs_total",
     "bioetl_transform_duration_seconds",
     "bioetl_transform_errors_total",
@@ -3834,6 +3872,9 @@
     "bioetl_runtime_stage_progress": [
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
+    "bioetl_runtime_terminal_run_error_rate": [
+      "grafana/prometheus-rules/bioetl_observability.yml"
+    ],
     "bioetl_runtime_trust_gap_status_10m": [
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
@@ -3857,6 +3898,15 @@
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
     "bioetl_stage_records_total": [
+      "grafana/prometheus-rules/bioetl_observability.yml"
+    ],
+    "bioetl_terminal_run_bronze_records": [
+      "grafana/prometheus-rules/bioetl_observability.yml"
+    ],
+    "bioetl_terminal_run_error_events": [
+      "grafana/prometheus-rules/bioetl_observability.yml"
+    ],
+    "bioetl_terminal_run_exposure_timestamp_seconds": [
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
     "bioetl_workflow_current_status": [
@@ -4406,6 +4456,15 @@
     "bioetl_structural_policy_shadow_comparisons_total": [
       "observed_series_count=0"
     ],
+    "bioetl_terminal_run_bronze_records": [
+      "observed_series_count=0"
+    ],
+    "bioetl_terminal_run_error_events": [
+      "observed_series_count=0"
+    ],
+    "bioetl_terminal_run_exposure_timestamp_seconds": [
+      "observed_series_count=0"
+    ],
     "bioetl_traced_runs_total": [
       "observed_series_count=0"
     ],
@@ -4714,7 +4773,7 @@
       "src/bioetl/application/services/quality/data_quality_anomalies.py"
     ],
     "bioetl_errors_total": [
-      "src/bioetl/application/core/batch_metrics.py"
+      "src/bioetl/application/core/batch_metrics_accounting.py"
     ],
     "bioetl_filter_combinations_loaded_total": [
       "src/bioetl/application/core/_filtered_data_source_support.py"
@@ -4965,6 +5024,15 @@
     ],
     "bioetl_structural_policy_shadow_comparisons_total": [
       "src/bioetl/application/core/_base_transformer_structural_support.py"
+    ],
+    "bioetl_terminal_run_bronze_records": [
+      "src/bioetl/application/core/batch_metrics_accounting.py"
+    ],
+    "bioetl_terminal_run_error_events": [
+      "src/bioetl/application/core/batch_metrics_accounting.py"
+    ],
+    "bioetl_terminal_run_exposure_timestamp_seconds": [
+      "src/bioetl/application/core/batch_metrics_accounting.py"
     ],
     "bioetl_traced_runs_total": [
       "src/bioetl/application/composite/_lifecycle_observer_span_management.py",

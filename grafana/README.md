@@ -1544,14 +1544,44 @@ the canonical current status recording rule. `Runtime Error Rate`,
 `Monitor Active Blocker Count`, `Worst Stage Lag`, and
 `Monitor Memory Pressure Active` preserve `UNKNOWN` when telemetry is absent
 instead of coercing missing metrics to `0`.
-`Monitor Failed Runs` and `Monitor No-Records Runs` show `0` only when
+`Monitor Failed Runs` shows `0` only when
 `bioetl_runtime_pipeline_run_type_universe` confirms the selected scope;
-missing selected scope remains `UNKNOWN`.
-Runtime error-rate thresholds follow the shipped alert policy (`WARN >=5%`,
-`CRIT >=20%` dashboard escalation) only when the 30m Bronze denominator is
-meaningful (`>=20`); below that gate the panel stays `UNKNOWN` instead of
-false OK/CRIT. Stage lag uses `WARN >=300s` and `CRIT >=900s` dashboard
-escalation.
+`Monitor No-Records Runs` additionally requires runs and records counter
+telemetry for every selected expected group, including idle groups. It
+shows `UNKNOWN` when the selected scope is missing or any expected group
+lacks a computable runs or records increase. If telemetry is complete, an
+idle scope displays `0`. This is a group-level signal. Exact per-run
+counts are available in RunLedger. The alert and panel reject any observed run or
+record counter with fewer than two samples or a now-stale series. The alert
+includes intentionally empty runs as documented; use RunLedger to
+distinguish them before escalation.
+
+The runtime error rate panel shows the live 30m ratio from directly scraped
+cumulative counters and the terminal ratio from paired counts in the
+last accepted Pushgateway publication per pipeline and run type. Pushgateway
+replaces snapshots in arrival order. Delayed publication can replace the
+result of a run that completed later. Both ratios need at least 20 Bronze
+records. The terminal value expires 30 minutes after run completion.
+The live rate discards a pipeline-wide result if any observed counter series
+has fewer than two samples or is no longer current, or if an observed scrape
+publisher lacks the paired error or Bronze stream. This cannot establish
+coverage of publishers with neither counter observed. Panel 230 evaluates
+only at the selected period end. It reports no total if any selected
+pipeline lacks a qualifying live ratio and does not reuse older samples; inspect the
+separate measurements and alerts instead of treating incomplete sums as zero.
+Panel 220 independently displays `UNKNOWN` for missing or insufficient evidence. An incomplete or failed run (including an extraction failure) retains its observed counts but replaces the prior snapshot within the same bounded Pushgateway grouping key with timestamp zero. That snapshot does not qualify for the terminal ratio. This does not establish completeness across separate publisher instances or grouping keys.
+
+Apply the scrape relabeling and the corresponding recording and alert rules
+together. Before relying on the live alert, verify that new counter samples
+have `exposure_source="live"`, that the Bronze increase reaches the exposure
+threshold, and that the recording rule emits a value for that pipeline.
+For terminal evidence, verify `exposure_source="terminal"` on the three
+paired gauges and check the recording rule after a completed run.
+Roll back the scrape configuration and rule files together. Historical
+samples are retained as collected.
+
+Both alerts use >5%. Dashboard escalation bands start at 5% and 20%.
+Stage lag uses `WARN >=300s` and `CRIT >=900s`.
 
 ### Localization Row
 

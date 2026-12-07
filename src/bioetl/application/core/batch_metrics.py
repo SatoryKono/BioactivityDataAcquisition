@@ -11,9 +11,11 @@ from bioetl.application.core._quarantine_metrics_support import (
 from bioetl.application.core.batch_metrics_accounting import (
     _FLOW_ACCOUNTING_STAGES,
     _record_batch_lifecycle_event,
+    _record_error_event_metric,
     _record_filtered_out_stage_metrics,
     _record_processed_stage_accounting,
     _record_stage_outcome_accounting,
+    _record_terminal_exposure_metrics,
 )
 from bioetl.application.observability.pipeline_metrics import PipelineMetricsRecorder
 from bioetl.domain.run_reports.context import get_stage_accounting
@@ -44,6 +46,7 @@ class BatchMetricsRecorderService:
         self._pipeline_metrics = pipeline_metrics
         self._error_count = 0
         self._batch_error_count = 0
+        self._bronze_records_observed = 0
 
     @property
     def error_count(self) -> int:
@@ -51,6 +54,7 @@ class BatchMetricsRecorderService:
 
     @property
     def batch_error_count(self) -> int:
+        """Return errors recorded for the current batch."""
         return self._batch_error_count
 
     def begin_batch(self) -> None:
@@ -122,6 +126,8 @@ class BatchMetricsRecorderService:
 
     def track_processed_records(self, stage: str, count: int) -> None:
         """Record processed-record counters and canonical flow projections."""
+        if stage == "bronze":
+            self._bronze_records_observed += count
         if self._metrics:
             self._metrics.increment_counter(
                 "bioetl_records_processed_total",
@@ -151,16 +157,23 @@ class BatchMetricsRecorderService:
         """Record one stage-scoped error occurrence."""
         self._error_count += 1
         self._batch_error_count += 1
-        if self._metrics:
-            self._metrics.increment_counter(
-                "bioetl_errors_total",
-                1,
-                {
-                    "pipeline": self._pipeline_label,
-                    "stage": stage,
-                    "error_code": error_type.value,
-                },
-            )
+        _record_error_event_metric(
+            self._metrics, self._pipeline_label, stage, error_type.value
+        )
+
+    def terminal_exposure(self) -> tuple[int, int]:
+        """Return paired error events and Bronze records from this run only."""
+        return self._error_count, self._bronze_records_observed
+
+    def record_terminal_exposure(self, completed_timestamp: float) -> None:
+        """Emit the last run's paired exposure without interpreting it as a counter."""
+        _record_terminal_exposure_metrics(
+            self._metrics,
+            self._pipeline_label,
+            self._run_type_label,
+            self.terminal_exposure(),
+            completed_timestamp,
+        )
 
     def track_dq_validation_failure(
         self, stage: str, severity: str, count: int = 1

@@ -577,6 +577,12 @@ jobs:
 
       - name: Prometheus rules syntax + promtool test vectors
         run: uv run --frozen --no-build python -m scripts.engineering.qa check-prometheus-rules --runner docker
+      - name: Runtime Grafana exposure acceptance vectors
+        run: >-
+          uv run --frozen --no-build python -m scripts.engineering.qa
+          check-prometheus-rules --runner docker
+          --rules-file grafana/prometheus-rules/bioetl_observability.yml
+          --test-file grafana/prometheus-rules/tests/grafana_runtime_acceptance.test.yml
 
       - name: "Quality ratchet (fail-fast: domain)"
         run: |
