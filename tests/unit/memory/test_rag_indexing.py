@@ -778,6 +778,20 @@ def test_workflow_scope_git_search_includes_untracked_beside_tracked(
     assert selected == [Path("docs/00-project/doc-009.md")]
 
 
+@pytest.mark.parametrize("limit", [-1, 0, 1, 2, 3, 8])
+def test_limited_rag_ranking_matches_stable_full_order(limit: int) -> None:
+    chunk = {"title": "Workflow", "source_path": "runner.py", "content": "build"}
+    chunks = [
+        {**chunk, "id": "first"},
+        {**chunk, "id": "second"},
+        {**chunk, "id": "higher", "title": "Build workflow"},
+        {**chunk, "id": "filtered", "content": "unrelated"},
+    ]
+    expected = rank_chunks(chunks, query="build")
+    assert [item["id"] for item in expected] == ["higher", "first", "second"]
+    assert rank_chunks(iter(chunks), query="build", limit=limit) == expected[:limit]
+
+
 def test_workflow_scope_ranks_all_query_terms_before_generic_matches(
     tmp_path: Path,
 ) -> None:
