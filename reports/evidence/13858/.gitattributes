@@ -1,0 +1,2 @@
+# Preserve the source record and recognize its original Windows line endings.
+adjudication.json -text whitespace=trailing-space,space-before-tab,cr-at-eol

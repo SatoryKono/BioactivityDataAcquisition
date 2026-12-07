@@ -1,0 +1,344 @@
+[
+  {
+    "case": "02557c9ba5203a8808",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "aldehyde dehydrogenase family",
+    "reason": "Swiss-Prot относит O93344 из таксона 9031 к семейству «aldehyde dehydrogenase family». Название компонента указывает на ретинальдегиддегидрогеназу 2. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL4295683 | taxon=9031 | component_id/accession=18104/O93344 | record_content_hash=a83a3b40d2231b0ad44078084ca138db94b305aad31cb95dba82a405e0b7e66d",
+      "UniProtKB/Swiss-Prot O93344 | taxon=9031 | entry_version=147 | record_sha256=70ed941219f04e72630b29b3b10389e340612822335e0ae27cf554ec3def0f15 | https://www.ebi.ac.uk/proteins/api/proteins/O93344"
+    ]
+  },
+  {
+    "case": "0574798937aaad99e5",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "arylamine N-acetyltransferase family",
+    "reason": "Swiss-Prot относит P11245 из таксона 9606 к семейству «arylamine N-acetyltransferase family». Мишень и её единственный компонент названы ариламин-N-ацетилтрансферазой 2. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL2194 | taxon=9606 | component_id/accession=535/P11245 | record_content_hash=282dc49640bad2866a79c8192197efa6ec20cb7dc4d6e847b764b4148a4823df",
+      "UniProtKB/Swiss-Prot P11245 | taxon=9606 | entry_version=211 | record_sha256=68b65fa84e99933d400d1baaab1d7d581ddeb1aeeb26c3c660f29ac307311ccb | https://www.ebi.ac.uk/proteins/api/proteins/P11245"
+    ]
+  },
+  {
+    "case": "188bbee4fcf17f2429",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "Kinesin family",
+    "reason": "Swiss-Prot относит Q6ZMV9 из таксона 9606 к семейству «Kinesin family». В записи различены надсемейство TRAFAC class myosin-kinesin ATPase и собственно семейство кинезинов. Мишенью служит KIF6. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL3308907 | taxon=9606 | component_id/accession=8883/Q6ZMV9 | record_content_hash=ae475e4fcf3905e9868390335d3bc0121bccae9f172ceff9adf9e67f39fab5f4",
+      "UniProtKB/Swiss-Prot Q6ZMV9 | taxon=9606 | entry_version=166 | record_sha256=58bf73c8dd315208ff29efa913f2adcb1991f8f1864b170f1b71caae8b623b1e | https://www.ebi.ac.uk/proteins/api/proteins/Q6ZMV9"
+    ]
+  },
+  {
+    "case": "5da3848525e775b0f9",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "MYT1 family",
+    "reason": "Swiss-Prot относит Q01538 из таксона 9606 к семейству «MYT1 family». Мишень и её единственный компонент названы Myelin transcription factor 1. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL2331044 | taxon=9606 | component_id/accession=7276/Q01538 | record_content_hash=504748f40c2069af46c383ec936c5f0c9b007c3b5a3ee09c8dc8d7bcd6910474",
+      "UniProtKB/Swiss-Prot Q01538 | taxon=9606 | entry_version=215 | record_sha256=388ab5f16d25185db025706f4b59a91480e1bc02e6ef47d74ad60785b52d2b44 | https://www.ebi.ac.uk/proteins/api/proteins/Q01538"
+    ]
+  },
+  {
+    "case": "6a4a18dad0d371d83a",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "SMC family",
+    "reason": "Swiss-Prot относит Q14683 из таксона 9606 к семейству «SMC family». Для белка SMC1A в той же записи уточнено подсемейство SMC1. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL4105747 | taxon=9606 | component_id/accession=17601/Q14683 | record_content_hash=063345a91f55aa7e6a4f8fe1134f690c0b8ff64e6e841472a9adb37fa954d869",
+      "UniProtKB/Swiss-Prot Q14683 | taxon=9606 | entry_version=242 | record_sha256=9553518ab1571f83178c9e5af6ca729e0a05de8120f968e3479cf90364d12ea6 | https://www.ebi.ac.uk/proteins/api/proteins/Q14683"
+    ]
+  },
+  {
+    "case": "78a0dbf62974dbc893",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "mono-ADP-ribosylating PARPs",
+    "reason": "В ChEMBL единственный мышиный компонент Q8C1B2 прямо назван моно-АДФ-рибозилтрансферазой TIPARP. Swiss-Prot относит тот же белок к семейству ARTD/PARP. Вместе эти сведения поддерживают текстовое обозначение моно-АДФ-рибозилирующих PARP. Указанное в GtoPdb 3266 мышиное членство относится к Q3UD50. Связь этого accession с Q8C1B2 в пакете не установлена.",
+    "source_refs": [
+      "ChEMBL CHEMBL5465543 | taxon=10090 | component_id/accession=22925/Q8C1B2 | record_content_hash=6b9a1684add5a38a42713c7067899d185f1696701eb8a9a0c7b5967e83268b4c",
+      "UniProtKB/Swiss-Prot Q8C1B2 | taxon=10090 | entry_version=149 | record_sha256=8a5ec7711a56f355ba175fe4c019381c3bf594bcc915da01a29a51d583c4efac | https://www.ebi.ac.uk/proteins/api/proteins/Q8C1B2",
+      "GtoPdb target=3266 | taxon=10090 | gene=Tiparp | gene_id=99929 | UniProt=Q3UD50 | familyId/familyName/sourceRecord=1096/Mono-ADP-ribosylating PARPs/1875 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=3266 | taxon=10116 | gene=Tiparp | gene_id=310467 | UniProt=(empty) | familyId/familyName/sourceRecord=1096/Mono-ADP-ribosylating PARPs/1875 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=3266 | taxon=9606 | gene=TIPARP | gene_id=25976 | UniProt=Q7Z3E1 | familyId/familyName/sourceRecord=1096/Mono-ADP-ribosylating PARPs/1875 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    ]
+  },
+  {
+    "case": "82489093369a00cecc",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "LEO1 family",
+    "reason": "Swiss-Prot относит Q8WVC0 из таксона 9606 к семейству «LEO1 family». ChEMBL выделяет белок LEO1 как единственный компонент. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL5724636 | taxon=9606 | component_id/accession=23027/Q8WVC0 | record_content_hash=4ee3c9147c3720854f1908f5a6b1bd12d11f953fca6f2d9b032d3c157fb1b98c",
+      "UniProtKB/Swiss-Prot Q8WVC0 | taxon=9606 | entry_version=180 | record_sha256=34fb56b287eb4383568769c8b36778518a2f39edbe88d6365368c067ae688cf8 | https://www.ebi.ac.uk/proteins/api/proteins/Q8WVC0"
+    ]
+  },
+  {
+    "case": "8325098cf666173202",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "Thyrotropin-releasing hormone receptors",
+    "reason": "У крысы название мишени ChEMBL указывает TRH-рецептор 2, а описание её компонента A6IZR3 указывает TRH-рецептор. Видовая запись GtoPdb 754 согласуется по TRH2 и символу Mlnr, но не указывает accession. TrEMBL подтверждает для самого A6IZR3 только широкую группу GPCR 1. Человеческая строка MLNR относится к другому таксону и не создаёт противоречия для семейства крысиного компонента. Прямой привязки A6IZR3 к GtoPdb 754 нет.",
+    "source_refs": [
+      "ChEMBL CHEMBL3875 | taxon=10116 | component_id/accession=2195/A6IZR3 | record_content_hash=a9f1bc1503a4c7444f49bb08ce1561c5850dfd98c84a4b7955118a9048082264",
+      "UniProtKB/TrEMBL A6IZR3 | taxon=10116 | entry_version=17 | record_sha256=6180122c8460e41bc2a0de133ab9beae3351d4d1e5255c7aa97eaa4e43edf44e | https://www.ebi.ac.uk/proteins/api/proteins/A6IZR3",
+      "GtoPdb target=297 | taxon=9606 | gene=MLNR | gene_id=2862 | UniProt=O43193 | familyId/familyName/sourceRecord=41/Motilin receptor/293 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=754 | taxon=10116 | gene=Mlnr | gene_id=252859 | UniProt=(empty) | familyId/familyName/sourceRecord=63/Thyrotropin-releasing hormone receptors/404 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    ]
+  },
+  {
+    "case": "858ec6cc989fc330f8",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "ETS family",
+    "reason": "Swiss-Prot относит P41212 из таксона 9606 к семейству «ETS family». Подтверждение относится к транскрипционному фактору ETV6. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL2401606 | taxon=9606 | component_id/accession=8179/P41212 | record_content_hash=68b8b9c19d46923bc4826467de801c629ea72c6289519759840e43519abe9cef",
+      "UniProtKB/Swiss-Prot P41212 | taxon=9606 | entry_version=239 | record_sha256=ff9b93a4e8480f8391efa71a02a17aba0f94fcf4a1130a8f840f629530d642f5 | https://www.ebi.ac.uk/proteins/api/proteins/P41212"
+    ]
+  },
+  {
+    "case": "8a7228304861143c97",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "ryanodine receptor (TC 1.A.3.1) family",
+    "reason": "Swiss-Prot непосредственно относит мышиный компонент A2AGL3 к семейству рианодиновых рецепторов и подсемейству RYR3. В мышиной строке GtoPdb 749 совпадает Ryr3, но указан E9PW34. Эквивалентность двух accession не документирована.",
+    "source_refs": [
+      "ChEMBL CHEMBL2365 | taxon=10090 | component_id/accession=707/A2AGL3 | record_content_hash=98bf7f823321608f61e1c3fb3960b2811df677cd4f09d2b71a7e9b0b0e6a6c58",
+      "UniProtKB/Swiss-Prot A2AGL3 | taxon=10090 | entry_version=137 | record_sha256=e095a0234e1527c0c05fc11abd5007aaf17a0b7f097ac96b9df6446b89dc6de3 | https://www.ebi.ac.uk/proteins/api/proteins/A2AGL3",
+      "GtoPdb target=749 | taxon=10090 | gene=Ryr3 | gene_id=20192 | UniProt=E9PW34 | familyId/familyName/sourceRecord=125/Ryanodine receptors (RyR)/504 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=749 | taxon=10116 | gene=Ryr3 | gene_id=170546 | UniProt=Q9R273 | familyId/familyName/sourceRecord=125/Ryanodine receptors (RyR)/504 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=749 | taxon=9606 | gene=RYR3 | gene_id=6263 | UniProt=Q15413 | familyId/familyName/sourceRecord=125/Ryanodine receptors (RyR)/504 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    ]
+  },
+  {
+    "case": "9e1af75e163186bf13",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "CNKSR family",
+    "reason": "Swiss-Prot относит Q8WXI2 из таксона 9606 к семейству «CNKSR family». ChEMBL указывает конкретный белок CNKSR2. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL1938216 | taxon=9606 | component_id/accession=5754/Q8WXI2 | record_content_hash=9afff578e96a454eb8ea9d52c275f663a0aef6f1a94a69c5f0ac982b2d0358c3",
+      "UniProtKB/Swiss-Prot Q8WXI2 | taxon=9606 | entry_version=195 | record_sha256=11d67e793a55a57b9b5b81b53108a371c5ac3ff339f272b1329d03f48673ab9d | https://www.ebi.ac.uk/proteins/api/proteins/Q8WXI2"
+    ]
+  },
+  {
+    "case": "a448747d84da2eeaa3",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "CSN4 family",
+    "reason": "Swiss-Prot относит Q9BT78 из таксона 9606 к семейству «CSN4 family». Мишенью служит отдельная субъединица 4 сигналосомы COP9. Семейство установлено для этой субъединицы. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL5724761 | taxon=9606 | component_id/accession=23115/Q9BT78 | record_content_hash=c8ede2c84f049bb3c5e0277b617bdf60fe18d035e8e38a182ec465e2d96a6973",
+      "UniProtKB/Swiss-Prot Q9BT78 | taxon=9606 | entry_version=197 | record_sha256=baf92034f2ebe9939550ca46d00aec5600c6b2b9dc8c01e394d848aa3b48dd7c | https://www.ebi.ac.uk/proteins/api/proteins/Q9BT78"
+    ]
+  },
+  {
+    "case": "acab9530b07bbdbf44",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "Carboxylases",
+    "reason": "У мыши вид, обозначение Acacb и полное название ацетил-КоА-карбоксилазы 2 совпадают для одиночной мишени ChEMBL и GtoPdb 1264. Название компонента E9Q4Z2 и семейство в видовой строке поддерживают локальную классификацию. В строке GtoPdb отсутствует UniProt accession, а в записи ChEMBL нет GeneID для сверки с 100705. Выдержка Swiss-Prot не содержит отдельной аннотации семейства.",
+    "source_refs": [
+      "ChEMBL CHEMBL3108631 | taxon=10090 | component_id/accession=8277/E9Q4Z2 | record_content_hash=f33fa897d5f44591195de36690c5ca147c6cf0c5385dd9e80e9a2bdadccd6a0f",
+      "UniProtKB/Swiss-Prot E9Q4Z2 | taxon=10090 | entry_version=107 | record_sha256=6b9b2277c7de9b0186c2298ccc69a296aff8220dd35a69e7988ed643102b023d | https://www.ebi.ac.uk/proteins/api/proteins/E9Q4Z2",
+      "GtoPdb target=1264 | taxon=10090 | gene=Acacb | gene_id=100705 | UniProt=(empty) | familyId/familyName/sourceRecord=255/Carboxylases/1256 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=1264 | taxon=10116 | gene=Acacb | gene_id=116719 | UniProt=(empty) | familyId/familyName/sourceRecord=255/Carboxylases/1256 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=1264 | taxon=9606 | gene=ACACB | gene_id=32 | UniProt=O00763 | familyId/familyName/sourceRecord=255/Carboxylases/1256 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    ]
+  },
+  {
+    "case": "b22d9115fa86d7ab7d",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "POU transcription factor family",
+    "reason": "Swiss-Prot относит P14859 из таксона 9606 к семейству «POU transcription factor family». Аннотация относит POU2F1 к подсемейству Class-2. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL3509601 | taxon=9606 | component_id/accession=9836/P14859 | record_content_hash=8cf130aa76da51b15422bb08d276e60ecf955bd1828fb09d35a2d382a6b9272e",
+      "UniProtKB/Swiss-Prot P14859 | taxon=9606 | entry_version=261 | record_sha256=e9e9985faa02296fa41dd36355f3cd91bb48b6bdcfb7ebfa4f47a1c9c233db09 | https://www.ebi.ac.uk/proteins/api/proteins/P14859"
+    ]
+  },
+  {
+    "case": "b31927b90858da780d",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "IPI1/TEX10 family",
+    "reason": "Swiss-Prot относит Q9NXF1 из таксона 9606 к семейству «IPI1/TEX10 family». Указанный белок TEX10 является единственным компонентом мишени. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL6067270 | taxon=9606 | component_id/accession=24128/Q9NXF1 | record_content_hash=334a49ff60c8bde01f1c784523480b2c9b20b3768a8aeb662c4e4e233e15db87",
+      "UniProtKB/Swiss-Prot Q9NXF1 | taxon=9606 | entry_version=198 | record_sha256=b636d6f9466f258d01aa92267db01271f31bca356b66df08356679a11c55cc7f | https://www.ebi.ac.uk/proteins/api/proteins/Q9NXF1"
+    ]
+  },
+  {
+    "case": "b9f2328b832b4a929d",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "phospholipase A2 family",
+    "reason": "Swiss-Prot относит P48076 из таксона 10090 к семейству «phospholipase A2 family». Для группы IIC в названии мышиного белка в записи Swiss-Prot дано семейство фосфолипаз A2. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL5169135 | taxon=10090 | component_id/accession=20182/P48076 | record_content_hash=fa84275fb1b04111fe52f777ec085f20542fce440c20499b74fb068a2a306138",
+      "UniProtKB/Swiss-Prot P48076 | taxon=10090 | entry_version=173 | record_sha256=19d26745b569bc60809d12b82c0d33b5cabdaf96d9ab69e24887ff86b9f79b39 | https://www.ebi.ac.uk/proteins/api/proteins/P48076"
+    ]
+  },
+  {
+    "case": "c3aa63eb0d9337b5f9",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "TMCO1 family",
+    "reason": "Swiss-Prot относит Q9UM00 из таксона 9606 к семейству «TMCO1 family». Единственный компонент описан как кальциевый канал, активируемый кальциевой нагрузкой. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL6067368 | taxon=9606 | component_id/accession=24225/Q9UM00 | record_content_hash=d023207f291f4007f5dd2db2c7e1041b1cd352988c8b580e721f2afda64752d0",
+      "UniProtKB/Swiss-Prot Q9UM00 | taxon=9606 | entry_version=191 | record_sha256=70c43b6782a62bd301eb3bca6575b8ec51fd80f7dc8de88e8edd2a2273f51f26 | https://www.ebi.ac.uk/proteins/api/proteins/Q9UM00"
+    ]
+  },
+  {
+    "case": "d4a391ad686a3d867b",
+    "status": "ancestor",
+    "family_ids": [],
+    "reason": "Для H9FL65 из таксона 9544 TrEMBL непосредственно указывает широкое семейство G protein-coupled receptor 1. Эта аннотация не рецензирована. Описание κ-опиоидного рецептора в ChEMBL согласуется с более узкой группой, но GtoPdb 318 содержит только другие виды и не документирует ортологическую связь данного компонента. Зафиксирован широкий уровень GPCR.",
+    "source_refs": [
+      "ChEMBL CHEMBL4295551 | taxon=9544 | component_id/accession=17973/H9FL65 | record_content_hash=8394e2e0330df102d99b9b69903e9de24e411da563616626593b3c4316afaed8",
+      "UniProtKB/TrEMBL H9FL65 | taxon=9544 | entry_version=52 | record_sha256=0748690d26a39881a52f990debb86bcc93bb0c89ceb568cf4748533a5f108c5b | https://www.ebi.ac.uk/proteins/api/proteins/H9FL65",
+      "GtoPdb target=318 | taxon=10090 | gene=Oprk1 | gene_id=18387 | UniProt=P33534 | familyId/familyName/sourceRecord=50/Opioid receptors/309 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=318 | taxon=10116 | gene=Oprk1 | gene_id=29335 | UniProt=P34975 | familyId/familyName/sourceRecord=50/Opioid receptors/309 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=318 | taxon=9606 | gene=OPRK1 | gene_id=4986 | UniProt=P41145 | familyId/familyName/sourceRecord=50/Opioid receptors/309 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    ]
+  },
+  {
+    "case": "da18e8fe6cc7147bac",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "M12: Astacin/Adamalysin",
+    "reason": "Для крысиного Adamts5 совпадают вид, символ и конкретный продукт ADAMTS5 в ChEMBL и GtoPdb 1678. ChEMBL разворачивает название Q6TY19 как металлопротеиназу с дезинтегриновым доменом и тромбоспондиновыми мотивами. Название семейства M12 взято из совпадающей видовой строки. В ней нет accession, в ChEMBL нет GeneID для сверки с 304135, а в выдержке TrEMBL для Q6TY19 нет самостоятельной аннотации семейства. Поэтому привязка остаётся локальным выводом.",
+    "source_refs": [
+      "ChEMBL CHEMBL4523351 | taxon=10116 | component_id/accession=18855/Q6TY19 | record_content_hash=e0b8f17f0eda5d162803ce8621dda2e36851bc528a98a1a33ad08297fced091b",
+      "UniProtKB/TrEMBL Q6TY19 | taxon=10116 | entry_version=144 | record_sha256=6600bdd840c089c2ba100ef6503470559db701448ab8a080c7fe056eff6c478b | https://www.ebi.ac.uk/proteins/api/proteins/Q6TY19",
+      "GtoPdb target=1678 | taxon=10090 | gene=Adamts5 | gene_id=23794 | UniProt=Q9R001 | familyId/familyName/sourceRecord=739/M12: Astacin/Adamalysin/1766 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=1678 | taxon=10116 | gene=Adamts5 | gene_id=304135 | UniProt=(empty) | familyId/familyName/sourceRecord=739/M12: Astacin/Adamalysin/1766 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=1678 | taxon=9606 | gene=ADAMTS5 | gene_id=11096 | UniProt=Q9UNA0 | familyId/familyName/sourceRecord=739/M12: Astacin/Adamalysin/1766 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    ]
+  },
+  {
+    "case": "ded9bddc443f94f642",
+    "status": "ancestor",
+    "family_ids": [],
+    "reason": "Swiss-Prot непосредственно относит Q64077 таксона 10141 к широкому семейству G protein-coupled receptor 1. Название Substance-K receptor и символ tacr2 согласуются с более узкой гипотезой. В GtoPdb 361 семейство тахикининовых рецепторов указано у других видов и запись не связывает их с конкретным компонентом Q64077. Подтверждён только широкий уровень.",
+    "source_refs": [
+      "ChEMBL CHEMBL2647 | taxon=10141 | component_id/accession=983/Q64077 | record_content_hash=860bdac62437fcdd156266674522eec24711374d2d044ea8579a5e35316780bf",
+      "UniProtKB/Swiss-Prot Q64077 | taxon=10141 | entry_version=125 | record_sha256=2c7fde550833cffdda5977f7d6f3e1a9a2ded975f601a15029e15a03e4ac69d9 | https://www.ebi.ac.uk/proteins/api/proteins/Q64077",
+      "GtoPdb target=361 | taxon=10090 | gene=Tacr2 | gene_id=21337 | UniProt=P30549 | familyId/familyName/sourceRecord=62/Tachykinin receptors/372 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=361 | taxon=10116 | gene=Tacr2 | gene_id=25007 | UniProt=P16610 | familyId/familyName/sourceRecord=62/Tachykinin receptors/372 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=361 | taxon=9606 | gene=TACR2 | gene_id=6865 | UniProt=P21452 | familyId/familyName/sourceRecord=62/Tachykinin receptors/372 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    ]
+  },
+  {
+    "case": "df910aa6be61396b30",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "adaptor complexes medium subunit family",
+    "reason": "Swiss-Prot относит P48444 из таксона 9606 к семейству «adaptor complexes medium subunit family». Запись уточняет подсемейство Delta-COP. Мишенью является отдельная дельта-субъединица коатомера. Для данной мишени пакет не содержит строки GtoPdb.",
+    "source_refs": [
+      "ChEMBL CHEMBL6066887 | taxon=9606 | component_id/accession=23786/P48444 | record_content_hash=24db9b084c9a924cd728309f13b8eb508f1b9e7bf5040794fcce762d23516c47",
+      "UniProtKB/Swiss-Prot P48444 | taxon=9606 | entry_version=205 | record_sha256=921a348a64abf7ef3d13f8e13882ca49c41f1818103b7a3de70206a249d0df06 | https://www.ebi.ac.uk/proteins/api/proteins/P48444"
+    ]
+  },
+  {
+    "case": "e06d93af0db30eed4c",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "MCU (TC 1.A.77) family",
+    "reason": "Swiss-Prot прямо относит человеческий белок Q8NE86 к семейству MCU (TC 1.A.77). ChEMBL описывает один белок. У человеческой строки GtoPdb 3321 совпадают символ MCU и название, но отсутствуют accession и GeneID, а рубрика 1120 названа по всему комплексу митохондриального кальциевого унипортера. Молекулярный состав сборки нельзя приравнять к белку Q8NE86.",
+    "source_refs": [
+      "ChEMBL CHEMBL6067356 | taxon=9606 | component_id/accession=24213/Q8NE86 | record_content_hash=6d2854d8875d5d4641f66b84a3997a15d0fe43b7ff65ccd5a77e594dea647f7f",
+      "UniProtKB/Swiss-Prot Q8NE86 | taxon=9606 | entry_version=171 | record_sha256=744f57b408b0c8a900082f3f8f5e0aeb3bab10df0621a9468b6222f2b74b8622 | https://www.ebi.ac.uk/proteins/api/proteins/Q8NE86",
+      "GtoPdb target=3321 | taxon=9606 | gene=MCU | gene_id=(empty) | UniProt=(empty) | familyId/familyName/sourceRecord=1120/Mitochondrial calcium uniporter (MCU) complex/742 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    ]
+  },
+  {
+    "case": "fa2ce7af1ba38d9b88",
+    "status": "ancestor",
+    "family_ids": [],
+    "reason": "Для O70129 из таксона 10141 Swiss-Prot подтверждает широкое семейство G protein-coupled receptor 1. Название C5a-рецептора и символ c5ar1 согласуются с более узкой рубрикой комплементных рецепторов, однако видовые строки GtoPdb 32 относятся к другим таксонам и не связывают их с O70129. Присвоен только широкий уровень.",
+    "source_refs": [
+      "ChEMBL CHEMBL2861 | taxon=10141 | component_id/accession=1191/O70129 | record_content_hash=485c4504df0afcae6a4f9e5c99bb37925ea06ab7b4d87ef056bf2ec02f00dfa2",
+      "UniProtKB/Swiss-Prot O70129 | taxon=10141 | entry_version=123 | record_sha256=f2893198a771097eb7407451c081db2f663a74a116e8e627dfb7cc2c8a7ae207 | https://www.ebi.ac.uk/proteins/api/proteins/O70129",
+      "GtoPdb target=32 | taxon=10090 | gene=C5ar1 | gene_id=12273 | UniProt=P30993 | familyId/familyName/sourceRecord=5/Complement peptide receptors/201 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=32 | taxon=10116 | gene=C5ar1 | gene_id=113959 | UniProt=P97520 | familyId/familyName/sourceRecord=5/Complement peptide receptors/201 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=32 | taxon=9606 | gene=C5AR1 | gene_id=728 | UniProt=P21730 | familyId/familyName/sourceRecord=5/Complement peptide receptors/201 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    ]
+  },
+  {
+    "case": "fefbd3ffdfcae0337e",
+    "status": "local",
+    "family_ids": [],
+    "local_family": "nuclear receptor subfamily 1, group I",
+    "reason": "В ChEMBL компонент O35627 и мышиная мишень прямо названы nuclear receptor subfamily 1 group I member 3. В Swiss-Prot для O35627 подтверждены семейство ядерных гормональных рецепторов и подсемейство NR1. Обозначение более узкой группы I взято из названия самого компонента. У мышиного Nr1i3 в GtoPdb 607 указан Q3V008. Соответствие двух accession в пакете не показано.",
+    "source_refs": [
+      "ChEMBL CHEMBL3069 | taxon=10090 | component_id/accession=1396/O35627 | record_content_hash=5442cdcef42d9dd08158d7e6fdf8eed0b72f2e61541f1f98ad684c01fa11ac96",
+      "UniProtKB/Swiss-Prot O35627 | taxon=10090 | entry_version=207 | record_sha256=a208389e9cb18e19016cf1bf8d81304a0e5d8b3993557fe28e2f9d071f19d886 | https://www.ebi.ac.uk/proteins/api/proteins/O35627",
+      "GtoPdb target=607 | taxon=10090 | gene=Nr1i3 | gene_id=12355 | UniProt=Q3V008 | familyId/familyName/sourceRecord=90/1I. Vitamin D receptor-like receptors/435 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=607 | taxon=10116 | gene=Nr1i3 | gene_id=65035 | UniProt=Q9QUS1 | familyId/familyName/sourceRecord=90/1I. Vitamin D receptor-like receptors/435 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "GtoPdb target=607 | taxon=9606 | gene=NR1I3 | gene_id=9970 | UniProt=Q14994 | familyId/familyName/sourceRecord=90/1I. Vitamin D receptor-like receptors/435 | source_sha256=9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    ]
+  },
+  {
+    "case": "f194d9ebf74231c324",
+    "status": "out_of_scope",
+    "family_ids": [],
+    "reason": "Мишень представляет человеческий ацетилхолиновый рецептор с субъединицами α1, β1, δ и γ. В ChEMBL все четыре связи определены как PROTEIN SUBUNIT, а строки семейства для этой сборки нет. Единицей оценки является отдельный белок.",
+    "source_refs": [
+      "ChEMBL CHEMBL1907588 | taxon=9606 | component_id/accession=2/P02708,9/P07510,16/P11230,57/Q07001 | source_sha256=95e116fc4829c6003b4e1594660445b5336599faa966ecd7ffb451049e301c09 | https://www.ebi.ac.uk/chembl/api/data/target.json?target_type=PROTEIN+COMPLEX&organism=Homo+sapiens&limit=25&order_by=target_chembl_id"
+    ]
+  },
+  {
+    "case": "b8a23abfd7277127d2",
+    "status": "out_of_scope",
+    "family_ids": [],
+    "reason": "ChEMBL описывает человеческий нейрональный ацетилхолиновый рецептор α4/β2 как комплекс двух типов субъединиц. Ни одна субъединица не выделена как мишень, а членство именно сборки в семействе не документировано. Единицей оценки является отдельный белок.",
+    "source_refs": [
+      "ChEMBL CHEMBL1907589 | taxon=9606 | component_id/accession=26/P17787,46/P43681 | source_sha256=95e116fc4829c6003b4e1594660445b5336599faa966ecd7ffb451049e301c09 | https://www.ebi.ac.uk/chembl/api/data/target.json?target_type=PROTEIN+COMPLEX&organism=Homo+sapiens&limit=25&order_by=target_chembl_id"
+    ]
+  },
+  {
+    "case": "f865227fc1211aaf2a",
+    "status": "out_of_scope",
+    "family_ids": [],
+    "reason": "Объект ChEMBL — человеческая сборка нейронального ацетилхолинового рецептора α3/β4. В пакете установлены две субъединицы с разными accession и отсутствует запись семейства для самой сборки. Единицей оценки является отдельный белок.",
+    "source_refs": [
+      "ChEMBL CHEMBL1907594 | taxon=9606 | component_id/accession=42/P30926,43/P32297 | source_sha256=95e116fc4829c6003b4e1594660445b5336599faa966ecd7ffb451049e301c09 | https://www.ebi.ac.uk/chembl/api/data/target.json?target_type=PROTEIN+COMPLEX&organism=Homo+sapiens&limit=25&order_by=target_chembl_id"
+    ]
+  },
+  {
+    "case": "5cd1e4a43dd100663f",
+    "status": "out_of_scope",
+    "family_ids": [],
+    "reason": "ChEMBL локализует участок GABA-A на интерфейсе α1/β2 человеческого рецептора. Оба accession относятся к субъединицам и по отдельности не идентифицируют межсубъединичный участок. Семейство сборки в пакете не указано. Единицей оценки является отдельный белок.",
+    "source_refs": [
+      "ChEMBL CHEMBL1907597 | taxon=9606 | component_id/accession=23/P14867,47/P47870 | source_sha256=95e116fc4829c6003b4e1594660445b5336599faa966ecd7ffb451049e301c09 | https://www.ebi.ac.uk/chembl/api/data/target.json?target_type=PROTEIN+COMPLEX&organism=Homo+sapiens&limit=25&order_by=target_chembl_id"
+    ]
+  },
+  {
+    "case": "57d6a6eb276da47f18",
+    "status": "out_of_scope",
+    "family_ids": [],
+    "reason": "Мишенью указан человеческий гетеродимер интегрина αV/β3. Два accession описывают отдельные субъединицы. Семейство этого гетеродимера как целой сборки не документировано. Единицей оценки является отдельный белок.",
+    "source_refs": [
+      "ChEMBL CHEMBL1907598 | taxon=9606 | component_id/accession=5/P05106,8/P06756 | source_sha256=95e116fc4829c6003b4e1594660445b5336599faa966ecd7ffb451049e301c09 | https://www.ebi.ac.uk/chembl/api/data/target.json?target_type=PROTEIN+COMPLEX&organism=Homo+sapiens&limit=25&order_by=target_chembl_id"
+    ]
+  },
+  {
+    "case": "9a10c4c0895999ce9a",
+    "status": "out_of_scope",
+    "family_ids": [],
+    "reason": "ChEMBL определяет человеческий интегрин α4/β1 как комплекс из разных субъединиц. Для целого гетеродимера отдельной семейственной записи в пакете нет. Единицей оценки является отдельный белок.",
+    "source_refs": [
+      "ChEMBL CHEMBL1907599 | taxon=9606 | component_id/accession=6/P05556,21/P13612 | source_sha256=95e116fc4829c6003b4e1594660445b5336599faa966ecd7ffb451049e301c09 | https://www.ebi.ac.uk/chembl/api/data/target.json?target_type=PROTEIN+COMPLEX&organism=Homo+sapiens&limit=25&order_by=target_chembl_id"
+    ]
+  }
+]
