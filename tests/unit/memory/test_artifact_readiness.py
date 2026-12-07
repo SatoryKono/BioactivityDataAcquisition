@@ -117,7 +117,22 @@ def test_timeline_readiness_rejects_tampered_projection(
     assert timeline_events_ready(events_dir) is False
 
 
-def test_timeline_readiness_ignores_untracked_files(tmp_path: Path) -> None:
+def test_timeline_readiness_handles_an_unreadable_projection(
+    memory_local_tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    events_dir = memory_local_tmp_path / "events"
+    events_dir.mkdir()
+    (events_dir / "ci.jsonl").write_text('{"id":"ci::one"}\n', encoding="utf-8")
+    write_timeline_manifest(memory_local_tmp_path, events_dir)
+
+    def fail_read(_: Path) -> str:
+        raise PermissionError("event file is unreadable")
+
+    monkeypatch.setattr("memory.artifact_readiness._file_sha256", fail_read)
+    assert not timeline_events_ready(events_dir)
+
+
+def test_timeline_readiness_ignores_unrelated_checkout_edits(tmp_path: Path) -> None:
     source = _write_doc(tmp_path)
     for args in (
         ("init", "-q"),
@@ -137,11 +152,39 @@ def test_timeline_readiness_ignores_untracked_files(tmp_path: Path) -> None:
     events_dir.mkdir(parents=True)
     (tmp_path / ".git/info/exclude").write_text("out/\n", encoding="utf-8")
     (events_dir / "ci.jsonl").write_text('{"id":"ci::one"}\n', encoding="utf-8")
-    (tmp_path / "scratch.txt").write_text("temporary\n", encoding="utf-8")
     write_timeline_manifest(tmp_path, events_dir)
-
-    assert capture_rag_git_identity(tmp_path)["working_tree_state"] == "dirty"
+    (tmp_path / "scratch.txt").write_text("temporary\n", encoding="utf-8")
     assert timeline_events_ready(events_dir, repo_root=tmp_path)
+
+    source.write_text("# Local documentation edit\n", encoding="utf-8")
+    assert (
+        capture_rag_git_identity(tmp_path, include_untracked=False)[
+            "working_tree_state"
+        ]
+        == "dirty"
+    )
+    assert timeline_events_ready(events_dir, repo_root=tmp_path)
+
+    write_timeline_manifest(tmp_path, events_dir)
+    assert timeline_events_ready(events_dir, repo_root=tmp_path)
+
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=Timeline test",
+            "-c",
+            "user.email=timeline@example.invalid",
+            "commit",
+            "--allow-empty",
+            "-qm",
+            "advance HEAD",
+        ],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+    )
+    assert not timeline_events_ready(events_dir, repo_root=tmp_path)
 
 
 def test_timeline_readiness_tracks_untracked_workflow_inputs(tmp_path: Path) -> None:
