@@ -1,6 +1,6 @@
 {
-  "additive_coverage_xml_path": "reports/coverage/pr13847-75cea70057/coverage.xml",
-  "additive_coverage_xml_sha256": "6dcb7b40a9eb1e22939b4abe57329554ce47808345731c6e371fb0d308c610aa",
+  "additive_coverage_xml_path": "reports/coverage/coverage-13856.xml",
+  "additive_coverage_xml_sha256": "571e5777a5f53ce0219ace4a0b9953abb5b17f72f5e471198b3269672890cd59",
   "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
@@ -12817,6 +12817,16 @@
       "module": "bioetl.domain.contracts.gold.composite_target_v120",
       "path": "src/bioetl/domain/contracts/gold/composite_target_v120.py",
       "source_lines": 87
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 13,
+      "executable_lines": 13,
+      "missing_lines": 0,
+      "module": "bioetl.domain.contracts.gold.composite_target_v130",
+      "path": "src/bioetl/domain/contracts/gold/composite_target_v130.py",
+      "source_lines": 31
     },
     {
       "coverage_percent": 100.0,
@@ -40423,6 +40433,16 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
+      "covered_lines": 13,
+      "executable_lines": 13,
+      "missing_lines": 0,
+      "module": "bioetl.domain.contracts.gold.composite_target_v130",
+      "path": "src/bioetl/domain/contracts/gold/composite_target_v130.py",
+      "source_lines": 31
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
       "covered_lines": 42,
       "executable_lines": 42,
       "missing_lines": 0,
@@ -55213,7 +55233,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "d2700c12f4fa15ce03c615888128fdf058649b8638c1d69506f2688b4acf8a36",
+  "source_tree_sha256": "8a24020a7adef0da85f5484e65dec313ee804669a8d43cdc654c4df3d46305e9",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -55368,10 +55388,10 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2760,
+    "source_module_count": 2761,
     "status_counts": {
       "coverage_xml_missing": 0,
-      "fully_covered": 2516,
+      "fully_covered": 2517,
       "no_executable_lines": 1,
       "partially_covered": 236,
       "uncovered": 0,
