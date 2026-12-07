@@ -15,6 +15,7 @@ from bioetl.domain.types import JsonDict
 from iuphar_target_class.gtopdb_2026_3_1 import TYPE_SUBCLASS_PAIRS
 from iuphar_target_class.pipeline import RowResult
 from iuphar_target_class.primary_component import project_primary_component
+from iuphar_target_class.receptor_groups import RECEPTOR_RULE, receptor_group
 
 _OFFICIAL_BY_TYPE = dict(TYPE_SUBCLASS_PAIRS)
 
@@ -96,12 +97,25 @@ def subclass_projection(
     }
     if row is not None and row.annotation is not None:
         evidence["provider_payload_sha256"] = row.annotation.payload_sha256
+    subgroup = None
+    if (
+        status == "official"
+        and row is not None
+        and row.result.iuphar_class == "Receptor"
+        and label
+        and release
+    ):
+        subgroup, detail_reason = receptor_group(
+            label, row.direct.paths if row.direct else (), release
+        )
+        evidence["subgroup_rule_version"] = RECEPTOR_RULE
+        evidence["subgroup_reason"] = detail_reason
     return {
         "iuphar_subclasses": canonical_string_set((label,) if label else ())
         if row is not None and row.result.input_validation_status != "invalid_input"
         else None,
         "target_working_subclass": label,
-        "target_subgroup": None,
+        "target_subgroup": subgroup,
         "target_subclass_status": status,
         "target_subclass_evidence": serialize_json_canonical(evidence),
     }
