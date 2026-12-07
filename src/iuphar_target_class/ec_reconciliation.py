@@ -51,6 +51,7 @@ def _source_evidence(
         "availability": classify_ec_input_state("|".join(tokens) or None),
         "raw": raw,
         "malformed_source_encoding": malformed,
+        "preliminary_allowed": allow_preliminary,
         "parsed": [asdict(token) for token in parsed],
         "groups": sorted(groups),
     }
