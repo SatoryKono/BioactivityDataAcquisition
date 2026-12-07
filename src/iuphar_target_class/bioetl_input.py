@@ -140,8 +140,13 @@ def _declared_projection_fields(data: Mapping[str, object]) -> dict[str, str | N
     return result
 
 
+def allows_preliminary_ec(policy: str | None) -> bool:
+    """Whether the selected computational policy accepts preliminary EC codes."""
+    return policy in RANKED_CLASS_POLICIES or policy == EXTENDED_POLICY_VERSION
+
+
 def reconciled_target_ec(
-    data: Mapping[str, object],
+    data: Mapping[str, object], *, allow_preliminary: bool = False
 ) -> tuple[str | None, dict[str, object]]:
     """Reconcile a prepared provider pair with the same tokenizer used for kernel input."""
     sources = data.get("target_ec_sources_v1")
@@ -151,6 +156,7 @@ def reconciled_target_ec(
             dict.fromkeys(_tokens(data.get("component_accessions")))
         ),
         tokenize=_tokens,
+        allow_preliminary=allow_preliminary,
     )
 
 
@@ -161,6 +167,7 @@ def project_target_fields(
     input_contract_version: InputContractVersion = KERNEL_V1,
     source_record: str | None = None,
     source_hash: str | None = None,
+    allow_preliminary_ec: bool = False,
 ) -> dict[str, str | None]:
     """Project ChEMBL target fields onto the offline classification kernel.
 
@@ -184,7 +191,9 @@ def project_target_fields(
     )
     ec_sources = clean.get("target_ec_sources_v1")
     if isinstance(ec_sources, Mapping):
-        ec, evidence = reconciled_target_ec(clean)
+        ec, evidence = reconciled_target_ec(
+            clean, allow_preliminary=allow_preliminary_ec
+        )
         clean = {
             **clean,
             "target_ec_numbers": ec,

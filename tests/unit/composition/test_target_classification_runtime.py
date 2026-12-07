@@ -1572,10 +1572,14 @@ def test_workflow_preflight_rejects_malformed_pinned_configuration(
         )
 
 
-def test_v33_selector_restores_physical_projector_not_current_default(shadow_config):
+@pytest.mark.parametrize("version", ["3.3.0", "3.5.0"])
+def test_selector_restores_physical_projector_not_current_default(
+    shadow_config, version
+):
     """Exact replay / V33 selection keeps the pinned physical transformer."""
     from bioetl.application.pipelines.chembl.target_classified_transformer import (
         TargetClassifiedV33Transformer,
+        TargetClassifiedV35Transformer,
     )
     from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
         select_target_classification_versions,
@@ -1588,7 +1592,7 @@ def test_v33_selector_restores_physical_projector_not_current_default(shadow_con
     config = shadow_config.model_copy(
         update={
             "target_classification": shadow_config.target_classification.model_copy(
-                update={"mode": "enrich", "table_contract": "3.3.0"}
+                update={"mode": "enrich", "table_contract": version}
             )
         }
     )
@@ -1599,10 +1603,16 @@ def test_v33_selector_restores_physical_projector_not_current_default(shadow_con
         None,
         None,
     )
-    assert selected is TargetClassifiedV33Transformer
+    assert (
+        selected
+        is {
+            "3.3.0": TargetClassifiedV33Transformer,
+            "3.5.0": TargetClassifiedV35Transformer,
+        }[version]
+    )
     versions = select_target_classification_versions(resolved, None)
-    assert versions.standalone_physical == "3.3.0"
-    assert versions.composite_physical == "3.3.0"
+    assert versions.standalone_physical == version
+    assert versions.composite_physical == version
     profile = load_target_runtime_profile(resolved, require_new_admission=False)
     assert profile is not None
     assert (

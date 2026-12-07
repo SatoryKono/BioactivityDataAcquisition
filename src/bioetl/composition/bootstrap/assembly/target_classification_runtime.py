@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar, Token
-from dataclasses import dataclass
 from pathlib import Path
 
 from bioetl.application.composite.helpers.target_classification_replay import (
@@ -38,12 +37,11 @@ from bioetl.composition.runtime_builders.config_access import (
 from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.ports import ContractPolicyProtocol
 from bioetl.domain.types import JsonDict
-from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
-from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.config.target_classification_profile import (
     TargetClassificationSchemaProfile,
     resolve_target_classification_profile,
+    select_target_classification_versions as select_target_classification_versions,
 )
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.pipeline_contract_policy import (
@@ -57,43 +55,10 @@ from bioetl.infrastructure.storage.composite_replay_bundle import (
 )
 
 PIPELINE_COMPOSITE_TARGET = "composite_target"
-STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0"})
-COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
-COMPOSITE_PHYSICAL_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0", "3.4.0"})
 
 _isolated_v30_repair: ContextVar[PipelineYamlConfig | None] = ContextVar(
     "isolated_v30_target_fk_repair", default=None
 )
-
-
-@dataclass(frozen=True, slots=True)
-class TargetClassificationVersionTuple:
-    """Explicit standalone / computational / composite versions for one run."""
-
-    standalone_physical: str
-    computational_schema: str
-    composite_physical: str
-
-
-def select_target_classification_versions(
-    config: PipelineYamlConfig,
-    profile: LoadedIupharProfile | None,
-) -> TargetClassificationVersionTuple:
-    """Bind physical and computational versions without guessing defaults."""
-    standalone = config.target_classification.to_domain().contract_version
-    if standalone not in STANDALONE_PHYSICAL_VERSIONS:
-        raise ValueError(f"unsupported standalone physical contract: {standalone}")
-    if profile is None:
-        computational = "3.1.0"
-    else:
-        computational = profile.classification_schema_version
-        if computational not in COMPUTATIONAL_SCHEMA_VERSIONS:
-            raise ValueError(
-                f"unsupported IUPHAR computational profile tuple: {computational}"
-            )
-        validate_adapter_compatibility(profile, table_contract=standalone)
-    composite = standalone if standalone in COMPOSITE_PHYSICAL_VERSIONS else "3.1.0"
-    return TargetClassificationVersionTuple(standalone, computational, composite)
 
 
 @contextmanager

@@ -13,6 +13,7 @@ from bioetl.domain.entities.target_classification_boundary import (
 from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
+from iuphar_target_class.bioetl_input import allows_preliminary_ec
 from iuphar_target_class.bioetl_input import (
     input_contract_for_policy as _input_contract,
 )
@@ -61,6 +62,9 @@ def _adapt_inputs(
                 row.business_data,
                 taxon,
                 input_contract_version=_input_contract(profile.matching_policy_version),
+                allow_preliminary_ec=allows_preliminary_ec(
+                    profile.matching_policy_version
+                ),
             )
             eligible.append(RawTargetRow(row.input_row_id, fields, "protein"))
     return eligible, results
@@ -183,7 +187,14 @@ class IupharTargetClassificationAdapter:
                     rejected=reason,
                 )
                 if self._include_ec:
-                    extra.update(ec_projection(item.business_data))
+                    extra.update(
+                        ec_projection(
+                            item.business_data,
+                            allow_preliminary=allows_preliminary_ec(
+                                profile.matching_policy_version
+                            ),
+                        )
+                    )
                 results[item.input_row_id] = replace(
                     result, projection={**result.projection, **extra}
                 )

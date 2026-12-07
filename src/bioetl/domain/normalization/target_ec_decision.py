@@ -104,10 +104,17 @@ def _supports_level(item: dict, raw: set[str]) -> int:
         raise ValueError("invalid EC depth")
     parts = token.split(".")
     digits = parts[:depth]
+    suffix = parts[depth:]
+    preliminary = (
+        depth == 3
+        and len(suffix) == 1
+        and re.fullmatch(r"n[1-9]\d*", suffix[0], re.ASCII | re.IGNORECASE) is not None
+    )
     if (
-        len(digits) != depth
+        len(parts) > 4
+        or len(digits) != depth
         or any(not part.isascii() or not part.isdigit() for part in digits)
-        or any(part != "-" for part in parts[depth:])
+        or (not preliminary and any(part != "-" for part in suffix))
     ):
         raise ValueError("EC depth must match the original numeric prefix")
     if levels != [".".join(parts[:index]) for index in range(1, depth + 1)]:
@@ -148,12 +155,13 @@ def _source_groups(source: dict, evidence: dict) -> set[int]:
 
 def _row_matches(row: Mapping[str, object], evidence: dict) -> bool:
     if evidence["status"] in {"single_group", "multiple_groups"}:
-        for key in (
-            "uniprot_accession",
-            "uniprot.protein.accession",
-            "component_accessions",
-            "chembl.target.component_accessions",
+        keys = ("component_accessions", "chembl.target.component_accessions")
+        if any(
+            source.get("provider") == "uniprot" and source.get("groups")
+            for source in evidence["sources"]
         ):
+            keys += ("uniprot_accession", "uniprot.protein.accession")
+        for key in keys:
             value = row.get(key)
             if not _missing(value) and _raw_tokens(value) != {evidence["accession"]}:
                 return False

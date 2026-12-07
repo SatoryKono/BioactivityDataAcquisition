@@ -264,3 +264,50 @@ async def test_catalytic_axis_survives_silver_gold_and_exports(tmp_path):
             _verify_exports(
                 table, expected, layer, tmp_path / "exports" / owner / layer
             )
+
+
+@pytest.mark.parametrize(("raw", "expected"), [("2.7.11.n1", [2]), ("2.7.n1", [])])
+def test_ec_axis_matches_ranked_policy_and_ignores_unbound_enrichment(raw, expected):
+    profile = load_profile(
+        Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+        require_acceptance=True,
+    )
+    adapter = IupharTargetClassificationAdapter(
+        profile, table_contract="3.5.0", joined_ec_sources=True
+    )
+    business = _business(("CHEMBL980008", "Q00008", 8, raw, None, []))
+    inputs = {
+        **business,
+        "uniprot.protein.accession": "Q00001",
+        "target_ec_sources_v1": {
+            "uniprot": {
+                "raw": "1.1.1.34",
+                "accession": "Q00001",
+                "bound": True,
+                "target_id": business["target_id"],
+                "primary_component_id": 8,
+                "taxonomy_id": 9606,
+            }
+        },
+    }
+    result = adapter.classify_record(
+        inputs,
+        input_row_id=business["target_id"],
+        run_id=_RUN,
+        run_started_at=_STARTED.isoformat(),
+    ).projection
+    assert json.loads(result["ec_top_level_categories"]) == expected
+    assert valid_ec_decision({**inputs, **result})
+    if expected:
+        assert result["effective_class"] == "Enzyme.Transferase"
+        assert not valid_ec_decision(
+            {**inputs, **result, "component_accessions": '["Q00001"]'}
+        )
+        evidence = json.loads(result["ec_evidence"])
+        assert evidence["sources"][0]["parsed"][0]["confirmed_levels"] == [
+            "2",
+            "2.7",
+            "2.7.11",
+        ]
+        assert evidence["sources"][1]["groups"] == []

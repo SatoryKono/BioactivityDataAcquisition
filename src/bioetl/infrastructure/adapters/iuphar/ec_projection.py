@@ -104,9 +104,11 @@ def prepare_ec_input(business: Mapping[str, object], *, joined: bool) -> JsonDic
     }
 
 
-def ec_projection(business: Mapping[str, object]) -> dict[str, str]:
+def ec_projection(
+    business: Mapping[str, object], *, allow_preliminary: bool = False
+) -> dict[str, str]:
     """Store the distinction between reported and independently assignable groups."""
-    _, raw = reconciled_target_ec(business)
+    _, raw = reconciled_target_ec(business, allow_preliminary=allow_preliminary)
     sources = raw["sources"]
     reported = raw["groups"]
     status = raw["status"]
