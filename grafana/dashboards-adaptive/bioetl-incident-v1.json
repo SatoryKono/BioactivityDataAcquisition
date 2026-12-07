@@ -5554,7 +5554,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated only at the selected period end, without reusing earlier samples. Summarizes Runtime-owned preflight, infrastructure, failed-run, and error-rate conditions for Pipeline and Run Type. The total is UNKNOWN if any selected pipeline lacks a qualifying live error ratio; use panel 220 for separate live and terminal measurements. Zero requires a measured signal. Review active blocker detail next. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero.",
+          "description": "TIME RANGE · Evaluated only at the selected period end, without reusing earlier samples. Summarizes Runtime-owned preflight, infrastructure, failed-run, and error-rate conditions for Pipeline and Run Type. The total is UNKNOWN if any selected pipeline lacks a qualifying live error ratio; use panel 220 for separate live and terminal measurements. Zero requires a measured signal. Review active blocker detail next. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero.",
           "fieldConfig": {
             "defaults": {
               "color": {
