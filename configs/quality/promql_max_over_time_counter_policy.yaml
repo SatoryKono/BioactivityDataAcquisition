@@ -8,64 +8,64 @@ reviewed_expressions:
 - id: bioetl-incident-v1.json:panel=243:target=B
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_gold_terminal_records_15m:rule_index=15
+- id: bioetl_runtime_dashboard_recording:bioetl_gold_terminal_records_15m:rule_index=16
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_runtime_alert_condition_no_terminal_run_30m:rule_index=16
+- id: bioetl_runtime_dashboard_recording:bioetl_runtime_alert_condition_no_terminal_run_30m:rule_index=17
   metrics:
   - bioetl_records_processed_total
-- id: bioetl_runtime_dashboard_recording:bioetl_l1_gold_lifecycle_status:rule_index=61
-  metrics:
-  - bioetl_stage_records_total
 - id: bioetl_runtime_dashboard_recording:bioetl_l1_gold_lifecycle_status:rule_index=62
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_dq_current_activity_15m:rule_index=119
+- id: bioetl_runtime_dashboard_recording:bioetl_l1_gold_lifecycle_status:rule_index=63
+  metrics:
+  - bioetl_stage_records_total
+- id: bioetl_runtime_dashboard_recording:bioetl_dq_current_activity_15m:rule_index=120
   metrics:
   - bioetl_records_processed_total
-- id: bioetl_runtime_dashboard_recording:bioetl_dq_current_degraded_signals_15m:rule_index=122
+- id: bioetl_runtime_dashboard_recording:bioetl_dq_current_degraded_signals_15m:rule_index=123
   metrics:
   - bioetl_dq_records_quarantined_total
-- id: bioetl_runtime_dashboard_recording:bioetl_dq_current_reason:rule_index=128
+- id: bioetl_runtime_dashboard_recording:bioetl_dq_current_reason:rule_index=129
   metrics:
   - bioetl_dq_records_quarantined_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_bronze_current:rule_index=153
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_bronze_current:rule_index=154
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_silver_valid_current:rule_index=154
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_silver_valid_current:rule_index=155
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_silver_quarantined_current:rule_index=155
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_silver_quarantined_current:rule_index=156
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_silver_skipped_current:rule_index=156
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_silver_skipped_current:rule_index=157
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_silver_filtered_out_current:rule_index=157
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_silver_filtered_out_current:rule_index=158
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_silver_deduplicated_current:rule_index=158
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_silver_deduplicated_current:rule_index=159
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_silver_accounted_current:rule_index=159
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_silver_accounted_current:rule_index=160
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_gold_written_current:rule_index=161
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_gold_written_current:rule_index=162
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_gold_quarantined_current:rule_index=162
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_gold_quarantined_current:rule_index=163
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_gold_skipped_current:rule_index=163
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_gold_skipped_current:rule_index=164
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_gold_excluded_by_contract_current:rule_index=164
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_gold_excluded_by_contract_current:rule_index=165
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_gold_deduplicated_current:rule_index=165
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_gold_deduplicated_current:rule_index=166
   metrics:
   - bioetl_stage_records_total
-- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_gold_accounted_current:rule_index=166
+- id: bioetl_runtime_dashboard_recording:bioetl_processed_records_gold_accounted_current:rule_index=167
   metrics:
   - bioetl_stage_records_total
 - id: bioetl_dq_observability:BioETLDQQuarantineRateHigh:rule_index=1

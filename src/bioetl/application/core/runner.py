@@ -23,6 +23,7 @@ from bioetl.application.core.pipeline_span_lifecycle import (
     start_current_span,
 )
 from bioetl.application.core.runner_flow import record_run_failed, record_run_started
+from bioetl.application.runtime_clock import current_utc_time
 from bioetl.application.services.export_lineage.debug_export_service import (
     DebugExportResult,
 )
@@ -218,6 +219,12 @@ class PipelineRunner(PipelineRunnerSupportMixin):
         else:
             self._record_successful_completion()
         finally:
+            try:
+                self._executor.record_terminal_exposure(current_utc_time().timestamp())
+            except _RUN_FAILURE_EXCEPTIONS as error:
+                self._logger.warning(
+                    "terminal_exposure_unavailable", error_type=type(error).__name__
+                )
             # Guard each finalizer independently so cleanup still runs when
             # debug-export finalization fails (and vice versa).
             try:

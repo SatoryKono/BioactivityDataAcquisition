@@ -44,6 +44,7 @@ class BatchMetricsRecorderService:
         self._pipeline_metrics = pipeline_metrics
         self._error_count = 0
         self._batch_error_count = 0
+        self._bronze_records_observed = 0
 
     @property
     def error_count(self) -> int:
@@ -122,6 +123,8 @@ class BatchMetricsRecorderService:
 
     def track_processed_records(self, stage: str, count: int) -> None:
         """Record processed-record counters and canonical flow projections."""
+        if stage == "bronze":
+            self._bronze_records_observed += count
         if self._metrics:
             self._metrics.increment_counter(
                 "bioetl_records_processed_total",
@@ -161,6 +164,24 @@ class BatchMetricsRecorderService:
                     "error_code": error_type.value,
                 },
             )
+
+    def terminal_exposure(self) -> tuple[int, int]:
+        """Return paired error events and Bronze records from this run only."""
+        return self._error_count, self._bronze_records_observed
+
+    def record_terminal_exposure(self, completed_timestamp: float) -> None:
+        """Emit the last run's paired exposure without interpreting it as a counter."""
+        if self._metrics is None:
+            return
+        labels = {"pipeline": self._pipeline_label, "run_type": self._run_type_label}
+        errors, bronze = self.terminal_exposure()
+        self._metrics.set_gauge("bioetl_terminal_run_error_events", errors, labels)
+        self._metrics.set_gauge("bioetl_terminal_run_bronze_records", bronze, labels)
+        self._metrics.set_gauge(
+            "bioetl_terminal_run_exposure_timestamp_seconds",
+            completed_timestamp,
+            labels,
+        )
 
     def track_dq_validation_failure(
         self, stage: str, severity: str, count: int = 1

@@ -37,6 +37,9 @@ __all__ = sorted(
         "DQ_VALIDATION_RECORD_COUNT",
         "DQ_VALIDATION_SCORE",
         "ERRORS_TOTAL",
+        "TERMINAL_RUN_BRONZE_RECORDS",
+        "TERMINAL_RUN_ERROR_EVENTS",
+        "TERMINAL_RUN_EXPOSURE_TIMESTAMP_SECONDS",
         "FILTER_IDS_DUPLICATES_TOTAL",
         "FILTER_IDS_LOADED_TOTAL",
         "METRICS_PUBLICATION_EVENTS_TOTAL",
@@ -155,6 +158,24 @@ COMPOSITE_PHASE_RETRIES_TOTAL = Counter(
     "bioetl_composite_phase_retries_total",
     "Total bounded retry or resume projections across canonical composite phases",
     ["pipeline", "phase", "retry_kind"],
+)
+
+TERMINAL_RUN_ERROR_EVENTS = Gauge(
+    "bioetl_terminal_run_error_events",
+    "Error events in the latest terminal run (not cumulative)",
+    ["pipeline", "run_type"],
+)
+
+TERMINAL_RUN_BRONZE_RECORDS = Gauge(
+    "bioetl_terminal_run_bronze_records",
+    "Bronze records processed in the latest terminal run (not cumulative)",
+    ["pipeline", "run_type"],
+)
+
+TERMINAL_RUN_EXPOSURE_TIMESTAMP_SECONDS = Gauge(
+    "bioetl_terminal_run_exposure_timestamp_seconds",
+    "Completion timestamp of the latest terminal run exposure",
+    ["pipeline", "run_type"],
 )
 
 ERRORS_TOTAL = Counter(

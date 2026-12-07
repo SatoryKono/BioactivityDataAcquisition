@@ -72,6 +72,7 @@ class BatchExecutorDependencies:
     runtime_state_factory: Callable[[], BatchExecutorRuntimeState] = (
         BatchExecutorRuntimeState
     )
+    terminal_exposure: Callable[[float], None] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,6 +131,7 @@ class BatchExecutor(BatchExecutorRuntimeStateMixin, _BatchExecutorDQMixin):  # p
         self._extraction_loop_service = dependencies.extraction_loop_service
         self._execution_state_service = dependencies.execution_state_service
         self._processing_port = dependencies.processing_port
+        self._terminal_exposure = dependencies.terminal_exposure
         self._fsm = dependencies.fsm
         self._fsm_state = BatchExecutionState.IDLE
         self._batch_result_type = BatchResult
@@ -138,6 +140,11 @@ class BatchExecutor(BatchExecutorRuntimeStateMixin, _BatchExecutorDQMixin):  # p
             "debug_export_service",
             None,
         )
+
+    def record_terminal_exposure(self, completed_timestamp: float) -> None:
+        """Record completed-run exposure when instrumented by composition."""
+        if self._terminal_exposure is not None:
+            self._terminal_exposure(completed_timestamp)
 
     @property
     def entity_type(self) -> str:

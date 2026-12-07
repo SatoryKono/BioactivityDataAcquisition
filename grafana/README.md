@@ -1551,10 +1551,14 @@ telemetry for the scope. Missing selected scope remains `UNKNOWN`; a group
 with a runs increase but without a computable records series stays `UNKNOWN`,
 while a scope without a runs increase stays `0`. Group-level signal, exact
 per-run totals come only from RunLedger.
-Runtime error-rate thresholds follow the shipped alert policy (`WARN >=5%`,
-`CRIT >=20%` dashboard escalation) only when the 30m Bronze denominator is
-meaningful (`>=20`); below that gate the panel stays `UNKNOWN` instead of
-false OK/CRIT. Stage lag uses `WARN >=300s` and `CRIT >=900s` dashboard
+Runtime error rate shows two distinct measurements. The live 30m ratio
+uses only cumulative counters from the direct scrape. The terminal ratio
+uses paired counts from the latest completed pipeline/run-type publication,
+not deltas across process snapshots. Both need at least 20 Bronze records.
+Terminal results expire 30 minutes after completion; missing evidence is
+`UNKNOWN`. The source split applies only to new samples. Previously
+recorded 30m values may include both sources and are not rewritten. The alerts use >5%, while the dashboard escalation bands start
+at 5% and 20%. Stage lag uses `WARN >=300s` and `CRIT >=900s` dashboard
 escalation.
 
 ### Localization Row
