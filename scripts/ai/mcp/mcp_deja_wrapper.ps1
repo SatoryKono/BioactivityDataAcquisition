@@ -199,7 +199,7 @@ raise SystemExit(run_registered_deja_stdio(workspace))
     $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($bootstrap))
     $eval = "exec(__import__('base64').b64decode('$encoded'))"
     $arguments = '-I -S -B -c "' + $eval + '" "' + $repoRoot + '"'
-    return (Invoke-OwnedMcpStdio -Python $python.FullName -Arguments $arguments)
+    return (Invoke-OwnedMcpStdio -Python $python.FullName -Arguments $arguments -ProfileRoot $ProfileRoot)
 }
 
 # Dot-sourcing exposes the same attach operation to the isolated qualification harness.

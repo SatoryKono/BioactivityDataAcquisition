@@ -26,6 +26,48 @@ _KEY = b"fixture-only"
 _GENERATION = "1" * 32
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows child profile selection")
+@pytest.mark.parametrize("explicit", [False, True])
+def test_stdio_child_uses_its_selected_profile(tmp_path: Path, explicit: bool) -> None:
+    scripts = Path(__file__).resolve().parents[3] / "scripts/ai/mcp"
+    inherited = tmp_path / "inherited"
+    selected = tmp_path / "selected profile"
+    inherited.mkdir()
+    selected.mkdir()
+    # Both profiles are artificial. The child reads only its own home path.
+    probe = tmp_path / "profile.py"
+    probe.write_text(
+        "from pathlib import Path\nprint(Path.home().name)\n", encoding="utf-8"
+    )
+    command = r"""
+. $env:RELAY_SCRIPT
+$params = @{}
+if ($env:EXPLICIT_PROFILE -eq 'yes') { $params.ProfileRoot = $env:SELECTED_PROFILE }
+exit (Invoke-OwnedMcpStdio -Python $env:PROBE_PYTHON -Arguments ('-I -S -B "' + $env:PROBE_SCRIPT + '"') @params)
+"""
+    powershell = (
+        Path(os.environ["SystemRoot"])
+        / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    )
+    result = subprocess.run(
+        [str(powershell), "-NoProfile", "-NonInteractive", "-Command", command],
+        env={
+            **{k: os.environ[k] for k in ("SYSTEMROOT", "WINDIR", "TEMP", "TMP")},
+            "USERPROFILE": str(inherited),
+            "SELECTED_PROFILE": str(selected),
+            "EXPLICIT_PROFILE": "yes" if explicit else "no",
+            "PROBE_PYTHON": sys.executable,
+            "PROBE_SCRIPT": str(probe),
+            "RELAY_SCRIPT": str(scripts / "support/run_owned_stdio.ps1"),
+        },
+        input=b"",
+        capture_output=True,
+        timeout=20,
+        check=True,
+    )
+    assert result.stdout.decode().strip() == (selected if explicit else inherited).name
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows registered Deja wrapper")
 @pytest.mark.parametrize(
     "case", ["primary", "linked", "foreign-common", "foreign-backlink"]
