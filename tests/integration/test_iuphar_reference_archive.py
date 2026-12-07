@@ -220,11 +220,23 @@ def test_first_capture_rejects_foreign_posix_source(mixed_run):
         )
 
 
-def test_native_file_uris_verify_after_source_is_removed(mixed_run, tmp_path):
+@pytest.mark.parametrize("config_name", ["configs", "saved settings"])
+def test_native_file_uris_verify_after_source_is_removed(
+    mixed_run, tmp_path, config_name
+):
     control, manifest, configs = mixed_run
+    original = configs
+    configs = configs.with_name(config_name)
+    if configs != original:
+        original.rename(configs)
     bronze, source = manifest.source_refs
     refs = tuple(
-        replace(ref, immutable_uri=(configs.parent / ref.immutable_uri).as_uri())
+        replace(
+            ref,
+            immutable_uri=(
+                configs / Path(ref.immutable_uri).relative_to("configs")
+            ).as_uri(),
+        )
         for ref in source.input_snapshots
     )
     version = replace(

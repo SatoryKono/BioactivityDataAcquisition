@@ -6,6 +6,7 @@ import shutil
 from dataclasses import replace
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
+from urllib.parse import quote
 
 from bioetl.domain.control_plane import (
     ControlPlaneArtifactLifecycleDecision,
@@ -48,23 +49,43 @@ def _retained_configs(control: Path, source: RunSourceRef) -> Path:
     )
 
 
-def _captured_ref(
-    ref: RunInputSnapshotRef, release: PurePosixPath
-) -> RunInputSnapshotRef:
-    """Rebase a previously verified native POSIX URI inside its pinned release."""
-    uri = ref.immutable_uri or ""
-    if not uri.startswith("file:///"):
-        return ref
-    try:
-        path = safe_iuphar_release_relative(uri.removeprefix("file:///"), encoded=True)
-    except UnicodeError:
-        return ref
-    if path is not None:
-        marker = f"/{release.as_posix()}/"
-        _, prefix, filename = ("/" + path.as_posix()).rpartition(marker)
-        if prefix:
-            return replace(ref, immutable_uri=(release / filename).as_posix())
-    return ref
+def _rebase_captured_refs(
+    source: RunSourceRef, profile: PurePosixPath, digest: str
+) -> RunSourceRef:
+    """Rebase native file URIs only within their previously verified release."""
+    profile_uri = next(
+        (
+            ref.immutable_uri
+            for ref in source.input_snapshots
+            if ref.snapshot_id == f"profile:{digest}"
+        ),
+        None,
+    )
+    suffix = "/" + quote(PurePosixPath(*profile.parts[1:]).as_posix())
+    if (
+        not profile_uri
+        or not profile_uri.startswith("file:///")
+        or not profile_uri.endswith(suffix)
+    ):
+        return source
+    root = profile_uri.removesuffix(suffix) + "/"
+    release = PurePosixPath(*profile.parent.parts[1:])
+
+    def rebase(ref: RunInputSnapshotRef) -> RunInputSnapshotRef:
+        uri = ref.immutable_uri or ""
+        if not uri.startswith(root):
+            return ref
+        try:
+            relative = safe_iuphar_release_relative(
+                uri.removeprefix(root), encoded=True
+            )
+        except UnicodeError:
+            return ref
+        if relative is None or not relative.is_relative_to(release):
+            return ref
+        return replace(ref, immutable_uri=(profile.parts[0] / relative).as_posix())
+
+    return replace(source, input_snapshots=tuple(map(rebase, source.input_snapshots)))
 
 
 def _verified_files(
@@ -76,12 +97,7 @@ def _verified_files(
 ) -> list[tuple[RunInputSnapshotRef, Path]]:
     pin = iuphar_profile_pin(manifest)
     if captured and pin is not None:
-        source = replace(
-            source,
-            input_snapshots=tuple(
-                _captured_ref(ref, pin[0].parent) for ref in source.input_snapshots
-            ),
-        )
+        source = _rebase_captured_refs(source, *pin)
     paths: dict[str, Path] = {}
     if (
         pin is None
