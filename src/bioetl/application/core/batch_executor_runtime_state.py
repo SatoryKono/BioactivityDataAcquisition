@@ -40,8 +40,8 @@ class BatchExecutorRuntimeState:
     query_string: str | None = None
 
 
-class BatchExecutorRuntimeStateMixin:
-    """Expose legacy executor state attributes backed by one state object."""
+class _BatchExecutorObservationMixin:
+    """Expose the configured entity and terminal-run instrumentation."""
 
     _config: RecordProcessorConfig
     _terminal_exposure: Callable[[float], None] | None
@@ -55,6 +55,10 @@ class BatchExecutorRuntimeStateMixin:
     def entity_type(self) -> str:
         """Get entity type being processed."""
         return self._config.entity_type
+
+
+class BatchExecutorRuntimeStateMixin(_BatchExecutorObservationMixin):
+    """Expose legacy executor state attributes backed by one state object."""
 
     # Host sets this in BatchExecutor.__init__ (or test fixtures) before access.
     def __init__(self, runtime_state: BatchExecutorRuntimeState) -> None:
