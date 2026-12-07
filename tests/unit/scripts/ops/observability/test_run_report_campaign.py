@@ -492,6 +492,48 @@ def test_linked_checkout_retry_is_bounded_to_its_primary_workspace(
         campaign._inside(foreign, campaign._retry_workspace(foreign))
 
 
+@pytest.mark.parametrize(
+    ("child_status", "outcome"), [("dry_run", "success"), ("shutdown", "failed")]
+)
+def test_child_report_retains_its_original_status(tmp_path, child_status, outcome):
+    _stage(tmp_path, status=child_status)
+    workflow = read_json(tmp_path / WORKFLOW.commit_file)
+    workflow["identity"]["status"] = outcome
+    workflow["execution"][0]["status"] = outcome
+    _write_json(tmp_path / WORKFLOW.commit_file, workflow)
+    reports = collect_reports(
+        tmp_path, kind="workflow", owner=WORKFLOW.owner, execution_status=outcome
+    )
+    assert reports[PIPELINE]["identity"]["status"] == child_status
+
+
+def test_failed_step_before_child_allocation_can_publish_workflow_report(tmp_path):
+    _write_json(
+        tmp_path / WORKFLOW.commit_file,
+        {
+            "schema_version": "workflow_run_report_v1",
+            "identity": {
+                "workflow_name": WORKFLOW.owner,
+                "workflow_run_id": WORKFLOW.run_id,
+                "status": "failed",
+            },
+            "execution": [
+                {
+                    "kind": "pipeline",
+                    "pipeline_name": PIPELINE.owner,
+                    "status": "failed",
+                    "pipeline_run_id": None,
+                }
+            ],
+        },
+    )
+    assert set(
+        collect_reports(
+            tmp_path, kind="workflow", owner=WORKFLOW.owner, execution_status="failed"
+        )
+    ) == {WORKFLOW}
+
+
 def test_failed_receipt_cannot_publish_a_successful_report(tmp_path):
     _stage(tmp_path)
     with pytest.raises(ValueError, match="differs from execution outcome"):

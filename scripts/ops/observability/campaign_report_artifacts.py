@@ -104,7 +104,7 @@ def _check_children(
     children = set()
     for step in payload["execution"]:
         if step.get("kind") != "pipeline" or not (
-            step.get("status") in ("success", "failed") or step.get("pipeline_run_id")
+            step.get("status") == "success" or step.get("pipeline_run_id")
         ):
             continue
         child = RunReport(
@@ -117,7 +117,10 @@ def _check_children(
             raise ValueError(
                 f"Missing or unbound child report: {child.label} for {parent.label}"
             )
-        if identity.get("status") != step.get("status"):
+        # The workflow runner reduces PipelineRunResult to the step outcome.
+        status = identity.get("status")
+        outcome = {"dry_run": "success", "shutdown": "failed"}.get(status, status)
+        if outcome != step.get("status"):
             raise ValueError(
                 f"Child report status differs from workflow step: {child.label}"
             )
