@@ -155,6 +155,52 @@ handles. Installed selectors use content-addressed source versions and checked
 host dependencies. Do not point permanent user configuration at a mutable
 checkout script or force a global project cwd.
 
+### Private Deja registration on Windows
+
+The attach-only adapter selects a private v2 profile from the registered
+`deja` route. The selector starts with `bioetl-v2-`. The owner must be
+`C:\ProgramData\pc-agent\bioetl-deja-v2-py3137-r1\owner\deja-owner.py` and the profile
+lives under `profiles\<selector>` in that installation. The existing v1
+registration uses its original owner and registry. Keep the user route local
+and preserve the existing argument order, `-I -S -B <owner> client <selector>`.
+
+1. Install the versioned owner into a newly created, access-controlled
+   directory. The Windows launcher verifies the 34 files of the PSF 3.13.7 embedded
+   runtime under `C:\ProgramData\pc-agent\bioetl-mcp-python-3137`, the Python
+   signature and the access controls on the path before attaching. If another principal can replace the
+   executable, record the failed preflight and leave the route inactive.
+   Verify the physical directories and the six installed source
+   hashes against the installer's release receipt before starting the owner.
+2. Qualify the route with two synthetic exports containing disjoint markers.
+   Register each with its explicit file list and workspace. Start the
+   synthetic owner and attach from the registered workspace. Verify the five
+   read tools, a matching excerpt from that profile, an empty search for the
+   other profile's marker, refusal of a write request and refusal from another
+   checkout. Reconnect and repeat the positive search.
+3. Before transferring a working profile, establish the origin of the
+   selected inputs. Keep its file list, content hashes, identity records
+   and index in operator-private storage. Preserve its original registration.
+4. From the registered checkout, under the operator account, run the exact
+   inner ACL check before changing the route. Set `$selector` to the registered
+   profile name. The adapter launches system Windows PowerShell with its normal
+   host policy and the same restricted child environment used on attachment.
+
+   ```powershell
+   $python = 'C:\ProgramData\pc-agent\bioetl-mcp-python-3137\runtime\python.exe'
+   & $python -I -S -B -c "import sys; from pathlib import Path; sys.path.insert(0, str(Path.cwd())); from scripts.ops.runtime.mcp.shared_deja_v2 import validate_acl; validate_acl(sys.argv[1])" $selector
+   ```
+
+   Proceed on exit 0. A registration refusal identifies a checker that ran and
+   rejected the profile. A checker startup, timeout or completion error requires
+   checking the protected interpreter and effective host policy before a retry.
+   Keep the route inactive until this preflight succeeds.
+5. Change the project route after qualification. Open a new ordinary Codex
+   session in the project and run the agreed bounded search. Record only the
+   match verdict. Check the other client's project boundary separately.
+6. To roll back, restore the affected selector fields from the operator's
+   snapshot after checking they still match the deployed values. Stop the
+   new owner after its clients have disconnected.
+
 ### Memory versions and recovery
 
 Use the existing MCP operational entrypoint with the approved Windows Python:

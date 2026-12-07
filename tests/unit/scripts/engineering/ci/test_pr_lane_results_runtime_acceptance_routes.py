@@ -1,4 +1,4 @@
-"""Keep issue 12553 evidence routed without accepting unrelated audit paths."""
+"""Route runtime acceptance evidence to the tests that verify each contract."""
 
 from pathlib import Path
 
@@ -47,3 +47,13 @@ def test_unrelated_audit_path_still_fails_closed():
         build_shadow_compare(
             ["reports/audit-runs/unrelated/evidence.zip"], repo_root=ROOT
         )
+
+
+def test_deja_receipt_selects_owner_and_documentation_contracts():
+    report = build_shadow_compare(
+        ["reports/acceptance/receipt-13776.md"], repo_root=ROOT
+    )
+    assert set(report["selected"]) == {
+        "tests/unit/scripts/test_shared_deja_owner.py",
+        "tests/architecture/test_documentation_cleanup_inventory.py",
+    }

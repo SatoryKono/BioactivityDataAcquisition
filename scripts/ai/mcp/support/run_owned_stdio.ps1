@@ -51,7 +51,11 @@ function Resolve-OwnedMcpLauncherOrExit {
 }
 
 function Invoke-OwnedMcpStdio {
-    param([Parameter(Mandatory)][string]$Python, [Parameter(Mandatory)][string]$Arguments)
+    param(
+        [Parameter(Mandatory)][string]$Python,
+        [Parameter(Mandatory)][string]$Arguments,
+        [string]$ProfileRoot
+    )
     # Forward raw MCP frames without PowerShell's text pipeline.
     [Console]::InputEncoding = New-Object System.Text.UTF8Encoding($false)
     $start = New-Object System.Diagnostics.ProcessStartInfo
@@ -59,6 +63,9 @@ function Invoke-OwnedMcpStdio {
     $start.Arguments = $Arguments
     $start.WorkingDirectory = (Get-Location).ProviderPath
     $start.UseShellExecute = $false
+    if ($ProfileRoot) {
+        $start.EnvironmentVariables['USERPROFILE'] = $ProfileRoot
+    }
     $start.CreateNoWindow = $true
     $start.RedirectStandardInput = $true
     $start.RedirectStandardOutput = $true
@@ -84,17 +91,16 @@ function Invoke-OwnedMcpStdio {
                 $clientOutput.Flush()
                 $responseRead = $adapterOutput.ReadAsync($responseBytes, 0, $responseBytes.Length)
             }
-            if ($requestRead -and $requestRead.IsCompleted) {
-                $count = $requestRead.GetAwaiter().GetResult()
-                if ($count -eq 0) {
-                    $adapter.StandardInput.Close()
-                    $requestRead = $null
-                } else {
-                    $adapterInput.Write($requestBytes, 0, $count)
-                    $adapterInput.Flush()
-                    $requestRead = $clientInput.ReadAsync($requestBytes, 0, $requestBytes.Length)
-                }
+            if (-not $requestRead -or -not $requestRead.IsCompleted) { continue }
+            $count = $requestRead.GetAwaiter().GetResult()
+            if ($count -eq 0) {
+                $adapter.StandardInput.Close()
+                $requestRead = $null
+                continue
             }
+            $adapterInput.Write($requestBytes, 0, $count)
+            $adapterInput.Flush()
+            $requestRead = $clientInput.ReadAsync($requestBytes, 0, $requestBytes.Length)
         }
         $adapter.WaitForExit()
         return $adapter.ExitCode
