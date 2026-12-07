@@ -121,7 +121,8 @@ def test_pr13902_measured_coverage_has_bounded_owners():
     report = build_shadow_compare(
         ["reports/coverage/pr13902-merge-missing-modules.xml"], repo_root=bounds
     )
-    assert "tests/architecture/test_module_coverage_inventory_freshness.py" in report[
-        "selected"
-    ]
+    assert (
+        "tests/architecture/test_module_coverage_inventory_freshness.py"
+        in report["selected"]
+    )
     assert report["covers_full_suite"] is False
