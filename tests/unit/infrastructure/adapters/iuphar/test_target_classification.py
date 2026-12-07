@@ -198,6 +198,8 @@ def _profile_path(profile) -> Path:
         "Kinase-binding protein",
         "Cyclin E1",
         "Protein kinase",
+        "Protein kinase receptor",
+        "Receptor protein kinase",
     ],
 )
 def test_activity_candidate_preserves_names_as_unconfirmed_hints(tmp_path, name):
@@ -253,6 +255,8 @@ def test_activity_candidate_preserves_valid_ec_and_records_name_conflict(
     conflict = _classify(adapter, **fields, pref_name=inactive_name)
     assert conflict.projection["iuphar_class"] == "Enzyme"
     assert conflict.projection["effective_class"] == "Enzyme"
+    assert conflict.projection["decision_status"] == "requires_review"
+    assert active.projection["decision_status"] == "resolved"
     evidence = _catalytic_evidence(conflict)
     assert evidence["status"] == "conflicting_activity_name"
     assert evidence["name_qualification"] == qualifier
@@ -309,6 +313,7 @@ def test_catalytic_group_name_disagrees_with_an_independent_ec(tmp_path):
     assert record["qualified_name"] == "Protein kinase"
     assert record["sources"][0]["raw"] == "3.4.21.5"
     assert result.projection["iuphar_class"] == "Enzyme"
+    assert result.projection["decision_status"] == "requires_review"
 
 
 @pytest.mark.parametrize("table_contract", ["3.0.0", "3.1.0", "3.2.0", "3.3.0"])
