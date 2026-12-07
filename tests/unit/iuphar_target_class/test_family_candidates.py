@@ -119,6 +119,15 @@ def test_reviewed_component_can_add_family_without_changing_existing_class(
         root=tmp_path,
     )
     assert sha256(destination.read_bytes()).hexdigest() == digest
+    with pytest.raises(ValueError, match="family graph release"):
+        publish_family_candidate_companion(
+            batch,
+            snapshot=replace(snapshot, mapping_version="different-release"),
+            assertions=(),
+            destination=tmp_path / "mismatched.json",
+            root=tmp_path,
+        )
+    assert not (tmp_path / "mismatched.json").exists()
     with pytest.raises(FileExistsError):
         publish_family_candidate_companion(
             batch,

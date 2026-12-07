@@ -210,6 +210,12 @@ def render_family_candidate_companion(
     """Serialize the optional candidate result without mutating kernel outputs."""
     if any(row.result.snapshot_id != snapshot.snapshot_id for row in batch.rows):
         raise ValueError("result and family graph snapshot differ")
+    if any(
+        row.result.input_validation_status != "invalid_input"
+        and row.provider_release != snapshot.mapping_version
+        for row in batch.rows
+    ):
+        raise ValueError("result and family graph release differ")
     return canonical_json_bytes(
         {
             "version": "1.0.0",
