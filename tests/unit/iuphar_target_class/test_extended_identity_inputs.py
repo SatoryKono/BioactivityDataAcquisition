@@ -580,17 +580,20 @@ def test_t73_t80_ec_states_and_gene_name_without_second_id() -> None:
 
 
 @pytest.mark.parametrize("bound", [True, False])
-def test_unassigned_ec_reconciliation_preserves_unavailable_marker(bound: bool) -> None:
+@pytest.mark.parametrize("marker", ["unavailable", "#unavailable"])
+def test_unassigned_ec_reconciliation_preserves_unavailable_marker(
+    bound: bool, marker: str
+) -> None:
     """Unselected unavailable sources must not become absent for the synonym gate."""
     business = {
         "target_id": "CHEMBL1",
         "target_type": "SINGLE PROTEIN",
         "taxonomy_id": 9606,
         "component_accessions": "P12345",
-        "target_ec_numbers": "unavailable",
+        "target_ec_numbers": marker,
         "target_protein_synonyms": "alias-x",
         "target_ec_sources_v1": {
-            "chembl": {"raw": "unavailable", "bound": bound},
+            "chembl": {"raw": marker, "bound": bound},
             "uniprot": {"raw": None, "bound": False},
         },
     }
@@ -600,7 +603,7 @@ def test_unassigned_ec_reconciliation_preserves_unavailable_marker(bound: bool) 
         source_record="1",
         source_hash="f" * 64,
     )
-    assert projected["ec"] == "unavailable"
+    assert projected["ec"] == ("unavailable" if bound else marker)
     validated = validate_input(
         RawTargetRow(
             "row-unavailable",
@@ -613,6 +616,20 @@ def test_unassigned_ec_reconciliation_preserves_unavailable_marker(bound: bool) 
     assert not synonym_allowed_for_ec_state(
         validated.ec_input_state, has_valid_ec=False, ranked_or_extended=True
     )
+
+
+@pytest.mark.parametrize("raw_ec", ["2.3.1.199", "invalid"])
+def test_unbound_raw_ec_is_not_restored_after_reconciliation(raw_ec: str) -> None:
+    business = {
+        "target_id": "CHEMBL1",
+        "target_type": "SINGLE PROTEIN",
+        "taxonomy_id": 9606,
+        "component_accessions": "P12345",
+        "target_ec_numbers": raw_ec,
+        "target_ec_sources_v1": {"chembl": {"raw": raw_ec, "bound": False}},
+    }
+    projected = project_target_fields(business, "9606")
+    assert projected["ec"] is None
 
 
 def test_invalid_input_does_not_compute_derived_annotation() -> None:
