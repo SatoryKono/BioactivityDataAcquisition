@@ -46,6 +46,7 @@ def _source_evidence(
         else accession,
         "taxonomy_id": source.get("taxonomy_id"),
         "component_bound": bound,
+        "preliminary_allowed": allow_preliminary,
         "raw": raw,
         "malformed_source_encoding": malformed,
         "parsed": [asdict(token) for token in parsed],
