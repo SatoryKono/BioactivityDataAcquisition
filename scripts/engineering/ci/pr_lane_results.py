@@ -3265,6 +3265,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         TECH_DEBT_5847_5852_CLOSEOUT_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
+    "reports/quality/issue-5376-coverage-tail-closeout.json": (
+        "tests/architecture/test_module_coverage_inventory.py",
+    ),
     "reports/quality/tech-debt-issues-5847-5852-closeout.json": (
         TECH_DEBT_5847_5852_CLOSEOUT_TEST,
     ),

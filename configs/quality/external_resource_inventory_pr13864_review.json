@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "d3cfef0b8070fd9aa0d150faeb6d278f72d6d24b",
-  "source_ref": "fd6488c965e8c7ac7ca9aa03854f526673d299ba",
+  "source_ref": "eb021fa9357be6a9f9da080ae1b9002e5d7b490f",
   "source_reviews": {
     "src/bioetl/application/observability/control_plane_evidence/retention_checks.py": "Include retained reference snapshot identities in the existing retention assessment. Computes coverage in memory.",
     "src/bioetl/composition/control_plane_archive.py": "Call the retained-reference adapter before archive planning. The adapter owns staging and copy operations.",
