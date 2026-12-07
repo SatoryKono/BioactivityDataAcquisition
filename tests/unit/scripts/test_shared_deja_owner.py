@@ -422,7 +422,7 @@ def test_stdio_catalogue_accepts_native_request_metadata(
         "method": "tools/list",
         "params": {"_meta": {"progressToken": token}},
     }
-    assert deja._stdio_reply(request, attachment) == {
+    assert deja._stdio_reply(request, lambda: attachment) == {
         "jsonrpc": "2.0",
         "id": 1,
         "result": {"tools": tools},
@@ -446,7 +446,7 @@ def test_stdio_catalogue_rejects_invalid_parameters(
     attachment, _, _ = _owner
     connections = _connect(monkeypatch, _Peer())
     request = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": params}
-    reply = deja._stdio_reply(request, attachment)
+    reply = deja._stdio_reply(request, lambda: attachment)
     assert reply is not None and reply["error"]["code"] == -32602
     assert connections == []
 
@@ -919,6 +919,28 @@ def test_stdio_initialize_notification_ping_and_tool_requests(
         ("tools/list", None),
         ("tools/call", {"name": "recall", "arguments": {}}),
     ]
+
+
+def test_stdio_reports_unavailable_owner_during_initialization(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    attempted = []
+
+    def attach(workspace: Path) -> deja.DejaOwnerAttachment:
+        attempted.append(workspace)
+        raise deja.DejaOwnerUnavailable("private owner diagnostic")
+
+    data = _request("initialize") + _request("initialize", 1) + _request("ping", 2)
+    output = _stdio(monkeypatch, data, None)
+    monkeypatch.setattr(deja, "attach_deja_owner", attach)
+
+    assert deja.run_registered_deja_stdio(tmp_path) == 1
+    assert attempted == [tmp_path]
+    assert json.loads(output.getvalue()) == {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {"code": -32000, "message": "Deja owner unavailable"},
+    }
 
 
 def test_stdio_reports_owner_loss_and_does_not_process_pending_requests(
