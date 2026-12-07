@@ -482,7 +482,7 @@ tests:
               run_type: incremental
             exp_annotations:
               summary: Pipeline runs completed without processing records
-              description: At least one pipeline run was observed for pipeline=chembl run_type=incremental over the last 30m with records telemetry present, but bioetl_records_processed_total did not increase. Group-level signal: mixed groups read as healthy and empty-by-design runs are included; exact per-run totals come only from RunLedger.
+              description: "At least one pipeline run was observed for pipeline=chembl run_type=incremental over the last 30m with records telemetry present, but bioetl_records_processed_total did not increase. Group-level signal: mixed groups read as healthy and empty-by-design runs are included; exact per-run totals come only from RunLedger."
               runbook: docs/05-operations/runbooks/pipeline-failure-critical.md
 
   - name: pipeline-runs-without-processed-records-absent-series
@@ -516,7 +516,7 @@ tests:
               run_type: full
             exp_annotations:
               summary: Pipeline runs completed without processing records
-              description: At least one pipeline run was observed for pipeline=chembl run_type=full over the last 30m with records telemetry present, but bioetl_records_processed_total did not increase. Group-level signal: mixed groups read as healthy and empty-by-design runs are included; exact per-run totals come only from RunLedger.
+              description: "At least one pipeline run was observed for pipeline=chembl run_type=full over the last 30m with records telemetry present, but bioetl_records_processed_total did not increase. Group-level signal: mixed groups read as healthy and empty-by-design runs are included; exact per-run totals come only from RunLedger."
               runbook: docs/05-operations/runbooks/pipeline-failure-critical.md
 
   - name: pipeline-runs-without-processed-records-counter-reset
@@ -536,7 +536,7 @@ tests:
               run_type: incremental
             exp_annotations:
               summary: Pipeline runs completed without processing records
-              description: At least one pipeline run was observed for pipeline=chembl run_type=incremental over the last 30m with records telemetry present, but bioetl_records_processed_total did not increase. Group-level signal: mixed groups read as healthy and empty-by-design runs are included; exact per-run totals come only from RunLedger.
+              description: "At least one pipeline run was observed for pipeline=chembl run_type=incremental over the last 30m with records telemetry present, but bioetl_records_processed_total did not increase. Group-level signal: mixed groups read as healthy and empty-by-design runs are included; exact per-run totals come only from RunLedger."
               runbook: docs/05-operations/runbooks/pipeline-failure-critical.md
 
   - name: dq-quarantine-rate-warning
