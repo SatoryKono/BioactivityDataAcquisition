@@ -1,14 +1,158 @@
 {
-  "catalog_ref": "58c1ed6683576d02cbee2798755eaabc8e7b7b3a",
+  "catalog_ref": "8dd485f2e06c08a17b23100ebc3faefd4e05fca2",
+  "new_resources": [
+    {
+      "call_path": [
+        "bioetl.infrastructure.control_plane.iuphar_archive_inputs._dependency_edges -> parent.read_bytes"
+      ],
+      "cleanup_selectors": [],
+      "closer": "Path.read_bytes opens, reads and closes its file internally before returning bytes; JSON parsing happens after closure.",
+      "configuration_predicates": [],
+      "creator": [
+        "_dependency_edges"
+      ],
+      "identity": "iuphar.bioetl.infrastructure.control_plane.iuphar_archive_inputs.manifest-read",
+      "lifetime": "owner/operation",
+      "owner": "bioetl.infrastructure.control_plane.iuphar_archive_inputs._dependency_edges",
+      "production_entrypoint": "Run archive retention and restoration of verified IUPHAR release inputs",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "scenarios": {
+        "cancellation": {
+          "applicability": "synchronous primitive; only a caller boundary can cancel",
+          "expected": "Do not assume cancelling an outer await terminates synchronous work.",
+          "observation": "Observe scope completion and release after outer cancellation.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition",
+          "expected": "Release the acquired object and propagate the error.",
+          "observation": "Inject a failure after acquisition and inspect residual handles or staging paths.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "Apply the source-owned cleanup contract before return.",
+          "observation": "Observe acquisition and release; for staging confirm only the intentional published destination remains.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "caller-level only",
+          "expected": "No internal retries or retained handle across calls.",
+          "observation": "Compare acquisitions and cleanups across caller attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout",
+          "expected": "Only caller deadline applies; timeout is not a cleanup receipt.",
+          "observation": "Observe owner completion and any handle/staging residue after an imposed deadline.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "shutdown_contract": "Path.read_bytes opens, reads and closes its file internally before returning bytes; JSON parsing happens after closure.",
+      "site_selectors": [
+        {
+          "call": "parent.read_bytes",
+          "file": "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py",
+          "scope": "_dependency_edges"
+        }
+      ],
+      "type": "filesystem-read"
+    },
+    {
+      "call_path": [
+        "bioetl.infrastructure.control_plane.iuphar_archive_inputs._remember_verified_file -> path.open"
+      ],
+      "cleanup_selectors": [],
+      "closer": "The with block owns the binary handle and closes it on normal return or digest mismatch/error. No handle escapes the function.",
+      "configuration_predicates": [],
+      "creator": [
+        "_remember_verified_file"
+      ],
+      "identity": "iuphar.bioetl.infrastructure.control_plane.iuphar_archive_inputs.digest-read",
+      "lifetime": "owner/operation",
+      "owner": "bioetl.infrastructure.control_plane.iuphar_archive_inputs._remember_verified_file",
+      "production_entrypoint": "Run archive retention and restoration of verified IUPHAR release inputs",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "scenarios": {
+        "cancellation": {
+          "applicability": "synchronous primitive; only a caller boundary can cancel",
+          "expected": "Do not assume cancelling an outer await terminates synchronous work.",
+          "observation": "Observe scope completion and release after outer cancellation.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition",
+          "expected": "Release the acquired object and propagate the error.",
+          "observation": "Inject a failure after acquisition and inspect residual handles or staging paths.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "Apply the source-owned cleanup contract before return.",
+          "observation": "Observe acquisition and release; for staging confirm only the intentional published destination remains.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "caller-level only",
+          "expected": "No internal retries or retained handle across calls.",
+          "observation": "Compare acquisitions and cleanups across caller attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout",
+          "expected": "Only caller deadline applies; timeout is not a cleanup receipt.",
+          "observation": "Observe owner completion and any handle/staging residue after an imposed deadline.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "shutdown_contract": "The with block owns the binary handle and closes it on normal return or digest mismatch/error. No handle escapes the function.",
+      "site_selectors": [
+        {
+          "call": "path.open",
+          "file": "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py",
+          "scope": "_remember_verified_file"
+        }
+      ],
+      "type": "file-handle"
+    }
+  ],
   "schema_version": 1,
-  "source_ref": "c9e4e1f90bac92b0be3adfa53c23b20fb3a5c111",
+  "source_ref": "1c7d16ab44fbfba84c092f9dbf68a64f9a54d10d",
   "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "Projects business fields from sealed classification payloads without I/O.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Routes lookup evidence by explicit contract version in the existing stage; no new acquisition.",
+    "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Extracts component-scoped enzyme observations and projects classified fields when available; no new resource acquisition.",
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "Passes the selected joined-evidence flag through the existing IUPHAR adapter constructor; storage ownership unchanged.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Accounts for explicit composite contract versions in existing run identity inputs.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Wires accepted contract versions and existing profile/adapter instances; no new acquisition.",
+    "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Threads the joined-evidence policy through existing target classification session assembly.",
+    "src/bioetl/domain/composite/config_composite_validation.py": "Validates versioned Composite settings in memory.",
+    "src/bioetl/domain/composite/enriched_target_features.py": "Adds version-specific business field tuples and selects features by physical contract.",
+    "src/bioetl/domain/config/target_classification.py": "Adds validated target classification policy/configuration and versioned evidence fields; no I/O.",
+    "src/bioetl/domain/contracts/gold/_chembl_target_contract_versions.py": "Declares the versioned target lookup schema extensions with existing Pandera types.",
+    "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py": "Declares physical Pandera field variants for versioned target classification contracts.",
+    "src/bioetl/domain/contracts/gold/chembl_target_classification.py": "Extends lookup Gold schema and existing registry exports; no owned acquisition.",
+    "src/bioetl/domain/contracts/gold/composite_target_v130.py": "Declares the nullable official family and subclass arrays for the next Composite schema while preserving the V130 parent. Both Pandera schemas are built in memory.",
+    "src/bioetl/domain/contracts/gold/composite_target_v140.py": "Declares Gold 1.4.0 target Pandera columns and checks; no I/O.",
+    "src/bioetl/domain/contracts/gold/composite_target_v150.py": "Declares Gold 1.5.0 target projection over prior contract; no I/O.",
+    "src/bioetl/domain/entities/chembl_target_classification.py": "Adds versioned in-memory classification evidence fields.",
+    "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Defines subclass/EC policy parse and validation over existing in-memory inputs.",
     "src/bioetl/domain/normalization/target_ec_decision.py": "Checks types of decoded source observations and preserves the existing in-memory EC decision checks.",
     "src/bioetl/domain/normalization/target_ec_tokens.py": "Narrows decoded EC token and depth types before applying the same parsed-prefix check.",
     "src/bioetl/domain/normalization/target_subclass_decision.py": "Types in-memory provider evidence as a mapping of names to values without modifying subclass DQ.",
+    "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py": "Shares the in-memory Pandera factories and dataframe predicates for scalar details, working subclasses and catalytic evidence. No additional external resource acquisition.",
     "src/bioetl/domain/schemas/chembl/_target_model_factories.py": "Adds postponed annotations to the contract aliases. Factory ownership, schema data and dependencies are unchanged.",
+    "src/bioetl/domain/schemas/chembl/target.py": "Builds physical Pandera model declarations and metadata; no acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_ec_source.py": "Builds scoped source provenance from validated in-memory fields; no acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Projects subclass/EC decisions from existing loaded adapter state; no new acquisition.",
     "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": "Uses the shared in-memory activity-name objection for the existing stored classification and its evidence.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Adds manifest metadata fields to existing snapshot models in memory.",
     "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": "Keeps an optional resolved subclass separate from the validated family subclass comprehension; no I/O.",
-    "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py": "Verifies old persisted captures and uses the existing staging and digest logic to create a sibling version if pinned transitive dependencies are missing; existing bytes are preserved."
+    "src/bioetl/infrastructure/config/_composite_gold_schema_registry.py": "Registers/selects Composite Gold 1.4.0 and 1.5.0 schemas in memory.",
+    "src/bioetl/infrastructure/config/target_classification_profile.py": "Decodes optional subclass and EC policy in the existing config/profile loader; no new acquisition call.",
+    "src/bioetl/infrastructure/control_plane/file_archive_store.py": "Accepts a checked hash for derived IUPHAR dependency references in the existing archive packing logic. Existing archive handle and executor sites relocate only.",
+    "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py": "Verifies old persisted captures and uses the existing staging and digest logic to create a sibling version if pinned transitive dependencies are missing; existing bytes are preserved.",
+    "src/bioetl/infrastructure/schemas/silver_chembl_target_classification.py": "Declares optional target classification evidence columns in Silver schema.",
+    "src/bioetl/infrastructure/storage/target_classification_guard.py": "Recognizes additional physical field/version configurations while retaining the same local iterdir and DeltaTable owner."
   }
 }
