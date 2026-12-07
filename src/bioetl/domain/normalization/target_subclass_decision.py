@@ -58,13 +58,13 @@ def _valid_evidence(evidence: object) -> bool:
     )
 
 
-def _valid_evidence_values(evidence: dict) -> bool:
+def _valid_evidence_values(evidence: Mapping[str, object]) -> bool:
     return all(
         evidence[key] is None or _text(evidence[key]) for key in _EVIDENCE_FIELDS
     )
 
 
-def _has_text(evidence: dict, keys: tuple[str, ...]) -> bool:
+def _has_text(evidence: Mapping[str, object], keys: tuple[str, ...]) -> bool:
     return all(_text(evidence[key]) for key in keys)
 
 

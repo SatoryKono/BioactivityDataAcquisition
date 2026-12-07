@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 import shutil
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import replace
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
@@ -132,7 +132,7 @@ _MANIFEST_TABLES = {
 }
 
 
-def _dependency_specs(document: dict) -> Iterator[tuple[object, bool]]:
+def _dependency_specs(document: Mapping[str, object]) -> Iterator[tuple[object, bool]]:
     artifact = document.get("artifact")
     if not isinstance(artifact, str):
         return

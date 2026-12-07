@@ -62,9 +62,9 @@ def _matched_membership(
     result = row.result
     direct_type = _OFFICIAL_BY_TYPE.get((result.iuphar_type_raw or "").strip().lower())
     family_types = {
-        label
+        family_subclass
         for path in (row.direct.paths if row.direct else ())
-        if (label := family_to_subclass.get(path.family_id, "").strip())
+        if (family_subclass := family_to_subclass.get(path.family_id, "").strip())
         in OFFICIAL_SUBCLASS_CLASSES
     }
     if len(family_types) > 1:

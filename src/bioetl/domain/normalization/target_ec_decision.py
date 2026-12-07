@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Mapping
+from typing import TypeGuard
 
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_ec_tokens import raw_tokens, supports_level
@@ -51,7 +52,7 @@ def _text_ident(value: int | str) -> str | None:
     return str(value).strip() or None
 
 
-def _groups(value: object) -> bool:
+def _groups(value: object) -> TypeGuard[list[int]]:
     return (
         isinstance(value, list)
         and all(type(group) is int and 1 <= group <= 7 for group in value)
@@ -59,11 +60,11 @@ def _groups(value: object) -> bool:
     )
 
 
-def _scope_value_present(data: dict, key: str) -> bool:
+def _scope_value_present(data: Mapping[str, object], key: str) -> bool:
     return key in data and (data[key] is None or isinstance(data[key], str))
 
 
-def _evidence_header(data: dict) -> bool:
+def _evidence_header(data: Mapping[str, object]) -> bool:
     return data.get("version") == "1.0.0" and data.get("status") in EC_STATUSES
 
 
@@ -76,7 +77,7 @@ def _evidence(value: object) -> bool:
     )
 
 
-def _evidence_collections(data: dict) -> bool:
+def _evidence_collections(data: Mapping[str, object]) -> bool:
     return isinstance(data.get("sources"), list) and _groups(
         data.get("reported_groups")
     )
@@ -104,12 +105,13 @@ def _normalize_ec_text(field_name: str, value: str) -> str:
     raise ValueError("invalid EC classification field")
 
 
-def _source_groups(source: dict, evidence: dict) -> set[int]:
-    if source.get("provider") not in {"chembl", "uniprot"} or not _groups(
-        source.get("groups")
-    ):
+def _source_groups(
+    source: Mapping[str, object], evidence: Mapping[str, object]
+) -> set[int]:
+    groups = source.get("groups")
+    if source.get("provider") not in {"chembl", "uniprot"} or not _groups(groups):
         raise ValueError("invalid EC provider observation")
-    group_values = set(source["groups"])
+    group_values = set(groups)
     if not group_values:
         return set()
     _validate_source_scope(source, evidence)
@@ -118,7 +120,9 @@ def _source_groups(source: dict, evidence: dict) -> set[int]:
     return group_values
 
 
-def _validate_source_scope(source: dict, evidence: dict) -> None:
+def _validate_source_scope(
+    source: Mapping[str, object], evidence: Mapping[str, object]
+) -> None:
     if (
         source.get("component_bound") is not True
         or source.get("accession") != evidence["accession"]
@@ -133,7 +137,19 @@ def _validate_source_scope(source: dict, evidence: dict) -> None:
             raise ValueError("positive EC observation has a different target scope")
 
 
-def _parsed_source_groups(source: dict) -> set[int]:
+def _records(values: object) -> list[Mapping[str, object]]:
+    if not isinstance(values, list):
+        raise ValueError("EC evidence requires a list of observations")
+    return [_observation(value) for value in values]
+
+
+def _observation(value: object) -> Mapping[str, object]:
+    if not isinstance(value, Mapping):
+        raise ValueError("invalid EC observation")
+    return value
+
+
+def _parsed_source_groups(source: Mapping[str, object]) -> set[int]:
     tokens = raw_tokens(source.get("raw"))
     return {
         supports_level(
@@ -141,19 +157,21 @@ def _parsed_source_groups(source: dict) -> set[int]:
             tokens,
             preliminary_allowed=source.get("preliminary_allowed") is True,
         )
-        for item in source["parsed"]
+        for item in _records(source["parsed"])
         if item.get("valid") is True
     }
 
 
-def _has_positive_uniprot(evidence: dict) -> bool:
+def _has_positive_uniprot(evidence: Mapping[str, object]) -> bool:
     return any(
         source.get("provider") == "uniprot" and source.get("groups")
-        for source in evidence["sources"]
+        for source in _records(evidence["sources"])
     )
 
 
-def _accessions_match(row: Mapping[str, object], evidence: dict) -> bool:
+def _accessions_match(
+    row: Mapping[str, object], evidence: Mapping[str, object]
+) -> bool:
     keys: tuple[str, ...] = (
         "component_accessions",
         "chembl.target.component_accessions",
@@ -167,7 +185,7 @@ def _accessions_match(row: Mapping[str, object], evidence: dict) -> bool:
     return True
 
 
-def _scope_matches(row: Mapping[str, object], evidence: dict) -> bool:
+def _scope_matches(row: Mapping[str, object], evidence: Mapping[str, object]) -> bool:
     for key, field in _ROW_SCOPE:
         value = _ident(row.get(key)) or _ident(row.get("chembl.target." + key))
         if value is not None and value != evidence[field]:
@@ -175,7 +193,7 @@ def _scope_matches(row: Mapping[str, object], evidence: dict) -> bool:
     return True
 
 
-def _row_matches(row: Mapping[str, object], evidence: dict) -> bool:
+def _row_matches(row: Mapping[str, object], evidence: Mapping[str, object]) -> bool:
     if evidence["status"] in {
         "single_group",
         "multiple_groups",
@@ -197,7 +215,11 @@ def _source_disagrees(observations: list[set[int]]) -> bool:
 
 
 def _positive_assignment_matches(
-    groups: list[int], reported: list[int], evidence: dict, *, disagreement: bool
+    groups: list[int],
+    reported: list[int],
+    evidence: Mapping[str, object],
+    *,
+    disagreement: bool,
 ) -> bool:
     if (
         disagreement
@@ -208,17 +230,21 @@ def _positive_assignment_matches(
     return _positive_assignment_cardinality(groups, evidence)
 
 
-def _positive_assignment_cardinality(groups: list[int], evidence: dict) -> bool:
+def _positive_assignment_cardinality(
+    groups: list[int], evidence: Mapping[str, object]
+) -> bool:
     return evidence["entity"] == "SINGLE PROTEIN" and (
         len(groups) == 1 if evidence["status"] == "single_group" else len(groups) > 1
     )
 
 
-def _source_observations(evidence: dict) -> list[set[int]]:
-    return [_source_groups(source, evidence) for source in evidence["sources"]]
+def _source_observations(evidence: Mapping[str, object]) -> list[set[int]]:
+    return [
+        _source_groups(source, evidence) for source in _records(evidence["sources"])
+    ]
 
 
-def _decision_matches(groups: list[int], evidence: dict) -> bool:
+def _decision_matches(groups: list[int], evidence: Mapping[str, object]) -> bool:
     observations = _source_observations(evidence)
     reported = sorted(set().union(*observations))
     if reported != evidence["reported_groups"]:

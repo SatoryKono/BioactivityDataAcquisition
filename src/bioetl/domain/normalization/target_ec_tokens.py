@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
+from typing import cast
 
 
 def raw_tokens(value: object) -> set[str]:
@@ -21,25 +23,30 @@ def _split_raw_tokens(value: str) -> set[str]:
     return {token.strip() for token in re.split(r"[|;,]", value) if token.strip()}
 
 
-def supports_level(item: dict, raw: set[str], *, preliminary_allowed: bool) -> int:
+def supports_level(
+    item: Mapping[str, object], raw: set[str], *, preliminary_allowed: bool
+) -> int:
     """Return the confirmed group only when the source token supports it."""
     token = item["raw"]
-    if token not in raw:
+    if not isinstance(token, str) or token not in raw:
         raise ValueError("parsed EC absent from the original source")
     levels = item["confirmed_levels"]
     depth = item["depth"]
     parts = token.split(".")
     if not _valid_depth(depth, levels, parts):
         raise ValueError("invalid EC depth")
-    if not _valid_prefix(parts, depth, preliminary_allowed=preliminary_allowed):
+    confirmed_depth = cast(int, depth)
+    if not _valid_prefix(
+        parts, confirmed_depth, preliminary_allowed=preliminary_allowed
+    ):
         raise ValueError("EC depth must match the original numeric prefix")
-    return _confirmed_group(parts, depth, levels)
+    return _confirmed_group(parts, confirmed_depth, levels)
 
 
-def _confirmed_group(parts: list[str], depth: int, levels: list[str]) -> int:
+def _confirmed_group(parts: list[str], depth: int, levels: object) -> int:
     if levels != [".".join(parts[:index]) for index in range(1, depth + 1)]:
         raise ValueError("confirmed EC levels differ from the original token")
-    return int(levels[0])
+    return int(parts[0])
 
 
 def _valid_depth(depth: object, levels: object, parts: list[str]) -> bool:
