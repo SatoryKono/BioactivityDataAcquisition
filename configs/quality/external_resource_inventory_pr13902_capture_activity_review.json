@@ -1,0 +1,10 @@
+{
+  "catalog_ref": "58c1ed6683576d02cbee2798755eaabc8e7b7b3a",
+  "schema_version": 1,
+  "source_ref": "7976157260b94f8fb60e76df10ea17ad84ffeefa",
+  "source_reviews": {
+    "src/bioetl/domain/schemas/chembl/_target_model_factories.py": "Adds postponed annotations to the contract aliases. Factory ownership, schema data and dependencies are unchanged.",
+    "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": "Uses the shared in-memory activity-name objection for the existing stored classification and its evidence.",
+    "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py": "Verifies old persisted captures and uses the existing staging and digest logic to create a sibling version if pinned transitive dependencies are missing; existing bytes are preserved."
+  }
+}
