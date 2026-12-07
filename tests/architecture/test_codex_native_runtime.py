@@ -552,7 +552,7 @@ def local_deja_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     git("init", "-q")
     git("add", ".codex/config.toml")
     git("commit", "-qm", "Portable fixture")
-    powershell = tmp_path / "powershell.exe"
+    powershell = Path("C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe")
     monkeypatch.setattr(
         native_runtime_contract, "_windows_powershell", lambda: powershell
     )
