@@ -1041,6 +1041,7 @@ JSON exports для Gold-схем хранятся в `docs/04-reference/contrac
   evidence refs. Arrays and structs are canonical JSON strings. Default `enrich`
   remains 3.1.0. This file does not migrate existing tables.
 - `chembl_target_v3.3.json` — inactive version-qualified candidate.
+- `chembl_target_v3.4.json` — prepared official and working subclasses with per-record provenance.
 - `chembl_tissue_v1.0.json`
 - `composite_activity_v1.0.json`
 - `composite_assay_v1.0.json`
@@ -1050,6 +1051,7 @@ JSON exports для Gold-схем хранятся в `docs/04-reference/contrac
 - `composite_target_v1.1.json`
 - `composite_target_v1.2.json` — inactive version-qualified candidate.
 - `composite_target_v1.3.json` — inactive candidate with canonical IUPHAR family paths.
+- `composite_target_v1.4.json` — prepared official and working subclasses, family paths and evidence.
 - `crossref_publication_v1.0.json`
 - `openalex_publication_v1.0.json`
 - `pubchem_compound_v1.0.json`
