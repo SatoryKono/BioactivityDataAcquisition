@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from heapq import nsmallest
 from pathlib import Path
 from typing import Any
 
@@ -121,13 +122,15 @@ _SOURCE_PRIORITY_BONUS = {
 
 def load_chunk_manifest(path: Path) -> list[dict[str, Any]]:
     """Load a JSONL chunk manifest."""
-    chunks: list[dict[str, Any]] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        chunks.append(json.loads(line))
-    return chunks
+    return list(iter_chunk_manifest(path))
+
+
+def iter_chunk_manifest(path: Path) -> Iterator[dict[str, Any]]:
+    """Yield chunk records from a JSONL manifest one at a time."""
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            if line.strip():
+                yield json.loads(line)
 
 
 def filter_chunks(
@@ -140,8 +143,28 @@ def filter_chunks(
     query: str | None = None,
 ) -> list[dict[str, Any]]:
     """Apply simple deterministic filters to loaded chunk records."""
+    return list(
+        _iter_matching_chunks(
+            chunks,
+            source_type=source_type,
+            domain=domain,
+            repo_zone=repo_zone,
+            symbol_kind=symbol_kind,
+            query=query,
+        )
+    )
+
+
+def _iter_matching_chunks(
+    chunks: Iterable[dict[str, Any]],
+    *,
+    source_type: str | None,
+    domain: str | None,
+    repo_zone: str | None,
+    symbol_kind: str | None,
+    query: str | None,
+) -> Iterator[dict[str, Any]]:
     lowered_query = query.lower() if query is not None else None
-    result: list[dict[str, Any]] = []
     for chunk in chunks:
         if _chunk_matches_filters(
             chunk,
@@ -151,8 +174,7 @@ def filter_chunks(
             symbol_kind=symbol_kind,
             lowered_query=lowered_query,
         ):
-            result.append(chunk)
-    return result
+            yield chunk
 
 
 def _chunk_matches_filters(
@@ -349,36 +371,42 @@ def rank_chunks(
     profile: str = "general",
     file_context_path: str | None = None,
     related_file_paths: set[str] | None = None,
+    limit: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Filter and rank chunk records for task-aware retrieval."""
-    ranked: list[dict[str, Any]] = []
-    for chunk in filter_chunks(
+    """Filter and rank chunk records, retaining only the requested results."""
+    matching = _iter_matching_chunks(
         chunks,
         source_type=source_type,
         domain=domain,
         repo_zone=repo_zone,
         symbol_kind=symbol_kind,
         query=query,
-    ):
-        score, reasons = score_chunk(
-            chunk,
-            query=query,
-            profile=profile,
-            file_context_path=file_context_path,
-            related_file_paths=related_file_paths,
-        )
-        enriched = dict(chunk)
-        enriched["score"] = score
-        enriched["ranking_reasons"] = reasons
-        ranked.append(enriched)
-    ranked.sort(
-        key=lambda item: (
-            -int(item.get("score", 0)),
-            str(item.get("source_path") or ""),
-            str(item.get("title") or ""),
-        )
     )
-    return ranked
+
+    def scored_chunks() -> Iterator[dict[str, Any]]:
+        for chunk in matching:
+            score, reasons = score_chunk(
+                chunk,
+                query=query,
+                profile=profile,
+                file_context_path=file_context_path,
+                related_file_paths=related_file_paths,
+            )
+            yield {**chunk, "score": score, "ranking_reasons": reasons}
+
+    if limit is not None and limit >= 0:
+        return nsmallest(limit, scored_chunks(), key=_chunk_rank_key)
+
+    ranked = sorted(scored_chunks(), key=_chunk_rank_key)
+    return ranked if limit is None else ranked[:limit]
+
+
+def _chunk_rank_key(item: dict[str, Any]) -> tuple[int, str, str]:
+    return (
+        -int(item.get("score", 0)),
+        str(item.get("source_path") or ""),
+        str(item.get("title") or ""),
+    )
 
 
 def _chunk_matches_query(chunk: dict[str, Any], lowered_query: str | None) -> bool:
