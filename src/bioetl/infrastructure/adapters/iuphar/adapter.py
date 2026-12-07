@@ -25,7 +25,7 @@ from iuphar_target_class.pipeline import BatchResult, classify_batch
 from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
 from .detail_projection import unclassified_result
-from .ec_projection import ec_projection, prepare_ec_input
+from .ec_projection import ec_projection, enzyme_subclass_projection, prepare_ec_input
 from .snapshot_loader import LoadedIupharProfile
 from .snapshot_models import (
     request_classification_identities,
@@ -149,6 +149,13 @@ class IupharTargetClassificationAdapter:
                         allow_preliminary=allows_preliminary_ec(
                             profile.matching_policy_version
                         ),
+                    )
+                )
+                extra.update(
+                    enzyme_subclass_projection(
+                        item.business_data,
+                        row.result.effective_class if row else None,
+                        extra,
                     )
                 )
             results[item.input_row_id] = replace(

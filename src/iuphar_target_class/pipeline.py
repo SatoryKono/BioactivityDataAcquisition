@@ -12,6 +12,7 @@ from types import MappingProxyType
 from typing import Literal
 
 from .bioetl_input import target_gene_aliases
+from .ec_reconciliation import has_reported_ec_without_selection
 from .effective_policy import (
     CHANNEL_PRIORITY_RULE,
     EXCHANGER_CLASS,
@@ -25,6 +26,7 @@ from .effective_policy import (
     select_keyword_class,
     select_reviewed_class,
 )
+from .enzyme_subclasses import ENZYME_SUBCLASS_RULE, reviewed_multifunctional_form
 from .evidence import (
     ContractDefect,
     EvidenceDraft,
@@ -959,7 +961,10 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
     ec_state: Literal["absent", "present", "unknown"] = (
         "unknown" if row.ec_input_state == "unavailable" else "absent"
     )
-    if any(number.valid for number in row.ec_numbers):
+    has_valid_ec = any(
+        number.valid for number in row.ec_numbers
+    ) or has_reported_ec_without_selection(business)
+    if has_valid_ec:
         ec_state = "present"
     query = MatchQuery(
         row.target_id,
@@ -978,8 +983,8 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         prioritize_anchors=prioritize_anchors,
         ranked_text=ranked or extended,
         use_synonyms=synonym_allowed_for_ec_state(
-            row.ec_input_state,
-            has_valid_ec=any(number.valid for number in row.ec_numbers),
+            "present" if has_valid_ec else row.ec_input_state,
+            has_valid_ec=has_valid_ec,
             ranked_or_extended=ranked or extended,
         ),
         gene_aliases=target_gene_aliases(business) if ranked else (),
@@ -1512,6 +1517,22 @@ def _effective_policy(
         and _source_business(row).get("target_catalytic_axis_version") == "1.0.0"
     ):
         return outcome, None
+    if (
+        outcome.effective_class is None
+        and outcome.decision_status == "unresolved"
+        and match.match_status in {"not_found", "source_unavailable"}
+        and reviewed_multifunctional_form(_source_business(row))
+    ):
+        selected = replace(
+            select_reviewed_class(outcome, "Enzyme"), rule_id=ENZYME_SUBCLASS_RULE
+        )
+        return selected, EvidenceDraft(
+            row.input_row_id,
+            "local_rule",
+            selected.rule_id,
+            "ChEMBL_37/5216/3516/class-1;Swiss-Prot/P11172/v249;PMID:8631878",
+            "local",
+        )
     selected = select_channel_priority(outcome)
     if selected.rule_id == CHANNEL_PRIORITY_RULE:
         content = "Ion Channel and Enzyme in the matched annotation or supported local evidence"
