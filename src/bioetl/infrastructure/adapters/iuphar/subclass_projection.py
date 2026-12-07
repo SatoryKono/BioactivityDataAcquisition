@@ -15,6 +15,7 @@ from bioetl.domain.types import JsonDict
 from iuphar_target_class.gtopdb_2026_3_1 import TYPE_SUBCLASS_PAIRS
 from iuphar_target_class.pipeline import RowResult
 from iuphar_target_class.primary_component import project_primary_component
+from iuphar_target_class.receptor_groups import RECEPTOR_RULE, receptor_group
 from iuphar_target_class.transporter_groups import TRANSPORTER_RULE, transporter_group
 
 _OFFICIAL_BY_TYPE = dict(TYPE_SUBCLASS_PAIRS)
@@ -147,6 +148,18 @@ def subclass_projection(
     working, subgroup, status = _working_transport_membership(
         row, evidence, label, status
     )
+    if (
+        status == "official"
+        and row is not None
+        and row.result.iuphar_class == "Receptor"
+        and label
+        and release
+    ):
+        subgroup, detail_reason = receptor_group(
+            label, row.direct.paths if row.direct else (), release
+        )
+        evidence["subgroup_rule_version"] = RECEPTOR_RULE
+        evidence["subgroup_reason"] = detail_reason
     official_subclasses = None
     if row is not None and row.result.input_validation_status != "invalid_input":
         official_subclasses = canonical_string_set((label,) if label else ())
