@@ -984,6 +984,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
     "src/iuphar_target_class/__init__.py": (IUPHAR_STAGE0_TEST,),
+    "configs/contracts/chembl/target.yaml": (
+        CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
+        _TARGET_EC_CONTRACT_TEST,
+        "tests/unit/composition/test_target_classification_runtime.py",
+    ),
+    "src/iuphar_target_class/ec_reconciliation.py": (
+        _TARGET_EC_INTEGRATION_TEST,
+        "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
+    ),
     "src/bioetl/domain/normalization/target_ec_decision.py": (
         _TARGET_EC_INTEGRATION_TEST,
         _TARGET_EC_CONTRACT_TEST,
