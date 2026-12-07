@@ -401,6 +401,10 @@ def _stdio_reply(
         attachment.check_ready()
         result = {}
     elif method in (_TOOLS_LIST, "tools/call"):
+        # MCP clients may attach request metadata to catalogue discovery.
+        # Keep it local and let the owner validate every operation parameter.
+        if method == _TOOLS_LIST and params and isinstance(params.get("_meta"), dict):
+            params = {key: value for key, value in params.items() if key != "_meta"}
         try:
             result = attachment.call(method, params)
         except DejaOwnerRequestRejected:

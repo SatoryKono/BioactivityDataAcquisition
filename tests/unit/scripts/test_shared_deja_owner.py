@@ -409,6 +409,40 @@ def test_authenticates_registered_health_and_catalogue(
     assert connections == [("127.0.0.1", record["port"])]
 
 
+def test_stdio_catalogue_accepts_native_request_metadata(
+    monkeypatch: pytest.MonkeyPatch, _owner: Any
+) -> None:
+    attachment, _, tools = _owner
+    peer = _Peer(reply={"tools": tools})
+    _connect(monkeypatch, peer)
+    request = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/list",
+        "params": {"_meta": {"progressToken": 7}},
+    }
+    assert deja._stdio_reply(request, attachment) == {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {"tools": tools},
+    }
+    assert peer.forwarded() == [{"method": "tools/list"}]
+
+
+@pytest.mark.parametrize(
+    "params", [{"_meta": 7}, {"_meta": {}, "cursor": "unsupported"}]
+)
+def test_stdio_catalogue_rejects_invalid_parameters(
+    monkeypatch: pytest.MonkeyPatch, _owner: Any, params: dict[str, Any]
+) -> None:
+    attachment, _, _ = _owner
+    connections = _connect(monkeypatch, _Peer())
+    request = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": params}
+    reply = deja._stdio_reply(request, attachment)
+    assert reply is not None and reply["error"]["code"] == -32602
+    assert connections == []
+
+
 def test_admits_bounded_read_call(monkeypatch: pytest.MonkeyPatch, _owner: Any) -> None:
     attachment, _, _ = _owner
     peer = _Peer(reply={"content": [{"type": "text", "text": "fixture"}]})
