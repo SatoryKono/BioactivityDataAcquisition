@@ -118,7 +118,9 @@ def test_memory_query_facade__for_failed_payload__87caa237(capsys) -> None:
     assert '"ok": false' in capsys.readouterr().out
 
 
-def test_query_rag_filters_local_manifest(tmp_path: Path) -> None:
+def test_query_rag_filters_local_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     chunks_path = tmp_path / "chunks.jsonl"
     rows = [
         {
@@ -143,6 +145,14 @@ def test_query_rag_filters_local_manifest(tmp_path: Path) -> None:
         },
     ]
     write_test_rag_manifest(chunks_path, rows)
+    read_text = Path.read_text
+
+    def read_text_without_loading_chunks(path: Path, *args, **kwargs) -> str:
+        if path == chunks_path:
+            pytest.fail("Query must read the chunk manifest one row at a time")
+        return read_text(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_text_without_loading_chunks)
 
     payload = query_rag(
         RagQueryOptions(
