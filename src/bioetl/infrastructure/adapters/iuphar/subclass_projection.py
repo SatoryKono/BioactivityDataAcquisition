@@ -12,8 +12,10 @@ from bioetl.domain.normalization.target_subclass_decision import (
     OFFICIAL_SUBCLASS_CLASSES,
 )
 from bioetl.domain.types import JsonDict
+from iuphar_target_class.family_candidates import resolve_candidate_family
 from iuphar_target_class.gtopdb_2026_3_1 import TYPE_SUBCLASS_PAIRS
-from iuphar_target_class.pipeline import RowResult
+from iuphar_target_class.other_protein_groups import reviewed_other_group
+from iuphar_target_class.pipeline import IndexedSnapshot, RowResult
 from iuphar_target_class.primary_component import project_primary_component
 
 _OFFICIAL_BY_TYPE = dict(TYPE_SUBCLASS_PAIRS)
@@ -75,6 +77,7 @@ def subclass_projection(
     snapshot_id: str,
     profile_sha256: str,
     rejected: str | None,
+    family_snapshot: IndexedSnapshot | None = None,
 ) -> dict[str, str | None]:
     """Keep computation scope, direct ID and component provenance visible after export."""
     entity = _id(business.get("target_type"))
@@ -104,9 +107,27 @@ def subclass_projection(
     labels = None
     if row is not None and row.result.input_validation_status != "invalid_input":
         labels = canonical_string_set((label,) if label else ())
+    working = label
+    if (
+        row
+        and family_snapshot
+        and status == "unassigned"
+        and not rejected
+        and release == "2026.3.1"
+    ):
+        reviewed = reviewed_other_group(
+            business,
+            evidence,
+            resolve_candidate_family(row, family_snapshot),
+            row.result.effective_class,
+        )
+        if reviewed is not None:
+            working, facts = reviewed
+            evidence.update(facts)
+            status = "local" if working else "unassigned"
     return {
         "iuphar_subclasses": labels,
-        "target_working_subclass": label,
+        "target_working_subclass": working,
         "target_subgroup": None,
         "target_subclass_status": status,
         "target_subclass_evidence": serialize_json_canonical(evidence),
