@@ -962,6 +962,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         NO_PARTIAL_TREE_TEST,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
+    "src/bioetl/application/composite/helpers/target_ec_sources.py": (
+        COMPOSITE_TARGET_POST_JOIN_TEST,
+    ),
     "src/iuphar_target_class/__init__.py": (IUPHAR_STAGE0_TEST,),
     "src/iuphar_target_class/ec_reconciliation.py": (COMPOSITE_TARGET_POST_JOIN_TEST,),
     **dict.fromkeys(
@@ -1796,6 +1799,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13730_architecture_review.json",
             "configs/quality/external_resource_inventory_pr13821_review.json",
             "configs/quality/external_resource_inventory_pr13864_review.json",
+            "configs/quality/external_resource_inventory_pr13882_main_review.json",
             "configs/quality/external_resource_inventory_13846_review.json",
             "configs/quality/external_resource_inventory_security_aud003_extraction_review.json",
             "configs/quality/external_resource_inventory_security_aud004_review.json",
