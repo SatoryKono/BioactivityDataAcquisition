@@ -1293,6 +1293,36 @@ _TRANSPORTER_CONTROLS = {
     "CHEMBL4295756": ("V-type ATPases", None, "157"),
 }
 
+# Direct GtoPdb target/family IDs from the pinned 2026.3.1 release.
+_CHANNEL_FAMILIES = {
+    "CHEMBL2015": ("455", "75"),  # GRIN1
+    "CHEMBL4805": ("484", "77"),  # P2RX7
+    "CHEMBL4296": ("584", "82"),  # SCN9A
+    "CHEMBL1940": ("529", "80"),  # CACNA1C
+    "CHEMBL2476": ("561", "81"),  # KCNQ2
+    "CHEMBL6007": ("485", "78"),  # TRPA1
+    "CHEMBL4051": ("707", "129"),  # CFTR
+    "CHEMBL4523210": ("688", "119"),  # AQP1
+}
+
+
+def _check_channel_family(target_id, result):
+    provider_id, family_id = _CHANNEL_FAMILIES[target_id]
+    assert result["iuphar_target_id"] == provider_id
+    assert result["iuphar_class"] == result["effective_class"] == "Ion Channel"
+    assert family_id in json.loads(result["iuphar_family_ids"])
+    paths = json.loads(result["iuphar_family_paths"])
+    assert any(
+        path["family_id"] == family_id and path["root_to_leaf"][-1] == family_id
+        for path in paths
+    )
+    evidence = json.loads(result["target_subclass_evidence"])
+    assert evidence["source"] == "GtoPdb"
+    assert evidence["provider_target_id"] == provider_id
+    assert result["target_subgroup"] is None
+    assert "gating_mechanism" not in result
+
+
 _SUBCLASS_CONTROL_ROWS = (
     ("CHEMBL214", "P08908", "G protein-coupled receptors"),
     ("CHEMBL203", "P00533", "Catalytic receptors"),
@@ -1305,6 +1335,11 @@ _SUBCLASS_CONTROL_ROWS = (
     ("CHEMBL1807", "P05023", "Transporters"),
     ("CHEMBL2062351", "P25705", "Transporters"),
     ("CHEMBL4295756", "P38606", "Transporters"),
+    ("CHEMBL4805", "Q99572", "Ligand-gated ion channels"),
+    ("CHEMBL4296", "Q15858", "Voltage-gated ion channels"),
+    ("CHEMBL1940", "Q13936", "Voltage-gated ion channels"),
+    ("CHEMBL6007", "O75762", "Voltage-gated ion channels"),
+    ("CHEMBL4523210", "P29972", "Other ion channels"),
     ("CHEMBL402", "P04035", "Enzymes"),
     ("CHEMBL2781", "P19634", "Transporters"),
     ("CHEMBL4860", "P10415", "Other protein targets"),
@@ -1375,6 +1410,25 @@ async def test_v140_real_provider_subclasses_survive_standalone_and_composite_wr
         require_acceptance=True,
     )
     adapter = IupharTargetClassificationAdapter(profile, table_contract="3.4.0")
+    for input_id, accession, entity, taxon, name in (
+        ("CHEMBL6066835", "A0A1D5QMT1", "SINGLE PROTEIN", 9544, "TRPA1"),
+        ("complex-control", "Q99572", "PROTEIN COMPLEX", 9606, "P2X receptor complex"),
+        ("name-control", "Q00000", "SINGLE PROTEIN", 9606, "ABC receptor ligand"),
+    ):
+        control = adapter.classify_record(
+            {
+                "target_id": input_id,
+                "target_type": entity,
+                "taxonomy_id": taxon,
+                "component_accessions": json.dumps([accession]),
+                "pref_name": name,
+            },
+            input_row_id=input_id,
+            run_id="channel-controls",
+            run_started_at=_STARTED.isoformat(),
+        ).projection
+        assert control["target_working_subclass"] is None
+        assert control["target_subclass_status"] in {"unassigned", "out_of_scope"}
     standalone_schema = ChEMBLTargetGoldSchemaV34.to_schema()
     standalone = []
     joined = []
@@ -1392,6 +1446,8 @@ async def test_v140_real_provider_subclasses_survive_standalone_and_composite_wr
             run_started_at=_STARTED.isoformat(),
         ).projection
         assert json.loads(result["iuphar_subclasses"]) == [label]
+        if target_id in _CHANNEL_FAMILIES:
+            _check_channel_family(target_id, result)
         if target_id in _TRANSPORTER_CONTROLS:
             working, subgroup, family = _TRANSPORTER_CONTROLS[target_id]
             assert result["target_working_subclass"] == working

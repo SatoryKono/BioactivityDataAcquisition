@@ -336,6 +336,25 @@ def _schema_classes() -> list[type[Any]]:
     return schema_classes
 
 
+def _composite_target_contract(schema: type[Any], version: str) -> dict[str, Any]:
+    contract = _build_contract(schema, "composite_target", version)
+    contract["properties"]["target_class_profile_sha256"]["pattern"] = (
+        _TARGET_PROFILE_SHA256_PATTERN
+    )
+    if version in {"1.3.0", "1.4.0"}:
+        contract["properties"]["iuphar_family_paths"].update(
+            _detail_logical_contract()["iuphar_family_paths"]
+        )
+    if version == "1.4.0":
+        for field in ("iuphar_family_ids", "iuphar_subclasses"):
+            contract["properties"][field].update(_detail_logical_contract()[field])
+        _describe_working_subclasses(contract["properties"])
+    contract["x-bioetl-schema-sha256"] = hashlib.sha256(
+        canonical_json_dumps(schema.to_json_schema()).encode("utf-8")
+    ).hexdigest()
+    return contract
+
+
 def _expected_artifacts() -> dict[Path, str]:
     schema_classes = _schema_classes()
     artifacts: dict[Path, str] = {}
@@ -421,21 +440,7 @@ def _expected_artifacts() -> dict[Path, str]:
         (CompositeTargetGoldSchemaV130, "1.3.0"),
         (CompositeTargetGoldSchemaV140, "1.4.0"),
     ):
-        contract = _build_contract(schema, "composite_target", version)
-        contract["properties"]["target_class_profile_sha256"]["pattern"] = (
-            _TARGET_PROFILE_SHA256_PATTERN
-        )
-        if version in {"1.3.0", "1.4.0"}:
-            contract["properties"]["iuphar_family_paths"].update(
-                _detail_logical_contract()["iuphar_family_paths"]
-            )
-        if version == "1.4.0":
-            for field in ("iuphar_family_ids", "iuphar_subclasses"):
-                contract["properties"][field].update(_detail_logical_contract()[field])
-            _describe_working_subclasses(contract["properties"])
-        contract["x-bioetl-schema-sha256"] = hashlib.sha256(
-            canonical_json_dumps(schema.to_json_schema()).encode("utf-8")
-        ).hexdigest()
+        contract = _composite_target_contract(schema, version)
         minor = version.removesuffix(".0")
         artifacts[CONTRACTS_DIR / f"composite_target_v{minor}.json"] = (
             json.dumps(contract, indent=2, ensure_ascii=False) + "\n"
