@@ -1796,6 +1796,8 @@ def test_subclass_projection_detects_bound_family_disagreement(type_token: str) 
     assert json.loads(projection["target_subclass_evidence"])["reason"] == (
         "provider_type_and_family_disagree"
     )
+
+
 @pytest.mark.parametrize(
     ("uniprot", "chembl", "protein", "expected_ec", "status", "groups"),
     [
