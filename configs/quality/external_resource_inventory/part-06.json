@@ -6918,7 +6918,7 @@
     },
     {
       "identity": "iuphar.bioetl.infrastructure.storage.target_migration_journal_io.lock-descriptor",
-      "type": "file-lock",
+      "type": "file",
       "creator": [
         "_lock"
       ],
