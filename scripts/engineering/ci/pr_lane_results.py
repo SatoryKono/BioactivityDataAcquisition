@@ -970,6 +970,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         ("tests/integration/composite/test_other_protein_group_readback.py",),
     ),
+    "src/iuphar_target_class/transporter_groups.py": (
+        "tests/unit/iuphar_target_class/test_transporter_groups.py",
+        COMPOSITE_TARGET_POST_JOIN_TEST,
+    ),
     "src/iuphar_target_class/__init__.py": (IUPHAR_STAGE0_TEST,),
     "src/bioetl/domain/normalization/target_subclass_decision.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
@@ -1823,6 +1827,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13730_architecture_review.json",
             "configs/quality/external_resource_inventory_pr13821_review.json",
             "configs/quality/external_resource_inventory_pr13864_review.json",
+            "configs/quality/external_resource_inventory_pr13869_review.json",
+            "configs/quality/external_resource_inventory_pr13869_main_review.json",
             "configs/quality/external_resource_inventory_13846_review.json",
             "configs/quality/external_resource_inventory_security_aud003_extraction_review.json",
             "configs/quality/external_resource_inventory_security_aud004_review.json",
