@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T10:24:29.320894+00:00",
+  "generated_at": "2026-12-07T10:43:25.563885+00:00",
   "summary": {
-    "total_scripts": 792,
+    "total_scripts": 793,
     "status_counts": {
       "active": 335,
-      "supporting": 455,
+      "supporting": 456,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
@@ -14,9 +14,9 @@
       "ci": 77,
       "docs": 313,
       "other": 22,
-      "scripts": 685,
+      "scripts": 686,
       "skills": 13,
-      "tests": 610
+      "tests": 611
     }
   },
   "scripts": [
@@ -3363,7 +3363,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3050,
+          "line": 3054,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -4078,7 +4078,7 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 7,
+      "reference_count": 9,
       "references": [
         {
           "path": "docs/00-project/ai/mcp-governance.md",
@@ -4091,6 +4091,12 @@
           "line": 3011,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.ps1\": ("
+        },
+        {
+          "path": "scripts/ops/runtime/mcp/shared_deja_v2.py",
+          "line": 49,
+          "source_group": "scripts",
+          "text": "wrapper = Path(__file__).resolve().parents[3] / \"ai/mcp/mcp_deja_wrapper.ps1\""
         },
         {
           "path": "scripts/ops/runtime/mcp/shared_env_proxy.mjs",
@@ -4118,7 +4124,7 @@
         },
         {
           "path": "tests/unit/scripts/test_shared_deja_owner.py",
-          "line": 54,
+          "line": 122,
           "source_group": "tests",
           "text": "Path(__file__).resolve().parents[3] / \"scripts/ai/mcp/mcp_deja_wrapper.ps1\""
         }
@@ -5445,7 +5451,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3046,
+          "line": 3050,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5836,8 +5842,14 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 4,
+      "reference_count": 5,
       "references": [
+        {
+          "path": "scripts/ai/mcp/mcp_deja_wrapper.ps1",
+          "line": 109,
+          "source_group": "scripts",
+          "text": ". (Join-Path $PSScriptRoot 'support/protected_mcp_python.ps1')"
+        },
         {
           "path": "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
           "line": 258,
@@ -6020,11 +6032,11 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 6,
+      "reference_count": 7,
       "references": [
         {
           "path": "scripts/ai/mcp/mcp_deja_wrapper.ps1",
-          "line": 65,
+          "line": 156,
           "source_group": "scripts",
           "text": ". (Join-Path $PSScriptRoot \"support/run_owned_stdio.ps1\")"
         },
@@ -6042,7 +6054,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3042,
+          "line": 3046,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6057,6 +6069,12 @@
           "line": 1192,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\","
+        },
+        {
+          "path": "tests/unit/scripts/test_shared_deja_owner.py",
+          "line": 87,
+          "source_group": "tests",
+          "text": "\"RELAY_SCRIPT\": str(scripts / \"support/run_owned_stdio.ps1\"),"
         }
       ],
       "owner": "@bioetl-platform",
@@ -6199,7 +6217,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3041,
+          "line": 3045,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -12049,7 +12067,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3069,
+          "line": 3073,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -22620,7 +22638,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3225,
+          "line": 3229,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -27024,7 +27042,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3514,
+          "line": 3518,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -28686,7 +28704,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3541,
+          "line": 3545,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -29533,8 +29551,14 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 5,
+      "reference_count": 7,
       "references": [
+        {
+          "path": "scripts/ai/mcp/mcp_deja_wrapper.ps1",
+          "line": 118,
+          "source_group": "scripts",
+          "text": ". (Join-Path $PSScriptRoot '../../ops/runtime/mcp/shared-auth-probe.ps1')"
+        },
         {
           "path": "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
           "line": 48,
@@ -29564,6 +29588,12 @@
           "line": 5,
           "source_group": "scripts",
           "text": ". (Join-Path $mcpDir 'shared-auth-probe.ps1')"
+        },
+        {
+          "path": "tests/unit/scripts/test_shared_deja_owner.py",
+          "line": 206,
+          "source_group": "tests",
+          "text": "repo / \"scripts/ops/runtime/mcp/shared-auth-probe.ps1\""
         }
       ],
       "owner": "@bioetl-platform",
@@ -29589,6 +29619,25 @@
       "lifecycle_decision": "shared_helper_module",
       "review_by": "2026-12-11",
       "next_step": "Retain the read-only attachment functions imported by the protected Deja wrapper while Deja is a registered shared route."
+    },
+    {
+      "path": "scripts/ops/runtime/mcp/shared_deja_v2.py",
+      "type": "py",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 1,
+      "references": [
+        {
+          "path": "scripts/ops/runtime/mcp/shared_deja_owner.py",
+          "line": 19,
+          "source_group": "scripts",
+          "text": "from scripts.ops.runtime.mcp import shared_deja_v2"
+        }
+      ],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-11",
+      "next_step": "Retain the release, workspace and private registry checks used by the registered Deja adapter."
     },
     {
       "path": "scripts/ops/runtime/mcp/shared_env_proxy.mjs",

@@ -3019,6 +3019,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (MCP_WRAPPER_CONTRACTS_TEST, FETCH_REGISTERED_WINDOWS_TEST),
     ),
+    "reports/acceptance/receipt-13776.md": (
+        "tests/unit/scripts/test_shared_deja_owner.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
     "reports/acceptance/receipt-13834.md": (
         MCP_WRAPPER_CONTRACTS_TEST,
         FETCH_REGISTERED_WINDOWS_TEST,
