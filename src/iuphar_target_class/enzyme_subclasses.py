@@ -11,7 +11,9 @@ from .primary_component import project_primary_component
 
 ENZYME_SUBCLASS_RULE = "enzyme-ec-subclasses-1.0.0"
 _UMPS_NAME = "Uridine 5'-monophosphate synthase"
-_UMPS_CODES = frozenset({"2.4.2.10", "4.1.1.23"})
+# IUBMB EC numbers are ordered enzyme-class levels.
+_UMPS_EC_LEVELS = ((2, 4, 2, 10), (4, 1, 1, 23))
+_UMPS_CODES = frozenset(".".join(map(str, levels)) for levels in _UMPS_EC_LEVELS)
 _GROUP_LABELS = dict(EC_SINGULAR)
 
 # ChEMBL component 3516 and Swiss-Prot P11172 v249 encode the same full-length
