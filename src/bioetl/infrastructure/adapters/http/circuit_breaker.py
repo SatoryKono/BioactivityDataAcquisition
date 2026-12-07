@@ -178,8 +178,7 @@ class CircuitBreakerGuard:
             else:
                 await self._finish(attempt)
         finally:
-            # Cancellation may interrupt _finish while it is waiting for the lock.
-            # An abandoned probe leaves HALF_OPEN available for another caller.
+            # Release the recovery slot if cancellation interrupts _finish.
             if attempt.recovery and self._recovery_in_progress:
                 async with self._lock:
                     if attempt.generation == self._generation:

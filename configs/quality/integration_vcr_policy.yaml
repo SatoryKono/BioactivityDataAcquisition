@@ -91,6 +91,7 @@ tracked_suite_inventory:
     adapter_provider_surfaces:
       chembl:
       - tests/integration/adapters/test_chembl.py
+      - tests/integration/adapters/test_chembl_circuit_recovery.py
       - tests/integration/adapters/test_chembl_paging_resilience.py
       crossref:
       - tests/integration/adapters/test_crossref.py
