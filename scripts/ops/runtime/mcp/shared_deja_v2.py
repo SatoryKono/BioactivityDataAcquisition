@@ -81,10 +81,17 @@ def validate_acl(selector: str) -> None:
         )
 
 
+def check_interpreter_path(python: Path) -> None:
+    """Require the path of the registered private PSF runtime."""
+    if python != _PYTHON:
+        raise ValueError("Unexpected Deja v2 interpreter")
+
+
 def check_interpreter(python: Path) -> None:
     """Require the private PSF runtime verified by the Windows launcher."""
-    if sys.platform != "win32" or python != _PYTHON:
+    if sys.platform != "win32":
         raise ValueError("Unexpected Deja v2 interpreter")
+    check_interpreter_path(python)
     check_physical(python, directory=False)
 
 

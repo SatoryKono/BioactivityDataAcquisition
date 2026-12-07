@@ -14,6 +14,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from scripts.engineering.qa._tracked_glob import git_discovery_environment
+
 pytestmark = pytest.mark.architecture
 ROOT = Path(__file__).resolve().parents[2]
 CODEX_SCRIPTS = ROOT / "scripts/ai/codex"
@@ -541,6 +543,7 @@ def local_deja_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
                 *args,
             ],
             cwd=tmp_path,
+            env=git_discovery_environment(),
             check=True,
             capture_output=True,
         )
@@ -567,8 +570,15 @@ def local_deja_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
                 "git_common": str(tmp_path / ".git"),
                 "entries": {
                     "deja": {
-                        "command": "python.exe",
-                        "args": ["-I", "-S", "-B", "deja-owner.py", "client", "test"],
+                        "command": str(tmp_path / "native/python.exe"),
+                        "args": [
+                            "-I",
+                            "-S",
+                            "-B",
+                            str(tmp_path / "native/deja-owner.py"),
+                            "client",
+                            "test",
+                        ],
                     }
                 },
             }
@@ -599,6 +609,41 @@ def test_static_config_distinguishes_exact_registered_unstaged_deja(
     data = json.loads(manifest.read_bytes())
     data["git_common"] = str(tmp_path / "unregistered" / ".git")
     manifest.write_text(json.dumps(data), encoding="utf-8")
+    assert native_runtime_contract.registered_deja_project_baseline(tmp_path) is None
+
+
+@pytest.mark.parametrize(
+    "invalid_field", ["interpreter", "owner", "selector", "v2_selector"]
+)
+def test_static_config_rejects_an_invalid_registered_deja_route(
+    tmp_path: Path, local_deja_config, invalid_field: str
+) -> None:
+    _, manifest, _, _ = local_deja_config
+    data = json.loads(manifest.read_bytes())
+    entry = data["entries"]["deja"]
+    if invalid_field == "interpreter":
+        entry["command"] = "python.exe"
+    elif invalid_field == "owner":
+        entry["args"][3] = "deja-owner.py"
+    else:
+        entry["args"][5] = {"selector": "../other", "v2_selector": "bioetl-v2-test"}[
+            invalid_field
+        ]
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+    assert native_runtime_contract.registered_deja_project_baseline(tmp_path) is None
+
+
+def test_static_config_ignores_git_repository_location_overrides(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, local_deja_config
+) -> None:
+    _, _, portable, git = local_deja_config
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "missing.git"))
+    monkeypatch.setenv("GIT_INDEX_FILE", str(tmp_path / "unrelated.index"))
+    assert (
+        native_runtime_contract.registered_deja_project_baseline(tmp_path) == portable
+    )
+
+    git("add", ".codex/config.toml")
     assert native_runtime_contract.registered_deja_project_baseline(tmp_path) is None
 
 

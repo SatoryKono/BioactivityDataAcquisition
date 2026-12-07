@@ -368,9 +368,12 @@ def _windows_powershell() -> Path | None:
 
 
 def _git_project_config(repo_root: Path, ref: str) -> str | None:
+    from scripts.engineering.qa._tracked_glob import git_discovery_environment
+
     try:
         result = subprocess.run(
             ["git", "-C", str(repo_root), "show", f"{ref}:{_PROJECT_CONFIG_PATH}"],
+            env=git_discovery_environment(),
             capture_output=True,
             check=True,
             timeout=8,
@@ -416,6 +419,7 @@ def _matches_registered_deja_overlay(
 def registered_deja_project_baseline(repo_root: Path) -> str | None:
     """Return HEAD config only for the exact unstaged local Windows overlay."""
     from scripts.ai.codex.local_mcp_routes import apply_local_routes
+    from scripts.ops.runtime.mcp.shared_deja_owner import validate_deja_owner_route
 
     repo_root = repo_root.resolve()
     path = repo_root / _PROJECT_CONFIG_PATH
@@ -436,12 +440,8 @@ def registered_deja_project_baseline(repo_root: Path) -> str | None:
             return None
         manifest = Path.home() / ".config/pc-agent/codex-routes.json"
         route = apply_local_routes({"deja": {}}, repo_root, manifest=manifest)["deja"]
+        validate_deja_owner_route(route)
     except (KeyError, OSError, TypeError, ValueError):
-        return None
-    args = route.get("args", [])
-    if len(args) != 6 or args[:3] != ["-I", "-S", "-B"] or args[4] != "client":
-        return None
-    if Path(args[3]).name != "deja-owner.py":
         return None
     return baseline
 
