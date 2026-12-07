@@ -62,6 +62,7 @@ class CompositeTargetClassification:
         table_contract: str = "3.1.0",
         replay_capture: CompositeTargetReplayRecorder | None = None,
         gold_contract_version: str | None = None,
+        capture_ec_sources: bool = False,
     ) -> None:
         if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
             raise ValueError(
@@ -77,6 +78,7 @@ class CompositeTargetClassification:
         self._write_fields = (*fields, *METADATA_FIELDS)
         self._decisions: dict[str, dict[str, str | None]] = {}
         self._replay_capture = replay_capture
+        self._capture_ec_sources = capture_ec_sources
 
     def apply(
         self,
@@ -114,6 +116,7 @@ class CompositeTargetClassification:
             started_at=anchor,
             hashes=source_hashes(dependency_frames),
             classification_fields=self._classification_fields,
+            capture_ec_sources=self._capture_ec_sources,
             capture_input=self._replay_capture._record_input
             if self._replay_capture is not None
             else None,
@@ -123,7 +126,7 @@ class CompositeTargetClassification:
 
     def seal_decision(self, df: pl.DataFrame) -> pl.DataFrame:
         """Rewrite the decision after seed coalesce, including explicit nulls."""
-        if not _can_seal(df, self._decisions):
+        if not self._decisions or not _has_targets(df):
             return df
         return _write_columns(
             df, _sealed_columns(df, self._decisions, self._write_fields)
@@ -226,12 +229,6 @@ async def commit_joined_classification(
 
 def _has_targets(df: pl.DataFrame) -> bool:
     if df.is_empty():
-        return False
-    return any(column in df.columns for column in TARGET_ID_COLUMNS)
-
-
-def _can_seal(df: pl.DataFrame, decisions: Mapping[str, object]) -> bool:
-    if df.is_empty() or not decisions:
         return False
     return any(column in df.columns for column in TARGET_ID_COLUMNS)
 

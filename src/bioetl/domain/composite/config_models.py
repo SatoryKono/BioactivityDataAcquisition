@@ -217,6 +217,7 @@ class CompositeConfig:
     lineage: LineageConfig = field(default_factory=LineageConfig)
     expected_normalization_profile_hash: str | None = field(default=None, kw_only=True)
     gold_contract_version: str | None = field(default=None, kw_only=True)
+    target_ec_policy: str | None = field(default=None, kw_only=True)
     cross_validation: CrossValidationConfig = field(
         default_factory=CrossValidationConfig
     )

@@ -124,6 +124,17 @@ release after acceptance, migration and rollback rehearsal; issue publication,
 a standalone `3.3.0` selector, or config changes alone do not establish a
 completed release.
 
+## Candidate EC inputs
+
+For an isolated EC candidate run, set the optional
+composite configuration field `target_ec_policy` to `validated_sources_v1`.
+It independently parses ChEMBL and UniProt Enzyme Commission codes and records
+raw values, source columns, component scope and parsed depth. The classifier
+consumes reconciled codes when they establish one group. Conflicting sources
+and multiple reported groups enter the evidence without selecting a group
+for effective classification. An omitted selector uses the historical policy
+and is omitted from the serialized replay configuration.
+
 ## Contract References
 
 | Artifact             | Link                                                                                     |
