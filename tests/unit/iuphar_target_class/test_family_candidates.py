@@ -109,6 +109,19 @@ def test_reviewed_component_can_add_family_without_changing_existing_class(
     assert render_family_candidate_companion(batch, snapshot, (family, ancestor)) == (
         render_family_candidate_companion(batch, snapshot, (ancestor, family, family))
     )
+    complex_batch = replace(
+        batch,
+        rows=(
+            replace(
+                batch.rows[0],
+                validated=replace(batch.rows[0].validated, target_kind="complex"),
+            ),
+        ),
+    )
+    complex_result = json.loads(
+        render_family_candidate_companion(complex_batch, snapshot, (family,))
+    )["rows"][0]
+    assert complex_result["reason"] == "candidate_requires_protein_entity"
     assert dict(render_batch(batch)) == baseline
     destination = tmp_path / "family-companion.json"
     digest = publish_family_candidate_companion(
@@ -191,6 +204,17 @@ def test_official_family_survives_candidate_and_conflicting_identity_abstains() 
             "rows"
         ][0]
 
+    complex_provider = replace(snap, complex_ids=frozenset({"1"}))
+    incompatible = json.loads(
+        render_family_candidate_companion(batch, complex_provider, (candidate,))
+    )["rows"][0]
+    assert (
+        incompatible["status"] == "unassigned"
+        and incompatible["reason"] == "complex_annotation_for_protein"
+    )
+    inconsistent = replace(batch.rows[0].result, iuphar_mapping_version="stale-mapping")
+    with pytest.raises(ValueError, match="graph release"):
+        result(replace(batch, rows=(replace(batch.rows[0], result=inconsistent),)))
     official = result(batch)
     assert official["status"] == "official"
     assert official["provider_target_id"] == "1"

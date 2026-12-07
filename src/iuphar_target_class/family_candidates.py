@@ -65,6 +65,8 @@ def parse_family_assertions(
 
 
 def _scope(row: RowResult) -> tuple[tuple[str, str, str, str] | None, str]:
+    if row.validated.target_kind != "protein":
+        return None, "candidate_requires_protein_entity"
     raw = row.validated.raw_fields
     target_id = raw.get("target_chembl_id")
     serialized = raw.get("source_business_data")
@@ -105,6 +107,17 @@ def _decision(
         }
     if row.result.match_status == "contract_error":
         return {**base, "status": "unassigned", "reason": "contract_error"}
+    if (
+        row.validated.target_kind != "complex"
+        and row.result.matched_target_id in snapshot.complex_ids
+    ):
+        return {
+            **base,
+            "status": "unassigned",
+            "reason": "complex_annotation_for_protein",
+            "provider_target_id": row.result.matched_target_id,
+            "provider_release": row.provider_release,
+        }
     provider = _official_decision(row, base)
     if provider is not None:
         return provider
@@ -212,7 +225,10 @@ def render_family_candidate_companion(
         raise ValueError("result and family graph snapshot differ")
     if any(
         row.result.input_validation_status != "invalid_input"
-        and row.provider_release != snapshot.mapping_version
+        and (
+            row.provider_release != snapshot.mapping_version
+            or row.result.iuphar_mapping_version not in {None, snapshot.mapping_version}
+        )
         for row in batch.rows
     ):
         raise ValueError("result and family graph release differ")
