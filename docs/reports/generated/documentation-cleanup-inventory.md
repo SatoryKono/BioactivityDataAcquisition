@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4234 |
-| Tracked doc-like files | 4234 |
+| Doc-like files | 4235 |
+| Tracked doc-like files | 4235 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4234 |
+| tracked | 4235 |
 
 ## Lifecycle Counts
 
@@ -39,7 +39,7 @@
 | published_skill_reference_redirect | 26 |
 | reports_workspace_entrypoint | 1 |
 | supporting_context | 1 |
-| working_report | 398 |
+| working_report | 399 |
 
 ## GitHub Issue Drafts And Packs
 
@@ -56,7 +56,7 @@
 | Archived | 1554 |
 | Canonical | 78 |
 | Generated | 1073 |
-| Working | 740 |
+| Working | 741 |
 
 ## Surface Families
 
@@ -66,13 +66,13 @@
 | archive | 1554 |
 | canonical | 78 |
 | generated | 1073 |
-| working | 740 |
+| working | 741 |
 
 ## Recommended Actions
 
 | Action | Count |
 | --- | --- |
-| archive-after-migration | 446 |
+| archive-after-migration | 447 |
 | generate-automatically | 1073 |
 | keep | 2715 |
 
@@ -152,6 +152,7 @@
 | `reports/acceptance/receipt-13774.md` | Working | 0 | archive-after-migration |
 | `reports/acceptance/receipt-13775.md` | Working | 0 | archive-after-migration |
 | `reports/acceptance/receipt-13776.md` | Working | 0 | archive-after-migration |
+| `reports/acceptance/receipt-13777.md` | Working | 0 | archive-after-migration |
 | `reports/acceptance/receipt-13834.md` | Working | 0 | archive-after-migration |
 | `reports/app-001-audit.md` | Working | 0 | archive-after-migration |
 | `reports/architecture/f-09-conformance-matrix-report.md` | Working | 0 | archive-after-migration |
@@ -159,7 +160,6 @@
 | `reports/audit-runs/12106-s5/evidence/evidence.md` | Working | 0 | archive-after-migration |
 | `reports/audit-runs/12106-s5/matrix.md` | Working | 0 | archive-after-migration |
 | `reports/audit-runs/12106-s6/durability-crash-restart-matrix.md` | Working | 0 | archive-after-migration |
-| `reports/audit-runs/12106-s6/evidence/evidence.md` | Working | 0 | archive-after-migration |
 
 ## Generated Artifact Examples
 

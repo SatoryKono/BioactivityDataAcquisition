@@ -1051,8 +1051,26 @@ def select_bundle(registry_root, identity):
     return selected
 
 
-def _audit_block_reasons(process_states, work, branch_matches, account_matches):
-    reasons = []
+def _historical_graph_stamp(owner, descriptor):
+    graph = Path(descriptor["profile"]["graph"])
+    try:
+        return owner.state.graph_stamp(descriptor)
+    except FileNotFoundError as error:
+        # The registered graph or an ancestor may have disappeared. A missing
+        # engine dependency must still fail verification through the owner.
+        if error.filename is None or Path(error.filename) not in (
+            graph,
+            *graph.parents,
+        ):
+            raise
+        owner.state.scope.physical(graph, exists=False)
+        return None
+
+
+def _audit_block_reasons(
+    process_states, work, branch_matches, account_matches, *, graph_present=True
+):
+    reasons = [] if graph_present else ["BLOCK_GRAPH_MISSING"]
     if "UNKNOWN" in process_states.values():
         reasons.append("BLOCK_PROCESS_IDENTITY_UNKNOWN")
     if "ALIVE" in process_states.values():
@@ -1083,7 +1101,7 @@ def audit_profile(owner, identity):
         owner.registry.claim(descriptor)
     ) != identity:
         raise ValueError("Historical graph claim absent")
-    stamp = owner.state.graph_stamp(descriptor)
+    stamp = _historical_graph_stamp(owner, descriptor)
     work = owner.state.read(directory / "work.json") or {}
     status = owner.state.read(directory / "status.json")
     launch = owner.state.read(directory / "owner-launch.json")
@@ -1103,7 +1121,11 @@ def audit_profile(owner, identity):
     )
     process_states["launch_owner"] = process_states.pop("launch")
     reasons = _audit_block_reasons(
-        process_states, work, branch_matches, account_matches
+        process_states,
+        work,
+        branch_matches,
+        account_matches,
+        graph_present=stamp is not None,
     )
     return {
         "profile": identity,
@@ -1112,8 +1134,8 @@ def audit_profile(owner, identity):
         "account_matches": account_matches,
         "provider_pins_match": descriptor["service_pins"]
         == owner.registry.provider.hashes(),
-        "graph_verified": True,
-        "graph_sequence": stamp["sequence"],
+        "graph_verified": stamp is not None,
+        "graph_sequence": stamp["sequence"] if stamp is not None else None,
         "work_phase": work.get("phase"),
         "accepted_count_present": "accepted_count" in work,
         "process_states": process_states,
