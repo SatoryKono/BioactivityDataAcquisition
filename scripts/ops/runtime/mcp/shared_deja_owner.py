@@ -376,9 +376,17 @@ def _owner_tool_params(
     method: str, params: dict[str, Any] | None
 ) -> dict[str, Any] | None:
     """Omit local discovery metadata while preserving operation parameters."""
-    if method == _TOOLS_LIST and params and isinstance(params.get("_meta"), dict):
-        return {key: value for key, value in params.items() if key != "_meta"}
-    return params
+    if method != _TOOLS_LIST or not params or "_meta" not in params:
+        return params
+    metadata = params["_meta"]
+    if not isinstance(metadata, dict):
+        raise DejaOwnerRequestRejected("Invalid Deja catalogue metadata")
+    if "progressToken" in metadata and type(metadata["progressToken"]) not in (
+        str,
+        int,
+    ):
+        raise DejaOwnerRequestRejected("Invalid MCP progress token")
+    return {key: value for key, value in params.items() if key != "_meta"}
 
 
 def _stdio_reply(
