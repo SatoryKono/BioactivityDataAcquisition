@@ -7,6 +7,7 @@ from collections.abc import Mapping
 
 
 def source_id(value: object) -> str | None:
+    """Normalize a text or integral source identifier, excluding booleans."""
     if isinstance(value, float) and value.is_integer():
         value = int(value)
     if isinstance(value, (int, str)) and not isinstance(value, bool):
@@ -15,6 +16,7 @@ def source_id(value: object) -> str | None:
 
 
 def source_component(data: Mapping[str, object]) -> Mapping[str, object]:
+    """Return the single source component when its structure is unambiguous."""
     value = data.get("target_components")
     if isinstance(value, str):
         try:
@@ -27,6 +29,7 @@ def source_component(data: Mapping[str, object]) -> Mapping[str, object]:
 
 
 def source_component_codes(component: Mapping[str, object]) -> list[str]:
+    """Return distinct EC-number synonyms in a stable order."""
     synonyms = component.get("target_component_synonyms")
     if not isinstance(synonyms, (list, tuple)):
         return []

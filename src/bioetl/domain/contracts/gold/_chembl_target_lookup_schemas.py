@@ -277,10 +277,12 @@ def target_v33_schema_hash() -> str:
 
 
 def target_v34_schema_hash() -> str:
+    """Fingerprint the ChEMBL Target Gold 3.4.0 contract."""
     return gold_target_contract_hash(ChEMBLTargetGoldSchemaV34)
 
 
 def target_v35_schema_hash() -> str:
+    """Fingerprint the ChEMBL Target Gold 3.5.0 contract."""
     return gold_target_contract_hash(ChEMBLTargetGoldSchemaV35)
 
 

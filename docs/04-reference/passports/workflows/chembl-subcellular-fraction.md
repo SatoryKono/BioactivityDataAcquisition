@@ -5,7 +5,7 @@
 - Kind: `workflow`
 - Typed identity: `workflow:chembl_subcellular_fraction`
 - Schema: `1.0.0`
-- Source revision: `sha256:90732e3d59655473f79dd46fb68fbcdca4f433b9e4d3b4e7d20a9d4d0a52bb63`
+- Source revision: `sha256:d51f237017bb14fd1da163ed758aaabc43f7fdc791346f83ecae6bbb007115d2`
 
 ## Evidence
 
@@ -75,7 +75,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:0bf1bb4dbe175d830e7ab1b8e7d6e51a5af7178aa195e2d47b51919af1999b26",
-    "source_revision": "sha256:90732e3d59655473f79dd46fb68fbcdca4f433b9e4d3b4e7d20a9d4d0a52bb63"
+    "source_revision": "sha256:d51f237017bb14fd1da163ed758aaabc43f7fdc791346f83ecae6bbb007115d2"
   },
   "source_references": [
     {
