@@ -14,6 +14,7 @@ def _source_evidence(
     source: Mapping[str, object],
     component_accessions: tuple[str, ...],
     tokenize: Callable[[object], tuple[str, ...]],
+    allow_preliminary: bool,
 ) -> tuple[dict[str, object], dict[int, set[str]]]:
     raw = source.get("raw")
     malformed = False
@@ -23,7 +24,8 @@ def _source_evidence(
         tokens = ()
         malformed = True
     parsed = sorted(
-        set(parse_ec_numbers("|".join(tokens))), key=lambda token: token.raw
+        set(parse_ec_numbers("|".join(tokens), allow_preliminary=allow_preliminary)),
+        key=lambda token: token.raw,
     )
     accession = source.get("accession")
     bound = source.get("bound") is True and len(component_accessions) == 1
@@ -48,6 +50,7 @@ def _source_evidence(
         "availability": classify_ec_input_state("|".join(tokens) or None),
         "raw": raw,
         "malformed_source_encoding": malformed,
+        "preliminary_allowed": allow_preliminary,
         "parsed": [asdict(token) for token in parsed],
         "groups": sorted(groups),
     }
@@ -59,6 +62,7 @@ def reconcile_ec_sources(
     *,
     component_accessions: tuple[str, ...],
     tokenize: Callable[[object], tuple[str, ...]],
+    allow_preliminary: bool = False,
 ) -> tuple[str | None, dict[str, object]]:
     """Preserve source observations and classify only compatible, bound evidence."""
     evidence = []
@@ -70,6 +74,7 @@ def reconcile_ec_sources(
             source if isinstance(source, Mapping) else {},
             component_accessions,
             tokenize,
+            allow_preliminary,
         )
         evidence.append(record)
         if groups:

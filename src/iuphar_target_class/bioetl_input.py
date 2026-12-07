@@ -146,6 +146,7 @@ def project_target_fields(
     *,
     input_contract_version: InputContractVersion = KERNEL_V1,
     source_record: str | None = None,
+    allow_preliminary_ec: bool = False,
     source_hash: str | None = None,
 ) -> dict[str, str | None]:
     """Project ChEMBL target fields onto the offline classification kernel.
@@ -176,6 +177,7 @@ def project_target_fields(
                 dict.fromkeys(_tokens(clean.get("component_accessions")))
             ),
             tokenize=_tokens,
+            allow_preliminary=allow_preliminary_ec,
         )
         clean = {
             **clean,

@@ -2024,3 +2024,26 @@ def test_bound_ec_disagreement_blocks_reserve_synonym(
         .result
     )
     assert result.candidate_target_ids == (("1",) if allow_synonym else ())
+
+
+@pytest.mark.parametrize(
+    ("allowed", "selected", "depth"), [(False, None, None), (True, "2.7.11.n1", 3)]
+)
+def test_reconciled_preliminary_ec_respects_the_computational_policy(
+    allowed, selected, depth
+):
+    row = project_target_fields(
+        {
+            "component_accessions": ["P00734"],
+            "target_ec_sources_v1": {"chembl": {"raw": "2.7.11.n1", "bound": True}},
+        },
+        "9606",
+        allow_preliminary_ec=allowed,
+    )
+    assert row["ec"] == selected
+    evidence = json.loads(row["source_business_data"])["target_ec_reconciliation_v1"]
+    parsed = evidence["sources"][0]["parsed"][0]
+    assert parsed["raw"] == "2.7.11.n1"
+    assert parsed["valid"] is allowed
+    assert parsed.get("depth") == depth
+    assert parsed.get("confirmed_levels", []) == (["2", "2.7", "2.7.11"] if allowed else [])
