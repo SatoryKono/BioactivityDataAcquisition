@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import json
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from memory import query as memory_query
 from memory.graph import build_expanded
 from memory.graph.importers.expanded_json import (
     default_expanded_graph_path,
@@ -119,6 +122,88 @@ def test_committed_sources_produce_queryable_relations(source_repo: Path) -> Non
         ("pipeline:example_records", "emits_artifact"),
     }
     assert artifact["entity"]["path"] == "data/output/silver/example/record"
+
+
+@pytest.mark.parametrize(
+    ("kind", "query", "parameter", "selector"),
+    [
+        ("file", memory_query.query_file_refs, "source_path", "src/bioetl/consumer.py"),
+        ("module", memory_query.query_module_refs, "module_name", "bioetl.consumer"),
+        (
+            "entity",
+            memory_query.query_entity_refs,
+            "entity",
+            "pipeline:example_records",
+        ),
+    ],
+)
+def test_managed_queries_require_current_index_but_keep_archive_readable(
+    source_repo: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    kind: str,
+    query: Callable[..., dict[str, Any]],
+    parameter: str,
+    selector: str,
+) -> None:
+    assert build_expanded.main(["--root", str(source_repo)]) == 0
+    snapshot = default_expanded_graph_path(source_repo)
+    output = source_repo / "active"
+    write_expanded_graph_relation_artifacts(snapshot, output, repo_root=source_repo)
+    index = output / "graph" / "indexes" / f"{kind}_relations.json"
+    saved_index = index.read_bytes()
+    old_revision = _git(source_repo, "rev-parse", "HEAD")
+    old_tree = _git(source_repo, "rev-parse", "HEAD^{tree}")
+    metadata = json.loads(saved_index)
+    assert metadata["git_head_sha"] == old_revision
+    assert metadata["git_tree_sha"] == old_tree
+    monkeypatch.setattr(memory_query, f"DEFAULT_{kind.upper()}_RELATION_INDEX", index)
+    options = {
+        parameter: selector,
+        "index_path": index,
+        "refresh_repo_root": source_repo,
+    }
+    assert query(**options)["count"] > 0
+
+    archive = source_repo / "archive.json"
+    archive.write_bytes(saved_index)
+    _git(source_repo, "commit", "--allow-empty", "-qm", "Advance source")
+    with pytest.raises(FileNotFoundError, match="Stale or unversioned"):
+        query(**options)
+    assert query(**{**options, "index_path": archive})["count"] > 0
+
+    refreshed = query(
+        **options,
+        auto_refresh=True,
+        refresh_output_root=source_repo / "refresh",
+    )
+    assert refreshed["count"] > 0
+    refreshed_index = Path(refreshed["index_path"])
+    assert json.loads(refreshed_index.read_bytes())["git_head_sha"] == _git(
+        source_repo, "rev-parse", "HEAD"
+    )
+    assert index.read_bytes() == saved_index
+    assert json.loads(snapshot.read_bytes())["meta"]["git_head_sha"] == old_revision
+
+
+def test_managed_query_rejects_index_without_source_revision(
+    source_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert build_expanded.main(["--root", str(source_repo)]) == 0
+    output = source_repo / "active"
+    write_expanded_graph_relation_artifacts(
+        default_expanded_graph_path(source_repo), output
+    )
+    index = output / "graph/indexes/entity_relations.json"
+    payload = json.loads(index.read_bytes())
+    payload.pop("git_head_sha")
+    index.write_text(json.dumps(payload), encoding="utf-8")
+    monkeypatch.setattr(memory_query, "DEFAULT_ENTITY_RELATION_INDEX", index)
+    with pytest.raises(FileNotFoundError, match="Stale or unversioned"):
+        memory_query.query_entity_refs(
+            entity="pipeline:example_records",
+            index_path=index,
+            refresh_repo_root=source_repo,
+        )
 
 
 def test_namespace_package_resolves_to_concrete_child(source_repo: Path) -> None:
