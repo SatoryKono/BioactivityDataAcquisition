@@ -17,9 +17,9 @@ from bioetl.domain.control_plane import (
     RunManifest,
     RunSourceRef,
 )
+from bioetl.domain.normalization.json import stable_json_hash
 from bioetl.infrastructure.control_plane.evidence_location_path_safety import (
     assert_path_within_trusted_base,
-    safe_iuphar_release_relative,
 )
 from bioetl.infrastructure.control_plane.replay_object_verifier import (
     iuphar_profile_pin,
@@ -32,12 +32,11 @@ def is_iuphar_reference(source: RunSourceRef) -> bool:
     return (source.provider, source.entity) == ("iuphar", "target_classification")
 
 
-def _retained_configs(control: Path, manifest: RunManifest) -> Path:
-    pin = iuphar_profile_pin(manifest)
-    if pin is None:
-        raise ValueError("iuphar_archive_profile_pin_missing")
+def _retained_configs(control: Path, source: RunSourceRef) -> Path:
+    pins = {ref.snapshot_id: ref.content_hash for ref in source.input_snapshots}
+    digest = stable_json_hash(pins)
     return assert_path_within_trusted_base(
-        control / ControlPlaneArtifactSurface.REFERENCE_INPUT / pin[1] / "configs",
+        control / ControlPlaneArtifactSurface.REFERENCE_INPUT / digest / "configs",
         trusted_base=control.parent.parent,
         field_name="retained IUPHAR input",
     )
@@ -47,23 +46,16 @@ def _verified_files(
     manifest: RunManifest, source: RunSourceRef, configs_root: Path
 ) -> list[tuple[RunInputSnapshotRef, Path]]:
     pin = iuphar_profile_pin(manifest)
+    paths: dict[str, Path] = {}
     if (
         pin is None
-        or verify_iuphar_source(source, pin, configs_root=configs_root) is not True
+        or verify_iuphar_source(
+            source, pin, configs_root=configs_root, verified_paths=paths
+        )
+        is not True
     ):
         raise ValueError("iuphar_archive_reference_unverified")
-    files = []
-    for ref in source.input_snapshots:
-        relative = safe_iuphar_release_relative(ref.immutable_uri or "")
-        if relative is None or not relative.is_relative_to(pin[0].parent):
-            raise ValueError("iuphar_archive_reference_not_portable")
-        path = assert_path_within_trusted_base(
-            configs_root.joinpath(*relative.parts[1:]),
-            trusted_base=configs_root,
-            field_name="IUPHAR reference",
-        )
-        files.append((ref, path))
-    return files
+    return [(ref, paths[ref.snapshot_id]) for ref in source.input_snapshots]
 
 
 def retain_iuphar_inputs(
@@ -73,7 +65,7 @@ def retain_iuphar_inputs(
     for source in manifest.source_refs:
         if not is_iuphar_reference(source):
             continue
-        retained = _retained_configs(control, manifest)
+        retained = _retained_configs(control, source)
         target = retained.parent
         if not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -89,7 +81,7 @@ def retain_iuphar_inputs(
                 except OSError:
                     if not target.is_dir():
                         raise
-        _verified_files(manifest, source, _retained_configs(control, manifest))
+        _verified_files(manifest, source, _retained_configs(control, source))
 
 
 def retained_iuphar_refs(
@@ -104,7 +96,7 @@ def retained_iuphar_refs(
             continue
         try:
             files = _verified_files(
-                manifest, source, _retained_configs(control, manifest)
+                manifest, source, _retained_configs(control, source)
             )
         except (OSError, ValueError) as exc:
             issues.append(

@@ -1,6 +1,6 @@
 {
   "additive_coverage_xml_path": "reports/coverage/rf13862-iuphar-archive-coverage.xml",
-  "additive_coverage_xml_sha256": "3edec1d70e5414c05a226e6e36fb92f3a68160d7c08c9e01c995ad6d6d2b4e54",
+  "additive_coverage_xml_sha256": "0a58b055be07f0af4cd184fe7bc5b394c12c88b6c6d2f6c5b4ebc5718bc9f92b",
   "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
@@ -21839,14 +21839,14 @@
       "source_lines": 268
     },
     {
-      "coverage_percent": 91.67,
+      "coverage_percent": 94.44,
       "coverage_status": "partially_covered",
-      "covered_lines": 55,
-      "executable_lines": 60,
-      "missing_lines": 5,
+      "covered_lines": 51,
+      "executable_lines": 54,
+      "missing_lines": 3,
       "module": "bioetl.infrastructure.control_plane.iuphar_archive_inputs",
       "path": "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py",
-      "source_lines": 130
+      "source_lines": 122
     },
     {
       "coverage_percent": 95.65,
@@ -49451,14 +49451,14 @@
       "source_lines": 268
     },
     {
-      "coverage_percent": 91.67,
+      "coverage_percent": 94.44,
       "coverage_status": "partially_covered",
-      "covered_lines": 55,
-      "executable_lines": 60,
-      "missing_lines": 5,
+      "covered_lines": 51,
+      "executable_lines": 54,
+      "missing_lines": 3,
       "module": "bioetl.infrastructure.control_plane.iuphar_archive_inputs",
       "path": "src/bioetl/infrastructure/control_plane/iuphar_archive_inputs.py",
-      "source_lines": 130
+      "source_lines": 122
     },
     {
       "coverage_percent": 95.65,
@@ -55233,7 +55233,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "11cfa6f1fa02de7b8bf8159c5a98563468eb6a3099e17961d08228e799e361a0",
+  "source_tree_sha256": "5f5233711ff28bc85c7b870f957029565e56da39a03a04ea33ce4ea204f53318",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

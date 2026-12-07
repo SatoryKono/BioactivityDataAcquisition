@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -119,8 +120,20 @@ def mixed_run(tmp_path):
     return control, manifest, tmp_path / "source/configs"
 
 
-def test_mixed_run_archive_preserves_all_pinned_inputs(mixed_run, tmp_path):
+@pytest.mark.parametrize("uri_prefix", ["", "file:///D:/old%20checkout/BioETL/"])
+def test_mixed_run_archive_preserves_all_pinned_inputs(mixed_run, tmp_path, uri_prefix):
     control, manifest, configs = mixed_run
+    bronze, source = manifest.source_refs
+    refs = tuple(
+        replace(ref, immutable_uri=uri_prefix + ref.immutable_uri)
+        for ref in source.input_snapshots
+    )
+    manifest = replace(
+        manifest, source_refs=(bronze, replace(source, input_snapshots=refs))
+    )
+    _write(
+        control / "run_manifest/mixed-run.json", json.dumps(manifest.to_dict()).encode()
+    )
 
     retain_iuphar_inputs(control, manifest, configs_root=configs)
     store = FileControlPlaneArtifactLifecycleStore(control)
@@ -155,7 +168,6 @@ def test_mixed_run_archive_preserves_all_pinned_inputs(mixed_run, tmp_path):
 
 @pytest.mark.parametrize("damage", ["missing", "changed", "wrong_uri"])
 def test_invalid_reference_prevents_archive(mixed_run, tmp_path, damage):
-    from dataclasses import replace
 
     control, manifest, configs = mixed_run
     families = next(configs.rglob("families.json"))
@@ -187,6 +199,56 @@ def test_invalid_reference_prevents_archive(mixed_run, tmp_path, damage):
     archive = FileArchiveStore(control.parent.parent, tmp_path / "archive")
     with pytest.raises(ValueError, match="archive_source_evidence_incomplete"):
         archive.create(manifest=manifest, plan=plan)
+
+
+def test_same_profile_with_different_recorded_pins(mixed_run):
+    control, manifest, configs = mixed_run
+    profile_path = next(configs.rglob("profile.json"))
+    profile = json.loads(profile_path.read_bytes())
+    del profile["gold_family_approvals"]
+    digest = _write(profile_path, json.dumps(profile).encode())
+    bronze, source = manifest.source_refs
+    pins = manifest.resolved_config["target_classification"]
+    manifest = replace(
+        manifest,
+        resolved_config={
+            "target_classification": {**pins, "snapshot_manifest_sha256": digest}
+        },
+    )
+    refs = tuple(
+        replace(ref, snapshot_id=f"profile:{digest}", content_hash=digest)
+        if ref.snapshot_id.startswith("profile:")
+        else ref
+        for ref in source.input_snapshots
+        if not ref.snapshot_id.startswith("reference:")
+    )
+    modern = replace(
+        manifest, source_refs=(bronze, replace(source, input_snapshots=refs))
+    )
+    historic = replace(
+        modern,
+        source_refs=(
+            bronze,
+            replace(
+                source,
+                input_snapshots=tuple(
+                    ref for ref in refs if not ref.snapshot_id.startswith("acceptance:")
+                ),
+            ),
+        ),
+    )
+    policy = ControlPlaneArtifactLifecyclePolicy(90, datetime.now(UTC))
+    for version in (historic, modern, historic):
+        retain_iuphar_inputs(control, version, configs_root=configs)
+        plan = FileControlPlaneArtifactLifecycleStore(control).plan_for_manifest(
+            policy, manifest=version
+        )
+        assert not plan.resolution_issues
+        assert {
+            a.artifact_id
+            for a in plan.artifacts
+            if a.surface.value == "reference_inputs"
+        } == {ref.snapshot_id for ref in version.source_refs[1].input_snapshots}
 
 
 def test_existing_capture_is_idempotent_and_corruption_is_rejected(mixed_run, tmp_path):

@@ -97,6 +97,7 @@ def _iuphar_dependency_checks(
     profile: dict[str, object],
     reference: PurePosixPath,
     path: Path,
+    verified_paths: dict[str, Path] | None = None,
 ) -> bool | None:
     if not refs:  # Historical manifests emitted only the profile and snapshot.
         return None if "gold_family_approvals" in profile else True
@@ -109,7 +110,9 @@ def _iuphar_dependency_checks(
     if len(refs) != len(expected) or len(by_id) != len(refs):
         return None
     for role, spec in expected.items():
-        result = _verify_iuphar_dependency(role, spec, by_id, reference, path)
+        result = _verify_iuphar_dependency(
+            role, spec, by_id, reference, path, verified_paths
+        )
         if result is not True:
             return result
     return True
@@ -121,6 +124,7 @@ def _verify_iuphar_dependency(
     refs: dict[str, RunInputSnapshotRef],
     reference: PurePosixPath,
     path: Path,
+    verified_paths: dict[str, Path] | None,
 ) -> bool | None:
     if not isinstance(spec, dict):
         return None
@@ -151,7 +155,10 @@ def _verify_iuphar_dependency(
         ref.immutable_uri, reference.parent / relative, pinned_path
     ):
         return None
-    return verify_file(pinned_path, digest)
+    verdict = verify_file(pinned_path, digest)
+    if verdict is True and verified_paths is not None:
+        verified_paths[snapshot_id] = pinned_path
+    return verdict
 
 
 def verify_iuphar_source(
@@ -159,8 +166,9 @@ def verify_iuphar_source(
     pin: tuple[PurePosixPath, str],
     *,
     configs_root: Path,
+    verified_paths: dict[str, Path] | None = None,
 ) -> bool | None:
-    """Verify the saved IUPHAR release pair and any additional recorded pins."""
+    """Verify the recorded pins and optionally return their trusted paths on success."""
     profile_reference, profile_digest = pin
     profile_id = f"profile:{profile_digest}"
     profile_refs = [
@@ -197,14 +205,21 @@ def verify_iuphar_source(
     ):
         return None
 
-    return _verify_release_documents(
+    paths: dict[str, Path] = {}
+    verdict = _verify_release_documents(
         source,
         profile_ref,
         snapshot_ref,
         profile_reference,
         profile_path,
         snapshot_path,
+        paths,
     )
+    if verdict is True and verified_paths is not None:
+        verified_paths.update(paths)
+        verified_paths[profile_ref.snapshot_id] = profile_path
+        verified_paths[snapshot_ref.snapshot_id] = snapshot_path
+    return verdict
 
 
 def _verify_release_documents(
@@ -214,6 +229,7 @@ def _verify_release_documents(
     profile_reference: PurePosixPath,
     profile_path: Path,
     snapshot_path: Path,
+    verified_paths: dict[str, Path],
 ) -> bool | None:
     verdict, profile = _checked_document(profile_path, profile_ref.content_hash)
     if profile is None:
@@ -236,7 +252,7 @@ def _verify_release_documents(
         if ref is not profile_ref and ref is not snapshot_ref
     )
     return _iuphar_dependency_checks(
-        extra_refs, profile, profile_reference, profile_path
+        extra_refs, profile, profile_reference, profile_path, verified_paths
     )
 
 

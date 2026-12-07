@@ -5,11 +5,11 @@
 
 ## Summary
 
-- Scanned modules: `2758`
-- Internal import edges (raw): `9435`
+- Scanned modules: `2759`
+- Internal import edges (raw): `9443`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
-- Cross-layer module-group edges (total): `330`
+- Cross-layer module-group edges (total): `331`
 - Cross-layer module-group edges (top 55): `55`
 
 ## Layer Dependency Graph
@@ -26,10 +26,10 @@ flowchart LR
     composition -->|271 OK| application
     composition -->|702 OK| composition
     composition -->|342 OK| domain
-    composition -->|384 OK| infrastructure
+    composition -->|386 OK| infrastructure
     domain -->|1348 OK| domain
-    infrastructure -->|879 OK| domain
-    infrastructure -->|1833 OK| infrastructure
+    infrastructure -->|881 OK| domain
+    infrastructure -->|1837 OK| infrastructure
     interfaces -->|87 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|104 OK| domain
@@ -45,10 +45,10 @@ flowchart LR
 | `composition`    | `application`    |     271 | allowed |
 | `composition`    | `composition`    |     702 | allowed |
 | `composition`    | `domain`         |     342 | allowed |
-| `composition`    | `infrastructure` |     384 | allowed |
+| `composition`    | `infrastructure` |     386 | allowed |
 | `domain`         | `domain`         |    1348 | allowed |
-| `infrastructure` | `domain`         |     879 | allowed |
-| `infrastructure` | `infrastructure` |    1833 | allowed |
+| `infrastructure` | `domain`         |     881 | allowed |
+| `infrastructure` | `infrastructure` |    1837 | allowed |
 | `interfaces`     | `application`    |      87 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     104 | allowed |
@@ -77,7 +77,7 @@ flowchart LR
 | `composition.bootstrap`        | `infrastructure.storage`       |      38 |
 | `composition.bootstrap`        | `domain.ports`                 |      37 |
 | `composition.factories`        | `domain.ports`                 |      37 |
-| `infrastructure.control_plane` | `domain.control_plane`         |      36 |
+| `infrastructure.control_plane` | `domain.control_plane`         |      37 |
 | `infrastructure.storage`       | `domain.models`                |      36 |
 | `composition.factories`        | `infrastructure.config`        |      35 |
 | `interfaces.cli`               | `application.services`         |      34 |
