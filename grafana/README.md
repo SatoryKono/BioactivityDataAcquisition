@@ -1547,19 +1547,31 @@ instead of coercing missing metrics to `0`.
 `Monitor Failed Runs` shows `0` only when
 `bioetl_runtime_pipeline_run_type_universe` confirms the selected scope;
 `Monitor No-Records Runs` additionally requires runs and records counter
-telemetry for the scope. Missing selected scope remains `UNKNOWN`; a group
-with a runs increase but without a computable records series stays `UNKNOWN`,
-while a scope without a runs increase stays `0`. Group-level signal, exact
-per-run totals come only from RunLedger.
-Runtime error rate shows two distinct measurements. The live 30m ratio
-uses only cumulative counters from the direct scrape. The terminal ratio
-uses paired counts from the latest completed pipeline/run-type publication,
-not deltas across process snapshots. Both need at least 20 Bronze records.
-Terminal results expire 30 minutes after completion; missing evidence is
-`UNKNOWN`. The source split applies only to new samples. Previously
-recorded 30m values may include both sources and are not rewritten. The alerts use >5%, while the dashboard escalation bands start
-at 5% and 20%. Stage lag uses `WARN >=300s` and `CRIT >=900s` dashboard
-escalation.
+telemetry for every selected expected group, including idle groups. It
+shows `UNKNOWN` when the selected scope is missing or any expected group
+lacks a computable runs or records increase. If telemetry is complete, an
+idle scope displays `0`. This is a group-level signal. Exact per-run
+counts are available in RunLedger.
+
+The runtime error rate panel shows the live 30m ratio from directly scraped
+cumulative counters and the terminal ratio from paired counts in the
+last accepted Pushgateway publication per pipeline and run type. Pushgateway
+replaces snapshots in arrival order. Delayed publication can replace the
+result of a run that completed later. Both ratios need at least 20 Bronze
+records. The terminal value expires 30 minutes after run completion.
+Missing or insufficient evidence displays `UNKNOWN`.
+
+Apply the scrape relabeling and the corresponding recording and alert rules
+together. Before relying on the live alert, verify that new counter samples
+have `exposure_source="live"`, that the Bronze increase reaches the exposure
+threshold, and that the recording rule emits a value for that pipeline.
+For terminal evidence, verify `exposure_source="terminal"` on the three
+paired gauges and check the recording rule after a completed run.
+Roll back the scrape configuration and rule files together. Historical
+samples are retained as collected.
+
+Both alerts use >5%. Dashboard escalation bands start at 5% and 20%.
+Stage lag uses `WARN >=300s` and `CRIT >=900s`.
 
 ### Localization Row
 

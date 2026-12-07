@@ -78,7 +78,7 @@ Canonical reconciliation command:
 | `bioetl_composite_phase_loss_total` | Counter | pipeline, phase, loss_kind | Total bounded loss projections across canonical composite phases |
 | `bioetl_composite_phase_retries_total` | Counter | pipeline, phase, retry_kind | Total bounded retry or resume projections across canonical composite phases |
 | `bioetl_errors_total` | Counter | pipeline, stage, error_code | Total number of errors encountered |
-| `bioetl_terminal_run_error_events` | Gauge | pipeline, run_type | Error events from the latest completed run; never a cumulative counter |
+| `bioetl_terminal_run_error_events` | Gauge | pipeline, run_type | Error events from the terminal snapshot most recently accepted by Pushgateway |
 | `bioetl_terminal_run_bronze_records` | Gauge | pipeline, run_type | Bronze records processed by that same run |
 | `bioetl_terminal_run_exposure_timestamp_seconds` | Gauge | pipeline, run_type | Completion time of that paired terminal exposure |
 | `bioetl_batch_size_records` | Histogram | pipeline, stage | Distribution of batch sizes (number of records) |
