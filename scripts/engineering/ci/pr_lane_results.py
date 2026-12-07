@@ -35,6 +35,9 @@ _TARGET_EC_INTEGRATION_TEST = (
     "tests/integration/composite/test_target_ec_axis_readback.py"
 )
 _TARGET_EC_CONTRACT_TEST = "tests/contract/test_target_ec_axis.py"
+_TARGET_CLASSIFICATION_RUNTIME_TEST = (
+    "tests/unit/composition/test_target_classification_runtime.py"
+)
 
 SUCCESS = "success"
 FAILURE = "failure"
@@ -992,7 +995,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "configs/contracts/chembl/target.yaml": (
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
         _TARGET_EC_CONTRACT_TEST,
-        "tests/unit/composition/test_target_classification_runtime.py",
+        _TARGET_CLASSIFICATION_RUNTIME_TEST,
     ),
     "src/iuphar_target_class/ec_reconciliation.py": (
         _TARGET_EC_INTEGRATION_TEST,
@@ -3389,7 +3392,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "configs/reference/iuphar/": (
         CONFIG_VALIDATION_SURFACE_TEST,
         "tests/unit/composition/test_target_classification_admission.py",
-        "tests/unit/composition/test_target_classification_runtime.py",
+        _TARGET_CLASSIFICATION_RUNTIME_TEST,
     ),
     "configs/reference/iuphar/extended-v1/": (
         IUPHAR_PIPELINE_TEST,
@@ -3403,7 +3406,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_ex008_serialization_remainders.py",
         IUPHAR_EXTENDED_CONTRACT_TEST,
         GOLD_SCHEMA_SNAPSHOT_TEST,
-        "tests/unit/composition/test_target_classification_runtime.py",
+        _TARGET_CLASSIFICATION_RUNTIME_TEST,
         IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST,
         IUPHAR_EX002_CLOSING_EVIDENCE_TEST,
         IUPHAR_EX002_CLOSING_PASSPORT_TEST,

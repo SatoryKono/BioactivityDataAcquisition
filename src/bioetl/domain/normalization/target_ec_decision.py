@@ -113,7 +113,7 @@ def _supports_level(item: dict, raw: set[str], *, preliminary_allowed: bool) -> 
         preliminary_allowed
         and depth == 3
         and len(suffix) == 1
-        and re.fullmatch(r"[nN][1-9][0-9]*", suffix[0]) is not None
+        and re.fullmatch(r"[nN][1-9]\d*", suffix[0], re.ASCII) is not None
     )
     if any(not part.isascii() or not part.isdigit() for part in digits) or (
         not preliminary and any(part != "-" for part in suffix)
