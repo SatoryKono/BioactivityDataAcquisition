@@ -31,6 +31,7 @@ from mcp_profile_contract import (
 from native_runtime_contract import (  # pyright: ignore[reportImplicitRelativeImport]
     Finding,
     REPO_ROOT,
+    registered_deja_project_baseline,
     rule_loading_inventory,
     validate_native_runtime,
 )
@@ -52,7 +53,8 @@ DAILY_PROFILES = {"stable", "shared"}
 
 
 def run_static(repo_root: Path, *, output_json: bool = False) -> int:
-    findings = validate_native_runtime(repo_root)
+    baseline = registered_deja_project_baseline(repo_root)
+    findings = validate_native_runtime(repo_root, project_config_content=baseline)
     findings.extend(
         Finding(
             "governance.normalization",
@@ -68,13 +70,23 @@ def run_static(repo_root: Path, *, output_json: bool = False) -> int:
     if output_json:
         print(
             json.dumps(
-                {"ok": not findings, "findings": [item.as_dict() for item in findings]},
+                {
+                    "ok": not findings,
+                    "findings": [item.as_dict() for item in findings],
+                    "registered_local_mcp_overrides": ["deja"]
+                    if baseline is not None
+                    else [],
+                },
                 indent=2,
             )
         )
     else:
         for finding in findings:
             print(f"[FAIL] {finding.code}: {finding.message} ({finding.path})")
+        if baseline is not None:
+            print(
+                "[INFO] registered Deja overlay is local; checked portable Git config"
+            )
         if not findings:
             print(
                 "[OK] native project config, agents, skills, and MCP matrices are valid"
