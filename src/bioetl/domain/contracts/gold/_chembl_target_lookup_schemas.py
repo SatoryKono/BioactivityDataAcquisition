@@ -3,10 +3,6 @@
 
 from __future__ import annotations
 
-import hashlib
-from collections.abc import Callable
-from typing import cast
-
 import pandera.pandas as pa
 
 from bioetl.domain.contracts.gold._strict_gold_contract_schema import (
@@ -20,8 +16,6 @@ from bioetl.domain.schemas.chembl.target import (
     build_target_ec_model,
     register_canonical_classification_detail,
 )
-from bioetl.domain.transformations import canonical_json_dumps
-from bioetl.domain.types import JsonDict
 
 Series = pa.typing.Series
 
@@ -284,31 +278,6 @@ ChEMBLTargetGoldSchemaV35 = build_target_ec_model(
 )
 
 
-def target_v31_schema_hash() -> str:
-    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV31.to_json_schema)
-    return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
-
-
-def target_v32_schema_hash() -> str:
-    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV32.to_json_schema)
-    return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
-
-
-def target_v33_schema_hash() -> str:
-    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV33.to_json_schema)
-    return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
-
-
-def target_v34_schema_hash() -> str:
-    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV34.to_json_schema)
-    return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
-
-
-def target_v35_schema_hash() -> str:
-    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV35.to_json_schema)
-    return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
-
-
 __all__ = [
     "ChEMBLSubcellularFractionGoldSchema",
     "ChEMBLTargetComponentGoldSchema",
@@ -320,9 +289,4 @@ __all__ = [
     "ChEMBLTargetGoldSchemaV35",
     "ChEMBLTargetProteinClassificationGoldSchema",
     "ChEMBLTissueGoldSchema",
-    "target_v31_schema_hash",
-    "target_v32_schema_hash",
-    "target_v33_schema_hash",
-    "target_v34_schema_hash",
-    "target_v35_schema_hash",
 ]

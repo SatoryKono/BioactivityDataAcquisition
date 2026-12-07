@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import asdict
 
+from .identity_channels import classify_ec_input_state
 from .normalization import parse_ec_numbers
 
 
@@ -13,6 +14,7 @@ def _source_evidence(
     source: Mapping[str, object],
     component_accessions: tuple[str, ...],
     tokenize: Callable[[object], tuple[str, ...]],
+    *,
     allow_preliminary: bool,
 ) -> tuple[dict[str, object], dict[int, set[str]]]:
     raw = source.get("raw")
@@ -47,6 +49,7 @@ def _source_evidence(
         "taxonomy_id": source.get("taxonomy_id"),
         "component_bound": bound,
         "preliminary_allowed": allow_preliminary,
+        "availability": classify_ec_input_state("|".join(tokens) or None),
         "raw": raw,
         "malformed_source_encoding": malformed,
         "parsed": [asdict(token) for token in parsed],
@@ -72,7 +75,7 @@ def reconcile_ec_sources(
             source if isinstance(source, Mapping) else {},
             component_accessions,
             tokenize,
-            allow_preliminary,
+            allow_preliminary=allow_preliminary,
         )
         evidence.append(record)
         if groups:
@@ -81,6 +84,11 @@ def reconcile_ec_sources(
     selected = None
     if not reported:
         status = "unassigned"
+        if any(
+            item["component_bound"] and item["availability"] == "unavailable"
+            for item in evidence
+        ):
+            selected = "unavailable"
     elif len(accepted) == 2 and accepted[0].keys() != accepted[1].keys():
         status = "conflicting_sources"
     elif len(reported) > 1:
@@ -108,4 +116,5 @@ def has_reported_ec_without_selection(business: Mapping[str, object]) -> bool:
     return observed.get("status") in {
         "multiple_reported",
         "conflicting_sources",
+        "conflicting_activity_name",
     } and bool(observed.get("groups"))

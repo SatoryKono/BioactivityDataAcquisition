@@ -40,6 +40,11 @@ class CompositeConfigProtocol(Protocol):
     def name(self) -> str: ...
 
     @property
+    def target_ec_policy(self) -> str | None:
+        """Return the pinned policy for validating target EC evidence."""
+        ...
+
+    @property
     def version(self) -> str: ...
 
     @property
@@ -64,6 +69,16 @@ def coerce_composite_collections(config: CompositeConfigProtocol) -> None:
         object.__setattr__(config, "dependencies", tuple(config.dependencies))
 
 
+def _validate_target_ec_policy(config: CompositeConfigProtocol) -> None:
+    """Restrict source-validated EC to the composite target pipeline."""
+    if config.target_ec_policy is not None and (
+        config.name != "composite_target"
+        or config.target_ec_policy
+        not in {"validated_sources_v1", "validated_activity_v1"}
+    ):
+        raise ValueError("invalid target EC policy for this composite pipeline")
+
+
 def validate_composite_config(config: CompositeConfigProtocol) -> None:
     """Validate all CompositeConfig invariants.
 
@@ -76,6 +91,7 @@ def validate_composite_config(config: CompositeConfigProtocol) -> None:
         raise ValueError("composite version cannot be empty")
     if not config.enrichers and not config.dependencies:
         raise ValueError("composite must have at least one enricher or dependency")
+    _validate_target_ec_policy(config)
     _validate_join_keys(config)
     _validate_dependency_join_keys(config)
     _validate_unique_enrichers(config)

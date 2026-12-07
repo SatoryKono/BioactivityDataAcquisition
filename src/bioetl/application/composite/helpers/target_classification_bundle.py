@@ -16,6 +16,8 @@ from bioetl.application.composite.helpers.target_classification_values import (
     sha256_text,
 )
 from bioetl.application.composite.helpers.target_ec_sources import (
+    CHEMBL_EC_COLUMNS,
+    UNIPROT_EC_COLUMNS,
     bound_ec_sources,
     ec_origins,
 )
@@ -38,11 +40,6 @@ _RELEASE_COLUMNS: Final = (
     "chembl.target_protein_classification.chembl_release",
     "chembl_release",
 )
-_EC_COLUMNS: Final = (
-    "uniprot.protein.protein_ec_numbers",
-    "protein_ec_numbers",
-)
-_CHEMBL_EC_COLUMNS: Final = ("chembl.target.target_ec_numbers", "target_ec_numbers")
 _KEYWORD_COLUMNS: Final = ("uniprot.protein.keywords", "keywords")
 _IDMAPPING_ACCESSION: Final = "uniprot.idmapping.uniprot_accession"
 _ACCESSION_COLUMNS: Final = (
@@ -63,12 +60,12 @@ def feature_bundle(
     row: Mapping[str, object],
     hashes: Mapping[tuple[str, str], str],
     *,
-    capture_ec_sources: bool = False,
+    target_ec_policy: str | None = None,
 ) -> dict[str, object]:
     """Build the whitelist, its origins, and the completeness flag."""
     _target_column, target_id = first_text(row, TARGET_ID_COLUMNS)
     accession_column, accession = first_text(row, _ACCESSION_COLUMNS)
-    ec_column, ec_value = first_ec(row, (*_EC_COLUMNS, *_CHEMBL_EC_COLUMNS))
+    ec_column, ec_value = first_ec(row, (*UNIPROT_EC_COLUMNS, *CHEMBL_EC_COLUMNS))
     keyword_column, keyword_value = first_present(row, _KEYWORD_COLUMNS)
     keyword_ids = controlled_keyword_ids(keyword_value)
     hierarchy, hierarchy_columns = hierarchy_levels(row)
@@ -89,7 +86,7 @@ def feature_bundle(
     )
     ec_sources = (
         bound_ec_sources(row, hashes, target_id, accession)
-        if capture_ec_sources
+        if target_ec_policy is not None
         else None
     )
     if ec_sources is not None:
@@ -100,7 +97,7 @@ def feature_bundle(
         hashes=hashes,
         target_id=target_id,
         accession=accession,
-        ec_value=None if capture_ec_sources else ec_value,
+        ec_value=None if target_ec_policy is not None else ec_value,
         keyword_ids=keyword_ids,
         hierarchy=hierarchy,
         release=release,
@@ -109,6 +106,8 @@ def feature_bundle(
     )
     if ec_sources is not None:
         business["target_ec_sources_v1"] = ec_sources
+        if target_ec_policy == "validated_activity_v1":
+            business["target_ec_policy"] = target_ec_policy
     completeness = "limited" if absent else "full"
     return {"business": business, "completeness": completeness, "absent": absent}
 
@@ -141,7 +140,7 @@ def _origins(
         row.get("chembl.target.content_hash")
     )
     protein_hash = hashes.get(("uniprot_protein", accession or ""))
-    chembl_ec = ec_column in _CHEMBL_EC_COLUMNS
+    chembl_ec = ec_column in CHEMBL_EC_COLUMNS
     return (
         _origin(
             "ec",

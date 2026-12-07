@@ -187,6 +187,135 @@ def _profile_path(profile) -> Path:
     return Path(url2pathname(urlsplit(profile.profile_uri).path))
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Inactive kinase",
+        "Catalytically inactive protease",
+        "Kinase inhibitor",
+        "Receptor pseudokinase",
+        "Cyclin H",
+        "Kinase-binding protein",
+        "Cyclin E1",
+        "Protein kinase",
+        "Protein kinase receptor",
+        "Receptor protein kinase",
+    ],
+)
+def test_activity_candidate_preserves_names_as_unconfirmed_hints(tmp_path, name):
+    adapter = _channel_ec_adapter(_profile(tmp_path), RANKED_CLASS_POLICY_VERSION)
+    fields = {
+        "pref_name": name,
+        "component_accessions": None,
+        "target_protein_synonyms": None,
+    }
+    result = _classify(
+        adapter,
+        **fields,
+        target_ec_policy="validated_activity_v1",
+        target_ec_sources_v1={},
+    )
+    expected = "Receptor" if name == "Receptor pseudokinase" else None
+    assert result.projection["effective_class"] == expected
+    if name == "Protein kinase":
+        assert (
+            _classify(adapter, **fields).projection["effective_class"]
+            == "Enzyme.Transferase"
+        )
+
+
+def _catalytic_evidence(result):
+    artifact = next(
+        part for part in result.artifacts if part.name == "classification.json"
+    )
+    raw = json.loads(artifact.payload)[0]["raw_fields"]["source_business_data"]
+    return json.loads(raw)["target_ec_reconciliation_v1"]
+
+
+@pytest.mark.parametrize(
+    ("inactive_name", "qualifier"),
+    [
+        ("Catalytically inactive kinase", "catalytically inactive"),
+        ("Protein kinase (inactive)", "inactive"),
+    ],
+)
+def test_activity_candidate_preserves_valid_ec_and_records_name_conflict(
+    tmp_path, inactive_name, qualifier
+):
+    adapter = _channel_ec_adapter(_profile(tmp_path), RANKED_CLASS_POLICY_VERSION)
+    fields = {
+        "target_protein_synonyms": None,
+        "target_ec_policy": "validated_activity_v1",
+        "target_ec_sources_v1": {"chembl": {"raw": "2.7.11.1", "bound": True}},
+    }
+    active = _classify(
+        adapter, **fields, pref_name="Protein kinase", component_accessions=["Q99999"]
+    )
+    assert active.projection["effective_class"] == "Enzyme.Transferase"
+    conflict = _classify(adapter, **fields, pref_name=inactive_name)
+    assert conflict.projection["iuphar_class"] == "Enzyme"
+    assert conflict.projection["effective_class"] == "Enzyme"
+    assert conflict.projection["decision_status"] == "requires_review"
+    assert active.projection["decision_status"] == "resolved"
+    evidence = _catalytic_evidence(conflict)
+    assert evidence["status"] == "conflicting_activity_name"
+    assert evidence["name_qualification"] == qualifier
+    assert evidence["reason"] == "declared_inactivity"
+    assert evidence["ec_status"] == "single_group"
+    assert evidence["sources"][0]["raw"] == "2.7.11.1"
+
+
+@pytest.mark.parametrize("name", ["Protein kinase", "Protein kinase (not inactive)"])
+def test_bound_ec_is_eligible_for_an_unlisted_species(tmp_path, name):
+    adapter = _channel_ec_adapter(_profile(tmp_path), RANKED_CLASS_POLICY_VERSION)
+    result = _classify(
+        adapter,
+        taxonomy_id=9823,
+        organism="Sus scrofa",
+        pref_name=name,
+        component_accessions=["Q99999"],
+        target_protein_synonyms=None,
+        target_ec_numbers=None,
+        target_ec_policy="validated_activity_v1",
+        target_ec_sources_v1={"chembl": {"raw": "2.7.11.1", "bound": True}},
+    )
+    assert result.projection["effective_class"] == "Enzyme.Transferase"
+    assert _catalytic_evidence(result)["status"] == "single_group"
+
+
+def test_bound_activity_conflict_survives_an_unlisted_species(tmp_path):
+    adapter = _channel_ec_adapter(_profile(tmp_path), RANKED_CLASS_POLICY_VERSION)
+    result = _classify(
+        adapter,
+        taxonomy_id=9823,
+        organism="Sus scrofa",
+        pref_name="Protein kinase (inactive)",
+        component_accessions=["Q99999"],
+        target_protein_synonyms=None,
+        target_ec_numbers=None,
+        target_ec_policy="validated_activity_v1",
+        target_ec_sources_v1={"chembl": {"raw": "2.7.11.1", "bound": True}},
+    )
+    assert result.projection["effective_class"] is None
+    assert _catalytic_evidence(result)["reason"] == "declared_inactivity"
+
+
+def test_catalytic_group_name_disagrees_with_an_independent_ec(tmp_path):
+    adapter = _channel_ec_adapter(_profile(tmp_path), RANKED_CLASS_POLICY_VERSION)
+    result = _classify(
+        adapter,
+        pref_name="Protein kinase",
+        target_ec_policy="validated_activity_v1",
+        target_ec_sources_v1={"chembl": {"raw": "3.4.21.5", "bound": True}},
+    )
+    record = _catalytic_evidence(result)
+    assert record["reason"] == "catalytic_name_disagrees_with_ec"
+    assert record["qualified_name"] == "Protein kinase"
+    assert record["sources"][0]["raw"] == "3.4.21.5"
+    assert result.projection["iuphar_class"] == "Enzyme"
+    assert result.projection["decision_status"] == "requires_review"
+
+
 @pytest.mark.parametrize("table_contract", ["3.0.0", "3.1.0", "3.2.0", "3.3.0"])
 def test_adapter_preflight_preserves_historical_contracts(tmp_path, table_contract):
     profile = _profile(tmp_path)
@@ -1799,3 +1928,46 @@ def test_v33_adapter_passes_same_reference_to_kernel_and_projection(
     _classify(IupharTargetClassificationAdapter(profile, table_contract="3.3.0"))
     assert observed == [("kernel", ref), ("projection", ref)]
     assert all(value is ref for _, value in observed)
+
+
+@pytest.mark.parametrize("name", ["Inactive kinase", "Protein kinase"])
+def test_activity_conflict_never_reopens_synonym_matching(tmp_path, name):
+    profile = _profile(
+        tmp_path,
+        target_changes={"type": "vgic", "geneSymbol": "HER1", "synonyms": ["HER1"]},
+    )
+    adapter = _channel_ec_adapter(profile, RANKED_CLASS_POLICY_VERSION)
+    result = _classify(
+        adapter,
+        pref_name=name,
+        component_accessions=["Q99999"],
+        target_gene_synonyms="HER1",
+        target_protein_synonyms="HER1",
+        target_ec_policy="validated_activity_v1",
+        target_ec_sources_v1={"chembl": {"raw": "3.4.21.5", "bound": True}},
+    )
+    assert _catalytic_evidence(result)["status"] == "conflicting_activity_name"
+    assert result.projection["iuphar_target_id"] is None
+    artifacts = {a.name: json.loads(a.payload) for a in result.artifacts}
+    assert artifacts["candidates.json"] == []
+
+
+@pytest.mark.parametrize("policy", ["validated_sources_v1", "validated_activity_v1"])
+def test_ranked_source_reconciliation_preserves_preliminary_ec(tmp_path, policy):
+    adapter = _channel_ec_adapter(_profile(tmp_path), RANKED_CLASS_POLICY_VERSION)
+    result = _classify(
+        adapter,
+        pref_name="Alternate label",
+        component_accessions=["Q99999"],
+        target_protein_synonyms=None,
+        target_ec_policy=policy,
+        target_ec_sources_v1={"chembl": {"raw": "3.1.26.n2", "bound": True}},
+    )
+    assert result.projection["effective_class"] == "Enzyme.Hydrolase"
+    evidence = _catalytic_evidence(result)
+    assert evidence["status"] == "single_group"
+    assert evidence["sources"][0]["parsed"][0]["confirmed_levels"] == [
+        "3",
+        "3.1",
+        "3.1.26",
+    ]

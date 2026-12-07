@@ -758,7 +758,7 @@ def test_restored_v33_rows_accept_extended_fields_but_not_unknown_contracts():
             "CHEMBL1", restored, current, contract="3.2.0"
         )
     with pytest.raises(ValueError, match="unknown target table contract"):
-        validation.classification_fields("3.4.0")
+        validation.classification_fields("3.6.0")
 
 
 def test_fresh_classification_excludes_all_prior_derived_versions() -> None:

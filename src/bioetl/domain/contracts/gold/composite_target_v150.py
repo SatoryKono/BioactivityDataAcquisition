@@ -1,5 +1,7 @@
 """Prepared Composite Gold contract for the independent EC catalytic axis."""
 
+from __future__ import annotations
+
 from bioetl.domain.contracts.gold.composite_target_v140 import (
     CompositeTargetGoldSchemaV140,
 )

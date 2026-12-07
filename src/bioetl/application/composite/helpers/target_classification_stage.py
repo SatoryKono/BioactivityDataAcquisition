@@ -62,10 +62,9 @@ class CompositeTargetClassification:
         table_contract: str = "3.1.0",
         replay_capture: CompositeTargetReplayRecorder | None = None,
         gold_contract_version: str | None = None,
-        capture_ec_sources: bool = False,
+        target_ec_policy: str | None = None,
     ) -> None:
         self._ec_axis = table_contract == "3.5.0"
-        self._capture_ec_sources = capture_ec_sources or self._ec_axis
         self._session = session
         selected_fields = composite_classification_fields(
             table_contract, gold_contract_version
@@ -75,6 +74,7 @@ class CompositeTargetClassification:
         self._write_fields = (*fields, *METADATA_FIELDS)
         self._decisions: dict[str, dict[str, str | None]] = {}
         self._replay_capture = replay_capture
+        self._target_ec_policy = target_ec_policy or ("validated_sources_v1" if self._ec_axis else None)
 
     def apply(
         self,
@@ -112,7 +112,7 @@ class CompositeTargetClassification:
             started_at=anchor,
             hashes=source_hashes(dependency_frames),
             classification_fields=self._classification_fields,
-            capture_ec_sources=self._capture_ec_sources,
+            target_ec_policy=self._target_ec_policy,
             capture_input=self._replay_capture._record_input
             if self._replay_capture is not None
             else None,

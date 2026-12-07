@@ -115,11 +115,11 @@ def project_row(
     started_at: str,
     seen: set[str],
     capture_input: Callable[[str, JsonDict], None] | None = None,
-    capture_ec_sources: bool = False,
+    target_ec_policy: str | None = None,
 ) -> dict[str, str | None]:
     """Project one joined row and classify it when a target id is present."""
     features = feature_bundle(
-        row, source_hashes_index, capture_ec_sources=capture_ec_sources
+        row, source_hashes_index, target_ec_policy=target_ec_policy
     )
     business = cast(JsonDict, features["business"])
     if session.classification_schema_version != "3.3.0":

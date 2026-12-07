@@ -34,13 +34,15 @@ def _missing(value: object) -> bool:
 
 
 def _ident(value: object) -> str | None:
-    if _missing(value) or isinstance(value, bool):
-        return None
     if isinstance(value, float) and value.is_integer():
-        return str(int(value))
-    if isinstance(value, (int, str)):
-        return str(value).strip() or None
+        value = int(value)
+    if isinstance(value, (int, str)) and not isinstance(value, bool):
+        return _nonempty_text(value)
     return None
+
+
+def _nonempty_text(value: int | str) -> str | None:
+    return str(value).strip() or None
 
 
 def _groups(value: object) -> bool:
@@ -51,17 +53,23 @@ def _groups(value: object) -> bool:
     )
 
 
+def _valid_scope(value: dict) -> bool:
+    return all(
+        k in value and (value[k] is None or isinstance(value[k], str)) for k in _SCOPE
+    )
+
+
 def _evidence(value: object) -> bool:
-    return (
-        isinstance(value, dict)
-        and value.get("version") == "1.0.0"
-        and value.get("status") in EC_STATUSES
-        and all(
-            k in value and (value[k] is None or isinstance(value[k], str))
-            for k in _SCOPE
+    if not isinstance(value, dict):
+        return False
+    return all(
+        (
+            value.get("version") == "1.0.0",
+            value.get("status") in EC_STATUSES,
+            _valid_scope(value),
+            isinstance(value.get("sources"), list),
+            _groups(value.get("reported_groups")),
         )
-        and isinstance(value.get("sources"), list)
-        and _groups(value.get("reported_groups"))
     )
 
 
@@ -71,27 +79,74 @@ def normalize_ec_value(field_name: str, value: object) -> str | None:
         return None
     if not isinstance(value, str):
         raise ValueError("EC storage values require text")
-    if field_name == "ec_assignment_status" and value in EC_STATUSES:
-        return value
-    if field_name == "ec_top_level_categories":
-        groups = json.loads(value)
-        if _groups(groups):
-            return serialize_json_canonical(groups)
-    if field_name == "ec_evidence":
-        evidence = json.loads(value)
-        if _evidence(evidence):
-            return serialize_json_canonical(evidence)
+    if field_name == "ec_assignment_status":
+        return _normalize_status(value)
+    return _normalize_json_field(field_name, value)
+
+
+def _normalize_status(value: str) -> str:
+    if value not in EC_STATUSES:
+        raise ValueError("invalid EC classification field")
+    return value
+
+
+def _normalize_json_field(field_name: str, value: str) -> str:
+    validator = {"ec_top_level_categories": _groups, "ec_evidence": _evidence}.get(
+        field_name
+    )
+    if validator is not None:
+        item = json.loads(value)
+        if validator(item):
+            return serialize_json_canonical(item)
     raise ValueError("invalid EC classification field")
 
 
 def _raw_tokens(value: object) -> set[str]:
     if isinstance(value, list):
-        return {token for item in value for token in _raw_tokens(item)}
+        return set().union(*map(_raw_tokens, value))
     if not isinstance(value, str):
         return set()
+    return _text_tokens(value)
+
+
+def _text_tokens(value: str) -> set[str]:
     if value.lstrip().startswith("["):
         return _raw_tokens(json.loads(value))
-    return {token.strip() for token in re.split(r"[|;,]", value) if token.strip()}
+    return set(filter(None, map(str.strip, re.split(r"[|;,]", value))))
+
+
+def _valid_depth(depth: object, levels: object, parts: list[str]) -> bool:
+    return (
+        type(depth) is int
+        and 1 <= depth <= len(parts) <= 4
+        and isinstance(levels, list)
+    )
+
+
+def _ok_suffix(suffix: list[str], *, allow_preliminary: bool) -> bool:
+    if (
+        allow_preliminary
+        and len(suffix) == 1
+        and re.fullmatch(r"[nN][1-9]\d*", suffix[0], re.ASCII) is not None
+    ):
+        return True
+    return all(part == "-" for part in suffix)
+
+
+def _is_ascii_digit(value: str) -> bool:
+    return value.isascii() and value.isdigit()
+
+
+def _verify_levels(
+    parts: list[str], levels: list, depth: int, *, allow_preliminary: bool
+) -> None:
+    numeric = all(map(_is_ascii_digit, parts[:depth]))
+    if not numeric or not _ok_suffix(
+        parts[depth:], allow_preliminary=allow_preliminary
+    ):
+        raise ValueError("EC depth must match the original numeric prefix")
+    if levels != [".".join(parts[:index]) for index in range(1, depth + 1)]:
+        raise ValueError("confirmed EC levels differ from the original token")
 
 
 def _supports_level(item: dict, raw: set[str], *, preliminary_allowed: bool) -> int:
@@ -101,27 +156,38 @@ def _supports_level(item: dict, raw: set[str], *, preliminary_allowed: bool) -> 
     levels = item["confirmed_levels"]
     depth = item["depth"]
     parts = token.split(".")
-    if (
-        type(depth) is not int
-        or not 1 <= depth <= len(parts) <= 4
-        or not isinstance(levels, list)
-    ):
+    if not _valid_depth(depth, levels, parts):
         raise ValueError("invalid EC depth")
-    digits = parts[:depth]
-    suffix = parts[depth:]
-    preliminary = (
-        preliminary_allowed
-        and depth == 3
-        and len(suffix) == 1
-        and re.fullmatch(r"[nN][1-9]\d*", suffix[0], re.ASCII) is not None
+    _verify_levels(
+        parts, levels, depth, allow_preliminary=preliminary_allowed and depth == 3
     )
-    if any(not part.isascii() or not part.isdigit() for part in digits) or (
-        not preliminary and any(part != "-" for part in suffix)
-    ):
-        raise ValueError("EC depth must match the original numeric prefix")
-    if levels != [".".join(parts[:index]) for index in range(1, depth + 1)]:
-        raise ValueError("confirmed EC levels differ from the original token")
     return int(levels[0])
+
+
+def _component_scope_matches(source: dict, evidence: dict) -> bool:
+    return all(
+        _ident(source.get(key)) == evidence[field] for key, field in _ROW_SCOPE[:3]
+    )
+
+
+def _validate_source_scope(source: dict, evidence: dict) -> None:
+    if (
+        source.get("component_bound") is not True
+        or source.get("accession") != evidence["accession"]
+    ):
+        raise ValueError("positive EC observation lacks a bound accession")
+    if not _component_scope_matches(source, evidence):
+        raise ValueError("positive EC observation has a different target scope")
+
+
+def _source_confirmed_groups(source: dict) -> set[int]:
+    raw_tokens = _raw_tokens(source.get("raw"))
+    preliminary_allowed = source.get("preliminary_allowed") is True
+    return {
+        _supports_level(item, raw_tokens, preliminary_allowed=preliminary_allowed)
+        for item in source["parsed"]
+        if item.get("valid") is True
+    }
 
 
 def _source_groups(source: dict, evidence: dict) -> set[int]:
@@ -129,94 +195,106 @@ def _source_groups(source: dict, evidence: dict) -> set[int]:
         source.get("groups")
     ):
         raise ValueError("invalid EC provider observation")
-    group_values = set(source["groups"])
-    if not group_values:
-        return set()
-    if (
-        source.get("component_bound") is not True
-        or source.get("accession") != evidence["accession"]
-    ):
-        raise ValueError("positive EC observation lacks a bound accession")
-    for key, field in (
-        ("target_id", "target_id"),
-        ("taxonomy_id", "taxon"),
-        ("primary_component_id", "component_id"),
-    ):
-        if _ident(source.get(key)) != evidence[field]:
-            raise ValueError("positive EC observation has a different target scope")
-    raw_tokens = _raw_tokens(source.get("raw"))
-    parsed = {
-        _supports_level(
-            item,
-            raw_tokens,
-            preliminary_allowed=source.get("preliminary_allowed") is True,
-        )
-        for item in source["parsed"]
-        if item.get("valid") is True
-    }
-    if parsed != group_values:
-        raise ValueError("EC groups differ from confirmed levels")
-    return group_values
+    groups = set(source["groups"])
+    if groups:
+        _validate_source_scope(source, evidence)
+        if _source_confirmed_groups(source) != groups:
+            raise ValueError("EC groups differ from confirmed levels")
+    return groups
+
+
+def _has_uniprot_groups(source: dict) -> bool:
+    return source.get("provider") == "uniprot" and bool(source.get("groups"))
+
+
+def _accessions_match(row: Mapping[str, object], evidence: dict) -> bool:
+    keys = ("component_accessions", "chembl.target.component_accessions")
+    if any(map(_has_uniprot_groups, evidence["sources"])):
+        keys += ("uniprot_accession", "uniprot.protein.accession")
+    expected = {evidence["accession"]}
+    return all(
+        _missing(row.get(key)) or _raw_tokens(row.get(key)) == expected for key in keys
+    )
+
+
+def _row_field_matches(row: Mapping[str, object], field: str, expected: object) -> bool:
+    value = _ident(row.get(field)) or _ident(row.get("chembl.target." + field))
+    return value is None or value == expected
 
 
 def _row_matches(row: Mapping[str, object], evidence: dict) -> bool:
-    if evidence["status"] in {"single_group", "multiple_groups"}:
-        keys = ("component_accessions", "chembl.target.component_accessions")
-        if any(
-            source.get("provider") == "uniprot" and source.get("groups")
-            for source in evidence["sources"]
-        ):
-            keys += ("uniprot_accession", "uniprot.protein.accession")
-        for key in keys:
-            value = row.get(key)
-            if not _missing(value) and _raw_tokens(value) != {evidence["accession"]}:
-                return False
-    for key, field in _ROW_SCOPE:
-        value = _ident(row.get(key)) or _ident(row.get("chembl.target." + key))
-        if value is not None and value != evidence[field]:
-            return False
-    return True
+    if evidence["status"] in {
+        "single_group",
+        "multiple_groups",
+    } and not _accessions_match(row, evidence):
+        return False
+    return all(
+        _row_field_matches(row, key, evidence[field]) for key, field in _ROW_SCOPE
+    )
+
+
+def _accepted_groups_match(
+    groups: list[int], status: str, reported: list[int], evidence: dict
+) -> bool:
+    count_matches = len(groups) == 1 if status == "single_group" else len(groups) > 1
+    return all(
+        (
+            groups == reported,
+            all(evidence[field] for field in _SCOPE),
+            evidence["entity"] == "SINGLE PROTEIN",
+            count_matches,
+        )
+    )
+
+
+def _observations_agree(observations: list[set[int]]) -> bool:
+    return len(set(map(frozenset, filter(None, observations)))) <= 1
+
+
+def _groups_match_status(groups: list[int], status: str, evidence: dict) -> bool:
+    observations = [_source_groups(source, evidence) for source in evidence["sources"]]
+    reported = sorted(set().union(*observations))
+    if reported != evidence["reported_groups"]:
+        return False
+    agreement = _observations_agree(observations)
+    if status == "conflicting_sources":
+        return not groups and not agreement
+    return _consistent_groups(groups, status, reported, evidence, agreement)
+
+
+def _consistent_groups(
+    groups: list[int], status: str, reported: list[int], evidence: dict, agreement: bool
+) -> bool:
+    if status not in {"single_group", "multiple_groups"}:
+        return not groups
+    return agreement and _accepted_groups_match(groups, status, reported, evidence)
+
+
+_EC_FIELDS = ("ec_top_level_categories", "ec_assignment_status", "ec_evidence")
+
+
+def _validate_decision(row: Mapping[str, object], values: list[object]) -> bool:
+    if any(
+        normalize_ec_value(key, value) != value
+        for key, value in zip(_EC_FIELDS, values, strict=True)
+    ):
+        return False
+    groups, status, evidence = (
+        json.loads(str(values[0])),
+        values[1],
+        json.loads(str(values[2])),
+    )
+    if status != evidence["status"] or not _row_matches(row, evidence):
+        return False
+    return _groups_match_status(groups, str(status), evidence)
 
 
 def valid_ec_decision(row: Mapping[str, object]) -> bool:
     """Validate field agreement, confirmed levels, owner and scoped provenance."""
-    fields = ("ec_top_level_categories", "ec_assignment_status", "ec_evidence")
-    values = [row.get(key) for key in fields]
-    if any(_missing(value) for value in values):
-        return all(_missing(value) for value in values)
+    values = [row.get(key) for key in _EC_FIELDS]
+    if any(map(_missing, values)):
+        return all(map(_missing, values))
     try:
-        if any(
-            normalize_ec_value(key, value) != value
-            for key, value in zip(fields, values, strict=True)
-        ):
-            return False
-        groups = json.loads(str(values[0]))
-        status = values[1]
-        evidence = json.loads(str(values[2]))
-        if status != evidence["status"] or not _row_matches(row, evidence):
-            return False
-        observations = [
-            _source_groups(source, evidence) for source in evidence["sources"]
-        ]
-        reported = sorted(set().union(*observations))
-        if reported != evidence["reported_groups"]:
-            return False
-        accepted = [item for item in observations if item]
-        disagreement = len(accepted) > 1 and any(
-            item != accepted[0] for item in accepted[1:]
-        )
-        if status == "conflicting_sources":
-            return not groups and disagreement
-        if status not in {"single_group", "multiple_groups"}:
-            return not groups
-        if (
-            disagreement
-            or groups != reported
-            or not all(evidence[field] for field in _SCOPE)
-        ):
-            return False
-        return evidence["entity"] == "SINGLE PROTEIN" and (
-            len(groups) == 1 if status == "single_group" else len(groups) > 1
-        )
+        return _validate_decision(row, values)
     except (AttributeError, KeyError, TypeError, ValueError, IndexError):
         return False

@@ -55,6 +55,27 @@ def _component_codes(component: Mapping[str, object]) -> list[str]:
     )
 
 
+def _bound_uniprot(
+    source: Mapping[str, object],
+    owner: Mapping[str, object],
+    *,
+    owner_available: bool,
+) -> Mapping[str, object]:
+    scope_keys = ("target_id", "taxonomy_id", "primary_component_id")
+    owner_matches = all(_id(source.get(key)) == owner[key] for key in scope_keys)
+    return {
+        **source,
+        "bound": all(
+            (
+                owner_available,
+                source.get("bound") is True,
+                source.get("accession") == owner["accession"],
+                owner_matches,
+            )
+        ),
+    }
+
+
 def prepare_ec_input(business: Mapping[str, object], *, joined: bool) -> JsonDict:
     """Specify the source surface before the kernel selects any matching evidence."""
     taxon = _id(business.get("taxonomy_id"))
@@ -93,15 +114,9 @@ def prepare_ec_input(business: Mapping[str, object], *, joined: bool) -> JsonDic
     records = {"chembl": chembl}
     uniprot = sources.get("uniprot")
     if isinstance(uniprot, Mapping):
-        same_owner = (
-            bool(component and target and taxon)
-            and uniprot.get("bound") is True
-            and _id(uniprot.get("target_id")) == target
-            and _id(uniprot.get("primary_component_id")) == component_id
-            and _id(uniprot.get("taxonomy_id")) == taxon
-            and uniprot.get("accession") == accession
+        records["uniprot"] = _bound_uniprot(
+            uniprot, chembl, owner_available=bool(component and target and taxon)
         )
-        records["uniprot"] = {**uniprot, "bound": same_owner}
     return {
         **business,
         "target_ec_sources_v1": records,

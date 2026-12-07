@@ -987,6 +987,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_transporter_groups.py",
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
+    "src/bioetl/application/composite/helpers/target_ec_sources.py": (
+        COMPOSITE_TARGET_POST_JOIN_TEST,
+    ),
     "src/iuphar_target_class/__init__.py": (IUPHAR_STAGE0_TEST,),
     "src/iuphar_target_class/enzyme_subclasses.py": (
         "tests/unit/iuphar_target_class/test_enzyme_subclasses.py",
@@ -1000,6 +1003,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/ec_reconciliation.py": (
         _TARGET_EC_INTEGRATION_TEST,
         "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
+        COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
     "src/bioetl/domain/normalization/target_ec_decision.py": (
         _TARGET_EC_INTEGRATION_TEST,
@@ -1875,6 +1879,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13864_review.json",
             "configs/quality/external_resource_inventory_pr13869_review.json",
             "configs/quality/external_resource_inventory_pr13869_main_review.json",
+            "configs/quality/external_resource_inventory_pr13882_main_review.json",
+            "configs/quality/external_resource_inventory_issue13867_review.json",
+            "configs/quality/external_resource_inventory_pr13887_review.json",
             "configs/quality/external_resource_inventory_13846_review.json",
             "configs/quality/external_resource_inventory_security_aud003_extraction_review.json",
             "configs/quality/external_resource_inventory_security_aud004_review.json",
@@ -2346,6 +2353,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/coverage/pr13690-c78413e6-missing-modules.xml",
             "reports/coverage/pr13690-5879f9ca-architecture-module-coverage.xml",
             "reports/coverage/rf13862-iuphar-archive-coverage.xml",
+            "reports/coverage/iuphar-ec-13865-scope.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
             "reports/quality/ex007-candidate-coverage.xml",
         ),
