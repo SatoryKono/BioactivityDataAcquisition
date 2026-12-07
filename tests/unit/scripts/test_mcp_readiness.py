@@ -22,7 +22,7 @@ pytestmark = pytest.mark.unit
 CONTROL_MARKER = "private-control-marker-not-for-logs"
 
 
-def capture(tmp_path, **updates):
+def capture(tmp_path, *, server="filesystem", **updates):
     entry = {
         "command": "python",
         "args": [],
@@ -31,7 +31,7 @@ def capture(tmp_path, **updates):
     }
     entry.update(updates)
     return ConfigCapture(
-        tmp_path, {"config": {"mcp_servers": {"filesystem": entry}}, "origins": {}}
+        tmp_path, {"config": {"mcp_servers": {server: entry}}, "origins": {}}
     )
 
 
@@ -77,13 +77,13 @@ class Session:
         self.closed = True
 
 
-def report(value, session, *, control=CONTROL, after=None):
+def report(value, session, *, control=CONTROL, after=None, server="filesystem"):
     return readiness_report(
         value,
-        expected=["filesystem"],
-        required=["filesystem"],
+        expected=[server],
+        required=[server],
         profile="stable",
-        controls={"filesystem": control} if control is not None else {},
+        controls={server: control} if control is not None else {},
         environment={},
         after=after,
         factory=lambda *args: session,
@@ -150,6 +150,67 @@ def test_expected_denial_requires_typed_policy_reason(tmp_path, category, status
     value = report(capture(tmp_path), session, control=control)
     assert value["results"][0]["status"] == status
     assert not value["ready"]
+
+
+@pytest.mark.parametrize(
+    "server,tool,message,error,expected",
+    [
+        (
+            "context7",
+            "resolve-library-id",
+            "Error searching libraries: TypeError: fetch failed",
+            True,
+            "CONTEXT7_UPSTREAM_FETCH_FAILED",
+        ),
+        (
+            "context7",
+            "query-docs",
+            "Error fetching library context. Please try again later. TypeError: fetch failed",
+            True,
+            "CONTEXT7_UPSTREAM_FETCH_FAILED",
+        ),
+        ("context7", "query-docs", "Unauthorized", True, "TOOL_REPORTED_ERROR"),
+        (
+            "filesystem",
+            "read_file",
+            "Error fetching library context. Please try again later. TypeError: fetch failed",
+            True,
+            "TOOL_REPORTED_ERROR",
+        ),
+        (
+            "context7",
+            "query-docs",
+            "Error fetching library context. Please try again later. TypeError: fetch failed",
+            False,
+            None,
+        ),
+    ],
+)
+def test_context7_provider_failure_keeps_mcp_catalogue_and_does_not_retry(
+    tmp_path, server, tool, message, error, expected
+):
+    session = Session(
+        {
+            "tools/list": {"tools": [{"name": tool}]},
+            "tools/call": {
+                "isError": error,
+                "content": [{"type": "text", "text": message}],
+            },
+        }
+    )
+    control = {"tool": tool, "arguments": {}, "contains_all": [message]}
+    value = report(
+        capture(tmp_path, server=server), session, server=server, control=control
+    )
+    row = value["results"][0]
+    assert row["phases"]["catalog"]["status"] == "PASS"
+    assert row["phases"]["tool"]["status"] == ("FAIL" if error else "PASS")
+    if expected is None:
+        assert row["control_status"] == "PASS"
+    else:
+        assert row["detail"] == expected
+    assert message not in json.dumps(value)
+    assert [method for method, _, _ in session.calls].count("tools/call") == 1
 
 
 def test_timeout_is_uncertain_and_call_is_never_replayed(tmp_path):

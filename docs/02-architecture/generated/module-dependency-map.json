@@ -1,24 +1,24 @@
 {
   "summary": {
-    "scanned_modules": 2758,
-    "total_internal_imports": 9435,
+    "scanned_modules": 2760,
+    "total_internal_imports": 9447,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "8bb73583126f0f47f4c55d92c179c0b1f105c4b3fe5c72dfab99bb7e2351d27b"
+    "source_fingerprint": "90b040e4564d94816b6e6f0384072c757061fc61fcb338e94cd9be533b0861fa"
   },
   "layer_edges": [
     {
       "source": "application",
       "target": "application",
-      "imports": 1719,
+      "imports": 1722,
       "allowed": true
     },
     {
       "source": "application",
       "target": "domain",
-      "imports": 1192,
+      "imports": 1193,
       "allowed": true
     },
     {
@@ -42,7 +42,7 @@
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 384,
+      "imports": 385,
       "allowed": true
     },
     {
@@ -54,13 +54,13 @@
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 879,
+      "imports": 881,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1833,
+      "imports": 1838,
       "allowed": true
     },
     {
@@ -187,7 +187,7 @@
     {
       "source": "infrastructure.control_plane",
       "target": "domain.control_plane",
-      "imports": 36
+      "imports": 37
     },
     {
       "source": "infrastructure.storage",
@@ -330,6 +330,11 @@
       "imports": 19
     },
     {
+      "source": "application.composite",
+      "target": "domain.types",
+      "imports": 18
+    },
+    {
       "source": "application.services",
       "target": "domain.run_reports",
       "imports": 18
@@ -338,11 +343,6 @@
       "source": "infrastructure.storage",
       "target": "domain.exceptions",
       "imports": 18
-    },
-    {
-      "source": "application.composite",
-      "target": "domain.types",
-      "imports": 17
     },
     {
       "source": "application.observability",

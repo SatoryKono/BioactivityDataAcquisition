@@ -1176,6 +1176,10 @@ def test_pinned_replay_classification_uses_supplied_settings(
             [3],
         ),
         ("8.1.1.1", None, "P00734", None, "unassigned", []),
+        ("#unavailable", None, "P00734", "unavailable", "unassigned", []),
+        (None, "unavailable", "P00734", "unavailable", "unassigned", []),
+        ("unavailable", "3.4.21.5", "P00734", "3.4.21.5", "single_group", [3]),
+        ("#unavailable", None, "P19634", None, "unassigned", []),
     ],
 )
 def test_candidate_ec_validates_each_joined_source(

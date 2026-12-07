@@ -127,6 +127,16 @@ def _source_entry(
     path = Path(artifact.path)
     relative = path.absolute().relative_to(root).as_posix()
     resolved = _contained_file(root, relative)
+    if artifact.surface is ControlPlaneArtifactSurface.REFERENCE_INPUT:
+        hashes = {
+            ref.content_hash
+            for source in manifest.source_refs
+            if (source.provider, source.entity) == ("iuphar", "target_classification")
+            for ref in source.input_snapshots
+            if ref.snapshot_id == artifact.artifact_id
+        }
+        if hashes != {_digest(resolved)}:
+            raise ValueError("archive_reference_hash_mismatch")
     is_manifest = (
         _validate_manifest_source(path, manifest)
         if artifact.surface is ControlPlaneArtifactSurface.RUN_MANIFEST

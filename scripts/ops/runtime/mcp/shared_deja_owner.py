@@ -12,6 +12,7 @@ import socket
 import sys
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -390,7 +391,7 @@ def _owner_tool_params(
 
 
 def _stdio_reply(
-    request: object, attachment: DejaOwnerAttachment
+    request: object, get_attachment: Callable[[], DejaOwnerAttachment]
 ) -> dict[str, Any] | None:
     if (
         not isinstance(request, dict)
@@ -408,18 +409,19 @@ def _stdio_reply(
     if params is not None and not isinstance(params, dict):
         return _stdio_error(request_id, -32602, "Invalid JSON-RPC parameters")
     if method == "initialize":
-        attachment.check_ready()
+        get_attachment().check_ready()
         result = {
             "protocolVersion": "2024-11-05",
             "capabilities": {"tools": {}},
             "serverInfo": {"name": "deja", "version": "0.17.0"},
         }
     elif method == "ping":
-        attachment.check_ready()
+        get_attachment().check_ready()
         result = {}
     elif method in (_TOOLS_LIST, "tools/call"):
         try:
-            result = attachment.call(method, _owner_tool_params(method, params))
+            owner_params = _owner_tool_params(method, params)
+            result = get_attachment().call(method, owner_params)
         except DejaOwnerRequestRejected:
             return _stdio_error(request_id, -32602, "Deja request rejected")
         code = result.get("rpc_error")
@@ -440,8 +442,9 @@ def _write_stdio(reply: dict[str, Any]) -> None:
 
 def run_registered_deja_stdio(workspace: Path) -> int:
     """Serve bounded MCP stdio using only the existing registered Deja owner."""
+    # Wait for a request ID before reporting attachment failures to the client.
+    get_attachment = cache(lambda: attach_deja_owner(workspace))
     try:
-        attachment = attach_deja_owner(workspace)
         while raw := sys.stdin.buffer.readline(_MAX_REQUEST_BYTES + 2):
             if len(raw) > _MAX_REQUEST_BYTES + 1 or not raw.endswith(b"\n"):
                 return 1
@@ -451,9 +454,9 @@ def run_registered_deja_stdio(workspace: Path) -> int:
                 _write_stdio(_stdio_error(None, -32700, "Invalid JSON-RPC JSON"))
                 continue
             try:
-                reply = _stdio_reply(request, attachment)
+                reply = _stdio_reply(request, get_attachment)
             except DejaOwnerUnavailable:
-                # Only a request with a validated ID can reach the owner.
+                # Attachment and requests both require a validated ID.
                 _write_stdio(
                     _stdio_error(request["id"], -32000, "Deja owner unavailable")
                 )

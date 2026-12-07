@@ -747,9 +747,10 @@ def test_real_composite_configs_keep_domain_and_declared_policies() -> None:
 
 
 def test_candidate_target_ec_policy_round_trips_without_changing_legacy() -> None:
-    raw = yaml.safe_load(
-        Path("configs/composites/target.yaml").read_text(encoding="utf-8")
-    )
+    raw = {
+        "schema_version": "2.0.0",
+        "composite": {**_base_payload(), "name": "composite_target"},
+    }
     legacy = validate_composite_config_payload(raw).to_domain()
     assert "target_ec_policy" not in legacy.to_dict()
 

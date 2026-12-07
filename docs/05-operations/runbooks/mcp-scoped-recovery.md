@@ -201,6 +201,18 @@ and preserve the existing argument order, `-I -S -B <owner> client <selector>`.
    snapshot after checking they still match the deployed values. Stop the
    new owner after its clients have disconnected.
 
+A `Deja owner unavailable` error during `initialize` warrants checking the
+registered owner before changing any Codex settings. Check the last journal
+phase, the process creation time and exit state, and the containers for this
+selector. For an exited owner with a matching `idle` record and no previous
+container, use the installed owner's `client` action with the same pinned
+interpreter and registered selector from the registered workspace. Close its
+stdin without sending an MCP request. The owner's existing startup routine
+validates the registration and owns the transition to ready. If it refuses
+because the state or request outcome is unproven, preserve the records and
+resolve the refusal before any restart. Confirm the five tools and a bounded
+read in a fresh ordinary Codex session.
+
 ### Memory versions and recovery
 
 Use the existing MCP operational entrypoint with the approved Windows Python:
@@ -526,3 +538,22 @@ Do not bypass an automatic approval rejection or weaken workspace/account/policy
 boundaries. Retain the existing technical-debt limits. Internal implementation
 modules belong to the existing MCP operational entrypoint and remain classified
 through the scripts lifecycle registry.
+
+## Context7 provider failures
+
+Run the public pytest control in two new, ordinary Windows Codex sessions.
+Resolve the library with `resolve-library-id`, then pass the returned ID to
+`query-docs` and verify the `first_entry` fixture example. Record the two
+results and the route in use.
+
+A diagnostic run that receives a complete, known Context7 error result for
+either operation reports `CONTEXT7_UPSTREAM_FETCH_FAILED` after successful
+MCP initialization and tool discovery. It reports a single declared call
+and suppresses the raw result. Auth errors, transport timeouts and successful
+documents keep their existing classifications. Check the ordinary session
+and the agent connector separately before attributing an error to their
+registered backend.
+
+On 7 December 2026 two ordinary sessions passed both calls after a transient
+error in an earlier agent session. A later agent lookup and two documentation
+reads also passed. The cause of the earlier provider response was undetermined.

@@ -58,6 +58,9 @@ def _protected_by(
             protected_refs=protected_refs,
         )
         return _dedupe_reasons(reasons)
+    if surface is ControlPlaneArtifactSurface.REFERENCE_INPUT:
+        # Releases are shared across runs; individual files cannot be expired independently.
+        return ("pinned_reference_input",)
     if surface is ControlPlaneArtifactSurface.CACHED_BRONZE:
         reasons = _cached_bronze_protected_reasons(
             path=path,
