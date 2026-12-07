@@ -8,6 +8,7 @@ from typing import Final
 from bioetl.application.composite.helpers.target_classification_values import (
     first_present,
     first_text,
+    has_ec_tokens,
     sha256_text,
 )
 from bioetl.domain.types import JsonDict
@@ -84,7 +85,7 @@ def ec_origins(
     observed = tuple(
         feature_origin(
             "ec",
-            present=source["raw"] is not None,
+            present=has_ec_tokens(source["raw"]),
             column=source["column"],
             pipeline=pipeline,
             source_hash=source["source_hash"],

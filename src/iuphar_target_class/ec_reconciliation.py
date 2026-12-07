@@ -48,9 +48,9 @@ def _source_evidence(
         "taxonomy_id": source.get("taxonomy_id"),
         "component_bound": bound,
         "availability": classify_ec_input_state("|".join(tokens) or None),
-        "preliminary_allowed": allow_preliminary,
         "raw": raw,
         "malformed_source_encoding": malformed,
+        "preliminary_allowed": allow_preliminary,
         "parsed": [asdict(token) for token in parsed],
         "groups": sorted(groups),
     }
