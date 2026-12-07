@@ -57,7 +57,7 @@ def _matched_membership(
     row: RowResult, family_to_subclass: Mapping[str, str]
 ) -> tuple[str | None, str, str]:
     result = row.result
-    direct_type = _OFFICIAL_BY_TYPE.get(result.iuphar_type_raw or "")
+    direct_type = _OFFICIAL_BY_TYPE.get((result.iuphar_type_raw or "").strip().lower())
     family_types = {
         label
         for path in (row.direct.paths if row.direct else ())
