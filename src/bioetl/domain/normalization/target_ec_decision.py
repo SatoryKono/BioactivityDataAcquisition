@@ -94,27 +94,29 @@ def _raw_tokens(value: object) -> set[str]:
     return {token.strip() for token in re.split(r"[|;,]", value) if token.strip()}
 
 
-def _supports_level(item: dict, raw: set[str]) -> int:
+def _supports_level(item: dict, raw: set[str], *, preliminary_allowed: bool) -> int:
     token = item["raw"]
     if token not in raw:
         raise ValueError("parsed EC absent from the original source")
     levels = item["confirmed_levels"]
     depth = item["depth"]
-    if type(depth) is not int or not 1 <= depth <= 4 or not isinstance(levels, list):
-        raise ValueError("invalid EC depth")
     parts = token.split(".")
+    if (
+        type(depth) is not int
+        or not 1 <= depth <= len(parts) <= 4
+        or not isinstance(levels, list)
+    ):
+        raise ValueError("invalid EC depth")
     digits = parts[:depth]
     suffix = parts[depth:]
     preliminary = (
-        depth == 3
+        preliminary_allowed
+        and depth == 3
         and len(suffix) == 1
-        and re.fullmatch(r"n[1-9]\d*", suffix[0], re.ASCII | re.IGNORECASE) is not None
+        and re.fullmatch(r"[nN][1-9][0-9]*", suffix[0]) is not None
     )
-    if (
-        len(parts) > 4
-        or len(digits) != depth
-        or any(not part.isascii() or not part.isdigit() for part in digits)
-        or (not preliminary and any(part != "-" for part in suffix))
+    if any(not part.isascii() or not part.isdigit() for part in digits) or (
+        not preliminary and any(part != "-" for part in suffix)
     ):
         raise ValueError("EC depth must match the original numeric prefix")
     if levels != [".".join(parts[:index]) for index in range(1, depth + 1)]:
@@ -144,7 +146,11 @@ def _source_groups(source: dict, evidence: dict) -> set[int]:
             raise ValueError("positive EC observation has a different target scope")
     raw_tokens = _raw_tokens(source.get("raw"))
     parsed = {
-        _supports_level(item, raw_tokens)
+        _supports_level(
+            item,
+            raw_tokens,
+            preliminary_allowed=source.get("preliminary_allowed") is True,
+        )
         for item in source["parsed"]
         if item.get("valid") is True
     }
