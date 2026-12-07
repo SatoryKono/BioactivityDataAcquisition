@@ -261,8 +261,7 @@ def build_composite_target_classification_stage(
         table_contract=versions.composite_physical,
         replay_capture=replay_capture,
         gold_contract_version=gold_contract_version,
-        capture_ec_sources=getattr(config, "target_ec_policy", None)
-        == "validated_sources_v1",
+        target_ec_policy=getattr(config, "target_ec_policy", None),
     )
 
 

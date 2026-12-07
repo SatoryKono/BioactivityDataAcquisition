@@ -62,9 +62,7 @@ def _adapt_inputs(
                 row.business_data,
                 taxon,
                 input_contract_version=_input_contract(profile.matching_policy_version),
-                allow_preliminary_ec=allows_preliminary_ec(
-                    profile.matching_policy_version
-                ),
+                matching_policy_version=profile.matching_policy_version,
             )
             eligible.append(RawTargetRow(row.input_row_id, fields, "protein"))
     return eligible, results

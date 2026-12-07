@@ -88,7 +88,8 @@ def validate_composite_config(config: CompositeConfigProtocol) -> None:
 
 def _validate_target_ec_policy(name: str, policy: str | None) -> None:
     if policy is not None and (
-        name != "composite_target" or policy != "validated_sources_v1"
+        name != "composite_target"
+        or policy not in {"validated_sources_v1", "validated_activity_v1"}
     ):
         raise ValueError("invalid target EC policy for this composite pipeline")
 

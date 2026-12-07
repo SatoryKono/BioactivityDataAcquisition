@@ -107,7 +107,6 @@ def name_keyword_class(
     matches = {
         label: hit.group().lower()
         for label, expression in _ASSIGNED_NAME_WORDS.items()
-        if allow_catalytic_labels or not label.startswith(_ENZYME_PREFIX)
         if (hit := _functional_name_hit(name or "", expression)) is not None
     }
     if ION_CHANNEL in matches and all(
@@ -122,7 +121,12 @@ def name_keyword_class(
             and not _TRANSCRIPTION_FACTOR_RELATED.search(name[hit.end() :])
         ):
             return TRANSCRIPTION_FACTOR_CLASS, hit.group().lower()
-    return next(iter(matches.items())) if len(matches) == 1 else None
+    if len(matches) != 1:
+        return None
+    label, term = next(iter(matches.items()))
+    if not allow_catalytic_labels and label.startswith(_ENZYME_PREFIX):
+        return None
+    return label, term
 
 
 def catalytic_inactivity(name: object) -> str | None:

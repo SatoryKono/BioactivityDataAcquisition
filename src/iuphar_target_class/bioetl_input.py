@@ -178,9 +178,32 @@ def _reconcile_projected_ec(
             return None, {
                 **evidence,
                 "status": "conflicting_activity_name",
-                "activity_name_objection": objection,
+                "ec_status": evidence["status"],
+                **objection,
             }
     return ec, evidence
+
+
+def _with_qualified_ec(
+    clean: Mapping[str, object], *, allow_preliminary: bool
+) -> Mapping[str, object]:
+    """Bind the source pair before eligibility and kernel projection."""
+    if not isinstance(clean.get("target_ec_sources_v1"), Mapping):
+        return clean
+    ec, evidence = _reconcile_projected_ec(clean, allow_preliminary=allow_preliminary)
+    raw_ec = _text(clean.get("target_ec_numbers"))
+    if (
+        ec is None
+        and evidence["status"] == "unassigned"
+        and classify_ec_input_state(raw_ec) == "unavailable"
+        and uses_activity_validation(clean)
+    ):
+        ec = raw_ec
+    return {
+        **clean,
+        "target_ec_numbers": ec,
+        "target_ec_reconciliation_v1": evidence,
+    }
 
 
 def project_target_fields(
@@ -191,6 +214,7 @@ def project_target_fields(
     source_record: str | None = None,
     source_hash: str | None = None,
     allow_preliminary_ec: bool = False,
+    matching_policy_version: str | None = None,
 ) -> dict[str, str | None]:
     """Project ChEMBL target fields onto the offline classification kernel.
 
@@ -212,25 +236,14 @@ def project_target_fields(
         if input_contract_version == KERNEL_EXTENDED_V1
         else data
     )
-    ec_sources = clean.get("target_ec_sources_v1")
-    if isinstance(ec_sources, Mapping):
-        ec, evidence = _reconcile_projected_ec(
-            clean, allow_preliminary=allow_preliminary_ec
-        )
-        raw_ec = _text(clean.get("target_ec_numbers"))
-        if (
-            ec is None
-            and evidence.get("status") == "unassigned"
-            and classify_ec_input_state(raw_ec) == "unavailable"
-        ):
-            # Preserve the row's explicit unavailable marker for the synonym
-            # gate, never an EC token that reconciliation rejected.
-            ec = raw_ec
-        clean = {
-            **clean,
-            "target_ec_numbers": ec,
-            "target_ec_reconciliation_v1": evidence,
-        }
+    clean = _with_qualified_ec(
+        clean,
+        allow_preliminary=(
+            allow_preliminary_ec
+            or allows_preliminary_ec(matching_policy_version)
+            or input_contract_version == KERNEL_EXTENDED_V1
+        ),
+    )
     primary = tuple(
         dict.fromkeys(
             (
@@ -422,6 +435,17 @@ def _component_scope(data: Mapping[str, object]) -> str:
     return "component_only"
 
 
+def _has_bound_ec_for_eligibility(data: Mapping[str, object], *, ranked: bool) -> bool:
+    projected = _with_qualified_ec(data, allow_preliminary=ranked)
+    evidence = projected.get("target_ec_reconciliation_v1")
+    if isinstance(evidence, Mapping) and evidence.get("groups"):
+        return True
+    ec = "|".join(_tokens(projected.get("target_ec_numbers")))
+    return any(
+        number.valid for number in parse_ec_numbers(ec, allow_preliminary=ranked)
+    )
+
+
 def target_input_eligibility(
     data: Mapping[str, object],
     species: frozenset[str],
@@ -442,16 +466,14 @@ def target_input_eligibility(
         reason = _taxonomy_name_ineligibility(taxon, data.get("organism"))
         if reason is not None:
             return taxon, reason
-        ec = "|".join(_tokens(data.get("target_ec_numbers")))
         ranked = policy in RANKED_CLASS_POLICIES
-        valid_ec = any(
-            number.valid for number in parse_ec_numbers(ec, allow_preliminary=ranked)
-        )
+        valid_ec = _has_bound_ec_for_eligibility(data, ranked=ranked)
         if not valid_ec and not (
             ranked
             and name_keyword_class(
                 _text(data.get("pref_name")),
                 allow_transcription_factor=policy in TRANSCRIPTION_FACTOR_POLICIES,
+                allow_catalytic_labels=not uses_activity_validation(data),
             )
         ):
             return taxon, "unsupported_taxon"

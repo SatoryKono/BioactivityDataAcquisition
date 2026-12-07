@@ -591,6 +591,7 @@ def test_unassigned_ec_reconciliation_preserves_unavailable_marker(
         "taxonomy_id": 9606,
         "component_accessions": "P12345",
         "target_ec_numbers": marker,
+        "target_catalytic_axis_version": "1.0.0",
         "target_protein_synonyms": "alias-x",
         "target_ec_sources_v1": {
             "chembl": {"raw": marker, "bound": bound},

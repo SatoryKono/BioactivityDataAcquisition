@@ -1371,12 +1371,23 @@ def _resolution_input(
         matched_target_id=match.matched_target_id,
         candidate_target_ids=candidate_ids,
         # Keep a strong match, but surface independent-symbol conflicts for review.
-        match_conflict_codes=tuple(
-            item.code
-            for item in match.diagnostics
-            if item.code in {"symbol_conflict", "text_conflict"}
-        ),
+        match_conflict_codes=_reviewable_conflicts(row, match),
     )
+
+
+def _reviewable_conflicts(row: ValidatedInput, match: MatchResult) -> tuple[str, ...]:
+    codes = tuple(
+        item.code
+        for item in match.diagnostics
+        if item.code in {"symbol_conflict", "text_conflict"}
+    )
+    evidence = _source_business(row).get("target_ec_reconciliation_v1")
+    if (
+        isinstance(evidence, Mapping)
+        and evidence.get("status") == "conflicting_activity_name"
+    ):
+        return (*codes, "conflicting_activity_name")
+    return codes
 
 
 def _has_channel_candidate(
