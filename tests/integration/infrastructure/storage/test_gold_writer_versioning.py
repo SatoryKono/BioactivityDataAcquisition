@@ -24,9 +24,13 @@ from pandera.pandas import Column, DataFrameSchema
 from bioetl.domain.contracts.gold._chembl_reference_publication_schemas import (
     ChEMBLPublicationGoldSchema,
 )
-from bioetl.domain.exceptions.gold_write import GoldWriteFailure
+from bioetl.domain.exceptions.gold_write import (
+    GoldWriteFailure,
+    GoldWriteValidationFailure,
+)
 from bioetl.domain.ports import LoggerPort
 from bioetl.domain.types import (
+    GoldContractValidationError,
     GoldSchemaPolicyByVersion,
     GoldSchemaVersionPolicy,
     ScdConfig,
@@ -143,6 +147,50 @@ async def test_gold_boolean_physical_contract(tmp_path: Path, merged: bool) -> N
             table_name, [{"entity_id": "a", "_dq_warn": "false"}], schema=schema
         )
     assert load_delta_table(str(table_path)).version() == table.version()
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+@pytest.mark.parametrize("merged", [False, True], ids=["ordinary", "merged"])
+async def test_gold_numeric_field_rejects_booleans_before_commit(
+    tmp_path: Path, merged: bool
+) -> None:
+    schema = DataFrameSchema(
+        {
+            "entity_id": Column(str),
+            "confidence_score": Column(float, coerce=True),
+            "enabled": Column(bool),
+        },
+        strict=True,
+    )
+    writer = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
+    write = writer.write_gold_merged if merged else writer.write_gold
+    table_name = "test.assay"
+    table_path = _versioned_table_path(tmp_path, table_name)
+    record = {"entity_id": "a", "enabled": False}
+
+    rejection = GoldContractValidationError if merged else GoldWriteValidationFailure
+    with pytest.raises(rejection, match="confidence_score"):
+        await write(table_name, [{**record, "confidence_score": True}], schema=schema)
+    assert not (table_path / "_delta_log").exists()
+
+    receipt = await write(
+        table_name, [{**record, "confidence_score": 7.5}], schema=schema
+    )
+    assert receipt.category == GoldWriteCategory.COMPLETE
+    table = load_delta_table(str(table_path))
+    physical = delta_schema_to_pyarrow(table.schema())
+    assert physical.field("confidence_score").type == pa.float64()
+    assert physical.field("enabled").type == pa.bool_()
+    rows = read_delta_records(table)
+    assert rows[0]["confidence_score"] == 7.5
+    assert rows[0]["enabled"] is False
+
+    with pytest.raises(rejection, match="confidence_score"):
+        await write(table_name, [{**record, "confidence_score": False}], schema=schema)
+    after = load_delta_table(str(table_path))
+    assert after.version() == table.version()
+    assert read_delta_records(after) == rows
 
 
 @pytest.mark.integration

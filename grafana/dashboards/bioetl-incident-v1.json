@@ -482,7 +482,7 @@
       "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. PERIOD END SNAPSHOT ranks suspects from fleet telemetry at the selected period end in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the selected period-end scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
       "gridPos": {
         "h": 3,
-        "w": 11,
+        "w": 10,
         "x": 0,
         "y": 2
       },
@@ -505,8 +505,8 @@
       "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Worst domain in the selected workflow/pipeline/run-type scope; Run ID does not filter this card. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT. The label identifies one highest-priority workflow and domain (ties may exist). Open the card for workflow evidence and its publication clock; a workflow-wide failure does not prove this pipeline failed.",
       "gridPos": {
         "h": 3,
-        "w": 6,
-        "x": 11,
+        "w": 9,
+        "x": 10,
         "y": 2
       },
       "datasource": {
@@ -636,8 +636,8 @@
       "description": "The ranked suspect is the first answer. Cause is not confirmed. PENDING has not fired. Fleet blockers and time-range charts are in Pipeline fleet and range on this page, not on Run Overview.",
       "gridPos": {
         "h": 3,
-        "w": 7,
-        "x": 17,
+        "w": 5,
+        "x": 19,
         "y": 2
       },
       "options": {
@@ -3851,7 +3851,7 @@
           "gridPos": {
             "x": 15,
             "y": 59,
-            "w": 8,
+            "w": 9,
             "h": 8
           },
           "id": 9491,
@@ -5271,7 +5271,7 @@
           "gridPos": {
             "x": 0,
             "y": 94,
-            "w": 8,
+            "w": 12,
             "h": 4
           },
           "id": 237,
@@ -5373,9 +5373,9 @@
             "overrides": []
           },
           "gridPos": {
-            "x": 8,
+            "x": 12,
             "y": 94,
-            "w": 8,
+            "w": 12,
             "h": 4
           },
           "id": 16,
@@ -5468,9 +5468,9 @@
             "overrides": []
           },
           "gridPos": {
-            "x": 16,
-            "y": 94,
-            "w": 8,
+            "x": 0,
+            "y": 98,
+            "w": 24,
             "h": 4
           },
           "id": 205,
@@ -5561,7 +5561,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 98,
+            "y": 102,
             "w": 10,
             "h": 4
           },
@@ -5666,7 +5666,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 98,
+            "y": 102,
             "w": 14,
             "h": 4
           },
@@ -5751,7 +5751,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 102,
+            "y": 106,
             "w": 10,
             "h": 4
           },
@@ -5856,7 +5856,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 102,
+            "y": 106,
             "w": 14,
             "h": 4
           },
@@ -5957,7 +5957,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 106,
+            "y": 110,
             "w": 10,
             "h": 4
           },
@@ -6128,7 +6128,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 106,
+            "y": 110,
             "w": 14,
             "h": 6
           },
@@ -6289,8 +6289,8 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 112,
-            "w": 13,
+            "y": 116,
+            "w": 24,
             "h": 6
           },
           "id": 241,
@@ -6413,9 +6413,9 @@
           },
           "gridPos": {
             "h": 4,
-            "w": 5,
-            "x": 13,
-            "y": 112
+            "w": 12,
+            "x": 0,
+            "y": 122
           },
           "id": 891,
           "options": {
@@ -6510,9 +6510,9 @@
           },
           "gridPos": {
             "h": 4,
-            "w": 6,
-            "x": 18,
-            "y": 112
+            "w": 12,
+            "x": 12,
+            "y": 122
           },
           "id": 892,
           "options": {
@@ -6644,7 +6644,7 @@
             "h": 4,
             "w": 24,
             "x": 0,
-            "y": 118
+            "y": 126
           },
           "id": 893,
           "options": {
@@ -6697,7 +6697,7 @@
           "title": "Review Cross-Domain Handoffs",
           "gridPos": {
             "x": 0,
-            "y": 122,
+            "y": 130,
             "w": 24,
             "h": 3
           },
@@ -6815,7 +6815,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 125,
+            "y": 133,
             "w": 24,
             "h": 10
           },
@@ -6899,8 +6899,8 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 135,
-            "w": 8,
+            "y": 143,
+            "w": 12,
             "h": 4
           },
           "id": 4,
@@ -6994,9 +6994,9 @@
             "overrides": []
           },
           "gridPos": {
-            "x": 8,
-            "y": 135,
-            "w": 8,
+            "x": 12,
+            "y": 143,
+            "w": 12,
             "h": 4
           },
           "id": 5,
@@ -7084,9 +7084,9 @@
             "overrides": []
           },
           "gridPos": {
-            "x": 16,
-            "y": 135,
-            "w": 8,
+            "x": 0,
+            "y": 147,
+            "w": 24,
             "h": 4
           },
           "id": 6,
@@ -7143,7 +7143,7 @@
             "h": 2,
             "w": 24,
             "x": 0,
-            "y": 139
+            "y": 151
           },
           "options": {
             "mode": "html",
@@ -7227,7 +7227,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 141,
+            "y": 153,
             "w": 24,
             "h": 4
           },
@@ -7313,7 +7313,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 145,
+            "y": 157,
             "w": 24,
             "h": 4
           },
@@ -7419,7 +7419,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 149,
+            "y": 161,
             "w": 12,
             "h": 4
           },
@@ -7524,7 +7524,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 149,
+            "y": 161,
             "w": 12,
             "h": 3
           },
@@ -7641,7 +7641,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 153,
+            "y": 165,
             "w": 14,
             "h": 3
           },
@@ -7742,7 +7742,7 @@
           },
           "gridPos": {
             "x": 14,
-            "y": 153,
+            "y": 165,
             "w": 10,
             "h": 3
           },
@@ -7842,7 +7842,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 156,
+            "y": 168,
             "w": 8,
             "h": 3
           },
@@ -7942,7 +7942,7 @@
           },
           "gridPos": {
             "x": 8,
-            "y": 156,
+            "y": 168,
             "w": 8,
             "h": 3
           },
@@ -8035,7 +8035,7 @@
           },
           "gridPos": {
             "x": 16,
-            "y": 156,
+            "y": 168,
             "w": 8,
             "h": 3
           },
@@ -8151,7 +8151,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 159,
+            "y": 171,
             "w": 24,
             "h": 9
           },
@@ -8350,7 +8350,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Expected stage coverage for Pipeline / Run Type. Missing lag/backlog signals are listed individually. Undefined expected stages are UNKNOWN. VALID EMPTY requires a recorded complete stage catalog and every expected signal. Query failures are QUERY ERROR.",
           "gridPos": {
             "x": 0,
-            "y": 168,
+            "y": 180,
             "w": 24,
             "h": 14
           },
@@ -8485,7 +8485,7 @@
           "title": "Review Global Process Signals",
           "gridPos": {
             "x": 0,
-            "y": 182,
+            "y": 194,
             "w": 24,
             "h": 3
           },
@@ -8556,7 +8556,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 185,
+            "y": 197,
             "w": 24,
             "h": 6
           },
@@ -8647,8 +8647,8 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 191,
-            "w": 8,
+            "y": 203,
+            "w": 12,
             "h": 3
           },
           "id": 1,
@@ -8747,9 +8747,9 @@
             "overrides": []
           },
           "gridPos": {
-            "x": 8,
-            "y": 191,
-            "w": 8,
+            "x": 12,
+            "y": 203,
+            "w": 12,
             "h": 3
           },
           "id": 3,
@@ -8847,9 +8847,9 @@
             "overrides": []
           },
           "gridPos": {
-            "x": 16,
-            "y": 191,
-            "w": 8,
+            "x": 0,
+            "y": 206,
+            "w": 24,
             "h": 3
           },
           "id": 104,
@@ -9011,7 +9011,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 194,
+            "y": 209,
             "w": 24,
             "h": 6
           },
@@ -9118,7 +9118,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 200,
+            "y": 215,
             "w": 12,
             "h": 3
           },
@@ -9235,7 +9235,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 200,
+            "y": 215,
             "w": 12,
             "h": 3
           },
@@ -9325,7 +9325,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 203,
+            "y": 218,
             "w": 14,
             "h": 6
           },
@@ -9419,7 +9419,7 @@
           },
           "gridPos": {
             "x": 14,
-            "y": 203,
+            "y": 218,
             "w": 10,
             "h": 3
           },
@@ -9536,7 +9536,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 209,
+            "y": 224,
             "w": 10,
             "h": 3
           },
@@ -9626,7 +9626,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 209,
+            "y": 224,
             "w": 14,
             "h": 6
           },
@@ -9720,7 +9720,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 215,
+            "y": 230,
             "w": 24,
             "h": 3
           },
@@ -9820,7 +9820,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 218,
+            "y": 233,
             "w": 24,
             "h": 3
           },
@@ -9904,7 +9904,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 221,
+            "y": 236,
             "w": 24,
             "h": 10
           },
@@ -9973,7 +9973,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 231,
+            "y": 246,
             "w": 24,
             "h": 9
           },
@@ -10063,7 +10063,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 240,
+            "y": 255,
             "w": 24,
             "h": 3
           },
@@ -10134,7 +10134,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 243,
+            "y": 258,
             "w": 24,
             "h": 7
           },
@@ -10205,7 +10205,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 250,
+            "y": 265,
             "w": 24,
             "h": 6
           },
@@ -10244,7 +10244,7 @@
           "description": "TIME RANGE · Shows selected-range stage lag in seconds for Pipeline, Run Type, and Stage. No data means no emitted lag samples or unavailable telemetry, never zero lag. Use Worst Stage Lag and current blockers for severity",
           "gridPos": {
             "x": 0,
-            "y": 256,
+            "y": 271,
             "w": 24,
             "h": 10
           },
@@ -10415,7 +10415,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 266,
+            "y": 281,
             "w": 24,
             "h": 6
           },
@@ -10473,7 +10473,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 272,
+            "y": 287,
             "w": 24,
             "h": 7
           },
@@ -10548,7 +10548,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 279,
+            "y": 294,
             "w": 24,
             "h": 6
           },
@@ -10606,7 +10606,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 285,
+            "y": 300,
             "w": 24,
             "h": 12
           },
@@ -10900,7 +10900,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 297,
+            "y": 312,
             "w": 24,
             "h": 9
           },
@@ -11022,7 +11022,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 306,
+            "y": 321,
             "w": 24,
             "h": 7
           },
@@ -11119,7 +11119,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 313,
+            "y": 328,
             "w": 24,
             "h": 7
           },
@@ -11215,7 +11215,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 320,
+            "y": 335,
             "w": 24,
             "h": 7
           },
@@ -11312,7 +11312,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 327,
+            "y": 342,
             "w": 24,
             "h": 7
           },
@@ -11412,7 +11412,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 334,
+            "y": 349,
             "w": 24,
             "h": 3
           },
@@ -11474,7 +11474,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 337,
+            "y": 352,
             "w": 24,
             "h": 6
           },

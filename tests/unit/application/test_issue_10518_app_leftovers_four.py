@@ -82,7 +82,8 @@ def test_aggregator_dedupe_sort_and_fallback_expr() -> None:
         order_by=("missing_col",),
     )
     df = pl.DataFrame({"term": ["b", "a"]})
-    assert aggregator._sort_for_deterministic_aggregation(df, config).equals(df)
+    with pytest.raises(ValueError, match=r"aggregation\.order_by.*missing_col"):
+        aggregator._sort_for_deterministic_aggregation(df, config)
     fallback = aggregator._build_aggregation_expr(
         SimpleNamespace(  # type: ignore[arg-type]
             effective_output_field="term",

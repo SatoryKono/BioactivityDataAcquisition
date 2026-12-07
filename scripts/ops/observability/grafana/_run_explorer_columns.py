@@ -273,7 +273,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         "QUERY ERROR is a source failure; VALID EMPTY means no matching launches. "
         "Rows are artifact-backed: a tree_missing index means saved run artifacts are absent; "
         "verify backing with verify_report_bind.py. "
-        "Running is a recorded state, not proof of current liveness. Missing reports have no link."
+        "Running is a recorded state, not proof of current liveness. The Run ID menu shows Open report or REPORT MISSING before opening the exact report lookup."
     )
     hidden = [
         "pipeline",
@@ -291,16 +291,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
     # Phase 4.3 / F-29: drop unused overview/diagnostics/provider/quality_handoff
     # JSONata fields — they were filtered out by filterFieldsByName and polluted
     # the Infinity payload for no UI gain.
-    panel["targets"][0]["root_selector"] = (
-        'index_state = "valid_empty" and $exists(items) and $count(items) = 0 '
-        '? [{"pipeline": "VALID EMPTY", "pipeline_label": "VALID EMPTY"}] : items.($merge([$, '
-        '{"workflow_id": workflow_id != "" ? workflow_id : "N/A", "run_label": $substring(run_id,0,8) & "…", '
-        '"pipeline_label": $substringAfter(pipeline, provider & "_") ? $substringAfter(pipeline, provider & "_") : pipeline, '
-        '"workflow_passport_path": $substringAfter(workflow_passport_url, '
-        '"https://github.com/SatoryKono/BioactivityDataAcquisition/"), '
-        '"pipeline_passport_path": $substringAfter(pipeline_passport_url, '
-        '"https://github.com/SatoryKono/BioactivityDataAcquisition/")}]))'
-    )
+    panel["targets"][0]["root_selector"] = recent["root_selector"]
     panel["transformations"] = [
         {
             "id": "convertFieldType",
@@ -348,7 +339,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
             "${__data.fields.pipeline_passport_path:raw}",
         ),
         _RUN_ID_LABEL: (
-            "Report \u00b7 ${__data.fields.run_id}",
+            "${__data.fields.report_label} · ${__data.fields.run_id}",
             "${__data.fields.report_url:raw}",
         ),
         "Provider": (
@@ -452,7 +443,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
                 {"id": "color", "value": {"mode": "fixed", "fixedColor": "#93C5FD"}}
             )
         if name == "Started":
-            properties.append({"id": "unit", "value": "time:YYYY-MM-DD HH:mm"})
+            properties.append({"id": "unit", "value": "time:YY-MM-DD:HH:mm"})
         if name == "Workflow":
             properties.append(
                 {

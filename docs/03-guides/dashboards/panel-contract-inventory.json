@@ -221,7 +221,7 @@
       "kind": "http",
       "panel_id": 9403,
       "panel_title": "Inspect Processed Records",
-      "query": "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&require_exact_run=1",
+      "query": "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1",
       "query_tokens": [
         "/ops/observability/selected-run-status",
         "pipeline",
@@ -244,7 +244,7 @@
       "kind": "http",
       "panel_id": 9406,
       "panel_title": "Review Selected Run Status",
-      "query": "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
+      "query": "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
       "query_tokens": [
         "/ops/observability/selected-run-status",
         "pipeline",
@@ -3747,7 +3747,7 @@
       "kind": "http",
       "panel_id": 9002,
       "panel_title": "Review Run Domains",
-      "query": "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
+      "query": "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
       "query_tokens": [
         "/ops/observability/selected-run-status",
         "pipeline",
@@ -3772,7 +3772,7 @@
       "kind": "http",
       "panel_id": 9460,
       "panel_title": "Inspect Selected Run Stages",
-      "query": "/ops/observability/selected-run-status?pipeline=${selected_pipeline:percentencode}&run_id=${run_id:percentencode}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
+      "query": "/ops/observability/selected-run-status?pipeline=${pipeline:percentencode}&run_id=${run_id:percentencode}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
       "query_tokens": [
         "/ops/observability/selected-run-status",
         "pipeline",
@@ -3856,7 +3856,7 @@
       "formula": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400),\"freshness\",\"Within 24h (observed only)\",\"\",\"\")",
       "kind": "promql",
       "panel_id": 9606,
-      "panel_title": "Review Processing Anchor Age \u00b7 24h / 72h \u00b7 period end",
+      "panel_title": "Track Anchor Age \u00b7 period end",
       "query": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400),\"freshness\",\"Within 24h (observed only)\",\"\",\"\")",
       "query_tokens": [
         "bioetl_data_freshness_seconds"
@@ -3889,7 +3889,7 @@
       "formula": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200),\"freshness\",\"STALE 24-72h (observed)\",\"\",\"\")",
       "kind": "promql",
       "panel_id": 9606,
-      "panel_title": "Review Processing Anchor Age \u00b7 24h / 72h \u00b7 period end",
+      "panel_title": "Track Anchor Age \u00b7 period end",
       "query": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200),\"freshness\",\"STALE 24-72h (observed)\",\"\",\"\")",
       "query_tokens": [
         "bioetl_data_freshness_seconds"
@@ -3922,7 +3922,7 @@
       "formula": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200),\"freshness\",\"STALE >72h (observed)\",\"\",\"\")",
       "kind": "promql",
       "panel_id": 9606,
-      "panel_title": "Review Processing Anchor Age \u00b7 24h / 72h \u00b7 period end",
+      "panel_title": "Track Anchor Age \u00b7 period end",
       "query": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200),\"freshness\",\"STALE >72h (observed)\",\"\",\"\")",
       "query_tokens": [
         "bioetl_data_freshness_seconds"

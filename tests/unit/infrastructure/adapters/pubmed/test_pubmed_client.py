@@ -459,6 +459,7 @@ async def test_get_pmids_rejects_duplicates_within_first_page(
         {"esearchresult": {}},
         {"esearchresult": {"idlist": "1"}},
         {"esearchresult": {"count": "2", "idlist": ["1", {}]}},
+        {"esearchresult": {"count": "1", "idlist": ["\u00b2"]}},
     ],
 )
 async def test_get_pmids_rejects_malformed_esearch_payload(

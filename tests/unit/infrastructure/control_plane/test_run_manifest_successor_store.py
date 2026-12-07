@@ -119,6 +119,7 @@ def test_predecessor_chain_requires_reachable_manifest(
 
     if broken_link is None:
         assert store.get("m1") == original
+        assert store.list_all() == tuple(store.get(key) for key in ("m1", "m2", "m3"))
         return
 
     path = tmp_path / "m2.json"
@@ -127,6 +128,8 @@ def test_predecessor_chain_requires_reachable_manifest(
     path.write_text(json.dumps(payload), encoding="utf-8")
     with pytest.raises(RunManifestStoreCorruptionError, match="run-id index"):
         store.get("m1")
+    with pytest.raises(RunManifestStoreCorruptionError, match="run-id index"):
+        store.list_all()
 
 
 @pytest.mark.parametrize("corrupted_id", ["m2", "m3"])
@@ -158,6 +161,8 @@ def test_predecessor_chain_rejects_mismatched_run_identity(
 
     with pytest.raises(RunManifestStoreCorruptionError, match="run-id index"):
         store.get("m1")
+    with pytest.raises(RunManifestStoreCorruptionError, match="run-id index"):
+        store.list_all()
 
 
 def test_unlinked_manifest_id_for_same_run_is_rejected(

@@ -3358,7 +3358,7 @@ dashboards:
         - backend_error
         render_profiles: *id011
       '9606':
-        title: Review Processing Anchor Age · 24h / 72h · period end
+        title: Track Anchor Age · period end
         role: freshness
         tier: 1
         scope: time_range

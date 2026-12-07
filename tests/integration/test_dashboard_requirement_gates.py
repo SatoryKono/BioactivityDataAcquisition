@@ -472,6 +472,71 @@ def get_panel_exprs(panel: dict[str, object]) -> list[str]:
     return exprs
 
 
+def _assert_rule_panel(
+    dashboard: dict[str, Any],
+    panel_id: int,
+    *,
+    types: set[str],
+    fold: int | None,
+) -> None:
+    panels = (
+        dashboard["panels"] if fold is not None else get_dashboard_panels(dashboard)
+    )
+    panel = next((item for item in panels if item["id"] == panel_id), None)
+    assert panel is not None, (dashboard["uid"], panel_id, "missing or nested")
+    kind = panel["type"]
+    if kind == "bioetl-selectorshell-panel":
+        options = panel["options"]
+        if options.get("viewMode") == "current":
+            kind = options["currentView"]["pluginId"]
+        elif options.get("viewMode") in {"runs", "rows", "record"}:
+            kind = "table"
+    assert kind in types, (dashboard["uid"], panel_id, kind)
+    if fold is not None:
+        assert panel["gridPos"]["y"] < fold, (dashboard["uid"], panel_id, "below fold")
+
+
+def test_rule_targets_exist_in_their_declared_window_in_both_profiles() -> None:
+    layout = yaml.safe_load(LAYOUT_PATH.read_text(encoding="utf-8"))
+    gates = _gates()
+    table = {"table"}
+    rules = [
+        (layout["first_window_summary_tables"], table, layout["first_window_y"]),
+        (gates["first_window_inspect_tables"], table, layout["first_window_y"]),
+        (layout["first_screen_shell_panels"], {"text"}, layout["first_load_y_max"]),
+        (gates["synthetic_zero_allowlist"], set(layout["data_panel_types"]), None),
+    ]
+    for profile in layout["profiles"].values():
+        for entries, types, fold in rules:
+            for entry in entries:
+                dashboard = load_dashboard(
+                    ROOT / profile["directory"] / entry["dashboard"]
+                )
+                _assert_rule_panel(dashboard, entry["id"], types=types, fold=fold)
+
+
+@pytest.mark.parametrize("panel_id", [2, 3, 4, 5])
+def test_first_window_table_rule_rejects_wrong_targets(panel_id: int) -> None:
+    table = {"id": 1, "type": "table", "gridPos": {"y": 17}}
+    fixture = {
+        "uid": "fixture",
+        "panels": [
+            table,
+            {**table, "id": 2, "type": "stat"},
+            {**table, "id": 3, "gridPos": {"y": 18}},
+            {
+                "id": 9,
+                "type": "row",
+                "gridPos": {"y": 1},
+                "panels": [{**table, "id": 4}],
+            },
+        ],
+    }
+    _assert_rule_panel(fixture, 1, types={"table"}, fold=18)
+    with pytest.raises(AssertionError):
+        _assert_rule_panel(fixture, panel_id, types={"table"}, fold=18)
+
+
 def test_operator_question_and_collapsed_forensics() -> None:
     """#9214 DASH-FIRST-001 / DASH-FIRST-002."""
     gates = _gates()
