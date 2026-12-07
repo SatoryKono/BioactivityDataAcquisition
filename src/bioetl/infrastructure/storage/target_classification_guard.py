@@ -10,10 +10,11 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
     TARGET_CLASSIFICATION_V34_FIELDS,
+    TARGET_CLASSIFICATION_V35_FIELDS,
     resolve_physical_table_contract,
 )
 
-_StoredProfile = Literal["V30", "V31", "V32", "V33", "V34"]
+_StoredProfile = Literal["V30", "V31", "V32", "V33", "V34", "V35"]
 _TargetProfile = Literal["empty"] | _StoredProfile
 
 TARGET_CLASSIFICATION_V32_FIELDS = TARGET_CLASSIFICATION_DETAIL_FIELDS
@@ -23,6 +24,7 @@ _PROFILE_CONTRACT_VERSIONS = {
     "V32": "3.2.0",
     "V33": "3.3.0",
     "V34": "3.4.0",
+    "V35": "3.5.0",
 }
 _INCOMPLETE_CLASSIFICATION = (
     "incomplete target classification schema; recovery required"
@@ -36,6 +38,7 @@ def classification_profile_name(fields: frozenset[str]) -> _StoredProfile:
         ("V32", TARGET_CLASSIFICATION_V32_FIELDS),
         ("V33", TARGET_CLASSIFICATION_V33_FIELDS),
         ("V34", TARGET_CLASSIFICATION_V34_FIELDS),
+        ("V35", TARGET_CLASSIFICATION_V35_FIELDS),
     )
     profile: _StoredProfile = "V30"
     required: set[str] = set()
@@ -131,7 +134,7 @@ def _assert_v32_contract(profile: str, table_contract: str) -> None:
 
 
 def _assert_scoped_contract(profile: str, table_contract: str) -> None:
-    expected = {"3.3.0": "V33", "3.4.0": "V34"}.get(table_contract)
+    expected = {"3.3.0": "V33", "3.4.0": "V34", "3.5.0": "V35"}.get(table_contract)
     if expected is not None and profile != expected:
         raise ValueError(
             f"physical table contract {table_contract} requires an empty destination or an existing "
@@ -140,7 +143,7 @@ def _assert_scoped_contract(profile: str, table_contract: str) -> None:
 
 
 def _assert_destructive_profile(profile: str, destructive: bool) -> None:
-    if destructive and profile in {"V31", "V32", "V33", "V34"}:
+    if destructive and profile in {"V31", "V32", "V33", "V34", "V35"}:
         raise ValueError(
             f"{profile} target requires staged complete-cohort migration before destructive writes"
         )
@@ -151,9 +154,12 @@ def _assert_target_schema_compatibility(
 ) -> None:
     """Require one coherent contract and preserve existing enriched tables."""
     profile = classification_profile_name(fields)
-    if profile == "V34" and table_contract != "3.4.0":
+    if profile in {"V34", "V35"} and table_contract not in {
+        contract_version_for_profile(profile),
+        "3.5.0",
+    }:
         raise ValueError(
-            f"V34 target requires physical rollback before writing contract {table_contract}"
+            f"{profile} target requires physical rollback before writing contract {table_contract}"
         )
     _assert_legacy_contract(profile, table_contract)
     _assert_v32_contract(profile, table_contract)

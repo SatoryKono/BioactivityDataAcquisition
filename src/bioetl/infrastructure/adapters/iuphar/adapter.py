@@ -24,6 +24,7 @@ from iuphar_target_class.pipeline import classify_batch
 from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
 from .detail_projection import unclassified_result
+from .ec_projection import ec_projection, prepare_ec_input
 from .snapshot_loader import LoadedIupharProfile
 from .snapshot_models import (
     request_classification_identities,
@@ -69,15 +70,21 @@ class IupharTargetClassificationAdapter:
     """Classify without HTTP or file writes after verified profile loading."""
 
     def __init__(
-        self, profile: LoadedIupharProfile, *, table_contract: str = "3.1.0"
+        self,
+        profile: LoadedIupharProfile,
+        *,
+        table_contract: str = "3.1.0",
+        joined_ec_sources: bool = False,
     ) -> None:
         # Historical physical contracts remain usable. Extended policy and
         # shadow overlays require a snapshot-bound V33 reference.
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
-        self._include_detail = table_contract in {"3.2.0", "3.3.0", "3.4.0"}
-        self._include_extended = table_contract in {"3.3.0", "3.4.0"}
-        self._include_subclass = table_contract == "3.4.0"
+        self._include_detail = table_contract in {"3.2.0", "3.3.0", "3.4.0", "3.5.0"}
+        self._include_extended = table_contract in {"3.3.0", "3.4.0", "3.5.0"}
+        self._include_subclass = table_contract in {"3.4.0", "3.5.0"}
+        self._include_ec = table_contract == "3.5.0"
+        self._joined_ec_sources = joined_ec_sources
         self._extended_reference = profile.extended_reference
         # 3.0 retains the historical adapter projection used by shadow mode.
         self._expected_fields = frozenset(
@@ -114,6 +121,16 @@ class IupharTargetClassificationAdapter:
     ) -> TargetClassificationBatch:
         identities = request_classification_identities(inputs, run_id, run_started_at)
         profile = self._profile
+        if self._include_ec:
+            inputs = tuple(
+                TargetClassificationInput(
+                    item.input_row_id,
+                    prepare_ec_input(
+                        item.business_data, joined=self._joined_ec_sources
+                    ),
+                )
+                for item in inputs
+            )
         eligible, results = _adapt_inputs(
             inputs,
             profile,
@@ -165,6 +182,8 @@ class IupharTargetClassificationAdapter:
                     profile_sha256=self.profile_sha256,
                     rejected=reason,
                 )
+                if self._include_ec:
+                    extra.update(ec_projection(item.business_data))
                 results[item.input_row_id] = replace(
                     result, projection={**result.projection, **extra}
                 )

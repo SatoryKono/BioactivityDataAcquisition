@@ -25,6 +25,7 @@ from bioetl.domain.composite.enriched_target_features import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V34_FIELDS,
+    TARGET_CLASSIFICATION_V35_FIELDS,
     composite_classification_row_id,
 )
 from bioetl.domain.composite.target_classification_hash import (
@@ -74,6 +75,7 @@ def project_gold_classification_frame(df: pl.DataFrame, schema: object) -> pl.Da
             *TARGET_CLASSIFICATION_DETAIL_FIELDS,
             *COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
             *TARGET_CLASSIFICATION_V34_FIELDS,
+            *TARGET_CLASSIFICATION_V35_FIELDS,
         )
         if column not in names and column in df.columns
     ]
@@ -92,14 +94,20 @@ def project_row(
     started_at: str,
     seen: set[str],
     capture_input: Callable[[str, JsonDict], None] | None = None,
+    capture_ec_sources: bool = False,
 ) -> dict[str, str | None]:
     """Project one joined row and classify it when a target id is present."""
-    features = feature_bundle(row, source_hashes_index)
+    features = feature_bundle(
+        row, source_hashes_index, capture_ec_sources=capture_ec_sources
+    )
     business = cast(JsonDict, features["business"])
     if session.classification_schema_version != "3.3.0":
         # Historical inputs and evidence bytes must not acquire V33 features.
         business.pop("scoped_identifiers", None)
-    if session.matching_policy_version == "hgnc-uniprot-reviewed-target-class-v3":
+    if (
+        "ec_assignment_status" in classification_fields
+        or session.matching_policy_version == "hgnc-uniprot-reviewed-target-class-v3"
+    ):
         # Only the ChEMBL seed owns primary component provenance.
         for field in ("target_components", "primary_component_id"):
             qualified = f"chembl.target.{field}"

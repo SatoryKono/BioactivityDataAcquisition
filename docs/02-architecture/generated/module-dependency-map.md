@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2762`
-- Internal import edges (raw): `9450`
+- Scanned modules: `2765`
+- Internal import edges (raw): `9460`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -22,14 +22,14 @@ flowchart LR
     composition[composition]
     interfaces[interfaces]
     application -->|1719 OK| application
-    application -->|1192 OK| domain
+    application -->|1193 OK| domain
     composition -->|271 OK| application
     composition -->|702 OK| composition
     composition -->|342 OK| domain
     composition -->|384 OK| infrastructure
-    domain -->|1356 OK| domain
-    infrastructure -->|885 OK| domain
-    infrastructure -->|1834 OK| infrastructure
+    domain -->|1361 OK| domain
+    infrastructure -->|888 OK| domain
+    infrastructure -->|1835 OK| infrastructure
     interfaces -->|87 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|104 OK| domain
@@ -41,14 +41,14 @@ flowchart LR
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1719 | allowed |
-| `application`    | `domain`         |    1192 | allowed |
+| `application`    | `domain`         |    1193 | allowed |
 | `composition`    | `application`    |     271 | allowed |
 | `composition`    | `composition`    |     702 | allowed |
 | `composition`    | `domain`         |     342 | allowed |
 | `composition`    | `infrastructure` |     384 | allowed |
-| `domain`         | `domain`         |    1356 | allowed |
-| `infrastructure` | `domain`         |     885 | allowed |
-| `infrastructure` | `infrastructure` |    1834 | allowed |
+| `domain`         | `domain`         |    1361 | allowed |
+| `infrastructure` | `domain`         |     888 | allowed |
+| `infrastructure` | `infrastructure` |    1835 | allowed |
 | `interfaces`     | `application`    |      87 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     104 | allowed |
@@ -59,7 +59,7 @@ flowchart LR
 | From Group                     | To Group                       | Imports |
 | ------------------------------ | ------------------------------ | ------: |
 | `application.services`         | `domain.control_plane`         |     160 |
-| `infrastructure.adapters`      | `domain.types`                 |     129 |
+| `infrastructure.adapters`      | `domain.types`                 |     130 |
 | `application.composite`        | `domain.composite`             |     127 |
 | `application.core`             | `domain.types`                 |     107 |
 | `infrastructure.storage`       | `domain.types`                 |      95 |

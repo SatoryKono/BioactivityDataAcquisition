@@ -17,6 +17,7 @@ from bioetl.domain.schemas.chembl.target import (
     build_target_classification_detail_model,
     build_target_classification_scalar_model,
     build_target_classification_subclass_model,
+    build_target_ec_model,
     register_canonical_classification_detail,
 )
 from bioetl.domain.transformations import canonical_json_dumps
@@ -278,6 +279,11 @@ ChEMBLTargetGoldSchemaV34 = build_target_classification_subclass_model(
 )
 
 
+ChEMBLTargetGoldSchemaV35 = build_target_ec_model(
+    ChEMBLTargetGoldSchemaV34, "ChEMBLTargetGoldSchemaV35", __name__
+)
+
+
 def target_v31_schema_hash() -> str:
     rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV31.to_json_schema)
     return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
@@ -298,6 +304,11 @@ def target_v34_schema_hash() -> str:
     return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
 
 
+def target_v35_schema_hash() -> str:
+    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV35.to_json_schema)
+    return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
+
+
 __all__ = [
     "ChEMBLSubcellularFractionGoldSchema",
     "ChEMBLTargetComponentGoldSchema",
@@ -306,10 +317,12 @@ __all__ = [
     "ChEMBLTargetGoldSchemaV32",
     "ChEMBLTargetGoldSchemaV33",
     "ChEMBLTargetGoldSchemaV34",
+    "ChEMBLTargetGoldSchemaV35",
     "ChEMBLTargetProteinClassificationGoldSchema",
     "ChEMBLTissueGoldSchema",
     "target_v31_schema_hash",
     "target_v32_schema_hash",
     "target_v33_schema_hash",
     "target_v34_schema_hash",
+    "target_v35_schema_hash",
 ]

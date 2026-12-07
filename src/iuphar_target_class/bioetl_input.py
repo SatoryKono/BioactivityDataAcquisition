@@ -8,6 +8,7 @@ import re
 from collections.abc import Mapping
 from typing import Literal
 
+from iuphar_target_class.ec_reconciliation import reconcile_ec_sources
 from iuphar_target_class.effective_policy import name_keyword_class
 from iuphar_target_class.identifier_roles import (
     EC_EFFECTIVE_POLICIES,
@@ -139,6 +140,20 @@ def _declared_projection_fields(data: Mapping[str, object]) -> dict[str, str | N
     return result
 
 
+def reconciled_target_ec(
+    data: Mapping[str, object],
+) -> tuple[str | None, dict[str, object]]:
+    """Reconcile a prepared provider pair with the same tokenizer used for kernel input."""
+    sources = data.get("target_ec_sources_v1")
+    return reconcile_ec_sources(
+        sources if isinstance(sources, Mapping) else {},
+        component_accessions=tuple(
+            dict.fromkeys(_tokens(data.get("component_accessions")))
+        ),
+        tokenize=_tokens,
+    )
+
+
 def project_target_fields(
     data: Mapping[str, object],
     taxon: str | None,
@@ -167,6 +182,14 @@ def project_target_fields(
         if input_contract_version == KERNEL_EXTENDED_V1
         else data
     )
+    ec_sources = clean.get("target_ec_sources_v1")
+    if isinstance(ec_sources, Mapping):
+        ec, evidence = reconciled_target_ec(clean)
+        clean = {
+            **clean,
+            "target_ec_numbers": ec,
+            "target_ec_reconciliation_v1": evidence,
+        }
     primary = tuple(
         dict.fromkeys(
             (

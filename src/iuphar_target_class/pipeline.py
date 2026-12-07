@@ -1507,6 +1507,11 @@ def _effective_policy(
         or "contract_error" in outcome.conflict_codes
     ):
         return outcome, None
+    if (
+        outcome.iuphar_class is not None
+        and _source_business(row).get("target_catalytic_axis_version") == "1.0.0"
+    ):
+        return outcome, None
     selected = select_channel_priority(outcome)
     if selected.rule_id == CHANNEL_PRIORITY_RULE:
         content = "Ion Channel and Enzyme in the matched annotation or supported local evidence"

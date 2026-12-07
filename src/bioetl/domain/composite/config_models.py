@@ -217,6 +217,7 @@ class CompositeConfig:
     lineage: LineageConfig = field(default_factory=LineageConfig)
     expected_normalization_profile_hash: str | None = field(default=None, kw_only=True)
     gold_contract_version: str | None = field(default=None, kw_only=True)
+    target_ec_policy: str | None = field(default=None, kw_only=True)
     cross_validation: CrossValidationConfig = field(
         default_factory=CrossValidationConfig
     )
@@ -224,6 +225,11 @@ class CompositeConfig:
     def __post_init__(self) -> None:
         _coerce_composite_collections(self)
         _validate_composite_config(self)
+        if self.target_ec_policy is not None and (
+            self.name != "composite_target"
+            or self.target_ec_policy != "validated_sources_v1"
+        ):
+            raise ValueError("invalid target EC policy for this composite pipeline")
 
     @property
     def required_enrichers(self) -> tuple[str, ...]:

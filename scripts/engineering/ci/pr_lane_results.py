@@ -963,6 +963,26 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
     "src/iuphar_target_class/__init__.py": (IUPHAR_STAGE0_TEST,),
+    "src/bioetl/domain/normalization/target_ec_decision.py": (
+        "tests/integration/composite/test_target_ec_axis_readback.py",
+        "tests/contract/test_target_ec_axis.py",
+    ),
+    "src/bioetl/infrastructure/adapters/iuphar/ec_projection.py": (
+        "tests/integration/composite/test_target_ec_axis_readback.py",
+        "tests/contract/test_target_ec_axis.py",
+    ),
+    "src/bioetl/domain/contracts/gold/composite_target_v150.py": (
+        "tests/integration/composite/test_target_ec_axis_readback.py",
+        "tests/contract/test_target_ec_axis.py",
+    ),
+    "docs/04-reference/contracts/gold/composite_target_v1.5.json": (
+        "tests/integration/composite/test_target_ec_axis_readback.py",
+        "tests/contract/test_target_ec_axis.py",
+    ),
+    "docs/04-reference/contracts/gold/chembl_target_v3.5.json": (
+        "tests/integration/composite/test_target_ec_axis_readback.py",
+        "tests/contract/test_target_ec_axis.py",
+    ),
     "src/bioetl/domain/normalization/target_subclass_decision.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
