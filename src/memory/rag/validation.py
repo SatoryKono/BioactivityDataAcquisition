@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -123,7 +124,7 @@ def _resolve_source_identity(
 def validate_rag_manifest_payload(
     root: Path,
     catalog: dict[str, Any],
-    chunks: list[dict[str, Any]],
+    chunks: Iterable[object],
     *,
     require_build_scope: str | None = None,
     expected_source_paths: list[Path] | tuple[Path, ...] | None = None,
@@ -150,7 +151,8 @@ def validate_rag_manifest_payload(
         sources,
         issues,
     )
-    validate_counts(catalog, sources, chunks, chunks_by_source, issues)
+    chunk_count = len(chunk_sources)
+    validate_counts(catalog, sources, chunk_count, chunks_by_source, issues)
 
     indexed_sources = set(sources)
     eligible_sources = _resolve_eligible_sources(
@@ -183,14 +185,14 @@ def validate_rag_manifest_payload(
         verify_sources=verify_sources,
     )
     if identity_mismatch:
-        stale_indices.update(range(len(chunks)))
+        stale_indices.update(range(chunk_count))
 
     return RagValidationReport(
         issues=tuple(issues),
         build_scope=build_scope,
         eligible_source_count=len(eligible_sources),
         indexed_source_count=len(indexed_sources),
-        chunk_count=len(chunks),
+        chunk_count=chunk_count,
         missing_path_count=len(missing_paths),
         stale_chunk_count=len(stale_indices),
         source_surface_sha256=current_hash,
@@ -216,6 +218,26 @@ def _invalid_file_report(path: Path, message: str) -> RagValidationReport:
     )
 
 
+class _ChunkManifestError(ValueError):
+    """Report an unreadable or malformed JSONL manifest."""
+
+
+def _read_chunk_rows(path: Path) -> Iterator[dict[str, Any]]:
+    try:
+        with path.open(encoding="utf-8") as stream:
+            for line_number, line in enumerate(stream, start=1):
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                if not isinstance(row, dict):
+                    raise _ChunkManifestError(
+                        f"chunk row {line_number} must be an object"
+                    )
+                yield row
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise _ChunkManifestError(str(exc)) from exc
+
+
 def validate_rag_manifest_files(
     root: Path,
     catalog_path: Path,
@@ -236,30 +258,16 @@ def validate_rag_manifest_files(
     if not isinstance(catalog_payload, dict):
         return _invalid_file_report(catalog_path, "catalog root must be an object")
 
-    chunks: list[dict[str, Any]] = []
     try:
-        for line_number, raw_line in enumerate(
-            chunks_path.read_text(encoding="utf-8").splitlines(),
-            start=1,
-        ):
-            if not raw_line.strip():
-                continue
-            row = json.loads(raw_line)
-            if not isinstance(row, dict):
-                return _invalid_file_report(
-                    chunks_path,
-                    f"chunk row {line_number} must be an object",
-                )
-            chunks.append(row)
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        return validate_rag_manifest_payload(
+            root,
+            catalog_payload,
+            _read_chunk_rows(chunks_path),
+            require_build_scope=require_build_scope,
+            verify_sources=verify_sources,
+        )
+    except _ChunkManifestError as exc:
         return _invalid_file_report(chunks_path, str(exc))
-    return validate_rag_manifest_payload(
-        root,
-        catalog_payload,
-        chunks,
-        require_build_scope=require_build_scope,
-        verify_sources=verify_sources,
-    )
 
 
 def require_valid_rag_manifest(report: RagValidationReport) -> RagValidationReport:

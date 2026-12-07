@@ -867,6 +867,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "src/memory/rag/_validation_model.py",
             "src/memory/rag/filters.py",
             "src/memory/rag/retrieval.py",
+            "src/memory/rag/validation.py",
             "src/memory/tooling/promote_note.py",
             "src/memory/tooling/prune.py",
             "src/memory/tooling/workflow.py",
