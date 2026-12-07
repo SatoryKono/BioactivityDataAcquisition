@@ -579,6 +579,42 @@ def test_t73_t80_ec_states_and_gene_name_without_second_id() -> None:
     assert gene_only.target_id is None
 
 
+@pytest.mark.parametrize("bound", [True, False])
+def test_unassigned_ec_reconciliation_preserves_unavailable_marker(bound: bool) -> None:
+    """Unselected unavailable sources must not become absent for the synonym gate."""
+    business = {
+        "target_id": "CHEMBL1",
+        "target_type": "SINGLE PROTEIN",
+        "taxonomy_id": 9606,
+        "component_accessions": "P12345",
+        "target_ec_numbers": "unavailable",
+        "target_protein_synonyms": "alias-x",
+        "target_ec_sources_v1": {
+            "chembl": {"raw": "unavailable", "bound": bound},
+            "uniprot": {"raw": None, "bound": False},
+        },
+    }
+    projected = project_target_fields(
+        business,
+        "9606",
+        source_record="1",
+        source_hash="f" * 64,
+    )
+    assert projected["ec"] == "unavailable"
+    validated = validate_input(
+        RawTargetRow(
+            "row-unavailable",
+            {"ec": projected["ec"], "organism": "9606"},
+            "protein",
+        ),
+        provenance=PROVENANCE,
+    )
+    assert validated.ec_input_state == "unavailable"
+    assert not synonym_allowed_for_ec_state(
+        validated.ec_input_state, has_valid_ec=False, ranked_or_extended=True
+    )
+
+
 def test_invalid_input_does_not_compute_derived_annotation() -> None:
     row = RawTargetRow("bad/id", {"target_id": "1"}, "protein")
     validated = validate_input(row, provenance=PROVENANCE)

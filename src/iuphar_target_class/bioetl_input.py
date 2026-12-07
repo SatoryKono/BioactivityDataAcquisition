@@ -194,6 +194,11 @@ def project_target_fields(
         ec, evidence = reconciled_target_ec(
             clean, allow_preliminary=allow_preliminary_ec
         )
+        if ec is None and evidence.get("status") == "unassigned":
+            # No bound evidence to select: keep the provider marker (for
+            # example "unavailable") instead of erasing it, so validation
+            # preserves absence semantics for the synonym gate.
+            ec = _text(clean.get("target_ec_numbers"))
         clean = {
             **clean,
             "target_ec_numbers": ec,
