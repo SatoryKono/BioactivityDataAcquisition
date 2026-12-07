@@ -222,6 +222,11 @@ class CompositeConfigProtocol(Protocol):
     def gold_contract_version(self) -> str | None: ...
 
     @property
+    def target_ec_policy(self) -> str | None:
+        """Version of the opt-in target EC input reconciliation."""
+        ...
+
+    @property
     def name(self) -> str:
         """Composite pipeline name."""
         ...

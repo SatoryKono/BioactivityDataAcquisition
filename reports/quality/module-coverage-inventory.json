@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "reports/coverage/rf13862-iuphar-archive-coverage.xml",
-  "additive_coverage_xml_sha256": "27f82b93f41a065bb043744e01bb0f6da097f9a4818b6e87c93e278ad4694dd0",
-  "additive_measured_module_count": 1,
+  "additive_coverage_xml_path": "reports/coverage/iuphar-ec-13865-scope.xml",
+  "additive_coverage_xml_sha256": "c5e52ca1ab0952b5cff33aa61122c9eebd66623e53f35b48d1cfbe06e8dfad5c",
+  "additive_measured_module_count": 2,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -817,6 +817,16 @@
       "module": "bioetl.application.composite.helpers.target_classification_values",
       "path": "src/bioetl/application/composite/helpers/target_classification_values.py",
       "source_lines": 205
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 30,
+      "executable_lines": 30,
+      "missing_lines": 0,
+      "module": "bioetl.application.composite.helpers.target_ec_sources",
+      "path": "src/bioetl/application/composite/helpers/target_ec_sources.py",
+      "source_lines": 125
     },
     {
       "coverage_percent": 100.0,
@@ -12817,6 +12827,16 @@
       "module": "bioetl.domain.contracts.gold.composite_target_v120",
       "path": "src/bioetl/domain/contracts/gold/composite_target_v120.py",
       "source_lines": 87
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 13,
+      "executable_lines": 13,
+      "missing_lines": 0,
+      "module": "bioetl.domain.contracts.gold.composite_target_v130",
+      "path": "src/bioetl/domain/contracts/gold/composite_target_v130.py",
+      "source_lines": 33
     },
     {
       "coverage_percent": 100.0,
@@ -28433,6 +28453,16 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
+      "covered_lines": 30,
+      "executable_lines": 30,
+      "missing_lines": 0,
+      "module": "bioetl.application.composite.helpers.target_ec_sources",
+      "path": "src/bioetl/application/composite/helpers/target_ec_sources.py",
+      "source_lines": 125
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
       "covered_lines": 28,
       "executable_lines": 28,
       "missing_lines": 0,
@@ -40429,6 +40459,16 @@
       "module": "bioetl.domain.contracts.gold.composite_target_v120",
       "path": "src/bioetl/domain/contracts/gold/composite_target_v120.py",
       "source_lines": 87
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 13,
+      "executable_lines": 13,
+      "missing_lines": 0,
+      "module": "bioetl.domain.contracts.gold.composite_target_v130",
+      "path": "src/bioetl/domain/contracts/gold/composite_target_v130.py",
+      "source_lines": 33
     },
     {
       "coverage_percent": 100.0,
@@ -55233,7 +55273,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "fc8233e9ca0f5e758a8269c76250c4f049e834043c43efef88f90b93dddd3d97",
+  "source_tree_sha256": "81b00c516bd03d09da9a8932e6c63f4c21a9e5e97a65fb0b17251bef968f6ee6",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -55388,10 +55428,10 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2761,
+    "source_module_count": 2763,
     "status_counts": {
       "coverage_xml_missing": 0,
-      "fully_covered": 2516,
+      "fully_covered": 2518,
       "no_executable_lines": 1,
       "partially_covered": 237,
       "uncovered": 0,
