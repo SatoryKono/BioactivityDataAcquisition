@@ -9,7 +9,11 @@ from collections.abc import Mapping
 from typing import Literal
 
 from iuphar_target_class.ec_reconciliation import reconcile_ec_sources
-from iuphar_target_class.effective_policy import name_keyword_class
+from iuphar_target_class.effective_policy import (
+    activity_name_objection,
+    name_keyword_class,
+    uses_activity_validation,
+)
 from iuphar_target_class.identifier_roles import (
     EC_EFFECTIVE_POLICIES,
     EXTENDED_POLICY_VERSION,
@@ -161,6 +165,24 @@ def reconciled_target_ec(
     )
 
 
+def _reconcile_projected_ec(
+    clean: Mapping[str, object], *, allow_preliminary: bool
+) -> tuple[str | None, dict[str, object]]:
+    ec, evidence = reconciled_target_ec(clean, allow_preliminary=allow_preliminary)
+    if uses_activity_validation(clean) and evidence["status"] in {
+        "single_group",
+        "multiple_reported",
+    }:
+        objection = activity_name_objection(clean, evidence["groups"])
+        if objection:
+            return None, {
+                **evidence,
+                "status": "conflicting_activity_name",
+                "activity_name_objection": objection,
+            }
+    return ec, evidence
+
+
 def project_target_fields(
     data: Mapping[str, object],
     taxon: str | None,
@@ -192,7 +214,7 @@ def project_target_fields(
     )
     ec_sources = clean.get("target_ec_sources_v1")
     if isinstance(ec_sources, Mapping):
-        ec, evidence = reconciled_target_ec(
+        ec, evidence = _reconcile_projected_ec(
             clean, allow_preliminary=allow_preliminary_ec
         )
         raw_ec = _text(clean.get("target_ec_numbers"))

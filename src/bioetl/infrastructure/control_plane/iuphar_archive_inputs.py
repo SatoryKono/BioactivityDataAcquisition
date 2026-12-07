@@ -53,6 +53,19 @@ def _retained_configs(control: Path, source: RunSourceRef) -> Path:
     )
 
 
+def _upgraded_configs(control: Path, legacy: Path) -> Path:
+    path = legacy.parent.with_name(f"{legacy.parent.name}-v2") / "configs"
+    return assert_path_within_trusted_base(
+        path, trusted_base=control.parent.parent, field_name="upgraded IUPHAR input"
+    )
+
+
+def _select_captured_configs(control: Path, source: RunSourceRef) -> Path:
+    legacy = _retained_configs(control, source)
+    upgraded = _upgraded_configs(control, legacy)
+    return upgraded if upgraded.parent.exists() else legacy
+
+
 def _rebase_captured_refs(
     source: RunSourceRef, profile: PurePosixPath, digest: str
 ) -> RunSourceRef:
@@ -286,15 +299,30 @@ def retain_iuphar_inputs(
     for source in manifest.source_refs:
         if not is_iuphar_reference(source):
             continue
-        retained = _retained_configs(control, source)
-        if not retained.parent.exists():
-            source_root = (
-                resolve_configs_root() if configs_root is None else configs_root
-            )
-            _capture_release(manifest, source, source_root, retained.parent)
-        _verified_files(
-            manifest, source, _retained_configs(control, source), captured=True
-        )
+        _retain_iuphar_source(control, manifest, source, configs_root)
+
+
+def _retain_iuphar_source(
+    control: Path,
+    manifest: RunManifest,
+    source: RunSourceRef,
+    configs_root: Path | None,
+) -> None:
+    retained = _select_captured_configs(control, source)
+    if retained.parent.exists():
+        try:
+            _verified_files(manifest, source, retained, captured=True)
+        except FileNotFoundError:
+            if retained != _retained_configs(control, source):
+                raise
+            # Older captures retained only manifest pins. Keep their bytes and
+            # build an independent, fully verified capture from the source.
+            retained = _upgraded_configs(control, retained)
+        else:
+            return
+    source_root = resolve_configs_root() if configs_root is None else configs_root
+    _capture_release(manifest, source, source_root, retained.parent)
+    _verified_files(manifest, source, retained, captured=True)
 
 
 def retained_iuphar_refs(
@@ -309,7 +337,10 @@ def retained_iuphar_refs(
             continue
         try:
             files = _verified_files(
-                manifest, source, _retained_configs(control, source), captured=True
+                manifest,
+                source,
+                _select_captured_configs(control, source),
+                captured=True,
             )
         except (OSError, ValueError) as exc:
             issues.append(

@@ -23,6 +23,7 @@ from bioetl.application.observability.control_plane_evidence.retention_checks im
     retention_evidence_checks,
 )
 from bioetl.infrastructure.control_plane.iuphar_archive_inputs import (
+    _retained_configs,
     retain_iuphar_inputs,
 )
 from bioetl.infrastructure.checkpoint._local_checkpoint_io import manifest_index_path
@@ -357,8 +358,9 @@ def test_existing_capture_is_idempotent_and_corruption_is_rejected(mixed_run, tm
         )
 
 
+@pytest.mark.parametrize("legacy_capture", [False, True])
 def test_archive_restores_admitted_profile_without_original_release(
-    mixed_run, tmp_path
+    mixed_run, tmp_path, legacy_capture
 ):
     import shutil
 
@@ -413,8 +415,20 @@ def test_archive_restores_admitted_profile_without_original_release(
         control / "run_manifest/mixed-run.json", json.dumps(manifest.to_dict()).encode()
     )
 
+    legacy = _retained_configs(control, manifest.source_refs[1])
+    if legacy_capture:
+        for ref in references:
+            rel = Path(ref.immutable_uri).relative_to("configs")
+            _write(legacy / rel, (configs / rel).read_bytes())
+
     retain_iuphar_inputs(control, manifest, configs_root=configs)
+    if legacy_capture:
+        assert len(list(legacy.rglob("*.json"))) == len(references)
+        assert not (legacy / release / "targets.json").exists()
+        upgraded = legacy.parent.with_name(f"{legacy.parent.name}-v2") / "configs"
+        assert (upgraded / release / "targets.json").is_file()
     shutil.rmtree(configs / release)
+    retain_iuphar_inputs(control, manifest, configs_root=configs)
     store = FileControlPlaneArtifactLifecycleStore(control)
     policy = ControlPlaneArtifactLifecyclePolicy(retention_days=90, now=FIXED_TEST_TIME)
     plan = store.plan_for_manifest(policy, manifest=manifest)

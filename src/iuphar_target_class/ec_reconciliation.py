@@ -115,4 +115,5 @@ def has_reported_ec_without_selection(business: Mapping[str, object]) -> bool:
     return observed.get("status") in {
         "multiple_reported",
         "conflicting_sources",
+        "conflicting_activity_name",
     } and bool(observed.get("groups"))

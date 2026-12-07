@@ -13,10 +13,7 @@ from bioetl.infrastructure.adapters.iuphar._ec_source import (
     source_id,
 )
 from iuphar_target_class.bioetl_input import reconciled_target_ec
-from iuphar_target_class.effective_policy import (
-    catalytic_inactivity,
-    conflicting_catalytic_name,
-)
+from iuphar_target_class.effective_policy import activity_name_objection
 from iuphar_target_class.enzyme_subclasses import (
     ENZYME_SUBCLASS_RULE,
     UMPS_FORM_REVIEW,
@@ -102,29 +99,6 @@ def prepare_ec_input(business: Mapping[str, object], *, joined: bool) -> JsonDic
     }
 
 
-def _activity_objection(
-    business: Mapping[str, object], groups: object
-) -> dict[str, str]:
-    if not groups:
-        return {}
-    for key in ("pref_name", "ec_component_form"):
-        name = business.get(key)
-        if not isinstance(name, str):
-            continue
-        inactive = catalytic_inactivity(name)
-        qualifier = inactive or conflicting_catalytic_name(name, groups)
-        if qualifier:
-            return {
-                "qualified_name": name,
-                "qualified_name_field": key,
-                "name_qualification": qualifier,
-                "reason": "declared_inactivity"
-                if inactive
-                else "catalytic_name_disagrees_with_ec",
-            }
-    return {}
-
-
 def ec_projection(
     business: Mapping[str, object], *, allow_preliminary: bool = False
 ) -> dict[str, str]:
@@ -145,7 +119,7 @@ def ec_projection(
         status = "insufficient_evidence"
     elif status == "multiple_reported":
         status = "multiple_groups"
-    objection = _activity_objection(business, reported)
+    objection = activity_name_objection(business, reported)
     if objection and status in {"single_group", "multiple_groups"}:
         status = "conflicting_activity_name"
     groups = reported if status in {"single_group", "multiple_groups"} else []

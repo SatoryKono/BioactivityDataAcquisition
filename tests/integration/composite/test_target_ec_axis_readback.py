@@ -388,3 +388,34 @@ def test_ec_axis_matches_ranked_policy_and_ignores_unbound_enrichment(raw, expec
             "2.7.11",
         ]
         assert evidence["sources"][1]["groups"] == []
+
+
+@pytest.mark.parametrize("form_field", ["pref_name", "ec_component_form"])
+def test_inactive_form_blocks_bound_ec_from_effective_class(form_field):
+    profile = load_profile(
+        Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+        require_acceptance=True,
+    )
+    adapter = IupharTargetClassificationAdapter(profile, table_contract="3.5.0")
+    business = _business(("CHEMBL980108", "Q00008", 8, "2.7.1.1", None, []))
+    qualifier = "Catalytically inactive protein kinase"
+    business["pref_name"] = "Uncharacterized protein"
+    if form_field == "pref_name":
+        business["pref_name"] = qualifier
+    else:
+        component = json.loads(business["target_components"])
+        component["component_description"] = qualifier
+        business["target_components"] = json.dumps(component)
+    result = adapter.classify_record(
+        business,
+        input_row_id=business["target_id"],
+        run_id=_RUN,
+        run_started_at=_STARTED.isoformat(),
+    ).projection
+    assert result["effective_class"] is None
+    assert result["ec_assignment_status"] == "conflicting_activity_name"
+    assert json.loads(result["ec_top_level_categories"]) == []
+    evidence = json.loads(result["ec_evidence"])
+    assert evidence["qualified_name_field"] == form_field
+    assert evidence["reported_groups"] == [2]

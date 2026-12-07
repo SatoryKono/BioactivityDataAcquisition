@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 
 from .models import EcNumber
 from .policy import EC_SINGULAR
@@ -148,6 +149,38 @@ def conflicting_catalytic_name(name: object, groups: object) -> str | None:
     return hint[1] if hint[0] not in labels else None
 
 
+def activity_name_objection(
+    business: Mapping[str, object], groups: object
+) -> dict[str, str]:
+    """Return a scoped objection to EC with the original qualifying name."""
+    if not groups:
+        return {}
+    for key in ("pref_name", "ec_component_form"):
+        name = business.get(key)
+        if not isinstance(name, str):
+            continue
+        inactive = catalytic_inactivity(name)
+        qualifier = inactive or conflicting_catalytic_name(name, groups)
+        if qualifier:
+            return {
+                "qualified_name": name,
+                "qualified_name_field": key,
+                "name_qualification": qualifier,
+                "reason": "declared_inactivity"
+                if inactive
+                else "catalytic_name_disagrees_with_ec",
+            }
+    return {}
+
+
+def uses_activity_validation(data: Mapping[str, object]) -> bool:
+    """Select validated catalytic evidence for the opt-in activity or EC axis."""
+    return (
+        data.get("target_ec_policy") == "validated_activity_v1"
+        or data.get("target_catalytic_axis_version") == "1.0.0"
+    )
+
+
 def allows_catalytic_name_fallback(source_business_data: str | None) -> bool:
     """Read the pinned candidate policy from normalized runtime input."""
     if not source_business_data:
@@ -156,10 +189,7 @@ def allows_catalytic_name_fallback(source_business_data: str | None) -> bool:
         data = json.loads(source_business_data)
     except ValueError:
         return True
-    return (
-        not isinstance(data, dict)
-        or data.get("target_ec_policy") != "validated_activity_v1"
-    )
+    return not isinstance(data, dict) or not uses_activity_validation(data)
 
 
 def _functional_name_hit(
