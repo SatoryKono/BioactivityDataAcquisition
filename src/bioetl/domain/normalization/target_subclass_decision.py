@@ -8,13 +8,15 @@ from collections.abc import Mapping
 
 from bioetl.domain.normalization.json import serialize_json_canonical
 
+_ION_CHANNEL = "Ion Channel"
+
 OFFICIAL_SUBCLASS_CLASSES = {
     "G protein-coupled receptors": "Receptor",
     "Catalytic receptors": "Receptor",
     "Nuclear hormone receptors": "Receptor",
-    "Ligand-gated ion channels": "Ion Channel",
-    "Voltage-gated ion channels": "Ion Channel",
-    "Other ion channels": "Ion Channel",
+    "Ligand-gated ion channels": _ION_CHANNEL,
+    "Voltage-gated ion channels": _ION_CHANNEL,
+    "Other ion channels": _ION_CHANNEL,
     "Enzymes": "Enzyme",
     "Transporters": "Transporter",
     "Other protein targets": "Other Protein Target",

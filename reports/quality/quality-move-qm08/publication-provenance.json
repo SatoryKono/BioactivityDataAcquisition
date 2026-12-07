@@ -4451,6 +4451,52 @@
       "schema_version": 1,
       "trust_statement": "The reviewed source is a Git ancestor of the pull request head. Verify its published mapping from the live GitHub response and compare the full trees before using it.",
       "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "fd6488c965e8c7ac7ca9aa03854f526673d299ba"
+        },
+        "merge_commit_sha": null,
+        "merged": false,
+        "number": 13864
+      },
+      "retrieved_at_utc": "2026-12-07T14:08:58.269111+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13864",
+      "reviewed_source_commits": [
+        "86461f2869012112ce276b74f601d5117a8ef5e1"
+      ],
+      "schema_version": 1,
+      "trust_statement": "The reviewed source is a Git ancestor of the pull request head. Verify its published mapping from the live GitHub response and compare the full trees before using it.",
+      "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "bead32df54c4b0d1671a934cd6b68bb687159eb6"
+        },
+        "merge_commit_sha": null,
+        "merged": false,
+        "number": 13869
+      },
+      "retrieved_at_utc": "2026-12-07T15:44:17.138394+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13869",
+      "reviewed_source_commits": [
+        "bead32df54c4b0d1671a934cd6b68bb687159eb6"
+      ],
+      "schema_version": 1,
+      "trust_statement": "The reviewed source is a Git ancestor of the pull request head. Verify its published mapping from the live GitHub response and compare the full trees before using it.",
+      "verification_mode": "live_github"
     }
   ],
   "schema_version": 1,
