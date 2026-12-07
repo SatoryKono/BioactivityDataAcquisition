@@ -1565,8 +1565,9 @@ records. The terminal value expires 30 minutes after run completion.
 The live rate discards a pipeline-wide result if any observed counter series
 has fewer than two samples or is no longer current, or if an observed scrape
 publisher lacks the paired error or Bronze stream. This cannot establish
-coverage of publishers with neither counter observed. Panel 230 reports no
-total if any selected pipeline lacks a qualifying live ratio; inspect the
+coverage of publishers with neither counter observed. Panel 230 evaluates
+only at the selected period end. It reports no total if any selected
+pipeline lacks a qualifying live ratio and does not reuse older samples; inspect the
 separate measurements and alerts instead of treating incomplete sums as zero.
 Panel 220 independently displays `UNKNOWN` for missing or insufficient evidence. An incomplete or failed run (including an extraction failure) retains its observed counts but replaces the prior snapshot within the same bounded Pushgateway grouping key with timestamp zero. That snapshot does not qualify for the terminal ratio. This does not establish completeness across separate publisher instances or grouping keys.
 

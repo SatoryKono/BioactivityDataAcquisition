@@ -5554,7 +5554,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Summarizes Runtime-owned preflight, infrastructure, failed-run, and error-rate conditions for Pipeline and Run Type. The total is UNKNOWN if any selected pipeline lacks a qualifying live error ratio; use panel 220 for separate live and terminal measurements. Zero requires a measured signal. Review active blocker detail next. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated only at the selected period end, without reusing earlier samples. Summarizes Runtime-owned preflight, infrastructure, failed-run, and error-rate conditions for Pipeline and Run Type. The total is UNKNOWN if any selected pipeline lacks a qualifying live error ratio; use panel 220 for separate live and terminal measurements. Zero requires a measured signal. Review active blocker detail next. Measured 0 requires present series; No data means metric/series absence and must not be treated as healthy zero.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5609,7 +5609,7 @@
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
-                "lastNotNull"
+                "last"
               ],
               "fields": "",
               "values": false
@@ -5635,6 +5635,8 @@
           "targets": [
             {
               "expr": "(sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0)",
+              "instant": true,
+              "range": false,
               "refId": "A",
               "datasource": {
                 "type": "prometheus",

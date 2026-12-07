@@ -523,6 +523,13 @@ tests:
       - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"p",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
           > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
           unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0)
+        eval_time: 20m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"p",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"})
+          unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0)
         eval_time: 40m
         exp_samples: []
     alert_rule_test:

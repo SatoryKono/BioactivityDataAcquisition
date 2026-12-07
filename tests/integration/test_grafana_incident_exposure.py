@@ -34,6 +34,20 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
         assert by_name[fixture_name]["promql_expr_test"][expr_index]["expr"] == expr
         assert panel["fieldConfig"]["defaults"]["noValue"].startswith("UNKNOWN")
 
+    snapshot_panel = panels[230]
+    target = snapshot_panel["targets"][0]
+    assert target["instant"] is True
+    assert target["range"] is False
+    assert snapshot_panel["options"]["reduceOptions"]["calcs"] == ["last"]
+    assert "selected period end" in snapshot_panel["description"]
+    transition = by_name["gf02-partial-live-stale-error"]["promql_expr_test"][-2:]
+    snapshot_query = (
+        target["expr"].replace("$pipeline", "p").replace("$run_type", "incremental")
+    )
+    assert [case["expr"] for case in transition] == [snapshot_query, snapshot_query]
+    assert transition[0]["exp_samples"] == [{"labels": "{}", "value": 0}]
+    assert transition[1]["exp_samples"] == []
+
     live_panel = panels[220]
     assert "bioetl_runtime_error_rate_30m" in live_panel["targets"][0]["expr"]
     defaults = live_panel["fieldConfig"]["defaults"]
