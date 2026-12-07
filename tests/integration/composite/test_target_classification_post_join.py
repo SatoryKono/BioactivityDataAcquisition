@@ -1682,7 +1682,8 @@ async def test_transporter_fallback_reasons_read_back_on_controlled_source(
     )
 
 
-def test_subclass_projection_detects_bound_family_disagreement() -> None:
+@pytest.mark.parametrize("type_token", ["gpcr", "GPCR", " GPCR "])
+def test_subclass_projection_detects_bound_family_disagreement(type_token: str) -> None:
     from dataclasses import replace
     from hashlib import sha256
 
@@ -1695,7 +1696,7 @@ def test_subclass_projection_detects_bound_family_disagreement() -> None:
     from iuphar_target_class.models import ProviderAnnotation
     from iuphar_target_class.pipeline import IndexedSnapshot
 
-    payload = '{"id":"1234","type":"gpcr","familyIds":["84"]}'
+    payload = json.dumps({"id": "1234", "type": type_token, "familyIds": ["84"]})
     snapshot = IndexedSnapshot.build(
         snapshot_id="synthetic-receptor-conflict",
         mapping_version="2026.3.1",
@@ -1704,7 +1705,7 @@ def test_subclass_projection_detects_bound_family_disagreement() -> None:
         annotations={
             "1234": ProviderAnnotation(
                 "1234",
-                "gpcr",
+                type_token,
                 ("84",),
                 sha256(payload.encode()).hexdigest(),
                 "9606",
