@@ -23,30 +23,28 @@ def build_gold_target_contract_versions(
 ) -> tuple[type[pa.DataFrameModel], ...]:
     """Build V32–V35 with the owning module identity and unchanged ancestry."""
 
-    ChEMBLTargetGoldSchemaV32 = build_target_classification_detail_model(
+    schema_v32 = build_target_classification_detail_model(
         base,
         "ChEMBLTargetGoldSchemaV32",
         "Additive 3.2.0 detail. Existing V31 columns stay nullable strings.",
         module,
     )
 
-    ChEMBLTargetGoldSchemaV33 = build_target_classification_scalar_model(
-        ChEMBLTargetGoldSchemaV32, "ChEMBLTargetGoldSchemaV33", module
+    schema_v33 = build_target_classification_scalar_model(
+        schema_v32, "ChEMBLTargetGoldSchemaV33", module
     )
 
-    ChEMBLTargetGoldSchemaV34 = build_target_classification_subclass_model(
-        ChEMBLTargetGoldSchemaV33, "ChEMBLTargetGoldSchemaV34", module
+    schema_v34 = build_target_classification_subclass_model(
+        schema_v33, "ChEMBLTargetGoldSchemaV34", module
     )
 
-    ChEMBLTargetGoldSchemaV35 = build_target_ec_model(
-        ChEMBLTargetGoldSchemaV34, "ChEMBLTargetGoldSchemaV35", module
-    )
+    schema_v35 = build_target_ec_model(schema_v34, "ChEMBLTargetGoldSchemaV35", module)
 
     return (
-        ChEMBLTargetGoldSchemaV32,
-        ChEMBLTargetGoldSchemaV33,
-        ChEMBLTargetGoldSchemaV34,
-        ChEMBLTargetGoldSchemaV35,
+        schema_v32,
+        schema_v33,
+        schema_v34,
+        schema_v35,
     )
 
 
