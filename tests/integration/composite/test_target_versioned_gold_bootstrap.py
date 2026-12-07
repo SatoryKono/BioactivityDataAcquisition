@@ -352,9 +352,7 @@ async def test_target_v120_persists_source_backed_projection(
 
     await merger._write_merged_gold(pl.DataFrame([row]))
     stored = (
-        DeltaTable(str(tmp_path / "composite/target"))
-        .to_pyarrow_table()
-        .to_pylist()
+        DeltaTable(str(tmp_path / "composite/target")).to_pyarrow_table().to_pylist()
     )
     assert len(stored) == 1
     for field in (

@@ -74,7 +74,9 @@ class CompositeTargetClassification:
         self._write_fields = (*fields, *METADATA_FIELDS)
         self._decisions: dict[str, dict[str, str | None]] = {}
         self._replay_capture = replay_capture
-        self._target_ec_policy = target_ec_policy or ("validated_sources_v1" if self._ec_axis else None)
+        self._target_ec_policy = target_ec_policy or (
+            "validated_sources_v1" if self._ec_axis else None
+        )
 
     def apply(
         self,

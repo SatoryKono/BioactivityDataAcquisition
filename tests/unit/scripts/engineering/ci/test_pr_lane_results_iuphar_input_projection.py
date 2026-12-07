@@ -103,6 +103,7 @@ def test_identifier_normalizer_selects_its_contract_tests():
             "src/iuphar_target_class/ec_reconciliation.py",
             {
                 "tests/integration/composite/test_target_ec_axis_readback.py",
+                "tests/integration/composite/test_target_classification_post_join.py",
                 "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
             },
         ),

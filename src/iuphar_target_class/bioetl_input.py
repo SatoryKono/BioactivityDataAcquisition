@@ -228,7 +228,8 @@ def project_target_fields(
     clean = _with_qualified_ec(
         clean,
         allow_preliminary=(
-            allow_preliminary_ec or matching_policy_version in RANKED_CLASS_POLICIES
+            allow_preliminary_ec
+            or matching_policy_version in RANKED_CLASS_POLICIES
             or input_contract_version == KERNEL_EXTENDED_V1
         ),
     )
