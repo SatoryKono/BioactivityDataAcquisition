@@ -19,6 +19,7 @@ from .effective_policy import (
     ION_CHANNEL,
     REVIEWED_CLASS_RULE,
     TRANSCRIPTION_FACTOR_CLASS,
+    allows_catalytic_name_fallback,
     ec_categories,
     name_keyword_class,
     select_channel_priority,
@@ -1454,6 +1455,9 @@ def _fallback_keyword_class(
         return None
     keyword = name_keyword_class(
         row.name,
+        allow_catalytic_labels=allows_catalytic_name_fallback(
+            row.raw_fields.get("source_business_data")
+        ),
         allow_transcription_factor=(
             row.provenance.matching_policy_version in TRANSCRIPTION_FACTOR_POLICIES
         ),
