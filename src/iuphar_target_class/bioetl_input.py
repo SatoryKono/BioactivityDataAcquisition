@@ -144,7 +144,9 @@ def _declared_projection_fields(data: Mapping[str, object]) -> dict[str, str | N
     return result
 
 
-def _with_qualified_ec(clean: Mapping[str, object]) -> Mapping[str, object]:
+def _with_qualified_ec(
+    clean: Mapping[str, object], *, allow_preliminary: bool
+) -> Mapping[str, object]:
     """Bind provider evidence before taxonomy eligibility and kernel projection."""
     ec_sources = clean.get("target_ec_sources_v1")
     if not isinstance(ec_sources, Mapping):
@@ -155,6 +157,7 @@ def _with_qualified_ec(clean: Mapping[str, object]) -> Mapping[str, object]:
             dict.fromkeys(_tokens(clean.get("component_accessions")))
         ),
         tokenize=_tokens,
+        allow_preliminary=allow_preliminary,
     )
     if clean.get("target_ec_policy") == "validated_activity_v1":
         name = clean.get("pref_name")
@@ -186,6 +189,7 @@ def project_target_fields(
     input_contract_version: InputContractVersion = KERNEL_V1,
     source_record: str | None = None,
     source_hash: str | None = None,
+    matching_policy_version: str | None = None,
 ) -> dict[str, str | None]:
     """Project ChEMBL target fields onto the offline classification kernel.
 
@@ -207,7 +211,13 @@ def project_target_fields(
         if input_contract_version == KERNEL_EXTENDED_V1
         else data
     )
-    clean = _with_qualified_ec(clean)
+    clean = _with_qualified_ec(
+        clean,
+        allow_preliminary=(
+            matching_policy_version in RANKED_CLASS_POLICIES
+            or input_contract_version == KERNEL_EXTENDED_V1
+        ),
+    )
     primary = tuple(
         dict.fromkeys(
             (
@@ -400,7 +410,7 @@ def _component_scope(data: Mapping[str, object]) -> str:
 
 
 def _has_bound_ec_for_eligibility(data: Mapping[str, object], *, ranked: bool) -> bool:
-    projected = _with_qualified_ec(data)
+    projected = _with_qualified_ec(data, allow_preliminary=ranked)
     evidence = projected.get("target_ec_reconciliation_v1")
     if isinstance(evidence, Mapping) and evidence.get("groups"):
         return True

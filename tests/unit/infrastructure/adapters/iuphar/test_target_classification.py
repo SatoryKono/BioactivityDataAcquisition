@@ -1923,3 +1923,46 @@ def test_v33_adapter_passes_same_reference_to_kernel_and_projection(
     _classify(IupharTargetClassificationAdapter(profile, table_contract="3.3.0"))
     assert observed == [("kernel", ref), ("projection", ref)]
     assert all(value is ref for _, value in observed)
+
+
+@pytest.mark.parametrize("name", ["Inactive kinase", "Protein kinase"])
+def test_activity_conflict_never_reopens_synonym_matching(tmp_path, name):
+    profile = _profile(
+        tmp_path,
+        target_changes={"type": "vgic", "geneSymbol": "HER1", "synonyms": ["HER1"]},
+    )
+    adapter = _channel_ec_adapter(profile, RANKED_CLASS_POLICY_VERSION)
+    result = _classify(
+        adapter,
+        pref_name=name,
+        component_accessions=["Q99999"],
+        target_gene_synonyms="HER1",
+        target_protein_synonyms="HER1",
+        target_ec_policy="validated_activity_v1",
+        target_ec_sources_v1={"chembl": {"raw": "3.4.21.5", "bound": True}},
+    )
+    assert _catalytic_evidence(result)["status"] == "conflicting_activity_name"
+    assert result.projection["iuphar_target_id"] is None
+    artifacts = {a.name: json.loads(a.payload) for a in result.artifacts}
+    assert artifacts["candidates.json"] == []
+
+
+@pytest.mark.parametrize("policy", ["validated_sources_v1", "validated_activity_v1"])
+def test_ranked_source_reconciliation_preserves_preliminary_ec(tmp_path, policy):
+    adapter = _channel_ec_adapter(_profile(tmp_path), RANKED_CLASS_POLICY_VERSION)
+    result = _classify(
+        adapter,
+        pref_name="Alternate label",
+        component_accessions=["Q99999"],
+        target_protein_synonyms=None,
+        target_ec_policy=policy,
+        target_ec_sources_v1={"chembl": {"raw": "3.1.26.n2", "bound": True}},
+    )
+    assert result.projection["effective_class"] == "Enzyme.Hydrolase"
+    evidence = _catalytic_evidence(result)
+    assert evidence["status"] == "single_group"
+    assert evidence["sources"][0]["parsed"][0]["confirmed_levels"] == [
+        "3",
+        "3.1",
+        "3.1.26",
+    ]
