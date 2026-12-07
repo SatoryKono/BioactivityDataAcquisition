@@ -142,10 +142,26 @@ def test_extended_snapshot_rejects_removed_registry_entry(
         build_iuphar_extended_snapshot()
 
 
-@pytest.mark.parametrize("entity,version", sorted(VERSIONED_GOLD_SCHEMAS))
+@pytest.mark.parametrize(
+    "entity,version",
+    [
+        ("chembl_target", "3.1.0"),
+        ("chembl_target", "3.2.0"),
+        ("chembl_target", "3.3.0"),
+        ("composite_target", "1.2.0"),
+    ],
+)
 def test_versioned_gold_schema_matches_published_contract(
     entity: str, version: str
 ) -> None:
+    _assert_versioned_gold_schema(entity, version)
+
+
+def test_composite_family_paths_schema_matches_published_contract() -> None:
+    _assert_versioned_gold_schema("composite_target", "1.3.0")
+
+
+def _assert_versioned_gold_schema(entity: str, version: str) -> None:
     schema, path = versioned_gold_schema(entity, version)
     contract = json.loads((ROOT / path).read_text(encoding="utf-8"))
     digest = hashlib.sha256(
