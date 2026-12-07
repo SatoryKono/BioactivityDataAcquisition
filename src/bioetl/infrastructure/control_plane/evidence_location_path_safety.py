@@ -21,6 +21,7 @@ __all__ = [
     "IUPHAR_PROFILE_REFERENCE",
     "IUPHAR_SNAPSHOT_NAME",
     "assert_path_within_trusted_base",
+    "matches_iuphar_reference",
     "portable_iuphar_dependency_uri",
     "portable_iuphar_references",
     "reject_symlink_or_junction",
@@ -182,6 +183,33 @@ IUPHAR_PROFILE_REFERENCE = re.compile(
 )
 IUPHAR_SNAPSHOT_NAME = "snapshot.json"
 _INVALID_WINDOWS_SEGMENT = re.compile(r'[/\\:<>"|?*\x00-\x1f]')
+
+
+_LEGACY_WINDOWS_FILE = re.compile(r"file:///[A-Za-z]:/(?P<path>[^?#\\\x00-\x20]+)")
+
+
+def matches_iuphar_reference(
+    uri: str | None, reference: PurePosixPath, path: Path
+) -> bool:
+    """Match a registered release without opening the recorded URI."""
+    if uri is None:
+        return False
+    if uri in {reference.as_posix(), path.as_uri()}:
+        return True
+    legacy = _LEGACY_WINDOWS_FILE.fullmatch(uri)
+    if legacy is None:
+        return False
+    try:
+        relative = safe_iuphar_release_relative(legacy["path"], encoded=True)
+    except UnicodeDecodeError:
+        return False
+    if relative is None:
+        return False
+    parts = relative.parts
+    return len(parts) > len(reference.parts) and (
+        tuple(part.casefold() for part in parts[-len(reference.parts) :])
+        == tuple(part.casefold() for part in reference.parts)
+    )
 
 
 def portable_iuphar_references(
