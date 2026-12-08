@@ -9,7 +9,10 @@ from pathlib import Path
 
 import yaml
 
-from scripts.ops.observability.grafana.dashboard_context_links import DASHBOARD_TITLES
+from scripts.ops.observability.grafana.dashboard_context_links import (
+    DASHBOARD_TITLES,
+    build_handoff_url,
+)
 
 TITLES = {
     **DASHBOARD_TITLES,
@@ -169,6 +172,16 @@ def apply_overall_verdict(payload: dict) -> None:
             "graphMode": "none",
             "justifyMode": "center",
         },
+        "links": [
+            {
+                "title": "Open Run Domains",
+                "url": build_handoff_url(
+                    "bioetl-overview-v2", extras={"viewPanel": "9002"}
+                ),
+                "targetBlank": False,
+                "includeVars": False,
+            }
+        ],
     }
     panels[:] = [p for p in panels if p["id"] != panel["id"]]
     panels.insert(2, panel)
@@ -224,14 +237,13 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         return
     _apply_run_explorer_templating(payload)
     panels = {panel["id"]: panel for panel in payload["panels"]}
-    # Reserve three rows for both the navigation and scope banner side by side.
-    # The catalog intentionally continues down the page; its grid must fit all
-    # twenty native 36px rows, not force an inner scrollbar or smaller text.
+    # Grafana stacks the navigation and scope banner at narrow widths. Leave
+    # only the navigation before the catalog so a launch is visible at 200%.
     if nav := panels.get(1000):
-        nav["gridPos"].update(x=0, y=0, w=16, h=3)
-        panels[1]["gridPos"].update(x=16, y=0, w=8, h=3)
+        nav["gridPos"].update(x=0, y=0, w=24, h=2)
+        panels[1]["gridPos"].update(x=0, y=32, w=24, h=3)
     else:
-        panels[1]["gridPos"].update(x=0, y=0, w=24, h=3)
+        panels[1]["gridPos"].update(x=0, y=0, w=24, h=2)
     panels[1]["options"]["content"] = (
         '<div style="padding:4px 10px;border-left:4px solid #6b7280;'
         "font-size:16px;line-height:20px;white-space:normal;"
@@ -253,11 +265,15 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
     recent = next(item for item in catalog["panels"] if item["id"] == 3010)
     panel["title"] = recent["title"]
     panel["targets"][0]["url"] = recent["url"]
-    panel["gridPos"].update(y=3, h=30)
+    panel["gridPos"].update(y=2, h=30)
+    payload["panels"].sort(
+        key=lambda item: (item["gridPos"]["y"], item["gridPos"]["x"])
+    )
     panel["options"]["enablePagination"] = False
     panel["options"].setdefault("footer", {})["enablePagination"] = False
     panel["description"] = (
         "GLOBAL · BROWSE the launch catalog filtered by Workflow/Pipeline/Run Type. "
+        "With no exact run selected, browse the matching launches in this catalog. "
         "Last 20 launches, newest Started first, independent of the time range. "
         "Started is shown in the browser time zone in the table and Details. "
         "Review Run Identity in Run Overview gives the saved start time and UTC offset. "

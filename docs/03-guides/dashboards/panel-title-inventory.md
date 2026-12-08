@@ -14,9 +14,9 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 
 | Dashboard | Panel ID | Title |
 | --- | ---: | --- |
-| bioetl-control-plane-v1.json | 1000 | Navigate Dashboards |
-| bioetl-control-plane-v1.json | 9400 | Review Run Context |
 | bioetl-control-plane-v1.json | 9422 | Review Exact Replay Readiness |
+| bioetl-control-plane-v1.json | 9400 | Review Run Context |
+| bioetl-control-plane-v1.json | 1000 | Navigate Dashboards |
 | bioetl-control-plane-v1.json | 9423 | Review Exact Replay Checks |
 | bioetl-control-plane-v1.json | 9408 | Review Replay Evidence |
 | bioetl-control-plane-v1.json | 9418 | Review Selected-Run Trust |
@@ -36,11 +36,11 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-dq-v2.json | 9460 | Inspect Selected Run Stages |
 | bioetl-dq-v2.json | 9451 | Inspect Selected Run Domains |
 | bioetl-dq-v2.json | 9452 | Inspect Selected Run Identity |
-| bioetl-incident-v1.json | 1000 | Navigate Dashboards |
-| bioetl-incident-v1.json | 9400 | Understand Incident Scope |
-| bioetl-incident-v1.json | 9401 | Monitor Scope Status |
-| bioetl-incident-v1.json | 2001 | Start Incident Triage |
 | bioetl-incident-v1.json | 2010 | Inspect Ranked Suspects |
+| bioetl-incident-v1.json | 1000 | Navigate Dashboards |
+| bioetl-incident-v1.json | 9401 | Monitor Scope Status |
+| bioetl-incident-v1.json | 9400 | Understand Incident Scope |
+| bioetl-incident-v1.json | 2001 | Start Incident Triage |
 | bioetl-incident-v1.json | 2005 | Monitor Global Alerts |
 | bioetl-incident-v1.json | 2020 | Review Alert Evidence |
 | bioetl-incident-v1.json | 2006 | Track Alert State History |
@@ -139,10 +139,10 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 9701 | Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h |
 | bioetl-incident-v1.json | 9460 | Inspect Selected Run Stages |
 | bioetl-incident-v1.json | 9452 | Inspect Selected Run Identity |
-| bioetl-overview-v2.json | 9604 | Review Saved Run Verdict |
-| bioetl-overview-v2.json | 9605 | Review Global Alerts · Selected Period |
-| bioetl-overview-v2.json | 1000 | Navigate Dashboards |
 | bioetl-overview-v2.json | 9603 | Review Selected Run Status |
+| bioetl-overview-v2.json | 9604 | Review Saved Run Verdict |
+| bioetl-overview-v2.json | 1000 | Navigate Dashboards |
+| bioetl-overview-v2.json | 9605 | Review Global Alerts · Selected Period |
 | bioetl-overview-v2.json | 99 | Review Run Context |
 | bioetl-overview-v2.json | 9606 | Track Processing Start Age · Selected Period |
 | bioetl-overview-v2.json | 9002 | Review Run Domains |
@@ -154,5 +154,5 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-overview-v2.json | 9482 | Review Contract Exclusions |
 | bioetl-overview-v2.json | 9483 | Review FK Comparison Scope |
 | bioetl-run-explorer-v1.json | 1000 | Navigate Dashboards |
-| bioetl-run-explorer-v1.json | 1 | Understand Run Scope |
 | bioetl-run-explorer-v1.json | 3010 | Inspect Recent Runs (last 20) |
+| bioetl-run-explorer-v1.json | 1 | Understand Run Scope |

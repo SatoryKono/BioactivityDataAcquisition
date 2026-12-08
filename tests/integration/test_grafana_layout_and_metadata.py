@@ -325,7 +325,9 @@ def test_control_plane_first_evidence_panel_stays_close_to_answer_row() -> None:
     panels = {p["id"]: p for p in dashboard["panels"]}
     answer, checks, evidence = panels[9422], panels[9423], panels[9408]
     assert checks["type"] == "table"
-    assert checks["gridPos"]["y"] == answer["gridPos"]["y"] + answer["gridPos"]["h"]
+    nav = panels[1000]["gridPos"]
+    assert nav["y"] == answer["gridPos"]["y"] + answer["gridPos"]["h"]
+    assert checks["gridPos"]["y"] == nav["y"] + nav["h"]
     checks_bottom = checks["gridPos"]["y"] + checks["gridPos"]["h"]
     # F-08: fold-safe bottom (FIRST_WINDOW_PANEL_BOTTOM=17) and no collision
     # with below-fold evidence 9408 at first_window_y.
@@ -348,9 +350,9 @@ def test_control_plane_trust_panels_follow_reference_widths() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
     panels = {p["id"]: p for p in dashboard["panels"]}
     scope, verdict, checks = (panels[pid]["gridPos"] for pid in (9400, 9422, 9423))
-    assert scope == {"x": 0, "y": 2, "w": 13, "h": 3}
-    assert verdict == {"x": 13, "y": 2, "w": 11, "h": 3}
-    assert checks == {"x": 0, "y": 5, "w": 24, "h": 11}
+    assert scope == {"x": 11, "y": 0, "w": 13, "h": 3}
+    assert verdict == {"x": 0, "y": 0, "w": 11, "h": 3}
+    assert checks == {"x": 0, "y": 5, "w": 24, "h": 12}
     _assert_panels_stay_in_grid_without_overlap(
         [panels[9400], panels[9422], panels[9423]], context="Replay first-window"
     )
@@ -621,6 +623,8 @@ def test_control_plane_bounded_failure_rows_preserve_unknown_evidence() -> None:
     assert panel["type"] == "table"
     assert panel["options"]["showHeader"] is True
     assert panel["options"]["footer"]["enablePagination"] is True
+    assert panel["fieldConfig"]["defaults"]["custom"]["wrapText"] is False
+    assert panel["fieldConfig"]["defaults"]["custom"]["inspect"] is True
     # Phase 2.5: replay checks consume donor 9418 via Dashboard DS.
     target = panel["targets"][0]
     assert target.get("panelId") == 9418

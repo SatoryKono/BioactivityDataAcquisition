@@ -604,10 +604,7 @@ def test_first_screen_budget_excludes_nav_and_named_shell() -> None:
     assert (
         is_first_screen_budget_panel("bioetl-control-plane-v1.json", extra_nav) is False
     )
-    assert (
-        is_first_screen_budget_panel("bioetl-control-plane-v1.json", extra_shell)
-        is False
-    )
+    assert is_first_screen_budget_panel("bioetl-incident-v1.json", extra_shell) is False
     assert is_first_screen_budget_panel("bioetl-control-plane-v1.json", data) is True
 
 

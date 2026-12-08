@@ -476,7 +476,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 0
+        "y": 6
       },
       "id": 1000,
       "options": {
@@ -546,7 +546,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 2
+        "y": 8
       },
       "datasource": {
         "type": "datasource",
@@ -783,7 +783,7 @@
         "h": 6,
         "w": 24,
         "x": 0,
-        "y": 4
+        "y": 0
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",

@@ -37,11 +37,9 @@ def apply_replay_layout(payload: dict) -> None:
         panel["gridPos"] = {"x": x, "y": y, "w": w, "h": h}
         return panel
 
-    # F-08: h=11 keeps checks above the measured 1366×768 fold
-    # (FIRST_WINDOW_PANEL_BOTTOM=17) so chrome does not collide with 9408 at
-    # y=18. Pagination still exposes every readiness row (layout-budgets
-    # max_rows=5). The two-row gap to y=18 is the first-window fold margin.
-    checks = place(9423, 0, 5, 24, 11)
+    # The final panel order below puts the verdict first on narrow screens.
+    # Compact, paginated checks retain every row and stop above evidence.
+    checks = place(9423, 0, 5, 24, 12)
     checks["options"].update(
         cellHeight="sm", sortBy=[{"displayName": "Result", "desc": False}]
     )
@@ -57,8 +55,7 @@ def apply_replay_layout(payload: dict) -> None:
         ),
     )
     checks["options"].pop("sortBy", None)
-    # Below-fold evidence stays at first_window_y=18; height unchanged (F-08
-    # overlap was from 9423 chrome, not from shrinking 9408).
+    # Keep evidence below the checks and their remaining fold margin.
     evidence = place(9408, 0, 18, 24, 10)
     evidence["title"] = "Review Replay Evidence"
     evidence["description"] = (
@@ -149,7 +146,7 @@ def apply_replay_layout(payload: dict) -> None:
             "targetBlank": True,
         },
     ]
-    verdict = place(9422, 13, 2, 11, 3)
+    verdict = place(9422, 0, 0, 11, 3)
     from scripts.ops.observability.grafana._replay_readiness_design import (
         configure_replay_verdict_display,
     )
@@ -181,9 +178,9 @@ def apply_replay_layout(payload: dict) -> None:
         }
 
     payload["panels"] = [
-        place(1000, 0, 0, 24, 2),
-        place(9400, 0, 2, 13, 3),
         verdict,
+        place(9400, 11, 0, 13, 3),
+        place(1000, 0, 3, 24, 2),
         checks,
         evidence,
         trust,

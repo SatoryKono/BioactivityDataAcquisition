@@ -104,7 +104,7 @@ def test_overview_selected_run_summary_is_in_first_window() -> None:
     panel = next((item for item in root if item.get("id") == 9603), None)
     assert panel is not None, "9603 must be a root panel"
     assert panel.get("type") != "row"
-    y = int((panel.get("gridPos") or {}).get("y") or 99)
+    y = int((panel.get("gridPos") or {}).get("y", 99))
     assert y < FIRST_WINDOW_Y, f"9603 must sit in first window, got y={y}"
     assert all(item.get("id") not in {214, 215} for item in root)
     blob = f"{panel.get('title') or ''}\n{panel.get('description') or ''}"

@@ -377,6 +377,14 @@ _OVERVIEW_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     9002: (12, 5, 12, 8),
     9300: (0, 12, 24, 7),
 }
+# Render the saved reason before the fleet signal when Grafana stacks columns.
+_OVERVIEW_ANSWER_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
+    9603: (0, 0, 14, 4),
+    9604: (14, 0, 10, 3),
+    1000: (0, 4, 24, 3),
+    9605: (0, 7, 10, 3),
+    99: (10, 7, 14, 4),
+}
 _DQ_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     9400: (0, 2, 24, 3),
     # GD-27: h=6 for wrapping Reason; later packers place 9403 under this.
@@ -3078,6 +3086,10 @@ def apply_to_dashboard(
         )
 
         align_native_incident_fold(payload)
+    if current_uid == "bioetl-overview-v2":
+        panels = payload["panels"]
+        _apply_first_window_geometry(panels, _OVERVIEW_ANSWER_GEOMETRY, uid=current_uid)
+        panels.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     current = safe_path.read_text(encoding="utf-8")
     if check:

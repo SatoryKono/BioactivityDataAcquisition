@@ -34,6 +34,11 @@ def stamp_exact_replay_queries(payload: dict) -> None:
 
     panels = {panel["id"]: panel for panel in payload["panels"]}
     checks = panels[9423]
+    # Fixed-height data rows fit all nine standard checks at 1280×720. Full
+    # values remain inspectable, and pagination still exposes extra checks.
+    checks["fieldConfig"]["defaults"]["custom"].update(
+        wrapText=False, cellOptions={"type": "auto", "wrapText": False}
+    )
     _map_replay_values(checks, "Result", {"n/a": "Not applicable"})
     _map_replay_values(
         checks,

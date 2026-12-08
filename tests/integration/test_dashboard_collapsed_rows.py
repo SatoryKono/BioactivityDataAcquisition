@@ -125,8 +125,8 @@ def test_dashboard_rows_match_flat_and_forensic_surfaces() -> None:
         if dashboard_path.stem == "bioetl-run-explorer-v1":
             assert [panel["id"] for panel in get_dashboard_panels(dashboard)] == [
                 1000,
-                1,
                 3010,
+                1,
             ]
         if dashboard_path.stem == "bioetl-overview-v2":
             assert rows == []

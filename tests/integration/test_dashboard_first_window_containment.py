@@ -303,7 +303,7 @@ def test_row_cap_contracts_are_unique_and_owned() -> None:
         assert str(item["owner"]).startswith("@")
         assert item["bind"] in {"topk", "limit", "filter", "paginate"}
         max_rows = int(item["max_rows"])
-        cap = {3010: 20, 9002: 6}.get(int(item["id"]), 5)
+        cap = {3010: 20, 9002: 6, 9423: 9}.get(int(item["id"]), 5)
         assert 1 <= max_rows <= cap
 
 
@@ -320,7 +320,7 @@ def test_first_window_scope_banners_name_current_range_and_selected_run() -> Non
             "Last 20 launches",
             "independent of the time range",
         ),
-        "bioetl-control-plane-v1.json": ("${run_id}", "Replay Checks"),
+        "bioetl-control-plane-v1.json": ("Run ID", "Replay Checks"),
     }
     by_name = {path.name: load_dashboard(path) for path in get_dashboard_files()}
     missing: list[str] = []

@@ -202,8 +202,8 @@ def test_first_screen_layout_matches_reviewed_progressive_disclosure_baseline() 
     assert panels["Review Selected Run Status"]["gridPos"] == budget[9603]
     anchor = next(panel["gridPos"] for panel in panels.values() if panel["id"] == 9606)
     context = panels["Review Run Context"]["gridPos"]
-    summary = panels["Review Selected Run Status"]["gridPos"]
-    assert anchor["y"] == summary["y"] + summary["h"]
+    alert = next(panel["gridPos"] for panel in panels.values() if panel["id"] == 9605)
+    assert anchor["y"] == alert["y"] + alert["h"]
     assert panels["Review Run Domains"]["gridPos"]["y"] == context["y"] + context["h"]
     assert panels["Review Run Domains"].get("gridPos", {}).get("w", 0) >= 8
     identity = panels["Review Run Identity"]
@@ -389,21 +389,16 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     for panel_id in kept:
         assert panel_id in panels
     assert "including without a selected run" in str(_dashboard().get("description"))
-    stat_bottom = max(
-        panels[panel_id]["gridPos"]["y"] + panels[panel_id]["gridPos"]["h"]
-        for panel_id in (9604, 9605)
-    )
-    nav = panels[1000]["gridPos"]
-    assert nav["y"] == stat_bottom
-    assert (
-        panels[9603]["gridPos"]["y"]
-        == panels[99]["gridPos"]["y"]
-        == nav["y"] + nav["h"]
-    )
-    anchor = panels[9606]["gridPos"]
     summary = panels[9603]["gridPos"]
+    verdict = panels[9604]["gridPos"]
+    nav = panels[1000]["gridPos"]
+    alerts = panels[9605]["gridPos"]
     context = panels[99]["gridPos"]
-    assert anchor["y"] == summary["y"] + summary["h"]
+    anchor = panels[9606]["gridPos"]
+    assert summary["y"] == verdict["y"] == 0
+    assert nav["y"] == summary["y"] + summary["h"]
+    assert alerts["y"] == context["y"] == nav["y"] + nav["h"]
+    assert anchor["y"] == alerts["y"] + alerts["h"]
     assert panels[9300]["gridPos"]["y"] == anchor["y"] + anchor["h"]
     assert panels[9002]["gridPos"]["y"] == context["y"] + context["h"]
     assert panels[9603]["gridPos"]["y"] < 12

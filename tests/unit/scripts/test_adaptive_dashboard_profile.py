@@ -288,7 +288,7 @@ def test_other_dashboard_is_an_unchanged_independent_copy():
     assert result == source and result is not source
 
 
-def test_overview_verdict_is_first_when_columns_stack_without_changing_semantics():
+def test_overview_saved_status_is_first_when_columns_stack():
     import json
     from pathlib import Path
 
@@ -302,10 +302,14 @@ def test_overview_verdict_is_first_when_columns_stack_without_changing_semantics
     projected = project(source)
     assert source == original
     first = min(
-        (p for p in projected["panels"] if p.get("id") in {99, 9604}),
-        key=lambda p: p["gridPos"]["x"],
+        projected["panels"],
+        key=lambda p: (p["gridPos"]["y"], p["gridPos"]["x"]),
     )
-    assert first["id"] == 9604
+    assert first["id"] == 9603
+    assert any(
+        t["options"].get("renameByName", {}).get("run_reason_brief") == "Reason"
+        for t in first["transformations"]
+    )
 
     def walk(panels):
         for panel in panels:

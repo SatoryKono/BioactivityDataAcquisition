@@ -228,6 +228,13 @@ def _shift_panel(panel: dict[str, Any], delta: int) -> None:
         _shift_panel(child, delta)
 
 
+def _move_detail_rows(panels: list[dict], start: int, new_start: int) -> None:
+    delta = new_start - start
+    for panel in panels:
+        if panel["gridPos"]["y"] >= start:
+            _shift_panel(panel, delta)
+
+
 def _fit_coverage_stats(dashboard: dict[str, Any]) -> None:
     """Allocate a readable line per series without changing status semantics."""
     for row in dashboard.get("panels", []):
@@ -467,14 +474,6 @@ def _project_current_time(dashboard: dict) -> None:
         ]
 
 
-def _adapt_replay(dashboard: dict) -> None:
-    for panel in dashboard["panels"]:
-        if panel["id"] == 9423:
-            # Canonical F-08 geometry is already h=11; clamp adaptive to the
-            # same fold-safe height so pagination stays the growth path.
-            panel["gridPos"]["h"] = min(int(panel["gridPos"]["h"]), 11)
-
-
 def _adapt_dq(dashboard: dict) -> None:
     for panel in dashboard["panels"]:
         if panel["id"] == 9406:
@@ -486,7 +485,7 @@ def _adapt_dq(dashboard: dict) -> None:
 
 
 def align_native_incident_fold(dashboard: dict) -> None:
-    """Keep the native table heights and share the scope band with triage."""
+    """Show the ranked suspects before the context when Grafana stacks panels."""
     from scripts.ops.observability.grafana._evidence_readability import _table
 
     root = dashboard["panels"]
@@ -503,16 +502,15 @@ def align_native_incident_fold(dashboard: dict) -> None:
             "Event freshness": 112,
         },
     )
-    panels[9400]["gridPos"].update(w=10)
-    panels[9401]["gridPos"].update(x=10, w=9)
-    panels[2001]["gridPos"].update(x=19, y=2, w=5, h=3)
-    panels[2010]["gridPos"].update(y=5, h=6)
+    panels[1000]["gridPos"].update(y=6)
+    panels[9401]["gridPos"].update(x=0, y=8, w=9)
+    panels[9400]["gridPos"].update(x=9, y=8, w=10)
+    panels[2001]["gridPos"].update(x=19, y=8, w=5, h=3)
+    panels[2010]["gridPos"].update(y=0, h=6)
     panels[2005]["gridPos"].update(y=11)
     detail_start = panels[2020]["gridPos"]["y"]
-    delta = 16 - detail_start
-    for panel in root:
-        if panel["gridPos"]["y"] >= detail_start:
-            _shift_panel(panel, delta)
+    _move_detail_rows(root, detail_start, 16)
+    root.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
 
 
 def _adapt_incident(dashboard: dict) -> None:
@@ -523,19 +521,25 @@ def _adapt_incident(dashboard: dict) -> None:
     top = suspects["gridPos"]["y"]
     suspects["gridPos"].update(x=0, y=top, w=12, h=8)
     alerts["gridPos"].update(x=12, y=top, w=12, h=8)
+    summary_bottom = top + suspects["gridPos"]["h"]
+    if nav := panels.get(1000):
+        offset = summary_bottom - nav["gridPos"]["y"]
+        for panel_id in (1000, 9400, 9401, 2001):
+            if panel := panels.get(panel_id):
+                panel["gridPos"]["y"] += offset
+                summary_bottom = max(
+                    summary_bottom, panel["gridPos"]["y"] + panel["gridPos"]["h"]
+                )
     if detail_row := panels.get(2020):
         detail_start = detail_row["gridPos"]["y"]
-        delta = suspects["gridPos"]["y"] + suspects["gridPos"]["h"] - detail_start
-        for panel in dashboard["panels"]:
-            if panel["gridPos"]["y"] >= detail_start:
-                _shift_panel(panel, delta)
+        _move_detail_rows(dashboard["panels"], detail_start, summary_bottom)
     fields = [
-        "Rank",
+        "Signal",
+        "Object",
         "Diagnostic priority",
         "Cause verification",
         "Event freshness",
-        "Signal",
-        "Object",
+        "Rank",
     ]
     if suspects["options"].get("viewMode") == "current":
         suspects["options"]["currentView"]["compactFields"] = fields
@@ -548,6 +552,9 @@ def _adapt_incident(dashboard: dict) -> None:
         "Pipeline",
         "State",
     ]
+    dashboard["panels"].sort(
+        key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
+    )
 
 
 def project_adaptive_dashboard(source: dict) -> dict:
@@ -556,7 +563,6 @@ def project_adaptive_dashboard(source: dict) -> dict:
     _project_current_time(result)
     projectors = {
         "bioetl-run-explorer-v1": enable_adaptive_catalog,
-        "bioetl-control-plane-v1": _adapt_replay,
         "bioetl-dq-v2": _adapt_dq,
         "bioetl-incident-v1": _adapt_incident,
     }
@@ -582,6 +588,9 @@ def apply_portfolio_evidence_contract(payload: dict) -> None:
             panels[1].get("description", "").replace("latest 10", "latest 20")
         )
     if uid == "bioetl-dq-v2":
+        panels[9406]["gridPos"].update(y=0)
+        panels[1000]["gridPos"].update(y=6)
+        panels[9400]["gridPos"].update(y=8)
         exact_run_guidance = "Choose a Run ID to inspect its saved evidence"
         payload["description"] = (
             payload.get("description", "")
