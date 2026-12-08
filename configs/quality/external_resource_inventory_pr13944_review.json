@@ -164,7 +164,7 @@
     }
   },
   "schema_version": 1,
-  "source_ref": "b4cf39cb3e24419d84c46a8d0072d81980e35b47",
+  "source_ref": "fb7c4cfd6781b15f49d9d9d0f81cc43f6d20893f",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Seals joined classification values and validates the EC and effective subclass in memory.",
     "src/bioetl/application/composite/helpers/target_classification_features.py": "Selects the versioned feature fields and canonical in-memory row values.",
