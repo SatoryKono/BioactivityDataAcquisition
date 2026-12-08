@@ -5,7 +5,7 @@ from dataclasses import asdict
 import pandera.pandas as pa
 import pytest
 
-from bioetl.domain.config.target_classification import (
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     ENZYME_SUBCLASS_PROJECTION_VERSION,
 )
 from bioetl.domain.contracts.gold.chembl_target_classification import (

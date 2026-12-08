@@ -759,7 +759,7 @@ inactive_versions:
         normalization_profile_version: 1.0.0
         normalization_profile_hash: dda91148ceef696b924aa44e999fc923f587f627a9cd24df77d03d01d3fd03ec
       status: experimental
-      source_path: ../../src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py
+      source_path: ../../src/bioetl/domain/contracts/gold/chembl_target_classification.py
       published_artifacts:
       - ../../docs/04-reference/contracts/gold/chembl_target_v3.6.json
       supported_versions:
