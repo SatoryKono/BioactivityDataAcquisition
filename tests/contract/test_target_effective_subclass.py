@@ -119,6 +119,7 @@ def test_reviewed_role_requires_exact_component_and_absence_of_ec():
     }
     row = {
         "effective_class": "Enzyme",
+        "component_accessions": '["P10644"]',
         "ec_evidence": "{}",
         "ec_top_level_categories": "[]",
         "ec_assignment_status": "unassigned",
@@ -134,6 +135,58 @@ def test_reviewed_role_requires_exact_component_and_absence_of_ec():
             {**row, "target_subclass_evidence": evidence}
         )
         assert projected["effective_subclasses"] == serialize_json_canonical([expected])
+
+
+@pytest.mark.parametrize("reason", ["not_found", "source_unavailable"])
+def test_reviewed_transporter_fallback_uses_actual_provider_status(reason):
+    row = {
+        "effective_class": "Transporter",
+        "component_accessions": '["Q27963"]',
+        "target_subclass_evidence": _subclass_evidence(
+            {
+                "target_id": "CHEMBL4271",
+                "taxon": "9913",
+                "component_id": "2590",
+                "accession": "Q27963",
+                "entity": "SINGLE PROTEIN",
+                "status": "unassigned",
+                "sources": [],
+            },
+            reason=reason,
+        ),
+    }
+    assert project_effective_subclass(row)["effective_subclasses"] == '["SLC"]'
+
+
+def test_gold_rejects_reviewed_role_when_stored_component_disagrees():
+    schema = ChEMBLTargetGoldSchemaV37
+    frame, ec = _synthetic_partial_ec_row(schema, 2)
+    ec.update(
+        target_id="CHEMBL4928",
+        component_id="3241",
+        accession="P10644",
+        status="unassigned",
+        sources=[],
+        reported_groups=[],
+    )
+    row = frame.assign(
+        target_id="CHEMBL4928",
+        effective_class="Enzyme",
+        primary_component_id=3241.0,
+        component_accessions='["P10644"]',
+        target_working_subclass=None,
+        target_subclass_status="unassigned",
+        target_subclass_evidence=_subclass_evidence(ec, reason="no_bound_ec"),
+        ec_assignment_status="unassigned",
+        ec_top_level_categories="[]",
+        ec_evidence=serialize_json_canonical(ec),
+    )
+    sealed = row.assign(**project_effective_subclass(row.iloc[0].to_dict()))
+    assert schema.validate(sealed).iloc[0]["effective_subclasses"] == (
+        '["Regulatory enzyme subunit"]'
+    )
+    with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+        schema.validate(sealed.assign(component_accessions='["P00742"]'))
 
 
 def test_joined_ec_from_names_and_reactions_keep_provider_scope():

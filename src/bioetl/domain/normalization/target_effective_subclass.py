@@ -76,12 +76,38 @@ def _object(value: object) -> dict[str, object]:
     return parsed
 
 
+def _decode_accessions(value: object) -> object:
+    if isinstance(value, tuple):
+        return list(value)
+    if not isinstance(value, str):
+        return value
+    try:
+        return json.loads(value) if value.lstrip().startswith("[") else [value]
+    except ValueError:
+        return None
+
+
+def _row_accessions(row: Mapping[str, object]) -> object:
+    for column in ("chembl.target.component_accessions", "component_accessions"):
+        if column in row:
+            return _decode_accessions(row[column])
+    return [row.get("uniprot_accession")]
+
+
 def _review(
-    evidence: Mapping[str, object], reviews: Mapping[str, SubclassReview]
+    row: Mapping[str, object],
+    evidence: Mapping[str, object],
+    reviews: Mapping[str, SubclassReview],
 ) -> SubclassReview | None:
     review = reviews.get(str(evidence.get("target_id")))
-    scope = tuple(evidence.get(key) for key in ("accession", "component_id", "taxon"))
-    if review and evidence.get("entity") == "SINGLE PROTEIN" and scope == review[:3]:
+    if review is None or evidence.get("entity") != "SINGLE PROTEIN":
+        return None
+    scope = (
+        evidence.get("accession"),
+        evidence.get("component_id"),
+        evidence.get("taxon"),
+    )
+    if scope == review[:3] and _row_accessions(row) == [review.accession]:
         return review
     return None
 
@@ -127,7 +153,7 @@ def _enzyme_decision(
 ) -> _Decision:
     ec = _object(row.get("ec_evidence"))
     status = str(row["ec_assignment_status"])
-    if (review := _review(evidence, ENZYME_REVIEWS)) and (
+    if (review := _review(row, evidence, ENZYME_REVIEWS)) and (
         decision := _reviewed_enzyme_decision(review, status, ec)
     ):
         return decision
@@ -154,7 +180,7 @@ def _transporter_branch(
         return None
     if evidence.get("reason") != "reviewed_transporter_branch":
         return None
-    role = _review(evidence, TRANSPORTER_ROLE_REVIEWS)
+    role = _review(row, evidence, TRANSPORTER_ROLE_REVIEWS)
     references, component_role = (role.references, role.label) if role else ((), None)
     return _Decision(
         working,
@@ -179,8 +205,8 @@ def _transporter_decision(
 ) -> _Decision:
     if branch := _transporter_branch(row, evidence):
         return branch
-    review = _review(evidence, TRANSPORTER_REVIEWS)
-    if review and evidence.get("reason") in {"source_unavailable", "no_provider_match"}:
+    review = _review(row, evidence, TRANSPORTER_REVIEWS)
+    if review and evidence.get("reason") in {"source_unavailable", "not_found"}:
         return _Decision(
             review.label,
             "family",

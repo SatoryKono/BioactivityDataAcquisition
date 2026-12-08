@@ -141,7 +141,7 @@ def _validate_existing_transforms(
         or target.target_classification.to_domain().contract_version == "3.6.0"
     ):
         raise ValueError("pending workflow transform cannot mutate a V36 target")
-    if profile in {"V31", "V32", "V33"}:
+    if profile in {"V31", "V32", "V33", "V37"}:
         for step in transforms:
             _validate_target_transform(config, step, intents, paths, target, settings)
 
@@ -194,11 +194,11 @@ def _validate_pipeline_writers(
         item.step.pipeline_name != "chembl_target" for item in writers
     ):
         raise ValueError("unclassified writer cannot mutate a V36 target")
-    if profile in {"V31", "V32", "V33"} and any(
+    if profile in {"V31", "V32", "V33", "V37"} and any(
         item.step.pipeline_name != "chembl_target" for item in writers
     ):
         raise ValueError(
-            "unclassified writer cannot mutate an existing V31 target destination"
+            f"unclassified writer cannot mutate an existing {profile} target destination"
         )
     assert_target_table_compatibility(
         silver_path=paths[0],

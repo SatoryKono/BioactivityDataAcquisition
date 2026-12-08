@@ -166,7 +166,11 @@ class IupharTargetClassificationAdapter:
                     proof=self._reviewed_enzyme_evidence,
                 )
             if self._include_effective_subclass:
-                extra.update(project_effective_subclass({**result.projection, **extra}))
+                extra.update(
+                    project_effective_subclass(
+                        {**item.business_data, **result.projection, **extra}
+                    )
+                )
             results[item.input_row_id] = replace(
                 result, projection={**result.projection, **extra}
             )

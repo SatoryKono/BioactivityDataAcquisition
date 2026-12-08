@@ -32,8 +32,13 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
+    target_classification_fields_for_version,
 )
 from bioetl.domain.control_plane import WorkflowExecutionState, WorkflowStepState
+from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_MARKER,
+    EFFECTIVE_SUBCLASS_VERSION,
+)
 from bioetl.domain.workflow import (
     TransformStepConfig,
     WorkflowConfig,
@@ -59,7 +64,10 @@ def physical_target(tmp_path, request):
     """Schema detection fixture only; no reference/scientific admission receipt."""
     settings = Settings(test_mode=True, data_dir=tmp_path / "data", _env_file=None)
     fields = TARGET_CLASSIFICATION_FIELDS
-    if getattr(request, "param", "V31") == "V33":
+    profile = getattr(request, "param", "V31")
+    if profile == "V37":
+        fields = target_classification_fields_for_version("3.7.0")
+    if profile == "V33":
         fields = (
             *fields,
             *TARGET_CLASSIFICATION_DETAIL_FIELDS,
@@ -78,6 +86,9 @@ def physical_target(tmp_path, request):
         }
         for value in ("CHEMBL1", "CHEMBL2")
     ]
+    if profile == "V37":
+        for row in rows:
+            row[EFFECTIVE_SUBCLASS_MARKER] = EFFECTIVE_SUBCLASS_VERSION
     for root in (settings.silver_path, settings.gold_path):
         write_deltalake(
             str(root / "chembl/target"), pa.Table.from_pylist(rows, schema=schema)
@@ -421,7 +432,7 @@ def test_fk_reference_read_and_closed_cohort_verification_are_legal(physical_tar
     assert _physical_hashes(physical_target) == before
 
 
-@pytest.mark.parametrize("physical_target", ["V31", "V33"], indirect=True)
+@pytest.mark.parametrize("physical_target", ["V31", "V33", "V37"], indirect=True)
 def test_transform_only_writer_cannot_bypass_profile_compatibility(physical_target):
     config = WorkflowConfig("mutate", steps=(_fk(closed=False),))
     before = _physical_hashes(physical_target)
