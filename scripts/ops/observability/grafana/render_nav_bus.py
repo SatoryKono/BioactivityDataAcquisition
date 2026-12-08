@@ -3054,9 +3054,7 @@ def apply_to_dashboard(
     stamp_run_selection_context(payload)
     if current_uid == "bioetl-overview-v2":
         panels = payload["panels"]
-        _apply_first_window_geometry(
-            panels, _OVERVIEW_ANSWER_GEOMETRY, uid=current_uid
-        )
+        _apply_first_window_geometry(panels, _OVERVIEW_ANSWER_GEOMETRY, uid=current_uid)
         panels.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
     from scripts.ops.observability.grafana._audit_presentation import (
         apply_portfolio_evidence_contract,

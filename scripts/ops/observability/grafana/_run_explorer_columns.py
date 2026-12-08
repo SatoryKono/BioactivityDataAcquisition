@@ -266,7 +266,9 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
     panel["title"] = recent["title"]
     panel["targets"][0]["url"] = recent["url"]
     panel["gridPos"].update(y=2, h=30)
-    payload["panels"].sort(key=lambda item: (item["gridPos"]["y"], item["gridPos"]["x"]))
+    payload["panels"].sort(
+        key=lambda item: (item["gridPos"]["y"], item["gridPos"]["x"])
+    )
     panel["options"]["enablePagination"] = False
     panel["options"].setdefault("footer", {})["enablePagination"] = False
     panel["description"] = (
