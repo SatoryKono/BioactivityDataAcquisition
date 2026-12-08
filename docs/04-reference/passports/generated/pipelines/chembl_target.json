@@ -378,7 +378,7 @@
   "provenance": {
     "projector_version": "1.1.0",
     "semantic_content_hash": "sha256:1c00c243aa1d4025eb0d89b72ba74a1489e930a09fee1c53aa94d94ec1b092c6",
-    "source_revision": "sha256:6b854129bf8bdb9164418d1892680554290d0eefc0742b5fabbf47d8a57c65d9"
+    "source_revision": "sha256:895d921ba4d90a0c965b642f535e055a0d819fe828dda1831801871b71895c1f"
   },
   "silver": {
     "column_projection": {
