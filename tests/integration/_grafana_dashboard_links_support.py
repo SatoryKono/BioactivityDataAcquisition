@@ -836,6 +836,25 @@ def _assert_cross_dashboard_link_policy(
                 dashboard_links=dashboard_links,
             )
         return
+    if target_uid == "${__data.fields.action_dashboard_uid}":
+        assert current_uid == "bioetl-incident-v1"
+        assert link.get("title") == "Open domain diagnostics"
+        for resolved_uid, scope in {
+            "bioetl-incident-v1": "",
+            "bioetl-dq-v2": "var-stage=%24__all",
+            "bioetl-overview-v2": "viewPanel=9480",
+        }.items():
+            resolved_url = url.replace(
+                "${__data.fields.action_dashboard_uid}", resolved_uid
+            ).replace("${__data.fields.action_scope}", scope)
+            _assert_cross_dashboard_link_policy(
+                dashboard_name=dashboard_name,
+                current_uid=current_uid,
+                link={**link, "url": resolved_url},
+                dashboard_links=dashboard_links,
+                row_action=True,
+            )
+        return
     passed_vars = _assert_dashboard_link_vars_allowed(
         dashboard_name=dashboard_name,
         target_uid=target_uid,
@@ -856,7 +875,10 @@ def _assert_cross_dashboard_link_policy(
         )
         if row_action:
             assert _extract_link_var_values(url)["run_id"] == "-"
-            assert _extract_link_var_values(url)["pipeline"] == "chembl_assay"
+            assert _extract_link_var_values(url)["pipeline"] in {
+                "chembl_assay",
+                "${__data.fields.pipeline:percentencode}",
+            }
             _assert_required_time_tokens(
                 url, tokens=_DASHBOARD_TIME_HANDOFF_TOKENS, context="ranked suspect"
             )
