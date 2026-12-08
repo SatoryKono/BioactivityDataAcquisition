@@ -17,8 +17,6 @@ from bioetl.domain.types import (
 if TYPE_CHECKING:
     from datetime import datetime
 
-    from pandas import Series
-
     from bioetl.domain.types import GoldRecord, ScdConfig
 
 
@@ -36,22 +34,23 @@ def _invalid_numeric_value_kind(values: Iterable[object]) -> str | None:
 
 def _numeric_column_error(
     column: str,
-    values: Series[Any],
-    validated: Series[Any],
+    values: Iterable[object],
     records: list[GoldRecord],
+    *,
+    validated_values: Callable[[], list[object]],
+    integer_dtype: bool,
 ) -> str | None:
     """Check raw numeric values before sending the original records to Delta."""
     from pandas import isna
-    from pandas.api.types import is_integer_dtype
 
     invalid_kind = _invalid_numeric_value_kind(values)
     if invalid_kind is not None:
         return f"Numeric column '{column}' contains {invalid_kind} values"
-    if not is_integer_dtype(validated.dtype):
+    if not integer_dtype:
         return None
 
     # Check values from the records to avoid DataFrame inference rounding integers.
-    for record, coerced in zip(records, validated.tolist(), strict=True):
+    for record, coerced in zip(records, validated_values(), strict=True):
         value = record.get(column)
         if not isna(value) and value != coerced:
             return f"Integer column '{column}' requires lossless values"
@@ -168,7 +167,11 @@ class GoldWriterValidationMixin:
                     message = f"Boolean column '{column}' contains non-boolean values"
                 elif pd.api.types.is_numeric_dtype(dtype):
                     message = _numeric_column_error(
-                        column, df[column], validated[column], records
+                        column,
+                        df[column],
+                        records,
+                        validated_values=validated[column].tolist,
+                        integer_dtype=pd.api.types.is_integer_dtype(dtype),
                     )
                     if message is None:
                         continue
