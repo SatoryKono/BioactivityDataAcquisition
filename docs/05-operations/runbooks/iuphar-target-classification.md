@@ -1640,7 +1640,7 @@ attempt is single-use. Export `chembl.target` and `composite.target` with
 `bioetl export --layer silver|gold --format xlsx --table-version <version>`
 using the corresponding attempt's `BIOETL_DATA_DIR` and `BIOETL_CONFIGS_ROOT`.
 For a full-fidelity qualification export of authorized copies, specify
-`--role exporter --redaction-profile none`. The default role can omit raw
+`--requester <id> --role exporter --redaction-profile none`. The default role can omit raw
 provider fields such as `iuphar_type_raw`.
 Read the produced workbooks back and compare them with the declared Delta
 versions by ChEMBL target ID. Use `target_working_subclass` and
