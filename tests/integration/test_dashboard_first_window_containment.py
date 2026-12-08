@@ -303,7 +303,7 @@ def test_row_cap_contracts_are_unique_and_owned() -> None:
         assert str(item["owner"]).startswith("@")
         assert item["bind"] in {"topk", "limit", "filter", "paginate"}
         max_rows = int(item["max_rows"])
-        cap = {3010: 20, 9002: 6}.get(int(item["id"]), 5)
+        cap = {3010: 20, 9002: 6, 9423: 9}.get(int(item["id"]), 5)
         assert 1 <= max_rows <= cap
 
 

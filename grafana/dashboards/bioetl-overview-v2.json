@@ -527,9 +527,25 @@
           "options": {
             "include": {
               "names": [
-                "run_verdict"
+                "run_verdict",
+                "run_reason_brief"
               ]
             }
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "run_reason_brief",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "run_verdict",
+                "handlerKey": "field.value"
+              }
+            ]
           }
         }
       ],
@@ -625,15 +641,24 @@
           ],
           "fields": "/.*/"
         },
-        "orientation": "auto",
-        "textMode": "value",
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "valueSize": 18
+          "valueSize": 18,
+          "titleSize": 14
         }
-      }
+      },
+      "links": [
+        {
+          "title": "Open Run Domains",
+          "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9002&${__url_time_range}",
+          "targetBlank": false,
+          "includeVars": false
+        }
+      ]
     },
     {
       "id": 9605,

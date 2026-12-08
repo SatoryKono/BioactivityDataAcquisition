@@ -445,8 +445,8 @@ def test_control_plane_exact_readiness_shares_selected_run_row() -> None:
     exact_readiness = panels[9422]["gridPos"]
 
     assert exact_readiness["y"] == selected_run["y"]
-    assert selected_run["x"] == 0
-    assert exact_readiness["x"] == selected_run["w"]
+    assert exact_readiness["x"] == 0
+    assert selected_run["x"] == exact_readiness["w"]
     assert selected_run["w"] + exact_readiness["w"] == 24
 
 
@@ -583,7 +583,7 @@ def test_run_explorer_shows_twenty_rows_and_only_the_browse_surface() -> None:
     browse = panels[3010]
     grid = browse["gridPos"]
     # The approved high panel uses page scrolling, with no table pagination.
-    assert grid["y"] == 3 and grid["h"] == 30
+    assert grid["y"] == 2 and grid["h"] == 30
     assert panel_declared_row_cap(browse) == 20
     assert browse["options"]["footer"]["enablePagination"] is False
     assert browse["options"]["cellHeight"] == "sm"

@@ -450,10 +450,10 @@ navigation_surfaces:
     by_uid:
       bioetl-run-explorer-v1:
         width: 16
-        height: 3
+        height: 2
         rationale: >
-          Dual-band first row with scope banner panel id=1; bus reserves three
-          rows for wrapped chips at 16 columns.
+          Share a short first band with the scope banner and show recent
+          launches immediately below.
       bioetl-control-plane-v1:
         width: 24
         height: 2

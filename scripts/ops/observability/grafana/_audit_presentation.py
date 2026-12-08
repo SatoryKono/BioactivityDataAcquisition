@@ -213,7 +213,7 @@ def _stamp_panel_presentation(dashboard: dict[str, Any], panel: dict[str, Any]) 
     if uid != "bioetl-overview-v2":
         return
     if panel_id == 9604:
-        panel.setdefault("options", {})["text"] = {"valueSize": 18}
+        panel.setdefault("options", {})["text"] = {"valueSize": 18, "titleSize": 14}
         return
     if panel_id == 9603:
         _stamp_overview_widths(panel)
@@ -467,14 +467,6 @@ def _project_current_time(dashboard: dict) -> None:
         ]
 
 
-def _adapt_replay(dashboard: dict) -> None:
-    for panel in dashboard["panels"]:
-        if panel["id"] == 9423:
-            # Canonical F-08 geometry is already h=11; clamp adaptive to the
-            # same fold-safe height so pagination stays the growth path.
-            panel["gridPos"]["h"] = min(int(panel["gridPos"]["h"]), 11)
-
-
 def _adapt_dq(dashboard: dict) -> None:
     for panel in dashboard["panels"]:
         if panel["id"] == 9406:
@@ -503,9 +495,10 @@ def align_native_incident_fold(dashboard: dict) -> None:
             "Event freshness": 112,
         },
     )
-    panels[9400]["gridPos"].update(w=10)
-    panels[9401]["gridPos"].update(x=10, w=9)
-    panels[2001]["gridPos"].update(x=19, y=2, w=5, h=3)
+    panels[1000]["gridPos"].update(y=3)
+    panels[9401]["gridPos"].update(x=0, y=0, w=9)
+    panels[9400]["gridPos"].update(x=9, y=0, w=10)
+    panels[2001]["gridPos"].update(x=19, y=0, w=5, h=3)
     panels[2010]["gridPos"].update(y=5, h=6)
     panels[2005]["gridPos"].update(y=11)
     detail_start = panels[2020]["gridPos"]["y"]
@@ -556,7 +549,6 @@ def project_adaptive_dashboard(source: dict) -> dict:
     _project_current_time(result)
     projectors = {
         "bioetl-run-explorer-v1": enable_adaptive_catalog,
-        "bioetl-control-plane-v1": _adapt_replay,
         "bioetl-dq-v2": _adapt_dq,
         "bioetl-incident-v1": _adapt_incident,
     }
@@ -582,6 +574,9 @@ def apply_portfolio_evidence_contract(payload: dict) -> None:
             panels[1].get("description", "").replace("latest 10", "latest 20")
         )
     if uid == "bioetl-dq-v2":
+        panels[9406]["gridPos"].update(y=0)
+        panels[1000]["gridPos"].update(y=6)
+        panels[9400]["gridPos"].update(y=8)
         exact_run_guidance = "Choose a Run ID to inspect its saved evidence"
         payload["description"] = (
             payload.get("description", "")

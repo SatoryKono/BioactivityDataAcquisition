@@ -18,9 +18,16 @@ profiles:
         2005: {x: 12, y: 5, w: 12, h: 8}
 root_panel_geometry:
   bioetl-incident-v1.json:
-    9400: {x: 0, y: 2, w: 10, h: 3}
-    9401: {x: 10, y: 2, w: 9, h: 3}
-    2001: {x: 19, y: 2, w: 5, h: 3}
+    9401: {x: 0, y: 0, w: 9, h: 3}
+    9400: {x: 9, y: 0, w: 10, h: 3}
+    2001: {x: 19, y: 0, w: 5, h: 3}
+    1000: {x: 0, y: 3, w: 24, h: 2}
+  bioetl-control-plane-v1.json:
+    9422: {x: 0, y: 0, w: 11, h: 3}
+    9400: {x: 11, y: 0, w: 13, h: 3}
+    1000: {x: 0, y: 3, w: 24, h: 2}
+    9423: {x: 0, y: 5, w: 24, h: 12}
+    9408: {x: 0, y: 18, w: 24, h: 10}
   bioetl-overview-v2.json:
     99: {x: 14, y: 6, w: 10, h: 5}
     9002: {x: 10, y: 11, w: 14, h: 7}
@@ -31,8 +38,9 @@ root_panel_geometry:
     9605: {x: 11, y: 0, w: 13, h: 3}
     9606: {x: 0, y: 10, w: 10, h: 2}
   bioetl-dq-v2.json:
-    9400: {x: 0, y: 2, w: 24, h: 2}
-    9406: {x: 0, y: 4, w: 24, h: 6}
+    9406: {x: 0, y: 0, w: 24, h: 6}
+    1000: {x: 0, y: 6, w: 24, h: 2}
+    9400: {x: 0, y: 8, w: 24, h: 2}
     9403: {x: 0, y: 10, w: 24, h: 5}
 root_gap_exceptions:
 - dashboard: bioetl-dq-v2.json
@@ -43,7 +51,7 @@ root_gap_exceptions:
   retire_when: the DQ status, accounting and identity pass containment without this margin at 1366x768 in both themes and profiles.
 - dashboard: bioetl-control-plane-v1.json
   profiles: [canonical, adaptive]
-  rows: [[16, 17]]
+  rows: [[17, 17]]
   owner: '@bioetl-observability'
   rationale: T-10 keeps Review Exact Replay Checks above the measured fold and Replay Evidence below it.
   retire_when: a render in both profiles demonstrates that both panels fit without this margin.
@@ -144,7 +152,7 @@ first_window_summary_tables:
   bind: limit
 - dashboard: bioetl-control-plane-v1.json
   id: 9423
-  max_rows: 5
+  max_rows: 9
   owner: '@bioetl-observability'
   bind: paginate
 - dashboard: bioetl-overview-v2.json
