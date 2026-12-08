@@ -66,22 +66,6 @@ _MAX_OVER_TIME_METRIC_RE = re.compile(
 )
 _PROCESSED_RECORDS_DASHBOARDS = ("bioetl-dq-v2.json",)
 
-_PROCESSED_RECORDS_PARAMETER_LABELS = (
-    "01 bronze_records",
-    "02 silver_valid_records",
-    "03 silver_filtered_out_records",
-    "04 silver_quarantined_records",
-    "05 silver_skipped_records",
-    "06 silver_deduplicated_records",
-    "07 gold_written_records",
-    "08 gold_excluded_by_contract_records",
-    "09 gold_quarantined_records",
-    "10 gold_skipped_records",
-    "11 gold_deduplicated_records",
-)
-
-_PROCESSED_RECORDS_MAPPING_LABELS = _PROCESSED_RECORDS_PARAMETER_LABELS
-
 _PROCESSED_RECORDS_REMOVED_PARAMETER_LABELS = (
     "00 reconciliation_status",
     "07 silver_accounted_records",
@@ -90,52 +74,11 @@ _PROCESSED_RECORDS_REMOVED_PARAMETER_LABELS = (
     "15 gold_delta_vs_valid_silver",
 )
 
-_PROCESSED_RECORDS_DISPLAY_LABELS = (
-    "bronze [total]",
-    "silver [valid]",
-    "silver [filtered out]",
-    "silver [quarantined]",
-    "silver [skipped]",
-    "silver [deduplicated]",
-    "gold [valid]",
-    "gold [excluded]",
-    "gold [quarantined]",
-    "gold [skipped]",
-    "gold [deduplicated]",
-)
-
-_PROCESSED_RECORDS_PRIMARY_COLORS = {
-    "01 bronze_records": "#cd7f32",
-    "02 silver_valid_records": "#c0c0c0",
-    "07 gold_written_records": "#d4af37",
-}
-
-_PROCESSED_RECORDS_SECONDARY_LABELS = {
-    label
-    for label in _PROCESSED_RECORDS_PARAMETER_LABELS
-    if label not in _PROCESSED_RECORDS_PRIMARY_COLORS
-}
-
-
-def _expected_processed_records_display_token_mappings() -> list[dict[str, object]]:
-    return []
-
-
-def _expected_processed_records_row_status_mappings() -> list[dict[str, object]]:
-    return [
-        {
-            "type": "value",
-            "options": {
-                "": {"text": "", "color": "rgba(0,0,0,0)"},
-                "silver_deficit": {"text": "", "color": "red"},
-                "gold_deficit": {"text": "", "color": "red"},
-            },
-        }
-    ]
-
 
 def _assert_processed_records_target_contract(processed: dict[str, object]) -> None:
     """Assert the HTTP target and absence semantics for Processed Records."""
+    from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE
+
     targets = processed.get("targets")
     assert isinstance(targets, list)
     assert len(targets) == 2
@@ -157,7 +100,7 @@ def _assert_processed_records_target_contract(processed: dict[str, object]) -> N
         "format": "table",
         "parser": "backend",
         "refId": "A",
-        "root_selector": "rows",
+        "root_selector": _DQ_STAGE_BALANCE,
         "source": "url",
         "type": "json",
         "url": (
@@ -290,7 +233,7 @@ def test_operator_context_shell_panels_preserve_canonical_semantics(
     assert "TIME RANGE telemetry never proves this run" in panels[9400]["description"]
     identity = panels[9402]
     assert identity["type"] == "text"
-    assert "Open Review Run Identity on Overview" in identity["options"]["content"]
+    assert "Open run identity" in identity["options"]["content"]
     assert identity.get("targets", []) == []
     processed = panels[9403]
     _assert_processed_records_target_contract(processed)
@@ -298,15 +241,15 @@ def test_operator_context_shell_panels_preserve_canonical_semantics(
     for token in (
         "SELECTED RUN",
         "accounting",
-        "count in",
-        "count out",
+        "record counts",
+        "Bronze output as denominator",
         "UNKNOWN",
         "SOURCE TIMEOUT",
         "SOURCE QUEUE",
         "SOURCE ERROR",
     ):
         assert token in description
-    assert "Skipped outcomes are hidden" in description
+    assert "Open stage details" in description
     expressions = "\n".join(get_panel_expressions(dashboard))
     assert "$run_id" not in expressions and "${run_id}" not in expressions
 
@@ -1120,42 +1063,28 @@ def test_processed_records_parameter_rows_sort_and_display_cleanly(
     identity, processed = panels[9402], panels[9403]
     assert identity["gridPos"]["w"] == processed["gridPos"]["w"] == 24
     assert identity["gridPos"]["y"] == 18
-    assert processed["options"]["footer"]["enablePagination"] is True
+    assert processed["options"]["footer"]["enablePagination"] is False
     assert processed["options"]["cellHeight"] == "sm"
-    assert not any(t["id"] == "limit" for t in processed["transformations"])
+    assert {"id": "limit", "options": {"limitField": 3}} in processed["transformations"]
     _assert_processed_records_target_contract(processed)
     assert "SOURCE ERROR" in processed["description"]
     assert processed["fieldConfig"]["defaults"]["custom"]["inspect"] is True
     organize = next(
         t["options"] for t in processed["transformations"] if t["id"] == "organize"
     )
-    assert organize["renameByName"]["value"] == "count out"
-    assert organize["indexByName"]["parameter"] == 0
-    assert organize["excludeByName"]["row_status"] is True
-    assert organize["excludeByName"]["Time"] is True
-    assert "value A" not in organize["excludeByName"]
-    assert "percentage A" not in organize["excludeByName"]
-    assert "percintage" not in organize["excludeByName"]
-    assert organize["excludeByName"].get("percentage") is not True
-    parameter = next(
-        o
-        for o in processed["fieldConfig"]["overrides"]
-        if o["matcher"].get("options") == "parameter"
+    assert list(organize["renameByName"].values()) == [
+        "Stage",
+        "In (records)",
+        "Out (records)",
+        "Excluded",
+        "Quarantined",
+        "% of Bronze",
+    ]
+    assert organize["excludeByName"] == {"Time": True}
+    details = next(
+        link for link in processed["links"] if link["title"] == "Open stage details"
     )
-    props = {prop["id"]: prop["value"] for prop in parameter["properties"]}
-    mappings = props["mappings"][0]["options"]
-    assert tuple(mappings) == _PROCESSED_RECORDS_MAPPING_LABELS
-    for label, display in zip(
-        _PROCESSED_RECORDS_PARAMETER_LABELS,
-        _PROCESSED_RECORDS_DISPLAY_LABELS,
-        strict=True,
-    ):
-        assert mappings[label]["text"] == display
-        if label in _PROCESSED_RECORDS_PRIMARY_COLORS:
-            assert mappings[label]["color"] == _PROCESSED_RECORDS_PRIMARY_COLORS[label]
-    assert "silver [filtered out]" != mappings["04 silver_quarantined_records"]["text"]
-    assert props["custom.cellOptions"]["type"] == "color-text"
-    assert props["custom.align"] == "left"
+    assert "viewPanel=9460" in details["url"]
     # Other saved-run owners retain identity without duplicating this accounting table.
     assert not any(
         p["id"] == 9301

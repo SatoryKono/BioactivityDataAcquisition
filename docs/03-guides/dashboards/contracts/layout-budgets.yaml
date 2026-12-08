@@ -49,11 +49,11 @@ root_panel_geometry:
     9406: {x: 0, y: 0, w: 24, h: 6}
     1000: {x: 0, y: 6, w: 24, h: 2}
     9400: {x: 0, y: 8, w: 24, h: 2}
-    9403: {x: 0, y: 10, w: 24, h: 5}
+    9403: {x: 0, y: 10, w: 24, h: 7}
 root_gap_exceptions:
 - dashboard: bioetl-dq-v2.json
   profiles: [canonical, adaptive]
-  rows: [[15, 17]]
+  rows: [[17, 17]]
   owner: '@bioetl-observability'
   rationale: Reserve room after Inspect Processed Records for browser chrome and the extra selector row when a Run ID is selected.
   retire_when: the DQ status, accounting and identity pass containment without this margin at 1366x768 in both themes and profiles.
@@ -169,9 +169,9 @@ first_window_summary_tables:
   bind: limit
 - dashboard: bioetl-dq-v2.json
   id: 9403
-  max_rows: 5
+  max_rows: 3
   owner: '@bioetl-observability'
-  bind: paginate
+  bind: limit
 - dashboard: bioetl-dq-v2.json
   id: 9406
   max_rows: 1

@@ -493,13 +493,12 @@ def test_dq_9403_percentage_names_bronze_denominator() -> None:
         for panel in get_dashboard_panels(dashboard)
         if isinstance(panel.get("id"), int)
     }
-    names = [
-        prop.get("value")
-        for override in panels[9403].get("fieldConfig", {}).get("overrides", [])
-        for prop in override.get("properties", [])
-        if prop.get("id") == "displayName"
-    ]
-    assert "percentage of Bronze" in names
+    organize = next(
+        transform["options"]
+        for transform in panels[9403]["transformations"]
+        if transform["id"] == "organize"
+    )
+    assert organize["renameByName"]["percentage"] == "% of Bronze"
 
 
 def _dq_panels_by_id() -> dict[int, Any]:
@@ -515,7 +514,7 @@ def test_dq_9403_help_names_bronze_denominator() -> None:
     """#11684: the processed-records help names the Bronze denominator."""
     panels = _dq_panels_by_id()
     description = str(panels[9403].get("description") or "")
-    assert "Gold/Silver % are of Bronze count" in description
+    assert "use the Bronze output as denominator" in description
 
 
 def test_dq_9406_description_names_verdict_columns() -> None:
@@ -805,7 +804,7 @@ def test_dq_renderer_copy_matches_shipped() -> None:
     assert panels[9452]["type"] == "text"
     assert "Overview 9300" in panels[9452]["description"]
     assert "viewPanel=9300" in panels[9452]["options"]["content"]
-    assert _BRONZE_PERCENTAGE_DISPLAY == "percentage of Bronze"
+    assert _BRONZE_PERCENTAGE_DISPLAY == "% of Bronze"
     mappings: dict[str, Any] = {}
     for override in panels[9451].get("fieldConfig", {}).get("overrides", []):
         if override.get("matcher", {}).get("options") == "Reason":

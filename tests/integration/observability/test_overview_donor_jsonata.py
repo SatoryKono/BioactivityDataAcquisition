@@ -595,8 +595,8 @@ def test_parent_workflow_status_links_only_to_a_recorded_report():
         ("NO RUNS", [{"stage_id": "bronze", "records_in": 9}], {}),
         ("QUERY ERROR", [{"stage_id": "bronze", "records_in": 9}], {}),
         ("INCOMPLETE", [], {}),
-        ("OK", [{"stage_id": "bronze", "records_in": 13}], {"01 bronze_records": 13}),
-        ("OK", [{"stage_id": "bronze", "records_in": 0}], {"01 bronze_records": 0}),
+        ("OK", [{"stage_id": "bronze", "records_in": 13}], {"01 Bronze": 13}),
+        ("OK", [{"stage_id": "bronze", "records_in": 0}], {"01 Bronze": 0}),
         ("OK", [{"stage_id": "bronze", "records_in": None}], {}),
         ("OK", [{"stage_id": "bronze", "records_in": "n/a"}], {}),
     ],
@@ -615,3 +615,34 @@ def test_dq_accounting_input_requires_a_recorded_number(
 
     donor_inputs = evaluate_donor(payload, f"[{_DQ_STAGEINPUT}]")
     assert donor_inputs == [{**row, "_bioetl_frame": "stageinput"} for row in inputs]
+
+
+@pytest.mark.parametrize(
+    ("bronze", "expected_percentage"),
+    [(" 1 000", "90.0%"), ("  0", "N/A"), ("UNKNOWN", "UNKNOWN")],
+)
+def test_processed_balance_preserves_zero_and_missing_counts(
+    bronze: str, expected_percentage: str
+) -> None:
+    from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE
+
+    rows = [
+        {"parameter": "01 bronze_records", "value": bronze, "percentage": "100.0%"},
+        {
+            "parameter": "02 silver_valid_records",
+            "value": "  900",
+            "percentage": "90.0%",
+        },
+        {"parameter": "04 silver_quarantined_records", "value": "   0"},
+        {"parameter": "08 gold_excluded_by_contract_records", "value": "   7"},
+    ]
+    output = evaluate_donor({"rows": rows}, _DQ_STAGE_BALANCE)
+    assert [row["parameter"] for row in output] == ["01 Bronze", "02 Silver", "03 Gold"]
+    _, silver, gold = output
+    assert silver["percentage"] == expected_percentage
+    assert silver["quarantined"] == "0"
+    assert silver["excluded"] == "N/A"
+    assert gold["value"] == "UNKNOWN"
+    assert gold["excluded"] == "7"
+    assert gold["quarantined"] == "UNKNOWN"
+    assert evaluate_donor({"rows": []}, _DQ_STAGE_BALANCE) == []

@@ -1058,7 +1058,7 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "root_selector": "($schema := {'_bioetl_frame': null, 'domain': null, 'verdict': null, 'status': null, 'detail': null, 'reason': null, 'reason_display': null, 'domain_reason_brief': null, 'run_reason_brief': null, 'status_display': null, 'run_execution': null, 'run_verdict': null, 'saved_trust': null, 'run_reason': null, 'parameter': null, 'value': null, 'provider': null, 'data_source': null, 'check_performed': null, 'check_result': null, 'check_result_display': null, 'provider_check_note': null, 'evidence': null, 'observed_at': null, 'observed_display': null, 'report_label': null, 'stage_id': null, 'stage_name': null, 'tracking': null, 'records_in': null, 'records_out': null, 'removals': null, 'execution_state': null, 'workflow': null, 'pipeline': null, 'run_type': null, 'run_id': null, 'started_at': null, 'completed_at': null, 'reasons_count': null, 'reasons_display': null, 'trust_status': null, 'trust_reasons_action': null, 'trust_action_note': null, 'result': null, 'step_id': null, 'mode': null, 'scope': null, 'pins': null, 'limit': null, 'meaning': null, 'check_id': null, 'replay_ready': null, 'readiness': null, 'Run duration': null, 'trust': null, 'context': null, 'context_checked_at': null}; $map($append($append($append($append([$merge([presentation_summary[0], {'status_display': ($s := presentation_summary[0]; $exists($s.status_display) and $s.status_display != null and $s.status_display != '' ? $s.status_display : ($s.verdict = 'QUERY ERROR' ? ($s.reason = 'deadline_exceeded' ? 'SOURCE TIMEOUT' : ($s.reason = 'capacity_exhausted' or $s.reason = 'shutting_down' ? 'SOURCE QUEUE' : $s.verdict)) : $s.verdict)), 'saved_trust': presentation_trust[0].trust_status, 'reason_display': ($issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; $count($issues) > 0 ? $join($map($issues, function($d) { $d.domain & ': ' & ($d.reason = 'run_observation_missing' ? 'Result not recorded' : $d.reason_display) }), '; ') : ((presentation_summary[0].verdict = 'OK' or presentation_summary[0].verdict = 'SELECT RUN' or presentation_summary[0].verdict = 'NO RUNS') ? (presentation_trust[0].reasons_display ? presentation_trust[0].reasons_display : presentation_summary[0].reason) : presentation_summary[0].reason)), '_bioetl_frame': 'status'}])], $map(presentation_domains, function($row){$merge([$row, {'_bioetl_frame': 'domains'}])})), ($r := function($s,$o){$exists($s.removals[outcome=$o]) ? $sum($s.removals[outcome=$o].count) : ($s.tracking = 'full' ? 0 : null)}; $funnel := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; $diags := $exists(stage_diagnostics) ? stage_diagnostics : []; $map($diags, function($d){($s := $funnel[stage_id=$d.stage_id][0]; $merge([$d, {'quarantined': $exists($s) ? $r($s,'quarantined') : null, 'excluded': $exists($s) ? $r($s,'excluded_by_contract') : null, 'deduplicated': $exists($s) ? $r($s,'deduplicated') : null, 'filtered_out': $exists($s) ? $r($s,'filtered_out') : null, '_bioetl_frame': 'stages'}]))}))), $map((verdict in ['SELECT RUN', 'NO RUNS', 'QUERY ERROR'] ? [] : ($f := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; $parameters := ['01 bronze_records','02 silver_valid_records','03 silver_filtered_out_records','04 silver_quarantined_records','06 silver_deduplicated_records','07 gold_written_records','08 gold_excluded_by_contract_records','09 gold_quarantined_records','11 gold_deduplicated_records']; [$map($parameters, function($p) { ($layerName := $contains($p, 'bronze') ? 'bronze' : ($contains($p, 'silver') ? 'silver' : 'gold'); {'parameter': $p, 'count in': $f[stage_id = $layerName][0].records_in}) })[$type(`count in`) = 'number']])), function($row){$merge([$row, {'_bioetl_frame': 'stageinput'}])})), ($requested := \"${run_id:percentencode}\"; $auto := $requested in ['', '-', 'All', '$__all', '%24__all', '__all', '*', '%2A']; $hasRun := $type(run_id) = 'string' and run_id != '' and run_id != '-'; $requestedPipeline := \"${pipeline:percentencode}\"; $identityPipelineAll := $requestedPipeline in ['', 'All', '$__all', '%24__all', '.*', '*', '%2A', '.%2A']; $identityPipelineMismatch := $hasRun and $type(pipeline) = 'string' and $not($identityPipelineAll) and $encodeUrlComponent(pipeline) != $requestedPipeline; $savedAt := summary[0].evaluation_at; $secs := function($t){( $tail := $substring($t, 19); $rest := $substring($tail, 0, 1) = '.' ? $substringAfter($tail, '.') : ''; $zone := $contains($rest, 'Z') ? 'Z' : ($contains($rest, 'z') ? 'z' : ($contains($rest, '+') ? '+' : '-')); $digits := $rest != '' ? $substringBefore($rest, $zone) : ''; $frac := $digits != '' ? $number('0.' & $digits) : 0; $sign := $contains($tail, '+') ? 1 : ($contains($tail, '-') ? -1 : 0); $off := $sign = 0 ? '' : ($contains($tail, '+') ? $substringAfter($tail, '+') : $substringAfter($tail, '-')); $oh := $off != '' ? $number($substring($off, 0, 2)) : 0; $om := $length($off) >= 4 ? $number($substring($off, $contains($off, ':') ? 3 : 2, 2)) : 0; $toMillis($substring($t, 0, 10))/1000 + $number($substring($t,11,2))*3600 + $number($substring($t,14,2))*60 + $number($substring($t,17,2)) + $frac - $sign * ($oh*3600 + $om*60) )}; $savedMillis := $type($savedAt) = 'string' ? ($savedAt != '' ? $secs($savedAt) * 1000 : null) : null; $savedAge := $type($savedMillis) = 'number' ? ($savedMillis <= $millis() ? $floor(($millis() - $savedMillis) / 1000) : null) : null; [{'_bioetl_frame':'selection_context', 'context': reason = 'exact_run_required' ? 'SELECT RUN' : $auto ? ($hasRun ? 'AUTO · latest run in scope' : (reason = 'no_runs_in_scope' ? 'NO RUN · empty scope' : 'Context unavailable')) : ($identityPipelineMismatch ? 'EXPLICIT · Override' : 'EXPLICIT · Run ID'), 'run_id': $type(run_id) = 'string' ? run_id : $requested, 'execution_state': $type(execution_state) = 'string' and execution_state != '' ? execution_state : 'UNKNOWN', 'verdict': $type(verdict) = 'string' and verdict != '' ? verdict : 'UNKNOWN', 'context_checked_at': $now(), 'saved_assessment_at': $exists($savedAt) ? $savedAt : null, 'assessment_age_seconds': $savedAge, 'evidence_freshness': ($cache := status_cache; $saved := summary[0].evaluation_at; ($cache.state = 'fresh' ? 'Cache FRESH' : $cache.state = 'stale' ? 'Cache STALE' : 'Cache UNKNOWN') & ($type($cache.fresh_seconds)='number' ? ' (fresh < ' & $string($cache.fresh_seconds) & ' s)' : '') & '; saved ' & ($saved ? $substring($saved,0,10) & ' ' & $substring($saved,11,5) & ' ' & ($substring($saved,-1)='Z' ? 'UTC' : $substring($saved,-6)) : 'Not recorded'))}])), function($row){$merge([$schema, $row])}))",
+          "root_selector": "($schema := {'_bioetl_frame': null, 'domain': null, 'verdict': null, 'status': null, 'detail': null, 'reason': null, 'reason_display': null, 'domain_reason_brief': null, 'run_reason_brief': null, 'status_display': null, 'run_execution': null, 'run_verdict': null, 'saved_trust': null, 'run_reason': null, 'parameter': null, 'value': null, 'provider': null, 'data_source': null, 'check_performed': null, 'check_result': null, 'check_result_display': null, 'provider_check_note': null, 'evidence': null, 'observed_at': null, 'observed_display': null, 'report_label': null, 'stage_id': null, 'stage_name': null, 'tracking': null, 'records_in': null, 'records_out': null, 'removals': null, 'execution_state': null, 'workflow': null, 'pipeline': null, 'run_type': null, 'run_id': null, 'started_at': null, 'completed_at': null, 'reasons_count': null, 'reasons_display': null, 'trust_status': null, 'trust_reasons_action': null, 'trust_action_note': null, 'result': null, 'step_id': null, 'mode': null, 'scope': null, 'pins': null, 'limit': null, 'meaning': null, 'check_id': null, 'replay_ready': null, 'readiness': null, 'Run duration': null, 'trust': null, 'context': null, 'context_checked_at': null}; $map($append($append($append($append([$merge([presentation_summary[0], {'status_display': ($s := presentation_summary[0]; $exists($s.status_display) and $s.status_display != null and $s.status_display != '' ? $s.status_display : ($s.verdict = 'QUERY ERROR' ? ($s.reason = 'deadline_exceeded' ? 'SOURCE TIMEOUT' : ($s.reason = 'capacity_exhausted' or $s.reason = 'shutting_down' ? 'SOURCE QUEUE' : $s.verdict)) : $s.verdict)), 'saved_trust': presentation_trust[0].trust_status, 'reason_display': ($issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; $count($issues) > 0 ? $join($map($issues, function($d) { $d.domain & ': ' & ($d.reason = 'run_observation_missing' ? 'Result not recorded' : $d.reason_display) }), '; ') : ((presentation_summary[0].verdict = 'OK' or presentation_summary[0].verdict = 'SELECT RUN' or presentation_summary[0].verdict = 'NO RUNS') ? (presentation_trust[0].reasons_display ? presentation_trust[0].reasons_display : presentation_summary[0].reason) : presentation_summary[0].reason)), '_bioetl_frame': 'status'}])], $map(presentation_domains, function($row){$merge([$row, {'_bioetl_frame': 'domains'}])})), ($r := function($s,$o){$exists($s.removals[outcome=$o]) ? $sum($s.removals[outcome=$o].count) : ($s.tracking = 'full' ? 0 : null)}; $funnel := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; $diags := $exists(stage_diagnostics) ? stage_diagnostics : []; $map($diags, function($d){($s := $funnel[stage_id=$d.stage_id][0]; $merge([$d, {'quarantined': $exists($s) ? $r($s,'quarantined') : null, 'excluded': $exists($s) ? $r($s,'excluded_by_contract') : null, 'deduplicated': $exists($s) ? $r($s,'deduplicated') : null, 'filtered_out': $exists($s) ? $r($s,'filtered_out') : null, '_bioetl_frame': 'stages'}]))}))), $map((verdict in ['SELECT RUN', 'NO RUNS', 'QUERY ERROR'] ? [] : ($f := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; $stages := [{'key':'01 Bronze','stage':'bronze','out':'01 bronze_records'},{'key':'02 Silver','stage':'silver','out':'02 silver_valid_records','quarantined':'04 silver_quarantined_records'},{'key':'03 Gold','stage':'gold','out':'07 gold_written_records','excluded':'08 gold_excluded_by_contract_records','quarantined':'09 gold_quarantined_records'}]; [$map($stages, function($s) { ($stage := $s.stage; {'parameter': $s.key, 'count in': $f[stage_id=$stage][0].records_in}) })[$type(`count in`) = 'number']])), function($row){$merge([$row, {'_bioetl_frame': 'stageinput'}])})), ($requested := \"${run_id:percentencode}\"; $auto := $requested in ['', '-', 'All', '$__all', '%24__all', '__all', '*', '%2A']; $hasRun := $type(run_id) = 'string' and run_id != '' and run_id != '-'; $requestedPipeline := \"${pipeline:percentencode}\"; $identityPipelineAll := $requestedPipeline in ['', 'All', '$__all', '%24__all', '.*', '*', '%2A', '.%2A']; $identityPipelineMismatch := $hasRun and $type(pipeline) = 'string' and $not($identityPipelineAll) and $encodeUrlComponent(pipeline) != $requestedPipeline; $savedAt := summary[0].evaluation_at; $secs := function($t){( $tail := $substring($t, 19); $rest := $substring($tail, 0, 1) = '.' ? $substringAfter($tail, '.') : ''; $zone := $contains($rest, 'Z') ? 'Z' : ($contains($rest, 'z') ? 'z' : ($contains($rest, '+') ? '+' : '-')); $digits := $rest != '' ? $substringBefore($rest, $zone) : ''; $frac := $digits != '' ? $number('0.' & $digits) : 0; $sign := $contains($tail, '+') ? 1 : ($contains($tail, '-') ? -1 : 0); $off := $sign = 0 ? '' : ($contains($tail, '+') ? $substringAfter($tail, '+') : $substringAfter($tail, '-')); $oh := $off != '' ? $number($substring($off, 0, 2)) : 0; $om := $length($off) >= 4 ? $number($substring($off, $contains($off, ':') ? 3 : 2, 2)) : 0; $toMillis($substring($t, 0, 10))/1000 + $number($substring($t,11,2))*3600 + $number($substring($t,14,2))*60 + $number($substring($t,17,2)) + $frac - $sign * ($oh*3600 + $om*60) )}; $savedMillis := $type($savedAt) = 'string' ? ($savedAt != '' ? $secs($savedAt) * 1000 : null) : null; $savedAge := $type($savedMillis) = 'number' ? ($savedMillis <= $millis() ? $floor(($millis() - $savedMillis) / 1000) : null) : null; [{'_bioetl_frame':'selection_context', 'context': reason = 'exact_run_required' ? 'SELECT RUN' : $auto ? ($hasRun ? 'AUTO · latest run in scope' : (reason = 'no_runs_in_scope' ? 'NO RUN · empty scope' : 'Context unavailable')) : ($identityPipelineMismatch ? 'EXPLICIT · Override' : 'EXPLICIT · Run ID'), 'run_id': $type(run_id) = 'string' ? run_id : $requested, 'execution_state': $type(execution_state) = 'string' and execution_state != '' ? execution_state : 'UNKNOWN', 'verdict': $type(verdict) = 'string' and verdict != '' ? verdict : 'UNKNOWN', 'context_checked_at': $now(), 'saved_assessment_at': $exists($savedAt) ? $savedAt : null, 'assessment_age_seconds': $savedAge, 'evidence_freshness': ($cache := status_cache; $saved := summary[0].evaluation_at; ($cache.state = 'fresh' ? 'Cache FRESH' : $cache.state = 'stale' ? 'Cache STALE' : 'Cache UNKNOWN') & ($type($cache.fresh_seconds)='number' ? ' (fresh < ' & $string($cache.fresh_seconds) & ' s)' : '') & '; saved ' & ($saved ? $substring($saved,0,10) & ' ' & $substring($saved,11,5) & ' ' & ($substring($saved,-1)='Z' ? 'UTC' : $substring($saved,-6)) : 'Not recorded'))}])), function($row){$merge([$schema, $row])}))",
           "url": "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
           "url_options": {
             "method": "GET",
@@ -1140,7 +1140,7 @@
       "id": 9402,
       "type": "text",
       "title": "Inspect Run Identity",
-      "description": "SELECTED RUN · Canonical run identity lives on Overview panel 9300. This panel is a handoff (rev7 §2.4); Control Plane 9408 remains out of scope.",
+      "description": "SELECTED RUN · Open the saved run identity in Run Overview.",
       "gridPos": {
         "x": 0,
         "y": 18,
@@ -1150,7 +1150,7 @@
       "transparent": true,
       "options": {
         "mode": "html",
-        "content": "<div style=\"font-size:16px;line-height:1.5\"><strong>Canonical identity:</strong> <a href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9300&${__url_time_range}\">Open Review Run Identity on Overview</a><br>DQ no longer duplicates identity tables (F-16).</div>"
+        "content": "<div style=\"font-size:16px;line-height:1.5\"><a href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9300&${__url_time_range}\">Open run identity</a></div>"
       }
     },
     {
@@ -1161,24 +1161,24 @@
         "x": 0,
         "y": 10,
         "w": 24,
-        "h": 5
+        "h": 7
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "bioetl-ops-http"
       },
-      "description": "SELECTED RUN · Saved accounting: count in is the input of each stage, repeated across its outcome rows. count out is the outcome count. Percentages retain their original denominator and display one decimal place. Gold/Silver % are of Bronze count; missing denominator stays UNKNOWN. UNKNOWN means the value was not recorded. Skipped outcomes are hidden. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
+      "description": "SELECTED RUN · Saved accounting. In and Out are record counts. Percentages use the Bronze output as denominator. N/A means the Bronze count is zero or the outcome does not apply. UNKNOWN means the value was not recorded. Open stage details for filtered, deduplicated and quarantined records. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
       "fieldConfig": {
         "defaults": {
           "custom": {
-            "align": "left",
+            "align": "right",
             "cellOptions": {
               "type": "auto",
-              "wrapText": true
+              "wrapText": false
             },
             "inspect": true,
             "minWidth": 50,
-            "wrapText": true,
+            "wrapText": false,
             "wrapHeaderText": true
           },
           "decimals": 0,
@@ -1205,7 +1205,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "parameter"
+              "options": "Stage"
             },
             "properties": [
               {
@@ -1214,41 +1214,14 @@
                   {
                     "type": "value",
                     "options": {
-                      "01 bronze_records": {
-                        "text": "bronze [total]",
-                        "color": "#cd7f32"
+                      "01 Bronze": {
+                        "text": "Bronze"
                       },
-                      "02 silver_valid_records": {
-                        "text": "silver [valid]",
-                        "color": "#c0c0c0"
+                      "02 Silver": {
+                        "text": "Silver"
                       },
-                      "03 silver_filtered_out_records": {
-                        "text": "silver [filtered out]"
-                      },
-                      "04 silver_quarantined_records": {
-                        "text": "silver [quarantined]"
-                      },
-                      "05 silver_skipped_records": {
-                        "text": "silver [skipped]"
-                      },
-                      "06 silver_deduplicated_records": {
-                        "text": "silver [deduplicated]"
-                      },
-                      "07 gold_written_records": {
-                        "text": "gold [valid]",
-                        "color": "#d4af37"
-                      },
-                      "08 gold_excluded_by_contract_records": {
-                        "text": "gold [excluded]"
-                      },
-                      "09 gold_quarantined_records": {
-                        "text": "gold [quarantined]"
-                      },
-                      "10 gold_skipped_records": {
-                        "text": "gold [skipped]"
-                      },
-                      "11 gold_deduplicated_records": {
-                        "text": "gold [deduplicated]"
+                      "03 Gold": {
+                        "text": "Gold"
                       }
                     }
                   }
@@ -1257,385 +1230,18 @@
               {
                 "id": "custom.align",
                 "value": "left"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text",
-                  "wrapText": false
-                }
-              },
-              {
-                "id": "custom.width",
-                "value": 170
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "value"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "count out"
-              },
-              {
-                "id": "custom.align",
-                "value": "right"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text",
-                  "wrapText": false
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "text"
-                }
-              },
-              {
-                "id": "noValue",
-                "value": "UNKNOWN"
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "UNKNOWN": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      },
-                      "No data": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "percentage"
-            },
-            "properties": [
-              {
-                "id": "custom.align",
-                "value": "right"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text",
-                  "wrapText": false
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "text"
-                }
-              },
-              {
-                "id": "custom.width",
-                "value": 200
-              },
-              {
-                "id": "displayName",
-                "value": "percentage of Bronze"
-              },
-              {
-                "id": "noValue",
-                "value": "UNKNOWN"
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "UNKNOWN": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      },
-                      "No data": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "row_status"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": ""
-              },
-              {
-                "id": "custom.width",
-                "value": 1
-              },
-              {
-                "id": "custom.align",
-                "value": "center"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text",
-                  "applyToRow": true,
-                  "wrapText": false
-                }
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "silver_deficit": {
-                        "text": "",
-                        "color": "red"
-                      },
-                      "gold_deficit": {
-                        "text": "",
-                        "color": "red"
-                      },
-                      "": {
-                        "text": "",
-                        "color": "rgba(0,0,0,0)"
-                      }
-                    }
-                  }
-                ]
               }
             ]
           },
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "^(Value|#Value|Value \\(.*\\)|value|Value #.*)$"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "count out"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "count"
-            },
-            "properties": [
-              {
-                "id": "custom.align",
-                "value": "right"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text",
-                  "wrapText": false
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "text"
-                }
-              },
-              {
-                "id": "noValue",
-                "value": "UNKNOWN"
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "No data": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      },
-                      "UNKNOWN": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      }
-                    }
-                  },
-                  {
-                    "type": "special",
-                    "options": {
-                      "match": "null",
-                      "result": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "count in"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 90
-              },
-              {
-                "id": "custom.align",
-                "value": "right"
-              },
-              {
-                "id": "noValue",
-                "value": "UNKNOWN"
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "UNKNOWN": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      },
-                      "No data": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "count out"
-            },
-            "properties": [
-              {
-                "id": "custom.align",
-                "value": "right"
-              },
-              {
-                "id": "custom.width",
-                "value": 100
-              },
-              {
-                "id": "noValue",
-                "value": "UNKNOWN"
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "UNKNOWN": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      },
-                      "No data": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "value A"
+              "options": "^(In|Out|Excluded|Quarantined|%)"
             },
             "properties": [
               {
                 "id": "noValue",
                 "value": "UNKNOWN"
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "UNKNOWN": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      },
-                      "No data": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "percentage A"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "percentage of Bronze"
-              },
-              {
-                "id": "noValue",
-                "value": "UNKNOWN"
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "UNKNOWN": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      },
-                      "No data": {
-                        "text": "UNKNOWN",
-                        "color": "gray"
-                      }
-                    }
-                  }
-                ]
               }
             ]
           }
@@ -1646,12 +1252,12 @@
         "sortBy": [
           {
             "desc": false,
-            "displayName": "parameter"
+            "displayName": "Stage"
           }
         ],
         "footer": {
           "show": false,
-          "enablePagination": true
+          "enablePagination": false
         },
         "cellHeight": "sm"
       },
@@ -1660,7 +1266,7 @@
           "format": "table",
           "parser": "backend",
           "refId": "A",
-          "root_selector": "rows",
+          "root_selector": "($rows := rows; $cell := function($key,$field) { ($row := $rows[parameter=$key][0]; $v := $exists($row) ? $lookup($row,$field) : null; $exists($key) ? ($exists($v) and $v != null and $v != '' ? $trim($string($v)) : 'UNKNOWN') : 'N/A') }; $bronze := $cell('01 bronze_records','value'); $stages := [{'key':'01 Bronze','stage':'bronze','out':'01 bronze_records'},{'key':'02 Silver','stage':'silver','out':'02 silver_valid_records','quarantined':'04 silver_quarantined_records'},{'key':'03 Gold','stage':'gold','out':'07 gold_written_records','excluded':'08 gold_excluded_by_contract_records','quarantined':'09 gold_quarantined_records'}]; $count($rows) > 0 ? [$map($stages, function($s) { {'parameter':$s.key,'value':$cell($s.out,'value'),'excluded':$cell($s.excluded,'value'),'quarantined':$cell($s.quarantined,'value'),'percentage':$bronze = '0' ? 'N/A' : ($bronze = 'UNKNOWN' ? 'UNKNOWN' : $cell($s.out,'percentage'))} })] : [])",
           "source": "url",
           "type": "json",
           "url": "/ops/observability/processed-records?pipeline=${selected_pipeline}&run_type=${run_type:csv}&run_id=${run_id}",
@@ -1679,7 +1285,7 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "root_selector": "(verdict in ['SELECT RUN', 'NO RUNS', 'QUERY ERROR'] ? [] : ($f := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; $parameters := ['01 bronze_records','02 silver_valid_records','03 silver_filtered_out_records','04 silver_quarantined_records','06 silver_deduplicated_records','07 gold_written_records','08 gold_excluded_by_contract_records','09 gold_quarantined_records','11 gold_deduplicated_records']; [$map($parameters, function($p) { ($layerName := $contains($p, 'bronze') ? 'bronze' : ($contains($p, 'silver') ? 'silver' : 'gold'); {'parameter': $p, 'count in': $f[stage_id = $layerName][0].records_in}) })[$type(`count in`) = 'number']]))",
+          "root_selector": "(verdict in ['SELECT RUN', 'NO RUNS', 'QUERY ERROR'] ? [] : ($f := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; $stages := [{'key':'01 Bronze','stage':'bronze','out':'01 bronze_records'},{'key':'02 Silver','stage':'silver','out':'02 silver_valid_records','quarantined':'04 silver_quarantined_records'},{'key':'03 Gold','stage':'gold','out':'07 gold_written_records','excluded':'08 gold_excluded_by_contract_records','quarantined':'09 gold_quarantined_records'}]; [$map($stages, function($s) { ($stage := $s.stage; {'parameter': $s.key, 'count in': $f[stage_id=$stage][0].records_in}) })[$type(`count in`) = 'number']]))",
           "url": "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1",
           "url_options": {
             "method": "GET",
@@ -1700,49 +1306,33 @@
           }
         },
         {
-          "id": "filterByValue",
-          "options": {
-            "type": "exclude",
-            "match": "any",
-            "filters": [
-              {
-                "fieldName": "parameter",
-                "config": {
-                  "id": "equal",
-                  "options": {
-                    "value": "05 silver_skipped_records"
-                  }
-                }
-              },
-              {
-                "fieldName": "parameter",
-                "config": {
-                  "id": "equal",
-                  "options": {
-                    "value": "10 gold_skipped_records"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
           "id": "organize",
           "options": {
             "excludeByName": {
-              "row_status": true,
               "Time": true
             },
             "indexByName": {
               "parameter": 0,
               "count in StageInput": 1,
               "value": 2,
-              "percentage": 3
+              "excluded": 3,
+              "quarantined": 4,
+              "percentage": 5
             },
             "renameByName": {
-              "value": "count out",
-              "count in StageInput": "count in"
+              "parameter": "Stage",
+              "count in StageInput": "In (records)",
+              "value": "Out (records)",
+              "excluded": "Excluded",
+              "quarantined": "Quarantined",
+              "percentage": "% of Bronze"
             }
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 3
           }
         }
       ],
@@ -1750,6 +1340,12 @@
         {
           "title": "Choose a run in Run Explorer",
           "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "targetBlank": false,
+          "includeVars": false
+        },
+        {
+          "title": "Open stage details",
+          "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9460&${__url_time_range}",
           "targetBlank": false,
           "includeVars": false
         }

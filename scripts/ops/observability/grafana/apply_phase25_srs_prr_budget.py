@@ -23,6 +23,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from scripts.ops.observability.grafana._gr_db_corrections import _DQ_ACCOUNTING_INPUTS
 from scripts.ops.observability.grafana._run_selection_context import (
     RUN_SELECTION_CONTEXT,
     _TIMESTAMP_SECONDS,
@@ -604,20 +605,6 @@ _DQ_STAGES = (
     + "}]))}))"
 )
 
-_DQ_ACCOUNTING_INPUTS = (
-    "(verdict in ['SELECT RUN', 'NO RUNS', 'QUERY ERROR'] ? [] : ("
-    "$f := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; "
-    "$parameters := ['01 bronze_records','02 silver_valid_records',"
-    "'03 silver_filtered_out_records','04 silver_quarantined_records',"
-    "'06 silver_deduplicated_records','07 gold_written_records',"
-    "'08 gold_excluded_by_contract_records',"
-    "'09 gold_quarantined_records','11 gold_deduplicated_records']; "
-    "[$map($parameters, function($p) { "
-    "($layerName := $contains($p, 'bronze') ? 'bronze' : "
-    "($contains($p, 'silver') ? 'silver' : 'gold'); "
-    "{'parameter': $p, 'count in': $f[stage_id = $layerName][0].records_in}) "
-    "})[$type(`count in`) = 'number']]))"
-)
 _DQ_STAGEINPUT = _tag_rows(_DQ_ACCOUNTING_INPUTS, "stageinput")
 
 _DQ_DONOR = _normalized_donor(
@@ -1485,7 +1472,13 @@ def apply_dq(data: dict[str, Any]) -> None:
             "url": _RUN_EXPLORER_URL,
             "targetBlank": False,
             "includeVars": False,
-        }
+        },
+        {
+            "title": "Open stage details",
+            "url": DQ_STAGES,
+            "targetBlank": False,
+            "includeVars": False,
+        },
     ]
     # Backend Infinity evaluates root_selector; keep StageInput free of a
     # redundant client-side uql alias (gold-reject taxonomy contract).
@@ -1498,16 +1491,8 @@ def apply_dq(data: dict[str, Any]) -> None:
     _replace_with_handoff(
         _by_id(data, 9402),
         title="Inspect Run Identity",
-        description=(
-            "SELECTED RUN · Canonical run identity lives on Overview panel 9300. "
-            "This panel is a handoff (rev7 §2.4); Control Plane 9408 remains "
-            "out of scope."
-        ),
-        content=(
-            "**Canonical identity:** [Open Review Run Identity on Overview]"
-            f"({OV_IDENTITY})\n\n"
-            "DQ no longer duplicates identity tables (F-16)."
-        ),
+        description="SELECTED RUN · Open the saved run identity in Run Overview.",
+        content=f"[Open run identity]({OV_IDENTITY})",
     )
     _replace_with_handoff(
         _by_id(data, 9452),
