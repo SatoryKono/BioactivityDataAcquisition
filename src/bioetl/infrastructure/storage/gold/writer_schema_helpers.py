@@ -83,9 +83,22 @@ def apply_gold_null_types(
             and pa.types.is_integer(column.type)
         ):
             table = table.set_column(
-                index, field.name, column.cast(field.type, safe=True)
+                index, field.name, _cast_gold_float_column(column, field.type)
             )
     return table
+
+
+def _cast_gold_float_column(
+    column: pa.ChunkedArray, physical_type: pa.DataType
+) -> pa.ChunkedArray:
+    try:
+        return column.cast(physical_type, safe=True)
+    except pa.ArrowInvalid:
+        # Arrow's safe cast uses a conservative integer magnitude limit.
+        converted = column.cast(physical_type, safe=False)
+        if not converted.cast(column.type, safe=True).equals(column):
+            raise
+        return converted
 
 
 def validate_gold_scd2_target(

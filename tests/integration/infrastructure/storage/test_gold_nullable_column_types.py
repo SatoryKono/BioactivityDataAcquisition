@@ -83,7 +83,7 @@ async def test_integer_batch_preserves_gold_float_contract(
     )
     writer = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
     path = str(tmp_path / "test" / "assay")
-    for index, score in enumerate((7, 7.5)):
+    for index, score in enumerate((7, 7.5, 2**53 + 2, -(2**53 + 2))):
         records = [{"entity_id": str(index), "score": score}]
         if merged:
             receipt = await writer.write_gold_merged(
@@ -100,6 +100,23 @@ async def test_integer_batch_preserves_gold_float_contract(
             delta_schema_to_pyarrow(table.schema()).field("score").type == pa.float64()
         )
         assert any(row["score"] == score for row in read_delta_records(table))
+
+    write = writer.write_gold_merged if merged else writer.write_gold
+    error = pa.ArrowInvalid if merged else GoldWriteFailure
+    scores_before = {
+        row["entity_id"]: row["score"] for row in read_delta_records(table)
+    }
+    with pytest.raises(error) as failure:
+        await write(
+            "test.assay", [{"entity_id": "lossy", "score": 2**53 + 1}], schema=schema
+        )
+    if not merged:
+        assert isinstance(failure.value.__cause__, pa.ArrowInvalid)
+    after = load_delta_table(path)
+    assert after.version() == table.version()
+    assert {row["entity_id"]: row["score"] for row in read_delta_records(after)} == (
+        scores_before
+    )
 
 
 async def test_assay_score_stays_numeric_across_scd2_versions(tmp_path: Path) -> None:
