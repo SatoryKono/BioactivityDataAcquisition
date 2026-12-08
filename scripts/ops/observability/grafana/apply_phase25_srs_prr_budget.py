@@ -59,6 +59,7 @@ _NO_RUNS = "NO RUNS"
 _NO_RECORDS = "NO RECORDS"
 _COL_REASON_DETAILS = "Reason details"
 _CUSTOM_HIDDEN = "custom.hidden"
+_CUSTOM_WIDTH = "custom.width"
 
 OV_IDENTITY = (
     "/d/bioetl-overview-v2/3-run-overview"
@@ -1184,12 +1185,17 @@ def _configure_overview_summary(summary: dict[str, Any]) -> None:
     ]
     parent_field = "Parent workflow"
     overrides[:] = [o for o in overrides if o["matcher"].get("options") != parent_field]
+    for override in overrides:
+        if override["matcher"].get("options") == _COL_TRUST:
+            for prop in override["properties"]:
+                if prop["id"] == _CUSTOM_WIDTH:
+                    prop["value"] = 65
     overrides.append(
         {
             "matcher": {"id": "byName", "options": parent_field},
             "properties": [
                 {"id": "links", "value": []},
-                {"id": "custom.width", "value": 104},
+                {"id": _CUSTOM_WIDTH, "value": 104},
                 {
                     "id": "custom.cellOptions",
                     "value": {"type": "markdown", "wrapText": False},
@@ -1366,8 +1372,8 @@ def apply_dq(data: dict[str, Any]) -> None:
     for override in donor["fieldConfig"]["overrides"]:
         if override["matcher"] == {"id": "byName", "options": "Reason"}:
             override["properties"] = [
-                prop for prop in override["properties"] if prop["id"] != "custom.width"
-            ] + [{"id": "custom.width", "value": 480}]
+                prop for prop in override["properties"] if prop["id"] != _CUSTOM_WIDTH
+            ] + [{"id": _CUSTOM_WIDTH, "value": 480}]
 
     stages = _by_id(data, 9460)
     stages["datasource"] = dict(DASH_DS)
