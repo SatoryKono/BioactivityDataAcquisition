@@ -2177,6 +2177,10 @@
               {
                 "id": "links",
                 "value": []
+              },
+              {
+                "id": "custom.width",
+                "value": 157
               }
             ]
           },
@@ -2252,12 +2256,16 @@
             },
             "properties": [
               {
-                "id": "custom.width",
-                "value": 75
-              },
-              {
                 "id": "displayName",
                 "value": "Severity"
+              },
+              {
+                "id": "links",
+                "value": []
+              },
+              {
+                "id": "custom.width",
+                "value": 62
               }
             ]
           },
@@ -2367,6 +2375,10 @@
               {
                 "id": "noValue",
                 "value": "See runbook"
+              },
+              {
+                "id": "links",
+                "value": []
               }
             ]
           }

@@ -9,6 +9,14 @@ _HISTORY_KEY = "history_key"
 _CLOCK_KEY = "alert_clock_key"
 _SCOPE_FIELDS = '"alertname","pipeline","provider","instance","job","severity"'
 _SCOPE_VARIABLE = "alert_history"
+_RUNBOOK_LINK = {
+    "title": "Open alert runbook",
+    "url": (
+        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main"
+        "/docs/05-operations/runbooks/${__data.fields.alert_runbook}.md"
+    ),
+    "targetBlank": True,
+}
 _HISTORY_LINK = (
     "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}"
     "&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}"
@@ -63,10 +71,10 @@ def _active_since() -> str:
 
 
 def _focused_alerts(expression: str) -> str:
-    # JSON interpolation supplies a quoted PromQL string. Match the label
+    # Grafana doublequote supplies a quoted PromQL string. Match the label
     # value literally, including dots in pipeline identifiers or addresses.
     keyed = alert_history_key(expression)
-    scope = 'label_replace(vector(1),"history_key",${alert_history:json},"","")'
+    scope = 'label_replace(vector(1),"history_key",${alert_history:doublequote},"","")'
     return (
         f"(({keyed} and on(history_key) {scope}) or "
         f"({keyed} and on() ({scope} and on(history_key) vector(1))))"
@@ -147,6 +155,11 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
         name: index * 2 for index, name in enumerate((*columns, *primary_fields[8:]))
     }
     aliases = {f"{name} A": name for name in primary_fields}
+    compact_excludes = (
+        dict.fromkeys(("pipeline", "provider", "owner", "next_step"), True)
+        if compact
+        else {}
+    )
     panel["transformations"] = [
         {"id": "joinByField", "options": {"byField": _CLOCK_KEY, "mode": "outer"}},
         {"id": "sortBy", "options": {"sort": [{"field": "Value", "desc": True}]}},
@@ -161,6 +174,7 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
                     "__name__": True,
                     "Value": True,
                     "Value #A": True,
+                    **compact_excludes,
                 },
                 "indexByName": {
                     **indices,
@@ -170,6 +184,9 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
             },
         },
     ]
+    # A field with both a default link and a history link opens a menu.
+    panel["fieldConfig"]["defaults"]["links"] = []
+    _update_field(panel, "severity", {"links": [_RUNBOOK_LINK]})
     for field in (_HISTORY_KEY, _CLOCK_KEY, "pipeline_context"):
         _update_field(panel, field, {_HIDDEN: True})
     _update_field(
@@ -189,24 +206,14 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
     _update_field(
         panel,
         "next_step",
-        {
-            "links": [
-                {
-                    "title": "Open alert runbook",
-                    "url": (
-                        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main"
-                        "/docs/05-operations/runbooks/${__data.fields.alert_runbook}.md"
-                    ),
-                    "targetBlank": True,
-                }
-            ],
-        },
+        {"links": [_RUNBOOK_LINK]},
     )
     _update_field(
         panel,
         "Since",
         {
             "unit": "time:YYYY-MM-DD HH:mm",
+            "displayName": "Since (dashboard time)",
             "noValue": "Unknown",
             "mappings": [{"type": "value", "options": {"0": {"text": "Unknown"}}}],
         },
@@ -217,9 +224,9 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
         for field, width in (
             ("severity", 62),
             ("alertstate", 75),
-            ("alertname", 155),
-            ("scope_object", 115),
-            ("Since", 124),
+            ("alertname", 157),
+            ("scope_object", 130),
+            ("Since", 129),
         ):
             _update_field(panel, field, {_HIDDEN: False, "custom.width": width})
     panel["description"] = panel["description"].removesuffix(_ALERT_TABLE_DESCRIPTION)
@@ -294,8 +301,22 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
             }
         )
     suspect = panels[2010]
-    for field in ("Severity", "Event freshness", "owner", "next_step"):
+    for field in (
+        "Severity",
+        "Event freshness",
+        "owner",
+        "next_step",
+        "Pipeline",
+        "Provider",
+        "Details",
+        "Domain",
+        "action_dashboard_uid",
+        "incident_scope",
+        "route_pipeline",
+        "action_scope",
+    ):
         _update_field(suspect, field, {_HIDDEN: True})
+    suspect["fieldConfig"]["defaults"]["custom"]["wrapHeaderText"] = False
     _update_field(suspect, "Object", {"displayName": "Scope / object"})
     _update_field(suspect, "Confidence", {"displayName": "Verification"})
     organize = next(

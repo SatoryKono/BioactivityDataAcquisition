@@ -880,7 +880,7 @@ def test_incident_alert_history_has_readable_full_width_layout() -> None:
     impact = _panel(incident, 2007)
     history_grid = history.get("gridPos", {})
 
-    assert current_alerts.get("gridPos", {}).get("w") == 24
+    assert current_alerts["gridPos"]["x"] + current_alerts["gridPos"]["w"] == 24
     assert history_grid.get("x") == 0
     assert history_grid.get("w") == 24
     assert history_grid.get("h") == 14

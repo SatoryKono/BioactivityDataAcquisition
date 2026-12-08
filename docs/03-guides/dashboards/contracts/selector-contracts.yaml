@@ -464,6 +464,7 @@ shipped_selector_registry:
     hidden_context_selectors: []
     hidden_detail_selectors:
     - run_catalog_status
+    - alert_history
     - workflow_evidence_freshness
     top_bar_order:
     - workflow
@@ -480,6 +481,7 @@ shipped_selector_registry:
       run_catalog_status: control_plane_filter_options_api
       provider: prometheus_provider_health_union
       read_latency_quantile: custom
+      alert_history: incident_alert_scope
       workflow_evidence_freshness: prometheus_publication_age
   bioetl-run-explorer-v1:
     family: exact_run_explorer
@@ -529,6 +531,7 @@ hidden_handoff_contract:
   - selected_run_id
   - selected_pipeline
   - workflow_evidence_freshness
+  - alert_history
   reserved_future_vars:
   - selected_manifest_id
   - selected_started_at

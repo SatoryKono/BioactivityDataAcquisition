@@ -426,8 +426,8 @@
       "title": "Inspect Ranked Suspects",
       "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. All returned suspects remain available through pagination; the row count includes every suspect. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp.",
       "gridPos": {
-        "h": 6,
-        "w": 24,
+        "h": 8,
+        "w": 12,
         "x": 0,
         "y": 0
       },
@@ -613,7 +613,7 @@
             "hidden": true,
             "minWidth": 50,
             "wrapText": false,
-            "wrapHeaderText": true
+            "wrapHeaderText": false
           },
           "color": {
             "mode": "fixed",
@@ -774,12 +774,12 @@
             },
             "properties": [
               {
-                "id": "custom.hidden",
-                "value": true
-              },
-              {
                 "id": "custom.width",
                 "value": 100
+              },
+              {
+                "id": "custom.hidden",
+                "value": true
               }
             ]
           },
@@ -1238,10 +1238,10 @@
       "title": "Monitor Global Alerts",
       "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (UTC by default). Source start time can be Unknown.",
       "gridPos": {
-        "h": 6,
-        "w": 24,
-        "x": 0,
-        "y": 6
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
       },
       "datasource": {
         "type": "prometheus",
@@ -1305,14 +1305,7 @@
               }
             ]
           },
-          "links": [
-            {
-              "title": "Open incident response runbook",
-              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/incident-response.md",
-              "targetBlank": true,
-              "includeVars": false
-            }
-          ],
+          "links": [],
           "unit": "none"
         },
         "overrides": [
@@ -1377,7 +1370,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 155
+                "value": 157
               }
             ]
           },
@@ -1459,6 +1452,16 @@
               {
                 "id": "displayName",
                 "value": "Severity"
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open alert runbook",
+                    "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/${__data.fields.alert_runbook}.md",
+                    "targetBlank": true
+                  }
+                ]
               },
               {
                 "id": "custom.hidden",
@@ -1624,6 +1627,10 @@
                 "value": "time:YYYY-MM-DD HH:mm"
               },
               {
+                "id": "displayName",
+                "value": "Since (dashboard time)"
+              },
+              {
                 "id": "noValue",
                 "value": "Unknown"
               },
@@ -1646,7 +1653,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 124
+                "value": 129
               }
             ]
           },
@@ -1666,7 +1673,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 115
+                "value": 130
               }
             ]
           }
@@ -1724,7 +1731,11 @@
               "Time B": true,
               "__name__": true,
               "Value": true,
-              "Value #A": true
+              "Value #A": true,
+              "pipeline": true,
+              "provider": true,
+              "owner": true,
+              "next_step": true
             },
             "indexByName": {
               "severity": 0,
@@ -1794,7 +1805,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 12
+        "y": 8
       },
       "id": 1000,
       "options": {
@@ -1865,7 +1876,7 @@
         "h": 3,
         "w": 9,
         "x": 0,
-        "y": 14
+        "y": 10
       },
       "datasource": {
         "type": "prometheus",
@@ -1996,7 +2007,7 @@
         "h": 3,
         "w": 10,
         "x": 9,
-        "y": 14
+        "y": 10
       },
       "options": {
         "mode": "html",
@@ -2019,7 +2030,7 @@
         "h": 3,
         "w": 5,
         "x": 19,
-        "y": 14
+        "y": 10
       },
       "options": {
         "mode": "html",
@@ -2043,7 +2054,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 17
+        "y": 13
       },
       "collapsed": true,
       "panels": [
@@ -2056,7 +2067,7 @@
             "h": 14,
             "w": 24,
             "x": 0,
-            "y": 18
+            "y": 14
           },
           "datasource": {
             "type": "prometheus",
@@ -2064,7 +2075,7 @@
           },
           "targets": [
             {
-              "expr": "(((label_join((ALERTS{alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:json},\"\",\"\")) or (label_join((ALERTS{alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on() (label_replace(vector(1),\"history_key\",${alert_history:json},\"\",\"\") and on(history_key) vector(1)))) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1)) or ((((label_join((ALERTS{alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:json},\"\",\"\")) or (label_join((ALERTS{alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on() (label_replace(vector(1),\"history_key\",${alert_history:json},\"\",\"\") and on(history_key) vector(1)))) * 2) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))",
+              "expr": "(((label_join((ALERTS{alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_join((ALERTS{alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1)))) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1)) or ((((label_join((ALERTS{alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_join((ALERTS{alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1)))) * 2) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))",
               "legendFormat": "{{alertname}} · {{pipeline}} / {{entity}} {{provider}} · {{alertstate}}",
               "refId": "A",
               "instant": false,
@@ -2076,7 +2087,7 @@
               "interval": "30s"
             },
             {
-              "expr": "(((count(((label_join((ALERTS{alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:json},\"\",\"\")) or (label_join((ALERTS{alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on() (label_replace(vector(1),\"history_key\",${alert_history:json},\"\",\"\") and on(history_key) vector(1))))) > 0) * 0 + 3) or vector(4)) and on() (((count(group by (rule_group) ((time() - prometheus_rule_group_last_evaluation_timestamp_seconds{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"} < 75) and on(rule_group, job, instance) (increase(prometheus_rule_evaluation_failures_total{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"}[1m]) == 0))) == 7) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))) or on() vector(5)",
+              "expr": "(((count(((label_join((ALERTS{alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\")) or (label_join((ALERTS{alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on() (label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\") and on(history_key) vector(1))))) > 0) * 0 + 3) or vector(4)) and on() (((count(group by (rule_group) ((time() - prometheus_rule_group_last_evaluation_timestamp_seconds{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"} < 75) and on(rule_group, job, instance) (increase(prometheus_rule_evaluation_failures_total{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"}[1m]) == 0))) == 7) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))) or on() vector(5)",
               "legendFormat": "Alert history coverage",
               "refId": "B",
               "instant": false,
@@ -2179,7 +2190,7 @@
             "h": 4,
             "w": 24,
             "x": 0,
-            "y": 32
+            "y": 28
           },
           "options": {
             "mode": "html",
@@ -2197,7 +2208,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 18
+        "y": 14
       },
       "collapsed": true,
       "description": "Selected pipeline may differ from row pipeline (blast radius)",
@@ -2211,7 +2222,7 @@
             "h": 7,
             "w": 24,
             "x": 0,
-            "y": 19
+            "y": 15
           },
           "datasource": {
             "type": "prometheus",
@@ -2437,7 +2448,7 @@
             "h": 4,
             "w": 24,
             "x": 0,
-            "y": 26
+            "y": 22
           },
           "datasource": {
             "type": "prometheus",
@@ -2635,7 +2646,7 @@
             "h": 7,
             "w": 24,
             "x": 0,
-            "y": 30
+            "y": 26
           },
           "datasource": {
             "type": "prometheus",
@@ -2858,7 +2869,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · Exact runtime rule operands at the same query evaluation time. Lag uses a 15m maximum; backlog uses the latest non-validation sample. Validation backlog is a separate signal, validation_backlog; this table does not represent the BioETLStageBacklogActive alert window. Lag is elapsed run time sampled when backlog is nonzero, not input-record event age. Inspect Stage Snapshot Clocks for application observation and Pushgateway publication; legacy observation and source-event times remain UNKNOWN. Persisted gauges can outlive a finished run or exporter restart. Evaluation time is not observation time. Empty successful result means no matching threshold crossings; query failures are errors.",
           "gridPos": {
             "x": 0,
-            "y": 37,
+            "y": 33,
             "w": 24,
             "h": 10
           },
@@ -3125,7 +3136,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · Same threshold-crossing pipeline / run type / stage scope as Signal Measurements. Stage lag is elapsed run time sampled when backlog is nonzero, not the age of the oldest source record; retained lag does not keep increasing. Latest stage projection is the application's latest snapshot clock, only when emitted; it does not date the selected 15m maximum, which may belong to an earlier projection. Gateway publication is the retained job=bioetl push time, not event, scrape or run-start time. Input-record event time is not instrumented. Missing, zero or future clocks remain UNKNOWN; a recent publication never fills a missing observation. Do not associate a newer backfill or an entity-level processing anchor with an old incremental stage snapshot. Dates use dashboard timezone. Legacy snapshots cannot establish their producing run or input-event freshness. Cause verification remains separate.",
           "gridPos": {
             "x": 0,
-            "y": 47,
+            "y": 43,
             "w": 24,
             "h": 10
           },
@@ -3289,7 +3300,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 19
+        "y": 15
       },
       "description": "SELECTED RUN · Compact pipeline_run_report_v1 projection. Expand after selecting an exact Run ID. Missing run is SELECT RUN / VALID EMPTY, not OK.",
       "panels": [
@@ -3299,7 +3310,7 @@
           "title": "Review Selected Run Status",
           "gridPos": {
             "x": 0,
-            "y": 20,
+            "y": 16,
             "w": 24,
             "h": 5
           },
@@ -3617,7 +3628,7 @@
           "title": "Review Observability States",
           "gridPos": {
             "x": 0,
-            "y": 58,
+            "y": 54,
             "w": 12,
             "h": 2
           },
@@ -3630,7 +3641,7 @@
         {
           "gridPos": {
             "x": 12,
-            "y": 58,
+            "y": 54,
             "w": 8,
             "h": 2
           },
@@ -3843,7 +3854,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 60,
+            "y": 56,
             "w": 8,
             "h": 8
           },
@@ -3989,7 +4000,7 @@
           },
           "gridPos": {
             "x": 8,
-            "y": 60,
+            "y": 56,
             "w": 7,
             "h": 3
           },
@@ -4088,7 +4099,7 @@
           },
           "gridPos": {
             "x": 15,
-            "y": 60,
+            "y": 56,
             "w": 9,
             "h": 8
           },
@@ -4185,7 +4196,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 57,
+        "y": 53,
         "w": 24,
         "h": 1
       },
@@ -4200,7 +4211,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 58,
+        "y": 54,
         "w": 24,
         "h": 1
       },
@@ -4214,7 +4225,7 @@
             "h": 3,
             "w": 8,
             "x": 0,
-            "y": 59
+            "y": 55
           },
           "datasource": {
             "type": "prometheus",
@@ -4722,7 +4733,7 @@
             "h": 7,
             "w": 16,
             "x": 8,
-            "y": 59
+            "y": 55
           },
           "id": 9101,
           "options": {
@@ -4974,7 +4985,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 66,
+            "y": 62,
             "w": 24,
             "h": 7
           },
@@ -5032,7 +5043,7 @@
           "description": "SELECTED RUN · Completed at minus started at, as in Run Explorer. This is the entire run, not individual stage timing. No selection stays SELECT RUN; missing timestamps stay UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
           "gridPos": {
             "x": 0,
-            "y": 73,
+            "y": 69,
             "w": 24,
             "h": 3
           },
@@ -5215,7 +5226,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 76,
+            "y": 72,
             "w": 24,
             "h": 10
           },
@@ -5296,7 +5307,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 86,
+            "y": 82,
             "w": 12,
             "h": 6
           },
@@ -5392,7 +5403,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 86,
+            "y": 82,
             "w": 12,
             "h": 6
           },
@@ -5449,7 +5460,7 @@
           "title": "Review Runtime Escalation",
           "gridPos": {
             "x": 0,
-            "y": 92,
+            "y": 88,
             "w": 24,
             "h": 3
           },
@@ -5508,7 +5519,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 95,
+            "y": 91,
             "w": 12,
             "h": 4
           },
@@ -5612,7 +5623,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 95,
+            "y": 91,
             "w": 12,
             "h": 4
           },
@@ -5707,7 +5718,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 99,
+            "y": 95,
             "w": 24,
             "h": 4
           },
@@ -5799,7 +5810,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 103,
+            "y": 99,
             "w": 10,
             "h": 4
           },
@@ -5906,7 +5917,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 103,
+            "y": 99,
             "w": 14,
             "h": 4
           },
@@ -5991,7 +6002,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 107,
+            "y": 103,
             "w": 10,
             "h": 4
           },
@@ -6098,7 +6109,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 107,
+            "y": 103,
             "w": 14,
             "h": 4
           },
@@ -6199,7 +6210,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 111,
+            "y": 107,
             "w": 10,
             "h": 4
           },
@@ -6370,7 +6381,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 111,
+            "y": 107,
             "w": 14,
             "h": 6
           },
@@ -6531,7 +6542,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 117,
+            "y": 113,
             "w": 24,
             "h": 6
           },
@@ -6657,7 +6668,7 @@
             "h": 4,
             "w": 12,
             "x": 0,
-            "y": 123
+            "y": 119
           },
           "id": 891,
           "options": {
@@ -6754,7 +6765,7 @@
             "h": 4,
             "w": 12,
             "x": 12,
-            "y": 123
+            "y": 119
           },
           "id": 892,
           "options": {
@@ -6886,7 +6897,7 @@
             "h": 4,
             "w": 24,
             "x": 0,
-            "y": 127
+            "y": 123
           },
           "id": 893,
           "options": {
@@ -6939,7 +6950,7 @@
           "title": "Review Cross-Domain Handoffs",
           "gridPos": {
             "x": 0,
-            "y": 131,
+            "y": 127,
             "w": 24,
             "h": 3
           },
@@ -7057,7 +7068,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 134,
+            "y": 130,
             "w": 24,
             "h": 10
           },
@@ -7141,7 +7152,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 144,
+            "y": 140,
             "w": 12,
             "h": 4
           },
@@ -7237,7 +7248,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 144,
+            "y": 140,
             "w": 12,
             "h": 4
           },
@@ -7327,7 +7338,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 148,
+            "y": 144,
             "w": 24,
             "h": 4
           },
@@ -7385,7 +7396,7 @@
             "h": 2,
             "w": 24,
             "x": 0,
-            "y": 152
+            "y": 148
           },
           "options": {
             "mode": "html",
@@ -7469,7 +7480,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 154,
+            "y": 150,
             "w": 24,
             "h": 4
           },
@@ -7555,7 +7566,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 158,
+            "y": 154,
             "w": 24,
             "h": 4
           },
@@ -7661,7 +7672,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 162,
+            "y": 158,
             "w": 12,
             "h": 4
           },
@@ -7766,7 +7777,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 162,
+            "y": 158,
             "w": 12,
             "h": 3
           },
@@ -7883,7 +7894,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 166,
+            "y": 162,
             "w": 14,
             "h": 3
           },
@@ -7984,7 +7995,7 @@
           },
           "gridPos": {
             "x": 14,
-            "y": 166,
+            "y": 162,
             "w": 10,
             "h": 3
           },
@@ -8084,7 +8095,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 169,
+            "y": 165,
             "w": 8,
             "h": 3
           },
@@ -8184,7 +8195,7 @@
           },
           "gridPos": {
             "x": 8,
-            "y": 169,
+            "y": 165,
             "w": 8,
             "h": 3
           },
@@ -8277,7 +8288,7 @@
           },
           "gridPos": {
             "x": 16,
-            "y": 169,
+            "y": 165,
             "w": 8,
             "h": 3
           },
@@ -8393,7 +8404,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 172,
+            "y": 168,
             "w": 24,
             "h": 9
           },
@@ -8592,7 +8603,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Expected stage coverage for Pipeline / Run Type. Missing lag/backlog signals are listed individually. Undefined expected stages are UNKNOWN. VALID EMPTY requires a recorded complete stage catalog and every expected signal. Query failures are QUERY ERROR.",
           "gridPos": {
             "x": 0,
-            "y": 181,
+            "y": 177,
             "w": 24,
             "h": 14
           },
@@ -8727,7 +8738,7 @@
           "title": "Review Global Process Signals",
           "gridPos": {
             "x": 0,
-            "y": 195,
+            "y": 191,
             "w": 24,
             "h": 3
           },
@@ -8798,7 +8809,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 198,
+            "y": 194,
             "w": 24,
             "h": 6
           },
@@ -8889,7 +8900,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 204,
+            "y": 200,
             "w": 12,
             "h": 3
           },
@@ -8990,7 +9001,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 204,
+            "y": 200,
             "w": 12,
             "h": 3
           },
@@ -9090,7 +9101,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 207,
+            "y": 203,
             "w": 24,
             "h": 3
           },
@@ -9253,7 +9264,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 210,
+            "y": 206,
             "w": 24,
             "h": 6
           },
@@ -9360,7 +9371,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 216,
+            "y": 212,
             "w": 12,
             "h": 3
           },
@@ -9477,7 +9488,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 216,
+            "y": 212,
             "w": 12,
             "h": 3
           },
@@ -9567,7 +9578,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 219,
+            "y": 215,
             "w": 14,
             "h": 6
           },
@@ -9661,7 +9672,7 @@
           },
           "gridPos": {
             "x": 14,
-            "y": 219,
+            "y": 215,
             "w": 10,
             "h": 3
           },
@@ -9778,7 +9789,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 225,
+            "y": 221,
             "w": 10,
             "h": 3
           },
@@ -9868,7 +9879,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 225,
+            "y": 221,
             "w": 14,
             "h": 6
           },
@@ -9962,7 +9973,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 231,
+            "y": 227,
             "w": 24,
             "h": 3
           },
@@ -10062,7 +10073,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 234,
+            "y": 230,
             "w": 24,
             "h": 3
           },
@@ -10146,7 +10157,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 237,
+            "y": 233,
             "w": 24,
             "h": 10
           },
@@ -10215,7 +10226,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 247,
+            "y": 243,
             "w": 24,
             "h": 9
           },
@@ -10305,7 +10316,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 256,
+            "y": 252,
             "w": 24,
             "h": 3
           },
@@ -10376,7 +10387,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 259,
+            "y": 255,
             "w": 24,
             "h": 7
           },
@@ -10447,7 +10458,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 266,
+            "y": 262,
             "w": 24,
             "h": 6
           },
@@ -10486,7 +10497,7 @@
           "description": "TIME RANGE · Shows selected-range stage lag in seconds for Pipeline, Run Type, and Stage. No data means no emitted lag samples or unavailable telemetry, never zero lag. Use Worst Stage Lag and current blockers for severity",
           "gridPos": {
             "x": 0,
-            "y": 272,
+            "y": 268,
             "w": 24,
             "h": 10
           },
@@ -10657,7 +10668,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 282,
+            "y": 278,
             "w": 24,
             "h": 6
           },
@@ -10715,7 +10726,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 288,
+            "y": 284,
             "w": 24,
             "h": 7
           },
@@ -10790,7 +10801,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 295,
+            "y": 291,
             "w": 24,
             "h": 6
           },
@@ -10848,7 +10859,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 301,
+            "y": 297,
             "w": 24,
             "h": 12
           },
@@ -11142,7 +11153,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 313,
+            "y": 309,
             "w": 24,
             "h": 9
           },
@@ -11264,7 +11275,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 322,
+            "y": 318,
             "w": 24,
             "h": 7
           },
@@ -11361,7 +11372,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 329,
+            "y": 325,
             "w": 24,
             "h": 7
           },
@@ -11457,7 +11468,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 336,
+            "y": 332,
             "w": 24,
             "h": 7
           },
@@ -11554,7 +11565,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 343,
+            "y": 339,
             "w": 24,
             "h": 7
           },
@@ -11664,7 +11675,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 350,
+            "y": 346,
             "w": 24,
             "h": 3
           },
@@ -11728,7 +11739,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 353,
+            "y": 349,
             "w": 24,
             "h": 6
           },
@@ -11769,7 +11780,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 59,
+        "y": 55,
         "w": 24,
         "h": 1
       },
@@ -11781,7 +11792,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters.",
           "gridPos": {
             "x": 0,
-            "y": 60,
+            "y": 56,
             "w": 24,
             "h": 12
           },
@@ -12604,7 +12615,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 60,
+        "y": 56,
         "w": 24,
         "h": 1
       },
@@ -12616,7 +12627,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (UTC by default). Source start time can be Unknown.",
           "gridPos": {
             "x": 0,
-            "y": 61,
+            "y": 57,
             "w": 24,
             "h": 6
           },
@@ -12670,14 +12681,7 @@
                   }
                 ]
               },
-              "links": [
-                {
-                  "title": "Open incident response runbook",
-                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/incident-response.md",
-                  "targetBlank": true,
-                  "includeVars": false
-                }
-              ],
+              "links": [],
               "unit": "none"
             },
             "overrides": [
@@ -12824,6 +12828,16 @@
                   {
                     "id": "displayName",
                     "value": "Severity"
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open alert runbook",
+                        "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/${__data.fields.alert_runbook}.md",
+                        "targetBlank": true
+                      }
+                    ]
                   }
                 ]
               },
@@ -12981,6 +12995,10 @@
                     "value": "time:YYYY-MM-DD HH:mm"
                   },
                   {
+                    "id": "displayName",
+                    "value": "Since (dashboard time)"
+                  },
+                  {
                     "id": "noValue",
                     "value": "Unknown"
                   },
@@ -13136,7 +13154,7 @@
       "description": "Expand for saved domain trust reasons for the selected Run ID.",
       "gridPos": {
         "x": 0,
-        "y": 61,
+        "y": 57,
         "w": 24,
         "h": 1
       },
@@ -13147,7 +13165,7 @@
           "title": "Inspect Selected Run Domains",
           "gridPos": {
             "x": 0,
-            "y": 62,
+            "y": 58,
             "w": 24,
             "h": 8
           },
@@ -13407,7 +13425,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 62,
+        "y": 58,
         "w": 24,
         "h": 1
       },
@@ -13419,7 +13437,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Workflow/pipeline/run-type scope, independent of Selected Run. Published at is the gateway publication clock, not the Prometheus evaluation clock. Retained publications do not expire after 15 minutes. Reason unavailable means no diagnostic cause is exposed by this metric. Publication age is measured at query evaluation. Display threshold: 24h (86400 seconds); STALE means age > threshold, not workflow failure. Within threshold does not prove health. Missing/invalid publication time is Not verified. The heading uses the oldest scoped publication; any known stale row takes precedence over missing coverage. Retention and health status are unchanged. Refresh the dashboard to re-evaluate.",
           "gridPos": {
             "x": 0,
-            "y": 63,
+            "y": 59,
             "w": 24,
             "h": 9
           },
@@ -13700,7 +13718,7 @@
       "description": "SELECTED RUN · Canonical stage table is DQ panel 9460 (rev7 §2.4).",
       "gridPos": {
         "x": 0,
-        "y": 68,
+        "y": 64,
         "w": 12,
         "h": 3
       },
@@ -13717,7 +13735,7 @@
       "description": "SELECTED RUN · Canonical identity is Overview 9300 (rev7 §2.4).",
       "gridPos": {
         "x": 12,
-        "y": 68,
+        "y": 64,
         "w": 12,
         "h": 3
       },

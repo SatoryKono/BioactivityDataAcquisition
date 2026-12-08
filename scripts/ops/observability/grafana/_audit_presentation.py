@@ -505,14 +505,14 @@ def align_native_incident_fold(dashboard: dict) -> None:
             "Event freshness": 112,
         },
     )
-    panels[2010]["gridPos"].update(x=0, y=0, w=24, h=6)
-    panels[2005]["gridPos"].update(x=0, y=6, w=24, h=6)
-    panels[1000]["gridPos"].update(y=12)
-    panels[9401]["gridPos"].update(x=0, y=14, w=9)
-    panels[9400]["gridPos"].update(x=9, y=14, w=10)
-    panels[2001]["gridPos"].update(x=19, y=14, w=5, h=3)
+    panels[2010]["gridPos"].update(x=0, y=0, w=12, h=8)
+    panels[2005]["gridPos"].update(x=12, y=0, w=12, h=8)
+    panels[1000]["gridPos"].update(y=8)
+    panels[9401]["gridPos"].update(x=0, y=10, w=9)
+    panels[9400]["gridPos"].update(x=9, y=10, w=10)
+    panels[2001]["gridPos"].update(x=19, y=10, w=5, h=3)
     detail_start = panels[2020]["gridPos"]["y"]
-    _move_detail_rows(root, detail_start, 17)
+    _move_detail_rows(root, detail_start, 13)
     apply_alert_history(dashboard, {panel["id"]: panel for panel in _walk_panels(root)})
     root.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
 
