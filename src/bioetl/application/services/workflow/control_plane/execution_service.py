@@ -49,13 +49,12 @@ from bioetl.application.services.workflow.control_plane.mutation_plan import (
     build_workflow_mutation_plan,
 )
 from bioetl.application.services.workflow.control_plane.selected_snapshot_resume import (
-    SelectedSnapshotResumeOptions,
+    build_selected_snapshot_resume_options,
     restore_selected_snapshot_outputs,
 )
 from bioetl.application.services.workflow.workflow_runner_service import (
     WorkflowRunExecutionResult,
     WorkflowRunnerService,
-    WorkflowStepExecutionResult,
 )
 from bioetl.domain.control_plane import WorkflowExecutionState, WorkflowManifest
 from bioetl.domain.ports import (
@@ -364,22 +363,9 @@ async def _run_locked_workflow(
         repair_steps=repair_steps,
         force_steps=force_steps,
     )
-    resume_options: SelectedSnapshotResumeOptions = {}
-    if restored_outputs:
-        resume_options["restored_step_outputs"] = restored_outputs
-    held_failed_steps = {
-        step.step_id: WorkflowStepExecutionResult(
-            step_id=step.step_id,
-            step_kind=step.step_kind,
-            status=step.status,
-            error_type=step.error_type,
-            error_message=step.error_message,
-        )
-        for step in recorder.state.steps
-        if step.step_id in completed_step_ids and step.status == "failed"
-    }
-    if held_failed_steps:
-        resume_options["held_failed_steps"] = held_failed_steps
+    resume_options = build_selected_snapshot_resume_options(
+        recorder.state, completed_step_ids, restored_outputs
+    )
     result = await runner.run_workflow(
         config,
         workflow_run_id=str(prepared_manifest.workflow_run_id),

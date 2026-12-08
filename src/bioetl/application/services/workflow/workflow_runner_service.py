@@ -37,6 +37,7 @@ from bioetl.application.services.workflow.workflow_transform_service import (
     WorkflowTransformService,
 )
 from bioetl.application.services.workflow.workflow_transition_policy import (
+    WorkflowStepDefinition,
     apply_step_result_transition,
 )
 from bioetl.domain.ports import RunReportStorePort
@@ -74,6 +75,21 @@ def _cohort_producer_ids(config: WorkflowConfig) -> set[str]:
         if step.reference_cohort is not None
     )
     return producers
+
+
+def _apply_held_failure(
+    state: WorkflowExecutionState,
+    step: WorkflowStepDefinition,
+    result: WorkflowStepExecutionResult,
+) -> None:
+    """Keep a held failure in the dependency policy without recording a new attempt."""
+    state.step_results.append(result)
+    state.status, state.failed_step_id = apply_step_result_transition(
+        step=step,
+        result_status=result.status,
+        workflow_status=state.status,
+        failed_step_id=state.failed_step_id,
+    )
 
 
 @dataclass(slots=True)
@@ -147,17 +163,9 @@ class WorkflowRunnerService:
             step = config.get_step(step_id)
             if step is None:
                 continue
-            if held_failed_steps and step_id in held_failed_steps:
-                # A held failure belongs to the earlier attempt. Keep it in the
-                # run result and dependency policy without recording a new attempt.
-                held_result = held_failed_steps[step_id]
-                state.step_results.append(held_result)
-                state.status, state.failed_step_id = apply_step_result_transition(
-                    step=step,
-                    result_status=held_result.status,
-                    workflow_status=state.status,
-                    failed_step_id=state.failed_step_id,
-                )
+            held_result = (held_failed_steps or {}).get(step_id)
+            if held_result is not None:
+                _apply_held_failure(state, step, held_result)
                 continue
             transition = await resolve_workflow_step_transition(
                 WorkflowStepTransitionContext(

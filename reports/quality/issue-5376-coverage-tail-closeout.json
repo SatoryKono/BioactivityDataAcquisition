@@ -29,7 +29,7 @@
     "tests/architecture/test_module_coverage_inventory.py"
   ],
   "current_live_metrics": {
-    "below_85_module_count": 32,
+    "below_85_module_count": 33,
     "uncovered_module_count": 0,
     "unmeasured_module_count": 7,
     "tracked_module_coverage_percent": 100.0,
@@ -39,8 +39,8 @@
     "status": "regressed_after_closeout",
     "historical_status": "bounded_shard_complete",
     "residual_tail_remains": true,
-    "residual_below_85_module_count": 32,
-    "rationale": "Retained live inventory has 32 measured modules below the default floor; uncovered=0, unmeasured=7. Historical floors are retained; these values do not assert fresh raw coverage. Historical shard delta and regressed_after_closeout status remain unchanged."
+    "residual_below_85_module_count": 33,
+    "rationale": "Retained live inventory has 33 measured modules below the default floor; uncovered=0, unmeasured=7. Historical floors are retained; these values do not assert fresh raw coverage. Historical shard delta and regressed_after_closeout status remain unchanged."
   },
   "previous_current_bindings": [
     {
@@ -62,8 +62,8 @@
     }
   ],
   "current_live_metrics_provenance": {
-    "source_inventory_sha256": "60c5d4a5e954818fa257b24c802677b6605d23cedab0c44f336d2246606514e4",
-    "source_tree_sha256": "7f0c0e20b6a4fc6fa80ef6286b6b0671593de3ff93f94860dbddbbbeb5e65593",
+    "source_inventory_sha256": "186ce6bb2b827eb225e114a269fc4f490dc391f3c119e6c5cbe349e9a4e175fc",
+    "source_tree_sha256": "361e0442fc0743d2027c7776dce4f66be21f579a192677db1dbec9dbb74bf4f7",
     "derived_by": "scripts/engineering/qa/_refresh_issue5376_live_metrics.py",
     "semantics": "Live retained-inventory binding; raw W44 regression ledger is separate."
   }

@@ -46,8 +46,8 @@
       "status": "pass"
     },
     {
-      "current": "36ed90458164e88ec4733878a1625f93f79bc431ee2ce5d7bbe2e523e83deb78",
-      "limit": "36ed90458164e88ec4733878a1625f93f79bc431ee2ce5d7bbe2e523e83deb78",
+      "current": "361e0442fc0743d2027c7776dce4f66be21f579a192677db1dbec9dbb74bf4f7",
+      "limit": "361e0442fc0743d2027c7776dce4f66be21f579a192677db1dbec9dbb74bf4f7",
       "metric": "source_tree_sha256",
       "name": "module_coverage_source_tree_hash_current",
       "remediation": "Regenerate module coverage inventory before release gate closeout.",
@@ -57,13 +57,13 @@
     {
       "current": {
         "source_module_count": 2773,
-        "source_tree_sha256": "36ed90458164e88ec4733878a1625f93f79bc431ee2ce5d7bbe2e523e83deb78",
+        "source_tree_sha256": "361e0442fc0743d2027c7776dce4f66be21f579a192677db1dbec9dbb74bf4f7",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 7
       },
       "limit": {
         "source_module_count": 2773,
-        "source_tree_sha256": "36ed90458164e88ec4733878a1625f93f79bc431ee2ce5d7bbe2e523e83deb78",
+        "source_tree_sha256": "361e0442fc0743d2027c7776dce4f66be21f579a192677db1dbec9dbb74bf4f7",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 7
       },
@@ -274,13 +274,13 @@
       "status": "pass"
     },
     {
-      "current": 0,
+      "current": 1,
       "limit": 0,
       "metric": "budget_violations",
       "name": "test_governance_budget_violations",
       "remediation": "Fix test governance budget violations before closeout.",
       "source_artifact": "reports/quality/test-governance-current.json",
-      "status": "pass"
+      "status": "fail"
     },
     {
       "current": 0,
@@ -391,7 +391,7 @@
       "status": "pass"
     },
     {
-      "current": 9,
+      "current": 10,
       "limit": 21,
       "metric": "generated_at_age_days",
       "name": "observability_release_review_freshness",
@@ -480,19 +480,20 @@
     "remote_main_baseline": false
   },
   "status_counts": {
-    "fail": 1,
-    "pass": 46,
+    "fail": 2,
+    "pass": 45,
     "warn": 0
   },
   "summary": {
     "architecture_quality_scorecard_integral_score": 8.33,
     "architecture_quality_scorecard_interpretation": "satisfactory_system_refactoring_required",
-    "fail_count": 1,
+    "fail_count": 2,
     "failing_gates": [
-      "module_coverage_unmeasured_modules"
+      "module_coverage_unmeasured_modules",
+      "test_governance_budget_violations"
     ],
     "gate_count": 47,
-    "pass_count": 46,
+    "pass_count": 45,
     "release_gate_status": "failing",
     "warn_count": 0,
     "warning_gates": []

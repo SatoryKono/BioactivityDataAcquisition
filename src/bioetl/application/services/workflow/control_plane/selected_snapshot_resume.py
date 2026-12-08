@@ -29,6 +29,31 @@ class SelectedSnapshotResumeOptions(TypedDict, total=False):
     held_failed_steps: Mapping[str, WorkflowStepExecutionResult]
 
 
+def build_selected_snapshot_resume_options(
+    state: WorkflowExecutionState,
+    completed_step_ids: frozenset[str],
+    restored_outputs: Mapping[str, object],
+) -> SelectedSnapshotResumeOptions:
+    """Project proven outputs and held failures into optional runner inputs."""
+    resume_options: SelectedSnapshotResumeOptions = {}
+    if restored_outputs:
+        resume_options["restored_step_outputs"] = restored_outputs
+    held_failed_steps = {
+        step.step_id: WorkflowStepExecutionResult(
+            step_id=step.step_id,
+            step_kind=step.step_kind,
+            status=step.status,
+            error_type=step.error_type,
+            error_message=step.error_message,
+        )
+        for step in state.steps
+        if step.step_id in completed_step_ids and step.status == "failed"
+    }
+    if held_failed_steps:
+        resume_options["held_failed_steps"] = held_failed_steps
+    return resume_options
+
+
 def _producer_evidence(
     details: Mapping[str, object],
 ) -> tuple[Mapping[str, object], dict[str, dict[str, object]]]:

@@ -17,6 +17,8 @@ from bioetl.domain.types import (
 if TYPE_CHECKING:
     from datetime import datetime
 
+    from pandas import Series
+
     from bioetl.domain.types import GoldRecord, ScdConfig
 
 
@@ -29,6 +31,30 @@ def _invalid_numeric_value_kind(values: Iterable[object]) -> str | None:
             return "boolean"
         if isinstance(value, str):
             return "string"
+    return None
+
+
+def _numeric_column_error(
+    column: str,
+    values: Series[Any],
+    validated: Series[Any],
+    records: list[GoldRecord],
+) -> str | None:
+    """Check raw numeric values before sending the original records to Delta."""
+    from pandas import isna
+    from pandas.api.types import is_integer_dtype
+
+    invalid_kind = _invalid_numeric_value_kind(values)
+    if invalid_kind is not None:
+        return f"Numeric column '{column}' contains {invalid_kind} values"
+    if not is_integer_dtype(validated.dtype):
+        return None
+
+    # Check values from the records to avoid DataFrame inference rounding integers.
+    for record, coerced in zip(records, validated.tolist(), strict=True):
+        value = record.get(column)
+        if not isna(value) and value != coerced:
+            return f"Integer column '{column}' requires lossless values"
     return None
 
 
@@ -130,6 +156,7 @@ class GoldWriterValidationMixin:
             )
             for column in df.columns:
                 dtype = validated[column].dtype
+                message: str | None
                 if pd.api.types.is_bool_dtype(dtype):
                     # Delta receives the original values. Pandera can coerce even
                     # the nonempty string "false" to True during validation.
@@ -140,21 +167,10 @@ class GoldWriterValidationMixin:
                         continue
                     message = f"Boolean column '{column}' contains non-boolean values"
                 elif pd.api.types.is_numeric_dtype(dtype):
-                    invalid_kind = _invalid_numeric_value_kind(df[column])
-                    if invalid_kind is not None:
-                        message = (
-                            f"Numeric column '{column}' contains {invalid_kind} values"
-                        )
-                    elif pd.api.types.is_integer_dtype(dtype) and any(
-                        not pd.isna(value) and value != coerced
-                        for value, coerced in zip(
-                            (record.get(column) for record in records),
-                            validated[column].tolist(),
-                            strict=True,
-                        )
-                    ):
-                        message = f"Integer column '{column}' requires lossless values"
-                    else:
+                    message = _numeric_column_error(
+                        column, df[column], validated[column], records
+                    )
+                    if message is None:
                         continue
                 else:
                     continue
