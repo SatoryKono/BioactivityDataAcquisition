@@ -36,6 +36,10 @@ from bioetl.application.services.workflow.workflow_transform_service import (
 from bioetl.application.services.workflow.workflow_transform_service import (
     WorkflowTransformService,
 )
+from bioetl.application.services.workflow.workflow_transition_policy import (
+    WorkflowStepDefinition,
+    apply_step_result_transition,
+)
 from bioetl.domain.ports import RunReportStorePort
 from bioetl.domain.workflow import (
     WorkflowConfig,
@@ -71,6 +75,21 @@ def _cohort_producer_ids(config: WorkflowConfig) -> set[str]:
         if step.reference_cohort is not None
     )
     return producers
+
+
+def _apply_held_failure(
+    state: WorkflowExecutionState,
+    step: WorkflowStepDefinition,
+    result: WorkflowStepExecutionResult,
+) -> None:
+    """Keep a held failure in the dependency policy without recording a new attempt."""
+    state.step_results.append(result)
+    state.status, state.failed_step_id = apply_step_result_transition(
+        step=step,
+        result_status=result.status,
+        workflow_status=state.status,
+        failed_step_id=state.failed_step_id,
+    )
 
 
 @dataclass(slots=True)
@@ -113,6 +132,7 @@ class WorkflowRunnerService:
         ) = None,
         created_at_factory: Callable[[], datetime] | None = None,
         restored_step_outputs: Mapping[str, object] | None = None,
+        held_failed_steps: Mapping[str, WorkflowStepExecutionResult] | None = None,
     ) -> WorkflowRunExecutionResult:
         """Run a workflow config; a failed step only skips steps that depend on it.
 
@@ -142,6 +162,10 @@ class WorkflowRunnerService:
         for step_id in config.topological_step_ids:
             step = config.get_step(step_id)
             if step is None:
+                continue
+            held_result = (held_failed_steps or {}).get(step_id)
+            if held_result is not None:
+                _apply_held_failure(state, step, held_result)
                 continue
             transition = await resolve_workflow_step_transition(
                 WorkflowStepTransitionContext(

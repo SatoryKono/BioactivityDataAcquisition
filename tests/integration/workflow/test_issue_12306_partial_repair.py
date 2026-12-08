@@ -56,7 +56,8 @@ def _build_two_step_transform_config() -> WorkflowConfig:
 
 
 @pytest.mark.asyncio
-async def test_forced_failure_resume_reuses_last_success_through_execution_service():
+@pytest.mark.parametrize("force_fails", [True, False])
+async def test_forced_resume_keeps_held_failure_resumable(force_fails: bool):
     config = WorkflowConfig(
         name="forced_failure_resume",
         steps=(
@@ -110,15 +111,17 @@ async def test_forced_failure_resume_reuses_last_success_through_execution_servi
     assert (await service.run_workflow(config)).status == "failed"
     saved = state_port.get_latest(config.name).completed_transform_fingerprints.copy()
     assert calls == ["first", "sibling"]
-    fail = True
+    fail = force_fails
     forced = await service.run_workflow(
         config, resume_last=True, force_steps=("first",)
     )
     assert forced.status == "failed"
+    assert {step.step_id: step.status for step in forced.steps}["last"] == "failed"
     state = state_port.get_latest(config.name)
+    assert state.status == "failed"
     assert state.completed_transform_fingerprints == saved
     assert {step.step_id: step.status for step in state.steps} == {
-        "first": "failed",
+        "first": "failed" if force_fails else "success",
         "sibling": "success",
         "last": "failed",
     }

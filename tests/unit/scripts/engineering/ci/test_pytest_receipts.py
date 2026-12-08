@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import stat
 import subprocess
 import sys
@@ -51,6 +52,12 @@ def receipts(tmp_path: Path):
     _unlock(path)
 
 
+def _child_pytest_config(directory: Path) -> Path:
+    config = directory / "pytest.ini"
+    config.write_text("[pytest]\n", encoding="utf-8")
+    return config
+
+
 def _pytest(
     test_file: Path,
     receipt_dir: Path,
@@ -68,13 +75,17 @@ def _pytest(
     if str(REPO) not in inherited:
         inherited.insert(0, str(REPO))
     child_env["PYTHONPATH"] = os.pathsep.join(inherited)
+    child_cwd = cwd or test_file.parent
+    config = _child_pytest_config((child_cwd / receipt_dir).parent)
     command = [
         sys.executable,
         "-m",
         "pytest",
+        "-c",
+        str(config),
+        "--rootdir",
+        str(test_file.parent),
         str(test_file),
-        "-o",
-        "addopts=",
         "--noconftest",
         "--basetemp",
         str(test_file.parent / f".pytest-child-{uuid4().hex}"),
@@ -100,7 +111,7 @@ def _pytest(
     ]
     return subprocess.run(
         command,
-        cwd=cwd or test_file.parent,
+        cwd=child_cwd,
         env=child_env,
         capture_output=True,
         text=True,
@@ -471,6 +482,8 @@ def test_timeout_writes_runner_record_without_fake_collection(
     test_file = tmp_path / "test_sleep.py"
     _write(test_file, "import time\n\ndef test_sleep():\n    time.sleep(30)\n")
     reports = tmp_path / "reports"
+    config = _child_pytest_config(tmp_path)
+    addopts = f"-c {shlex.quote(config.as_posix())} -q --tb=line -p no:xdist -p no:cacheprovider"
     command = [
         sys.executable,
         str(RUNNER),
@@ -487,9 +500,9 @@ def test_timeout_writes_runner_record_without_fake_collection(
         "--parallel-marker",
         "not slow",
         "--parallel-addopts",
-        "-q --tb=line -p no:xdist -p no:cacheprovider",
+        addopts,
         "--fallback-addopts",
-        "-q --tb=line -p no:xdist -p no:cacheprovider",
+        addopts,
         "--parallel-timeout-seconds",
         "16",
         "--fallback-timeout-seconds",
@@ -532,6 +545,7 @@ def test_runner_from_other_cwd_keeps_pythonpath(receipts: Path, tmp_path: Path) 
     env["PYTHONPATH"] = str(sentinel)
     env["SECRET_TOKEN"] = "cwd-secret-value"
     reports = tmp_path / "reports"
+    config = _child_pytest_config(outside)
     command = [
         sys.executable,
         str(RUNNER),
@@ -548,7 +562,7 @@ def test_runner_from_other_cwd_keeps_pythonpath(receipts: Path, tmp_path: Path) 
         "--parallel-marker",
         "not slow",
         "--parallel-addopts",
-        "-q --tb=line -p no:xdist -p no:cacheprovider",
+        f"-c {shlex.quote(config.as_posix())} -q --tb=line -p no:xdist -p no:cacheprovider",
         "--skip-serial-pass",
         "--parallel-timeout-seconds",
         "120",
@@ -1005,9 +1019,9 @@ def test_later_sessionfinish_wrapper_sets_the_recorded_exit_code(
         sys.executable,
         "-m",
         "pytest",
+        "-c",
+        str(_child_pytest_config(tmp_path)),
         str(test_file),
-        "-o",
-        "addopts=",
         "--noconftest",
         "-p",
         "late_exit",
