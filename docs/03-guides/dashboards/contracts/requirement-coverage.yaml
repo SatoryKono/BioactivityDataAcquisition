@@ -41,7 +41,8 @@ dashboards:
     answer_panel_ids:
     - 2010
     next_action_tokens:
-    - Action opens the domain board named on the row as a fleet-scoped drilldown
+    - Choose run opens the catalog for the signal pipeline
+    - Inspect signals opens global measurements when no pipeline is identified
     basis_tokens:
     - TIME RANGE SNAPSHOT
     - VALID EMPTY

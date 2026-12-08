@@ -273,6 +273,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
     panel["options"].setdefault("footer", {})["enablePagination"] = False
     panel["description"] = (
         "GLOBAL · BROWSE the launch catalog filtered by Workflow/Pipeline/Run Type. "
+        "With no exact run selected, browse the matching launches in this catalog. "
         "Last 20 launches, newest Started first, independent of the time range. "
         "Started is shown in the browser time zone in the table and Details. "
         "Review Run Identity in Run Overview gives the saved start time and UTC offset. "

@@ -1,3 +1,9 @@
+## Grafana first-window answers, 2026-12-08
+
+The [dated UX report](../../reports/dashboard-ux-checks/2026-12-08.md)
+records the first-window geometry, browser zoom and remaining deployment check.
+Report path `docs/reports/dashboard-ux-checks/2026-12-08.md`.
+
 ## Grafana audit fixes, 2026-12-04
 
 The profile geometry, Overview and DQ first-window layout, exact Run ID
