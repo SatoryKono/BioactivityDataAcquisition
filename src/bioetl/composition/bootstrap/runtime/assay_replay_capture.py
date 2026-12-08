@@ -9,6 +9,8 @@ from uuid import UUID
 from typing import override
 
 
+from iuphar_target_class.reviewed_enzyme_evidence import REVIEWED_ENZYME_SOURCE_FILES
+
 from bioetl.application.composite.merger_orchestration import (
     MergeExecutionRequest,
 )
@@ -38,6 +40,9 @@ from bioetl.infrastructure.storage.composite_replay_inputs import (
     CompositeInputCapture,
 )
 from bioetl.infrastructure.storage.delta_reader import DeltaReader
+from bioetl.infrastructure.storage.target_classification_guard import (
+    isolated_target_v36_source_root,
+)
 from bioetl.infrastructure.time import SystemClock
 from bioetl.infrastructure.config.config_root import resolve_repo_relative_path
 from bioetl.application.services.target_runtime.scope import (
@@ -75,12 +80,26 @@ def _capture_target_classification(root: Path, objects: dict[str, str]) -> None:
         )
         objects.update(files)
         payload["target_classification"]["snapshot_manifest"] = relative
+    if classification.contract_version == "3.6.0":
+        _capture_reviewed_enzyme_sources(root, objects)
     objects[TARGET_CLASSIFICATION_CONFIG] = publish_json(
         root, TARGET_CLASSIFICATION_CONFIG, payload
     )
     objects["target-dependency.json"] = publish_json(
         root, "target-dependency.json", binding
     )
+
+
+def _capture_reviewed_enzyme_sources(root: Path, objects: dict[str, str]) -> None:
+    """Retain the exact reviewed inputs used for the candidate decision."""
+    source = isolated_target_v36_source_root()
+    for filename in REVIEWED_ENZYME_SOURCE_FILES:
+        path = source / filename
+        if path.is_symlink() or path.is_junction():
+            raise ValueError("reviewed enzyme source is redirected")
+        if path.is_file():
+            name = f"reviewed-enzyme-sources/{filename}"
+            objects[name] = publish_bytes(root, name, path.read_bytes())
 
 
 class RequestReader(DeltaReaderPort):

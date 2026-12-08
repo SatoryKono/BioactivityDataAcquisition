@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import combinations
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
@@ -58,6 +58,8 @@ class _IsolatedV36Destinations:
     root: Path
     standalone: tuple[Path, Path] | None
     composite: tuple[Path, Path] | None
+    replay_composite: tuple[Path, Path] | None = None
+    reviewed_source_root: Path | None = None
 
 
 _isolated_v36: ContextVar[_IsolatedV36Destinations | None] = ContextVar(
@@ -96,11 +98,7 @@ def isolated_target_v36_destinations(
         raise ValueError("V36 requires at least one isolated destination pair")
     resources = (*paths, rehearsal_root / "reviewed-enzyme-sources")
     _validate_local_paths(resources, workspace=workspace, root=rehearsal_root)
-    if any(
-        left.is_relative_to(right) or right.is_relative_to(left)
-        for left, right in combinations(resources, 2)
-    ):
-        raise ValueError("V36 requires disjoint Silver and Gold destinations")
+    _require_disjoint_paths(resources)
     token = _isolated_v36.set(
         _IsolatedV36Destinations(workspace, rehearsal_root, standalone, composite)
     )
@@ -110,6 +108,14 @@ def isolated_target_v36_destinations(
         _isolated_v36.reset(token)
 
 
+def _require_disjoint_paths(paths: tuple[Path, ...]) -> None:
+    if any(
+        left.is_relative_to(right) or right.is_relative_to(left)
+        for left, right in combinations(paths, 2)
+    ):
+        raise ValueError("V36 requires disjoint destinations and source evidence")
+
+
 def _require_isolated_v36() -> _IsolatedV36Destinations:
     binding = _isolated_v36.get()
     if binding is None:
@@ -117,10 +123,48 @@ def _require_isolated_v36() -> _IsolatedV36Destinations:
     return binding
 
 
+@contextmanager
+def isolated_target_v36_replay_destinations(
+    silver_path: Path,
+    gold_path: Path,
+    *,
+    destination: Path,
+    reviewed_source_root: Path | None = None,
+) -> Iterator[None]:
+    """Bind a separate Composite replay pair within the admitted occurrence."""
+    binding = _require_isolated_v36()
+    if binding.composite is None or binding.replay_composite is not None:
+        raise ValueError("V36 replay requires an active parent Composite binding")
+    paths = (silver_path, gold_path)
+    for layer, path in zip(("silver", "gold"), paths, strict=True):
+        layer_root = destination / "output" / layer
+        if path == layer_root or not path.is_relative_to(layer_root):
+            raise ValueError("V36 replay writer must stay under its output layer")
+    if (
+        reviewed_source_root is not None
+        and reviewed_source_root != destination.parent / "reviewed-enzyme-sources"
+    ):
+        raise ValueError("V36 replay source evidence must use the replay bundle")
+    source = reviewed_source_root or isolated_target_v36_source_root()
+    _validate_local_paths(
+        (destination, *paths, source), workspace=binding.workspace, root=binding.root
+    )
+    _require_disjoint_paths(
+        (*(binding.standalone or ()), *binding.composite, destination, source)
+    )
+    token = _isolated_v36.set(
+        replace(binding, replay_composite=paths, reviewed_source_root=source)
+    )
+    try:
+        yield
+    finally:
+        _isolated_v36.reset(token)
+
+
 def isolated_target_v36_source_root() -> Path:
     """Return the exact directory for optional reviewed raw evidence."""
     binding = _require_isolated_v36()
-    path = binding.root / "reviewed-enzyme-sources"
+    path = binding.reviewed_source_root or (binding.root / "reviewed-enzyme-sources")
     _validate_local_paths((path,), workspace=binding.workspace, root=binding.root)
     return path
 
@@ -131,6 +175,8 @@ def _assert_isolated_v36_pair(
     binding = _require_isolated_v36()
     _validate_local_paths(paths, workspace=binding.workspace, root=binding.root)
     expected = binding.composite if composite else binding.standalone
+    if binding.replay_composite is not None:
+        expected = binding.replay_composite if composite else None
     if paths != expected:
         raise ValueError("V36 writer destinations differ from the bound pair")
 
@@ -344,5 +390,6 @@ __all__ = [
     "contract_version_for_profile",
     "get_target_table_profile",
     "isolated_target_v36_destinations",
+    "isolated_target_v36_replay_destinations",
     "isolated_target_v36_source_root",
 ]

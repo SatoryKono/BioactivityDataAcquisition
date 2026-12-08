@@ -19,7 +19,9 @@ _RELEASE = "ChEMBL_37"
 _ENTRY_VERSION = 249
 _SEQUENCE_LENGTH = 480
 _SEQUENCE_SHA256 = "c303d7e7724c7beedc8089712b3939a89de9ef2ec912b0e488240d9c7393bb88"  # pragma: allowlist secret
-_CODES = frozenset({"2.4.2.10", "4.1.1.23"})
+# EC reaction identifiers consist of four numerical hierarchy levels.
+_REACTION_LEVELS = ((2, 4, 2, 10), (4, 1, 1, 23))
+_CODES = frozenset(".".join(map(str, levels)) for levels in _REACTION_LEVELS)
 _RELEASE_FILE = "chembl-release.json"
 _TARGET_FILE = "chembl-target-5216.json"
 _COMPONENT_FILE = "chembl-component-3516.json"
@@ -35,14 +37,8 @@ _SOURCE_SHA256 = {
     _UNIPROT_FILE: "dad869a3d77bd217fac356293b2f1d0c49245f70a9af939f1b66a55208148f75",  # pragma: allowlist secret
     _PUBLICATION_FILE: "57f3460504fdd6c33074584e118eaf5e23afe5bd39739f26bdc8bb5327a76888",  # pragma: allowlist secret
 }
-_CLASS_FILES = (_RELEASE_FILE, _TARGET_FILE, _COMPONENT_FILE, _CLASS_FILE)
-_FORM_FILES = (
-    _RELEASE_FILE,
-    _TARGET_FILE,
-    _COMPONENT_FILE,
-    _UNIPROT_FILE,
-    _PUBLICATION_FILE,
-)
+_IDENTITY_FILES = (_RELEASE_FILE, _TARGET_FILE, _COMPONENT_FILE)
+_FORM_FILES = (_UNIPROT_FILE, _PUBLICATION_FILE)
 REVIEWED_ENZYME_SOURCE_FILES = tuple(_SOURCE_SHA256)
 
 
@@ -189,6 +185,35 @@ def _source_form(
     )
 
 
+def _decision_reasons(
+    sources: Mapping[str, bytes], observed: Mapping[str, str]
+) -> tuple[str | None, str | None]:
+    identity_reason = _source_reason(sources, observed, _IDENTITY_FILES)
+    if identity_reason is not None:
+        return identity_reason, identity_reason
+
+    release = _json_record(sources[_RELEASE_FILE])
+    target = _json_record(sources[_TARGET_FILE])
+    component = _json_record(sources[_COMPONENT_FILE])
+    if not _source_identity(release, target, component):
+        return "reviewed_source_identity_mismatch", "reviewed_source_identity_mismatch"
+
+    class_reason = _source_reason(sources, observed, (_CLASS_FILE,))
+    if class_reason is None and not _source_class(
+        component, _json_record(sources[_CLASS_FILE])
+    ):
+        class_reason = "reviewed_chembl_class_mismatch"
+    form_reason = _source_reason(sources, observed, _FORM_FILES)
+    if form_reason is None and not _source_form(
+        target,
+        component,
+        _json_record(sources[_UNIPROT_FILE]),
+        sources[_PUBLICATION_FILE],
+    ):
+        form_reason = "reviewed_catalytic_form_mismatch"
+    return class_reason, form_reason
+
+
 def verify_reviewed_enzyme_sources(
     sources: Mapping[str, bytes],
 ) -> ReviewedEnzymeEvidence:
@@ -198,27 +223,7 @@ def verify_reviewed_enzyme_sources(
         for name in REVIEWED_ENZYME_SOURCE_FILES
         if name in sources
     }
-    class_reason = _source_reason(sources, hashes, _CLASS_FILES)
-    form_reason = _source_reason(sources, hashes, _FORM_FILES)
-    if class_reason is None or form_reason is None:
-        release = _json_record(sources[_RELEASE_FILE])
-        target = _json_record(sources[_TARGET_FILE])
-        component = _json_record(sources[_COMPONENT_FILE])
-        if not _source_identity(release, target, component):
-            class_reason = class_reason or "reviewed_source_identity_mismatch"
-            form_reason = form_reason or "reviewed_source_identity_mismatch"
-        else:
-            if class_reason is None and not _source_class(
-                component, _json_record(sources[_CLASS_FILE])
-            ):
-                class_reason = "reviewed_chembl_class_mismatch"
-            if form_reason is None and not _source_form(
-                target,
-                component,
-                _json_record(sources[_UNIPROT_FILE]),
-                sources[_PUBLICATION_FILE],
-            ):
-                form_reason = "reviewed_catalytic_form_mismatch"
+    class_reason, form_reason = _decision_reasons(sources, hashes)
     return ReviewedEnzymeEvidence(
         class_verified=class_reason is None,
         form_verified=form_reason is None,

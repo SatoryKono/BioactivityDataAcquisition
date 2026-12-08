@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from contextlib import ExitStack
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 from uuid import UUID
+
+from iuphar_target_class.reviewed_enzyme_evidence import REVIEWED_ENZYME_SOURCE_FILES
 
 from bioetl.application.composite.helpers.replay_context import (
     output_table_name,
@@ -67,6 +70,9 @@ from bioetl.infrastructure.storage.composite_replay_inputs import (
     CompositeReplayInputReader,
 )
 from bioetl.infrastructure.storage.delta_reader import DeltaReader
+from bioetl.infrastructure.storage.target_classification_guard import (
+    isolated_target_v36_replay_destinations,
+)
 from bioetl.infrastructure.time import SystemClock
 
 if TYPE_CHECKING:
@@ -74,6 +80,32 @@ if TYPE_CHECKING:
     from bioetl.composition.factories.storage import StorageBundle
 
 _FIELD_GROUPS = "field-groups.json"
+
+
+def _bind_v36_replay(
+    scope: ExitStack,
+    root: Path,
+    destination: Path,
+    config: CompositeConfig,
+    objects: JsonDict,
+) -> None:
+    if config.gold_contract_version != "1.6.0":
+        return
+    sources = root / "reviewed-enzyme-sources"
+    for name in REVIEWED_ENZYME_SOURCE_FILES:
+        if (sources / name).is_file() != (f"reviewed-enzyme-sources/{name}" in objects):
+            raise ValueError("reviewed enzyme replay source is missing or unbound")
+    output = destination / "output"
+    scope.enter_context(
+        isolated_target_v36_replay_destinations(
+            output
+            / "silver"
+            / output_table_name(config.merge.output_silver_path, "silver"),
+            output / "gold" / output_table_name(config.merge.output_gold_path, "gold"),
+            destination=destination,
+            reviewed_source_root=sources,
+        )
+    )
 
 
 def bootstrap_replay_storage(
@@ -126,13 +158,17 @@ async def replay_assay(
 
         if digest_bytes(Path("uv.lock").read_bytes()) != objects["uv.lock"]:
             raise ValueError("assay_replay_dependency_lock_mismatch")
-        with mapping_scope(
-            mapping.restore_target_mapping(verified_json("target-mapping.json"))
-            if envelope["pipeline"] == PIPELINE_COMPOSITE_TARGET
-            else None
+        with (
+            mapping_scope(
+                mapping.restore_target_mapping(verified_json("target-mapping.json"))
+                if envelope["pipeline"] == PIPELINE_COMPOSITE_TARGET
+                else None
+            ),
+            ExitStack() as scope,
         ):
             config = CompositeConfig.from_dict(verified_json("config.json"))
             validate_replay_config(config, envelope)
+            _bind_v36_replay(scope, root, destination, config, objects)
             reader = CompositeReplayInputReader(
                 root / "inputs", envelope_sha256=envelope["input_snapshot_fingerprint"]
             )

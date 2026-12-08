@@ -39,6 +39,7 @@ _FORM_SOURCE_PINS = {
     "P11172.ebi.json",
     "pmid-8631878.xml",
 }
+_UMPS_REACTION_LEVELS = ((2, 4, 2, 10), (4, 1, 1, 23))
 _UMPS_SCOPE = {
     "target_id": "CHEMBL5216",
     "taxon": "9606",
@@ -46,7 +47,7 @@ _UMPS_SCOPE = {
     "component_id": "3516",
     "entity": "SINGLE PROTEIN",
     "component_form": "Uridine 5'-monophosphate synthase",
-    "component_codes": ["2.4.2.10", "4.1.1.23"],
+    "component_codes": [".".join(map(str, levels)) for levels in _UMPS_REACTION_LEVELS],
 }
 _UMPS_REVIEW = {
     "chembl_target": "CHEMBL5216",

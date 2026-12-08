@@ -556,3 +556,82 @@ def test_v36_composite_resolves_actual_writer_pair_and_rechecks_its_seal(
         validate(actual)
         with pytest.raises(ValueError, match="differ from the bound pair"):
             validate(wrong)
+
+
+def test_v36_composite_replay_binds_only_child_outputs_and_bundle_evidence(
+    tmp_path: Path, v36_occurrence: Path
+) -> None:
+    parent = (v36_occurrence / "silver", v36_occurrence / "gold")
+    bundle = v36_occurrence / "report" / "replay"
+    destination = bundle / "verification"
+    replay = tuple(
+        destination / "output" / layer / "composite" / "target"
+        for layer in ("silver", "gold")
+    )
+    artifacts = bundle / "reviewed-enzyme-sources"
+
+    def check(pair: tuple[Path, ...]) -> None:
+        guard.assert_composite_target_table_compatibility(
+            silver_path=pair[0], gold_path=pair[1], gold_contract_version="1.6.0"
+        )
+
+    with pytest.raises(ValueError, match="isolated target destination binding"):
+        with guard.isolated_target_v36_replay_destinations(
+            *replay, destination=destination
+        ):
+            pytest.fail("unbound replay admitted")
+
+    with guard.isolated_target_v36_destinations(
+        workspace=tmp_path, rehearsal_root=v36_occurrence, composite=parent
+    ):
+        with guard.isolated_target_v36_replay_destinations(
+            *replay, destination=destination
+        ):
+            check(replay)
+            assert guard.isolated_target_v36_source_root() == (
+                v36_occurrence / "reviewed-enzyme-sources"
+            )
+            with pytest.raises(ValueError, match="differ from the bound pair"):
+                check(parent)
+        with guard.isolated_target_v36_replay_destinations(
+            *replay, destination=destination, reviewed_source_root=artifacts
+        ):
+            check(replay)
+            assert guard.isolated_target_v36_source_root() == artifacts
+        check(parent)
+        assert guard.isolated_target_v36_source_root() == (
+            v36_occurrence / "reviewed-enzyme-sources"
+        )
+        with pytest.raises(ValueError, match="differ from the bound pair"):
+            check(replay)
+
+
+def test_v36_composite_replay_rejects_outside_and_overlapping_output_roots(
+    tmp_path: Path, v36_occurrence: Path
+) -> None:
+    parent_silver, parent_gold = (v36_occurrence / name for name in ("silver", "gold"))
+    with guard.isolated_target_v36_destinations(
+        workspace=tmp_path,
+        rehearsal_root=v36_occurrence,
+        composite=(parent_silver, parent_gold),
+    ):
+        for destination, error in (
+            (tmp_path / "working", "stay inside"),
+            (parent_gold / "replay", "disjoint"),
+            (v36_occurrence / "reviewed-enzyme-sources", "disjoint"),
+        ):
+            with pytest.raises(ValueError, match=error):
+                with guard.isolated_target_v36_replay_destinations(
+                    destination / "output" / "silver" / "composite" / "target",
+                    destination / "output" / "gold" / "composite" / "target",
+                    destination=destination,
+                ):
+                    pytest.fail("unsafe replay path admitted")
+        destination = v36_occurrence / "replay" / "verification"
+        with pytest.raises(ValueError, match="under its output layer"):
+            with guard.isolated_target_v36_replay_destinations(
+                parent_silver,
+                destination / "output" / "gold" / "composite" / "target",
+                destination=destination,
+            ):
+                pytest.fail("parent writer routed to replay")
