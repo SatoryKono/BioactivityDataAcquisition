@@ -1650,8 +1650,10 @@ decision status, evidence and EC fields in the export. For an `Enzyme`, the
 or an empty array when the decision abstains.
 
 On a separate copy, simulate writing the candidate Silver while Gold still
-points at the baseline. Restore the original Silver version and read both
-tables and their exports again. Record table IDs, versions, schemas, key
+points at the baseline. Restore the original Silver version and check its table schema. Delta Restore
+can restore the data files while retaining newer classification columns. If
+that occurs, rewrite only the isolated Silver copy with the original schema
+and rows, keeping the Delta history. Read both tables and their exports again. Record table IDs, versions, schemas, key
 counts, content hashes and available historical versions in the receipt.
 Release approval, including GPCR subgroup qualification, remains a separate
 decision.

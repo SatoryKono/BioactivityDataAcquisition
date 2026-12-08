@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 
 from bioetl.interfaces.cli.main import cli
-from scripts.ops import target_subclass_qualification as runner
+from scripts.ops import target_classification_migration as runner
 
 
 @pytest.fixture
 def attempt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    monkeypatch.setattr(runner, "_WORKSPACE", tmp_path)
+    monkeypatch.setattr(runner, "REPO_ROOT", tmp_path)
     attempt_root = tmp_path / "reports/local/attempt"
     (attempt_root / "data/output/bronze").mkdir(parents=True)
     target = attempt_root / "configs/entities/chembl/target.yaml"
@@ -65,9 +65,9 @@ def test_launch_uses_cached_bronze_and_only_attempt_paths(
         return 0
 
     monkeypatch.setattr(cli, "main", execute)
-    assert runner._run(kind, attempt, date(2026, 12, 8)) == 0
+    assert runner._run_subclass_qualification(kind, attempt, date(2026, 12, 8)) == 0
     with pytest.raises(FileExistsError):
-        runner._run(kind, attempt, date(2026, 12, 8))
+        runner._run_subclass_qualification(kind, attempt, date(2026, 12, 8))
 
 
 def test_refuses_an_attempt_outside_reports_local(
@@ -77,4 +77,4 @@ def test_refuses_an_attempt_outside_reports_local(
     outside = tmp_path / "data" / "attempt"
     outside.mkdir(parents=True)
     with pytest.raises(ValueError, match="dedicated reports/local occurrence"):
-        runner._run("workflow", outside, date(2026, 12, 8))
+        runner._run_subclass_qualification("workflow", outside, date(2026, 12, 8))
