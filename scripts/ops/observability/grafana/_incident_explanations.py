@@ -20,19 +20,22 @@ _CELL_NO_WRAP = {"type": "auto", "wrapText": False}
 
 
 def _alert_provider_rows() -> str:
-    """Enrich only missing providers with an unambiguous configured mapping."""
+    """Enrich providers while preserving the original alert label scope."""
+    from scripts.ops.observability.grafana._incident_alert_history import alert_history_key
+
     metric = "bioetl_incident_alert_priority"
     infrastructure = f'{metric}{{provider="",pipeline="",alertname="BioETLDockerRuntimeProbeMissing"}}'
-    missing = f'({metric}{{provider=""}} unless {infrastructure})'
+    missing = alert_history_key(f'({metric}{{provider=""}} unless {infrastructure})')
+    provided = alert_history_key(f'{metric}{{provider!=""}}')
+    infrastructure = alert_history_key(infrastructure)
     mapping = 'group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!="",provider!="",provider!="unknown"} > 0)'
     unique = f"({mapping} and on(pipeline) (count by(pipeline)({mapping}) == 1))"
     return (
-        f'({metric}{{provider!=""}} or '
+        f"({provided} or "
         f"({missing} * on(pipeline) group_left(provider) {unique}) or "
         f"({missing} unless on(pipeline) {unique}) or "
         f'label_replace({infrastructure},"provider","N/A — Infrastructure","",""))'
     )
-
 
 def explain_incident(panels: dict[int, dict], override) -> None:
     """Keep global evidence and row navigation independent of selected history."""

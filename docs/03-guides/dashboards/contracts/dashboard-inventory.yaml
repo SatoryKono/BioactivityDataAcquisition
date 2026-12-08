@@ -148,6 +148,7 @@ dashboards:
       - provider
       - workflow_evidence_freshness
       - run_catalog_status
+      - alert_history
   - uid: bioetl-run-explorer-v1
     title: Run Explorer
     owner: "@bioetl-observability"
