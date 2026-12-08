@@ -673,10 +673,12 @@ def _evaluate_enrich(
         reasons.append("limit_1000_required")
     if enrich["full_table_proof"] is True:
         reasons.append("smoke_cannot_prove_full_table")
-    if (
-        enrich["silver_contract"] != ENRICH_CONTRACT
-        or enrich["gold_contract"] != ENRICH_CONTRACT
-    ):
+    standalone_contracts = (enrich["silver_contract"], enrich["gold_contract"])
+    if standalone_contracts == ("3.4.0", "3.4.0"):
+        # The isolated V34 driver is engineering evidence. The owner admission
+        # for this contract is tracked independently in #13929.
+        reasons.append("v34_release_admission_pending")
+    elif standalone_contracts != (ENRICH_CONTRACT, ENRICH_CONTRACT):
         reasons.append("contract_version_mismatch")
     reasons.extend(
         _unpinned_reasons(

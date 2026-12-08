@@ -136,7 +136,23 @@ def _rehearsal_future(
         ):
             raise ValueError("four-table rehearsal requires enrich contract 3.3.0")
     else:
-        classification = _require_enrich_v31(pipeline)
+        requested = pipeline.get("target_classification")
+        if isinstance(requested, dict) and requested.get("table_contract") == "3.4.0":
+            classification = TargetClassificationYamlConfig.model_validate(requested)
+            original_pipeline = cast("EntityDocument", original["pipeline"])
+            source = TargetClassificationYamlConfig.model_validate(
+                original_pipeline.get("target_classification")
+            )
+            if (
+                classification.mode != "enrich"
+                or source.mode != "enrich"
+                or source.table_contract != "3.1.0"
+            ):
+                raise ValueError(
+                    "standalone V34 rehearsal requires explicit V31 enrich"
+                )
+        else:
+            classification = _require_enrich_v31(pipeline)
     baseline = load_pipeline_config_uncached(
         _PIPELINE_TARGET, configs_root=configs_root
     )
@@ -382,6 +398,15 @@ def _bind_target_rehearsal(
     silver, gold = resolve_table_paths(settings, future)
     if (silver.resolve(), gold.resolve()) != (checked["silver"], checked["gold"]):
         raise ValueError("rehearsal resolves different physical target destinations")
+    if (
+        future.target_classification is not None
+        and future.target_classification.table_contract == "3.4.0"
+    ):
+        assay = load_pipeline_config_uncached(_PIPELINE_ASSAY, configs_root=copied)
+        if resolve_table_paths(settings, assay)[1].resolve() != checked["assay"]:
+            raise ValueError(
+                "rehearsal resolves a different physical assay destination"
+            )
     composite, candidate_composite_config_sha256 = _resolve_rehearsal_composite(
         checked,
         copied=copied,

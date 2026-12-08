@@ -1,0 +1,59 @@
+{
+  "catalog_ref": "d4eedbd24c24ef397c1247c840e9378b49b013e9",
+  "expression_updates": {
+    "src/bioetl/infrastructure/storage/target_migration_physical.py": {
+      "write_deltalake(str(destination), output, mode='overwrite' if preserve_history else 'error', schema_mode='merge' if migrate_v33 else None, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False) if preserve_history else None)": "write_deltalake(str(destination), output, mode='overwrite' if preserve_history else 'error', schema_mode=schema_mode, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False) if preserve_history else None)"
+    }
+  },
+  "reference_moves": [
+    {
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "expression": "source.read_bytes()",
+        "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+        "line": 144
+      },
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_restore_pairs.file",
+      "to": {
+        "call": "source.read_bytes",
+        "expression": "source.read_bytes()",
+        "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+        "scope": "_verify_or_publish_dependency"
+      }
+    }
+  ],
+  "resource_updates": {
+    "iuphar.bioetl.infrastructure.storage.target_migration_restore_pairs.file": {
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_restore_pairs._restore_dependencies -> _verify_or_publish_dependency -> source.read_bytes"
+      ],
+      "creator": [
+        "_verify_or_publish_dependency"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_restore_pairs (_verify_or_publish_dependency)"
+    }
+  },
+  "schema_version": 1,
+  "source_ref": "279a7737b1a3f933f78f8b9f1041fcf6c941b8d4",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_candidate_source_validation.py": "Passes the destination contract to the same frozen-row verifier. No new acquisition.",
+    "src/bioetl/infrastructure/storage/target_candidates.py": "Selects a V34 normalization profile and isolates candidate builds through the existing binding. The existing Delta reader and writer retain ownership.",
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": "Routes explicit isolation and independently pinned evidence through the existing migration lock, backup, and table renames.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_pins.py": "Requires already-supported Delta pins for V34 recovery. The existing Delta-read sites retain ownership.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "Registers the explicit rehearsal transition. No new acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_delta_history.py": "Checks the permitted V34 Gold taxonomy type using the existing Delta history scans.",
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Uses the existing dependency collector and backup machinery for the isolated runtime closure. Historical acceptance evidence remains pinned.",
+    "src/bioetl/infrastructure/storage/target_migration_physical.py": "Casts the existing Arrow column losslessly and selects the overwrite schema mode at the existing Delta-write site. Candidate history stays in its private copy.",
+    "src/bioetl/infrastructure/storage/target_migration_prepared_checks.py": "Uses the established rehearsal path checks, dependency collector, immutable manifests and existing lock-root policy. It takes no new resource ownership.",
+    "src/bioetl/infrastructure/storage/target_migration_profile_validation.py": "Validates the exact standalone source and destination contract pair. No new acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal.py": "Shares the standalone manifest checks and enforces the explicit isolated V34 publication contract. The existing synthetic path retains resource ownership.",
+    "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py": "Factors verified dependency publication and batches journal updates for files already present. Locks and journal publication retain their owners.",
+    "src/bioetl/infrastructure/storage/target_migration_v33_validation.py": "Validates frozen rows in memory, allowing an exactly equivalent taxonomy representation in V34 Gold.",
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": "Selects the V34 models and verifies the already persisted Delta candidates using the existing readers.",
+    "src/bioetl/infrastructure/storage/target_rehearsal_binding.py": "Resolves the isolated assay through the existing config loader and storage path resolver. The configuration loader retains ownership.",
+    "src/bioetl/infrastructure/storage/target_rehearsal_recovery.py": "Validates the copied V34 config during recovery using the existing binding and backup readers."
+  }
+}

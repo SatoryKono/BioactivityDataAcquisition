@@ -26,6 +26,7 @@ def _verify_v33_closed_gold_history(
     candidate: Sequence[Mapping[str, object]],
     legacy_include_fields: tuple[str, ...],
     source_profile: str,
+    destination_contract: str = "3.3.0",
 ) -> None:
     """Verify old Gold versions against their own frozen hash policy.
 
@@ -40,7 +41,7 @@ def _verify_v33_closed_gold_history(
         raise ValueError("closed Gold history requires a frozen V31 or V32 policy")
     contract, profile_factory = policies[source_profile]
     source_columns = set(classification_fields(contract))
-    added = set(classification_fields("3.3.0")) - source_columns
+    added = set(classification_fields(destination_contract)) - source_columns
     fields = tuple(
         dict.fromkeys((*legacy_include_fields, *classification_fields(contract)))
     )
@@ -86,12 +87,12 @@ def _require_v33_layer_policy(
     refresh_v31: bool,
 ) -> None:
     if (
-        contract != "3.3.0"
-        or source_profile not in {"V31", "V32"}
+        (source_profile, contract)
+        not in {("V31", "3.3.0"), ("V32", "3.3.0"), ("V31", "3.4.0")}
         or additions
         or refresh_v31
     ):
-        raise ValueError("invalid V33 source validation policy")
+        raise ValueError("invalid additive target migration policy")
 
 
 def _validate_v33_source_rows(
@@ -100,17 +101,19 @@ def _validate_v33_source_rows(
     new: Sequence[Mapping[str, object]],
     legacy_include_fields: tuple[str, ...],
     source_profile: str,
+    destination_contract: str = "3.3.0",
 ) -> dict[str, object]:
     """Verify the original cohort and frozen source hashes for V33 migration."""
     source_contract = "3.1.0" if source_profile == "V31" else "3.2.0"
     source_classification = frozenset(classification_fields(source_contract))
-    all_classification = frozenset(classification_fields("3.3.0"))
+    all_classification = frozenset(classification_fields(destination_contract))
     if any(
         set(row).intersection(all_classification) != source_classification
         for row in old
     ):
         raise ValueError("source classification schema does not match source profile")
-    old_by_id, new_by_id = _by_id(old), _by_id(new)
+    old_by_id = _by_id(old)
+    new_by_id: Mapping[tuple[str, int | None], Mapping[str, object]] = _by_id(new)
     if set(old_by_id) != set(new_by_id):
         raise ValueError("candidate target IDs differ from the full canonical cohort")
     source_fields = tuple(
@@ -123,6 +126,13 @@ def _validate_v33_source_rows(
         if source_profile == "V31"
         else target_v32_normalization_profile()
     )
+    if name == "gold" and destination_contract == "3.4.0":
+        # Compare the exact legacy values while permitting the declared Gold
+        # storage type. Python's int/float equality rejects rounded integers.
+        new_by_id = {
+            key: _legacy_gold_taxonomy(old_by_id[key], row)
+            for key, row in new_by_id.items()
+        }
     for key, previous in old_by_id.items():
         _compare_single_row(
             key,
@@ -135,5 +145,20 @@ def _validate_v33_source_rows(
             refresh_v31=True,
         )
     if name == "gold":
-        _verify_v33_closed_gold_history(old, new, legacy_include_fields, source_profile)
+        _verify_v33_closed_gold_history(
+            old,
+            list(new_by_id.values()),
+            legacy_include_fields,
+            source_profile,
+            destination_contract,
+        )
     return {"rows": len(new), "legacy_hashes_verified": len(old), "restored_rows": 0}
+
+
+def _legacy_gold_taxonomy(
+    previous: Mapping[str, object], current: Mapping[str, object]
+) -> Mapping[str, object]:
+    old_value, new_value = previous.get("taxonomy_id"), current.get("taxonomy_id")
+    if type(old_value) is int and type(new_value) is float and old_value == new_value:
+        return {**current, "taxonomy_id": old_value}
+    return current

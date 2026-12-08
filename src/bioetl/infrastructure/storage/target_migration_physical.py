@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Literal
 
 import pandas as pd
 import pyarrow as pa
@@ -54,7 +55,7 @@ def _physical_policy_id(contract: str, *, legacy: bool) -> str:
     return "target_v31_runtime_shape"
 
 
-def _validate_v33_shape(
+def _validate_additive_shape(
     previous: set[str], current: set[str], source_contract: str, added: set[str]
 ) -> None:
     source_fields = set(classification_fields(source_contract))
@@ -93,13 +94,15 @@ def _validate_projection_columns(
 ) -> None:
     added = set(classification_fields(contract))
     if source_contract is not None:
-        if (
-            refresh_v31
-            or contract != "3.3.0"
-            or source_contract not in {"3.1.0", "3.2.0"}
-        ):
+        if refresh_v31 or (source_contract, contract) not in {
+            ("3.1.0", "3.3.0"),
+            ("3.2.0", "3.3.0"),
+            ("3.1.0", "3.4.0"),
+        }:
             raise ValueError("unsupported explicit physical transition")
-        _validate_v33_shape(previous, current, source_contract, added)
+        _validate_additive_shape(previous, current, source_contract, added)
+    elif contract == "3.4.0":
+        raise ValueError("V34 migration requires an explicit V31 source")
     elif contract == "3.3.0":
         _validate_v33_projection(previous, current, added, refresh_v31=refresh_v31)
     elif refresh_v31:
@@ -142,7 +145,7 @@ def _resolve_projection_policy(
     legacy: bool,
 ) -> str:
     if source_contract is not None:
-        return f"target_v3{source_contract[2]}_to_v33_physical_v1"
+        return f"target_v3{source_contract[2]}_to_v3{contract[2]}_physical_v1"
     if refresh_v31:
         return V31_REFRESH_PHYSICAL_POLICY
     return _physical_policy_id(contract, legacy=legacy)
@@ -236,6 +239,7 @@ def _write_layer(
     *,
     refresh_v31: bool = False,
     source_profile: str = "V30",
+    widen_gold_taxonomy: bool = False,
 ) -> None:
     """Write additive classification fields while retaining the original Delta schema."""
     table = DeltaTable(str(original))
@@ -246,11 +250,28 @@ def _write_layer(
         old_schema, destination, original, columns, refresh_v31, source_profile
     )
     output = pa.Table.from_pylist(rows, schema=schema)
+    schema_mode: Literal["merge", "overwrite"] | None = "merge" if migrate_v33 else None
+    if widen_gold_taxonomy:
+        index = schema.get_field_index("taxonomy_id")
+        field = schema.field("taxonomy_id")
+        if field.type == pa.int64():
+            from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
+                _cast_gold_float_column,
+            )
+
+            output = output.set_column(
+                index,
+                field.with_type(pa.float64()),
+                _cast_gold_float_column(output.column(index), pa.float64()),
+            )
+            schema_mode = "overwrite"
+        elif field.type != pa.float64():
+            raise ValueError("V34 Gold requires integer or double source taxonomy_id")
     write_deltalake(
         str(destination),
         output,
         mode="overwrite" if preserve_history else "error",
-        schema_mode="merge" if migrate_v33 else None,
+        schema_mode=schema_mode,
         partition_by=table.metadata().partition_columns or None,
         post_commithook_properties=(
             PostCommitHookProperties(

@@ -256,8 +256,10 @@ def test_cli_forwards_restoration_manifest_only_to_freeze_and_prepare(
         output,
         source_profile,
         restoration_manifest=None,
+        deployment=None,
     ):
         del paths, legacy_include_fields, output
+        assert deployment is None
         assert source_profile == "V30"
         seen["freeze"] = restoration_manifest
 

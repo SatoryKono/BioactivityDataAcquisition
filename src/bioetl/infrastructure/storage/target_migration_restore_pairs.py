@@ -114,11 +114,29 @@ def _restore_pairs(
     _save(backup, state)
 
 
+def _verify_or_publish_dependency(
+    workspace: Path, destination: Path, source: Path, relative: str, digest: str
+) -> bool:
+    """Verify an existing dependency or publish its already verified backup."""
+    if destination.exists():
+        verify_target_dependencies(workspace, {relative: digest})
+        return True
+    # Exclusive publication protects a concurrent replacement.
+    if not publish_bytes_if_absent(
+        destination, source.read_bytes(), trusted_base=workspace
+    ):
+        verify_target_dependencies(workspace, {relative: digest})
+    return False
+
+
 def _restore_dependencies(
     paths: TargetMigrationPaths, state: TargetMigrationJournal
 ) -> None:
     """Restore pinned dependency bytes before reactivating their configuration."""
     restored = state.setdefault("restored_dependencies", [])
+    recorded = set(restored)
+    batch_verification = state.get("destination_profile") == "V34"
+    pending_verifications = False
     workspace = paths.workspace.resolve(strict=True)
     backup = paths.backup.resolve(strict=True)
     for relative, digest in state["dependencies"].items():
@@ -136,17 +154,21 @@ def _restore_dependencies(
         verify_target_dependencies(
             workspace, {source.relative_to(workspace).as_posix(): digest}
         )
-        if destination.exists():
-            verify_target_dependencies(workspace, {relative: digest})
-        else:
-            # Exclusive publication never overwrites a concurrent replacement.
-            if not publish_bytes_if_absent(
-                destination, source.read_bytes(), trusted_base=workspace
-            ):
-                verify_target_dependencies(workspace, {relative: digest})
-        if relative not in restored:
+        already_present = _verify_or_publish_dependency(
+            workspace, destination, source, relative, digest
+        )
+        if relative not in recorded:
             restored.append(relative)
-            _save(backup, state)
+            recorded.add(relative)
+            # Verifying an existing file has no filesystem side effect and can
+            # be repeated after interruption. Persist a new publication promptly.
+            if batch_verification and already_present:
+                pending_verifications = True
+            else:
+                _save(backup, state)
+                pending_verifications = False
+    if pending_verifications:
+        _save(backup, state)
 
 
 def restore_migration_bundle(
@@ -161,6 +183,21 @@ def restore_migration_bundle(
             _restore_pairs(checked, state, tables_only=True)
         raise
     _restore_pairs(checked, state)
+
+
+def _verify_rehearsal_recovery_binding(
+    checked: dict[str, Path],
+    state: TargetMigrationJournal,
+    deployment: TargetDeploymentBinding | None,
+) -> None:
+    if state.get("destination_profile") == "V34" and (
+        deployment is None or deployment.role != "rehearsal"
+    ):
+        raise ValueError("V34 recovery requires an independent rehearsal binding")
+    if deployment is not None and (
+        is_synthetic_rehearsal(deployment) or state.get("destination_profile") == "V34"
+    ):
+        _verify_bound_recovery(checked, state, deployment)
 
 
 def restore_recorded_bundle(
@@ -190,8 +227,7 @@ def restore_recorded_bundle(
         workspace=paths.workspace,
         binding=state["deployment_binding"],
     )
-    if is_synthetic_rehearsal(deployment) and deployment is not None:
-        _verify_bound_recovery(checked, state, deployment)
+    _verify_rehearsal_recovery_binding(checked, state, deployment)
     _verify_restore_pairs(checked, state)
     if state["phase"] == "rolled_back":
         if set(state.get("restored", [])) != set(state["moved"]):

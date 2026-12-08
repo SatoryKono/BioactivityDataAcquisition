@@ -51,7 +51,7 @@ def _assert_v32_source(source_profile: str, migrate_v33: bool) -> None:
 
 def _assert_v33_unchanged(migrate_v33: bool, restoration_manifest: Path | None) -> None:
     if migrate_v33 and restoration_manifest is not None:
-        raise ValueError("V33 source validation requires unchanged cohorts")
+        raise ValueError("additive target migration requires unchanged cohorts")
 
 
 def _assert_v31_refresh(
@@ -67,8 +67,12 @@ def _candidate_source_policy(
     if source_profile not in {"V30", "V31", "V32"}:
         raise ValueError("unsupported source profile")
     migrate_v33 = contract == "3.3.0" and source_profile in {"V31", "V32"}
+    migrate_v34 = contract == "3.4.0"
+    if migrate_v34 and source_profile != "V31":
+        raise ValueError("V34 migration requires a V31 source")
+    additive = migrate_v33 or migrate_v34
     _assert_v32_source(source_profile, migrate_v33)
-    _assert_v33_unchanged(migrate_v33, restoration_manifest)
-    refresh_v31 = source_profile == "V31" and not migrate_v33
+    _assert_v33_unchanged(additive, restoration_manifest)
+    refresh_v31 = source_profile == "V31" and not additive
     _assert_v31_refresh(refresh_v31, contract, restoration_manifest)
-    return migrate_v33, refresh_v31
+    return additive, refresh_v31

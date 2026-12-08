@@ -63,7 +63,9 @@ def _verify_layer_source(
 ) -> None:
     """Validate one Silver/Gold layer against its frozen source cohort."""
     if migrate_v33:
-        _validate_v33_source_rows(name, old, new, legacy_include_fields, source_profile)
+        _validate_v33_source_rows(
+            name, old, new, legacy_include_fields, source_profile, contract
+        )
         return
     restored = by_id(old).keys() - by_id(source).keys()
     compare_target_rows(

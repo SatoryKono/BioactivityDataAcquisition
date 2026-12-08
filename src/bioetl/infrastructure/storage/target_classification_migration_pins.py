@@ -259,7 +259,7 @@ def _assert_recorded_versions(
     recorded = state.get("table_versions") or {}
     if not recorded:
         if state.get("schema_version") != 1 and (
-            state.get("destination_profile") == "V33"
+            state.get("destination_profile") in {"V33", "V34"}
             or _source_pins(checked) is not None
         ):
             raise ValueError("source table version pins are incomplete")
