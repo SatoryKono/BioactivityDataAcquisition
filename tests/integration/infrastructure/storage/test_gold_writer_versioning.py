@@ -195,6 +195,72 @@ async def test_gold_numeric_field_rejects_booleans_before_commit(
 
 @pytest.mark.integration
 @pytest.mark.asyncio
+@pytest.mark.parametrize("merged", [False, True], ids=["ordinary", "merged"])
+async def test_gold_integer_payload_rejects_lossy_coercion(
+    tmp_path: Path, merged: bool
+) -> None:
+    schema = DataFrameSchema(
+        {"entity_id": Column(str), "sim_id": Column(int, coerce=True)}, strict=True
+    )
+    writer = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
+    write = writer.write_gold_merged if merged else writer.write_gold
+    table_name = "test.publication_similarity"
+    table_path = _versioned_table_path(tmp_path, table_name)
+    rejection = GoldContractValidationError if merged else GoldWriteValidationFailure
+
+    with pytest.raises(rejection, match=r"sim_id.*lossless"):
+        await write(table_name, [{"entity_id": "a", "sim_id": 1.5}], schema=schema)
+    assert not (table_path / "_delta_log").exists()
+
+    receipt = await write(
+        table_name, [{"entity_id": "a", "sim_id": 7.0}], schema=schema
+    )
+    assert receipt.category == GoldWriteCategory.COMPLETE
+    table = load_delta_table(str(table_path))
+    assert delta_schema_to_pyarrow(table.schema()).field("sim_id").type == pa.int64()
+    rows = read_delta_records(table)
+    assert rows[0]["sim_id"] == 7
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+@pytest.mark.parametrize("merged", [False, True], ids=["ordinary", "merged"])
+async def test_gold_nullable_integer_preserves_large_values(
+    tmp_path: Path, merged: bool
+) -> None:
+    schema = DataFrameSchema(
+        {
+            "entity_id": Column(str),
+            "sim_id": Column("Int64", nullable=True, coerce=True),
+        },
+        strict=True,
+    )
+    writer = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
+    write = writer.write_gold_merged if merged else writer.write_gold
+    table_name = "test.publication_similarity"
+    large_value = 2**53 + 1
+
+    receipt = await write(
+        table_name,
+        [
+            {"entity_id": "large", "sim_id": large_value},
+            {"entity_id": "null", "sim_id": None},
+        ],
+        schema=schema,
+    )
+
+    assert receipt.category == GoldWriteCategory.COMPLETE
+    path = _versioned_table_path(tmp_path, table_name)
+    table = load_delta_table(str(path))
+    assert delta_schema_to_pyarrow(table.schema()).field("sim_id").type == pa.int64()
+    assert {row["entity_id"]: row["sim_id"] for row in read_delta_records(table)} == {
+        "large": large_value,
+        "null": None,
+    }
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
 async def test_scd2_rejects_metadata_collision_before_delta_commit(
     tmp_path: Path,
 ) -> None:

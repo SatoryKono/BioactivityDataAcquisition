@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import subprocess
 import sys
 import threading
@@ -576,6 +577,9 @@ _LIGHT_ADDOPTS = "-q --tb=line --noconftest -p no:cacheprovider -p no:xdist"
 
 
 def _resilient_args(target: Path, reports: Path) -> list[str]:
+    config = target.with_name("pytest.ini")
+    config.write_text("[pytest]\n", encoding="utf-8")
+    addopts = f"-c {shlex.quote(config.as_posix())} {_LIGHT_ADDOPTS}"
     return [
         "--target",
         str(target),
@@ -589,9 +593,9 @@ def _resilient_args(target: Path, reports: Path) -> list[str]:
         "--parallel-marker",
         "not memory",
         "--parallel-addopts",
-        _LIGHT_ADDOPTS,
+        addopts,
         "--fallback-addopts",
-        _LIGHT_ADDOPTS,
+        addopts,
     ]
 
 
@@ -614,7 +618,7 @@ def test_resilient_runner_propagates_failure_and_success(tmp_path: Path) -> None
     failing.write_text("def test_fail():\n    assert False\n", encoding="utf-8")
     reports = tmp_path / "reports-fail"
     failure = resilient_main(_resilient_args(failing, reports))
-    assert failure != 0
+    assert failure == 1
     manifest_path = next(reports.rglob("diagnostic_manifest.json"))
     payload = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert payload["status"] == "NONZERO_EXIT"

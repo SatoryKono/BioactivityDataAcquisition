@@ -64,7 +64,7 @@ def apply_gold_null_types(
     *,
     coerce_integers: bool = True,
 ) -> pa.Table:
-    """Type nulls and safely align integer values with validated float fields."""
+    """Type nulls and losslessly align integer and floating-point fields."""
 
     if field_types is None or not table.num_rows:
         return table
@@ -84,6 +84,14 @@ def apply_gold_null_types(
         ):
             table = table.set_column(
                 index, field.name, _cast_gold_float_column(column, field.type)
+            )
+        elif (
+            coerce_integers
+            and pa.types.is_integer(field.type)
+            and pa.types.is_floating(column.type)
+        ):
+            table = table.set_column(
+                index, field.name, column.cast(field.type, safe=True)
             )
     return table
 
