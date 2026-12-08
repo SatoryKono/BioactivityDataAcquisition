@@ -44,9 +44,9 @@ current telemetry.
 
 ### Inspect Processed Records
 - **Type:** Table
-- **Purpose:** Compare Bronze, Silver and Gold for the selected Run ID. In and Out are record counts. The percentage uses Bronze output as its denominator.
+- **Purpose:** Compare Bronze, Silver and Gold for the selected Run ID. In is the saved stage input. Out and losses are ledger record counts. The percentage uses Bronze output as its denominator.
 - **Data sources:** `/ops/observability/processed-records` and saved stage inputs from `/ops/observability/selected-run-status`.
-- **Contract:** BioETL Ops HTTP (this is not a Prometheus panel). Before a Run ID is selected, this table is empty. UNKNOWN means the value was not recorded. N/A covers a zero Bronze denominator or an inapplicable loss category. Open stage details for separate filtered, deduplicated and quarantined counts.
+- **Contract:** BioETL Ops HTTP (this is not a Prometheus panel). Before a Run ID is selected, this table is empty. UNKNOWN means the value was not recorded. N/A covers a zero Bronze denominator or an inapplicable loss category. Open stage details for the saved stage report. Open recorded losses for ledger exclusions, quarantine, filtering, deduplication and skips.
 
 ### Inspect Saved Run Evidence
 - **Type:** Row
@@ -69,4 +69,5 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 9460 | Inspect Selected Run Stages | table |
 | 9451 | Inspect Selected Run Domains | table |
 | 9452 | Inspect Selected Run Identity | text |
+| 9473 | Inspect Recorded Losses | table |
 <!-- END SHIPPED PANEL INVENTORY -->

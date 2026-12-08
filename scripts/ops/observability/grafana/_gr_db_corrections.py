@@ -1033,10 +1033,11 @@ _PROCESSED_RECORDS_NOVALUE = (
     "SELECT RUN — no exact Run ID selected. Choose this run in Run Explorer."
 )
 _PROCESSED_RECORDS_DESCRIPTION = (
-    "SELECTED RUN · Saved accounting. In and Out are record counts. Percentages "
-    "use the Bronze output as denominator. N/A means the Bronze count is zero "
-    "or the outcome does not apply. UNKNOWN means the value was not recorded. "
-    "Open stage details for filtered, deduplicated and quarantined records. "
+    "SELECTED RUN · Saved accounting. In is the saved stage input. Out and losses "
+    "are record counts from the ledger outcomes. Percentages use the Bronze output "
+    "as denominator. N/A means the Bronze count is zero or the outcome does not "
+    "apply. UNKNOWN means the value was not recorded. Open recorded losses for "
+    "filtered, deduplicated and skipped records. Open stage details for the saved report. "
     "Empty is a coverage gap: required saved evidence is missing, not a pass. "
     + SOURCE_FAILURE_BRIEF
 )
@@ -1044,10 +1045,12 @@ _PROCESSED_RECORDS_DESCRIPTION = (
 _DQ_STAGE_SPECS = (
     "[{'key':'01 Bronze','stage':'bronze','out':'01 bronze_records'},"
     "{'key':'02 Silver','stage':'silver','out':'02 silver_valid_records',"
-    "'quarantined':'04 silver_quarantined_records'},"
+    "'quarantined':'04 silver_quarantined_records','filtered':'03 silver_filtered_out_records',"
+    "'deduplicated':'06 silver_deduplicated_records','skipped':'05 silver_skipped_records'},"
     "{'key':'03 Gold','stage':'gold','out':'07 gold_written_records',"
     "'excluded':'08 gold_excluded_by_contract_records',"
-    "'quarantined':'09 gold_quarantined_records'}]"
+    "'quarantined':'09 gold_quarantined_records',"
+    "'deduplicated':'11 gold_deduplicated_records','skipped':'10 gold_skipped_records'}]"
 )
 _DQ_STAGE_BALANCE = (
     "($rows := rows; "
@@ -1061,6 +1064,10 @@ _DQ_STAGE_BALANCE = (
     "{'parameter':$s.key,'value':$cell($s.out,'value'),"
     "'excluded':$cell($s.excluded,'value'),"
     "'quarantined':$cell($s.quarantined,'value'),"
+    "'losses':$cell($s.excluded,'value') & ' / ' & $cell($s.quarantined,'value'),"
+    "'filtered':$cell($s.filtered,'value'),"
+    "'deduplicated':$cell($s.deduplicated,'value'),"
+    "'skipped':$cell($s.skipped,'value'),"
     "'percentage':$bronze = '0' ? 'N/A' : "
     "($bronze = 'UNKNOWN' ? 'UNKNOWN' : $cell($s.out,'percentage'))}"
     " })] : [])"
@@ -1100,26 +1107,27 @@ def _dq_processed_records(panel: dict[str, Any]) -> None:
         "parameter": "Stage",
         "count in StageInput": "In (records)",
         "value": "Out (records)",
-        "excluded": "Excluded",
-        "quarantined": "Quarantined",
+        "losses": "Excluded / Quarantined",
         "percentage": _BRONZE_PERCENTAGE_DISPLAY,
     }
     # Grafana appends ref IDs to joined frame columns when both queries return.
     # A raw accounting frame can also be rendered alone when input is missing.
     field_aliases = {
         "count in": "count in StageInput",
-        **{
-            f"{name} A": name
-            for name in ("value", "excluded", "quarantined", "percentage")
-        },
+        **{f"{name} A": name for name in ("value", "losses", "percentage")},
     }
     positions = {name: index for index, name in enumerate(columns)}
+    ledger_fields = ("excluded", "quarantined", "filtered", "deduplicated", "skipped")
     panel["transformations"] = [
         {"id": "joinByField", "options": {"byField": "parameter", "mode": "outer"}},
         {
             "id": "organize",
             "options": {
-                "excludeByName": {"Time": True},
+                "excludeByName": {
+                    "Time": True,
+                    **{name: True for name in ledger_fields},
+                    **{f"{name} A": True for name in ledger_fields},
+                },
                 "indexByName": {
                     **positions,
                     **{alias: positions[name] for alias, name in field_aliases.items()},

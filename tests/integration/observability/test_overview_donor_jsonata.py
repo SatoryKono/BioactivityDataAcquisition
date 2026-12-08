@@ -634,6 +634,7 @@ def test_processed_balance_preserves_zero_and_missing_counts(
             "percentage": "90.0%",
         },
         {"parameter": "04 silver_quarantined_records", "value": "   0"},
+        {"parameter": "06 silver_deduplicated_records", "value": "  140"},
         {"parameter": "08 gold_excluded_by_contract_records", "value": "   7"},
     ]
     output = evaluate_donor({"rows": rows}, _DQ_STAGE_BALANCE)
@@ -642,6 +643,8 @@ def test_processed_balance_preserves_zero_and_missing_counts(
     assert silver["percentage"] == expected_percentage
     assert silver["quarantined"] == "0"
     assert silver["excluded"] == "N/A"
+    assert silver["losses"] == "N/A / 0"
+    assert silver["deduplicated"] == "140"
     assert gold["value"] == "UNKNOWN"
     assert gold["excluded"] == "7"
     assert gold["quarantined"] == "UNKNOWN"

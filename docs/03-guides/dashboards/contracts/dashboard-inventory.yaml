@@ -86,7 +86,7 @@ dashboards:
     data_sources:
       - Grafana
       - BioETL Ops HTTP
-    panel_count: 9
+    panel_count: 10
     key_panels:
       - id: 9406
         title: Review Selected Run Status

@@ -1062,7 +1062,8 @@ def test_processed_records_parameter_rows_sort_and_display_cleanly(
     panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
     identity, processed = panels[9402], panels[9403]
     assert identity["gridPos"]["w"] == processed["gridPos"]["w"] == 24
-    assert identity["gridPos"]["y"] == 18
+    assert identity["gridPos"]["y"] == 15
+    assert processed["gridPos"]["y"] == 8
     assert processed["options"]["footer"]["enablePagination"] is False
     assert processed["options"]["cellHeight"] == "sm"
     assert {"id": "limit", "options": {"limitField": 3}} in processed["transformations"]
@@ -1076,14 +1077,21 @@ def test_processed_records_parameter_rows_sort_and_display_cleanly(
         "Stage",
         "In (records)",
         "Out (records)",
-        "Excluded",
-        "Quarantined",
+        "Excluded / Quarantined",
         "% of Bronze",
     ]
-    for field in ("value", "excluded", "quarantined", "percentage"):
+    for field in ("value", "losses", "percentage"):
         assert organize["renameByName"][f"{field} A"] == organize["renameByName"][field]
         assert organize["indexByName"][f"{field} A"] == organize["indexByName"][field]
-    assert organize["excludeByName"] == {"Time": True}
+    assert organize["excludeByName"]["Time"] is True
+    assert organize["excludeByName"]["deduplicated A"] is True
+    recorded_losses = panels[9473]
+    assert recorded_losses["targets"][0]["panelId"] == 9403
+    assert recorded_losses["targets"][0]["withTransforms"] is False
+    assert any(
+        link["title"] == "Open recorded losses" and "viewPanel=9473" in link["url"]
+        for link in processed["links"]
+    )
     details = next(
         link for link in processed["links"] if link["title"] == "Open stage details"
     )

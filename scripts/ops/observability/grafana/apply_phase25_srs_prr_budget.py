@@ -1352,6 +1352,57 @@ def apply_overview(data: dict[str, Any]) -> None:
     ]
 
 
+def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
+    """Expose the original ledger removal counts from the shared accounting frame."""
+    row = _by_id(data, 9450)
+    children = row["panels"]
+    children[:] = [child for child in children if child["id"] != 9473]
+    bottom = max(child["gridPos"]["y"] + child["gridPos"]["h"] for child in children)
+    labels = {
+        "parameter": "Stage",
+        "excluded": "Excluded by contract",
+        "quarantined": "Quarantined",
+        "filtered": "Filtered out",
+        "deduplicated": "Deduplicated",
+        "skipped": "Skipped",
+    }
+    children.append(
+        {
+            "id": 9473,
+            "title": "Inspect Recorded Losses",
+            "type": "table",
+            "description": (
+                "SELECTED RUN · Ledger outcome counts in records. UNKNOWN means missing "
+                "evidence. N/A means the outcome does not apply. The saved stage report "
+                "has its own removal counts in Inspect Selected Run Stages."
+            ),
+            "gridPos": {"x": 0, "y": bottom, "w": 24, "h": 6},
+            "datasource": dict(DASH_DS),
+            "targets": [_dash_target(9403)],
+            "transformations": [
+                {"id": "filterByRefId", "options": {"include": "A"}},
+                _project_fields(tuple(labels)),
+                {
+                    "id": "organize",
+                    "options": {
+                        "indexByName": {key: idx for idx, key in enumerate(labels)},
+                        "renameByName": labels,
+                    },
+                },
+            ],
+            "fieldConfig": {
+                "defaults": {"custom": {"inspect": True, "minWidth": 50}},
+                "overrides": [],
+            },
+            "options": {
+                "showHeader": True,
+                "cellHeight": "sm",
+                "footer": {"show": False},
+            },
+        }
+    )
+
+
 def apply_dq(data: dict[str, Any]) -> None:
     donor = _by_id(data, 9406)
     donor["datasource"] = dict(OPS)
@@ -1479,7 +1530,14 @@ def apply_dq(data: dict[str, Any]) -> None:
             "targetBlank": False,
             "includeVars": False,
         },
+        {
+            "title": "Open recorded losses",
+            "url": DQ_STAGES.replace("viewPanel=9460", "viewPanel=9473"),
+            "targetBlank": False,
+            "includeVars": False,
+        },
     ]
+    _add_dq_ledger_outcomes(data)
     # Backend Infinity evaluates root_selector; keep StageInput free of a
     # redundant client-side uql alias (gold-reject taxonomy contract).
     for target in processed["targets"]:
