@@ -1379,6 +1379,12 @@ def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
         for pid, height in expected.items():
             panel = panels[pid]
             assert panel["gridPos"]["h"] == height
+            if filename == "bioetl-control-plane-v1.json":
+                assert panel["type"] == "stat"
+                assert panel["options"]["textMode"] == "value"
+                assert panel["targets"][0]["withTransforms"] is False
+                assert "replay_readiness" in json.dumps(panel["transformations"])
+                continue
             if panel["type"] in {"table", "stat"}:
                 assert panel["title"] == "Review Run Context"
                 assert panel["targets"][0]["withTransforms"] is False

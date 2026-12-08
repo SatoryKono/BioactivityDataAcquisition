@@ -37,7 +37,7 @@ def test_replay_layout_preserves_checks_and_identity_scope():
     assert "present ? 1 : 0" in anchors["root_selector"]
     for panel in by_id.values():
         for target in panel.get("targets", []):
-            if panel["id"] in {9422, 9423}:
+            if panel["id"] in {9400, 9422, 9423}:
                 assert target["datasource"]["uid"] == "-- Dashboard --"
                 assert target["panelId"] == 9418
                 assert target["withTransforms"] is False
@@ -110,3 +110,33 @@ def test_exact_evidence_renderer_removes_only_catalog_parameters():
     )
     assert panel["targets"][1]["url"] == catalog
     assert panel["description"].count("Exact Run ID selects evidence") == 1
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_recovery_guidance_reuses_the_readiness_frame(profile):
+    root = Path(__file__).resolve().parents[2]
+    model = root / "grafana" / profile / "bioetl-control-plane-v1.json"
+    panels = {
+        panel["id"]: panel
+        for panel in json.loads(model.read_text(encoding="utf-8"))["panels"]
+    }
+
+    guidance = panels[9400]
+    assert guidance["targets"] == panels[9422]["targets"]
+    assert guidance["transformations"][0] == panels[9422]["transformations"][0]
+    assert guidance["transformations"][1]["options"]["include"]["names"] == ["detail"]
+    assert any("viewPanel=9423" in link["url"] for link in guidance["links"])
+
+    checks = panels[9423]["fieldConfig"]["overrides"]
+    mappings = {
+        override["matcher"]["options"]: entry["options"]
+        for override in checks
+        for prop in override["properties"]
+        if prop["id"] == "mappings"
+        for entry in prop["value"]
+    }
+    assert mappings["Result"]["n/a"]["text"] == "Not applicable"
+    assert (
+        "Source run is not a replay"
+        in mappings["Reason"]["source_run_not_a_replay"]["text"]
+    )
