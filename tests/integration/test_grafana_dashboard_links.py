@@ -680,7 +680,9 @@ def test_navigation_dashboards_do_not_expose_removed_silver_reject_explorer() ->
         )
 
 
-@pytest.mark.parametrize("damage", [None, "pipeline", "search", "time", "foreign_run"])
+@pytest.mark.parametrize(
+    "damage", [None, "pipeline", "search", "time", "foreign_run", "foreign_source"]
+)
 def test_catalog_reset_is_explicit_and_does_not_weaken_identity_handoff(damage):
     url = (
         "/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&var-pipeline=.*"
@@ -694,10 +696,13 @@ def test_catalog_reset_is_explicit_and_does_not_weaken_identity_handoff(damage):
         url = url.replace("&${__url_time_range}", "")
     elif damage == "foreign_run":
         url = url.replace("var-run_id=-", "var-run_id=foreign-run")
-    link = {"title": "Run Explorer", "url": url, "includeVars": False}
+    link = {"title": "Reset filters", "url": url, "includeVars": False}
+    source = (
+        "bioetl-overview-v2" if damage == "foreign_source" else "bioetl-run-explorer-v1"
+    )
     kwargs = {
-        "dashboard_name": "bioetl-overview-v2.json",
-        "current_uid": "bioetl-overview-v2",
+        "dashboard_name": f"{source}.json",
+        "current_uid": source,
         "link": link,
         "dashboard_links": [link],
     }
@@ -706,3 +711,31 @@ def test_catalog_reset_is_explicit_and_does_not_weaken_identity_handoff(damage):
     else:
         with pytest.raises(AssertionError):
             _assert_cross_dashboard_link_policy(**kwargs)
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize(
+    "source",
+    [
+        "bioetl-overview-v2",
+        "bioetl-control-plane-v1",
+        "bioetl-dq-v2",
+        "bioetl-incident-v1",
+    ],
+)
+def test_visual_return_to_run_explorer_preserves_the_page_context(profile, source):
+    dashboard = load_dashboard(Path("grafana") / profile / f"{source}.json")
+    panel = next(panel for panel in dashboard["panels"] if panel["id"] == 1000)
+    content = unescape(panel["options"]["content"])
+    hrefs = re.findall(r'href="([^"]+)"', content)
+    return_url = next(
+        url for url in hrefs if url.startswith("/d/bioetl-run-explorer-v1/")
+    )
+    assert return_url.endswith(
+        "${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
+        "&${run_id:queryparam}&${__url_time_range}"
+    )
+    assert "Scope reset" not in content
+    link = next(link for link in panel["links"] if link["title"] == "1. Run Explorer")
+    assert link["url"] == return_url
+    assert "Preserves selected scope and time range." in link["tooltip"]

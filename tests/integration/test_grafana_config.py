@@ -1423,12 +1423,8 @@ def test_control_plane_dashboard_links_are_scoped() -> None:
     for link in links:
         assert link["includeVars"] is False
         assert "${__url_time_range}" in link["url"]
-        if link["title"] == "1. Run Explorer":
-            assert "var-run_id=-" in link["url"]
-            assert "var-pipeline=.*" in link["url"]
-        else:
-            assert "${run_id:queryparam}" in link["url"]
-            assert "${pipeline:queryparam}" in link["url"]
+        for selector in ("workflow", "pipeline", "run_type", "run_id"):
+            assert f"${{{selector}:queryparam}}" in link["url"]
 
 
 def test_silver_validation_panels_use_explicit_pipeline_label() -> None:
