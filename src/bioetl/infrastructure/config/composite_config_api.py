@@ -30,6 +30,9 @@ from bioetl.infrastructure.config._composite_runtime_policy import (
 from bioetl.infrastructure.config._composite_shared_policy_externalization import (
     merge_external_shared_policy,
 )
+from bioetl.infrastructure.config.pipeline_config_api import (
+    load_pipeline_config_from_root,
+)
 from bioetl.infrastructure.schemas.composite_config import (
     validate_composite_config_payload,
 )
@@ -108,8 +111,26 @@ def load_composite_config(
     mutable_payload = cast(JsonDict, raw_payload)
     shared_policy_merger(mutable_payload, config_path)
     dq_override_merger(mutable_payload, config_path)
+    _bind_target_gold_contract(mutable_payload, config_path)
 
     try:
         return validate_payload(mutable_payload).to_domain()
     except (ValidationError, TypeError, ValueError) as error:
         raise ValueError(f"Invalid composite config '{name}': {error}") from error
+
+
+def _bind_target_gold_contract(payload: JsonDict, path: Path) -> None:
+    """Derive the paired target Gold contract from the same configuration root."""
+    composite = payload.get("composite")
+    if not isinstance(composite, dict) or composite.get("name") != "composite_target":
+        return
+    if "gold_contract_version" in composite:
+        return
+    root = path.parent.parent
+    if not (root / "entities/chembl/target.yaml").is_file():
+        return
+    classification = load_pipeline_config_from_root(
+        "chembl_target", configs_root=root
+    ).target_classification
+    if (classification.mode, classification.table_contract) == ("enrich", "3.7.0"):
+        composite["gold_contract_version"] = "1.7.0"

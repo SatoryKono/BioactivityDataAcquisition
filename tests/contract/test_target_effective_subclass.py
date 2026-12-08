@@ -26,6 +26,7 @@ from bioetl.domain.normalization.target_subclass_reviews import ENZYME_REVIEWS
 from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
 )
+from bioetl.infrastructure.config.composite_config_api import load_composite_config
 from bioetl.infrastructure.storage.target_classification_guard import (
     classification_profile_name,
 )
@@ -50,11 +51,11 @@ def test_production_configs_select_the_complete_pair():
     standalone = yaml.safe_load(
         (configs / "entities/chembl/target.yaml").read_text(encoding="utf-8")
     )
-    composite = yaml.safe_load(
-        (configs / "composites/target.yaml").read_text(encoding="utf-8")
-    )
     assert standalone["pipeline"]["target_classification"]["table_contract"] == "3.7.0"
-    assert composite["composite"]["gold_contract_version"] == "1.7.0"
+    assert (
+        load_composite_config("target", configs_root=configs).gold_contract_version
+        == "1.7.0"
+    )
 
 
 def test_effective_subclass_marker_identifies_the_complete_storage_profile():
