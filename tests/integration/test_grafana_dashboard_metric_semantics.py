@@ -1082,7 +1082,9 @@ def test_processed_records_parameter_rows_sort_and_display_cleanly(
     ]
     for field in ("value", "losses", "percentage"):
         assert organize["renameByName"][f"{field} A"] == organize["renameByName"][field]
-        assert organize["indexByName"][f"{field} A"] == organize["indexByName"][field]
+        assert organize["indexByName"][f"{field} A"] == organize["indexByName"][field] + 1
+    positions = tuple(organize["indexByName"].values())
+    assert len(positions) == len(set(positions))
     assert organize["excludeByName"]["Time"] is True
     assert organize["excludeByName"]["deduplicated A"] is True
     recorded_losses = panels[9473]

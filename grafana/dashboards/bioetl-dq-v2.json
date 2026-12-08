@@ -1323,14 +1323,14 @@
             },
             "indexByName": {
               "parameter": 0,
-              "count in StageInput": 1,
-              "value": 2,
-              "losses": 3,
-              "percentage": 4,
-              "count in": 1,
-              "value A": 2,
-              "losses A": 3,
-              "percentage A": 4
+              "count in StageInput": 2,
+              "value": 4,
+              "losses": 6,
+              "percentage": 8,
+              "count in": 3,
+              "value A": 5,
+              "losses A": 7,
+              "percentage A": 9
             },
             "renameByName": {
               "parameter": "Stage",

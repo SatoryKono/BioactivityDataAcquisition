@@ -1116,7 +1116,8 @@ def _dq_processed_records(panel: dict[str, Any]) -> None:
         "count in": "count in StageInput",
         **{f"{name} A": name for name in ("value", "losses", "percentage")},
     }
-    positions = {name: index for index, name in enumerate(columns)}
+    # Raw and joined aliases share display order while keeping unique Grafana indices.
+    positions = {name: index * 2 for index, name in enumerate(columns)}
     ledger_fields = ("excluded", "quarantined", "filtered", "deduplicated", "skipped")
     panel["transformations"] = [
         {"id": "joinByField", "options": {"byField": "parameter", "mode": "outer"}},
@@ -1130,7 +1131,7 @@ def _dq_processed_records(panel: dict[str, Any]) -> None:
                 },
                 "indexByName": {
                     **positions,
-                    **{alias: positions[name] for alias, name in field_aliases.items()},
+                    **{alias: positions[name] + 1 for alias, name in field_aliases.items()},
                 },
                 "renameByName": {
                     **columns,
