@@ -60,11 +60,11 @@ dashboards:
         type: table
         description: HTTP identity for the selected Run ID
       - id: 9605
-        title: Review Fleet Alerts
+        title: Review Global Alerts · Selected Period
         type: stat
         description: Native selected-end FIRING/PENDING snapshot; adaptive CURRENT counts remain independent of the saved run
       - id: 9606
-        title: Track Anchor Age · period end
+        title: Track Processing Start Age · Selected Period
         type: stat
         description: Native selected-end processing-anchor age; adaptive CURRENT age uses the rules' 24h/72h thresholds
     selector_variables:
