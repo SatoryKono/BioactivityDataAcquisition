@@ -30,6 +30,21 @@ const compact = css`
   & th, & td { padding: 0 4px; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
   & th { width: 36%; font-weight: 600; }
 `;
+const runComparison = css`
+  overflow: auto;
+  box-sizing: border-box;
+  & table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  & th, & td {
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  }
+  & th { font-weight: 600; }
+`;
+const comparisonWidths = [18, 26, 10, 10, 11, 15, 10];
+
 const pager = css`
   display: flex;
   align-items: center;
@@ -169,6 +184,51 @@ function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount
             </nav>
           ) : null}
         </>
+  );
+}
+
+function RunComparison({ frame, rows, onDetails }: Readonly<{
+  frame: DataFrame; rows: number[]; onDetails: (row: number) => void;
+}>) {
+  const byName = new Map(frame.fields.map((field) => [field.name, field]));
+  const started = byName.get('Started');
+  const pipeline = byName.get('pipeline') ?? byName.get('Pipeline');
+  const runType = byName.get('run_type');
+  const overview = byName.get('Overview');
+  const id = byName.get('Run ID');
+  const display = (field: Field | undefined, row: number) => field ? valueText(field, row) : 'UNKNOWN';
+
+  return (
+    <table aria-label="Compare recent runs">
+      <colgroup>{comparisonWidths.map((width, index) => <col key={index} style={{ width: `${width}%` }} />)}</colgroup>
+      <thead>
+        <tr>
+          <th scope="col">{started ? label(started) : 'Started'}</th>
+          <th scope="col">Pipeline</th>
+          <th scope="col">Run Type</th>
+          <th scope="col">Result</th>
+          <th scope="col">Run ID</th>
+          <th scope="col">Overview</th>
+          <th scope="col">Details</th>
+        </tr>
+      </thead>
+      <tbody>{rows.map((row) => {
+        const overviewLink = overview?.getLinks?.({ valueRowIndex: row })?.[0];
+        const resultColor = overview?.display?.(overview.values[row])?.color;
+        const runLabel = display(id, row);
+        return (
+          <tr key={row}>
+            <td>{display(started, row)}</td>
+            <td>{display(pipeline, row)}</td>
+            <td>{display(runType, row)}</td>
+            <td style={{ color: resultColor }}>{display(overview, row)}</td>
+            <td>{id ? <Value field={id} row={row} /> : runLabel}</td>
+            <td>{overviewLink && <a href={overviewLink.href} target={overviewLink.target} rel="noopener noreferrer">Open Overview</a>}</td>
+            <td><Button size="sm" variant="secondary" aria-label={`Details for ${runLabel}`} onClick={() => onDetails(row)}>Details</Button></td>
+          </tr>
+        );
+      })}</tbody>
+    </table>
   );
 }
 
@@ -312,7 +372,9 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   const isRuns = options.viewMode === 'runs';
   // The docked menu can constrain a desktop panel below the readable ten-column width.
   const isPaged = isRuns || options.viewMode === 'rows';
-  const isCompact = viewport < 1024 || (isPaged && (bounds?.width ?? width) < 1280);
+  const panelWidth = bounds?.width ?? width;
+  const isComparison = isRuns && viewport >= 1024 && panelWidth >= 960 && panelWidth < 1280;
+  const isCompact = !isComparison && (viewport < 1024 || (isPaged && panelWidth < 1280));
 
   // Supported Grafana versions expose query details through errors. A failed
   // request remains unavailable even when no details accompany its state.
@@ -330,13 +392,18 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   }
 
   const detailFields = selectDetailFields(frame, fields, options.viewMode, isRuns);
+  const openDetails = (row: number) => setSelection({ frame: rawFrame, row });
+  const mode = isComparison ? 'comparison' : isCompact ? 'compact' : 'wide';
+  const style = isComparison ? `${shell} ${runComparison}` : isCompact ? `${shell} ${compact}` : nativeShell;
 
   return (
-    <div ref={setHost} className={isCompact ? `${shell} ${compact}` : nativeShell} data-bioetl-adaptive-table={isCompact ? 'compact' : 'wide'}>
-      {isCompact ? (
+    <div ref={setHost} className={style} data-bioetl-adaptive-table={mode}>
+      {isComparison ? (
+        <RunComparison frame={frame} rows={rowOrder} onDetails={openDetails} />
+      ) : isCompact ? (
         <CompactRows fields={summaryFields} row={row} isRuns={isRuns} isPaged={isPaged}
           title={props.title} currentPage={currentPage} rowCount={rowOrder.length}
-          onPageChange={setPage} onDetails={(row) => setSelection({ frame: rawFrame, row })} />
+          onPageChange={setPage} onDetails={openDetails} />
       ) : (
         <Table
           data={displayFrame as DataFrame}
