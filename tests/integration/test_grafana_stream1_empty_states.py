@@ -187,7 +187,7 @@ def test_dq_10253_select_run_novalue_drops_hedge_tails() -> None:
         if isinstance(panel.get("id"), int)
     }
     guidance = panels[9402]
-    assert guidance["type"] == "table"
+    assert guidance["type"] == "stat"
     assert guidance["targets"][0]["panelId"] == 9406
     expected = {
         9403: (

@@ -1138,7 +1138,7 @@
     },
     {
       "id": 9402,
-      "type": "table",
+      "type": "stat",
       "title": "Inspect Run Identity",
       "description": "SELECTED RUN · Choose an exact run in Run Explorer or open its saved identity in Run Overview.",
       "gridPos": {
@@ -1195,58 +1195,34 @@
         }
       ],
       "options": {
-        "showHeader": false,
-        "cellHeight": "sm",
-        "footer": {
-          "show": false
+        "graphMode": "none",
+        "colorMode": "none",
+        "textMode": "value",
+        "text": {
+          "valueSize": 14
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^action$/",
+          "values": false
         }
       },
       "fieldConfig": {
         "defaults": {
           "noValue": "Run identity action unavailable",
           "custom": {
-            "inspect": true,
-            "wrapHeaderText": true
+            "inspect": true
           }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "action_path"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "action_query"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
               "options": "action"
             },
             "properties": [
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "data-links",
-                  "wrapText": false
-                }
-              },
               {
                 "id": "links",
                 "value": [

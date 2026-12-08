@@ -223,7 +223,7 @@ def test_operator_context_shell_panels_preserve_canonical_semantics(
     assert panels[9400]["title"] == "Review Run Context"
     assert "TIME RANGE telemetry never proves this run" in panels[9400]["description"]
     identity = panels[9402]
-    assert identity["type"] == "table"
+    assert identity["type"] == "stat"
     assert identity["targets"][0]["panelId"] == 9406
     assert "Open run identity" in panels[9406]["targets"][0]["root_selector"]
     processed = panels[9403]

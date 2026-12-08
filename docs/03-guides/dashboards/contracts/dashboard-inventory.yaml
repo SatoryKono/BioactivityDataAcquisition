@@ -94,7 +94,7 @@ dashboards:
         description: Saved HTTP evidence for the selected Run ID
       - id: 9402
         title: Inspect Run Identity
-        type: table
+        type: stat
         description: Selection-aware handoff to Run Explorer or Overview 9300
       - id: 9403
         title: Inspect Processed Records

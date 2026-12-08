@@ -1424,7 +1424,7 @@ def _configure_dq_identity_action(panel: dict[str, Any]) -> None:
     panel.clear()
     panel.update(
         id=9402,
-        type="table",
+        type="stat",
         title="Inspect Run Identity",
         description=(
             "SELECTED RUN · Choose an exact run in Run Explorer or open its saved "
@@ -1437,24 +1437,26 @@ def _configure_dq_identity_action(panel: dict[str, Any]) -> None:
             _filter_frame("identity_action"),
             _project_fields(("action", "action_path", "action_query")),
         ],
-        options={"showHeader": False, "cellHeight": "sm", "footer": {"show": False}},
+        options={
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value",
+            "text": {"valueSize": 14},
+            "reduceOptions": {
+                "calcs": ["lastNotNull"],
+                "fields": "/^action$/",
+                "values": False,
+            },
+        },
         fieldConfig={
             "defaults": {
                 "noValue": "Run identity action unavailable",
                 "custom": {"inspect": True},
             },
             "overrides": [
-                *[
-                    {
-                        "matcher": {"id": "byName", "options": field},
-                        "properties": [{"id": _CUSTOM_HIDDEN, "value": True}],
-                    }
-                    for field in ("action_path", "action_query")
-                ],
                 {
                     "matcher": {"id": "byName", "options": "action"},
                     "properties": [
-                        {"id": "custom.cellOptions", "value": {"type": "data-links"}},
                         {
                             "id": "links",
                             "value": [

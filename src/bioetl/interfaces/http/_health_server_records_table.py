@@ -150,11 +150,26 @@ async def handle_processed_records_table(
             }
 
         operation = build_selection_required
-    elif run_ledger is not None or isinstance(
-        getattr(host, "_evidence_location_resolver", None), EvidenceLocationResolver
+    elif (
+        balance
+        or run_ledger is not None
+        or isinstance(
+            getattr(host, "_evidence_location_resolver", None), EvidenceLocationResolver
+        )
     ):
 
         def build_from_ledger() -> dict[str, object]:
+            if (
+                balance
+                and run_ledger is None
+                and not isinstance(
+                    getattr(host, "_evidence_location_resolver", None),
+                    EvidenceLocationResolver,
+                )
+            ):
+                raise ForensicEndpointUnavailable(
+                    reason="ledger_unavailable", status_code=503
+                )
             # Empty ledger entries stay UNKNOWN (DASH-STATE-001). Prometheus
             # current metrics are pipeline/run_type aggregates and MUST NOT
             # be presented as the selected UUID (DASH-SCOPE-001 / DASH-DATA-002).
@@ -186,14 +201,6 @@ async def handle_processed_records_table(
             return payload
 
         operation = build_from_ledger
-    elif balance:
-
-        def require_ledger() -> dict[str, object]:
-            raise ForensicEndpointUnavailable(
-                reason="ledger_unavailable", status_code=503
-            )
-
-        operation = require_ledger
     else:
 
         def build_from_prometheus() -> dict[str, object]:
