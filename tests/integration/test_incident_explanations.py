@@ -5,8 +5,6 @@ import re
 from pathlib import Path
 
 import pytest
-import yaml
-
 # Grafana 12 / scenes VARIABLE_REGEX. An unknown name is returned unchanged.
 _GRAFANA_VARIABLE = re.compile(
     r"\$(\w+)|\[\[(\w+?)(?::(\w+))?\]\]|\$\{(\w+)(?:\.([^:^\}]+))?(?::([^\}]+))?\}"
@@ -117,25 +115,11 @@ def test_verification_is_presentation_only_and_not_health():
         source = (
             panels[pid] if pid == 2005 else panels[panels[pid]["targets"][0]["panelId"]]
         )
-        rule_payload = yaml.safe_load(
-            Path("grafana/prometheus-rules/bioetl_observability.yml").read_text(
-                encoding="utf-8"
-            )
-        )
-        global_rule = next(
-            rule
-            for group in rule_payload["groups"]
-            for rule in group["rules"]
-            if rule.get("record") == "bioetl_incident_global_alerts"
-        )
-
-        def normalize(expr: str) -> str:
-            return "".join(expr.split())
-
-        assert normalize(source["targets"][0]["expr"]) in {
-            "bioetl_incident_global_alerts",
-            normalize(global_rule["expr"]),
-        }
+        query, since = source["targets"]
+        assert "bioetl_incident_alert_priority" in query["expr"]
+        assert '"history_key"' in query["expr"]
+        assert "ALERTS_FOR_STATE" in since["expr"]
+        assert since["refId"] == "B"
         rules = Path("grafana/prometheus-rules/bioetl_observability.yml").read_text(
             encoding="utf-8"
         )
