@@ -164,7 +164,7 @@
     }
   },
   "schema_version": 1,
-  "source_ref": "f094a0469ee43792e31a9ed689b9255b83886c30",
+  "source_ref": "cc3c30774b0d2fb09a28bf3754fb2e0864e05909",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Seals joined classification values and validates the EC and effective subclass in memory.",
     "src/bioetl/application/composite/helpers/target_classification_features.py": "Selects the versioned feature fields and canonical in-memory row values.",
@@ -175,10 +175,10 @@
     "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Binds the new versioned rule identity and passes isolated target locations to the existing storage guard.",
     "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Passes the pinned in-memory source snapshot into the joined target classification session, without acquiring resources.",
     "src/bioetl/composition/bootstrap/cli/lock.py": "Delegates retained-version Delta admission to the storage guard under the existing CLI lock.",
-    "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Binds replay write destinations and delegates paired readback to a helper using the existing DeltaReader.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Binds isolated replay destinations and transfers the replay settings and recorder together. The existing DeltaReader still owns paired table readback.",
     "src/bioetl/composition/bootstrap/runtime/assay_replay_capture.py": "Publishes the exact in-memory snapshot the classifier used through the existing replay object writer. It takes no second source-reader ownership.",
-    "src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py": "Transfers the snapshot to the target stage and binds the storage guard to the existing Composite transaction.",
-    "src/bioetl/composition/factories/services/composite_support_services_factory.py": "Reads the reviewed enzyme source package once from the isolated root and sends the same in-memory bytes to the classification and replay builders.",
+    "src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py": "Transfers the classification input context and binds destination validation to the existing Composite transaction; no resource acquisition.",
+    "src/bioetl/composition/factories/services/composite_support_services_factory.py": "Reads the reviewed enzyme source package once from the isolated root. The replay capture and classification context share the same in-memory bytes.",
     "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Passes the selected effective subclass version to the existing transformer builder.",
     "src/bioetl/domain/composite/enriched_target_features.py": "Adds the candidate evidence identity to the sealed in-memory feature contract.",
     "src/bioetl/domain/config/target_classification.py": "Extends valid target configuration and physical profile versions.",
