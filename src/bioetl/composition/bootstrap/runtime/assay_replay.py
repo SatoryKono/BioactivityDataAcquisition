@@ -237,7 +237,7 @@ async def _verify_replayed_pair(
     """Compare both physical replay outputs with the sealed reference tables."""
     output_reader = DeltaReader(destination / "output", logger)
     layers: tuple[Literal["silver", "gold"], ...] = ("silver", "gold")
-    paths = {
+    paths: dict[str, Path] = {
         layer: storage.get_table_path(
             output_table_name(getattr(config.merge, f"output_{layer}_path"), layer),
             layer=layer,
