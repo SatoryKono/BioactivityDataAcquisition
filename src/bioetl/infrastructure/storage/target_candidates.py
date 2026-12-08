@@ -369,14 +369,11 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         request.deployment,
         {"input_manifest": request.input_manifest, "output": request.output_dir},
     )
-    if _candidate_table_contract(checked) == "3.4.0":
-        if request.deployment.role != "rehearsal" or is_synthetic_rehearsal(
-            request.deployment
-        ):
-            raise ValueError("V34 candidate build requires a standalone rehearsal")
-        migration_lock_root(
-            checked, workspace=request.paths.workspace, binding=request.deployment
-        )
+    if _candidate_table_contract(checked) == "3.4.0" and (
+        request.deployment.role != "rehearsal"
+        or is_synthetic_rehearsal(request.deployment)
+    ):
+        raise ValueError("V34 candidate build requires a standalone rehearsal")
     _check_candidate_destinations(checked)
     _safe_output(request.output_dir, request.paths, directory=True)
     frozen = _verified_inputs(request, checked)
