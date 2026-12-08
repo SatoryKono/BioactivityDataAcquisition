@@ -190,12 +190,12 @@ function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount
 function RunComparison({ frame, rows, onDetails }: Readonly<{
   frame: DataFrame; rows: number[]; onDetails: (row: number) => void;
 }>) {
-  const byName = new Map(frame.fields.map((field) => [field.name, field]));
-  const started = byName.get('Started');
-  const pipeline = byName.get('pipeline') ?? byName.get('Pipeline');
-  const runType = byName.get('run_type');
-  const overview = byName.get('Overview');
-  const id = byName.get('Run ID');
+  const find = (name: string) => frame.fields.find((field) => field.name === name || label(field) === name);
+  const started = find('Started (browser time)') ?? find('Started');
+  const pipeline = find('pipeline') ?? find('Pipeline');
+  const runType = find('run_type');
+  const overview = find('Overview');
+  const id = find('Run ID');
   const display = (field: Field | undefined, row: number) => field ? valueText(field, row) : 'UNKNOWN';
 
   return (

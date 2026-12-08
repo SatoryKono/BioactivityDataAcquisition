@@ -67,9 +67,16 @@ it('compares twenty recent runs at the audit width with exact row actions', () =
   const runIds = Array.from({ length: 20 }, (_, index) =>
     `${String(index).padStart(8, '0')}-c5e4-5d67-ad8c-37b492404fde`
   );
+  const aliases: Record<string, [string, string]> = {
+    Started: ['started_at', 'Started (browser time)'],
+    Overview: ['status', 'Overview'],
+    'Run ID': ['run_label', 'Run ID'],
+  };
   frame.length = runIds.length;
   frame.fields = frame.fields.map((field) => ({
     ...field,
+    name: aliases[field.name]?.[0] ?? field.name,
+    config: { ...field.config, displayName: aliases[field.name]?.[1] ?? field.name },
     values: runIds.map((uuid, index) => {
       if (field.name === 'run_id') { return uuid; }
       if (field.name === 'Run ID') { return uuid.slice(0, 8); }
@@ -82,7 +89,7 @@ it('compares twenty recent runs at the audit width with exact row actions', () =
       { href: `/d/bioetl-overview-v2/3-run-overview?var-run_id=${runIds[valueRowIndex]}`, title: 'Run Overview', target: '_self' },
     ]) as Field['getLinks'] : undefined,
   }));
-  const options = { ...panel.options, sortBy: [{ displayName: 'Started', desc: true }] };
+  const options = { ...panel.options, sortBy: [{ displayName: 'Started (browser time)', desc: true }] };
   render(<AdaptiveTable {...panel} width={1238} options={options} />);
 
   const table = screen.getByRole('table', { name: 'Compare recent runs' });
@@ -90,6 +97,7 @@ it('compares twenty recent runs at the audit width with exact row actions', () =
   expect(rows).toHaveLength(20);
   expect(rows[0]).toHaveTextContent('chembl_pipeline_19');
   expect(rows[19]).toHaveTextContent('chembl_pipeline_0');
+  expect(rows[4]).toHaveTextContent('1015');
   expect(rows[4]).toHaveTextContent('backfill');
   expect(rows[4]).toHaveTextContent('success');
   expect(within(rows[4]).getByRole('link', { name: 'Open Overview' })).toHaveAttribute(
