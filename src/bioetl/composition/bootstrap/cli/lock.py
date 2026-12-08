@@ -1,7 +1,4 @@
-"""Bootstrap functions for lock CLI operations.
-
-Contains bootstrap functions for lock service used by CLI operations.
-"""
+"""Wire CLI locking and validate workflow target writes."""
 
 from __future__ import annotations
 
@@ -58,25 +55,8 @@ __all__ = [
 
 
 def bootstrap_lock_service() -> LockService:
-    """Bootstrap LockService for CLI lock management commands.
-
-    Creates a LockService for administrative lock operations.
-    Used by CLI for `lock release` and `lock list` commands.
-
-    Uses the same lock port factory as runtime service wiring
-    (:func:`create_lock`). Today that is the local in-process
-    ``MemoryLock`` adapter; lock list/release therefore operate on
-    the process-local lock table. A durable inter-process adapter is not yet
-    part of the product surface — when one is introduced it must be
-    registered through ``create_lock`` so CLI and runtime stay aligned.
-
-    Returns:
-        LockService configured for the current environment.
-    """
-    lock_port = create_lock()
-    noop_logger = create_noop_logger()
-
-    return LockService(lock_port=lock_port, logger=noop_logger)
+    """Use the local in-process lock for CLI list and release operations."""
+    return LockService(lock_port=create_lock(), logger=create_noop_logger())
 
 
 PipelineConfigLoader = Callable[[str], PipelineYamlConfig]
@@ -127,6 +107,10 @@ def _validate_bundle(
         return WorkflowTargetAdmission(False, False)
     profile = get_target_table_profile(silver_path=paths[0], gold_path=paths[1])
     _validate_upstream_profile(profile, risky)
+    if profile == "V36" and risky:
+        raise ValueError(
+            "bounded destructive upstream cannot mutate a V36 target cohort"
+        )
     if writers:
         _validate_pipeline_writers(writers, paths, target, profile)
     _validate_existing_transforms(
@@ -152,6 +136,11 @@ def _validate_existing_transforms(
     target: PipelineYamlConfig,
     settings: Settings,
 ) -> None:
+    if any(not _verification_only(step) for step in transforms) and (
+        profile == "V36"
+        or target.target_classification.to_domain().contract_version == "3.6.0"
+    ):
+        raise ValueError("pending workflow transform cannot mutate a V36 target")
     if profile in {"V31", "V32", "V33"}:
         for step in transforms:
             _validate_target_transform(config, step, intents, paths, target, settings)
@@ -201,6 +190,10 @@ def _validate_pipeline_writers(
     target: PipelineYamlConfig,
     profile: str,
 ) -> None:
+    if profile == "V36" and any(
+        item.step.pipeline_name != "chembl_target" for item in writers
+    ):
+        raise ValueError("unclassified writer cannot mutate a V36 target")
     if profile in {"V31", "V32", "V33"} and any(
         item.step.pipeline_name != "chembl_target" for item in writers
     ):

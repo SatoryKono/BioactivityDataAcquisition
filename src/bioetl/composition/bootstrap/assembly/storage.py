@@ -29,8 +29,11 @@ from bioetl.infrastructure.storage.silver.runtime_helpers import (
     build_silver_writer_runtime_services,
 )
 from bioetl.infrastructure.storage.silver_writer import SilverWriter
-from bioetl.infrastructure.validation.pandera_validator import (
-    PanderaSilverValidator,
+from bioetl.infrastructure.storage.target_classification_guard import (
+    isolated_target_v36_source_root,
+)
+from bioetl.infrastructure.adapters.iuphar.reviewed_enzyme_sources import (
+    load_reviewed_enzyme_evidence,
 )
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
@@ -60,6 +63,7 @@ from bioetl.infrastructure.adapters.iuphar import (
     load_profile,
 )
 from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
+from bioetl.infrastructure.validation.pandera_validator import PanderaSilverValidator
 from bioetl.infrastructure.config.config_root import resolve_repo_relative_path
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.workflow_config import WorkflowConfig
@@ -242,17 +246,12 @@ def load_target_runtime_profile(
     return profile
 
 
-def _profile_versions(profile: LoadedIupharProfile) -> dict[str, str]:
-    return {
-        "normalization_version": profile.normalization_version,
-        "rules_version": profile.rules_version,
-        "classification_schema_version": profile.classification_schema_version,
-        "matching_policy_version": profile.matching_policy_version,
-    }
-
-
 def build_target_classification_session(
-    config: PipelineYamlConfig, settings: Settings, *, joined_ec_sources: bool = False
+    config: PipelineYamlConfig,
+    settings: Settings,
+    *,
+    joined_ec_sources: bool = False,
+    reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
 ) -> TargetClassificationRunState | None:
     profile = load_target_runtime_profile(config)
     if profile is None:
@@ -260,22 +259,29 @@ def build_target_classification_session(
     mode = config.target_classification.mode
     if mode not in ("shadow", "enrich"):
         raise ValueError("enabled target classification requires shadow or enrich mode")
+    table_contract = config.target_classification.to_domain().contract_version
+    proof = None
+    if table_contract == "3.6.0":
+        root = isolated_target_v36_source_root()
+        proof = load_reviewed_enzyme_evidence(root, snapshot=reviewed_enzyme_sources)
     classifier = IupharTargetClassificationAdapter(
         profile,
-        table_contract=config.target_classification.to_domain().contract_version,
+        table_contract=table_contract,
         joined_ec_sources=joined_ec_sources,
+        reviewed_enzyme_evidence=proof,
     )
-    versions = _profile_versions(profile)
+    versions = {
+        "normalization_version": profile.normalization_version,
+        "rules_version": profile.rules_version,
+        "classification_schema_version": profile.classification_schema_version,
+        "matching_policy_version": profile.matching_policy_version,
+    }
     store = LocalTargetClassificationEvidenceStore(
         Path(settings.data_dir) / "output/control/target_classification",
         mode=mode,
         snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
         profile_sha256=classifier.profile_sha256,
         **versions,
-    )
-    assert classifier.profile_sha256 == profile.profile_sha256
-    assert (
-        classifier.snapshot_manifest_sha256 == profile.snapshot.snapshot_manifest_sha256
     )
     return TargetClassificationRunState(
         classifier=classifier,

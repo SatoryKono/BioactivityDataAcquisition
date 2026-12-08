@@ -639,6 +639,11 @@ def _run_migration(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
             destination_profile,
         )
         return
+    if args.action == "rehearsal-build-composite":
+        if destination_profile != "V33":
+            parser.error("Composite rehearsal requires a V33 destination")
+        _build_composite_rehearsal(parser, args, active_root, paths)
+        return
     fields = tuple(document["legacy_include_fields"])
     if args.action in _REHEARSAL_ACTIONS:
         _dispatch_rehearsal(
@@ -685,11 +690,6 @@ def _dispatch_rehearsal(
     source_profile: str,
     destination_profile: str,
 ) -> None:
-    if args.action == "rehearsal-build-composite":
-        if destination_profile != "V33":
-            parser.error("Composite rehearsal requires a V33 destination")
-        _build_composite_rehearsal(parser, args, active_root, paths)
-        return
     if args.action in {"rehearsal-freeze-inputs", "rehearsal-build-candidates"}:
         if destination_profile != "V34":
             parser.error("standalone rehearsal candidate actions require V31 to V34")

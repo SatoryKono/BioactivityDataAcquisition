@@ -8,6 +8,10 @@ from hashlib import sha256
 from .bioetl_input import reconciled_target_ec
 from .policy import EC_SINGULAR
 from .primary_component import project_primary_component
+from .reviewed_enzyme_evidence import (
+    ReviewedEnzymeEvidence,
+    matches_reviewed_sequence,
+)
 
 ENZYME_SUBCLASS_RULE = "enzyme-ec-subclasses-1.0.0"
 _UMPS_NAME = "Uridine 5'-monophosphate synthase"
@@ -92,3 +96,109 @@ def enzyme_working_subclass(
     if status == "multiple_groups" and reviewed_multifunctional_form(business):
         return "Multifunctional"
     return None
+
+
+def _reported_provider(
+    business: Mapping[str, object], provider: str
+) -> Mapping[str, object]:
+    sources = business.get("target_ec_sources_v1")
+    observed = sources.get(provider) if isinstance(sources, Mapping) else None
+    if isinstance(observed, Mapping) and observed.get("bound") is True:
+        return observed
+    return {}
+
+
+def _matches_reviewed_row(business: Mapping[str, object]) -> bool:
+    chembl = _reported_provider(business, "chembl")
+    if (
+        business.get("target_catalytic_axis_version") != "1.0.0"
+        or business.get("target_id") != "CHEMBL5216"
+        or business.get("pref_name") != _UMPS_NAME
+        or business.get("ec_component_form") != _UMPS_NAME
+        or business.get("chembl_release") not in (None, "ChEMBL_37")
+        or chembl.get("release") not in (None, "ChEMBL_37")
+    ):
+        return False
+    sequence = business.get("ec_component_sequence")
+    if sequence is not None and not matches_reviewed_sequence(sequence):
+        return False
+    primary = project_primary_component(business, taxon="9606").features
+    return primary is not None and (primary.accession, primary.component_id) == (
+        "P11172",
+        "3516",
+    )
+
+
+def reviewed_enzyme_class(
+    business: Mapping[str, object], proof: ReviewedEnzymeEvidence | None
+) -> bool:
+    """Bind ChEMBL class membership independently of the catalytic decision."""
+    return bool(proof and proof.class_verified and _matches_reviewed_row(business))
+
+
+def _complete_reaction_codes(source: Mapping[str, object]) -> set[str]:
+    tokens = source.get("parsed")
+    if not isinstance(tokens, list):
+        return set()
+    return {
+        str(levels[-1])
+        for token in tokens
+        if isinstance(token, Mapping)
+        and token.get("valid") is True
+        and isinstance(levels := token.get("confirmed_levels"), (list, tuple))
+        and levels
+    }
+
+
+def _matches_reviewed_ec_sources(business: Mapping[str, object]) -> bool:
+    _, reconciled = reconciled_target_ec(business)
+    sources = reconciled["sources"]
+    if (
+        reconciled["status"] != "multiple_reported"
+        or reconciled["groups"] != [2, 4]
+        or not isinstance(sources, list)
+    ):
+        return False
+    for source in sources:
+        if not isinstance(source, Mapping) or not source.get("groups"):
+            continue
+        if (
+            source.get("target_id") != "CHEMBL5216"
+            or str(source.get("primary_component_id")) != "3516"
+            or str(source.get("taxonomy_id")) != "9606"
+            or source.get("accession") != "P11172"
+            or _complete_reaction_codes(source) != _UMPS_CODES
+        ):
+            return False
+    return True
+
+
+def _matches_reported_uniprot_version(business: Mapping[str, object]) -> bool:
+    uniprot = _reported_provider(business, "uniprot")
+    return all(
+        value is None or str(value) == "249"
+        for value in (
+            uniprot.get("entry_version"),
+            business.get("uniprot_entry_version"),
+            business.get("entry_version"),
+        )
+    )
+
+
+def verified_multifunctional_form(
+    business: Mapping[str, object], proof: ReviewedEnzymeEvidence | None
+) -> bool:
+    """Bind the active-form proof and both complete reactions to the selected row."""
+    if (
+        not proof
+        or not proof.form_verified
+        or not _matches_reviewed_row(business)
+        or not _matches_reported_uniprot_version(business)
+    ):
+        return False
+    codes = business.get("ec_component_codes")
+    if not isinstance(codes, (list, tuple)) or not all(
+        isinstance(code, str) for code in codes
+    ):
+        return False
+    return set(codes) == _UMPS_CODES and _matches_reviewed_ec_sources(business)

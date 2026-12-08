@@ -11,6 +11,7 @@ import pandera.pandas as pa
 from bioetl.domain.schemas.base import ETLRecordSchema
 from bioetl.domain.schemas.chembl._target_classification_detail_fields import (
     build_target_classification_detail_model,
+    build_target_enzyme_subclass_model,
     register_canonical_classification_detail,
 )
 from bioetl.domain.schemas.chembl._target_model_factories import (
@@ -33,10 +34,12 @@ __all__ = [
     "TargetSchemaV33",
     "TargetSchemaV34",
     "TargetSchemaV35",
+    "TargetSchemaV36",
     "build_target_classification_detail_model",
     "build_target_classification_scalar_model",
     "build_target_classification_subclass_model",
     "build_target_ec_model",
+    "build_target_enzyme_subclass_model",
     "register_canonical_classification_detail",
 ]
 
@@ -258,3 +261,8 @@ TargetSchemaV34 = build_target_classification_subclass_model(
 
 
 TargetSchemaV35 = build_target_ec_model(TargetSchemaV34, "TargetSchemaV35", __name__)
+
+
+TargetSchemaV36 = build_target_enzyme_subclass_model(
+    TargetSchemaV35, "TargetSchemaV36", __name__
+)

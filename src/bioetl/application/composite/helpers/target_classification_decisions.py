@@ -9,10 +9,15 @@ import polars as pl
 from bioetl.application.composite.helpers.target_classification_features import (
     METADATA_FIELDS,
     project_row,
+    write_columns,
 )
 from bioetl.application.composite.helpers.target_classification_values import text_value
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
+)
+from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    valid_effective_enzyme_subclasses,
 )
 from bioetl.domain.types import JsonDict
 
@@ -73,3 +78,24 @@ def sealed_columns(
             else:
                 updates[name].append(decision.get(name))
     return updates
+
+
+def seal_decisions(
+    df: pl.DataFrame,
+    decisions: Mapping[str, dict[str, str | None]],
+    fields: tuple[str, ...],
+    *,
+    validate_ec: bool,
+    validate_effective_enzyme: bool,
+) -> pl.DataFrame:
+    """Restore, then validate the exact row still destined for Silver."""
+    sealed = write_columns(df, sealed_columns(df, decisions, fields))
+    if validate_ec and not all(
+        valid_ec_decision(row) for row in sealed.iter_rows(named=True)
+    ):
+        raise ValueError("invalid joined target EC evidence before merged Silver write")
+    if validate_effective_enzyme and not all(
+        valid_effective_enzyme_subclasses(row) for row in sealed.iter_rows(named=True)
+    ):
+        raise ValueError("invalid effective Enzyme subclass before merged Silver write")
+    return sealed

@@ -24,9 +24,14 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
     bind_target_replay,
 )
 from bioetl.composition.bootstrap.runtime.assay_replay_capture import (
+    _capture_reviewed_enzyme_sources,
     _capture_target_classification,
 )
 from bioetl.composition.runtime_builders.config_access import load_pipeline_config
+from bioetl.infrastructure.adapters.iuphar.reviewed_enzyme_sources import (
+    load_reviewed_enzyme_evidence,
+    read_reviewed_enzyme_sources,
+)
 from bioetl.infrastructure.storage.composite_replay_bundle import digest_bytes
 
 pytestmark = pytest.mark.unit
@@ -168,3 +173,34 @@ def test_replay_capture_uses_binding_and_old_bundles_fail_closed(tmp_path):
         bind_target_replay(tmp_path, envelope)
     with pytest.raises(ValueError, match="dependency_missing"):
         bind_target_replay(tmp_path, {"pipeline": "composite_target", "objects": {}})
+
+
+@pytest.mark.parametrize("original", [None, b"malformed source bytes"])
+def test_capture_preserves_missing_or_corrupt_sources_from_classification_snapshot(
+    tmp_path, original
+):
+    source_root = tmp_path / "sources"
+    source_root.mkdir()
+    source = source_root / "P11172.ebi.json"
+    if original is not None:
+        source.write_bytes(original)
+    snapshot = read_reviewed_enzyme_sources(source_root)
+
+    source.write_bytes(b"changed after snapshot")
+    proof = load_reviewed_enzyme_evidence(source_root, snapshot=snapshot)
+    assert not proof.form_verified
+    assert dict(proof.source_hashes) == (
+        {} if original is None else {source.name: digest_bytes(original)}
+    )
+
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    objects = {}
+    _capture_reviewed_enzyme_sources(bundle, objects, snapshot)
+    key = f"reviewed-enzyme-sources/{source.name}"
+    if original is None:
+        assert key not in objects
+        assert not (bundle / key).exists()
+    else:
+        assert objects[key] == proof.source_hashes[source.name]
+        assert (bundle / key).read_bytes() == original

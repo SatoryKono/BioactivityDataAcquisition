@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pyarrow as pa
 import pytest
@@ -379,3 +381,257 @@ def test_ec_contract_rejects_partial_columns_and_cross_version_writes(
     for name in current:
         with pytest.raises(ValueError, match="incomplete target classification"):
             classification_profile_name(frozenset(current) - {name})
+
+
+def _v36_table(path: Path, marker: str | None = "2.0.0") -> None:
+    from bioetl.domain.config.target_classification import (
+        target_classification_fields_for_version,
+    )
+
+    fields = target_classification_fields_for_version("3.6.0")
+    values = {name: pa.array(["fixture"], type=pa.string()) for name in fields}
+    (column,) = guard.TARGET_CLASSIFICATION_V36_FIELDS
+    values[column] = pa.array([marker], type=pa.string())
+    write_deltalake(str(path), pa.table(values))
+
+
+@pytest.fixture
+def v36_occurrence(tmp_path: Path) -> Path:
+    root = tmp_path / "reports" / "local" / "candidate"
+    root.mkdir(parents=True)
+    return root
+
+
+def test_v36_blocks_unbound_and_swapped_destinations(
+    tmp_path: Path, v36_occurrence: Path
+) -> None:
+    silver, gold = (v36_occurrence / name for name in ("silver", "gold"))
+    options = {
+        "silver_path": silver,
+        "gold_path": gold,
+        "mode": "enrich",
+        "table_contract": "3.6.0",
+    }
+    with pytest.raises(ValueError, match="isolated target destination binding"):
+        assert_target_table_compatibility(**options)
+    with guard.isolated_target_v36_destinations(
+        workspace=tmp_path, rehearsal_root=v36_occurrence, standalone=(silver, gold)
+    ):
+        assert not guard.isolated_target_v36_source_root().exists()
+        assert_target_table_compatibility(**options)
+        with pytest.raises(ValueError, match="differ from the bound pair"):
+            assert_target_table_compatibility(
+                **{**options, "silver_path": gold, "gold_path": silver}
+            )
+        with pytest.raises(ValueError, match="stay inside"):
+            assert_target_table_compatibility(
+                **{**options, "gold_path": tmp_path / "working-gold"}
+            )
+    with pytest.raises(ValueError, match="isolated target destination binding"):
+        assert_target_table_compatibility(**options)
+    assert not any(path.exists() for path in (silver, gold))
+
+
+@pytest.mark.parametrize("marker", ["0.0.0", None])
+def test_v36_rejects_unknown_and_unset_physical_marker(
+    tmp_path: Path, v36_occurrence: Path, marker: str | None
+) -> None:
+    silver, gold = (v36_occurrence / name for name in ("silver", "gold"))
+    _v36_table(silver, marker)
+    _v36_table(gold)
+    options = {
+        "silver_path": silver,
+        "gold_path": gold,
+        "mode": "enrich",
+        "table_contract": "3.6.0",
+    }
+    with guard.isolated_target_v36_destinations(
+        workspace=tmp_path, rehearsal_root=v36_occurrence, standalone=(silver, gold)
+    ):
+        with pytest.raises(ValueError, match="unknown projection version"):
+            assert_target_table_compatibility(**options)
+    with pytest.raises(ValueError, match="unknown projection version"):
+        get_target_table_profile(silver_path=silver, gold_path=gold)
+
+
+def test_v36_and_v35_cannot_write_each_others_destinations(
+    tmp_path: Path, v36_occurrence: Path
+) -> None:
+    from bioetl.domain.config.target_classification import (
+        target_classification_fields_for_version,
+    )
+
+    silver, gold = (v36_occurrence / name for name in ("silver", "gold"))
+    _v36_table(silver)
+    options = {"silver_path": silver, "gold_path": gold, "mode": "enrich"}
+    assert get_target_table_profile(silver_path=silver, gold_path=gold) == "V36"
+    assert contract_version_for_profile("V36") == "3.6.0"
+    with pytest.raises(ValueError, match="V36 target requires physical rollback"):
+        assert_target_table_compatibility(**options, table_contract="3.5.0")
+    with guard.isolated_target_v36_destinations(
+        workspace=tmp_path, rehearsal_root=v36_occurrence, standalone=(silver, gold)
+    ):
+        assert_target_table_compatibility(**options, table_contract="3.6.0")
+        with pytest.raises(ValueError, match="before destructive writes"):
+            assert_target_table_compatibility(
+                **options, table_contract="3.6.0", destructive=True
+            )
+        _table(gold, target_classification_fields_for_version("3.5.0"))
+        with pytest.raises(ValueError, match="existing V36"):
+            assert_target_table_compatibility(**options, table_contract="3.6.0")
+    with pytest.raises(ValueError, match="mixed V35/V36"):
+        get_target_table_profile(silver_path=silver, gold_path=gold)
+
+
+def test_v36_composite_checks_both_existing_outputs(
+    tmp_path: Path, v36_occurrence: Path
+) -> None:
+    silver, gold = (v36_occurrence / name for name in ("silver", "gold"))
+    options = {"silver_path": silver, "gold_path": gold}
+    check = guard.assert_composite_target_table_compatibility
+    with pytest.raises(ValueError, match="isolated target destination binding"):
+        check(**options, gold_contract_version="1.6.0")
+    with guard.isolated_target_v36_destinations(
+        workspace=tmp_path, rehearsal_root=v36_occurrence, composite=(silver, gold)
+    ):
+        check(**options, gold_contract_version="1.6.0")
+        _v36_table(silver)
+        check(**options, gold_contract_version="1.6.0")
+        with pytest.raises(ValueError, match="requires Gold contract 1.6.0"):
+            check(**options, gold_contract_version="1.5.0")
+        _table(gold, guard.TARGET_CLASSIFICATION_V35_FIELDS)
+        with pytest.raises(ValueError, match="existing V36"):
+            check(**options, gold_contract_version="1.6.0")
+
+
+def test_v36_does_not_share_storage_with_reviewed_sources(
+    tmp_path: Path, v36_occurrence: Path
+) -> None:
+    with pytest.raises(ValueError, match="disjoint"):
+        with guard.isolated_target_v36_destinations(
+            workspace=tmp_path,
+            rehearsal_root=v36_occurrence,
+            standalone=(
+                v36_occurrence / "reviewed-enzyme-sources",
+                v36_occurrence / "gold",
+            ),
+        ):
+            pytest.fail("overlapping destination admitted")
+
+
+def test_v36_composite_resolves_actual_writer_pair_and_rechecks_its_seal(
+    tmp_path: Path, v36_occurrence: Path
+) -> None:
+    from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
+        _bind_target_destination_guard,
+    )
+    from bioetl.domain.types.merged_transaction import MergedTransactionTargets
+
+    silver, gold = (v36_occurrence / name for name in ("actual-silver", "actual-gold"))
+    names = {"silver_table": "composite/target", "gold_table": "composite/target"}
+    actual = MergedTransactionTargets(
+        silver_uri=str(silver), gold_uri=str(gold), **names
+    )
+    wrong = MergedTransactionTargets(
+        silver_uri=str(silver), gold_uri=str(v36_occurrence / "other-gold"), **names
+    )
+    storage = SimpleNamespace(merged_transaction_targets=Mock(return_value=actual))
+    stage = SimpleNamespace(bind_destination_validator=Mock())
+    config = SimpleNamespace(
+        gold_contract_version="1.6.0",
+        merge=SimpleNamespace(
+            output_silver_path="silver/composite/target",
+            output_gold_path="gold/composite/target",
+        ),
+    )
+    with pytest.raises(ValueError, match="isolated target destination binding"):
+        _bind_target_destination_guard(config, storage, stage)
+    stage.bind_destination_validator.assert_not_called()
+    with guard.isolated_target_v36_destinations(
+        workspace=tmp_path, rehearsal_root=v36_occurrence, composite=(silver, gold)
+    ):
+        _bind_target_destination_guard(config, storage, stage)
+        storage.merged_transaction_targets.assert_called_with(*names.values())
+        validate = stage.bind_destination_validator.call_args.args[0]
+        validate(actual)
+        with pytest.raises(ValueError, match="differ from the bound pair"):
+            validate(wrong)
+
+
+def test_v36_composite_replay_binds_only_child_outputs_and_bundle_evidence(
+    tmp_path: Path, v36_occurrence: Path
+) -> None:
+    parent = (v36_occurrence / "silver", v36_occurrence / "gold")
+    bundle = v36_occurrence / "report" / "replay"
+    destination = bundle / "verification"
+    replay = tuple(
+        destination / "output" / layer / "composite" / "target"
+        for layer in ("silver", "gold")
+    )
+    artifacts = bundle / "reviewed-enzyme-sources"
+
+    def check(pair: tuple[Path, ...]) -> None:
+        guard.assert_composite_target_table_compatibility(
+            silver_path=pair[0], gold_path=pair[1], gold_contract_version="1.6.0"
+        )
+
+    with pytest.raises(ValueError, match="isolated target destination binding"):
+        with guard.isolated_target_v36_replay_destinations(
+            *replay, destination=destination
+        ):
+            pytest.fail("unbound replay admitted")
+
+    with guard.isolated_target_v36_destinations(
+        workspace=tmp_path, rehearsal_root=v36_occurrence, composite=parent
+    ):
+        with guard.isolated_target_v36_replay_destinations(
+            *replay, destination=destination
+        ):
+            check(replay)
+            assert guard.isolated_target_v36_source_root() == (
+                v36_occurrence / "reviewed-enzyme-sources"
+            )
+            with pytest.raises(ValueError, match="differ from the bound pair"):
+                check(parent)
+        with guard.isolated_target_v36_replay_destinations(
+            *replay, destination=destination, reviewed_source_root=artifacts
+        ):
+            check(replay)
+            assert guard.isolated_target_v36_source_root() == artifacts
+        check(parent)
+        assert guard.isolated_target_v36_source_root() == (
+            v36_occurrence / "reviewed-enzyme-sources"
+        )
+        with pytest.raises(ValueError, match="differ from the bound pair"):
+            check(replay)
+
+
+def test_v36_composite_replay_rejects_outside_and_overlapping_output_roots(
+    tmp_path: Path, v36_occurrence: Path
+) -> None:
+    parent_silver, parent_gold = (v36_occurrence / name for name in ("silver", "gold"))
+    with guard.isolated_target_v36_destinations(
+        workspace=tmp_path,
+        rehearsal_root=v36_occurrence,
+        composite=(parent_silver, parent_gold),
+    ):
+        for destination, error in (
+            (tmp_path / "working", "stay inside"),
+            (parent_gold / "replay", "disjoint"),
+            (v36_occurrence / "reviewed-enzyme-sources", "disjoint"),
+        ):
+            with pytest.raises(ValueError, match=error):
+                with guard.isolated_target_v36_replay_destinations(
+                    destination / "output" / "silver" / "composite" / "target",
+                    destination / "output" / "gold" / "composite" / "target",
+                    destination=destination,
+                ):
+                    pytest.fail("unsafe replay path admitted")
+        destination = v36_occurrence / "replay" / "verification"
+        with pytest.raises(ValueError, match="under its output layer"):
+            with guard.isolated_target_v36_replay_destinations(
+                parent_silver,
+                destination / "output" / "gold" / "composite" / "target",
+                destination=destination,
+            ):
+                pytest.fail("parent writer routed to replay")

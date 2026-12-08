@@ -1,7 +1,12 @@
-"""Strict Gold contracts 3.1.0–3.5.0; the legacy 3.0.0 model remains available."""
+"""Strict Gold contracts 3.1.0–3.6.0; the legacy 3.0.0 model remains available."""
 
 from __future__ import annotations
 
+from typing import cast
+
+from bioetl.domain.contracts.gold._chembl_target_contract_versions import (
+    gold_target_contract_hash,
+)
 from bioetl.domain.contracts.gold._chembl_target_lookup_schemas import (
     ChEMBLTargetGoldSchema,
     ChEMBLTargetGoldSchemaV31,
@@ -22,6 +27,7 @@ from bioetl.domain.entities.chembl_target_classification import (
     TargetV33,
     TargetV34,
     TargetV35,
+    TargetV36,
 )
 from bioetl.domain.schemas.chembl.target import (
     TargetSchema,
@@ -30,7 +36,22 @@ from bioetl.domain.schemas.chembl.target import (
     TargetSchemaV33,
     TargetSchemaV34,
     TargetSchemaV35,
+    TargetSchemaV36,
+    build_target_enzyme_subclass_model,
 )
+
+ChEMBLTargetGoldSchemaV36 = cast(
+    type[ChEMBLTargetGoldSchema],
+    build_target_enzyme_subclass_model(
+        ChEMBLTargetGoldSchemaV35, "ChEMBLTargetGoldSchemaV36", __name__
+    ),
+)
+
+
+def target_v36_schema_hash() -> str:
+    """Fingerprint the ChEMBL Target Gold 3.6.0 contract."""
+    return gold_target_contract_hash(ChEMBLTargetGoldSchemaV36)
+
 
 __all__ = [
     "ChEMBLTargetGoldSchema",
@@ -39,6 +60,7 @@ __all__ = [
     "ChEMBLTargetGoldSchemaV33",
     "ChEMBLTargetGoldSchemaV34",
     "ChEMBLTargetGoldSchemaV35",
+    "ChEMBLTargetGoldSchemaV36",
     "Target",
     "TargetSchema",
     "TargetSchemaV31",
@@ -46,14 +68,17 @@ __all__ = [
     "TargetSchemaV33",
     "TargetSchemaV34",
     "TargetSchemaV35",
+    "TargetSchemaV36",
     "TargetV31",
     "TargetV32",
     "TargetV33",
     "TargetV34",
     "TargetV35",
+    "TargetV36",
     "target_v31_schema_hash",
     "target_v32_schema_hash",
     "target_v33_schema_hash",
     "target_v34_schema_hash",
     "target_v35_schema_hash",
+    "target_v36_schema_hash",
 ]

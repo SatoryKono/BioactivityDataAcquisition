@@ -27,7 +27,11 @@ from .effective_policy import (
     select_keyword_class,
     select_reviewed_class,
 )
-from .enzyme_subclasses import ENZYME_SUBCLASS_RULE, reviewed_multifunctional_form
+from .enzyme_subclasses import (
+    ENZYME_SUBCLASS_RULE,
+    reviewed_enzyme_class,
+    reviewed_multifunctional_form,
+)
 from .evidence import (
     ContractDefect,
     EvidenceDraft,
@@ -117,6 +121,7 @@ from .reference_annotations import (
 from .reference_catalog import ReferenceCatalog, Scope, SearchResult
 from .resolution import Resolution, ResolutionInput, select_effective_class
 from .reviewed_classes import ReviewedClass, ReviewKey
+from .reviewed_enzyme_evidence import ReviewedEnzymeEvidence
 
 
 @dataclass(frozen=True, slots=True)
@@ -791,6 +796,7 @@ def classify_target(
     run_id: str,
     extended_reference: ExactScopeReference | None = None,
     require_extended_reference: bool = False,
+    reviewed_enzyme_evidence: ReviewedEnzymeEvidence | None = None,
 ) -> RowResult:
     """Orchestrate one normalized row without turning component errors into absence."""
     _validate_target_reference(
@@ -841,7 +847,15 @@ def classify_target(
         validate_reference_projection(reference_projection, snapshot.accepted_reference)
     direct = _direct(snapshot, annotation)
     output = _complete(
-        row, snapshot, run_id, hits, match, annotation, direct, reference_projection
+        row,
+        snapshot,
+        run_id,
+        hits,
+        match,
+        annotation,
+        direct,
+        reference_projection,
+        reviewed_enzyme_evidence=reviewed_enzyme_evidence,
     )
     if extended_reference is None:
         return output
@@ -1512,23 +1526,34 @@ def _keeps_effective_class(
 
 
 def _reviewed_enzyme_fallback(
-    row: ValidatedInput, match: MatchResult, outcome: Resolution
+    row: ValidatedInput,
+    match: MatchResult,
+    outcome: Resolution,
+    proof: ReviewedEnzymeEvidence | None,
 ) -> tuple[Resolution, EvidenceDraft] | None:
-    """Keep construct-specific evidence separate from the generic EC policy."""
+    """Use independently reviewed class evidence in the candidate policy."""
     if (
-        outcome.effective_class is None
-        and outcome.decision_status == "unresolved"
-        and match.match_status in {"not_found", "source_unavailable"}
-        and reviewed_multifunctional_form(_source_business(row))
+        outcome.effective_class is not None
+        or outcome.decision_status != "unresolved"
+        or match.match_status not in {"not_found", "source_unavailable"}
     ):
-        selected = replace(
-            select_reviewed_class(outcome, "Enzyme"), rule_id=ENZYME_SUBCLASS_RULE
-        )
+        return None
+    business = _source_business(row)
+    if proof is None:
+        confirmed = reviewed_multifunctional_form(business)
+        rule_id = ENZYME_SUBCLASS_RULE
+        reference = "ChEMBL_37/5216/3516/class-1;Swiss-Prot/P11172/v249;PMID:8631878"
+    else:
+        confirmed = reviewed_enzyme_class(business, proof)
+        rule_id = "reviewed-enzyme-class-2.0.0"
+        reference = "ChEMBL_37/5216/3516/class-1"
+    if confirmed:
+        selected = replace(select_reviewed_class(outcome, "Enzyme"), rule_id=rule_id)
         return selected, EvidenceDraft(
             row.input_row_id,
             "local_rule",
             selected.rule_id,
-            "ChEMBL_37/5216/3516/class-1;Swiss-Prot/P11172/v249;PMID:8631878",
+            reference,
             "local",
         )
     return None
@@ -1542,6 +1567,7 @@ def _effective_policy(
     local: LocalInference,
     reviewed: ReviewedClass | None,
     hits: tuple[Candidate, ...],
+    reviewed_enzyme_evidence: ReviewedEnzymeEvidence | None,
 ) -> tuple[Resolution, EvidenceDraft | None]:
     policy = row.provenance.matching_policy_version
     if (
@@ -1555,7 +1581,7 @@ def _effective_policy(
         and _source_business(row).get("target_catalytic_axis_version") == "1.0.0"
     ):
         return outcome, None
-    enzyme = _reviewed_enzyme_fallback(row, match, outcome)
+    enzyme = _reviewed_enzyme_fallback(row, match, outcome, reviewed_enzyme_evidence)
     if enzyme is not None:
         return enzyme
     selected = select_channel_priority(outcome)
@@ -1731,6 +1757,8 @@ def _complete(
     annotation: ProviderAnnotation | None,
     direct: HierarchyResult | None,
     reference_projection: ReferenceProjection | None,
+    *,
+    reviewed_enzyme_evidence: ReviewedEnzymeEvidence | None,
 ) -> RowResult:
     rules = local_rules()
     local = apply_local(
@@ -1764,7 +1792,7 @@ def _complete(
     )
     reviewed = _reviewed_decision(row, snapshot, match)
     outcome, policy_evidence = _effective_policy(
-        row, snapshot, match, outcome, local, reviewed, hits
+        row, snapshot, match, outcome, local, reviewed, hits, reviewed_enzyme_evidence
     )
     reviewed_evidence = _reviewed_anchor_evidence(row, match, snapshot)
     if (
@@ -1971,6 +1999,7 @@ def classify_batch(
     glue_fixtures: tuple[GlueFixture, ...] = (),
     extended_reference: ExactScopeReference | None = None,
     require_extended_reference: bool = False,
+    reviewed_enzyme_evidence: ReviewedEnzymeEvidence | None = None,
 ) -> BatchResult:
     """Classify a stable order of unique input IDs and keep all row diagnostics."""
     if snapshot.snapshot_id != provenance.snapshot_id or not run_id.strip():
@@ -2003,6 +2032,7 @@ def classify_batch(
                 run_id=run_id,
                 extended_reference=extended_reference,
                 require_extended_reference=require_extended_reference,
+                reviewed_enzyme_evidence=reviewed_enzyme_evidence,
             )
         )
     invalid = sum(x.result.input_validation_status == "invalid_input" for x in results)

@@ -30,6 +30,7 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_V33_FIELDS,
     TARGET_CLASSIFICATION_V34_FIELDS,
     TARGET_CLASSIFICATION_V35_FIELDS,
+    TARGET_CLASSIFICATION_V36_FIELDS,
     target_classification_fields_for_version,
 )
 
@@ -47,12 +48,18 @@ _COMPOSITE_V14 = (
     "iuphar_subclasses",
     *TARGET_CLASSIFICATION_V34_FIELDS,
 )
+_COMPOSITE_V15 = (*_COMPOSITE_V14, *TARGET_CLASSIFICATION_V35_FIELDS)
 _COMPOSITE_FIELDS = {
     "1.1.0": TARGET_CLASSIFICATION_FIELDS,
     "1.2.0": COMPOSITE_CLASSIFICATION_V12_FIELDS,
     "1.3.0": _COMPOSITE_V13,
     "1.4.0": _COMPOSITE_V14,
-    "1.5.0": (*_COMPOSITE_V14, *TARGET_CLASSIFICATION_V35_FIELDS),
+    "1.5.0": _COMPOSITE_V15,
+    "1.6.0": (
+        *_COMPOSITE_V15,
+        "effective_subclasses",
+        *TARGET_CLASSIFICATION_V36_FIELDS,
+    ),
 }
 
 
@@ -117,6 +124,7 @@ __all__ = [
     "TARGET_CLASSIFICATION_V33_FIELDS",
     "TARGET_CLASSIFICATION_V34_FIELDS",
     "TARGET_CLASSIFICATION_V35_FIELDS",
+    "TARGET_CLASSIFICATION_V36_FIELDS",
     "composite_classification_fields_for_version",
     "composite_classification_row_id",
     "composite_classification_run_id",

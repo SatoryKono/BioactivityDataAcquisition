@@ -1120,6 +1120,41 @@ def test_shadow_compare_routes_molecule_eligibility_contract(path: str) -> None:
 
 
 @pytest.mark.parametrize(
+    ("path", "owner"),
+    [
+        (
+            "docs/04-reference/contracts/gold/chembl_target_v3.6.json",
+            "tests/contract/test_target_effective_enzyme_subclass.py",
+        ),
+        (
+            "docs/04-reference/contracts/gold/composite_target_v1.6.json",
+            "tests/contract/test_target_effective_enzyme_subclass.py",
+        ),
+        (
+            "src/bioetl/infrastructure/adapters/iuphar/reviewed_enzyme_sources.py",
+            "tests/unit/iuphar_target_class/test_reviewed_enzyme_evidence.py",
+        ),
+        (
+            "src/iuphar_target_class/reviewed_enzyme_evidence.py",
+            "tests/unit/iuphar_target_class/test_reviewed_enzyme_evidence.py",
+        ),
+    ],
+)
+def test_shadow_compare_routes_effective_enzyme_subclasses(
+    path: str, owner: str
+) -> None:
+    """Route each versioned export and reviewed evidence to focused tests."""
+    repo_root = Path(__file__).resolve().parents[5]
+    selection = build_shadow_compare([path], repo_root=repo_root)
+    assert owner in selection["selected"]
+    assert (
+        "tests/integration/composite/test_target_ec_axis_readback.py"
+        in selection["selected"]
+    )
+    assert selection["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
     "path",
     [
         "data/iuphar_target_class/rf001/baseline_manifest.json",
@@ -1196,6 +1231,9 @@ def test_shadow_compare_routes_quality_move_governance_inputs() -> None:
         "tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py",
     }
     new_inputs = {
+        "configs/quality/external_resource_inventory_pr13944_review.json": (
+            catalog_and_requalify_tests
+        ),
         "configs/quality/external_resource_inventory_pr13937_review.json": (
             catalog_and_requalify_tests
         ),
