@@ -215,7 +215,17 @@
         "fingerprint": "1ec28b55eec4",
         "paths": [
           "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.1.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.json",
           "configs/reference/iuphar/2026.3.1/acceptance.json"
+        ]
+      },
+      {
+        "block_path": "reference_coverage.reviewed_row_ids",
+        "fingerprint": "230a69259192",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.1.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.json"
         ]
       },
       {
@@ -223,6 +233,8 @@
         "fingerprint": "23bd5e0965ca",
         "paths": [
           "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.1.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.json",
           "configs/reference/iuphar/2026.3.1/acceptance.json"
         ]
       },
@@ -241,6 +253,8 @@
         "fingerprint": "2799292d7e67",
         "paths": [
           "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.1.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.json",
           "configs/reference/iuphar/2026.3.1/acceptance.json"
         ]
       },
@@ -283,6 +297,8 @@
         "fingerprint": "4ffcd1416cc5",
         "paths": [
           "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.1.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.json",
           "configs/reference/iuphar/2026.3.1/acceptance.json"
         ]
       },
@@ -329,6 +345,15 @@
         ]
       },
       {
+        "block_path": "reference_coverage.categories.taxonomy_boundary",
+        "fingerprint": "5c44038fbb26",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.1.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.json"
+        ]
+      },
+      {
         "block_path": "provenance",
         "fingerprint": "5c97408ffabd",
         "paths": [
@@ -366,6 +391,8 @@
         "fingerprint": "786ca3a11338",
         "paths": [
           "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.1.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.json",
           "configs/reference/iuphar/2026.3.1/acceptance.json"
         ]
       },
@@ -429,6 +456,8 @@
         "fingerprint": "b51fac94db2f",
         "paths": [
           "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.1.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.json",
           "configs/reference/iuphar/2026.3.1/acceptance.json"
         ]
       },
@@ -477,6 +506,8 @@
         "fingerprint": "de3f3cf1a9e8",
         "paths": [
           "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.1.json",
+          "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.json",
           "configs/reference/iuphar/2026.3.1/acceptance.json"
         ]
       },
@@ -555,7 +586,7 @@
         ".yml",
         ".json"
       ],
-      "files_scanned": 390,
+      "files_scanned": 403,
       "ignored_by_jscpd_patterns": [
         "**/configs/**",
         "**/*.yaml",
@@ -606,5 +637,5 @@
     "composite_runtime family is at zero inconsistent keys as of Stream B plateau.",
     "Residual entity drift is limited to intentional entity-specific filters, metadata policy blocks, schema field-alias surfaces, and pipeline overrides."
   ],
-  "snapshot_date": "2026-12-04"
+  "snapshot_date": "2026-12-08"
 }
