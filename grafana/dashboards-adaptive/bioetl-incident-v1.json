@@ -1323,7 +1323,7 @@
                 "value": [
                   {
                     "title": "Open alert history",
-                    "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&var-alert_history=${__data.fields[\"history_key\"]:percentencode}&viewPanel=2006&${__url_time_range}",
+                    "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${provider:queryparam}&timezone=${__timezone}&var-alert_history=${__data.fields[\"history_key\"]:percentencode}&viewPanel=2006&${__url_time_range}",
                     "targetBlank": false
                   }
                 ]
@@ -1578,11 +1578,24 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "dateTimeAsIso"
+                "value": "time:YYYY-MM-DD HH:mm"
               },
               {
                 "id": "noValue",
                 "value": "Unknown"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Unknown"
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "id": "custom.hidden",
@@ -1632,7 +1645,7 @@
               }
             },
             {
-              "expr": "(1000 * min by (alert_clock_key) (label_join(label_join((ALERTS * ignoring(alertstate) group_left() ALERTS_FOR_STATE),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\"))) and on (alert_clock_key) label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")",
+              "expr": "((1000 * min by (alert_clock_key) (label_join(label_join((ALERTS * ignoring(alertstate) group_left() ALERTS_FOR_STATE),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\"))) and on (alert_clock_key) label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) or on (alert_clock_key) (group by (alert_clock_key) (label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) * 0)",
               "format": "table",
               "instant": true,
               "refId": "B",
@@ -1666,7 +1679,7 @@
               "options": {
                 "sort": [
                   {
-                    "field": "Value A",
+                    "field": "Value #A",
                     "desc": true
                   }
                 ]
@@ -1681,14 +1694,14 @@
                   "Time B": true,
                   "__name__": true,
                   "Value": true,
-                  "Value A": true
+                  "Value #A": true
                 },
                 "indexByName": {
                   "severity": 0,
                   "alertstate": 2,
                   "alertname": 4,
                   "scope_object": 6,
-                  "Value B": 8,
+                  "Value #B": 8,
                   "pipeline": 10,
                   "provider": 12,
                   "owner": 14,
@@ -1726,7 +1739,7 @@
                   "pipeline_context A": "pipeline_context",
                   "instance A": "instance",
                   "job A": "job",
-                  "Value B": "Since"
+                  "Value #B": "Since"
                 }
               }
             }
@@ -2020,7 +2033,7 @@
           "id": 2006,
           "type": "state-timeline",
           "title": "Track Alert State History",
-          "description": "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. FIRING and PENDING are explicit states. NO ACTIVE ALERTS requires recent self-scrapes and successful evaluations across the configured alert groups. TELEMETRY MISSING marks coverage gaps. Display resolution is limited by the range query step. The dashboard defaults to UTC.",
+          "description": "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. FIRING and PENDING are explicit states. NO ACTIVE ALERTS requires recent self-scrapes and successful evaluations across the configured alert groups. TELEMETRY MISSING marks coverage gaps. Recent alert samples remain visible when the self-scrape is healthy. Display resolution is limited by the range query step. The dashboard defaults to UTC.",
           "gridPos": {
             "h": 14,
             "w": 24,
@@ -2033,7 +2046,7 @@
           },
           "targets": [
             {
-              "expr": "((label_replace(label_replace(label_join(ALERTS{alertstate=\"firing\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"history_match\",\"1\",\"history_key\",\"^${alert_history:regex}$\"),\"history_match\",\"1\",\"\",\"^${alert_history:regex}$\") and on(history_match) label_replace(vector(1),\"history_match\",\"1\",\"\",\"\")) and on() ((count(group by (rule_group) ((time() - prometheus_rule_group_last_evaluation_timestamp_seconds{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"} < 75) and on(rule_group, job, instance) (increase(prometheus_rule_evaluation_failures_total{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"}[1m]) == 0))) == 7) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))) or (((label_replace(label_replace(label_join(ALERTS{alertstate=\"pending\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"history_match\",\"1\",\"history_key\",\"^${alert_history:regex}$\"),\"history_match\",\"1\",\"\",\"^${alert_history:regex}$\") and on(history_match) label_replace(vector(1),\"history_match\",\"1\",\"\",\"\")) * 2) and on() ((count(group by (rule_group) ((time() - prometheus_rule_group_last_evaluation_timestamp_seconds{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"} < 75) and on(rule_group, job, instance) (increase(prometheus_rule_evaluation_failures_total{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"}[1m]) == 0))) == 7) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1)))",
+              "expr": "((label_replace(label_replace(label_join((ALERTS{alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"history_match\",\"1\",\"history_key\",`^${alert_history:regex}$`),\"history_match\",\"1\",\"\",`^${alert_history:regex}$`) and on(history_match) label_replace(vector(1),\"history_match\",\"1\",\"\",\"\")) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1)) or (((label_replace(label_replace(label_join((ALERTS{alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"history_match\",\"1\",\"history_key\",`^${alert_history:regex}$`),\"history_match\",\"1\",\"\",`^${alert_history:regex}$`) and on(history_match) label_replace(vector(1),\"history_match\",\"1\",\"\",\"\")) * 2) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))",
               "legendFormat": "{{alertname}} · {{pipeline}} / {{entity}} {{provider}} · {{alertstate}}",
               "refId": "A",
               "instant": false,
@@ -2045,7 +2058,7 @@
               "interval": "30s"
             },
             {
-              "expr": "(((count((label_replace(label_replace(label_join(ALERTS{alertstate=~\"firing|pending\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"history_match\",\"1\",\"history_key\",\"^${alert_history:regex}$\"),\"history_match\",\"1\",\"\",\"^${alert_history:regex}$\") and on(history_match) label_replace(vector(1),\"history_match\",\"1\",\"\",\"\"))) > 0) * 0 + 3) or vector(4)) and on() (((count(group by (rule_group) ((time() - prometheus_rule_group_last_evaluation_timestamp_seconds{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"} < 75) and on(rule_group, job, instance) (increase(prometheus_rule_evaluation_failures_total{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"}[1m]) == 0))) == 7) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))) or on() vector(5)",
+              "expr": "(((count((label_replace(label_replace(label_join((ALERTS{alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"history_match\",\"1\",\"history_key\",`^${alert_history:regex}$`),\"history_match\",\"1\",\"\",`^${alert_history:regex}$`) and on(history_match) label_replace(vector(1),\"history_match\",\"1\",\"\",\"\"))) > 0) * 0 + 3) or vector(4)) and on() (((count(group by (rule_group) ((time() - prometheus_rule_group_last_evaluation_timestamp_seconds{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"} < 75) and on(rule_group, job, instance) (increase(prometheus_rule_evaluation_failures_total{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"}[1m]) == 0))) == 7) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))) or on() vector(5)",
               "legendFormat": "Alert history coverage",
               "refId": "B",
               "instant": false,
@@ -2133,7 +2146,7 @@
           "links": [
             {
               "title": "Show history for all alerts",
-              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&var-alert_history=&viewPanel=2006&${__url_time_range}",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${provider:queryparam}&timezone=${__timezone}&var-alert_history=&viewPanel=2006&${__url_time_range}",
               "targetBlank": false
             }
           ]
@@ -12751,7 +12764,7 @@
                     "value": [
                       {
                         "title": "Open alert history",
-                        "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&var-alert_history=${__data.fields[\"history_key\"]:percentencode}&viewPanel=2006&${__url_time_range}",
+                        "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${provider:queryparam}&timezone=${__timezone}&var-alert_history=${__data.fields[\"history_key\"]:percentencode}&viewPanel=2006&${__url_time_range}",
                         "targetBlank": false
                       }
                     ]
@@ -12998,11 +13011,24 @@
                 "properties": [
                   {
                     "id": "unit",
-                    "value": "dateTimeAsIso"
+                    "value": "time:YYYY-MM-DD HH:mm"
                   },
                   {
                     "id": "noValue",
                     "value": "Unknown"
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "Unknown"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               },
@@ -13036,7 +13062,7 @@
                   }
                 },
                 {
-                  "expr": "(1000 * min by (alert_clock_key) (label_join(label_join((ALERTS * ignoring(alertstate) group_left() ALERTS_FOR_STATE),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\"))) and on (alert_clock_key) label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")",
+                  "expr": "((1000 * min by (alert_clock_key) (label_join(label_join((ALERTS * ignoring(alertstate) group_left() ALERTS_FOR_STATE),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\"))) and on (alert_clock_key) label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) or on (alert_clock_key) (group by (alert_clock_key) (label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) * 0)",
                   "format": "table",
                   "instant": true,
                   "refId": "B",
@@ -13070,7 +13096,7 @@
                   "options": {
                     "sort": [
                       {
-                        "field": "Value A",
+                        "field": "Value #A",
                         "desc": true
                       }
                     ]
@@ -13085,14 +13111,14 @@
                       "Time B": true,
                       "__name__": true,
                       "Value": true,
-                      "Value A": true
+                      "Value #A": true
                     },
                     "indexByName": {
                       "severity": 0,
                       "alertstate": 2,
                       "alertname": 4,
                       "scope_object": 6,
-                      "Value B": 8,
+                      "Value #B": 8,
                       "pipeline": 10,
                       "provider": 12,
                       "owner": 14,
@@ -13130,7 +13156,7 @@
                       "pipeline_context A": "pipeline_context",
                       "instance A": "instance",
                       "job A": "job",
-                      "Value B": "Since"
+                      "Value #B": "Since"
                     }
                   }
                 }

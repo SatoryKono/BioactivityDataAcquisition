@@ -11,6 +11,7 @@ _SCOPE_VARIABLE = "alert_history"
 _HISTORY_LINK = (
     "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}"
     "&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}"
+    "&${provider:queryparam}&timezone=${__timezone}"
     '&var-alert_history=${__data.fields["history_key"]:percentencode}'
     "&viewPanel=2006&${__url_time_range}"
 )
@@ -27,7 +28,8 @@ _ALERT_HISTORY_DESCRIPTION = (
     "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. "
     "FIRING and PENDING are explicit states. NO ACTIVE ALERTS requires recent "
     "self-scrapes and successful evaluations across the configured alert groups. "
-    "TELEMETRY MISSING marks coverage gaps. Display resolution is limited by the "
+    "TELEMETRY MISSING marks coverage gaps. Recent alert samples remain visible "
+    "when the self-scrape is healthy. Display resolution is limited by the "
     "range query step. The dashboard defaults to UTC."
 )
 _ALERT_TABLE_DESCRIPTION = (
@@ -53,21 +55,32 @@ def _active_since() -> str:
     alert_clock = _alert_clock_key(alert_history_key(active))
     current = _alert_clock_key(alert_history_key("bioetl_incident_alert_priority"))
     return (
-        f"(1000 * min by ({_CLOCK_KEY}) ({alert_clock})) "
-        f"and on ({_CLOCK_KEY}) {current}"
+        f"((1000 * min by ({_CLOCK_KEY}) ({alert_clock})) "
+        f"and on ({_CLOCK_KEY}) {current}) "
+        f"or on ({_CLOCK_KEY}) (group by ({_CLOCK_KEY}) ({current}) * 0)"
     )
 
 
 def _focused_alerts(expression: str) -> str:
     # An empty filter also matches the empty source label, so it marks all rows.
-    focus = "^${alert_history:regex}$"
+    # PromQL raw strings preserve regex escapes for dots and other metacharacters.
+    focus = "`^${alert_history:regex}$`"
     keyed = alert_history_key(expression)
-    mark = f'label_replace({keyed},"history_match","1","{_HISTORY_KEY}","{focus}")'
-    mark_all = f'label_replace({mark},"history_match","1","","{focus}")'
+    mark = f'label_replace({keyed},"history_match","1","{_HISTORY_KEY}",{focus})'
+    mark_all = f'label_replace({mark},"history_match","1","",{focus})'
     return (
         f'({mark_all} and on(history_match) '
         'label_replace(vector(1),"history_match","1","",""))'
     )
+
+
+def _recent_alerts(expression: str) -> str:
+    return f"({expression} and (time() - timestamp(ALERTS) < 75))"
+
+
+def _self_scrape() -> str:
+    live = 'up{job="prometheus"}'
+    return f"(max({live} and (time() - timestamp({live}) < 45)) == 1)"
 
 
 def _history_coverage() -> str:
@@ -78,11 +91,9 @@ def _history_coverage() -> str:
         f"(time() - prometheus_rule_group_last_evaluation_timestamp_seconds{groups} < 75)"
     )
     healthy = f"(increase(prometheus_rule_evaluation_failures_total{groups}[1m]) == 0)"
-    live = 'up{job="prometheus"}'
-    scrape = f"(max({live} and (time() - timestamp({live}) < 45)) == 1)"
     healthy_groups = f"({evaluated} and on(rule_group, job, instance) {healthy})"
     seen = f"count(group by (rule_group) {healthy_groups})"
-    return f"(({seen} == {len(_ALERT_GROUPS)}) and on() {scrape})"
+    return f"(({seen} == {len(_ALERT_GROUPS)}) and on() {_self_scrape()})"
 
 
 def _update_field(panel: dict, field: str, values: dict) -> None:
@@ -108,31 +119,53 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
         since = {**deepcopy(target), "expr": _active_since(), "refId": "B"}
         panel["targets"] = [target, since]
     columns = (
-        "severity", "alertstate", "alertname", "scope_object", "Value B",
-        "pipeline", "provider", "owner", "next_step",
+        "severity",
+        "alertstate",
+        "alertname",
+        "scope_object",
+        "Value #B",
+        "pipeline",
+        "provider",
+        "owner",
+        "next_step",
     )
     primary_fields = (
-        "severity", "alertstate", "alertname", "scope_object", "pipeline", "provider",
-        "owner", "next_step", _HISTORY_KEY, "alert_runbook", "pipeline_context", "instance", "job",
+        "severity",
+        "alertstate",
+        "alertname",
+        "scope_object",
+        "pipeline",
+        "provider",
+        "owner",
+        "next_step",
+        _HISTORY_KEY,
+        "alert_runbook",
+        "pipeline_context",
+        "instance",
+        "job",
     )
     indices = {name: index * 2 for index, name in enumerate((*columns, *primary_fields[8:]))}
     aliases = {f"{name} A": name for name in primary_fields}
     panel["transformations"] = [
         {"id": "joinByField", "options": {"byField": _CLOCK_KEY, "mode": "outer"}},
         {"id": "sortBy", "options": {"sort": [{"field": "Value", "desc": True}]}},
-        {"id": "sortBy", "options": {"sort": [{"field": "Value A", "desc": True}]}},
+        {"id": "sortBy", "options": {"sort": [{"field": "Value #A", "desc": True}]}},
         {
             "id": "organize",
             "options": {
                 "excludeByName": {
-                    "Time": True, "Time A": True, "Time B": True, "__name__": True,
-                    "Value": True, "Value A": True,
+                    "Time": True,
+                    "Time A": True,
+                    "Time B": True,
+                    "__name__": True,
+                    "Value": True,
+                    "Value #A": True,
                 },
                 "indexByName": {
                     **indices,
                     **{alias: indices[name] + 1 for alias, name in aliases.items()},
                 },
-                "renameByName": {**aliases, "Value B": "Since"},
+                "renameByName": {**aliases, "Value #B": "Since"},
             },
         },
     ]
@@ -163,13 +196,24 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
             ],
         },
     )
-    _update_field(panel, "Since", {"unit": "dateTimeAsIso", "noValue": "Unknown"})
+    _update_field(
+        panel,
+        "Since",
+        {
+            "unit": "time:YYYY-MM-DD HH:mm",
+            "noValue": "Unknown",
+            "mappings": [{"type": "value", "options": {"0": {"text": "Unknown"}}}],
+        },
+    )
     _update_field(panel, "scope_object", {"displayName": "Pipeline / provider"})
     if compact:
         panel["fieldConfig"]["defaults"]["custom"]["hidden"] = True
         for field, width in (
-            ("severity", 62), ("alertstate", 75), ("alertname", 155),
-            ("scope_object", 115), ("Since", 124),
+            ("severity", 62),
+            ("alertstate", 75),
+            ("alertname", 155),
+            ("scope_object", 115),
+            ("Since", 124),
         ):
             _update_field(panel, field, {"custom.hidden": False, "custom.width": width})
     panel["description"] = panel["description"].removesuffix(_ALERT_TABLE_DESCRIPTION)
@@ -181,13 +225,14 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
 
 def _stamp_alert_range(history: dict) -> None:
     target = history["targets"][0]
-    active = _focused_alerts('ALERTS{alertstate=~"firing|pending"}')
-    firing = _focused_alerts('ALERTS{alertstate="firing"}')
-    pending = _focused_alerts('ALERTS{alertstate="pending"}')
+    active = _focused_alerts(_recent_alerts('ALERTS{alertstate=~"firing|pending"}'))
+    firing = _focused_alerts(_recent_alerts('ALERTS{alertstate="firing"}'))
+    pending = _focused_alerts(_recent_alerts('ALERTS{alertstate="pending"}'))
     coverage = _history_coverage()
+    scrape = _self_scrape()
     target["expr"] = (
-        f"({firing} and on() {coverage}) or "
-        f"(({pending} * 2) and on() {coverage})"
+        f"({firing} and on() {scrape}) or "
+        f"(({pending} * 2) and on() {scrape})"
     )
     target["interval"] = "30s"
     history["targets"] = [
@@ -216,6 +261,7 @@ def _stamp_alert_range(history: dict) -> None:
             "url": (
                 "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}"
                 "&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}"
+                "&${provider:queryparam}&timezone=${__timezone}"
                 "&var-alert_history=&viewPanel=2006&${__url_time_range}"
             ),
             "targetBlank": False,

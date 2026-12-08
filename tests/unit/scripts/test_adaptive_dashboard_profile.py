@@ -414,7 +414,7 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     assert stage_view["options"]["footer"]["enablePagination"] is True
     assert stage_view["options"]["enablePagination"] is True
     assert ranked["gridPos"]["y"] + ranked["gridPos"]["h"] == after[2005]["gridPos"]["y"]
-    for panel in (ranked, alerts):
+    for panel in (ranked, after[2005]):
         assert panel["gridPos"]["y"] + panel["gridPos"]["h"] <= 15
 
 
