@@ -53,19 +53,15 @@ class CompositeTargetClassification:
         target_ec_policy: str | None = None,
     ) -> None:
         self._ec_axis = table_contract in {"3.5.0", "3.6.0", "3.7.0"}
-        self._effective_subclass = table_contract == "3.7.0"
-        self._effective_enzyme = table_contract == "3.6.0"
+        self._table_contract = table_contract
         self._check_pair: Callable[[MergedTransactionTargets], None] | None = None
         self._target_ec_policy = (
-            "complete_subclass_ec_v1" if self._effective_subclass else target_ec_policy
+            "complete_subclass_ec_v1" if table_contract == "3.7.0" else target_ec_policy
         ) or ("validated_sources_v1" if self._ec_axis else None)
         self._session = session
-        selected_fields = composite_classification_fields(
-            table_contract, gold_contract_version
-        )
-        fields = selected_fields if session.mode == "enrich" else ()
-        self._classification_fields = fields
-        self._write_fields = (*fields, *METADATA_FIELDS)
+        fields = composite_classification_fields(table_contract, gold_contract_version)
+        self._classification_fields = fields if session.mode == "enrich" else ()
+        self._write_fields = (*self._classification_fields, *METADATA_FIELDS)
         self._decisions: dict[str, dict[str, str | None]] = {}
         self._replay_capture = replay_capture
 
@@ -128,8 +124,8 @@ class CompositeTargetClassification:
             self._decisions,
             self._write_fields,
             validate_ec=self._ec_axis,
-            validate_effective_enzyme=self._effective_enzyme,
-            validate_effective_subclass=self._effective_subclass,
+            validate_effective_enzyme=self._table_contract == "3.6.0",
+            validate_effective_subclass=self._table_contract == "3.7.0",
         )
 
     def refresh_content_hash(self, df: pl.DataFrame) -> pl.DataFrame:

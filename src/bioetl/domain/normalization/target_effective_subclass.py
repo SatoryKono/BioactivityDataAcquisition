@@ -88,11 +88,15 @@ def _review(
 
 def _same_reported_form(review: SubclassReview, ec: Mapping[str, object]) -> bool:
     codes = ec.get("component_codes")
-    if ec.get("component_form") != review.form or not isinstance(codes, list):
-        return False
-    if sorted(codes) != sorted(review.codes):
-        return False
-    sources = ec.get("sources")
+    return (
+        ec.get("component_form") == review.form
+        and isinstance(codes, list)
+        and sorted(codes) == sorted(review.codes)
+        and _source_groups_within_review(review, ec.get("sources"))
+    )
+
+
+def _source_groups_within_review(review: SubclassReview, sources: object) -> bool:
     if not isinstance(sources, list):
         return False
     groups = {levels[0] for levels in review.reaction_levels}
@@ -105,23 +109,10 @@ def _enzyme_decision(
     ec = _object(row.get("ec_evidence"))
     status = str(row["ec_assignment_status"])
     review = _review(evidence, ENZYME_REVIEWS)
-    if (
-        review
-        and not review.reaction_levels
-        and status in {"unassigned", "insufficient_evidence"}
-    ):
-        return _Decision(
-            review.label, "role", "reviewed_component_role", review.references
-        )
-    if (
-        review
-        and review.reaction_levels
-        and status in {"multiple_groups", "conflicting_sources"}
-        and _same_reported_form(review, ec)
-    ):
-        return _Decision(
-            review.label, "catalytic", "reviewed_component_reactions", review.references
-        )
+    if review is not None:
+        confirmed = _reviewed_enzyme_decision(review, status, ec)
+        if confirmed is not None:
+            return confirmed
     groups = json.loads(str(row["ec_top_level_categories"]))
     label, _, reason = select_effective_enzyme_subclass(
         status, groups, verified_multifunctional=False
@@ -131,43 +122,83 @@ def _enzyme_decision(
     return _Decision(_UNRESOLVED["Enzyme"], "unresolved", reason)
 
 
+def _reviewed_enzyme_decision(
+    review: SubclassReview, status: str, ec: Mapping[str, object]
+) -> _Decision | None:
+    if not review.reaction_levels:
+        if status in {"unassigned", "insufficient_evidence"}:
+            return _Decision(
+                review.label, "role", "reviewed_component_role", review.references
+            )
+    elif status in {"multiple_groups", "conflicting_sources"} and _same_reported_form(
+        review, ec
+    ):
+        return _Decision(
+            review.label, "catalytic", "reviewed_component_reactions", review.references
+        )
+    return None
+
+
 def _transporter_decision(
     row: Mapping[str, object], evidence: Mapping[str, object]
 ) -> _Decision:
+    reason = str(evidence["reason"])
+    match reason:
+        case "reviewed_transporter_branch" | "other_transporter_branch":
+            decision = _transporter_family(row, evidence, reason)
+        case "source_unavailable" | "no_provider_match":
+            decision = _reviewed_transporter_component(evidence)
+        case _:
+            decision = None
+    return decision or _Decision(_UNRESOLVED["Transporter"], "unresolved", reason)
+
+
+def _transporter_subgroup(row: Mapping[str, object]) -> str | None:
+    paths = json.loads(str(row.get("iuphar_family_paths") or "[]"))
+    approved = {_TRANSPORTER_SUBGROUPS.get(path["family_id"]) for path in paths}
+    return next(iter(approved)) if len(approved) == 1 else None
+
+
+def _transporter_family(
+    row: Mapping[str, object], evidence: Mapping[str, object], reason: str
+) -> _Decision | None:
     working = row.get("target_working_subclass")
-    if (
-        isinstance(working, str)
-        and working in _TRANSPORTER_GROUPS
-        and evidence.get("reason") == "reviewed_transporter_branch"
-    ):
-        role = _review(evidence, TRANSPORTER_ROLE_REVIEWS)
-        paths = json.loads(str(row.get("iuphar_family_paths") or "[]"))
-        family_ids = {path["family_id"] for path in paths}
-        approved = {_TRANSPORTER_SUBGROUPS.get(family_id) for family_id in family_ids}
-        subgroup = next(iter(approved)) if len(approved) == 1 else None
-        return _Decision(
-            working,
-            "family",
-            "reviewed_transporter_branch",
-            role.references if role else (),
-            subgroup,
-            role.label if role else None,
+    if reason == "other_transporter_branch":
+        return (
+            _Decision("Other Transporter", "family", reason)
+            if working == "Other Transporter"
+            else None
         )
+    if not isinstance(working, str) or working not in _TRANSPORTER_GROUPS:
+        return None
+    return _mapped_transporter_decision(working, row, evidence)
+
+
+def _mapped_transporter_decision(
+    label: str, row: Mapping[str, object], evidence: Mapping[str, object]
+) -> _Decision:
+    role = _review(evidence, TRANSPORTER_ROLE_REVIEWS)
+    return _Decision(
+        label,
+        "family",
+        "reviewed_transporter_branch",
+        role.references if role else (),
+        _transporter_subgroup(row),
+        role.label if role else None,
+    )
+
+
+def _reviewed_transporter_component(evidence: Mapping[str, object]) -> _Decision | None:
     review = _review(evidence, TRANSPORTER_REVIEWS)
-    if review and evidence.get("reason") in {"source_unavailable", "no_provider_match"}:
-        return _Decision(
-            review.label,
-            "family",
-            "reviewed_component_family",
-            review.references,
-            review.subgroup,
-        )
-    if (
-        working == "Other Transporter"
-        and evidence.get("reason") == "other_transporter_branch"
-    ):
-        return _Decision(working, "family", "other_transporter_branch")
-    return _Decision(_UNRESOLVED["Transporter"], "unresolved", str(evidence["reason"]))
+    if review is None:
+        return None
+    return _Decision(
+        review.label,
+        "family",
+        "reviewed_component_family",
+        review.references,
+        review.subgroup,
+    )
 
 
 def project_effective_subclass(row: Mapping[str, object]) -> dict[str, str | None]:

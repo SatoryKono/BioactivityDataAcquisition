@@ -20,6 +20,25 @@ from iuphar_target_class.enzyme_subclasses import (
     enzyme_working_subclass,
 )
 from iuphar_target_class.primary_component import project_primary_component
+from iuphar_target_class.reviewed_enzyme_evidence import ReviewedEnzymeEvidence
+
+from .effective_enzyme_projection import effective_enzyme_projection
+
+
+def project_ec_fields(
+    business: Mapping[str, object],
+    parent: str | None,
+    fields: dict[str, str | None],
+    *,
+    proof: ReviewedEnzymeEvidence | None,
+    allow_preliminary: bool,
+) -> None:
+    """Attach the EC decision and the configured legacy enzyme projection."""
+    fields.update(ec_projection(business, allow_preliminary=allow_preliminary))
+    if proof is None:
+        fields.update(enzyme_subclass_projection(business, parent, fields))
+    else:
+        fields.update(effective_enzyme_projection(business, parent, fields, proof))
 
 
 def _bind_uniprot(

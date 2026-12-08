@@ -1131,6 +1131,14 @@ def test_shadow_compare_routes_molecule_eligibility_contract(path: str) -> None:
             "tests/contract/test_target_effective_enzyme_subclass.py",
         ),
         (
+            "docs/04-reference/contracts/gold/chembl_target_v3.7.json",
+            "tests/contract/test_target_effective_subclass.py",
+        ),
+        (
+            "docs/04-reference/contracts/gold/composite_target_v1.7.json",
+            "tests/contract/test_target_effective_subclass.py",
+        ),
+        (
             "src/bioetl/infrastructure/adapters/iuphar/reviewed_enzyme_sources.py",
             "tests/unit/iuphar_target_class/test_reviewed_enzyme_evidence.py",
         ),

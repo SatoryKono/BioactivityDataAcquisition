@@ -69,14 +69,11 @@ def composite_classification_fields(
         raise ValueError(
             "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
         )
-    if (gold_contract_version == "1.7.0") != (table_contract == "3.7.0"):
-        raise ValueError(
-            "Composite Gold 1.7.0 and target contract 3.7.0 must be paired"
-        )
-    if (gold_contract_version == "1.6.0") != (table_contract == "3.6.0"):
-        raise ValueError(
-            "Composite Gold 1.6.0 and target contract 3.6.0 must be paired"
-        )
+    for gold, physical in (("1.6.0", "3.6.0"), ("1.7.0", "3.7.0")):
+        if (gold_contract_version == gold) != (table_contract == physical):
+            raise ValueError(
+                f"Composite Gold {gold} and target contract {physical} must be paired"
+            )
     if gold_contract_version == "1.5.0" and table_contract != "3.5.0":
         raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
     selected_fields = target_classification_fields_for_version(table_contract)
