@@ -95,6 +95,15 @@ def _row_accessions(row: Mapping[str, object]) -> object:
     return [row.get("uniprot_accession")]
 
 
+def _row_component_id(row: Mapping[str, object]) -> str:
+    value = row.get(
+        "chembl.target.primary_component_id", row.get("primary_component_id")
+    )
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    return str(value)
+
+
 def _review(
     row: Mapping[str, object],
     evidence: Mapping[str, object],
@@ -108,7 +117,11 @@ def _review(
         evidence.get("component_id"),
         evidence.get("taxon"),
     )
-    if scope == review[:3] and _row_accessions(row) == [review.accession]:
+    row_component = (_row_accessions(row), _row_component_id(row))
+    if scope == review[:3] and row_component == (
+        [review.accession],
+        review.component_id,
+    ):
         return review
     return None
 

@@ -108,7 +108,8 @@ def test_effective_subclass_is_one_versioned_label(
             schema.validate(complete.assign(effective_subclasses=malformed))
 
 
-def test_reviewed_role_requires_exact_component_and_absence_of_ec():
+@pytest.mark.parametrize("prefix", ["", "chembl.target."])
+def test_reviewed_role_requires_exact_component_and_absence_of_ec(prefix):
     reviewed = {
         "target_id": "CHEMBL4928",
         "taxon": "9606",
@@ -120,7 +121,8 @@ def test_reviewed_role_requires_exact_component_and_absence_of_ec():
     }
     row = {
         "effective_class": "Enzyme",
-        "component_accessions": '["P10644"]',
+        f"{prefix}component_accessions": '["P10644"]',
+        f"{prefix}primary_component_id": 3241.0,
         "ec_evidence": "{}",
         "ec_top_level_categories": "[]",
         "ec_assignment_status": "unassigned",
@@ -143,6 +145,7 @@ def test_reviewed_transporter_fallback_uses_actual_provider_status(reason):
     row = {
         "effective_class": "Transporter",
         "component_accessions": '["Q27963"]',
+        "primary_component_id": 2590,
         "target_subclass_evidence": _subclass_evidence(
             {
                 "target_id": "CHEMBL4271",
@@ -188,6 +191,13 @@ def test_gold_rejects_reviewed_role_when_stored_component_disagrees():
     )
     with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
         schema.validate(sealed.assign(component_accessions='["P00742"]'))
+    with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+        schema.validate(
+            sealed.assign(
+                primary_component_id=999.0,
+                ec_evidence=serialize_json_canonical({**ec, "component_id": "999"}),
+            )
+        )
 
 
 def test_joined_ec_from_names_and_reactions_keep_provider_scope():
