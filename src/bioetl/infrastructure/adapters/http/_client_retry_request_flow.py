@@ -83,15 +83,6 @@ class HTTPClientRetryRequestFlow(_RetryRequestBase):
             # Third-party transport exceptions and domain errors retain their original type.
             vars(error)["request_failure"] = retry_state.failure(error)
             if isinstance(error, CircuitBreakerOpenError):
-                handle_circuit_breaker_trip(
-                    error,
-                    method=method,
-                    url=url,
-                    span=span,
-                    provider=self.provider,
-                    run_id=self._observability_run_id(),
-                    logger=self.logger,
-                )
                 retry_state.status_code = retry_state.last_http_status or 0
                 cause = error.__context__ or retry_state.last_error
                 retry_state.last_error = error
@@ -126,46 +117,58 @@ class HTTPClientRetryRequestFlow(_RetryRequestBase):
     ) -> httpx.Response | _RequestAttemptOutcome:
         """Execute one request attempt and return response or retry decision."""
         try:
-            response = await self._execute_single_attempt(
-                client,
-                method,
-                url,
-                attempt_number=attempt + 1,
-                retry_state=retry_state,
-                **kwargs,
-            )
-            return await self._handle_response_attempt(
-                response,
-                method=method,
-                url=url,
-                attempt=attempt,
-                retries_used=retries_used,
-                span=span,
-                allow_redirect_response=kwargs.get("follow_redirects") is False,
-            )
-        except CircuitBreakerOpenError:
-            raise
-
-        except (
-            BioETLError,
-            ConnectionError,
-            OSError,
-            RuntimeError,
-            TimeoutError,
-            ValueError,
-            httpx.HTTPError,
-        ) as exc:
-            outcome = await self._handle_request_exception(
-                exc,
-                method=method,
-                url=url,
-                attempt=attempt,
-                retries_used=retries_used,
-                span=span,
-            )
-            if outcome is None:
+            try:
+                response = await self._execute_single_attempt(
+                    client,
+                    method,
+                    url,
+                    attempt_number=attempt + 1,
+                    retry_state=retry_state,
+                    **kwargs,
+                )
+                return await self._handle_response_attempt(
+                    response,
+                    method=method,
+                    url=url,
+                    attempt=attempt,
+                    retries_used=retries_used,
+                    span=span,
+                    allow_redirect_response=kwargs.get("follow_redirects") is False,
+                )
+            except CircuitBreakerOpenError:
                 raise
-            return outcome
+
+            except (
+                BioETLError,
+                ConnectionError,
+                OSError,
+                RuntimeError,
+                TimeoutError,
+                ValueError,
+                httpx.HTTPError,
+            ) as exc:
+                outcome = await self._handle_request_exception(
+                    exc,
+                    method=method,
+                    url=url,
+                    attempt=attempt,
+                    retries_used=retries_used,
+                    span=span,
+                )
+                if outcome is None:
+                    raise
+                return outcome
+        except CircuitBreakerOpenError as error:
+            handle_circuit_breaker_trip(
+                error,
+                method=method,
+                url=url,
+                span=span,
+                provider=self.provider,
+                run_id=self._observability_run_id(),
+                logger=self.logger,
+            )
+            raise
 
     async def _handle_response_attempt(
         self: _HTTPClientRetryHost,

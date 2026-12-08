@@ -7,6 +7,7 @@ __all__ = [
     "METRIC_CIRCUIT_BREAKER_STATE",
     "METRIC_CIRCUIT_BREAKER_TRIPS",
     "CircuitBreakerGuard",
+    "CircuitBreakerOpenError",
     "P",
     "T",
     "is_circuit_breaker_error",
@@ -18,6 +19,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, ParamSpec, TypeVar
 
+from bioetl.domain.exceptions import CircuitBreakerOpenError as CircuitBreakerOpenError
 from bioetl.domain.types import CircuitBreakerState
 from bioetl.infrastructure.adapters.circuit_breaker_contract import (
     CircuitBreakerAttemptDecision,
