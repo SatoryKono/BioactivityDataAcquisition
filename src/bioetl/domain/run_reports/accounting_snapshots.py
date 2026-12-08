@@ -9,6 +9,7 @@ from bioetl.domain.run_reports._stage_bucket import _StageBucket
 from bioetl.domain.run_reports.accounting_projections import (
     _prefer_conserving_projection,
     _resolve_balance_status,
+    project_extract_counts,
 )
 from bioetl.domain.run_reports.models import (
     BalanceStatus,
@@ -150,8 +151,10 @@ class StageAccountingSnapshotsMixin:
         records_out = bucket.records_out or default_out
         removed_total = removed_mapped or default_removed
         if stage_id == StageId.EXTRACT.value:
-            return self._extract_projection(
-                bucket, (records_in, records_out, removed_total)
+            return project_extract_counts(
+                bucket,
+                self._extract_measurements,
+                (records_in, records_out, removed_total),
             )
         projected = _prefer_conserving_projection(
             records_in=records_in,
@@ -163,28 +166,6 @@ class StageAccountingSnapshotsMixin:
             removed_mapped=removed_mapped,
         )
         return *projected, True
-
-    def _extract_projection(
-        self, bucket: _StageBucket, fallback: tuple[int, int, int]
-    ) -> tuple[int, int, int, bool]:
-        if self._extract_measurements is None:
-            return *fallback, True
-        fetched, bronze = self._extract_measurements
-        fetched = self._observed_extract_input(bucket, fetched)
-        return (
-            fetched or 0,
-            bronze or 0,
-            fallback[2],
-            fetched is not None and bronze is not None,
-        )
-
-    @staticmethod
-    def _observed_extract_input(
-        bucket: _StageBucket, fetched: int | None
-    ) -> int | None:
-        if fetched is not None:
-            return fetched
-        return bucket.records_in if bucket.instrumented or bucket.records_in else None
 
     @staticmethod
     def _stage_defaults(
