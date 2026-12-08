@@ -39,7 +39,7 @@ Panel `1000` (`Navigate Dashboards`) is the shared navigation band.
 | ID | Title | Type | Datasource | Purpose |
 | --- | --- | --- | --- | --- |
 | 1000 | Navigate Dashboards | text | Static | Shared navigation band. |
-| 9400 | Review Run Context | table | Grafana `-- Dashboard --` | Next step based on exact replay readiness. |
+| 9400 | Review Run Context | stat | Grafana `-- Dashboard --` | Next step based on exact replay readiness. |
 | 9422 | Review Exact Replay Readiness | stat | Grafana `-- Dashboard --` | Saved exact-replay assessment for the selected Run ID. |
 | 9423 | Review Exact Replay Checks | table | Grafana `-- Dashboard --` | One row per readiness check. Fail blocks replay. |
 | 9408 | Review Replay Evidence | table | BioETL Ops HTTP | Identity anchors for this run. Presence is not verification. |
@@ -61,7 +61,7 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 
 | ID | Title | Type |
 | --- | --- | --- |
-| 9400 | Review Run Context | table |
+| 9400 | Review Run Context | stat |
 | 9422 | Review Exact Replay Readiness | stat |
 | 9423 | Review Exact Replay Checks | table |
 | 9408 | Review Replay Evidence | table |

@@ -1760,24 +1760,23 @@ def apply_control_plane(data: dict[str, Any]) -> None:
 
     action = _by_id(data, 9400)
     action.update(
-        type="table",
+        type="stat",
         title="Review Run Context",
         datasource=dict(DASH_DS),
         targets=[_dash_target(9418)],
         options={
-            "showHeader": False,
-            "cellHeight": "sm",
-            "footer": {"show": False},
+            "colorMode": "none",
+            "graphMode": "none",
+            "textMode": "value",
+            "text": {"valueSize": 16},
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "/.*/", "values": False},
         },
         transformations=[
             _filter_frame("replay_readiness"),
             _project_fields(("detail",)),
         ],
         fieldConfig={
-            "defaults": {
-                "noValue": "Replay assessment unavailable",
-                "custom": {"cellOptions": {"type": "auto", "wrapText": True}},
-            },
+            "defaults": {"noValue": "Replay assessment unavailable"},
             "overrides": [],
         },
     )

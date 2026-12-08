@@ -81,9 +81,13 @@ dashboards:
         evidence_source: ops_http
         empty_state_class: unsupported
         state_model:
-        - VALID_EMPTY
+        - OK
+        - WARN
+        - CRIT
         - UNKNOWN
+        - INCOMPLETE
         - ERROR
+        - VALID_EMPTY
         - TELEMETRY_ABSENT
         - N/A
         required_copy:

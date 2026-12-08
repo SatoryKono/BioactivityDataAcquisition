@@ -415,7 +415,7 @@
     },
     {
       "id": 9400,
-      "type": "table",
+      "type": "stat",
       "title": "Review Run Context",
       "gridPos": {
         "x": 0,
@@ -425,10 +425,18 @@
       },
       "description": "SELECTED RUN · Read exact replay readiness first, then the saved Trust verdict, then retention. Blockers for that readiness are in Review Exact Replay Checks. Those three answers use the selected Run ID. They do not use current Prometheus telemetry.",
       "options": {
-        "showHeader": false,
-        "cellHeight": "sm",
-        "footer": {
-          "show": false
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "text": {
+          "valueSize": 16
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
         }
       },
       "links": [
@@ -504,14 +512,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "noValue": "Replay assessment unavailable",
-          "custom": {
-            "cellOptions": {
-              "type": "auto",
-              "wrapText": true
-            },
-            "wrapHeaderText": true
-          }
+          "noValue": "Replay assessment unavailable"
         },
         "overrides": []
       }
