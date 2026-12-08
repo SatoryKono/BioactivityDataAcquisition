@@ -474,7 +474,10 @@ def test_provider_and_dq_range_evidence_panels_are_below_first_screen() -> None:
         if filename == "bioetl-overview-v2.json":
             current = [p for p in first if p["id"] in {9605, 9606}]
             assert len(current) == 2
-            assert all("CURRENT" in p["description"] for p in current)
+            for panel in current:
+                assert panel["description"].startswith("TIME RANGE SNAPSHOT")
+                presentation = panel["options"]["bioetlCurrentPresentation"]
+                assert "CURRENT" in presentation["description"]
             assert all("run_id" not in t["expr"] for p in current for t in p["targets"])
 
 

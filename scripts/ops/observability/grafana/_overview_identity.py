@@ -726,19 +726,37 @@ def place_overview_evidence(panels: dict) -> None:
     if 9604 in panels:
         panels[9604]["gridPos"].update(x=0, y=0, w=11, h=3)
     if 1000 in panels:
-        panels[1000]["gridPos"].update(x=0, y=3, w=24, h=3)
+        panels[1000]["gridPos"].update(x=0, y=3, w=24, h=2)
     panels[9603]["gridPos"].update(x=0, y=6, w=14, h=4)
-    panels[9300]["gridPos"].update(x=0, y=12, w=10, h=6)
+    panels[9300]["gridPos"].update(x=0, y=11, w=10, h=7)
     panels[99]["gridPos"].update(x=14, y=6, w=10, h=5)
     panels[9002]["gridPos"].update(x=10, y=11, w=14, h=7)
 
 
+def _configure_run_detail_links(panel: dict) -> None:
+    """Reuse the donated row for a link without rendering its verdict twice."""
+    panel["title"] = "Inspect Run Details"
+    panel["description"] = (
+        "SELECTED RUN · Open the saved domains or the full Run ID and identity. "
+        "The saved assessment does not authorize replay."
+    )
+    domains = panel["links"][0]
+    identity = {
+        **domains,
+        "title": "Open Run Identity",
+        "url": domains["url"].replace("viewPanel=9002", "viewPanel=9300"),
+    }
+    panel["links"] = [domains, identity]
+    panel["options"].update(textMode="name", colorMode="none")
+    panel["fieldConfig"]["defaults"].update(
+        displayName="Run Domains",
+        links=[domains],
+    )
+
+
 def apply_overview_evidence_clocks(payload, panels):
     """Separate saved verdicts, current alerts and complete alert evidence."""
-    panels[9604]["title"] = "Review Saved Run Verdict"
-    panels[9604]["description"] += (
-        " This is the saved run assessment, not current fleet health or active alerts."
-    )
+    _configure_run_detail_links(panels[9604])
     place_overview_evidence(panels)
     _provider_card(panels)
     health = build_fleet_alert_card()

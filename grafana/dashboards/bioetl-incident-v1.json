@@ -933,10 +933,6 @@
               {
                 "id": "displayName",
                 "value": "Scope / object"
-              },
-              {
-                "id": "custom.width",
-                "value": 280
               }
             ]
           },
@@ -1693,10 +1689,6 @@
               {
                 "id": "custom.hidden",
                 "value": false
-              },
-              {
-                "id": "custom.width",
-                "value": 320
               }
             ]
           }
