@@ -1196,6 +1196,9 @@ def test_shadow_compare_routes_quality_move_governance_inputs() -> None:
         "tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py",
     }
     new_inputs = {
+        "configs/quality/external_resource_inventory_pr13937_review.json": (
+            catalog_and_requalify_tests
+        ),
         "configs/quality/external_resource_inventory/part-06.json": {
             "tests/architecture/test_external_resource_inventory_catalog.py",
             "tests/unit/scripts/engineering/qa/test_external_resource_inventory.py",
