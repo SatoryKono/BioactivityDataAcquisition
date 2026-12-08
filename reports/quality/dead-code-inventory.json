@@ -1,5 +1,5 @@
 {
-  "snapshot_date": "2026-09-11",
+  "snapshot_date": "2026-12-08",
   "triage_source": "configs/quality/retirement_candidate_triage.yaml",
   "static_inventory_scope": "src/bioetl",
   "review_window": {
@@ -9,7 +9,7 @@
     "next_review_by": "2026-12-10",
     "review_cycle_days": 90,
     "max_untriaged_zero_import_candidates": 0,
-    "snapshot_matches_last_reviewed": true,
+    "snapshot_matches_last_reviewed": false,
     "guardrail_note": "Zero static importer count is a review signal only; removals must still verify public entrypoints and dynamic/plugin import paths."
   },
   "summary": {
@@ -240,7 +240,7 @@
       "module_path": "src/bioetl/application/composite/runner_pkg/runner_support_policy.py",
       "module_name": "bioetl.application.composite.runner_pkg.runner_support_policy",
       "src_importer_count": 2,
-      "test_importer_count": 0,
+      "test_importer_count": 1,
       "min_src_importers": 1,
       "verification_status": "satisfied",
       "evidence_lane": "retained_module_owner_suite",
@@ -294,7 +294,7 @@
       "module_path": "src/bioetl/application/composite/runtime_models.py",
       "module_name": "bioetl.application.composite.runtime_models",
       "src_importer_count": 39,
-      "test_importer_count": 15,
+      "test_importer_count": 16,
       "min_src_importers": 3,
       "verification_status": "satisfied",
       "evidence_lane": "retained_module_owner_suite",
@@ -311,7 +311,7 @@
       "module_path": "src/bioetl/application/composite/runtime_wiring_api.py",
       "module_name": "bioetl.application.composite.runtime_wiring_api",
       "src_importer_count": 18,
-      "test_importer_count": 5,
+      "test_importer_count": 6,
       "min_src_importers": 2,
       "verification_status": "satisfied",
       "evidence_lane": "retained_module_owner_suite",
