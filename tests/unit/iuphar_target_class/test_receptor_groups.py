@@ -1,8 +1,13 @@
 """Refine a confirmed provider subclass only through reviewed family IDs."""
 
+import csv
+import hashlib
+import json
+from pathlib import Path
+
 import pytest
 from iuphar_target_class.hierarchy import FamilyPath
-from iuphar_target_class.receptor_groups import receptor_group
+from iuphar_target_class.receptor_groups import RECEPTOR_RULE, receptor_group
 
 pytestmark = pytest.mark.unit
 
@@ -57,3 +62,21 @@ def test_reviewed_gpcr_family_links(family_id, expected):
         None,
         "unmapped_receptor_family",
     )
+
+
+def test_published_gpcr_evidence_binds_the_groups_to_pinned_ids():
+    root = Path(__file__).resolve().parents[3] / "reports/evidence/13923"
+    receipt = json.loads((root / "qualification.ndjson").read_text(encoding="utf-8"))
+    assert receipt["rule_version"] == RECEPTOR_RULE
+    for name, checksum in receipt["artifacts"].items():
+        assert hashlib.sha256((root / name).read_bytes()).hexdigest() == checksum
+    with (root / "family-evidence.tsv").open(encoding="utf-8", newline="") as stream:
+        families = list(csv.DictReader(stream, delimiter="\t"))
+    assert len(families) == receipt["initially_unmapped_families"] == 42
+    for family in families:
+        key = family["family_id"]
+        assert receptor_group(
+            "G protein-coupled receptors",
+            (_path("694", key),),
+            family["release"],
+        ) == (family["group"], "reviewed_receptor_family")
