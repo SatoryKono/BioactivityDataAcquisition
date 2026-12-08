@@ -606,7 +606,7 @@ _DQ_STAGES = (
 
 _DQ_ACCOUNTING_INPUTS = (
     "(verdict in ['SELECT RUN', 'NO RUNS', 'QUERY ERROR'] ? [] : ("
-    "$f := quality_evidence.funnel; "
+    "$f := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; "
     "$parameters := ['01 bronze_records','02 silver_valid_records',"
     "'03 silver_filtered_out_records','04 silver_quarantined_records',"
     "'06 silver_deduplicated_records','07 gold_written_records',"
