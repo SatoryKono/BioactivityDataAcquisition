@@ -16,9 +16,13 @@ function tableEvidence(el) {
   const grids = [...el.querySelectorAll('[role="grid"],[data-bioetl-adaptive-table="comparison"]')];
   const cells = comparison ? comparison.querySelectorAll('th, td')
     : el.querySelectorAll('[role="cell"], [role="gridcell"], [role="columnheader"]');
+  const cellRole = cell => {
+    if (!comparison) return cell.getAttribute('role');
+    return cell.tagName === 'TH' ? 'columnheader' : 'cell';
+  };
   return {
     cells:[...cells].map(cell=>({
-      role:comparison ? (cell.tagName === 'TH' ? 'columnheader' : 'cell') : cell.getAttribute('role'),
+      role:cellRole(cell),
       text:cell.textContent,bbox:rect(cell),
       row:comparison ? String(cell.parentElement.rowIndex + 1) : cell.closest('[role="row"]')?.getAttribute('aria-rowindex'),
       column:comparison ? String(cell.cellIndex + 1) : cell.getAttribute('aria-colindex'),
