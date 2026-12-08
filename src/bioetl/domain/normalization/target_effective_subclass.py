@@ -38,24 +38,27 @@ EFFECTIVE_SUBCLASS_LABELS = {
 }
 # Reviewed GtoPdb 2026.3.1 family IDs, including narrower subfamilies.
 _TRANSPORTER_SUBGROUPS = {
-    "152": "ABCB",
-    "153": "ABCC",
-    "176": "SLC6",
-    "177": "SLC6",
-    "180": "SLC8",
-    "181": "SLC9",
-    "184": "SLC12",
-    "187": "SLC15",
-    "189": "SLC17",
-    "193": "SLC18",
-    "194": "SLC19",
-    "204": "SLC25",
-    "206": "SLC25",
-    "216": "SLC29",
-    "1017": "SLC65",
-    "158": "Na+/K+-ATPase family",
-    "159": "Ca2+-ATPase family",
-    "160": "H+/K+-ATPase family",
+    "ABC": {"152": "ABCB", "153": "ABCC"},
+    "SLC": {
+        "176": "SLC6",
+        "177": "SLC6",
+        "180": "SLC8",
+        "181": "SLC9",
+        "184": "SLC12",
+        "187": "SLC15",
+        "189": "SLC17",
+        "193": "SLC18",
+        "194": "SLC19",
+        "204": "SLC25",
+        "206": "SLC25",
+        "216": "SLC29",
+        "1017": "SLC65",
+    },
+    "P-type ATPases": {
+        "158": "Na+/K+-ATPase family",
+        "159": "Ca2+-ATPase family",
+        "160": "H+/K+-ATPase family",
+    },
 }
 
 
@@ -180,9 +183,12 @@ def _enzyme_decision(
     return _Decision(_UNRESOLVED["Enzyme"], "unresolved", reason)
 
 
-def _transporter_subgroup(value: object) -> str | None:
+def _transporter_subgroup(value: object, group: str) -> str | None:
     paths = json.loads(str(value or "[]"))
-    approved = {_TRANSPORTER_SUBGROUPS.get(path["family_id"]) for path in paths}
+    families = _TRANSPORTER_SUBGROUPS.get(group, {})
+    approved = {
+        families[path["family_id"]] for path in paths if path["family_id"] in families
+    }
     return next(iter(approved)) if len(approved) == 1 else None
 
 
@@ -201,7 +207,7 @@ def _transporter_branch(
         "family",
         "reviewed_transporter_branch",
         references,
-        _transporter_subgroup(row.get("iuphar_family_paths")),
+        _transporter_subgroup(row.get("iuphar_family_paths"), working),
         component_role,
     )
 

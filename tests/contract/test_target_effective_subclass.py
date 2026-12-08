@@ -108,6 +108,35 @@ def test_effective_subclass_is_one_versioned_label(
             schema.validate(complete.assign(effective_subclasses=malformed))
 
 
+@pytest.mark.parametrize(
+    ("group", "family_ids", "expected"),
+    [
+        ("ABC", ["152", "unmapped"], "ABCB"),
+        ("SLC", ["181", "153"], "SLC9"),
+        ("SLC", ["176", "177"], "SLC6"),
+        ("ABC", ["152", "153"], None),
+        ("SLC", ["unmapped"], None),
+    ],
+)
+def test_transporter_subgroups_only_consider_mapped_families_of_the_confirmed_group(
+    group, family_ids, expected
+):
+    row = {
+        "effective_class": "Transporter",
+        "target_working_subclass": group,
+        "target_subclass_status": "local",
+        "target_subclass_evidence": serialize_json_canonical(
+            {"reason": "reviewed_transporter_branch"}
+        ),
+        "iuphar_family_paths": serialize_json_canonical(
+            [{"family_id": family_id} for family_id in family_ids]
+        ),
+    }
+    actual = project_effective_subclass(row)
+    assert json.loads(actual["effective_subclasses"]) == [group]
+    assert actual["target_subgroup"] == expected
+
+
 @pytest.mark.parametrize("prefix", ["", "chembl.target."])
 def test_reviewed_role_requires_exact_component_and_absence_of_ec(prefix):
     reviewed = {
