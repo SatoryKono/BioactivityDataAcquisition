@@ -898,7 +898,7 @@ const root={
   first(){return this;},scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
   innerText:async()=>'panel',
   locator:sel=>{
-    if(sel==='[role="grid"]')return{count:async()=>1,nth:()=>({
+    if(sel.split(',').some(selector=>selector.trim()==='[role="grid"]'))return{count:async()=>1,nth:()=>({
       evaluate:async(fn,arg)=>{
         if(arg===undefined)return {w:100,h:100,sw:100,sh:200,x:0,y:0};
         scrollY=arg.y;inspecting=null;
