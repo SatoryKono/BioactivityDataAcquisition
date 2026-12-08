@@ -3,6 +3,29 @@
 from copy import deepcopy
 
 
+def _map_replay_values(panel: dict, field: str, values: dict[str, str]) -> None:
+    """Add display mappings while preserving the donor values and sort order."""
+    overrides = panel["fieldConfig"]["overrides"]
+    matcher = {"id": "byName", "options": field}
+    override = next((item for item in overrides if item["matcher"] == matcher), None)
+    if override is None:
+        override = {"matcher": matcher, "properties": []}
+        overrides.append(override)
+    properties = override["properties"]
+    properties[:] = [prop for prop in properties if prop["id"] != "mappings"]
+    properties.append(
+        {
+            "id": "mappings",
+            "value": [
+                {
+                    "type": "value",
+                    "options": {key: {"text": value} for key, value in values.items()},
+                }
+            ],
+        }
+    )
+
+
 def stamp_exact_replay_queries(payload: dict) -> None:
     """Retain approved backend exact-run guards after legacy layout passes."""
     if payload.get("uid") != "bioetl-control-plane-v1":
@@ -10,11 +33,24 @@ def stamp_exact_replay_queries(payload: dict) -> None:
     from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import _CP_DONOR
 
     panels = {panel["id"]: panel for panel in payload["panels"]}
+    checks = panels[9423]
+    _map_replay_values(checks, "Result", {"n/a": "Not applicable"})
+    _map_replay_values(
+        checks,
+        "Reason",
+        {
+            "source_run_not_a_replay": "Source run is not a replay (source_run_not_a_replay)"
+        },
+    )
     evidence = panels[9408]
+    _map_replay_values(evidence, "Result", {"N/A": "Not applicable"})
     evidence["description"] = (
         "SELECTED RUN · Identity anchors, missing first. Presence is not verification. "
         "SELECT RUN requests an explicit Run ID; UNKNOWN means the reply lacks required "
-        "anchor evidence. A valid empty response (no required anchors returned) is not "
+        "anchor evidence. P0 is critical where applicable. Parent Run and Manifest IDs "
+        "apply to replay runs; composite identity applies to composite runs. "
+        "Not applicable means the run does not require that anchor. "
+        "A valid empty response (no required anchors returned) is not "
         "verification. QUERY ERROR means the source reported a query failure or Grafana "
         "could not complete the query; inspect the query for details. Exact Replay "
         "Checks determines readiness. Inspect a value to copy it in full. Exact Run ID "
@@ -33,7 +69,12 @@ def stamp_exact_replay_queries(payload: dict) -> None:
             "(summary.overall_status = 'SELECT RUN' ? "
             "[{'status':'SELECT RUN','label':'Run selection',"
             "'value_full':'Choose a Run ID','present':false}] : "
-            "($count(rows) > 0 ? [rows^(present ? 1 : 0, priority, name)] : "
+            "($count(rows) > 0 ? [$map(rows^(present ? 1 : 0, priority, name), "
+            "function($row){$merge([$row, {'why': $row.status = 'N/A' ? "
+            "($row.name in ['replay_of_run_id','replay_of_manifest_id'] ? "
+            "'Applies only to replay runs' : "
+            "($row.name in ['composite_run_identity','component_run_ids','cross_validation_rule_ids'] ? "
+            "'Applies only to composite runs' : $row.why)) : $row.why}])})] : "
             "[{'status':'UNKNOWN','label':'Run selection',"
             "'value_full':'No anchor evidence returned','present':false}]))"
         ),

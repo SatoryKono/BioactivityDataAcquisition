@@ -15,7 +15,7 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | Dashboard | Panel ID | Title |
 | --- | ---: | --- |
 | bioetl-control-plane-v1.json | 1000 | Navigate Dashboards |
-| bioetl-control-plane-v1.json | 9400 | Inspect Scope & Evidence |
+| bioetl-control-plane-v1.json | 9400 | Review Run Context |
 | bioetl-control-plane-v1.json | 9422 | Review Exact Replay Readiness |
 | bioetl-control-plane-v1.json | 9423 | Review Exact Replay Checks |
 | bioetl-control-plane-v1.json | 9408 | Review Replay Evidence |
