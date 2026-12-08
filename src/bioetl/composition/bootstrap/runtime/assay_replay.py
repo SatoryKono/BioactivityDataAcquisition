@@ -40,6 +40,7 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
 )
 from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
     SYSTEM_COLUMNS_TO_DROP,
+    CompositeTargetClassificationContext,
     build_composite_merge_service,
 )
 from bioetl.domain.composite import CompositeConfig
@@ -194,8 +195,9 @@ async def replay_assay(
                     storage=cast(CompositeMergeStorageProtocol, storage),
                     resolve_gold_schema=resolve_composite_gold_schema,
                     delta_reader=reader,
-                    classification_settings=settings,
-                    classification_capture=classification_capture,
+                    classification=CompositeTargetClassificationContext(
+                        settings=settings, capture=classification_capture
+                    ),
                     field_group_registry=restore_field_groups(
                         verified_json(_FIELD_GROUPS)
                     )

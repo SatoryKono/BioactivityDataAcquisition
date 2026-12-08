@@ -28,6 +28,7 @@ from bioetl.application.composite.runtime_wiring_api import (
     EnrichmentCrossValidator,
 )
 from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
+    CompositeTargetClassificationContext,
     build_composite_merge_service,
 )
 from bioetl.composition.factories.services.composite_support_services_factory import (
@@ -316,7 +317,7 @@ async def _replay_family(
         storage=storage,
         resolve_gold_schema=resolve_composite_gold_schema,
         delta_reader=reader,
-        classification_settings=settings,
+        classification=CompositeTargetClassificationContext(settings=settings),
         field_group_registry=registry,
         cross_validator=EnrichmentCrossValidator(
             config=config.cross_validation, logger=logger
@@ -1394,8 +1395,9 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
                 storage=storage,
                 resolve_gold_schema=resolve_composite_gold_schema,
                 delta_reader=reader,
-                classification_settings=settings,
-                classification_capture=capture,
+                classification=CompositeTargetClassificationContext(
+                    settings=settings, capture=capture
+                ),
                 field_group_registry=field_groups,
                 cross_validator=None,
                 logger=logger,

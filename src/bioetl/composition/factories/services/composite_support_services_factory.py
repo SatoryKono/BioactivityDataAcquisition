@@ -24,6 +24,7 @@ from bioetl.composition.bootstrap.runtime.composite_execution_support_builder im
 )
 from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
     SYSTEM_COLUMNS_TO_DROP,
+    CompositeTargetClassificationContext,
     build_composite_merge_service,
 )
 from bioetl.composition.bootstrap.runtime.composite_runtime_management_builder import (
@@ -170,7 +171,9 @@ class CompositeSupportServicesFactory:
             normalization_policies=self._JOIN_KEY_NORMALIZATION_POLICIES,
             clock=self._infra.clock,
             execution_hook=execution_hook,
-            reviewed_enzyme_sources=reviewed_sources,
+            classification=CompositeTargetClassificationContext(
+                reviewed_enzyme_sources=reviewed_sources
+            ),
         )
         runtime_management_services = build_runtime_management_services(
             config=self._config,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping
+from dataclasses import dataclass
 from inspect import signature
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -71,6 +72,18 @@ SYSTEM_COLUMNS_TO_DROP = frozenset(
 type CompositeGoldSchemaResolver = Callable[[str], type | None]
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CompositeTargetClassificationContext:
+    """Classification inputs owned by the live or replay composite builder."""
+
+    settings: Settings | None = None
+    capture: CompositeTargetReplayRecorder | None = None
+    reviewed_enzyme_sources: Mapping[str, bytes] | None = None
+
+
+_DEFAULT_CLASSIFICATION_CONTEXT = CompositeTargetClassificationContext()
+
+
 def _resolve_versioned_schema(
     resolver: CompositeGoldSchemaResolver, name: str, version: str
 ) -> type | None:
@@ -110,9 +123,7 @@ def build_composite_merge_service(
     system_columns_to_drop: frozenset[str],
     normalization_policies: Mapping[str, JoinKeyNormalizationPolicy],
     clock: ClockPort | None = None,
-    classification_settings: Settings | None = None,
-    classification_capture: CompositeTargetReplayRecorder | None = None,
-    reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
+    classification: CompositeTargetClassificationContext = _DEFAULT_CLASSIFICATION_CONTEXT,
     execution_hook: Callable[
         [
             MergeExecutionRequest,
@@ -175,11 +186,11 @@ def build_composite_merge_service(
     )
     stage = build_composite_target_classification_stage(
         config,
-        settings=classification_settings,
-        replay_capture=classification_capture,
-        reviewed_enzyme_sources=reviewed_enzyme_sources,
+        settings=classification.settings,
+        replay_capture=classification.capture,
+        reviewed_enzyme_sources=classification.reviewed_enzyme_sources,
     )
-    if classification_capture is not None and stage is None:
+    if classification.capture is not None and stage is None:
         raise ValueError("target replay capture requires a classification stage")
     if config.name == "composite_target":
         _bind_target_destination_guard(config, storage, stage)
@@ -214,4 +225,8 @@ def _bind_target_destination_guard(
         stage.bind_destination_validator(validate)
 
 
-__all__ = ["CompositeGoldSchemaResolver", "build_composite_merge_service"]
+__all__ = [
+    "CompositeGoldSchemaResolver",
+    "CompositeTargetClassificationContext",
+    "build_composite_merge_service",
+]
