@@ -228,6 +228,13 @@ def _shift_panel(panel: dict[str, Any], delta: int) -> None:
         _shift_panel(child, delta)
 
 
+def _move_detail_rows(panels: list[dict], start: int, new_start: int) -> None:
+    delta = new_start - start
+    for panel in panels:
+        if panel["gridPos"]["y"] >= start:
+            _shift_panel(panel, delta)
+
+
 def _fit_coverage_stats(dashboard: dict[str, Any]) -> None:
     """Allocate a readable line per series without changing status semantics."""
     for row in dashboard.get("panels", []):
@@ -502,10 +509,7 @@ def align_native_incident_fold(dashboard: dict) -> None:
     panels[2010]["gridPos"].update(y=0, h=6)
     panels[2005]["gridPos"].update(y=11)
     detail_start = panels[2020]["gridPos"]["y"]
-    delta = 16 - detail_start
-    for panel in root:
-        if panel["gridPos"]["y"] >= detail_start:
-            _shift_panel(panel, delta)
+    _move_detail_rows(root, detail_start, 16)
     root.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
 
 
@@ -528,10 +532,7 @@ def _adapt_incident(dashboard: dict) -> None:
                 )
     if detail_row := panels.get(2020):
         detail_start = detail_row["gridPos"]["y"]
-        delta = summary_bottom - detail_start
-        for panel in dashboard["panels"]:
-            if panel["gridPos"]["y"] >= detail_start:
-                _shift_panel(panel, delta)
+        _move_detail_rows(dashboard["panels"], detail_start, summary_bottom)
     fields = [
         "Signal",
         "Object",
