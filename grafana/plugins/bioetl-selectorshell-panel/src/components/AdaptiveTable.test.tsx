@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { DataFrame, Field, FieldType, LoadingState, PanelProps } from '@grafana/data';
 
 import { defaultOptions } from '../types';
@@ -119,6 +119,35 @@ it.each([
   const panel = props();
   const view = render(<AdaptiveTable {...panel} width={width} options={{ ...panel.options, viewMode }} />);
   expect(view.container.querySelector('[data-bioetl-adaptive-table]')).toHaveAttribute('data-bioetl-adaptive-table', mode);
+});
+
+it('keeps comparison mode when a vertical scrollbar reduces the available content width', () => {
+  viewport(1280);
+  const original = window.ResizeObserver;
+  let measure: ResizeObserverCallback | undefined;
+  const observer = {
+    observe: jest.fn(),
+    unobserve: jest.fn(),
+    disconnect: jest.fn(),
+  };
+  window.ResizeObserver = jest.fn((callback: ResizeObserverCallback) => {
+    measure = callback;
+    return observer;
+  });
+  try {
+    const view = render(<AdaptiveTable {...props()} width={960} />);
+    const table = view.container.querySelector('[data-bioetl-adaptive-table]');
+    Object.defineProperties(table, {
+      offsetWidth: { value: 960 },
+      clientWidth: { value: 945 },
+      clientHeight: { value: 340 },
+    });
+    act(() => measure?.([], observer));
+    expect(table).toHaveAttribute('data-bioetl-adaptive-table', 'comparison');
+    expect(screen.getByRole('table', { name: 'Compare recent runs' })).toBeInTheDocument();
+  } finally {
+    window.ResizeObserver = original;
+  }
 });
 
 function props(): PanelProps<AdaptiveTableOptions> {

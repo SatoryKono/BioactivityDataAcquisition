@@ -361,12 +361,12 @@ function useDetailSelection(rawFrame: DataFrame | undefined) {
 
 function useTableBounds() {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
-  const [bounds, setBounds] = useState<{ width: number; height: number } | null>(null);
+  const [bounds, setBounds] = useState<{ width: number; height: number; borderWidth: number } | null>(null);
   useLayoutEffect(() => {
     if (!host || typeof ResizeObserver === 'undefined') { return; }
     const observer = new ResizeObserver(() => {
       if (host.clientWidth && host.clientHeight) {
-        setBounds({ width: host.clientWidth, height: host.clientHeight });
+        setBounds({ width: host.clientWidth, height: host.clientHeight, borderWidth: host.offsetWidth });
       }
     });
     observer.observe(host);
@@ -401,7 +401,9 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   const isRuns = options.viewMode === 'runs';
   // The docked menu can constrain a desktop panel below the readable ten-column width.
   const isPaged = isRuns || options.viewMode === 'rows';
-  const mode = tableMode(isRuns, isPaged, viewport, bounds?.width ?? width);
+  // The comparison grid can gain a vertical scrollbar. Its border box stays stable.
+  const layoutWidth = isRuns ? bounds?.borderWidth : bounds?.width;
+  const mode = tableMode(isRuns, isPaged, viewport, layoutWidth ?? width);
 
   // Supported Grafana versions expose query details through errors. A failed
   // request remains unavailable even when no details accompany its state.
