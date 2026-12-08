@@ -491,9 +491,8 @@ def test_first_screen_scope_and_cta_panels_document_role_and_scope() -> None:
         assert badge in panel["description"]
         content = panel["options"].get("content", panel["description"])
         assert badge in content or (badge == "SELECTED RUN" and "${run_id}" in content)
-        assert panel["gridPos"]["y"] <= (
-            6 if filename == "bioetl-overview-v2.json" else 4
-        )
+        expected_y = ROOT_PANEL_GEOMETRY[filename][pid]["y"]
+        assert panel["gridPos"]["y"] == expected_y < FIRST_WINDOW_Y
         assert "overflow:hidden" not in content
         if filename == "bioetl-incident-v1.json":
             adaptive = panel["options"]["bioetlCurrentPresentation"]
@@ -514,9 +513,6 @@ def test_navigation_bus_panels_document_handoff_policy() -> None:
     )
 
     for dashboard_path in get_dashboard_files():
-        # Run Explorer is a browse surface: it has no dashboard-bus panel.
-        if dashboard_path.name == "bioetl-run-explorer-v1.json":
-            continue
         dashboard = load_dashboard(dashboard_path)
         navigation_links = get_dashboard_navigation_links(dashboard)
         has_explore_traces = any(
@@ -533,10 +529,7 @@ def test_navigation_bus_panels_document_handoff_policy() -> None:
         assert panel is not None, (
             f"{dashboard_path.name} must expose top navigation guidance panel"
         )
-        # GF-03/#13832: the accepted Run Overview layout places the saved-verdict
-        # and fleet cards before the full-width navigation bus; other boards keep
-        # the bus at the top.
-        expected_y = 3 if dashboard_path.name == "bioetl-overview-v2.json" else 0
+        expected_y = ROOT_PANEL_GEOMETRY[dashboard_path.name][1000]["y"]
         assert panel.get("gridPos", {}).get("y", 999) == expected_y, (
             f"{dashboard_path.name}:navigation panel must remain at y={expected_y}"
         )
