@@ -736,3 +736,6 @@ def test_visual_return_to_run_explorer_preserves_the_page_context(profile, sourc
         "&${run_id:queryparam}&${__url_time_range}"
     )
     assert "Scope reset" not in content
+    link = next(link for link in panel["links"] if link["title"] == "1. Run Explorer")
+    assert link["url"] == return_url
+    assert "Preserves selected scope and time range." in link["tooltip"]
