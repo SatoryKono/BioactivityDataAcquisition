@@ -284,7 +284,7 @@ async def test_report_tracks_page_scoped_headers_through_timeout_and_local_rejec
         failure = captured.value.request_failure
         assert isinstance(failure, ProviderRequestFailure)
         assert (failure.page_offset, failure.last_http_status) == (500, 500)
-        assert (failure.requests_sent, failure.retries_scheduled) == (2, 2)
+        assert (failure.requests_sent, failure.retries_scheduled) == (2, 1)
         assert (failure.terminal_reason, failure.circuit_state) == (
             "circuit_open",
             "OPEN",
@@ -298,6 +298,7 @@ async def test_report_tracks_page_scoped_headers_through_timeout_and_local_rejec
             await adapter._fetch_page(endpoint, {"offset": 500}, "target")
         next_failure = blocked.value.request_failure
         assert next_failure.requests_sent == next_failure.retries_scheduled == 0
+        assert client.rate_limiter.acquire.await_count == 3
         assert next_failure.last_http_status is None
         assert next_failure.provider_retry_after_seconds is None
 

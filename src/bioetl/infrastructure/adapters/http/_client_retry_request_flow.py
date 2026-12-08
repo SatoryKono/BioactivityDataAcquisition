@@ -82,11 +82,21 @@ class HTTPClientRetryRequestFlow(_RetryRequestBase):
         except (BioETLError, httpx.HTTPError, OSError) as error:
             # Third-party transport exceptions and domain errors retain their original type.
             vars(error)["request_failure"] = retry_state.failure(error)
-            if (
-                isinstance(error, CircuitBreakerOpenError)
-                and retry_state.last_error is not None
-            ):
-                raise error from retry_state.last_error
+            if isinstance(error, CircuitBreakerOpenError):
+                handle_circuit_breaker_trip(
+                    error,
+                    method=method,
+                    url=url,
+                    span=span,
+                    provider=self.provider,
+                    run_id=self._observability_run_id(),
+                    logger=self.logger,
+                )
+                retry_state.status_code = retry_state.last_http_status or 0
+                cause = error.__context__ or retry_state.last_error
+                retry_state.last_error = error
+                if cause is not None:
+                    raise error from cause
             raise
         finally:
             finalize_request_observability(
@@ -133,16 +143,7 @@ class HTTPClientRetryRequestFlow(_RetryRequestBase):
                 span=span,
                 allow_redirect_response=kwargs.get("follow_redirects") is False,
             )
-        except CircuitBreakerOpenError as exc:
-            handle_circuit_breaker_trip(
-                exc,
-                method=method,
-                url=url,
-                span=span,
-                provider=self.provider,
-                run_id=self._observability_run_id(),
-                logger=self.logger,
-            )
+        except CircuitBreakerOpenError:
             raise
 
         except (
