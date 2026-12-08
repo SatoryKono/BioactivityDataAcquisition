@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-08T14:08:37.925628+00:00",
+  "generated_at": "2026-12-08T14:23:21.207701+00:00",
   "summary": {
     "total_scripts": 796,
     "status_counts": {
@@ -26026,7 +26026,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_operator_readability.py",
-          "line": 769,
+          "line": 768,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
@@ -26053,7 +26053,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 6,
+      "reference_count": 10,
       "references": [
         {
           "path": "grafana/README.md",
@@ -26068,28 +26068,40 @@
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import ("
         },
         {
+          "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
+          "line": 26,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_ACCOUNTING_INPUTS"
+        },
+        {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
           "line": 2771,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import apply_corrections"
         },
         {
+          "path": "tests/integration/observability/test_overview_donor_jsonata.py",
+          "line": 627,
+          "source_group": "tests",
+          "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
+        },
+        {
           "path": "tests/integration/test_dashboard_operator_readability.py",
-          "line": 773,
+          "line": 772,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import ("
         },
         {
-          "path": "tests/integration/test_grafana_trust_provider_corrections.py",
-          "line": 8,
+          "path": "tests/integration/test_grafana_dashboard_metric_semantics.py",
+          "line": 80,
           "source_group": "tests",
-          "text": "from scripts.ops.observability.grafana._gr_db_corrections import apply_corrections"
+          "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
         {
-          "path": "tests/integration/test_pipeline_diagnostics_evidence_actions.py",
-          "line": 11,
+          "path": "tests/integration/test_grafana_stream1_empty_states.py",
+          "line": 218,
           "source_group": "tests",
-          "text": "from scripts.ops.observability.grafana._gr_db_corrections import ("
+          "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         }
       ]
     },
@@ -26445,7 +26457,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 26,
+          "line": 27,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._run_selection_context import ("
         },
@@ -26494,7 +26506,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1863,
+          "line": 1906,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
@@ -26573,19 +26585,19 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 30,
+          "line": 31,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 205,
+          "line": 206,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1261,
+          "line": 1248,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         }

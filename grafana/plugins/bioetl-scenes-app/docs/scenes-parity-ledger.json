@@ -21,7 +21,7 @@
   },
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "d43282677c639b38af153f804aeca3ef38cebd18a5c979459a1dc0f40da94d20",
-    "bioetl-dq-v2": "b02d6acd93944fde79cbc81a86025f098932dafb5ab4115c74e82418e51f1ab8",
+    "bioetl-dq-v2": "64cbd9b1f2d01c1b158498bd6d068a4589dd32b6e568423ec30503ad36e0bcad",
     "bioetl-incident-v1": "0c312671f0da02e799e75537f09f3b59f6a2e2ba53fd17298e7b6a37629107fb",
     "bioetl-overview-v2": "57774718ab6ecbf4e323f84281ed18450b9fe3dcf440716d020e48aea34aa066",
     "bioetl-run-explorer-v1": "23a35b859820843b76826bcedc64a4c876cd55d9d6105afb453a70b76f574096"
@@ -367,6 +367,23 @@
         "datasource_uid": null,
         "expressions": [],
         "target_count": 0
+      }
+    },
+    {
+      "basis": "preserved-from-json",
+      "component": "JSON fallback",
+      "dashboard_uid": "bioetl-dq-v2",
+      "disposition": "advanced-evidence",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-dq-v2",
+      "panel_id": 9473,
+      "panel_title": "Inspect Recorded Losses",
+      "route": "data-trust-recovery",
+      "source": {
+        "datasource_type": "datasource",
+        "datasource_uid": "-- Dashboard --",
+        "expressions": [],
+        "target_count": 1
       }
     },
     {
@@ -2466,7 +2483,7 @@
     "dashboard_uid_count": 5,
     "hidden_datasources": [],
     "missing_dashboard_uids": [],
-    "panel_disposition_count": 130,
+    "panel_disposition_count": 131,
     "parity_status": "pass",
     "route_count": 6,
     "run_id_prometheus_violations": [],
