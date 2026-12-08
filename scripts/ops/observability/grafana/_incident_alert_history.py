@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 
 _HIDDEN = "custom.hidden"
+_WIDTH = "custom.width"
 _HISTORY_KEY = "history_key"
 _CLOCK_KEY = "alert_clock_key"
 _SCOPE_FIELDS = '"alertname","pipeline","provider","instance","job","severity"'
@@ -250,7 +251,7 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
             ("scope_object", 320),
             ("Since", 129),
         ):
-            _update_field(panel, field, {_HIDDEN: False, "custom.width": width})
+            _update_field(panel, field, {_HIDDEN: False, _WIDTH: width})
     panel["description"] = panel["description"].removesuffix(_ALERT_TABLE_DESCRIPTION)
     panel["description"] += _ALERT_TABLE_DESCRIPTION
     if current := panel["options"].get("bioetlCurrentPresentation"):
@@ -351,11 +352,9 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
     ):
         _update_field(suspect, field, {_HIDDEN: True})
     suspect["fieldConfig"]["defaults"]["custom"]["wrapHeaderText"] = False
-    _update_field(
-        suspect, "Object", {"displayName": "Scope / object", "custom.width": 280}
-    )
-    _update_field(suspect, "Signal", {"custom.width": 172})
-    _update_field(suspect, "Action", {"custom.width": 94})
+    _update_field(suspect, "Object", {"displayName": "Scope / object", _WIDTH: 280})
+    _update_field(suspect, "Signal", {_WIDTH: 172})
+    _update_field(suspect, "Action", {_WIDTH: 94})
     _update_field(suspect, "Confidence", {"displayName": "Verification"})
     organize = next(
         t["options"] for t in suspect["transformations"] if t["id"] == "organize"
