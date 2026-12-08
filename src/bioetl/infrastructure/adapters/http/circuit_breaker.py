@@ -19,6 +19,8 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, ParamSpec, TypeVar
 
+import httpx
+
 from bioetl.domain.exceptions import CircuitBreakerOpenError as CircuitBreakerOpenError
 from bioetl.domain.types import CircuitBreakerState
 from bioetl.infrastructure.adapters.circuit_breaker_contract import (
@@ -168,8 +170,8 @@ class CircuitBreakerGuard:
             try:
                 yield attempt
             except CALL_OPERATION_ERRORS as exc:
-                if attempt.counts_error(exc):
-                    attempt.failed = True
+                attempt.failed = attempt.counts_error(exc)
+                if attempt.failed or isinstance(exc, httpx.HTTPStatusError):
                     await self._finish(attempt)
                 raise
             else:

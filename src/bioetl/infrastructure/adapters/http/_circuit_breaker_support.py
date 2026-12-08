@@ -34,14 +34,16 @@ METRIC_CIRCUIT_BREAKER_TRIPS = "bioetl_circuit_breaker_trips_total"
 METRIC_CIRCUIT_BREAKER_SUCCESS = "bioetl_circuit_breaker_success_total"
 METRIC_CIRCUIT_BREAKER_FAILURE = "bioetl_circuit_breaker_failure_total"
 
-RETRYABLE_HTTP_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
-
 CALL_OPERATION_ERRORS: tuple[type[Exception], ...] = (
     BioETLError,
     httpx.HTTPError,
     OSError,
     RuntimeError,
 )
+
+
+def _counts_http_status(status_code: int) -> bool:
+    return status_code >= 500 or status_code == 429
 
 
 @dataclass(slots=True)
@@ -56,14 +58,16 @@ class CircuitBreakerAttempt:
         if isinstance(exc, HealthProbeDeadlineExceeded):
             return self.recovery or (
                 exc.response is not None
-                and exc.response.status_code in RETRYABLE_HTTP_STATUS_CODES
+                and _counts_http_status(exc.response.status_code)
             )
+        if isinstance(exc, httpx.HTTPStatusError):
+            return _counts_http_status(exc.response.status_code)
         return not isinstance(exc, CircuitBreakerOpenError)
 
     def record_result(self, result: object) -> None:
         self.failed = (
             isinstance(result, httpx.Response)
-            and result.status_code in RETRYABLE_HTTP_STATUS_CODES
+            and _counts_http_status(result.status_code)
         ) or (self.recovery and result is HealthStatus.UNHEALTHY)
 
 
@@ -194,7 +198,6 @@ def is_circuit_breaker_error(exc: Exception) -> bool:
         return True
 
     if isinstance(exc, httpx.HTTPStatusError):
-        status_code: int = exc.response.status_code
-        return status_code >= 500 or status_code == 429
+        return _counts_http_status(exc.response.status_code)
 
     return False
