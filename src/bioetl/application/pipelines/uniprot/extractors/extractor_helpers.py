@@ -178,7 +178,7 @@ class ExtractorHelper:
         primary = protein_desc.get("recommendedName")
         alternatives = protein_desc.get("alternativeNames")
         names = [primary, *(alternatives if isinstance(alternatives, list) else [])]
-        values = set()
+        values: set[str] = set()
         for name in names:
             if isinstance(name, dict) and isinstance(
                 raw_ec := name.get("ecNumbers"), list

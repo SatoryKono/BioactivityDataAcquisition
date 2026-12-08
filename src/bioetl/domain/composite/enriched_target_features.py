@@ -131,6 +131,7 @@ __all__ = [
     "TARGET_CLASSIFICATION_V34_FIELDS",
     "TARGET_CLASSIFICATION_V35_FIELDS",
     "TARGET_CLASSIFICATION_V36_FIELDS",
+    "TARGET_CLASSIFICATION_V37_FIELDS",
     "composite_classification_fields_for_version",
     "composite_classification_row_id",
     "composite_classification_run_id",
