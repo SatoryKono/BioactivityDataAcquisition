@@ -170,8 +170,11 @@ def _validate_execution_fingerprint(
 def _validate_completion_status(
     latest_state: WorkflowExecutionState, workflow_name: str
 ) -> None:
-    """Reject resume if workflow already completed successfully."""
-    if latest_state.status == "success":
+    """Reject resume only when no failed step remains in successful state."""
+    # Older selective resume attempts could save success with a held failure.
+    if latest_state.status == "success" and not any(
+        step.status == "failed" for step in latest_state.steps
+    ):
         raise RuntimeError(
             f"Workflow '{workflow_name}' already completed successfully; nothing to resume"
         )

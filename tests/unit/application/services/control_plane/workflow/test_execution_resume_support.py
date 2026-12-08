@@ -186,6 +186,28 @@ def test_selective_repair_rejects_failed_held_step_at_preflight() -> None:
     )
 
 
+def test_validate_resume_state_can_recover_legacy_success_with_failed_step() -> None:
+    state = _state(status="success")
+    kwargs = {
+        "workflow_name": state.workflow_name,
+        "current_fingerprint": state.execution_fingerprint,
+    }
+    support.validate_resume_state(
+        latest_state=state, force_steps=(), repair_steps=(), **kwargs
+    )
+    assert support.resolve_skipped_step_ids(
+        state=state, force_steps=(), repair_steps=()
+    ) == frozenset({"seed"})
+
+    completed = replace(
+        state, steps=tuple(replace(step, status="success") for step in state.steps)
+    )
+    with pytest.raises(RuntimeError, match="already completed successfully"):
+        support.validate_resume_state(
+            latest_state=completed, force_steps=(), repair_steps=(), **kwargs
+        )
+
+
 def test_validate_resume_state_accepts_skipped_steps() -> None:
     state = replace(
         _state(),

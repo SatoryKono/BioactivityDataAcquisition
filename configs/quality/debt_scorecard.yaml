@@ -470,9 +470,9 @@ hotspot_family_ratchets:
     metrics:
       duplication_clusters: 0
       files: 207
-      total_loc: 25904
+      total_loc: 26147
       files_ge_250_loc: 0
-      helper_function_ratio: 0.379
+      helper_function_ratio: 0.38
       max_internal_fan_in: 5
       max_internal_fan_in_module: bioetl.application.core.record_processor_config
     trend:
@@ -498,9 +498,9 @@ hotspot_family_ratchets:
     metrics:
       duplication_clusters: 0
       files: 49
-      total_loc: 6539
+      total_loc: 6936
       files_ge_250_loc: 0
-      helper_function_ratio: 0.294
+      helper_function_ratio: 0.296
       max_internal_fan_in: 2
       max_internal_fan_in_module: bioetl.composition.bootstrap.runtime.tracing_bootstrap
     trend:
@@ -581,9 +581,9 @@ hotspot_family_ratchets:
     metrics:
       duplication_clusters: 0
       files: 55
-      total_loc: 6691
+      total_loc: 6756
       files_ge_250_loc: 0
-      helper_function_ratio: 0.29
+      helper_function_ratio: 0.281
       max_internal_fan_in: 2
       max_internal_fan_in_module: bioetl.composition.runtime_builders.runner_inputs
     trend:
