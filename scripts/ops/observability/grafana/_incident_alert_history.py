@@ -356,7 +356,9 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
     ):
         _update_field(suspect, field, {_HIDDEN: True})
     suspect["fieldConfig"]["defaults"]["custom"]["wrapHeaderText"] = False
-    _update_field(suspect, "Object", {"displayName": "Scope / object"}, clear_width=True)
+    _update_field(
+        suspect, "Object", {"displayName": "Scope / object"}, clear_width=True
+    )
     _update_field(suspect, "Signal", {_WIDTH: 172})
     _update_field(suspect, "Action", {_WIDTH: 94})
     _update_field(suspect, "Confidence", {"displayName": "Verification"})
