@@ -1289,6 +1289,8 @@ def test_pinned_replay_classification_uses_supplied_settings(
 
 # These are bounded developer controls from the pinned ChEMBL/GtoPdb records.
 _RECEPTOR_CONTROLS = {
+    "CHEMBL210": ("A", "4"),
+    "CHEMBL217": ("A", "20"),
     "CHEMBL214": ("A", "1"),
     "CHEMBL1784": ("B", "29"),
     "CHEMBL3227": ("C", "40"),
@@ -1341,6 +1343,8 @@ def _check_channel_family(target_id, result):
 
 
 _SUBCLASS_CONTROL_ROWS = (
+    ("CHEMBL210", "P07550", "G protein-coupled receptors"),
+    ("CHEMBL217", "P14416", "G protein-coupled receptors"),
     ("CHEMBL214", "P08908", "G protein-coupled receptors"),
     ("CHEMBL203", "P00533", "Catalytic receptors"),
     ("CHEMBL206", "P03372", "Nuclear hormone receptors"),
@@ -1511,7 +1515,7 @@ async def test_v140_real_provider_subclasses_survive_standalone_and_composite_wr
             assert family_id in json.loads(result["iuphar_family_ids"])
             assert (
                 json.loads(result["target_subclass_evidence"])["subgroup_rule_version"]
-                == "gtopdb-2026.3.1-receptor-groups-v1"
+                == "gtopdb-2026.3.1-receptor-groups-v2"
             )
         assert json.loads(result["target_subclass_evidence"])["release"] == "2026.3.1"
         assert valid_subclass_decision({**inputs, **result})

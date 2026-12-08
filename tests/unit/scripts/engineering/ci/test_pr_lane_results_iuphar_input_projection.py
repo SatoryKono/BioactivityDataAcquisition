@@ -126,3 +126,17 @@ def test_pr13902_measured_coverage_has_bounded_owners():
         in report["selected"]
     )
     assert report["covers_full_suite"] is False
+
+
+def test_gpcr_class_evidence_selects_the_receptor_rule_tests():
+    root = Path(__file__).resolve().parents[5]
+    changed = [
+        "reports/evidence/13923/family-evidence.tsv",
+        "reports/evidence/13923/cohort-result.tsv",
+        "reports/evidence/13923/qualification.ndjson",
+    ]
+    report = build_shadow_compare(changed, repo_root=root)
+    assert report["selected"] == [
+        "tests/unit/iuphar_target_class/test_receptor_groups.py",
+    ]
+    assert report["covers_full_suite"] is False

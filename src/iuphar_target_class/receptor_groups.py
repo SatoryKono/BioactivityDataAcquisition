@@ -3,6 +3,8 @@
 The GtoPdb GPCR family overview (family 694) distinguishes rhodopsin,
 secretin, glutamate, Frizzled and Adhesion. Its immediate tree level is not
 a group. The keys below denote reviewed family identities in release 2026.3.1.
+The v2 additions bind the release's target/family pairs to the provider's
+five GPCR class lists. See reports/evidence/13923 for the crosswalk.
 """
 
 from __future__ import annotations
@@ -11,15 +13,57 @@ from collections.abc import Iterable
 
 from .hierarchy import FamilyPath
 
-RECEPTOR_RULE = "gtopdb-2026.3.1-receptor-groups-v1"
+RECEPTOR_RULE = "gtopdb-2026.3.1-receptor-groups-v2"
 _GPCR = {
     "1": "A",
+    "2": "A",
+    "3": "A",
+    "4": "A",
+    "5": "A",
+    "6": "A",
+    "7": "A",
+    "9": "A",
+    "10": "A",
+    "11": "B",
+    "12": "C",
+    "13": "A",
+    "14": "A",
+    "15": "A",
     "16": "A",
-    "29": "B",
-    "40": "C",
-    "18": "C",
-    "25": "Frizzled",
     "17": "Adhesion",
+    "18": "C",
+    "19": "B",
+    "20": "A",
+    "21": "A",
+    "25": "Frizzled",
+    "26": "C",
+    "27": "A",
+    "29": "B",
+    "30": "A",
+    "31": "A",
+    "33": "A",
+    "35": "A",
+    "36": "A",
+    "38": "A",
+    "40": "C",
+    "41": "A",
+    "43": "A",
+    "46": "A",
+    "47": "A",
+    "50": "A",
+    "51": "A",
+    "52": "A",
+    "53": "B",
+    "55": "A",
+    "58": "A",
+    "59": "A",
+    "61": "A",
+    "62": "A",
+    "63": "A",
+    "65": "A",
+    "66": "A",
+    "135": "A",
+    "1114": "A",
 }
 _FAMILY_GROUPS = {
     "G protein-coupled receptors": _GPCR,
