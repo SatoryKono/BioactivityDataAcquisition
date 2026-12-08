@@ -95,7 +95,7 @@ def _same_reported_form(review: SubclassReview, ec: Mapping[str, object]) -> boo
     sources = ec.get("sources")
     if not isinstance(sources, list):
         return False
-    groups = {int(code[0]) for code in review.codes}
+    groups = {levels[0] for levels in review.reaction_levels}
     return all(set(source["groups"]).issubset(groups) for source in sources)
 
 
@@ -107,7 +107,7 @@ def _enzyme_decision(
     review = _review(evidence, ENZYME_REVIEWS)
     if (
         review
-        and not review.codes
+        and not review.reaction_levels
         and status in {"unassigned", "insufficient_evidence"}
     ):
         return _Decision(
@@ -115,7 +115,7 @@ def _enzyme_decision(
         )
     if (
         review
-        and review.codes
+        and review.reaction_levels
         and status in {"multiple_groups", "conflicting_sources"}
         and _same_reported_form(review, ec)
     ):

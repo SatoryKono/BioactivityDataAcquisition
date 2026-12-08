@@ -12,8 +12,16 @@ class SubclassReview(NamedTuple):
     label: str
     references: tuple[str, ...]
     form: str | None = None
-    codes: tuple[str, ...] = ()
+    reaction_levels: tuple[tuple[int, ...], ...] = ()
     subgroup: str | None = None
+
+    @property
+    def codes(self) -> tuple[str, ...]:
+        """Render verified EC levels, including a missing reaction number."""
+        return tuple(
+            ".".join(map(str, levels)) + (".-" if len(levels) == 3 else "")
+            for levels in self.reaction_levels
+        )
 
 
 _REGULATORY = "Regulatory enzyme subunit"
@@ -54,7 +62,7 @@ ENZYME_REVIEWS = {
         _MULTI,
         ("UniProt:P24557", "PMID:22735388"),
         "Thromboxane-A synthase",
-        ("4.2.1.152", "5.3.99.5"),
+        ((4, 2, 1, 152), (5, 3, 99, 5)),
     ),
     "CHEMBL2172": SubclassReview(
         "Q925U2",
@@ -63,7 +71,7 @@ ENZYME_REVIEWS = {
         "Lyase",
         ("UniProt:Q925U2", "IUBMB:4.4.1.20"),
         "Leukotriene C4 synthase",
-        ("2.5.1.-", "4.4.1.20"),
+        ((2, 5, 1), (4, 4, 1, 20)),
     ),
     "CHEMBL2179": SubclassReview(
         "P04062",
@@ -72,7 +80,7 @@ ENZYME_REVIEWS = {
         _MULTI,
         ("UniProt:P04062", "PMID:24211208", "PMID:26724485"),
         "Lysosomal acid glucosylceramidase",
-        ("2.4.1.-", "3.2.1.-", "3.2.1.45", "3.2.1.46"),
+        ((2, 4, 1), (3, 2, 1), (3, 2, 1, 45), (3, 2, 1, 46)),
     ),
     "CHEMBL2392": SubclassReview(
         "P06746",
@@ -81,7 +89,7 @@ ENZYME_REVIEWS = {
         _MULTI,
         ("UniProt:P06746", "PMID:9572863"),
         "DNA polymerase beta",
-        ("2.7.7.7", "4.2.99.-", "4.2.99.18"),
+        ((2, 7, 7, 7), (4, 2, 99), (4, 2, 99, 18)),
     ),
     "CHEMBL4834": SubclassReview(
         "Q9UP65",
@@ -90,7 +98,7 @@ ENZYME_REVIEWS = {
         _MULTI,
         ("UniProt:Q9UP65", "PMID:15944408"),
         "Cytosolic phospholipase A2 gamma",
-        ("2.3.1.-", "3.1.1.4", "3.1.1.5"),
+        ((2, 3, 1), (3, 1, 1, 4), (3, 1, 1, 5)),
     ),
     "CHEMBL4878": SubclassReview(
         "Q16678",
@@ -99,7 +107,7 @@ ENZYME_REVIEWS = {
         _MULTI,
         ("UniProt:Q16678", "IUBMB:4.2.1.152"),
         "Cytochrome P450 1B1",
-        ("1.14.14.1", "4.2.1.152"),
+        ((1, 14, 14, 1), (4, 2, 1, 152)),
     ),
     "CHEMBL5216": SubclassReview(
         "P11172",
@@ -108,7 +116,7 @@ ENZYME_REVIEWS = {
         _MULTI,
         ("UniProt:P11172", "PMID:8631878"),
         "Uridine 5'-monophosphate synthase",
-        ("2.4.2.10", "4.1.1.23"),
+        ((2, 4, 2, 10), (4, 1, 1, 23)),
     ),
 }
 

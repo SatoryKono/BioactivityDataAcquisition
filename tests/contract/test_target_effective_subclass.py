@@ -22,6 +22,7 @@ from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_effective_subclass import (
     project_effective_subclass,
 )
+from bioetl.domain.normalization.target_subclass_reviews import ENZYME_REVIEWS
 from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
 )
@@ -34,6 +35,14 @@ from tests.contract.test_target_effective_enzyme_subclass import _subclass_evide
 pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
 
 SCHEMAS = (TargetSchemaV37, ChEMBLTargetGoldSchemaV37, CompositeTargetGoldSchemaV170)
+
+
+def test_reviewed_reaction_levels_keep_complete_and_partial_ec_codes():
+    assert ENZYME_REVIEWS["CHEMBL2392"].codes == (
+        "2.7.7.7",
+        "4.2.99.-",
+        "4.2.99.18",
+    )
 
 
 def test_production_configs_select_the_complete_pair():
