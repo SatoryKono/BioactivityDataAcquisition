@@ -2990,8 +2990,9 @@ availability, and historical manifests must not be rewritten for a green UI.
 ## Appendix: Live Instance Incident Reports
 
 ### Prometheus Stats Dashboard (UID: rpfmFFz7z) - No Data Incident (LA-08)
-*   **Status:** `NOT_VERIFIABLE` in repository. Instance-only: the UID stays outside the five canonical dashboards and is not a file under `grafana/dashboards/`.
-*   **Diagnosis:** The stock Grafana sample queries Prometheus 1.x local-storage metrics. On the live Prometheus those four series are absent. `POST /api/dashboards/db` for this UID returns `Cannot save provisioned dashboard`, so the sample cannot be edited through the API. Do not add `rpfmFFz7z` to `grafana/provisioning/dashboards/bioetl.yaml`; that provider list is the five canonical boards.
+*   **Ownership:** Grafana 13.2.3 reported `grafana.app/managedBy=plugin` and `grafana.app/managerId=prometheus` for the historical import in General. The live model is stored in the Grafana instance database. The [reference JSON](service-dashboards/prometheus-stats.json) has status `not_provisioned` in BioETL.
+*   **Instance updates:** The legacy `POST /api/dashboards/db` rejects the save. Read and save the current model with the native dashboard API, preserve its ownership annotations and `resourceVersion`, and validate the update with `dryRun=All` before using `PUT /apis/dashboard.grafana.app/v1/namespaces/default/dashboards/rpfmFFz7z`. The evidence and version are recorded in [#13928](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13928).
+*   **Diagnosis:** The legacy sample queries Prometheus 1.x local-storage metrics. These four series are absent on the observed Prometheus instance. The affected panels show `UNSUPPORTED`.
 *   **Live check (2026-11-11, `http://127.0.0.1:9090/api/v1/query`):**
 
 | Panel | Legacy query | Series | Current query |
@@ -3001,7 +3002,7 @@ availability, and historical manifests must not be rewritten for a green UI.
 | Samples ingested (rate-5m) | `rate(prometheus_local_storage_ingested_samples_total[5m])` | 0 | `rate(prometheus_tsdb_head_samples_appended_total[5m])` (2 series) |
 | Rule Eval Duration | `prometheus_evaluator_duration_seconds` | 0 | `prometheus_rule_group_last_duration_seconds` (13 series) |
 
-*   **Operator path:** Use Prometheus 2.0 Stats (`UDdpyzz7z`) for the populated sample, or Explore with the current queries above. Uptime, Target Scrapes, and Scrape Duration on `rpfmFFz7z` already return series and stay unchanged.
+*   **Operator path:** Select **Open Prometheus 2.0 Stats** to open `UDdpyzz7z` with the selected time range. The live dashboard link was checked on 2026-12-08 at 1280 × 720 and 640 × 360 CSS pixels. Explore can also use the current queries above.
 
 ### Link Integrity & Context Incident (LA-10) / issue #12944
 *   **Status:** Live protocol executed 2026-11-11. See the table below.
