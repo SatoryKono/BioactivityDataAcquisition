@@ -37,10 +37,7 @@ def apply_replay_layout(payload: dict) -> None:
         panel["gridPos"] = {"x": x, "y": y, "w": w, "h": h}
         return panel
 
-    # Show the verdict and its explanation before longer evidence at narrow widths.
-    place(9422, 0, 0, 11, 3)
-    place(9400, 11, 0, 13, 3)
-    place(1000, 0, 3, 24, 2)
+    # The final panel order below puts the verdict first on narrow screens.
     # Compact, paginated checks retain every row and stop above evidence.
     checks = place(9423, 0, 5, 24, 12)
     checks["options"].update(
@@ -149,7 +146,7 @@ def apply_replay_layout(payload: dict) -> None:
             "targetBlank": True,
         },
     ]
-    verdict = place(9422, 13, 2, 11, 3)
+    verdict = place(9422, 0, 0, 11, 3)
     from scripts.ops.observability.grafana._replay_readiness_design import (
         configure_replay_verdict_display,
     )
@@ -181,9 +178,9 @@ def apply_replay_layout(payload: dict) -> None:
         }
 
     payload["panels"] = [
-        place(1000, 0, 0, 24, 2),
-        place(9400, 0, 2, 13, 3),
         verdict,
+        place(9400, 11, 0, 13, 3),
+        place(1000, 0, 3, 24, 2),
         checks,
         evidence,
         trust,

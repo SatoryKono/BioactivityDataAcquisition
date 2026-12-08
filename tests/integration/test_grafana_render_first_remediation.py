@@ -1153,10 +1153,11 @@ def test_run_explorer_recent_runs_selected_column_fits_first_window() -> None:
     assert "Pipeline" not in hidden
     assert "run_type" in hidden
     grid = recent.get("gridPos") or {}
+    nav = _panel(explorer, 1000)["gridPos"]
     scope = _panel(explorer, 1)["gridPos"]
-    assert grid["y"] == scope["y"] + scope["h"]
+    assert grid["y"] == nav["y"] + nav["h"]
     assert grid["h"] == 30
-    assert grid["y"] + grid["h"] == 33
+    assert scope["y"] == grid["y"] + grid["h"]
     assert recent.get("options", {}).get("cellHeight") == "sm"
     assert (
         next(t for t in recent["transformations"] if t["id"] == "limit")

@@ -361,7 +361,7 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 16,
+        "w": 24,
         "h": 2
       },
       "options": {
@@ -420,31 +420,6 @@
         }
       ],
       "description": "Sanitizer-compatible navigation bus with native keyboard focus. Shared five-dashboard bus, numbered 1-5 (flex-wrap chips): 1. Run Explorer / 2. Replay Readiness / 3. Run Overview / 4. Data Quality / 5. Incident Workspace. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, underlined) so active state is not color-only and is not a link. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chips wrap at narrow and 200% CSS budgets without horizontal clipping. Chip colors are theme-safe for dark and light."
-    },
-    {
-      "id": 1,
-      "type": "text",
-      "title": "",
-      "gridPos": {
-        "h": 2,
-        "w": 8,
-        "x": 16,
-        "y": 0
-      },
-      "options": {
-        "bioetlDisplayTitle": "Understand Run Scope",
-        "mode": "html",
-        "content": "<div style=\"max-width:96ch;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:20px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box\"><a href=\"/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}\"><strong>Reset filters</strong></a><br>Last 20 launches · independent of the time range</div>"
-      },
-      "description": "Browse the latest 20 launches across All pipelines by start time. Workflow and Run Type filter the list. The dashboard time picker does not filter this table. Running means a recorded start without a terminal event, not a live health probe. REPORT MISSING means no final report is available. Defaults All / All / All and run_id=- select no exact run. Effective refresh: 60s; timezone: browser.",
-      "links": [
-        {
-          "title": "Run-manifest inspection runbook",
-          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md",
-          "targetBlank": true,
-          "includeVars": false
-        }
-      ]
     },
     {
       "id": 3010,
@@ -1775,6 +1750,31 @@
           "targetBlank": false,
           "includeVars": false
         },
+        {
+          "title": "Run-manifest inspection runbook",
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md",
+          "targetBlank": true,
+          "includeVars": false
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "options": {
+        "bioetlDisplayTitle": "Understand Run Scope",
+        "mode": "html",
+        "content": "<div style=\"max-width:96ch;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:20px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box\"><a href=\"/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}\"><strong>Reset filters</strong></a><br>Last 20 launches · independent of the time range</div>"
+      },
+      "description": "Browse the latest 20 launches across All pipelines by start time. Workflow and Run Type filter the list. The dashboard time picker does not filter this table. Running means a recorded start without a terminal event, not a live health probe. REPORT MISSING means no final report is available. Defaults All / All / All and run_id=- select no exact run. Effective refresh: 60s; timezone: browser.",
+      "links": [
         {
           "title": "Run-manifest inspection runbook",
           "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md",

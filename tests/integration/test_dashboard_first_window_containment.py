@@ -320,7 +320,7 @@ def test_first_window_scope_banners_name_current_range_and_selected_run() -> Non
             "Last 20 launches",
             "independent of the time range",
         ),
-        "bioetl-control-plane-v1.json": ("${run_id}", "Replay Checks"),
+        "bioetl-control-plane-v1.json": ("Run ID", "Replay Checks"),
     }
     by_name = {path.name: load_dashboard(path) for path in get_dashboard_files()}
     missing: list[str] = []

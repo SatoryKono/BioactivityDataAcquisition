@@ -18,8 +18,8 @@ profiles:
         2005: {x: 12, y: 5, w: 12, h: 8}
 root_panel_geometry:
   bioetl-run-explorer-v1.json:
-    1000: {x: 0, y: 0, w: 16, h: 2}
-    1: {x: 16, y: 0, w: 8, h: 2}
+    1000: {x: 0, y: 0, w: 24, h: 2}
+    1: {x: 0, y: 32, w: 24, h: 3}
     3010: {x: 0, y: 2, w: 24, h: 30}
   bioetl-incident-v1.json:
     9401: {x: 0, y: 0, w: 9, h: 3}

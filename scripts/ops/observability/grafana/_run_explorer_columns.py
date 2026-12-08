@@ -246,12 +246,11 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         return
     _apply_run_explorer_templating(payload)
     panels = {panel["id"]: panel for panel in payload["panels"]}
-    # Keep the navigation and scope banner on the same short row.
-    # The catalog intentionally continues down the page; its grid must fit all
-    # twenty native 36px rows, not force an inner scrollbar or smaller text.
+    # Grafana stacks the navigation and scope banner at narrow widths. Leave
+    # only the navigation before the catalog so a launch is visible at 200%.
     if nav := panels.get(1000):
-        nav["gridPos"].update(x=0, y=0, w=16, h=2)
-        panels[1]["gridPos"].update(x=16, y=0, w=8, h=2)
+        nav["gridPos"].update(x=0, y=0, w=24, h=2)
+        panels[1]["gridPos"].update(x=0, y=32, w=24, h=3)
     else:
         panels[1]["gridPos"].update(x=0, y=0, w=24, h=2)
     panels[1]["options"]["content"] = (
@@ -276,6 +275,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
     panel["title"] = recent["title"]
     panel["targets"][0]["url"] = recent["url"]
     panel["gridPos"].update(y=2, h=30)
+    payload["panels"].sort(key=lambda item: (item["gridPos"]["y"], item["gridPos"]["x"]))
     panel["options"]["enablePagination"] = False
     panel["options"].setdefault("footer", {})["enablePagination"] = False
     panel["description"] = (

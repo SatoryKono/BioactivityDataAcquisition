@@ -449,11 +449,10 @@ navigation_surfaces:
     width: 24
     by_uid:
       bioetl-run-explorer-v1:
-        width: 16
+        width: 24
         height: 2
         rationale: >
-          Share a short first band with the scope banner and show recent
-          launches immediately below.
+          Show recent launches after a single navigation band at large zoom.
       bioetl-control-plane-v1:
         width: 24
         height: 2
