@@ -108,7 +108,9 @@ def _history_coverage() -> str:
     return f"(({seen} == {len(_ALERT_GROUPS)}) and on() {_self_scrape()})"
 
 
-def _update_field(panel: dict, field: str, values: dict) -> None:
+def _update_field(
+    panel: dict, field: str, values: dict, *, clear_width: bool = False
+) -> None:
     overrides = panel["fieldConfig"]["overrides"]
     match = {"id": "byName", "options": field}
     item = next((item for item in overrides if item["matcher"] == match), None)
@@ -116,7 +118,9 @@ def _update_field(panel: dict, field: str, values: dict) -> None:
         item = {"matcher": match, "properties": []}
         overrides.append(item)
     item["properties"] = [
-        prop for prop in item["properties"] if prop["id"] not in values
+        prop
+        for prop in item["properties"]
+        if prop["id"] not in values and not (clear_width and prop["id"] == _WIDTH)
     ]
     item["properties"].extend(
         {"id": key, "value": value} for key, value in values.items()
@@ -248,10 +252,10 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
             ("severity", 62),
             ("alertstate", 75),
             ("alertname", 203),
-            ("scope_object", 320),
             ("Since", 129),
         ):
             _update_field(panel, field, {_HIDDEN: False, _WIDTH: width})
+        _update_field(panel, "scope_object", {_HIDDEN: False}, clear_width=True)
     panel["description"] = panel["description"].removesuffix(_ALERT_TABLE_DESCRIPTION)
     panel["description"] += _ALERT_TABLE_DESCRIPTION
     if current := panel["options"].get("bioetlCurrentPresentation"):
@@ -352,7 +356,7 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
     ):
         _update_field(suspect, field, {_HIDDEN: True})
     suspect["fieldConfig"]["defaults"]["custom"]["wrapHeaderText"] = False
-    _update_field(suspect, "Object", {"displayName": "Scope / object", _WIDTH: 280})
+    _update_field(suspect, "Object", {"displayName": "Scope / object"}, clear_width=True)
     _update_field(suspect, "Signal", {_WIDTH: 172})
     _update_field(suspect, "Action", {_WIDTH: 94})
     _update_field(suspect, "Confidence", {"displayName": "Verification"})
