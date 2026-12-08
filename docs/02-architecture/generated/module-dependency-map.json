@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2771,
-    "total_internal_imports": 9484,
+    "scanned_modules": 2774,
+    "total_internal_imports": 9502,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
-    "cross_layer_group_edges_total": 330,
+    "cross_layer_group_edges_total": 331,
     "violations": 0,
-    "source_fingerprint": "ed73c2fc3d039978695a35c5b078053a28973fa07c75024ef2de5b57b27dd3dc"
+    "source_fingerprint": "ca72b558a087e6acea121675db65d79a1b57fcc66b53c63b6c561a2b22936cd2"
   },
   "layer_edges": [
     {
@@ -18,7 +18,7 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1194,
+      "imports": 1195,
       "allowed": true
     },
     {
@@ -36,31 +36,31 @@
     {
       "source": "composition",
       "target": "domain",
-      "imports": 342,
+      "imports": 343,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 383,
+      "imports": 387,
       "allowed": true
     },
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1367,
+      "imports": 1374,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 890,
+      "imports": 893,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1846,
+      "imports": 1848,
       "allowed": true
     },
     {
@@ -160,6 +160,11 @@
       "imports": 43
     },
     {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.storage",
+      "imports": 42
+    },
+    {
       "source": "composition.runtime_builders",
       "target": "domain.control_plane",
       "imports": 42
@@ -168,11 +173,6 @@
       "source": "application.composite",
       "target": "domain.exceptions",
       "imports": 39
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "infrastructure.storage",
-      "imports": 38
     },
     {
       "source": "composition.bootstrap",
