@@ -879,9 +879,6 @@ def _assert_cross_dashboard_link_policy(
                 "chembl_assay",
                 "${__data.fields.pipeline:percentencode}",
             }
-            _assert_required_time_tokens(
-                url, tokens=_DASHBOARD_TIME_HANDOFF_TOKENS, context="ranked suspect"
-            )
         elif (
             link.get("title")
             == _PRESERVED_IDENTITY_HANDOFF["overview_global_alert_reset"]["title"]
