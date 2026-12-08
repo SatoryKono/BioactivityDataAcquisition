@@ -586,3 +586,32 @@ def test_parent_workflow_status_links_only_to_a_recorded_report():
     rows = evaluate_donor(payload)
     domain = next(row for row in rows if row["_bioetl_frame"] == "domains")
     assert domain["run_parent_workflow"] == "UNKNOWN"
+
+
+@pytest.mark.parametrize(
+    ("verdict", "funnel", "expected_counts"),
+    [
+        ("SELECT RUN", [{"stage_id": "bronze", "records_in": 9}], {}),
+        ("NO RUNS", [{"stage_id": "bronze", "records_in": 9}], {}),
+        ("QUERY ERROR", [{"stage_id": "bronze", "records_in": 9}], {}),
+        ("INCOMPLETE", [], {}),
+        ("OK", [{"stage_id": "bronze", "records_in": 13}], {"01 bronze_records": 13}),
+        ("OK", [{"stage_id": "bronze", "records_in": 0}], {"01 bronze_records": 0}),
+        ("OK", [{"stage_id": "bronze", "records_in": None}], {}),
+        ("OK", [{"stage_id": "bronze", "records_in": "n/a"}], {}),
+    ],
+)
+def test_dq_accounting_input_requires_a_recorded_number(
+    verdict, funnel, expected_counts
+):
+    from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import (
+        _DQ_ACCOUNTING_INPUTS,
+        _DQ_STAGEINPUT,
+    )
+
+    payload = {"verdict": verdict, "quality_evidence": {"funnel": funnel}}
+    inputs = evaluate_donor(payload, _DQ_ACCOUNTING_INPUTS)
+    assert {row["parameter"]: row["count in"] for row in inputs} == expected_counts
+
+    donor_inputs = evaluate_donor(payload, f"[{_DQ_STAGEINPUT}]")
+    assert donor_inputs == [{**row, "_bioetl_frame": "stageinput"} for row in inputs]
