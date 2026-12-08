@@ -114,6 +114,21 @@ def _restore_pairs(
     _save(backup, state)
 
 
+def _verify_or_publish_dependency(
+    workspace: Path, destination: Path, source: Path, relative: str, digest: str
+) -> bool:
+    """Verify an existing dependency or publish its already verified backup."""
+    if destination.exists():
+        verify_target_dependencies(workspace, {relative: digest})
+        return True
+    # Exclusive publication protects a concurrent replacement.
+    if not publish_bytes_if_absent(
+        destination, source.read_bytes(), trusted_base=workspace
+    ):
+        verify_target_dependencies(workspace, {relative: digest})
+    return False
+
+
 def _restore_dependencies(
     paths: TargetMigrationPaths, state: TargetMigrationJournal
 ) -> None:
@@ -139,15 +154,9 @@ def _restore_dependencies(
         verify_target_dependencies(
             workspace, {source.relative_to(workspace).as_posix(): digest}
         )
-        already_present = destination.exists()
-        if already_present:
-            verify_target_dependencies(workspace, {relative: digest})
-        else:
-            # Exclusive publication never overwrites a concurrent replacement.
-            if not publish_bytes_if_absent(
-                destination, source.read_bytes(), trusted_base=workspace
-            ):
-                verify_target_dependencies(workspace, {relative: digest})
+        already_present = _verify_or_publish_dependency(
+            workspace, destination, source, relative, digest
+        )
         if relative not in recorded:
             restored.append(relative)
             recorded.add(relative)

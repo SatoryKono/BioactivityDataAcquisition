@@ -709,7 +709,6 @@ def _dispatch_rehearsal(
     if args.action == "rehearsal-recover":
         binding = _bind_rehearsal(parser, args, active_root, paths, recovery=True)
         _recover_rehearsal(paths, binding, source_profile, destination_profile)
-        return
 
 
 def _local_rehearsal_path(path: Path, active_root: Path) -> Path:
