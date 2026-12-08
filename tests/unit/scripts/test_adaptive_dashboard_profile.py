@@ -131,10 +131,10 @@ def test_historical_native_snapshot_and_independent_current_are_distinct(uid, pa
     native = next(panel for panel in walk(source["panels"]) if panel["id"] == panel_id)
     assert native["type"] in {"stat", "table"}
     assert native["description"].startswith("TIME RANGE SNAPSHOT")
-    assert "not live data" in native["description"]
+    assert "selected period end" in native["description"]
     presentation = native["options"]["bioetlCurrentPresentation"]
     if panel_id == 9605:
-        assert native["title"] == "Review Global Alerts · Selected Period"
+        assert native["title"] == "Review Fleet Alerts · Period End"
         assert presentation["title"] == "Review Fleet Alerts · Global Now"
         assert "CURRENT" in presentation["description"]
         assert "SNAPSHOT" in native["description"]

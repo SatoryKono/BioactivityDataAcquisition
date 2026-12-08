@@ -271,20 +271,24 @@ def test_first_window_forced_widths_fit_200pct_css_budget() -> None:
                 continue
             grid_w = int((panel.get("gridPos") or {}).get("w") or 0)
             budget = layout_width * grid_w // 24 - chrome_px
-            hidden: set[str] = set()
+            fields = panel.get("fieldConfig") or {}
+            default_hidden = fields.get("defaults", {}).get("custom", {}).get("hidden")
+            hidden: dict[str, bool] = {}
             widths: dict[str, int] = {}
-            for override in (panel.get("fieldConfig") or {}).get("overrides") or []:
+            for override in fields.get("overrides") or []:
                 field = str((override.get("matcher") or {}).get("options"))
                 props = {
                     item.get("id"): item.get("value")
                     for item in override.get("properties") or []
                 }
-                if props.get("custom.hidden") is True:
-                    hidden.add(field)
+                if "custom.hidden" in props:
+                    hidden[field] = props["custom.hidden"] is True
                 if "custom.width" in props:
                     widths[field] = int(props["custom.width"])
             visible_sum = sum(
-                width for field, width in widths.items() if field not in hidden
+                width
+                for field, width in widths.items()
+                if not hidden.get(field, default_hidden)
             )
             if visible_sum > budget:
                 over.append(
@@ -364,8 +368,8 @@ def test_overview_215_9002_fit_first_window_without_raising_fold() -> None:
     ]
     assert domains["y"] == max(grid["y"] + grid["h"] for grid in adjoining)
     assert 1001 not in panels
-    assert "bioetl-nav-subtitle" in panels[1000]["options"]["content"]
-    assert panels[1000]["gridPos"]["h"] == 3
+    assert "bioetl-nav-subtitle" not in panels[1000]["options"]["content"]
+    assert panels[1000]["gridPos"]["h"] == 2
     assert (
         panels[9603]["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9603]
     )

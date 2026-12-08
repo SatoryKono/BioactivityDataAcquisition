@@ -3336,7 +3336,7 @@ dashboards:
         - backend_error
         render_profiles: *id005
       '9604':
-        title: Review Saved Run Verdict
+        title: Inspect Run Details
         role: indicator
         tier: 3
         scope: selected_run
@@ -3364,7 +3364,7 @@ dashboards:
         - backend_error
         render_profiles: *id011
       '9605':
-        title: Review Global Alerts · Selected Period
+        title: Review Fleet Alerts · Period End
         role: indicator
         tier: 1
         scope: time_range

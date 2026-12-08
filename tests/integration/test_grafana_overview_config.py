@@ -396,6 +396,23 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     context = panels[99]["gridPos"]
     anchor = panels[9606]["gridPos"]
     assert summary["y"] == verdict["y"] == 0
+    assert summary["x"] + summary["w"] == verdict["x"]
+    action = panels[9604]
+    assert action["options"]["textMode"] == "name"
+    assert [link["title"] for link in action["links"]] == [
+        "Open Run Domains",
+        "Open Run Identity",
+    ]
+    for link, panel_id in zip(action["links"], (9002, 9300), strict=True):
+        assert f"viewPanel={panel_id}" in link["url"]
+        for token in (
+            "${workflow:queryparam}",
+            "${pipeline:queryparam}",
+            "${run_type:queryparam}",
+            "${run_id:queryparam}",
+            "${__url_time_range}",
+        ):
+            assert token in link["url"]
     assert nav["y"] == summary["y"] + summary["h"]
     assert alerts["y"] == context["y"] == nav["y"] + nav["h"]
     assert anchor["y"] == alerts["y"] + alerts["h"]

@@ -9,7 +9,7 @@ generator: scripts/ops/observability/grafana/_audit_presentation.py::_project_cu
 expected_deltas:
   - uid: bioetl-overview-v2
     panel_id: 9605
-    native_title: "Review Global Alerts · Selected Period"
+    native_title: "Review Fleet Alerts · Period End"
     adaptive_title: "Review Fleet Alerts · Global Now"
     reason: native values are sampled at period end; Adaptive uses an independent live clock
   - uid: bioetl-overview-v2

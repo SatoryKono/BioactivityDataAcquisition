@@ -559,21 +559,21 @@
       "target_panels": [
         {
           "panel_id": 9605,
-          "title": "Review Global Alerts · Selected Period"
+          "title": "Review Fleet Alerts · Period End"
         },
         {
           "panel_id": 9107,
           "title": "Inspect Status Reason",
           "status": "not_applicable",
           "replacement_panel_id": 9605,
-          "replacement_title": "Review Global Alerts · Selected Period"
+          "replacement_title": "Review Fleet Alerts · Period End"
         },
         {
           "panel_id": 9103,
           "title": "Inspect Top Provider Causes",
           "status": "not_applicable",
           "replacement_panel_id": 9605,
-          "replacement_title": "Review Global Alerts · Selected Period"
+          "replacement_title": "Review Fleet Alerts · Period End"
         }
       ],
       "initial_context": {
