@@ -16,6 +16,14 @@ import subprocess
 from typing import Any, NotRequired, TypedDict, cast
 
 REGISTRY = "configs/quality/agent_guard_budget_surfaces.json"
+_DEBT_SCORECARD_PATH = "configs/quality/debt_scorecard.yaml"
+_HOTSPOT_MEASUREMENT_PARENT = (
+    _DEBT_SCORECARD_PATH,
+    "hotspot_family_ratchets",
+    "families",
+    "metrics",
+)
+_HOTSPOT_MEASUREMENTS = frozenset({"total_loc", "helper_function_ratio"})
 POLICY_SIZE_ERROR = "policy exceeds size limit"
 OBJECT_ID_PATTERN = r"[0-9a-f]{40}(?:[0-9a-f]{24})?"
 REGULAR_POLICY_MODES = frozenset({"000000", "100644", "100755"})
@@ -78,6 +86,8 @@ def _numeric_change(old: Any, new: Any, path: tuple[str, ...]) -> list[str]:
         finite = False
     if not finite:
         return ["invalid_baseline_limit"]
+    if path[:-1] == _HOTSPOT_MEASUREMENT_PARENT and path[-1] in _HOTSPOT_MEASUREMENTS:
+        return []
     if path and (
         path[-1].startswith(("min_", "minimum_", "floor_"))
         or path[-1].endswith(("_min", "_floor", "_required"))
@@ -466,6 +476,7 @@ def _worktree_surface(
         _load_document(old, target.suffix),
         _load_document(new, target.suffix),
         matches[0],
+        policy_path=path,
     )
     return [{"path": path, "code": "budget." + code} for code in sorted(set(codes))]
 
@@ -570,14 +581,17 @@ def _check_surface(
     old = _load_document(_git_document(root, f"{base}:{path}"), Path(path).suffix)
     new = _load_document(_git_document(root, blob), Path(path).suffix)
     descriptor = matches[0]
-    codes = set(_compare_registered_documents(old, new, descriptor))
+    codes = set(_compare_registered_documents(old, new, descriptor, policy_path=path))
     return [{"path": path, "code": "budget." + code} for code in sorted(codes)]
 
 
-def _compare_registered_documents(old: Any, new: Any, descriptor: Surface) -> list[str]:
+def _compare_registered_documents(
+    old: Any, new: Any, descriptor: Surface, *, policy_path: str = ""
+) -> list[str]:
     paths = descriptor.get("exemption_paths", [])
     if not paths:
-        return _compare_surface_documents(old, new, descriptor["kind"])
+        scope = (policy_path,) if policy_path == _DEBT_SCORECARD_PATH else ()
+        return _compare_surface_documents(old, new, descriptor["kind"], scope=scope)
     old_limits, old_exemptions = _split_exemption_lists(old, paths)
     new_limits, new_exemptions = _split_exemption_lists(new, paths)
     return compare_documents(old_limits, new_limits) + compare_documents(
@@ -605,7 +619,9 @@ def _split_exemption_lists(
     return limits, exemptions
 
 
-def _compare_surface_documents(old: Any, new: Any, kind: str) -> list[str]:
+def _compare_surface_documents(
+    old: Any, new: Any, kind: str, *, scope: tuple[str, ...] = ()
+) -> list[str]:
     """Keep operational thresholds separate from measured telemetry values."""
     if kind == "line_exemptions":
         if not isinstance(old, set) or not isinstance(new, set):
@@ -626,7 +642,7 @@ def _compare_surface_documents(old: Any, new: Any, kind: str) -> list[str]:
         )
     if not isinstance(old, dict) and not _number(old):
         raise ValueError("unknown policy document shape")
-    return compare_documents(old, new, kind=kind)
+    return compare_documents(old, new, path=scope, kind=kind)
 
 
 def _telemetry_limits(data: Any) -> dict[str, Any]:
