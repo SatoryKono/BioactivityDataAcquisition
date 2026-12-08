@@ -177,6 +177,23 @@ def _assessment_summary(
     }
 
 
+def _parent_workflow_report_path(report: Mapping[str, object]) -> str | None:
+    identity = report.get("identity")
+    if not isinstance(identity, dict):
+        return None
+    workflow = identity.get("workflow_id")
+    run_id = identity.get("workflow_run_id")
+    if not isinstance(workflow, str) or not isinstance(run_id, str):
+        return None
+    if workflow.strip() in {"", "-", "—"} or run_id.strip() in {"", "-", "—"}:
+        return None
+    query = urlencode({"workflow": workflow, "workflow_run_id": run_id})
+    return (
+        "/api/datasources/proxy/uid/bioetl-ops-http"
+        f"/ops/observability/workflow-run-report?{query}"
+    )
+
+
 def present_saved_status(
     summary: dict[str, object],
     report: dict[str, object],
@@ -217,6 +234,7 @@ def present_saved_status(
         **summary,
         "summary": [summary],
         "presentation_summary": [summary],
+        "parent_workflow_report_path": _parent_workflow_report_path(report),
         "presentation_trust": [trust],
         "domains": rows,
         "presentation_domains": presentation_rows(rows),

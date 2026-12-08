@@ -58,7 +58,10 @@ infers fleet health nor authorizes replay. UNKNOWN remains neutral.
 ## Review Selected Run Status
 
 Table `9603` shares the source response of `9002` through the Dashboard datasource.
-Processing result, saved trust, and reason stay distinct.
+Processing, the parent workflow outcome, and saved Trust are separate columns.
+The reason for a parent workflow failure is shown in the summary. The parent
+outcome links to its saved execution report when the workflow Run ID is recorded.
+Review Run Domains provides the full set of checks and reasons.
 
 ## Review Run Domains
 

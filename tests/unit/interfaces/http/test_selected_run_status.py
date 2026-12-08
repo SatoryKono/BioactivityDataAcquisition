@@ -153,6 +153,7 @@ def test_saved_accounting_conflict_is_visible_without_rewriting_snapshot(tmp_pat
     persisted = persist(tmp_path, original)
     before = persisted.json_path.read_bytes()
     result = read(tmp_path)
+    assert result["parent_workflow_report_path"] is None
     trust = result["trust"][0]
     assert trust["saved_trust_status"] == "OK"
     assert trust["trust_status"] == "ERROR"
@@ -798,6 +799,10 @@ def test_workflow_completion_creates_explicit_child_revision(tmp_path):
     assert after["verdict"] == "ERROR"
     assert before["revision"] != after["revision"]
     assert after["execution_state"] == "SUCCESS"
+    assert after["parent_workflow_report_path"] == (
+        "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/workflow-run-report"
+        "?workflow=workflow&workflow_run_id=workflow-a"
+    )
 
 
 @pytest.mark.parametrize(
