@@ -17,7 +17,7 @@ from bioetl.domain.composite.aggregation import (
 )
 from bioetl.domain.ports import LoggerPort
 
-__all__ = ["EnricherAggregator"]
+__all__ = ["EnricherAggregator", "MissingAggregationOrderColumnError"]
 
 
 _ORDER_SENSITIVE_FUNCTIONS = frozenset(
@@ -38,6 +38,10 @@ def _deduplicate_columns(columns: list[str]) -> list[str]:
             continue
         deduped.append(column)
     return deduped
+
+
+class MissingAggregationOrderColumnError(ValueError):
+    """A configured order column is absent from the loaded enricher frame."""
 
 
 class EnricherAggregator:
@@ -110,7 +114,9 @@ class EnricherAggregator:
         """Sort rows before group aggregation so list/first/string outputs are stable."""
         missing = sorted(set(config.order_by).difference(df.columns))
         if missing:
-            raise ValueError(f"Missing aggregation.order_by columns: {missing}")
+            raise MissingAggregationOrderColumnError(
+                f"Missing aggregation.order_by columns: {missing}"
+            )
         return df.sort(self._resolve_sort_columns(config))
 
     def _resolve_sort_columns(self, config: AggregationConfig) -> list[str]:
