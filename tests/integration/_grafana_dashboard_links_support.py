@@ -770,9 +770,7 @@ _RANKED_ACTION_LINK = "/d/${__value.raw}&var-run_id=-&${__url_time_range}"
 
 
 def _ranked_action_routes() -> tuple[str, str]:
-    row_scope = (
-        "var-pipeline=chembl_assay&var-workflow=$__all&var-run_type=backfill"
-    )
+    row_scope = "var-pipeline=chembl_assay&var-workflow=$__all&var-run_type=backfill"
     return (
         _RANKED_ACTION_LINK.replace(
             "${__value.raw}", "bioetl-incident-v1/5-incident-workspace?viewPanel=22011"

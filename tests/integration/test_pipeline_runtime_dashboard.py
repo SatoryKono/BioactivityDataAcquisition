@@ -313,7 +313,8 @@ def test_pipeline_runtime_links_are_target_scoped() -> None:
                 resolved_uid = _extract_dashboard_uid(route)
                 assert resolved_uid in _ALLOWED_DASHBOARD_LINK_VARS
                 assert (
-                    _extract_link_vars(route) <= _ALLOWED_DASHBOARD_LINK_VARS[resolved_uid]
+                    _extract_link_vars(route)
+                    <= _ALLOWED_DASHBOARD_LINK_VARS[resolved_uid]
                 )
             continue
         if target_uid == "${__data.fields.action_dashboard_uid}":

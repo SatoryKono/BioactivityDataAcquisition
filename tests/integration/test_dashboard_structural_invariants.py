@@ -340,7 +340,8 @@ def test_internal_dashboard_links_resolve_to_shipped_uids() -> None:
                 expr = panel["targets"][0]["expr"]
                 resolved = set(re.findall(r'"action","([a-z0-9-]+)/', expr))
                 assert resolved == {
-                    _D_UID_RE.search(route).group(1) for route in _ranked_action_routes()
+                    _D_UID_RE.search(route).group(1)
+                    for route in _ranked_action_routes()
                 }
                 assert resolved <= shipped
                 continue
