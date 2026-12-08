@@ -1,7 +1,7 @@
 {
   "catalog_ref": "7761a3a9c1fa84b2b52f788524cf67cf56dda394",
   "schema_version": 1,
-  "source_ref": "08cbcdc80343eec2767d7a9d3da2b2a70e934779",
+  "source_ref": "721e83f479d8b844ba8ebc10b3ae1250249f25bd",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_bundle.py": "Selects the EC rules for the in-memory subclass bundle by policy version.",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Validates the V37 effective subclass as part of existing sealed decision checks.",
