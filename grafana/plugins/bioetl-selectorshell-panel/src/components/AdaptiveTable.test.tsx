@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { DataFrame, Field, FieldType, LoadingState, PanelProps } from '@grafana/data';
 
 import { defaultOptions } from '../types';
@@ -58,6 +58,96 @@ it('forwards twenty runs to the wide grid without forcing pagination and retains
   expect(screen.getByText('20 / 20')).toBeInTheDocument();
   expect(screen.getByText('Workflow-19')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Next run' })).toBeDisabled();
+});
+
+it('compares twenty recent runs at the audit width with exact row actions', () => {
+  viewport(1280);
+  const panel = props();
+  const frame = panel.data.series[0];
+  const runIds = Array.from({ length: 20 }, (_, index) =>
+    `${String(index).padStart(8, '0')}-c5e4-5d67-ad8c-37b492404fde`
+  );
+  const aliases: Record<string, [string, string]> = {
+    Started: ['started_at', 'Started (browser time)'],
+    Overview: ['status', 'Overview'],
+    'Run ID': ['run_label', 'Run ID'],
+  };
+  frame.length = runIds.length;
+  frame.fields = frame.fields.map((field) => ({
+    ...field,
+    name: aliases[field.name]?.[0] ?? field.name,
+    config: { ...field.config, displayName: aliases[field.name]?.[1] ?? field.name },
+    values: runIds.map((uuid, index) => {
+      if (field.name === 'run_id') { return uuid; }
+      if (field.name === 'Run ID') { return uuid.slice(0, 8); }
+      if (field.name === 'Started') { return 1000 + index; }
+      if (field.name === 'pipeline') { return `chembl_pipeline_${index}`; }
+      if (field.name === 'run_type') { return 'backfill'; }
+      return 'success';
+    }),
+    getLinks: field.name === 'Overview' ? (({ valueRowIndex }: { valueRowIndex: number }) => [
+      { href: `/d/bioetl-overview-v2/3-run-overview?var-run_id=${runIds[valueRowIndex]}`, title: 'Run Overview', target: '_self' },
+    ]) as Field['getLinks'] : undefined,
+  }));
+  const options = { ...panel.options, sortBy: [{ displayName: 'Started (browser time)', desc: true }] };
+  render(<AdaptiveTable {...panel} width={1238} options={options} />);
+
+  const table = screen.getByRole('table', { name: 'Compare recent runs' });
+  const rows = within(table).getAllByRole('row').slice(1);
+  expect(rows).toHaveLength(20);
+  expect(rows[0]).toHaveTextContent('chembl_pipeline_19');
+  expect(rows[19]).toHaveTextContent('chembl_pipeline_0');
+  expect(rows[4]).toHaveTextContent('1015');
+  expect(rows[4]).toHaveTextContent('backfill');
+  expect(rows[4]).toHaveTextContent('success');
+  expect(within(rows[4]).getByRole('link', { name: 'Open Overview' })).toHaveAttribute(
+    'href', `/d/bioetl-overview-v2/3-run-overview?var-run_id=${runIds[15]}`
+  );
+  fireEvent.click(within(rows[4]).getByRole('button', { name: 'Details for 00000015' }));
+  expect(within(screen.getByRole('dialog')).getByText(runIds[15])).toBeInTheDocument();
+  expect(screen.queryByRole('navigation', { name: 'Catalog pagination' })).not.toBeInTheDocument();
+});
+
+it.each([
+  [1280, 959, 'runs', 'compact'],
+  [1023, 1238, 'runs', 'compact'],
+  [1280, 960, 'runs', 'comparison'],
+  [1366, 1280, 'runs', 'wide'],
+  [1280, 1238, 'rows', 'compact'],
+] as const)('uses the expected mode at viewport %i and panel width %i for %s', (screenWidth, width, viewMode, mode) => {
+  viewport(screenWidth);
+  const panel = props();
+  const view = render(<AdaptiveTable {...panel} width={width} options={{ ...panel.options, viewMode }} />);
+  expect(view.container.querySelector('[data-bioetl-adaptive-table]')).toHaveAttribute('data-bioetl-adaptive-table', mode);
+});
+
+it('keeps comparison mode when a vertical scrollbar reduces the available content width', () => {
+  viewport(1280);
+  const original = window.ResizeObserver;
+  let measure: ResizeObserverCallback | undefined;
+  const observer = {
+    observe: jest.fn(),
+    unobserve: jest.fn(),
+    disconnect: jest.fn(),
+  };
+  window.ResizeObserver = jest.fn((callback: ResizeObserverCallback) => {
+    measure = callback;
+    return observer;
+  });
+  try {
+    const view = render(<AdaptiveTable {...props()} width={960} />);
+    const table = view.container.querySelector('[data-bioetl-adaptive-table]');
+    Object.defineProperties(table, {
+      offsetWidth: { value: 960 },
+      clientWidth: { value: 945 },
+      clientHeight: { value: 340 },
+    });
+    act(() => measure?.([], observer));
+    expect(table).toHaveAttribute('data-bioetl-adaptive-table', 'comparison');
+    expect(screen.getByRole('table', { name: 'Compare recent runs' })).toBeInTheDocument();
+  } finally {
+    window.ResizeObserver = original;
+  }
 });
 
 function props(): PanelProps<AdaptiveTableOptions> {
@@ -156,7 +246,7 @@ it('uses explicitly requested hidden metadata in the compact summary without rev
   const provider = panelProps.data.series[0].fields.find((field) => field.name === 'Provider')!;
   provider.config.custom = { hidden: true };
   const options = { ...panelProps.options, compactFields: ['Provider', 'Pipeline', 'Run ID', 'Overview'] };
-  const view = render(<AdaptiveTable {...panelProps} width={1268} options={options} />);
+  const view = render(<AdaptiveTable {...panelProps} width={959} options={options} />);
   expect(screen.getByRole('rowheader', { name: 'Provider' })).toBeInTheDocument();
   expect(screen.getByText('Provider one')).toBeInTheDocument();
   expect(screen.queryByText('UNKNOWN · Required fields unavailable')).not.toBeInTheDocument();
@@ -172,7 +262,7 @@ it('keeps a genuinely missing required Provider unavailable at the desktop compa
   viewport(1366);
   const panelProps = props();
   panelProps.data.series[0].fields = panelProps.data.series[0].fields.filter((field) => field.name !== 'Provider');
-  render(<AdaptiveTable {...panelProps} width={1268}
+  render(<AdaptiveTable {...panelProps} width={959}
     options={{ ...panelProps.options, compactFields: ['Provider', 'Pipeline', 'Run ID', 'Overview'] }} />);
   expect(screen.getByText('UNKNOWN · Required fields unavailable')).toBeInTheDocument();
   expect(screen.queryByRole('table')).not.toBeInTheDocument();

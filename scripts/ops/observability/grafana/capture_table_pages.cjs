@@ -12,17 +12,25 @@ const sequential = (items, action) => items.reduce(
 
 function tableEvidence(el) {
   const rect = node => {const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
-  const grids = [...el.querySelectorAll('[role="grid"]')];
+  const comparison = el.querySelector('[data-bioetl-adaptive-table="comparison"] table');
+  const grids = [...el.querySelectorAll('[role="grid"],[data-bioetl-adaptive-table="comparison"]')];
+  const cells = comparison ? comparison.querySelectorAll('th, td')
+    : el.querySelectorAll('[role="cell"], [role="gridcell"], [role="columnheader"]');
+  const cellRole = cell => {
+    if (!comparison) return cell.getAttribute('role');
+    return cell.tagName === 'TH' ? 'columnheader' : 'cell';
+  };
   return {
-    cells:[...el.querySelectorAll('[role="cell"], [role="gridcell"], [role="columnheader"]')].map(cell=>({
-      role:cell.getAttribute('role'),text:cell.textContent,bbox:rect(cell),
-      row:cell.closest('[role="row"]')?.getAttribute('aria-rowindex'),
-      column:cell.getAttribute('aria-colindex'),
+    cells:[...cells].map(cell=>({
+      role:cellRole(cell),
+      text:cell.textContent,bbox:rect(cell),
+      row:comparison ? String(cell.parentElement.rowIndex + 1) : cell.closest('[role="row"]')?.getAttribute('aria-rowindex'),
+      column:comparison ? String(cell.cellIndex + 1) : cell.getAttribute('aria-colindex'),
       ...(cell.querySelector('[aria-haspopup="menu"]') ? {catalogMenu:true} : {}),
       clipped:cell.scrollWidth>cell.clientWidth+2 || cell.scrollHeight>cell.clientHeight+2,
       links:[...cell.querySelectorAll('a[href]')].map(a=>({text:a.textContent,href:a.href,title:a.title,tabIndex:a.tabIndex})),
     })),
-    scrollers:[...el.querySelectorAll('[role="grid"],.scrollbar-view,[data-testid*="scrollbar viewport"]')].map(s=>({
+    scrollers:[...el.querySelectorAll('[role="grid"],.scrollbar-view,[data-testid*="scrollbar viewport"],[data-bioetl-adaptive-table="comparison"]')].map(s=>({
       grid:grids.indexOf(s),bbox:rect(s),clientHeight:s.clientHeight,scrollHeight:s.scrollHeight,clientWidth:s.clientWidth,scrollWidth:s.scrollWidth,
       scrollTop:s.scrollTop,scrollLeft:s.scrollLeft,
     })),
@@ -43,7 +51,8 @@ async function captureObservedTable(page, root, options) {
 
 async function captureTableAttempt(page, root, {file, timeout, observe}) {
   // A virtualized row can be replaced with another node showing the same label.
-  const mounted = observe && await root.evaluateHandle(el => [...el.querySelectorAll('[role="row"]')]);
+  const mounted = observe && await root.evaluateHandle(el =>
+    [...el.querySelectorAll('[role="row"],[data-bioetl-adaptive-table="comparison"] tr')]);
   try {
     const evidence = await root.evaluate(tableEvidence);
     const before = await observe?.(evidence);
@@ -245,7 +254,7 @@ function inspectMatchesCell(observed, displayed, {noValue, valueMappings, fieldF
 }
 
 async function captureScrollTiles(page, root, {dir,index,outputDir,pngEvidence,timeout,inspect,observe}) {
-  const grids=root.locator('[role="grid"]');
+  const grids=root.locator('[role="grid"],[data-bioetl-adaptive-table="comparison"]');
   const tiles=[];
   let inspectedValues=[];
   await sequential(Array.from({length:await grids.count()},(_,i)=>i), async g => {
@@ -833,7 +842,7 @@ async function observeNativeCatalog(page, root, evidence, expectedIds, timeout) 
     // Reading a link can scroll a virtual grid. Restore the observed viewport.
     const positions = evidence.scrollers.map(({scrollTop, scrollLeft}) => [scrollTop, scrollLeft]);
     await root.evaluate((element, original) => {
-      const scrollers = element.querySelectorAll('[role="grid"],.scrollbar-view,[data-testid*="scrollbar viewport"]');
+      const scrollers = element.querySelectorAll('[role="grid"],.scrollbar-view,[data-testid*="scrollbar viewport"],[data-bioetl-adaptive-table="comparison"]');
       scrollers.forEach((scroller, index) => {
         if (original[index]) [scroller.scrollTop, scroller.scrollLeft] = original[index];
       });
