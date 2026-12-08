@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "reports/coverage/pr13902-merge-missing-modules.xml",
-  "additive_coverage_xml_sha256": "9476c2537bc4aa0fc19c861f8cf6bb12cfda592fbcf0a46e758bd88fd49e04c2",
-  "additive_measured_module_count": 10,
+  "additive_coverage_xml_path": "reports/coverage/pr13972-final-source.xml",
+  "additive_coverage_xml_sha256": "819320b5696346e85e74070bdebfe7a9694334f3ae502260626418b51ad4ff16",
+  "additive_measured_module_count": 7,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -12871,6 +12871,26 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
+      "covered_lines": 4,
+      "executable_lines": 4,
+      "missing_lines": 0,
+      "module": "bioetl.domain.contracts.gold.composite_target_v160",
+      "path": "src/bioetl/domain/contracts/gold/composite_target_v160.py",
+      "source_lines": 15
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 4,
+      "executable_lines": 4,
+      "missing_lines": 0,
+      "module": "bioetl.domain.contracts.gold.composite_target_v170",
+      "path": "src/bioetl/domain/contracts/gold/composite_target_v170.py",
+      "source_lines": 15
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
       "covered_lines": 42,
       "executable_lines": 42,
       "missing_lines": 0,
@@ -15369,6 +15389,26 @@
       "source_lines": 74
     },
     {
+      "coverage_percent": 96.15,
+      "coverage_status": "partially_covered",
+      "covered_lines": 75,
+      "executable_lines": 78,
+      "missing_lines": 3,
+      "module": "bioetl.domain.normalization.target_effective_enzyme_subclass",
+      "path": "src/bioetl/domain/normalization/target_effective_enzyme_subclass.py",
+      "source_lines": 227
+    },
+    {
+      "coverage_percent": 81.1,
+      "coverage_status": "partially_covered",
+      "covered_lines": 103,
+      "executable_lines": 127,
+      "missing_lines": 24,
+      "module": "bioetl.domain.normalization.target_effective_subclass",
+      "path": "src/bioetl/domain/normalization/target_effective_subclass.py",
+      "source_lines": 280
+    },
+    {
       "coverage_percent": 90.09,
       "coverage_status": "partially_covered",
       "covered_lines": 100,
@@ -15377,6 +15417,16 @@
       "module": "bioetl.domain.normalization.target_subclass_decision",
       "path": "src/bioetl/domain/normalization/target_subclass_decision.py",
       "source_lines": 236
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 19,
+      "executable_lines": 19,
+      "missing_lines": 0,
+      "module": "bioetl.domain.normalization.target_subclass_reviews",
+      "path": "src/bioetl/domain/normalization/target_subclass_reviews.py",
+      "source_lines": 155
     },
     {
       "coverage_percent": 100.0,
@@ -19639,6 +19689,16 @@
       "source_lines": 228
     },
     {
+      "coverage_percent": 94.59,
+      "coverage_status": "partially_covered",
+      "covered_lines": 35,
+      "executable_lines": 37,
+      "missing_lines": 2,
+      "module": "bioetl.infrastructure.adapters.iuphar.effective_enzyme_projection",
+      "path": "src/bioetl/infrastructure/adapters/iuphar/effective_enzyme_projection.py",
+      "source_lines": 99
+    },
+    {
       "coverage_percent": 92.94,
       "coverage_status": "partially_covered",
       "covered_lines": 79,
@@ -19677,6 +19737,16 @@
       "module": "bioetl.infrastructure.adapters.iuphar.isolated_candidate_bundle",
       "path": "src/bioetl/infrastructure/adapters/iuphar/isolated_candidate_bundle.py",
       "source_lines": 161
+    },
+    {
+      "coverage_percent": 93.75,
+      "coverage_status": "partially_covered",
+      "covered_lines": 15,
+      "executable_lines": 16,
+      "missing_lines": 1,
+      "module": "bioetl.infrastructure.adapters.iuphar.reviewed_enzyme_sources",
+      "path": "src/bioetl/infrastructure/adapters/iuphar/reviewed_enzyme_sources.py",
+      "source_lines": 32
     },
     {
       "coverage_percent": 91.87,
@@ -40603,6 +40673,26 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
+      "covered_lines": 4,
+      "executable_lines": 4,
+      "missing_lines": 0,
+      "module": "bioetl.domain.contracts.gold.composite_target_v160",
+      "path": "src/bioetl/domain/contracts/gold/composite_target_v160.py",
+      "source_lines": 15
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 4,
+      "executable_lines": 4,
+      "missing_lines": 0,
+      "module": "bioetl.domain.contracts.gold.composite_target_v170",
+      "path": "src/bioetl/domain/contracts/gold/composite_target_v170.py",
+      "source_lines": 15
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
       "covered_lines": 42,
       "executable_lines": 42,
       "missing_lines": 0,
@@ -43101,6 +43191,26 @@
       "source_lines": 74
     },
     {
+      "coverage_percent": 96.15,
+      "coverage_status": "partially_covered",
+      "covered_lines": 75,
+      "executable_lines": 78,
+      "missing_lines": 3,
+      "module": "bioetl.domain.normalization.target_effective_enzyme_subclass",
+      "path": "src/bioetl/domain/normalization/target_effective_enzyme_subclass.py",
+      "source_lines": 227
+    },
+    {
+      "coverage_percent": 81.1,
+      "coverage_status": "partially_covered",
+      "covered_lines": 103,
+      "executable_lines": 127,
+      "missing_lines": 24,
+      "module": "bioetl.domain.normalization.target_effective_subclass",
+      "path": "src/bioetl/domain/normalization/target_effective_subclass.py",
+      "source_lines": 280
+    },
+    {
       "coverage_percent": 90.09,
       "coverage_status": "partially_covered",
       "covered_lines": 100,
@@ -43109,6 +43219,16 @@
       "module": "bioetl.domain.normalization.target_subclass_decision",
       "path": "src/bioetl/domain/normalization/target_subclass_decision.py",
       "source_lines": 236
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
+      "covered_lines": 19,
+      "executable_lines": 19,
+      "missing_lines": 0,
+      "module": "bioetl.domain.normalization.target_subclass_reviews",
+      "path": "src/bioetl/domain/normalization/target_subclass_reviews.py",
+      "source_lines": 155
     },
     {
       "coverage_percent": 100.0,
@@ -47371,6 +47491,16 @@
       "source_lines": 228
     },
     {
+      "coverage_percent": 94.59,
+      "coverage_status": "partially_covered",
+      "covered_lines": 35,
+      "executable_lines": 37,
+      "missing_lines": 2,
+      "module": "bioetl.infrastructure.adapters.iuphar.effective_enzyme_projection",
+      "path": "src/bioetl/infrastructure/adapters/iuphar/effective_enzyme_projection.py",
+      "source_lines": 99
+    },
+    {
       "coverage_percent": 92.94,
       "coverage_status": "partially_covered",
       "covered_lines": 79,
@@ -47409,6 +47539,16 @@
       "module": "bioetl.infrastructure.adapters.iuphar.isolated_candidate_bundle",
       "path": "src/bioetl/infrastructure/adapters/iuphar/isolated_candidate_bundle.py",
       "source_lines": 161
+    },
+    {
+      "coverage_percent": 93.75,
+      "coverage_status": "partially_covered",
+      "covered_lines": 15,
+      "executable_lines": 16,
+      "missing_lines": 1,
+      "module": "bioetl.infrastructure.adapters.iuphar.reviewed_enzyme_sources",
+      "path": "src/bioetl/infrastructure/adapters/iuphar/reviewed_enzyme_sources.py",
+      "source_lines": 32
     },
     {
       "coverage_percent": 91.87,
@@ -55473,7 +55613,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "37e038ed1a5f6a818f8450cde5018ce9e2b7995694fc4d22988ef415f89eaa81",
+  "source_tree_sha256": "95df215db2a1af1c95c062c6e5da33b9c6cf2e02494a0ada65a6a33da55d570e",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -55628,12 +55768,12 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2773,
+    "source_module_count": 2780,
     "status_counts": {
       "coverage_xml_missing": 0,
-      "fully_covered": 2521,
+      "fully_covered": 2524,
       "no_executable_lines": 1,
-      "partially_covered": 244,
+      "partially_covered": 248,
       "uncovered": 0,
       "unmeasured": 7
     },
