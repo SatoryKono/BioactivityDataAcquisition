@@ -254,6 +254,44 @@ def test_refresh_existing_inventory_prunes_removed_source_rows(
     assert refreshed["summary"]["source_module_count"] == 0
 
 
+def test_source_only_check_rejects_inventory_missing_a_new_module(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from scripts.engineering.qa import report_module_coverage_inventory as reporter
+
+    source = tmp_path / "src" / "bioetl"
+    source.mkdir(parents=True)
+    (source / "present.py").write_text("value = 1\n", encoding="utf-8")
+    measured_row = {
+        "path": "src/bioetl/present.py",
+        "coverage_status": "fully_covered",
+        "coverage_percent": 100.0,
+    }
+    inventory = tmp_path / "inventory.json"
+    inventory.write_text(json.dumps({"modules": [measured_row]}), encoding="utf-8")
+    monkeypatch.setattr(reporter, "_build_hotspot_family_coverage", lambda *_, **__: {})
+    args = [
+        "--repo-root",
+        str(tmp_path),
+        "--json-out",
+        str(inventory),
+        "--coverage-xml",
+        str(tmp_path / "missing.xml"),
+        "--allow-missing-coverage-xml",
+    ]
+
+    assert reporter.main(args) == 0
+    assert reporter.main([*args, "--check"]) == 0
+    (source / "new_module.py").write_text("new_value = 2\n", encoding="utf-8")
+
+    assert reporter.main(args) == 0
+    rebound = inventory.read_bytes()
+    assert json.loads(rebound)["modules"] == [measured_row]
+    assert reporter.main([*args, "--check"]) == 1
+    assert "src/bioetl/new_module.py" in capsys.readouterr().out
+    assert inventory.read_bytes() == rebound
+
+
 def test_refresh_nonregressing_inventory_preserves_lower_accepted_measurements(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

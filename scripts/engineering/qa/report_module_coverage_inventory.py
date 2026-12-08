@@ -19,7 +19,7 @@ from collections.abc import Set
 
 import yaml
 
-from scripts.engineering.qa.file_discovery import discover_files
+from scripts.engineering.qa.file_discovery import scan_files
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
@@ -44,6 +44,10 @@ DEFAULT_SOURCE_TREE_STABILIZATION_ATTEMPTS = 5
 DEFAULT_SOURCE_TREE_STABILIZATION_SLEEP_SECONDS = 0.1
 MOUNTED_SOURCE_TREE_STABILIZATION_ATTEMPTS = 12
 MOUNTED_SOURCE_TREE_STABILIZATION_SLEEP_SECONDS = 0.25
+
+
+class _IncompleteSourceInventoryError(ValueError):
+    """An existing coverage inventory omits live source modules."""
 
 
 def _write_text_atomically(path: Path, text: str, *, root: Path | None = None) -> None:
@@ -282,7 +286,7 @@ def _iter_source_modules(repo_root: Path) -> list[Path]:
     source_root = repo_root / "src" / "bioetl"
     return [
         source_root / relative_path
-        for relative_path in sorted(discover_files(str(source_root.resolve()), ".py"))
+        for relative_path in sorted(scan_files(str(source_root.resolve()), ".py"))
     ]
 
 
@@ -1221,6 +1225,7 @@ def _refresh_existing_inventory_source_tree(
     payload: dict[str, Any],
     *,
     repo_root: Path,
+    check_source_closure: bool = False,
 ) -> dict[str, Any]:
     snapshots, source_tree_sha256 = _read_stable_source_module_snapshots(repo_root)
     refreshed = dict(payload)
@@ -1229,6 +1234,8 @@ def _refresh_existing_inventory_source_tree(
     # that are absent from the last authoritative coverage XML.
     refreshed["source_tree_sha256"] = source_tree_sha256
     modules = refreshed.get("modules")
+    if check_source_closure and not isinstance(modules, list):
+        raise _IncompleteSourceInventoryError("inventory has no modules list")
     if isinstance(modules, list):
         live_paths = {snapshot.repo_path for snapshot in snapshots}
         modules = [
@@ -1236,6 +1243,13 @@ def _refresh_existing_inventory_source_tree(
             for row in modules
             if isinstance(row, dict) and str(row.get("path")) in live_paths
         ]
+        if check_source_closure:
+            missing_paths = sorted(live_paths - {str(row["path"]) for row in modules})
+            if missing_paths:
+                raise _IncompleteSourceInventoryError(
+                    "inventory has no rows for source modules: "
+                    + ", ".join(missing_paths)
+                )
         refreshed["modules"] = modules
         # ``rows`` is the backwards-compatible alias for the authoritative
         # modules list. Repair alias drift without changing coverage facts.
@@ -1423,7 +1437,7 @@ def _payload_for_check(args: argparse.Namespace) -> dict[str, Any]:
     if json_out is not None and not args.refresh_from_coverage_xml:
         current = _load_inventory_mapping(json_out)
         return _refresh_existing_inventory_source_tree(
-            current, repo_root=args.repo_root
+            current, repo_root=args.repo_root, check_source_closure=args.check
         )
 
     snapshot_date = args.snapshot_date
@@ -1457,7 +1471,12 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
 
-    payload = _payload_for_check(args)
+    try:
+        payload = _payload_for_check(args)
+    except _IncompleteSourceInventoryError as exc:
+        print(f"[module-coverage-inventory] {exc}")
+        print("[module-coverage-inventory] refresh via the coverage-verify lane")
+        return 1
     rendered = json.dumps(payload, indent=2, sort_keys=True) + "\n"
 
     gate_exit = 0
