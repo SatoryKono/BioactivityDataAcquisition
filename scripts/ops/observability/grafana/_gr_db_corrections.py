@@ -1131,7 +1131,10 @@ def _dq_processed_records(panel: dict[str, Any]) -> None:
                 },
                 "indexByName": {
                     **positions,
-                    **{alias: positions[name] + 1 for alias, name in field_aliases.items()},
+                    **{
+                        alias: positions[name] + 1
+                        for alias, name in field_aliases.items()
+                    },
                 },
                 "renameByName": {
                     **columns,
