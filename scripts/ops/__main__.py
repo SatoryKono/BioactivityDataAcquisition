@@ -112,6 +112,7 @@ COMMAND_SPECS.update(
         "target-fk-repair": module_command("scripts.ops.target_fk_repair"),
         "iuphar-target-cohort": module_command("scripts.ops.iuphar_target_cohort"),
         "iuphar-gold-rehearsal": module_command("scripts.ops.iuphar_gold_rehearsal"),
+        "qualify-target-subclasses": module_command("scripts.ops.target_subclass_qualification"),
         "target-classification-migration": module_command(
             "scripts.ops.target_classification_migration"
         ),
