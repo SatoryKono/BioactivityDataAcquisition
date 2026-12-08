@@ -472,405 +472,12 @@
   "version": 2,
   "panels": [
     {
-      "id": 9604,
-      "type": "stat",
-      "title": "Review Saved Run Verdict",
-      "description": "SELECTED RUN · Saved overall verdict for the selected Run ID, identical to Review Selected Run Status. This verdict does not authorize replay. Missing evidence remains UNKNOWN; request errors remain errors. This is the saved run assessment, not current fleet health or active alerts. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
-      "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 11,
-        "h": 3
-      },
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
-      },
-      "targets": [
-        {
-          "panelId": 9002,
-          "refId": "A",
-          "withTransforms": false,
-          "datasource": {
-            "type": "datasource",
-            "uid": "-- Dashboard --"
-          }
-        }
-      ],
-      "transformations": [
-        {
-          "id": "filterByValue",
-          "options": {
-            "type": "include",
-            "match": "all",
-            "filters": [
-              {
-                "fieldName": "_bioetl_frame",
-                "config": {
-                  "id": "equal",
-                  "options": {
-                    "value": "domains"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "id": "limit",
-          "options": {
-            "limitField": 1
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "run_verdict",
-                "run_reason_brief"
-              ]
-            }
-          }
-        },
-        {
-          "id": "rowsToFields",
-          "options": {
-            "mappings": [
-              {
-                "fieldName": "run_reason_brief",
-                "handlerKey": "field.name"
-              },
-              {
-                "fieldName": "run_verdict",
-                "handlerKey": "field.value"
-              }
-            ]
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none",
-          "noValue": "No result · inspect source panel 9002",
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "OK": {
-                  "text": "OK",
-                  "color": "green"
-                },
-                "WARN": {
-                  "text": "WARN",
-                  "color": "yellow"
-                },
-                "ERROR": {
-                  "text": "ERROR",
-                  "color": "red"
-                },
-                "INCOMPLETE": {
-                  "text": "INCOMPLETE",
-                  "color": "text"
-                },
-                "UNKNOWN": {
-                  "text": "UNKNOWN",
-                  "color": "text"
-                },
-                "N/A": {
-                  "text": "N/A",
-                  "color": "text"
-                },
-                "QUERY ERROR": {
-                  "text": "SOURCE ERROR",
-                  "color": "red"
-                },
-                "SOURCE TIMEOUT": {
-                  "text": "SOURCE TIMEOUT",
-                  "color": "orange"
-                },
-                "SOURCE QUEUE": {
-                  "text": "SOURCE QUEUE",
-                  "color": "orange"
-                },
-                "SOURCE ERROR": {
-                  "text": "SOURCE ERROR",
-                  "color": "red"
-                },
-                "SELECT RUN": {
-                  "text": "SELECT RUN",
-                  "color": "text"
-                },
-                "NO RUNS": {
-                  "text": "NO RUNS",
-                  "color": "text"
-                }
-              }
-            },
-            {
-              "type": "special",
-              "options": {
-                "match": "null",
-                "result": {
-                  "text": "UNKNOWN",
-                  "color": "text"
-                }
-              }
-            }
-          ],
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/.*/"
-        },
-        "orientation": "horizontal",
-        "textMode": "value_and_name",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "text": {
-          "valueSize": 18,
-          "titleSize": 14
-        }
-      },
-      "links": [
-        {
-          "title": "Open Run Domains",
-          "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9002&${__url_time_range}",
-          "targetBlank": false,
-          "includeVars": false
-        }
-      ]
-    },
-    {
-      "id": 9605,
-      "type": "stat",
-      "title": "Review Global Alerts · Selected Period",
-      "gridPos": {
-        "x": 11,
-        "y": 0,
-        "w": 13,
-        "h": 3
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "FIRING",
-          "expr": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        },
-        {
-          "refId": "B",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "PENDING",
-          "expr": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ],
-      "transformations": [],
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · Counts of BioETL FIRING and PENDING alerts, independent of Selected Run and all selectors. FIRING has satisfied the rule's for duration; PENDING has not. A saved SUCCESS/OK never clears these counts. A valid zero means no active alerts, not verified pipeline health. Missing Prometheus scrape or request failure is UNKNOWN/source unavailable. Zero fallback is valid only for this active-alert count, guarded by up{job=prometheus}=1. Refreshes every 30s.",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "noValue": "UNKNOWN",
-          "mappings": [
-            {
-              "type": "special",
-              "options": {
-                "match": "null",
-                "result": {
-                  "text": "UNKNOWN",
-                  "color": "text"
-                }
-              }
-            }
-          ],
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "FIRING"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "thresholds"
-                }
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "value": null,
-                      "color": "text"
-                    },
-                    {
-                      "value": 1,
-                      "color": "red"
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value_and_name",
-        "orientation": "horizontal",
-        "text": {
-          "valueSize": 24,
-          "titleSize": 14
-        },
-        "reduceOptions": {
-          "calcs": [
-            "last"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "bioetlCurrentPresentation": {
-          "title": "Review Fleet Alerts · Global Now",
-          "description": "GLOBAL / CURRENT · Counts of BioETL FIRING and PENDING alerts, independent of Selected Run and all selectors. FIRING has satisfied the rule's for duration; PENDING has not. A saved SUCCESS/OK never clears these counts. A valid zero means no active alerts, not verified pipeline health. Missing Prometheus scrape or request failure is UNKNOWN/source unavailable. Zero fallback is valid only for this active-alert count, guarded by up{job=prometheus}=1. Refreshes every 30s."
-        }
-      },
-      "links": [
-        {
-          "title": "Inspect current alert evidence",
-          "url": "/d/bioetl-overview-v2/3-run-overview?viewPanel=2005&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "includeVars": false,
-          "targetBlank": false
-        }
-      ]
-    },
-    {
-      "gridPos": {
-        "h": 3,
-        "w": 24,
-        "x": 0,
-        "y": 3
-      },
-      "id": 1000,
-      "options": {
-        "mode": "html",
-        "bioetlDisplayTitle": "Navigate Dashboards",
-        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"1. Run Explorer (Run Explorer). Preserves selected scope and time range.\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">1. Run Explorer</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"3. Run Overview (Run Overview)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">3. Run Overview</span><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">5. Incident Workspace</a><span class=\"bioetl-run-catalog-status\" role=\"status\" title=\"Run ID catalog cache: ${run_catalog_status:text}\" aria-label=\"Run ID catalog cache: ${run_catalog_status:text}\" style=\"display:inline-block;flex:0 0 64px;width:64px;min-width:64px;max-width:64px;box-sizing:border-box;align-self:center;text-align:center;white-space:nowrap;font:600 16px/20px Arial;border:1px solid currentColor;border-radius:3px\">${run_catalog_status:text}</span><div class=\"bioetl-nav-subtitle\" style=\"flex:1 1 9.5rem;min-width:0;font-size:16px;line-height:18px;overflow-wrap:anywhere;white-space:normal;max-width:96ch;text-align:left;align-self:center\">Saved run and fleet status differ.</div></div>"
-      },
-      "title": "",
-      "description": "Sanitizer-compatible navigation bus with native keyboard focus. Shared five-dashboard bus, numbered 1-5 (flex-wrap chips): 1. Run Explorer / 2. Replay Readiness / 3. Run Overview / 4. Data Quality / 5. Incident Workspace. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, underlined) so active state is not color-only and is not a link. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chips wrap at narrow and 200% CSS budgets without horizontal clipping. Chip colors are theme-safe for dark and light. Saved run outcome and current pipeline health are separate; review global alerts below.",
-      "type": "text",
-      "links": [
-        {
-          "title": "1. Run Explorer",
-          "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "tooltip": "1. Run Explorer (Run Explorer). Preserves selected scope and time range.",
-          "type": "link",
-          "icon": "dashboard",
-          "targetBlank": false,
-          "keepTime": false,
-          "includeVars": false,
-          "asDropdown": false,
-          "tags": []
-        },
-        {
-          "title": "2. Replay Readiness",
-          "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "tooltip": "2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.",
-          "type": "link",
-          "icon": "dashboard",
-          "targetBlank": false,
-          "keepTime": false,
-          "includeVars": false,
-          "asDropdown": false,
-          "tags": []
-        },
-        {
-          "title": "4. Data Quality",
-          "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "tooltip": "4. Data Quality (Data Quality). Preserves selected scope and time range.",
-          "type": "link",
-          "icon": "dashboard",
-          "targetBlank": false,
-          "keepTime": false,
-          "includeVars": false,
-          "asDropdown": false,
-          "tags": []
-        },
-        {
-          "title": "5. Incident Workspace",
-          "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "tooltip": "5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.",
-          "type": "link",
-          "icon": "dashboard",
-          "targetBlank": false,
-          "keepTime": false,
-          "includeVars": false,
-          "asDropdown": false,
-          "tags": []
-        }
-      ]
-    },
-    {
       "id": 9603,
       "type": "table",
       "title": "Review Selected Run Status",
       "gridPos": {
         "x": 0,
-        "y": 6,
+        "y": 0,
         "w": 14,
         "h": 4
       },
@@ -1311,14 +918,390 @@
       ]
     },
     {
+      "id": 9604,
+      "type": "stat",
+      "title": "Review Saved Run Verdict",
+      "description": "SELECTED RUN · Saved overall verdict for the selected Run ID, identical to Review Selected Run Status. This verdict does not authorize replay. Missing evidence remains UNKNOWN; request errors remain errors. This is the saved run assessment, not current fleet health or active alerts. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
+      "gridPos": {
+        "x": 14,
+        "y": 0,
+        "w": 10,
+        "h": 3
+      },
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "panelId": 9002,
+          "refId": "A",
+          "withTransforms": false,
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "_bioetl_frame",
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "domains"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 1
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "run_verdict"
+              ]
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "No result · inspect source panel 9002",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "OK": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "WARN": {
+                  "text": "WARN",
+                  "color": "yellow"
+                },
+                "ERROR": {
+                  "text": "ERROR",
+                  "color": "red"
+                },
+                "INCOMPLETE": {
+                  "text": "INCOMPLETE",
+                  "color": "text"
+                },
+                "UNKNOWN": {
+                  "text": "UNKNOWN",
+                  "color": "text"
+                },
+                "N/A": {
+                  "text": "N/A",
+                  "color": "text"
+                },
+                "QUERY ERROR": {
+                  "text": "SOURCE ERROR",
+                  "color": "red"
+                },
+                "SOURCE TIMEOUT": {
+                  "text": "SOURCE TIMEOUT",
+                  "color": "orange"
+                },
+                "SOURCE QUEUE": {
+                  "text": "SOURCE QUEUE",
+                  "color": "orange"
+                },
+                "SOURCE ERROR": {
+                  "text": "SOURCE ERROR",
+                  "color": "red"
+                },
+                "SELECT RUN": {
+                  "text": "SELECT RUN",
+                  "color": "text"
+                },
+                "NO RUNS": {
+                  "text": "NO RUNS",
+                  "color": "text"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "UNKNOWN",
+                  "color": "text"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 18
+        }
+      },
+      "links": [
+        {
+          "title": "Open Run Domains",
+          "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9002&${__url_time_range}",
+          "targetBlank": false,
+          "includeVars": false
+        }
+      ]
+    },
+    {
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "id": 1000,
+      "options": {
+        "mode": "html",
+        "bioetlDisplayTitle": "Navigate Dashboards",
+        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"1. Run Explorer (Run Explorer). Preserves selected scope and time range.\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">1. Run Explorer</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"3. Run Overview (Run Overview)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">3. Run Overview</span><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">5. Incident Workspace</a><span class=\"bioetl-run-catalog-status\" role=\"status\" title=\"Run ID catalog cache: ${run_catalog_status:text}\" aria-label=\"Run ID catalog cache: ${run_catalog_status:text}\" style=\"display:inline-block;flex:0 0 64px;width:64px;min-width:64px;max-width:64px;box-sizing:border-box;align-self:center;text-align:center;white-space:nowrap;font:600 16px/20px Arial;border:1px solid currentColor;border-radius:3px\">${run_catalog_status:text}</span><div class=\"bioetl-nav-subtitle\" style=\"flex:1 1 9.5rem;min-width:0;font-size:16px;line-height:18px;overflow-wrap:anywhere;white-space:normal;max-width:96ch;text-align:left;align-self:center\">Saved run and fleet status differ.</div></div>"
+      },
+      "title": "",
+      "description": "Sanitizer-compatible navigation bus with native keyboard focus. Shared five-dashboard bus, numbered 1-5 (flex-wrap chips): 1. Run Explorer / 2. Replay Readiness / 3. Run Overview / 4. Data Quality / 5. Incident Workspace. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, underlined) so active state is not color-only and is not a link. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chips wrap at narrow and 200% CSS budgets without horizontal clipping. Chip colors are theme-safe for dark and light. Saved run outcome and current pipeline health are separate; review global alerts below.",
+      "type": "text",
+      "links": [
+        {
+          "title": "1. Run Explorer",
+          "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "tooltip": "1. Run Explorer (Run Explorer). Preserves selected scope and time range.",
+          "type": "link",
+          "icon": "dashboard",
+          "targetBlank": false,
+          "keepTime": false,
+          "includeVars": false,
+          "asDropdown": false,
+          "tags": []
+        },
+        {
+          "title": "2. Replay Readiness",
+          "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "tooltip": "2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.",
+          "type": "link",
+          "icon": "dashboard",
+          "targetBlank": false,
+          "keepTime": false,
+          "includeVars": false,
+          "asDropdown": false,
+          "tags": []
+        },
+        {
+          "title": "4. Data Quality",
+          "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "tooltip": "4. Data Quality (Data Quality). Preserves selected scope and time range.",
+          "type": "link",
+          "icon": "dashboard",
+          "targetBlank": false,
+          "keepTime": false,
+          "includeVars": false,
+          "asDropdown": false,
+          "tags": []
+        },
+        {
+          "title": "5. Incident Workspace",
+          "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "tooltip": "5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.",
+          "type": "link",
+          "icon": "dashboard",
+          "targetBlank": false,
+          "keepTime": false,
+          "includeVars": false,
+          "asDropdown": false,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": 9605,
+      "type": "stat",
+      "title": "Review Global Alerts · Selected Period",
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 10,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "format": "time_series",
+          "legendFormat": "FIRING",
+          "expr": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "instant": true,
+          "format": "time_series",
+          "legendFormat": "PENDING",
+          "expr": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "transformations": [],
+      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · Counts of BioETL FIRING and PENDING alerts, independent of Selected Run and all selectors. FIRING has satisfied the rule's for duration; PENDING has not. A saved SUCCESS/OK never clears these counts. A valid zero means no active alerts, not verified pipeline health. Missing Prometheus scrape or request failure is UNKNOWN/source unavailable. Zero fallback is valid only for this active-alert count, guarded by up{job=prometheus}=1. Refreshes every 30s.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "UNKNOWN",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "UNKNOWN",
+                  "color": "text"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FIRING"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "text"
+                    },
+                    {
+                      "value": 1,
+                      "color": "red"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "orientation": "horizontal",
+        "text": {
+          "valueSize": 24,
+          "titleSize": 14
+        },
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "bioetlCurrentPresentation": {
+          "title": "Review Fleet Alerts · Global Now",
+          "description": "GLOBAL / CURRENT · Counts of BioETL FIRING and PENDING alerts, independent of Selected Run and all selectors. FIRING has satisfied the rule's for duration; PENDING has not. A saved SUCCESS/OK never clears these counts. A valid zero means no active alerts, not verified pipeline health. Missing Prometheus scrape or request failure is UNKNOWN/source unavailable. Zero fallback is valid only for this active-alert count, guarded by up{job=prometheus}=1. Refreshes every 30s."
+        }
+      },
+      "links": [
+        {
+          "title": "Inspect current alert evidence",
+          "url": "/d/bioetl-overview-v2/3-run-overview?viewPanel=2005&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "includeVars": false,
+          "targetBlank": false
+        }
+      ]
+    },
+    {
       "id": 99,
       "title": "Review Run Context",
       "type": "table",
       "gridPos": {
-        "x": 14,
-        "y": 6,
-        "w": 10,
-        "h": 5
+        "x": 10,
+        "y": 7,
+        "w": 14,
+        "h": 4
       },
       "datasource": {
         "type": "datasource",

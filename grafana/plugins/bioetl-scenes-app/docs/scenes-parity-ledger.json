@@ -23,7 +23,7 @@
     "bioetl-control-plane-v1": "d43282677c639b38af153f804aeca3ef38cebd18a5c979459a1dc0f40da94d20",
     "bioetl-dq-v2": "b02d6acd93944fde79cbc81a86025f098932dafb5ab4115c74e82418e51f1ab8",
     "bioetl-incident-v1": "823d67909b1982f281edbba65079ee36c3fc57a2af90aede4caf1c7a46803fa5",
-    "bioetl-overview-v2": "d93e91c7a1586b5e57a47fd088692b91edb0b951266773a1b508132cccce1c0e",
+    "bioetl-overview-v2": "57774718ab6ecbf4e323f84281ed18450b9fe3dcf440716d020e48aea34aa066",
     "bioetl-run-explorer-v1": "6a70fe93ba1b552063e9e9550f648bf9596c164b64cbacd1545cadb36e868bf2"
   },
   "panels": [
@@ -2162,8 +2162,8 @@
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
-      "panel_id": 9604,
-      "panel_title": "Review Saved Run Verdict",
+      "panel_id": 9603,
+      "panel_title": "Review Selected Run Status",
       "route": "dependency-health",
       "source": {
         "datasource_type": "datasource",
@@ -2179,17 +2179,14 @@
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
-      "panel_id": 9605,
-      "panel_title": "Review Global Alerts · Selected Period",
+      "panel_id": 9604,
+      "panel_title": "Review Saved Run Verdict",
       "route": "dependency-health",
       "source": {
-        "datasource_type": "prometheus",
-        "datasource_uid": "prometheus",
-        "expressions": [
-          "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
-          "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))"
-        ],
-        "target_count": 2
+        "datasource_type": "datasource",
+        "datasource_uid": "-- Dashboard --",
+        "expressions": [],
+        "target_count": 1
       }
     },
     {
@@ -2216,14 +2213,17 @@
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
-      "panel_id": 9603,
-      "panel_title": "Review Selected Run Status",
+      "panel_id": 9605,
+      "panel_title": "Review Global Alerts · Selected Period",
       "route": "dependency-health",
       "source": {
-        "datasource_type": "datasource",
-        "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
+        "datasource_type": "prometheus",
+        "datasource_uid": "prometheus",
+        "expressions": [
+          "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
+          "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))"
+        ],
+        "target_count": 2
       }
     },
     {

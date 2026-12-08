@@ -111,16 +111,7 @@ def apply_overall_verdict(payload: dict) -> None:
             {"id": "limit", "options": {"limitField": 1}},
             {
                 "id": "filterFieldsByName",
-                "options": {"include": {"names": ["run_verdict", "run_reason_brief"]}},
-            },
-            {
-                "id": "rowsToFields",
-                "options": {
-                    "mappings": [
-                        {"fieldName": "run_reason_brief", "handlerKey": "field.name"},
-                        {"fieldName": "run_verdict", "handlerKey": "field.value"},
-                    ]
-                },
+                "options": {"include": {"names": ["run_verdict"]}},
             },
         ],
         "fieldConfig": {
@@ -175,8 +166,8 @@ def apply_overall_verdict(payload: dict) -> None:
                 "calcs": ["lastNotNull"],
                 "fields": "/.*/",
             },
-            "orientation": "horizontal",
-            "textMode": "value_and_name",
+            "orientation": "auto",
+            "textMode": "value",
             "colorMode": "value",
             "graphMode": "none",
             "justifyMode": "center",
