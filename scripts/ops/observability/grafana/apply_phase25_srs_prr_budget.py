@@ -1389,7 +1389,8 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
             "type": "table",
             "description": (
                 "SELECTED RUN · Ledger outcome counts in records. UNKNOWN means missing "
-                "evidence. N/A means the outcome does not apply. The saved stage report "
+                "evidence. N/A means the outcome does not apply. QUERY ERROR means the "
+                "accounting source could not be read. The saved stage report "
                 "has its own removal counts in Inspect Selected Run Stages."
             ),
             "gridPos": {"x": 0, "y": bottom, "w": 24, "h": 6},

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
+from functools import partial
 
 from bioetl.application.services.evidence_location.resolver import (
     EvidenceLocationResolver,
@@ -122,6 +123,37 @@ def _verified_funnel(pipeline: str, run_id: RunID) -> object:
     return report.get("funnel")
 
 
+def _read_exact_records(
+    host: _HealthObservabilityRoutingHost,
+    pipeline: str,
+    run_type: str | None,
+    run_id: RunID,
+    *,
+    balance: bool,
+) -> dict[str, object]:
+    owner = _balance_pipeline(host, pipeline, run_id) if balance else pipeline
+    ledger_entries = _selected_ledger_entries(
+        host, pipeline=owner, run_id=run_id, run_type=run_type
+    )
+    # Empty exact-run ledgers stay UNKNOWN; current Prometheus aggregates cannot
+    # stand in for a saved run. Report fill is unused when the ledger is empty.
+    report = (
+        load_pipeline_run_report_payload(pipeline_name=owner, run_id=str(run_id))
+        if ledger_entries
+        else None
+    )
+    payload = build_processed_records_table_payload_from_ledger(
+        ledger_entries=ledger_entries, pipeline=owner, run_type=run_type, report=report
+    )
+    if balance:
+        payload["stage_inputs"] = _verified_funnel(owner, run_id)
+    return payload
+
+
+def _unavailable_balance() -> dict[str, object]:
+    raise ForensicEndpointUnavailable(reason="ledger_unavailable", status_code=503)
+
+
 async def handle_processed_records_table(
     host: _HealthObservabilityRoutingHost,
     writer: asyncio.StreamWriter,
@@ -135,7 +167,9 @@ async def handle_processed_records_table(
         host._read_optional_param(query, "run_id")
     )
     operation: Callable[[], dict[str, object]]
-    run_ledger = host._run_ledger_port
+    has_ledger = host._run_ledger_port is not None or isinstance(
+        getattr(host, "_evidence_location_resolver", None), EvidenceLocationResolver
+    )
     if selected_run_id is None:
 
         def build_selection_required() -> dict[str, object]:
@@ -150,92 +184,39 @@ async def handle_processed_records_table(
             }
 
         operation = build_selection_required
-    elif (
-        balance
-        or run_ledger is not None
-        or isinstance(
-            getattr(host, "_evidence_location_resolver", None), EvidenceLocationResolver
+    elif has_ledger:
+        operation = partial(
+            _read_exact_records,
+            host,
+            pipeline,
+            run_type,
+            selected_run_id,
+            balance=balance,
         )
-    ):
-
-        def build_from_ledger() -> dict[str, object]:
-            if (
-                balance
-                and run_ledger is None
-                and not isinstance(
-                    getattr(host, "_evidence_location_resolver", None),
-                    EvidenceLocationResolver,
-                )
-            ):
-                raise ForensicEndpointUnavailable(
-                    reason="ledger_unavailable", status_code=503
-                )
-            # Empty ledger entries stay UNKNOWN (DASH-STATE-001). Prometheus
-            # current metrics are pipeline/run_type aggregates and MUST NOT
-            # be presented as the selected UUID (DASH-SCOPE-001 / DASH-DATA-002).
-            owner = (
-                _balance_pipeline(host, pipeline, selected_run_id)
-                if balance
-                else pipeline
-            )
-            ledger_entries = _selected_ledger_entries(
-                host, pipeline=owner, run_id=selected_run_id, run_type=run_type
-            )
-            # Saved-report fill is unused when the ledger is empty — skip I/O.
-            report = (
-                load_pipeline_run_report_payload(
-                    pipeline_name=owner,
-                    run_id=str(selected_run_id),
-                )
-                if ledger_entries
-                else None
-            )
-            payload = build_processed_records_table_payload_from_ledger(
-                ledger_entries=ledger_entries,
-                pipeline=owner,
-                run_type=run_type,
-                report=report,
-            )
-            if balance:
-                payload["stage_inputs"] = _verified_funnel(owner, selected_run_id)
-            return payload
-
-        operation = build_from_ledger
+    elif balance:
+        operation = _unavailable_balance
     else:
+        operation = partial(
+            build_processed_records_table_payload_from_prometheus,
+            prometheus_base_url=host._prometheus_base_url,
+            pipeline=pipeline,
+            run_type=run_type,
+        )
 
-        def build_from_prometheus() -> dict[str, object]:
-            return build_processed_records_table_payload_from_prometheus(
-                prometheus_base_url=host._prometheus_base_url,
-                pipeline=pipeline,
-                run_type=run_type,
-            )
-
-        operation = build_from_prometheus
-
+    status_code = 200
     try:
         payload = await run_bounded_forensic_operation(
             limiter=host._forensic_endpoint_limiter,
             operation_factory=lambda: asyncio.to_thread(operation),
         )
     except ForensicEndpointUnavailable as exc:
-        await host._send_payload_response(
-            writer,
-            200 if balance else exc.status_code,
-            forensic_unavailable_payload(
-                endpoint="processed-records",
-                reason=exc.reason,
-            ),
+        status_code = exc.status_code
+        payload = forensic_unavailable_payload(
+            endpoint="processed-records", reason=exc.reason
         )
-        return
     except (BioETLError, OSError, RuntimeError, ValueError):
-        await host._send_payload_response(
-            writer,
-            200 if balance else 503,
-            forensic_unavailable_payload(
-                endpoint="processed-records",
-                reason="backend_unavailable",
-            ),
+        status_code = 503
+        payload = forensic_unavailable_payload(
+            endpoint="processed-records", reason="backend_unavailable"
         )
-        return
-
-    await host._send_payload_response(writer, 200, payload)
+    await host._send_payload_response(writer, 200 if balance else status_code, payload)

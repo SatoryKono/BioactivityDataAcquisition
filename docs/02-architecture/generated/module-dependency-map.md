@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2775`
-- Internal import edges (raw): `9506`
+- Internal import edges (raw): `9507`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -33,7 +33,7 @@ flowchart LR
     interfaces -->|87 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|104 OK| domain
-    interfaces -->|510 OK| interfaces
+    interfaces -->|511 OK| interfaces
 ```
 
 ## Layer Edge Table
@@ -52,7 +52,7 @@ flowchart LR
 | `interfaces`     | `application`    |      87 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     104 | allowed |
-| `interfaces`     | `interfaces`     |     510 | allowed |
+| `interfaces`     | `interfaces`     |     511 | allowed |
 
 ## Cross-Layer Module-Group Edges (Compact)
 
