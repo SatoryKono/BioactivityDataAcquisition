@@ -23,9 +23,13 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import re
+import sys
+from datetime import date
 from pathlib import Path
 
+import yaml
 from pydantic_settings import SettingsConfigDict
 from typing import Any, TypedDict
 
@@ -50,6 +54,9 @@ from bioetl.infrastructure.storage.target_candidates import (
     TargetCandidateBuildRequest,
     build_target_candidates,
     freeze_target_inputs,
+)
+from bioetl.infrastructure.storage.target_classification_guard import (
+    isolated_target_v36_destinations,
 )
 from bioetl.infrastructure.storage.target_classification_migration import (
     _tree_hashes,
@@ -1079,7 +1086,129 @@ def _validate_rehearsal_cli_options(
         parser.error("unrelated options do not apply to this rehearsal action")
 
 
-def main(argv: list[str] | None = None) -> int:
+_TARGET = Path("entities/chembl/target.yaml")
+_COMPOSITE = Path("composites/target.yaml")
+
+
+def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int:
+    configs = root / "configs"
+    data = root / "data"
+    output = data / "output"
+    reports = root / "run-reports"
+    archive = root / "archive"
+    bronze = output / "bronze"
+    marker = root / ".target-subclass-qualification"
+    destinations = {
+        owner: (
+            output / "silver" / owner / "target",
+            output / "gold" / owner / "target",
+        )
+        for owner in ("chembl", "composite")
+    }
+    paths = (
+        configs,
+        data,
+        reports,
+        archive,
+        bronze,
+        marker,
+        *(path for pair in destinations.values() for path in pair),
+    )
+    validate_rehearsal_paths(
+        {str(index): path for index, path in enumerate(paths)},
+        workspace=REPO_ROOT,
+        rehearsal_root=root,
+    )
+    if any(
+        path.is_symlink() or path.is_junction()
+        for item in paths
+        for path in (item, *item.parents)
+    ):
+        raise ValueError("qualification paths cannot use symlinks or junctions")
+    if not bronze.is_dir() or not configs.is_dir():
+        raise ValueError("prepare local configs and data/output/bronze first")
+    target = yaml.safe_load((configs / _TARGET).read_bytes())["pipeline"][
+        "target_classification"
+    ]
+    if target.get("mode") != "enrich" or target.get("table_contract") != "3.6.0":
+        raise ValueError(
+            "qualification requires an isolated enrich config with target 3.6.0"
+        )
+    if kind == "composite":
+        composite = yaml.safe_load((configs / _COMPOSITE).read_bytes())["composite"]
+        if composite.get("gold_contract_version") != "1.6.0":
+            raise ValueError("Composite qualification requires Gold 1.6.0")
+    if any(
+        path.exists()
+        for path in (
+            reports,
+            archive,
+            *destinations["chembl"],
+            *destinations["composite"],
+        )
+    ):
+        raise ValueError(
+            "qualification requires fresh output tables, reports and archive"
+        )
+
+    command = (
+        ["workflow", "run", "chembl_target"]
+        if kind == "workflow"
+        else [
+            "run-composite",
+            "--composite",
+            "target",
+            "--cached-bronze-dependencies",
+            "--no-health-server",
+        ]
+    )
+    command += [
+        "--limit",
+        "1000",
+        "--use-cached-bronze",
+        "--cached-bronze-date",
+        bronze_date.isoformat(),
+        "--required-persistence-profile",
+        "degraded_observable",
+        "--no-ensure-observability-backend",
+    ]
+    marker.mkdir()
+    os.environ.update(
+        BIOETL_CONFIGS_ROOT=str(configs),
+        BIOETL_DATA_DIR=str(data),
+        BIOETL_REPORT_ROOT=str(reports),
+        BIOETL_ARCHIVE_ROOT=str(archive),
+    )
+    # Delay CLI imports until the isolated configuration is installed.
+    from bioetl.interfaces.cli.main import cli
+
+    with isolated_target_v36_destinations(
+        workspace=REPO_ROOT,
+        rehearsal_root=root,
+        standalone=destinations["chembl"],
+        composite=destinations["composite"] if kind == "composite" else None,
+    ):
+        return int(cli.main(args=command, standalone_mode=False) or 0)
+
+
+def _qualify_subclasses(argv: list[str]) -> int:
+    """Parse the requested run and report isolation or CLI errors."""
+    parser = argparse.ArgumentParser(
+        description="Qualify target subclasses on a local Bronze copy"
+    )
+    parser.add_argument("kind", choices=("workflow", "composite"))
+    parser.add_argument("--attempt-root", type=Path, required=True)
+    parser.add_argument("--bronze-date", type=date.fromisoformat, required=True)
+    args = parser.parse_args(argv)
+    try:
+        return _run_subclass_qualification(
+            args.kind, args.attempt_root, args.bronze_date
+        )
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+
+
+def _migration_main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     _add_cli_arguments(parser)
     args = parser.parse_args(argv)
@@ -1199,6 +1328,14 @@ def _plan_profiles(
     except ValueError as error:
         parser.error(str(error))
     return source, destination
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Dispatch isolated qualification or an existing migration action."""
+    args = sys.argv[1:] if argv is None else argv
+    if args[:1] == ["qualify-subclasses"]:
+        return _qualify_subclasses(args[1:])
+    return _migration_main(args)
 
 
 if __name__ == "__main__":
