@@ -35,7 +35,6 @@ _LEGACY_ALERT_GUIDANCE = (
 )
 
 
-
 def _apply_overview_alert_handoff(panel: dict[str, Any]) -> None:
     """Use the dashboard handoff; the Incident donor retains runbook actions."""
     panel["links"] = [
