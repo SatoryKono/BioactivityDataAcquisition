@@ -21,7 +21,7 @@
   },
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "d43282677c639b38af153f804aeca3ef38cebd18a5c979459a1dc0f40da94d20",
-    "bioetl-dq-v2": "64cbd9b1f2d01c1b158498bd6d068a4589dd32b6e568423ec30503ad36e0bcad",
+    "bioetl-dq-v2": "648313f96d1b8ae482a0d6581db1498baa67ba09f1a46ce515049c08d35a038e",
     "bioetl-incident-v1": "fd7329340518aebedaaee70e070bac247ad91a62e8b8233beb371416908056d4",
     "bioetl-overview-v2": "815a84bbc0c84eb27393743840ee30fb4614624a73c076f2c5d1cde2cba74825",
     "bioetl-run-explorer-v1": "23a35b859820843b76826bcedc64a4c876cd55d9d6105afb453a70b76f574096"
@@ -285,17 +285,17 @@
       "basis": "preserved-from-json",
       "component": "JSON fallback",
       "dashboard_uid": "bioetl-dq-v2",
-      "disposition": "fallback-only",
+      "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-dq-v2",
       "panel_id": 9402,
       "panel_title": "Inspect Run Identity",
       "route": "data-trust-recovery",
       "source": {
-        "datasource_type": null,
-        "datasource_uid": null,
+        "datasource_type": "datasource",
+        "datasource_uid": "-- Dashboard --",
         "expressions": [],
-        "target_count": 0
+        "target_count": 1
       }
     },
     {
@@ -312,10 +312,9 @@
         "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
         "expressions": [
-          "/ops/observability/processed-records?pipeline=${selected_pipeline}&run_type=${run_type:csv}&run_id=${run_id}",
-          "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1"
+          "/ops/observability/processed-records?pipeline=${pipeline:percentencode}&run_type=${run_type:csv}&run_id=${run_id:percentencode}&view=balance"
         ],
-        "target_count": 2
+        "target_count": 1
       }
     },
     {

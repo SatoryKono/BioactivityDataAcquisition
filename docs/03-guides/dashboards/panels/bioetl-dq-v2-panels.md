@@ -63,8 +63,10 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | --- | --- | --- |
 | 9400 | Review Run Context | stat |
 | 9406 | Review Selected Run Status | table |
-| 9402 | Inspect Run Identity | text |
+| 9402 | Inspect Run Identity | table |
 | 9403 | Inspect Processed Records | table |
+
+Panel 9402 routes to Run Explorer before selection and to Overview 9300 for an exact Run ID. Panel 9403 reads ledger outcomes and verified report inputs in one exact-run request. Gold written is publication volume and is independent of the Silver valid count. A failed read shows QUERY ERROR. Missing verified inputs in a partial result show UNKNOWN · PARTIAL.
 | 9450 | Inspect Saved Run Evidence | row |
 | 9460 | Inspect Selected Run Stages | table |
 | 9451 | Inspect Selected Run Domains | table |

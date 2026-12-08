@@ -187,23 +187,14 @@ def test_dq_10253_select_run_novalue_drops_hedge_tails() -> None:
         if isinstance(panel.get("id"), int)
     }
     guidance = panels[9402]
-    assert guidance["type"] == "text"
-    assert not guidance.get("targets")
-    handoff = guidance["options"]["content"]
-    assert "/d/bioetl-overview-v2/" in handoff
-    assert "viewPanel=9300" in handoff
-    assert "${run_id:queryparam}" in handoff
+    assert guidance["type"] == "table"
+    assert guidance["targets"][0]["panelId"] == 9406
     expected = {
         9403: (
             "SELECT RUN — no exact Run ID selected. Choose this run in Run Explorer."
         ),
         9406: "UNKNOWN",
     }
-    handoff = panels[9402]
-    assert handoff["type"] == "text"
-    assert not handoff.get("targets")
-    assert "viewPanel=9300" in handoff["options"]["content"]
-    assert "${run_id:queryparam}" in handoff["options"]["content"]
     for panel_id, expected_no_value in expected.items():
         no_value = (
             panels[panel_id].get("fieldConfig", {}).get("defaults", {}).get("noValue")
@@ -214,26 +205,20 @@ def test_dq_10253_select_run_novalue_drops_hedge_tails() -> None:
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
-def test_dq_processed_records_only_joins_reported_stage_inputs(profile: str) -> None:
+def test_dq_processed_records_use_one_exact_scope_frame(profile: str) -> None:
     from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE
-    from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import (
-        _DQ_ACCOUNTING_INPUTS,
-        _DQ_STAGEINPUT,
-    )
 
     dashboard = load_dashboard(Path("grafana") / profile / "bioetl-dq-v2.json")
     panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
-    donor_expression = panels[9406]["targets"][0]["root_selector"]
-    assert _DQ_STAGEINPUT in donor_expression
     processed = panels[9403]
     targets = {target["refId"]: target for target in processed["targets"]}
     assert targets["A"]["root_selector"] == _DQ_STAGE_BALANCE
-    assert targets["StageInput"]["root_selector"] == _DQ_ACCOUNTING_INPUTS
-    assert "require_exact_run=1" in targets["StageInput"]["url"]
-    assert processed["transformations"][0]["options"] == {
-        "byField": "parameter",
-        "mode": "outer",
-    }
+    assert set(targets) == {"A"}
+    assert "view=balance" in targets["A"]["url"]
+    assert "selection = 'required' ? []" in targets["A"]["root_selector"]
+    assert "UNKNOWN · PARTIAL" in targets["A"]["root_selector"]
+    assert "QUERY ERROR" in targets["A"]["root_selector"]
+    assert all(t["id"] != "joinByField" for t in processed["transformations"])
     assert processed["options"]["footer"]["enablePagination"] is False
 
     link = next(link for link in processed["links"] if "Run Explorer" in link["title"])

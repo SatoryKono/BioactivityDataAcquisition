@@ -81,17 +81,7 @@ def _assert_processed_records_target_contract(processed: dict[str, object]) -> N
 
     targets = processed.get("targets")
     assert isinstance(targets, list)
-    assert len(targets) == 2
-    assert targets[1]["refId"] == "StageInput"
-    assert targets[1]["parser"] == "backend"
-    assert "uql" not in targets[1]
-    stage_input_selector = targets[1]["root_selector"]
-    assert "$exists(quality_evidence.funnel)" in stage_input_selector
-    assert (
-        targets[1]["url"] == "/ops/observability/selected-run-status?"
-        "pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1"
-    )
-    assert "records_in" in stage_input_selector
+    assert len(targets) == 1
     assert targets[0] == {
         "datasource": {
             "type": "yesoreyeram-infinity-datasource",
@@ -105,7 +95,8 @@ def _assert_processed_records_target_contract(processed: dict[str, object]) -> N
         "type": "json",
         "url": (
             "/ops/observability/processed-records?"
-            "pipeline=${selected_pipeline}&run_type=${run_type:csv}&run_id=${run_id}"
+            "pipeline=${pipeline:percentencode}&run_type=${run_type:csv}"
+            "&run_id=${run_id:percentencode}&view=balance"
         ),
         "url_options": {"data": "", "method": "GET"},
     }
@@ -232,9 +223,9 @@ def test_operator_context_shell_panels_preserve_canonical_semantics(
     assert panels[9400]["title"] == "Review Run Context"
     assert "TIME RANGE telemetry never proves this run" in panels[9400]["description"]
     identity = panels[9402]
-    assert identity["type"] == "text"
-    assert "Open run identity" in identity["options"]["content"]
-    assert identity.get("targets", []) == []
+    assert identity["type"] == "table"
+    assert identity["targets"][0]["panelId"] == 9406
+    assert "Open run identity" in panels[9406]["targets"][0]["root_selector"]
     processed = panels[9403]
     _assert_processed_records_target_contract(processed)
     description = processed["description"]
@@ -1062,7 +1053,7 @@ def test_processed_records_parameter_rows_sort_and_display_cleanly(
     panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
     identity, processed = panels[9402], panels[9403]
     assert identity["gridPos"]["w"] == processed["gridPos"]["w"] == 24
-    assert identity["gridPos"]["y"] == 15
+    assert identity["gridPos"]["y"] == 16
     assert processed["gridPos"]["y"] == 8
     assert processed["options"]["footer"]["enablePagination"] is False
     assert processed["options"]["cellHeight"] == "sm"
@@ -1080,15 +1071,10 @@ def test_processed_records_parameter_rows_sort_and_display_cleanly(
         "Excluded / Quarantined",
         "% of Bronze",
     ]
-    for field in ("value", "losses", "percentage"):
-        assert organize["renameByName"][f"{field} A"] == organize["renameByName"][field]
-        assert (
-            organize["indexByName"][f"{field} A"] == organize["indexByName"][field] + 1
-        )
     positions = tuple(organize["indexByName"].values())
     assert len(positions) == len(set(positions))
     assert organize["excludeByName"]["Time"] is True
-    assert organize["excludeByName"]["deduplicated A"] is True
+    assert organize["excludeByName"]["deduplicated"] is True
     recorded_losses = panels[9473]
     assert recorded_losses["targets"][0]["panelId"] == 9403
     assert recorded_losses["targets"][0]["withTransforms"] is False

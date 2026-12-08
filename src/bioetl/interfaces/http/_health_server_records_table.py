@@ -20,12 +20,21 @@ from bioetl.interfaces.http._health_server_observability_protocols import (
     _HealthObservabilityRoutingHost,
 )
 from bioetl.interfaces.http._processed_records_value_support import _selector_tokens
+from bioetl.interfaces.http._selected_run_report_assessment import (
+    _IdentityMismatchError,
+    _load_report_assessment,
+    _RevisionMissingError,
+    _selected_pipeline,
+)
 from bioetl.interfaces.http.processed_records_table import (
     build_processed_records_table_payload_from_ledger,
     build_processed_records_table_payload_from_prometheus,
     read_processed_records_run_id,
 )
-from bioetl.interfaces.http.run_report_ops import load_pipeline_run_report_payload
+from bioetl.interfaces.http.run_report_ops import (
+    _validated_artifact_paths,
+    load_pipeline_run_report_payload,
+)
 
 __all__ = ["handle_processed_records_table"]
 
@@ -83,6 +92,36 @@ def _selected_ledger_entries(
     return entries
 
 
+def _balance_pipeline(
+    host: _HealthObservabilityRoutingHost, pipeline: str, run_id: RunID
+) -> str:
+    try:
+        owner = _selected_pipeline(pipeline, str(run_id), None, host._run_report_store)
+    except ValueError as exc:
+        raise ForensicEndpointUnavailable(reason=str(exc), status_code=409) from exc
+    if owner is None:
+        raise ForensicEndpointUnavailable(reason="run_not_found", status_code=404)
+    return owner
+
+
+def _verified_funnel(pipeline: str, run_id: RunID) -> object:
+    # Keep input counts tied to the same verified saved report as selected-run status.
+    try:
+        path, _ = _validated_artifact_paths(
+            pipeline, str(run_id), "pipeline_run_report_json", None
+        )
+        report, _, _, _, _ = _load_report_assessment(path, pipeline, str(run_id))
+    except (
+        _IdentityMismatchError,
+        _RevisionMissingError,
+        OSError,
+        TypeError,
+        ValueError,
+    ):
+        return None
+    return report.get("funnel")
+
+
 async def handle_processed_records_table(
     host: _HealthObservabilityRoutingHost,
     writer: asyncio.StreamWriter,
@@ -91,6 +130,7 @@ async def handle_processed_records_table(
     """Handle formatted Processed Records table rows for Grafana."""
     pipeline = host._read_required_param(query, "pipeline")
     run_type = host._read_optional_param(query, "run_type")
+    balance = query.get("view") == "balance"
     selected_run_id = read_processed_records_run_id(
         host._read_optional_param(query, "run_id")
     )
@@ -118,26 +158,42 @@ async def handle_processed_records_table(
             # Empty ledger entries stay UNKNOWN (DASH-STATE-001). Prometheus
             # current metrics are pipeline/run_type aggregates and MUST NOT
             # be presented as the selected UUID (DASH-SCOPE-001 / DASH-DATA-002).
+            owner = (
+                _balance_pipeline(host, pipeline, selected_run_id)
+                if balance
+                else pipeline
+            )
             ledger_entries = _selected_ledger_entries(
-                host, pipeline=pipeline, run_id=selected_run_id, run_type=run_type
+                host, pipeline=owner, run_id=selected_run_id, run_type=run_type
             )
             # Saved-report fill is unused when the ledger is empty — skip I/O.
             report = (
                 load_pipeline_run_report_payload(
-                    pipeline_name=pipeline,
+                    pipeline_name=owner,
                     run_id=str(selected_run_id),
                 )
                 if ledger_entries
                 else None
             )
-            return build_processed_records_table_payload_from_ledger(
+            payload = build_processed_records_table_payload_from_ledger(
                 ledger_entries=ledger_entries,
-                pipeline=pipeline,
+                pipeline=owner,
                 run_type=run_type,
                 report=report,
             )
+            if balance:
+                payload["stage_inputs"] = _verified_funnel(owner, selected_run_id)
+            return payload
 
         operation = build_from_ledger
+    elif balance:
+
+        def require_ledger() -> dict[str, object]:
+            raise ForensicEndpointUnavailable(
+                reason="ledger_unavailable", status_code=503
+            )
+
+        operation = require_ledger
     else:
 
         def build_from_prometheus() -> dict[str, object]:
@@ -157,7 +213,7 @@ async def handle_processed_records_table(
     except ForensicEndpointUnavailable as exc:
         await host._send_payload_response(
             writer,
-            exc.status_code,
+            200 if balance else exc.status_code,
             forensic_unavailable_payload(
                 endpoint="processed-records",
                 reason=exc.reason,
@@ -167,7 +223,7 @@ async def handle_processed_records_table(
     except (BioETLError, OSError, RuntimeError, ValueError):
         await host._send_payload_response(
             writer,
-            503,
+            200 if balance else 503,
             forensic_unavailable_payload(
                 endpoint="processed-records",
                 reason="backend_unavailable",
