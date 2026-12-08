@@ -229,6 +229,7 @@ def build_composite_target_classification_stage(
     *,
     settings: Settings | None = None,
     replay_capture: CompositeTargetReplayRecorder | None = None,
+    reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
 ) -> CompositeTargetClassification | None:
     """Wire post-join classification only for an enabled composite target."""
     if getattr(config, "name", None) != "composite_target":
@@ -254,14 +255,16 @@ def build_composite_target_classification_stage(
     versions = select_target_classification_versions(yaml_config, None)
     gold_contract_version = getattr(config, "gold_contract_version", None)
     _validate_composite_gold_version(gold_contract_version, versions.composite_physical)
-    opts = (
-        {"joined_ec_sources": True}
-        if versions.composite_physical in {"3.5.0", "3.6.0"}
-        else {}
-    )
-    session = build_target_classification_session(
-        yaml_config, settings or get_settings(), **opts
-    )
+    runtime_settings = settings or get_settings()
+    if versions.composite_physical in {"3.5.0", "3.6.0"}:
+        session = build_target_classification_session(
+            yaml_config,
+            runtime_settings,
+            joined_ec_sources=True,
+            reviewed_enzyme_sources=reviewed_enzyme_sources,
+        )
+    else:
+        session = build_target_classification_session(yaml_config, runtime_settings)
     if session is None:
         raise ValueError("composite_target requires a target classification session")
     return CompositeTargetClassification(

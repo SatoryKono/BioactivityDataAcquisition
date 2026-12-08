@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
 from uuid import UUID
@@ -20,9 +20,6 @@ from bioetl.domain.composite.result import (
 )
 from bioetl.domain.ports import DeltaReaderPort, LoggerPort
 from bioetl.domain.types import JsonDict
-from bioetl.infrastructure.adapters.iuphar.reviewed_enzyme_sources import (
-    read_reviewed_enzyme_sources,
-)
 from bioetl.infrastructure.config.settings_api import Settings
 import bioetl.infrastructure.config.protein_class_target_type_loader as mapping
 from bioetl.domain.mapping.protein_class_target_type import (
@@ -41,9 +38,6 @@ from bioetl.infrastructure.storage.composite_replay_inputs import (
     CompositeInputCapture,
 )
 from bioetl.infrastructure.storage.delta_reader import DeltaReader
-from bioetl.infrastructure.storage.target_classification_guard import (
-    isolated_target_v36_source_root,
-)
 from bioetl.infrastructure.time import SystemClock
 from bioetl.infrastructure.config.config_root import resolve_repo_relative_path
 from bioetl.application.services.target_runtime.scope import (
@@ -64,7 +58,11 @@ MergeExecutor = Callable[[MergeExecutionRequest], Awaitable[MergeResult]]
 MergeHook = Callable[[MergeExecutionRequest, MergeExecutor], Awaitable[MergeResult]]
 
 
-def _capture_target_classification(root: Path, objects: dict[str, str]) -> None:
+def _capture_target_classification(
+    root: Path,
+    objects: dict[str, str],
+    reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
+) -> None:
     binding = get_target_classification_dependency()
     if binding is None:
         raise ValueError("composite_replay_target_dependency_missing")
@@ -82,7 +80,9 @@ def _capture_target_classification(root: Path, objects: dict[str, str]) -> None:
         objects.update(files)
         payload["target_classification"]["snapshot_manifest"] = relative
     if classification.contract_version == "3.6.0":
-        _capture_reviewed_enzyme_sources(root, objects)
+        if reviewed_enzyme_sources is None:
+            raise ValueError("composite_replay_reviewed_enzyme_snapshot_missing")
+        _capture_reviewed_enzyme_sources(root, objects, reviewed_enzyme_sources)
     objects[TARGET_CLASSIFICATION_CONFIG] = publish_json(
         root, TARGET_CLASSIFICATION_CONFIG, payload
     )
@@ -91,9 +91,10 @@ def _capture_target_classification(root: Path, objects: dict[str, str]) -> None:
     )
 
 
-def _capture_reviewed_enzyme_sources(root: Path, objects: dict[str, str]) -> None:
+def _capture_reviewed_enzyme_sources(
+    root: Path, objects: dict[str, str], sources: Mapping[str, bytes]
+) -> None:
     """Retain the exact reviewed inputs used for the candidate decision."""
-    sources = read_reviewed_enzyme_sources(isolated_target_v36_source_root())
     for filename, data in sources.items():
         name = f"reviewed-enzyme-sources/{filename}"
         objects[name] = publish_bytes(root, name, data)
@@ -143,6 +144,7 @@ def prepare_assay_replay(
     settings: Settings,
     logger: LoggerPort,
     field_group_registry: FieldGroupRegistry | None = None,
+    reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
 ) -> tuple[DeltaReaderPort, MergeHook]:
     """Capture inputs at the merge boundary; publish proof only after offline replay."""
     if settings.report_root is None:
@@ -161,7 +163,7 @@ def prepare_assay_replay(
         root.mkdir(parents=True, exist_ok=False)
         objects: dict[str, str] = {}
         if config.name == "composite_target":
-            _capture_target_classification(root, objects)
+            _capture_target_classification(root, objects, reviewed_enzyme_sources)
         capture = CompositeInputCapture(root / "inputs", reader)
         captures["active"] = capture
         resolved = replace(

@@ -112,6 +112,7 @@ def build_composite_merge_service(
     clock: ClockPort | None = None,
     classification_settings: Settings | None = None,
     classification_capture: CompositeTargetReplayRecorder | None = None,
+    reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
     execution_hook: Callable[
         [
             MergeExecutionRequest,
@@ -176,6 +177,7 @@ def build_composite_merge_service(
         config,
         settings=classification_settings,
         replay_capture=classification_capture,
+        reviewed_enzyme_sources=reviewed_enzyme_sources,
     )
     if classification_capture is not None and stage is None:
         raise ValueError("target replay capture requires a classification stage")

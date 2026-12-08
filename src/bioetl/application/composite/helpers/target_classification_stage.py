@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime
-from typing import Protocol, cast
 
 import polars as pl
 
@@ -38,15 +37,10 @@ from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
     composite_classification_run_id,
 )
+from bioetl.domain.types.merged_transaction import (
+    MergedTransactionIdentity as SealIdentity,
+)
 from bioetl.domain.types.merged_transaction import MergedTransactionTargets
-
-
-class SealIdentity(Protocol):
-    """Identity returned by the classification evidence seal."""
-
-    run_id: str
-    attempt_id: str
-    seal_digest: str
 
 
 class CompositeTargetClassification:
@@ -167,12 +161,18 @@ class CompositeTargetClassification:
     ) -> SealIdentity | None:
         """Seal the evidence set before the associated merge write."""
         if self._validate_destinations is not None:
-            self._validate_destinations(targets)
-        return cast(
-            "SealIdentity | None",
-            self._session.seal_detached(
-                composite_classification_run_id(run_id), targets
-            ),
+            try:
+                self._validate_destinations(targets)
+            except Exception as refusal:
+                try:
+                    self.abandon(run_id)
+                except Exception as cleanup_error:
+                    refusal.add_note(
+                        f"Unsealed classification abandonment failed: {cleanup_error}"
+                    )
+                raise
+        return self._session.seal_detached(
+            composite_classification_run_id(run_id), targets
         )
 
     def abandon(self, run_id: str) -> None:

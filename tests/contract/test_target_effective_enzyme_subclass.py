@@ -1,5 +1,6 @@
 """V36 and Composite Gold 1.6 enforce the independent EC Enzyme decision."""
 
+import json
 from dataclasses import asdict
 
 import pandera.pandas as pa
@@ -204,6 +205,30 @@ def test_multifunctional_needs_scope_form_and_hashed_artifact_references(schema)
         ),
     )
     assert schema.validate(blocked).iloc[0]["effective_subclasses"] == "[]"
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+@pytest.mark.parametrize("raw", ["2.7.11.22|4.2.1.1", "2.4.2.-|4.1.1.23"])
+def test_multifunctional_rejects_different_or_partial_reactions_from_one_source(
+    schema, raw
+):
+    row, ec = _multifunctional_row(schema)
+    source = dict(
+        ec["sources"][0],
+        provider="chembl",
+        raw=raw,
+        parsed=[asdict(item) for item in parse_ec_numbers(raw)],
+    )
+    ec["sources"].append(source)
+    subclass = json.loads(row.iloc[0]["target_subclass_evidence"])
+    subclass["ec_sources"] = ec["sources"]
+    with pytest.raises(_SCHEMA_ERROR, match="Check effective_enzyme_subclasses"):
+        schema.validate(
+            row.assign(
+                ec_evidence=serialize_json_canonical(ec),
+                target_subclass_evidence=serialize_json_canonical(subclass),
+            )
+        )
 
 
 @pytest.mark.parametrize(("old", "new"), tuple(zip(EC_SCHEMAS, SCHEMAS, strict=True)))

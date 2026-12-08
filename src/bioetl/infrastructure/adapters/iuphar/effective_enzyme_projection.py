@@ -8,39 +8,14 @@ from collections.abc import Mapping
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     ENZYME_SUBCLASS_PROJECTION_VERSION,
+    MULTIFUNCTIONAL_ENZYME_SUBCLASS,
+    select_effective_enzyme_subclass,
 )
 from iuphar_target_class.enzyme_subclasses import (
     UMPS_FORM_REVIEW,
-    enzyme_working_subclass,
     verified_multifunctional_form,
 )
 from iuphar_target_class.reviewed_enzyme_evidence import ReviewedEnzymeEvidence
-
-_REFUSALS = {
-    "out_of_scope": ("out_of_scope", "unsupported_entity"),
-    "unassigned": ("unassigned", "no_bound_ec"),
-    "insufficient_evidence": ("unassigned", "no_bound_ec"),
-    "conflicting_sources": ("conflicting", "ec_source_conflict"),
-    "conflicting_activity_name": ("conflicting", "ec_activity_conflict"),
-    "multiple_groups": ("unassigned", "unverified_multifunctional_form"),
-}
-
-
-def _decision(
-    business: Mapping[str, object],
-    proof: ReviewedEnzymeEvidence,
-    status: str,
-    groups: list[int],
-) -> tuple[str | None, str, str]:
-    if status == "multiple_groups" and verified_multifunctional_form(business, proof):
-        return "Multifunctional", "local", "same_protein_reviewed_form"
-    if status == "single_group":
-        label = enzyme_working_subclass("Enzyme", status, groups, business)
-        if label is None:
-            raise ValueError("single_group EC requires one recognized category")
-        return label, "local", "confirmed_ec_group"
-    subclass_status, reason = _REFUSALS[status]
-    return None, subclass_status, reason
 
 
 def effective_enzyme_projection(
@@ -63,8 +38,13 @@ def effective_enzyme_projection(
         raise ValueError("effective Enzyme subclass requires a complete EC decision")
     assert raw_groups is not None and raw_ec is not None
     assert raw_subclass is not None and status is not None
-    label, subclass_status, reason = _decision(
-        business, proof, status, json.loads(raw_groups)
+    label, subclass_status, reason = select_effective_enzyme_subclass(
+        status,
+        json.loads(raw_groups),
+        verified_multifunctional=(
+            status == "multiple_groups"
+            and verified_multifunctional_form(business, proof)
+        ),
     )
     catalytic = json.loads(raw_ec)
     evidence = json.loads(raw_subclass)
@@ -76,7 +56,7 @@ def effective_enzyme_projection(
         ec_assignment_status=status,
         ec_sources=catalytic["sources"],
     )
-    if label == "Multifunctional":
+    if label == MULTIFUNCTIONAL_ENZYME_SUBCLASS:
         evidence["form_review"] = {
             **UMPS_FORM_REVIEW,
             "source_hashes": dict(proof.source_hashes),

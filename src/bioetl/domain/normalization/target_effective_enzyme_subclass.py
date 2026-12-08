@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Mapping
+from typing import cast
 
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
@@ -38,6 +39,9 @@ _FORM_SOURCE_PINS = {
     "pmid-8631878.xml",
 }
 _UMPS_REACTION_LEVELS = ((2, 4, 2, 10), (4, 1, 1, 23))
+_UMPS_REACTION_CODES = tuple(
+    ".".join(map(str, levels)) for levels in _UMPS_REACTION_LEVELS
+)
 _UMPS_SCOPE = {
     "target_id": "CHEMBL5216",
     "taxon": "9606",
@@ -45,7 +49,7 @@ _UMPS_SCOPE = {
     "component_id": "3516",
     "entity": "SINGLE PROTEIN",
     "component_form": "Uridine 5'-monophosphate synthase",
-    "component_codes": [".".join(map(str, levels)) for levels in _UMPS_REACTION_LEVELS],
+    "component_codes": list(_UMPS_REACTION_CODES),
 }
 _UMPS_REVIEW = {
     "chembl_target": "CHEMBL5216",
@@ -58,6 +62,20 @@ _UMPS_REVIEW = {
     "form_publication": "PMID:8631878",
 }
 _SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+def select_effective_enzyme_subclass(
+    status: str, groups: list[int], *, verified_multifunctional: bool
+) -> tuple[str | None, str, str]:
+    """Resolve a subclass within a previously confirmed Enzyme class."""
+    if status == "single_group":
+        if len(groups) != 1 or not 1 <= groups[0] <= len(EC_ENZYME_SUBCLASS_LABELS):
+            raise ValueError("single_group EC requires one recognized category")
+        return EC_ENZYME_SUBCLASS_LABELS[groups[0] - 1], "local", "confirmed_ec_group"
+    if status == "multiple_groups" and groups == [2, 4] and verified_multifunctional:
+        return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "local", "same_protein_reviewed_form"
+    subclass_status, reason = _ABSTENTIONS[status]
+    return None, subclass_status, reason
 
 
 def _matches_evidence(
@@ -78,6 +96,27 @@ def _valid_form_source_pins(pins: object) -> bool:
     )
 
 
+def _confirmed_source_reactions(source: Mapping[str, object]) -> set[str]:
+    tokens = cast("list[Mapping[str, object]]", source["parsed"])
+    return {
+        cast("list[str]", token["confirmed_levels"])[-1]
+        for token in tokens
+        if token.get("valid") is True
+    }
+
+
+def _matches_reviewed_reactions(ec_evidence: Mapping[str, object]) -> bool:
+    sources = ec_evidence.get("sources")
+    if not isinstance(sources, list):
+        return False
+    expected = set(_UMPS_REACTION_CODES)
+    return all(
+        _confirmed_source_reactions(source) == expected
+        for source in sources
+        if source.get("groups")
+    )
+
+
 def _matches_reviewed_form(
     enzyme_evidence: Mapping[str, object], ec_evidence: Mapping[str, object]
 ) -> bool:
@@ -87,6 +126,7 @@ def _matches_reviewed_form(
         and _matches_evidence(review, _UMPS_REVIEW)
         and _matches_evidence(ec_evidence, _UMPS_SCOPE)
         and _valid_form_source_pins(review.get("source_hashes"))
+        and _matches_reviewed_reactions(ec_evidence)
     )
 
 
@@ -96,16 +136,15 @@ def _expected_ec_label(
     evidence: Mapping[str, object],
     ec_evidence: Mapping[str, object],
 ) -> str | None:
-    decision = (status, evidence.get("reason"))
-    if decision == ("single_group", "confirmed_ec_group"):
-        return EC_ENZYME_SUBCLASS_LABELS[groups[0] - 1]
-    if (
-        decision == ("multiple_groups", "same_protein_reviewed_form")
-        and groups == [2, 4]
-        and _matches_reviewed_form(evidence, ec_evidence)
-    ):
-        return MULTIFUNCTIONAL_ENZYME_SUBCLASS
-    return None
+    if not isinstance(status, str):
+        return None
+    verified_form = status == "multiple_groups" and _matches_reviewed_form(
+        evidence, ec_evidence
+    )
+    label, _, reason = select_effective_enzyme_subclass(
+        status, groups, verified_multifunctional=verified_form
+    )
+    return label if evidence.get("reason") == reason else None
 
 
 def _valid_assigned_output(

@@ -36,7 +36,13 @@ from bioetl.composition.bootstrap.runtime.assay_replay_capture import (
     prepare_assay_replay,
 )
 from bioetl.composition.factories.storage import StorageBundle
+from bioetl.infrastructure.adapters.iuphar.reviewed_enzyme_sources import (
+    read_reviewed_enzyme_sources,
+)
 from bioetl.infrastructure.storage.composite_replay_bundle import SUPPORTED_COMPOSITES
+from bioetl.infrastructure.storage.target_classification_guard import (
+    isolated_target_v36_source_root,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -133,6 +139,12 @@ class CompositeSupportServicesFactory:
         )
         merge_reader: DeltaReaderPort = runtime_context.delta_reader
         execution_hook = None
+        reviewed_sources = (
+            read_reviewed_enzyme_sources(isolated_target_v36_source_root())
+            if self._config.name == "composite_target"
+            and self._config.gold_contract_version == "1.6.0"
+            else None
+        )
         if self._config.name in SUPPORTED_COMPOSITES:
             candidate_storage: object = storage
             if not isinstance(candidate_storage, StorageBundle):
@@ -144,6 +156,7 @@ class CompositeSupportServicesFactory:
                 settings=self._infra.settings,
                 logger=runtime_context.logger,
                 field_group_registry=runtime_context.field_group_registry,
+                reviewed_enzyme_sources=reviewed_sources,
             )
         merger = build_composite_merge_service(
             config=self._config,
@@ -157,6 +170,7 @@ class CompositeSupportServicesFactory:
             normalization_policies=self._JOIN_KEY_NORMALIZATION_POLICIES,
             clock=self._infra.clock,
             execution_hook=execution_hook,
+            reviewed_enzyme_sources=reviewed_sources,
         )
         runtime_management_services = build_runtime_management_services(
             config=self._config,

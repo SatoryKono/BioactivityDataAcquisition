@@ -8,7 +8,11 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from bioetl.application.composite.helpers.target_classification_stage import (
+    CompositeTargetClassification,
     commit_joined_classification,
+)
+from bioetl.domain.composite.enriched_target_features import (
+    composite_classification_run_id,
 )
 from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 
@@ -51,3 +55,26 @@ async def test_successful_write_commits_evidence(targets) -> None:
     stage.seal.assert_called_once_with("run", targets)
     stage.commit.assert_called_once_with("run")
     stage.record_write_failure.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_locked_destination_refusal_abandons_unsealed_attempt(targets) -> None:
+    session = Mock(mode="enrich")
+    replay_capture = Mock()
+    stage = CompositeTargetClassification(session, replay_capture=replay_capture)
+    stage.bind_destination_validator(
+        Mock(side_effect=ValueError("destination drifted"))
+    )
+    write = AsyncMock()
+
+    with pytest.raises(ValueError, match="destination drifted"):
+        await commit_joined_classification(stage, "run", write, targets=targets)
+
+    session.abandon_detached.assert_called_once_with(
+        composite_classification_run_id("run")
+    )
+    replay_capture._abort.assert_called_once_with()
+    session.seal_detached.assert_not_called()
+    session.record_detached_write_failure.assert_not_called()
+    session.commit_detached.assert_not_called()
+    write.assert_not_awaited()

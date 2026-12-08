@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 
 from iuphar_target_class.reviewed_enzyme_evidence import (
@@ -23,6 +24,9 @@ def read_reviewed_enzyme_sources(root: Path) -> dict[str, bytes]:
     return sources
 
 
-def load_reviewed_enzyme_evidence(root: Path) -> ReviewedEnzymeEvidence:
+def load_reviewed_enzyme_evidence(
+    root: Path, *, snapshot: Mapping[str, bytes] | None = None
+) -> ReviewedEnzymeEvidence:
     """Independently verify the retained class and active-form sources."""
-    return verify_reviewed_enzyme_sources(read_reviewed_enzyme_sources(root))
+    sources = read_reviewed_enzyme_sources(root) if snapshot is None else snapshot
+    return verify_reviewed_enzyme_sources(sources)

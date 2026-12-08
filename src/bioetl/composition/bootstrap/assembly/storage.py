@@ -246,17 +246,12 @@ def load_target_runtime_profile(
     return profile
 
 
-def _profile_versions(profile: LoadedIupharProfile) -> dict[str, str]:
-    return {
-        "normalization_version": profile.normalization_version,
-        "rules_version": profile.rules_version,
-        "classification_schema_version": profile.classification_schema_version,
-        "matching_policy_version": profile.matching_policy_version,
-    }
-
-
 def build_target_classification_session(
-    config: PipelineYamlConfig, settings: Settings, *, joined_ec_sources: bool = False
+    config: PipelineYamlConfig,
+    settings: Settings,
+    *,
+    joined_ec_sources: bool = False,
+    reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
 ) -> TargetClassificationRunState | None:
     profile = load_target_runtime_profile(config)
     if profile is None:
@@ -265,17 +260,22 @@ def build_target_classification_session(
     if mode not in ("shadow", "enrich"):
         raise ValueError("enabled target classification requires shadow or enrich mode")
     table_contract = config.target_classification.to_domain().contract_version
+    proof = None
+    if table_contract == "3.6.0":
+        root = isolated_target_v36_source_root()
+        proof = load_reviewed_enzyme_evidence(root, snapshot=reviewed_enzyme_sources)
     classifier = IupharTargetClassificationAdapter(
         profile,
         table_contract=table_contract,
         joined_ec_sources=joined_ec_sources,
-        reviewed_enzyme_evidence=(
-            load_reviewed_enzyme_evidence(isolated_target_v36_source_root())
-            if table_contract == "3.6.0"
-            else None
-        ),
+        reviewed_enzyme_evidence=proof,
     )
-    versions = _profile_versions(profile)
+    versions = {
+        "normalization_version": profile.normalization_version,
+        "rules_version": profile.rules_version,
+        "classification_schema_version": profile.classification_schema_version,
+        "matching_policy_version": profile.matching_policy_version,
+    }
     store = LocalTargetClassificationEvidenceStore(
         Path(settings.data_dir) / "output/control/target_classification",
         mode=mode,
