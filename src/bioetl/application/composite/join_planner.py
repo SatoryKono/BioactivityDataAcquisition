@@ -7,6 +7,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from bioetl.application.composite.aggregator import MissingAggregationOrderColumnError
 from bioetl.application.composite.enricher_join_execution import (
     build_prepared_enricher_join_context,
     execute_prepared_enricher_join,
@@ -135,12 +136,21 @@ class JoinPlannerService(JoinPlannerDelegationMixin):
             if enricher_df is None:
                 continue
 
-            merged = self._merge_single_enricher(
-                merged_df=merged,
-                enricher_df=enricher_df,
-                enricher=enricher,
-                seed_pipeline=seed_pipeline,
-            )
+            try:
+                merged = self._merge_single_enricher(
+                    merged_df=merged,
+                    enricher_df=enricher_df,
+                    enricher=enricher,
+                    seed_pipeline=seed_pipeline,
+                )
+            except MissingAggregationOrderColumnError as error:
+                if enricher.required:
+                    raise
+                self._logger.warning(
+                    "Skipping optional enricher with missing aggregation.order_by columns",
+                    pipeline=enricher.pipeline,
+                    reason=str(error),
+                )
         return merged
 
     def _merge_single_enricher(

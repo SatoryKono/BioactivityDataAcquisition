@@ -35,6 +35,10 @@ from unittest.mock import MagicMock
 import polars as pl
 import pytest
 
+from bioetl.application.composite.aggregator import (
+    EnricherAggregator,
+    MissingAggregationOrderColumnError,
+)
 from bioetl.application.composite.join_execution import (
     JoinHow,
     RequiredJoinKeyError,
@@ -182,6 +186,39 @@ async def test_apply_joins_many_to_one_aggregates_and_joins(
         "chembl.publication.doi",
         "crossref.publication.doi",
     }
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+@pytest.mark.parametrize("required", [False, True])
+async def test_missing_aggregation_order_column_respects_required_flag(
+    planner: JoinPlannerService, planner_deps, required: bool
+) -> None:
+    _, aggregator, _, conflict_resolver = planner_deps
+    aggregator.aggregate.side_effect = EnricherAggregator(planner._logger).aggregate
+    enricher = EnricherConfig(
+        pipeline="crossref_publication",
+        join_keys=("doi",),
+        required=required,
+        cardinality=EnricherCardinality.MANY_TO_ONE,
+        aggregation=AggregationConfig(
+            group_by="doi",
+            order_by=("rank",),
+            fields=(AggregationFieldSpec("title", AggregationFunction.FIRST),),
+        ),
+    )
+    seed = pl.DataFrame({"chembl.publication.doi": ["d"]})
+    frames = {enricher.pipeline: pl.DataFrame({"doi": ["d"], "title": ["A"]})}
+    join = planner.apply_joins(seed, frames, (enricher,), "chembl_publication")
+    if required:
+        with pytest.raises(MissingAggregationOrderColumnError, match="rank"):
+            await join
+        planner._logger.warning.assert_not_called()
+    else:
+        assert (await join).equals(seed)
+        assert planner._logger.warning.call_args.kwargs["pipeline"] == enricher.pipeline
+        assert "rank" in planner._logger.warning.call_args.kwargs["reason"]
+    conflict_resolver.detect_and_resolve_conflicts.assert_not_called()
 
 
 @pytest.mark.unit
