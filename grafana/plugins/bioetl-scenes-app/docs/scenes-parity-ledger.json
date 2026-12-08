@@ -29,19 +29,19 @@
   "panels": [
     {
       "basis": "preserved-from-json",
-      "component": "JSON fallback",
+      "component": "Context Bar",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "fallback-only",
+      "disposition": "route-primary",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-control-plane-v1",
-      "panel_id": 1000,
-      "panel_title": "Navigate Dashboards",
+      "panel_id": 9422,
+      "panel_title": "Review Exact Replay Readiness",
       "route": "data-trust-recovery",
       "source": {
-        "datasource_type": null,
-        "datasource_uid": null,
+        "datasource_type": "datasource",
+        "datasource_uid": "-- Dashboard --",
         "expressions": [],
-        "target_count": 0
+        "target_count": 1
       }
     },
     {
@@ -63,19 +63,19 @@
     },
     {
       "basis": "preserved-from-json",
-      "component": "Context Bar",
+      "component": "JSON fallback",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "route-primary",
+      "disposition": "fallback-only",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-control-plane-v1",
-      "panel_id": 9422,
-      "panel_title": "Review Exact Replay Readiness",
+      "panel_id": 1000,
+      "panel_title": "Navigate Dashboards",
       "route": "data-trust-recovery",
       "source": {
-        "datasource_type": "datasource",
-        "datasource_uid": "-- Dashboard --",
+        "datasource_type": null,
+        "datasource_uid": null,
         "expressions": [],
-        "target_count": 1
+        "target_count": 0
       }
     },
     {
@@ -2425,23 +2425,6 @@
     },
     {
       "basis": "preserved-from-json",
-      "component": "JSON fallback",
-      "dashboard_uid": "bioetl-run-explorer-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-run-explorer-v1",
-      "panel_id": 1,
-      "panel_title": "Understand Run Scope",
-      "route": "run-explorer",
-      "source": {
-        "datasource_type": null,
-        "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
-    },
-    {
-      "basis": "preserved-from-json",
       "component": "Context Bar",
       "dashboard_uid": "bioetl-run-explorer-v1",
       "disposition": "route-primary",
@@ -2457,6 +2440,23 @@
           "/ops/observability/pipeline-run-reports?pipeline=${pipeline}&limit=20&run_id=${run_id}&view=recent&workflow=${workflow}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}"
         ],
         "target_count": 1
+      }
+    },
+    {
+      "basis": "preserved-from-json",
+      "component": "JSON fallback",
+      "dashboard_uid": "bioetl-run-explorer-v1",
+      "disposition": "fallback-only",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-run-explorer-v1",
+      "panel_id": 1,
+      "panel_title": "Understand Run Scope",
+      "route": "run-explorer",
+      "source": {
+        "datasource_type": null,
+        "datasource_uid": null,
+        "expressions": [],
+        "target_count": 0
       }
     }
   ],
