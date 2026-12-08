@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-08T09:48:02.382009+00:00",
+  "generated_at": "2026-12-08T10:03:35.550883+00:00",
   "summary": {
     "total_scripts": 796,
     "status_counts": {
@@ -17626,7 +17626,7 @@
         },
         {
           "path": "tests/architecture/test_iuphar_family_qualification_evidence.py",
-          "line": 7,
+          "line": 9,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.iuphar_family_score import calculate"
         }
