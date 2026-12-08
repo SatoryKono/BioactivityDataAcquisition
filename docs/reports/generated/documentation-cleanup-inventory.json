@@ -103778,62 +103778,6 @@
       "diagram_kind": null,
       "duplicate_group": null,
       "duplicate_resolution": null,
-      "extension": ".md",
-      "freshness": "review-required",
-      "generated_route": null,
-      "generated_route_exception": null,
-      "generator": null,
-      "github_issue_number": null,
-      "github_issue_url": null,
-      "inbound_links": 0,
-      "lifecycle": "working_report",
-      "outbound_links": 0,
-      "owner": "BioETL Team",
-      "path": "reports/evidence/13917/README.md",
-      "recommended_action": "archive-after-migration",
-      "root_doc_kind": null,
-      "section": "reports",
-      "status": "Working",
-      "surface_family": "working",
-      "tracking_state": "tracked"
-    },
-    {
-      "canonical_successor": null,
-      "catalog_lifecycle": null,
-      "commit_policy": null,
-      "declared_class": null,
-      "declared_status": null,
-      "diagram_kind": null,
-      "duplicate_group": null,
-      "duplicate_resolution": null,
-      "extension": ".json",
-      "freshness": "review-required",
-      "generated_route": null,
-      "generated_route_exception": null,
-      "generator": null,
-      "github_issue_number": null,
-      "github_issue_url": null,
-      "inbound_links": 0,
-      "lifecycle": "working_report",
-      "outbound_links": 0,
-      "owner": "BioETL Team",
-      "path": "reports/evidence/13917/qualification.json",
-      "recommended_action": "archive-after-migration",
-      "root_doc_kind": null,
-      "section": "reports",
-      "status": "Working",
-      "surface_family": "working",
-      "tracking_state": "tracked"
-    },
-    {
-      "canonical_successor": null,
-      "catalog_lifecycle": null,
-      "commit_policy": null,
-      "declared_class": null,
-      "declared_status": null,
-      "diagram_kind": null,
-      "duplicate_group": null,
-      "duplicate_resolution": null,
       "extension": ".json",
       "freshness": "current",
       "generated_route": null,
@@ -120004,10 +119948,10 @@
       "published_skill_reference_redirect": 26,
       "reports_workspace_entrypoint": 1,
       "supporting_context": 1,
-      "working_report": 414
+      "working_report": 412
     },
     "by_recommended_action": {
-      "archive-after-migration": 462,
+      "archive-after-migration": 460,
       "generate-automatically": 1073,
       "keep": 2720
     },
@@ -120034,7 +119978,7 @@
       "filters": 4,
       "mkdocs.yml": 1,
       "plans": 3,
-      "reports": 800,
+      "reports": 798,
       "security": 2
     },
     "by_status": {
@@ -120042,17 +119986,17 @@
       "Archived": 1554,
       "Canonical": 78,
       "Generated": 1073,
-      "Working": 756
+      "Working": 754
     },
     "by_surface_family": {
       "active": 794,
       "archive": 1554,
       "canonical": 78,
       "generated": 1073,
-      "working": 756
+      "working": 754
     },
     "by_tracking_state": {
-      "tracked": 4255
+      "tracked": 4253
     },
     "docs_reports_local_count": 85,
     "duplicate_group_count": 80,
@@ -120065,8 +120009,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4255,
+    "total_doc_like": 4253,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4255
+    "total_doc_like_tracked": 4253
   }
 }
