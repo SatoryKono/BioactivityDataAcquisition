@@ -169,7 +169,11 @@ preserved_identity_handoff:
       run_type: $__all
       run_id: '-'
   catalog_reset:
+    source_uid: bioetl-run-explorer-v1
     target_uid: bioetl-run-explorer-v1
+    titles:
+    - Reset filters
+    - Browse all pipelines
     required_values:
       workflow: .*
       pipeline: .*
@@ -194,9 +198,9 @@ preserved_identity_handoff:
   - bioetl-run-explorer-v1
   excluded_source_uids: []
   excluded_target_uids: []
-  semantics: Scoped evidence actions preserve the exact Run ID and time. Global Run
-    Explorer navigation explicitly clears selectors; row selection uses concrete row
-    identity.
+  semantics: Dashboard navigation carries Workflow, Pipeline, Run Type, Run ID,
+    period and time zone, including on return to Run Explorer. The dedicated
+    catalog reset clears filters and search. Row selection uses concrete row identity.
 required_discoverable_inbound_paths:
   L1:
     bioetl-control-plane-v1:
@@ -347,6 +351,10 @@ navigation_transition_contract:
     bioetl-dq-v2->bioetl-control-plane-v1: scoped_handoff
     bioetl-dq-v2->bioetl-overview-v2: scoped_handoff
     bioetl-run-explorer-v1->bioetl-overview-v2: context_mapping
+    bioetl-overview-v2->bioetl-run-explorer-v1: scoped_handoff
+    bioetl-control-plane-v1->bioetl-run-explorer-v1: scoped_handoff
+    bioetl-dq-v2->bioetl-run-explorer-v1: scoped_handoff
+    bioetl-incident-v1->bioetl-run-explorer-v1: scoped_handoff
   incident_critical_reciprocal_paths:
   - - bioetl-control-plane-v1
     - bioetl-incident-v1
