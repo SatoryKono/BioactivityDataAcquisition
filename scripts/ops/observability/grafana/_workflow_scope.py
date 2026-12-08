@@ -411,20 +411,25 @@ def _retain_selected_run_overview(payload: dict) -> None:
             "UNKNOWN means the saved assessment is missing, not a healthy empty run. "
             "A request failure is Source unavailable."
         )
-    _place_selected_run_window(payload["panels"])
-    _lift_overview_identity(payload)
-    from scripts.ops.observability.grafana._overview_identity import (
-        apply_overview_identity,
-        place_overview_evidence,
-    )
+    status = next(panel for panel in payload["panels"] if panel.get("id") == 9603)
+    # The shipped Overview already leads with the saved status. Repacking that
+    # layout as if it were a legacy dashboard moves the evidence on every pass.
+    if status.get("gridPos", {}).get("y") != 0:
+        from scripts.ops.observability.grafana._overview_identity import (
+            apply_overview_identity,
+            place_overview_evidence,
+        )
 
-    apply_overview_identity(payload)
+        _place_selected_run_window(payload["panels"])
+        _lift_overview_identity(payload)
+        apply_overview_identity(payload)
+        place_overview_evidence({p["id"]: p for p in payload["panels"]})
+
     from scripts.ops.observability.grafana._audit_presentation import (
         stamp_audit_presentation,
     )
 
     stamp_audit_presentation(payload)
-    place_overview_evidence({p["id"]: p for p in payload["panels"]})
     domains = next(panel for panel in payload["panels"] if panel.get("id") == 9002)
     handoff = domains.get("fieldConfig", {}).get("defaults", {}).get("links") or []
     domains["links"] = [dict(link) for link in handoff]
