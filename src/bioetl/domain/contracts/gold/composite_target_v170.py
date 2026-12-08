@@ -1,5 +1,7 @@
 """Composite Gold contract for complete effective target subclasses."""
 
+from __future__ import annotations
+
 from bioetl.domain.contracts.gold.composite_target_v150 import (
     CompositeTargetGoldSchemaV150,
 )

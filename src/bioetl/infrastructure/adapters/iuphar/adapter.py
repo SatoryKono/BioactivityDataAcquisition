@@ -32,8 +32,8 @@ from iuphar_target_class.reviewed_enzyme_evidence import (
 from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
 from .detail_projection import unclassified_result
-from .ec_projection import ec_projection, enzyme_subclass_projection, prepare_ec_input
-from .effective_enzyme_projection import effective_enzyme_projection
+from .ec_projection import prepare_ec_input
+from .effective_enzyme_projection import add_enzyme_fields
 from .snapshot_loader import LoadedIupharProfile
 from .snapshot_models import (
     request_classification_identities,
@@ -91,22 +91,9 @@ class IupharTargetClassificationAdapter:
         # shadow overlays require a snapshot-bound V33 reference.
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
-        self._include_detail = table_contract in {
-            "3.2.0",
-            "3.3.0",
-            "3.4.0",
-            "3.5.0",
-            "3.6.0",
-            "3.7.0",
-        }
-        self._include_extended = table_contract in {
-            "3.3.0",
-            "3.4.0",
-            "3.5.0",
-            "3.6.0",
-            "3.7.0",
-        }
         self._include_subclass = table_contract in {"3.4.0", "3.5.0", "3.6.0", "3.7.0"}
+        self._include_extended = self._include_subclass or table_contract == "3.3.0"
+        self._include_detail = self._include_extended or table_contract == "3.2.0"
         self._include_ec = table_contract in {"3.5.0", "3.6.0", "3.7.0"}
         self._reviewed_enzyme_evidence = (
             reviewed_enzyme_evidence or verify_reviewed_enzyme_sources({})
@@ -169,24 +156,15 @@ class IupharTargetClassificationAdapter:
                 family_snapshot=profile.snapshot.snapshot,
             )
             if self._include_ec:
-                extra.update(
-                    ec_projection(
-                        item.business_data,
-                        allow_preliminary=allows_preliminary_ec(
-                            profile.matching_policy_version
-                        ),
-                    )
+                add_enzyme_fields(
+                    item.business_data,
+                    row.result.effective_class if row else None,
+                    extra,
+                    allow_preliminary=allows_preliminary_ec(
+                        profile.matching_policy_version
+                    ),
+                    proof=self._reviewed_enzyme_evidence,
                 )
-                parent = row.result.effective_class if row else None
-                proof = self._reviewed_enzyme_evidence
-                computed = (
-                    effective_enzyme_projection(
-                        item.business_data, parent, extra, proof
-                    )
-                    if proof is not None
-                    else enzyme_subclass_projection(item.business_data, parent, extra)
-                )
-                extra.update(computed)
             if self._include_effective_subclass:
                 extra.update(project_effective_subclass({**result.projection, **extra}))
             results[item.input_row_id] = replace(
