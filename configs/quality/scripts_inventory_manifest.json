@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-08T15:44:33.176009+00:00",
+  "generated_at": "2026-12-08T16:28:37.945443+00:00",
   "summary": {
     "total_scripts": 796,
     "status_counts": {
@@ -12245,13 +12245,13 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pytest_receipts.py",
-          "line": 16,
+          "line": 17,
           "source_group": "tests",
           "text": "from scripts.engineering.ci.pytest_receipts import ("
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pytest_receipts.py",
-          "line": 1104,
+          "line": 1118,
           "source_group": "tests",
           "text": "from scripts.engineering.ci.pytest_receipts import write_runner_terminal_receipt"
         }
