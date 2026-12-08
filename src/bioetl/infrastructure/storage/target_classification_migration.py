@@ -61,12 +61,15 @@ from bioetl.infrastructure.storage.target_migration_journal_io import _lock, _sa
 from bioetl.infrastructure.storage.target_migration_prepared_checks import (
     _add_offline_candidate_dependencies,
     _assert_prepared_identity,
+    _preparation_lock_root,
     _record_preparation_extras,
     _recorded_restoration,
+    collect_v34_rehearsal_dependencies,
     verify_prepared_inputs,
 )
 from bioetl.infrastructure.storage.target_migration_rehearsal import (
     CompositeRehearsalEvidence,
+    StandaloneRehearsalEvidence,
     assert_composite_rehearsal_context,
     assert_rehearsal_or_live_cutover,
     collect_synthetic_rehearsal_dependencies,
@@ -100,6 +103,17 @@ __all__ = [
 ]
 
 
+def _is_v34_rehearsal(
+    deployment: TargetDeploymentBinding | None, destination: str | None
+) -> bool:
+    return (
+        destination == "V34"
+        and deployment is not None
+        and deployment.role == "rehearsal"
+        and not is_synthetic_rehearsal(deployment)
+    )
+
+
 def _has_admitted_composite(
     deployment: TargetDeploymentBinding | None, paths: TargetMigrationPaths
 ) -> TypeGuard[TargetDeploymentBinding]:
@@ -120,8 +134,17 @@ def _collect_preparation_dependencies(
     rehearsal_evidence: CompositeRehearsalEvidence | None,
     *,
     synthetic: bool,
+    standalone_evidence: StandaloneRehearsalEvidence | None,
+    fields: tuple[str, ...],
+    profile_sha256: object,
 ) -> dict[str, str]:
     """Collect the selected profile closure before preserving its bytes."""
+    if standalone_evidence is not None:
+        if deployment is None or deployment.profile_sha256 != profile_sha256:
+            raise ValueError("V34 candidate profile differs from the rehearsal binding")
+        return collect_v34_rehearsal_dependencies(
+            checked, workspace, deployment, fields, standalone_evidence
+        )
     if synthetic and deployment is not None and rehearsal_evidence is not None:
         dependencies = collect_synthetic_rehearsal_dependencies(
             checked, workspace, deployment, rehearsal_evidence
@@ -185,11 +208,11 @@ def prepare_target_migration(
     candidate_qualification: CandidateQualificationInput | None = None,
     rehearsal_evidence: CompositeRehearsalEvidence | None = None,
     runtime_policy: CompositeRuntimePolicy | None = None,
+    standalone_evidence: StandaloneRehearsalEvidence | None = None,
 ) -> TargetMigrationJournal:
-    """Back up the deployment and an optional externally pinned offline candidate.
-
-    The candidate is preservation-only; it does not grant runtime acceptance.
-    """
+    """Validate and back up the migration bundle without granting admission."""
+    if (standalone_evidence is not None) != (destination_profile == "V34"):
+        raise ValueError("standalone build evidence is required only for V34")
     if _has_admitted_composite(deployment, paths):
         return admitted_rehearsal.prepare_admitted_rehearsal(
             paths,
@@ -202,25 +225,26 @@ def prepare_target_migration(
             candidate_qualification=candidate_qualification,
         )
     synthetic = is_synthetic_rehearsal(deployment) and destination_profile == "V33"
+    v34_rehearsal = _is_v34_rehearsal(deployment, destination_profile)
     transition = resolve_target_migration_transition(
-        source_profile, destination_profile, synthetic_rehearsal=synthetic
+        source_profile,
+        destination_profile,
+        synthetic_rehearsal=synthetic,
+        isolated_rehearsal=v34_rehearsal,
     )
     checked = paths.checked(allow_composite=synthetic)
-    validate_deployment_binding(checked, deployment)
-    assert_composite_rehearsal_context(
+    lock_root = _preparation_lock_root(
         checked,
+        paths.workspace,
         deployment,
         rehearsal_evidence,
         synthetic=synthetic,
         destination_profile=destination_profile,
     )
-    lock_root = migration_lock_root(
-        checked, workspace=paths.workspace, binding=deployment
-    )
     with _lock(lock_root):
         pins = _source_pins(checked)
-        if synthetic and pins is None:
-            raise ValueError("V33 rehearsal requires every source Delta version")
+        if (synthetic or v34_rehearsal) and pins is None:
+            raise ValueError("rehearsal requires every source Delta version")
         _assert_source_profiles(pins, transition)
         candidate_profiles = _candidate_profiles(checked, transition)
         validation = _validate_preparation_candidates(
@@ -246,6 +270,9 @@ def prepare_target_migration(
             deployment,
             rehearsal_evidence,
             synthetic=synthetic,
+            standalone_evidence=standalone_evidence,
+            fields=legacy_include_fields,
+            profile_sha256=validation.get("profile_sha256"),
         )
         qualification, before, dependency_backups = backup_qualified_originals(
             paths.workspace, checked, dependencies, deployment, candidate_qualification
@@ -304,10 +331,13 @@ def promote_target_migration(
         )
         _assert_prepared_identity(checked, state, deployment)
         _assert_plan_profiles(state, source_profile, destination_profile)
+        recorded_destination = str(state.get("destination_profile", "V31"))
+        v34_rehearsal = _is_v34_rehearsal(deployment, recorded_destination)
         transition = resolve_target_migration_transition(
             str(state.get("source_profile", "V30")),
-            str(state.get("destination_profile", "V31")),
+            recorded_destination,
             synthetic_rehearsal=synthetic,
+            isolated_rehearsal=v34_rehearsal,
         )
         assert_composite_rehearsal_context(
             checked,
@@ -328,6 +358,8 @@ def promote_target_migration(
             source_profile=transition.source_profile,
             synthetic_binding=deployment if synthetic else None,
         )
+        if v34_rehearsal and destination_profile != "V34":
+            raise ValueError("V34 promotion requires an explicit rehearsal destination")
         assert_rehearsal_or_live_cutover(
             checked,
             paths.workspace,
@@ -337,6 +369,7 @@ def promote_target_migration(
             rehearsal_evidence,
             synthetic=synthetic,
             runtime_policy=runtime_policy,
+            standalone_v34_rehearsal=v34_rehearsal,
         )
         _assert_rollback_renames_supported(checked)
         state["phase"] = "promoting"
