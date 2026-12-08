@@ -1382,7 +1382,12 @@ def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
             if panel["type"] in {"table", "stat"}:
                 assert panel["title"] == "Review Run Context"
                 assert panel["targets"][0]["withTransforms"] is False
-                assert "selection_context" in json.dumps(panel["transformations"])
+                frame = (
+                    "replay_readiness"
+                    if filename == "bioetl-control-plane-v1.json"
+                    else "selection_context"
+                )
+                assert frame in json.dumps(panel["transformations"])
                 if panel["type"] == "table":
                     assert panel["options"]["cellHeight"] == "sm"
                 else:

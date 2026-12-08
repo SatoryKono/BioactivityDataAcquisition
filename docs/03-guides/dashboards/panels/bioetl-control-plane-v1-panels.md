@@ -16,10 +16,13 @@ unavailable means a failed request or an unavailable backend. `UNSUPPORTED`,
 Checks`) for the recorded basis: a failed check blocks replay, and unknown is
 not a pass.
 
-`9400` (`Inspect Scope & Evidence`) points at exact replay readiness, then the
-saved Trust verdict (`9418`), then retention (`9416`). Those answers use the
-selected Run ID. `9418` keeps `processing_status` (saved ETL outcome) separate
-from `trust_status` (historical Trust). Trust status does not authorize replay.
+`9400` (`Review Run Context`) uses the same selected-run response as `9422`.
+It asks for a Run ID on `SELECT RUN`, confirms required checks on `READY`, and
+shows the saved explanation for other verdicts. Open `9423` for the full
+checks. A source run needs no parent replay ID, and `9408` distinguishes
+inapplicable replay and composite anchors from missing evidence. `9418` keeps
+`processing_status` (saved ETL outcome) separate from `trust_status` (historical
+Trust). Trust status does not authorize replay.
 
 Panel `1000` (`Navigate Dashboards`) is the shared navigation band.
 
@@ -27,7 +30,7 @@ Panel `1000` (`Navigate Dashboards`) is the shared navigation band.
 
 - Panels inherit the shared shell selectors: `workflow`, `pipeline`,
   `run_type`, `run_id`.
-- HTTP tables use `BioETL Ops HTTP`. Panels `9422` and `9423` use the built-in
+- HTTP tables use `BioETL Ops HTTP`. Panels `9400`, `9422`, and `9423` use the built-in
   Grafana `-- Dashboard --` datasource.
 - This dashboard ships no Prometheus `expr`.
 
@@ -36,7 +39,7 @@ Panel `1000` (`Navigate Dashboards`) is the shared navigation band.
 | ID | Title | Type | Datasource | Purpose |
 | --- | --- | --- | --- | --- |
 | 1000 | Navigate Dashboards | text | Static | Shared navigation band. |
-| 9400 | Inspect Scope & Evidence | text | Static | Read exact replay readiness, then saved Trust, then retention. |
+| 9400 | Review Run Context | table | Grafana `-- Dashboard --` | Next step based on exact replay readiness. |
 | 9422 | Review Exact Replay Readiness | stat | Grafana `-- Dashboard --` | Saved exact-replay assessment for the selected Run ID. |
 | 9423 | Review Exact Replay Checks | table | Grafana `-- Dashboard --` | One row per readiness check. Fail blocks replay. |
 | 9408 | Review Replay Evidence | table | BioETL Ops HTTP | Identity anchors for this run. Presence is not verification. |
@@ -58,7 +61,7 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 
 | ID | Title | Type |
 | --- | --- | --- |
-| 9400 | Inspect Scope & Evidence | text |
+| 9400 | Review Run Context | table |
 | 9422 | Review Exact Replay Readiness | stat |
 | 9423 | Review Exact Replay Checks | table |
 | 9408 | Review Replay Evidence | table |

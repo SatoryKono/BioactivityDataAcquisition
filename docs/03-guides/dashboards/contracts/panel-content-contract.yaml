@@ -73,14 +73,18 @@ dashboards:
         - full_light
         - zoom_200
       '9400':
-        title: ''
+        title: Review Run Context
         role: guidance
         tier: 4
         scope: selected_run
         scope_class: selected_run
-        evidence_source: grafana_builtin
+        evidence_source: ops_http
         empty_state_class: unsupported
         state_model:
+        - VALID_EMPTY
+        - UNKNOWN
+        - ERROR
+        - TELEMETRY_ABSENT
         - N/A
         required_copy:
         - operator_guidance
