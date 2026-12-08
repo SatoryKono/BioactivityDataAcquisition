@@ -176,6 +176,21 @@ def restore_migration_bundle(
     _restore_pairs(checked, state)
 
 
+def _verify_rehearsal_recovery_binding(
+    checked: dict[str, Path],
+    state: TargetMigrationJournal,
+    deployment: TargetDeploymentBinding | None,
+) -> None:
+    if state.get("destination_profile") == "V34" and (
+        deployment is None or deployment.role != "rehearsal"
+    ):
+        raise ValueError("V34 recovery requires an independent rehearsal binding")
+    if deployment is not None and (
+        is_synthetic_rehearsal(deployment) or state.get("destination_profile") == "V34"
+    ):
+        _verify_bound_recovery(checked, state, deployment)
+
+
 def restore_recorded_bundle(
     paths: TargetMigrationPaths,
     checked: dict[str, Path],
@@ -203,14 +218,7 @@ def restore_recorded_bundle(
         workspace=paths.workspace,
         binding=state["deployment_binding"],
     )
-    if state.get("destination_profile") == "V34" and (
-        deployment is None or deployment.role != "rehearsal"
-    ):
-        raise ValueError("V34 recovery requires an independent rehearsal binding")
-    if deployment is not None and (
-        is_synthetic_rehearsal(deployment) or state.get("destination_profile") == "V34"
-    ):
-        _verify_bound_recovery(checked, state, deployment)
+    _verify_rehearsal_recovery_binding(checked, state, deployment)
     _verify_restore_pairs(checked, state)
     if state["phase"] == "rolled_back":
         if set(state.get("restored", [])) != set(state["moved"]):

@@ -639,31 +639,17 @@ def _run_migration(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
             destination_profile,
         )
         return
-    if args.action == "rehearsal-build-composite":
-        if destination_profile != "V33":
-            parser.error("Composite rehearsal requires a V33 destination")
-        _build_composite_rehearsal(parser, args, active_root, paths)
-        return
     fields = tuple(document["legacy_include_fields"])
-    if args.action in {"rehearsal-freeze-inputs", "rehearsal-build-candidates"}:
-        if destination_profile != "V34":
-            parser.error("standalone rehearsal candidate actions require V31 to V34")
-        binding = _bind_rehearsal(parser, args, active_root, paths)
-        if args.action == "rehearsal-freeze-inputs":
-            _freeze_inputs(parser, args, paths, fields, None, source_profile, binding)
-        else:
-            _build_candidates(parser, args, paths, fields, source_profile, binding)
-        return
-    if args.action == "rehearsal-cycle":
-        binding = _bind_rehearsal(parser, args, active_root, paths)
-        evidence = _standalone_pins(parser, args, active_root, destination_profile)
-        _run_rehearsal_cycle(
-            paths, binding, fields, source_profile, destination_profile, evidence
+    if args.action in _REHEARSAL_ACTIONS:
+        _dispatch_rehearsal(
+            parser,
+            args,
+            active_root,
+            paths,
+            fields,
+            source_profile,
+            destination_profile,
         )
-        return
-    if args.action == "rehearsal-recover":
-        binding = _bind_rehearsal(parser, args, active_root, paths, recovery=True)
-        _recover_rehearsal(paths, binding, source_profile, destination_profile)
         return
     restoration = _restoration_manifest(parser, args, active_root)
     offline_candidate = None
@@ -688,6 +674,42 @@ def _run_migration(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
         destination_profile,
         offline_candidate,
     )
+
+
+def _dispatch_rehearsal(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+    active_root: Path,
+    paths: TargetMigrationPaths,
+    fields: tuple[str, ...],
+    source_profile: str,
+    destination_profile: str,
+) -> None:
+    if args.action == "rehearsal-build-composite":
+        if destination_profile != "V33":
+            parser.error("Composite rehearsal requires a V33 destination")
+        _build_composite_rehearsal(parser, args, active_root, paths)
+        return
+    if args.action in {"rehearsal-freeze-inputs", "rehearsal-build-candidates"}:
+        if destination_profile != "V34":
+            parser.error("standalone rehearsal candidate actions require V31 to V34")
+        binding = _bind_rehearsal(parser, args, active_root, paths)
+        if args.action == "rehearsal-freeze-inputs":
+            _freeze_inputs(parser, args, paths, fields, None, source_profile, binding)
+        else:
+            _build_candidates(parser, args, paths, fields, source_profile, binding)
+        return
+    if args.action == "rehearsal-cycle":
+        binding = _bind_rehearsal(parser, args, active_root, paths)
+        evidence = _standalone_pins(parser, args, active_root, destination_profile)
+        _run_rehearsal_cycle(
+            paths, binding, fields, source_profile, destination_profile, evidence
+        )
+        return
+    if args.action == "rehearsal-recover":
+        binding = _bind_rehearsal(parser, args, active_root, paths, recovery=True)
+        _recover_rehearsal(paths, binding, source_profile, destination_profile)
+        return
 
 
 def _local_rehearsal_path(path: Path, active_root: Path) -> Path:
