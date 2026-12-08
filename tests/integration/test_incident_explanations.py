@@ -92,10 +92,17 @@ def test_global_context_and_row_action_do_not_inherit_selected_history():
             assert panel["targets"][0]["withTransforms"] is False
             assert "expr" not in panel["targets"][0]
         url = _properties(panel, "Action")["links"][0]["url"]
-        assert "var-run_id=-" in url
-        assert "var-workflow=$__all" in url
-        assert "__data.fields.route_pipeline:percentencode" in url
-        assert "${pipeline" not in url and "${run_id" not in url
+        assert url == "/d/${__value.raw}&var-run_id=-&${__url_time_range}"
+        assert (
+            "bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1"
+            in (source["targets"][0]["expr"])
+        )
+        assert "run_id" not in source["targets"][0]["expr"]
+        mappings = _properties(panel, "Action")["mappings"]
+        assert {mapping["options"]["result"]["text"] for mapping in mappings} == {
+            "Choose run",
+            "Inspect signals",
+        }
 
 
 def test_verification_is_presentation_only_and_not_health():
@@ -200,7 +207,7 @@ def _grafana_leave_unknown(target: str) -> str:
 
     def replace(match: re.Match[str]) -> str:
         name = match.group(1) or match.group(2) or match.group(4)
-        if name != "1":
+        if name not in {"1", "2", "__all"}:
             raise AssertionError(name)
         return match.group(0)
 
@@ -262,13 +269,33 @@ def test_ranked_suspect_capture_reaches_prometheus() -> None:
                 encoding="utf-8"
             )
         )
-        assert all(item["name"] != "1" for item in dashboard["templating"]["list"])
+        variable_names = {item["name"] for item in dashboard["templating"]["list"]}
+        assert variable_names.isdisjoint({"1", "2", "__all"})
         exprs = _ranked_suspect_exprs(dashboard)
         assert exprs
         assert all(expr == generated for expr in exprs)
 
     sent = _grafana_leave_unknown(generated)
     assert '"object","$1","object"' in sent
+    templates = {
+        field: template
+        for template, field in re.findall(
+            r'"action","([^"]+)","(route_pipeline|route_context)"', sent
+        )
+    }
+    pipeline = "chembl_target_protein_classification"
+    prefix = (
+        "bioetl-run-explorer-v1/1-run-explorer?"
+        f"var-pipeline={pipeline}&var-workflow=$__all&var-run_type="
+    )
+    assert (
+        _prometheus_expand(templates["route_pipeline"], {1: pipeline})
+        == prefix + "$__all"
+    )
+    assert (
+        _prometheus_expand(templates["route_context"], {1: pipeline, 2: "backfill"})
+        == prefix + "backfill"
+    )
     match = re.fullmatch(r"(.*) / ", "chembl_activity / ")
     assert match is not None
     assert _prometheus_expand("$1", {1: match.group(1)}) == "chembl_activity"

@@ -112,9 +112,7 @@ def test_ranked_action_overrides_inspect_value_with_domain_link() -> None:
     )
     links = next(p["value"] for p in override["properties"] if p["id"] == "links")
     assert len(links) == 1
-    assert "${__data.fields.route_pipeline:percentencode}" in links[0]["url"]
-    assert "var-run_id=-" in links[0]["url"]
-    assert "${__data.fields.action_scope}" in links[0]["url"]
+    assert links[0]["url"] == "/d/${__value.raw}&var-run_id=-&${__url_time_range}"
     assert {"id": "custom.inspect", "value": False} in override["properties"]
     details = next(
         o
