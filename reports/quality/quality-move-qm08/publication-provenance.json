@@ -4705,7 +4705,7 @@
       "retrieved_at_utc": "2026-12-08T18:44:32.660684+00:00",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13987",
       "reviewed_source_commits": [
-        "ad8006ebf81d13e3adb97a15b0bdf2765c7903e4"
+        "b968f50d9826401192773af869b6c2f308025b5a"
       ],
       "schema_version": 1,
       "trust_statement": "The consumer verifies the live squash mapping and Git ancestry after publication.",
