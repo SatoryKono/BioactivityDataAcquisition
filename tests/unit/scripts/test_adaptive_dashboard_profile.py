@@ -392,6 +392,9 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
         assert "compactFields" not in current
         assert current["options"]["enablePagination"] is True
         assert panel["gridPos"] == before[panel_id]["gridPos"]
+        assert current["options"]["cellHeight"] == "sm"
+        # Three 36 px rows fit alongside the table chrome and Adaptive timestamp.
+        assert panel["gridPos"]["h"] >= 7
     # Fixed-window diagnostics are CURRENT even beside historical charts. A
     # historical dashboard date must not hide today's telemetry WARN as UNKNOWN.
     for panel_id in (893, 907, 2460, 22011):

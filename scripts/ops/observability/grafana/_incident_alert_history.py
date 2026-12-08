@@ -218,7 +218,7 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
             ("severity", 62),
             ("alertstate", 75),
             ("alertname", 155),
-            ("scope_object", 115),
+            ("scope_object", 145),
             ("Since", 124),
         ):
             _update_field(panel, field, {_HIDDEN: False, "custom.width": width})
