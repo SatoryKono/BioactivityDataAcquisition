@@ -57,6 +57,12 @@ def _alert_clock_key(expression: str) -> str:
     return f'label_join({expression},"{_CLOCK_KEY}",";","{_HISTORY_KEY}","alertstate")'
 
 
+def scope_current_alerts(expression: str) -> str:
+    """Retain the raw identity for the activation time lookup."""
+    scope = f'label_join({expression},"scope_object"," / ","pipeline","provider")'
+    return _alert_clock_key(scope)
+
+
 def _active_since() -> str:
     # ALERTS_FOR_STATE records ActiveAt in Unix seconds. Match before grouping
     # so instances in different alert states cannot donate one another's time.
@@ -118,11 +124,7 @@ def _update_field(panel: dict, field: str, values: dict) -> None:
 
 def _alert_table(panel: dict, *, compact: bool) -> None:
     target = panel["targets"][0]
-    if compact and len(panel["targets"]) == 1:
-        scoped = (
-            f'label_join({target["expr"]},"scope_object"," / ","pipeline","provider")'
-        )
-        target["expr"] = _alert_clock_key(scoped)
+    if compact:
         since = {**deepcopy(target), "expr": _active_since(), "refId": "B"}
         panel["targets"] = [target, since]
     columns = (

@@ -4,6 +4,11 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+from scripts.ops.observability.grafana._incident_alert_history import (
+    alert_history_key,
+    scope_current_alerts,
+)
+
 _RECORDED_AT = "Recorded at"
 _EVENT_FRESHNESS = "Event freshness"
 _GLOBAL_CURRENT = "GLOBAL / CURRENT"
@@ -21,10 +26,6 @@ _CELL_NO_WRAP = {"type": "auto", "wrapText": False}
 
 def _alert_provider_rows() -> str:
     """Enrich providers while preserving the original alert label scope."""
-    from scripts.ops.observability.grafana._incident_alert_history import (
-        alert_history_key,
-    )
-
     metric = "bioetl_incident_alert_priority"
     infrastructure = f'{metric}{{provider="",pipeline="",alertname="BioETLDockerRuntimeProbeMissing"}}'
     missing = alert_history_key(f'({metric}{{provider=""}} unless {infrastructure})')
@@ -304,9 +305,6 @@ def _explain_ranked_suspects(panels: dict[int, dict], override) -> None:
 
 
 def _explain_global_alerts(panels: dict[int, dict], override) -> None:
-    # Shipped alert tables already include the priority and activation queries.
-    if len(panels[2005]["targets"]) > 1:
-        return
     for pid in (2005, 22005):
         panel = panels[pid]
         panel["title"] = (
@@ -325,11 +323,12 @@ def _explain_global_alerts(panels: dict[int, dict], override) -> None:
                 f'"{_NOT_PROVIDED}","provider","^$")'
             )
             expr = panel["targets"][0]["expr"]
-            panel["targets"][0]["expr"] = _stamp_named_alert_runbooks(
+            with_runbooks = _stamp_named_alert_runbooks(
                 f'label_replace(label_replace({expr},"alert_runbook",'
                 '"incident-response","",""),"alert_runbook","docker-stability",'
                 '"alertname","BioETLDockerRuntimeProbeMissing")'
             )
+            panel["targets"][0]["expr"] = scope_current_alerts(with_runbooks)
         else:
             panel["targets"][0].pop("expr", None)
         panel["description"] = (
