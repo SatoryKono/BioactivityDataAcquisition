@@ -1,6 +1,6 @@
 {
-  "additive_coverage_xml_path": "reports/coverage/pr13972-final-source.xml",
-  "additive_coverage_xml_sha256": "819320b5696346e85e74070bdebfe7a9694334f3ae502260626418b51ad4ff16",
+  "additive_coverage_xml_path": "reports/coverage/pr13972-subgroup-source.xml",
+  "additive_coverage_xml_sha256": "ba7cab22c9fb7f11808376bcc433e68a56244b137b0f81cfcd4274308bdcda45",
   "additive_measured_module_count": 7,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
@@ -15399,14 +15399,14 @@
       "source_lines": 227
     },
     {
-      "coverage_percent": 81.1,
+      "coverage_percent": 81.25,
       "coverage_status": "partially_covered",
-      "covered_lines": 103,
-      "executable_lines": 127,
+      "covered_lines": 104,
+      "executable_lines": 128,
       "missing_lines": 24,
       "module": "bioetl.domain.normalization.target_effective_subclass",
       "path": "src/bioetl/domain/normalization/target_effective_subclass.py",
-      "source_lines": 280
+      "source_lines": 286
     },
     {
       "coverage_percent": 90.09,
@@ -43201,14 +43201,14 @@
       "source_lines": 227
     },
     {
-      "coverage_percent": 81.1,
+      "coverage_percent": 81.25,
       "coverage_status": "partially_covered",
-      "covered_lines": 103,
-      "executable_lines": 127,
+      "covered_lines": 104,
+      "executable_lines": 128,
       "missing_lines": 24,
       "module": "bioetl.domain.normalization.target_effective_subclass",
       "path": "src/bioetl/domain/normalization/target_effective_subclass.py",
-      "source_lines": 280
+      "source_lines": 286
     },
     {
       "coverage_percent": 90.09,
@@ -55613,7 +55613,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "c5c8ddadb0dfe180090dad20762e6e998e2d19f6d590f0f93b9e816ebd96950a",
+  "source_tree_sha256": "3b18c269ad7ce3c7ee2681939ec95f14d334cf3574ce6eb31061ba1bf889d8ac",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

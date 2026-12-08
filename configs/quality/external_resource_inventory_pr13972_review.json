@@ -1,7 +1,7 @@
 {
   "catalog_ref": "e67c6de63508982655886aedd11894f962c8696c",
   "schema_version": 1,
-  "source_ref": "5f7f0cec01277cebb7d216b975fbdb2afaca4730",
+  "source_ref": "da52cc1dfdd5e38d0a615ed24ed9ac66071a58ee",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_bundle.py": "Selects the EC rules for the in-memory subclass bundle by policy version.",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Validates the V37 effective subclass as part of existing sealed decision checks.",
@@ -22,7 +22,7 @@
     "src/bioetl/domain/contracts/gold/composite_target_v170.py": "Defines the 1.7.0 Gold schema from V150 and effective subclass fields.",
     "src/bioetl/domain/entities/chembl_target_classification.py": "Extends the target entity with the V37 subclass and marker.",
     "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Defines the V37 normalization fingerprint.",
-    "src/bioetl/domain/normalization/target_effective_subclass.py": "Binds reviewed decisions to the row accession and primary component ID and recognizes not_found from existing in-memory evidence.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Binds reviewed decisions to the row component and selects a unique mapped subgroup from the already confirmed transporter group. All decisions use in-memory evidence.",
     "src/bioetl/domain/normalization/target_subclass_reviews.py": "Stores reviewed local constants for scoped subclass assertions and typed EC levels.",
     "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py": "Constructs the versioned subclass schema and its in-memory validation.",
     "src/bioetl/domain/schemas/chembl/target.py": "Exports the target V37 detail model.",
