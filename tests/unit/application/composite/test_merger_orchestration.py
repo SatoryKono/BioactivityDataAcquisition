@@ -89,12 +89,14 @@ class TestMergeInputContext:
             seed_df=pl.DataFrame(),
             records_from_seed=0,
             effective_seed_pipeline=None,
-            sources_used=["seed"],
+            enricher_sources=["shared"],
+            dependency_sources=["shared"],
             enricher_dfs={},
             dependency_dfs={},
         )
         assert ctx.records_from_seed == 0
-        assert ctx.sources_used == ["seed"]
+        assert ctx.contributing_sources() == ["seed", "shared", "shared"]
+        assert ctx.contributing_sources({"shared"}) == ["seed", "shared"]
 
 
 @pytest.mark.unit
@@ -240,8 +242,8 @@ class TestLoadMergeInputs:
         assert isinstance(ctx, MergeInputContext)
         assert ctx.records_from_seed == 1
         assert ctx.effective_seed_pipeline == "chembl_compound"
-        assert "seed" in ctx.sources_used
-        assert "crossref_publication" in ctx.sources_used
+        assert "seed" in ctx.contributing_sources()
+        assert "crossref_publication" in ctx.contributing_sources()
 
     @pytest.mark.asyncio
     async def test_includes_dependency_sources(self) -> None:
@@ -274,7 +276,7 @@ class TestLoadMergeInputs:
             },
         )
 
-        assert "dep_a" in ctx.sources_used
+        assert "dep_a" in ctx.contributing_sources()
         assert "dep_a" in ctx.dependency_dfs
 
     @pytest.mark.asyncio
@@ -292,4 +294,4 @@ class TestLoadMergeInputs:
             dependency_results=None,
         )
 
-        assert ctx.sources_used[0] == "seed"
+        assert ctx.contributing_sources()[0] == "seed"

@@ -7,6 +7,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from bioetl.application.composite.aggregator import MissingAggregationOrderColumnError
 from bioetl.application.composite.enricher_join_execution import (
     build_prepared_enricher_join_context,
     execute_prepared_enricher_join,
@@ -116,6 +117,8 @@ class JoinPlannerService(JoinPlannerDelegationMixin):
         enricher_dfs: dict[str, pl.DataFrame],
         enrichers: Sequence[EnricherConfig],
         seed_pipeline: str | None = None,
+        *,
+        on_optional_skip: Callable[[str], None] | None = None,
     ) -> pl.DataFrame:
         """Join successful enrichers to seed DataFrame.
 
@@ -124,6 +127,7 @@ class JoinPlannerService(JoinPlannerDelegationMixin):
             enricher_dfs: Mapping from pipeline name to loaded enricher DataFrame.
             enrichers: Ordered enricher configurations defining join logic.
             seed_pipeline: Optional seed pipeline name for qualified key resolution.
+            on_optional_skip: Report an optional pipeline excluded before joining.
 
         Returns:
             Merged DataFrame with all available enricher data joined to the seed frame.
@@ -135,12 +139,23 @@ class JoinPlannerService(JoinPlannerDelegationMixin):
             if enricher_df is None:
                 continue
 
-            merged = self._merge_single_enricher(
-                merged_df=merged,
-                enricher_df=enricher_df,
-                enricher=enricher,
-                seed_pipeline=seed_pipeline,
-            )
+            try:
+                merged = self._merge_single_enricher(
+                    merged_df=merged,
+                    enricher_df=enricher_df,
+                    enricher=enricher,
+                    seed_pipeline=seed_pipeline,
+                )
+            except MissingAggregationOrderColumnError as error:
+                if enricher.required:
+                    raise
+                self._logger.warning(
+                    "Skipping optional enricher with missing aggregation.order_by columns",
+                    pipeline=enricher.pipeline,
+                    reason=str(error),
+                )
+                if on_optional_skip is not None:
+                    on_optional_skip(enricher.pipeline)
         return merged
 
     def _merge_single_enricher(

@@ -32,6 +32,7 @@ from __future__ import annotations
 import pytest
 
 from bioetl.domain.composite.config import EnricherConfig
+from bioetl.domain.composite.result import EnrichmentResult, EnrichmentStatus
 from .test_merger import (
     aggregator,
     merge_config,
@@ -466,3 +467,62 @@ class TestManyToOneAggregation:
         # term_count should include all terms
         count_col = next(c for c in result.columns if "term_count" in c)
         assert chembl1[count_col][0] == 3  # Aspirin, Pain, Drug
+
+    @pytest.mark.asyncio
+    async def test_merge_excludes_skipped_optional_enricher_from_lineage(
+        self, merge_service, mock_storage
+    ) -> None:
+        import json
+
+        from bioetl.domain.composite.aggregation import (
+            AggregationConfig,
+            AggregationFieldSpec,
+            AggregationFunction,
+            EnricherCardinality,
+        )
+
+        mock_storage.read_silver.side_effect = [
+            [{"id": "1", "seed_val": "seed"}],
+            [{"id": "1", "title": "skipped"}],
+            [{"id": "1", "label": "joined"}],
+        ]
+        enrichers = [
+            EnricherConfig(
+                pipeline="crossref_publication",
+                join_keys=("id",),
+                required=False,
+                cardinality=EnricherCardinality.MANY_TO_ONE,
+                aggregation=AggregationConfig(
+                    group_by="id",
+                    order_by=("rank",),
+                    fields=(AggregationFieldSpec("title", AggregationFunction.FIRST),),
+                ),
+            ),
+            EnricherConfig(pipeline="pubmed_publication", join_keys=("id",)),
+        ]
+        result = await merge_service.merge(
+            seed_table="silver/seed/table",
+            enrichers=enrichers,
+            enrichment_results={
+                enricher.pipeline: EnrichmentResult(
+                    enricher_name=enricher.pipeline,
+                    status=EnrichmentStatus.SUCCESS,
+                    records_input=1,
+                    records_enriched=1,
+                )
+                for enricher in enrichers
+            },
+            run_id="merge-lineage-test",
+        )
+
+        expected_sources = ["seed", "pubmed_publication"]
+        assert result.records_merged == result.records_from_seed == 1
+        assert result.sources_used == tuple(expected_sources)
+        silver_call = mock_storage.write_silver_merged.call_args
+        assert silver_call.kwargs["sources_used"] == expected_sources
+        assert mock_storage.write_gold_merged.call_args.kwargs["sources_used"] == (
+            expected_sources
+        )
+        assert (
+            json.loads(silver_call.args[1][0]["_source_providers"]) == expected_sources
+        )
