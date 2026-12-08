@@ -212,6 +212,7 @@ def test_dq_10253_select_run_novalue_drops_hedge_tails() -> None:
         assert "VALID EMPTY if" not in str(no_value)
         assert "UNKNOWN/QUERY ERROR if" not in str(no_value)
 
+
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 def test_dq_processed_records_only_joins_reported_stage_inputs(profile: str) -> None:
     from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import (

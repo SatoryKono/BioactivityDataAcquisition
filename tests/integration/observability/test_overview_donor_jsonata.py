@@ -587,6 +587,7 @@ def test_parent_workflow_status_links_only_to_a_recorded_report():
     domain = next(row for row in rows if row["_bioetl_frame"] == "domains")
     assert domain["run_parent_workflow"] == "UNKNOWN"
 
+
 @pytest.mark.parametrize(
     ("verdict", "funnel", "expected_counts"),
     [
