@@ -151,6 +151,46 @@ def policy_repo(tmp_path: Path) -> tuple[Path, str, Path]:
     return root, _git(root, "rev-parse", "HEAD"), budget
 
 
+@pytest.mark.parametrize(
+    ("filename", "change", "expected_status"),
+    [
+        ("debt_scorecard.yaml", "measurements", "PASS"),
+        ("debt_scorecard.yaml", "ceiling", "FAIL"),
+        ("debt_scorecard.yaml", "invalid_measurement", "FAIL"),
+        ("other_scorecard.yaml", "measurements", "FAIL"),
+    ],
+)
+def test_hotspot_observations_do_not_change_budget_policy(
+    policy_repo: tuple[Path, str, Path],
+    filename: str,
+    change: str,
+    expected_status: str,
+) -> None:
+    root, _, budget = policy_repo
+    scorecard = budget.with_name(filename)
+    family = {
+        "name": "application_core",
+        "metrics": {"total_loc": 100, "helper_function_ratio": 0.3},
+        "bounded_growth_budgets": {"max_internal_fan_in": 7},
+    }
+    policy = {"hotspot_family_ratchets": {"families": [family]}}
+    scorecard.write_text(json.dumps(policy), encoding="utf-8")
+    _git(root, "add", scorecard.relative_to(root).as_posix())
+    _git(root, "commit", "-qm", "add scorecard policy")
+    base = _git(root, "rev-parse", "HEAD")
+
+    family["metrics"].update(total_loc=110, helper_function_ratio=0.4)
+    if change == "ceiling":
+        family["bounded_growth_budgets"]["max_internal_fan_in"] = 8
+    elif change == "invalid_measurement":
+        family["metrics"]["total_loc"] = -1
+    scorecard.write_text(json.dumps(policy), encoding="utf-8")
+
+    assert guard.check_worktree_budget_diff(root, base)["status"] == expected_status
+    _git(root, "add", scorecard.relative_to(root).as_posix())
+    assert guard.check_budget_diff(root, base)["status"] == expected_status
+
+
 def test_staged_growth_cannot_be_hidden_by_worktree(
     policy_repo: tuple[Path, str, Path],
 ) -> None:
