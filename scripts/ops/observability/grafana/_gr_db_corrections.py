@@ -1125,8 +1125,8 @@ def _dq_processed_records(panel: dict[str, Any]) -> None:
             "options": {
                 "excludeByName": {
                     "Time": True,
-                    **{name: True for name in ledger_fields},
-                    **{f"{name} A": True for name in ledger_fields},
+                    **dict.fromkeys(ledger_fields, True),
+                    **dict.fromkeys((f"{name} A" for name in ledger_fields), True),
                 },
                 "indexByName": {
                     **positions,
