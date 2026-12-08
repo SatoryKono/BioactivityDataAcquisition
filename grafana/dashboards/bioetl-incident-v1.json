@@ -360,6 +360,7 @@
       {
         "name": "alert_history",
         "label": "Alert history scope",
+        "description": "Hidden scope key set by alert links. An empty key shows all alerts for the selected period.",
         "type": "textbox",
         "hide": 2,
         "query": "",

@@ -304,6 +304,9 @@ def _explain_ranked_suspects(panels: dict[int, dict], override) -> None:
 
 
 def _explain_global_alerts(panels: dict[int, dict], override) -> None:
+    # Shipped alert tables already include the priority and activation queries.
+    if len(panels[2005]["targets"]) > 1:
+        return
     for pid in (2005, 22005):
         panel = panels[pid]
         panel["title"] = (

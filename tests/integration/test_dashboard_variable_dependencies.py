@@ -79,6 +79,7 @@ def test_runtime_variable_dependencies():
     variables = _templating_map("grafana/dashboards/bioetl-incident-v1.json")
     # Phase 4.5: selected_* removed from Incident (unused outside Overview/DQ).
     assert {
+        "alert_history",
         "workflow",
         "pipeline",
         "run_type",

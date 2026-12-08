@@ -118,7 +118,7 @@ def _update_field(panel: dict, field: str, values: dict) -> None:
 
 def _alert_table(panel: dict, *, compact: bool) -> None:
     target = panel["targets"][0]
-    if compact:
+    if compact and len(panel["targets"]) == 1:
         scoped = (
             f'label_join({target["expr"]},"scope_object"," / ","pipeline","provider")'
         )
@@ -321,6 +321,10 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
             {
                 "name": _SCOPE_VARIABLE,
                 "label": "Alert history scope",
+                "description": (
+                    "Hidden scope key set by alert links. "
+                    "An empty key shows all alerts for the selected period."
+                ),
                 "type": "textbox",
                 "hide": 2,
                 "query": "",
