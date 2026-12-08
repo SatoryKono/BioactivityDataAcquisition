@@ -821,10 +821,9 @@ def test_incident_first_panel_exposes_the_ranked_signal_when_stacked() -> None:
         )
         assert leading["id"] == 2010
         if folder == "dashboards-adaptive":
-            assert leading["options"]["currentView"]["compactFields"][:2] == [
-                "Signal",
-                "Object",
-            ]
+            view = leading["options"]["currentView"]
+            assert view["pluginId"] == "table"
+            assert "compactFields" not in view
 
 
 def test_incident_ranked_suspects_pagination_preserves_comparable_rank() -> None:
@@ -913,6 +912,22 @@ def test_incident_alert_history_has_readable_full_width_layout() -> None:
     assert history["options"]["mergeValues"] is True
     assert history["fieldConfig"]["defaults"]["custom"]["axisWidth"] >= 360
     assert history["fieldConfig"]["defaults"]["custom"]["lineWidth"] > 0
+    assert history["targets"][1]["legendFormat"] == "Alert history coverage"
+    assert mappings["4"]["text"] == "NO ACTIVE ALERTS"
+    assert mappings["5"]["text"] == "TELEMETRY MISSING"
+    coverage = history["targets"][1]["expr"]
+    assert "prometheus_rule_group_last_evaluation_timestamp_seconds" in coverage
+    assert "prometheus_rule_evaluation_failures_total" in coverage
+    link = next(
+        item["value"][0]
+        for override in current_alerts["fieldConfig"]["overrides"]
+        if override["matcher"]["options"] == "alertname"
+        for item in override["properties"]
+        if item["id"] == "links"
+    )
+    assert "var-alert_history=" in link["url"]
+    assert "viewPanel=2006" in link["url"]
+    assert "${__url_time_range}" in link["url"]
 
 
 def test_incident_alert_count_and_dq_reason_have_honest_table_semantics() -> None:
@@ -1450,17 +1465,7 @@ def test_incident_main_columns_hide_future_service_labels_but_keep_inspect() -> 
         for override in panel["fieldConfig"]["overrides"]
         if {"id": "custom.hidden", "value": False} in override["properties"]
     }
-    assert visible == {
-        "Rank",
-        "Severity",
-        "Confidence",
-        "Event freshness",
-        "Object",
-        "Signal",
-        "Action",
-        "owner",
-        "next_step",
-    }
+    assert visible == {"Rank", "Confidence", "Object", "Signal", "Action"}
 
 
 def test_active_alert_missing_labels_do_not_claim_empty_domain() -> None:

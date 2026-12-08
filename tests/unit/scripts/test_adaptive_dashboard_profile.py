@@ -383,16 +383,15 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     assert ranked_view["transformations"] == before[2010]["transformations"]
     assert ranked["targets"] == [] and ranked["transformations"] == []
     assert ranked["fieldConfig"] == before[2010]["fieldConfig"]
-    # Both paged tables fit beside each other; Details retains the full frame.
-    alerts = after[2005]
-    assert ranked["options"]["viewMode"] == "current"
-    assert "Event freshness" in ranked_view["compactFields"]
-    assert alerts["options"]["currentView"]["compactFields"] == [
-        "Severity",
-        "Alert",
-        "Pipeline",
-        "State",
-    ]
+    # Both CURRENT panels use the comparison table instead of paging one card.
+    for panel_id in (2010, 2005):
+        panel = after[panel_id]
+        assert panel["options"]["viewMode"] == "current"
+        current = panel["options"]["currentView"]
+        assert current["pluginId"] == "table"
+        assert "compactFields" not in current
+        assert current["options"]["enablePagination"] is True
+        assert panel["gridPos"] == before[panel_id]["gridPos"]
     # Fixed-window diagnostics are CURRENT even beside historical charts. A
     # historical dashboard date must not hide today's telemetry WARN as UNKNOWN.
     for panel_id in (893, 907, 2460, 22011):
