@@ -8,6 +8,8 @@ import pytest
 from bioetl.interfaces.cli.main import cli
 from scripts.ops import target_classification_migration as runner
 
+pytestmark = pytest.mark.unit
+
 
 pytestmark = pytest.mark.unit
 
