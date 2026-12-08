@@ -78,6 +78,60 @@ def test_conservation_invariant_ok() -> None:
     assert silver.balance_status.value == "OK"
 
 
+@pytest.mark.parametrize(
+    ("fetched", "bronze", "full_tracking", "balance", "unaccounted"),
+    [
+        (500, 0, False, "DEGRADED", 500),
+        (18, 0, False, "DEGRADED", 18),
+        (20, 0, False, "DEGRADED", 20),
+        (500, 20, False, "DEGRADED", 480),
+        (500, 0, True, "FAILING", 500),
+        (500, 500, False, "OK", 0),
+        (0, 0, False, "OK", 0),
+        (500, None, False, "UNKNOWN", 0),
+        (None, 0, False, "UNKNOWN", 0),
+    ],
+)
+def test_extract_balance_preserves_fetched_and_written_evidence(
+    fetched: int | None,
+    bronze: int | None,
+    full_tracking: bool,
+    balance: str,
+    unaccounted: int,
+) -> None:
+    accounting = StageAccountingAccumulator() if full_tracking else None
+    if accounting is not None:
+        accounting.mark_instrumented(StageId.EXTRACT.value)
+    metrics = {
+        key: value
+        for key, value in (("records_fetched", fetched), ("records_bronze", bronze))
+        if value is not None
+    }
+    report = build_pipeline_run_report(
+        identity={"status": "failed"}, metrics=metrics, accounting=accounting
+    )
+    extract = next(row for row in report.funnel if row.stage_id == StageId.EXTRACT)
+    assert (extract.records_in, extract.records_out) == (fetched or 0, bronze or 0)
+    assert extract.balance_status.value == balance
+    assert extract.unaccounted == unaccounted
+    assert report.identity["status"] == "failed"
+
+
+def test_extract_balance_accepts_instrumented_bronze_when_metric_is_absent() -> None:
+    accounting = StageAccountingAccumulator()
+    accounting.mark_instrumented(StageId.BRONZE.value)
+    accounting.record_out(StageId.BRONZE.value, 20)
+    report = build_pipeline_run_report(
+        identity={"status": "failed"},
+        metrics={"records_fetched": 500},
+        accounting=accounting,
+    )
+    extract = next(row for row in report.funnel if row.stage_id == StageId.EXTRACT)
+    assert extract.records_out == report.layers.bronze_records == 20
+    assert extract.unaccounted == 480
+    assert extract.balance_status.value == "DEGRADED"
+
+
 def test_unknown_reason_maps_to_catalog_unknown() -> None:
     acc = StageAccountingAccumulator()
     acc.record_removal(

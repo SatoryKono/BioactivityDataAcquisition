@@ -86,11 +86,15 @@ def build_pipeline_run_report(
     blocks = optional_blocks or PipelineRunReportOptionalBlocks()
     acc = accounting or StageAccountingAccumulator()
     metrics_map = {str(key): int(value) for key, value in metrics.items()}
+    if "records_bronze" not in metrics_map:
+        observed_bronze = acc.measured_record_metrics().get("records_bronze")
+        if observed_bronze is not None:
+            metrics_map["records_bronze"] = observed_bronze
     acc.apply_layer_totals(
-        bronze=metrics_map.get("records_bronze", 0),
+        bronze=metrics_map.get("records_bronze"),
         silver_valid=metrics_map.get("records_silver", 0),
         gold_written=metrics_map.get("records_gold", 0),
-        records_fetched=metrics_map.get("records_fetched", 0),
+        records_fetched=metrics_map.get("records_fetched"),
     )
     layers = acc.snapshot_layers_from_metrics(metrics_map)
     funnel = acc.snapshot_funnel(layers)

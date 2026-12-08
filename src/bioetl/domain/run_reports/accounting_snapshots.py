@@ -28,6 +28,7 @@ class StageAccountingSnapshotsMixin:
     _instrumented_stages: frozenset[str] = cast(Any, None)  # Any: host field
     _stages: dict[str, _StageBucket] = cast(Any, None)  # Any: host attr default (PD3)
     _touched_instrumented: bool = cast(Any, None)  # Any: host attr default (PD3)
+    _extract_measurements: tuple[int | None, int | None] | None = None
 
     def _sum_outcome(self, stage: str, outcome: str) -> int | None:
         raise NotImplementedError
@@ -115,16 +116,27 @@ class StageAccountingSnapshotsMixin:
         records_in = bucket.records_in or default_in
         records_out = bucket.records_out or default_out
         removed_total = removed_mapped or default_removed
-        records_in, records_out, removed_total = _prefer_conserving_projection(
-            records_in=records_in,
-            records_out=records_out,
-            removed_total=removed_total,
-            default_in=default_in,
-            default_out=default_out,
-            default_removed=default_removed,
-            removed_mapped=removed_mapped,
+        balance_known = True
+        if stage_id == StageId.EXTRACT.value:
+            if self._extract_measurements is not None:
+                fetched, bronze = self._extract_measurements
+                if fetched is None and (bucket.records_in or bucket.instrumented):
+                    fetched = bucket.records_in
+                records_in, records_out = fetched or 0, bronze or 0
+                balance_known = fetched is not None and bronze is not None
+        else:
+            records_in, records_out, removed_total = _prefer_conserving_projection(
+                records_in=records_in,
+                records_out=records_out,
+                removed_total=removed_total,
+                default_in=default_in,
+                default_out=default_out,
+                default_removed=default_removed,
+                removed_mapped=removed_mapped,
+            )
+        unaccounted = (
+            max(0, records_in - records_out - removed_total) if balance_known else 0
         )
-        unaccounted = max(0, records_in - records_out - removed_total)
         tracking = self._tracking_for(stage_id, bucket)
         return StageFunnelRow(
             stage_id=stage_id,
@@ -138,7 +150,9 @@ class StageAccountingSnapshotsMixin:
                 removed_total=removed_total,
                 unaccounted=unaccounted,
                 tracking=tracking,
-            ),
+            )
+            if balance_known
+            else BalanceStatus.UNKNOWN,
             tracking=tracking,
             unaccounted=unaccounted,
         )

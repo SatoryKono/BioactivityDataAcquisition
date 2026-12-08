@@ -181,7 +181,9 @@ async def test_page_failure_reaches_disk_and_cli(
     assert failure["records_silver"] == failure["records_gold"] == 0
     if scenario == "second_page":
         extract = next(row for row in report["funnel"] if row["stage_id"] == "extract")
-        assert extract["records_out"] == bronze
+        assert (extract["records_in"], extract["records_out"]) == (fetched, bronze)
+        assert extract["unaccounted"] == fetched - bronze
+        assert extract["balance_status"] == "DEGRADED"
     md = Path(result.run_report_markdown_path).read_text(encoding="utf-8")
     assert "terminal_reason" in md and reason in md
 
