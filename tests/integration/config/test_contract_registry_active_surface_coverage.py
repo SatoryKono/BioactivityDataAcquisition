@@ -196,7 +196,7 @@ def test_prepared_extended_contract_does_not_activate_registry_or_dq(
 def test_composite_target_effective_config_binds_contract_tuple(version: str) -> None:
     """An explicit config selects the same model, registry, artifact and DQ version."""
     default_config = load_composite_config("target")
-    assert default_config.gold_contract_version is None
+    assert default_config.gold_contract_version == "1.7.0"
     configured = replace(default_config, gold_contract_version=version)
     effective = CompositeConfig.from_dict(configured.to_dict())
     schema = resolve_composite_gold_schema(
