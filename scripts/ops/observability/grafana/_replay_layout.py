@@ -38,8 +38,8 @@ def apply_replay_layout(payload: dict) -> None:
         return panel
 
     # The final panel order below puts the verdict first on narrow screens.
-    # Compact, paginated checks retain every row and stop above evidence.
-    checks = place(9423, 0, 5, 24, 12)
+    # Fit the standard nine checks at browser zoom without truncating extra checks.
+    checks = place(9423, 0, 5, 24, 13)
     checks["options"].update(
         cellHeight="sm", sortBy=[{"displayName": "Result", "desc": False}]
     )
@@ -55,7 +55,7 @@ def apply_replay_layout(payload: dict) -> None:
         ),
     )
     checks["options"].pop("sortBy", None)
-    # Keep evidence below the checks and their remaining fold margin.
+    # Keep evidence directly below the checks without overlap.
     evidence = place(9408, 0, 18, 24, 10)
     evidence["title"] = "Review Replay Evidence"
     evidence["description"] = (
