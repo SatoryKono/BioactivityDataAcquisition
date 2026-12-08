@@ -24,6 +24,9 @@ from bioetl.infrastructure.observability.circuit_breaker_mapping import (
 
 if TYPE_CHECKING:
     from bioetl.domain.ports import MetricsPort
+    from bioetl.infrastructure.adapters.circuit_breaker_contract import (
+        CircuitBreakerAttemptDecision,
+    )
 
 METRIC_CIRCUIT_BREAKER_STATE = "bioetl_circuit_breaker_state"
 METRIC_CIRCUIT_BREAKER_OPEN_TOTAL = "bioetl_circuit_breaker_open_total"
@@ -96,6 +99,20 @@ def emit_counter_metric(
         metric_name,
         1,
         {"adapter": provider},
+    )
+
+
+def require_attempt(
+    decision: CircuitBreakerAttemptDecision, provider: str, metrics: MetricsPort | None
+) -> CircuitBreakerAttemptDecision:
+    """Return an allowed decision or record and raise the canonical rejection."""
+    if decision.allow_request:
+        return decision
+    emit_counter_metric(
+        metrics, provider=provider, metric_name=METRIC_CIRCUIT_BREAKER_OPEN_TOTAL
+    )
+    raise CircuitBreakerOpenError(
+        provider, decision.retry_after, state=decision.next_state
     )
 
 

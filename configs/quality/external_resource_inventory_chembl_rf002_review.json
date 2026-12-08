@@ -1,0 +1,9 @@
+{
+  "catalog_ref": "4143fd0e2e63b94773d0c58326363e3384e43aa7",
+  "schema_version": 1,
+  "source_ref": "1d2c5d0f6441e1b5addb48eadad95abe605365aa",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/http/_client_retry_request_flow.py": "Restores attempt-level logging for both early admission and transport-attempt rejections. The existing request span is opened and closed in the original scopes.",
+    "src/bioetl/infrastructure/adapters/http/circuit_breaker.py": "Retains the established exception re-export alongside the circuit-breaker guard. No new resource acquisition."
+  }
+}

@@ -29,7 +29,10 @@ from bioetl.infrastructure.adapters.http.client_retry_policy import (
     can_retry,
     parse_retry_after,
 )
-from bioetl.infrastructure.adapters.http.request_timing import execute_timed_request
+from bioetl.infrastructure.adapters.http.request_timing import (
+    execute_timed_request,
+    require_circuit_attempt,
+)
 
 
 class HTTPClientRetryMixin(HTTPClientRetryRequestFlow):
@@ -61,6 +64,7 @@ class HTTPClientRetryMixin(HTTPClientRetryRequestFlow):
         response: httpx.Response | None = None,
     ) -> float:
         """Calculate and sleep for retry delay, honoring Retry-After."""
+        require_circuit_attempt(self.circuit_breaker)
         delay = self.retry_config.calculate_delay(attempt, url)
         if response is not None:
             retry_after = response.headers.get("Retry-After")

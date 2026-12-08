@@ -221,12 +221,21 @@ async def execute_timed_request(
         )
 
 
+def require_circuit_attempt(circuit_breaker: CircuitBreakerPort) -> None:
+    """Reject before local waits when the transport guard offers an admission check."""
+    require_attempt = getattr(circuit_breaker, "require_attempt", None)
+    if callable(require_attempt):
+        require_attempt()
+
+
 async def _await_admission(host: RequestTimingHost) -> None:
     """Recheck cooldown after each limiter acquisition before starting transport."""
     while True:
+        require_circuit_attempt(host.circuit_breaker)
         delay = max(0.0, host._request_not_before - time.monotonic())
         if delay:
             await asyncio.sleep(delay)
+            require_circuit_attempt(host.circuit_breaker)
         await host.rate_limiter.acquire()
         if time.monotonic() >= host._request_not_before:
             return

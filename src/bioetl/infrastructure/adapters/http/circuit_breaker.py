@@ -7,6 +7,7 @@ __all__ = [
     "METRIC_CIRCUIT_BREAKER_STATE",
     "METRIC_CIRCUIT_BREAKER_TRIPS",
     "CircuitBreakerGuard",
+    "CircuitBreakerOpenError",
     "P",
     "T",
     "is_circuit_breaker_error",
@@ -18,7 +19,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, ParamSpec, TypeVar
 
-from bioetl.domain.exceptions import CircuitBreakerOpenError
+from bioetl.domain.exceptions import CircuitBreakerOpenError as CircuitBreakerOpenError
 from bioetl.domain.types import CircuitBreakerState
 from bioetl.infrastructure.adapters.circuit_breaker_contract import (
     CircuitBreakerAttemptDecision,
@@ -36,6 +37,7 @@ from bioetl.infrastructure.adapters.http._circuit_breaker_support import (
     is_circuit_breaker_error,
     record_failure,
     record_success,
+    require_attempt,
 )
 
 if TYPE_CHECKING:
@@ -110,6 +112,10 @@ class CircuitBreakerGuard:
         """Check admission at the current time without reserving the recovery slot."""
         return evaluate_attempt(self.snapshot(), now=_now())
 
+    def require_attempt(self) -> CircuitBreakerAttemptDecision:
+        """Reject an unavailable request without reserving the recovery slot."""
+        return require_attempt(self.preview_attempt(), self.provider, self.metrics)
+
     def get_trips_total(self) -> int:
         """Return cumulative OPEN transitions since initialization."""
         return self._trips_total
@@ -117,16 +123,7 @@ class CircuitBreakerGuard:
     async def _reserve(self) -> CircuitBreakerAttempt:
         """Admit concurrent CLOSED calls or reserve the sole recovery slot."""
         async with self._lock:
-            decision = self.preview_attempt()
-            if not decision.allow_request:
-                emit_counter_metric(
-                    self.metrics,
-                    provider=self.provider,
-                    metric_name=METRIC_CIRCUIT_BREAKER_OPEN_TOTAL,
-                )
-                raise CircuitBreakerOpenError(
-                    self.provider, decision.retry_after, state=self._state
-                )
+            decision = self.require_attempt()
             if self._state != decision.next_state:
                 self._state = decision.next_state
                 self._emit_state()

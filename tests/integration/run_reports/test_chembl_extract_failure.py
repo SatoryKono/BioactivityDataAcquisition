@@ -53,8 +53,10 @@ async def test_page_failure_reaches_disk_and_cli(
 ):
     guard = CircuitBreakerGuard(provider="chembl", failure_threshold=3)
     limiter = TokenBucketRateLimiter(10000, 10)
+    acquire = AsyncMock(wraps=limiter.acquire)
+    limiter.acquire = acquire
     if scenario == "before_send":
-        limiter.acquire = AsyncMock(side_effect=guard.force_open)
+        acquire.side_effect = guard.force_open
     if scenario == "before_params":
         guard.force_open()
     client = UnifiedHTTPClient(
@@ -162,7 +164,15 @@ async def test_page_failure_reaches_disk_and_cli(
     assert failure["last_http_status"] == status
     assert failure["terminal_reason"] == reason
     assert failure["circuit_state"] == "OPEN"
-    assert failure["retries_scheduled"] == sent
+    expected_retries = max(0, sent - 1)
+    assert failure["retries_scheduled"] == expected_retries
+    waits = [
+        call
+        for call in client.logger.info.call_args_list
+        if call.args[0] == "http_retry_wait"
+    ]
+    assert len(waits) == expected_retries
+    assert acquire.await_count == primed + len(offsets) + (scenario == "before_send")
     if reason == "circuit_open":
         assert failure["circuit_cooldown_seconds"] > 0
     assert failure["provider_retry_after_seconds"] is None
