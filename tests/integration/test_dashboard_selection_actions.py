@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from html import unescape
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -17,29 +18,39 @@ def panels(payload):
         yield from panels(panel)
 
 
-@pytest.mark.parametrize("path", sorted(Path("grafana/dashboards").glob("*.json")))
+@pytest.mark.parametrize(
+    "path",
+    sorted(Path("grafana/dashboards").glob("*.json"))
+    + sorted(Path("grafana/dashboards-adaptive").glob("bioetl-*.json")),
+)
 def test_navigation_preserves_selector_url_values(path: Path) -> None:
-    if path.name == "bioetl-run-explorer-v1.json":
-        return
     dashboard = json.loads(path.read_text(encoding="utf-8"))
     nav = next(p for p in panels(dashboard) if p["id"] == 1000)
+    content = unescape(nav["options"]["content"])
     for link in nav["links"]:
         url = link["url"]
         assert "${__url_time_range}" in url
-        if url.startswith("/d/bioetl-run-explorer-v1/"):
-            # Returning to the run picker deliberately clears the prior selection.
-            query = parse_qs(urlsplit(url).query, keep_blank_values=True)
-            for selector in ("workflow", "pipeline", "run_type"):
-                assert query[f"var-{selector}"] == [".*"]
-            assert query["var-run_id"] == ["-"]
-            assert query["var-lookup_run_id"] == [""]
-            assert "Scope reset:" in link["tooltip"]
-            assert link["includeVars"] is False
-        else:
-            assert "${run_type:queryparam}" in url
-            assert "${workflow:queryparam}" in url
-            assert "${pipeline:queryparam}" in url
-            assert "${run_id:queryparam}" in url
+        for selector in ("workflow", "pipeline", "run_type", "run_id"):
+            assert f"${{{selector}:queryparam}}" in url
+        assert url in content
+        assert "Preserves selected scope and time range." in link["tooltip"]
+        assert link["includeVars"] is False
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_run_explorer_has_explicit_header_reset(profile: str) -> None:
+    path = Path("grafana") / profile / "bioetl-run-explorer-v1.json"
+    dashboard = json.loads(path.read_text(encoding="utf-8"))
+    header = next(p for p in panels(dashboard) if p["id"] == 1)
+    html = unescape(header["options"]["content"])
+    assert "Reset filters" in html
+    url = html.split('href="', maxsplit=1)[1].split('"', maxsplit=1)[0]
+    query = parse_qs(urlsplit(url).query, keep_blank_values=True)
+    for selector in ("workflow", "pipeline", "run_type"):
+        assert query[f"var-{selector}"] == [".*"]
+    assert query["var-run_id"] == ["-"]
+    assert query["var-lookup_run_id"] == [""]
+    assert "${__url_time_range}" in url
 
 
 @pytest.mark.parametrize("path", sorted(Path("grafana/dashboards").glob("*.json")))
