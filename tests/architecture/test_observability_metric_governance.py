@@ -252,7 +252,7 @@ def test_typed_observability_inventory_is_bidirectional_and_source_specific() ->
 
     http_targets = report["http_targets"]
     assert (
-        len(http_targets) == 14
+        len(http_targets) == 13
     )  # Five dashboards; Phase 2.5 shared-donor panels reuse Infinity frames.
     assert any(
         target["dashboard_uid"] == "bioetl-control-plane-v1"
@@ -267,7 +267,7 @@ def test_typed_observability_inventory_is_bidirectional_and_source_specific() ->
         # Fleet states, ingestion age and stage clocks; one redundant Overview
         # full-list target removed while the paginated list retains all alerts.
         "promql": 117,
-        "http": 14,
+        "http": 13,
         "loki": 0,
         "tempo": 0,
         "unknown": 0,

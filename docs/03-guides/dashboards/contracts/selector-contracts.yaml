@@ -557,7 +557,9 @@ default_selection_policy:
     run_explorer_landing: fleet_all_recent_launches
     explicit_selected_run_status:
       bioetl-overview-v2: [9002, 9460]
-      bioetl-dq-v2: [9406, 9403]
+      bioetl-dq-v2: [9406]
+    explicit_processed_records_balance:
+      bioetl-dq-v2: [9403]
     primary_boards_native_defaults:
       workflow: All
       pipeline: All
