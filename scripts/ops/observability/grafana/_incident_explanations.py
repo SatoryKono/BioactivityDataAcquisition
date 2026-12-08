@@ -133,6 +133,30 @@ def _configure_owner_next_step(panel: dict, override) -> None:
         _set_field_hidden(panel, field, hidden=False, override=override)
 
 
+_CATALOG_PATH = "bioetl-run-explorer-v1/1-run-explorer"
+_GLOBAL_SIGNAL_PATH = "bioetl-incident-v1/5-incident-workspace?viewPanel=22011"
+_ROUTE_KEY = "[A-Za-z0-9_][A-Za-z0-9_.-]*"
+
+
+def _ranked_row_handoff(expr: str) -> str:
+    """Build a row route from trusted, URL-safe evidence labels."""
+    # Prometheus expands $1, etc. in label_replace. $$ emits a literal dollar.
+    unselected = (
+        f"{_CATALOG_PATH}?var-pipeline=$1&var-workflow=$$__all&var-run_type=$$__all"
+    )
+    scoped = unselected.replace("var-run_type=$$__all", "var-run_type=$2")
+    # The ranked metrics only attribute a pipeline. A separate saved-evidence
+    # request is required to identify a run without reusing a foreign selection.
+    expr = f'label_join({expr},"route_context","|","route_pipeline","run_type")'
+    for path, field, pattern in (
+        (_GLOBAL_SIGNAL_PATH, "", ""),
+        (unselected, "route_pipeline", f"({_ROUTE_KEY})"),
+        (scoped, "route_context", f"({_ROUTE_KEY})[|]({_ROUTE_KEY})"),
+    ):
+        expr = f'label_replace({expr},"action","{path}","{field}","{pattern}")'
+    return f'label_replace({expr},"incident_scope","GLOBAL","","")'
+
+
 def _configure_ranked_action(panel: dict, override) -> None:
     override(
         panel,
@@ -140,15 +164,42 @@ def _configure_ranked_action(panel: dict, override) -> None:
         "links",
         [
             {
-                "title": "Open domain diagnostics",
-                "url": "/d/${__data.fields.action_dashboard_uid}/${__data.fields.action_dashboard_uid}"
-                "?var-workflow=$__all&var-pipeline=${__data.fields.route_pipeline:percentencode}"
-                "&var-run_type=$__all&var-run_id=-&${__data.fields.action_scope}&from=${__from}&to=${__to}",
+                "title": "Open suspect diagnostics",
+                "url": "/d/${__value.raw}&var-run_id=-&${__url_time_range}",
                 "targetBlank": False,
                 "includeVars": False,
             }
         ],
     )
+    action = next(
+        item
+        for item in panel["fieldConfig"]["overrides"]
+        if item["matcher"].get("options") == "Action"
+    )
+    action["properties"] = [
+        item for item in action["properties"] if item["id"] != "mappings"
+    ]
+    action["properties"].append(
+        {
+            "id": "mappings",
+            "value": [
+                {
+                    "type": "regex",
+                    "options": {"pattern": pattern, "result": {"text": text}},
+                }
+                for pattern, text in (
+                    (f"^{_CATALOG_PATH}[?].*$", "Choose run"),
+                    ("^bioetl-incident-v1/.*$", "Inspect signals"),
+                )
+            ],
+        }
+    )
+    for transform in panel["transformations"]:
+        if transform["id"] == "organize":
+            options = transform["options"]
+            options["excludeByName"]["route_context"] = True
+    override(panel, "incident_scope", "displayName", "Scope")
+    _set_field_hidden(panel, "incident_scope", hidden=True, override=override)
     override(panel, "Signal", "links", [])
     panel["links"] = [
         link
@@ -163,10 +214,10 @@ def _ranked_suspect_description(*, summary: bool) -> str:
         "GLOBAL / TIME RANGE · All pipelines; independent of selected Pipeline, Provider and Run ID. "
         "Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. "
         "Recording sample time is not event time. Missing telemetry remains UNKNOWN. "
-        "Action opens the domain board named on the row as a fleet-scoped drilldown "
-        "(var-run_id=-, Workflow/Run Type All per navigation-links action_target_override); "
-        "it does not carry an exact Run UUID from this table. "
-        "Fleet charts for pipeline signals stay on this page."
+        "Choose run opens the catalog for the signal pipeline. The ranked metrics "
+        "do not identify a run. For exact run evidence, use Inspect Selected Run. "
+        "Inspect signals opens global measurements when no pipeline is identified. "
+        "Browser Back restores the previous Incident filters."
     )
     if summary:
         return (
@@ -209,7 +260,7 @@ def _stamp_ranked_suspect_expr(panel: dict, *, summary: bool) -> None:
     # dashboard has no variable `1`, so `$1` reaches Prometheus and Expand
     # inserts capture group 1. `$$1` is not an escape: the extra `$` stays
     # and Expand emits the literal `$1`.
-    panel["targets"][0]["expr"] = (
+    base = (
         "label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace("
         "bioetl_incident_ranked_evidence,"
         '"object","$1","object","(.*) / $"),'
@@ -220,6 +271,7 @@ def _stamp_ranked_suspect_expr(panel: dict, *, summary: bool) -> None:
         '"next_step","See runbook","next_step","^$"),'
         '"freshness","Not verified: no event timestamp","","")'
     )
+    panel["targets"][0]["expr"] = _ranked_row_handoff(base)
 
 
 def _explain_ranked_suspects(panels: dict[int, dict], override) -> None:
