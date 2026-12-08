@@ -27,7 +27,7 @@
       "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py",
       "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py"
     ],
-    "scanned_test_count": 378,
+    "scanned_test_count": 379,
     "unreviewed_count": 0
   },
   "assertion_branch_reachability_percent": 100.0,
@@ -223,14 +223,14 @@
     },
     {
       "category": "intentional_no_exception_contract",
-      "line": "191",
+      "line": "327",
       "path": "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
       "test_name": "test_adapter_preflight_preserves_historical_contracts"
     },
     {
       "category": "helper_asserted",
-      "line": "739",
+      "line": "875",
       "path": "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
       "rationale": "tests that delegate verification to check/validate/verify helper calls",
       "test_name": "test_candidate_reclassification_uses_the_stored_row_identity"
@@ -440,6 +440,13 @@
     },
     {
       "category": "intentional_no_exception_contract",
+      "line": "45",
+      "path": "tests/unit/infrastructure/storage/test_target_deployment_binding.py",
+      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
+      "test_name": "test_validate_rehearsal_dependencies_accepts_confined_relative"
+    },
+    {
+      "category": "intentional_no_exception_contract",
       "line": "40",
       "path": "tests/unit/infrastructure/storage/test_target_v31_refresh_history.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
@@ -514,13 +521,27 @@
       "path": "tests/unit/interfaces/cli/commands/test_health_provider_health_rehydrate.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
       "test_name": "test_rehydrate_provider_health_gauges_swallows_runtime_errors"
+    },
+    {
+      "category": "intentional_no_exception_contract",
+      "line": "16",
+      "path": "tests/unit/scripts/ops/observability/test_table_capture_coverage.py",
+      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
+      "test_name": "test_native_catalog_rejects_prefix_only_evidence_and_stale_rows_in_empty_state"
+    },
+    {
+      "category": "intentional_no_exception_contract",
+      "line": "506",
+      "path": "tests/unit/scripts/ops/observability/test_table_capture_coverage.py",
+      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
+      "test_name": "test_audit_disables_refresh_via_picker_and_validates_runtime_state"
     }
   ],
   "assertless_category_counts": {
     "architecture_helper_guard": 0,
     "benchmark_or_performance": 0,
     "helper_asserted": 2,
-    "intentional_no_exception_contract": 67,
+    "intentional_no_exception_contract": 70,
     "weak_no_value": 0
   },
   "assertless_examples": [
@@ -757,6 +778,12 @@
         "intentional_no_exception_contract": 5
       }
     },
+    "tests/unit/infrastructure/storage/test_target_deployment_binding.py": {
+      "assertless_tests": 1,
+      "categories": {
+        "intentional_no_exception_contract": 1
+      }
+    },
     "tests/unit/infrastructure/storage/test_target_v31_refresh_history.py": {
       "assertless_tests": 1,
       "categories": {
@@ -810,9 +837,15 @@
       "categories": {
         "intentional_no_exception_contract": 1
       }
+    },
+    "tests/unit/scripts/ops/observability/test_table_capture_coverage.py": {
+      "assertless_tests": 2,
+      "categories": {
+        "intentional_no_exception_contract": 2
+      }
     }
   },
-  "assertless_total_candidates": 69,
+  "assertless_total_candidates": 72,
   "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
@@ -986,7 +1019,7 @@
       ".yml"
     ]
   },
-  "intentional_no_exception_contract": 67,
+  "intentional_no_exception_contract": 70,
   "markerless_examples": [],
   "markerless_test_functions": 0,
   "parse_errors": [],
@@ -997,8 +1030,10 @@
     "marked_test_files": 87,
     "marker": "pytest.mark.repo_backed",
     "subtree": "tests/unit/repo_backed/",
-    "test_files": 87,
-    "unmarked_test_files": []
+    "test_files": 88,
+    "unmarked_test_files": [
+      "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py"
+    ]
   },
   "report": {
     "assertion_branch_reachability": {
@@ -1029,7 +1064,7 @@
         "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py",
         "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py"
       ],
-      "scanned_test_count": 378,
+      "scanned_test_count": 379,
       "unreviewed_count": 0
     },
     "assertion_branch_reachability_percent": 100.0,
@@ -1225,14 +1260,14 @@
       },
       {
         "category": "intentional_no_exception_contract",
-        "line": "191",
+        "line": "327",
         "path": "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
         "test_name": "test_adapter_preflight_preserves_historical_contracts"
       },
       {
         "category": "helper_asserted",
-        "line": "739",
+        "line": "875",
         "path": "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
         "rationale": "tests that delegate verification to check/validate/verify helper calls",
         "test_name": "test_candidate_reclassification_uses_the_stored_row_identity"
@@ -1442,6 +1477,13 @@
       },
       {
         "category": "intentional_no_exception_contract",
+        "line": "45",
+        "path": "tests/unit/infrastructure/storage/test_target_deployment_binding.py",
+        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
+        "test_name": "test_validate_rehearsal_dependencies_accepts_confined_relative"
+      },
+      {
+        "category": "intentional_no_exception_contract",
         "line": "40",
         "path": "tests/unit/infrastructure/storage/test_target_v31_refresh_history.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
@@ -1516,13 +1558,27 @@
         "path": "tests/unit/interfaces/cli/commands/test_health_provider_health_rehydrate.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
         "test_name": "test_rehydrate_provider_health_gauges_swallows_runtime_errors"
+      },
+      {
+        "category": "intentional_no_exception_contract",
+        "line": "16",
+        "path": "tests/unit/scripts/ops/observability/test_table_capture_coverage.py",
+        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
+        "test_name": "test_native_catalog_rejects_prefix_only_evidence_and_stale_rows_in_empty_state"
+      },
+      {
+        "category": "intentional_no_exception_contract",
+        "line": "506",
+        "path": "tests/unit/scripts/ops/observability/test_table_capture_coverage.py",
+        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
+        "test_name": "test_audit_disables_refresh_via_picker_and_validates_runtime_state"
       }
     ],
     "assertless_category_counts": {
       "architecture_helper_guard": 0,
       "benchmark_or_performance": 0,
       "helper_asserted": 2,
-      "intentional_no_exception_contract": 67,
+      "intentional_no_exception_contract": 70,
       "weak_no_value": 0
     },
     "assertless_examples": [
@@ -1552,7 +1608,7 @@
       "tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty_one.py:507",
       "tests/unit/infrastructure/test_storage_factory.py:820"
     ],
-    "assertless_total_candidates": 69,
+    "assertless_total_candidates": 72,
     "compatibility_examples": [],
     "compatibility_files": [],
     "compatibility_test_files": 0,
@@ -1735,8 +1791,10 @@
       "marked_test_files": 87,
       "marker": "pytest.mark.repo_backed",
       "subtree": "tests/unit/repo_backed/",
-      "test_files": 87,
-      "unmarked_test_files": []
+      "test_files": 88,
+      "unmarked_test_files": [
+        "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py"
+      ]
     },
     "root": ".",
     "test_file_inventory": {
@@ -1744,8 +1802,8 @@
         "test_*.py"
       ],
       "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-      "test_glob_file_count": 3511,
-      "test_python_file_count": 3768,
+      "test_glob_file_count": 3552,
+      "test_python_file_count": 3812,
       "top_level_directories": [
         "tests/architecture/",
         "tests/benchmarks/",
@@ -1786,21 +1844,21 @@
       "top_level_directory_count_including_pycache": 16
     },
     "top_duplicate_test_names": [],
-    "total_test_files": 3511,
-    "total_test_functions": 35748,
+    "total_test_files": 3552,
+    "total_test_functions": 36149,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "8cd5fe8ea369f3e561c16e5e742dfebcc5a91717ab8f255eed80822b9aa2936e",
+  "source_tree_sha256": "4dc3391fec6eba66dba14c106906c1b5c7a635f688a91c1663d5bf1039c96523",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
-    "assertless_total_candidates": 69,
+    "assertless_total_candidates": 72,
     "compatibility_test_files": 0,
     "date_today_call_sites": 0,
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
-    "intentional_no_exception_contract": 67,
+    "intentional_no_exception_contract": 70,
     "markerless_examples": [],
     "markerless_test_functions": 0,
     "refined_assertless_tests": 0,
@@ -1812,8 +1870,8 @@
       "test_*.py"
     ],
     "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-    "test_glob_file_count": 3511,
-    "test_python_file_count": 3768,
+    "test_glob_file_count": 3552,
+    "test_python_file_count": 3812,
     "top_level_directories": [
       "tests/architecture/",
       "tests/benchmarks/",
@@ -1854,8 +1912,8 @@
     "top_level_directory_count_including_pycache": 16
   },
   "top_duplicate_test_names": [],
-  "total_test_files": 3511,
-  "total_test_functions": 35748,
+  "total_test_files": 3552,
+  "total_test_functions": 36149,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }
