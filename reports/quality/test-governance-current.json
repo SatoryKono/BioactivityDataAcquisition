@@ -27,7 +27,7 @@
       "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py",
       "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py"
     ],
-    "scanned_test_count": 379,
+    "scanned_test_count": 380,
     "unreviewed_count": 0
   },
   "assertion_branch_reachability_percent": 100.0,
@@ -1064,7 +1064,7 @@
         "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py",
         "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py"
       ],
-      "scanned_test_count": 379,
+      "scanned_test_count": 380,
       "unreviewed_count": 0
     },
     "assertion_branch_reachability_percent": 100.0,
@@ -1845,12 +1845,12 @@
     },
     "top_duplicate_test_names": [],
     "total_test_files": 3554,
-    "total_test_functions": 36166,
+    "total_test_functions": 36172,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "90d07c28ccdbf28f5c7ab852b88b485c47482eff5b069bf18f628ed111805abe",
+  "source_tree_sha256": "f80507307191fdc4efe7ac16d60f5255c4a231ab76a8a0f5774b6449396738ff",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
@@ -1913,7 +1913,7 @@
   },
   "top_duplicate_test_names": [],
   "total_test_files": 3554,
-  "total_test_functions": 36166,
+  "total_test_functions": 36172,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }
