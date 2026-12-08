@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-08T20:20:57.461983+00:00",
+  "generated_at": "2026-12-08T20:45:36.887357+00:00",
   "summary": {
     "total_scripts": 797,
     "status_counts": {
@@ -23785,7 +23785,7 @@
         },
         {
           "path": "tests/unit/scripts/repo/test_budget_guard.py",
-          "line": 612,
+          "line": 652,
           "source_group": "tests",
           "text": "from scripts.engineering.repo import scoped_checks"
         },
