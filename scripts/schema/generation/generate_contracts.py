@@ -46,7 +46,7 @@ from bioetl.domain.contracts.gold.composite_target_v140 import (
 from bioetl.domain.contracts.gold.composite_target_v150 import (
     CompositeTargetGoldSchemaV150,
 )
-from bioetl.domain.config.target_classification import (
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     ENZYME_SUBCLASS_PROJECTION_VERSION,
 )
 from bioetl.domain.contracts.gold.composite_target_v160 import (
