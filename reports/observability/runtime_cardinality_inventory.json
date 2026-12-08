@@ -2764,7 +2764,7 @@
       "src/bioetl/infrastructure/adapters/http/_circuit_breaker_support.py"
     ],
     "bioetl_circuit_breaker_open_total": [
-      "src/bioetl/infrastructure/adapters/http/circuit_breaker.py"
+      "src/bioetl/infrastructure/adapters/http/_circuit_breaker_support.py"
     ],
     "bioetl_circuit_breaker_state": [
       "src/bioetl/infrastructure/adapters/http/circuit_breaker.py"

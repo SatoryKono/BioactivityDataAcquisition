@@ -4,6 +4,11 @@ rule_files:
 
 evaluation_interval: 1m
 
+# The alert reads a sample from the recording group in the same evaluation.
+group_eval_order:
+  - bioetl_runtime_dashboard_recording
+  - bioetl_pipeline_runtime_observability
+
 tests:
   - name: metrics-endpoint-unavailable
     interval: 1m

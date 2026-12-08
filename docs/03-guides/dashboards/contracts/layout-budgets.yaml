@@ -30,7 +30,7 @@ root_panel_geometry:
     9422: {x: 0, y: 0, w: 11, h: 3}
     9400: {x: 11, y: 0, w: 13, h: 3}
     1000: {x: 0, y: 3, w: 24, h: 2}
-    9423: {x: 0, y: 5, w: 24, h: 12}
+    9423: {x: 0, y: 5, w: 24, h: 13}
     9408: {x: 0, y: 18, w: 24, h: 10}
   bioetl-overview-v2.json:
     99: {x: 10, y: 7, w: 14, h: 4}
@@ -47,13 +47,7 @@ root_panel_geometry:
     9403: {x: 0, y: 8, w: 24, h: 5}
     9400: {x: 0, y: 13, w: 24, h: 2}
     9402: {x: 0, y: 15, w: 24, h: 3}
-root_gap_exceptions:
-- dashboard: bioetl-control-plane-v1.json
-  profiles: [canonical, adaptive]
-  rows: [[17, 17]]
-  owner: '@bioetl-observability'
-  rationale: T-10 keeps Review Exact Replay Checks above the measured fold and Replay Evidence below it.
-  retire_when: a render in both profiles demonstrates that both panels fit without this margin.
+root_gap_exceptions: []
 note: Distinct fold constants for the five shipped dashboards. Do not unify first_window_y with first_load_y_max.
   first_load_y_max MUST stay equal to performance-budgets.yaml:first_screen_y_max.
 first_window_y: 18
