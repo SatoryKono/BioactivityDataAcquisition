@@ -26130,7 +26130,11 @@
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._incident_alert_history import ("
         }
-      ]
+      ],
+      "owner": "@bioetl-observability",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-31",
+      "next_step": "Keep scoped alert history and comparison table transformations internal to the existing Grafana generators."
     },
     {
       "path": "scripts/ops/observability/grafana/_incident_explanations.py",
