@@ -93,9 +93,10 @@ def test_dq_dashboard_gold_reject_panel_is_not_silver_alias_surface() -> None:
     assert stage_input["parser"] == "backend"
     assert "uql" not in stage_input
     projection = stage_input["root_selector"]
-    assert "gold_quarantined_records" in projection
-    assert "gold_excluded_by_contract_records" in projection
-    assert "stage_id = $layerName" in projection
+    assert "gold_quarantined_records" in targets[0]["root_selector"]
+    assert "gold_excluded_by_contract_records" in targets[0]["root_selector"]
+    assert "'stage':'gold'" in projection
+    assert "stage_id=$stage" in projection
     assert "bioetl_silver_filter_rejections_total" not in str(targets)
     assert 'stage="filtered_out"' not in str(targets)
 

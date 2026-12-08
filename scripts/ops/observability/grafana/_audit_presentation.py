@@ -590,7 +590,11 @@ def apply_portfolio_evidence_contract(payload: dict) -> None:
     if uid == "bioetl-dq-v2":
         panels[9406]["gridPos"].update(y=0)
         panels[1000]["gridPos"].update(y=6)
-        panels[9400]["gridPos"].update(y=8)
+        panels[9403]["gridPos"].update(x=0, y=8, w=24, h=5)
+        panels[9400]["gridPos"].update(y=13)
+        panels[9402]["gridPos"].update(y=15)
+        row = panels[9450]
+        _shift_panel(row, 18 - row["gridPos"]["y"])
         exact_run_guidance = "Choose a Run ID to inspect its saved evidence"
         payload["description"] = (
             payload.get("description", "")

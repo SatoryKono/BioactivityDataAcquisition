@@ -215,6 +215,7 @@ def test_dq_10253_select_run_novalue_drops_hedge_tails() -> None:
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 def test_dq_processed_records_only_joins_reported_stage_inputs(profile: str) -> None:
+    from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE
     from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import (
         _DQ_ACCOUNTING_INPUTS,
         _DQ_STAGEINPUT,
@@ -226,14 +227,14 @@ def test_dq_processed_records_only_joins_reported_stage_inputs(profile: str) -> 
     assert _DQ_STAGEINPUT in donor_expression
     processed = panels[9403]
     targets = {target["refId"]: target for target in processed["targets"]}
-    assert targets["A"]["root_selector"] == "rows"
+    assert targets["A"]["root_selector"] == _DQ_STAGE_BALANCE
     assert targets["StageInput"]["root_selector"] == _DQ_ACCOUNTING_INPUTS
     assert "require_exact_run=1" in targets["StageInput"]["url"]
     assert processed["transformations"][0]["options"] == {
         "byField": "parameter",
         "mode": "outer",
     }
-    assert processed["options"]["footer"]["enablePagination"] is True
+    assert processed["options"]["footer"]["enablePagination"] is False
 
     link = next(link for link in processed["links"] if "Run Explorer" in link["title"])
     assert link["url"].startswith("/d/bioetl-run-explorer-v1/")
