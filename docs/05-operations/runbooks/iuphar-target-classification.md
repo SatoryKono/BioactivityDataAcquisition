@@ -1629,10 +1629,23 @@ in evidence. The `Unresolved enzyme subclass` and `Unresolved transporter subcla
 labels retain rows where the available evidence supports no specific decision.
 Count these separately from confirmed subclass coverage.
 
-Qualify with `python -m scripts.ops qualify-target-subclasses` and the pinned
-profile against separate fresh destinations. For 3.7.0 the command processes the
-entire selected Bronze cache. Check both chosen contracts, the target key set,
-reviewed cases, unresolved counts and the final Gold XLSX against its Delta version.
+For each qualification, create a fresh attempt directory and copy the reviewed
+configuration and frozen Bronze inputs into it. In both copies set
+`pipeline.target_classification.mode: enrich` and
+`pipeline.target_classification.table_contract: "3.7.0"` in
+`configs/entities/chembl/target.yaml`. Keep the profile and digest pinned. In the
+Composite copy set `composite.gold_contract_version: "1.7.0"` in
+`configs/composites/target.yaml` and include the dependency Bronze. Pass the actual
+Bronze partition date for each copy.
+
+```bash
+python -m scripts.ops qualify-target-subclasses workflow --attempt-root /absolute/checkout/reports/local/target-standalone-v37 --bronze-date YYYY-MM-DD
+python -m scripts.ops qualify-target-subclasses composite --attempt-root /absolute/checkout/reports/local/target-composite-v170 --bronze-date YYYY-MM-DD
+```
+
+For 3.7.0 the command processes the entire selected Bronze cache. Check both
+chosen contracts, the target key set, reviewed cases, unresolved counts and
+the final Gold XLSX against its Delta version.
 The project configuration selects the new contracts for ordinary writes. Existing
 tables on an earlier contract fail preflight before any write. Build the new pair
 in a fresh output root and verify it before changing the operational data root.
@@ -1640,7 +1653,7 @@ To roll back, restore the previous config and its corresponding Silver and Gold
 destinations together.
 
 
-### Run the full subclass projection on a local copy
+### Reproduce the historical 3.6.0 and 1.6.0 qualification
 
 The full projection uses standalone `3.6.0` and Composite Gold `1.6.0`.
 Use a new absolute directory under the checkout's `reports/local` for each

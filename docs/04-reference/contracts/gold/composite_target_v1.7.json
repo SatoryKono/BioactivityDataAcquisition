@@ -608,6 +608,9 @@
               "[\"Translocase\"]",
               "[\"Unresolved enzyme subclass\"]"
             ]
+          },
+          "target_subclass_evidence": {
+            "type": "string"
           }
         },
         "required": [
@@ -639,6 +642,9 @@
               "[\"Unresolved transporter subclass\"]",
               "[\"V-type ATPases\"]"
             ]
+          },
+          "target_subclass_evidence": {
+            "type": "string"
           }
         },
         "required": [

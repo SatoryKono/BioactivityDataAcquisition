@@ -456,7 +456,8 @@ def _describe_effective_target_subclasses(contract: dict[str, Any]) -> None:
                             serialize_json_canonical([label])
                             for label in sorted(labels)
                         ]
-                    }
+                    },
+                    "target_subclass_evidence": {"type": "string"},
                 },
                 "required": ["effective_subclasses", "target_subclass_evidence"],
             },
