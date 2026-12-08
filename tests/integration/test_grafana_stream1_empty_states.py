@@ -211,3 +211,32 @@ def test_dq_10253_select_run_novalue_drops_hedge_tails() -> None:
         assert no_value == expected_no_value
         assert "VALID EMPTY if" not in str(no_value)
         assert "UNKNOWN/QUERY ERROR if" not in str(no_value)
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_dq_processed_records_only_joins_reported_stage_inputs(profile: str) -> None:
+    from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import (
+        _DQ_ACCOUNTING_INPUTS,
+        _DQ_STAGEINPUT,
+    )
+
+    dashboard = load_dashboard(Path("grafana") / profile / "bioetl-dq-v2.json")
+    panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
+    donor_expression = panels[9406]["targets"][0]["root_selector"]
+    assert _DQ_STAGEINPUT in donor_expression
+    processed = panels[9403]
+    targets = {target["refId"]: target for target in processed["targets"]}
+    assert targets["A"]["root_selector"] == "rows"
+    assert targets["StageInput"]["root_selector"] == _DQ_ACCOUNTING_INPUTS
+    assert "require_exact_run=1" in targets["StageInput"]["url"]
+    assert processed["transformations"][0]["options"] == {
+        "byField": "parameter",
+        "mode": "outer",
+    }
+    assert processed["options"]["footer"]["enablePagination"] is True
+
+    link = next(link for link in processed["links"] if "Run Explorer" in link["title"])
+    assert link["url"].startswith("/d/bioetl-run-explorer-v1/")
+    for variable in ("workflow", "pipeline", "run_type", "run_id"):
+        assert "${" + variable + ":queryparam}" in link["url"]
+    assert "${__url_time_range}" in link["url"]
