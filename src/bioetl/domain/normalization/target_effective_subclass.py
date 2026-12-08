@@ -28,12 +28,13 @@ _UNRESOLVED = {
 _TRANSPORTER_GROUPS = frozenset(
     {"ABC", "SLC", "P-type ATPases", "F-type ATPases", "V-type ATPases"}
 )
+_OTHER_TRANSPORTER = "Other Transporter"
 EFFECTIVE_SUBCLASS_LABELS = {
     "Enzyme": frozenset(EC_ENZYME_SUBCLASS_LABELS)
     | {review.label for review in ENZYME_REVIEWS.values()}
     | {_UNRESOLVED["Enzyme"]},
     "Transporter": _TRANSPORTER_GROUPS
-    | {"Other Transporter", _UNRESOLVED["Transporter"]},
+    | {_OTHER_TRANSPORTER, _UNRESOLVED["Transporter"]},
 }
 # Reviewed GtoPdb 2026.3.1 family IDs, including narrower subfamilies.
 _TRANSPORTER_SUBGROUPS = {
@@ -193,8 +194,8 @@ def _transporter_branch(
 
 
 def _other_transporter(row: Mapping[str, object]) -> _Decision:
-    if row.get("target_working_subclass") == "Other Transporter":
-        return _Decision("Other Transporter", "family", "other_transporter_branch")
+    if row.get("target_working_subclass") == _OTHER_TRANSPORTER:
+        return _Decision(_OTHER_TRANSPORTER, "family", "other_transporter_branch")
     return _Decision(
         _UNRESOLVED["Transporter"], "unresolved", "other_transporter_branch"
     )

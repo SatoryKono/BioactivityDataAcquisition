@@ -37,6 +37,7 @@ _TARGET_EC_INTEGRATION_TEST = (
 _TARGET_CLASSIFICATION_RUNTIME_TEST = (
     "tests/unit/composition/test_target_classification_runtime.py"
 )
+GOLD_SCHEMA_CONTRACTS_TEST = "tests/architecture/test_gold_schema_contracts.py"
 _TARGET_EC_CONTRACT_TEST = "tests/contract/test_target_ec_axis.py"
 
 SUCCESS = "success"
@@ -174,7 +175,7 @@ GRAFANA_CONTEXT_LINKS_TEST = (
     "tests/unit/scripts/ops/observability/test_dashboard_context_links.py"
 )
 
-GOLD_SCHEMA_CONTRACTS_TEST = "tests/architecture/test_gold_schema_contracts.py"
+GOLD_SCHEMA_CONTRACTS_TEST = GOLD_SCHEMA_CONTRACTS_TEST
 GOLD_SCHEMA_SNAPSHOT_TEST = "tests/contract/test_gold_schema_snapshot_registry.py"
 IUPHAR_EXTENDED_CONTRACT_TEST = "tests/contract/test_iuphar_extended_contracts.py"
 IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST = (
@@ -1056,7 +1057,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "docs/04-reference/contracts/gold/composite_target_v1.6.json",
         ),
         (
-            "tests/architecture/test_gold_schema_contracts.py",
+            GOLD_SCHEMA_CONTRACTS_TEST,
             "tests/contract/test_target_effective_enzyme_subclass.py",
             _TARGET_EC_INTEGRATION_TEST,
         ),
@@ -1067,7 +1068,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "docs/04-reference/contracts/gold/composite_target_v1.7.json",
         ),
         (
-            "tests/architecture/test_gold_schema_contracts.py",
+            GOLD_SCHEMA_CONTRACTS_TEST,
             "tests/contract/test_target_effective_subclass.py",
             _TARGET_EC_INTEGRATION_TEST,
         ),
