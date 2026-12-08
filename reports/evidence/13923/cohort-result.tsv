@@ -1,0 +1,202 @@
+target_id	gtopdb_target_id	taxon	component_accessions	family_paths	before	after	reason	release	rule_version
+CHEMBL1785	220	9606	"[""P24530""]"	"[{""family_id"":""21"",""root_to_leaf"":[""688"",""694"",""21""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1790	368	9606	"[""P30518""]"	"[{""family_id"":""66"",""root_to_leaf"":[""688"",""694"",""66""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1793	331	9606	"[""Q03431""]"	"[{""family_id"":""53"",""root_to_leaf"":[""688"",""694"",""53""]}]"		B	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1798	269	9606	"[""Q9Y271""]"	"[{""family_id"":""35"",""root_to_leaf"":[""688"",""694"",""35""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1800	212	9606	"[""P34998""]"	"[{""family_id"":""19"",""root_to_leaf"":[""688"",""694"",""19""]}]"		B	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1804	356	9606	"[""P30874""]"	"[{""family_id"":""61"",""root_to_leaf"":[""688"",""694"",""61""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1805	5	9606	"[""P30939""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1810	363	9606	"[""P34981""]"	"[{""family_id"":""63"",""root_to_leaf"":[""688"",""694"",""63""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1811	340	9606	"[""P34995""]"	"[{""family_id"":""58"",""root_to_leaf"":[""688"",""694"",""58""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1821	16	9606	"[""P08173""]"	"[{""family_id"":""2"",""root_to_leaf"":[""688"",""694"",""2""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1832	43	9606	"[""P30988""]"	"[{""family_id"":""11"",""root_to_leaf"":[""688"",""694"",""11""]}]"		B	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1833	7	9606	"[""P41595""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1836	343	9606	"[""P35408""]"	"[{""family_id"":""58"",""root_to_leaf"":[""688"",""694"",""58""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1850	218	9606	"[""P21918""]"	"[{""family_id"":""20"",""root_to_leaf"":[""688"",""694"",""20""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1853	358	9606	"[""P31391""]"	"[{""family_id"":""61"",""root_to_leaf"":[""688"",""694"",""61""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1854	254	9606	"[""P22888""]"	"[{""family_id"":""30"",""root_to_leaf"":[""688"",""694"",""30""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1855	256	9606	"[""P30968""]"	"[{""family_id"":""31"",""root_to_leaf"":[""688"",""694"",""31""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1867	25	9606	"[""P08913""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1875	9	9606	"[""Q13639""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1878	54	9606	"[""P41180""]"	"[{""family_id"":""12"",""root_to_leaf"":[""688"",""694"",""12""]}]"		C	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1881	341	9606	"[""P43116""]"	"[{""family_id"":""58"",""root_to_leaf"":[""688"",""694"",""58""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1889	366	9606	"[""P37288""]"	"[{""family_id"":""66"",""root_to_leaf"":[""688"",""694"",""66""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1898	2	9606	"[""P28222""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1901	76	9606	"[""P32238""]"	"[{""family_id"":""15"",""root_to_leaf"":[""688"",""694"",""15""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1916	27	9606	"[""P18825""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1921	367	9606	"[""P47901""]"	"[{""family_id"":""66"",""root_to_leaf"":[""688"",""694"",""66""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1925	252	9606	"[""P47872""]"	"[{""family_id"":""29"",""root_to_leaf"":[""688"",""694"",""29""]}]"	B	B	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1941	263	9606	"[""P25021""]"	"[{""family_id"":""33"",""root_to_leaf"":[""688"",""694"",""33""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1942	26	9606	"[""P18089""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1963	255	9606	"[""P16473""]"	"[{""family_id"":""30"",""root_to_leaf"":[""688"",""694"",""30""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1965	283	9606	"[""Q01718""]"	"[{""family_id"":""38"",""root_to_leaf"":[""688"",""694"",""38""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1983	3	9606	"[""P28221""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1985	251	9606	"[""P47871""]"	"[{""family_id"":""29"",""root_to_leaf"":[""688"",""694"",""29""]}]"	B	B	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1987	344	9606	"[""P43088""]"	"[{""family_id"":""58"",""root_to_leaf"":[""688"",""694"",""58""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL1995	345	9606	"[""P43119""]"	"[{""family_id"":""58"",""root_to_leaf"":[""688"",""694"",""58""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2001	328	9606	"[""Q9H244""]"	"[{""family_id"":""52"",""root_to_leaf"":[""688"",""694"",""52""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2014	320	9606	"[""P41146""]"	"[{""family_id"":""50"",""root_to_leaf"":[""688"",""694"",""50""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2024	253	9606	"[""P23945""]"	"[{""family_id"":""30"",""root_to_leaf"":[""688"",""694"",""30""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2032	247	9606	"[""Q02643""]"	"[{""family_id"":""29"",""root_to_leaf"":[""688"",""694"",""29""]}]"	B	B	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2035	17	9606	"[""P08912""]"	"[{""family_id"":""2"",""root_to_leaf"":[""688"",""694"",""2""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2049	369	9606	"[""P30559""]"	"[{""family_id"":""66"",""root_to_leaf"":[""688"",""694"",""66""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2056	214	9606	"[""P21728""]"	"[{""family_id"":""20"",""root_to_leaf"":[""688"",""694"",""20""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2064	240	9606	"[""Q9UBS5""]"	"[{""family_id"":""26"",""root_to_leaf"":[""688"",""694"",""26""]}]"		C	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2069	346	9606	"[""P21731""]"	"[{""family_id"":""58"",""root_to_leaf"":[""688"",""694"",""58""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL210	29	9606	"[""P07550""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2107	71	9606	"[""P61073""]"	"[{""family_id"":""14"",""root_to_leaf"":[""688"",""694"",""14""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL211	14	9606	"[""P08172""]"	"[{""family_id"":""2"",""root_to_leaf"":[""688"",""694"",""2""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2115	19	10090	"[""Q60613""]"	"[{""family_id"":""3"",""root_to_leaf"":[""688"",""694"",""3""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2123	325	9606	"[""P51582""]"	"[{""family_id"":""52"",""root_to_leaf"":[""688"",""694"",""52""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2124	325	10116	"[""O35811""]"	"[{""family_id"":""52"",""root_to_leaf"":[""688"",""694"",""52""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2126	267	10116	"[""Q9R0Q2""]"	"[{""family_id"":""35"",""root_to_leaf"":[""688"",""694"",""35""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL213	28	9606	"[""P08588""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2130	24	10090	"[""P97714""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL214	1	9606	"[""P08908""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL216	13	9606	"[""P11229""]"	"[{""family_id"":""2"",""root_to_leaf"":[""688"",""694"",""2""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL217	215	9606	"[""P14416""]"	"[{""family_id"":""20"",""root_to_leaf"":[""688"",""694"",""20""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL218	56	9606	"[""P21554""]"	"[{""family_id"":""13"",""root_to_leaf"":[""688"",""694"",""13""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2181	340	10090	"[""P35375""]"	"[{""family_id"":""58"",""root_to_leaf"":[""688"",""694"",""58""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2182	4	9606	"[""P28566""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2183	9	10090	"[""P97288""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2188	328	10116	"[""Q9EPX4""]"	"[{""family_id"":""52"",""root_to_leaf"":[""688"",""694"",""52""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL219	217	9606	"[""P21917""]"	"[{""family_id"":""20"",""root_to_leaf"":[""688"",""694"",""20""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2203	297	9606	"[""O43193""]"	"[{""family_id"":""41"",""root_to_leaf"":[""688"",""694"",""41""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2204	43	10116	"[""P32214""]"	"[{""family_id"":""11"",""root_to_leaf"":[""688"",""694"",""11""]}]"		B	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL223	24	9606	"[""P25100""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL224	6	9606	"[""P28223""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL225	8	9606	"[""P28335""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL226	18	9606	"[""P30542""]"	"[{""family_id"":""3"",""root_to_leaf"":[""688"",""694"",""3""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL229	22	9606	"[""P35348""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL231	262	9606	"[""P35367""]"	"[{""family_id"":""33"",""root_to_leaf"":[""688"",""694"",""33""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL232	23	9606	"[""P35368""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2327	361	9606	"[""P21452""]"	"[{""family_id"":""62"",""root_to_leaf"":[""688"",""694"",""62""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL233	319	9606	"[""P35372""]"	"[{""family_id"":""50"",""root_to_leaf"":[""688"",""694"",""50""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL234	216	9606	"[""P35462""]"	"[{""family_id"":""20"",""root_to_leaf"":[""688"",""694"",""20""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL236	317	9606	"[""P41143""]"	"[{""family_id"":""50"",""root_to_leaf"":[""688"",""694"",""50""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL237	318	9606	"[""P41145""]"	"[{""family_id"":""50"",""root_to_leaf"":[""688"",""694"",""50""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2398	36	10116	"[""Q9JHG3""]"	"[{""family_id"":""7"",""root_to_leaf"":[""688"",""694"",""7""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2413	58	9606	"[""P32246""]"	"[{""family_id"":""14"",""root_to_leaf"":[""688"",""694"",""14""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2414	61	9606	"[""P51679""]"	"[{""family_id"":""14"",""root_to_leaf"":[""688"",""694"",""14""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2434	69	9606	"[""P25025""]"	"[{""family_id"":""14"",""root_to_leaf"":[""688"",""694"",""14""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2446	212	10090	"[""P35347""]"	"[{""family_id"":""19"",""root_to_leaf"":[""688"",""694"",""19""]}]"		B	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL245	15	9606	"[""P20309""]"	"[{""family_id"":""2"",""root_to_leaf"":[""688"",""694"",""2""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2456	254	10116	"[""P16235""]"	"[{""family_id"":""30"",""root_to_leaf"":[""688"",""694"",""30""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL246	30	9606	"[""P13945""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2467	363	10090	"[""P21761""]"	"[{""family_id"":""63"",""root_to_leaf"":[""688"",""694"",""63""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2470	57	10116	"[""Q9QZN9""]"	"[{""family_id"":""13"",""root_to_leaf"":[""688"",""694"",""13""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2486	23	10090	"[""P97717""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2488	341	10090	"[""Q62053""]"	"[{""family_id"":""58"",""root_to_leaf"":[""688"",""694"",""58""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2489	343	10090	"[""P32240""]"	"[{""family_id"":""58"",""root_to_leaf"":[""688"",""694"",""58""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL249	360	9606	"[""P25103""]"	"[{""family_id"":""62"",""root_to_leaf"":[""688"",""694"",""62""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2497	323	10116	"[""P49651""]"	"[{""family_id"":""52"",""root_to_leaf"":[""688"",""694"",""52""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL250	334	9606	"[""P25105""]"	"[{""family_id"":""55"",""root_to_leaf"":[""688"",""694"",""55""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2501	42	10116	"[""P25023""]"	"[{""family_id"":""10"",""root_to_leaf"":[""688"",""694"",""10""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL251	19	9606	"[""P29274""]"	"[{""family_id"":""3"",""root_to_leaf"":[""688"",""694"",""3""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2514	310	9606	"[""O95665""]"	"[{""family_id"":""47"",""root_to_leaf"":[""688"",""694"",""47""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2516	54	10116	"[""P48442""]"	"[{""family_id"":""12"",""root_to_leaf"":[""688"",""694"",""12""]}]"		C	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL252	219	9606	"[""P25101""]"	"[{""family_id"":""21"",""root_to_leaf"":[""688"",""694"",""21""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL253	57	9606	"[""P34972""]"	"[{""family_id"":""13"",""root_to_leaf"":[""688"",""694"",""13""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL255	20	9606	"[""P29275""]"	"[{""family_id"":""3"",""root_to_leaf"":[""688"",""694"",""3""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL256	21	9606	"[""P0DMS8""]"	"[{""family_id"":""3"",""root_to_leaf"":[""688"",""694"",""3""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL257	35	10116	"[""P35351""]"	"[{""family_id"":""6"",""root_to_leaf"":[""688"",""694"",""6""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2574	217	10090	"[""P51436""]"	"[{""family_id"":""20"",""root_to_leaf"":[""688"",""694"",""20""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2583	7	10090	"[""Q02152""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2587	305	10116	"[""P21555""]"	"[{""family_id"":""46"",""root_to_leaf"":[""688"",""694"",""46""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL259	285	9606	"[""P32245""]"	"[{""family_id"":""38"",""root_to_leaf"":[""688"",""694"",""38""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL264	264	9606	"[""Q9Y5N1""]"	"[{""family_id"":""33"",""root_to_leaf"":[""688"",""694"",""33""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL265	214	10116	"[""P18901""]"	"[{""family_id"":""20"",""root_to_leaf"":[""688"",""694"",""20""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2657	267	10090	"[""O88855""]"	"[{""family_id"":""35"",""root_to_leaf"":[""688"",""694"",""35""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL266	26	10116	"[""P19328""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL269	317	10116	"[""P33533""]"	"[{""family_id"":""50"",""root_to_leaf"":[""688"",""694"",""50""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL270	319	10116	"[""P33535""]"	"[{""family_id"":""50"",""root_to_leaf"":[""688"",""694"",""50""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2700	285	10116	"[""P70596""]"	"[{""family_id"":""38"",""root_to_leaf"":[""688"",""694"",""38""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2701	286	10116	"[""P35345""]"	"[{""family_id"":""38"",""root_to_leaf"":[""688"",""694"",""38""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2718	296	10116	"[""P70579""]"	"[{""family_id"":""40"",""root_to_leaf"":[""688"",""694"",""40""]}]"	C	C	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL273	1	10116	"[""P19327""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2733	359	10090	"[""O08858""]"	"[{""family_id"":""61"",""root_to_leaf"":[""688"",""694"",""61""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2736	292	9606	"[""Q14833""]"	"[{""family_id"":""40"",""root_to_leaf"":[""688"",""694"",""40""]}]"	C	C	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL274	62	9606	"[""P51681""]"	"[{""family_id"":""14"",""root_to_leaf"":[""688"",""694"",""14""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL276	13	10116	"[""P08482""]"	"[{""family_id"":""2"",""root_to_leaf"":[""688"",""694"",""2""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL277	17	10116	"[""P08911""]"	"[{""family_id"":""2"",""root_to_leaf"":[""688"",""694"",""2""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2798	76	10090	"[""O08786""]"	"[{""family_id"":""15"",""root_to_leaf"":[""688"",""694"",""15""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2851	290	10116	"[""P31421""]"	"[{""family_id"":""40"",""root_to_leaf"":[""688"",""694"",""40""]}]"	C	C	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2888	291	9606	"[""Q14832""]"	"[{""family_id"":""40"",""root_to_leaf"":[""688"",""694"",""40""]}]"	C	C	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL2978	356	10116	"[""P30680""]"	"[{""family_id"":""61"",""root_to_leaf"":[""688"",""694"",""61""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3037	56	10090	"[""P47746""]"	"[{""family_id"":""13"",""root_to_leaf"":[""688"",""694"",""13""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3066	256	10116	"[""P30969""]"	"[{""family_id"":""31"",""root_to_leaf"":[""688"",""694"",""31""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3154	362	10116	"[""P16177""]"	"[{""family_id"":""62"",""root_to_leaf"":[""688"",""694"",""62""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3155	12	9606	"[""P34969""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3157	42	9606	"[""P30411""]"	"[{""family_id"":""10"",""root_to_leaf"":[""688"",""694"",""10""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3191	268	9606	"[""Q9NPC1""]"	"[{""family_id"":""35"",""root_to_leaf"":[""688"",""694"",""35""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3197	14	10090	"[""Q9ERZ4""]"	"[{""family_id"":""2"",""root_to_leaf"":[""688"",""694"",""2""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3222	317	10090	"[""P32300""]"	"[{""family_id"":""50"",""root_to_leaf"":[""688"",""694"",""50""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3230	278	9606	"[""O95977""]"	"[{""family_id"":""135"",""root_to_leaf"":[""688"",""694"",""135""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3252	28	10116	"[""P18090""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3371	11	9606	"[""P50406""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3372	11	10116	"[""P31388""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3425	301	10116	"[""Q9EQD2""]"	"[{""family_id"":""43"",""root_to_leaf"":[""688"",""694"",""43""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3426	10	9606	"[""P47898""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3440	28	10090	"[""P34971""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3459	2	10116	"[""P28564""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3473	60	9606	"[""P51677""]"	"[{""family_id"":""14"",""root_to_leaf"":[""688"",""694"",""14""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3570	309	10090	"[""O88319""]"	"[{""family_id"":""47"",""root_to_leaf"":[""688"",""694"",""47""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3571	56	10116	"[""P20272""]"	"[{""family_id"":""13"",""root_to_leaf"":[""688"",""694"",""13""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3597	10	10090	"[""P30966""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3614	318	10116	"[""P34975""]"	"[{""family_id"":""50"",""root_to_leaf"":[""688"",""694"",""50""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3621	320	10090	"[""P35377""]"	"[{""family_id"":""50"",""root_to_leaf"":[""688"",""694"",""50""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3636	38	9606	"[""P28336""]"	"[{""family_id"":""9"",""root_to_leaf"":[""688"",""694"",""9""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3707	29	10090	"[""P18762""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3709	247	10116	"[""Q02644""]"	"[{""family_id"":""29"",""root_to_leaf"":[""688"",""694"",""29""]}]"	B	B	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3710	342	9606	"[""P43115""]"	"[{""family_id"":""58"",""root_to_leaf"":[""688"",""694"",""58""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3719	285	10090	"[""P56450""]"	"[{""family_id"":""38"",""root_to_leaf"":[""688"",""694"",""38""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3724	273	9606	"[""Q9HBW0""]"	"[{""family_id"":""36"",""root_to_leaf"":[""688"",""694"",""36""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3764	365	9606	"[""Q9UKP6""]"	"[{""family_id"":""65"",""root_to_leaf"":[""688"",""694"",""65""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3766	368	10116	"[""Q00788""]"	"[{""family_id"":""66"",""root_to_leaf"":[""688"",""694"",""66""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3819	272	9606	"[""Q92633""]"	"[{""family_id"":""36"",""root_to_leaf"":[""688"",""694"",""36""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3842	294	10116	"[""P35349""]"	"[{""family_id"":""40"",""root_to_leaf"":[""688"",""694"",""40""]}]"	C	C	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3892	277	9606	"[""Q99500""]"	"[{""family_id"":""135"",""root_to_leaf"":[""688"",""694"",""135""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3911	267	9606	"[""Q15722""]"	"[{""family_id"":""35"",""root_to_leaf"":[""688"",""694"",""35""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3974	347	9606	"[""P25116""]"	"[{""family_id"":""59"",""root_to_leaf"":[""688"",""694"",""59""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3993	334	10090	"[""Q62035""]"	"[{""family_id"":""55"",""root_to_leaf"":[""688"",""694"",""55""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL3996	369	10116	"[""P70536""]"	"[{""family_id"":""66"",""root_to_leaf"":[""688"",""694"",""66""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4018	306	9606	"[""P49146""]"	"[{""family_id"":""46"",""root_to_leaf"":[""688"",""694"",""46""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4027	360	10116	"[""P14600""]"	"[{""family_id"":""62"",""root_to_leaf"":[""688"",""694"",""62""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4069	213	9606	"[""Q13324""]"	"[{""family_id"":""19"",""root_to_leaf"":[""688"",""694"",""19""]}]"		B	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4075	25	10090	"[""Q01338""]"	"[{""family_id"":""4"",""root_to_leaf"":[""688"",""694"",""4""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4080	40	9606	"[""P32247""]"	"[{""family_id"":""1114"",""root_to_leaf"":[""688"",""694"",""16"",""1114""]},{""family_id"":""9"",""root_to_leaf"":[""688"",""694"",""9""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4127	334	10116	"[""P46002""]"	"[{""family_id"":""55"",""root_to_leaf"":[""688"",""694"",""55""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4315	323	9606	"[""P47900""]"	"[{""family_id"":""52"",""root_to_leaf"":[""688"",""694"",""52""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4317	9	10116	"[""Q62758""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4329	318	10090	"[""P33534""]"	"[{""family_id"":""50"",""root_to_leaf"":[""688"",""694"",""50""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4330	270	9606	"[""Q9NS75""]"	"[{""family_id"":""35"",""root_to_leaf"":[""688"",""694"",""35""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4429	362	9606	"[""P29371""]"	"[{""family_id"":""62"",""root_to_leaf"":[""688"",""694"",""62""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4468	265	10116	"[""Q91ZY1""]"	"[{""family_id"":""33"",""root_to_leaf"":[""688"",""694"",""33""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4553	363	10116	"[""Q01717""]"	"[{""family_id"":""63"",""root_to_leaf"":[""688"",""694"",""63""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4554	361	10116	"[""P16610""]"	"[{""family_id"":""62"",""root_to_leaf"":[""688"",""694"",""62""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4571	300	10116	"[""Q9EP86""]"	"[{""family_id"":""43"",""root_to_leaf"":[""688"",""694"",""43""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4572	16	10090	"[""P32211""]"	"[{""family_id"":""2"",""root_to_leaf"":[""688"",""694"",""2""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4573	294	9606	"[""O15303""]"	"[{""family_id"":""40"",""root_to_leaf"":[""688"",""694"",""40""]}]"	C	C	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4607	35	9606	"[""P50052""]"	"[{""family_id"":""6"",""root_to_leaf"":[""688"",""694"",""6""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4608	286	9606	"[""P33032""]"	"[{""family_id"":""38"",""root_to_leaf"":[""688"",""694"",""38""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4613	41	10116	"[""P97583""]"	"[{""family_id"":""10"",""root_to_leaf"":[""688"",""694"",""10""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4644	284	9606	"[""P41968""]"	"[{""family_id"":""38"",""root_to_leaf"":[""688"",""694"",""38""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4646	5	10116	"[""P30940""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4649	212	10116	"[""P35353""]"	"[{""family_id"":""19"",""root_to_leaf"":[""688"",""694"",""19""]}]"		B	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4655	10	10116	"[""P35364""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4714	326	9606	"[""Q15077""]"	"[{""family_id"":""52"",""root_to_leaf"":[""688"",""694"",""52""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4761	31	9606	"[""Q16581""]"	"[{""family_id"":""5"",""root_to_leaf"":[""688"",""694"",""5""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4764	12	10090	"[""P32304""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4774	284	10090	"[""P33033""]"	"[{""family_id"":""38"",""root_to_leaf"":[""688"",""694"",""38""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4777	305	9606	"[""P25929""]"	"[{""family_id"":""46"",""root_to_leaf"":[""688"",""694"",""46""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4827	307	10116	"[""Q63447""]"	"[{""family_id"":""46"",""root_to_leaf"":[""688"",""694"",""46""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4867	327	9606	"[""Q96G91""]"	"[{""family_id"":""52"",""root_to_leaf"":[""688"",""694"",""52""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4877	307	9606	"[""P50391""]"	"[{""family_id"":""46"",""root_to_leaf"":[""688"",""694"",""46""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4894	243	9606	"[""P47211""]"	"[{""family_id"":""27"",""root_to_leaf"":[""688"",""694"",""27""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL4921	365	10116	"[""P49684""]"	"[{""family_id"":""65"",""root_to_leaf"":[""688"",""694"",""65""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL5105	15	10090	"[""Q9ERZ3""]"	"[{""family_id"":""2"",""root_to_leaf"":[""688"",""694"",""2""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL5106	310	10116	"[""Q63384""]"	"[{""family_id"":""47"",""root_to_leaf"":[""688"",""694"",""47""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL5113	321	9606	"[""O43613""]"	"[{""family_id"":""51"",""root_to_leaf"":[""688"",""694"",""51""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL5373	57	10090	"[""P47936""]"	"[{""family_id"":""13"",""root_to_leaf"":[""688"",""694"",""13""]}]"		A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL5377	6	10090	"[""P35363""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
+CHEMBL5450	3	10116	"[""P28565""]"	"[{""family_id"":""1"",""root_to_leaf"":[""688"",""694"",""1""]}]"	A	A	reviewed_receptor_family	2026.3.1	gtopdb-2026.3.1-receptor-groups-v2
