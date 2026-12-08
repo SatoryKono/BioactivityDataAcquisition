@@ -160,24 +160,21 @@ class StageAccountingAccumulator(StageAccountingSnapshotsMixin, StageAccountingP
     def apply_layer_totals(
         self,
         *,
-        bronze: int = 0,
+        bronze: int | None = None,
         silver_valid: int = 0,
         gold_written: int = 0,
-        records_fetched: int = 0,
+        records_fetched: int | None = None,
     ) -> None:
-        """Seed stage in/out from coarse run metrics when not already set."""
-        self._seed_stage(
-            StageId.EXTRACT.value,
-            records_in=records_fetched,
-            records_out=bronze or records_fetched,
-        )
+        """Preserve Extract measurements and seed downstream stage totals."""
+        self._extract_measurements = records_fetched, bronze
+        bronze_total = bronze or 0
         self._seed_stage(
             StageId.BRONZE.value,
-            records_in=bronze,
-            records_out=bronze,
+            records_in=bronze_total,
+            records_out=bronze_total,
         )
         self._seed_stage(
-            StageId.SILVER.value, records_in=bronze, records_out=silver_valid
+            StageId.SILVER.value, records_in=bronze_total, records_out=silver_valid
         )
         self._seed_stage(
             StageId.GOLD.value, records_in=silver_valid, records_out=gold_written

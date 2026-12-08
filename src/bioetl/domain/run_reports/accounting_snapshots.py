@@ -9,6 +9,7 @@ from bioetl.domain.run_reports._stage_bucket import _StageBucket
 from bioetl.domain.run_reports.accounting_projections import (
     _prefer_conserving_projection,
     _resolve_balance_status,
+    project_extract_counts,
 )
 from bioetl.domain.run_reports.models import (
     BalanceStatus,
@@ -28,6 +29,7 @@ class StageAccountingSnapshotsMixin:
     _instrumented_stages: frozenset[str] = cast(Any, None)  # Any: host field
     _stages: dict[str, _StageBucket] = cast(Any, None)  # Any: host attr default (PD3)
     _touched_instrumented: bool = cast(Any, None)  # Any: host attr default (PD3)
+    _extract_measurements: tuple[int | None, int | None] | None = None
 
     def _sum_outcome(self, stage: str, outcome: str) -> int | None:
         raise NotImplementedError
@@ -109,22 +111,12 @@ class StageAccountingSnapshotsMixin:
     ) -> StageFunnelRow:
         removals = self._removals_for_bucket(bucket)
         removed_mapped = sum(item.count for item in removals)
-        default_in, default_out, default_removed = self._stage_defaults(
-            stage_id, layers
+        records_in, records_out, removed_total, balance_known = (
+            self._project_funnel_counts(stage_id, bucket, layers, removed_mapped)
         )
-        records_in = bucket.records_in or default_in
-        records_out = bucket.records_out or default_out
-        removed_total = removed_mapped or default_removed
-        records_in, records_out, removed_total = _prefer_conserving_projection(
-            records_in=records_in,
-            records_out=records_out,
-            removed_total=removed_total,
-            default_in=default_in,
-            default_out=default_out,
-            default_removed=default_removed,
-            removed_mapped=removed_mapped,
+        unaccounted = (
+            max(0, records_in - records_out - removed_total) if balance_known else 0
         )
-        unaccounted = max(0, records_in - records_out - removed_total)
         tracking = self._tracking_for(stage_id, bucket)
         return StageFunnelRow(
             stage_id=stage_id,
@@ -138,10 +130,42 @@ class StageAccountingSnapshotsMixin:
                 removed_total=removed_total,
                 unaccounted=unaccounted,
                 tracking=tracking,
-            ),
+            )
+            if balance_known
+            else BalanceStatus.UNKNOWN,
             tracking=tracking,
             unaccounted=unaccounted,
         )
+
+    def _project_funnel_counts(
+        self,
+        stage_id: str,
+        bucket: _StageBucket,
+        layers: LayerCounts,
+        removed_mapped: int,
+    ) -> tuple[int, int, int, bool]:
+        default_in, default_out, default_removed = self._stage_defaults(
+            stage_id, layers
+        )
+        records_in = bucket.records_in or default_in
+        records_out = bucket.records_out or default_out
+        removed_total = removed_mapped or default_removed
+        if stage_id == StageId.EXTRACT.value:
+            return project_extract_counts(
+                bucket,
+                self._extract_measurements,
+                (records_in, records_out, removed_total),
+            )
+        projected = _prefer_conserving_projection(
+            records_in=records_in,
+            records_out=records_out,
+            removed_total=removed_total,
+            default_in=default_in,
+            default_out=default_out,
+            default_removed=default_removed,
+            removed_mapped=removed_mapped,
+        )
+        return *projected, True
 
     @staticmethod
     def _stage_defaults(

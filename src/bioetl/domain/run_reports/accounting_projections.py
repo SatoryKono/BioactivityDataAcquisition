@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TypeGuard
+from typing import TYPE_CHECKING, TypeGuard
 
 from bioetl.domain.run_reports.models import BalanceStatus, TrackingCoverage
+
+if TYPE_CHECKING:
+    from bioetl.domain.run_reports._stage_bucket import _StageBucket
 
 __all__ = [
     "REPORT_LAYER_FIELDS",
@@ -14,6 +17,7 @@ __all__ = [
     "_layer_removed_budget",
     "_prefer_conserving_projection",
     "_resolve_balance_status",
+    "project_extract_counts",
     "reconcile_saved_layer_counts",
 ]
 
@@ -156,6 +160,31 @@ def _prefer_conserving_projection(
     if default_in > 0 and default_in == default_out + layer_removed:
         return default_in, default_out, layer_removed
     return records_in, records_out, removed_total
+
+
+def project_extract_counts(
+    bucket: _StageBucket,
+    measurements: tuple[int | None, int | None] | None,
+    fallback: tuple[int, int, int],
+) -> tuple[int, int, int, bool]:
+    """Project Extract using measured input and committed Bronze totals."""
+    if measurements is None:
+        return *fallback, True
+    fetched, bronze = measurements
+    fetched = _observed_extract_input(bucket, fetched)
+    _, _, removed_total = fallback
+    return (
+        fetched or 0,
+        bronze or 0,
+        removed_total,
+        fetched is not None and bronze is not None,
+    )
+
+
+def _observed_extract_input(bucket: _StageBucket, fetched: int | None) -> int | None:
+    if fetched is not None:
+        return fetched
+    return bucket.records_in if bucket.instrumented or bucket.records_in else None
 
 
 def _resolve_balance_status(
