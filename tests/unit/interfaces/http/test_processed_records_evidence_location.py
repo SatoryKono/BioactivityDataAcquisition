@@ -272,6 +272,7 @@ def route(monkeypatch):
         seen["responses"].append((status, payload))
 
     host = SimpleNamespace(
+        _run_report_store=None,
         _evidence_location_resolver=EvidenceLocationResolver(
             locations=None, aliases=None, opener=None
         ),
@@ -480,3 +481,57 @@ def test_report_catalog_run_checks_selected_root_for_manifest(route, has_manifes
             row["check"] == "schema_version" and row["status"] == "OK"
             for row in result["rows"]
         )
+
+
+@pytest.mark.asyncio
+async def test_dashboard_balance_uses_explicit_or_resolved_pipeline(route, monkeypatch):
+    host, seen = route
+    stage_inputs = [{"stage_id": "silver", "records_in": 1000}]
+    monkeypatch.setattr(subject, "_verified_funnel", lambda *_: stage_inputs)
+    original = subject._selected_pipeline
+    monkeypatch.setattr(
+        subject,
+        "_selected_pipeline",
+        lambda pipeline, run_id, root, store: (
+            "chembl_activity"
+            if pipeline == "All"
+            else original(pipeline, run_id, root, store)
+        ),
+    )
+    for pipeline in ("chembl_activity", "All"):
+        await subject.handle_processed_records_table(
+            host,
+            None,
+            {
+                "pipeline": pipeline,
+                "run_id": str(RUN),
+                "run_type": "backfill",
+                "view": "balance",
+            },
+        )
+        status, payload = seen["responses"][-1]
+        assert status == 200
+        assert seen["resolve_args"]["owner"] == "chembl_activity"
+        assert payload["stage_inputs"] == stage_inputs
+        assert payload["rows"]
+    assert seen["global_reads"] == 0
+
+
+@pytest.mark.asyncio
+async def test_dashboard_balance_projects_mismatched_scope_as_query_error(route):
+    host, seen = route
+    await subject.handle_processed_records_table(
+        host,
+        None,
+        {
+            "pipeline": "chembl_other",
+            "run_id": str(RUN),
+            "run_type": "backfill",
+            "view": "balance",
+        },
+    )
+    status, payload = seen["responses"][-1]
+    assert status == 200
+    assert payload["status"] == "unavailable"
+    assert payload["reason"] == "selector_context_mismatch"
+    assert seen["bound_reads"] == 0

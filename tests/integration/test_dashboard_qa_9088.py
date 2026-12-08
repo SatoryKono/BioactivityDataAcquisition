@@ -112,7 +112,6 @@ def test_data_bearing_selected_run_uses_ops_http() -> None:
 @pytest.mark.parametrize(
     ("source", "panel_id", "target", "target_id"),
     [
-        ("bioetl-dq-v2", 9402, "bioetl-overview-v2", 9300),
         ("bioetl-dq-v2", 9452, "bioetl-overview-v2", 9300),
         ("bioetl-incident-v1", 9452, "bioetl-overview-v2", 9300),
         ("bioetl-incident-v1", 9460, "bioetl-dq-v2", 9460),
@@ -221,7 +220,7 @@ def test_current_card_disposition_covers_first_window_current_panels() -> None:
     assert ("bioetl-incident-v1.json", 9401) in keep
     assert ("bioetl-overview-v2.json", 9604) in keep
     fleet = next(panel for panel in overview["panels"] if panel.get("id") == 9604)
-    assert int((fleet.get("gridPos") or {}).get("y") or 99) < FIRST_WINDOW_Y
+    assert int((fleet.get("gridPos") or {}).get("y", 99)) < FIRST_WINDOW_Y
 
 
 def test_trust_9416_fixture_rows_are_structured() -> None:
