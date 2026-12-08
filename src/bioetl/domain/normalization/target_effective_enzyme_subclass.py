@@ -69,13 +69,17 @@ def select_effective_enzyme_subclass(
 ) -> tuple[str | None, str, str]:
     """Resolve a subclass within a previously confirmed Enzyme class."""
     if status == "single_group":
-        if len(groups) != 1 or not 1 <= groups[0] <= len(EC_ENZYME_SUBCLASS_LABELS):
-            raise ValueError("single_group EC requires one recognized category")
-        return EC_ENZYME_SUBCLASS_LABELS[groups[0] - 1], "local", "confirmed_ec_group"
+        return _single_group_label(groups), "local", "confirmed_ec_group"
     if status == "multiple_groups" and groups == [2, 4] and verified_multifunctional:
         return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "local", "same_protein_reviewed_form"
     subclass_status, reason = _ABSTENTIONS[status]
     return None, subclass_status, reason
+
+
+def _single_group_label(groups: list[int]) -> str:
+    if len(groups) != 1 or not 1 <= groups[0] <= len(EC_ENZYME_SUBCLASS_LABELS):
+        raise ValueError("single_group EC requires one recognized category")
+    return EC_ENZYME_SUBCLASS_LABELS[groups[0] - 1]
 
 
 def _matches_evidence(
