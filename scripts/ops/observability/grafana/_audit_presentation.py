@@ -478,7 +478,7 @@ def _adapt_dq(dashboard: dict) -> None:
 
 
 def align_native_incident_fold(dashboard: dict) -> None:
-    """Keep the native table heights and share the scope band with triage."""
+    """Show the ranked suspects before the context when Grafana stacks panels."""
     from scripts.ops.observability.grafana._evidence_readability import _table
 
     root = dashboard["panels"]
@@ -495,17 +495,18 @@ def align_native_incident_fold(dashboard: dict) -> None:
             "Event freshness": 112,
         },
     )
-    panels[1000]["gridPos"].update(y=3)
-    panels[9401]["gridPos"].update(x=0, y=0, w=9)
-    panels[9400]["gridPos"].update(x=9, y=0, w=10)
-    panels[2001]["gridPos"].update(x=19, y=0, w=5, h=3)
-    panels[2010]["gridPos"].update(y=5, h=6)
+    panels[1000]["gridPos"].update(y=6)
+    panels[9401]["gridPos"].update(x=0, y=8, w=9)
+    panels[9400]["gridPos"].update(x=9, y=8, w=10)
+    panels[2001]["gridPos"].update(x=19, y=8, w=5, h=3)
+    panels[2010]["gridPos"].update(y=0, h=6)
     panels[2005]["gridPos"].update(y=11)
     detail_start = panels[2020]["gridPos"]["y"]
     delta = 16 - detail_start
     for panel in root:
         if panel["gridPos"]["y"] >= detail_start:
             _shift_panel(panel, delta)
+    root.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
 
 
 def _adapt_incident(dashboard: dict) -> None:
@@ -516,19 +517,28 @@ def _adapt_incident(dashboard: dict) -> None:
     top = suspects["gridPos"]["y"]
     suspects["gridPos"].update(x=0, y=top, w=12, h=8)
     alerts["gridPos"].update(x=12, y=top, w=12, h=8)
+    summary_bottom = top + suspects["gridPos"]["h"]
+    if nav := panels.get(1000):
+        offset = summary_bottom - nav["gridPos"]["y"]
+        for panel_id in (1000, 9400, 9401, 2001):
+            if panel := panels.get(panel_id):
+                panel["gridPos"]["y"] += offset
+                summary_bottom = max(
+                    summary_bottom, panel["gridPos"]["y"] + panel["gridPos"]["h"]
+                )
     if detail_row := panels.get(2020):
         detail_start = detail_row["gridPos"]["y"]
-        delta = suspects["gridPos"]["y"] + suspects["gridPos"]["h"] - detail_start
+        delta = summary_bottom - detail_start
         for panel in dashboard["panels"]:
             if panel["gridPos"]["y"] >= detail_start:
                 _shift_panel(panel, delta)
     fields = [
-        "Rank",
+        "Signal",
+        "Object",
         "Diagnostic priority",
         "Cause verification",
         "Event freshness",
-        "Signal",
-        "Object",
+        "Rank",
     ]
     if suspects["options"].get("viewMode") == "current":
         suspects["options"]["currentView"]["compactFields"] = fields
@@ -541,6 +551,9 @@ def _adapt_incident(dashboard: dict) -> None:
         "Pipeline",
         "State",
     ]
+    dashboard["panels"].sort(
+        key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
+    )
 
 
 def project_adaptive_dashboard(source: dict) -> dict:

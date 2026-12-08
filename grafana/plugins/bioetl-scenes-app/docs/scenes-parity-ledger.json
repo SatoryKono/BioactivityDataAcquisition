@@ -22,7 +22,7 @@
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "d43282677c639b38af153f804aeca3ef38cebd18a5c979459a1dc0f40da94d20",
     "bioetl-dq-v2": "b02d6acd93944fde79cbc81a86025f098932dafb5ab4115c74e82418e51f1ab8",
-    "bioetl-incident-v1": "823d67909b1982f281edbba65079ee36c3fc57a2af90aede4caf1c7a46803fa5",
+    "bioetl-incident-v1": "0c312671f0da02e799e75537f09f3b59f6a2e2ba53fd17298e7b6a37629107fb",
     "bioetl-overview-v2": "57774718ab6ecbf4e323f84281ed18450b9fe3dcf440716d020e48aea34aa066",
     "bioetl-run-explorer-v1": "6a70fe93ba1b552063e9e9550f648bf9596c164b64cbacd1545cadb36e868bf2"
   },
@@ -371,19 +371,21 @@
     },
     {
       "basis": "preserved-from-json",
-      "component": "JSON fallback",
+      "component": "Context Bar",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
+      "disposition": "route-primary",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
-      "panel_id": 1000,
-      "panel_title": "Navigate Dashboards",
+      "panel_id": 2010,
+      "panel_title": "Inspect Ranked Suspects",
       "route": "incident-console",
       "source": {
-        "datasource_type": null,
-        "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
+        "datasource_type": "prometheus",
+        "datasource_uid": "prometheus",
+        "expressions": [
+          "label_replace(label_replace(label_replace(label_replace(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(bioetl_incident_ranked_evidence,\"object\",\"$1\",\"object\",\"(.*) / $\"),\"route_pipeline\",\".*\",\"pipeline\",\"unknown\"),\"owner\",\"BioETL Team\",\"reason\",\"infrastructure_failed\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"reason\",\"infrastructure_failed\"),\"owner\",\"See runbook\",\"owner\",\"^$\"),\"next_step\",\"See runbook\",\"next_step\",\"^$\"),\"freshness\",\"Not verified: no event timestamp\",\"\",\"\"),\"route_context\",\"|\",\"route_pipeline\",\"run_type\"),\"action\",\"bioetl-incident-v1/5-incident-workspace?viewPanel=22011\",\"\",\"\"),\"action\",\"bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1&var-workflow=$$__all&var-run_type=$$__all\",\"route_pipeline\",\"([A-Za-z0-9_][A-Za-z0-9_.-]*)\"),\"action\",\"bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1&var-workflow=$$__all&var-run_type=$2\",\"route_context\",\"([A-Za-z0-9_][A-Za-z0-9_.-]*)[|]([A-Za-z0-9_][A-Za-z0-9_.-]*)\"),\"incident_scope\",\"GLOBAL\",\"\",\"\")"
+        ],
+        "target_count": 1
       }
     },
     {
@@ -393,8 +395,8 @@
       "disposition": "fallback-only",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
-      "panel_id": 9400,
-      "panel_title": "Understand Incident Scope",
+      "panel_id": 1000,
+      "panel_title": "Navigate Dashboards",
       "route": "incident-console",
       "source": {
         "datasource_type": null,
@@ -424,13 +426,13 @@
     },
     {
       "basis": "preserved-from-json",
-      "component": "Context Bar",
+      "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "route-primary",
+      "disposition": "fallback-only",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
-      "panel_id": 2001,
-      "panel_title": "Start Incident Triage",
+      "panel_id": 9400,
+      "panel_title": "Understand Incident Scope",
       "route": "incident-console",
       "source": {
         "datasource_type": null,
@@ -446,16 +448,14 @@
       "disposition": "route-primary",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
-      "panel_id": 2010,
-      "panel_title": "Inspect Ranked Suspects",
+      "panel_id": 2001,
+      "panel_title": "Start Incident Triage",
       "route": "incident-console",
       "source": {
-        "datasource_type": "prometheus",
-        "datasource_uid": "prometheus",
-        "expressions": [
-          "label_replace(label_replace(label_replace(label_replace(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(bioetl_incident_ranked_evidence,\"object\",\"$1\",\"object\",\"(.*) / $\"),\"route_pipeline\",\".*\",\"pipeline\",\"unknown\"),\"owner\",\"BioETL Team\",\"reason\",\"infrastructure_failed\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"reason\",\"infrastructure_failed\"),\"owner\",\"See runbook\",\"owner\",\"^$\"),\"next_step\",\"See runbook\",\"next_step\",\"^$\"),\"freshness\",\"Not verified: no event timestamp\",\"\",\"\"),\"route_context\",\"|\",\"route_pipeline\",\"run_type\"),\"action\",\"bioetl-incident-v1/5-incident-workspace?viewPanel=22011\",\"\",\"\"),\"action\",\"bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1&var-workflow=$$__all&var-run_type=$$__all\",\"route_pipeline\",\"([A-Za-z0-9_][A-Za-z0-9_.-]*)\"),\"action\",\"bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1&var-workflow=$$__all&var-run_type=$2\",\"route_context\",\"([A-Za-z0-9_][A-Za-z0-9_.-]*)[|]([A-Za-z0-9_][A-Za-z0-9_.-]*)\"),\"incident_scope\",\"GLOBAL\",\"\",\"\")"
-        ],
-        "target_count": 1
+        "datasource_type": null,
+        "datasource_uid": null,
+        "expressions": [],
+        "target_count": 0
       }
     },
     {

@@ -812,6 +812,21 @@ def test_incident_ranked_suspects_uses_one_comparable_value_column() -> None:
     assert not {value for value in rename.values() if str(value).startswith("Series ")}
 
 
+def test_incident_first_panel_exposes_the_ranked_signal_when_stacked() -> None:
+    for folder in ("dashboards", "dashboards-adaptive"):
+        path = Path("grafana") / folder / "bioetl-incident-v1.json"
+        panels = json.loads(path.read_text(encoding="utf-8"))["panels"]
+        leading = min(
+            panels, key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
+        )
+        assert leading["id"] == 2010
+        if folder == "dashboards-adaptive":
+            assert leading["options"]["currentView"]["compactFields"][:2] == [
+                "Signal",
+                "Object",
+            ]
+
+
 def test_incident_ranked_suspects_pagination_preserves_comparable_rank() -> None:
     """Comparable rank is retained while pagination preserves every returned row."""
     incident = _load("bioetl-incident-v1.json")

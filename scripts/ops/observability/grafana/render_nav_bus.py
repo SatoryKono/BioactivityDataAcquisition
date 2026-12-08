@@ -3052,10 +3052,6 @@ def apply_to_dashboard(
         )
         embed_global_alerts(payload, incident)
     stamp_run_selection_context(payload)
-    if current_uid == "bioetl-overview-v2":
-        panels = payload["panels"]
-        _apply_first_window_geometry(panels, _OVERVIEW_ANSWER_GEOMETRY, uid=current_uid)
-        panels.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
     from scripts.ops.observability.grafana._audit_presentation import (
         apply_portfolio_evidence_contract,
     )
@@ -3090,6 +3086,10 @@ def apply_to_dashboard(
         )
 
         align_native_incident_fold(payload)
+    if current_uid == "bioetl-overview-v2":
+        panels = payload["panels"]
+        _apply_first_window_geometry(panels, _OVERVIEW_ANSWER_GEOMETRY, uid=current_uid)
+        panels.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     current = safe_path.read_text(encoding="utf-8")
     if check:
