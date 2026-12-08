@@ -124,3 +124,45 @@ def feature_origin(
     if present and source_hash is not None:
         origin["source_content_hash"] = source_hash
     return origin
+
+
+def retain_target_ec_scope(
+    row: Mapping[str, object],
+    business: JsonDict,
+    fields: tuple[str, ...],
+    policy: str | None,
+) -> None:
+    """Keep the seed-owned component and any declared provider revisions."""
+    if (
+        "ec_assignment_status" in fields
+        or policy == "hgnc-uniprot-reviewed-target-class-v3"
+    ):
+        for field in ("target_components", "primary_component_id"):
+            qualified = f"chembl.target.{field}"
+            value = row[qualified] if qualified in row else row.get(field)
+            if value is not None:
+                business[field] = value
+    if "enzyme_subclass_projection_version" in fields:
+        _retain_review_source_versions(row, business)
+
+
+def _retain_review_source_versions(
+    row: Mapping[str, object], business: JsonDict
+) -> None:
+    """Preserve explicit provider revisions for the reviewed protein form gate."""
+    for key, qualified_columns in (
+        ("chembl_release", ("chembl.target.chembl_release", "chembl_release")),
+        (
+            "uniprot_entry_version",
+            ("uniprot.protein.entry_version", "uniprot.protein.uniprot_entry_version"),
+        ),
+    ):
+        versions = {
+            str(row[column])
+            for column in qualified_columns
+            if row.get(column) is not None
+        }
+        if versions:
+            business[key] = (
+                next(iter(versions)) if len(versions) == 1 else "conflicting_revisions"
+            )

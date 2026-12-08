@@ -1,0 +1,201 @@
+{
+  "catalog_ref": "af4fc1ec60977665f28f45731569b354d9940b5e",
+  "new_resources": [
+    {
+      "binding_selectors": [
+        {
+          "call": "load_reviewed_enzyme_evidence",
+          "file": "src/bioetl/composition/bootstrap/assembly/storage.py",
+          "scope": "build_target_classification_session"
+        },
+        {
+          "call": "read_reviewed_enzyme_sources",
+          "file": "src/bioetl/composition/factories/services/composite_support_services_factory.py",
+          "scope": "CompositeSupportServicesFactory.build"
+        }
+      ],
+      "call_path": [
+        "build_target_classification_session -> load_reviewed_enzyme_evidence -> read_reviewed_enzyme_sources",
+        "CompositeSupportServicesFactory.build -> read_reviewed_enzyme_sources"
+      ],
+      "closer": "pathlib.Path.read_bytes closes the internal stream on context exit.",
+      "creator": [
+        "read_reviewed_enzyme_sources"
+      ],
+      "identity": "iuphar.reviewed-enzyme-sources.file",
+      "lifetime": "operation",
+      "owner": "bioetl.infrastructure.adapters.iuphar.reviewed_enzyme_sources.read_reviewed_enzyme_sources",
+      "production_entrypoint": "Isolated V36 classification session and assay replay evidence capture",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "shutdown_contract": "Each synchronous read opens a single scoped file handle and exits its context before the next file or any return. The caller owns only immutable bytes.",
+      "site_selectors": [
+        {
+          "call": "path.read_bytes",
+          "expression": "path.read_bytes()",
+          "file": "src/bioetl/infrastructure/adapters/iuphar/reviewed_enzyme_sources.py",
+          "scope": "read_reviewed_enzyme_sources"
+        }
+      ],
+      "type": "file"
+    }
+  ],
+  "reference_moves": [
+    {
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "expression": "path.iterdir()",
+        "file": "src/bioetl/infrastructure/storage/target_classification_guard.py",
+        "line": 102
+      },
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_guard.directory-enumeration",
+      "to": {
+        "call": "path.iterdir",
+        "expression": "path.iterdir()",
+        "file": "src/bioetl/infrastructure/storage/target_classification_guard.py",
+        "scope": "_open_target_table"
+      }
+    },
+    {
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "expression": "DeltaTable(str(path))",
+        "file": "src/bioetl/infrastructure/storage/target_classification_guard.py",
+        "line": 106
+      },
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_guard.delta",
+      "to": {
+        "call": "DeltaTable",
+        "expression": "DeltaTable(str(path))",
+        "file": "src/bioetl/infrastructure/storage/target_classification_guard.py",
+        "scope": "_open_target_table"
+      }
+    },
+    {
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/runtime/assay_replay.py",
+        "line": 190,
+        "source_segment": "await verify_replay_outputs(root, output_reader, paths)"
+      },
+      "identity": "infrastructure.storage.composite_replay_evidence.directory-enumeration",
+      "to": {
+        "binding_caller": "bioetl.composition.bootstrap.runtime.assay_replay._verify_replayed_pair",
+        "call": "verify_replay_outputs",
+        "file": "src/bioetl/composition/bootstrap/runtime/assay_replay.py",
+        "scope": "_verify_replayed_pair"
+      }
+    },
+    {
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/runtime/assay_replay.py",
+        "line": 190,
+        "source_segment": "await verify_replay_outputs(root, output_reader, paths)"
+      },
+      "identity": "replay.composite_replay_evidence.arrow",
+      "to": {
+        "binding_caller": "bioetl.composition.bootstrap.runtime.assay_replay._verify_replayed_pair",
+        "call": "verify_replay_outputs",
+        "file": "src/bioetl/composition/bootstrap/runtime/assay_replay.py",
+        "scope": "_verify_replayed_pair"
+      }
+    }
+  ],
+  "resource_updates": {
+    "iuphar.bioetl.infrastructure.storage.target_classification_guard.delta": {
+      "call_path": [
+        "bioetl.infrastructure.storage.target_classification_guard -> _open_target_table -> DeltaTable"
+      ],
+      "creator": [
+        "_open_target_table"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_classification_guard owns these delta acquisitions for opt-in IUPHAR target classification"
+    },
+    "iuphar.bioetl.infrastructure.storage.target_classification_guard.directory-enumeration": {
+      "call_path": [
+        "bioetl.infrastructure.storage.target_classification_guard -> _open_target_table -> path.iterdir"
+      ],
+      "creator": [
+        "_open_target_table"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_classification_guard owns these directory-enumeration acquisitions for opt-in IUPHAR target classification"
+    }
+  },
+  "schema_version": 1,
+  "source_ref": "fb7c4cfd6781b15f49d9d9d0f81cc43f6d20893f",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Seals joined classification values and validates the EC and effective subclass in memory.",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "Selects the versioned feature fields and canonical in-memory row values.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Checks destinations under the pair lock and abandons an unsealed attempt in the validation finalizer when validation fails. Sealed-write recovery retains existing ownership.",
+    "src/bioetl/application/composite/helpers/target_ec_sources.py": "Retains ChEMBL component scope in memory for joined catalytic decisions.",
+    "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Applies candidate DQ before forwarding the existing table and evidence write.",
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "Passes the in-memory snapshot to the reviewed adapter. Standalone or offline replay may use the adapter to read its own scope before constructing the classifier.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Binds the new versioned rule identity and passes isolated target locations to the existing storage guard.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Passes the pinned in-memory source snapshot into the joined target classification session, without acquiring resources.",
+    "src/bioetl/composition/bootstrap/cli/lock.py": "Delegates retained-version Delta admission to the storage guard under the existing CLI lock.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Binds isolated replay destinations and transfers the replay settings and recorder together. The existing DeltaReader still owns paired table readback.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay_capture.py": "Publishes the exact in-memory snapshot the classifier used through the existing replay object writer. It takes no second source-reader ownership.",
+    "src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py": "Transfers the classification input context and binds destination validation to the existing Composite transaction; no resource acquisition.",
+    "src/bioetl/composition/factories/services/composite_support_services_factory.py": "Reads the reviewed enzyme source package once from the isolated root. The replay capture and classification context share the same in-memory bytes.",
+    "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Passes the selected effective subclass version to the existing transformer builder.",
+    "src/bioetl/domain/composite/enriched_target_features.py": "Adds the candidate evidence identity to the sealed in-memory feature contract.",
+    "src/bioetl/domain/config/target_classification.py": "Extends valid target configuration and physical profile versions.",
+    "src/bioetl/domain/contracts/gold/chembl_target_classification.py": "Defines serializable versioned model metadata and entity fields.",
+    "src/bioetl/domain/contracts/gold/composite_target_v160.py": "Defines an additive Composite Gold schema for the candidate.",
+    "src/bioetl/domain/entities/chembl_target_classification.py": "Defines serializable versioned model metadata and entity fields.",
+    "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Extends the immutable normalization manifest for the candidate.",
+    "src/bioetl/domain/normalization/target_effective_enzyme_subclass.py": "Selects effective Enzyme decisions and verifies complete source reactions, form evidence and versioned subclass decisions in memory.",
+    "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py": "Defines and checks the new nullable marker and decision fields.",
+    "src/bioetl/domain/schemas/chembl/target.py": "Extends the target model with the versioned field.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Passes already verified evidence and resolves the selected class and subclass in memory.",
+    "src/bioetl/infrastructure/adapters/iuphar/effective_enzyme_projection.py": "Adapts verified form evidence to the domain decision and serializes provenance. No new acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/reviewed_enzyme_sources.py": "Acquires only reviewed local filenames with scoped Path.read_bytes. It can also verify the snapshot supplied by the Composite factory without reopening files.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Admits the selected profile rules and validates their existing identities.",
+    "src/bioetl/infrastructure/config/_composite_gold_schema_registry.py": "Registers the additive Composite Gold model.",
+    "src/bioetl/infrastructure/config/target_classification_profile.py": "Selects the candidate profile and export contracts.",
+    "src/bioetl/infrastructure/schemas/silver_chembl_target_classification.py": "Registers the additive standalone Silver field and DQ.",
+    "src/bioetl/infrastructure/storage/target_classification_guard.py": "Reuses one checked local Delta acquisition for physical field and pinned marker admission, with directory enumeration before open."
+  }
+}

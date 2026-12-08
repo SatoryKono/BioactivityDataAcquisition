@@ -21,8 +21,12 @@ from bioetl.application.services.target_runtime.classification import (
 )
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV35,
+    ChEMBLTargetGoldSchemaV36,
 )
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    valid_effective_enzyme_subclasses,
+)
 from bioetl.domain.normalization.target_subclass_decision import valid_subclass_decision
 from bioetl.infrastructure.adapters.iuphar import (
     IupharTargetClassificationAdapter,
@@ -38,6 +42,7 @@ from bioetl.infrastructure.export.export_writer_adapter import (
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.schemas.silver_chembl_target_classification import (
     CHEMBL_TARGET_SCHEMA_V35,
+    CHEMBL_TARGET_SCHEMA_V36,
 )
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
 from bioetl.infrastructure.storage.silver_writer import SilverWriter
@@ -48,6 +53,10 @@ from bioetl.infrastructure.storage.silver.runtime_helpers import (
     SilverWriterRuntimeServicesRequest,
 )
 from bioetl.infrastructure.time import SystemClock
+from iuphar_target_class.reviewed_enzyme_evidence import (
+    REVIEWED_ENZYME_SOURCE_FILES,
+    ReviewedEnzymeEvidence,
+)
 from tests.integration.composite.test_target_classification_post_join import (
     _Evidence,
     _SOURCE_HASH,
@@ -140,8 +149,22 @@ def _observations(records):
     return result
 
 
-def _verify_exports(table, expected, layer, dest):
+def _effective_observations(records):
+    result = {}
+    for row in records:
+        target = row.get("target_id") or row["chembl.target.target_id"]
+        assert target not in result
+        result[target] = (
+            row["enzyme_subclass_projection_version"],
+            row["effective_subclasses"],
+        )
+    return result
+
+
+def _verify_exports(table, expected, layer, dest, effective=None):
     assert _observations(table.to_pylist()) == expected
+    if effective is not None:
+        assert _effective_observations(table.to_pylist()) == effective
     writer = ExportWriterAdapter()
     for fmt, delimiter in (("csv", ","), ("tsv", "\t"), ("xlsx", None)):
         path = writer.write_export(
@@ -152,7 +175,13 @@ def _verify_exports(table, expected, layer, dest):
         else:
             with Path(path).open(encoding="utf-8", newline="") as stream:
                 rows = list(csv.DictReader(stream, delimiter=delimiter))
+            if effective is not None:
+                for row in rows:
+                    if row["effective_subclasses"] == "":
+                        row["effective_subclasses"] = None
         assert _observations(rows) == expected
+        if effective is not None:
+            assert _effective_observations(rows) == effective
 
 
 def _prepare_records(adapter, schema):
@@ -248,19 +277,45 @@ def _assert_enzyme_subclasses(records):
 
 
 @pytest.mark.asyncio
-async def test_catalytic_axis_survives_silver_gold_and_exports(tmp_path):
+@pytest.mark.parametrize(
+    ("target_contract", "gold_contract"),
+    [("3.5.0", "1.5.0"), ("3.6.0", "1.6.0")],
+)
+async def test_catalytic_axis_survives_silver_gold_and_exports(
+    tmp_path, target_contract, gold_contract
+):
     profile = load_profile(
         Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
         "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
         require_acceptance=True,
     )
-    schema = ChEMBLTargetGoldSchemaV35.to_schema()
+    candidate = target_contract == "3.6.0"
+    # This fixture tests persisted transport of a verified proof. Raw external
+    # source verification is tested separately, including the retained UMPS run.
+    proof = (
+        ReviewedEnzymeEvidence(
+            True,
+            True,
+            "synthetic_class",
+            "synthetic_form",
+            dict.fromkeys(REVIEWED_ENZYME_SOURCE_FILES, "a" * 64),
+        )
+        if candidate
+        else None
+    )
+    schema = (
+        ChEMBLTargetGoldSchemaV36 if candidate else ChEMBLTargetGoldSchemaV35
+    ).to_schema()
+    arrow_schema = CHEMBL_TARGET_SCHEMA_V36 if candidate else CHEMBL_TARGET_SCHEMA_V35
     standalone, joined = _prepare_records(
-        IupharTargetClassificationAdapter(profile, table_contract="3.5.0"), schema
+        IupharTargetClassificationAdapter(
+            profile, table_contract=target_contract, reviewed_enzyme_evidence=proof
+        ),
+        schema,
     )
     standalone_silver = [
         {
-            **{k: v for k, v in row.items() if k in CHEMBL_TARGET_SCHEMA_V35.names},
+            **{k: v for k, v in row.items() if k in arrow_schema.names},
             "_run_id": _RUN,
             "_run_type": "incremental",
             "_ingestion_ts": _STARTED.isoformat(),
@@ -284,7 +339,7 @@ async def test_catalytic_axis_survives_silver_gold_and_exports(tmp_path):
         table_name="chembl.target",
         records=standalone_silver,
         primary_keys=["target_id"],
-        schema=CHEMBL_TARGET_SCHEMA_V35,
+        schema=arrow_schema,
     )
     await gold.write_gold(
         table_name="chembl.target",
@@ -295,7 +350,10 @@ async def test_catalytic_axis_survives_silver_gold_and_exports(tmp_path):
     )
     session = TargetClassificationRunState(
         classifier=IupharTargetClassificationAdapter(
-            profile, table_contract="3.5.0", joined_ec_sources=True
+            profile,
+            table_contract=target_contract,
+            joined_ec_sources=True,
+            reviewed_enzyme_evidence=proof,
         ),
         evidence=_Evidence(),
         mode="enrich",
@@ -306,13 +364,15 @@ async def test_catalytic_axis_survives_silver_gold_and_exports(tmp_path):
         occurrence_id_factory=lambda: "ec-readback",
     )
     stage = CompositeTargetClassification(
-        session, table_contract="3.5.0", gold_contract_version="1.5.0"
+        session, table_contract=target_contract, gold_contract_version=gold_contract
     )
-    sealed = stage.refresh_content_hash(
-        stage.seal_decision(
-            stage.apply(pl.DataFrame(joined), run_id=_RUN, started_at=_STARTED)
+    classified = stage.apply(pl.DataFrame(joined), run_id=_RUN, started_at=_STARTED)
+    if candidate:
+        # Simulate a seed coalesce replacing the approved classification column.
+        classified = classified.with_columns(
+            pl.lit('["Enzymes"]').alias("effective_subclasses")
         )
-    )
+    sealed = stage.refresh_content_hash(stage.seal_decision(classified))
     composite = sealed.to_dicts()
     _assert_enzyme_subclasses(composite)
     collision = next(
@@ -323,7 +383,7 @@ async def test_catalytic_axis_survives_silver_gold_and_exports(tmp_path):
     assert json.loads(collision["ec_top_level_categories"]) == []
     assert json.loads(collision["ec_evidence"])["reported_groups"] == [2, 3]
     assert all(valid_ec_decision(row) for row in composite)
-    composite_schema = resolve_composite_target_gold_schema("1.5.0").to_schema()
+    composite_schema = resolve_composite_target_gold_schema(gold_contract).to_schema()
     await silver.write_silver_merged(
         "composite/target", composite, primary_keys=["chembl.target.target_id"]
     )
@@ -332,14 +392,20 @@ async def test_catalytic_axis_survives_silver_gold_and_exports(tmp_path):
         project_gold_classification_frame(sealed, composite_schema).to_dicts(),
         schema=composite_schema,
     )
-    for owner, expected in (
-        ("chembl", _observations(standalone)),
-        ("composite", _observations(composite)),
-    ):
+    for owner, records in (("chembl", standalone), ("composite", composite)):
+        expected = _observations(records)
+        effective = _effective_observations(records) if candidate else None
+        if effective is not None:
+            assert all(valid_effective_enzyme_subclasses(row) for row in records)
+            assert effective["CHEMBL402"] == ("2.0.0", '["Oxidoreductase"]')
+            assert effective["CHEMBL5216"] == ("2.0.0", '["Multifunctional"]')
+            assert effective["CHEMBL980009"] == ("2.0.0", "[]")
         for layer in ("silver", "gold"):
             table = DeltaTable(tmp_path / layer / owner / "target").to_pyarrow_table()
+            if not candidate and owner == "composite" and layer == "gold":
+                assert "effective_subclasses" not in table.column_names
             _verify_exports(
-                table, expected, layer, tmp_path / "exports" / owner / layer
+                table, expected, layer, tmp_path / "exports" / owner / layer, effective
             )
 
 

@@ -12,10 +12,12 @@ from bioetl.domain.contracts.gold import CompositeTargetGoldSchemaV120
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     target_v34_schema_hash,
     target_v35_schema_hash,
+    target_v36_schema_hash,
 )
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v34_normalization_profile,
     target_v35_normalization_profile,
+    target_v36_normalization_profile,
 )
 from bioetl.domain.contracts.gold.composite_target_v130 import (
     CompositeTargetGoldSchemaV130,
@@ -25,6 +27,9 @@ from bioetl.domain.contracts.gold.composite_target_v140 import (
 )
 from bioetl.domain.contracts.gold.composite_target_v150 import (
     CompositeTargetGoldSchemaV150,
+)
+from bioetl.domain.contracts.gold.composite_target_v160 import (
+    CompositeTargetGoldSchemaV160,
 )
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.infrastructure.config.contract_identity_resolution import (
@@ -48,6 +53,7 @@ pytestmark = pytest.mark.unit
         ("1.3.0", CompositeTargetGoldSchemaV130),
         ("1.4.0", CompositeTargetGoldSchemaV140),
         ("1.5.0", CompositeTargetGoldSchemaV150),
+        ("1.6.0", CompositeTargetGoldSchemaV160),
     ],
 )
 def test_prepared_target_identity_and_dq_are_opt_in(
@@ -101,6 +107,7 @@ def test_prepared_descriptor_rejects_unknown_and_malformed() -> None:
     [
         ("3.4.0", target_v34_schema_hash, target_v34_normalization_profile),
         ("3.5.0", target_v35_schema_hash, target_v35_normalization_profile),
+        ("3.6.0", target_v36_schema_hash, target_v36_normalization_profile),
     ],
 )
 def test_standalone_prepared_identity_and_dq_require_explicit_selection(

@@ -16,6 +16,11 @@ prepared_versions:
     contract_version: "3.5.0"
     dq_policy_ref: "chembl.dq.v1"
     rule_bundle_version: "dq-rules.v1.0"
+  "3.6.0":
+    status: "inactive"
+    contract_version: "3.6.0"
+    dq_policy_ref: "chembl.dq.v1"
+    rule_bundle_version: "dq-rules.v1.0"
 default_disposition_policy: "warn"
 strictness_mode: "moderate"
 soft_fail_threshold: 0.05

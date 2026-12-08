@@ -992,6 +992,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_enzyme_subclasses.py",
         _TARGET_EC_INTEGRATION_TEST,
     ),
+    "src/iuphar_target_class/reviewed_enzyme_evidence.py": (
+        "tests/unit/iuphar_target_class/test_reviewed_enzyme_evidence.py",
+        _TARGET_EC_INTEGRATION_TEST,
+    ),
+    "src/bioetl/infrastructure/adapters/iuphar/reviewed_enzyme_sources.py": (
+        "tests/unit/iuphar_target_class/test_reviewed_enzyme_evidence.py",
+        _TARGET_EC_INTEGRATION_TEST,
+    ),
     "configs/contracts/chembl/target.yaml": (
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
         _TARGET_EC_CONTRACT_TEST,
@@ -1041,6 +1049,17 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/04-reference/contracts/gold/chembl_target_v3.5.json": (
         _TARGET_EC_INTEGRATION_TEST,
         _TARGET_EC_CONTRACT_TEST,
+    ),
+    **dict.fromkeys(
+        (
+            "docs/04-reference/contracts/gold/chembl_target_v3.6.json",
+            "docs/04-reference/contracts/gold/composite_target_v1.6.json",
+        ),
+        (
+            "tests/architecture/test_gold_schema_contracts.py",
+            "tests/contract/test_target_effective_enzyme_subclass.py",
+            _TARGET_EC_INTEGRATION_TEST,
+        ),
     ),
     "src/bioetl/domain/normalization/target_subclass_decision.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
@@ -1912,6 +1931,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_13886_ci_review.json",
             "configs/quality/external_resource_inventory_13886_architecture_review.json",
             "configs/quality/external_resource_inventory_pr13902_main_merge_review.json",
+            "configs/quality/external_resource_inventory_pr13944_review.json",
             "configs/quality/external_resource_inventory_pr13937_review.json",
             "configs/quality/external_resource_inventory_13846_review.json",
             "configs/quality/external_resource_inventory_security_aud003_extraction_review.json",

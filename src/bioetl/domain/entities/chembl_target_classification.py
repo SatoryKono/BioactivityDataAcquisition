@@ -68,4 +68,11 @@ class TargetV35(TargetV34):
     ec_evidence: str | None = None
 
 
-__all__ = ["TargetV31", "TargetV32", "TargetV33", "TargetV34", "TargetV35"]
+@dataclass(frozen=True, kw_only=True)
+class TargetV36(TargetV35):
+    """Identify the EC-derived effective subclass policy used for this row."""
+
+    enzyme_subclass_projection_version: str | None = None
+
+
+__all__ = ["TargetV31", "TargetV32", "TargetV33", "TargetV34", "TargetV35", "TargetV36"]

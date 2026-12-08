@@ -1,24 +1,24 @@
 {
   "summary": {
-    "scanned_modules": 2771,
-    "total_internal_imports": 9484,
+    "scanned_modules": 2775,
+    "total_internal_imports": 9506,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "ed73c2fc3d039978695a35c5b078053a28973fa07c75024ef2de5b57b27dd3dc"
+    "source_fingerprint": "b55451ea1224208ab0b0f8150e6de75293d63505c67040cd832e570767385f6c"
   },
   "layer_edges": [
     {
       "source": "application",
       "target": "application",
-      "imports": 1724,
+      "imports": 1722,
       "allowed": true
     },
     {
       "source": "application",
       "target": "domain",
-      "imports": 1194,
+      "imports": 1196,
       "allowed": true
     },
     {
@@ -36,31 +36,31 @@
     {
       "source": "composition",
       "target": "domain",
-      "imports": 342,
+      "imports": 344,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 383,
+      "imports": 389,
       "allowed": true
     },
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1367,
+      "imports": 1375,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 890,
+      "imports": 894,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1846,
+      "imports": 1848,
       "allowed": true
     },
     {
@@ -165,14 +165,14 @@
       "imports": 42
     },
     {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.storage",
+      "imports": 41
+    },
+    {
       "source": "application.composite",
       "target": "domain.exceptions",
       "imports": 39
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "infrastructure.storage",
-      "imports": 38
     },
     {
       "source": "composition.bootstrap",
@@ -237,7 +237,7 @@
     {
       "source": "composition.factories",
       "target": "infrastructure.adapters",
-      "imports": 27
+      "imports": 28
     },
     {
       "source": "infrastructure.adapters",
@@ -275,13 +275,13 @@
       "imports": 25
     },
     {
-      "source": "application.pipelines",
-      "target": "domain.entities",
-      "imports": 23
-    },
-    {
       "source": "composition.factories",
       "target": "infrastructure.storage",
+      "imports": 24
+    },
+    {
+      "source": "application.pipelines",
+      "target": "domain.entities",
       "imports": 23
     },
     {
@@ -320,6 +320,11 @@
       "imports": 20
     },
     {
+      "source": "application.composite",
+      "target": "domain.types",
+      "imports": 19
+    },
+    {
       "source": "composition.bootstrap",
       "target": "infrastructure.observability",
       "imports": 19
@@ -328,11 +333,6 @@
       "source": "infrastructure.schemas",
       "target": "domain.config",
       "imports": 19
-    },
-    {
-      "source": "application.composite",
-      "target": "domain.types",
-      "imports": 18
     },
     {
       "source": "application.services",

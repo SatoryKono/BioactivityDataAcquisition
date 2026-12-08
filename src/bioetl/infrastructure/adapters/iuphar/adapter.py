@@ -21,11 +21,16 @@ from iuphar_target_class.bioetl_input import project_target_fields as _raw_field
 from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
+from iuphar_target_class.reviewed_enzyme_evidence import (
+    ReviewedEnzymeEvidence,
+    verify_reviewed_enzyme_sources,
+)
 
 from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
 from .detail_projection import unclassified_result
 from .ec_projection import ec_projection, enzyme_subclass_projection, prepare_ec_input
+from .effective_enzyme_projection import effective_enzyme_projection
 from .snapshot_loader import LoadedIupharProfile
 from .snapshot_models import (
     request_classification_identities,
@@ -77,15 +82,27 @@ class IupharTargetClassificationAdapter:
         *,
         table_contract: str = "3.1.0",
         joined_ec_sources: bool = False,
+        reviewed_enzyme_evidence: ReviewedEnzymeEvidence | None = None,
     ) -> None:
         # Historical physical contracts remain usable. Extended policy and
         # shadow overlays require a snapshot-bound V33 reference.
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
-        self._include_detail = table_contract in {"3.2.0", "3.3.0", "3.4.0", "3.5.0"}
-        self._include_extended = table_contract in {"3.3.0", "3.4.0", "3.5.0"}
-        self._include_subclass = table_contract in {"3.4.0", "3.5.0"}
-        self._include_ec = table_contract == "3.5.0"
+        self._include_detail = table_contract in {
+            "3.2.0",
+            "3.3.0",
+            "3.4.0",
+            "3.5.0",
+            "3.6.0",
+        }
+        self._include_extended = table_contract in {"3.3.0", "3.4.0", "3.5.0", "3.6.0"}
+        self._include_subclass = table_contract in {"3.4.0", "3.5.0", "3.6.0"}
+        self._include_ec = table_contract in {"3.5.0", "3.6.0"}
+        self._reviewed_enzyme_evidence = (
+            reviewed_enzyme_evidence or verify_reviewed_enzyme_sources({})
+            if table_contract == "3.6.0"
+            else None
+        )
         self._joined_ec_sources = joined_ec_sources
         self._extended_reference = profile.extended_reference
         # 3.0 retains the historical adapter projection used by shadow mode.
@@ -149,13 +166,16 @@ class IupharTargetClassificationAdapter:
                         ),
                     )
                 )
-                extra.update(
-                    enzyme_subclass_projection(
-                        item.business_data,
-                        row.result.effective_class if row else None,
-                        extra,
+                parent = row.result.effective_class if row else None
+                proof = self._reviewed_enzyme_evidence
+                computed = (
+                    effective_enzyme_projection(
+                        item.business_data, parent, extra, proof
                     )
+                    if proof is not None
+                    else enzyme_subclass_projection(item.business_data, parent, extra)
                 )
+                extra.update(computed)
             results[item.input_row_id] = replace(
                 result, projection={**result.projection, **extra}
             )
@@ -200,6 +220,7 @@ class IupharTargetClassificationAdapter:
             run_id=run_id,
             extended_reference=self._extended_reference,
             require_extended_reference=self._extended_reference is not None,
+            reviewed_enzyme_evidence=self._reviewed_enzyme_evidence,
         )
         results.update(
             _project_rows(

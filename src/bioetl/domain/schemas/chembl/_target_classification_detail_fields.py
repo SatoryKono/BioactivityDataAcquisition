@@ -15,6 +15,9 @@ from bioetl.domain.config.target_classification import (
 from bioetl.domain.normalization.target_classification_values import (
     detail_is_canonical,
 )
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    ENZYME_SUBCLASS_PROJECTION_VERSION,
+)
 
 Series = pa.typing.Series
 
@@ -41,6 +44,7 @@ __all__ = [
     "build_target_classification_scalar_model",
     "build_target_classification_subclass_model",
     "build_target_ec_model",
+    "build_target_enzyme_subclass_model",
     "register_canonical_classification_detail",
 ]
 
@@ -186,5 +190,45 @@ def build_target_ec_model(
         **{field: pa.Field(nullable=True) for field in fields},
     }
     if gold_contract_version is not None:
+        namespace["_gold_contract_version"] = gold_contract_version
+    return type(name, (base,), namespace)
+
+
+def build_target_enzyme_subclass_model(
+    base: type[pa.DataFrameModel],
+    name: str,
+    module: str,
+    *,
+    gold_contract_version: str | None = None,
+) -> type[pa.DataFrameModel]:
+    """Enforce the EC-derived effective subclass only in the candidate contract."""
+
+    @pa.dataframe_check
+    def effective_enzyme_subclasses(_cls: type, frame: pd.DataFrame) -> pd.Series:
+        from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+            valid_effective_enzyme_subclasses,
+        )
+
+        return _check_target_rows(frame, valid_effective_enzyme_subclasses)
+
+    namespace: dict[str, object] = {
+        "__annotations__": {"enzyme_subclass_projection_version": Series[str]},
+        "__module__": module,
+        "__doc__": "Versioned EC-derived effective subclasses for exact Enzyme rows.",
+        "effective_enzyme_subclasses": effective_enzyme_subclasses,
+        "enzyme_subclass_projection_version": pa.Field(
+            nullable=True,
+            isin=[ENZYME_SUBCLASS_PROJECTION_VERSION],
+            description="Version of the EC-derived effective Enzyme subclass projection.",
+        ),
+    }
+    if gold_contract_version is not None:
+        namespace["__annotations__"] = {
+            "effective_subclasses": Series[str],
+            "enzyme_subclass_projection_version": Series[str],
+        }
+        namespace["effective_subclasses"] = _detail_field(
+            "effective_subclasses", "Effective subclass as canonical JSON text."
+        )
         namespace["_gold_contract_version"] = gold_contract_version
     return type(name, (base,), namespace)
