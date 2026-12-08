@@ -486,6 +486,107 @@ async def test_circuit_opens_then_recovers_without_reset(monkeypatch):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("probe_status", "expected_state", "failure_count"),
+    [
+        (200, "CLOSED", 0),
+        (404, "CLOSED", 0),
+        (429, "OPEN", 2),
+        (503, "OPEN", 2),
+        (507, "OPEN", 2),
+    ],
+)
+async def test_diagnostic_probe_uses_breaker_status_policy(
+    monkeypatch, probe_status, expected_state, failure_count
+):
+    from bioetl.infrastructure.adapters.http import circuit_breaker
+
+    now = virtual_clock(monkeypatch)
+    monkeypatch.setattr(circuit_breaker, "_now", lambda: now[0])
+    guard = CircuitBreakerGuard(
+        provider="crossref", failure_threshold=1, recovery_timeout=10
+    )
+    client = UnifiedHTTPClient(
+        provider="crossref",
+        circuit_breaker=guard,
+        rate_limiter=TokenBucketRateLimiter(100, 2),
+    )
+    statuses = iter((500, probe_status))
+    sent = []
+
+    def respond(request):
+        sent.append(request)
+        return httpx.Response(next(statuses))
+
+    url = "https://example.test/health"
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        with pytest.raises(httpx.HTTPStatusError):
+            await client.get_once(url, diagnostic_probe=True)
+        assert guard.get_state().value == "OPEN"
+
+        now[0] += 11
+        if probe_status == 200:
+            assert (
+                await client.get_once(url, diagnostic_probe=True)
+            ).status_code == 200
+        else:
+            with pytest.raises(httpx.HTTPStatusError) as probe_error:
+                await client.get_once(url, diagnostic_probe=True)
+            assert probe_error.value.response.status_code == probe_status
+
+    assert len(sent) == 2
+    assert guard.get_state().value == expected_state
+    assert guard.get_failure_count() == failure_count
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("status", "expected"), [(404, "CLOSED"), (507, "OPEN")])
+async def test_breaker_classifies_raised_http_status_like_a_response(
+    monkeypatch, status, expected
+):
+    from bioetl.infrastructure.adapters.http import circuit_breaker
+
+    now = virtual_clock(monkeypatch)
+    monkeypatch.setattr(circuit_breaker, "_now", lambda: now[0])
+    guard = CircuitBreakerGuard(
+        provider="crossref", failure_threshold=1, recovery_timeout=10
+    )
+    guard.force_open()
+    now[0] += 11
+
+    async def raise_status():
+        response = httpx.Response(
+            status, request=httpx.Request("GET", "https://example.test")
+        )
+        response.raise_for_status()
+
+    with pytest.raises(httpx.HTTPStatusError):
+        await guard.call(raise_status)
+    assert guard.get_state().value == expected
+    assert guard.get_failure_count() == (1 if expected == "OPEN" else 0)
+
+
+@pytest.mark.asyncio
+async def test_507_counts_toward_breaker_without_adding_a_retry():
+    client = make_client()
+    sent = []
+
+    def respond(request):
+        sent.append(request)
+        return httpx.Response(507)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        with pytest.raises(httpx.HTTPStatusError) as error:
+            await client.get("https://example.test/data")
+
+    assert len(sent) == 1
+    assert error.value.request_failure.retries_scheduled == 0
+    assert client.circuit_breaker.get_failure_count() == 1
+
+
+@pytest.mark.asyncio
 async def test_cancellation_during_transport_is_not_a_retry():
     entered = asyncio.Event()
 
