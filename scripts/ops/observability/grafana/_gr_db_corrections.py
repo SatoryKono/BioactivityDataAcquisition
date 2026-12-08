@@ -1104,14 +1104,30 @@ def _dq_processed_records(panel: dict[str, Any]) -> None:
         "quarantined": "Quarantined",
         "percentage": _BRONZE_PERCENTAGE_DISPLAY,
     }
+    # Grafana appends ref IDs to joined frame columns when both queries return.
+    # A raw accounting frame can also be rendered alone when input is missing.
+    field_aliases = {
+        "count in": "count in StageInput",
+        **{
+            f"{name} A": name
+            for name in ("value", "excluded", "quarantined", "percentage")
+        },
+    }
+    positions = {name: index for index, name in enumerate(columns)}
     panel["transformations"] = [
         {"id": "joinByField", "options": {"byField": "parameter", "mode": "outer"}},
         {
             "id": "organize",
             "options": {
                 "excludeByName": {"Time": True},
-                "indexByName": {name: idx for idx, name in enumerate(columns)},
-                "renameByName": columns,
+                "indexByName": {
+                    **positions,
+                    **{alias: positions[name] for alias, name in field_aliases.items()},
+                },
+                "renameByName": {
+                    **columns,
+                    **{alias: columns[name] for alias, name in field_aliases.items()},
+                },
             },
         },
         {"id": "limit", "options": {"limitField": 3}},

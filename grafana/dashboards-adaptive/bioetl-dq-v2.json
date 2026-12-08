@@ -1323,7 +1323,12 @@
               "value": 2,
               "excluded": 3,
               "quarantined": 4,
-              "percentage": 5
+              "percentage": 5,
+              "count in": 1,
+              "value A": 2,
+              "excluded A": 3,
+              "quarantined A": 4,
+              "percentage A": 5
             },
             "renameByName": {
               "parameter": "Stage",
@@ -1331,7 +1336,12 @@
               "value": "Out (records)",
               "excluded": "Excluded",
               "quarantined": "Quarantined",
-              "percentage": "% of Bronze"
+              "percentage": "% of Bronze",
+              "count in": "In (records)",
+              "value A": "Out (records)",
+              "excluded A": "Excluded",
+              "quarantined A": "Quarantined",
+              "percentage A": "% of Bronze"
             }
           }
         },

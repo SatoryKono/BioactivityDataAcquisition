@@ -1072,7 +1072,7 @@ def test_processed_records_parameter_rows_sort_and_display_cleanly(
     organize = next(
         t["options"] for t in processed["transformations"] if t["id"] == "organize"
     )
-    assert list(organize["renameByName"].values()) == [
+    assert list(dict.fromkeys(organize["renameByName"].values())) == [
         "Stage",
         "In (records)",
         "Out (records)",
@@ -1080,6 +1080,9 @@ def test_processed_records_parameter_rows_sort_and_display_cleanly(
         "Quarantined",
         "% of Bronze",
     ]
+    for field in ("value", "excluded", "quarantined", "percentage"):
+        assert organize["renameByName"][f"{field} A"] == organize["renameByName"][field]
+        assert organize["indexByName"][f"{field} A"] == organize["indexByName"][field]
     assert organize["excludeByName"] == {"Time": True}
     details = next(
         link for link in processed["links"] if link["title"] == "Open stage details"
