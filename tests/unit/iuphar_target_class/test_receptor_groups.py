@@ -31,3 +31,29 @@ def test_receptor_paths_require_concordant_reviewed_membership():
     ):
         assert receptor_group(hint, (), "2026.3.1")[0] is None
     assert receptor_group(gpcr, (_path("694"),), "2026.3.1")[0] is None
+
+
+@pytest.mark.parametrize(
+    ("family_id", "expected"),
+    [
+        ("4", "A"),  # Adrenoceptors
+        ("20", "A"),  # Dopamine receptors
+        ("11", "B"),  # Calcitonin receptors
+        ("19", "B"),  # Corticotropin-releasing factor receptors
+        ("12", "C"),  # Calcium-sensing receptor
+        ("26", "C"),  # GABA-B receptors
+        ("25", "Frizzled"),
+        ("17", "Adhesion"),
+    ],
+)
+def test_reviewed_gpcr_family_links(family_id, expected):
+    gpcr = "G protein-coupled receptors"
+    path = _path("688", "694", family_id)
+    assert receptor_group(gpcr, (path,), "2026.3.1") == (
+        expected,
+        "reviewed_receptor_family",
+    )
+    assert receptor_group(gpcr, (path, _path("694", "999999")), "2026.3.1") == (
+        None,
+        "unmapped_receptor_family",
+    )
