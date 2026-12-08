@@ -31,6 +31,7 @@ from bioetl.domain.composite.enriched_target_features import (
     TARGET_CLASSIFICATION_V34_FIELDS,
     TARGET_CLASSIFICATION_V35_FIELDS,
     TARGET_CLASSIFICATION_V36_FIELDS,
+    TARGET_CLASSIFICATION_V37_FIELDS,
     composite_classification_row_id,
     target_classification_fields_for_version,
 )
@@ -61,11 +62,16 @@ def composite_classification_fields(
         "3.4.0",
         "3.5.0",
         "3.6.0",
+        "3.7.0",
     }:
         raise ValueError(f"unknown target classification contract: {table_contract}")
     if gold_contract_version == "1.4.0" and table_contract != "3.4.0":
         raise ValueError(
             "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
+        )
+    if (gold_contract_version == "1.7.0") != (table_contract == "3.7.0"):
+        raise ValueError(
+            "Composite Gold 1.7.0 and target contract 3.7.0 must be paired"
         )
     if (gold_contract_version == "1.6.0") != (table_contract == "3.6.0"):
         raise ValueError(
@@ -114,6 +120,7 @@ def project_gold_classification_frame(df: pl.DataFrame, schema: object) -> pl.Da
             *TARGET_CLASSIFICATION_V34_FIELDS,
             *TARGET_CLASSIFICATION_V35_FIELDS,
             *TARGET_CLASSIFICATION_V36_FIELDS,
+            *TARGET_CLASSIFICATION_V37_FIELDS,
         )
         if column not in names and column in df.columns
     ]

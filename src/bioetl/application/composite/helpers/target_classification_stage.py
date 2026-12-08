@@ -52,12 +52,13 @@ class CompositeTargetClassification:
         gold_contract_version: str | None = None,
         target_ec_policy: str | None = None,
     ) -> None:
-        self._ec_axis = table_contract in {"3.5.0", "3.6.0"}
+        self._ec_axis = table_contract in {"3.5.0", "3.6.0", "3.7.0"}
+        self._effective_subclass = table_contract == "3.7.0"
         self._effective_enzyme = table_contract == "3.6.0"
         self._check_pair: Callable[[MergedTransactionTargets], None] | None = None
-        self._target_ec_policy = target_ec_policy or (
-            "validated_sources_v1" if self._ec_axis else None
-        )
+        self._target_ec_policy = (
+            "complete_subclass_ec_v1" if self._effective_subclass else target_ec_policy
+        ) or ("validated_sources_v1" if self._ec_axis else None)
         self._session = session
         selected_fields = composite_classification_fields(
             table_contract, gold_contract_version
@@ -128,6 +129,7 @@ class CompositeTargetClassification:
             self._write_fields,
             validate_ec=self._ec_axis,
             validate_effective_enzyme=self._effective_enzyme,
+            validate_effective_subclass=self._effective_subclass,
         )
 
     def refresh_content_hash(self, df: pl.DataFrame) -> pl.DataFrame:

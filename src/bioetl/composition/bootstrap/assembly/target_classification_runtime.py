@@ -189,7 +189,8 @@ def select_target_transformer(
     selected = transformer_class
     if target_profile.config.enabled and (
         target_profile.config.mode == "enrich"
-        or versions.standalone_physical in {"3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0"}
+        or versions.standalone_physical
+        in {"3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0"}
     ):
         selected = TargetClassifiedTransformer.for_physical_contract(
             versions.standalone_physical
@@ -206,6 +207,10 @@ def select_target_transformer(
 def _validate_composite_gold_version(
     gold_contract_version: str | None, physical: str
 ) -> None:
+    if (gold_contract_version == "1.7.0") != (physical == "3.7.0"):
+        raise ValueError(
+            "Composite Gold 1.7.0 and target contract 3.7.0 must be paired"
+        )
     if (gold_contract_version == "1.6.0") != (physical == "3.6.0"):
         raise ValueError(
             "Composite Gold 1.6.0 and target contract 3.6.0 must be paired"
@@ -256,7 +261,7 @@ def build_composite_target_classification_stage(
     gold_contract_version = getattr(config, "gold_contract_version", None)
     _validate_composite_gold_version(gold_contract_version, versions.composite_physical)
     runtime_settings = settings or get_settings()
-    if versions.composite_physical in {"3.5.0", "3.6.0"}:
+    if versions.composite_physical in {"3.5.0", "3.6.0", "3.7.0"}:
         session = build_target_classification_session(
             yaml_config,
             runtime_settings,

@@ -21,6 +21,7 @@ from bioetl.domain.entities.chembl_target_classification import (
     TargetV34,
     TargetV35,
     TargetV36,
+    TargetV37,
 )
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
@@ -29,6 +30,7 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v34_normalization_profile,
     target_v35_normalization_profile,
     target_v36_normalization_profile,
+    target_v37_normalization_profile,
 )
 from bioetl.domain.types import ContentHash, GoldRecord, JsonDict
 
@@ -47,6 +49,7 @@ class TargetClassifiedTransformer(TargetTransformer):
             "3.4.0",
             "3.5.0",
             "3.6.0",
+            "3.7.0",
         }:
             return version
         raise ValueError(f"unknown classified target contract: {version}")
@@ -59,6 +62,7 @@ class TargetClassifiedTransformer(TargetTransformer):
             "3.4.0": target_v34_normalization_profile,
             "3.5.0": target_v35_normalization_profile,
             "3.6.0": target_v36_normalization_profile,
+            "3.7.0": target_v37_normalization_profile,
         }
         profile = profiles[self._classification_contract()]()
         return RecordNormalizationProcessor(
@@ -85,6 +89,7 @@ class TargetClassifiedTransformer(TargetTransformer):
             "3.4.0": TargetV34,
             "3.5.0": TargetV35,
             "3.6.0": TargetV36,
+            "3.7.0": TargetV37,
         }[self._classification_contract()]
         entity = self._create_entity(
             entity_class,
@@ -120,6 +125,8 @@ class TargetClassifiedTransformer(TargetTransformer):
             return TargetClassifiedV33Transformer
         if contract_version == "3.4.0":
             return TargetClassifiedV34Transformer
+        if contract_version == "3.7.0":
+            return TargetClassifiedV37Transformer
         if contract_version == "3.6.0":
             return TargetClassifiedV36Transformer
         if contract_version == "3.5.0":
@@ -169,6 +176,12 @@ class TargetClassifiedV36Transformer(TargetClassifiedTransformer):
     entity_class = TargetV36
 
 
+class TargetClassifiedV37Transformer(TargetClassifiedTransformer):
+    """Select the complete versioned effective subclass projection."""
+
+    entity_class = TargetV37
+
+
 __all__ = [
     "TargetClassifiedDetailTransformer",
     "TargetClassifiedTransformer",
@@ -176,4 +189,5 @@ __all__ = [
     "TargetClassifiedV34Transformer",
     "TargetClassifiedV35Transformer",
     "TargetClassifiedV36Transformer",
+    "TargetClassifiedV37Transformer",
 ]

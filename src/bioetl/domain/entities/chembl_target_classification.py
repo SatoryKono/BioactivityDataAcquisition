@@ -75,4 +75,19 @@ class TargetV36(TargetV35):
     enzyme_subclass_projection_version: str | None = None
 
 
-__all__ = ["TargetV31", "TargetV32", "TargetV33", "TargetV34", "TargetV35", "TargetV36"]
+@dataclass(frozen=True, kw_only=True)
+class TargetV37(TargetV35):
+    """Identify the complete effective subclass projection."""
+
+    effective_subclass_projection_version: str | None = None
+
+
+__all__ = [
+    "TargetV31",
+    "TargetV32",
+    "TargetV33",
+    "TargetV34",
+    "TargetV35",
+    "TargetV36",
+    "TargetV37",
+]

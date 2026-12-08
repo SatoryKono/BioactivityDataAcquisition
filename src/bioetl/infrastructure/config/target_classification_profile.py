@@ -23,6 +23,7 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV34,
     ChEMBLTargetGoldSchemaV35,
     ChEMBLTargetGoldSchemaV36,
+    ChEMBLTargetGoldSchemaV37,
     Target,
     TargetSchema,
     TargetSchemaV31,
@@ -31,18 +32,21 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     TargetSchemaV34,
     TargetSchemaV35,
     TargetSchemaV36,
+    TargetSchemaV37,
     TargetV31,
     TargetV32,
     TargetV33,
     TargetV34,
     TargetV35,
     TargetV36,
+    TargetV37,
     target_v31_schema_hash,
     target_v32_schema_hash,
     target_v33_schema_hash,
     target_v34_schema_hash,
     target_v35_schema_hash,
     target_v36_schema_hash,
+    target_v37_schema_hash,
 )
 from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
     validate_adapter_compatibility,
@@ -59,6 +63,7 @@ from bioetl.infrastructure.schemas.silver_chembl_target_classification import (
     CHEMBL_TARGET_SCHEMA_V34,
     CHEMBL_TARGET_SCHEMA_V35,
     CHEMBL_TARGET_SCHEMA_V36,
+    CHEMBL_TARGET_SCHEMA_V37,
 )
 
 if TYPE_CHECKING:
@@ -76,6 +81,7 @@ _PHYSICAL_VERSION_ORDER = (
     "3.4.0",
     "3.5.0",
     "3.6.0",
+    "3.7.0",
 )
 STANDALONE_PHYSICAL_VERSIONS = frozenset(_PHYSICAL_VERSION_ORDER)
 COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
@@ -187,6 +193,8 @@ def _accepted_source_versions(table_contract: str) -> frozenset[str]:
 
 
 def _migration_note(table_contract: str) -> str:
+    if table_contract == "3.7.0":
+        return "Require complete Enzyme and Transporter effective subclass decisions."
     if table_contract == "3.6.0":
         return "Derive the effective Enzyme subclass from validated EC evidence."
     if table_contract == "3.5.0":
@@ -279,6 +287,13 @@ def _target_schemas(
     table_contract: str,
 ) -> tuple[type[Target], pa.Schema, type[TargetSchema], type[ChEMBLTargetGoldSchema]]:
     """Select all four schema representations as one coherent physical version."""
+    if table_contract == "3.7.0":
+        return (
+            TargetV37,
+            CHEMBL_TARGET_SCHEMA_V37,
+            cast(type[TargetSchema], TargetSchemaV37),
+            ChEMBLTargetGoldSchemaV37,
+        )
     if table_contract == "3.6.0":
         return (
             TargetV36,
@@ -398,4 +413,5 @@ __all__ = [
     "target_v34_schema_hash",
     "target_v35_schema_hash",
     "target_v36_schema_hash",
+    "target_v37_schema_hash",
 ]

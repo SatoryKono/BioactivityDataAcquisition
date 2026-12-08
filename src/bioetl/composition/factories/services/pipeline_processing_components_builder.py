@@ -34,6 +34,7 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v34_normalization_profile,
     target_v35_normalization_profile,
     target_v36_normalization_profile,
+    target_v37_normalization_profile,
 )
 from bioetl.domain.normalization.profiles.base import NormalizationProfile
 
@@ -53,6 +54,8 @@ def _target_normalization_profile(
     versions = config.content_hash_policy_by_version
     if config.pipeline_name != "chembl_target" or versions is None:
         return None
+    if versions.active_version == "3.7.0":
+        return target_v37_normalization_profile()
     if versions.active_version == "3.6.0":
         return target_v36_normalization_profile()
     if versions.active_version == "3.5.0":

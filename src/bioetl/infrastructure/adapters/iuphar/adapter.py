@@ -10,6 +10,9 @@ from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
     TargetClassificationResult,
 )
+from bioetl.domain.normalization.target_effective_subclass import (
+    project_effective_subclass,
+)
 from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
@@ -94,15 +97,23 @@ class IupharTargetClassificationAdapter:
             "3.4.0",
             "3.5.0",
             "3.6.0",
+            "3.7.0",
         }
-        self._include_extended = table_contract in {"3.3.0", "3.4.0", "3.5.0", "3.6.0"}
-        self._include_subclass = table_contract in {"3.4.0", "3.5.0", "3.6.0"}
-        self._include_ec = table_contract in {"3.5.0", "3.6.0"}
+        self._include_extended = table_contract in {
+            "3.3.0",
+            "3.4.0",
+            "3.5.0",
+            "3.6.0",
+            "3.7.0",
+        }
+        self._include_subclass = table_contract in {"3.4.0", "3.5.0", "3.6.0", "3.7.0"}
+        self._include_ec = table_contract in {"3.5.0", "3.6.0", "3.7.0"}
         self._reviewed_enzyme_evidence = (
             reviewed_enzyme_evidence or verify_reviewed_enzyme_sources({})
             if table_contract == "3.6.0"
             else None
         )
+        self._include_effective_subclass = table_contract == "3.7.0"
         self._joined_ec_sources = joined_ec_sources
         self._extended_reference = profile.extended_reference
         # 3.0 retains the historical adapter projection used by shadow mode.
@@ -176,6 +187,8 @@ class IupharTargetClassificationAdapter:
                     else enzyme_subclass_projection(item.business_data, parent, extra)
                 )
                 extra.update(computed)
+            if self._include_effective_subclass:
+                extra.update(project_effective_subclass({**result.projection, **extra}))
             results[item.input_row_id] = replace(
                 result, projection={**result.projection, **extra}
             )

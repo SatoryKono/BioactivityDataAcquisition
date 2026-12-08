@@ -1612,6 +1612,30 @@ Read `iuphar_subclasses`, `iuphar_family_ids` and `iuphar_family_paths` for prov
 
 Open exported XLSX with the supported evidence workbook reader. Read the canonical JSON arrays and evidence objects from TSV and CSV after decoding the table format. Compare every declared column by target ID with Delta. A change to the working profile or table version requires separate release approval.
 
+### Complete effective subclasses
+
+Standalone 3.7.0 and Composite Gold 1.7.0 require one canonical JSON label in
+`effective_subclasses` for each `Enzyme` and `Transporter`. The accompanying
+`effective_subclass_projection_version` identifies the rule at the storage boundary.
+The `effective_subclass` object in `target_subclass_evidence` records the decision
+kind, reason, reviewed source references, component role and subgroup when available.
+Provider family paths and the independent EC observation retain their original scope.
+
+For an Enzyme, a label describes a confirmed EC group, a reviewed reaction set or
+a verified component role. The reviewed component must match the target identifier,
+taxon, primary component and accession. For a Transporter, the label describes
+the family group. A verified regulatory or accessory component role is recorded
+in evidence. The `Unresolved enzyme subclass` and `Unresolved transporter subclass`
+labels retain rows where the available evidence supports no specific decision.
+Count these separately from confirmed subclass coverage.
+
+Qualify with `python -m scripts.ops qualify-target-subclasses` and the pinned
+profile against separate fresh destinations. For 3.7.0 the command processes the
+entire selected Bronze cache. Check both chosen contracts, the target key set,
+reviewed cases, unresolved counts and the final Gold XLSX against its Delta version.
+Existing tables require a reviewed migration to the new physical contracts.
+Keep the previous Silver and Gold pair and its profile available for rollback.
+
 
 ### Run the full subclass projection on a local copy
 

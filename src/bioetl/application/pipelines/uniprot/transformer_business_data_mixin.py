@@ -103,8 +103,10 @@ class UniProtBusinessDataMixin:
         data["protein_alternative_names"] = ExtractorHelper.extract_alternative_names(
             protein_desc
         )
-        data["protein_ec_numbers"] = ExtractorHelper.extract_ec_numbers(
-            recommended_name
+        data["protein_ec_numbers"] = (
+            ExtractorHelper.extract_protein_description_ec_numbers(protein_desc)
+            if isinstance(protein_desc, dict)
+            else None
         )
         data["flag"] = self._extract_by_path(record, self._PROTEIN_DESC_FLAG_PATH)
 

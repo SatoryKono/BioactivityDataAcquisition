@@ -1,0 +1,124 @@
+"""Effective subclass contract for the standalone and joined target outputs."""
+
+import json
+
+import pandera.pandas as pa
+import pytest
+
+from bioetl.application.composite.helpers.target_ec_sources import bound_ec_sources
+from bioetl.application.pipelines.uniprot.extractors.extractor_helpers import (
+    ExtractorHelper,
+)
+from bioetl.domain.contracts.gold.chembl_target_classification import (
+    ChEMBLTargetGoldSchemaV37,
+    TargetSchemaV37,
+)
+from bioetl.domain.contracts.gold.composite_target_v170 import (
+    CompositeTargetGoldSchemaV170,
+)
+from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_effective_subclass import (
+    project_effective_subclass,
+)
+from tests.contract.test_target_ec_axis import _synthetic_partial_ec_row
+from tests.contract.test_target_effective_enzyme_subclass import _subclass_evidence
+
+pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
+
+SCHEMAS = (TargetSchemaV37, ChEMBLTargetGoldSchemaV37, CompositeTargetGoldSchemaV170)
+
+
+def test_protein_name_ec_keeps_alternative_annotations():
+    names = {
+        "recommendedName": {"ecNumbers": [{"value": "3.2.1.45"}]},
+        "alternativeNames": [
+            {"ecNumbers": [{"value": "2.4.1.-"}, {"value": "3.2.1.45"}]}
+        ],
+    }
+    assert (
+        ExtractorHelper.extract_protein_description_ec_numbers(names)
+        == '["2.4.1.-","3.2.1.45"]'
+    )
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+@pytest.mark.parametrize(
+    ("parent", "working", "reason", "label"),
+    [
+        ("Enzyme", "Transferase", "confirmed_ec_group", "Transferase"),
+        ("Transporter", "SLC", "reviewed_transporter_branch", "SLC"),
+        ("Transporter", None, "source_unavailable", "Unresolved transporter subclass"),
+    ],
+)
+def test_effective_subclass_is_one_versioned_label(
+    schema, parent, working, reason, label
+):
+    row, ec = _synthetic_partial_ec_row(schema, 2)
+    legacy = row.assign(
+        effective_class=parent,
+        target_working_subclass=working,
+        target_subclass_status="local" if working else "unassigned",
+        target_subclass_evidence=_subclass_evidence(ec, reason=reason),
+    )
+    complete = legacy.assign(**project_effective_subclass(legacy.iloc[0].to_dict()))
+    assert json.loads(schema.validate(complete).iloc[0]["effective_subclasses"]) == [
+        label
+    ]
+    for malformed in (None, "[]", '["Enzymes"]', '["Transporters"]'):
+        with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+            schema.validate(complete.assign(effective_subclasses=malformed))
+
+
+def test_reviewed_role_requires_exact_component_and_absence_of_ec():
+    reviewed = {
+        "target_id": "CHEMBL4928",
+        "taxon": "9606",
+        "component_id": "3241",
+        "accession": "P10644",
+        "entity": "SINGLE PROTEIN",
+        "status": "unassigned",
+        "sources": [],
+    }
+    row = {
+        "effective_class": "Enzyme",
+        "ec_evidence": "{}",
+        "ec_top_level_categories": "[]",
+        "ec_assignment_status": "unassigned",
+    }
+    for component_id, expected in (
+        ("3241", "Regulatory enzyme subunit"),
+        ("999", "Unresolved enzyme subclass"),
+    ):
+        evidence = _subclass_evidence(
+            {**reviewed, "component_id": component_id}, reason="no_bound_ec"
+        )
+        projected = project_effective_subclass(
+            {**row, "target_subclass_evidence": evidence}
+        )
+        assert projected["effective_subclasses"] == serialize_json_canonical([expected])
+
+
+def test_joined_ec_from_names_and_reactions_keep_provider_scope():
+    row = {
+        "target_type": "SINGLE PROTEIN",
+        "taxonomy_id": 9606,
+        "primary_component_id": 135,
+        "uniprot.protein.accession": "P24557",
+        "uniprot.idmapping.uniprot_accession": "P24557",
+        "uniprot.protein.taxonomy_id": 9606,
+        "uniprot.protein.protein_ec_numbers": '["5.3.99.5"]',
+        "uniprot.protein.reaction_ec_numbers": '["5.3.99.5","4.2.1.152"]',
+    }
+    source = bound_ec_sources(row, {}, "CHEMBL1835", "P24557", include_reactions=True)[
+        "uniprot"
+    ]
+    assert source["bound"] is True
+    assert source["raw"] == '["4.2.1.152","5.3.99.5"]'
+    assert (
+        source["column"]
+        == "uniprot.protein.protein_ec_numbers|uniprot.protein.reaction_ec_numbers"
+    )
+    assert (
+        bound_ec_sources(row, {}, "CHEMBL1835", "P24557")["uniprot"]["raw"]
+        == '["5.3.99.5"]'
+    )

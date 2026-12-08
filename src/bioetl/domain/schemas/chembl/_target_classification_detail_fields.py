@@ -133,6 +133,49 @@ def build_target_classification_scalar_model(
     return type(name, (base,), namespace)
 
 
+def build_target_effective_subclass_model(
+    base: type[pa.DataFrameModel],
+    name: str,
+    module: str,
+    *,
+    gold_contract_version: str | None = None,
+) -> type[pa.DataFrameModel]:
+    """Require a complete versioned effective Enzyme and Transporter decision."""
+    from bioetl.domain.normalization.target_effective_subclass import (
+        EFFECTIVE_SUBCLASS_MARKER,
+        EFFECTIVE_SUBCLASS_VERSION,
+        valid_effective_subclasses,
+    )
+
+    @pa.dataframe_check
+    def effective_subclass(_cls: type, frame: pd.DataFrame) -> pd.Series:
+        return _check_target_rows(frame, valid_effective_subclasses)
+
+    descriptions = {EFFECTIVE_SUBCLASS_MARKER: Series[str]}
+    namespace: dict[str, object] = {
+        "__annotations__": descriptions,
+        "__module__": module,
+        "__doc__": "Versioned effective Enzyme and Transporter subclasses.",
+        "effective_subclass": effective_subclass,
+        EFFECTIVE_SUBCLASS_MARKER: pa.Field(
+            nullable=True,
+            isin=[EFFECTIVE_SUBCLASS_VERSION],
+            description="Version of the effective target subclass projection.",
+        ),
+    }
+    if gold_contract_version is not None:
+        # Keep the physical field order used by the Composite projection.
+        namespace["__annotations__"] = {
+            "effective_subclasses": Series[str],
+            **descriptions,
+        }
+        namespace["effective_subclasses"] = _detail_field(
+            "effective_subclasses", "Effective subclass as canonical JSON text."
+        )
+        namespace["_gold_contract_version"] = gold_contract_version
+    return type(name, (base,), namespace)
+
+
 def _check_target_rows(
     frame: pd.DataFrame, predicate: Callable[[Mapping[str, object]], bool]
 ) -> pd.Series:
