@@ -846,14 +846,7 @@
     }
   },
   "assertless_total_candidates": 72,
-  "budget_violations": [
-    {
-      "actual": 1,
-      "budget": "markerless_test_functions_max",
-      "expected_max": 0,
-      "metric": "markerless_test_functions"
-    }
-  ],
+  "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
   "compatibility_test_files": 0,
@@ -1027,10 +1020,8 @@
     ]
   },
   "intentional_no_exception_contract": 70,
-  "markerless_examples": [
-    "tests/unit/scripts/ops/test_target_subclass_qualification.py:85"
-  ],
-  "markerless_test_functions": 1,
+  "markerless_examples": [],
+  "markerless_test_functions": 0,
   "parse_errors": [],
   "refined_assertless_tests": 0,
   "repo_backed_unit_inventory": {
@@ -1790,10 +1781,8 @@
         ".yml"
       ]
     },
-    "markerless_examples": [
-      "tests/unit/scripts/ops/test_target_subclass_qualification.py:85"
-    ],
-    "markerless_test_functions": 1,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "parse_errors": [],
     "refined_assertless_tests": 0,
     "repo_backed_unit_inventory": {
@@ -1861,7 +1850,7 @@
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "f29281a9df58c1518713040915a9f2c306e6aaad0df7f6b8e86bdd502d15063e",
+  "source_tree_sha256": "e7712d816f4fc6b30d1a9f81fff17358d6963f2898ff716ea9a6021d7017a8d4",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
@@ -1870,10 +1859,8 @@
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
     "intentional_no_exception_contract": 70,
-    "markerless_examples": [
-      "tests/unit/scripts/ops/test_target_subclass_qualification.py:85"
-    ],
-    "markerless_test_functions": 1,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "refined_assertless_tests": 0,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0

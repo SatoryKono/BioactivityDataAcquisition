@@ -9,6 +9,9 @@ from bioetl.interfaces.cli.main import cli
 from scripts.ops import target_classification_migration as runner
 
 
+pytestmark = pytest.mark.unit
+
+
 @pytest.fixture
 def attempt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(runner, "REPO_ROOT", tmp_path)
