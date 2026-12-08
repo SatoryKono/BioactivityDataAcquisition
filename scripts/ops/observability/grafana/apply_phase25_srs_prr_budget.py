@@ -59,6 +59,7 @@ _NO_RUNS = "NO RUNS"
 _NO_RECORDS = "NO RECORDS"
 _COL_REASON_DETAILS = "Reason details"
 _CUSTOM_HIDDEN = "custom.hidden"
+_CUSTOM_WIDTH = "custom.width"
 
 OV_IDENTITY = (
     "/d/bioetl-overview-v2/3-run-overview"
@@ -207,6 +208,10 @@ def _ov_domains_projection() -> str:
         "($s := presentation_summary[0]; "
         "$t := presentation_trust[0].trust_status; "
         "$r := presentation_trust[0].reasons_display; "
+        "$parentDomain := presentation_domains[domain = 'Workflow'][0]; "
+        "$parent := $parentDomain.status_display ? $parentDomain.status_display : "
+        "($parentDomain.verdict ? $parentDomain.verdict : 'UNKNOWN'); "
+        "$parentLink := parent_workflow_report_path; "
         "$issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' "
         "and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; "
         "$map(presentation_domains, function($d) { $merge([$d, {"
@@ -217,6 +222,11 @@ def _ov_domains_projection() -> str:
         "'run_verdict': ($exists($s.status_display) and $s.status_display != null "
         "and $s.status_display != '' ? $s.status_display : $s.verdict), "
         "'saved_trust': $t, "
+        "'run_parent_workflow': $parentLink ? "
+        "'[' & $parent & '](' & $parentLink & ')' : $parent, "
+        "'run_parent_reason': $parentDomain.reason = 'workflow_failed' ? "
+        "'Parent workflow failed' : "
+        "($parentDomain.verdict = 'ERROR' ? $parentDomain.reason_display : null), "
         "'run_reason': $count($issues) > 0 ? $join($map($issues, function($d) { "
         "$d.domain & ': ' & ($d.reason = 'run_observation_missing' ? "
         "'Result not recorded' : $d.reason_display) }), '; ') : "
@@ -254,7 +264,8 @@ _OV_DOMAINS = (
     + _OV_DOMAINS
     + ", function($row){$merge([$row, {"
     "'domain_reason_brief': $domainPreview($row.reason_display), "
-    "'run_reason_brief': $preview($row.run_reason)}])}))"
+    "'run_reason_brief': $row.run_parent_reason ? $row.run_parent_reason : "
+    "$preview($row.run_reason)}])}))"
 )
 _REASON_PREVIEW_NOTE_LEGACY = (
     " Reason is a shortened preview; Inspect Data retains complete Reason details."
@@ -484,9 +495,12 @@ _DONOR_SCHEMA = (
 )
 
 
-def _normalized_donor(*parts: str, selection_context: bool = False) -> str:
+def _normalized_donor(
+    *parts: str, selection_context: bool = False, extra_fields: tuple[str, ...] = ()
+) -> str:
     """Give every donor row the same columns before Grafana builds a frame."""
-    schema = _DONOR_SCHEMA
+    extra_schema = "".join(f", '{field}': null" for field in extra_fields)
+    schema = _DONOR_SCHEMA[:-1] + extra_schema + "}"
     if selection_context:
         schema = schema[:-1] + ", 'context': null, 'context_checked_at': null}"
         parts = (*parts, RUN_SELECTION_CONTEXT)
@@ -505,6 +519,7 @@ _OV_DONOR = _normalized_donor(
     _OV_RECON,
     _OV_EXCL,
     selection_context=True,
+    extra_fields=("run_parent_workflow", "run_parent_reason"),
 )
 
 _MERGED_PRR = (
@@ -1118,6 +1133,7 @@ def _configure_overview_donor(data: dict[str, Any]) -> None:
 _OVERVIEW_SUMMARY_FIELDS = (
     "execution_state",
     "run_verdict",
+    "run_parent_workflow",
     "saved_trust",
     "run_reason_brief",
 )
@@ -1135,8 +1151,9 @@ def _finalize_overview_summary_organize(options: dict[str, Any]) -> None:
     options["indexByName"] = {
         "execution_state": 0,
         "run_verdict": 1,
-        "saved_trust": 2,
-        "run_reason_brief": 3,
+        "run_parent_workflow": 2,
+        "saved_trust": 3,
+        "run_reason_brief": 4,
     }
     rename = options["renameByName"]
     keep = set(_OVERVIEW_SUMMARY_FIELDS)
@@ -1145,6 +1162,7 @@ def _finalize_overview_summary_organize(options: dict[str, Any]) -> None:
     rename.update(
         execution_state=_COL_PROCESSING,
         run_verdict=_COL_OVERALL_VERDICT,
+        run_parent_workflow="Parent workflow",
         saved_trust=_COL_TRUST,
         run_reason_brief=_COL_REASON,
     )
@@ -1165,6 +1183,38 @@ def _configure_overview_summary(summary: dict[str, Any]) -> None:
     overrides[:] = [
         o for o in overrides if o["matcher"].get("options") != _COL_REASON_DETAILS
     ]
+    parent_field = "Parent workflow"
+    overrides[:] = [o for o in overrides if o["matcher"].get("options") != parent_field]
+    for override in overrides:
+        if override["matcher"].get("options") == _COL_TRUST:
+            for prop in override["properties"]:
+                if prop["id"] == _CUSTOM_WIDTH:
+                    prop["value"] = 65
+    overrides.append(
+        {
+            "matcher": {"id": "byName", "options": parent_field},
+            "properties": [
+                {"id": "links", "value": []},
+                {"id": _CUSTOM_WIDTH, "value": 104},
+                {
+                    "id": "custom.cellOptions",
+                    "value": {"type": "markdown", "wrapText": False},
+                },
+            ],
+        }
+    )
+    summary["description"] = (
+        "SELECTED RUN · Processing is the selected pipeline outcome. "
+        "Parent workflow is the saved outcome of the containing workflow, with a link "
+        "when its execution ID was recorded. Trust is the saved evidence verdict. "
+        "The parent workflow can fail after this pipeline completes successfully. "
+        "Verdict is the overall assessment. Reason explains the parent failure or "
+        "other saved findings. INCOMPLETE means saved checks are missing. "
+        "UNKNOWN indicates missing evidence; SELECT RUN needs an exact Run ID. "
+        "SOURCE TIMEOUT, SOURCE QUEUE and SOURCE ERROR describe unavailable sources. "
+        "Inspect Review Run Domains (panel 9002) for all reasons and query status. "
+        "This saved verdict does not authorize replay."
+    )
     _stamp_reason_full_text_note(summary)
 
 
@@ -1322,8 +1372,8 @@ def apply_dq(data: dict[str, Any]) -> None:
     for override in donor["fieldConfig"]["overrides"]:
         if override["matcher"] == {"id": "byName", "options": "Reason"}:
             override["properties"] = [
-                prop for prop in override["properties"] if prop["id"] != "custom.width"
-            ] + [{"id": "custom.width", "value": 480}]
+                prop for prop in override["properties"] if prop["id"] != _CUSTOM_WIDTH
+            ] + [{"id": _CUSTOM_WIDTH, "value": 480}]
 
     stages = _by_id(data, 9460)
     stages["datasource"] = dict(DASH_DS)
