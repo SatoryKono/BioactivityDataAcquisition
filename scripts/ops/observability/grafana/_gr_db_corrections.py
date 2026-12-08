@@ -1036,7 +1036,8 @@ _PROCESSED_RECORDS_DESCRIPTION = (
     "SELECTED RUN · Saved accounting. In is the saved stage input. Out and losses "
     "are record counts from the ledger outcomes. Percentages use the Bronze output "
     "as denominator. N/A means the Bronze count is zero or the outcome does not "
-    "apply. UNKNOWN means the value was not recorded. Open recorded losses for "
+    "apply. UNKNOWN means the value was not recorded. PARTIAL / QUERY ERROR "
+    "means evidence could not be read. Open recorded losses for "
     "filtered, deduplicated and skipped records. Open stage details for the saved report. "
     "Empty is a coverage gap: required saved evidence is missing, not a pass. "
     + SOURCE_FAILURE_BRIEF
@@ -1053,24 +1054,29 @@ _DQ_STAGE_SPECS = (
     "'deduplicated':'11 gold_deduplicated_records','skipped':'10 gold_skipped_records'}]"
 )
 _DQ_STAGE_BALANCE = (
-    "($rows := rows; "
+    "($rows := rows; $failed := status = 'unavailable'; "
+    "$inputs := $type(stage_inputs) = 'array' ? stage_inputs : []; "
+    "$input := function($stage) { ($n := $inputs[stage_id=$stage][0].records_in; "
+    "$type($n) = 'number' ? $string($n) : 'UNKNOWN · PARTIAL') }; "
     "$cell := function($key,$field) { ($row := $rows[parameter=$key][0]; "
     "$v := $exists($row) ? $lookup($row,$field) : null; "
     "$exists($key) ? ($exists($v) and $v != null and $v != '' ? "
     "$trim($string($v)) : 'UNKNOWN') : 'N/A') }; "
     "$bronze := $cell('01 bronze_records','value'); "
     f"$stages := {_DQ_STAGE_SPECS}; "
-    "$count($rows) > 0 ? [$map($stages, function($s) { "
-    "{'parameter':$s.key,'value':$cell($s.out,'value'),"
-    "'excluded':$cell($s.excluded,'value'),"
-    "'quarantined':$cell($s.quarantined,'value'),"
-    "'losses':$cell($s.excluded,'value') & ' / ' & $cell($s.quarantined,'value'),"
-    "'filtered':$cell($s.filtered,'value'),"
-    "'deduplicated':$cell($s.deduplicated,'value'),"
-    "'skipped':$cell($s.skipped,'value'),"
-    "'percentage':$bronze = '0' ? 'N/A' : "
+    "selection = 'required' ? [] : [$map($stages, function($s) { "
+    "{'parameter':$s.key,'count in':$failed ? 'UNKNOWN' : $input($s.stage),"
+    "'value':$failed ? 'QUERY ERROR' : $cell($s.out,'value'),"
+    "'excluded':$failed ? 'QUERY ERROR' : $cell($s.excluded,'value'),"
+    "'quarantined':$failed ? 'QUERY ERROR' : $cell($s.quarantined,'value'),"
+    "'losses':$failed ? 'UNKNOWN' : "
+    "$cell($s.excluded,'value') & ' / ' & $cell($s.quarantined,'value'),"
+    "'filtered':$failed ? 'QUERY ERROR' : $cell($s.filtered,'value'),"
+    "'deduplicated':$failed ? 'QUERY ERROR' : $cell($s.deduplicated,'value'),"
+    "'skipped':$failed ? 'QUERY ERROR' : $cell($s.skipped,'value'),"
+    "'percentage':$failed ? 'UNKNOWN' : $bronze = '0' ? 'N/A' : "
     "($bronze = 'UNKNOWN' ? 'UNKNOWN' : $cell($s.out,'percentage'))}"
-    " })] : [])"
+    " })])"
 )
 _DQ_ACCOUNTING_INPUTS = (
     "(verdict in ['SELECT RUN', 'NO RUNS', 'QUERY ERROR'] ? [] : ("
@@ -1084,62 +1090,43 @@ _DQ_ACCOUNTING_INPUTS = (
 
 
 def _dq_processed_records(panel: dict[str, Any]) -> None:
-    """Join saved inputs and recorded outcomes on one row per stage."""
-    panel["targets"] = [t for t in panel["targets"] if t.get("refId") != "StageInput"]
-    panel["targets"][0].update(parser="backend", root_selector=_DQ_STAGE_BALANCE)
-    panel["targets"][0].pop("uql", None)
-    panel["targets"].append(
-        {
-            "refId": "StageInput",
-            "type": "json",
-            "source": "url",
-            "parser": "backend",
-            "format": "table",
-            "root_selector": _DQ_ACCOUNTING_INPUTS,
-            "url": (
-                "/ops/observability/selected-run-status"
-                "?pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1"
-            ),
-            "url_options": {"method": "GET", "data": ""},
-        }
+    """Read inputs and outcomes for one exact selection in a single frame."""
+    target = panel["targets"][0]
+    target.update(
+        parser="backend",
+        root_selector=_DQ_STAGE_BALANCE,
+        url=(
+            "/ops/observability/processed-records"
+            "?pipeline=${pipeline:percentencode}&run_type=${run_type:csv}"
+            "&run_id=${run_id:percentencode}&view=balance"
+        ),
     )
+    target.pop("uql", None)
+    panel["targets"] = [target]
     columns = {
         "parameter": "Stage",
-        "count in StageInput": "In (records)",
+        "count in": "In (records)",
         "value": "Out (records)",
         "losses": "Excluded / Quarantined",
         "percentage": _BRONZE_PERCENTAGE_DISPLAY,
     }
-    # Grafana appends ref IDs to joined frame columns when both queries return.
-    # A raw accounting frame can also be rendered alone when input is missing.
-    field_aliases = {
-        "count in": "count in StageInput",
-        **{f"{name} A": name for name in ("value", "losses", "percentage")},
-    }
-    # Raw and joined aliases share display order while keeping unique Grafana indices.
-    positions = {name: index * 2 for index, name in enumerate(columns)}
-    ledger_fields = ("excluded", "quarantined", "filtered", "deduplicated", "skipped")
     panel["transformations"] = [
-        {"id": "joinByField", "options": {"byField": "parameter", "mode": "outer"}},
         {
             "id": "organize",
             "options": {
-                "excludeByName": {
-                    "Time": True,
-                    **dict.fromkeys(ledger_fields, True),
-                    **dict.fromkeys((f"{name} A" for name in ledger_fields), True),
-                },
-                "indexByName": {
-                    **positions,
-                    **{
-                        alias: positions[name] + 1
-                        for alias, name in field_aliases.items()
-                    },
-                },
-                "renameByName": {
-                    **columns,
-                    **{alias: columns[name] for alias, name in field_aliases.items()},
-                },
+                "excludeByName": dict.fromkeys(
+                    (
+                        "Time",
+                        "excluded",
+                        "quarantined",
+                        "filtered",
+                        "deduplicated",
+                        "skipped",
+                    ),
+                    True,
+                ),
+                "indexByName": {name: index for index, name in enumerate(columns)},
+                "renameByName": columns,
             },
         },
         {"id": "limit", "options": {"limitField": 3}},

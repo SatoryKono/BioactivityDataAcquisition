@@ -667,10 +667,21 @@ def test_saved_status_targets_use_the_visible_run_selection(profile: str) -> Non
                 item in {"run_id=${run_id}", "run_id=${run_id:percentencode}"}
                 for item in query
             )
-            if panel_id == 9403:
-                processed_url = next(
-                    url
-                    for url in urls
-                    if url.startswith("/ops/observability/processed-records?")
-                )
-                assert "run_id=${run_id}" in processed_url
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_processed_record_balance_targets_use_visible_exact_run(profile: str) -> None:
+    decisions = _SELECTOR_CONTRACT["default_selection_policy"]["decisions"]
+    for uid, panel_ids in decisions["explicit_processed_records_balance"].items():
+        dashboard = load_dashboard(Path("grafana") / profile / f"{uid}.json")
+        panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
+        for panel_id in panel_ids:
+            (target,) = panels[panel_id]["targets"]
+            endpoint, _, params = target["url"].partition("?")
+            assert endpoint == "/ops/observability/processed-records"
+            assert params.split("&") == [
+                "pipeline=${pipeline:percentencode}",
+                "run_type=${run_type:csv}",
+                "run_id=${run_id:percentencode}",
+                "view=balance",
+            ]

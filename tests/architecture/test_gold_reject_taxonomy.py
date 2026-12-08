@@ -82,21 +82,18 @@ def test_dq_dashboard_gold_reject_panel_is_not_silver_alias_surface() -> None:
     assert panel["title"] == "Inspect Processed Records"
     targets = panel["targets"]
     assert targets[0]["url"].startswith("/ops/observability/processed-records?")
-    # Both sources use the same explicit Run ID. The report read uses the
-    # resolved artifact pipeline and the status read checks the visible scope.
-    assert "run_id=${run_id}" in targets[0]["url"]
-    assert "pipeline=${selected_pipeline}" in targets[0]["url"]
-    stage_input = next(target for target in targets if target["refId"] == "StageInput")
-    assert "run_id=${run_id}" in stage_input["url"]
-    assert "pipeline=${pipeline}" in stage_input["url"]
-    assert "require_exact_run=1" in stage_input["url"]
-    assert stage_input["parser"] == "backend"
-    assert "uql" not in stage_input
-    projection = stage_input["root_selector"]
+    assert len(targets) == 1
+    assert "run_id=${run_id:percentencode}" in targets[0]["url"]
+    assert "pipeline=${pipeline:percentencode}" in targets[0]["url"]
+    assert "view=balance" in targets[0]["url"]
+    assert targets[0]["parser"] == "backend"
+    assert "uql" not in targets[0]
+    projection = targets[0]["root_selector"]
     assert "gold_quarantined_records" in targets[0]["root_selector"]
     assert "gold_excluded_by_contract_records" in targets[0]["root_selector"]
     assert "'stage':'gold'" in projection
     assert "stage_id=$stage" in projection
+    assert "stage_inputs" in projection
     assert "bioetl_silver_filter_rejections_total" not in str(targets)
     assert 'stage="filtered_out"' not in str(targets)
 

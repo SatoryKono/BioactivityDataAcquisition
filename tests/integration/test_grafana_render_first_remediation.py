@@ -224,13 +224,16 @@ def test_dq_duplicate_validation_fact_is_removed_and_grid_is_compacted() -> None
     assert (
         _panel(overview, 9300)["fieldConfig"]["defaults"]["custom"]["inspect"] is True
     )
-    for panel_id in (9402, 9452):
-        panel = panels[panel_id]
-        assert panel["type"] == "text"
-        content = panel["options"]["content"]
-        assert "/d/bioetl-overview-v2/" in content
-        assert "viewPanel=9300" in content
-        assert "${run_id:queryparam}" in content
+    source = _shared_frame_source(dashboard, 9402, 9406, "identity_action")
+    root_selector = source["root_selector"]
+    assert "/d/bioetl-run-explorer-v1/" in root_selector
+    assert "/d/bioetl-overview-v2/" in root_selector
+    assert "viewPanel=9300" in root_selector
+    identity = json.dumps(panels[9402])
+    assert "${run_id:queryparam}" in identity
+    assert "${__url_time_range}" in identity
+    assert _panel(dashboard, 9452)["type"] == "text"
+    assert "viewPanel=9300" in _panel(dashboard, 9452)["options"]["content"]
 
 
 @pytest.mark.parametrize("directory", ["dashboards", "dashboards-adaptive"])
