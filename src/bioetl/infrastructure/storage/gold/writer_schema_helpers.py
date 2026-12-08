@@ -18,7 +18,6 @@ __all__ = [
     "_project_records_for_gold_schema",
     "_resolve_active_gold_schema",
     "_schema_column_names",
-    "apply_gold_float_types",
     "apply_gold_null_types",
     "gold_arrow_field_types",
     "validate_gold_scd2_target",
@@ -59,8 +58,13 @@ def gold_arrow_field_types(schema: object) -> pa.Schema | None:
     )
 
 
-def apply_gold_null_types(table: pa.Table, field_types: pa.Schema | None) -> pa.Table:
-    """Keep null values while assigning their declared type before Delta persistence."""
+def apply_gold_null_types(
+    table: pa.Table,
+    field_types: pa.Schema | None,
+    *,
+    coerce_integers: bool = True,
+) -> pa.Table:
+    """Type nulls and safely align integer values with validated float fields."""
 
     if field_types is None or not table.num_rows:
         return table
@@ -73,20 +77,14 @@ def apply_gold_null_types(table: pa.Table, field_types: pa.Schema | None) -> pa.
             table = table.set_column(
                 index, field.name, pa.nulls(table.num_rows, field.type)
             )
-    return table
-
-
-def apply_gold_float_types(table: pa.Table, field_types: pa.Schema | None) -> pa.Table:
-    """Persist validated integer values using the contract's floating-point type."""
-    if field_types is None:
-        return table
-    for field in field_types:
-        if not pa.types.is_floating(field.type):
-            continue
-        index = table.schema.get_field_index(field.name)
-        if index >= 0 and pa.types.is_integer(table.schema.field(index).type):
-            column = table.column(index).cast(field.type, safe=True)
-            table = table.set_column(index, field.name, column)
+        elif (
+            coerce_integers
+            and pa.types.is_floating(field.type)
+            and pa.types.is_integer(column.type)
+        ):
+            table = table.set_column(
+                index, field.name, column.cast(field.type, safe=True)
+            )
     return table
 
 

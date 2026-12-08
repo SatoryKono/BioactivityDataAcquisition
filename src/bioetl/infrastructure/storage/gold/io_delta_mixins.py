@@ -74,13 +74,11 @@ class _GoldWriterExecutorArrowMixin:
             column_order=column_order,
         )
         from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
-            apply_gold_float_types,
             apply_gold_null_types,
         )
 
-        typed_table = apply_gold_null_types(arrow_table, field_types)
         return drop_nondeterministic_persisted_fields(
-            apply_gold_float_types(typed_table, field_types)
+            apply_gold_null_types(arrow_table, field_types)
         )
 
 
