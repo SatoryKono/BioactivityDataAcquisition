@@ -1,0 +1,12 @@
+{
+  "catalog_ref": "3aadf13e374956cb626df6d4c8f8e7b4926220dd",
+  "schema_version": 1,
+  "source_ref": "4fc32c587ab1750fa0e028b72626e93e1a181b94",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/http/_circuit_breaker_support.py": "Moves the existing rejection metric and exception into a shared guard check. No external acquisition changes.",
+    "src/bioetl/infrastructure/adapters/http/_client_retry_request_flow.py": "Keeps the original span acquisition and finalizer. Records early breaker rejections and preserves page-scoped evidence for the caller.",
+    "src/bioetl/infrastructure/adapters/http/circuit_breaker.py": "Applies the same rejection function during atomic reservation and optional early admission. No external resource change.",
+    "src/bioetl/infrastructure/adapters/http/client_retry_mixin.py": "Checks the breaker before logging or awaiting the existing retry delay. Existing retry waits and owners are retained.",
+    "src/bioetl/infrastructure/adapters/http/request_timing.py": "Checks breaker admission before a cooldown wait and before using the existing limiter. HTTP dispatch, response reads, and closure stay in their established scopes."
+  }
+}
