@@ -243,6 +243,7 @@ def _has_targets(df: pl.DataFrame) -> bool:
 
 __all__ = [
     "CompositeTargetClassification",
+    "SealIdentity",
     "apply_joined_classification",
     "commit_joined_classification",
 ]

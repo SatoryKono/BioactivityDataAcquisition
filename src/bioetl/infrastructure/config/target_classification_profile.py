@@ -284,7 +284,7 @@ def _target_schemas(
             TargetV36,
             CHEMBL_TARGET_SCHEMA_V36,
             cast(type[TargetSchema], TargetSchemaV36),
-            cast(type[ChEMBLTargetGoldSchema], ChEMBLTargetGoldSchemaV36),
+            ChEMBLTargetGoldSchemaV36,
         )
     if table_contract == "3.5.0":
         return (
