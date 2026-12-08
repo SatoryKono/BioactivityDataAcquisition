@@ -1612,6 +1612,52 @@ Read `iuphar_subclasses`, `iuphar_family_ids` and `iuphar_family_paths` for prov
 
 Open exported XLSX with the supported evidence workbook reader. Read the canonical JSON arrays and evidence objects from TSV and CSV after decoding the table format. Compare every declared column by target ID with Delta. A change to the working profile or table version requires separate release approval.
 
+
+### Run the full subclass projection on a local copy
+
+The full projection uses standalone `3.6.0` and Composite Gold `1.6.0`.
+Use a new absolute directory under the checkout's `reports/local` for each
+workflow or Composite attempt. Copy the full `configs` tree into the attempt.
+In that copy, set `pipeline.target_classification.table_contract` to `3.6.0`
+and keep `mode: enrich` with the reviewed profile and its pinned digest. For
+Composite also set `composite.gold_contract_version` to `1.6.0` and
+`composite.target_ec_policy` to `validated_activity_v1` in
+`configs/composites/target.yaml`. Any reviewed enzyme source documents belong
+in the attempt's `reviewed-enzyme-sources` directory.
+
+Place the frozen Bronze inputs in `data/output/bronze` inside the attempt
+and verify them against the input manifest. Supply the partition date of the
+frozen inputs and include the dependency Bronze for Composite.
+
+```bash
+python -m scripts.ops qualify-target-subclasses workflow --attempt-root /absolute/checkout/reports/local/target-standalone --bronze-date YYYY-MM-DD
+python -m scripts.ops qualify-target-subclasses composite --attempt-root /absolute/checkout/reports/local/target-composite --bronze-date YYYY-MM-DD
+```
+
+The command binds the exact Silver and Gold paths, runs against cached Bronze
+with a 1,000-target limit, and writes local reports under `run-reports`. Each
+attempt is single-use. Export `chembl.target` and `composite.target` with
+`bioetl export --layer silver|gold --format xlsx --table-version <version>`
+using the corresponding attempt's `BIOETL_DATA_DIR` and `BIOETL_CONFIGS_ROOT`.
+For a full-fidelity qualification export of authorized copies, specify
+`--requester <id> --role exporter --redaction-profile none`. The default role can omit raw
+provider fields such as `iuphar_type_raw`.
+Read the produced workbooks back and compare them with the declared Delta
+versions by ChEMBL target ID. Use `target_working_subclass` and
+`target_subgroup` for filtering and retain the official labels, family paths,
+decision status, evidence and EC fields in the export. For an `Enzyme`, the
+`effective_subclasses` array contains the confirmed EC-derived working label
+or an empty array when the decision abstains.
+
+On a separate copy, simulate writing the candidate Silver while Gold still
+points at the baseline. Restore the original Silver version and check its table schema. Delta Restore
+can restore the data files while retaining newer classification columns. If
+that occurs, rewrite only the isolated Silver copy with the original schema
+and rows, keeping the Delta history. Read both tables and their exports again. Record table IDs, versions, schemas, key
+counts, content hashes and available historical versions in the receipt.
+Release approval, including GPCR subgroup qualification, remains a separate
+decision.
+
 ### Independent family candidates
 
 For candidate qualification, classify the target batch with its pinned profile and retain the
