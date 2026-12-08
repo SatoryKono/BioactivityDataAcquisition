@@ -9,7 +9,11 @@ of that selection: native panels use the selected period end, while the adaptive
 profile evaluates its explicitly marked CURRENT panels independently. They never prove this run succeeded or change
 its saved verdict. Incident Workspace owns incident triage and fleet diagnostics.
 
-## Review Fleet Alerts — LA-06 (#12940)
+## Fleet alerts — LA-06 (#12940)
+
+The native card shows **Review Global Alerts · Selected Period**, evaluated at period
+end. The Adaptive card shows **Review Fleet Alerts · Global Now** with an independent
+UTC clock. Both count fleet alerts independently of the selected Run ID.
 
 Panel `2005` is an always-expanded root table at `y=18`, copied by
 `render_nav_bus` from Incident Workspace's global alert donor. It reads the
@@ -115,10 +119,10 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | ID | Title | Type |
 | --- | --- | --- |
 | 9604 | Review Saved Run Verdict | stat |
-| 9605 | Review Fleet Alerts | stat |
+| 9605 | Review Global Alerts · Selected Period | stat |
 | 9603 | Review Selected Run Status | table |
 | 99 | Review Run Context | table |
-| 9606 | Track Anchor Age · period end | stat |
+| 9606 | Track Processing Start Age · Selected Period | stat |
 | 9002 | Review Run Domains | table |
 | 9300 | Review Run Identity | table |
 | 2005 | Monitor Global Alerts | table |

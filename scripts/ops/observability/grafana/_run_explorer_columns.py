@@ -259,6 +259,8 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
     panel["description"] = (
         "GLOBAL · BROWSE the launch catalog filtered by Workflow/Pipeline/Run Type. "
         "Last 20 launches, newest Started first, independent of the time range. "
+        "Started is shown in the browser time zone in the table and Details. "
+        "Review Run Identity in Run Overview gives the saved start time and UTC offset. "
         "All twenty rows fit the wide table without pagination or internal scrolling; "
         "scroll the page to see the complete catalog. "
         "Workflow and Pipeline open passports. Run ID opens the persisted Report. "
@@ -443,7 +445,12 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
                 {"id": "color", "value": {"mode": "fixed", "fixedColor": "#93C5FD"}}
             )
         if name == "Started":
-            properties.append({"id": "unit", "value": "time:YY-MM-DD:HH:mm"})
+            properties.extend(
+                [
+                    {"id": "unit", "value": "time:YY-MM-DD:HH:mm"},
+                    {"id": "displayName", "value": "Started (browser time)"},
+                ]
+            )
         if name == "Workflow":
             properties.append(
                 {
@@ -483,7 +490,9 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
     )
     _compact_recent_run_columns(panel, overrides)
     panel["fieldConfig"]["overrides"] = overrides
-    panel["options"]["sortBy"] = [{"displayName": "Started", "desc": True}]
+    panel["options"]["sortBy"] = [
+        {"displayName": "Started (browser time)", "desc": True}
+    ]
     for item in panel.get("links") or []:
         if item.get("title") == "Browse all pipelines":
             item["url"] = _RESET_FILTERS

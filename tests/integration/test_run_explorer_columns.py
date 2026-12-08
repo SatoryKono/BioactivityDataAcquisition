@@ -109,7 +109,10 @@ def test_ten_columns_keep_full_identity_for_handoffs():
     assert run_id_links[0]["targetBlank"] is False
     assert "report_url:raw" in run_id_links[1]["url"]
     assert overrides["Started"]["unit"] == "time:YY-MM-DD:HH:mm"
-    assert panel["options"]["sortBy"] == [{"displayName": "Started", "desc": True}]
+    assert overrides["Started"]["displayName"] == "Started (browser time)"
+    assert panel["options"]["sortBy"] == [
+        {"displayName": "Started (browser time)", "desc": True}
+    ]
     assert overrides["run_id"]["custom.hidden"] is True
 
 
