@@ -2172,8 +2172,16 @@
                 }
               },
               {
+                "id": "custom.inspect",
+                "value": false
+              },
+              {
                 "id": "links",
                 "value": []
+              },
+              {
+                "id": "custom.width",
+                "value": 203
               }
             ]
           },
@@ -2249,12 +2257,16 @@
             },
             "properties": [
               {
-                "id": "custom.width",
-                "value": 75
-              },
-              {
                 "id": "displayName",
                 "value": "Severity"
+              },
+              {
+                "id": "links",
+                "value": []
+              },
+              {
+                "id": "custom.width",
+                "value": 62
               }
             ]
           },
@@ -2364,6 +2376,10 @@
               {
                 "id": "noValue",
                 "value": "See runbook"
+              },
+              {
+                "id": "links",
+                "value": []
               }
             ]
           }

@@ -76,7 +76,7 @@ def stamp_run_selection_context(payload: dict) -> None:
         status_y = grid["y"] + grid["h"]
         status_height = 6
         by_id[9406]["gridPos"].update(y=status_y, h=status_height)
-        by_id[9403]["gridPos"].update(x=0, y=status_y + status_height, w=24, h=5)
+        by_id[9403]["gridPos"].update(x=0, y=status_y + status_height, w=24, h=7)
         # Leave the browser fold margin after processed records.
         identity = by_id[9402]
         identity["gridPos"].update(x=0, y=18, w=24, h=3)

@@ -21,7 +21,6 @@ _HIDDEN = "custom.hidden"
 _INSPECT = "custom.inspect"
 _WIDTH = "custom.width"
 _CELL = "custom.cellOptions"
-_COUNT_IN = "count in"
 _OVERALL_VERDICT_FIELD = "Overall verdict"
 
 
@@ -1029,137 +1028,160 @@ def _correct_runtime(uid: str, panels: dict[int, dict[str, Any]]) -> None:
         _override(panels[9998], "Status", _WIDTH, 125)
 
 
-_BRONZE_PERCENTAGE_DISPLAY = "percentage of Bronze"
+_BRONZE_PERCENTAGE_DISPLAY = "% of Bronze"
 _PROCESSED_RECORDS_NOVALUE = (
     "SELECT RUN — no exact Run ID selected. Choose this run in Run Explorer."
 )
-
 _PROCESSED_RECORDS_DESCRIPTION = (
-    "SELECTED RUN · Saved accounting: count in is the input of each stage, "
-    "repeated across its outcome rows. count out is the outcome count. "
-    "Percentages retain their original denominator and display one decimal place. "
-    "Gold/Silver % are of Bronze count; missing denominator stays UNKNOWN. "
-    "UNKNOWN means the value was not recorded. Skipped outcomes are hidden. "
+    "SELECTED RUN · Saved accounting. In is the saved stage input. Out and losses "
+    "are record counts from the ledger outcomes. Percentages use the Bronze output "
+    "as denominator. N/A means the Bronze count is zero or the outcome does not "
+    "apply. UNKNOWN means the value was not recorded. Open recorded losses for "
+    "filtered, deduplicated and skipped records. Open stage details for the saved report. "
     "Empty is a coverage gap: required saved evidence is missing, not a pass. "
     + SOURCE_FAILURE_BRIEF
 )
 
+_DQ_STAGE_SPECS = (
+    "[{'key':'01 Bronze','stage':'bronze','out':'01 bronze_records'},"
+    "{'key':'02 Silver','stage':'silver','out':'02 silver_valid_records',"
+    "'quarantined':'04 silver_quarantined_records','filtered':'03 silver_filtered_out_records',"
+    "'deduplicated':'06 silver_deduplicated_records','skipped':'05 silver_skipped_records'},"
+    "{'key':'03 Gold','stage':'gold','out':'07 gold_written_records',"
+    "'excluded':'08 gold_excluded_by_contract_records',"
+    "'quarantined':'09 gold_quarantined_records',"
+    "'deduplicated':'11 gold_deduplicated_records','skipped':'10 gold_skipped_records'}]"
+)
+_DQ_STAGE_BALANCE = (
+    "($rows := rows; "
+    "$cell := function($key,$field) { ($row := $rows[parameter=$key][0]; "
+    "$v := $exists($row) ? $lookup($row,$field) : null; "
+    "$exists($key) ? ($exists($v) and $v != null and $v != '' ? "
+    "$trim($string($v)) : 'UNKNOWN') : 'N/A') }; "
+    "$bronze := $cell('01 bronze_records','value'); "
+    f"$stages := {_DQ_STAGE_SPECS}; "
+    "$count($rows) > 0 ? [$map($stages, function($s) { "
+    "{'parameter':$s.key,'value':$cell($s.out,'value'),"
+    "'excluded':$cell($s.excluded,'value'),"
+    "'quarantined':$cell($s.quarantined,'value'),"
+    "'losses':$cell($s.excluded,'value') & ' / ' & $cell($s.quarantined,'value'),"
+    "'filtered':$cell($s.filtered,'value'),"
+    "'deduplicated':$cell($s.deduplicated,'value'),"
+    "'skipped':$cell($s.skipped,'value'),"
+    "'percentage':$bronze = '0' ? 'N/A' : "
+    "($bronze = 'UNKNOWN' ? 'UNKNOWN' : $cell($s.out,'percentage'))}"
+    " })] : [])"
+)
+_DQ_ACCOUNTING_INPUTS = (
+    "(verdict in ['SELECT RUN', 'NO RUNS', 'QUERY ERROR'] ? [] : ("
+    "$f := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; "
+    f"$stages := {_DQ_STAGE_SPECS}; "
+    "[$map($stages, function($s) { "
+    "($stage := $s.stage; "
+    "{'parameter': $s.key, 'count in': $f[stage_id=$stage][0].records_in}) "
+    "})[$type(`count in`) = 'number']]))"
+)
+
 
 def _dq_processed_records(panel: dict[str, Any]) -> None:
-    """Join saved stage inputs to the existing outcome accounting rows."""
-    names = [
-        "01 bronze_records",
-        "02 silver_valid_records",
-        "03 silver_filtered_out_records",
-        "04 silver_quarantined_records",
-        "05 silver_skipped_records",
-        "06 silver_deduplicated_records",
-        "07 gold_written_records",
-        "08 gold_excluded_by_contract_records",
-        "09 gold_quarantined_records",
-        "10 gold_skipped_records",
-        "11 gold_deduplicated_records",
-    ]
-    names = [name for name in names if "_skipped_" not in name]
-    parameters = "[" + ",".join("'" + name + "'" for name in names) + "]"
-    expression = (
-        "($f := funnel; $map(" + parameters + ", function($p) { "
-        "($layerName := $contains($p, 'bronze') ? 'bronze' : ($contains($p, 'silver') ? 'silver' : 'gold'); "
-        f"{{'parameter': $p, '{_COUNT_IN}': $f[stage_id = $layerName].records_in}}) }})"
-    )
+    """Join saved inputs and recorded outcomes on one row per stage."""
     panel["targets"] = [t for t in panel["targets"] if t.get("refId") != "StageInput"]
-    panel["targets"][0]["parser"] = "backend"
+    panel["targets"][0].update(parser="backend", root_selector=_DQ_STAGE_BALANCE)
     panel["targets"][0].pop("uql", None)
     panel["targets"].append(
         {
             "refId": "StageInput",
             "type": "json",
             "source": "url",
-            "parser": "uql",
+            "parser": "backend",
             "format": "table",
-            "url": "/ops/observability/pipeline-run-report?pipeline=${selected_pipeline}&run_id=${selected_run_id}",
+            "root_selector": _DQ_ACCOUNTING_INPUTS,
+            "url": (
+                "/ops/observability/selected-run-status"
+                "?pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1"
+            ),
             "url_options": {"method": "GET", "data": ""},
-            "uql": 'parse-json | jsonata "' + expression + '"',
         }
     )
+    columns = {
+        "parameter": "Stage",
+        "count in StageInput": "In (records)",
+        "value": "Out (records)",
+        "losses": "Excluded / Quarantined",
+        "percentage": _BRONZE_PERCENTAGE_DISPLAY,
+    }
+    # Grafana appends ref IDs to joined frame columns when both queries return.
+    # A raw accounting frame can also be rendered alone when input is missing.
+    field_aliases = {
+        "count in": "count in StageInput",
+        **{f"{name} A": name for name in ("value", "losses", "percentage")},
+    }
+    # Raw and joined aliases share display order while keeping unique Grafana indices.
+    positions = {name: index * 2 for index, name in enumerate(columns)}
+    ledger_fields = ("excluded", "quarantined", "filtered", "deduplicated", "skipped")
     panel["transformations"] = [
         {"id": "joinByField", "options": {"byField": "parameter", "mode": "outer"}},
-        {
-            "id": "filterByValue",
-            "options": {
-                "type": "exclude",
-                "match": "any",
-                "filters": [
-                    {
-                        "fieldName": "parameter",
-                        "config": {"id": "equal", "options": {"value": value}},
-                    }
-                    for value in (
-                        "05 silver_skipped_records",
-                        "10 gold_skipped_records",
-                    )
-                ],
-            },
-        },
         {
             "id": "organize",
             "options": {
                 "excludeByName": {
-                    "row_status": True,
                     "Time": True,
+                    **dict.fromkeys(ledger_fields, True),
+                    **dict.fromkeys((f"{name} A" for name in ledger_fields), True),
                 },
                 "indexByName": {
-                    "parameter": 0,
-                    "count in StageInput": 1,
-                    "value": 2,
-                    "percentage": 3,
+                    **positions,
+                    **{
+                        alias: positions[name] + 1
+                        for alias, name in field_aliases.items()
+                    },
                 },
                 "renameByName": {
-                    "value": "count out",
-                    "count in StageInput": _COUNT_IN,
+                    **columns,
+                    **{alias: columns[name] for alias, name in field_aliases.items()},
                 },
             },
         },
+        {"id": "limit", "options": {"limitField": 3}},
     ]
-    for override in panel["fieldConfig"]["overrides"]:
-        for prop in override["properties"]:
-            if prop["id"] == "displayName" and prop["value"] == "count":
-                prop["value"] = "count out"
-            if prop["id"] == _CELL:
-                prop["value"]["wrapText"] = False
-    for field in (_COUNT_IN, "count out"):
-        _override(panel, field, _WIDTH, 90)
-        _override(panel, field, "custom.align", "right")
-    for field in ("value", "count", "count out"):
-        _override(panel, field, _WIDTH, 100)
-    _override(panel, "percentage", _WIDTH, 100)
-    _override(panel, "percentage", "displayName", _BRONZE_PERCENTAGE_DISPLAY)
-    for field in (
-        "value",
-        "count",
-        _COUNT_IN,
-        "count out",
-        "percentage",
-    ):
-        _override(panel, field, "noValue", "UNKNOWN")
-        _override(
-            panel,
-            field,
-            "mappings",
-            [
+    defaults = panel["fieldConfig"]["defaults"]
+    defaults["custom"].update(
+        align="right",
+        cellOptions={"type": "auto", "wrapText": False},
+        wrapText=False,
+    )
+    defaults["noValue"] = _PROCESSED_RECORDS_NOVALUE
+    panel["fieldConfig"]["overrides"] = [
+        {
+            "matcher": {"id": "byName", "options": "Stage"},
+            "properties": [
                 {
-                    "type": "value",
-                    "options": {
-                        "UNKNOWN": {"text": "UNKNOWN", "color": "gray"},
-                        "No data": {"text": "UNKNOWN", "color": "gray"},
-                    },
-                }
+                    "id": "mappings",
+                    "value": [
+                        {
+                            "type": "value",
+                            "options": {
+                                "01 Bronze": {"text": "Bronze"},
+                                "02 Silver": {"text": "Silver"},
+                                "03 Gold": {"text": "Gold"},
+                            },
+                        }
+                    ],
+                },
+                {"id": "custom.align", "value": "left"},
             ],
-        )
+        },
+        {
+            "matcher": {
+                "id": "byRegexp",
+                "options": "^(In|Out|Excluded|Quarantined|%)",
+            },
+            "properties": [{"id": "noValue", "value": "UNKNOWN"}],
+        },
+    ]
     panel["options"]["footer"]["enablePagination"] = False
+    panel["options"]["sortBy"] = [{"desc": False, "displayName": "Stage"}]
     panel["options"]["cellHeight"] = "sm"
-    panel["gridPos"].update(x=14, y=10, w=10, h=8)
-    panel["fieldConfig"]["defaults"]["noValue"] = _PROCESSED_RECORDS_NOVALUE
     panel["description"] = _PROCESSED_RECORDS_DESCRIPTION
 
 

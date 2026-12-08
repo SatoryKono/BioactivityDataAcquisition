@@ -315,19 +315,9 @@ def apply_provider_evidence_columns(payload: dict) -> None:
 
 
 def apply_dq_accounting_layout(payload: dict) -> None:
-    """Keep the four-column accounting table compact and paginated."""
+    """Keep all three comparison rows visible in the accounting panel."""
     if payload.get("uid") != "bioetl-dq-v2":
         return
     processed = next(panel for panel in payload["panels"] if panel["id"] == 9403)
     processed["options"]["cellHeight"] = "sm"
-    processed["options"]["footer"]["enablePagination"] = True
-    # Old aliases share the renamed numeric column; pin its displayed name only.
-    for override in processed["fieldConfig"]["overrides"]:
-        if override["matcher"].get("options") == "percentage":
-            for prop in override["properties"]:
-                if prop["id"] == _CUSTOM_WIDTH:
-                    prop["value"] = 200
-        if override["matcher"].get("options") in {"value", "value A", "count"}:
-            override["properties"] = [
-                prop for prop in override["properties"] if prop["id"] != _CUSTOM_WIDTH
-            ]
+    processed["options"]["footer"]["enablePagination"] = False

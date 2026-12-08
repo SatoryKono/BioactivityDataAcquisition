@@ -668,7 +668,7 @@ def test_operator_critical_tables_expose_full_values() -> None:
                 # wrap via named-column overrides (same pattern as #8977).
                 if panel_id == 2010:
                     assert custom["cellOptions"]["wrapText"] is False
-                    assert panel["options"]["footer"]["enablePagination"] is True
+                    assert panel["options"]["footer"]["enablePagination"] is False
                 else:
                     # Updated Sep21: dashboard now uses wrapText True at defaults for these panels
                     assert custom.get("cellOptions", {}).get("wrapText") in (
@@ -685,8 +685,9 @@ def test_operator_critical_tables_expose_full_values() -> None:
                     assert (
                         detail["fieldConfig"]["defaults"]["custom"]["inspect"] is True
                     ), "Full alert evidence must retain wrapping"
-                    assert all(t["id"] != "limit" for t in panel["transformations"])
-                    assert panel["options"]["footer"]["enablePagination"] is True
+                    assert panel["transformations"][-1]["options"]["limitField"] == 3
+                    assert panel["options"]["footer"]["enablePagination"] is False
+                    assert detail["options"]["footer"]["enablePagination"] is True
                     continue
                 if panel_id in {2010, 3010}:
                     continue
@@ -797,15 +798,13 @@ def test_incident_ranked_suspects_uses_one_comparable_value_column() -> None:
     assert suspects["targets"][0]["instant"] is True
     assert exclude.get("__name__") is True
     assert "sortBy" in transform_ids
-    assert "limit" not in transform_ids
-    assert suspects["options"]["footer"]["enablePagination"] is True
+    assert transform_ids[-1] == "limit"
+    assert suspects["options"]["footer"]["enablePagination"] is False
     sorts = [transform for transform in transforms if transform.get("id") == "sortBy"]
     assert sorts[-1]["options"]["sort"] == [{"desc": True, "field": "Value"}]
-    # Complete ranked evidence remains available, not just the first two rows.
-    assert not any(transform.get("id") == "limit" for transform in transforms)
     for field in ("Time", "Time 1", "Time 2"):
         assert exclude.get(field) is True
-    assert exclude.get("Value") is not True
+    assert exclude.get("Value") is True
     assert rename.get("Value") == "Severity"
     assert rename.get("action") == "Action"
     assert rename.get("signal") == "Signal"
@@ -821,26 +820,29 @@ def test_incident_first_panel_exposes_the_ranked_signal_when_stacked() -> None:
         )
         assert leading["id"] == 2010
         if folder == "dashboards-adaptive":
-            assert leading["options"]["currentView"]["compactFields"][:2] == [
-                "Signal",
-                "Object",
-            ]
+            view = leading["options"]["currentView"]
+            assert view["pluginId"] == "table"
+            assert "compactFields" not in view
 
 
-def test_incident_ranked_suspects_pagination_preserves_comparable_rank() -> None:
-    """Comparable rank is retained while pagination preserves every returned row."""
+def test_incident_ranked_suspects_comparison_preserves_rank_and_full_list() -> None:
+    """Comparable rank is retained and the detail table preserves every row."""
     incident = _load("bioetl-incident-v1.json")
     suspects = _panel(incident, 2010)
     transforms = suspects.get("transformations", [])
     ids = [transform.get("id") for transform in transforms]
     assert "merge" not in ids
-    assert "sortBy" in ids and "limit" not in ids
-    assert suspects["options"]["footer"]["enablePagination"] is True
+    assert "sortBy" in ids and ids[-1] == "limit"
+    assert transforms[-1]["options"]["limitField"] == 3
+    assert suspects["options"]["footer"]["enablePagination"] is False
+    full = _panel(incident, 22010)
+    assert full["options"]["footer"]["enablePagination"] is True
+    assert "limit" not in [item["id"] for item in full["transformations"]]
     organize = next(
         transform for transform in transforms if transform.get("id") == "organize"
     )
     exclude = organize.get("options", {}).get("excludeByName", {})
-    assert exclude.get("Value") is not True
+    assert exclude.get("Value") is True
     exprs = [
         str(target.get("expr") or "").strip() for target in suspects.get("targets", [])
     ]
@@ -881,7 +883,7 @@ def test_incident_alert_history_has_readable_full_width_layout() -> None:
     impact = _panel(incident, 2007)
     history_grid = history.get("gridPos", {})
 
-    assert current_alerts.get("gridPos", {}).get("w") == 24
+    assert current_alerts["gridPos"]["x"] + current_alerts["gridPos"]["w"] == 24
     assert history_grid.get("x") == 0
     assert history_grid.get("w") == 24
     assert history_grid.get("h") == 14
@@ -913,6 +915,27 @@ def test_incident_alert_history_has_readable_full_width_layout() -> None:
     assert history["options"]["mergeValues"] is True
     assert history["fieldConfig"]["defaults"]["custom"]["axisWidth"] >= 360
     assert history["fieldConfig"]["defaults"]["custom"]["lineWidth"] > 0
+    assert history["targets"][1]["legendFormat"] == "Alert history coverage"
+    assert mappings["4"]["text"] == "NO ACTIVE ALERTS"
+    assert mappings["5"]["text"] == "TELEMETRY MISSING"
+    coverage = history["targets"][1]["expr"]
+    assert "prometheus_rule_group_last_evaluation_timestamp_seconds" in coverage
+    assert "prometheus_rule_evaluation_failures_total" in coverage
+    link = next(
+        item["value"][0]
+        for override in current_alerts["fieldConfig"]["overrides"]
+        if override["matcher"]["options"] == "alertname"
+        for item in override["properties"]
+        if item["id"] == "links"
+    )
+    assert current_alerts["transformations"][-1] == {
+        "id": "limit",
+        "options": {"limitField": 3},
+    }
+    assert "var-alert_history=${__data.fields.history_key:percentencode}" in link["url"]
+    assert "${alert_history:doublequote}" in history["targets"][0]["expr"]
+    assert "viewPanel=2006" in link["url"]
+    assert "${__url_time_range}" in link["url"]
 
 
 def test_incident_alert_count_and_dq_reason_have_honest_table_semantics() -> None:
@@ -923,8 +946,8 @@ def test_incident_alert_count_and_dq_reason_have_honest_table_semantics() -> Non
     assert "bioetl_incident_alert_priority" in current_alerts["targets"][0]["expr"]
     transforms = current_alerts["transformations"]
     ids = [t["id"] for t in transforms]
-    assert "sortBy" in ids and "limit" not in ids
-    assert current_alerts["options"]["footer"]["enablePagination"] is True
+    assert "sortBy" in ids and ids[-1] == "limit"
+    assert current_alerts["options"]["footer"]["enablePagination"] is False
     sort = next(t for t in transforms if t["id"] == "sortBy")
     assert sort["options"]["sort"] == [{"field": "Value", "desc": True}]
     organize = next(t for t in transforms if t["id"] == "organize")["options"]
@@ -1450,17 +1473,7 @@ def test_incident_main_columns_hide_future_service_labels_but_keep_inspect() -> 
         for override in panel["fieldConfig"]["overrides"]
         if {"id": "custom.hidden", "value": False} in override["properties"]
     }
-    assert visible == {
-        "Rank",
-        "Severity",
-        "Confidence",
-        "Event freshness",
-        "Object",
-        "Signal",
-        "Action",
-        "owner",
-        "next_step",
-    }
+    assert visible == {"Rank", "Confidence", "Object", "Signal", "Action"}
 
 
 def test_active_alert_missing_labels_do_not_claim_empty_domain() -> None:

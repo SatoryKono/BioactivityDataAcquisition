@@ -23,6 +23,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from scripts.ops.observability.grafana._gr_db_corrections import _DQ_ACCOUNTING_INPUTS
 from scripts.ops.observability.grafana._run_selection_context import (
     RUN_SELECTION_CONTEXT,
     _TIMESTAMP_SECONDS,
@@ -604,20 +605,6 @@ _DQ_STAGES = (
     + "}]))}))"
 )
 
-_DQ_ACCOUNTING_INPUTS = (
-    "(verdict in ['SELECT RUN', 'NO RUNS', 'QUERY ERROR'] ? [] : ("
-    "$f := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; "
-    "$parameters := ['01 bronze_records','02 silver_valid_records',"
-    "'03 silver_filtered_out_records','04 silver_quarantined_records',"
-    "'06 silver_deduplicated_records','07 gold_written_records',"
-    "'08 gold_excluded_by_contract_records',"
-    "'09 gold_quarantined_records','11 gold_deduplicated_records']; "
-    "[$map($parameters, function($p) { "
-    "($layerName := $contains($p, 'bronze') ? 'bronze' : "
-    "($contains($p, 'silver') ? 'silver' : 'gold'); "
-    "{'parameter': $p, 'count in': $f[stage_id = $layerName][0].records_in}) "
-    "})[$type(`count in`) = 'number']]))"
-)
 _DQ_STAGEINPUT = _tag_rows(_DQ_ACCOUNTING_INPUTS, "stageinput")
 
 _DQ_DONOR = _normalized_donor(
@@ -1365,6 +1352,57 @@ def apply_overview(data: dict[str, Any]) -> None:
     ]
 
 
+def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
+    """Expose the original ledger removal counts from the shared accounting frame."""
+    row = _by_id(data, 9450)
+    children = row["panels"]
+    children[:] = [child for child in children if child["id"] != 9473]
+    bottom = max(child["gridPos"]["y"] + child["gridPos"]["h"] for child in children)
+    labels = {
+        "parameter": "Stage",
+        "excluded": "Excluded by contract",
+        "quarantined": "Quarantined",
+        "filtered": "Filtered out",
+        "deduplicated": "Deduplicated",
+        "skipped": "Skipped",
+    }
+    children.append(
+        {
+            "id": 9473,
+            "title": "Inspect Recorded Losses",
+            "type": "table",
+            "description": (
+                "SELECTED RUN · Ledger outcome counts in records. UNKNOWN means missing "
+                "evidence. N/A means the outcome does not apply. The saved stage report "
+                "has its own removal counts in Inspect Selected Run Stages."
+            ),
+            "gridPos": {"x": 0, "y": bottom, "w": 24, "h": 6},
+            "datasource": dict(DASH_DS),
+            "targets": [_dash_target(9403)],
+            "transformations": [
+                {"id": "filterByRefId", "options": {"include": "A"}},
+                _project_fields(tuple(labels)),
+                {
+                    "id": "organize",
+                    "options": {
+                        "indexByName": {key: idx for idx, key in enumerate(labels)},
+                        "renameByName": labels,
+                    },
+                },
+            ],
+            "fieldConfig": {
+                "defaults": {"custom": {"inspect": True, "minWidth": 50}},
+                "overrides": [],
+            },
+            "options": {
+                "showHeader": True,
+                "cellHeight": "sm",
+                "footer": {"show": False},
+            },
+        }
+    )
+
+
 def apply_dq(data: dict[str, Any]) -> None:
     donor = _by_id(data, 9406)
     donor["datasource"] = dict(OPS)
@@ -1485,8 +1523,21 @@ def apply_dq(data: dict[str, Any]) -> None:
             "url": _RUN_EXPLORER_URL,
             "targetBlank": False,
             "includeVars": False,
-        }
+        },
+        {
+            "title": "Open stage details",
+            "url": DQ_STAGES,
+            "targetBlank": False,
+            "includeVars": False,
+        },
+        {
+            "title": "Open recorded losses",
+            "url": DQ_STAGES.replace("viewPanel=9460", "viewPanel=9473"),
+            "targetBlank": False,
+            "includeVars": False,
+        },
     ]
+    _add_dq_ledger_outcomes(data)
     # Backend Infinity evaluates root_selector; keep StageInput free of a
     # redundant client-side uql alias (gold-reject taxonomy contract).
     for target in processed["targets"]:
@@ -1498,16 +1549,8 @@ def apply_dq(data: dict[str, Any]) -> None:
     _replace_with_handoff(
         _by_id(data, 9402),
         title="Inspect Run Identity",
-        description=(
-            "SELECTED RUN · Canonical run identity lives on Overview panel 9300. "
-            "This panel is a handoff (rev7 §2.4); Control Plane 9408 remains "
-            "out of scope."
-        ),
-        content=(
-            "**Canonical identity:** [Open Review Run Identity on Overview]"
-            f"({OV_IDENTITY})\n\n"
-            "DQ no longer duplicates identity tables (F-16)."
-        ),
+        description="SELECTED RUN · Open the saved run identity in Run Overview.",
+        content=f"[Open run identity]({OV_IDENTITY})",
     )
     _replace_with_handoff(
         _by_id(data, 9452),

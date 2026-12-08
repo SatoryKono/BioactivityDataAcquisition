@@ -61,17 +61,20 @@ def test_dq_v2_exposes_current_silver_reject_evidence_panels() -> None:
     # Audit R5-03 / N4-06: StageInput uses backend parser + root_selector (uql removed).
     assert stage_input.get("parser") == "backend"
     assert "uql" not in stage_input
-    stage_selector = str(stage_input.get("root_selector") or "")
+    ledger_selector = str(target.get("root_selector") or "")
     for outcome in (
         "silver_filtered_out_records",
         "silver_quarantined_records",
         "silver_deduplicated_records",
     ):
-        assert outcome in stage_selector
+        assert outcome in ledger_selector
     assert all("expr" not in t for t in panel["targets"])
     assert panel["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-dq-v2.json"][9403]
-    assert panel["options"]["footer"]["enablePagination"] is True
-    assert not any(t["id"] == "limit" for t in panel["transformations"])
+    assert panel["options"]["footer"]["enablePagination"] is False
+    assert {"id": "limit", "options": {"limitField": 3}} in panel["transformations"]
+    losses = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 9473)
+    assert losses["targets"][0]["panelId"] == 9403
+    assert losses["targets"][0]["withTransforms"] is False
 
 
 def test_dq_v2_silver_reject_mismatch_is_background_stat() -> None:

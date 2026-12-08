@@ -125,6 +125,7 @@ allowed_dashboard_link_vars:
   - run_type
   - run_id
   - provider
+  - alert_history
   bioetl-run-explorer-v1:
   - workflow
   - pipeline

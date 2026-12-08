@@ -487,6 +487,9 @@ def _adapt_dq(dashboard: dict) -> None:
 def align_native_incident_fold(dashboard: dict) -> None:
     """Show the ranked suspects before the context when Grafana stacks panels."""
     from scripts.ops.observability.grafana._evidence_readability import _table
+    from scripts.ops.observability.grafana._incident_alert_history import (
+        apply_alert_history,
+    )
 
     root = dashboard["panels"]
     panels = {panel["id"]: panel for panel in root}
@@ -502,59 +505,23 @@ def align_native_incident_fold(dashboard: dict) -> None:
             "Event freshness": 112,
         },
     )
-    panels[1000]["gridPos"].update(y=6)
-    panels[9401]["gridPos"].update(x=0, y=8, w=9)
-    panels[9400]["gridPos"].update(x=9, y=8, w=10)
-    panels[2001]["gridPos"].update(x=19, y=8, w=5, h=3)
-    panels[2010]["gridPos"].update(y=0, h=6)
-    panels[2005]["gridPos"].update(y=11)
+    panels[2010]["gridPos"].update(x=0, y=0, w=24, h=7)
+    panels[2005]["gridPos"].update(x=0, y=7, w=24, h=7)
+    panels[1000]["gridPos"].update(y=14)
+    panels[9401]["gridPos"].update(x=0, y=16, w=9, h=2)
+    panels[9400]["gridPos"].update(x=9, y=16, w=10, h=2)
+    panels[2001]["gridPos"].update(x=19, y=16, w=5, h=2)
     detail_start = panels[2020]["gridPos"]["y"]
-    _move_detail_rows(root, detail_start, 16)
+    _move_detail_rows(root, detail_start, 18)
+    apply_alert_history(dashboard, {panel["id"]: panel for panel in _walk_panels(root)})
     root.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
 
 
 def _adapt_incident(dashboard: dict) -> None:
-    panels = {panel["id"]: panel for panel in dashboard["panels"]}
-    suspects, alerts = panels.get(2010), panels.get(2005)
-    if suspects is None or alerts is None:
-        return
-    top = suspects["gridPos"]["y"]
-    suspects["gridPos"].update(x=0, y=top, w=12, h=8)
-    alerts["gridPos"].update(x=12, y=top, w=12, h=8)
-    summary_bottom = top + suspects["gridPos"]["h"]
-    if nav := panels.get(1000):
-        offset = summary_bottom - nav["gridPos"]["y"]
-        for panel_id in (1000, 9400, 9401, 2001):
-            if panel := panels.get(panel_id):
-                panel["gridPos"]["y"] += offset
-                summary_bottom = max(
-                    summary_bottom, panel["gridPos"]["y"] + panel["gridPos"]["h"]
-                )
-    if detail_row := panels.get(2020):
-        detail_start = detail_row["gridPos"]["y"]
-        _move_detail_rows(dashboard["panels"], detail_start, summary_bottom)
-    fields = [
-        "Signal",
-        "Object",
-        "Diagnostic priority",
-        "Cause verification",
-        "Event freshness",
-        "Rank",
-    ]
-    if suspects["options"].get("viewMode") == "current":
-        suspects["options"]["currentView"]["compactFields"] = fields
-    else:
-        suspects["type"] = "bioetl-selectorshell-panel"
-        suspects["options"].update(viewMode="rows", compactFields=fields)
-    alerts["options"]["currentView"]["compactFields"] = [
-        "Severity",
-        "Alert",
-        "Pipeline",
-        "State",
-    ]
-    dashboard["panels"].sort(
-        key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
-    )
+    """Keep the independent CURRENT clock and render the comparison as a table."""
+    for panel in dashboard["panels"]:
+        if panel["id"] in {2005, 2010}:
+            panel["options"]["currentView"].pop("compactFields", None)
 
 
 def project_adaptive_dashboard(source: dict) -> dict:
@@ -590,7 +557,11 @@ def apply_portfolio_evidence_contract(payload: dict) -> None:
     if uid == "bioetl-dq-v2":
         panels[9406]["gridPos"].update(y=0)
         panels[1000]["gridPos"].update(y=6)
-        panels[9400]["gridPos"].update(y=8)
+        panels[9403]["gridPos"].update(x=0, y=8, w=24, h=5)
+        panels[9400]["gridPos"].update(y=13)
+        panels[9402]["gridPos"].update(y=15)
+        row = panels[9450]
+        _shift_panel(row, 18 - row["gridPos"]["y"])
         exact_run_guidance = "Choose a Run ID to inspect its saved evidence"
         payload["description"] = (
             payload.get("description", "")
