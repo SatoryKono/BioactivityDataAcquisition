@@ -651,7 +651,15 @@ _CP_TRUST = (
     "{'trust_action_note': reasons_count = 0 ? 'No trust issues' : 'Not assessed'}"
     f", {{'{FRAME}': 'trust'}}]))]"
 )
-_CP_REPLAY_READY = _tag_rows("replay_readiness", "replay_readiness")
+_CP_REPLAY_READY = (
+    "[$map(replay_readiness, function($row) {"
+    "$merge([$row, {"
+    "'detail': $row.verdict = 'SELECT RUN' ? 'Choose a Run ID' : "
+    "($row.verdict = 'READY' ? 'Required replay checks passed' : "
+    "($row.explanation ? $row.explanation : 'Open replay checks for details')), "
+    f"'{FRAME}': 'replay_readiness'"
+    "}])})]"
+)
 _CP_REPLAY_CHECKS = (
     "$map(replay_checks^(result='fail' ? 0 : result='unknown' ? 1 : "
     "result='pass' ? 2 : 3), function($row){"
@@ -1750,6 +1758,32 @@ def apply_control_plane(data: dict[str, Any]) -> None:
         panel["targets"] = [_dash_target(9418)]
         _prepend_frame_filter(panel, frame)
 
+    action = _by_id(data, 9400)
+    action.update(
+        type="stat",
+        title="Review Run Context",
+        datasource=dict(DASH_DS),
+        targets=[_dash_target(9418)],
+        options={
+            "colorMode": "none",
+            "graphMode": "none",
+            "textMode": "value",
+            "text": {"valueSize": 16},
+            "reduceOptions": {
+                "calcs": ["lastNotNull"],
+                "fields": "/.*/",
+                "values": False,
+            },
+        },
+        transformations=[
+            _filter_frame("replay_readiness"),
+            _project_fields(("detail",)),
+        ],
+        fieldConfig={
+            "defaults": {"noValue": "Replay assessment unavailable"},
+            "overrides": [],
+        },
+    )
     _ensure_field_projection(_by_id(data, 9423), _REPLAY_CHECK_FIELDS)
     _stamp_checkpoint_empty_rows(data)
 
