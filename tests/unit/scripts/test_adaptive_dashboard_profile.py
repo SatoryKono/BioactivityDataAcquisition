@@ -390,7 +390,11 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
         current = panel["options"]["currentView"]
         assert current["pluginId"] == "table"
         assert "compactFields" not in current
-        assert current["options"]["enablePagination"] is True
+        assert current["options"]["enablePagination"] is False
+        assert current["transformations"][-1] == {
+            "id": "limit",
+            "options": {"limitField": 3},
+        }
         assert panel["gridPos"] == before[panel_id]["gridPos"]
         assert current["options"]["cellHeight"] == "sm"
         # Three 36 px rows fit alongside the table chrome and Adaptive timestamp.
@@ -417,10 +421,10 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     assert stage_view["options"]["footer"]["enablePagination"] is True
     assert stage_view["options"]["enablePagination"] is True
     alerts = after[2005]
-    assert ranked["gridPos"]["y"] == alerts["gridPos"]["y"] == 0
-    assert ranked["gridPos"]["x"] + ranked["gridPos"]["w"] == alerts["gridPos"]["x"]
+    assert ranked["gridPos"]["y"] == 0
+    assert ranked["gridPos"]["h"] == alerts["gridPos"]["y"]
     for panel in (ranked, alerts):
-        assert panel["gridPos"]["h"] == 8
+        assert panel["gridPos"]["w"] == 24
 
 
 def test_adaptive_title_deltas_match_allowlist_exactly() -> None:

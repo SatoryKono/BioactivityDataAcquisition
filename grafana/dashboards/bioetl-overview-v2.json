@@ -2175,12 +2175,16 @@
                 }
               },
               {
+                "id": "custom.inspect",
+                "value": false
+              },
+              {
                 "id": "links",
                 "value": []
               },
               {
                 "id": "custom.width",
-                "value": 157
+                "value": 203
               }
             ]
           },

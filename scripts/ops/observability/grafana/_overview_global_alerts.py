@@ -150,6 +150,8 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
     target = summary["targets"][0]
     target["expr"] = "topk(2, bioetl_incident_global_alerts)"
     summary["targets"] = [target]
+    summary["options"]["enablePagination"] = True
+    summary["options"]["footer"]["enablePagination"] = True
     summary["description"] = summary["description"].removesuffix(
         _ALERT_TABLE_DESCRIPTION
     )

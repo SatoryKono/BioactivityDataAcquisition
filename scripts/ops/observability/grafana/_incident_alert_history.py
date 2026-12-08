@@ -21,7 +21,7 @@ _HISTORY_LINK = (
     "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}"
     "&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}"
     "&${provider:queryparam}&timezone=${__timezone}"
-    '&var-alert_history=${__data.fields["history_key"]:percentencode}'
+    "&var-alert_history=${__data.fields.history_key:percentencode}"
     "&viewPanel=2006&${__url_time_range}"
 )
 _ALERT_GROUPS = (
@@ -193,6 +193,7 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
         panel,
         "alertname",
         {
+            "custom.inspect": False,
             "links": [
                 {
                     "title": "Open alert history",
@@ -220,12 +221,31 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
     )
     _update_field(panel, "scope_object", {"displayName": "Pipeline / provider"})
     if compact:
+        organize = panel["transformations"][-1]["options"]
+        hidden = (
+            *primary_fields[4:8],
+            "alert_runbook",
+            "pipeline_context",
+            "instance",
+            "job",
+        )
+        organize["excludeByName"].update(
+            dict.fromkeys(
+                (*hidden, *(f"{field} A" for field in hidden), _CLOCK_KEY), True
+            )
+        )
+        _update_field(panel, "severity", {"links": []})
         panel["fieldConfig"]["defaults"]["custom"]["hidden"] = True
+        _limit_comparison(panel)
+        panel["description"] = panel["description"].replace(
+            "All returned alerts remain available through pagination; the row count includes every alert.",
+            "Shows the first three alerts. Open Browse Global Alerts for the complete list.",
+        )
         for field, width in (
             ("severity", 62),
             ("alertstate", 75),
-            ("alertname", 157),
-            ("scope_object", 130),
+            ("alertname", 203),
+            ("scope_object", 320),
             ("Since", 129),
         ):
             _update_field(panel, field, {_HIDDEN: False, "custom.width": width})
@@ -236,6 +256,14 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
             _ALERT_TABLE_DESCRIPTION
         )
         current["description"] += _ALERT_TABLE_DESCRIPTION
+
+
+def _limit_comparison(panel: dict) -> None:
+    transforms = panel["transformations"]
+    transforms[:] = [item for item in transforms if item["id"] != "limit"]
+    transforms.append({"id": "limit", "options": {"limitField": 3}})
+    panel["options"]["enablePagination"] = False
+    panel["options"]["footer"]["enablePagination"] = False
 
 
 def _stamp_alert_range(history: dict) -> None:
@@ -317,7 +345,11 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
     ):
         _update_field(suspect, field, {_HIDDEN: True})
     suspect["fieldConfig"]["defaults"]["custom"]["wrapHeaderText"] = False
-    _update_field(suspect, "Object", {"displayName": "Scope / object"})
+    _update_field(
+        suspect, "Object", {"displayName": "Scope / object", "custom.width": 280}
+    )
+    _update_field(suspect, "Signal", {"custom.width": 172})
+    _update_field(suspect, "Action", {"custom.width": 94})
     _update_field(suspect, "Confidence", {"displayName": "Verification"})
     organize = next(
         t["options"] for t in suspect["transformations"] if t["id"] == "organize"
@@ -327,6 +359,29 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
         (*columns, *organize["indexByName"], *organize["renameByName"])
     )
     organize["indexByName"] = {name: index for index, name in enumerate(names)}
+    comparison_metadata = (
+        "freshness",
+        "Value",
+        "pipeline",
+        "provider",
+        "action_detail",
+        "domain",
+        "action_dashboard_uid",
+        "owner",
+        "next_step",
+        "incident_scope",
+        "route_pipeline",
+    )
+    excluded = organize["excludeByName"]
+    for name in comparison_metadata:
+        excluded.pop(name, None)
+    excluded.update(dict.fromkeys(comparison_metadata, True))
+    _limit_comparison(suspect)
+    previous = "All returned suspects remain available through pagination; the row count includes every suspect."
+    summary = "Shows the three highest-ranked suspects. Open Browse Global Suspects for the complete list."
+    suspect["description"] = suspect["description"].replace(previous, summary)
+    if current := suspect["options"].get("bioetlCurrentPresentation"):
+        current["description"] = current["description"].replace(previous, summary)
     _stamp_alert_range(panels[2006])
     _alert_table(panels[2005], compact=True)
     _alert_table(panels[22005], compact=False)

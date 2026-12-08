@@ -56,16 +56,19 @@ def _root_panels(dashboard: dict[str, Any]) -> list[dict[str, Any]]:
     return [panel for panel in dashboard.get("panels") or [] if isinstance(panel, dict)]
 
 
-def test_bounded_incident_summary_uses_wrapped_row_pagination() -> None:
-    """Native page sizing must account for wrapped rows, including all five (RF-002)."""
+def test_bounded_incident_comparisons_show_three_rows_without_pagination() -> None:
+    """The overview presents the first three rows without moving through pages."""
     source = next(
         path for path in get_dashboard_files() if path.stem == "bioetl-incident-v1"
     )
-    panel = next(p for p in load_dashboard(source)["panels"] if p["id"] == 2010)
-    # Pagination bounds the viewport while retaining all current suspects.
-    assert panel["options"]["footer"].get("enablePagination") is True
-    assert panel["options"]["cellHeight"] == "sm"
-    assert not any(t["id"] == "limit" for t in panel["transformations"])
+    incident = load_dashboard(source)
+    for panel in (panel for panel in incident["panels"] if panel["id"] in {2005, 2010}):
+        assert panel["options"]["footer"]["enablePagination"] is False
+        assert panel["options"]["cellHeight"] == "sm"
+        assert panel["transformations"][-1] == {
+            "id": "limit",
+            "options": {"limitField": 3},
+        }
 
 
 def _html_content(panel: dict[str, Any]) -> str:

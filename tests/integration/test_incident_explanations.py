@@ -15,7 +15,7 @@ pytestmark = pytest.mark.integration
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
-def test_missing_sample_mapping_and_pagination_survive_both_profiles(profile):
+def test_missing_sample_mapping_and_bounded_comparisons_survive_both_profiles(profile):
     dashboard = json.loads(
         Path(f"grafana/{profile}/bioetl-incident-v1.json").read_text(encoding="utf-8")
     )
@@ -49,9 +49,14 @@ def test_missing_sample_mapping_and_pagination_survive_both_profiles(profile):
             .get("currentView", {})
             .get("transformations", panel.get("transformations", []))
         )
-        assert options["enablePagination"] is True
-        assert options["footer"]["enablePagination"] is True
-        assert all(transform["id"] != "limit" for transform in transforms)
+        assert options["enablePagination"] is False
+        assert options["footer"]["enablePagination"] is False
+        assert transforms[-1] == {"id": "limit", "options": {"limitField": 3}}
+    for panel_id in (22005, 22010):
+        panel = panels[panel_id]
+        view = panel["options"].get("currentView", panel)
+        assert view["options"]["footer"]["enablePagination"] is True
+        assert all(transform["id"] != "limit" for transform in view["transformations"])
 
 
 def _panels():
