@@ -5,8 +5,8 @@
     "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-build-provenance.test.js": "3557511b506bc3ec432c6e63c078c239e216ec4541d89aa52a7f0ef343a3a0e6",
     "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-module.ts": "b9c6a13c090ba63fb3eea3f687628f8a98fff2dbf9a2e541b2bc1864e86b9b5d",
     "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-types.ts": "c0e0fdf9d4c41185118006c3a622055aa691123258b271d6f9a050ff6b3b5d4a",
-    "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.test.tsx": "c3d174cccf562ff5e9b9f1c3c0fcb114b6c93e6b025ef79415a80f2906199a20",
-    "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.tsx": "cb87160bd477d90781835c5a168566a7aa97a782d739b248a41c4aee8920951c",
+    "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.test.tsx": "42b8a1fc9646be06bbd1490474974bd0aecf62142c72439e53c57b15d8cd02d5",
+    "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.tsx": "8ad2c6bda087624ab50ca855ef330ad94f42d515499b06d76324e66b4ff3e8c5",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.test.tsx": "7452c8dc7c7539f579dd21e00a06942503207a9c2d030101a8222e937d7b9692",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.tsx": "3afb89403e2ee3f4291356281ca584d5b17079cba66fffbaa3d645dc32fc64fe",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/SimplePanel.test.tsx": "124229d28dced94a525ef31452e0252716a71cb6293a2431b38d1266716fd0d1",
@@ -54,8 +54,8 @@
     "LICENSE": "c5accbbd8546e94c34aed24afe689a617627d18eed5a6c48277e48db57c23851",
     "README.md": "21cbe16d6e1b1efb90b085f59b265d5bef9e5f55ac39a80639645245a860a672",
     "img/logo.svg": "1defc6f7e585c67657bcfd8fddc599ee7dfa82f8674413f49fa274c2cd453ec6",
-    "module.js": "70d255261af2c56242a3443f879373fb990df8bb42c6b2c0ffe960eb48ff1fb2",
-    "module.js.map": "c47eb35314f17af786f0f6c0b87a02f6962003b1b25502b17a7e3ca1da837976",
+    "module.js": "c41452563b8c7c6d89af74672b6f9f683fdeb3bb4e1ac51cfd989b8f2d5edff1",
+    "module.js.map": "028a39456323f7effeb9a3e169e1c7ff98d31b399fc19c910c58a6f5dd866560",
     "plugin.json": "babb71602f98b3c4d682ba60a4239b38bbc245867b9afdcbfb58a4504a8381cb"
   }
 }
