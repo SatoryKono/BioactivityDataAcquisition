@@ -46,10 +46,10 @@ current telemetry.
 - **Type:** Table
 - **Purpose:** Input, accepted, quarantine, exclusions and Gold output for the selected Run ID. Counts are not TIME RANGE scores. Gold/Silver percentages use the Bronze count as the denominator.
 - **Data sources:** `/ops/observability/processed-records` with `run_id`.
-- **Contract:** BioETL Ops HTTP. Before selecting a Run ID, this table has no
-  accounting rows or pagination. Choose a run in Run Explorer retains pipeline
-  filters and time range. For a saved run, unknown or inapplicable counts remain
-  distinct from a recorded zero.
+- **Contract:** BioETL Ops HTTP (this is not a Prometheus panel). Before
+  selecting a Run ID, this table has no accounting rows or pagination. Choose a
+  run in Run Explorer retains pipeline filters and time range. For a saved run,
+  unknown or inapplicable counts remain distinct from a recorded zero.
 
 ### Inspect Saved Run Evidence
 - **Type:** Row
