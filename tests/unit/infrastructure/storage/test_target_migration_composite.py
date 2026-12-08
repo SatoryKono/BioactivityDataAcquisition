@@ -45,6 +45,8 @@ from bioetl.infrastructure.storage.target_migration_composite import (
     validate_composite_target_candidate,
 )
 
+pytestmark = pytest.mark.integration
+
 OLD_PIN = "1" * 64
 NEW_PIN = "2" * 64
 FIELDS = target_classification_fields_for_version("3.3.0")

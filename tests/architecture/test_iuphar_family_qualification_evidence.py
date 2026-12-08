@@ -4,11 +4,14 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
+
 from scripts.engineering.qa.iuphar_family_score import calculate
 
 _EVIDENCE = Path(__file__).resolve().parents[2] / "reports/evidence/13858"
 
 
+@pytest.mark.architecture
 def test_iuphar_family_qualification_packet_reproduces():
     for line in (_EVIDENCE / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
         digest, relative = line.split("  ", 1)
