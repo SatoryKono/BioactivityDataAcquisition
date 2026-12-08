@@ -118,9 +118,9 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 
 | ID | Title | Type |
 | --- | --- | --- |
+| 9603 | Review Selected Run Status | table |
 | 9604 | Review Saved Run Verdict | stat |
 | 9605 | Review Global Alerts · Selected Period | stat |
-| 9603 | Review Selected Run Status | table |
 | 99 | Review Run Context | table |
 | 9606 | Track Processing Start Age · Selected Period | stat |
 | 9002 | Review Run Domains | table |

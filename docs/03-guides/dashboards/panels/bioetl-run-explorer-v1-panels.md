@@ -94,6 +94,6 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 
 | ID | Title | Type |
 | --- | --- | --- |
-| 1 | Understand Run Scope | text |
 | 3010 | Inspect Recent Runs (last 20) | table |
+| 1 | Understand Run Scope | text |
 <!-- END SHIPPED PANEL INVENTORY -->

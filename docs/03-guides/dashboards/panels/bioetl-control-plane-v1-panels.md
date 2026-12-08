@@ -61,8 +61,8 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 
 | ID | Title | Type |
 | --- | --- | --- |
-| 9400 | Review Run Context | stat |
 | 9422 | Review Exact Replay Readiness | stat |
+| 9400 | Review Run Context | stat |
 | 9423 | Review Exact Replay Checks | table |
 | 9408 | Review Replay Evidence | table |
 | 9418 | Review Selected-Run Trust | table |
