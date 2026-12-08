@@ -817,7 +817,7 @@ permissions:
 | ------------------------ | ------------------------------------------------- |
 | `contents: read`         | All workflows (default)                           |
 | `actions: read`          | docker-publish.yml `docker-push` cross-run artifact download; `main-ghcr-publish.yml` grants it |
-| `contents: write`        | (none in active `release.yml`; asset-upload job removed) |
+| `contents: write`        | (none in `release.yml`. The asset-upload job was removed.) |
 | `packages: write`        | docker-publish.yml `docker-push` (GHCR; Environment `ghcr-publish`) |
 | `security-events: write` | docker.yml (Trivy SARIF upload)                   |
 
