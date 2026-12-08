@@ -2167,6 +2167,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-12-18"
     },
+    "scripts/ops/observability/grafana/_incident_alert_history.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep scoped alert history and comparison table transformations internal to the existing Grafana generators.",
+      "owner": "@bioetl-observability",
+      "review_by": "2026-12-31"
+    },
     "scripts/ops/observability/grafana/_incident_explanations.py": {
       "decision": "shared_helper_module",
       "next_step": "Keep incident explanation copy internal to the readability pass. This module has no standalone CLI or deployment entrypoint.",

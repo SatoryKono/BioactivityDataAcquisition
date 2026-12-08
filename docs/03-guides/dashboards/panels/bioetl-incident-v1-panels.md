@@ -42,11 +42,10 @@ rules only. Not a persistent working record. Not Grafana Drilldown Investigation
   `bioetl_incident_ranked_provider` and `bioetl_incident_ranked_dq`.
 - **Ranking:** shipped `severity` labels (`failing`/`crit`=2, `degraded`/`warn`=1).
   Priority 0 is `telemetry_gap` / UNKNOWN. Boolean `> 0` activation is not the rank.
-- **Visible columns:** Rank, Severity, Confidence, Object, Signal, Action, Details, Domain.
-  Value sorts descending before the global top-five limit and is displayed as
-  Severity. Rank is a one-based row index; equal severity has equal urgency.
-  Object combines pipeline/provider; raw labels remain accessible in Inspect.
-  Confidence is UNVERIFIED and does not claim a measured causal probability.
+- **Visible columns:** Rank, Scope / object, Signal, Verification and Action.
+  The first three rows are comparable in the summary. Use
+  Browse Global Suspects for the full list and diagnostic priority. The scope is
+  global. Verification reports the evidential state of the cause.
 - **Action:** Opens the indicated domain workspace for the row's Pipeline,
   preserving the time range and applicable filters while clearing the selected Run ID.
 - **Details:** Offers a separate **Inspect value** control for the original action
@@ -78,21 +77,25 @@ rules only. Not a persistent working record. Not Grafana Drilldown Investigation
 
 ### 8. Monitor Global Alerts
 - **Type:** Table (first-screen, `id=2005`, below ranked suspects)
-- **Purpose:** Instant ALERTS snapshot (firing|pending) with a runbook link.
-  Limited to three rows. `Active Alerts` is a
-  neutral multiplicity count, never an inferred severity. Not a range timeline.
-- **Data sources:** Prometheus `ALERTS` (instant)
+- **Purpose:** Compare active alerts by severity, state, alert name, pipeline/provider
+  and Since. Paging and Browse Global Alerts expose the full list.
+- **Since:** Earliest activation in the matching alert-state group, from
+  `ALERTS_FOR_STATE`. The dashboard defaults to UTC. Unknown means that no
+  corresponding activation time was returned.
+- **History:** Select the alert name to open panel 2006 for its raw alert scope
+  and the current period. The raw scope is retained when the table enriches
+  missing provider labels.
 
 ### 9. Track Alert State History
 - **Type:** State timeline
-- **Purpose:** Range ALERTS history — same temporal chain as Current Alerts (now);
-  not a persistent incident log.
-- **Data sources:** Prometheus `ALERTS` (range)
-- **Presentation:** Full dashboard width, eight grid rows and a 360 px label
-  axis for complete alert names plus firing/pending state. Outlined intervals
-  use FIRING red and PENDING orange with an explicit legend; missing samples
-  remain gaps. State words are not repeated inside narrow bands. Adjacent equal
-  states merge, while range timestamps remain available in the timeline tooltip.
+- **Data sources:** Prometheus `ALERTS` and rule evaluation and scrape telemetry
+  (range, minimum step 30 s). Current alerts and the selected historical period
+  retain their respective query clocks.
+- **Coverage:** No active alerts is reported only when the self-scrape is fresh
+  and all provisioned alert groups have evaluated successfully. Telemetry missing
+  covers an unavailable or stale source within the selected interval.
+- **Presentation:** The coverage row is separate from firing and pending alert
+  rows. Show history for all alerts clears the row selection and keeps the period.
 
 ### 10. Assess Impact & Confidence
 - **Type:** Text
@@ -133,7 +136,7 @@ Complete evidence is available in the collapsed detail group. The table reuses t
 | 9451 | Inspect Selected Run Domains | Saved exact-run evidence; expand for identity, version, reasons and actions. |
 | 9452 | Inspect Selected Run Identity | Text handoff to Overview `Review Run Identity` (9300); Incident no longer hosts a local identity table copy. |
 
-The first-window ranked-suspect and current-alert tables show up to two rows;
+The first-window ranked-suspect and current-alert tables show up to three rows;
 the panel links open the unrestricted full lists. Alert history paginates
 at eight series per page while preserving complete alert and scope labels.
 
@@ -149,10 +152,10 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | ID | Title | Type |
 | --- | --- | --- |
 | 2010 | Inspect Ranked Suspects | table |
+| 2005 | Monitor Global Alerts | table |
 | 9401 | Monitor Scope Status | stat |
 | 9400 | Understand Incident Scope | text |
 | 2001 | Start Incident Triage | text |
-| 2005 | Monitor Global Alerts | table |
 | 2020 | Review Alert Evidence | row |
 | 2006 | Track Alert State History | state-timeline |
 | 2007 | Assess Impact & Confidence | text |
