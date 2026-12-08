@@ -36,6 +36,9 @@ from bioetl.application.services.workflow.workflow_transform_service import (
 from bioetl.application.services.workflow.workflow_transform_service import (
     WorkflowTransformService,
 )
+from bioetl.application.services.workflow.workflow_transition_policy import (
+    apply_step_result_transition,
+)
 from bioetl.domain.ports import RunReportStorePort
 from bioetl.domain.workflow import (
     WorkflowConfig,
@@ -113,6 +116,7 @@ class WorkflowRunnerService:
         ) = None,
         created_at_factory: Callable[[], datetime] | None = None,
         restored_step_outputs: Mapping[str, object] | None = None,
+        held_failed_steps: Mapping[str, WorkflowStepExecutionResult] | None = None,
     ) -> WorkflowRunExecutionResult:
         """Run a workflow config; a failed step only skips steps that depend on it.
 
@@ -142,6 +146,18 @@ class WorkflowRunnerService:
         for step_id in config.topological_step_ids:
             step = config.get_step(step_id)
             if step is None:
+                continue
+            if held_failed_steps and step_id in held_failed_steps:
+                # A held failure belongs to the earlier attempt. Keep it in the
+                # run result and dependency policy without recording a new attempt.
+                held_result = held_failed_steps[step_id]
+                state.step_results.append(held_result)
+                state.status, state.failed_step_id = apply_step_result_transition(
+                    step=step,
+                    result_status=held_result.status,
+                    workflow_status=state.status,
+                    failed_step_id=state.failed_step_id,
+                )
                 continue
             transition = await resolve_workflow_step_transition(
                 WorkflowStepTransitionContext(

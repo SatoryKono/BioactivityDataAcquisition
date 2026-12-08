@@ -10,6 +10,9 @@ from bioetl.application.services.execution.pipeline_runner_models import (
     PipelineRunResult,
     RunResult,
 )
+from bioetl.application.services.workflow.workflow_runner_models import (
+    WorkflowStepExecutionResult,
+)
 from bioetl.domain.control_plane import WorkflowExecutionState, WorkflowStepState
 from bioetl.domain.workflow import (
     TransformStepConfig,
@@ -23,6 +26,7 @@ class SelectedSnapshotResumeOptions(TypedDict, total=False):
     """Optional runner extension, omitted for legacy execution adapters."""
 
     restored_step_outputs: Mapping[str, object]
+    held_failed_steps: Mapping[str, WorkflowStepExecutionResult]
 
 
 def _producer_evidence(

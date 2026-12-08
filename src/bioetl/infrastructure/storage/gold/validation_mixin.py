@@ -141,11 +141,21 @@ class GoldWriterValidationMixin:
                     message = f"Boolean column '{column}' contains non-boolean values"
                 elif pd.api.types.is_numeric_dtype(dtype):
                     invalid_kind = _invalid_numeric_value_kind(df[column])
-                    if invalid_kind is None:
+                    if invalid_kind is not None:
+                        message = (
+                            f"Numeric column '{column}' contains {invalid_kind} values"
+                        )
+                    elif pd.api.types.is_integer_dtype(dtype) and any(
+                        not pd.isna(value) and value != coerced
+                        for value, coerced in zip(
+                            (record.get(column) for record in records),
+                            validated[column].tolist(),
+                            strict=True,
+                        )
+                    ):
+                        message = f"Integer column '{column}' requires lossless values"
+                    else:
                         continue
-                    message = (
-                        f"Numeric column '{column}' contains {invalid_kind} values"
-                    )
                 else:
                     continue
                 reject_reason = build_gold_contract_reject_reason(
