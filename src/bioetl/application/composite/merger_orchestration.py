@@ -60,25 +60,23 @@ async def load_merge_inputs(
 ) -> MergeInputContext:
     """Load seed, dependency, and enricher frames for merge orchestration."""
     prepared_seed = await host._prepare_seed_dataframe(seed_table, seed_pipeline)
-    sources_used = ["seed"]
 
     enricher_dfs, enricher_sources = await host._load_enricher_dataframes(
         enrichers,
         enrichment_results,
     )
-    sources_used.extend(enricher_sources)
 
     dependency_dfs, dependency_sources = await host._load_dependency_dataframes(
         dependencies,
         dependency_results,
     )
-    sources_used.extend(dependency_sources)
 
     return MergeInputContext(
         seed_df=prepared_seed.seed_df,
         records_from_seed=prepared_seed.records_from_seed,
         effective_seed_pipeline=prepared_seed.effective_seed_pipeline,
-        sources_used=sources_used,
+        enricher_sources=enricher_sources,
+        dependency_sources=dependency_sources,
         enricher_dfs=enricher_dfs,
         dependency_dfs=dependency_dfs,
     )
@@ -190,13 +188,16 @@ async def execute_merge_execution_core(
     """Execute merge/join sequencing from one prepared execution context."""
     request = execution_context.request
     loaded = execution_context.loaded_inputs
+    skipped_enrichers: set[str] = set()
 
     merged_df = await host._join_planner.apply_joins(
         seed_df=loaded.seed_df,
         enricher_dfs=loaded.enricher_dfs,
         enrichers=request.enrichers,
         seed_pipeline=loaded.effective_seed_pipeline,
+        on_optional_skip=skipped_enrichers.add,
     )
+    sources_used = loaded.contributing_sources(skipped_enrichers)
     merged_df = await host._apply_dependency_joins_if_needed(
         merged_df=merged_df,
         dependency_dfs=loaded.dependency_dfs,
@@ -211,9 +212,13 @@ async def execute_merge_execution_core(
         effective_seed_pipeline=loaded.effective_seed_pipeline,
         run_id=request.run_id,
         metadata_timestamp=request.metadata_timestamp,
-        sources_used=loaded.sources_used,
+        sources_used=sources_used,
         dependency_results=request.dependency_results,
-        enricher_dfs=loaded.enricher_dfs,
+        enricher_dfs={
+            pipeline: frame
+            for pipeline, frame in loaded.enricher_dfs.items()
+            if pipeline not in skipped_enrichers
+        },
         dependency_dfs=loaded.dependency_dfs,
         classification_started_at=request.metadata_timestamp,
     )
@@ -224,7 +229,7 @@ async def execute_merge_execution_core(
         records_merged=post_join_context.records_merged,
         records_from_seed=loaded.records_from_seed,
         records_enriched=post_join_context.records_enriched,
-        sources_used=loaded.sources_used,
+        sources_used=sources_used,
         cv_stats=post_join_context.cv_stats,
         quarantine_payloads=post_join_context.quarantine_payloads,
         metadata_timestamp=request.metadata_timestamp,

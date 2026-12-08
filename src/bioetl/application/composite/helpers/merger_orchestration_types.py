@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Protocol
 from bioetl.application.composite.merger_post_join import MergePostJoinWorkflowContext
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Sequence, Set
 
     import polars as pl
 
@@ -35,9 +35,24 @@ class MergeInputContext:
     seed_df: pl.DataFrame
     records_from_seed: int
     effective_seed_pipeline: str | None
-    sources_used: list[str]
+    enricher_sources: list[str]
+    dependency_sources: list[str]
     enricher_dfs: dict[str, pl.DataFrame]
     dependency_dfs: dict[str, pl.DataFrame]
+
+    def contributing_sources(
+        self, skipped_enrichers: Set[str] = frozenset()
+    ) -> list[str]:
+        """Return source names in merge order, excluding skipped enricher roles."""
+        return [
+            "seed",
+            *(
+                source
+                for source in self.enricher_sources
+                if source not in skipped_enrichers
+            ),
+            *self.dependency_sources,
+        ]
 
 
 @dataclass(frozen=True, slots=True)

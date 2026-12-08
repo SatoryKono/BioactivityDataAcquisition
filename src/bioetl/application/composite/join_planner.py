@@ -117,6 +117,8 @@ class JoinPlannerService(JoinPlannerDelegationMixin):
         enricher_dfs: dict[str, pl.DataFrame],
         enrichers: Sequence[EnricherConfig],
         seed_pipeline: str | None = None,
+        *,
+        on_optional_skip: Callable[[str], None] | None = None,
     ) -> pl.DataFrame:
         """Join successful enrichers to seed DataFrame.
 
@@ -125,6 +127,7 @@ class JoinPlannerService(JoinPlannerDelegationMixin):
             enricher_dfs: Mapping from pipeline name to loaded enricher DataFrame.
             enrichers: Ordered enricher configurations defining join logic.
             seed_pipeline: Optional seed pipeline name for qualified key resolution.
+            on_optional_skip: Report an optional pipeline excluded before joining.
 
         Returns:
             Merged DataFrame with all available enricher data joined to the seed frame.
@@ -151,6 +154,8 @@ class JoinPlannerService(JoinPlannerDelegationMixin):
                     pipeline=enricher.pipeline,
                     reason=str(error),
                 )
+                if on_optional_skip is not None:
+                    on_optional_skip(enricher.pipeline)
         return merged
 
     def _merge_single_enricher(
