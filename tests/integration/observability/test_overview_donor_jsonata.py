@@ -528,7 +528,8 @@ def test_workflow_failure_is_readable_without_changing_the_error_verdict(reason)
     rows = evaluate_donor(payload)
     domain = next(row for row in rows if row["_bioetl_frame"] == "domains")
     failure = next(row for row in rows if row["_bioetl_frame"] == "reconciliation")
-    assert domain["run_reason_brief"] == "Workflow failed"
+    assert domain["run_reason_brief"] == "Parent workflow failed"
+    assert domain["run_parent_workflow"] == "ERROR"
     assert domain["run_verdict"] == "ERROR"
     assert domain["execution_state"] == "SUCCESS"
     assert failure["step_id"] == "reconcile_assay_target"
@@ -565,3 +566,23 @@ def test_exact_donor_landing_prompts_for_a_run() -> None:
     context = next(row for row in rows if row["_bioetl_frame"] == "selection_context")
     assert context["context"] == "SELECT RUN"
     assert context["verdict"] == "SELECT RUN"
+
+
+def test_parent_workflow_status_links_only_to_a_recorded_report():
+    payload = donor_payload(None, None)
+    parent_report = "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/workflow-run-report?workflow=core&workflow_run_id=parent-id"
+    payload["parent_workflow_report_path"] = parent_report
+    payload["presentation_domains"].append(
+        {"domain": "Workflow", "verdict": "OK", "reason_display": "Workflow completed"}
+    )
+    rows = evaluate_donor(payload)
+    domain = next(row for row in rows if row["_bioetl_frame"] == "domains")
+    assert domain["run_parent_workflow"] == f"[OK]({parent_report})"
+
+    payload["parent_workflow_report_path"] = ""
+    payload["presentation_domains"] = [
+        {"domain": "Runtime", "verdict": "OK", "reason_display": "Processing completed"}
+    ]
+    rows = evaluate_donor(payload)
+    domain = next(row for row in rows if row["_bioetl_frame"] == "domains")
+    assert domain["run_parent_workflow"] == "UNKNOWN"

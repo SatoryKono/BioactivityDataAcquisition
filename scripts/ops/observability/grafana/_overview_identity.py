@@ -727,9 +727,9 @@ def place_overview_evidence(panels: dict) -> None:
         panels[9604]["gridPos"].update(x=0, y=0, w=11, h=3)
     if 1000 in panels:
         panels[1000]["gridPos"].update(x=0, y=3, w=24, h=3)
-    panels[9603]["gridPos"].update(x=0, y=6, w=10, h=4)
+    panels[9603]["gridPos"].update(x=0, y=6, w=14, h=4)
     panels[9300]["gridPos"].update(x=0, y=12, w=10, h=6)
-    panels[99]["gridPos"].update(x=10, y=6, w=14, h=5)
+    panels[99]["gridPos"].update(x=14, y=6, w=10, h=5)
     panels[9002]["gridPos"].update(x=10, y=11, w=14, h=7)
 
 
