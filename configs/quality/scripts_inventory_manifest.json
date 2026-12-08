@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-08T11:22:52.913426+00:00",
+  "generated_at": "2026-12-08T11:53:37.164199+00:00",
   "summary": {
     "total_scripts": 796,
     "status_counts": {
@@ -30637,7 +30637,7 @@
         },
         {
           "path": "tests/integration/composite/test_assay_snapshot_merge_replay.py",
-          "line": 1629,
+          "line": 1631,
           "source_group": "tests",
           "text": "from scripts.ops import target_classification_migration as cli"
         },

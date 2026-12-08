@@ -290,7 +290,7 @@
   "provenance": {
     "projector_version": "1.1.0",
     "semantic_content_hash": "sha256:96fc71548c2ae4ff6c74e6be0738686991e4b0919f188f7b6442f1d691429dd1",
-    "source_revision": "sha256:895d921ba4d90a0c965b642f535e055a0d819fe828dda1831801871b71895c1f"
+    "source_revision": "sha256:bf88d8c794f9ce1439a59414681e41ac173f1b606f3c95d9d4c7d0a91a473079"
   },
   "silver": {
     "column_projection": {

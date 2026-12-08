@@ -164,11 +164,11 @@
     }
   },
   "schema_version": 1,
-  "source_ref": "cc3c30774b0d2fb09a28bf3754fb2e0864e05909",
+  "source_ref": "b4cf39cb3e24419d84c46a8d0072d81980e35b47",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Seals joined classification values and validates the EC and effective subclass in memory.",
     "src/bioetl/application/composite/helpers/target_classification_features.py": "Selects the versioned feature fields and canonical in-memory row values.",
-    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Binds the destination guard and abandons an unsealed evidence attempt after a locked pre-write admission refusal. Sealed-write recovery retains its original ownership.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Checks destinations under the pair lock and abandons an unsealed attempt in the validation finalizer when validation fails. Sealed-write recovery retains existing ownership.",
     "src/bioetl/application/composite/helpers/target_ec_sources.py": "Retains ChEMBL component scope in memory for joined catalytic decisions.",
     "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Applies candidate DQ before forwarding the existing table and evidence write.",
     "src/bioetl/composition/bootstrap/assembly/storage.py": "Passes the in-memory snapshot to the reviewed adapter. Standalone or offline replay may use the adapter to read its own scope before constructing the classifier.",
