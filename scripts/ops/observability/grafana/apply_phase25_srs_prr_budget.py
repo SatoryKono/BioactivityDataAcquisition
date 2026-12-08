@@ -32,7 +32,10 @@ from scripts.ops.observability.grafana._source_ui_states import (
     SOURCE_QUEUE,
     SOURCE_TIMEOUT,
 )
-from scripts.ops.observability.grafana.render_nav_bus import write_dashboard_source
+from scripts.ops.observability.grafana.render_nav_bus import (
+    _RUN_EXPLORER_URL,
+    write_dashboard_source,
+)
 
 ROOT = Path(__file__).resolve().parents[4]
 DASH = ROOT / "grafana" / "dashboards"
@@ -601,19 +604,21 @@ _DQ_STAGES = (
     + "}]))}))"
 )
 
-_DQ_STAGEINPUT = (
-    "($f := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; "
-    "$map(['01 bronze_records','02 silver_valid_records',"
+_DQ_ACCOUNTING_INPUTS = (
+    "(verdict in ['SELECT RUN', 'NO RUNS', 'QUERY ERROR'] ? [] : ("
+    "$f := quality_evidence.funnel; "
+    "$parameters := ['01 bronze_records','02 silver_valid_records',"
     "'03 silver_filtered_out_records','04 silver_quarantined_records',"
     "'06 silver_deduplicated_records','07 gold_written_records',"
-    "'08 gold_excluded_by_contract_records','09 gold_quarantined_records',"
-    "'11 gold_deduplicated_records'], function($p) { "
+    "'08 gold_excluded_by_contract_records',"
+    "'09 gold_quarantined_records','11 gold_deduplicated_records']; "
+    "[$map($parameters, function($p) { "
     "($layerName := $contains($p, 'bronze') ? 'bronze' : "
     "($contains($p, 'silver') ? 'silver' : 'gold'); "
-    "{'parameter': $p, 'count in': $f[stage_id = $layerName].records_in, "
-    + f"'{FRAME}': 'stageinput'"
-    + "}) }))"
+    "{'parameter': $p, 'count in': $f[stage_id = $layerName][0].records_in}) "
+    "})[$type(`count in`) = 'number']]))"
 )
+_DQ_STAGEINPUT = _tag_rows(_DQ_ACCOUNTING_INPUTS, "stageinput")
 
 _DQ_DONOR = _normalized_donor(
     _DQ_STATUS, _DQ_DOMAINS, _DQ_STAGES, _DQ_STAGEINPUT, selection_context=True
@@ -1453,22 +1458,7 @@ def apply_dq(data: dict[str, Any]) -> None:
                     "source": "url",
                     "parser": "backend",
                     "format": "table",
-                    "root_selector": (
-                        "($f := $exists(quality_evidence.funnel) ? "
-                        "quality_evidence.funnel : []; "
-                        "$map(['01 bronze_records','02 silver_valid_records',"
-                        "'03 silver_filtered_out_records',"
-                        "'04 silver_quarantined_records',"
-                        "'06 silver_deduplicated_records',"
-                        "'07 gold_written_records',"
-                        "'08 gold_excluded_by_contract_records',"
-                        "'09 gold_quarantined_records',"
-                        "'11 gold_deduplicated_records'], function($p) { "
-                        "($layerName := $contains($p, 'bronze') ? 'bronze' : "
-                        "($contains($p, 'silver') ? 'silver' : 'gold'); "
-                        "{'parameter': $p, "
-                        "'count in': $f[stage_id = $layerName].records_in}) }))"
-                    ),
+                    "root_selector": _DQ_ACCOUNTING_INPUTS,
                     # StageInput is an exact status read: validate the visible pipeline.
                     # The processed-records target uses the resolved artifact location.
                     "url": (
@@ -1489,6 +1479,14 @@ def apply_dq(data: dict[str, Any]) -> None:
                 )
             new_targets.append(target)
     processed["targets"] = new_targets
+    processed["links"] = [
+        {
+            "title": "Choose a run in Run Explorer",
+            "url": _RUN_EXPLORER_URL,
+            "targetBlank": False,
+            "includeVars": False,
+        }
+    ]
     # Backend Infinity evaluates root_selector; keep StageInput free of a
     # redundant client-side uql alias (gold-reject taxonomy contract).
     for target in processed["targets"]:
