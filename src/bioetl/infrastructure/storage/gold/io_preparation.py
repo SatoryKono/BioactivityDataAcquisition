@@ -71,7 +71,9 @@ def _prepare_gold_merged_table(
 
     module = _load_gold_writer_module()
     arrow_table = apply_gold_null_types(
-        pa.Table.from_pylist(records), gold_arrow_field_types(schema)
+        pa.Table.from_pylist(records),
+        gold_arrow_field_types(schema),
+        coerce_integers=False,
     )
     arrow_table = module.coerce_null_types_for_delta(arrow_table)
     arrow_table = drop_nondeterministic_persisted_fields(arrow_table)
@@ -99,6 +101,8 @@ async def _prepare_gold_merged_write(
     """Validate and prepare one merged Gold write request."""
     from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
         _project_records_for_gold_schema,
+        apply_gold_null_types,
+        gold_arrow_field_types,
     )
 
     host._validate_schema_strict(request.schema)
@@ -123,7 +127,9 @@ async def _prepare_gold_merged_write(
     return _PreparedGoldMergedWrite(
         request=projected_request,
         table_path=host._resolve_table_path(projected_request.table_name),
-        arrow_table=arrow_table,
+        arrow_table=apply_gold_null_types(
+            arrow_table, gold_arrow_field_types(projected_request.schema)
+        ),
     )
 
 

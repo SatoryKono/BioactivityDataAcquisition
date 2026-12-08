@@ -25,7 +25,7 @@ __all__ = [
 
 
 def gold_arrow_field_types(schema: object) -> pa.Schema | None:
-    """Resolve physical types from the Pandera contract for otherwise untyped nulls."""
+    """Resolve physical types from the Pandera contract for Arrow writes."""
     import pandas as pd
     import polars as pl
     from pandera.polars import DataFrameSchema as PolarsSchema
@@ -58,8 +58,13 @@ def gold_arrow_field_types(schema: object) -> pa.Schema | None:
     )
 
 
-def apply_gold_null_types(table: pa.Table, field_types: pa.Schema | None) -> pa.Table:
-    """Keep null values while assigning their declared type before Delta persistence."""
+def apply_gold_null_types(
+    table: pa.Table,
+    field_types: pa.Schema | None,
+    *,
+    coerce_integers: bool = True,
+) -> pa.Table:
+    """Type nulls and safely align integer values with validated float fields."""
 
     if field_types is None or not table.num_rows:
         return table
@@ -72,13 +77,21 @@ def apply_gold_null_types(table: pa.Table, field_types: pa.Schema | None) -> pa.
             table = table.set_column(
                 index, field.name, pa.nulls(table.num_rows, field.type)
             )
+        elif (
+            coerce_integers
+            and pa.types.is_floating(field.type)
+            and pa.types.is_integer(column.type)
+        ):
+            table = table.set_column(
+                index, field.name, column.cast(field.type, safe=True)
+            )
     return table
 
 
 def validate_gold_scd2_target(
     physical: pa.Schema, contract: pa.Schema, table_path: str
 ) -> None:
-    """Stop a merge before Delta can silently cast numeric values to legacy strings."""
+    """Stop a merge before Delta casts numeric values to incompatible legacy types."""
 
     from bioetl.domain.exceptions.gold_write import GoldWriteFailure
     from bioetl.infrastructure.storage.gold.commit_outcome import receipt_for
@@ -90,7 +103,11 @@ def validate_gold_scd2_target(
         ):
             continue
         stored = physical.field(index).type
-        if pa.types.is_string(stored) or pa.types.is_large_string(stored):
+        if (
+            pa.types.is_string(stored)
+            or pa.types.is_large_string(stored)
+            or (pa.types.is_integer(stored) and pa.types.is_floating(field.type))
+        ):
             cause = ValueError(
                 f"Gold field '{field.name}' is stored as {stored}; its contract requires "
                 f"{field.type}. Migrate the existing table before writing a new SCD2 version."
