@@ -176,8 +176,7 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
         )
         props = {p["id"]: p["value"] for p in reason["properties"]}
         if uid == "bioetl-overview-v2":
-            # GD-27: brief single-line reasons; inspect keeps full text.
-            assert props["custom.cellOptions"]["wrapText"] is False
+            assert props["custom.cellOptions"]["wrapText"] is (panel is summary)
             assert props["custom.inspect"] is True
             assert panel["options"]["cellHeight"] == "sm"
             expect_page = panel.get("id") == 9002
