@@ -585,15 +585,15 @@
     },
     "scripts/ai/prompts/check.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the validation helper behind the canonical python -m scripts.ai.prompts command surface; keep direct operator use routed through that package entrypoint.",
+      "next_step": "Retain as the validation helper behind the canonical python -m scripts.ai.prompts command surface; keep direct operator use routed through that package entrypoint. Reviewed 2026-12-08. Verified registry and hygiene routing with check-registry and the contract suite.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-11-30"
+      "review_by": "2027-03-08"
     },
     "scripts/ai/prompts/compile.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the deterministic compiler implementation behind `python -m scripts.ai.prompts compile`; keep contributor and CI invocation routed through the package entrypoint.",
+      "next_step": "Retain as the deterministic compiler implementation behind `python -m scripts.ai.prompts compile`; keep contributor and CI invocation routed through the package entrypoint. Reviewed 2026-12-08. Verified that all 84 generated outputs match the canonical compiler and that recompilation is deterministic.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-11-30"
+      "review_by": "2027-03-08"
     },
     "scripts/ai/prompts/diff.py": {
       "decision": "shared_helper_module",
@@ -603,33 +603,33 @@
     },
     "scripts/ai/prompts/lint.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the prompt lint implementation behind `python -m scripts.ai.prompts lint`; keep contributor and CI invocation routed through the package entrypoint.",
+      "next_step": "Retain as the prompt lint implementation behind `python -m scripts.ai.prompts lint`; keep contributor and CI invocation routed through the package entrypoint. Reviewed 2026-12-08. Verified strict CLI lint for 28 overlays, three profiles and 33 cards.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-11-30"
+      "review_by": "2027-03-08"
     },
     "scripts/ai/prompts/project_full.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the source-aware generated-link helper behind the canonical python -m scripts.ai.prompts command surface; do not expose it as a second standalone entrypoint.",
+      "next_step": "Retain as the source-aware generated-link helper behind the canonical python -m scripts.ai.prompts command surface; do not expose it as a second standalone entrypoint. Reviewed 2026-12-08. Verified the project-full-links CLI check and relative-link contract tests.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-11-30"
+      "review_by": "2027-03-08"
     },
     "scripts/ai/prompts/registry.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the Prompt Library registry-loading helper behind the canonical python -m scripts.ai.prompts command surface; do not expose it as a second standalone entrypoint.",
+      "next_step": "Retain as the Prompt Library registry-loading helper behind the canonical python -m scripts.ai.prompts command surface; do not expose it as a second standalone entrypoint. Reviewed 2026-12-08. Verified package registry loading, card lookup and frontmatter checks.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-11-30"
+      "review_by": "2027-03-08"
     },
     "scripts/ai/prompts/render.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the Prompt Library rendering helper behind the canonical python -m scripts.ai.prompts command surface; do not promote this implementation module into a duplicate active CLI.",
+      "next_step": "Retain as the Prompt Library rendering helper behind the canonical python -m scripts.ai.prompts command surface; do not promote this implementation module into a duplicate active CLI. Reviewed 2026-12-08. Verified the package render route and card includes with the Prompt Library tests.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-11-30"
+      "review_by": "2027-03-08"
     },
     "scripts/ai/prompts/verify.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the prompt verification implementation behind `python -m scripts.ai.prompts verify`; keep contributor and CI invocation routed through the package entrypoint.",
+      "next_step": "Retain as the prompt verification implementation behind `python -m scripts.ai.prompts verify`; keep contributor and CI invocation routed through the package entrypoint. Reviewed 2026-12-08. Verified generated catalog, profile precedence and determinism. The optional golden directory was absent.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-11-30"
+      "review_by": "2027-03-08"
     },
     "scripts/ai/sync/cursor.py": {
       "decision": "legacy_manual_utility",

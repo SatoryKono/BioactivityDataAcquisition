@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T20:50:56.300492+00:00",
+  "generated_at": "2026-12-08T07:36:41.228716+00:00",
   "summary": {
     "total_scripts": 796,
     "status_counts": {
@@ -3363,7 +3363,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3181,
+          "line": 3183,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -4094,7 +4094,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3133,
+          "line": 3135,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.ps1\": ("
         },
@@ -4281,7 +4281,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3139,
+          "line": 3141,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         },
@@ -4354,7 +4354,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3136,
+          "line": 3138,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4387,7 +4387,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3132,
+          "line": 3134,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4442,7 +4442,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3131,
+          "line": 3133,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -5451,7 +5451,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3177,
+          "line": 3179,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5858,7 +5858,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3140,
+          "line": 3142,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/protected_mcp_python.ps1\","
         },
@@ -6054,7 +6054,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3173,
+          "line": 3175,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6217,7 +6217,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3172,
+          "line": 3174,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -6514,8 +6514,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the validation helper behind the canonical python -m scripts.ai.prompts command surface; keep direct operator use routed through that package entrypoint."
+      "review_by": "2027-03-08",
+      "next_step": "Retain as the validation helper behind the canonical python -m scripts.ai.prompts command surface; keep direct operator use routed through that package entrypoint. Reviewed 2026-12-08. Verified registry and hygiene routing with check-registry and the contract suite."
     },
     {
       "path": "scripts/ai/prompts/compile.py",
@@ -6575,8 +6575,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the deterministic compiler implementation behind `python -m scripts.ai.prompts compile`; keep contributor and CI invocation routed through the package entrypoint."
+      "review_by": "2027-03-08",
+      "next_step": "Retain as the deterministic compiler implementation behind `python -m scripts.ai.prompts compile`; keep contributor and CI invocation routed through the package entrypoint. Reviewed 2026-12-08. Verified that all 84 generated outputs match the canonical compiler and that recompilation is deterministic."
     },
     {
       "path": "scripts/ai/prompts/diff.py",
@@ -6649,8 +6649,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the prompt lint implementation behind `python -m scripts.ai.prompts lint`; keep contributor and CI invocation routed through the package entrypoint."
+      "review_by": "2027-03-08",
+      "next_step": "Retain as the prompt lint implementation behind `python -m scripts.ai.prompts lint`; keep contributor and CI invocation routed through the package entrypoint. Reviewed 2026-12-08. Verified strict CLI lint for 28 overlays, three profiles and 33 cards."
     },
     {
       "path": "scripts/ai/prompts/project_full.py",
@@ -6668,8 +6668,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the source-aware generated-link helper behind the canonical python -m scripts.ai.prompts command surface; do not expose it as a second standalone entrypoint."
+      "review_by": "2027-03-08",
+      "next_step": "Retain as the source-aware generated-link helper behind the canonical python -m scripts.ai.prompts command surface; do not expose it as a second standalone entrypoint. Reviewed 2026-12-08. Verified the project-full-links CLI check and relative-link contract tests."
     },
     {
       "path": "scripts/ai/prompts/registry.py",
@@ -6729,8 +6729,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the Prompt Library registry-loading helper behind the canonical python -m scripts.ai.prompts command surface; do not expose it as a second standalone entrypoint."
+      "review_by": "2027-03-08",
+      "next_step": "Retain as the Prompt Library registry-loading helper behind the canonical python -m scripts.ai.prompts command surface; do not expose it as a second standalone entrypoint. Reviewed 2026-12-08. Verified package registry loading, card lookup and frontmatter checks."
     },
     {
       "path": "scripts/ai/prompts/render.py",
@@ -6760,8 +6760,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the Prompt Library rendering helper behind the canonical python -m scripts.ai.prompts command surface; do not promote this implementation module into a duplicate active CLI."
+      "review_by": "2027-03-08",
+      "next_step": "Retain as the Prompt Library rendering helper behind the canonical python -m scripts.ai.prompts command surface; do not promote this implementation module into a duplicate active CLI. Reviewed 2026-12-08. Verified the package render route and card includes with the Prompt Library tests."
     },
     {
       "path": "scripts/ai/prompts/verify.py",
@@ -6797,8 +6797,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the prompt verification implementation behind `python -m scripts.ai.prompts verify`; keep contributor and CI invocation routed through the package entrypoint."
+      "review_by": "2027-03-08",
+      "next_step": "Retain as the prompt verification implementation behind `python -m scripts.ai.prompts verify`; keep contributor and CI invocation routed through the package entrypoint. Reviewed 2026-12-08. Verified generated catalog, profile precedence and determinism. The optional golden directory was absent."
     },
     {
       "path": "scripts/ai/sync/cursor.py",
@@ -11853,7 +11853,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3121,
+          "line": 3123,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -12024,7 +12024,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2983,
+          "line": 2985,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/presubmit_gate.py\": ("
         },
@@ -12067,7 +12067,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3200,
+          "line": 3202,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -14502,7 +14502,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2542,
+          "line": 2544,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/zed_mypy.py\","
         },
@@ -22701,7 +22701,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3356,
+          "line": 3358,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -26008,7 +26008,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
-          "line": 481,
+          "line": 486,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import _table"
         },
@@ -26500,7 +26500,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1780,
+          "line": 1864,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
@@ -26567,7 +26567,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_replay_readiness_design.py",
-          "line": 131,
+          "line": 172,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         },
@@ -26585,13 +26585,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 201,
+          "line": 202,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1197,
+          "line": 1255,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         }
@@ -26815,7 +26815,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_replay_readiness_design.py",
-          "line": 10,
+          "line": 33,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import _CP_DONOR"
         },
@@ -27105,7 +27105,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3651,
+          "line": 3656,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -28767,7 +28767,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3678,
+          "line": 3683,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
