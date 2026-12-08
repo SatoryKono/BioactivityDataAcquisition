@@ -846,7 +846,7 @@
       "gridPos": {
         "x": 0,
         "y": 6,
-        "w": 10,
+        "w": 14,
         "h": 4
       },
       "datasource": {
@@ -946,7 +946,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 75
+                "value": 63
               }
             ]
           },
@@ -1014,6 +1014,10 @@
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.width",
+                "value": 86
               }
             ]
           },
@@ -1144,7 +1148,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 95
+                "value": 55
               }
             ]
           },
@@ -1160,7 +1164,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 75
+                "value": 63
               }
             ]
           },
@@ -1175,15 +1179,15 @@
                 "value": []
               },
               {
-                "id": "custom.width",
-                "value": 104
-              },
-              {
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "markdown",
                   "wrapText": false
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 107
               }
             ]
           }
@@ -1286,9 +1290,9 @@
       "title": "Review Run Context",
       "type": "table",
       "gridPos": {
-        "x": 10,
+        "x": 14,
         "y": 6,
-        "w": 14,
+        "w": 10,
         "h": 5
       },
       "datasource": {

@@ -1184,11 +1184,6 @@ def _configure_overview_summary(summary: dict[str, Any]) -> None:
     ]
     parent_field = "Parent workflow"
     overrides[:] = [o for o in overrides if o["matcher"].get("options") != parent_field]
-    for override in overrides:
-        if override["matcher"].get("options") == _COL_TRUST:
-            for prop in override["properties"]:
-                if prop["id"] == "custom.width":
-                    prop["value"] = 65
     overrides.append(
         {
             "matcher": {"id": "byName", "options": parent_field},
