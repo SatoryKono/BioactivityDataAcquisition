@@ -378,7 +378,11 @@ def mark_native_snapshot_clocks(dashboard: dict) -> None:
         title = (
             panel["title"].replace("Current", "Snapshot").replace("CURRENT", "SNAPSHOT")
         )
-        if panel["id"] in {9606, 22012}:
+        if dashboard.get("uid") == "bioetl-overview-v2" and panel["id"] == 9605:
+            title = "Review Global Alerts · Selected Period"
+        elif panel["id"] == 9606:
+            title += " · Selected Period"
+        elif panel["id"] == 22012:
             title += " · period end"
         panel["title"] = title
         panel["description"] = (

@@ -656,7 +656,7 @@ def _ingestion_age_card() -> dict:
     return {
         "id": 9606,
         "type": "stat",
-        "title": "Track Anchor Age",
+        "title": "Track Processing Start Age",
         "gridPos": {"x": 0, "y": 10, "w": 10, "h": 2},
         "datasource": {"type": "prometheus", "uid": "prometheus"},
         "targets": [
@@ -673,8 +673,8 @@ def _ingestion_age_card() -> dict:
         "transformations": [],
         "description": (
             "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. "
-            "Age of the oldest observed successful-run START processing anchor, from bioetl_data_freshness_seconds (emitted by successful DQ evaluation). "
-            "This is not completion time or the provider's input-record event time; source-record freshness is unverified. "
+            "Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. "
+            "This measures processing start. Source-data freshness and provider check time are separate signals. "
             "Per-entity duplicate sources use max timestamp, matching the alert rules. "
             "STALE >24h is warning and >72h is critical, matching BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. "
             "Within 24h applies only to observed entities and does not prove complete coverage, a live provider probe or saved-run health. "

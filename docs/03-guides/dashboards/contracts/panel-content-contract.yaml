@@ -3339,7 +3339,7 @@ dashboards:
         - backend_error
         render_profiles: *id011
       '9605':
-        title: Review Fleet Alerts
+        title: Review Global Alerts · Selected Period
         role: indicator
         tier: 1
         scope: time_range
@@ -3366,7 +3366,7 @@ dashboards:
         - backend_error
         render_profiles: *id011
       '9606':
-        title: Track Anchor Age · period end
+        title: Track Processing Start Age · Selected Period
         role: freshness
         tier: 1
         scope: time_range

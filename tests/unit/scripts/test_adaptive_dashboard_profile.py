@@ -133,14 +133,14 @@ def test_historical_native_snapshot_and_independent_current_are_distinct(uid, pa
     assert native["description"].startswith("TIME RANGE SNAPSHOT")
     assert "not live data" in native["description"]
     presentation = native["options"]["bioetlCurrentPresentation"]
-    # F-07 / 9605: CURRENT/SNAPSHOT stay in description, not the compact title.
     if panel_id == 9605:
-        assert native["title"] == "Review Fleet Alerts"
-        assert presentation["title"] == "Review Fleet Alerts"
-        assert "CURRENT" not in native["title"] and "SNAPSHOT" not in native["title"]
-        assert "Snapshot" not in native["title"] and "Current" not in native["title"]
+        assert native["title"] == "Review Global Alerts · Selected Period"
+        assert presentation["title"] == "Review Fleet Alerts · Global Now"
         assert "CURRENT" in presentation["description"]
         assert "SNAPSHOT" in native["description"]
+    elif panel_id == 9606:
+        assert native["title"] == "Track Processing Start Age · Selected Period"
+        assert presentation["title"] == "Track Processing Start Age"
     else:
         assert "Snapshot" in native["title"] or "period end" in native["title"]
     queries = deepcopy(native["targets"])
@@ -158,8 +158,10 @@ def test_historical_native_snapshot_and_independent_current_are_distinct(uid, pa
     assert "independent clock" in adaptive["description"]
     assert "bioetlCurrentPresentation" not in json.dumps(adaptive)
     if panel_id == 9605:
-        assert adaptive["title"] == "Review Fleet Alerts"
+        assert adaptive["title"] == "Review Fleet Alerts · Global Now"
         assert "CURRENT" in adaptive["description"]
+    elif panel_id == 9606:
+        assert adaptive["title"] == "Track Processing Start Age"
 
 
 def test_projection_only_changes_renderer_and_keeps_native_fallback():
