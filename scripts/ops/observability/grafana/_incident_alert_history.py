@@ -63,15 +63,13 @@ def _active_since() -> str:
 
 
 def _focused_alerts(expression: str) -> str:
-    # An empty filter also matches the empty source label, so it marks all rows.
-    # PromQL raw strings preserve regex escapes for dots and other metacharacters.
-    focus = "`^${alert_history:regex}$`"
+    # JSON interpolation supplies a quoted PromQL string. Match the label
+    # value literally, including dots in pipeline identifiers or addresses.
     keyed = alert_history_key(expression)
-    mark = f'label_replace({keyed},"history_match","1","{_HISTORY_KEY}",{focus})'
-    mark_all = f'label_replace({mark},"history_match","1","",{focus})'
+    scope = 'label_replace(vector(1),"history_key",${alert_history:json},"","")'
     return (
-        f'({mark_all} and on(history_match) '
-        'label_replace(vector(1),"history_match","1","",""))'
+        f"(({keyed} and on(history_key) {scope}) or "
+        f"({keyed} and on() ({scope} and on(history_key) vector(1))))"
     )
 
 
@@ -88,9 +86,7 @@ def _history_coverage() -> str:
     # Self-scrape: 15 s. Alert evaluation: 30 s.
     names = "|".join(_ALERT_GROUPS)
     groups = f'{{job="prometheus",rule_group=~".*;({names})"}}'
-    evaluated = (
-        f"(time() - prometheus_rule_group_last_evaluation_timestamp_seconds{groups} < 75)"
-    )
+    evaluated = f"(time() - prometheus_rule_group_last_evaluation_timestamp_seconds{groups} < 75)"
     healthy = f"(increase(prometheus_rule_evaluation_failures_total{groups}[1m]) == 0)"
     healthy_groups = f"({evaluated} and on(rule_group, job, instance) {healthy})"
     seen = f"count(group by (rule_group) {healthy_groups})"
@@ -115,7 +111,9 @@ def _update_field(panel: dict, field: str, values: dict) -> None:
 def _alert_table(panel: dict, *, compact: bool) -> None:
     target = panel["targets"][0]
     if compact:
-        scoped = f'label_join({target["expr"]},"scope_object"," / ","pipeline","provider")'
+        scoped = (
+            f'label_join({target["expr"]},"scope_object"," / ","pipeline","provider")'
+        )
         target["expr"] = _alert_clock_key(scoped)
         since = {**deepcopy(target), "expr": _active_since(), "refId": "B"}
         panel["targets"] = [target, since]
@@ -145,7 +143,9 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
         "instance",
         "job",
     )
-    indices = {name: index * 2 for index, name in enumerate((*columns, *primary_fields[8:]))}
+    indices = {
+        name: index * 2 for index, name in enumerate((*columns, *primary_fields[8:]))
+    }
     aliases = {f"{name} A": name for name in primary_fields}
     panel["transformations"] = [
         {"id": "joinByField", "options": {"byField": _CLOCK_KEY, "mode": "outer"}},
@@ -177,7 +177,12 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
         "alertname",
         {
             "links": [
-                {"title": "Open alert history", "url": _HISTORY_LINK, "targetBlank": False}
+                {
+                    "title": "Open alert history",
+                    "url": _HISTORY_LINK,
+                    "targetBlank": False,
+                    "includeVars": False,
+                }
             ],
         },
     )
@@ -220,7 +225,9 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
     panel["description"] = panel["description"].removesuffix(_ALERT_TABLE_DESCRIPTION)
     panel["description"] += _ALERT_TABLE_DESCRIPTION
     if current := panel["options"].get("bioetlCurrentPresentation"):
-        current["description"] = current["description"].removesuffix(_ALERT_TABLE_DESCRIPTION)
+        current["description"] = current["description"].removesuffix(
+            _ALERT_TABLE_DESCRIPTION
+        )
         current["description"] += _ALERT_TABLE_DESCRIPTION
 
 
@@ -232,8 +239,7 @@ def _stamp_alert_range(history: dict) -> None:
     coverage = _history_coverage()
     scrape = _self_scrape()
     target["expr"] = (
-        f"({firing} and on() {scrape}) or "
-        f"(({pending} * 2) and on() {scrape})"
+        f"({firing} and on() {scrape}) or (({pending} * 2) and on() {scrape})"
     )
     target["interval"] = "30s"
     history["targets"] = [
@@ -266,6 +272,7 @@ def _stamp_alert_range(history: dict) -> None:
                 "&var-alert_history=&viewPanel=2006&${__url_time_range}"
             ),
             "targetBlank": False,
+            "includeVars": False,
         }
     ]
 
@@ -291,9 +298,13 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
         _update_field(suspect, field, {_HIDDEN: True})
     _update_field(suspect, "Object", {"displayName": "Scope / object"})
     _update_field(suspect, "Confidence", {"displayName": "Verification"})
-    organize = next(t["options"] for t in suspect["transformations"] if t["id"] == "organize")
+    organize = next(
+        t["options"] for t in suspect["transformations"] if t["id"] == "organize"
+    )
     columns = ("Rank", "object", "signal", "confidence", "action")
-    names = dict.fromkeys((*columns, *organize["indexByName"], *organize["renameByName"]))
+    names = dict.fromkeys(
+        (*columns, *organize["indexByName"], *organize["renameByName"])
+    )
     organize["indexByName"] = {name: index for index, name in enumerate(names)}
     _stamp_alert_range(panels[2006])
     _alert_table(panels[2005], compact=True)

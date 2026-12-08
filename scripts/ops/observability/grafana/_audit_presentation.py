@@ -487,7 +487,9 @@ def _adapt_dq(dashboard: dict) -> None:
 def align_native_incident_fold(dashboard: dict) -> None:
     """Show the ranked suspects before the context when Grafana stacks panels."""
     from scripts.ops.observability.grafana._evidence_readability import _table
-    from scripts.ops.observability.grafana._incident_alert_history import apply_alert_history
+    from scripts.ops.observability.grafana._incident_alert_history import (
+        apply_alert_history,
+    )
 
     root = dashboard["panels"]
     panels = {panel["id"]: panel for panel in root}
@@ -511,7 +513,7 @@ def align_native_incident_fold(dashboard: dict) -> None:
     panels[2001]["gridPos"].update(x=19, y=14, w=5, h=3)
     detail_start = panels[2020]["gridPos"]["y"]
     _move_detail_rows(root, detail_start, 17)
-    apply_alert_history(dashboard, panels)
+    apply_alert_history(dashboard, {panel["id"]: panel for panel in _walk_panels(root)})
     root.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
 
 
@@ -520,6 +522,7 @@ def _adapt_incident(dashboard: dict) -> None:
     for panel in dashboard["panels"]:
         if panel["id"] in {2005, 2010}:
             panel["options"]["currentView"].pop("compactFields", None)
+
 
 def project_adaptive_dashboard(source: dict) -> dict:
     """Preserve queries and identity; adapt the catalog and prioritize the verdict."""

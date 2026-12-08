@@ -266,7 +266,7 @@ def test_typed_observability_inventory_is_bidirectional_and_source_specific() ->
     assert report["typed_target_counts"] == {
         # Fleet states, ingestion age and stage clocks; one redundant Overview
         # full-list target removed while the paginated list retains all alerts.
-        "promql": 115,
+        "promql": 117,
         "http": 14,
         "loki": 0,
         "tempo": 0,

@@ -21,7 +21,9 @@ _CELL_NO_WRAP = {"type": "auto", "wrapText": False}
 
 def _alert_provider_rows() -> str:
     """Enrich providers while preserving the original alert label scope."""
-    from scripts.ops.observability.grafana._incident_alert_history import alert_history_key
+    from scripts.ops.observability.grafana._incident_alert_history import (
+        alert_history_key,
+    )
 
     metric = "bioetl_incident_alert_priority"
     infrastructure = f'{metric}{{provider="",pipeline="",alertname="BioETLDockerRuntimeProbeMissing"}}'
@@ -36,6 +38,7 @@ def _alert_provider_rows() -> str:
         f"({missing} unless on(pipeline) {unique}) or "
         f'label_replace({infrastructure},"provider","N/A — Infrastructure","",""))'
     )
+
 
 def explain_incident(panels: dict[int, dict], override) -> None:
     """Keep global evidence and row navigation independent of selected history."""

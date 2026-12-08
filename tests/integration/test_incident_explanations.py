@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import pytest
+
 # Grafana 12 / scenes VARIABLE_REGEX. An unknown name is returned unchanged.
 _GRAFANA_VARIABLE = re.compile(
     r"\$(\w+)|\[\[(\w+?)(?::(\w+))?\]\]|\$\{(\w+)(?:\.([^:^\}]+))?(?::([^\}]+))?\}"
@@ -109,7 +110,7 @@ def test_verification_is_presentation_only_and_not_health():
     assert "Cause is not confirmed." in description
     assert "PENDING has not fired." in description
     confidence = _properties(panels[2010], "Confidence")
-    assert confidence["displayName"] == "Cause verification"
+    assert confidence["displayName"] == "Verification"
     assert confidence["mappings"][0]["options"]["UNVERIFIED"]["text"] == "Not verified"
     for pid in (2005, 22005):
         source = (

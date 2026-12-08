@@ -1163,8 +1163,8 @@
                   "signal": 2,
                   "confidence": 3,
                   "action": 4,
-                  "Value": 5,
-                  "freshness": 6,
+                  "freshness": 5,
+                  "Value": 6,
                   "pipeline": 7,
                   "provider": 8,
                   "action_detail": 9,
@@ -1324,7 +1324,8 @@
                   {
                     "title": "Open alert history",
                     "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${provider:queryparam}&timezone=${__timezone}&var-alert_history=${__data.fields[\"history_key\"]:percentencode}&viewPanel=2006&${__url_time_range}",
-                    "targetBlank": false
+                    "targetBlank": false,
+                    "includeVars": false
                   }
                 ]
               },
@@ -2046,7 +2047,7 @@
           },
           "targets": [
             {
-              "expr": "((label_replace(label_replace(label_join((ALERTS{alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"history_match\",\"1\",\"history_key\",`^${alert_history:regex}$`),\"history_match\",\"1\",\"\",`^${alert_history:regex}$`) and on(history_match) label_replace(vector(1),\"history_match\",\"1\",\"\",\"\")) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1)) or (((label_replace(label_replace(label_join((ALERTS{alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"history_match\",\"1\",\"history_key\",`^${alert_history:regex}$`),\"history_match\",\"1\",\"\",`^${alert_history:regex}$`) and on(history_match) label_replace(vector(1),\"history_match\",\"1\",\"\",\"\")) * 2) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))",
+              "expr": "(((label_join((ALERTS{alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:json},\"\",\"\")) or (label_join((ALERTS{alertstate=\"firing\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on() (label_replace(vector(1),\"history_key\",${alert_history:json},\"\",\"\") and on(history_key) vector(1)))) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1)) or ((((label_join((ALERTS{alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:json},\"\",\"\")) or (label_join((ALERTS{alertstate=\"pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on() (label_replace(vector(1),\"history_key\",${alert_history:json},\"\",\"\") and on(history_key) vector(1)))) * 2) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))",
               "legendFormat": "{{alertname}} · {{pipeline}} / {{entity}} {{provider}} · {{alertstate}}",
               "refId": "A",
               "instant": false,
@@ -2058,7 +2059,7 @@
               "interval": "30s"
             },
             {
-              "expr": "(((count((label_replace(label_replace(label_join((ALERTS{alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"history_match\",\"1\",\"history_key\",`^${alert_history:regex}$`),\"history_match\",\"1\",\"\",`^${alert_history:regex}$`) and on(history_match) label_replace(vector(1),\"history_match\",\"1\",\"\",\"\"))) > 0) * 0 + 3) or vector(4)) and on() (((count(group by (rule_group) ((time() - prometheus_rule_group_last_evaluation_timestamp_seconds{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"} < 75) and on(rule_group, job, instance) (increase(prometheus_rule_evaluation_failures_total{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"}[1m]) == 0))) == 7) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))) or on() vector(5)",
+              "expr": "(((count(((label_join((ALERTS{alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on(history_key) label_replace(vector(1),\"history_key\",${alert_history:json},\"\",\"\")) or (label_join((ALERTS{alertstate=~\"firing|pending\"} and (time() - timestamp(ALERTS) < 75)),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") and on() (label_replace(vector(1),\"history_key\",${alert_history:json},\"\",\"\") and on(history_key) vector(1))))) > 0) * 0 + 3) or vector(4)) and on() (((count(group by (rule_group) ((time() - prometheus_rule_group_last_evaluation_timestamp_seconds{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"} < 75) and on(rule_group, job, instance) (increase(prometheus_rule_evaluation_failures_total{job=\"prometheus\",rule_group=~\".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)\"}[1m]) == 0))) == 7) and on() (max(up{job=\"prometheus\"} and (time() - timestamp(up{job=\"prometheus\"}) < 45)) == 1))) or on() vector(5)",
               "legendFormat": "Alert history coverage",
               "refId": "B",
               "instant": false,
@@ -2147,7 +2148,8 @@
             {
               "title": "Show history for all alerts",
               "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${provider:queryparam}&timezone=${__timezone}&var-alert_history=&viewPanel=2006&${__url_time_range}",
-              "targetBlank": false
+              "targetBlank": false,
+              "includeVars": false
             }
           ]
         },
@@ -12765,7 +12767,8 @@
                       {
                         "title": "Open alert history",
                         "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${provider:queryparam}&timezone=${__timezone}&var-alert_history=${__data.fields[\"history_key\"]:percentencode}&viewPanel=2006&${__url_time_range}",
-                        "targetBlank": false
+                        "targetBlank": false,
+                        "includeVars": false
                       }
                     ]
                   }
