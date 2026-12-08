@@ -510,7 +510,70 @@ def _application_hasattr_violations(
     return violations
 
 
-def _is_reportable_vulture_item(item: object) -> bool:
+def _protocol_signature_parameters(tree: ast.Module) -> set[tuple[int, str]]:
+    """Locate parameters of stub methods declared directly on typing Protocols."""
+    typing_modules = {"typing", "typing_extensions"}
+    protocol_bases: set[str] = set()
+    for statement in tree.body:
+        if isinstance(statement, ast.ImportFrom) and statement.module in typing_modules:
+            protocol_bases.update(
+                alias.asname or alias.name
+                for alias in statement.names
+                if alias.name == "Protocol"
+            )
+        elif isinstance(statement, ast.Import):
+            protocol_bases.update(
+                f"{alias.asname or alias.name}.Protocol"
+                for alias in statement.names
+                if alias.name in typing_modules
+            )
+
+    parameters: set[tuple[int, str]] = set()
+    for cls in ast.walk(tree):
+        if not isinstance(cls, ast.ClassDef) or not any(
+            ast.unparse(base.value if isinstance(base, ast.Subscript) else base)
+            in protocol_bases
+            for base in cls.bases
+        ):
+            continue
+        for method in cls.body:
+            if not isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            body = (
+                method.body[1:]
+                if ast.get_docstring(method) is not None
+                else method.body
+            )
+            if body and not (
+                len(body) == 1
+                and (
+                    isinstance(body[0], ast.Pass)
+                    or (
+                        isinstance(body[0], ast.Expr)
+                        and isinstance(body[0].value, ast.Constant)
+                        and body[0].value.value is Ellipsis
+                    )
+                )
+            ):
+                continue
+            args = method.args
+            parameters.update(
+                (arg.lineno, arg.arg)
+                for arg in (
+                    *args.posonlyargs,
+                    *args.args,
+                    *args.kwonlyargs,
+                    args.vararg,
+                    args.kwarg,
+                )
+                if arg is not None
+            )
+    return parameters
+
+
+def _is_reportable_vulture_item(
+    item: object, protocol_parameters: dict[Path, set[tuple[int, str]]]
+) -> bool:
     name = getattr(item, "name", "")
     filename = str(getattr(item, "filename", ""))
     item_type = getattr(item, "typ", "")
@@ -523,6 +586,13 @@ def _is_reportable_vulture_item(item: object) -> bool:
         return False
     if item_type == "import" and confidence < 100:
         return False
+    if item_type == "variable":
+        path = Path(filename)
+        if path not in protocol_parameters:
+            protocol_parameters[path] = _protocol_signature_parameters(
+                ast.parse(path.read_text(encoding="utf-8"), filename=filename)
+            )
+        return (getattr(item, "first_lineno", 0), name) not in protocol_parameters[path]
     return item_type != "unreachable_code"
 
 
@@ -538,10 +608,11 @@ def _dead_code_findings(src_dir: Path) -> list[object]:
 
     vulture = Vulture()
     vulture.scavenge([str(bioetl_path)])
+    protocol_parameters: dict[Path, set[tuple[int, str]]] = {}
     return [
         item
         for item in vulture.get_unused_code(min_confidence=80)
-        if _is_reportable_vulture_item(item)
+        if _is_reportable_vulture_item(item, protocol_parameters)
     ]
 
 
@@ -851,6 +922,32 @@ def test_orphan_directory_detection_uses_cached_python_inventory(
         src_dir=src_dir,
         source_content_cache=source_content_cache,
     ) == ["bioetl/empty_pkg"]
+
+
+def test_dead_code_vulture_keeps_unused_arguments_outside_protocol_stubs() -> None:
+    vulture = pytest.importorskip("vulture").Vulture()
+    source = """
+from typing import Protocol as Contract
+
+class Signature(Contract):
+    def declared(self, *, contract_arg: bool) -> None: ...
+
+    def implemented(self, ignored_default_arg: bool) -> int:
+        return 42
+
+def standalone(unused_arg: str) -> int:
+    return 17
+"""
+    path = Path("runtime_example.py")
+    vulture.scan(source, filename=str(path))
+    parameters = {path: _protocol_signature_parameters(ast.parse(source))}
+    unused_args = {
+        item.name
+        for item in vulture.get_unused_code(min_confidence=80)
+        if item.typ == "variable" and _is_reportable_vulture_item(item, parameters)
+    }
+
+    assert unused_args == {"ignored_default_arg", "unused_arg"}
 
 
 @pytest.mark.slow
