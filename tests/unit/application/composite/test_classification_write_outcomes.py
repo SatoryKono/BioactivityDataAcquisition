@@ -58,17 +58,24 @@ async def test_successful_write_commits_evidence(targets) -> None:
 
 
 @pytest.mark.asyncio
-async def test_locked_destination_refusal_abandons_unsealed_attempt(targets) -> None:
+@pytest.mark.parametrize("cleanup_error", [None, OSError("evidence unavailable")])
+async def test_locked_destination_refusal_abandons_unsealed_attempt(
+    targets, cleanup_error
+) -> None:
     session = Mock(mode="enrich")
+    session.abandon_detached.side_effect = cleanup_error
     replay_capture = Mock()
     stage = CompositeTargetClassification(session, replay_capture=replay_capture)
-    stage.bind_destination_validator(
-        Mock(side_effect=ValueError("destination drifted"))
-    )
+    refusal = ValueError("destination drifted")
+    stage.bind_destination_validator(Mock(side_effect=refusal))
     write = AsyncMock()
 
-    with pytest.raises(ValueError, match="destination drifted"):
+    with pytest.raises(ValueError, match="destination drifted") as error:
         await commit_joined_classification(stage, "run", write, targets=targets)
+
+    assert error.value is refusal
+    if cleanup_error is not None:
+        assert any("evidence unavailable" in note for note in refusal.__notes__)
 
     session.abandon_detached.assert_called_once_with(
         composite_classification_run_id("run")

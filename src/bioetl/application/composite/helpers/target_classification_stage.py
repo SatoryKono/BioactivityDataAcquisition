@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime
 
@@ -17,12 +18,8 @@ from bioetl.application.composite.helpers.target_classification_features import 
     SOURCE_HASH_FIELD,
     TARGET_ID_COLUMNS,
     composite_classification_fields,
-)
-from bioetl.application.composite.helpers.target_classification_features import (
-    row_hash as _row_hash,
-)
-from bioetl.application.composite.helpers.target_classification_features import (
-    write_columns as _write_columns,
+    row_hash,
+    write_columns,
 )
 from bioetl.application.composite.helpers.target_classification_replay import (
     CompositeTargetReplayRecorder,
@@ -57,9 +54,7 @@ class CompositeTargetClassification:
     ) -> None:
         self._ec_axis = table_contract in {"3.5.0", "3.6.0"}
         self._effective_enzyme = table_contract == "3.6.0"
-        self._validate_destinations: (
-            Callable[[MergedTransactionTargets], None] | None
-        ) = None
+        self._check_pair: Callable[[MergedTransactionTargets], None] | None = None
         self._target_ec_policy = target_ec_policy or (
             "validated_sources_v1" if self._ec_axis else None
         )
@@ -77,7 +72,7 @@ class CompositeTargetClassification:
         self, validator: Callable[[MergedTransactionTargets], None]
     ) -> None:
         """Validate the resolved writer destinations under the merged pair lock."""
-        self._validate_destinations = validator
+        self._check_pair = validator
 
     def apply(
         self,
@@ -121,7 +116,7 @@ class CompositeTargetClassification:
             else None,
         )
         self._decisions = decisions
-        return _write_columns(df, updates)
+        return write_columns(df, updates)
 
     def seal_decision(self, df: pl.DataFrame) -> pl.DataFrame:
         """Rewrite the decision after seed coalesce, including explicit nulls."""
@@ -142,7 +137,7 @@ class CompositeTargetClassification:
         result = df.with_columns(
             pl.Series(
                 name="content_hash",
-                values=[_row_hash(row) for row in df.iter_rows(named=True)],
+                values=[row_hash(row) for row in df.iter_rows(named=True)],
                 dtype=pl.Utf8,
             )
         )
@@ -160,17 +155,21 @@ class CompositeTargetClassification:
         self, run_id: str, targets: MergedTransactionTargets
     ) -> SealIdentity | None:
         """Seal the evidence set before the associated merge write."""
-        if self._validate_destinations is not None:
+        if self._check_pair is not None:
+            validated = False
             try:
-                self._validate_destinations(targets)
-            except Exception as refusal:
-                try:
-                    self.abandon(run_id)
-                except Exception as cleanup_error:
-                    refusal.add_note(
-                        f"Unsealed classification abandonment failed: {cleanup_error}"
-                    )
-                raise
+                self._check_pair(targets)
+                validated = True
+            finally:
+                if not validated:
+                    refusal = sys.exception()
+                    try:
+                        self.abandon(run_id)
+                    except (OSError, ValueError, RuntimeError) as cleanup_error:
+                        assert refusal is not None
+                        refusal.add_note(
+                            f"Unsealed classification abandonment failed: {cleanup_error}"
+                        )
         return self._session.seal_detached(
             composite_classification_run_id(run_id), targets
         )
