@@ -110,30 +110,9 @@ class StageAccountingSnapshotsMixin:
     ) -> StageFunnelRow:
         removals = self._removals_for_bucket(bucket)
         removed_mapped = sum(item.count for item in removals)
-        default_in, default_out, default_removed = self._stage_defaults(
-            stage_id, layers
+        records_in, records_out, removed_total, balance_known = (
+            self._project_funnel_counts(stage_id, bucket, layers, removed_mapped)
         )
-        records_in = bucket.records_in or default_in
-        records_out = bucket.records_out or default_out
-        removed_total = removed_mapped or default_removed
-        balance_known = True
-        if stage_id == StageId.EXTRACT.value:
-            if self._extract_measurements is not None:
-                fetched, bronze = self._extract_measurements
-                if fetched is None and (bucket.records_in or bucket.instrumented):
-                    fetched = bucket.records_in
-                records_in, records_out = fetched or 0, bronze or 0
-                balance_known = fetched is not None and bronze is not None
-        else:
-            records_in, records_out, removed_total = _prefer_conserving_projection(
-                records_in=records_in,
-                records_out=records_out,
-                removed_total=removed_total,
-                default_in=default_in,
-                default_out=default_out,
-                default_removed=default_removed,
-                removed_mapped=removed_mapped,
-            )
         unaccounted = (
             max(0, records_in - records_out - removed_total) if balance_known else 0
         )
@@ -156,6 +135,56 @@ class StageAccountingSnapshotsMixin:
             tracking=tracking,
             unaccounted=unaccounted,
         )
+
+    def _project_funnel_counts(
+        self,
+        stage_id: str,
+        bucket: _StageBucket,
+        layers: LayerCounts,
+        removed_mapped: int,
+    ) -> tuple[int, int, int, bool]:
+        default_in, default_out, default_removed = self._stage_defaults(
+            stage_id, layers
+        )
+        records_in = bucket.records_in or default_in
+        records_out = bucket.records_out or default_out
+        removed_total = removed_mapped or default_removed
+        if stage_id == StageId.EXTRACT.value:
+            return self._extract_projection(
+                bucket, (records_in, records_out, removed_total)
+            )
+        projected = _prefer_conserving_projection(
+            records_in=records_in,
+            records_out=records_out,
+            removed_total=removed_total,
+            default_in=default_in,
+            default_out=default_out,
+            default_removed=default_removed,
+            removed_mapped=removed_mapped,
+        )
+        return *projected, True
+
+    def _extract_projection(
+        self, bucket: _StageBucket, fallback: tuple[int, int, int]
+    ) -> tuple[int, int, int, bool]:
+        if self._extract_measurements is None:
+            return *fallback, True
+        fetched, bronze = self._extract_measurements
+        fetched = self._observed_extract_input(bucket, fetched)
+        return (
+            fetched or 0,
+            bronze or 0,
+            fallback[2],
+            fetched is not None and bronze is not None,
+        )
+
+    @staticmethod
+    def _observed_extract_input(
+        bucket: _StageBucket, fetched: int | None
+    ) -> int | None:
+        if fetched is not None:
+            return fetched
+        return bucket.records_in if bucket.instrumented or bucket.records_in else None
 
     @staticmethod
     def _stage_defaults(
