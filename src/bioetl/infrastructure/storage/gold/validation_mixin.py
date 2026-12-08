@@ -37,23 +37,28 @@ def _numeric_column_error(
     values: Iterable[object],
     records: list[GoldRecord],
     *,
-    validated_values: Callable[[], list[object]],
-    integer_dtype: bool,
+    validated_dtype: object,
 ) -> str | None:
     """Check raw numeric values before sending the original records to Delta."""
-    from pandas import isna
+    import pandas as pd
 
     invalid_kind = _invalid_numeric_value_kind(values)
     if invalid_kind is not None:
         return f"Numeric column '{column}' contains {invalid_kind} values"
-    if not integer_dtype:
+    if not pd.api.types.is_integer_dtype(validated_dtype):
         return None
 
-    # Check values from the records to avoid DataFrame inference rounding integers.
-    for record, coerced in zip(records, validated_values(), strict=True):
-        value = record.get(column)
-        if not isna(value) and value != coerced:
-            return f"Integer column '{column}' requires lossless values"
+    raw_values = [record.get(column) for record in records]
+    # Explicit object dtype preserves integers in a batch that also contains nulls.
+    original = pd.Series(raw_values, dtype=object)
+    message = f"Integer column '{column}' requires lossless values"
+    try:
+        converted = original.astype(validated_dtype).tolist()
+    except (TypeError, ValueError, OverflowError):
+        return message
+    for value, coerced in zip(raw_values, converted, strict=True):
+        if not pd.isna(value) and value != coerced:
+            return message
     return None
 
 
@@ -170,8 +175,7 @@ class GoldWriterValidationMixin:
                         column,
                         df[column],
                         records,
-                        validated_values=validated[column].tolist,
-                        integer_dtype=pd.api.types.is_integer_dtype(dtype),
+                        validated_dtype=dtype,
                     )
                     if message is None:
                         continue
