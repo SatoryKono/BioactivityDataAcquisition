@@ -4,10 +4,10 @@
 from __future__ import annotations
 
 import os
-from functools import lru_cache, cache
+from functools import cache
 from pathlib import Path
 
-__all__ = ["discover_files"]
+__all__ = ["discover_files", "scan_files"]
 
 _PRUNED_DIR_NAMES = frozenset(
     {
@@ -66,13 +66,12 @@ def _matching_filenames(
     return matches
 
 
-@cache
-def discover_files(
+def scan_files(
     root_str: str,
     suffix: str,
     filename_prefix: str = "",
 ) -> tuple[str, ...]:
-    """Return a stable file inventory for one rooted subtree."""
+    """Read the current file inventory of a rooted subtree."""
     root = Path(root_str)
     if not root.exists():
         return ()
@@ -96,3 +95,6 @@ def discover_files(
         )
 
     return tuple(discovered)
+
+
+discover_files = cache(scan_files)
