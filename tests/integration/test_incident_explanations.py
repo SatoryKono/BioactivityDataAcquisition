@@ -92,10 +92,17 @@ def test_global_context_and_row_action_do_not_inherit_selected_history():
             assert panel["targets"][0]["withTransforms"] is False
             assert "expr" not in panel["targets"][0]
         url = _properties(panel, "Action")["links"][0]["url"]
-        assert "var-run_id=-" in url
-        assert "var-workflow=$__all" in url
-        assert "__data.fields.route_pipeline:percentencode" in url
-        assert "${pipeline" not in url and "${run_id" not in url
+        assert url == "/d/${__value.raw}&var-run_id=-&${__url_time_range}"
+        assert (
+            "bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1"
+            in (source["targets"][0]["expr"])
+        )
+        assert "run_id" not in source["targets"][0]["expr"]
+        mappings = _properties(panel, "Action")["mappings"]
+        assert {mapping["options"]["result"]["text"] for mapping in mappings} == {
+            "Choose run",
+            "Inspect signals",
+        }
 
 
 def test_verification_is_presentation_only_and_not_health():

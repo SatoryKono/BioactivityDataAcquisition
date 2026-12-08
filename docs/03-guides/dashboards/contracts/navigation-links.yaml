@@ -33,22 +33,20 @@ selection_serialization:
   unavailable_run_range: no_active_action
   ranked_suspect_action: null
   action_target_override:
-    data_quality: bioetl-dq-v2
+    data_quality: bioetl-run-explorer-v1
     source_uid: bioetl-incident-v1
     panel_id: 2010
     pipeline: row
     run_id: '-'
-    reason: Current metric rows do not identify an exact run; do not carry a foreign
-      UUID.
+    unverified_pipeline_target: bioetl-run-explorer-v1
+    unattributed_target: bioetl-incident-v1
+    reason: Ranked metric rows do not identify a run. Open a filtered catalog
+      for a pipeline-scoped signal and leave Run ID unselected.
+    exact_run_handoff_panel_id: 2101
     target_uid_by_domain:
-      runtime: bioetl-overview-v2
-      provider: bioetl-overview-v2
-      dq: bioetl-dq-v2
-    extra_vars_by_domain:
-      runtime: []
-      provider: []
-      dq:
-      - stage
+      runtime: bioetl-run-explorer-v1
+      provider: bioetl-run-explorer-v1
+      dq: bioetl-run-explorer-v1
 required_top_level_links_by_uid:
   bioetl-run-explorer-v1:
   - 2. Replay Readiness
@@ -247,9 +245,9 @@ required_panel_links_by_uid:
     - Open Run Explorer
   bioetl-incident-v1:
   - panel_id: 2010
-    target_uid: ${__data.fields.action_dashboard_uid}
+    target_uid: ${__value.raw}
     link_titles:
-    - Open domain diagnostics
+    - Open suspect diagnostics
   - panel_id: 2003
     target_uid: bioetl-overview-v2
     link_titles:

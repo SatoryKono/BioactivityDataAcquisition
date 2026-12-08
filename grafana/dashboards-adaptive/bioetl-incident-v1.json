@@ -633,7 +633,7 @@
       "id": 2010,
       "type": "bioetl-selectorshell-panel",
       "title": "Inspect Ranked Suspects",
-      "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Action opens the domain board named on the row as a fleet-scoped drilldown (var-run_id=-, Workflow/Run Type All per navigation-links action_target_override); it does not carry an exact Run UUID from this table. Fleet charts for pipeline signals stay on this page. All returned suspects remain available through pagination; the row count includes every suspect. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
+      "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. All returned suspects remain available through pagination; the row count includes every suspect. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -1007,41 +1007,36 @@
                 "value": false
               },
               {
-                "id": "mappings",
+                "id": "links",
                 "value": [
                   {
-                    "type": "value",
-                    "options": {
-                      "provider": {
-                        "text": "Provider"
-                      },
-                      "runtime": {
-                        "text": "Runtime"
-                      },
-                      "dq": {
-                        "text": "DQ"
-                      },
-                      "UNKNOWN": {
-                        "text": "Inspect"
-                      },
-                      "unknown": {
-                        "text": "Inspect"
-                      },
-                      "data_quality": {
-                        "text": "DQ"
-                      }
-                    }
+                    "title": "Open suspect diagnostics",
+                    "url": "/d/${__value.raw}&var-run_id=-&${__url_time_range}",
+                    "targetBlank": false,
+                    "includeVars": false
                   }
                 ]
               },
               {
-                "id": "links",
+                "id": "mappings",
                 "value": [
                   {
-                    "title": "Open domain diagnostics",
-                    "url": "/d/${__data.fields.action_dashboard_uid}/?var-workflow=$__all&var-pipeline=${__data.fields.route_pipeline:percentencode}&var-run_type=$__all&var-run_id=-&${__data.fields.action_scope}&from=${__from}&to=${__to}",
-                    "targetBlank": false,
-                    "includeVars": false
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^bioetl-run-explorer-v1/1-run-explorer[?].*$",
+                      "result": {
+                        "text": "Choose run"
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^bioetl-incident-v1/.*$",
+                      "result": {
+                        "text": "Inspect signals"
+                      }
+                    }
                   }
                 ]
               },
@@ -1160,6 +1155,22 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "incident_scope"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Scope"
+              },
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Details"
             },
             "properties": [
@@ -1245,7 +1256,7 @@
               "instant": true,
               "range": false,
               "format": "table",
-              "expr": "label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(bioetl_incident_ranked_evidence,\"object\",\"$1\",\"object\",\"(.*) / $\"),\"route_pipeline\",\".*\",\"pipeline\",\"unknown\"),\"owner\",\"BioETL Team\",\"reason\",\"infrastructure_failed\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"reason\",\"infrastructure_failed\"),\"owner\",\"See runbook\",\"owner\",\"^$\"),\"next_step\",\"See runbook\",\"next_step\",\"^$\"),\"freshness\",\"Not verified: no event timestamp\",\"\",\"\")",
+              "expr": "label_replace(label_replace(label_replace(label_replace(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(bioetl_incident_ranked_evidence,\"object\",\"$1\",\"object\",\"(.*) / $\"),\"route_pipeline\",\".*\",\"pipeline\",\"unknown\"),\"owner\",\"BioETL Team\",\"reason\",\"infrastructure_failed\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"reason\",\"infrastructure_failed\"),\"owner\",\"See runbook\",\"owner\",\"^$\"),\"next_step\",\"See runbook\",\"next_step\",\"^$\"),\"freshness\",\"Not verified: no event timestamp\",\"\",\"\"),\"route_context\",\"|\",\"route_pipeline\",\"run_type\"),\"action\",\"bioetl-incident-v1/5-incident-workspace?viewPanel=22011\",\"\",\"\"),\"action\",\"bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1&var-workflow=$$__all&var-run_type=$$__all\",\"route_pipeline\",\"([A-Za-z0-9_][A-Za-z0-9_.-]*)\"),\"action\",\"bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1&var-workflow=$$__all&var-run_type=$2\",\"route_context\",\"([A-Za-z0-9_][A-Za-z0-9_.-]*)[|]([A-Za-z0-9_][A-Za-z0-9_.-]*)\"),\"incident_scope\",\"GLOBAL\",\"\",\"\")",
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
@@ -1373,6 +1384,7 @@
                   "row_index": true,
                   "run_type": true,
                   "severity": true,
+                  "route_context": true,
                   "action_dashboard_uid": false
                 },
                 "indexByName": {
@@ -11594,7 +11606,7 @@
           "id": 22010,
           "type": "bioetl-selectorshell-panel",
           "title": "Inspect Global Suspects (Full)",
-          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Action opens the domain board named on the row as a fleet-scoped drilldown (var-run_id=-, Workflow/Run Type All per navigation-links action_target_override); it does not carry an exact Run UUID from this table. Fleet charts for pipeline signals stay on this page. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
+          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "gridPos": {
             "x": 0,
             "y": 56,
@@ -11988,41 +12000,36 @@
                     "value": 90
                   },
                   {
-                    "id": "mappings",
+                    "id": "links",
                     "value": [
                       {
-                        "type": "value",
-                        "options": {
-                          "provider": {
-                            "text": "Provider"
-                          },
-                          "runtime": {
-                            "text": "Runtime"
-                          },
-                          "dq": {
-                            "text": "DQ"
-                          },
-                          "UNKNOWN": {
-                            "text": "Inspect"
-                          },
-                          "unknown": {
-                            "text": "Inspect"
-                          },
-                          "data_quality": {
-                            "text": "DQ"
-                          }
-                        }
+                        "title": "Open suspect diagnostics",
+                        "url": "/d/${__value.raw}&var-run_id=-&${__url_time_range}",
+                        "targetBlank": false,
+                        "includeVars": false
                       }
                     ]
                   },
                   {
-                    "id": "links",
+                    "id": "mappings",
                     "value": [
                       {
-                        "title": "Open domain diagnostics",
-                        "url": "/d/${__data.fields.action_dashboard_uid}/?var-workflow=$__all&var-pipeline=${__data.fields.route_pipeline:percentencode}&var-run_type=$__all&var-run_id=-&${__data.fields.action_scope}&from=${__from}&to=${__to}",
-                        "targetBlank": false,
-                        "includeVars": false
+                        "type": "regex",
+                        "options": {
+                          "pattern": "^bioetl-run-explorer-v1/1-run-explorer[?].*$",
+                          "result": {
+                            "text": "Choose run"
+                          }
+                        }
+                      },
+                      {
+                        "type": "regex",
+                        "options": {
+                          "pattern": "^bioetl-incident-v1/.*$",
+                          "result": {
+                            "text": "Inspect signals"
+                          }
+                        }
                       }
                     ]
                   }
@@ -12181,6 +12188,22 @@
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "incident_scope"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Scope"
+                  },
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "Event freshness"
                 },
                 "properties": [
@@ -12226,7 +12249,7 @@
                   "instant": true,
                   "range": false,
                   "format": "table",
-                  "expr": "label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(bioetl_incident_ranked_evidence,\"object\",\"$1\",\"object\",\"(.*) / $\"),\"route_pipeline\",\".*\",\"pipeline\",\"unknown\"),\"owner\",\"BioETL Team\",\"reason\",\"infrastructure_failed\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"reason\",\"infrastructure_failed\"),\"owner\",\"See runbook\",\"owner\",\"^$\"),\"next_step\",\"See runbook\",\"next_step\",\"^$\"),\"freshness\",\"Not verified: no event timestamp\",\"\",\"\")",
+                  "expr": "label_replace(label_replace(label_replace(label_replace(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(bioetl_incident_ranked_evidence,\"object\",\"$1\",\"object\",\"(.*) / $\"),\"route_pipeline\",\".*\",\"pipeline\",\"unknown\"),\"owner\",\"BioETL Team\",\"reason\",\"infrastructure_failed\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"reason\",\"infrastructure_failed\"),\"owner\",\"See runbook\",\"owner\",\"^$\"),\"next_step\",\"See runbook\",\"next_step\",\"^$\"),\"freshness\",\"Not verified: no event timestamp\",\"\",\"\"),\"route_context\",\"|\",\"route_pipeline\",\"run_type\"),\"action\",\"bioetl-incident-v1/5-incident-workspace?viewPanel=22011\",\"\",\"\"),\"action\",\"bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1&var-workflow=$$__all&var-run_type=$$__all\",\"route_pipeline\",\"([A-Za-z0-9_][A-Za-z0-9_.-]*)\"),\"action\",\"bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$1&var-workflow=$$__all&var-run_type=$2\",\"route_context\",\"([A-Za-z0-9_][A-Za-z0-9_.-]*)[|]([A-Za-z0-9_][A-Za-z0-9_.-]*)\"),\"incident_scope\",\"GLOBAL\",\"\",\"\")",
                   "datasource": {
                     "type": "prometheus",
                     "uid": "prometheus"
@@ -12354,7 +12377,8 @@
                       "row_index": true,
                       "run_type": true,
                       "severity": true,
-                      "action_dashboard_uid": false
+                      "action_dashboard_uid": false,
+                      "route_context": true
                     },
                     "indexByName": {
                       "Rank": 0,
