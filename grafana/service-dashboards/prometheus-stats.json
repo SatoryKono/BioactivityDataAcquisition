@@ -19,6 +19,18 @@
   "iteration": 1624859749459,
   "links": [
     {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Open Prometheus 2.0 Stats",
+      "tooltip": "Open current scrape and storage diagnostics",
+      "type": "link",
+      "url": "/d/UDdpyzz7z/prometheus-20-stats"
+    },
+    {
       "icon": "info",
       "tags": [],
       "targetBlank": true,
