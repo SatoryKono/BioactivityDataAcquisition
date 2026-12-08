@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 from shutil import copytree
-from types import SimpleNamespace
 
 import pytest
 
@@ -16,6 +15,7 @@ from bioetl.composition.runtime_builders.config_access import load_pipeline_conf
 from bioetl.domain.workflow import WorkflowConfig, WorkflowStepConfig
 from bioetl.infrastructure.config.config_root import resolve_repo_relative_path
 from bioetl.infrastructure.config.settings_api import Settings
+from bioetl.infrastructure.config.composite_config_api import load_composite_config
 from bioetl.infrastructure.schemas.target_classification_config import (
     TargetClassificationYamlConfig,
 )
@@ -27,7 +27,7 @@ def test_shipped_profile_loads_from_only_versioned_configuration(tmp_path):
     config = load_pipeline_config("chembl_target")
     classification = config.target_classification
     assert classification.mode == "enrich"
-    assert classification.table_contract == "3.1.0"
+    assert classification.table_contract == "3.7.0"
     assert classification.snapshot_manifest_sha256 == (
         "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
     )
@@ -135,7 +135,7 @@ def test_invalid_target_run_stops_before_outputs(
             )
         else:
             target_classification_runtime.build_composite_target_classification_stage(
-                SimpleNamespace(name="composite_target"), settings=settings
+                load_composite_config("target"), settings=settings
             )
     for layer in ("silver", "gold"):
         assert not (tmp_path / "data" / "output" / layer).exists()

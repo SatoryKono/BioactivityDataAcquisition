@@ -1633,8 +1633,11 @@ Qualify with `python -m scripts.ops qualify-target-subclasses` and the pinned
 profile against separate fresh destinations. For 3.7.0 the command processes the
 entire selected Bronze cache. Check both chosen contracts, the target key set,
 reviewed cases, unresolved counts and the final Gold XLSX against its Delta version.
-Existing tables require a reviewed migration to the new physical contracts.
-Keep the previous Silver and Gold pair and its profile available for rollback.
+The project configuration selects the new contracts for ordinary writes. Existing
+tables on an earlier contract fail preflight before any write. Build the new pair
+in a fresh output root and verify it before changing the operational data root.
+To roll back, restore the previous config and its corresponding Silver and Gold
+destinations together.
 
 
 ### Run the full subclass projection on a local copy

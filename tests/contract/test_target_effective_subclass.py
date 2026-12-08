@@ -1,9 +1,11 @@
 """Effective subclass contract for the standalone and joined target outputs."""
 
 import json
+from pathlib import Path
 
 import pandera.pandas as pa
 import pytest
+import yaml
 
 from bioetl.application.composite.helpers.target_ec_sources import bound_ec_sources
 from bioetl.application.pipelines.uniprot.extractors.extractor_helpers import (
@@ -20,12 +22,39 @@ from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_effective_subclass import (
     project_effective_subclass,
 )
+from bioetl.domain.config.target_classification import (
+    target_classification_fields_for_version,
+)
+from bioetl.infrastructure.storage.target_classification_guard import (
+    classification_profile_name,
+)
 from tests.contract.test_target_ec_axis import _synthetic_partial_ec_row
 from tests.contract.test_target_effective_enzyme_subclass import _subclass_evidence
 
 pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
 
 SCHEMAS = (TargetSchemaV37, ChEMBLTargetGoldSchemaV37, CompositeTargetGoldSchemaV170)
+
+
+def test_production_configs_select_the_complete_pair():
+    configs = Path(__file__).resolve().parents[2] / "configs"
+    standalone = yaml.safe_load(
+        (configs / "entities/chembl/target.yaml").read_text(encoding="utf-8")
+    )
+    composite = yaml.safe_load(
+        (configs / "composites/target.yaml").read_text(encoding="utf-8")
+    )
+    assert standalone["pipeline"]["target_classification"]["table_contract"] == "3.7.0"
+    assert composite["composite"]["gold_contract_version"] == "1.7.0"
+
+
+def test_effective_subclass_marker_identifies_the_complete_storage_profile():
+    prior = frozenset(target_classification_fields_for_version("3.6.0"))
+    complete = frozenset(target_classification_fields_for_version("3.7.0"))
+    assert classification_profile_name(prior) == "V36"
+    assert classification_profile_name(complete) == "V37"
+    with pytest.raises(ValueError, match="incomplete"):
+        classification_profile_name(prior | complete)
 
 
 def test_protein_name_ec_keeps_alternative_annotations():
