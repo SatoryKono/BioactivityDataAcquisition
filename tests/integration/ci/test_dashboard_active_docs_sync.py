@@ -280,10 +280,11 @@ def test_http_identity_panel_docs_match_shipped_datasource_contract(
     )
 
     if dashboard_name == "bioetl-dq-v2":
-        assert identity_panel["type"] == "text"
-        assert not identity_panel.get("targets")
+        assert identity_panel["type"] == "stat"
+        assert identity_panel["targets"][0]["panelId"] == 9406
         for token in (
-            "Text",
+            "Stat",
+            "Run Explorer",
             "Review Run Identity",
             "9300",
             "Not a Prometheus panel",

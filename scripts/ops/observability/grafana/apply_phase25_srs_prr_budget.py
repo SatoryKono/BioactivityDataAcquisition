@@ -607,8 +607,24 @@ _DQ_STAGES = (
 
 _DQ_STAGEINPUT = _tag_rows(_DQ_ACCOUNTING_INPUTS, "stageinput")
 
+_DQ_IDENTITY_ACTION = (
+    "($id := presentation_summary[0].run_id; "
+    "$selected := $exists($id) and $contains($string($id), "
+    "/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/); "
+    "[{'_bioetl_frame': 'identity_action', "
+    "'action': $selected ? 'Open run identity' : 'Choose a run in Run Explorer', "
+    "'action_path': $selected ? '/d/bioetl-overview-v2/3-run-overview' "
+    ": '/d/bioetl-run-explorer-v1/1-run-explorer', "
+    "'action_query': $selected ? 'viewPanel=9300' : 'var-lookup_run_id='}])"
+)
 _DQ_DONOR = _normalized_donor(
-    _DQ_STATUS, _DQ_DOMAINS, _DQ_STAGES, _DQ_STAGEINPUT, selection_context=True
+    _DQ_STATUS,
+    _DQ_DOMAINS,
+    _DQ_STAGES,
+    _DQ_STAGEINPUT,
+    _DQ_IDENTITY_ACTION,
+    selection_context=True,
+    extra_fields=("action", "action_path", "action_query"),
 )
 
 # --- Incident donor -------------------------------------------------------
@@ -1373,7 +1389,8 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
             "type": "table",
             "description": (
                 "SELECTED RUN · Ledger outcome counts in records. UNKNOWN means missing "
-                "evidence. N/A means the outcome does not apply. The saved stage report "
+                "evidence. N/A means the outcome does not apply. QUERY ERROR means the "
+                "accounting source could not be read. The saved stage report "
                 "has its own removal counts in Inspect Selected Run Stages."
             ),
             "gridPos": {"x": 0, "y": bottom, "w": 24, "h": 6},
@@ -1400,6 +1417,66 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
                 "footer": {"show": False},
             },
         }
+    )
+
+
+def _configure_dq_identity_action(panel: dict[str, Any]) -> None:
+    grid = panel["gridPos"]
+    panel.clear()
+    panel.update(
+        id=9402,
+        type="stat",
+        title="Inspect Run Identity",
+        description=(
+            "SELECTED RUN · Choose an exact run in Run Explorer or open its saved "
+            "identity in Run Overview."
+        ),
+        gridPos=grid,
+        datasource=dict(DASH_DS),
+        targets=[_dash_target(9406)],
+        transformations=[
+            _filter_frame("identity_action"),
+            _project_fields(("action", "action_path", "action_query")),
+        ],
+        options={
+            "graphMode": "none",
+            "colorMode": "none",
+            "textMode": "value",
+            "text": {"valueSize": 14},
+            "reduceOptions": {
+                "calcs": ["lastNotNull"],
+                "fields": "/^action$/",
+                "values": False,
+            },
+        },
+        fieldConfig={
+            "defaults": {
+                "noValue": "Run identity action unavailable",
+                "custom": {"inspect": True},
+            },
+            "overrides": [
+                {
+                    "matcher": {"id": "byName", "options": "action"},
+                    "properties": [
+                        {
+                            "id": "links",
+                            "value": [
+                                {
+                                    "title": "${__value.raw}",
+                                    "url": (
+                                        "${__data.fields.action_path:raw}"
+                                        "?${workflow:queryparam}&${pipeline:queryparam}"
+                                        "&${run_type:queryparam}&${run_id:queryparam}"
+                                        "&${__data.fields.action_query:raw}&${__url_time_range}"
+                                    ),
+                                    "targetBlank": False,
+                                }
+                            ],
+                        },
+                    ],
+                },
+            ],
+        },
     )
 
 
@@ -1481,42 +1558,6 @@ def apply_dq(data: dict[str, Any]) -> None:
     _prepend_frame_filter(domains, "domains")
 
     processed = _by_id(data, 9403)
-    # StageInput stays a dedicated Infinity target: a panel-level
-    # ``_bioetl_frame`` filter would also drop processed-records rows from A.
-    # Budget (rev7 §2.5 / F-17): donor 9406 + StageInput = ≤2 SRS; PRR on DQ = 0.
-    # Funnel ``records_in`` comes from selected-run-status ``quality_evidence``.
-    targets = list(processed.get("targets") or [])
-    new_targets = []
-    for target in targets:
-        if target.get("refId") == "StageInput":
-            new_targets.append(
-                {
-                    "refId": "StageInput",
-                    "type": "json",
-                    "source": "url",
-                    "parser": "backend",
-                    "format": "table",
-                    "root_selector": _DQ_ACCOUNTING_INPUTS,
-                    # StageInput is an exact status read: validate the visible pipeline.
-                    # The processed-records target uses the resolved artifact location.
-                    "url": (
-                        "/ops/observability/selected-run-status"
-                        "?pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1"
-                    ),
-                    "url_options": {"method": "GET", "data": ""},
-                    # parser=backend evaluates root_selector; do not leave a
-                    # stale uql twin (metric-semantics StageInput contract).
-                    "datasource": dict(OPS),
-                }
-            )
-        else:
-            url = target.get("url", "")
-            if url.startswith("/ops/observability/processed-records?"):
-                target["url"] = url.replace(
-                    "run_id=${selected_run_id}", "run_id=${run_id}"
-                )
-            new_targets.append(target)
-    processed["targets"] = new_targets
     processed["links"] = [
         {
             "title": "Choose a run in Run Explorer",
@@ -1538,20 +1579,8 @@ def apply_dq(data: dict[str, Any]) -> None:
         },
     ]
     _add_dq_ledger_outcomes(data)
-    # Backend Infinity evaluates root_selector; keep StageInput free of a
-    # redundant client-side uql alias (gold-reject taxonomy contract).
-    for target in processed["targets"]:
-        if target.get("refId") == "StageInput" and target.get("parser") == "backend":
-            target.pop("uql", None)
-    # Drop unused stageinput section from donor budget narrative; keep in donor
-    # for optional future DS reuse without a third HTTP.
 
-    _replace_with_handoff(
-        _by_id(data, 9402),
-        title="Inspect Run Identity",
-        description="SELECTED RUN · Open the saved run identity in Run Overview.",
-        content=f"[Open run identity]({OV_IDENTITY})",
-    )
+    _configure_dq_identity_action(_by_id(data, 9402))
     _replace_with_handoff(
         _by_id(data, 9452),
         title="Inspect Selected Run Identity",

@@ -648,4 +648,26 @@ def test_processed_balance_preserves_zero_and_missing_counts(
     assert gold["value"] == "UNKNOWN"
     assert gold["excluded"] == "7"
     assert gold["quarantined"] == "UNKNOWN"
-    assert evaluate_donor({"rows": []}, _DQ_STAGE_BALANCE) == []
+    assert (
+        evaluate_donor({"selection": "required", "rows": []}, _DQ_STAGE_BALANCE) == []
+    )
+    empty = evaluate_donor({"rows": []}, _DQ_STAGE_BALANCE)
+    assert [row["value"] for row in empty] == ["UNKNOWN"] * 3
+    assert [row["count in"] for row in empty] == ["UNKNOWN · PARTIAL"] * 3
+
+
+def test_processed_balance_preserves_query_error_in_recorded_losses() -> None:
+    from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE
+
+    rows = evaluate_donor({"status": "unavailable"}, _DQ_STAGE_BALANCE)
+    assert len(rows) == 3
+    for row in rows:
+        for field in (
+            "value",
+            "excluded",
+            "quarantined",
+            "filtered",
+            "deduplicated",
+            "skipped",
+        ):
+            assert row[field] == "QUERY ERROR"

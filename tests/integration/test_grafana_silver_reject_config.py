@@ -55,12 +55,12 @@ def test_dq_v2_exposes_current_silver_reject_evidence_panels() -> None:
     panel = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 9403)
     target = panel["targets"][0]
     assert "/ops/observability/processed-records?" in target["url"]
-    assert "run_id=${run_id}" in target["url"]
-    assert "pipeline=${selected_pipeline}" in target["url"]
-    stage_input = next(t for t in panel["targets"] if t["refId"] == "StageInput")
-    # Audit R5-03 / N4-06: StageInput uses backend parser + root_selector (uql removed).
-    assert stage_input.get("parser") == "backend"
-    assert "uql" not in stage_input
+    assert "run_id=${run_id:percentencode}" in target["url"]
+    assert "pipeline=${pipeline:percentencode}" in target["url"]
+    assert "view=balance" in target["url"]
+    assert len(panel["targets"]) == 1
+    assert target["parser"] == "backend"
+    assert "uql" not in target
     ledger_selector = str(target.get("root_selector") or "")
     for outcome in (
         "silver_filtered_out_records",
