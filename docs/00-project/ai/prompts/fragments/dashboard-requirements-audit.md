@@ -139,7 +139,7 @@ Below-fold: walk the shipped JSON, not this fragment.
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 1000 | 0 | first-window | text | (empty in JSON) |  | chrome |
 | 99 | 2 | first-window | text | (empty in JSON) |  | chrome |
-| 9604 | 2 | first-window | stat | Review Overall Verdict | -- Dashboard -- | data |
+| 9604 | 0 | first-window | stat | Inspect Run Details | -- Dashboard -- | links |
 | 9603 | 5 | first-window | table | Review Selected Run Status | -- Dashboard -- | data |
 | 9002 | 5 | first-window | table | Review Run Domains | BioETL Ops HTTP | data |
 | 9300 | 11 | first-window | table | Review Run Identity | BioETL Ops HTTP | data |

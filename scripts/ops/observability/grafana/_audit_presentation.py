@@ -155,6 +155,8 @@ def _stamp_overview_widths(panel: dict[str, Any]) -> None:
     }
     for override in panel["fieldConfig"].get("overrides", []):
         name = override.get("matcher", {}).get("options")
+        if name == "Reason":
+            _set_wrap(override["properties"], enabled=True)
         if name not in widths:
             continue
         width = widths[name]
@@ -386,8 +388,16 @@ def mark_native_snapshot_clocks(dashboard: dict) -> None:
             panel["title"].replace("Current", "Snapshot").replace("CURRENT", "SNAPSHOT")
         )
         if dashboard.get("uid") == "bioetl-overview-v2" and panel["id"] == 9605:
-            title = "Review Global Alerts · Selected Period"
-        elif panel["id"] == 9606:
+            panel["description"] = (
+                _SNAPSHOT_PREFIX
+                + "Global FIRING and PENDING counts at the selected period end. "
+                "Independent of Run ID and other selectors. A verified zero means "
+                "no active alerts at that time. Missing Prometheus telemetry is "
+                "UNKNOWN. The managed adaptive profile evaluates its fleet card at Global Now."
+            )
+            panel["title"] = "Review Fleet Alerts · Period End"
+            continue
+        if panel["id"] == 9606:
             title += " · Selected Period"
         elif panel["id"] == 22012:
             title += " · period end"

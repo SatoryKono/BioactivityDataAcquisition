@@ -11,7 +11,7 @@ its saved verdict. Incident Workspace owns incident triage and fleet diagnostics
 
 ## Fleet alerts — LA-06 (#12940)
 
-The native card shows **Review Global Alerts · Selected Period**, evaluated at period
+The native card shows **Review Fleet Alerts · Period End**, evaluated at period
 end. The Adaptive card shows **Review Fleet Alerts · Global Now** with an independent
 UTC clock. Both count fleet alerts independently of the selected Run ID.
 
@@ -54,16 +54,18 @@ saved UTC offset, and Total Run Duration. Cell inspection preserves full values.
 There is no pagination or omitted source row: the JSONata projection contains
 exactly those five parameters.
 
-## Review Overall Verdict
+## Inspect Run Details
 
-Stat `9604` repeats the saved run verdict beside the scope banner. It neither
-infers fleet health nor authorizes replay. UNKNOWN remains neutral.
+Panel `9604` opens the selected run's domains (`9002`) and full identity
+(`9300`) with the current scope and time range. Panel `9603` displays the
+saved verdict.
 
 ## Review Selected Run Status
 
 Table `9603` shares the source response of `9002` through the Dashboard datasource.
-Processing, the parent workflow outcome, and saved Trust are separate columns.
-The reason for a parent workflow failure is shown in the summary. The parent
+The summary shows Processing, Parent workflow, Trust, Verdict and Reason in
+that order. Choose a Run ID appears before a selection. A failed parent workflow
+appears in Reason even when processing succeeded. The parent
 outcome links to its saved execution report when the workflow Run ID is recorded.
 Review Run Domains provides the full set of checks and reasons.
 
@@ -119,8 +121,8 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | ID | Title | Type |
 | --- | --- | --- |
 | 9603 | Review Selected Run Status | table |
-| 9604 | Review Saved Run Verdict | stat |
-| 9605 | Review Global Alerts · Selected Period | stat |
+| 9604 | Inspect Run Details | stat |
+| 9605 | Review Fleet Alerts · Period End | stat |
 | 99 | Review Run Context | table |
 | 9606 | Track Processing Start Age · Selected Period | stat |
 | 9002 | Review Run Domains | table |

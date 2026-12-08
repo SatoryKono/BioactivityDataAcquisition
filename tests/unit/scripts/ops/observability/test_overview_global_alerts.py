@@ -6,8 +6,6 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
-
 import pytest
 import yaml
 
@@ -108,38 +106,20 @@ def test_embedding_preserves_local_queries_and_relative_layout() -> None:
             )
 
 
-def test_subtitle_lives_on_nav_bus_chrome_without_extra_panel() -> None:
-    from scripts.ops.observability.grafana._overview_global_alerts import (
-        OVERVIEW_ALERT_SUBTITLE_HTML,
-        OVERVIEW_ALERT_SUBTITLE_ID,
-        OVERVIEW_ALERT_SUBTITLE_TEXT,
-    )
-    from scripts.ops.observability.grafana._overview_identity import (
-        place_overview_evidence,
-    )
-
+def test_rebuild_removes_legacy_fleet_comparison_from_navigation() -> None:
     overview = _load("overview-v2")
     incident = _load("incident-v1")
-    embed_global_alerts(overview, incident)
-    panels = {panel["id"]: panel for panel in overview["panels"]}
-    nav = panels[1000]
-    assert OVERVIEW_ALERT_SUBTITLE_ID not in panels
-    assert OVERVIEW_ALERT_SUBTITLE_TEXT in nav["options"]["content"]
-    assert OVERVIEW_ALERT_SUBTITLE_HTML in nav["options"]["content"]
-    assert "bioetl-nav-subtitle" in nav["options"]["content"]
-    assert "flex:1 1 9.5rem" in nav["options"]["content"]
-    assert "flex:1 1 100%" not in nav["options"]["content"]
-    assert nav["gridPos"]["h"] == 3
-    place_overview_evidence(panels)
-    # GF-03/#13832: accepted Run Overview layout places the saved-verdict
-    # and fleet cards before the full-width navigation bus.
-    assert panels[9604]["gridPos"]["y"] == 0
-    assert panels[1000]["gridPos"]["y"] == 3
-    assert (
-        panels[9300]["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9300]
+    nav = next(panel for panel in overview["panels"] if panel["id"] == 1000)
+    nav["options"]["content"] += (
+        '<div class="bioetl-nav-subtitle">Saved run and fleet status differ.</div>'
     )
-    assert panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"] <= 18
-    assert panels[9002]["gridPos"]["y"] + panels[9002]["gridPos"]["h"] <= 18
+
+    embed_global_alerts(overview, incident)
+
+    assert all(panel["id"] != 1001 for panel in overview["panels"])
+    assert "bioetl-nav-subtitle" not in nav["options"]["content"]
+    assert "Choose a Run ID to inspect its saved assessment." in nav["description"]
+    assert nav["gridPos"]["h"] == 2
 
 
 def test_generator_rebuilds_global_alerts_without_changing_saved_run_queries(

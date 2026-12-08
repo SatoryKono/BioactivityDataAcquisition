@@ -57,15 +57,12 @@ def test_overview_paired_tables_have_fixed_rows_and_inspectable_reasons():
     assert domains["gridPos"]["x"] == 10
     assert domains["gridPos"]["w"] == 14
     assert summary["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9603]
-    # Domains follow the context table; F-05/F-07 subtitle is nav chrome
-    # (nav h=3) so first-window domains keep F-30 table_h=7 within max(y+h)≤18.
-    assert domains["gridPos"]["h"] == 7
+    assert domains["gridPos"]["h"] == 8
     assert domains["gridPos"]["y"] + domains["gridPos"]["h"] == (
         panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"]
     )
     assert 9301 not in panels
     assert summary["options"]["footer"]["enablePagination"] is False
-    # GD-27: exact-run domain density paginates inside F-30 table_h=7.
     assert domains["options"]["footer"]["enablePagination"] is True
     for panel in (summary, domains):
         assert panel["options"]["cellHeight"] == "sm"
@@ -74,11 +71,12 @@ def test_overview_paired_tables_have_fixed_rows_and_inspectable_reasons():
         assert custom["wrapText"] is False
         assert custom["cellOptions"]["wrapText"] is False
         for rule in panel["fieldConfig"]["overrides"]:
+            wrap = panel is summary and rule["matcher"]["options"] == "Reason"
             for prop in rule["properties"]:
                 if prop["id"] == "custom.wrapText":
-                    assert prop["value"] is False
+                    assert prop["value"] is wrap
                 if prop["id"] == "custom.cellOptions":
-                    assert prop["value"]["wrapText"] is False
+                    assert prop["value"]["wrapText"] is wrap
     trust = next(
         o
         for o in summary["fieldConfig"]["overrides"]
