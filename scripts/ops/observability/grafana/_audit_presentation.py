@@ -147,7 +147,12 @@ def _stamp_run_explorer_wrap(panel: dict[str, Any]) -> None:
 
 def _stamp_overview_widths(panel: dict[str, Any]) -> None:
     """Match Overview verdict column widths before displayName remapping."""
-    widths = {"Processing": None, "Overall verdict": 75, "Trust": 95}
+    widths = {
+        "Processing": 86,
+        "Overall verdict": 63,
+        "Parent workflow": 107,
+        "Trust": 55,
+    }
     for override in panel["fieldConfig"].get("overrides", []):
         name = override.get("matcher", {}).get("options")
         if name not in widths:
