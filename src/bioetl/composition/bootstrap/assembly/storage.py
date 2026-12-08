@@ -32,13 +32,8 @@ from bioetl.infrastructure.storage.silver_writer import SilverWriter
 from bioetl.infrastructure.storage.target_classification_guard import (
     isolated_target_v36_source_root,
 )
-from iuphar_target_class.reviewed_enzyme_evidence import (
-    REVIEWED_ENZYME_SOURCE_FILES,
-    ReviewedEnzymeEvidence,
-    verify_reviewed_enzyme_sources,
-)
-from bioetl.infrastructure.validation.pandera_validator import (
-    PanderaSilverValidator,
+from bioetl.infrastructure.adapters.iuphar.reviewed_enzyme_sources import (
+    load_reviewed_enzyme_evidence,
 )
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
@@ -68,6 +63,7 @@ from bioetl.infrastructure.adapters.iuphar import (
     load_profile,
 )
 from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
+from bioetl.infrastructure.validation.pandera_validator import PanderaSilverValidator
 from bioetl.infrastructure.config.config_root import resolve_repo_relative_path
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.workflow_config import WorkflowConfig
@@ -259,18 +255,6 @@ def _profile_versions(profile: LoadedIupharProfile) -> dict[str, str]:
     }
 
 
-def _reviewed_enzyme_evidence() -> ReviewedEnzymeEvidence:
-    root = isolated_target_v36_source_root()
-    sources: dict[str, bytes] = {}
-    for name in REVIEWED_ENZYME_SOURCE_FILES:
-        path = root / name
-        if path.is_symlink() or path.is_junction():
-            raise ValueError("reviewed enzyme source is redirected")
-        if path.is_file():
-            sources[name] = path.read_bytes()
-    return verify_reviewed_enzyme_sources(sources)
-
-
 def build_target_classification_session(
     config: PipelineYamlConfig, settings: Settings, *, joined_ec_sources: bool = False
 ) -> TargetClassificationRunState | None:
@@ -286,7 +270,9 @@ def build_target_classification_session(
         table_contract=table_contract,
         joined_ec_sources=joined_ec_sources,
         reviewed_enzyme_evidence=(
-            _reviewed_enzyme_evidence() if table_contract == "3.6.0" else None
+            load_reviewed_enzyme_evidence(isolated_target_v36_source_root())
+            if table_contract == "3.6.0"
+            else None
         ),
     )
     versions = _profile_versions(profile)
@@ -296,10 +282,6 @@ def build_target_classification_session(
         snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
         profile_sha256=classifier.profile_sha256,
         **versions,
-    )
-    assert classifier.profile_sha256 == profile.profile_sha256
-    assert (
-        classifier.snapshot_manifest_sha256 == profile.snapshot.snapshot_manifest_sha256
     )
     return TargetClassificationRunState(
         classifier=classifier,

@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from itertools import combinations
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 
 from bioetl.domain.config.target_classification import (
-    ENZYME_SUBCLASS_PROJECTION_VERSION,
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
@@ -20,13 +19,12 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_V36_FIELDS,
     resolve_physical_table_contract,
 )
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    ENZYME_SUBCLASS_PROJECTION_VERSION,
+)
 from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_rehearsal_paths,
 )
-
-if TYPE_CHECKING:
-    from deltalake import DeltaTable
-
 
 _StoredProfile = Literal["V30", "V31", "V32", "V33", "V34", "V35", "V36"]
 _TargetProfile = Literal["empty"] | _StoredProfile
@@ -217,9 +215,9 @@ def get_target_table_profile(*, silver_path: Path, gold_path: Path) -> _TargetPr
         table = _open_target_table(path)
         if table is None:
             continue
-        profile = classification_profile_name(_table_fields(table))
+        profile = classification_profile_name(table.fields)
         if profile == "V36":
-            _assert_projection_version(table)
+            table.validate_projection_version()
         profiles.add(profile)
     if len(profiles) > 1:
         if profiles == {"V30", "V31"}:
@@ -249,11 +247,9 @@ def assert_target_table_compatibility(
     for path in paths:
         table = _open_target_table(path)
         if table is not None:
-            _assert_target_schema_compatibility(
-                _table_fields(table), contract, destructive
-            )
+            _assert_target_schema_compatibility(table.fields, contract, destructive)
             if contract == "3.6.0":
-                _assert_projection_version(table)
+                table.validate_projection_version()
 
 
 def assert_composite_target_table_compatibility(
@@ -270,44 +266,49 @@ def assert_composite_target_table_compatibility(
         table = _open_target_table(path)
         if table is None:
             continue
-        fields = _table_fields(table)
+        fields = table.fields
         if candidate:
             if not fields.issuperset(_COMPOSITE_V36_FIELDS):
                 raise ValueError(
                     "Composite target 1.6.0 requires existing V36 destinations"
                 )
-            _assert_projection_version(table)
+            table.validate_projection_version()
         elif _V36_MARKER in fields:
             raise ValueError("V36 Composite target requires Gold contract 1.6.0")
 
 
-def _open_target_table(path: Path) -> DeltaTable | None:
-    """Open an existing Delta table, distinguishing an empty candidate destination."""
-    from deltalake import DeltaTable
+@dataclass(frozen=True, slots=True)
+class _OpenedTargetTable:
+    fields: frozenset[str]
+    validate_projection_version: Callable[[], None]
 
+
+def _open_target_table(path: Path) -> _OpenedTargetTable | None:
+    """Read the schema and defer the projection-value check until needed."""
     if not path.exists() or (path.is_dir() and not any(path.iterdir())):
         return None
     if not (path / "_delta_log").is_dir():
         raise ValueError("unrecognised target directory; refusing pre-backfill clear")
-    return DeltaTable(str(path))
 
+    from deltalake import DeltaTable
 
-def _table_fields(table: DeltaTable) -> frozenset[str]:
-    return frozenset(field.name for field in table.schema().fields)
+    table = DeltaTable(str(path))
 
+    def validate_projection_version() -> None:
+        from pyarrow import types
+        from pyarrow.dataset import field
 
-def _assert_projection_version(table: DeltaTable) -> None:
-    from pyarrow import types
-    from pyarrow.dataset import field
+        dataset = table.to_pyarrow_dataset()
+        dtype = dataset.schema.field(_V36_MARKER).type
+        if not (types.is_string(dtype) or types.is_large_string(dtype)):
+            raise ValueError("V36 projection version column must contain strings")
+        marker = field(_V36_MARKER)
+        invalid = marker.is_null() | (marker != ENZYME_SUBCLASS_PROJECTION_VERSION)
+        if dataset.count_rows(filter=invalid):
+            raise ValueError("V36 target table contains an unknown projection version")
 
-    dataset = table.to_pyarrow_dataset()
-    dtype = dataset.schema.field(_V36_MARKER).type
-    if not (types.is_string(dtype) or types.is_large_string(dtype)):
-        raise ValueError("V36 projection version column must contain strings")
-    marker = field(_V36_MARKER)
-    invalid = marker.is_null() | (marker != ENZYME_SUBCLASS_PROJECTION_VERSION)
-    if dataset.count_rows(filter=invalid):
-        raise ValueError("V36 target table contains an unknown projection version")
+    fields = frozenset(field.name for field in table.schema().fields)
+    return _OpenedTargetTable(fields, validate_projection_version)
 
 
 def _assert_legacy_contract(profile: str, table_contract: str) -> None:

@@ -212,18 +212,7 @@ async def replay_assay(
                     clock=SystemClock(),
                 )
                 result = await merger.execute_request(request)
-                output_reader = DeltaReader(destination / "output", logger)
-                layers: tuple[Literal["silver", "gold"], ...] = ("silver", "gold")
-                paths: dict[str, Path] = {
-                    layer: storage.get_table_path(
-                        output_table_name(
-                            getattr(config.merge, f"output_{layer}_path"), layer
-                        ),
-                        layer=layer,
-                    )
-                    for layer in layers
-                }
-                await verify_replay_outputs(root, output_reader, paths)
+                await _verify_replayed_pair(root, destination, config, storage, logger)
                 receipt = verification_receipt(
                     destination, envelope_hash, request.run_id, result.records_merged
                 )
@@ -236,3 +225,23 @@ async def replay_assay(
                     if target_token is not None:
                         reset_target_classification_dependency(target_token)
                     reset_run_observations(observation_token)
+
+
+async def _verify_replayed_pair(
+    root: Path,
+    destination: Path,
+    config: CompositeConfig,
+    storage: StorageBundle,
+    logger: LoggerPort,
+) -> None:
+    """Compare both physical replay outputs with the sealed reference tables."""
+    output_reader = DeltaReader(destination / "output", logger)
+    layers: tuple[Literal["silver", "gold"], ...] = ("silver", "gold")
+    paths = {
+        layer: storage.get_table_path(
+            output_table_name(getattr(config.merge, f"output_{layer}_path"), layer),
+            layer=layer,
+        )
+        for layer in layers
+    }
+    await verify_replay_outputs(root, output_reader, paths)

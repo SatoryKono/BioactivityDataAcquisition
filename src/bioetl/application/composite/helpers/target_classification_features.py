@@ -14,6 +14,9 @@ from bioetl.application.composite.helpers.target_classification_bundle import (
 from bioetl.application.composite.helpers.target_classification_values import (
     text_value,
 )
+from bioetl.application.composite.helpers.target_ec_sources import (
+    retain_target_ec_scope,
+)
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
@@ -139,18 +142,9 @@ def project_row(
     if session.classification_schema_version != "3.3.0":
         # Historical inputs and evidence bytes must not acquire V33 features.
         business.pop("scoped_identifiers", None)
-    if (
-        "ec_assignment_status" in classification_fields
-        or session.matching_policy_version == "hgnc-uniprot-reviewed-target-class-v3"
-    ):
-        # Only the ChEMBL seed owns primary component provenance.
-        for field in ("target_components", "primary_component_id"):
-            qualified = f"chembl.target.{field}"
-            value = row[qualified] if qualified in row else row.get(field)
-            if value is not None:
-                business[field] = value
-    if "enzyme_subclass_projection_version" in classification_fields:
-        _retain_review_source_versions(row, business)
+    retain_target_ec_scope(
+        row, business, classification_fields, session.matching_policy_version
+    )
     absent = cast(tuple[str, ...], features["absent"])
     output = empty_output(str(features["completeness"]), absent)
     output.update(dict.fromkeys(classification_fields))
@@ -169,28 +163,6 @@ def project_row(
         capture_input,
     )
     return output
-
-
-def _retain_review_source_versions(
-    row: Mapping[str, object], business: JsonDict
-) -> None:
-    """Preserve explicit provider revisions for the reviewed protein form gate."""
-    for key, qualified_columns in (
-        ("chembl_release", ("chembl.target.chembl_release", "chembl_release")),
-        (
-            "uniprot_entry_version",
-            ("uniprot.protein.entry_version", "uniprot.protein.uniprot_entry_version"),
-        ),
-    ):
-        versions = {
-            str(row[column])
-            for column in qualified_columns
-            if row.get(column) is not None
-        }
-        if versions:
-            business[key] = (
-                next(iter(versions)) if len(versions) == 1 else "conflicting_revisions"
-            )
 
 
 def empty_output(completeness: str, absent: tuple[str, ...]) -> dict[str, str | None]:

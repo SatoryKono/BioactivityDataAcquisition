@@ -5,10 +5,10 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from bioetl.domain.config.target_classification import (
+from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     ENZYME_SUBCLASS_PROJECTION_VERSION,
 )
-from bioetl.domain.normalization.json import serialize_json_canonical
 from iuphar_target_class.enzyme_subclasses import (
     UMPS_FORM_REVIEW,
     enzyme_working_subclass,

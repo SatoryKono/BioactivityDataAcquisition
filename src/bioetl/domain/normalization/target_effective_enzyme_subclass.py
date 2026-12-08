@@ -6,13 +6,11 @@ import json
 import re
 from collections.abc import Mapping
 
-from bioetl.domain.config.target_classification import (
-    ENZYME_SUBCLASS_PROJECTION_VERSION,
-)
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_subclass_decision import valid_subclass_decision
 
+ENZYME_SUBCLASS_PROJECTION_VERSION = "2.0.0"
 EC_ENZYME_SUBCLASS_LABELS = (
     "Oxidoreductase",
     "Transferase",
@@ -62,23 +60,71 @@ _UMPS_REVIEW = {
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
+def _matches_evidence(
+    observed: Mapping[str, object], expected: Mapping[str, object]
+) -> bool:
+    return all(observed.get(key) == value for key, value in expected.items())
+
+
+def _valid_digest(value: object) -> bool:
+    return isinstance(value, str) and _SHA256.fullmatch(value) is not None
+
+
+def _valid_form_source_pins(pins: object) -> bool:
+    return (
+        isinstance(pins, dict)
+        and pins.keys() >= _FORM_SOURCE_PINS
+        and all(map(_valid_digest, pins.values()))
+    )
+
+
 def _matches_reviewed_form(
     enzyme_evidence: Mapping[str, object], ec_evidence: Mapping[str, object]
 ) -> bool:
     review = enzyme_evidence.get("form_review")
-    if not isinstance(review, dict):
-        return False
-    if any(review.get(key) != value for key, value in _UMPS_REVIEW.items()):
-        return False
-    if any(ec_evidence.get(key) != value for key, value in _UMPS_SCOPE.items()):
-        return False
-    source_pins = review.get("source_hashes")
     return (
-        isinstance(source_pins, dict)
-        and source_pins.keys() >= _FORM_SOURCE_PINS
-        and all(
-            isinstance(digest, str) and _SHA256.fullmatch(digest) is not None
-            for digest in source_pins.values()
+        isinstance(review, dict)
+        and _matches_evidence(review, _UMPS_REVIEW)
+        and _matches_evidence(ec_evidence, _UMPS_SCOPE)
+        and _valid_form_source_pins(review.get("source_hashes"))
+    )
+
+
+def _expected_ec_label(
+    status: object,
+    groups: list[int],
+    evidence: Mapping[str, object],
+    ec_evidence: Mapping[str, object],
+) -> str | None:
+    decision = (status, evidence.get("reason"))
+    if decision == ("single_group", "confirmed_ec_group"):
+        return EC_ENZYME_SUBCLASS_LABELS[groups[0] - 1]
+    if (
+        decision == ("multiple_groups", "same_protein_reviewed_form")
+        and groups == [2, 4]
+        and _matches_reviewed_form(evidence, ec_evidence)
+    ):
+        return MULTIFUNCTIONAL_ENZYME_SUBCLASS
+    return None
+
+
+def _valid_assigned_output(
+    row: Mapping[str, object],
+    groups: list[int],
+    evidence: Mapping[str, object],
+    ec_evidence: Mapping[str, object],
+) -> bool:
+    working = row.get("target_working_subclass")
+    if not isinstance(working, str):
+        return False
+    return (
+        row.get("target_subclass_status") == "local"
+        and (evidence["component_id"], evidence["accession"])
+        == (ec_evidence["component_id"], ec_evidence["accession"])
+        and row.get("effective_subclasses") == serialize_json_canonical([working])
+        and working
+        == _expected_ec_label(
+            row.get("ec_assignment_status"), groups, evidence, ec_evidence
         )
     )
 
@@ -89,34 +135,40 @@ def _valid_subclass_output(
     evidence: Mapping[str, object],
     ec_evidence: Mapping[str, object],
 ) -> bool:
-    status = row.get("ec_assignment_status")
-    reason = evidence.get("reason")
-    working = row.get("target_working_subclass")
-    subclasses = row.get("effective_subclasses")
-    if subclasses == "[]":
-        return working is None and (
-            row.get("target_subclass_status"),
-            reason,
-        ) == _ABSTENTIONS.get(str(status))
-    if row.get("target_subclass_status") != "local" or any(
-        evidence[key] != ec_evidence[key] for key in ("component_id", "accession")
-    ):
-        return False
-    if not isinstance(working, str) or subclasses != serialize_json_canonical(
-        [working]
-    ):
-        return False
-    if status == "single_group":
-        return (
-            reason == "confirmed_ec_group"
-            and working == EC_ENZYME_SUBCLASS_LABELS[groups[0] - 1]
+    if row.get("effective_subclasses") == "[]":
+        abstention = (row.get("target_subclass_status"), evidence.get("reason"))
+        return row.get("target_working_subclass") is None and (
+            abstention == _ABSTENTIONS.get(str(row.get("ec_assignment_status")))
         )
+    return _valid_assigned_output(row, groups, evidence, ec_evidence)
+
+
+def _has_valid_ec_and_subclass_evidence(row: Mapping[str, object]) -> bool:
+    required = (
+        "ec_top_level_categories",
+        "ec_assignment_status",
+        "ec_evidence",
+        "target_subclass_status",
+        "target_subclass_evidence",
+    )
     return (
-        status == "multiple_groups"
-        and groups == [2, 4]
-        and working == MULTIFUNCTIONAL_ENZYME_SUBCLASS
-        and reason == "same_protein_reviewed_form"
-        and _matches_reviewed_form(evidence, ec_evidence)
+        all(isinstance(row.get(key), str) for key in required)
+        and valid_ec_decision(row)
+        and valid_subclass_decision(row)
+    )
+
+
+def _valid_sealed_decision(row: Mapping[str, object]) -> bool:
+    groups = json.loads(str(row["ec_top_level_categories"]))
+    evidence = json.loads(str(row["target_subclass_evidence"]))
+    ec_evidence = json.loads(str(row["ec_evidence"]))
+    expected = {
+        "rule_version": f"enzyme-ec-subclasses-{ENZYME_SUBCLASS_PROJECTION_VERSION}",
+        "ec_assignment_status": row["ec_assignment_status"],
+        "ec_sources": ec_evidence["sources"],
+    }
+    return _matches_evidence(evidence, expected) and _valid_subclass_output(
+        row, groups, evidence, ec_evidence
     )
 
 
@@ -129,25 +181,4 @@ def valid_effective_enzyme_subclasses(row: Mapping[str, object]) -> bool:
         return False
     if row.get("effective_class") != "Enzyme":
         return True
-    required = (
-        "ec_top_level_categories",
-        "ec_assignment_status",
-        "ec_evidence",
-        "target_subclass_status",
-        "target_subclass_evidence",
-    )
-    if not all(isinstance(row.get(key), str) for key in required):
-        return False
-    if not valid_ec_decision(row) or not valid_subclass_decision(row):
-        return False
-    groups = json.loads(str(row["ec_top_level_categories"]))
-    evidence = json.loads(str(row["target_subclass_evidence"]))
-    ec_evidence = json.loads(str(row["ec_evidence"]))
-    if (
-        evidence.get("rule_version")
-        != f"enzyme-ec-subclasses-{ENZYME_SUBCLASS_PROJECTION_VERSION}"
-        or evidence.get("ec_assignment_status") != row.get("ec_assignment_status")
-        or evidence.get("ec_sources") != ec_evidence["sources"]
-    ):
-        return False
-    return _valid_subclass_output(row, groups, evidence, ec_evidence)
+    return _has_valid_ec_and_subclass_evidence(row) and _valid_sealed_decision(row)

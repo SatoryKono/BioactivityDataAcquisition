@@ -9,10 +9,8 @@ from typing import Protocol, cast
 import polars as pl
 
 from bioetl.application.composite.helpers.target_classification_decisions import (
-    collect as _collect,
-)
-from bioetl.application.composite.helpers.target_classification_decisions import (
-    sealed_columns as _sealed_columns,
+    collect,
+    seal_decisions,
 )
 from bioetl.application.composite.helpers.target_classification_features import (
     HASH_ANCHOR,
@@ -39,10 +37,6 @@ from bioetl.application.services.target_runtime.classification import (
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
     composite_classification_run_id,
-)
-from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
-from bioetl.domain.normalization.target_effective_enzyme_subclass import (
-    valid_effective_enzyme_subclasses,
 )
 from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 
@@ -103,7 +97,7 @@ class CompositeTargetClassification:
         self._decisions = {}
         if not _has_targets(df):
             return df
-        anchor = _started_at(started_at)
+        anchor = HASH_ANCHOR if started_at is None else started_at.isoformat()
         if self._replay_capture is not None:
             self._replay_capture._begin(df, run_id, anchor)
         if SOURCE_HASH_FIELD not in df.columns:
@@ -120,7 +114,7 @@ class CompositeTargetClassification:
                 else pl.lit(None, dtype=pl.String)
             )
             df = df.with_columns(source.alias(SOURCE_HASH_FIELD))
-        updates, decisions = _collect(
+        updates, decisions = collect(
             df,
             session=self._session,
             occurrence=composite_classification_run_id(run_id),
@@ -139,23 +133,13 @@ class CompositeTargetClassification:
         """Rewrite the decision after seed coalesce, including explicit nulls."""
         if df.is_empty() or not self._decisions or not _has_targets(df):
             return df
-        sealed = _write_columns(
-            df, _sealed_columns(df, self._decisions, self._write_fields)
+        return seal_decisions(
+            df,
+            self._decisions,
+            self._write_fields,
+            validate_ec=self._ec_axis,
+            validate_effective_enzyme=self._effective_enzyme,
         )
-        if self._ec_axis and not all(
-            valid_ec_decision(row) for row in sealed.iter_rows(named=True)
-        ):
-            raise ValueError(
-                "invalid joined target EC evidence before merged Silver write"
-            )
-        if self._effective_enzyme and not all(
-            valid_effective_enzyme_subclasses(row)
-            for row in sealed.iter_rows(named=True)
-        ):
-            raise ValueError(
-                "invalid effective Enzyme subclass before merged Silver write"
-            )
-        return sealed
 
     def refresh_content_hash(self, df: pl.DataFrame) -> pl.DataFrame:
         """Bind the surviving classification fields into ``content_hash``."""
@@ -256,10 +240,6 @@ async def commit_joined_classification(
 
 def _has_targets(df: pl.DataFrame) -> bool:
     return not df.is_empty() and any(name in df.columns for name in TARGET_ID_COLUMNS)
-
-
-def _started_at(value: datetime | None) -> str:
-    return HASH_ANCHOR if value is None else value.isoformat()
 
 
 __all__ = [

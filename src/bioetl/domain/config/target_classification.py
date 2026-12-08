@@ -184,7 +184,6 @@ TARGET_CLASSIFICATION_V35_FIELDS: tuple[str, ...] = (
 )
 
 
-ENZYME_SUBCLASS_PROJECTION_VERSION = "2.0.0"
 TARGET_CLASSIFICATION_V36_FIELDS: tuple[str, ...] = (
     "enzyme_subclass_projection_version",
 )
@@ -260,7 +259,6 @@ class TargetClassificationConfig:
 
 
 __all__ = [
-    "ENZYME_SUBCLASS_PROJECTION_VERSION",
     "FIELD_LAYER_BY_NAME",
     "RF001_SEMANTICS_CONTRACT",
     "TARGET_CLASSIFICATION_DETAIL_FIELDS",

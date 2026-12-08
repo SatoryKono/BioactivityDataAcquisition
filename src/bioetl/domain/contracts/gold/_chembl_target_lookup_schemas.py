@@ -261,7 +261,6 @@ class ChEMBLTargetGoldSchemaV31(ChEMBLTargetGoldSchema):
     ChEMBLTargetGoldSchemaV33,
     ChEMBLTargetGoldSchemaV34,
     ChEMBLTargetGoldSchemaV35,
-    ChEMBLTargetGoldSchemaV36,
 ) = build_gold_target_contract_versions(ChEMBLTargetGoldSchemaV31, __name__)
 
 
@@ -287,11 +286,6 @@ def target_v35_schema_hash() -> str:
     return gold_target_contract_hash(ChEMBLTargetGoldSchemaV35)
 
 
-def target_v36_schema_hash() -> str:
-    """Fingerprint the ChEMBL Target Gold 3.6.0 contract."""
-    return gold_target_contract_hash(ChEMBLTargetGoldSchemaV36)
-
-
 __all__ = [
     "ChEMBLSubcellularFractionGoldSchema",
     "ChEMBLTargetComponentGoldSchema",
@@ -301,7 +295,6 @@ __all__ = [
     "ChEMBLTargetGoldSchemaV33",
     "ChEMBLTargetGoldSchemaV34",
     "ChEMBLTargetGoldSchemaV35",
-    "ChEMBLTargetGoldSchemaV36",
     "ChEMBLTargetProteinClassificationGoldSchema",
     "ChEMBLTissueGoldSchema",
     "target_v31_schema_hash",
@@ -309,5 +302,4 @@ __all__ = [
     "target_v33_schema_hash",
     "target_v34_schema_hash",
     "target_v35_schema_hash",
-    "target_v36_schema_hash",
 ]

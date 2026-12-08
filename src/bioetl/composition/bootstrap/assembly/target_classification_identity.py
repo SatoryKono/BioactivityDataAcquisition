@@ -18,8 +18,10 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
 from bioetl.domain.context import PipelineRunContext
 from bioetl.domain.control_plane import RunInputSnapshotRef, RunManifest, RunSourceRef
 from bioetl.domain.control_plane.effective_config_artifact import ConfigSourceRef
-from bioetl.domain.config.target_classification import (
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     ENZYME_SUBCLASS_PROJECTION_VERSION,
+)
+from bioetl.domain.config.target_classification import (
     resolve_physical_table_contract,
 )
 from bioetl.domain.normalization.profiles.chembl_target_classification import (

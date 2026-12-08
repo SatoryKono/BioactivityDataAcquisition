@@ -9,8 +9,6 @@ from uuid import UUID
 from typing import override
 
 
-from iuphar_target_class.reviewed_enzyme_evidence import REVIEWED_ENZYME_SOURCE_FILES
-
 from bioetl.application.composite.merger_orchestration import (
     MergeExecutionRequest,
 )
@@ -22,6 +20,9 @@ from bioetl.domain.composite.result import (
 )
 from bioetl.domain.ports import DeltaReaderPort, LoggerPort
 from bioetl.domain.types import JsonDict
+from bioetl.infrastructure.adapters.iuphar.reviewed_enzyme_sources import (
+    read_reviewed_enzyme_sources,
+)
 from bioetl.infrastructure.config.settings_api import Settings
 import bioetl.infrastructure.config.protein_class_target_type_loader as mapping
 from bioetl.domain.mapping.protein_class_target_type import (
@@ -92,14 +93,10 @@ def _capture_target_classification(root: Path, objects: dict[str, str]) -> None:
 
 def _capture_reviewed_enzyme_sources(root: Path, objects: dict[str, str]) -> None:
     """Retain the exact reviewed inputs used for the candidate decision."""
-    source = isolated_target_v36_source_root()
-    for filename in REVIEWED_ENZYME_SOURCE_FILES:
-        path = source / filename
-        if path.is_symlink() or path.is_junction():
-            raise ValueError("reviewed enzyme source is redirected")
-        if path.is_file():
-            name = f"reviewed-enzyme-sources/{filename}"
-            objects[name] = publish_bytes(root, name, path.read_bytes())
+    sources = read_reviewed_enzyme_sources(isolated_target_v36_source_root())
+    for filename, data in sources.items():
+        name = f"reviewed-enzyme-sources/{filename}"
+        objects[name] = publish_bytes(root, name, data)
 
 
 class RequestReader(DeltaReaderPort):

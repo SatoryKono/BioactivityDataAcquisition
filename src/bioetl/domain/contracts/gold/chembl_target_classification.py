@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from typing import cast
+
+from bioetl.domain.contracts.gold._chembl_target_contract_versions import (
+    gold_target_contract_hash,
+)
 from bioetl.domain.contracts.gold._chembl_target_lookup_schemas import (
     ChEMBLTargetGoldSchema,
     ChEMBLTargetGoldSchemaV31,
@@ -9,13 +14,11 @@ from bioetl.domain.contracts.gold._chembl_target_lookup_schemas import (
     ChEMBLTargetGoldSchemaV33,
     ChEMBLTargetGoldSchemaV34,
     ChEMBLTargetGoldSchemaV35,
-    ChEMBLTargetGoldSchemaV36,
     target_v31_schema_hash,
     target_v32_schema_hash,
     target_v33_schema_hash,
     target_v34_schema_hash,
     target_v35_schema_hash,
-    target_v36_schema_hash,
 )
 from bioetl.domain.entities.chembl_structures_foundation import Target
 from bioetl.domain.entities.chembl_target_classification import (
@@ -34,7 +37,21 @@ from bioetl.domain.schemas.chembl.target import (
     TargetSchemaV34,
     TargetSchemaV35,
     TargetSchemaV36,
+    build_target_enzyme_subclass_model,
 )
+
+ChEMBLTargetGoldSchemaV36 = cast(
+    type[ChEMBLTargetGoldSchema],
+    build_target_enzyme_subclass_model(
+        ChEMBLTargetGoldSchemaV35, "ChEMBLTargetGoldSchemaV36", __name__
+    ),
+)
+
+
+def target_v36_schema_hash() -> str:
+    """Fingerprint the ChEMBL Target Gold 3.6.0 contract."""
+    return gold_target_contract_hash(ChEMBLTargetGoldSchemaV36)
+
 
 __all__ = [
     "ChEMBLTargetGoldSchema",

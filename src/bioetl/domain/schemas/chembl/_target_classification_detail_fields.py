@@ -9,12 +9,14 @@ import pandas as pd
 import pandera.pandas as pa
 
 from bioetl.domain.config.target_classification import (
-    ENZYME_SUBCLASS_PROJECTION_VERSION,
     TARGET_CLASSIFICATION_V34_FIELDS,
     TARGET_CLASSIFICATION_V35_FIELDS,
 )
 from bioetl.domain.normalization.target_classification_values import (
     detail_is_canonical,
+)
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    ENZYME_SUBCLASS_PROJECTION_VERSION,
 )
 
 Series = pa.typing.Series
