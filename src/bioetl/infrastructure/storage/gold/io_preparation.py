@@ -99,6 +99,8 @@ async def _prepare_gold_merged_write(
     """Validate and prepare one merged Gold write request."""
     from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
         _project_records_for_gold_schema,
+        apply_gold_float_types,
+        gold_arrow_field_types,
     )
 
     host._validate_schema_strict(request.schema)
@@ -123,7 +125,9 @@ async def _prepare_gold_merged_write(
     return _PreparedGoldMergedWrite(
         request=projected_request,
         table_path=host._resolve_table_path(projected_request.table_name),
-        arrow_table=arrow_table,
+        arrow_table=apply_gold_float_types(
+            arrow_table, gold_arrow_field_types(projected_request.schema)
+        ),
     )
 
 
