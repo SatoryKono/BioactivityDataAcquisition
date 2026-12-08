@@ -60,7 +60,7 @@ dashboards:
         type: table
         description: HTTP identity for the selected Run ID
       - id: 9605
-        title: Review Global Alerts · Selected Period
+        title: Review Fleet Alerts · Period End
         type: stat
         description: Native selected-end FIRING/PENDING snapshot; adaptive CURRENT counts remain independent of the saved run
       - id: 9606

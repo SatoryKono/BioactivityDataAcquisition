@@ -268,8 +268,9 @@ _OV_DOMAINS = (
     + _OV_DOMAINS
     + ", function($row){$merge([$row, {"
     "'domain_reason_brief': $domainPreview($row.reason_display), "
-    "'run_reason_brief': $row.run_parent_reason ? $row.run_parent_reason : "
-    "$preview($row.run_reason)}])}))"
+    "'run_reason_brief': $row.run_verdict = 'SELECT RUN' ? 'Choose a Run ID' : "
+    "($row.run_parent_reason ? $row.run_parent_reason : "
+    "$preview($row.run_reason))}])}))"
 )
 _REASON_PREVIEW_NOTE_LEGACY = (
     " Reason is a shortened preview; Inspect Data retains complete Reason details."
@@ -1159,9 +1160,9 @@ def _alias_overview_summary_organize(options: dict[str, Any]) -> None:
 def _finalize_overview_summary_organize(options: dict[str, Any]) -> None:
     options["indexByName"] = {
         "execution_state": 0,
-        "run_verdict": 1,
-        "run_parent_workflow": 2,
-        "saved_trust": 3,
+        "run_parent_workflow": 1,
+        "saved_trust": 2,
+        "run_verdict": 3,
         "run_reason_brief": 4,
     }
     rename = options["renameByName"]

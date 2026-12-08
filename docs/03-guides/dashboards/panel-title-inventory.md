@@ -141,9 +141,9 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 9460 | Inspect Selected Run Stages |
 | bioetl-incident-v1.json | 9452 | Inspect Selected Run Identity |
 | bioetl-overview-v2.json | 9603 | Review Selected Run Status |
-| bioetl-overview-v2.json | 9604 | Review Saved Run Verdict |
+| bioetl-overview-v2.json | 9604 | Inspect Run Details |
 | bioetl-overview-v2.json | 1000 | Navigate Dashboards |
-| bioetl-overview-v2.json | 9605 | Review Global Alerts · Selected Period |
+| bioetl-overview-v2.json | 9605 | Review Fleet Alerts · Period End |
 | bioetl-overview-v2.json | 99 | Review Run Context |
 | bioetl-overview-v2.json | 9606 | Track Processing Start Age · Selected Period |
 | bioetl-overview-v2.json | 9002 | Review Run Domains |

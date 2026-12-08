@@ -566,6 +566,8 @@ def test_exact_donor_landing_prompts_for_a_run() -> None:
     context = next(row for row in rows if row["_bioetl_frame"] == "selection_context")
     assert context["context"] == "SELECT RUN"
     assert context["verdict"] == "SELECT RUN"
+    summary = next(row for row in rows if row["_bioetl_frame"] == "domains")
+    assert summary["run_reason_brief"] == "Choose a Run ID"
 
 
 def test_parent_workflow_status_links_only_to_a_recorded_report():
