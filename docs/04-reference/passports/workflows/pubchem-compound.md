@@ -5,7 +5,7 @@
 - Kind: `workflow`
 - Typed identity: `workflow:pubchem_compound`
 - Schema: `1.0.0`
-- Source revision: `sha256:8cc9929544894e1c990f79567b7db3d08afc479751bfe5e689544b9792fefa23`
+- Source revision: `sha256:25432a7f5a065d865cc1f052604fce2e9d546f2d6ce1309066432f0d3d9827e9`
 
 ## Evidence
 
@@ -75,7 +75,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:a589b3d2dccc5c58d72f52421153e318f063a0cd7a7f7a39c9e25c7c7460db9c",
-    "source_revision": "sha256:8cc9929544894e1c990f79567b7db3d08afc479751bfe5e689544b9792fefa23"
+    "source_revision": "sha256:25432a7f5a065d865cc1f052604fce2e9d546f2d6ce1309066432f0d3d9827e9"
   },
   "source_references": [
     {

@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2775`
-- Internal import edges (raw): `9506`
+- Scanned modules: `2778`
+- Internal import edges (raw): `9520`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -22,14 +22,14 @@ flowchart LR
     composition[composition]
     interfaces[interfaces]
     application -->|1722 OK| application
-    application -->|1196 OK| domain
+    application -->|1199 OK| domain
     composition -->|271 OK| application
     composition -->|702 OK| composition
     composition -->|344 OK| domain
     composition -->|389 OK| infrastructure
-    domain -->|1375 OK| domain
-    infrastructure -->|894 OK| domain
-    infrastructure -->|1848 OK| infrastructure
+    domain -->|1382 OK| domain
+    infrastructure -->|897 OK| domain
+    infrastructure -->|1849 OK| infrastructure
     interfaces -->|87 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|104 OK| domain
@@ -41,14 +41,14 @@ flowchart LR
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1722 | allowed |
-| `application`    | `domain`         |    1196 | allowed |
+| `application`    | `domain`         |    1199 | allowed |
 | `composition`    | `application`    |     271 | allowed |
 | `composition`    | `composition`    |     702 | allowed |
 | `composition`    | `domain`         |     344 | allowed |
 | `composition`    | `infrastructure` |     389 | allowed |
-| `domain`         | `domain`         |    1375 | allowed |
-| `infrastructure` | `domain`         |     894 | allowed |
-| `infrastructure` | `infrastructure` |    1848 | allowed |
+| `domain`         | `domain`         |    1382 | allowed |
+| `infrastructure` | `domain`         |     897 | allowed |
+| `infrastructure` | `infrastructure` |    1849 | allowed |
 | `interfaces`     | `application`    |      87 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     104 | allowed |
