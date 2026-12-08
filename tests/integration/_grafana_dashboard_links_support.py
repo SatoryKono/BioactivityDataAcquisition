@@ -690,25 +690,8 @@ def _assert_preserved_identity_handoff(
     assert selector == "run_id", "preserved identity selector must be run_id"
     assert required_value == "$run_id", "preserved run_id handoff value must be $run_id"
 
-    values = _extract_link_var_values(url)
-    reset = spec["catalog_reset"]
-    if target_uid == reset["target_uid"] and values.get("run_id") == "-":
-        assert values == reset["required_values"], (
-            f"{dashboard_name} catalog reset must clear all selectors and search: {url}"
-        )
-        _assert_required_time_tokens(
-            url, tokens=_DASHBOARD_TIME_HANDOFF_TOKENS, context="catalog reset"
-        )
-        return
-
     if current_uid in source_uids and target_uid in target_uids:
         values = _extract_link_var_values(url)
-        if target_uid == "bioetl-run-explorer-v1" and values.get("run_id") == "-":
-            assert {
-                key: values.get(key) for key in ("workflow", "pipeline", "run_type")
-            } == dict.fromkeys(("workflow", "pipeline", "run_type"), ".*")
-            assert "var-lookup_run_id=" in url
-            return
         # F-12: Incident/runtime row → DQ retargets pipeline from the row field and
         # clears page run_id so a foreign UUID does not follow into another pipeline.
         if (
@@ -875,6 +858,19 @@ def _assert_cross_dashboard_link_policy(
         url=url,
         passed_vars=passed_vars,
     )
+    reset = _PRESERVED_IDENTITY_HANDOFF["catalog_reset"]
+    if (
+        current_uid == reset["source_uid"]
+        and target_uid == reset["target_uid"]
+        and link.get("title") in reset["titles"]
+    ):
+        assert _extract_link_var_values(url) == reset["required_values"], (
+            f"{dashboard_name} catalog reset must clear all selectors and search: {url}"
+        )
+        _assert_required_time_tokens(
+            url, tokens=_DASHBOARD_TIME_HANDOFF_TOKENS, context="catalog reset"
+        )
+        return
     if target_uid != current_uid:
         _assert_dashboard_link_vars_required(
             dashboard_name=dashboard_name,
