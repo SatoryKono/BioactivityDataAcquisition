@@ -8,10 +8,15 @@ owner: "@bioetl-observability"
 generator: scripts/ops/observability/grafana/_audit_presentation.py::_project_current_time
 expected_deltas:
   - uid: bioetl-overview-v2
+    panel_id: 9605
+    native_title: "Review Global Alerts · Selected Period"
+    adaptive_title: "Review Fleet Alerts · Global Now"
+    reason: native values are sampled at period end; Adaptive uses an independent live clock
+  - uid: bioetl-overview-v2
     panel_id: 9606
-    native_title: "Track Anchor Age · period end"
-    adaptive_title: "Track Anchor Age"
-    reason: adaptive CURRENT clock restores pre-snapshot title without period-end suffix
+    native_title: "Track Processing Start Age · Selected Period"
+    adaptive_title: "Track Processing Start Age"
+    reason: adaptive CURRENT clock restores the live processing age without a period-end evaluation
   - uid: bioetl-incident-v1
     panel_id: 2461
     native_title: "Inspect Snapshot Missing Stage Signals"

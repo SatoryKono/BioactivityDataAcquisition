@@ -262,16 +262,27 @@ def stamp_run_selection_context(payload: dict) -> None:
                     strict=True,
                 )
             )
+    browser_clock = panel_id == 99
+    read_at_label = (
+        [{"id": "displayName", "value": "Read at (local)"}] if browser_clock else []
+    )
+    saved_at_label = (
+        [{"id": "displayName", "value": "Saved at (local)"}] if browser_clock else []
+    )
     panel["fieldConfig"]["overrides"].extend(
         [
             {
                 "matcher": {"id": "byName", "options": "Read at"},
-                "properties": [{"id": "unit", "value": _OPERATOR_TIME_UNIT}],
+                "properties": [
+                    {"id": "unit", "value": _OPERATOR_TIME_UNIT},
+                    *read_at_label,
+                ],
             },
             {
                 "matcher": {"id": "byName", "options": "Saved at"},
                 "properties": [
                     {"id": "unit", "value": _OPERATOR_TIME_UNIT},
+                    *saved_at_label,
                     {"id": "noValue", "value": "Not recorded"},
                 ],
             },
@@ -293,6 +304,11 @@ def stamp_run_selection_context(payload: dict) -> None:
         "No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. "
         "The reader cache policy does not establish source freshness and is available only in raw context inspection."
     )
+    if browser_clock:
+        panel["description"] += (
+            " Local time uses the browser time zone for both query evaluation and "
+            "assessment persistence. The saved run's start clock is shown in Review Run Identity."
+        )
     if panel_id == 9400:
         # Keep the four field labels and values visible without a table header.
         panel["type"] = "stat"
