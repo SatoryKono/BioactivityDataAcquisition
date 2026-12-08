@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2775,
-    "total_internal_imports": 9507,
+    "total_internal_imports": 9508,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "8f510d7c1ac94e0b571a545cf910b2d41b486994bf7f2291cf95c791ee1e074a"
+    "source_fingerprint": "b1cf5f66f05d0615afdc2aee070f2fb31ad1ac37df2abc619aa63bb72c07c26f"
   },
   "layer_edges": [
     {
@@ -18,7 +18,7 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1195,
+      "imports": 1196,
       "allowed": true
     },
     {
@@ -160,14 +160,14 @@
       "imports": 43
     },
     {
-      "source": "composition.bootstrap",
-      "target": "infrastructure.storage",
-      "imports": 42
-    },
-    {
       "source": "composition.runtime_builders",
       "target": "domain.control_plane",
       "imports": 42
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.storage",
+      "imports": 41
     },
     {
       "source": "application.composite",
@@ -237,7 +237,7 @@
     {
       "source": "composition.factories",
       "target": "infrastructure.adapters",
-      "imports": 27
+      "imports": 28
     },
     {
       "source": "infrastructure.adapters",
@@ -275,13 +275,13 @@
       "imports": 25
     },
     {
-      "source": "application.pipelines",
-      "target": "domain.entities",
-      "imports": 23
-    },
-    {
       "source": "composition.factories",
       "target": "infrastructure.storage",
+      "imports": 24
+    },
+    {
+      "source": "application.pipelines",
+      "target": "domain.entities",
       "imports": 23
     },
     {
@@ -320,6 +320,11 @@
       "imports": 20
     },
     {
+      "source": "application.composite",
+      "target": "domain.types",
+      "imports": 19
+    },
+    {
       "source": "composition.bootstrap",
       "target": "infrastructure.observability",
       "imports": 19
@@ -328,11 +333,6 @@
       "source": "infrastructure.schemas",
       "target": "domain.config",
       "imports": 19
-    },
-    {
-      "source": "application.composite",
-      "target": "domain.types",
-      "imports": 18
     },
     {
       "source": "application.services",

@@ -10,13 +10,13 @@
         },
         {
           "call": "read_reviewed_enzyme_sources",
-          "file": "src/bioetl/composition/bootstrap/runtime/assay_replay_capture.py",
-          "scope": "_capture_reviewed_enzyme_sources"
+          "file": "src/bioetl/composition/factories/services/composite_support_services_factory.py",
+          "scope": "CompositeSupportServicesFactory.build"
         }
       ],
       "call_path": [
         "build_target_classification_session -> load_reviewed_enzyme_evidence -> read_reviewed_enzyme_sources",
-        "prepare_assay_replay.execute -> _capture_reviewed_enzyme_sources -> read_reviewed_enzyme_sources"
+        "CompositeSupportServicesFactory.build -> read_reviewed_enzyme_sources"
       ],
       "closer": "pathlib.Path.read_bytes closes the internal stream on context exit.",
       "creator": [
@@ -164,20 +164,21 @@
     }
   },
   "schema_version": 1,
-  "source_ref": "0c7322f719cce2a9440424821426123023986d4e",
+  "source_ref": "f094a0469ee43792e31a9ed689b9255b83886c30",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Seals joined classification values and validates the EC and effective subclass in memory.",
     "src/bioetl/application/composite/helpers/target_classification_features.py": "Selects the versioned feature fields and canonical in-memory row values.",
-    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Binds a destination validator and dispatches the existing evidence lifecycle around joined Delta writes.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Binds the destination guard and abandons an unsealed evidence attempt after a locked pre-write admission refusal. Sealed-write recovery retains its original ownership.",
     "src/bioetl/application/composite/helpers/target_ec_sources.py": "Retains ChEMBL component scope in memory for joined catalytic decisions.",
     "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Applies candidate DQ before forwarding the existing table and evidence write.",
-    "src/bioetl/composition/bootstrap/assembly/storage.py": "Delegates constrained raw evidence acquisition to the reviewed enzyme source adapter before constructing the classifier.",
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "Passes the in-memory snapshot to the reviewed adapter. Standalone or offline replay may use the adapter to read its own scope before constructing the classifier.",
     "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Binds the new versioned rule identity and passes isolated target locations to the existing storage guard.",
-    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Validates isolated candidate scope before the existing standalone runtime builder.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Passes the pinned in-memory source snapshot into the joined target classification session, without acquiring resources.",
     "src/bioetl/composition/bootstrap/cli/lock.py": "Delegates retained-version Delta admission to the storage guard under the existing CLI lock.",
     "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Binds replay write destinations and delegates paired readback to a helper using the existing DeltaReader.",
-    "src/bioetl/composition/bootstrap/runtime/assay_replay_capture.py": "Acquires reviewed evidence through the shared adapter and publishes the retained bytes via the existing replay object writer.",
-    "src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py": "Binds V36 destination validation to the existing composite transaction builder.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay_capture.py": "Publishes the exact in-memory snapshot the classifier used through the existing replay object writer. It takes no second source-reader ownership.",
+    "src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py": "Transfers the snapshot to the target stage and binds the storage guard to the existing Composite transaction.",
+    "src/bioetl/composition/factories/services/composite_support_services_factory.py": "Reads the reviewed enzyme source package once from the isolated root and sends the same in-memory bytes to the classification and replay builders.",
     "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Passes the selected effective subclass version to the existing transformer builder.",
     "src/bioetl/domain/composite/enriched_target_features.py": "Adds the candidate evidence identity to the sealed in-memory feature contract.",
     "src/bioetl/domain/config/target_classification.py": "Extends valid target configuration and physical profile versions.",
@@ -185,12 +186,12 @@
     "src/bioetl/domain/contracts/gold/composite_target_v160.py": "Defines an additive Composite Gold schema for the candidate.",
     "src/bioetl/domain/entities/chembl_target_classification.py": "Defines serializable versioned model metadata and entity fields.",
     "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Extends the immutable normalization manifest for the candidate.",
-    "src/bioetl/domain/normalization/target_effective_enzyme_subclass.py": "Validates EC groups, form evidence and versioned subclass decisions on in-memory fields.",
+    "src/bioetl/domain/normalization/target_effective_enzyme_subclass.py": "Selects effective Enzyme decisions and verifies complete source reactions, form evidence and versioned subclass decisions in memory.",
     "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py": "Defines and checks the new nullable marker and decision fields.",
     "src/bioetl/domain/schemas/chembl/target.py": "Extends the target model with the versioned field.",
     "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Passes already verified evidence and resolves the selected class and subclass in memory.",
-    "src/bioetl/infrastructure/adapters/iuphar/effective_enzyme_projection.py": "Produces the EC-derived subclass and provenance from in-memory decisions.",
-    "src/bioetl/infrastructure/adapters/iuphar/reviewed_enzyme_sources.py": "Acquires only reviewed local filenames. Each synchronous Path.read_bytes call owns and closes its stream before returning bytes.",
+    "src/bioetl/infrastructure/adapters/iuphar/effective_enzyme_projection.py": "Adapts verified form evidence to the domain decision and serializes provenance. No new acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/reviewed_enzyme_sources.py": "Acquires only reviewed local filenames with scoped Path.read_bytes. It can also verify the snapshot supplied by the Composite factory without reopening files.",
     "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Admits the selected profile rules and validates their existing identities.",
     "src/bioetl/infrastructure/config/_composite_gold_schema_registry.py": "Registers the additive Composite Gold model.",
     "src/bioetl/infrastructure/config/target_classification_profile.py": "Selects the candidate profile and export contracts.",
