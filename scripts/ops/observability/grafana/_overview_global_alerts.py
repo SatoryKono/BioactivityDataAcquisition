@@ -11,6 +11,10 @@ from scripts.ops.observability.grafana.dashboard_context_links import (
     build_handoff_url,
 )
 
+from scripts.ops.observability.grafana._incident_alert_history import (
+    _ALERT_TABLE_DESCRIPTION,
+)
+
 _INCIDENT_URL = build_handoff_url(
     "bioetl-incident-v1",
     context=DashboardContext(GRAFANA_ALL, GRAFANA_ALL, GRAFANA_ALL, "-"),
@@ -143,7 +147,70 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
     summary["gridPos"] = {"x": 0, "y": 18, "w": 24, "h": 7}
     # This existing recording rule evaluates the Incident donor expression.
     # Reuse its samples instead of recomputing the long expression on first load.
-    summary["targets"][0]["expr"] = "topk(2, bioetl_incident_global_alerts)"
+    target = summary["targets"][0]
+    target["expr"] = "topk(2, bioetl_incident_global_alerts)"
+    summary["targets"] = [target]
+    summary["options"]["enablePagination"] = True
+    summary["options"]["footer"]["enablePagination"] = True
+    summary["description"] = summary["description"].removesuffix(
+        _ALERT_TABLE_DESCRIPTION
+    )
+    current = summary["options"].get("bioetlCurrentPresentation")
+    if current:
+        current["description"] = current["description"].removesuffix(
+            _ALERT_TABLE_DESCRIPTION
+        )
+    summary["transformations"] = [
+        {
+            "id": "sortBy",
+            "options": {"fields": {}, "sort": [{"field": "Value", "desc": True}]},
+        },
+        {
+            "id": "organize",
+            "options": {
+                "excludeByName": dict.fromkeys(
+                    (
+                        "Time",
+                        "Value",
+                        "__name__",
+                        "alert_runbook",
+                        "pipeline_context",
+                        "owner",
+                        "next_step",
+                    ),
+                    True,
+                ),
+                "indexByName": {
+                    name: index
+                    for index, name in enumerate(
+                        ("severity", "alertname", "pipeline", "provider", "alertstate")
+                    )
+                },
+            },
+        },
+    ]
+    config = summary["fieldConfig"]
+    config["defaults"]["custom"].pop("hidden", None)
+    config["overrides"] = [
+        override
+        for override in config["overrides"]
+        if override["matcher"].get("options")
+        not in {
+            "history_key",
+            "alert_clock_key",
+            "scope_object",
+            "Since",
+        }
+    ]
+    for override in config["overrides"]:
+        if override["matcher"].get("options") in {
+            "severity",
+            "alertname",
+            "alertstate",
+        }:
+            override["properties"] = [
+                prop for prop in override["properties"] if prop["id"] != "custom.hidden"
+            ]
     _apply_overview_alert_handoff(summary)
     summary["description"] += (
         " Fleet alert urgency is independent of the saved run verdict. "

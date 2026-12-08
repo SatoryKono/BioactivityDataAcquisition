@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-08T14:23:21.207701+00:00",
+  "generated_at": "2026-12-08T15:09:28.261292+00:00",
   "summary": {
-    "total_scripts": 796,
+    "total_scripts": 797,
     "status_counts": {
       "active": 335,
-      "supporting": 459,
+      "supporting": 460,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
@@ -14,7 +14,7 @@
       "ci": 77,
       "docs": 313,
       "other": 22,
-      "scripts": 690,
+      "scripts": 691,
       "skills": 13,
       "tests": 612
     }
@@ -15766,7 +15766,7 @@
         },
         {
           "path": "tests/integration/test_grafana_render_first_remediation.py",
-          "line": 1432,
+          "line": 1455,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_dashboard_visual_semantics import ("
         },
@@ -26106,6 +26106,37 @@
       ]
     },
     {
+      "path": "scripts/ops/observability/grafana/_incident_alert_history.py",
+      "type": "py",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 3,
+      "references": [
+        {
+          "path": "scripts/ops/observability/grafana/_audit_presentation.py",
+          "line": 490,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._incident_alert_history import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/_incident_explanations.py",
+          "line": 7,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._incident_alert_history import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/_overview_global_alerts.py",
+          "line": 14,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._incident_alert_history import ("
+        }
+      ],
+      "owner": "@bioetl-observability",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-31",
+      "next_step": "Keep scoped alert history and comparison table transformations internal to the existing Grafana generators."
+    },
+    {
       "path": "scripts/ops/observability/grafana/_incident_explanations.py",
       "type": "py",
       "status": "supporting",
@@ -26150,7 +26181,7 @@
         },
         {
           "path": "tests/integration/test_incident_explanations.py",
-          "line": 256,
+          "line": 246,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._incident_explanations import ("
         }
@@ -26224,7 +26255,7 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_overview_global_alerts.py",
-          "line": 105,
+          "line": 112,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
         }
@@ -26267,7 +26298,7 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_overview_global_alerts.py",
-          "line": 110,
+          "line": 117,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._overview_identity import ("
         }

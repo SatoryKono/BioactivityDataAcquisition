@@ -107,6 +107,7 @@ EXPECTED_VARS_BY_DASHBOARD = {
         "run_id",
     },
     "bioetl-incident-v1.json": {
+        "alert_history",
         "workflow",
         "pipeline",
         "run_type",
@@ -1371,7 +1372,10 @@ def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
         "bioetl-dq-v2.json": {
             9400: ROOT_PANEL_GEOMETRY["bioetl-dq-v2.json"][9400]["h"]
         },
-        "bioetl-incident-v1.json": {9400: 3, 2541: 3},
+        "bioetl-incident-v1.json": {
+            9400: ROOT_PANEL_GEOMETRY["bioetl-incident-v1.json"][9400]["h"],
+            2541: 3,
+        },
     }
     for filename, expected in specs.items():
         dashboard = load_dashboard(Path("grafana/dashboards") / filename)

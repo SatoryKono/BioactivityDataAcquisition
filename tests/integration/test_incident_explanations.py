@@ -5,7 +5,6 @@ import re
 from pathlib import Path
 
 import pytest
-import yaml
 
 # Grafana 12 / scenes VARIABLE_REGEX. An unknown name is returned unchanged.
 _GRAFANA_VARIABLE = re.compile(
@@ -16,7 +15,7 @@ pytestmark = pytest.mark.integration
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
-def test_missing_sample_mapping_and_pagination_survive_both_profiles(profile):
+def test_missing_sample_mapping_and_bounded_comparisons_survive_both_profiles(profile):
     dashboard = json.loads(
         Path(f"grafana/{profile}/bioetl-incident-v1.json").read_text(encoding="utf-8")
     )
@@ -50,9 +49,14 @@ def test_missing_sample_mapping_and_pagination_survive_both_profiles(profile):
             .get("currentView", {})
             .get("transformations", panel.get("transformations", []))
         )
-        assert options["enablePagination"] is True
-        assert options["footer"]["enablePagination"] is True
-        assert all(transform["id"] != "limit" for transform in transforms)
+        assert options["enablePagination"] is False
+        assert options["footer"]["enablePagination"] is False
+        assert transforms[-1] == {"id": "limit", "options": {"limitField": 3}}
+    for panel_id in (22005, 22010):
+        panel = panels[panel_id]
+        view = panel["options"].get("currentView", panel)
+        assert view["options"]["footer"]["enablePagination"] is True
+        assert all(transform["id"] != "limit" for transform in view["transformations"])
 
 
 def _panels():
@@ -111,31 +115,17 @@ def test_verification_is_presentation_only_and_not_health():
     assert "Cause is not confirmed." in description
     assert "PENDING has not fired." in description
     confidence = _properties(panels[2010], "Confidence")
-    assert confidence["displayName"] == "Cause verification"
+    assert confidence["displayName"] == "Verification"
     assert confidence["mappings"][0]["options"]["UNVERIFIED"]["text"] == "Not verified"
     for pid in (2005, 22005):
         source = (
             panels[pid] if pid == 2005 else panels[panels[pid]["targets"][0]["panelId"]]
         )
-        rule_payload = yaml.safe_load(
-            Path("grafana/prometheus-rules/bioetl_observability.yml").read_text(
-                encoding="utf-8"
-            )
-        )
-        global_rule = next(
-            rule
-            for group in rule_payload["groups"]
-            for rule in group["rules"]
-            if rule.get("record") == "bioetl_incident_global_alerts"
-        )
-
-        def normalize(expr: str) -> str:
-            return "".join(expr.split())
-
-        assert normalize(source["targets"][0]["expr"]) in {
-            "bioetl_incident_global_alerts",
-            normalize(global_rule["expr"]),
-        }
+        query, since = source["targets"]
+        assert "bioetl_incident_alert_priority" in query["expr"]
+        assert '"history_key"' in query["expr"]
+        assert "ALERTS_FOR_STATE" in since["expr"]
+        assert since["refId"] == "B"
         rules = Path("grafana/prometheus-rules/bioetl_observability.yml").read_text(
             encoding="utf-8"
         )

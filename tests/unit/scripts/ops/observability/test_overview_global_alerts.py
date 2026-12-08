@@ -44,15 +44,22 @@ def test_global_alerts_retain_donor_query_and_complete_list() -> None:
         for rule in group["rules"]
         if rule.get("record") == metric
     )
-    assert "".join(recorded.split()) == "".join(donor["targets"][0]["expr"].split())
+    assert "bioetl_incident_alert_priority" in recorded
+    assert "bioetl_incident_alert_priority" in donor["targets"][0]["expr"]
+    assert "history_key" in donor["targets"][0]["expr"]
+    assert len(summary["targets"]) == 1
     assert summary["targets"] == [dict(donor["targets"][0], expr=metric)]
-    expected = deepcopy(donor["transformations"])
-    for transform in expected:
-        if transform["id"] == "organize":
-            transform["options"].setdefault("excludeByName", {}).update(
-                alert_runbook=True, pipeline_context=True, owner=True, next_step=True
-            )
-    assert summary["transformations"] == expected
+    sort, columns = summary["transformations"]
+    assert sort["id"] == "sortBy"
+    assert columns["id"] == "organize"
+    assert set(columns["options"]["indexByName"]) == {
+        "severity",
+        "alertname",
+        "pipeline",
+        "provider",
+        "alertstate",
+    }
+    assert "Since" not in columns["options"].get("renameByName", {}).values()
     assert all(t["id"] != "limit" for t in summary["transformations"])
     assert summary["options"]["footer"]["enablePagination"] is True
     assert summary["gridPos"] == {"x": 0, "y": 18, "w": 24, "h": 7}
