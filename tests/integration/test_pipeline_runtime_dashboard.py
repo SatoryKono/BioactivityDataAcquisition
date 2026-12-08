@@ -21,6 +21,10 @@ from pathlib import Path
 import re
 
 import pytest
+from tests.integration._grafana_dashboard_links_support import (
+    _RANKED_ACTION_LINK,
+    _ranked_action_routes,
+)
 from tests.integration._grafana_test_support import (
     _PROMQL_METRIC_SELECTOR_RE,
     _collect_dashboard_links,
@@ -304,6 +308,14 @@ def test_pipeline_runtime_links_are_target_scoped() -> None:
             continue
         target_uid = _extract_dashboard_uid(url)
         assert target_uid is not None, f"Could not parse dashboard UID from {url}"
+        if url == _RANKED_ACTION_LINK:
+            for route in _ranked_action_routes():
+                resolved_uid = _extract_dashboard_uid(route)
+                assert resolved_uid in _ALLOWED_DASHBOARD_LINK_VARS
+                assert (
+                    _extract_link_vars(route) <= _ALLOWED_DASHBOARD_LINK_VARS[resolved_uid]
+                )
+            continue
         if target_uid == "${__data.fields.action_dashboard_uid}":
             scope_token = next(
                 (

@@ -766,6 +766,23 @@ def _assert_top_level_cross_dashboard_handoff(
     )
 
 
+_RANKED_ACTION_LINK = "/d/${__value.raw}&var-run_id=-&${__url_time_range}"
+
+
+def _ranked_action_routes() -> tuple[str, str]:
+    row_scope = (
+        "var-pipeline=chembl_assay&var-workflow=$__all&var-run_type=backfill"
+    )
+    return (
+        _RANKED_ACTION_LINK.replace(
+            "${__value.raw}", "bioetl-incident-v1/5-incident-workspace?viewPanel=22011"
+        ),
+        _RANKED_ACTION_LINK.replace(
+            "${__value.raw}", f"bioetl-run-explorer-v1/1-run-explorer?{row_scope}"
+        ),
+    )
+
+
 def _assert_cross_dashboard_link_policy(
     *,
     dashboard_name: str,
@@ -777,22 +794,16 @@ def _assert_cross_dashboard_link_policy(
     url = link.get("url", "")
     if not isinstance(url, str) or not url.startswith("/d/"):
         return
-    if url == "/d/${__value.raw}&var-run_id=-&${__url_time_range}":
+    if url == _RANKED_ACTION_LINK:
         assert current_uid == "bioetl-incident-v1"
         assert link.get("title") == "Open suspect diagnostics"
         assert link.get("targetBlank") is False
         assert link.get("includeVars") is False
-        row_scope = (
-            "var-pipeline=chembl_assay&var-workflow=chembl_core&var-run_type=backfill"
-        )
-        for route in (
-            "bioetl-incident-v1/5-incident-workspace?viewPanel=22011",
-            f"bioetl-run-explorer-v1/1-run-explorer?{row_scope}",
-        ):
+        for route in _ranked_action_routes():
             _assert_cross_dashboard_link_policy(
                 dashboard_name=dashboard_name,
                 current_uid=current_uid,
-                link={**link, "url": url.replace("${__value.raw}", route)},
+                link={**link, "url": route},
                 dashboard_links=dashboard_links,
                 row_action=True,
             )
