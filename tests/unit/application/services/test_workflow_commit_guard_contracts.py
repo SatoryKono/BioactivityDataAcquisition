@@ -84,7 +84,20 @@ async def test_locked_resume_passes_restored_outputs_to_runner(monkeypatch):
     monkeypatch.setattr(execution, "record_workflow_started", Mock())
     finished = Mock()
     monkeypatch.setattr(execution, "record_workflow_finished", finished)
-    recorder = SimpleNamespace(state=object())
+    state = WorkflowExecutionState(
+        "run",
+        "manifest",
+        "workflow",
+        "fingerprint",
+        "failed",
+        NOW,
+        NOW,
+        NOW,
+        ("extract",),
+        (WorkflowStepState("extract", "pipeline", "success"),),
+        fingerprints,
+    )
+    recorder = SimpleNamespace(state=state)
     runner = SimpleNamespace(
         run_workflow=AsyncMock(
             return_value=WorkflowRunExecutionResult("workflow", "success", ())
@@ -111,6 +124,7 @@ async def test_locked_resume_passes_restored_outputs_to_runner(monkeypatch):
         now_factory=lambda: NOW,
     )
     assert runner.run_workflow.await_args.kwargs["restored_step_outputs"] is saved
+    assert "held_failed_steps" not in runner.run_workflow.await_args.kwargs
     assert (
         runner.run_workflow.await_args.kwargs["completed_transform_fingerprints"]
         == fingerprints

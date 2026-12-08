@@ -32,6 +32,36 @@ def _invalid_numeric_value_kind(values: Iterable[object]) -> str | None:
     return None
 
 
+def _numeric_column_error(
+    column: str,
+    values: Iterable[object],
+    records: list[GoldRecord],
+    *,
+    validated_dtype: object,
+) -> str | None:
+    """Check raw numeric values before sending the original records to Delta."""
+    import pandas as pd
+
+    invalid_kind = _invalid_numeric_value_kind(values)
+    if invalid_kind is not None:
+        return f"Numeric column '{column}' contains {invalid_kind} values"
+    if not pd.api.types.is_integer_dtype(validated_dtype):
+        return None
+
+    raw_values = [record.get(column) for record in records]
+    # Explicit object dtype preserves integers in a batch that also contains nulls.
+    original = pd.Series(raw_values, dtype=object)
+    message = f"Integer column '{column}' requires lossless values"
+    try:
+        converted = original.astype(validated_dtype).tolist()
+    except (TypeError, ValueError, OverflowError):
+        return message
+    for value, coerced in zip(raw_values, converted, strict=True):
+        if not pd.isna(value) and value != coerced:
+            return message
+    return None
+
+
 class _RunInExecutorHost(Protocol):
     """Host contract for mixins that rely on executor offloading."""
 
@@ -130,6 +160,7 @@ class GoldWriterValidationMixin:
             )
             for column in df.columns:
                 dtype = validated[column].dtype
+                message: str | None
                 if pd.api.types.is_bool_dtype(dtype):
                     # Delta receives the original values. Pandera can coerce even
                     # the nonempty string "false" to True during validation.
@@ -140,12 +171,14 @@ class GoldWriterValidationMixin:
                         continue
                     message = f"Boolean column '{column}' contains non-boolean values"
                 elif pd.api.types.is_numeric_dtype(dtype):
-                    invalid_kind = _invalid_numeric_value_kind(df[column])
-                    if invalid_kind is None:
-                        continue
-                    message = (
-                        f"Numeric column '{column}' contains {invalid_kind} values"
+                    message = _numeric_column_error(
+                        column,
+                        df[column],
+                        records,
+                        validated_dtype=dtype,
                     )
+                    if message is None:
+                        continue
                 else:
                     continue
                 reject_reason = build_gold_contract_reject_reason(

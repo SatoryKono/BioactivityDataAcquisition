@@ -148,7 +148,9 @@ def test_resume_validators_reject_inconsistent_state() -> None:
         resume._validate_lifecycle_status(lifecycle)  # type: ignore[arg-type]
     with pytest.raises(RuntimeError, match="already completed"):
         resume._validate_completion_status(
-            SimpleNamespace(status="success"),  # type: ignore[arg-type]
+            SimpleNamespace(  # type: ignore[arg-type]
+                status="success", steps=(SimpleNamespace(status="success"),)
+            ),
             "wf",
         )
 

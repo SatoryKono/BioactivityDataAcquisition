@@ -1,0 +1,13 @@
+{
+  "catalog_ref": "69de13d9564370e4fee82a2d70d9cb56b1d66e0d",
+  "schema_version": 1,
+  "source_ref": "b968f50d9826401192773af869b6c2f308025b5a",
+  "source_reviews": {
+    "src/bioetl/application/services/workflow/control_plane/_execution_resume_support.py": "Checks recorded step statuses before rejecting resume. The existing workflow state save has the same expression and owner.",
+    "src/bioetl/application/services/workflow/control_plane/execution_service.py": "Passes previously recorded failures and restored outputs to the existing workflow runner. The lock, ledger, state and callback paths are retained.",
+    "src/bioetl/application/services/workflow/control_plane/selected_snapshot_resume.py": "Projects the existing durable step state into optional runner arguments in memory. No new acquisition or replay I/O.",
+    "src/bioetl/application/services/workflow/workflow_runner_service.py": "Applies the existing transition policy to a held failure in memory without reexecuting the step or invoking the completion callback.",
+    "src/bioetl/infrastructure/storage/gold/validation_mixin.py": "Casts the original scalar values to the validated dtype without rounding through Pandas inference.",
+    "src/bioetl/infrastructure/storage/gold/writer_schema_helpers.py": "Performs Arrow casts and a lossless round-trip on the existing in-memory column. No new table handle or storage call."
+  }
+}
