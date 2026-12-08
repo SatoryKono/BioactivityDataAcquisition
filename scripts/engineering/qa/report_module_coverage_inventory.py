@@ -1454,6 +1454,18 @@ def _payload_for_check(args: argparse.Namespace) -> dict[str, Any]:
     )
 
 
+def _check_rendered_inventory(path: Path, rendered: str, *, repo_root: Path) -> int:
+    json_out = _confined_existing_path(path, repo_root=repo_root)
+    if json_out is None:
+        print(f"[module-coverage-inventory] missing artifact: {path}")
+        return 1
+    if _read_text(json_out) != rendered:
+        print(f"[module-coverage-inventory] stale artifact: {json_out}")
+        return 1
+    print("[module-coverage-inventory] artifact is current")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
     if args.refresh_from_coverage_xml and args.refresh_nonregressing_from_coverage_xml:
@@ -1504,16 +1516,9 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if args.check:
-        json_out = _confined_existing_path(args.json_out, repo_root=repo_root)
-        if json_out is None:
-            print(f"[module-coverage-inventory] missing artifact: {args.json_out}")
-            return 1
-        current = _read_text(json_out)
-        if current != rendered:
-            print(f"[module-coverage-inventory] stale artifact: {json_out}")
-            return 1
-        print("[module-coverage-inventory] artifact is current")
-        return gate_exit
+        return _check_rendered_inventory(
+            args.json_out, rendered, repo_root=repo_root
+        ) or (gate_exit)
 
     if gate_exit:
         print(
