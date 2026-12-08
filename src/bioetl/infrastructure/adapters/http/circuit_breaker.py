@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, ParamSpec, TypeVar
 from bioetl.domain.exceptions import CircuitBreakerOpenError
 from bioetl.domain.types import CircuitBreakerState
 from bioetl.infrastructure.adapters.circuit_breaker_contract import (
+    CircuitBreakerAttemptDecision,
     CircuitBreakerSnapshot,
     evaluate_attempt,
 )
@@ -105,6 +106,10 @@ class CircuitBreakerGuard:
             recovery_in_progress=self._recovery_in_progress,
         )
 
+    def preview_attempt(self) -> CircuitBreakerAttemptDecision:
+        """Check admission at the current time without reserving the recovery slot."""
+        return evaluate_attempt(self.snapshot(), now=_now())
+
     def get_trips_total(self) -> int:
         """Return cumulative OPEN transitions since initialization."""
         return self._trips_total
@@ -112,7 +117,7 @@ class CircuitBreakerGuard:
     async def _reserve(self) -> CircuitBreakerAttempt:
         """Admit concurrent CLOSED calls or reserve the sole recovery slot."""
         async with self._lock:
-            decision = evaluate_attempt(self.snapshot(), now=_now())
+            decision = self.preview_attempt()
             if not decision.allow_request:
                 emit_counter_metric(
                     self.metrics,
@@ -173,8 +178,7 @@ class CircuitBreakerGuard:
             else:
                 await self._finish(attempt)
         finally:
-            # Cancellation may interrupt _finish while it is waiting for the lock.
-            # An abandoned probe leaves HALF_OPEN available for another caller.
+            # Release the recovery slot if cancellation interrupts _finish.
             if attempt.recovery and self._recovery_in_progress:
                 async with self._lock:
                     if attempt.generation == self._generation:

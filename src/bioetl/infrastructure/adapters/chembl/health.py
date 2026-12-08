@@ -25,6 +25,7 @@ from bioetl.infrastructure.adapters.chembl._health_probe import (
     max_health_status,
     probe_chembl_status,
 )
+from bioetl.infrastructure.adapters.http.circuit_breaker import CircuitBreakerGuard
 from bioetl.infrastructure.adapters.http.health import (
     HealthProbeCoordinator,
     assess_health_from_circuit_breaker,
@@ -81,12 +82,20 @@ class ChemblHealthMixin:
         """Return the more severe health signal through the probe owner."""
         return max_health_status(left, right)
 
-    def _get_effective_health_status(self) -> HealthStatus:
+    def _get_effective_health_status(self, *, for_fetch: bool = False) -> HealthStatus:
         """Retain probe degradation until the circuit breaker catches up.
 
         The first page fetch must react to a degraded preflight probe.
         """
         circuit_status = self._get_health_status()
+        breaker = self.http_client.circuit_breaker
+        if (
+            for_fetch
+            and circuit_status is HealthStatus.UNHEALTHY
+            and isinstance(breaker, CircuitBreakerGuard)
+            and breaker.preview_attempt().allow_request
+        ):
+            circuit_status = HealthStatus.DEGRADED
         probe_status = getattr(self, "_last_probe_health_status", None)
         if probe_status is None:
             return circuit_status
@@ -164,11 +173,13 @@ class ChemblHealthMixin:
         * **DEGRADED** (CLOSED with failures, or HALF_OPEN) -- returns
           ``max(100, _page_size // 2)``.  The floor of 100 prevents
           excessively small requests that would multiply round-trips.
-        * **UNHEALTHY** (OPEN) -- raises ``CriticalError`` so the pipeline
+        * An OPEN circuit with an elapsed cooldown uses the degraded page size
+          for the single recovery request admitted by the HTTP client.
+        * **UNHEALTHY** (OPEN during cooldown) -- raises ``CriticalError`` so the pipeline
           can checkpoint and stop immediately rather than queue doomed
           requests.
         """
-        health_status = self._get_effective_health_status()
+        health_status = self._get_effective_health_status(for_fetch=True)
         failure_count = self.http_client.circuit_breaker.get_failure_count()
 
         if health_status == HealthStatus.UNHEALTHY:
