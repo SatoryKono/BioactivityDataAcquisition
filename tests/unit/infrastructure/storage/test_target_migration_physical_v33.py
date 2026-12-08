@@ -181,3 +181,63 @@ def test_previous_modes_remain_supported() -> None:
         )["policy_id"]
         == "existing_physical_target_v31_to_v31_v1"
     )
+
+
+def test_v34_delta_history_widens_only_gold_taxonomy(tmp_path) -> None:
+    import pyarrow as arrow
+    from deltalake import DeltaTable, write_deltalake
+
+    from bioetl.infrastructure.storage.target_migration_delta_history import (
+        _validate_v33_delta_history,
+    )
+    from bioetl.infrastructure.storage.target_migration_physical import _write_layer
+
+    source, candidate = tmp_path / "source", tmp_path / "candidate"
+    old, new = row("3.1.0"), row("3.4.0")
+    schema = arrow.schema(
+        [arrow.field("taxonomy_id", arrow.int64())]
+        + [arrow.field(name, arrow.string()) for name in old]
+    )
+    write_deltalake(
+        source, arrow.Table.from_pylist([{"taxonomy_id": 9606, **old}], schema=schema)
+    )
+
+    _write_layer(
+        candidate,
+        source,
+        [{"taxonomy_id": 9606, **new}],
+        tuple(new),
+        source_profile="V31",
+        widen_gold_taxonomy=True,
+    )
+
+    _validate_v33_delta_history(source, candidate, widen_gold_taxonomy=True)
+    with pytest.raises(ValueError, match="changed a source Delta field"):
+        _validate_v33_delta_history(source, candidate)
+    before = DeltaTable(candidate, version=0)
+    after = DeltaTable(candidate)
+    assert before.schema().to_pyarrow().field("taxonomy_id").type == arrow.int64()
+    assert after.schema().to_pyarrow().field("taxonomy_id").type == arrow.float64()
+    assert after.metadata().id == before.metadata().id
+    assert after.version() == 1
+    assert after.to_pyarrow_table(columns=["taxonomy_id"]).to_pylist() == [
+        {"taxonomy_id": 9606.0}
+    ]
+
+
+def test_v34_requires_explicit_isolated_v31_transition() -> None:
+    from bioetl.infrastructure.storage.target_classification_migration_state import (
+        resolve_target_migration_transition,
+    )
+
+    transition = resolve_target_migration_transition(
+        "V31", "V34", isolated_rehearsal=True
+    )
+    assert transition.destination_contract_version == "3.4.0"
+    for source, options in (
+        ("V31", {}),
+        ("V31", {"synthetic_rehearsal": True}),
+        ("V32", {"isolated_rehearsal": True}),
+    ):
+        with pytest.raises(ValueError, match="unsupported target migration transition"):
+            resolve_target_migration_transition(source, "V34", **options)

@@ -58,13 +58,19 @@ from iuphar_target_class.stage0.io import (
 
 
 @dataclass(frozen=True, slots=True)
-class CompositeRehearsalEvidence:
+class StandaloneRehearsalEvidence:
     """Pins supplied independently of the candidate tables and journal."""
 
     input_manifest: Path
     input_manifest_sha256: str
     standalone_manifest: Path
     standalone_manifest_sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class CompositeRehearsalEvidence(StandaloneRehearsalEvidence):
+    """Pins for the four-table rehearsal, including its replay and oracles."""
+
     composite_manifest: Path
     composite_manifest_sha256: str
     composite_attempt_id: str
@@ -239,7 +245,7 @@ def _verify_standalone_build(
     binding: TargetDeploymentBinding,
     source_profile: str,
     legacy_include_fields: tuple[str, ...],
-    evidence: CompositeRehearsalEvidence,
+    evidence: StandaloneRehearsalEvidence,
 ) -> None:
     """Verify the source freeze and completed standalone build against live bytes."""
     frozen = _read_document(evidence.input_manifest, evidence.input_manifest_sha256)
@@ -407,3 +413,82 @@ def collect_synthetic_rehearsal_dependencies(
         paths, dependencies, workspace=workspace, binding=binding.document()
     )
     return dict(sorted(dependencies.items()))
+
+
+def collect_v34_rehearsal_dependencies(
+    paths: dict[str, Path],
+    workspace: Path,
+    binding: TargetDeploymentBinding,
+    fields: tuple[str, ...],
+    evidence: StandaloneRehearsalEvidence,
+) -> dict[str, str]:
+    """Bind a standalone candidate to the pinned source and build manifests."""
+    from bioetl.infrastructure.storage.target_deployment_binding import (
+        validate_rehearsal_paths,
+    )
+    from bioetl.infrastructure.storage.target_migration_dependencies import (
+        collect_target_dependencies,
+    )
+    from bioetl.infrastructure.storage.target_migration_validation import (
+        _candidate_table_contract,
+    )
+
+    if (
+        binding.role != "rehearsal"
+        or is_synthetic_rehearsal(binding)
+        or "composite_config" in paths
+        or _candidate_table_contract(paths) != "3.4.0"
+        or _candidate_table_contract({"candidate_config": paths["config"]}) != "3.1.0"
+    ):
+        raise ValueError("V34 requires an isolated standalone V31 to V34 rehearsal")
+    root = Path(binding.rehearsal_root)
+    validate_rehearsal_paths(
+        {
+            **paths,
+            "input_manifest": evidence.input_manifest,
+            "standalone_manifest": evidence.standalone_manifest,
+        },
+        workspace=workspace,
+        rehearsal_root=root,
+    )
+    _verify_standalone_build(paths, binding, "V31", fields, evidence)
+    collector = _DependencyCollector(workspace.resolve(strict=True))
+    collector.add(evidence.input_manifest, evidence.input_manifest_sha256)
+    build = _read_document(
+        evidence.standalone_manifest, evidence.standalone_manifest_sha256
+    )
+    collector.add(evidence.standalone_manifest, evidence.standalone_manifest_sha256)
+    if build.get("schema_version") != 1:
+        raise ValueError("unsupported V34 candidate build manifest schema")
+    reference = build.get("evidence_manifest")
+    if not isinstance(reference, dict):
+        raise ValueError("V34 build needs its pinned classification evidence")
+    uri, digest = reference.get("immutable_uri"), reference.get("sha256")
+    if not isinstance(uri, str) or not isinstance(digest, str):
+        raise ValueError("V34 build needs its pinned classification evidence")
+    location = _local_path(workspace, uri, base=evidence.standalone_manifest.parent)
+    collector.document(location, "pipeline_proof", digest)
+    # This copies the runtime closure, including the accepted receipt bytes.
+    # Historical acceptance archives are outside this engineering occurrence.
+    dependencies = collect_target_dependencies(
+        workspace=workspace,
+        configs=(paths["candidate_config"],),
+        include_acceptance_proofs=False,
+    )
+    validate_rehearsal_dependencies(
+        paths,
+        dependencies | collector.dependencies,
+        workspace=workspace,
+        binding=binding.document(),
+    )
+    old = isolate_synthetic_old_dependencies(
+        workspace=workspace,
+        config=paths["config"],
+        config_sha256=binding.original_config_sha256,
+        rehearsal_root=root,
+        create=True,
+        include_acceptance_proofs=False,
+    )
+    original_config = paths["config"].relative_to(workspace.resolve()).as_posix()
+    old[original_config] = binding.original_config_sha256
+    return dict(sorted((old | dependencies | collector.dependencies).items()))

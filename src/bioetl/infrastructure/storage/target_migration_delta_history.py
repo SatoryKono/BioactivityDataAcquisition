@@ -28,8 +28,12 @@ def _validate_refresh_history(source: Path, candidate: Path) -> None:
         raise ValueError("V31 refresh changed an original Delta file")
 
 
-def _validate_v33_delta_history(source: Path, candidate: Path) -> None:
-    """Require an additive V33 commit on a byte-preserved Delta history."""
+def _validate_v33_delta_history(
+    source: Path, candidate: Path, *, widen_gold_taxonomy: bool = False
+) -> None:
+    """Require one migration commit on a byte-preserved Delta history."""
+    import pyarrow as pa
+
     from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
     from bioetl.infrastructure.storage.target_classification_migration_bundle import (
         _tree_hashes,
@@ -49,11 +53,15 @@ def _validate_v33_delta_history(source: Path, candidate: Path) -> None:
         )
     before_schema = delta_schema_to_pyarrow(previous.schema())
     after_schema = delta_schema_to_pyarrow(migrated.schema())
+    if widen_gold_taxonomy:
+        index = before_schema.get_field_index("taxonomy_id")
+        field = before_schema.field("taxonomy_id")
+        before_schema = before_schema.set(index, field.with_type(pa.float64()))
     if any(
         field.name not in after_schema.names or after_schema.field(field.name) != field
         for field in before_schema
     ):
-        raise ValueError("V33 migration changed a source Delta field")
+        raise ValueError("target migration changed a source Delta field")
     before, after = _tree_hashes(source), _tree_hashes(candidate)
     if any(after.get(path) != digest for path, digest in before.items()):
         raise ValueError("V33 migration changed an original Delta file")

@@ -965,6 +965,91 @@ def test_v31_refresh_promotes_and_restores_the_previous_enrich_bundle(rehearsal)
     assert sha256_file(active_config) == active_before
 
 
+@pytest.mark.parametrize("layer", ["silver", "gold"])
+def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monkeypatch):
+    from bioetl.infrastructure.storage import target_classification_migration as driver
+    from bioetl.infrastructure.storage.target_migration_rehearsal import (
+        StandaloneRehearsalEvidence,
+    )
+
+    paths, occurrence, copied, active, settings, fields, _ = rehearsal
+    initial_config = yaml.safe_load(paths.candidate_config.read_bytes())
+    initial_config["pipeline"]["target_classification"]["table_contract"] = "3.1.0"
+    paths.candidate_config.write_text(yaml.safe_dump(initial_config), encoding="utf-8")
+    initial = _bind(rehearsal)
+    _build_rehearsal_candidates(paths, fields, initial)
+    prepare_target_migration(paths, legacy_include_fields=fields, deployment=initial)
+    promote_target_migration(paths, deployment=initial)
+
+    active_config = active / "entities/chembl/target.yaml"
+    active_config.write_bytes(paths.config.read_bytes())
+    baseline = {
+        name: _tree_hashes(getattr(paths, name))
+        for name in ("silver", "gold", "assay", "config")
+    }
+    next_config = yaml.safe_load(paths.config.read_bytes())
+    next_config["pipeline"]["target_classification"]["table_contract"] = "3.4.0"
+    paths.candidate_config.write_text(yaml.safe_dump(next_config), encoding="utf-8")
+    paths = replace(paths, backup=occurrence / "v34-backup")
+    binding = _bind((paths, *rehearsal[1:]))
+    _build_rehearsal_candidates(paths, fields, binding, source_profile="V31")
+    frozen = occurrence / "build-v31.json"
+    built = occurrence / "build-v31/build-manifest.json"
+    evidence = StandaloneRehearsalEvidence(
+        frozen, sha256_file(frozen), built, sha256_file(built)
+    )
+    prepare_target_migration(
+        paths,
+        legacy_include_fields=fields,
+        deployment=binding,
+        source_profile="V31",
+        destination_profile="V34",
+        standalone_evidence=evidence,
+    )
+    rename = driver._rename_no_replace
+
+    def interrupt(source, destination):
+        if source == getattr(paths, "candidate_" + layer):
+            raise RuntimeError(f"interrupted publishing {layer}")
+        rename(source, destination)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(driver, "_rename_no_replace", interrupt)
+        with pytest.raises(RuntimeError, match=f"interrupted publishing {layer}"):
+            promote_target_migration(
+                paths,
+                deployment=binding,
+                source_profile="V31",
+                destination_profile="V34",
+            )
+    journal = json.loads((paths.backup / "journal.json").read_bytes())
+    assert journal["phase"] == "promoting"
+    assert journal["moved"][-1] == layer
+    assert layer not in journal["activated"]
+    assert not getattr(paths, layer).exists()
+
+    recovery = bind_target_rehearsal_recovery(
+        paths,
+        rehearsal_root=occurrence,
+        configs_root=copied,
+        settings=settings,
+        active_configs_root=active,
+    )
+    for _ in range(2):
+        state = rollback_target_migration(
+            paths, deployment=recovery, source_profile="V31", destination_profile="V34"
+        )
+        assert state["phase"] == "rolled_back"
+        for name, hashes in baseline.items():
+            assert _tree_hashes(getattr(paths, name)) == hashes
+        for name in ("silver", "gold"):
+            assert (
+                DeltaTable(str(getattr(paths, name)), version=0)
+                .to_pyarrow_table()
+                .num_rows
+            )
+
+
 def test_rehearsal_refuses_dependency_outside_its_occurrence(rehearsal):
     paths, _, _, _, _, fields, profile = rehearsal
     external_bundle = paths.workspace / "external-bundle"

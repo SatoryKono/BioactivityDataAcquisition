@@ -69,6 +69,7 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
 from bioetl.infrastructure.storage.target_migration_dependencies import _local_path
 from bioetl.infrastructure.storage.target_migration_rehearsal import (
     CompositeRehearsalEvidence,
+    StandaloneRehearsalEvidence,
 )
 from scripts.engineering.common.repo_paths import confined_io_path
 from scripts.ops.target_classification_contour import (
@@ -85,7 +86,13 @@ from scripts.ops.target_classification_contour import (
 
 _RESTORATION_ACTIONS = frozenset({"freeze-inputs", "prepare"})
 _REHEARSAL_ACTIONS = frozenset(
-    {"rehearsal-build-composite", "rehearsal-cycle", "rehearsal-recover"}
+    {
+        "rehearsal-freeze-inputs",
+        "rehearsal-build-candidates",
+        "rehearsal-build-composite",
+        "rehearsal-cycle",
+        "rehearsal-recover",
+    }
 )
 _REHEARSAL_TABLES = ("silver", "gold", "composite_silver", "composite_gold")
 _JOURNAL_JSON = "journal.json"
@@ -508,6 +515,7 @@ def _freeze_inputs(
     fields: tuple[str, ...],
     restoration: Path | None,
     source_profile: str,
+    deployment: TargetDeploymentBinding | None = None,
 ) -> None:
     if args.output is None:
         parser.error("freeze-inputs requires --output NEW_MANIFEST_PATH")
@@ -517,6 +525,7 @@ def _freeze_inputs(
         output=args.output,
         restoration_manifest=restoration,
         source_profile=source_profile,
+        deployment=deployment,
     )
     print(json.dumps({"status": "frozen", "manifest": str(args.output)}))
 
@@ -527,6 +536,7 @@ def _build_candidates(
     paths: TargetMigrationPaths,
     fields: tuple[str, ...],
     source_profile: str,
+    deployment: TargetDeploymentBinding | None = None,
 ) -> None:
     if not all(
         (
@@ -549,7 +559,7 @@ def _build_candidates(
             fields,
             args.run_id,
             args.run_started_at,
-            bind_target_deployment(paths),
+            deployment or bind_target_deployment(paths),
             source_profile=source_profile,
         )
     )
@@ -630,13 +640,25 @@ def _run_migration(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
         )
         return
     if args.action == "rehearsal-build-composite":
+        if destination_profile != "V33":
+            parser.error("Composite rehearsal requires a V33 destination")
         _build_composite_rehearsal(parser, args, active_root, paths)
         return
     fields = tuple(document["legacy_include_fields"])
+    if args.action in {"rehearsal-freeze-inputs", "rehearsal-build-candidates"}:
+        if destination_profile != "V34":
+            parser.error("standalone rehearsal candidate actions require V31 to V34")
+        binding = _bind_rehearsal(parser, args, active_root, paths)
+        if args.action == "rehearsal-freeze-inputs":
+            _freeze_inputs(parser, args, paths, fields, None, source_profile, binding)
+        else:
+            _build_candidates(parser, args, paths, fields, source_profile, binding)
+        return
     if args.action == "rehearsal-cycle":
         binding = _bind_rehearsal(parser, args, active_root, paths)
+        evidence = _standalone_pins(parser, args, active_root, destination_profile)
         _run_rehearsal_cycle(
-            paths, binding, fields, source_profile, destination_profile
+            paths, binding, fields, source_profile, destination_profile, evidence
         )
         return
     if args.action == "rehearsal-recover":
@@ -746,24 +768,62 @@ def _verify_rehearsal_versions(
 ) -> dict[str, dict[str, object]]:
     from deltalake import DeltaTable
 
-    pins = state["rehearsal_table_pins"]
+    tables = (
+        _REHEARSAL_TABLES if paths.composite_config is not None else ("silver", "gold")
+    )
+    configs = (
+        ("composite_config", "config")
+        if paths.composite_config is not None
+        else ("config",)
+    )
+    pins = state.get("rehearsal_table_pins", state["table_versions"])
     hashes = state["candidate_hashes" if candidate else "original_hashes"]
-    for name in (*_REHEARSAL_TABLES, "composite_config", "config"):
+    for name in (*tables, *configs):
         if _tree_hashes(getattr(paths, name)) != hashes[name]:
             raise ValueError(f"rehearsal published bytes differ: {name}")
 
     observed: dict[str, dict[str, object]] = {}
-    for name in _REHEARSAL_TABLES:
+    for name in tables:
         table = DeltaTable(str(getattr(paths, name)))
         actual: dict[str, object] = {
             "table_id": table.metadata().id,
             "version": table.version(),
         }
-        expected = pins[("candidate_" if candidate else "") + name]
+        if paths.composite_config is None:
+            expected = {
+                "table_id": pins[name]["table_id"],
+                "version": int(pins[name]["version"]) + int(candidate),
+            }
+        else:
+            expected = pins[("candidate_" if candidate else "") + name]
         if any(actual[key] != expected[key] for key in actual):
             raise ValueError(f"rehearsal table identity or version differs: {name}")
         observed[name] = actual
     return observed
+
+
+def _standalone_pins(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+    active_root: Path,
+    destination: str,
+) -> StandaloneRehearsalEvidence | None:
+    paths = (args.input_manifest, args.standalone_manifest)
+    digests = (args.input_manifest_sha256, args.standalone_manifest_sha256)
+    if destination != "V34":
+        if any(value is not None for value in (*paths, *digests)):
+            parser.error("standalone manifest pins require a V34 rehearsal")
+        return None
+    if not all(paths) or not all(
+        digest and _SHA256_HEX.fullmatch(digest) for digest in digests
+    ):
+        parser.error("V34 requires pinned source and standalone build manifests")
+    return StandaloneRehearsalEvidence(
+        _local_rehearsal_path(args.input_manifest, active_root),
+        args.input_manifest_sha256,
+        _local_rehearsal_path(args.standalone_manifest, active_root),
+        args.standalone_manifest_sha256,
+    )
 
 
 def _run_rehearsal_cycle(
@@ -772,6 +832,7 @@ def _run_rehearsal_cycle(
     fields: tuple[str, ...],
     source_profile: str,
     destination_profile: str,
+    evidence: StandaloneRehearsalEvidence | None = None,
 ) -> None:
     prepared = prepare_target_migration(
         paths,
@@ -779,6 +840,7 @@ def _run_rehearsal_cycle(
         deployment=binding,
         source_profile=source_profile,
         destination_profile=destination_profile,
+        standalone_evidence=evidence,
     )
     try:
         promote_target_migration(
@@ -816,7 +878,11 @@ def _run_rehearsal_cycle(
         json.dumps(
             {
                 "status": "rolled_back",
-                "scope": "isolated rehearsal; replay and hashes not verified",
+                "scope": (
+                    "isolated V34 rehearsal; production admission pending"
+                    if evidence is not None
+                    else "isolated four-table rehearsal"
+                ),
                 "journal": str(paths.backup / _JOURNAL_JSON),
                 "promoted": promoted,
                 "restored": restored,
@@ -840,7 +906,7 @@ def _recover_rehearsal(
     )
     restored = (
         _verify_rehearsal_versions(paths, state, candidate=False)
-        if paths.composite_config is not None
+        if paths.composite_config is not None or destination_profile == "V34"
         else {
             name: state["original_hashes"][name]
             for name in ("silver", "gold", "config")
@@ -865,6 +931,8 @@ def _add_cli_arguments(parser: argparse.ArgumentParser) -> None:
         choices=(
             "freeze-inputs",
             "build-candidates",
+            "rehearsal-freeze-inputs",
+            "rehearsal-build-candidates",
             "rehearsal-build-composite",
             "rehearsal-cycle",
             "rehearsal-recover",
@@ -876,6 +944,8 @@ def _add_cli_arguments(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument("--input-manifest", type=Path)
     parser.add_argument("--input-manifest-sha256")
+    parser.add_argument("--standalone-manifest", type=Path)
+    parser.add_argument("--standalone-manifest-sha256")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--run-id")
     parser.add_argument("--run-started-at")
@@ -959,6 +1029,27 @@ def _validate_rehearsal_cli_options(
     }
     if args.action == "rehearsal-build-composite":
         allowed.update({"output", "replay_bundle", "replay_sha256", "max_replay_rows"})
+    elif args.action == "rehearsal-freeze-inputs":
+        allowed.add("output")
+    elif args.action == "rehearsal-build-candidates":
+        allowed.update(
+            {
+                "input_manifest",
+                "input_manifest_sha256",
+                "output",
+                "run_id",
+                "run_started_at",
+            }
+        )
+    elif args.action == "rehearsal-cycle":
+        allowed.update(
+            {
+                "input_manifest",
+                "input_manifest_sha256",
+                "standalone_manifest",
+                "standalone_manifest_sha256",
+            }
+        )
     if any(
         value is not None and value is not False
         for name, value in vars(args).items()
@@ -1086,8 +1177,6 @@ def _plan_profiles(
         )
     except ValueError as error:
         parser.error(str(error))
-    if isolated_rehearsal and destination != "V33":
-        parser.error("composite rehearsal requires a V33 destination")
     return source, destination
 
 
