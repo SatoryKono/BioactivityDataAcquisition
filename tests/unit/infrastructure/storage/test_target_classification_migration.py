@@ -140,6 +140,10 @@ def paths(tmp_path, monkeypatch):
     # independent loader/resolver regressions.
     monkeypatch.setattr(migration, "validate_deployment_binding", lambda *_: None)
     monkeypatch.setattr(
+        "bioetl.infrastructure.storage.target_migration_prepared_checks.validate_deployment_binding",
+        lambda *_: None,
+    )
+    monkeypatch.setattr(
         migration,
         "validate_target_candidate",
         lambda *_, **__: {"synthetic_test": True},

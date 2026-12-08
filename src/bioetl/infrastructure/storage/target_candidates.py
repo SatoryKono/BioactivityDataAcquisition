@@ -13,6 +13,7 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
     target_v32_normalization_profile,
     target_v33_normalization_profile,
+    target_v34_normalization_profile,
 )
 from bioetl.infrastructure.adapters.iuphar import (
     IupharTargetClassificationAdapter,
@@ -81,6 +82,7 @@ from bioetl.infrastructure.storage.target_migration_synthetic import (
     load_synthetic_rehearsal_profile,
 )
 from bioetl.infrastructure.storage.target_migration_validation import (
+    _candidate_table_contract,
     _load_candidate_profile,
     compare_target_rows,
     validate_target_candidate,
@@ -250,7 +252,7 @@ def _verify_built_cohorts(
 def _write_and_validate_candidates(
     request: TargetCandidateBuildRequest,
     checked: dict[str, Path],
-    columns: tuple[str, ...],
+    contract: str,
     silver: list[dict[str, object]],
     gold: list[dict[str, object]],
     restoration_manifest: Path | None,
@@ -263,7 +265,8 @@ def _write_and_validate_candidates(
             checked["candidate_" + name],
             checked[name],
             rows,
-            columns,
+            classification_fields(contract),
+            widen_gold_taxonomy=contract == "3.4.0" and name == "gold",
             refresh_v31=refresh_v31,
             source_profile=request.source_profile,
         )
@@ -326,6 +329,8 @@ def _classification_store(
 
 
 def _normalization_for_contract(contract: str) -> NormalizationProfile:
+    if contract == "3.4.0":
+        return target_v34_normalization_profile()
     if contract == "3.3.0":
         return target_v33_normalization_profile()
     if contract == "3.2.0":
@@ -364,14 +369,15 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         request.deployment,
         {"input_manifest": request.input_manifest, "output": request.output_dir},
     )
+    if _candidate_table_contract(checked) == "3.4.0" and (
+        request.deployment.role != "rehearsal"
+        or is_synthetic_rehearsal(request.deployment)
+    ):
+        raise ValueError("V34 candidate build requires a standalone rehearsal")
     _check_candidate_destinations(checked)
     _safe_output(request.output_dir, request.paths, directory=True)
     frozen = _verified_inputs(request, checked)
     profile = _load_build_profile(request, checked)
-    from bioetl.infrastructure.storage.target_migration_validation import (
-        _candidate_table_contract,
-    )
-
     contract = _candidate_table_contract(checked)
     migrate_v33, refresh_v31 = _candidate_source_policy(
         request.source_profile, contract, None
@@ -420,7 +426,7 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
     validation = _write_and_validate_candidates(
         request,
         checked,
-        columns,
+        contract,
         new_silver,
         new_gold,
         restoration_manifest,

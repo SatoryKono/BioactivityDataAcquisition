@@ -300,9 +300,10 @@ def _recover_v31_binding(
     resolve_table_paths: TablePathResolver,
 ) -> TargetDeploymentBinding:
     """Reconstruct a pre-composite occurrence using the admitted configuration."""
-    if state.get("destination_profile") != "V31" or state.get("source_profile") not in {
-        "V30",
-        "V31",
+    if (state.get("source_profile"), state.get("destination_profile")) not in {
+        ("V30", "V31"),
+        ("V31", "V31"),
+        ("V31", "V34"),
     }:
         raise ValueError(_ERR_RECOVERY_BINDING)
     record = _load_recovery_binding(state)
@@ -314,6 +315,11 @@ def _recover_v31_binding(
         {**checked, "config": original, "candidate_config": candidate}, active
     )
     profile = load_profile(future)
+    if state.get("destination_profile") == "V34" and (
+        future.target_classification is None
+        or future.target_classification.to_domain().contract_version != "3.4.0"
+    ):
+        raise ValueError(_ERR_RECOVERY_BINDING)
     silver, gold = (p.resolve() for p in resolve_table_paths(settings, future))
     assay = load_pipeline_config_uncached("chembl_assay", configs_root=copied)
     if (

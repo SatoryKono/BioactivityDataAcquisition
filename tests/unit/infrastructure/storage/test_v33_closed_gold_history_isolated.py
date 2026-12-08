@@ -104,8 +104,11 @@ def test_layer_validates_source_and_destination_hashes(
         assert kwargs["source_contract"] == contract
         return {}
 
+    def check_history(*_paths, widen_gold_taxonomy=False):
+        assert widen_gold_taxonomy is False
+
     monkeypatch.setattr(validation, "validate_physical_projection", check_physical)
-    monkeypatch.setattr(validation, "_validate_v33_delta_history", lambda *_args: None)
+    monkeypatch.setattr(validation, "_validate_v33_delta_history", check_history)
 
     def run():
         result, candidate = validation._validate_candidate_layer(

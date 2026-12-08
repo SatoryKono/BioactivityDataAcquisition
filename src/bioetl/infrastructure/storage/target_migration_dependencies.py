@@ -37,9 +37,12 @@ def collect_target_dependencies(
     workspace: Path,
     configs: tuple[Path, ...],
     restoration_manifest: Path | None = None,
+    include_acceptance_proofs: bool = True,
 ) -> dict[str, str]:
     """Bind config bytes and their typed IUPHAR closure, including old profiles."""
-    collector = _DependencyCollector(_workspace(workspace))
+    collector = _DependencyCollector(
+        _workspace(workspace), include_acceptance_proofs=include_acceptance_proofs
+    )
     if restoration_manifest is not None:
         collector.document(restoration_manifest, "fk_restoration")
     profiles: list[tuple[Path, str, bool]] = []
@@ -140,6 +143,7 @@ def isolate_synthetic_old_dependencies(
     config_sha256: str,
     rehearsal_root: Path,
     create: bool,
+    include_acceptance_proofs: bool = True,
 ) -> dict[str, str]:
     """Mirror the independently pinned old closure, never its active paths.
 
@@ -155,7 +159,11 @@ def isolate_synthetic_old_dependencies(
         raise ValueError("synthetic old profile requires an isolated occurrence")
     destination = _safe_path(root, occurrence / ".synthetic-old-profile-closure")
     source_config = _safe_path(root, config)
-    sources = collect_target_dependencies(workspace=root, configs=(source_config,))
+    sources = collect_target_dependencies(
+        workspace=root,
+        configs=(source_config,),
+        include_acceptance_proofs=include_acceptance_proofs,
+    )
     config_key = source_config.relative_to(root).as_posix()
     if sources.pop(config_key) != _digest(config_sha256):
         raise ValueError("synthetic old configuration differs from its binding")

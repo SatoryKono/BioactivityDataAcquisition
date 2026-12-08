@@ -16,6 +16,7 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
     target_v32_normalization_profile,
     target_v33_normalization_profile,
+    target_v34_normalization_profile,
 )
 from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
 from bioetl.infrastructure.adapters.iuphar.snapshot_loader import LoadedIupharProfile
@@ -166,15 +167,19 @@ def _candidate_schemas(
         TargetSchemaV31,
         TargetSchemaV32,
         TargetSchemaV33,
+        TargetSchemaV34,
     )
     from bioetl.infrastructure.config.target_classification_profile import (
         ChEMBLTargetGoldSchemaV31,
         ChEMBLTargetGoldSchemaV32,
         ChEMBLTargetGoldSchemaV33,
+        ChEMBLTargetGoldSchemaV34,
     )
 
     if contract == "3.2.0":
         return TargetSchemaV32, ChEMBLTargetGoldSchemaV32
+    if contract == "3.4.0":
+        return TargetSchemaV34, ChEMBLTargetGoldSchemaV34
     if contract == "3.3.0":
         return TargetSchemaV33, ChEMBLTargetGoldSchemaV33
     return TargetSchemaV31, ChEMBLTargetGoldSchemaV31
@@ -237,7 +242,7 @@ def validate_target_candidate(
     migrate_v33, refresh_v31 = _candidate_source_policy(
         source_profile, contract, restoration_manifest
     )
-    if migrate_v33 and synthetic_binding is None:
+    if contract == "3.3.0" and migrate_v33 and synthetic_binding is None:
         _validate_admitted_history(paths)
     include_fields = _frozen_v31_hash_fields(paths, legacy_include_fields, contract)
     silver_schema, gold_schema = _candidate_schemas(contract)
@@ -272,6 +277,7 @@ def validate_target_candidate(
         "3.1.0": target_v31_normalization_profile,
         "3.2.0": target_v32_normalization_profile,
         "3.3.0": target_v33_normalization_profile,
+        "3.4.0": target_v34_normalization_profile,
     }[contract]()
     for name in ("silver", "gold"):
         rows = layers[name]
@@ -361,7 +367,7 @@ def _validate_candidate_layer(
         _require_v33_layer_policy(contract, source_profile, additions, refresh_v31)
         source_contract = {"V31": "3.1.0", "V32": "3.2.0"}[source_profile]
         result: dict[str, object] = _validate_v33_source_rows(
-            name, old, new, legacy_include_fields, source_profile
+            name, old, new, legacy_include_fields, source_profile, contract
         )
     else:
         result = dict(
@@ -391,7 +397,11 @@ def _validate_candidate_layer(
     if refresh_v31:
         _validate_refresh_history(paths[name], paths["candidate_" + name])
     elif source_profile is not None:
-        _validate_v33_delta_history(paths[name], paths["candidate_" + name])
+        _validate_v33_delta_history(
+            paths[name],
+            paths["candidate_" + name],
+            widen_gold_taxonomy=contract == "3.4.0" and name == "gold",
+        )
     verify_candidate_profile_rows(
         new,
         profile_sha256,

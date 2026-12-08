@@ -26,13 +26,49 @@ from bioetl.infrastructure.storage.target_classification_migration_state import 
 )
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
+    is_synthetic_rehearsal,
+    migration_lock_root,
+    validate_deployment_binding,
     validate_rehearsal_dependencies,
+    validate_rehearsal_paths,
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
+    _DependencyCollector,
+    _local_path,
     collect_target_candidate_dependencies,
+    collect_target_dependencies,
+    isolate_synthetic_old_dependencies,
     verify_target_dependencies,
 )
+from bioetl.infrastructure.storage.target_migration_rehearsal import (
+    CompositeRehearsalEvidence,
+    StandaloneRehearsalEvidence,
+    _read_document,
+    _verify_standalone_build,
+    assert_composite_rehearsal_context,
+)
 from iuphar_target_class.stage0.io import sha256_file
+
+
+def _preparation_lock_root(
+    checked: dict[str, Path],
+    workspace: Path,
+    deployment: TargetDeploymentBinding | None,
+    rehearsal_evidence: CompositeRehearsalEvidence | None,
+    *,
+    synthetic: bool,
+    destination_profile: str,
+) -> Path:
+    """Validate the bound resources before any lock or backup is written."""
+    validate_deployment_binding(checked, deployment)
+    assert_composite_rehearsal_context(
+        checked,
+        deployment,
+        rehearsal_evidence,
+        synthetic=synthetic,
+        destination_profile=destination_profile,
+    )
+    return migration_lock_root(checked, workspace=workspace, binding=deployment)
 
 
 def _add_offline_candidate_dependencies(
@@ -153,3 +189,76 @@ def verify_prepared_inputs(
     _verify_prepared_bytes(checked, state)
     if _tree_hashes(checked["assay"]) != state["assay_hashes"]:
         raise ValueError("assay reference cohort changed since preparation")
+
+
+def collect_v34_rehearsal_dependencies(
+    paths: dict[str, Path],
+    workspace: Path,
+    binding: TargetDeploymentBinding,
+    fields: tuple[str, ...],
+    evidence: StandaloneRehearsalEvidence,
+) -> dict[str, str]:
+    """Bind a standalone candidate to the pinned source and build manifests."""
+    from bioetl.infrastructure.storage.target_migration_validation import (
+        _candidate_table_contract,
+    )
+
+    if (
+        binding.role != "rehearsal"
+        or is_synthetic_rehearsal(binding)
+        or "composite_config" in paths
+        or _candidate_table_contract(paths) != "3.4.0"
+        or _candidate_table_contract({"candidate_config": paths["config"]}) != "3.1.0"
+    ):
+        raise ValueError("V34 requires an isolated standalone V31 to V34 rehearsal")
+    root = Path(binding.rehearsal_root)
+    validate_rehearsal_paths(
+        {
+            **paths,
+            "input_manifest": evidence.input_manifest,
+            "standalone_manifest": evidence.standalone_manifest,
+        },
+        workspace=workspace,
+        rehearsal_root=root,
+    )
+    _verify_standalone_build(paths, binding, "V31", fields, evidence)
+    collector = _DependencyCollector(workspace.resolve(strict=True))
+    collector.add(evidence.input_manifest, evidence.input_manifest_sha256)
+    build = _read_document(
+        evidence.standalone_manifest, evidence.standalone_manifest_sha256
+    )
+    collector.add(evidence.standalone_manifest, evidence.standalone_manifest_sha256)
+    if build.get("schema_version") != 1:
+        raise ValueError("unsupported V34 candidate build manifest schema")
+    reference = build.get("evidence_manifest")
+    if not isinstance(reference, dict):
+        raise ValueError("V34 build needs its pinned classification evidence")
+    uri, digest = reference.get("immutable_uri"), reference.get("sha256")
+    if not isinstance(uri, str) or not isinstance(digest, str):
+        raise ValueError("V34 build needs its pinned classification evidence")
+    location = _local_path(workspace, uri, base=evidence.standalone_manifest.parent)
+    collector.document(location, "pipeline_proof", digest)
+    # This copies the runtime closure, including the accepted receipt bytes.
+    # Historical acceptance archives are outside this engineering occurrence.
+    dependencies = collect_target_dependencies(
+        workspace=workspace,
+        configs=(paths["candidate_config"],),
+        include_acceptance_proofs=False,
+    )
+    validate_rehearsal_dependencies(
+        paths,
+        dependencies | collector.dependencies,
+        workspace=workspace,
+        binding=binding.document(),
+    )
+    old = isolate_synthetic_old_dependencies(
+        workspace=workspace,
+        config=paths["config"],
+        config_sha256=binding.original_config_sha256,
+        rehearsal_root=root,
+        create=True,
+        include_acceptance_proofs=False,
+    )
+    original_config = paths["config"].relative_to(workspace.resolve()).as_posix()
+    old[original_config] = binding.original_config_sha256
+    return dict(sorted((old | dependencies | collector.dependencies).items()))

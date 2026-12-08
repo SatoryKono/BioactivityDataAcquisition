@@ -58,13 +58,19 @@ from iuphar_target_class.stage0.io import (
 
 
 @dataclass(frozen=True, slots=True)
-class CompositeRehearsalEvidence:
+class StandaloneRehearsalEvidence:
     """Pins supplied independently of the candidate tables and journal."""
 
     input_manifest: Path
     input_manifest_sha256: str
     standalone_manifest: Path
     standalone_manifest_sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class CompositeRehearsalEvidence(StandaloneRehearsalEvidence):
+    """Pins for the four-table rehearsal, including its replay and oracles."""
+
     composite_manifest: Path
     composite_manifest_sha256: str
     composite_attempt_id: str
@@ -102,6 +108,7 @@ def assert_rehearsal_or_live_cutover(
     *,
     synthetic: bool,
     runtime_policy: CompositeRuntimePolicy | None = None,
+    standalone_v34_rehearsal: bool = False,
 ) -> None:
     """Replay synthetic evidence or apply the normal live-promotion gate."""
     from bioetl.infrastructure.storage.target_contract_transition import (
@@ -113,6 +120,10 @@ def assert_rehearsal_or_live_cutover(
 
     plan = dict(state)
     plan["table_contract"] = _candidate_table_contract(checked)
+    if standalone_v34_rehearsal:
+        if plan["table_contract"] != "3.4.0":
+            raise ValueError("V34 promotion requires the explicit rehearsal contract")
+        return
     if synthetic and deployment is not None and rehearsal_evidence is not None:
         if plan["table_contract"] != "3.3.0":
             raise ValueError("synthetic rehearsal requires contract 3.3.0")
@@ -239,7 +250,7 @@ def _verify_standalone_build(
     binding: TargetDeploymentBinding,
     source_profile: str,
     legacy_include_fields: tuple[str, ...],
-    evidence: CompositeRehearsalEvidence,
+    evidence: StandaloneRehearsalEvidence,
 ) -> None:
     """Verify the source freeze and completed standalone build against live bytes."""
     frozen = _read_document(evidence.input_manifest, evidence.input_manifest_sha256)
