@@ -33,6 +33,10 @@ from typing import Any
 
 import pytest
 
+from tests.integration._grafana_dashboard_links_support import (
+    _RANKED_ACTION_LINK,
+    _ranked_action_routes,
+)
 from tests.integration._grafana_test_support import (
     _collect_dashboard_links,
     get_dashboard_files,
@@ -330,6 +334,17 @@ def test_internal_dashboard_links_resolve_to_shipped_uids() -> None:
             if not match:
                 continue
             target_uid = match.group(1)
+            if url == _RANKED_ACTION_LINK:
+                assert dashboard["uid"] == "bioetl-incident-v1"
+                panel = next(p for p in dashboard["panels"] if p.get("id") == 2010)
+                expr = panel["targets"][0]["expr"]
+                resolved = set(re.findall(r'"action","([a-z0-9-]+)/', expr))
+                assert resolved == {
+                    _D_UID_RE.search(route).group(1)
+                    for route in _ranked_action_routes()
+                }
+                assert resolved <= shipped
+                continue
             if target_uid == "${__data.fields.action_dashboard_uid}":
                 # Dynamic First Action handoffs appear on several boards; the
                 # ranked-incident label contract applies only on Incident Workspace.

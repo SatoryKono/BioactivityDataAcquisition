@@ -459,7 +459,11 @@ def _matching_panel_links(
         link
         for link in data_links
         if (not expected_titles or str(link.get("title", "")) in expected_titles)
-        and str(link.get("url", "")).startswith(f"/d/{target_uid}/")
+        and str(link.get("url", "")).startswith(
+            f"/d/{target_uid}"
+            if target_uid == "${__value.raw}"
+            else f"/d/{target_uid}/"
+        )
     ]
 
 
@@ -493,7 +497,7 @@ def _assert_critical_panel_entry(
         f"critical link to target_uid={target_uid} with title in {sorted(expected_titles)}"
     )
 
-    if target_uid == "${__data.fields.action_dashboard_uid}":
+    if target_uid in {"${__data.fields.action_dashboard_uid}", "${__value.raw}"}:
         for link in matching_links:
             _assert_cross_dashboard_link_policy(
                 dashboard_name=dashboard_path.name,
@@ -762,6 +766,21 @@ def _assert_top_level_cross_dashboard_handoff(
     )
 
 
+_RANKED_ACTION_LINK = "/d/${__value.raw}&var-run_id=-&${__url_time_range}"
+
+
+def _ranked_action_routes() -> tuple[str, str]:
+    row_scope = "var-pipeline=chembl_assay&var-workflow=$__all&var-run_type=backfill"
+    return (
+        _RANKED_ACTION_LINK.replace(
+            "${__value.raw}", "bioetl-incident-v1/5-incident-workspace?viewPanel=22011"
+        ),
+        _RANKED_ACTION_LINK.replace(
+            "${__value.raw}", f"bioetl-run-explorer-v1/1-run-explorer?{row_scope}"
+        ),
+    )
+
+
 def _assert_cross_dashboard_link_policy(
     *,
     dashboard_name: str,
@@ -772,6 +791,20 @@ def _assert_cross_dashboard_link_policy(
 ) -> None:
     url = link.get("url", "")
     if not isinstance(url, str) or not url.startswith("/d/"):
+        return
+    if url == _RANKED_ACTION_LINK:
+        assert current_uid == "bioetl-incident-v1"
+        assert link.get("title") == "Open suspect diagnostics"
+        assert link.get("targetBlank") is False
+        assert link.get("includeVars") is False
+        for route in _ranked_action_routes():
+            _assert_cross_dashboard_link_policy(
+                dashboard_name=dashboard_name,
+                current_uid=current_uid,
+                link={**link, "url": route},
+                dashboard_links=dashboard_links,
+                row_action=True,
+            )
         return
     target_uid = _extract_dashboard_uid(url)
     assert target_uid is not None, f"Could not parse dashboard UID from {url}"
@@ -852,7 +885,7 @@ def _assert_cross_dashboard_link_policy(
         if row_action:
             assert _extract_link_var_values(url)["run_id"] == "-"
             assert _extract_link_var_values(url)["pipeline"] in {
-                "${__data.fields.route_pipeline:percentencode}",
+                "chembl_assay",
                 "${__data.fields.pipeline:percentencode}",
             }
         elif (
