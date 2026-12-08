@@ -325,10 +325,25 @@ function unchangedRow(before: DataFrame, after: DataFrame, row: number): boolean
     });
 }
 
-const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
-  const { data, width, height, options, fieldConfig, timeRange } = props;
-  const rawFrame = data.series.find((item) => item.length > 0);
-  const [page, setPage] = useState(0);
+type TableMode = 'comparison' | 'compact' | 'wide';
+
+const tableClassName: Record<TableMode, string> = {
+  comparison: `${shell} ${runComparison}`,
+  compact: `${shell} ${compact}`,
+  wide: nativeShell,
+};
+
+function tableMode(isRuns: boolean, isPaged: boolean, viewport: number, width: number): TableMode {
+  if (isRuns && viewport >= 1024 && width >= 960 && width < 1280) {
+    return 'comparison';
+  }
+  if (viewport < 1024 || (isPaged && width < 1280)) {
+    return 'compact';
+  }
+  return 'wide';
+}
+
+function useDetailSelection(rawFrame: DataFrame | undefined) {
   const [selection, setSelection] = useState<{ frame: DataFrame | undefined; row: number | null }>({ frame: rawFrame, row: null });
   let detailRow = selection.row;
   if (selection.frame !== rawFrame) {
@@ -340,6 +355,11 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
     }
     setSelection({ frame: rawFrame, row: detailRow });
   }
+  const selectRow = (row: number | null) => setSelection({ frame: rawFrame, row });
+  return { detailRow, selectRow };
+}
+
+function useTableBounds() {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const [bounds, setBounds] = useState<{ width: number; height: number } | null>(null);
   useLayoutEffect(() => {
@@ -352,6 +372,15 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
     observer.observe(host);
     return () => observer.disconnect();
   }, [host]);
+  return { setHost, bounds };
+}
+
+const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
+  const { data, width, height, options, fieldConfig, timeRange } = props;
+  const rawFrame = data.series.find((item) => item.length > 0);
+  const [page, setPage] = useState(0);
+  const { detailRow, selectRow } = useDetailSelection(rawFrame);
+  const { setHost, bounds } = useTableBounds();
   const viewport = useSyncExternalStore(subscribeViewport, () => window.innerWidth, () => 1920);
   const frame = useMemo(() => rawFrame ? {
     ...rawFrame, fields: rawFrame.fields.map(safeField),
@@ -372,9 +401,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   const isRuns = options.viewMode === 'runs';
   // The docked menu can constrain a desktop panel below the readable ten-column width.
   const isPaged = isRuns || options.viewMode === 'rows';
-  const panelWidth = bounds?.width ?? width;
-  const isComparison = isRuns && viewport >= 1024 && panelWidth >= 960 && panelWidth < 1280;
-  const isCompact = !isComparison && (viewport < 1024 || (isPaged && panelWidth < 1280));
+  const mode = tableMode(isRuns, isPaged, viewport, bounds?.width ?? width);
 
   // Supported Grafana versions expose query details through errors. A failed
   // request remains unavailable even when no details accompany its state.
@@ -387,43 +414,46 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   if (catalogStatus !== null) { return catalogStatus; }
   // Explicit compact summaries may use metadata hidden from the wide table.
   const summaryFields = resolveSummaryFields(frame, fields, options.compactFields);
-  if (isCompact && options.compactFields && summaryFields.length !== options.compactFields.length) {
+  if (mode === 'compact' && options.compactFields && summaryFields.length !== options.compactFields.length) {
     return <div className={shell}>UNKNOWN · Required fields unavailable</div>;
   }
 
-  const detailFields = selectDetailFields(frame, fields, options.viewMode, isRuns);
-  const openDetails = (row: number) => setSelection({ frame: rawFrame, row });
-  const mode = isComparison ? 'comparison' : isCompact ? 'compact' : 'wide';
-  const style = isComparison ? `${shell} ${runComparison}` : isCompact ? `${shell} ${compact}` : nativeShell;
+  let table: React.ReactNode;
+  if (mode === 'comparison') {
+    table = <RunComparison frame={frame} rows={rowOrder} onDetails={selectRow} />;
+  } else if (mode === 'compact') {
+    table = (
+      <CompactRows fields={summaryFields} row={row} isRuns={isRuns} isPaged={isPaged}
+        title={props.title} currentPage={currentPage} rowCount={rowOrder.length}
+        onPageChange={setPage} onDetails={selectRow} />
+    );
+  } else {
+    table = (
+      <Table
+        data={displayFrame as DataFrame}
+        // PanelProps include the host border. Size the grid from the actual
+        // content box, retaining its one-pixel border on each side.
+        width={Math.max(0, (bounds?.width ?? width) - 2)}
+        height={Math.max(0, (bounds?.height ?? height) - 2)}
+        fieldConfig={fieldConfig}
+        enablePagination={(isPaged && !isRuns) || options.enablePagination === true || options.footer?.enablePagination === true}
+        cellHeight={options.cellHeight}
+        noHeader={options.showHeader === false}
+        sortBy={options.sortBy}
+        noPanelPadding
+        contentAwareWidthsEnabled
+        preventHorizontalOverflow
+        timeRange={timeRange}
+      />
+    );
+  }
 
+  const detailFields = selectDetailFields(frame, fields, options.viewMode, isRuns);
   return (
-    <div ref={setHost} className={style} data-bioetl-adaptive-table={mode}>
-      {isComparison ? (
-        <RunComparison frame={frame} rows={rowOrder} onDetails={openDetails} />
-      ) : isCompact ? (
-        <CompactRows fields={summaryFields} row={row} isRuns={isRuns} isPaged={isPaged}
-          title={props.title} currentPage={currentPage} rowCount={rowOrder.length}
-          onPageChange={setPage} onDetails={openDetails} />
-      ) : (
-        <Table
-          data={displayFrame as DataFrame}
-          // PanelProps include the host border. Size the grid from the actual
-          // content box, retaining its one-pixel border on each side.
-          width={Math.max(0, (bounds?.width ?? width) - 2)}
-          height={Math.max(0, (bounds?.height ?? height) - 2)}
-          fieldConfig={fieldConfig}
-          enablePagination={(isPaged && !isRuns) || options.enablePagination === true || options.footer?.enablePagination === true}
-          cellHeight={options.cellHeight}
-          noHeader={options.showHeader === false}
-          sortBy={options.sortBy}
-          noPanelPadding
-          contentAwareWidthsEnabled
-          preventHorizontalOverflow
-          timeRange={timeRange}
-        />
-      )}
+    <div ref={setHost} className={tableClassName[mode]} data-bioetl-adaptive-table={mode}>
+      {table}
       <RunDetails fields={detailFields} row={detailRow} isRuns={isRuns}
-        onDismiss={() => setSelection({ frame: rawFrame, row: null })} />
+        onDismiss={() => selectRow(null)} />
     </div>
   );
 };
