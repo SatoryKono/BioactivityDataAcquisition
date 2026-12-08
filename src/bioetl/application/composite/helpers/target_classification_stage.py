@@ -41,6 +41,9 @@ from bioetl.domain.composite.enriched_target_features import (
     composite_classification_run_id,
 )
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    valid_effective_enzyme_subclasses,
+)
 from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 
 
@@ -64,7 +67,11 @@ class CompositeTargetClassification:
         gold_contract_version: str | None = None,
         target_ec_policy: str | None = None,
     ) -> None:
-        self._ec_axis = table_contract == "3.5.0"
+        self._ec_axis = table_contract in {"3.5.0", "3.6.0"}
+        self._effective_enzyme = table_contract == "3.6.0"
+        self._validate_destinations: (
+            Callable[[MergedTransactionTargets], None] | None
+        ) = None
         self._target_ec_policy = target_ec_policy or (
             "validated_sources_v1" if self._ec_axis else None
         )
@@ -77,6 +84,12 @@ class CompositeTargetClassification:
         self._write_fields = (*fields, *METADATA_FIELDS)
         self._decisions: dict[str, dict[str, str | None]] = {}
         self._replay_capture = replay_capture
+
+    def bind_destination_validator(
+        self, validator: Callable[[MergedTransactionTargets], None]
+    ) -> None:
+        """Validate the resolved writer destinations under the merged pair lock."""
+        self._validate_destinations = validator
 
     def apply(
         self,
@@ -135,6 +148,13 @@ class CompositeTargetClassification:
             raise ValueError(
                 "invalid joined target EC evidence before merged Silver write"
             )
+        if self._effective_enzyme and not all(
+            valid_effective_enzyme_subclasses(row)
+            for row in sealed.iter_rows(named=True)
+        ):
+            raise ValueError(
+                "invalid effective Enzyme subclass before merged Silver write"
+            )
         return sealed
 
     def refresh_content_hash(self, df: pl.DataFrame) -> pl.DataFrame:
@@ -162,6 +182,8 @@ class CompositeTargetClassification:
         self, run_id: str, targets: MergedTransactionTargets
     ) -> SealIdentity | None:
         """Seal the evidence set before the associated merge write."""
+        if self._validate_destinations is not None:
+            self._validate_destinations(targets)
         return cast(
             "SealIdentity | None",
             self._session.seal_detached(

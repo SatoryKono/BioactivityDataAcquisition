@@ -14,6 +14,7 @@ from bioetl.domain.schemas.chembl.target import (
     build_target_classification_scalar_model,
     build_target_classification_subclass_model,
     build_target_ec_model,
+    build_target_enzyme_subclass_model,
 )
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.domain.types import JsonDict
@@ -22,7 +23,7 @@ from bioetl.domain.types import JsonDict
 def build_gold_target_contract_versions(
     base: type[StrictGoldContractSchema], module: str
 ) -> tuple[type[StrictGoldContractSchema], ...]:
-    """Build V32–V35 with the owning module identity and unchanged ancestry."""
+    """Build V32–V36 with the owning module identity and unchanged ancestry."""
 
     schema_v32 = build_target_classification_detail_model(
         base,
@@ -41,10 +42,13 @@ def build_gold_target_contract_versions(
 
     schema_v35 = build_target_ec_model(schema_v34, "ChEMBLTargetGoldSchemaV35", module)
 
+    schema_v36 = build_target_enzyme_subclass_model(
+        schema_v35, "ChEMBLTargetGoldSchemaV36", module
+    )
     # Every builder derives from the provided strict schema without changing its tail.
     return cast(
         tuple[type[StrictGoldContractSchema], ...],
-        (schema_v32, schema_v33, schema_v34, schema_v35),
+        (schema_v32, schema_v33, schema_v34, schema_v35, schema_v36),
     )
 
 

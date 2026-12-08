@@ -27,6 +27,7 @@ from bioetl.domain.composite.enriched_target_features import (
     TARGET_CLASSIFICATION_V33_FIELDS,
     TARGET_CLASSIFICATION_V34_FIELDS,
     TARGET_CLASSIFICATION_V35_FIELDS,
+    TARGET_CLASSIFICATION_V36_FIELDS,
     composite_classification_row_id,
     target_classification_fields_for_version,
 )
@@ -49,11 +50,23 @@ def composite_classification_fields(
     table_contract: str, gold_contract_version: str | None
 ) -> tuple[str, ...]:
     """Resolve the versioned set accepted at the post-join/write boundary."""
-    if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0"}:
+    if table_contract not in {
+        "3.0.0",
+        "3.1.0",
+        "3.2.0",
+        "3.3.0",
+        "3.4.0",
+        "3.5.0",
+        "3.6.0",
+    }:
         raise ValueError(f"unknown target classification contract: {table_contract}")
     if gold_contract_version == "1.4.0" and table_contract != "3.4.0":
         raise ValueError(
             "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
+        )
+    if (gold_contract_version == "1.6.0") != (table_contract == "3.6.0"):
+        raise ValueError(
+            "Composite Gold 1.6.0 and target contract 3.6.0 must be paired"
         )
     if gold_contract_version == "1.5.0" and table_contract != "3.5.0":
         raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
@@ -97,6 +110,7 @@ def project_gold_classification_frame(df: pl.DataFrame, schema: object) -> pl.Da
             *COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
             *TARGET_CLASSIFICATION_V34_FIELDS,
             *TARGET_CLASSIFICATION_V35_FIELDS,
+            *TARGET_CLASSIFICATION_V36_FIELDS,
         )
         if column not in names and column in df.columns
     ]
@@ -135,6 +149,8 @@ def project_row(
             value = row[qualified] if qualified in row else row.get(field)
             if value is not None:
                 business[field] = value
+    if "enzyme_subclass_projection_version" in classification_fields:
+        _retain_review_source_versions(row, business)
     absent = cast(tuple[str, ...], features["absent"])
     output = empty_output(str(features["completeness"]), absent)
     output.update(dict.fromkeys(classification_fields))
@@ -153,6 +169,28 @@ def project_row(
         capture_input,
     )
     return output
+
+
+def _retain_review_source_versions(
+    row: Mapping[str, object], business: JsonDict
+) -> None:
+    """Preserve explicit provider revisions for the reviewed protein form gate."""
+    for key, qualified_columns in (
+        ("chembl_release", ("chembl.target.chembl_release", "chembl_release")),
+        (
+            "uniprot_entry_version",
+            ("uniprot.protein.entry_version", "uniprot.protein.uniprot_entry_version"),
+        ),
+    ):
+        versions = {
+            str(row[column])
+            for column in qualified_columns
+            if row.get(column) is not None
+        }
+        if versions:
+            business[key] = (
+                next(iter(versions)) if len(versions) == 1 else "conflicting_revisions"
+            )
 
 
 def empty_output(completeness: str, absent: tuple[str, ...]) -> dict[str, str | None]:

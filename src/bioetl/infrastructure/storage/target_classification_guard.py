@@ -2,19 +2,33 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
+from itertools import combinations
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from bioetl.domain.config.target_classification import (
+    ENZYME_SUBCLASS_PROJECTION_VERSION,
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
     TARGET_CLASSIFICATION_V34_FIELDS,
     TARGET_CLASSIFICATION_V35_FIELDS,
+    TARGET_CLASSIFICATION_V36_FIELDS,
     resolve_physical_table_contract,
 )
+from bioetl.infrastructure.storage.target_deployment_binding import (
+    validate_rehearsal_paths,
+)
 
-_StoredProfile = Literal["V30", "V31", "V32", "V33", "V34", "V35"]
+if TYPE_CHECKING:
+    from deltalake import DeltaTable
+
+
+_StoredProfile = Literal["V30", "V31", "V32", "V33", "V34", "V35", "V36"]
 _TargetProfile = Literal["empty"] | _StoredProfile
 
 TARGET_CLASSIFICATION_V32_FIELDS = TARGET_CLASSIFICATION_DETAIL_FIELDS
@@ -25,10 +39,100 @@ _PROFILE_CONTRACT_VERSIONS = {
     "V33": "3.3.0",
     "V34": "3.4.0",
     "V35": "3.5.0",
+    "V36": "3.6.0",
 }
 _INCOMPLETE_CLASSIFICATION = (
     "incomplete target classification schema; recovery required"
 )
+
+
+_V36_MARKER = TARGET_CLASSIFICATION_V36_FIELDS[0]
+_COMPOSITE_V36_FIELDS = frozenset(
+    (_V36_MARKER, "effective_subclasses", *TARGET_CLASSIFICATION_V35_FIELDS)
+)
+
+
+@dataclass(frozen=True, slots=True)
+class _IsolatedV36Destinations:
+    workspace: Path
+    root: Path
+    standalone: tuple[Path, Path] | None
+    composite: tuple[Path, Path] | None
+
+
+_isolated_v36: ContextVar[_IsolatedV36Destinations | None] = ContextVar(
+    "isolated_target_v36_destinations", default=None
+)
+
+
+def _validate_local_paths(
+    paths: tuple[Path, ...], *, workspace: Path, root: Path
+) -> None:
+    for path in paths:
+        if not path.is_absolute() or ".." in path.parts:
+            raise ValueError("V36 requires explicit absolute paths")
+        if any(
+            part.is_symlink() or part.is_junction() for part in (path, *path.parents)
+        ):
+            raise ValueError("V36 refuses symlink/junction paths")
+    validate_rehearsal_paths(
+        {str(index): path for index, path in enumerate(paths)},
+        workspace=workspace,
+        rehearsal_root=root,
+    )
+
+
+@contextmanager
+def isolated_target_v36_destinations(
+    *,
+    workspace: Path,
+    rehearsal_root: Path,
+    standalone: tuple[Path, Path] | None = None,
+    composite: tuple[Path, Path] | None = None,
+) -> Iterator[None]:
+    """Authorize exact physical V36 pairs only for one isolated occurrence."""
+    paths = (*(standalone or ()), *(composite or ()))
+    if not paths:
+        raise ValueError("V36 requires at least one isolated destination pair")
+    resources = (*paths, rehearsal_root / "reviewed-enzyme-sources")
+    _validate_local_paths(resources, workspace=workspace, root=rehearsal_root)
+    if any(
+        left.is_relative_to(right) or right.is_relative_to(left)
+        for left, right in combinations(resources, 2)
+    ):
+        raise ValueError("V36 requires disjoint Silver and Gold destinations")
+    token = _isolated_v36.set(
+        _IsolatedV36Destinations(workspace, rehearsal_root, standalone, composite)
+    )
+    try:
+        yield
+    finally:
+        _isolated_v36.reset(token)
+
+
+def _require_isolated_v36() -> _IsolatedV36Destinations:
+    binding = _isolated_v36.get()
+    if binding is None:
+        raise ValueError("V36 requires an isolated target destination binding")
+    return binding
+
+
+def isolated_target_v36_source_root() -> Path:
+    """Return the exact directory for optional reviewed raw evidence."""
+    binding = _require_isolated_v36()
+    path = binding.root / "reviewed-enzyme-sources"
+    _validate_local_paths((path,), workspace=binding.workspace, root=binding.root)
+    return path
+
+
+def _assert_isolated_v36_pair(
+    paths: tuple[Path, Path], *, composite: bool = False
+) -> None:
+    binding = _require_isolated_v36()
+    _validate_local_paths(paths, workspace=binding.workspace, root=binding.root)
+    expected = binding.composite if composite else binding.standalone
+    if paths != expected:
+        raise ValueError("V36 writer destinations differ from the bound pair")
 
 
 def classification_profile_name(fields: frozenset[str]) -> _StoredProfile:
@@ -39,6 +143,7 @@ def classification_profile_name(fields: frozenset[str]) -> _StoredProfile:
         ("V33", TARGET_CLASSIFICATION_V33_FIELDS),
         ("V34", TARGET_CLASSIFICATION_V34_FIELDS),
         ("V35", TARGET_CLASSIFICATION_V35_FIELDS),
+        ("V36", TARGET_CLASSIFICATION_V36_FIELDS),
     )
     profile: _StoredProfile = "V30"
     required: set[str] = set()
@@ -63,10 +168,13 @@ def get_target_table_profile(*, silver_path: Path, gold_path: Path) -> _TargetPr
     """Inspect both destinations without constructing or mutating writers."""
     profiles: set[_StoredProfile] = set()
     for path in (silver_path, gold_path):
-        fields = _target_table_fields(path)
-        if fields is None:
+        table = _open_target_table(path)
+        if table is None:
             continue
-        profiles.add(classification_profile_name(fields))
+        profile = classification_profile_name(_table_fields(table))
+        if profile == "V36":
+            _assert_projection_version(table)
+        profiles.add(profile)
     if len(profiles) > 1:
         if profiles == {"V30", "V31"}:
             raise ValueError("mixed V30/V31 target destinations; recovery required")
@@ -89,21 +197,71 @@ def assert_target_table_compatibility(
     off/shadow against an enriched table requires a real rollback.
     """
     contract = resolve_physical_table_contract(mode, table_contract)
-    for path in (silver_path, gold_path):
-        fields = _target_table_fields(path)
-        if fields is not None:
-            _assert_target_schema_compatibility(fields, contract, destructive)
+    paths = (silver_path, gold_path)
+    if contract == "3.6.0":
+        _assert_isolated_v36_pair(paths)
+    for path in paths:
+        table = _open_target_table(path)
+        if table is not None:
+            _assert_target_schema_compatibility(
+                _table_fields(table), contract, destructive
+            )
+            if contract == "3.6.0":
+                _assert_projection_version(table)
 
 
-def _target_table_fields(path: Path) -> frozenset[str] | None:
-    """Return an existing Delta schema; empty candidate destinations are allowed."""
+def assert_composite_target_table_compatibility(
+    *, silver_path: Path, gold_path: Path, gold_contract_version: str
+) -> None:
+    """Validate both real merged outputs before a target pair can be written."""
+    candidate = gold_contract_version == "1.6.0"
+    paths = (silver_path, gold_path)
+    if candidate:
+        _assert_isolated_v36_pair(paths, composite=True)
+    for path in paths:
+        if not candidate and not (path / "_delta_log").is_dir():
+            continue
+        table = _open_target_table(path)
+        if table is None:
+            continue
+        fields = _table_fields(table)
+        if candidate:
+            if not fields.issuperset(_COMPOSITE_V36_FIELDS):
+                raise ValueError(
+                    "Composite target 1.6.0 requires existing V36 destinations"
+                )
+            _assert_projection_version(table)
+        elif _V36_MARKER in fields:
+            raise ValueError("V36 Composite target requires Gold contract 1.6.0")
+
+
+def _open_target_table(path: Path) -> DeltaTable | None:
+    """Open an existing Delta table, distinguishing an empty candidate destination."""
     from deltalake import DeltaTable
 
-    if not path.exists() or not any(path.iterdir()):
+    if not path.exists() or (path.is_dir() and not any(path.iterdir())):
         return None
     if not (path / "_delta_log").is_dir():
         raise ValueError("unrecognised target directory; refusing pre-backfill clear")
-    return frozenset(field.name for field in DeltaTable(str(path)).schema().fields)
+    return DeltaTable(str(path))
+
+
+def _table_fields(table: DeltaTable) -> frozenset[str]:
+    return frozenset(field.name for field in table.schema().fields)
+
+
+def _assert_projection_version(table: DeltaTable) -> None:
+    from pyarrow import types
+    from pyarrow.dataset import field
+
+    dataset = table.to_pyarrow_dataset()
+    dtype = dataset.schema.field(_V36_MARKER).type
+    if not (types.is_string(dtype) or types.is_large_string(dtype)):
+        raise ValueError("V36 projection version column must contain strings")
+    marker = field(_V36_MARKER)
+    invalid = marker.is_null() | (marker != ENZYME_SUBCLASS_PROJECTION_VERSION)
+    if dataset.count_rows(filter=invalid):
+        raise ValueError("V36 target table contains an unknown projection version")
 
 
 def _assert_legacy_contract(profile: str, table_contract: str) -> None:
@@ -134,7 +292,12 @@ def _assert_v32_contract(profile: str, table_contract: str) -> None:
 
 
 def _assert_scoped_contract(profile: str, table_contract: str) -> None:
-    expected = {"3.3.0": "V33", "3.4.0": "V34", "3.5.0": "V35"}.get(table_contract)
+    expected = {
+        "3.3.0": "V33",
+        "3.4.0": "V34",
+        "3.5.0": "V35",
+        "3.6.0": "V36",
+    }.get(table_contract)
     if expected is not None and profile != expected:
         raise ValueError(
             f"physical table contract {table_contract} requires an empty destination or an existing "
@@ -143,7 +306,7 @@ def _assert_scoped_contract(profile: str, table_contract: str) -> None:
 
 
 def _assert_destructive_profile(profile: str, destructive: bool) -> None:
-    if destructive and profile in {"V31", "V32", "V33", "V34", "V35"}:
+    if destructive and profile in {"V31", "V32", "V33", "V34", "V35", "V36"}:
         raise ValueError(
             f"{profile} target requires staged complete-cohort migration before destructive writes"
         )
@@ -154,9 +317,14 @@ def _assert_target_schema_compatibility(
 ) -> None:
     """Require one coherent contract and preserve existing enriched tables."""
     profile = classification_profile_name(fields)
+    if profile == "V36" and table_contract != "3.6.0":
+        raise ValueError(
+            f"V36 target requires physical rollback before writing contract {table_contract}"
+        )
     if profile in {"V34", "V35"} and table_contract not in {
         contract_version_for_profile(profile),
         "3.5.0",
+        "3.6.0",
     }:
         raise ValueError(
             f"{profile} target requires physical rollback before writing contract {table_contract}"
@@ -170,8 +338,11 @@ def _assert_target_schema_compatibility(
 __all__ = [
     "TARGET_CLASSIFICATION_FIELDS",
     "TARGET_CLASSIFICATION_V32_FIELDS",
+    "assert_composite_target_table_compatibility",
     "assert_target_table_compatibility",
     "classification_profile_name",
     "contract_version_for_profile",
     "get_target_table_profile",
+    "isolated_target_v36_destinations",
+    "isolated_target_v36_source_root",
 ]

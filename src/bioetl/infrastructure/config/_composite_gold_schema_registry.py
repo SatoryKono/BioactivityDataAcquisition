@@ -28,6 +28,9 @@ def resolve_composite_target_gold_schema(version: str = "1.1.0") -> type:
     from bioetl.domain.contracts.gold.composite_target_v150 import (
         CompositeTargetGoldSchemaV150,
     )
+    from bioetl.domain.contracts.gold.composite_target_v160 import (
+        CompositeTargetGoldSchemaV160,
+    )
 
     schemas = {
         "1.1.0": CompositeTargetGoldSchema,
@@ -35,6 +38,7 @@ def resolve_composite_target_gold_schema(version: str = "1.1.0") -> type:
         "1.3.0": CompositeTargetGoldSchemaV130,
         "1.4.0": CompositeTargetGoldSchemaV140,
         "1.5.0": CompositeTargetGoldSchemaV150,
+        "1.6.0": CompositeTargetGoldSchemaV160,
     }
     try:
         return cast(type, schemas[version])

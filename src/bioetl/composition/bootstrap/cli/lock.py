@@ -127,6 +127,10 @@ def _validate_bundle(
         return WorkflowTargetAdmission(False, False)
     profile = get_target_table_profile(silver_path=paths[0], gold_path=paths[1])
     _validate_upstream_profile(profile, risky)
+    if profile == "V36" and risky:
+        raise ValueError(
+            "bounded destructive upstream cannot mutate a V36 target cohort"
+        )
     if writers:
         _validate_pipeline_writers(writers, paths, target, profile)
     _validate_existing_transforms(
@@ -152,6 +156,11 @@ def _validate_existing_transforms(
     target: PipelineYamlConfig,
     settings: Settings,
 ) -> None:
+    if any(not _verification_only(step) for step in transforms) and (
+        profile == "V36"
+        or target.target_classification.to_domain().contract_version == "3.6.0"
+    ):
+        raise ValueError("pending workflow transform cannot mutate a V36 target")
     if profile in {"V31", "V32", "V33"}:
         for step in transforms:
             _validate_target_transform(config, step, intents, paths, target, settings)
@@ -201,6 +210,10 @@ def _validate_pipeline_writers(
     target: PipelineYamlConfig,
     profile: str,
 ) -> None:
+    if profile == "V36" and any(
+        item.step.pipeline_name != "chembl_target" for item in writers
+    ):
+        raise ValueError("unclassified writer cannot mutate a V36 target")
     if profile in {"V31", "V32", "V33"} and any(
         item.step.pipeline_name != "chembl_target" for item in writers
     ):

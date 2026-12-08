@@ -23,11 +23,13 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV33,
     ChEMBLTargetGoldSchemaV34,
     ChEMBLTargetGoldSchemaV35,
+    ChEMBLTargetGoldSchemaV36,
     target_v31_schema_hash,
     target_v32_schema_hash,
     target_v33_schema_hash,
     target_v34_schema_hash,
     target_v35_schema_hash,
+    target_v36_schema_hash,
 )
 from bioetl.domain.contracts.gold.composite_bioassay import (
     COMPOSITE_TARGET_GOLD_VERSION,
@@ -44,12 +46,24 @@ from bioetl.domain.contracts.gold.composite_target_v140 import (
 from bioetl.domain.contracts.gold.composite_target_v150 import (
     CompositeTargetGoldSchemaV150,
 )
+from bioetl.domain.config.target_classification import (
+    ENZYME_SUBCLASS_PROJECTION_VERSION,
+)
+from bioetl.domain.contracts.gold.composite_target_v160 import (
+    CompositeTargetGoldSchemaV160,
+)
+from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    EC_ENZYME_SUBCLASS_LABELS,
+    MULTIFUNCTIONAL_ENZYME_SUBCLASS,
+)
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v32_normalization_profile,
     target_v33_normalization_profile,
     target_v34_normalization_profile,
     target_v35_normalization_profile,
+    target_v36_normalization_profile,
 )
 from bioetl.domain.normalization.profiles import (
     resolve_normalization_profile_identity,
@@ -377,19 +391,55 @@ def _schema_classes() -> list[type[Any]]:
     return schema_classes
 
 
+def _describe_effective_enzyme_subclasses(contract: dict[str, Any]) -> None:
+    properties = contract["properties"]
+    properties["enzyme_subclass_projection_version"]["const"] = (
+        ENZYME_SUBCLASS_PROJECTION_VERSION
+    )
+    properties["effective_subclasses"].update(
+        _detail_logical_contract()["effective_subclasses"]
+    )
+    properties["effective_subclasses"]["x-bioetl-enzyme-evidence"] = (
+        "Source-scoped EC decision. A deliberate abstention is encoded as []."
+    )
+    labels = (*EC_ENZYME_SUBCLASS_LABELS, MULTIFUNCTIONAL_ENZYME_SUBCLASS)
+    contract["required"].append("enzyme_subclass_projection_version")
+    contract["allOf"] = [
+        {
+            "if": {
+                "properties": {"effective_class": {"const": "Enzyme"}},
+                "required": ["effective_class"],
+            },
+            "then": {
+                "properties": {
+                    "effective_subclasses": {
+                        "enum": [
+                            "[]",
+                            *(serialize_json_canonical([label]) for label in labels),
+                        ]
+                    }
+                },
+                "required": ["effective_subclasses"],
+            },
+        }
+    ]
+
+
 def _composite_target_contract(schema: type[Any], version: str) -> dict[str, Any]:
     contract = _build_contract(schema, "composite_target", version)
     contract["properties"]["target_class_profile_sha256"]["pattern"] = (
         _TARGET_PROFILE_SHA256_PATTERN
     )
-    if version in {"1.3.0", "1.4.0", "1.5.0"}:
+    if version in {"1.3.0", "1.4.0", "1.5.0", "1.6.0"}:
         contract["properties"]["iuphar_family_paths"].update(
             _detail_logical_contract()["iuphar_family_paths"]
         )
-    if version in {"1.4.0", "1.5.0"}:
+    if version in {"1.4.0", "1.5.0", "1.6.0"}:
         for field in ("iuphar_family_ids", "iuphar_subclasses"):
             contract["properties"][field].update(_detail_logical_contract()[field])
     _describe_target_axes(contract["properties"])
+    if version == "1.6.0":
+        _describe_effective_enzyme_subclasses(contract)
     contract["x-bioetl-schema-sha256"] = hashlib.sha256(
         canonical_json_dumps(schema.to_json_schema()).encode("utf-8")
     ).hexdigest()
@@ -460,6 +510,12 @@ def _expected_artifacts() -> dict[Path, str]:
             target_v35_normalization_profile,
             target_v35_schema_hash,
         ),
+        (
+            ChEMBLTargetGoldSchemaV36,
+            "3.6.0",
+            target_v36_normalization_profile,
+            target_v36_schema_hash,
+        ),
     ):
         contract = _build_contract(schema, "chembl_target", version)
         contract["properties"]["target_class_profile_sha256"]["pattern"] = (
@@ -468,6 +524,8 @@ def _expected_artifacts() -> dict[Path, str]:
         for name, annotation in _detail_logical_contract().items():
             contract["properties"][name].update(annotation)
         _describe_target_axes(contract["properties"])
+        if version == "3.6.0":
+            _describe_effective_enzyme_subclasses(contract)
         identity = profile().identity
         contract["normalization_profile"] = {
             "ref": identity.profile_name,
@@ -486,6 +544,7 @@ def _expected_artifacts() -> dict[Path, str]:
         (CompositeTargetGoldSchemaV130, "1.3.0"),
         (CompositeTargetGoldSchemaV140, "1.4.0"),
         (CompositeTargetGoldSchemaV150, "1.5.0"),
+        (CompositeTargetGoldSchemaV160, "1.6.0"),
     ):
         contract = _composite_target_contract(schema, version)
         minor = version.removesuffix(".0")

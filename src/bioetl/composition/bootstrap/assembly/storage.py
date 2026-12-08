@@ -29,6 +29,14 @@ from bioetl.infrastructure.storage.silver.runtime_helpers import (
     build_silver_writer_runtime_services,
 )
 from bioetl.infrastructure.storage.silver_writer import SilverWriter
+from bioetl.infrastructure.storage.target_classification_guard import (
+    isolated_target_v36_source_root,
+)
+from iuphar_target_class.reviewed_enzyme_evidence import (
+    REVIEWED_ENZYME_SOURCE_FILES,
+    ReviewedEnzymeEvidence,
+    verify_reviewed_enzyme_sources,
+)
 from bioetl.infrastructure.validation.pandera_validator import (
     PanderaSilverValidator,
 )
@@ -251,6 +259,18 @@ def _profile_versions(profile: LoadedIupharProfile) -> dict[str, str]:
     }
 
 
+def _reviewed_enzyme_evidence() -> ReviewedEnzymeEvidence:
+    root = isolated_target_v36_source_root()
+    sources: dict[str, bytes] = {}
+    for name in REVIEWED_ENZYME_SOURCE_FILES:
+        path = root / name
+        if path.is_symlink() or path.is_junction():
+            raise ValueError("reviewed enzyme source is redirected")
+        if path.is_file():
+            sources[name] = path.read_bytes()
+    return verify_reviewed_enzyme_sources(sources)
+
+
 def build_target_classification_session(
     config: PipelineYamlConfig, settings: Settings, *, joined_ec_sources: bool = False
 ) -> TargetClassificationRunState | None:
@@ -260,10 +280,14 @@ def build_target_classification_session(
     mode = config.target_classification.mode
     if mode not in ("shadow", "enrich"):
         raise ValueError("enabled target classification requires shadow or enrich mode")
+    table_contract = config.target_classification.to_domain().contract_version
     classifier = IupharTargetClassificationAdapter(
         profile,
-        table_contract=config.target_classification.to_domain().contract_version,
+        table_contract=table_contract,
         joined_ec_sources=joined_ec_sources,
+        reviewed_enzyme_evidence=(
+            _reviewed_enzyme_evidence() if table_contract == "3.6.0" else None
+        ),
     )
     versions = _profile_versions(profile)
     store = LocalTargetClassificationEvidenceStore(

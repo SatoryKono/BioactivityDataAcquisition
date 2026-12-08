@@ -189,7 +189,7 @@ def select_target_transformer(
     selected = transformer_class
     if target_profile.config.enabled and (
         target_profile.config.mode == "enrich"
-        or versions.standalone_physical in {"3.2.0", "3.3.0", "3.4.0", "3.5.0"}
+        or versions.standalone_physical in {"3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0"}
     ):
         selected = TargetClassifiedTransformer.for_physical_contract(
             versions.standalone_physical
@@ -206,6 +206,10 @@ def select_target_transformer(
 def _validate_composite_gold_version(
     gold_contract_version: str | None, physical: str
 ) -> None:
+    if (gold_contract_version == "1.6.0") != (physical == "3.6.0"):
+        raise ValueError(
+            "Composite Gold 1.6.0 and target contract 3.6.0 must be paired"
+        )
     if gold_contract_version == "1.5.0" and physical != "3.5.0":
         raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
     if gold_contract_version == "1.4.0" and physical != "3.4.0":
@@ -250,7 +254,11 @@ def build_composite_target_classification_stage(
     versions = select_target_classification_versions(yaml_config, None)
     gold_contract_version = getattr(config, "gold_contract_version", None)
     _validate_composite_gold_version(gold_contract_version, versions.composite_physical)
-    opts = {"joined_ec_sources": True} if versions.composite_physical == "3.5.0" else {}
+    opts = (
+        {"joined_ec_sources": True}
+        if versions.composite_physical in {"3.5.0", "3.6.0"}
+        else {}
+    )
     session = build_target_classification_session(
         yaml_config, settings or get_settings(), **opts
     )

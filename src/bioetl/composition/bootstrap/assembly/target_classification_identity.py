@@ -19,6 +19,7 @@ from bioetl.domain.context import PipelineRunContext
 from bioetl.domain.control_plane import RunInputSnapshotRef, RunManifest, RunSourceRef
 from bioetl.domain.control_plane.effective_config_artifact import ConfigSourceRef
 from bioetl.domain.config.target_classification import (
+    ENZYME_SUBCLASS_PROJECTION_VERSION,
     resolve_physical_table_contract,
 )
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
@@ -27,6 +28,7 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v33_normalization_profile,
     target_v34_normalization_profile,
     target_v35_normalization_profile,
+    target_v36_normalization_profile,
 )
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.contract_identity_resolution import (
@@ -44,6 +46,7 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_v33_schema_hash,
     target_v34_schema_hash,
     target_v35_schema_hash,
+    target_v36_schema_hash,
 )
 from bioetl.infrastructure.config.composite_config_api import (
     build_composite_runtime_policy as build_composite_runtime_policy,
@@ -72,6 +75,7 @@ def target_classification_contract_schema_identity(
         "3.3.0": target_v33_schema_hash,
         "3.4.0": target_v34_schema_hash,
         "3.5.0": target_v35_schema_hash,
+        "3.6.0": target_v36_schema_hash,
     }
     try:
         return version, hashes[version]()
@@ -92,6 +96,7 @@ def target_classification_normalization_identity(
         "3.3.0": target_v33_normalization_profile,
         "3.4.0": target_v34_normalization_profile,
         "3.5.0": target_v35_normalization_profile,
+        "3.6.0": target_v36_normalization_profile,
     }
     try:
         profile = profiles[schema_identity[0]]()
@@ -115,7 +120,11 @@ def apply_target_contract_identity(
     return RunManifestContractIdentity(
         contract_ref=identity.contract_ref,
         dq_policy_ref=identity.dq_policy_ref,
-        rule_bundle_version=identity.rule_bundle_version,
+        rule_bundle_version=(
+            f"enzyme-ec-subclasses-{ENZYME_SUBCLASS_PROJECTION_VERSION}"
+            if schema_identity[0] == "3.6.0"
+            else identity.rule_bundle_version
+        ),
         contract_version=schema_identity[0],
         contract_schema_hash=schema_identity[1],
         normalization_profile_ref=normalization[0],
@@ -231,7 +240,12 @@ def target_run_context_identity(
     return (
         contract_identity[0],
         *target_identity,
-        *contract_identity[3:5],
+        contract_identity[3],
+        (
+            f"enzyme-ec-subclasses-{ENZYME_SUBCLASS_PROJECTION_VERSION}"
+            if target_identity[0] == "3.6.0"
+            else contract_identity[4]
+        ),
         *normalization,
     )
 

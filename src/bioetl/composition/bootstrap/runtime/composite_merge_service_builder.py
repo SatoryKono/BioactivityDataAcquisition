@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping
 from inspect import signature
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from bioetl.application.composite.runtime_wiring_api import (
@@ -19,14 +20,21 @@ from bioetl.composition.bootstrap.runtime.composite_merge_dependency_builder imp
 )
 from bioetl.domain.composite.strategy import MergeStrategy
 from bioetl.domain.normalization.join_keys import JoinKeyNormalizationPolicy
+from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.dq_contract_config_loader import (
     load_dq_config_for_pipeline,
+)
+from bioetl.infrastructure.storage.target_classification_guard import (
+    assert_composite_target_table_compatibility,
 )
 
 if TYPE_CHECKING:
     from bioetl.application.composite.helpers.target_classification_replay import (
         CompositeTargetReplayRecorder,
+    )
+    from bioetl.application.composite.helpers.target_classification_stage import (
+        CompositeTargetClassification,
     )
     from bioetl.application.composite.merger_orchestration import MergeExecutionRequest
     from bioetl.domain.composite.result import MergeResult
@@ -171,8 +179,37 @@ def build_composite_merge_service(
     )
     if classification_capture is not None and stage is None:
         raise ValueError("target replay capture requires a classification stage")
+    if config.name == "composite_target":
+        _bind_target_destination_guard(config, storage, stage)
     service.bind_post_join_target_classification(stage)
     return service
+
+
+def _bind_target_destination_guard(
+    config: CompositeConfig,
+    storage: _CompositeMergeStorage,
+    stage: CompositeTargetClassification | None,
+) -> None:
+    """Check real outputs before starting and again under the merged pair lock."""
+    version = config.gold_contract_version or "1.1.0"
+    if stage is None:
+        if version == "1.6.0":
+            raise ValueError("Composite target 1.6.0 requires a classification stage")
+        if not callable(getattr(storage, "merged_transaction_targets", None)):
+            return
+    silver_table = MergeService._path_to_table_name(config.merge.output_silver_path)
+    gold_table = MergeService._path_to_table_name(config.merge.output_gold_path)
+
+    def validate(targets: MergedTransactionTargets) -> None:
+        assert_composite_target_table_compatibility(
+            silver_path=Path(targets.silver_uri),
+            gold_path=Path(targets.gold_uri),
+            gold_contract_version=version,
+        )
+
+    validate(storage.merged_transaction_targets(silver_table, gold_table))
+    if stage is not None:
+        stage.bind_destination_validator(validate)
 
 
 __all__ = ["CompositeGoldSchemaResolver", "build_composite_merge_service"]
