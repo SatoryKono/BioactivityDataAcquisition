@@ -182,7 +182,7 @@ file_inventory:
     uid: rpfmFFz7z
     status: not_provisioned
     rationale: >
-      Stock Grafana Prometheus Stats sample kept as reference JSON only
-      (LA-08 / F-13). Outside the five BioETL boards; must not appear in
-      grafana/provisioning/dashboards/bioetl.yaml or any BioETL dashboard
-      provider.
+      Reference copy of the legacy Grafana Prometheus sample (LA-08 / F-13).
+      The historical import on the observed instance is managed by the
+      Prometheus plugin. The reference links to the maintained Prometheus 2.0
+      Stats dashboard. The sample is excluded from BioETL dashboard providers.
