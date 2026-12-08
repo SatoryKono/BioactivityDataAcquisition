@@ -187,6 +187,7 @@ def test_v34_delta_history_widens_only_gold_taxonomy(tmp_path) -> None:
     import pyarrow as arrow
     from deltalake import DeltaTable, write_deltalake
 
+    from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
     from bioetl.infrastructure.storage.target_migration_delta_history import (
         _validate_v33_delta_history,
     )
@@ -216,8 +217,14 @@ def test_v34_delta_history_widens_only_gold_taxonomy(tmp_path) -> None:
         _validate_v33_delta_history(source, candidate)
     before = DeltaTable(candidate, version=0)
     after = DeltaTable(candidate)
-    assert before.schema().to_pyarrow().field("taxonomy_id").type == arrow.int64()
-    assert after.schema().to_pyarrow().field("taxonomy_id").type == arrow.float64()
+    assert (
+        delta_schema_to_pyarrow(before.schema()).field("taxonomy_id").type
+        == arrow.int64()
+    )
+    assert (
+        delta_schema_to_pyarrow(after.schema()).field("taxonomy_id").type
+        == arrow.float64()
+    )
     assert after.metadata().id == before.metadata().id
     assert after.version() == 1
     assert after.to_pyarrow_table(columns=["taxonomy_id"]).to_pylist() == [
