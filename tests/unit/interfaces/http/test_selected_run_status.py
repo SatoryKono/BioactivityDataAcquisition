@@ -796,6 +796,7 @@ def test_workflow_completion_creates_explicit_child_revision(tmp_path):
     )
     after = read(tmp_path)
     assert before["verdict"] == "INCOMPLETE"
+    assert before["parent_workflow_report_path"] is None
     assert after["verdict"] == "ERROR"
     assert before["revision"] != after["revision"]
     assert after["execution_state"] == "SUCCESS"

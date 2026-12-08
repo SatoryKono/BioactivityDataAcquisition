@@ -183,9 +183,20 @@ def _parent_workflow_report_path(report: Mapping[str, object]) -> str | None:
         return None
     workflow = identity.get("workflow_id")
     run_id = identity.get("workflow_run_id")
-    if not isinstance(workflow, str) or not isinstance(run_id, str):
+    unavailable = {"", "-", "—"}
+    if not isinstance(run_id, str) or run_id.strip() in unavailable:
         return None
-    if workflow.strip() in {"", "-", "—"} or run_id.strip() in {"", "-", "—"}:
+    if not isinstance(workflow, str) or workflow.strip() in unavailable:
+        observations = report.get("observations")
+        observation = (
+            observations.get("Workflow") if isinstance(observations, dict) else None
+        )
+        facts = observation.get("facts") if isinstance(observation, dict) else None
+        binding = facts.get("identity") if isinstance(facts, dict) else None
+        if not isinstance(binding, dict) or binding.get("workflow_run_id") != run_id:
+            return None
+        workflow = binding.get("workflow_name")
+    if not isinstance(workflow, str) or workflow.strip() in unavailable:
         return None
     query = urlencode({"workflow": workflow, "workflow_run_id": run_id})
     return (
