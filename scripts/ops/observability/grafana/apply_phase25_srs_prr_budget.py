@@ -1769,7 +1769,11 @@ def apply_control_plane(data: dict[str, Any]) -> None:
             "graphMode": "none",
             "textMode": "value",
             "text": {"valueSize": 16},
-            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "/.*/", "values": False},
+            "reduceOptions": {
+                "calcs": ["lastNotNull"],
+                "fields": "/.*/",
+                "values": False,
+            },
         },
         transformations=[
             _filter_frame("replay_readiness"),
