@@ -15,7 +15,7 @@
       "runtime_checkable": true
     },
     {
-      "line": 103,
+      "line": 112,
       "name": "AuditPort",
       "path": "src/bioetl/domain/ports/audit.py",
       "runtime_checkable": true
@@ -423,7 +423,7 @@
       "runtime_checkable": true
     },
     {
-      "line": 91,
+      "line": 96,
       "name": "PipelineDebugPort",
       "path": "src/bioetl/domain/ports/runtime/pipeline_debug.py",
       "runtime_checkable": true
@@ -519,7 +519,7 @@
       "runtime_checkable": true
     },
     {
-      "line": 15,
+      "line": 20,
       "name": "MergedStoragePort",
       "path": "src/bioetl/domain/ports/storage/merged_port.py",
       "runtime_checkable": true
@@ -543,13 +543,13 @@
       "runtime_checkable": true
     },
     {
-      "line": 17,
+      "line": 18,
       "name": "TargetClassificationPort",
       "path": "src/bioetl/domain/ports/target_classification.py",
       "runtime_checkable": true
     },
     {
-      "line": 59,
+      "line": 60,
       "name": "TargetClassificationEvidencePort",
       "path": "src/bioetl/domain/ports/target_classification.py",
       "runtime_checkable": true
