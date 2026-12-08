@@ -1208,10 +1208,7 @@ def _qualify_subclasses(argv: list[str]) -> int:
         parser.error(str(exc))
 
 
-def main(argv: list[str] | None = None) -> int:
-    argv = sys.argv[1:] if argv is None else argv
-    if argv[:1] == ["qualify-subclasses"]:
-        return _qualify_subclasses(argv[1:])
+def _migration_main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     _add_cli_arguments(parser)
     args = parser.parse_args(argv)
@@ -1331,6 +1328,14 @@ def _plan_profiles(
     except ValueError as error:
         parser.error(str(error))
     return source, destination
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Dispatch isolated qualification or an existing migration action."""
+    args = sys.argv[1:] if argv is None else argv
+    if args[:1] == ["qualify-subclasses"]:
+        return _qualify_subclasses(args[1:])
+    return _migration_main(args)
 
 
 if __name__ == "__main__":

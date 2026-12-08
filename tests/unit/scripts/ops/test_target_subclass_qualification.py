@@ -65,7 +65,19 @@ def test_launch_uses_cached_bronze_and_only_attempt_paths(
         return 0
 
     monkeypatch.setattr(cli, "main", execute)
-    assert runner._run_subclass_qualification(kind, attempt, date(2026, 12, 8)) == 0
+    assert (
+        runner.main(
+            [
+                "qualify-subclasses",
+                kind,
+                "--attempt-root",
+                str(attempt),
+                "--bronze-date",
+                "2026-12-08",
+            ]
+        )
+        == 0
+    )
     with pytest.raises(FileExistsError):
         runner._run_subclass_qualification(kind, attempt, date(2026, 12, 8))
 
