@@ -1139,7 +1139,7 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
     if kind == "composite":
         composite = yaml.safe_load((configs / _COMPOSITE).read_bytes())["composite"]
         expected_gold = gold_versions[physical]
-        inferred_gold = expected_gold if physical == "3.7.0" else None
+        inferred_gold = gold_versions["3.7.0"]
         if composite.get("gold_contract_version", inferred_gold) != expected_gold:
             raise ValueError(f"Composite qualification requires Gold {expected_gold}")
     if any(
