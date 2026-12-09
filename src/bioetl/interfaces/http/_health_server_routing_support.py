@@ -191,7 +191,7 @@ async def handle_control_plane_filter_options(
                 ),
                 timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
                 queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
-                endpoint="/ops/control-plane/filter-options",
+                endpoint=_FILTER_OPTIONS_ENDPOINT,
             )
     except ForensicEndpointUnavailable as exc:
         await _send_filter_options_failure(
@@ -463,7 +463,7 @@ async def _dispatch_ops_endpoints(
         await handle_control_plane_ready(host, writer)
         return True
     handlers = {
-        "/ops/control-plane/filter-options": handle_control_plane_filter_options,
+        _FILTER_OPTIONS_ENDPOINT: handle_control_plane_filter_options,
         _SELECTOR_CONTEXT_ENDPOINT: handle_control_plane_selector_context,
         "/ops/control-plane/identity-table": handle_control_plane_identity_table,
         "/ops/control-plane/identity-evidence": handle_control_plane_identity_evidence,
