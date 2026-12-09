@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
 
 from bioetl.application.services.execution.pipeline_runner_models import RunOptions
-
-if TYPE_CHECKING:
-    from bioetl.domain.config.runtime import StereoPolicyOverrides
+from bioetl.domain.config.runtime import StereoPolicyOverrides
+from bioetl.domain.types.enums import StereoEmbeddingMode
 
 __all__ = [
     "CliRunOptionsInput",
@@ -18,6 +16,7 @@ __all__ = [
     "RunExecutionRequest",
     "RunPreparationResult",
     "StartOffsetValidationResult",
+    "build_cli_stereo_overrides",
 ]
 
 
@@ -92,6 +91,29 @@ class RunPreparationResult:
     def is_valid(self) -> bool:
         """Whether CLI inputs were valid enough to build a run request."""
         return self.request is not None
+
+
+def build_cli_stereo_overrides(
+    *,
+    enabled: bool | None,
+    max_isomers_limit: int | None,
+    try_embedding_mode: str | None,
+    random_seed: int | None,
+) -> StereoPolicyOverrides | None:
+    """Translate explicit command inputs into the immutable launch policy."""
+    if all(
+        value is None
+        for value in (enabled, max_isomers_limit, try_embedding_mode, random_seed)
+    ):
+        return None
+    return StereoPolicyOverrides(
+        enabled=enabled,
+        max_isomers_limit=max_isomers_limit,
+        try_embedding_mode=(
+            StereoEmbeddingMode(try_embedding_mode) if try_embedding_mode else None
+        ),
+        random_seed=random_seed,
+    )
 
 
 CliRunOptionsInput = CliRunOptionsSpec

@@ -22,8 +22,8 @@ from bioetl.domain.config import (
 from bioetl.domain.config import (
     FieldValidation as DomainFieldValidation,
 )
-from bioetl.domain.config.runtime import MAX_STEREO_RANDOM_SEED, StereoEmbeddingMode
 from bioetl.domain.resilience import CircuitBreakerConfig as DomainCircuitBreakerConfig
+from bioetl.domain.types.enums import MAX_STEREO_RANDOM_SEED, StereoEmbeddingMode
 
 __all__ = [
     "CircuitBreakerYamlConfig",

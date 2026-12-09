@@ -5,6 +5,7 @@ from __future__ import annotations
 from enum import StrEnum
 
 __all__ = [
+    "MAX_STEREO_RANDOM_SEED",
     "CellularityType",
     "CircuitBreakerState",
     "DataClassification",
@@ -15,6 +16,7 @@ __all__ = [
     "PublicationType",
     "QuarantineRecordStatus",
     "RunType",
+    "StereoEmbeddingMode",
 ]
 
 
@@ -71,6 +73,17 @@ class ExecutionContext(StrEnum):
     def is_enricher(self) -> bool:
         """True when severity_enricher overrides should apply."""
         return self == ExecutionContext.ENRICHER
+
+
+MAX_STEREO_RANDOM_SEED = 2**31 - 1
+
+
+class StereoEmbeddingMode(StrEnum):
+    """When a stereochemistry calculation may attempt embedding."""
+
+    NEVER = "never"
+    POLYCYCLIC = "polycyclic"
+    ALWAYS = "always"
 
 
 class RunType(StrEnum):

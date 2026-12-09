@@ -25,7 +25,7 @@ from bioetl.composition.bootstrap.runtime.pipeline_context_builder import (
     build_pipeline_context,
 )
 from bioetl.composition.observability import ObservabilityBundle
-from bioetl.infrastructure.config import domain_config_resolver
+from bioetl.infrastructure.config import _settings_validation
 from bioetl.composition.runtime_builders._effective_config_artifact_builder_support import (
     build_runtime_overrides_snapshot,
 )
@@ -41,10 +41,8 @@ from bioetl.composition.runtime_builders.inputs_runtime_assembly import (
     assemble_vacuum_settings,
 )
 from bioetl.domain.config import RuntimeConfig
-from bioetl.domain.config.runtime import (
-    StereoEmbeddingMode,
-    StereoExecutionConfig,
-)
+from bioetl.domain.config.runtime import StereoExecutionConfig
+from bioetl.domain.types.enums import StereoEmbeddingMode
 from bioetl.domain.context import PipelineRunContext
 from bioetl.domain.ports.noop import NoOpAudit, NoOpMetrics, NoOpTracing
 from bioetl.infrastructure.config.pipeline_config_loader import PipelineConfigLoader
@@ -70,8 +68,8 @@ OBSERVABILITY = ObservabilityBundle(
 @pytest.fixture
 def settings(monkeypatch: pytest.MonkeyPatch) -> Settings:
     for suffix in ("ENABLED", "MAX_ISOMERS_LIMIT", "TRY_EMBEDDING_MODE", "RANDOM_SEED"):
-        monkeypatch.delenv(f"BIOETL_STEREOCHEMISTRY__{suffix}", raising=False)
-    monkeypatch.delenv("BIOETL_STEREOCHEMISTRY", raising=False)
+        monkeypatch.delenv(f"BIOETL_PIPELINE__STEREOCHEMISTRY__{suffix}", raising=False)
+    monkeypatch.delenv("BIOETL_PIPELINE__STEREOCHEMISTRY", raising=False)
     return Settings(_env_file=None)
 
 
@@ -100,7 +98,7 @@ def configs_with_stereo(tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest.fixture
 def rdkit(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        domain_config_resolver,
+        _settings_validation,
         "import_module",
         lambda _name: SimpleNamespace(rdkitVersion="2026.09.3"),
     )
@@ -148,8 +146,8 @@ def test_overrides_resolve_per_field(
         "rdkit_version": "2026.09.3",
     }
 
-    monkeypatch.setenv("BIOETL_STEREOCHEMISTRY__MAX_ISOMERS_LIMIT", "64")
-    monkeypatch.setenv("BIOETL_STEREOCHEMISTRY__RANDOM_SEED", "17")
+    monkeypatch.setenv("BIOETL_PIPELINE__STEREOCHEMISTRY__MAX_ISOMERS_LIMIT", "64")
+    monkeypatch.setenv("BIOETL_PIPELINE__STEREOCHEMISTRY__RANDOM_SEED", "17")
     _, runtime = _resolve(
         ["--try-embedding-mode", "always", "--stereo-random-seed", "0"],
         Settings(_env_file=None),
@@ -169,10 +167,10 @@ def test_default_and_explicit_disable_do_not_import_rdkit(
     def forbidden_lookup(_name: str) -> str:
         pytest.fail("disabled policy imported RDKit")
 
-    monkeypatch.setattr(domain_config_resolver, "import_module", forbidden_lookup)
+    monkeypatch.setattr(_settings_validation, "import_module", forbidden_lookup)
     _, runtime = _resolve([], settings, PipelineConfigLoader(None))
     assert runtime.stereochemistry is None
-    monkeypatch.setenv("BIOETL_STEREOCHEMISTRY__ENABLED", "true")
+    monkeypatch.setenv("BIOETL_PIPELINE__STEREOCHEMISTRY__ENABLED", "true")
     _, runtime = _resolve(
         ["--no-stereo-enabled"],
         Settings(_env_file=None),
@@ -197,7 +195,7 @@ def test_invalid_cli_overrides(flag: str, value: str) -> None:
 def test_invalid_environment_overrides(
     field: str, value: str, settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv(f"BIOETL_STEREOCHEMISTRY__{field}", value)
+    monkeypatch.setenv(f"BIOETL_PIPELINE__STEREOCHEMISTRY__{field}", value)
     with pytest.raises(ValidationError, match=field.lower()):
         Settings(_env_file=None)
 
@@ -229,7 +227,7 @@ def test_enabled_policy_requires_optional_dependency(
     def no_rdkit(name: str) -> str:
         raise ModuleNotFoundError(name)
 
-    monkeypatch.setattr(domain_config_resolver, "import_module", no_rdkit)
+    monkeypatch.setattr(_settings_validation, "import_module", no_rdkit)
     with pytest.raises(ValueError, match="requires a working RDKit"):
         _resolve(["--stereo-enabled"], settings, PipelineConfigLoader(None))
 

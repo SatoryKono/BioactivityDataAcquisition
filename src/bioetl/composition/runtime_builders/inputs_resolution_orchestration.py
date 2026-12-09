@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import asdict, replace
+from dataclasses import replace
 from typing import TYPE_CHECKING, Literal
 
 from bioetl.composition.observability import ObservabilityBundle
@@ -21,20 +21,15 @@ from bioetl.composition.runtime_builders.inputs_runtime_helpers import (
     resolve_runtime_projection as _resolve_runtime_projection,
 )
 from bioetl.domain.config import RuntimeConfig
-from bioetl.domain.config.runtime import StereoExecutionConfig, StereoPolicy
-from bioetl.infrastructure.schemas.pipeline_config_common import (
-    StereoPolicyOverrideSchema,
-)
 from bioetl.domain.filtering import InputFilterConfig
-from bioetl.infrastructure.config.domain_config_resolver import (
-    read_rdkit_runtime_version,
+from bioetl.infrastructure.config._settings_validation import (
+    resolve_stereo_execution_config,
 )
 
 if TYPE_CHECKING:
     from bioetl.composition.runtime_builders.inputs_runtime_models import (
         ResolvedVacuumSettings,
     )
-    from bioetl.domain.config.runtime import StereoPolicyOverrides
     from bioetl.domain.context import PipelineRunContext
     from bioetl.infrastructure.config.settings_api import Settings
     from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
@@ -59,30 +54,6 @@ def validate_runner_data_root_policy(
         settings=settings,
         required_profile=required_persistence_profile,
         exact_replay=bool(getattr(ctx, "exact_replay", False)),
-    )
-
-
-def _resolve_stereo_execution_config(
-    *,
-    cli: StereoPolicyOverrides | None,
-    settings: StereoPolicyOverrideSchema | None,
-    yaml_config: StereoPolicyOverrideSchema | None,
-) -> StereoExecutionConfig | None:
-    """Resolve per field and load the RDKit runtime only for an opt-in."""
-    values: dict[str, object] = {}
-    for layer in (yaml_config, settings):
-        if layer is not None:
-            values.update(layer.model_dump(exclude_none=True))
-    if cli is not None:
-        values.update(
-            {key: value for key, value in asdict(cli).items() if value is not None}
-        )
-    overrides = StereoPolicyOverrideSchema.model_validate(values)
-    policy = StereoPolicy(**overrides.model_dump(exclude_none=True))
-    if not policy.enabled:
-        return None
-    return StereoExecutionConfig(
-        policy=policy, rdkit_version=read_rdkit_runtime_version(distribution="rdkit")
     )
 
 
@@ -113,10 +84,11 @@ def resolve_runner_runtime_config(
         vacuum=vacuum,
         runtime_projection=runtime_projection,
     )
-    stereo = _resolve_stereo_execution_config(
-        cli=ctx.stereo_overrides,
-        settings=settings.stereochemistry,
-        yaml_config=yaml_config.stereochemistry,
+    stereo = resolve_stereo_execution_config(
+        distribution="rdkit",
+        cli=getattr(ctx, "stereo_overrides", None),
+        settings=getattr(settings.pipeline, "stereochemistry", None),
+        yaml_config=getattr(yaml_config, "stereochemistry", None),
     )
     return replace(runtime, stereochemistry=stereo) if stereo is not None else runtime
 

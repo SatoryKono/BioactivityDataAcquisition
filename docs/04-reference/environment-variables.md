@@ -47,10 +47,10 @@ override process environment variables, followed by the repository-root
 
 | YAML field | Environment variable | CLI flag | Default |
 |-----------|----------------------|----------|---------|
-| `enabled` | `BIOETL_STEREOCHEMISTRY__ENABLED` | `--stereo-enabled` / `--no-stereo-enabled` | `false` |
-| `max_isomers_limit` | `BIOETL_STEREOCHEMISTRY__MAX_ISOMERS_LIMIT` | `--max-isomers-limit` | `1024` |
-| `try_embedding_mode` | `BIOETL_STEREOCHEMISTRY__TRY_EMBEDDING_MODE` | `--try-embedding-mode` | `polycyclic` |
-| `random_seed` | `BIOETL_STEREOCHEMISTRY__RANDOM_SEED` | `--stereo-random-seed` | `42` |
+| `enabled` | `BIOETL_PIPELINE__STEREOCHEMISTRY__ENABLED` | `--stereo-enabled` / `--no-stereo-enabled` | `false` |
+| `max_isomers_limit` | `BIOETL_PIPELINE__STEREOCHEMISTRY__MAX_ISOMERS_LIMIT` | `--max-isomers-limit` | `1024` |
+| `try_embedding_mode` | `BIOETL_PIPELINE__STEREOCHEMISTRY__TRY_EMBEDDING_MODE` | `--try-embedding-mode` | `polycyclic` |
+| `random_seed` | `BIOETL_PIPELINE__STEREOCHEMISTRY__RANDOM_SEED` | `--stereo-random-seed` | `42` |
 
 The mode accepts `never`, `polycyclic` or `always`. The limit must be
 positive. The seed must be between 0 and 2147483647 inclusive. A disabled

@@ -147,7 +147,9 @@ def create_and_persist_effective_config_artifact(
         pipeline_kind="standard",
         resolved_config=inputs.yaml_config,
         runtime_overrides=build_runtime_overrides_snapshot(
-            ctx, inputs.settings, stereo=inputs.runtime_config.stereochemistry
+            ctx,
+            inputs.settings,
+            stereo=getattr(inputs.runtime_config, "stereochemistry", None),
         ),
         provider=provider,
         entity=entity,
