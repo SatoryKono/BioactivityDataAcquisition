@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "8cb8894f5380bb6a41647ac5b8c8a278b41f6f95",
-  "source_ref": "1e8e9e95c4b71ced21ca47fae8c9576e19da06f8",
+  "catalog_ref": "2540569b09b7c6d3fae17ce5568f92b551a1d97d",
+  "source_ref": "e309e45d40fa943c6c84b0d1efb3928bfbd590c5",
   "source_reviews": {
     "src/bioetl/application/services/execution/cli_run_orchestration_models.py": "Converts explicit CLI settings to immutable run intent and retains None for the default request.",
     "src/bioetl/application/services/execution/cli_run_orchestration_service.py": "Propagates a typed launch field into RunOptions. No resource acquisition.",
@@ -16,6 +16,7 @@
     "src/bioetl/domain/context_run.py": "Adds optional stereo launch intent to the existing run context. No resource acquisition.",
     "src/bioetl/domain/types/enums.py": "Publishes the stereo embedding mode and the integer seed bound shared by configuration and CLI.",
     "src/bioetl/infrastructure/config/_pipeline_settings.py": "Validates the optional typed policy through the existing nested pipeline Settings boundary.",
+    "src/bioetl/infrastructure/config/config_ci_contract.py": "Registers the supported stereochemistry section in the existing CI invariant for pipeline YAML keys.",
     "src/bioetl/infrastructure/config/pipeline_config_api.py": "The public pipeline configuration API resolves the optional policy and reads the native RDKit version on activation. Existing YAML loading delegates through its existing bindings.",
     "src/bioetl/infrastructure/schemas/pipeline_config.py": "Adds the optional strict policy schema to the resolved pipeline configuration.",
     "src/bioetl/infrastructure/schemas/pipeline_config_common.py": "Validates stereo settings with bounded numeric fields and an enumerated mode. No resource acquisition.",
