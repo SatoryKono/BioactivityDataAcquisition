@@ -123,6 +123,7 @@ def _load_navigation_links_contract() -> dict[str, object]:
         "preserved_identity_handoff": raw_contract.get(
             "preserved_identity_handoff", {}
         ),
+        "global_explorer_reset": raw_contract["global_explorer_reset"],
         "navigation_transition_contract": raw_contract.get(
             "navigation_transition_contract", {}
         ),
@@ -884,6 +885,20 @@ def _assert_cross_dashboard_link_policy(
                 "chembl_assay",
                 "${__data.fields.pipeline:percentencode}",
             }
+        elif link.get("title") == "1. Run Explorer":
+            reset = _NAV_LINK_CONTRACT["global_explorer_reset"]
+            assert target_uid == reset["target_uid"]
+            assert _extract_link_var_values(url) == {
+                name: reset[name]
+                for name in (
+                    "workflow",
+                    "pipeline",
+                    "run_type",
+                    "run_id",
+                    "lookup_run_id",
+                )
+            }
+            assert reset["time"] in url
         elif (
             link.get("title")
             == _PRESERVED_IDENTITY_HANDOFF["overview_global_alert_reset"]["title"]

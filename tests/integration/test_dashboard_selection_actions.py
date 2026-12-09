@@ -23,18 +23,19 @@ def panels(payload):
     sorted(Path("grafana/dashboards").glob("*.json"))
     + sorted(Path("grafana/dashboards-adaptive").glob("bioetl-*.json")),
 )
-def test_navigation_preserves_selector_url_values(path: Path) -> None:
+def test_navigation_changes_scope_only_on_global_return_to_catalog(path: Path) -> None:
     dashboard = json.loads(path.read_text(encoding="utf-8"))
     nav = next(p for p in panels(dashboard) if p["id"] == 1000)
     content = unescape(nav["options"]["content"])
     for link in nav["links"]:
         url = link["url"]
         assert "${__url_time_range}" in url
-        for selector in ("workflow", "pipeline", "run_type", "run_id"):
-            assert f"${{{selector}:queryparam}}" in url
         assert url in content
-        assert "Preserves selected scope and time range." in link["tooltip"]
         assert link["includeVars"] is False
+        if link["title"] != "1. Run Explorer":
+            for selector in ("workflow", "pipeline", "run_type", "run_id"):
+                assert f"${{{selector}:queryparam}}" in url
+            assert "Preserves selected scope and time range." in link["tooltip"]
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
