@@ -361,7 +361,11 @@
         "null"
       ],
       "nullable": true,
-      "description": ""
+      "description": "",
+      "not": {
+        "type": "string",
+        "pattern": "^(?:Enzyme|Receptor|Transporters?)\\."
+      }
     },
     "effective_source": {
       "type": [
@@ -566,7 +570,7 @@
       ],
       "nullable": true,
       "description": "Version of the effective target subclass projection.",
-      "const": "1.0.0"
+      "const": "1.1.0"
     }
   },
   "required": [
@@ -651,6 +655,58 @@
           "effective_subclasses",
           "target_subclass_evidence"
         ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "effective_class": {
+            "const": "Receptor"
+          },
+          "iuphar_class": {
+            "const": "Receptor"
+          },
+          "iuphar_match_status": {
+            "const": "matched"
+          },
+          "target_subclass_status": {
+            "const": "official"
+          },
+          "target_working_subclass": {
+            "const": "Nuclear hormone receptors"
+          }
+        },
+        "required": [
+          "effective_class",
+          "iuphar_class",
+          "iuphar_match_status",
+          "target_subclass_status",
+          "target_working_subclass"
+        ]
+      },
+      "then": {
+        "properties": {
+          "effective_subclasses": {
+            "const": "[\"Nuclear receptor\"]"
+          },
+          "target_subclass_evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "effective_subclasses",
+          "target_subclass_evidence"
+        ]
+      },
+      "else": {
+        "properties": {
+          "effective_subclasses": {
+            "not": {
+              "type": "string",
+              "pattern": "(?:\\[|,)\\s*\"Nuclear receptor\"\\s*(?:,|\\])"
+            }
+          }
+        }
       }
     }
   ],

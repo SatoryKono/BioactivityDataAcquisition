@@ -1617,6 +1617,13 @@ Open exported XLSX with the supported evidence workbook reader. Read the canonic
 Standalone 3.7.0 and Composite Gold 1.7.0 require one canonical JSON label in
 `effective_subclasses` for each `Enzyme` and `Transporter`. The accompanying
 `effective_subclass_projection_version` identifies the rule at the storage boundary.
+Projection `1.1.0` writes the parent class and subclass separately. A legacy
+`Enzyme.Hydrolase` decision with a confirmed EC group becomes `Enzyme` with
+`["Hydrolase"]`. The projector derives the subclass from scoped evidence and uses
+`Unresolved enzyme subclass` when the evidence is insufficient. It assigns
+`["Nuclear receptor"]` to `Receptor` targets with confirmed provider membership.
+An unsupported legacy nuclear-receptor selection receives `requires_review`.
+Rebuild `1.0.0` tables in fresh destinations before switching writers to `1.1.0`.
 The `effective_subclass` object in `target_subclass_evidence` records the decision
 kind, reason, reviewed source references, component role and subgroup when available.
 Provider family paths and the independent EC observation retain their original scope.

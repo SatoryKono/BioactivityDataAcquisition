@@ -1,4 +1,4 @@
-"""Resolve and validate the effective subclass of Enzyme and Transporter targets."""
+"""Project effective target classes and validate their scoped subclass decisions."""
 
 from __future__ import annotations
 
@@ -11,7 +11,12 @@ from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
     select_effective_enzyme_subclass,
 )
-from bioetl.domain.normalization.target_subclass_decision import valid_subclass_decision
+from bioetl.domain.normalization.target_subclass_decision import (
+    NUCLEAR_RECEPTOR_SUBCLASS,
+    matches_effective_projection,
+    projects_effective_subclass,
+    valid_subclass_decision,
+)
 from bioetl.domain.normalization.target_subclass_reviews import (
     ENZYME_REVIEWS,
     TRANSPORTER_REVIEWS,
@@ -19,7 +24,7 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     SubclassReview,
 )
 
-EFFECTIVE_SUBCLASS_VERSION = "1.0.0"
+EFFECTIVE_SUBCLASS_VERSION = "1.1.0"
 EFFECTIVE_SUBCLASS_MARKER = "effective_subclass_projection_version"
 _UNRESOLVED = {
     "Enzyme": "Unresolved enzyme subclass",
@@ -239,20 +244,27 @@ def _transporter_decision(
     return _Decision(_UNRESOLVED["Transporter"], "unresolved", str(evidence["reason"]))
 
 
+def _select_effective_subclass(
+    row: Mapping[str, object], evidence: Mapping[str, object]
+) -> _Decision:
+    parent = row.get("effective_class")
+    if parent == "Enzyme":
+        return _enzyme_decision(row, evidence)
+    if parent == "Transporter":
+        return _transporter_decision(row, evidence)
+    return _Decision(NUCLEAR_RECEPTOR_SUBCLASS, "family", str(evidence["reason"]))
+
+
 def project_effective_subclass(row: Mapping[str, object]) -> dict[str, str | None]:
     """Keep provenance and the working decision alongside one effective label."""
     output: dict[str, str | None] = {
         EFFECTIVE_SUBCLASS_MARKER: EFFECTIVE_SUBCLASS_VERSION
     }
     parent = row.get("effective_class")
-    if parent not in ("Enzyme", "Transporter"):
+    if not projects_effective_subclass(row):
         return output
     evidence = _object(row.get("target_subclass_evidence"))
-    decision = (
-        _enzyme_decision(row, evidence)
-        if parent == "Enzyme"
-        else _transporter_decision(row, evidence)
-    )
+    decision = _select_effective_subclass(row, evidence)
     effective: dict[str, object] = {
         "label": decision.label,
         "kind": decision.kind,
@@ -278,9 +290,8 @@ def project_effective_subclass(row: Mapping[str, object]) -> dict[str, str | Non
 def valid_effective_subclasses(row: Mapping[str, object]) -> bool:
     """Reproduce the projected decision before accepting a persisted row."""
     try:
-        expected = project_effective_subclass(row)
-        return valid_subclass_decision(row) and all(
-            row.get(key) == value for key, value in expected.items()
+        return valid_subclass_decision(row) and matches_effective_projection(
+            row, project_effective_subclass(row)
         )
     except (KeyError, ValueError, TypeError):
         return False
