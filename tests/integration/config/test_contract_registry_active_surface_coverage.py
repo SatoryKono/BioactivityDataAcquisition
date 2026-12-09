@@ -156,17 +156,42 @@ def test_contract_registry_dq_identity_metadata_is_entry_aligned() -> None:
 @pytest.mark.parametrize(
     ("ref", "pipeline", "active_version", "inactive_version"),
     [
-        *(
-            ("chembl.target", "chembl_target", "3.0.0", f"3.{minor}.0")
-            for minor in range(3, 8)
-        ),
-        *(
-            ("composite.target", "composite_target", "1.1.0", f"1.{minor}.0")
-            for minor in range(2, 8)
-        ),
+        ("chembl.target", "chembl_target", "3.0.0", "3.3.0"),
+        ("composite.target", "composite_target", "1.1.0", "1.2.0"),
     ],
 )
 def test_prepared_extended_contract_does_not_activate_registry_or_dq(
+    ref: str, pipeline: str, active_version: str, inactive_version: str
+) -> None:
+    """Retain the fixed EX-012 cases for the earliest extended descriptors."""
+    _assert_prepared_contract_keeps_default(
+        ref, pipeline, active_version, inactive_version
+    )
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("ref", "pipeline", "active_version", "inactive_version"),
+    [
+        *(
+            ("chembl.target", "chembl_target", "3.0.0", f"3.{minor}.0")
+            for minor in range(4, 8)
+        ),
+        *(
+            ("composite.target", "composite_target", "1.1.0", f"1.{minor}.0")
+            for minor in range(3, 8)
+        ),
+    ],
+)
+def test_later_target_descriptors_keep_the_registry_default(
+    ref: str, pipeline: str, active_version: str, inactive_version: str
+) -> None:
+    _assert_prepared_contract_keeps_default(
+        ref, pipeline, active_version, inactive_version
+    )
+
+
+def _assert_prepared_contract_keeps_default(
     ref: str, pipeline: str, active_version: str, inactive_version: str
 ) -> None:
     registry = FileContractRegistryStore(_REGISTRY_PATH).load()
