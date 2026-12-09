@@ -234,6 +234,10 @@ def restore_recorded_bundle(
             raise ValueError("rolled back journal has incomplete restored pairs")
         _restore_dependencies(paths, state)
         verify_target_dependencies(paths.workspace, state["dependencies"])
-        return state
-    restore_migration_bundle(paths, checked, state)
+    else:
+        restore_migration_bundle(paths, checked, state)
+    if state.get("destination_profile") == "V34" and (
+        not _matches_hashes(checked["assay"], "assay", state["assay_hashes"])
+    ):
+        raise ValueError("restored assay bytes differ from the journal")
     return state

@@ -24,6 +24,7 @@ from bioetl.infrastructure.storage.target_migration_binding import (
     ActiveResourceProtector,
     ProfileLoader,
     TablePathResolver,
+    _rehearsal_source_digest,
 )
 from bioetl.infrastructure.storage.target_rehearsal_binding import (
     _CANONICAL_TARGET_COMPOSITE,
@@ -90,7 +91,12 @@ def _load_recovery_journal(checked: dict[str, Path]) -> dict[str, object]:
         not isinstance(state, dict)
         or state.get("artifact") != "bioetl_target_migration"
         or state.get("schema_version") != 2
-        or state.get("phase") not in {"promoting", "promoted"}
+        or state.get("phase") not in {"promoting", "promoted", "rolled_back"}
+        or (
+            state.get("phase") == "rolled_back"
+            and (state.get("source_profile"), state.get("destination_profile"))
+            != ("V31", "V34")
+        )
         or state.get("paths") != {key: str(value) for key, value in checked.items()}
     ):
         raise ValueError("recovery journal does not match the isolated occurrence")
@@ -307,7 +313,9 @@ def _recover_v31_binding(
     }:
         raise ValueError(_ERR_RECOVERY_BINDING)
     record = _load_recovery_binding(state)
-    canonical_digest = sha256_file(active / _CANONICAL_TARGET_ENTITY)
+    canonical_digest = _rehearsal_source_digest(
+        active, historical_v31=state.get("destination_profile") == "V34"
+    )
     (original, _), (candidate, _) = _recovery_config_files(
         checked, "config", canonical_digest, record.deployment_config_sha256
     )

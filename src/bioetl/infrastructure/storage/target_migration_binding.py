@@ -135,6 +135,17 @@ class CompositeTargetReplayCapture(Protocol):
 EntityDocument = dict[str, object]
 _CANONICAL_TARGET_ENTITY = "entities/chembl/target.yaml"
 
+# Canonical target.yaml from 5b0159d6730217d0474545d996d26210447e97ec, before the live V37 cutover.
+_HISTORICAL_V31_CONFIG_SHA256 = (
+    "caef823532c33732aac24350bca0feb3762df0e69bd37c1e9adb348785c3b83d"
+)
+
+
+def _rehearsal_source_digest(active: Path, *, historical_v31: bool) -> str:
+    if historical_v31:
+        return _HISTORICAL_V31_CONFIG_SHA256
+    return sha256_file(active / _CANONICAL_TARGET_ENTITY)
+
 
 def _table_path_to_name(path: str) -> str:
     """Convert a layer-qualified table path to a storage table name."""
