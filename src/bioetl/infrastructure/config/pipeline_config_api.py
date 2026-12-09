@@ -6,12 +6,15 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from dataclasses import asdict
 from functools import lru_cache
+from importlib import import_module
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Protocol, cast
+from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
 
 import yaml
 
+from bioetl.domain.config.runtime import StereoExecutionConfig, StereoPolicy
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.entity_filter_metadata_registry import (
@@ -26,11 +29,15 @@ from bioetl.infrastructure.config_merge import config_merge
 from bioetl.infrastructure.schemas.pipeline_config import (
     PipelineYamlConfig as PipelineYamlConfig,
 )
+from bioetl.infrastructure.schemas.pipeline_config_common import (
+    StereoPolicyOverrideSchema,
+)
 from bioetl.infrastructure.storage.target_classification_guard import (
     isolated_target_v36_source_root,
 )
 
 if TYPE_CHECKING:
+    from bioetl.domain.config.runtime import StereoPolicyOverrides
     from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
 
 __all__ = [
@@ -41,10 +48,44 @@ __all__ = [
     "map_pipeline_config",
     "normalize_pipeline_config_payload",
     "read_pipeline_config_payload",
+    "resolve_stereo_execution_config",
     "run_pipeline_config_flow",
     "validate_pipeline_config_payload",
     "validate_target_write_admission",
 ]
+
+
+def resolve_stereo_execution_config(
+    *,
+    distribution: Literal["rdkit"],
+    cli: StereoPolicyOverrides | None,
+    settings: StereoPolicyOverrideSchema | None,
+    yaml_config: StereoPolicyOverrideSchema | None,
+) -> StereoExecutionConfig | None:
+    """Resolve per field and load the RDKit runtime only for an opt-in."""
+    values: dict[str, object] = {}
+    for layer in (yaml_config, settings):
+        if layer is not None:
+            values.update(layer.model_dump(exclude_none=True))
+    if cli is not None:
+        values.update(
+            {key: value for key, value in asdict(cli).items() if value is not None}
+        )
+    overrides = StereoPolicyOverrideSchema.model_validate(values)
+    policy = StereoPolicy(**overrides.model_dump(exclude_none=True))
+    if not policy.enabled:
+        return None
+    try:
+        rdkit = import_module(f"{distribution}.rdBase")
+    except (ImportError, OSError) as exc:
+        raise ValueError(
+            "Stereochemistry requires a working RDKit installation. "
+            "Install or repair the chemistry extra from uv.lock."
+        ) from exc
+    version = getattr(rdkit, "rdkitVersion", None)
+    if not isinstance(version, str) or not version.strip():
+        raise ValueError("RDKit did not report its runtime version")
+    return StereoExecutionConfig(policy=policy, rdkit_version=version)
 
 
 def _deep_merge(
