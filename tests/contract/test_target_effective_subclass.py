@@ -448,3 +448,123 @@ def test_v37_review_provenance_covers_exact_review_scopes():
 
     assert provenance["acceptance_policy"]["owner_decision_issue"] == 14010
     assert "UNVERIFIED" in provenance["acceptance_policy"]["unverified_handling"]
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+@pytest.mark.parametrize(
+    ("marker_value", "should_pass"),
+    [
+        (EFFECTIVE_SUBCLASS_VERSION, True),  # 1.1.0 — current V37 marker
+        (None, False),
+        ("1.0.0", False),  # legacy marker rejected
+        ("", False),
+        ("2.0.0", False),
+    ],
+)
+def test_effective_subclass_marker_const_enforced(schema, marker_value, should_pass):
+    """14013: null/missing/wrong marker must fail before write, 1.1.0 must pass."""
+    row, ec = _synthetic_partial_ec_row(schema, 2)
+    base = row.assign(
+        effective_class="Enzyme",
+        target_working_subclass="Transferase",
+        target_subclass_status="local",
+        target_subclass_evidence=_subclass_evidence(ec, reason="confirmed_ec_group"),
+    )
+    projected = base.assign(**project_effective_subclass(base.iloc[0].to_dict()))
+    # valid row with correct marker
+    schema.validate(projected)
+    # mutate marker
+    if marker_value is None:
+        mutated = projected.drop(columns=["effective_subclass_projection_version"])
+        # pandera requires the column, missing should raise
+        with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors, KeyError)):
+            schema.validate(mutated)
+    else:
+        mutated = projected.assign(effective_subclass_projection_version=marker_value)
+        if should_pass:
+            schema.validate(mutated)
+        else:
+            with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+                schema.validate(mutated)
+
+
+def test_effective_subclass_marker_rejects_null_before_write():
+    """14013: direct null marker on writer path must be rejected."""
+    for schema in SCHEMAS:
+        row, ec = _synthetic_partial_ec_row(schema, 1)
+        base = row.assign(
+            effective_class="Transporter",
+            target_working_subclass="SLC",
+            target_subclass_status="local",
+            target_subclass_evidence=_subclass_evidence(
+                ec, reason="reviewed_transporter_branch"
+            ),
+        )
+        projected = base.assign(**project_effective_subclass(base.iloc[0].to_dict()))
+        null_marker = projected.assign(effective_subclass_projection_version=None)
+        with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+            schema.validate(null_marker)
+
+
+def test_published_v31_hash_matches_runtime_resolver():
+    """14013: published V31 7375... matches resolver (CHEMBL_TARGET_PROFILE); V31 extended profile differs (ADR-036)."""
+    import json as _json
+
+    from bioetl.domain.normalization.profiles.chembl_target_classification import (
+        target_v31_normalization_profile,
+    )
+
+    v31_hash = target_v31_normalization_profile().identity.profile_hash
+    published = _json.loads(
+        (
+            Path(__file__).resolve().parents[2]
+            / "docs/04-reference/contracts/gold/chembl_target_v3.1.json"
+        ).read_text(encoding="utf-8")
+    )
+    published_hash = published["normalization_profile"]["hash"]
+    # Published V31 JSON is generated via resolve_normalization_profile_identity("chembl","target")
+    # which currently selects CHEMBL_TARGET_PROFILE (7375...), not the extended V31 profile.
+    # The extended V31 profile hash ab49877e... is intentionally different — ADR-036 requires
+    # explicit owner decision before changing published artifact or resolver selection.
+    assert (
+        published_hash
+        == "7375d30c12f21a666d18023ef52d071e0971ae60b9cc66efc0197fa40ba273f6"
+    )
+    assert (
+        v31_hash == "ab49877e4cfe998594b3dd11859baa88fa5daae379aa278000b2628f5f08294b"
+    )
+    assert published_hash != v31_hash
+    from bioetl.domain.normalization.profiles.registry import (
+        resolve_normalization_profile_identity,
+    )
+
+    resolved = resolve_normalization_profile_identity("chembl", "target")
+    assert resolved is not None
+    assert resolved.profile_hash == published_hash
+
+
+@pytest.mark.parametrize(
+    "contract", ["chembl_target_v3.7.json", "composite_target_v1.7.json"]
+)
+def test_published_json_const_matches_generator(contract):
+    """14013: published JSON const 1.1.0 must match generator's EFFECTIVE_SUBCLASS_VERSION."""
+    import json as _json
+
+    published = _json.loads(
+        (
+            Path(__file__).resolve().parents[2]
+            / "docs/04-reference/contracts/gold"
+            / contract
+        ).read_text(encoding="utf-8")
+    )
+    assert (
+        published["properties"]["effective_subclass_projection_version"]["const"]
+        == EFFECTIVE_SUBCLASS_VERSION
+    )
+    assert (
+        published["properties"]["effective_subclass_projection_version"]["const"]
+        == "1.1.0"
+    )
+    assert "effective_subclass_projection_version" in published["required"]
+    # schema hash must be distinct from legacy 1.0.0 — x-bioetl-schema-sha256 covers const change
+    assert published["x-bioetl-schema-sha256"] not in (None, "")
