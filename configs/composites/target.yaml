@@ -238,7 +238,7 @@ composite:
       - uniprot_accession
       - mapping_status
       provider_order: [chembl, uniprot]
-      # === Target classification ===
+      # === Target classification. Keep outcome fields in their existing positions. ===
     - name: classification
       fields:
       - target_type
@@ -281,18 +281,9 @@ composite:
       - protein_classification_id
       - protein_classification_ids
       provider_order: [chembl]
-      # === Post-join IUPHAR classification. Seed values do not own these fields. ===
+      # === Post-join ownership and completeness metadata ===
     - name: target_classification_outcome
       fields:
-      - iuphar_target_id
-      - iuphar_class
-      - iuphar_match_status
-      - iuphar_annotation_status
-      - local_class
-      - effective_class
-      - effective_source
-      - decision_status
-      - target_class_profile_sha256
       - target_classification_owner
       - target_classification_completeness
       - target_classification_absent_features
