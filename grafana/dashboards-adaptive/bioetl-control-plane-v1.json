@@ -553,7 +553,7 @@
   "panels": [
     {
       "id": 9422,
-      "type": "stat",
+      "type": "bioetl-selectorshell-panel",
       "title": "Review Exact Replay Readiness",
       "gridPos": {
         "x": 0,
@@ -561,27 +561,13 @@
         "w": 11,
         "h": 3
       },
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
-      },
       "description": "SELECTED RUN · Saved exact-replay assessment, not CURRENT health. OK/WARN/CRIT palette: READY=OK, INSUFFICIENT=WARN, BLOCKED=CRIT. UNSUPPORTED/UNKNOWN/INCOMPLETE are gray. SELECT RUN means no Run ID is selected. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. UNKNOWN means no assessed value, never READY. Open replay checks for basis. Occurrence-only versus semantic drift still requires exact-run evidence; current write-risk telemetry is not proof for this run. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
       "options": {
-        "orientation": "horizontal",
-        "textMode": "value_and_name",
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "text": {
-          "valueSize": 22,
-          "titleSize": 12
-        },
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/.*/"
+        "viewMode": "replay-verdict",
+        "replayVerdict": {
+          "requestHref": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/selected-run-status?pipeline=${pipeline:percentencode}&run_id=${run_id:percentencode}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
+          "checksHref": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
+          "catalogHref": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&var-run_id=-&${__url_time_range}"
         }
       },
       "fieldConfig": {
@@ -668,67 +654,20 @@
                 "value": null
               }
             ]
-          }
+          },
+          "links": [
+            {
+              "title": "View replay checks",
+              "includeVars": false,
+              "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
-      "targets": [
-        {
-          "panelId": 9418,
-          "refId": "A",
-          "withTransforms": false,
-          "datasource": {
-            "type": "datasource",
-            "uid": "-- Dashboard --"
-          }
-        }
-      ],
-      "transformations": [
-        {
-          "id": "filterByValue",
-          "options": {
-            "type": "include",
-            "match": "all",
-            "filters": [
-              {
-                "fieldName": "_bioetl_frame",
-                "config": {
-                  "id": "equal",
-                  "options": {
-                    "value": "replay_readiness"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "status_display",
-                "explanation"
-              ]
-            }
-          }
-        },
-        {
-          "id": "rowsToFields",
-          "options": {
-            "mappings": [
-              {
-                "fieldName": "explanation",
-                "handlerKey": "field.name"
-              },
-              {
-                "fieldName": "status_display",
-                "handlerKey": "field.value"
-              }
-            ]
-          }
-        }
-      ],
+      "targets": [],
+      "transformations": [],
       "links": [
         {
           "title": "View replay checks",
@@ -1188,7 +1127,7 @@
           "format": "table",
           "parser": "backend",
           "refId": "A",
-          "root_selector": "(status = 'scope_resolve_timeout' or status = 'evidence_build_timeout' or status = 'QUERY ERROR' or summary.overall_status = 'QUERY ERROR') ? [{'status':'QUERY ERROR','label':'Run selection','value_full':'Exact-run evidence unavailable','present':false}] : (summary.overall_status = 'SELECT RUN' ? [{'status':'SELECT RUN','label':'Run selection','value_full':'Choose a Run ID','present':false}] : ($count(rows) > 0 ? [$map(rows^(present ? 1 : 0, priority, name), function($row){$merge([$row, {'why': $row.status = 'N/A' ? ($row.name in ['replay_of_run_id','replay_of_manifest_id'] ? 'Applies only to replay runs' : ($row.name in ['composite_run_identity','component_run_ids','cross_validation_rule_ids'] ? 'Applies only to composite runs' : $row.why)) : $row.why}])})] : [{'status':'UNKNOWN','label':'Run selection','value_full':'No anchor evidence returned','present':false}]))",
+          "root_selector": "(status = 'scope_resolve_timeout' or status = 'evidence_build_timeout' or status = 'QUERY ERROR' or summary.overall_status = 'QUERY ERROR') ? [{'status':'QUERY ERROR','label':'Run selection','value_full':'Exact-run evidence unavailable','present':false}] : (summary.overall_status = 'SELECT RUN' ? [] : ($count(rows) > 0 ? [$map(rows^(present ? 1 : 0, priority, name), function($row){$merge([$row, {'why': $row.status = 'N/A' ? ($row.name in ['replay_of_run_id','replay_of_manifest_id'] ? 'Applies only to replay runs' : ($row.name in ['composite_run_identity','component_run_ids','cross_validation_rule_ids'] ? 'Applies only to composite runs' : $row.why)) : $row.why}])})] : [{'status':'UNKNOWN','label':'Run selection','value_full':'No anchor evidence returned','present':false}]))",
           "source": "url",
           "type": "json",
           "url": "/ops/control-plane/identity-evidence?pipeline=${pipeline:csv}&run_type=${run_type:csv}&run_id=${run_id}&view=anchors",
@@ -1652,7 +1591,7 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "root_selector": "($schema := {'_bioetl_frame': null, 'domain': null, 'verdict': null, 'status': null, 'detail': null, 'reason': null, 'reason_display': null, 'domain_reason_brief': null, 'run_reason_brief': null, 'status_display': null, 'run_execution': null, 'run_verdict': null, 'saved_trust': null, 'run_reason': null, 'parameter': null, 'value': null, 'provider': null, 'data_source': null, 'check_performed': null, 'check_result': null, 'check_result_display': null, 'provider_check_note': null, 'evidence': null, 'observed_at': null, 'observed_display': null, 'report_label': null, 'stage_id': null, 'stage_name': null, 'tracking': null, 'records_in': null, 'records_out': null, 'removals': null, 'execution_state': null, 'workflow': null, 'pipeline': null, 'run_type': null, 'run_id': null, 'started_at': null, 'completed_at': null, 'reasons_count': null, 'reasons_display': null, 'trust_status': null, 'trust_reasons_action': null, 'trust_action_note': null, 'result': null, 'step_id': null, 'mode': null, 'scope': null, 'pins': null, 'limit': null, 'meaning': null, 'check_id': null, 'replay_ready': null, 'readiness': null, 'Run duration': null, 'trust': null}; $map($append($append([presentation_trust.($base := $sift($, function($v,$k){$k != 'trust_reasons_action'}); $merge([$base, ($type(reasons_count)='number' ? reasons_count > 0 : false) ? {'trust_reasons_action':'View trust reasons'} : {'trust_action_note': reasons_count = 0 ? 'No trust issues' : 'Not assessed'}, {'_bioetl_frame': 'trust'}]))], [$map(replay_readiness, function($row) {$merge([$row, {'detail': $row.verdict = 'SELECT RUN' ? 'Choose a Run ID' : ($row.verdict = 'READY' ? 'Required replay checks passed' : ($row.explanation ? $row.explanation : 'Open replay checks for details')), '_bioetl_frame': 'replay_readiness'}])})]), $map(replay_checks^(result='fail' ? 0 : result='unknown' ? 1 : result='pass' ? 2 : 3), function($row){$merge([$row, {'_bioetl_frame': 'replay_checks'}])})), function($row){$merge([$schema, $row])}))",
+          "root_selector": "($schema := {'_bioetl_frame': null, 'domain': null, 'verdict': null, 'status': null, 'detail': null, 'reason': null, 'reason_display': null, 'domain_reason_brief': null, 'run_reason_brief': null, 'status_display': null, 'run_execution': null, 'run_verdict': null, 'saved_trust': null, 'run_reason': null, 'parameter': null, 'value': null, 'provider': null, 'data_source': null, 'check_performed': null, 'check_result': null, 'check_result_display': null, 'provider_check_note': null, 'evidence': null, 'observed_at': null, 'observed_display': null, 'report_label': null, 'stage_id': null, 'stage_name': null, 'tracking': null, 'records_in': null, 'records_out': null, 'removals': null, 'execution_state': null, 'workflow': null, 'pipeline': null, 'run_type': null, 'run_id': null, 'started_at': null, 'completed_at': null, 'reasons_count': null, 'reasons_display': null, 'trust_status': null, 'trust_reasons_action': null, 'trust_action_note': null, 'result': null, 'step_id': null, 'mode': null, 'scope': null, 'pins': null, 'limit': null, 'meaning': null, 'check_id': null, 'replay_ready': null, 'readiness': null, 'Run duration': null, 'trust': null}; $map($append($append([presentation_trust.($base := $sift($, function($v,$k){$k != 'trust_reasons_action'}); $merge([$base, ($type(reasons_count)='number' ? reasons_count > 0 : false) ? {'trust_reasons_action':'View trust reasons'} : {'trust_action_note': reasons_count = 0 ? 'No trust issues' : 'Not assessed'}, {'_bioetl_frame': 'trust'}]))], [$map(replay_readiness, function($row) {($first := $split($row.blockers ? $row.blockers : '', ', ')[0]; $explanation := $row.verdict = 'SELECT RUN' ? 'Choose a Run ID in Run Explorer' : ($row.verdict = 'BLOCKED' and $first and $first != '—' ? 'First blocker: ' & $replace($first, '_', ' ') : $row.explanation); $merge([$row, {'explanation': $explanation, 'detail': $row.verdict = 'SELECT RUN' ? 'Choose a Run ID in Run Explorer' : ($row.verdict = 'READY' ? 'Required replay checks passed' : ($explanation ? $explanation : 'Open replay checks for details')), '_bioetl_frame': 'replay_readiness'}]))})]), $map(replay_checks[$not(reason = 'exact_run_required')]^(result='fail' ? 0 : result='unknown' ? 1 : result='pass' ? 2 : 3), function($row){$merge([$row, {'_bioetl_frame': 'replay_checks'}])})), function($row){$merge([$schema, $row])}))",
           "url": "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
           "url_options": {
             "method": "GET",
