@@ -1845,12 +1845,12 @@
     },
     "top_duplicate_test_names": [],
     "total_test_files": 3563,
-    "total_test_functions": 36311,
+    "total_test_functions": 36330,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "38f8af857981c2c938bc44bc9222cb7621d318dc0daeface4cedc0a6b2b686f4",
+  "source_tree_sha256": "48174f031b19c0a8c0aa602287a65ee6fb0d9c273cdf6eb14e479414bb490a3d",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
@@ -1913,7 +1913,7 @@
   },
   "top_duplicate_test_names": [],
   "total_test_files": 3563,
-  "total_test_functions": 36311,
+  "total_test_functions": 36330,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }

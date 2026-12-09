@@ -1,19 +1,34 @@
 # Dashboard adaptive profile - duplicate run registry
 
-- Workflow: `.github/workflows/dashboard-adaptive-profile.yml`
-- Window: 2026-11-09T00:00:00Z .. 2026-12-10T00:00:00Z
+- Workflow: .github/workflows/dashboard-adaptive-profile.yml
+- Window: 2026-11-09T00:00:00Z .. 2026-12-09T21:44:48Z
 - Collected at: 2026-12-09T19:29:35.462901+00:00
+- Comparisons refreshed at: 2026-12-09T21:47:39.478210+00:00
+
+The registry separates candidates from confirmed savings. A candidate
+pair is a push lane and a pull request lane that ran for the same
+head commit. A confirmed saving needs equal effective inputs, a
+duplicate rule decision and two successful lanes. Runner minutes and
+the critical path are counted once per push lane.
 
 | Metric | Value |
 | --- | --- |
-| runs_observed | 651 |
-| push_runs | 321 |
+| runs_observed | 654 |
+| push_runs | 324 |
 | pull_request_runs | 330 |
 | candidate_pairs | 156 |
+| candidate_push_runs | 156 |
+| candidate_runner_minutes | 494.0 |
+| candidate_jobs | 485 |
+| candidate_wall_minutes | 182.4 |
 | identical_tree_pairs | 140 |
 | equivalent_input_pairs | 16 |
 | equivalent_pairs | 156 |
+| equivalent_push_runs | 156 |
+| equivalent_runner_minutes | 494.0 |
+| equivalent_jobs | 485 |
 | distinct_input_pairs | 0 |
+| unverified_pairs | 0 |
 | matching_conclusion_pairs | 149 |
 | matching_conclusion_runner_minutes | 468.1 |
 | matching_conclusion_wall_minutes | 174.1 |
@@ -21,17 +36,17 @@
 | divergence_cancelled_pull_request_runs | 7 |
 | job_set_equal_pairs | 156 |
 | workflow_version_equal_pairs | 156 |
-| rule_duplicate_pairs | 156 |
-| rule_unique_pairs | 0 |
-| rule_suppressible_runner_minutes | 494.0 |
-| duplicate_jobs | 485 |
-| duplicate_runner_minutes | 494.0 |
-| duplicate_wall_minutes | 182.4 |
-| critical_path_extra_minutes | 12.8 |
-| push_only_runs | 165 |
-| push_only_runs_off_main | 130 |
-| push_only_runner_minutes | 405.4 |
-| push_runner_minutes_total | 899.4 |
+| rule_duplicate_pairs | 140 |
+| rule_suppressible_runner_minutes | 438.7 |
+| confirmed_duplicate_pairs | 107 |
+| confirmed_push_runs | 107 |
+| confirmed_runner_minutes | 328.4 |
+| critical_path_extra_minutes | 31.4 |
+| pr_diff_unavailable_pairs | 1 |
+| push_only_runs | 168 |
+| push_only_runs_off_main | 133 |
+| push_only_runner_minutes | 418.5 |
+| push_runner_minutes_total | 912.5 |
 
 ## Candidate pairs
 
@@ -40,7 +55,7 @@
 | 47368448938 | 47368461125 | 02d51a0178 | identical_tree | duplicate | success | success | 0 |
 | 48132709134 | 48132721305 | 02fef3b0eb | identical_tree | duplicate | success | success | 0 |
 | 47873340979 | 47873356692 | 075f775da6 | identical_tree | duplicate | success | success | 0 |
-| 48086356176 | 48086363158 | 0c5fc94bad | equivalent_inputs | duplicate | success | cancelled | 5 |
+| 48086356176 | 48086363158 | 0c5fc94bad | equivalent_inputs | unique | success | cancelled | 5 |
 | 46450453121 | 46450464504 | 0d18561d55 | identical_tree | duplicate | success | success | 0 |
 | 46749639340 | 46749656860 | 0dd59204da | identical_tree | duplicate | success | success | 0 |
 | 47356588555 | 47356599890 | 0f6901850a | identical_tree | duplicate | success | success | 0 |
@@ -51,7 +66,7 @@
 | 46658608715 | 46658634489 | 223a2e4e4e | identical_tree | duplicate | failure | failure | 0 |
 | 47351762636 | 47351775132 | 25fcb6d151 | identical_tree | duplicate | success | success | 0 |
 | 46721376128 | 46721446034 | 29a55b13fb | identical_tree | duplicate | failure | failure | 0 |
-| 46457275340 | 46457290773 | 2a0d0ce487 | equivalent_inputs | duplicate | success | success | 27 |
+| 46457275340 | 46457290773 | 2a0d0ce487 | equivalent_inputs | unique | success | success | 27 |
 | 48284019623 | 48284032546 | 2cabd79d1d | identical_tree | duplicate | success | success | 0 |
 | 48324191198 | 48324212087 | 2ce0001b0c | identical_tree | duplicate | success | success | 0 |
 | 48015219993 | 48015226622 | 2d39772a29 | identical_tree | duplicate | success | success | 0 |
@@ -66,13 +81,13 @@
 | 48235662332 | 48235743533 | 3ee733737b | identical_tree | duplicate | success | success | 0 |
 | 48271043967 | 48271054965 | 3fee6913e1 | identical_tree | duplicate | success | success | 0 |
 | 48009720333 | 48009750525 | 40b3babccb | identical_tree | duplicate | failure | failure | 0 |
-| 48035126491 | 48035139570 | 422f06cbfa | equivalent_inputs | duplicate | failure | failure | 4 |
+| 48035126491 | 48035139570 | 422f06cbfa | equivalent_inputs | unique | failure | failure | 4 |
 | 48120103136 | 48120126921 | 43c1b35ffd | identical_tree | duplicate | success | success | 0 |
-| 46710717234 | 46710735167 | 4519599897 | equivalent_inputs | duplicate | success | cancelled | 15 |
+| 46710717234 | 46710735167 | 4519599897 | equivalent_inputs | unique | success | cancelled | 15 |
 | 47345056454 | 47345065991 | 45cc772d67 | identical_tree | duplicate | success | success | 0 |
 | 46439211250 | 46439219874 | 48fd47b5d0 | identical_tree | duplicate | success | success | 0 |
 | 48327618095 | 48327632499 | 4acf2e9ce8 | identical_tree | duplicate | success | success | 0 |
-| 47858080696 | 47858098328 | 4b8cbad39f | equivalent_inputs | duplicate | success | success | 41 |
+| 47858080696 | 47858098328 | 4b8cbad39f | equivalent_inputs | unique | success | success | 41 |
 | 46423892836 | 46423901459 | 53822dad4f | identical_tree | duplicate | success | success | 0 |
 | 48135436137 | 48135449193 | 53adb304d7 | identical_tree | duplicate | success | success | 0 |
 | 47907005175 | 47907021036 | 569503f61e | identical_tree | duplicate | success | success | 0 |
@@ -80,11 +95,11 @@
 | 48048272712 | 48048280642 | 5927352ef3 | identical_tree | duplicate | failure | failure | 0 |
 | 48293075041 | 48293089323 | 5bfa9fea63 | identical_tree | duplicate | failure | failure | 0 |
 | 48131893036 | 48131936196 | 5d22815e24 | identical_tree | duplicate | failure | failure | 0 |
-| 48035498315 | 48035507928 | 60e0ef5d69 | equivalent_inputs | duplicate | cancelled | cancelled | 4 |
+| 48035498315 | 48035507928 | 60e0ef5d69 | equivalent_inputs | unique | cancelled | cancelled | 4 |
 | 48311835735 | 48311850125 | 637eb99af5 | identical_tree | duplicate | success | success | 0 |
 | 47349530732 | 47349547003 | 63c1e54686 | identical_tree | duplicate | success | success | 0 |
 | 48355998419 | 48356027566 | 67c0b16403 | identical_tree | duplicate | success | success | 0 |
-| 48001425853 | 48001433226 | 6914407478 | equivalent_inputs | duplicate | success | success | 8 |
+| 48001425853 | 48001433226 | 6914407478 | equivalent_inputs | unique | success | success | 8 |
 | 48002378146 | 48002383881 | 6d62fb305f | identical_tree | duplicate | success | success | 0 |
 | 46426664242 | 46426675061 | 6ddd8f4c4f | identical_tree | duplicate | failure | failure | 0 |
 | 48046659008 | 48046688942 | 705415c753 | identical_tree | duplicate | failure | failure | 0 |
@@ -120,7 +135,7 @@
 | 46473870054 | 46473880978 | 8f765c2744 | identical_tree | duplicate | success | success | 0 |
 | 46708072265 | 46708097624 | 93fbd7f839 | identical_tree | duplicate | failure | failure | 0 |
 | 46429083309 | 46429097543 | 95a7eacf73 | identical_tree | duplicate | success | success | 0 |
-| 48001128762 | 48001138229 | 96b3f30f2f | equivalent_inputs | duplicate | success | success | 8 |
+| 48001128762 | 48001138229 | 96b3f30f2f | equivalent_inputs | unique | success | success | 8 |
 | 46436554801 | 46436566826 | 97397709b3 | identical_tree | duplicate | failure | failure | 0 |
 | 46659224440 | 46659233161 | 984accba25 | identical_tree | duplicate | success | success | 0 |
 | 48058932409 | 48058941087 | 99c680d83f | identical_tree | duplicate | success | success | 0 |
@@ -141,12 +156,12 @@
 | 48092956054 | 48092971343 | b51ed896c9 | identical_tree | duplicate | success | success | 0 |
 | 48069959831 | 48070003125 | b52fe342b8 | identical_tree | duplicate | success | success | 0 |
 | 47992099803 | 47992106575 | b55065bc11 | identical_tree | duplicate | failure | failure | 0 |
-| 46724133962 | 46724141492 | b711153153 | equivalent_inputs | duplicate | success | success | 26 |
+| 46724133962 | 46724141492 | b711153153 | equivalent_inputs | unique | success | success | 26 |
 | 48295082113 | 48295097287 | b7a9dc67d7 | identical_tree | duplicate | success | success | 0 |
 | 47675346961 | 47675350057 | b9097591ed | identical_tree | duplicate | success | cancelled | 0 |
-| 47862164852 | 47862185712 | ba34fe69c0 | equivalent_inputs | duplicate | failure | failure | 41 |
+| 47862164852 | 47862185712 | ba34fe69c0 | equivalent_inputs | unique | failure | failure | 41 |
 | 47371261711 | 47371277877 | bb9520248b | identical_tree | duplicate | success | success | 0 |
-| 47863928864 | 47863947950 | bb9bf6c14c | equivalent_inputs | duplicate | success | success | 44 |
+| 47863928864 | 47863947950 | bb9bf6c14c | equivalent_inputs | unique | success | success | 44 |
 | 46739799581 | 46739815604 | bbd69b130a | identical_tree | duplicate | success | success | 0 |
 | 47677990447 | 47677995686 | bcc9dca4ac | identical_tree | duplicate | failure | failure | 0 |
 | 48035653618 | 48035662163 | bdb2ab524e | identical_tree | duplicate | cancelled | cancelled | 0 |
@@ -163,7 +178,7 @@
 | 48269840585 | 48269855924 | c7b4ae2da3 | identical_tree | duplicate | success | success | 0 |
 | 47665660386 | 47665667385 | c874291f08 | identical_tree | duplicate | failure | failure | 0 |
 | 48071687449 | 48071699227 | c890de05f6 | identical_tree | duplicate | success | success | 0 |
-| 47664703620 | 47664738030 | ca4170ff65 | equivalent_inputs | duplicate | failure | failure | 20 |
+| 47664703620 | 47664738030 | ca4170ff65 | equivalent_inputs | unique | failure | failure | 20 |
 | 48088434791 | 48088444551 | ca884f79f5 | identical_tree | duplicate | success | success | 0 |
 | 48076345547 | 48076361430 | caf8f0a5e2 | identical_tree | duplicate | success | success | 0 |
 | 47347333909 | 47347342563 | d2c3632de0 | identical_tree | duplicate | success | success | 0 |
@@ -171,7 +186,7 @@
 | 47678825393 | 47678830474 | d6529ab023 | identical_tree | duplicate | success | success | 0 |
 | 48053676928 | 48053687009 | d66877bc14 | identical_tree | duplicate | success | success | 0 |
 | 47334927050 | 47334936048 | d91495f011 | identical_tree | duplicate | success | success | 0 |
-| 48048763956 | 48048772201 | da619672d5 | equivalent_inputs | duplicate | success | cancelled | 3 |
+| 48048763956 | 48048772201 | da619672d5 | equivalent_inputs | unique | success | cancelled | 3 |
 | 47318726229 | 47318732474 | db0cbf86d1 | identical_tree | duplicate | success | success | 0 |
 | 47870416377 | 47870436276 | dbc1ab329b | identical_tree | duplicate | success | success | 0 |
 | 47313902643 | 47313915103 | dc3f385bc3 | identical_tree | duplicate | success | success | 0 |
@@ -188,8 +203,8 @@
 | 48132359717 | 48127148067 | f37b8727c3 | identical_tree | duplicate | success | success | 0 |
 | 47893333921 | 47893352291 | f45d6a1f59 | identical_tree | duplicate | success | success | 0 |
 | 48041744359 | 48041750278 | f54725d78e | identical_tree | duplicate | success | success | 0 |
-| 47668694154 | 47668696169 | fb76079d88 | equivalent_inputs | duplicate | success | success | 11 |
+| 47668694154 | 47668696169 | fb76079d88 | equivalent_inputs | unique | success | success | 11 |
 | 48016812236 | 48016820490 | fbc7ca621d | identical_tree | duplicate | success | success | 0 |
 | 48305449295 | 48305456421 | fd1903060e | identical_tree | duplicate | success | success | 0 |
-| 47668072258 | 47668075896 | ffe786b538 | equivalent_inputs | duplicate | failure | cancelled | 11 |
-| 47856149570 | 47856404758 | fffd72ddd5 | equivalent_inputs | duplicate | failure | failure | 39 |
+| 47668072258 | 47668075896 | ffe786b538 | equivalent_inputs | unique | failure | cancelled | 11 |
+| 47856149570 | 47856404758 | fffd72ddd5 | equivalent_inputs | unique | failure | failure | 39 |

@@ -1,14 +1,16 @@
-"""Measure duplicate `push`/`pull_request` runs of one path-filtered workflow.
+"""Measure duplicate push and pull_request runs of one path-filtered workflow.
 
 Issue #14049 asks for a reproducible registry of dedup candidates before any
 trigger condition changes. This module collects GitHub Actions run metadata,
-pairs the `push` and `pull_request` lanes that ran for the same head SHA and
-compares the *effective inputs* of both lanes: the real checkout commit and
+pairs the push and the pull_request lanes that ran for the same head commit
+and compares the effective inputs of both lanes: the real checkout commit and
 tree, the workflow version that ran, and the executed job set.
 
-The module never changes trigger conditions and never skips a job. The
-decision it supports (Go/No-Go) and the minimal rule itself live in a separate
-pull request, as the issue requires.
+The module never changes trigger conditions and never skips a job. Every
+comparison fails closed: a failed API call, a truncated file list, a missing
+checkout or an unknown path filter never produces a duplicate verdict and
+never suppresses a lane. The decision it supports (Go or No-Go) and the
+minimal rule itself live in a separate pull request, as the issue requires.
 """
 
 from __future__ import annotations
@@ -22,7 +24,9 @@ import http.client
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -44,8 +48,9 @@ FETCH_RE = re.compile(r"origin \+([0-9a-f]{40})")
 FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 CHECKOUT_COMMAND = "git log -1 --format=%H"
 COMPARE_FILE_LIMIT = 300
-RETRYABLE_STATUS = frozenset({403, 429})
+COMPARISON_SCHEMA_VERSION = 3
 MAX_RETRY_WAIT_SECONDS = 900.0
+RATE_LIMIT_STATUS = frozenset({429})
 
 
 class _SameOriginAuthRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -69,6 +74,23 @@ class _SameOriginAuthRedirectHandler(urllib.request.HTTPRedirectHandler):
         ):
             redirected.remove_header("Authorization")
         return redirected
+
+
+def _is_rate_limited(error: urllib.error.HTTPError) -> bool:
+    """Return True when a GitHub error is a rate limit and not a denial.
+
+    A plain 403 is an authorization failure: retrying it only burns the
+    request budget and delays the whole collection.
+    """
+    if error.code in RATE_LIMIT_STATUS:
+        return True
+    headers: Any = error.headers or {}
+    if error.code != 403:
+        return False
+    remaining = headers.get("X-RateLimit-Remaining")
+    if isinstance(remaining, str) and remaining.strip() == "0":
+        return True
+    return bool(headers.get("Retry-After"))
 
 
 def _retry_delay(error: urllib.error.HTTPError, attempt: int) -> float:
@@ -103,14 +125,23 @@ def _request(
         headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(url, headers=headers)
     opener = urllib.request.build_opener(_SameOriginAuthRedirectHandler())
+    waited = 0.0
     for attempt in range(attempts):
         try:
             with opener.open(request, timeout=90) as response:
                 payload = response.read()
         except urllib.error.HTTPError as error:
-            if error.code not in RETRYABLE_STATUS or attempt == attempts - 1:
+            if not _is_rate_limited(error) or attempt == attempts - 1:
                 raise
             delay = _retry_delay(error, attempt)
+            if waited + delay > MAX_RETRY_WAIT_SECONDS:
+                print(
+                    f"[retry] {error.code} on {path}; retry budget exhausted",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                raise
+            waited += delay
             print(
                 f"[retry] {error.code} on {path}; sleeping {delay:.0f}s",
                 file=sys.stderr,
@@ -122,6 +153,9 @@ def _request(
             if attempt == attempts - 1:
                 raise
             delay = min(5.0 * (attempt + 1), 60.0)
+            if waited + delay > MAX_RETRY_WAIT_SECONDS:
+                raise
+            waited += delay
             print(
                 f"[retry] {error} on {path}; sleeping {delay:.0f}s",
                 file=sys.stderr,
@@ -311,17 +345,91 @@ def _wall_minutes(run: dict[str, Any]) -> float:
     )
 
 
+def _run_completed_at(run: dict[str, Any]) -> str | None:
+    """Return the moment the run finished."""
+    stamps = [
+        str(job["completed_at"])
+        for job in run.get("jobs", [])
+        if isinstance(job.get("completed_at"), str)
+    ]
+    if stamps:
+        return max(stamps)
+    updated = run.get("updated_at")
+    return str(updated) if isinstance(updated, str) else None
+
+
 def changed_files(
     base_sha: str, head_sha: str, *, repository: str = REPOSITORY
-) -> list[str]:
-    """Return the files that differ between two checked-out trees."""
+) -> list[dict[str, str | None]]:
+    """Return the files that differ between two checked-out trees.
+
+    A rename keeps both names: the old path is an input of the workflow too
+    when the new path is one.
+    """
     payload = _request(f"compare/{base_sha}...{head_sha}", repository=repository)
-    files: list[str] = []
+    files: list[dict[str, str | None]] = []
     for item in payload.get("files", []):
         name = item.get("filename")
-        if isinstance(name, str):
-            files.append(name)
+        if not isinstance(name, str):
+            continue
+        previous = item.get("previous_filename")
+        files.append(
+            {
+                "filename": name,
+                "previous_filename": previous if isinstance(previous, str) else None,
+            }
+        )
     return files
+
+
+def _changed_paths(files: list[dict[str, str | None]]) -> list[str]:
+    """Return the changed path names of one comparison."""
+    return sorted(
+        {str(item["filename"]) for item in files if item.get("filename") is not None}
+    )
+
+
+def _renamed_paths(files: list[dict[str, str | None]]) -> list[str]:
+    """Return the renames of one comparison, old path first."""
+    renames = [
+        f"{item['previous_filename']} -> {item['filename']}"
+        for item in files
+        if isinstance(item.get("previous_filename"), str)
+        and isinstance(item.get("filename"), str)
+    ]
+    return sorted(renames)
+
+
+def _relevant_paths(
+    files: list[dict[str, str | None]], patterns: list[str]
+) -> list[str]:
+    """Return the changed paths consumed by the workflow, renames included."""
+    relevant: set[str] = set()
+    for item in files:
+        for name in (item.get("filename"), item.get("previous_filename")):
+            if isinstance(name, str) and path_matches(name, patterns):
+                relevant.add(name)
+    return sorted(relevant)
+
+
+def _changed_files_or_error(
+    base_sha: str, head_sha: str, *, repository: str = REPOSITORY
+) -> tuple[list[dict[str, str | None]] | None, str | None]:
+    """Return the changed files of one comparison and its failure marker.
+
+    A failed comparison returns no files at all: the caller must keep the
+    lane instead of assuming that nothing differs.
+    """
+    try:
+        return changed_files(base_sha, head_sha, repository=repository), None
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        urllib.error.HTTPError,
+        http.client.HTTPException,
+    ) as error:
+        return None, f"{type(error).__name__}: {error}"
 
 
 def _head_repository(run: dict[str, Any]) -> str | None:
@@ -456,6 +564,112 @@ def _comparison_cache_path(cache_dir: Path, key: str) -> Path:
     return cache_dir / "comparisons" / f"{digest}.json"
 
 
+def _comparison_cache_key(
+    push: dict[str, Any], pr: dict[str, Any], filters: list[str]
+) -> str:
+    """Return the cache key of one pair comparison, filters included."""
+    return f"{_comparison_key(push, pr)}|{'|'.join(sorted(filters))}"
+
+
+def _lane_verdict(
+    *,
+    filters: list[str],
+    identical: bool,
+    files: list[dict[str, str | None]] | None,
+) -> tuple[str, str, str]:
+    """Return the verdict, the rule decision and the basis of one lane difference.
+
+    The verdict classifies the pair for the registry. The rule decision is
+    deliberately stricter: the path filters of the workflow are not the whole
+    set of consumed inputs, so a pair whose trees differ is never a proven
+    duplicate even when every differing file sits outside the filters.
+    """
+    if not filters:
+        return "unknown", "unique", "no_path_filters"
+    if identical:
+        return "identical_tree", "duplicate", "identical_tree"
+    if files is None:
+        return "unknown", "unique", "lane_diff_unavailable"
+    if len(files) >= COMPARE_FILE_LIMIT:
+        return "unknown", "unique", "lane_diff_truncated"
+    if _relevant_paths(files, filters):
+        return "distinct_inputs", "unique", "lane_diff"
+    return "equivalent_inputs", "unique", "lane_diff_outside_filters"
+
+
+def _compare_pair(
+    push: dict[str, Any],
+    pr: dict[str, Any],
+    *,
+    filters: list[str],
+    repository: str = REPOSITORY,
+) -> dict[str, Any]:
+    """Compare the two lanes of one candidate pair."""
+    entry: dict[str, Any] = {
+        "schema_version": COMPARISON_SCHEMA_VERSION,
+        "lane_changed_files": [],
+        "lane_renamed_files": [],
+        "lane_relevant_files": [],
+        "lane_diff_status": "compared",
+        "lane_diff_error": None,
+        "pr_changed_files": [],
+        "pr_renamed_files": [],
+        "pr_relevant_files": [],
+        "pr_diff_status": "no_base",
+        "pr_diff_error": None,
+        "rule_decision": "unique",
+        "rule_basis": "no_path_filters",
+        "path_filters": filters,
+    }
+    push_sha = push.get("checkout_sha")
+    pr_sha = pr.get("checkout_sha")
+    push_tree = push.get("tree")
+    pr_tree = pr.get("tree")
+    identical = bool(push_tree) and push_tree == pr_tree
+    files: list[dict[str, str | None]] | None = None
+    error: str | None = None
+    if not filters:
+        entry["lane_diff_status"] = "skipped_no_filters"
+    elif not push_sha or not pr_sha:
+        entry["lane_diff_status"] = "skipped_no_checkout"
+    elif identical:
+        entry["lane_diff_status"] = "identical_tree"
+    else:
+        files, error = _changed_files_or_error(push_sha, pr_sha, repository=repository)
+        if files is None:
+            entry["lane_diff_status"] = "unavailable"
+            entry["lane_diff_error"] = error
+        else:
+            entry["lane_changed_files"] = _changed_paths(files)
+            entry["lane_renamed_files"] = _renamed_paths(files)
+            entry["lane_relevant_files"] = _relevant_paths(files, filters)
+            if len(files) >= COMPARE_FILE_LIMIT:
+                entry["lane_diff_status"] = "truncated"
+    verdict, decision, basis = _lane_verdict(
+        filters=filters, identical=identical, files=files
+    )
+    entry["verdict"] = verdict
+    entry["rule_decision"] = decision
+    entry["rule_basis"] = basis
+    rule_base = pr.get("merge_base")
+    rule_head = pr.get("head_sha")
+    if filters and rule_base and rule_head:
+        pr_files, pr_error = _changed_files_or_error(
+            rule_base, rule_head, repository=repository
+        )
+        if pr_files is None:
+            entry["pr_diff_status"] = "unavailable"
+            entry["pr_diff_error"] = pr_error
+        else:
+            entry["pr_changed_files"] = _changed_paths(pr_files)
+            entry["pr_renamed_files"] = _renamed_paths(pr_files)
+            entry["pr_relevant_files"] = _relevant_paths(pr_files, filters)
+            entry["pr_diff_status"] = (
+                "truncated" if len(pr_files) >= COMPARE_FILE_LIMIT else "compared"
+            )
+    return entry
+
+
 def collect_comparisons(
     pairs: list[tuple[dict[str, Any], dict[str, Any]]],
     *,
@@ -473,75 +687,28 @@ def collect_comparisons(
     comparisons: dict[str, Any] = {}
     for push, pr in pairs:
         key = _comparison_key(push, pr)
+        filters = _lane_filters(push, pr)
         cache_file = (
-            _comparison_cache_path(cache_dir, key) if cache_dir is not None else None
+            _comparison_cache_path(cache_dir, _comparison_cache_key(push, pr, filters))
+            if cache_dir is not None
+            else None
         )
         if cache_file is not None and cache_file.is_file():
             cached = json.loads(cache_file.read_text(encoding="utf-8"))
-            if isinstance(cached, dict):
+            if (
+                isinstance(cached, dict)
+                and cached.get("schema_version") == COMPARISON_SCHEMA_VERSION
+            ):
                 comparisons[key] = cached
                 continue
-        filters = _lane_filters(push, pr)
-        entry: dict[str, Any] = {
-            "lane_changed_files": [],
-            "lane_relevant_files": [],
-            "pr_changed_files": [],
-            "pr_relevant_files": [],
-            "rule_decision": "unique",
-            "rule_basis": "lane_diff",
-            "path_filters": filters,
-        }
-        push_sha = push.get("checkout_sha")
-        pr_sha = pr.get("checkout_sha")
-        push_tree = push.get("tree")
-        pr_tree = pr.get("tree")
-        identical = bool(push_tree) and push_tree == pr_tree
-        if filters and push_sha and pr_sha and not identical:
-            files = _safe_changed_files(push_sha, pr_sha, repository=repository)
-            entry["lane_changed_files"] = sorted(files)
-            entry["lane_relevant_files"] = sorted(
-                name for name in files if path_matches(name, filters)
-            )
-            truncated = len(files) >= COMPARE_FILE_LIMIT
-            entry["rule_decision"] = (
-                "unique" if entry["lane_relevant_files"] or truncated else "duplicate"
-            )
-        elif filters and push_sha and pr_sha:
-            entry["rule_decision"] = "duplicate"
-        rule_base = pr.get("merge_base")
-        rule_head = pr.get("head_sha")
-        if filters and rule_base and rule_head:
-            rule_files = _safe_changed_files(
-                rule_base, rule_head, repository=repository
-            )
-            entry["pr_changed_files"] = sorted(rule_files)
-            entry["pr_relevant_files"] = sorted(
-                name for name in rule_files if path_matches(name, filters)
-            )
+        entry = _compare_pair(push, pr, filters=filters, repository=repository)
         comparisons[key] = entry
-        if cache_dir is not None:
-            cache_file = _comparison_cache_path(cache_dir, key)
+        if cache_file is not None:
             cache_file.parent.mkdir(parents=True, exist_ok=True)
             cache_file.write_text(
                 json.dumps(entry, indent=1) + "\n", encoding="utf-8", newline="\n"
             )
     return comparisons
-
-
-def _safe_changed_files(
-    base_sha: str, head_sha: str, *, repository: str = REPOSITORY
-) -> list[str]:
-    """Return the changed files of one comparison, or an empty list."""
-    try:
-        return changed_files(base_sha, head_sha, repository=repository)
-    except (
-        OSError,
-        ValueError,
-        KeyError,
-        urllib.error.HTTPError,
-        http.client.HTTPException,
-    ):
-        return []
 
 
 def open_pull_requests(
@@ -591,6 +758,13 @@ def _pull_head_repository(pull: dict[str, Any]) -> str | None:
     return None
 
 
+def _pull_base_sha(pull: dict[str, Any]) -> str | None:
+    """Return the base commit of one pull request."""
+    base = pull.get("base") or {}
+    sha = base.get("sha")
+    return sha if isinstance(sha, str) else None
+
+
 def _pull_merge_ref_sha(number: int, *, repository: str = REPOSITORY) -> str | None:
     """Return the commit of the current test merge of one pull request."""
     try:
@@ -605,7 +779,72 @@ def _pull_merge_ref_sha(number: int, *, repository: str = REPOSITORY) -> str | N
         return None
     obj = payload.get("object") or {}
     sha = obj.get("sha")
-    return sha if isinstance(sha, str) else None
+    if not isinstance(sha, str):
+        return None
+    return str(sha)
+
+
+def observed_pull_request_conclusions(
+    head_sha: str, workflow: str, *, repository: str = REPOSITORY
+) -> list[str]:
+    """Return the conclusions of the pull request lanes seen for one head commit.
+
+    An unreadable answer is reported as unknown: the caller keeps the push
+    lane when the pull request lane did not produce a result.
+    """
+    query = urllib.parse.urlencode(
+        {"event": "pull_request", "head_sha": head_sha, "per_page": 100}
+    )
+    try:
+        payload = _request(
+            f"actions/workflows/{_workflow_slug(workflow)}/runs?{query}",
+            repository=repository,
+        )
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        urllib.error.HTTPError,
+        http.client.HTTPException,
+    ) as error:
+        return [f"unknown: {type(error).__name__}"]
+    return [
+        str(run.get("conclusion") or run.get("status") or "unknown")
+        for run in payload.get("workflow_runs", [])
+    ]
+
+
+def _decision(
+    head_sha: str,
+    *,
+    decision: str,
+    reason: str,
+    mode: str,
+    path_filters: list[str],
+    duplicate_pr: int | None = None,
+    duplicate_pr_head_repo: str | None = None,
+    merge_sha: str | None = None,
+    head_tree: str | None = None,
+    merge_tree: str | None = None,
+    changed_files: list[str] | None = None,
+    relevant_files: list[str] | None = None,
+) -> dict[str, Any]:
+    """Return one push lane decision."""
+    return {
+        "head_sha": head_sha,
+        "decision": decision,
+        "reason": reason,
+        "duplicate_pr": duplicate_pr,
+        "duplicate_pr_head_repo": duplicate_pr_head_repo,
+        "merge_sha": merge_sha,
+        "head_tree": head_tree,
+        "merge_tree": merge_tree,
+        "changed_files": changed_files or [],
+        "relevant_files": relevant_files or [],
+        "path_filters": path_filters,
+        "skip": decision == "duplicate" and mode == "enforce",
+        "mode": mode,
+    }
 
 
 def decide_push_run(
@@ -617,69 +856,135 @@ def decide_push_run(
 ) -> dict[str, Any]:
     """Decide whether one push lane duplicates an open pull request lane.
 
-    The decision is only ``duplicate`` when an open pull request carries the
-    same head commit and no file consumed by the workflow differs between the
-    two lanes. Any doubt keeps the push lane.
+    The decision is only duplicate when an open pull request carries the
+    same head commit, the pull request lane would really run for this change
+    set, and no file consumed by the workflow differs between the two lanes.
+    Any doubt keeps the push lane.
     """
     filters = _path_filters_at(head_sha, workflow, repository=repository)
+    if not filters:
+        return _decision(
+            head_sha,
+            decision="unique",
+            reason="the workflow declares no path filter; the lanes cannot be compared",
+            mode=mode,
+            path_filters=filters,
+        )
     head_tree = commit_tree(head_sha, repository=repository)
-    for pull in open_pull_requests(head_sha, repository=repository):
+    if not head_tree:
+        return _decision(
+            head_sha,
+            decision="unique",
+            reason="the tree of the head commit could not be read",
+            mode=mode,
+            path_filters=filters,
+        )
+    pulls = open_pull_requests(head_sha, repository=repository)
+    if not pulls:
+        return _decision(
+            head_sha,
+            decision="unique",
+            reason="no open pull request carries this head commit",
+            mode=mode,
+            path_filters=filters,
+            head_tree=head_tree,
+        )
+    blockers: list[str] = []
+    for pull in pulls:
         number = pull.get("number")
         if not isinstance(number, int):
             continue
+        head_repo = _pull_head_repository(pull)
+        if head_repo and head_repo != repository:
+            blockers.append(
+                f"pull request {number} runs in the fork {head_repo}; its lane is not comparable"
+            )
+            continue
         merge_sha = _pull_merge_ref_sha(number, repository=repository)
         if not merge_sha:
+            blockers.append(f"pull request {number} has no test merge commit")
             continue
         merge_tree = commit_tree(merge_sha, repository=repository)
-        if not head_tree or not merge_tree:
+        if not merge_tree:
+            blockers.append(f"pull request {number} has no readable merge tree")
             continue
-        files = (
-            []
-            if head_tree == merge_tree
-            else _safe_changed_files(head_sha, merge_sha, repository=repository)
+        observed = observed_pull_request_conclusions(
+            head_sha, workflow, repository=repository
         )
-        relevant = sorted(name for name in files if path_matches(name, filters))
-        truncated = len(files) >= COMPARE_FILE_LIMIT
-        decision = "unique" if relevant or truncated else "duplicate"
-        return {
-            "head_sha": head_sha,
-            "decision": decision,
-            "reason": (
-                "no consumed file differs between the lanes"
-                if not relevant
-                else "a consumed file differs between the lanes"
-            ),
-            "duplicate_pr": number,
-            "duplicate_pr_head_repo": _pull_head_repository(pull),
-            "merge_sha": merge_sha,
-            "head_tree": head_tree,
-            "merge_tree": merge_tree,
-            "changed_files": sorted(files),
-            "relevant_files": relevant,
-            "path_filters": filters,
-            "skip": decision == "duplicate" and mode == "enforce",
-            "mode": mode,
-        }
-    return {
-        "head_sha": head_sha,
-        "decision": "unique",
-        "reason": "no open pull request carries this head commit",
-        "duplicate_pr": None,
-        "duplicate_pr_head_repo": None,
-        "merge_sha": None,
-        "head_tree": head_tree,
-        "merge_tree": None,
-        "changed_files": [],
-        "relevant_files": [],
-        "path_filters": filters,
-        "skip": False,
-        "mode": mode,
-    }
+        if any(
+            item.startswith("unknown")
+            or item in {"cancelled", "timed_out", "action_required", "stale"}
+            for item in observed
+        ):
+            blockers.append(
+                f"a pull request lane for this head commit did not produce a result: "
+                f"{', '.join(observed) or 'no pull request lane observed'}"
+            )
+            continue
+        pr_filters = _path_filters_at(merge_sha, workflow, repository=repository)
+        if not pr_filters:
+            blockers.append(
+                f"pull request {number} consumes no path filter; its lane is not comparable"
+            )
+            continue
+        if sorted(pr_filters) != sorted(filters):
+            blockers.append(
+                f"pull request {number} consumes different path filters than the push lane"
+            )
+            continue
+        base_sha = _pull_base_sha(pull)
+        if not base_sha:
+            blockers.append(f"pull request {number} has no readable base commit")
+            continue
+        pr_files, pr_error = _changed_files_or_error(
+            base_sha, head_sha, repository=repository
+        )
+        if pr_files is None:
+            blockers.append(
+                f"the change set of pull request {number} could not be read: {pr_error}"
+            )
+            continue
+        if len(pr_files) >= COMPARE_FILE_LIMIT:
+            blockers.append(f"the change set of pull request {number} is truncated")
+            continue
+        if not _relevant_paths(pr_files, pr_filters):
+            blockers.append(
+                f"pull request {number} would not trigger the workflow for this change set"
+            )
+            continue
+        if head_tree != merge_tree:
+            blockers.append(
+                f"pull request {number} checks out a different tree than the push lane"
+            )
+            continue
+        return _decision(
+            head_sha,
+            decision="duplicate",
+            reason="no consumed file differs between the lanes",
+            mode=mode,
+            path_filters=filters,
+            duplicate_pr=number,
+            duplicate_pr_head_repo=head_repo,
+            merge_sha=merge_sha,
+            head_tree=head_tree,
+            merge_tree=merge_tree,
+            changed_files=[],
+            relevant_files=[],
+        )
+    return _decision(
+        head_sha,
+        decision="unique",
+        reason="; ".join(blockers)
+        or "no comparable open pull request carries this head commit",
+        mode=mode,
+        path_filters=filters,
+        head_tree=head_tree,
+    )
 
 
-def _cache_path(cache_dir: Path, run_id: int) -> Path:
-    """Return the cache file of one collected run."""
-    return cache_dir / f"{run_id}.json"
+def _cache_path(cache_dir: Path, run_id: int, attempt: Any) -> Path:
+    """Return the cache file of one collected run attempt."""
+    return cache_dir / f"{run_id}.attempt-{attempt}.json"
 
 
 def collect_snapshot(
@@ -739,6 +1044,92 @@ def collect_snapshot(
     return snapshot
 
 
+def extend_snapshot_runs(
+    snapshot: dict[str, Any],
+    workflow: str,
+    *,
+    created_from: str,
+    created_to: str,
+    repository: str = REPOSITORY,
+    cache_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Add the runs of the window that the snapshot does not hold yet.
+
+    The evidence of the known runs stays as collected. Only the runs that
+    appeared after the previous collection moment are read, so the slice
+    covers the whole window instead of stopping at the collection moment.
+    """
+    known = {int(run["id"]) for run in snapshot.get("runs", [])}
+    versions = snapshot.get("workflow_versions", {})
+    for run in snapshot.get("runs", []):
+        version = versions.get(run.get("workflow_sha256")) or {}
+        paths = version.get("paths")
+        if isinstance(paths, list):
+            run["workflow_paths"] = list(paths)
+    added: list[dict[str, Any]] = []
+    for event in EVENTS:
+        for run in list_runs(
+            workflow,
+            event,
+            created_from=created_from,
+            created_to=created_to,
+            repository=repository,
+        ):
+            if int(run["id"]) in known:
+                continue
+            print(
+                f"[extend] collecting run {int(run['id'])}",
+                file=sys.stderr,
+                flush=True,
+            )
+            added.append(
+                _collect_one(
+                    _run_record(run),
+                    workflow,
+                    repository=repository,
+                    cache_dir=cache_dir,
+                )
+            )
+    snapshot["runs"] = sorted(
+        list(snapshot.get("runs", [])) + added, key=lambda item: int(item["id"])
+    )
+    snapshot["window"] = {"created_from": created_from, "created_to": created_to}
+    snapshot["workflow_versions"] = _workflow_versions(snapshot)
+    snapshot = refresh_snapshot_comparisons(
+        snapshot, repository=repository, cache_dir=cache_dir
+    )
+    snapshot["extended_at"] = datetime.now(UTC).isoformat()
+    return snapshot
+
+
+def refresh_snapshot_comparisons(
+    snapshot: dict[str, Any],
+    *,
+    repository: str = REPOSITORY,
+    cache_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Rebuild the comparison section of a collected snapshot.
+
+    The run evidence stays as collected; only the lane and pull request
+    comparisons are rebuilt against the current fail-closed rules.
+    """
+    runs = list(snapshot.get("runs", []))
+    versions = snapshot.get("workflow_versions", {})
+    for run in runs:
+        version = versions.get(run.get("workflow_sha256")) or {}
+        paths = version.get("paths")
+        if isinstance(paths, list):
+            run["workflow_paths"] = list(paths)
+    pairs, _ = _pair_runs(runs)
+    snapshot["comparisons"] = collect_comparisons(
+        pairs, repository=repository, cache_dir=cache_dir
+    )
+    snapshot["comparisons_refreshed_at"] = datetime.now(UTC).isoformat()
+    for run in runs:
+        run.pop("workflow_paths", None)
+    return snapshot
+
+
 def _collect_one(
     run: dict[str, Any],
     workflow: str,
@@ -748,10 +1139,15 @@ def _collect_one(
 ) -> dict[str, Any]:
     """Collect one run, reusing a cached entry when it is available."""
     run_id = int(run["id"])
-    cache_file = _cache_path(cache_dir, run_id) if cache_dir else None
+    attempt = run.get("attempt") or 1
+    cache_file = _cache_path(cache_dir, run_id, attempt) if cache_dir else None
     if cache_file is not None and cache_file.is_file():
         cached = json.loads(cache_file.read_text(encoding="utf-8"))
-        if isinstance(cached, dict) and cached.get("id") == run_id:
+        if (
+            isinstance(cached, dict)
+            and cached.get("id") == run_id
+            and not cached.get("collection_error")
+        ):
             return cached
     try:
         entry = collect_run(run, workflow, repository=repository)
@@ -769,7 +1165,7 @@ def _collect_one(
         )
         entry = _run_record(run)
         entry["collection_error"] = str(error)
-    if cache_file is not None:
+    if cache_file is not None and not entry.get("collection_error"):
         cache_file.parent.mkdir(parents=True, exist_ok=True)
         cache_file.write_text(
             json.dumps(entry, indent=1) + "\n", encoding="utf-8", newline="\n"
@@ -788,10 +1184,16 @@ def _verdict(
     if push_tree and push_tree == pr_tree:
         return "identical_tree"
     if comparison is None:
+        return "unknown"
+    recorded = comparison.get("verdict")
+    if isinstance(recorded, str) and recorded:
+        return recorded
+    basis = comparison.get("rule_basis")
+    if basis == "lane_diff":
         return "distinct_inputs"
-    if comparison.get("lane_relevant_files"):
-        return "distinct_inputs"
-    return "equivalent_inputs"
+    if basis == "lane_diff_outside_filters":
+        return "equivalent_inputs"
+    return "unknown"
 
 
 def _job_view(job: dict[str, Any]) -> dict[str, Any]:
@@ -813,6 +1215,10 @@ def _pair_entry(
     """Describe one push/pull_request candidate pair."""
     push_jobs = [_job_view(job) for job in push.get("jobs", [])]
     pr_jobs = [_job_view(job) for job in pr.get("jobs", [])]
+    comparison = comparison or {}
+    pr_diff_status = comparison.get("pr_diff_status", "no_base")
+    push_completed = _run_completed_at(push)
+    pr_completed = _run_completed_at(pr)
     return {
         "head_sha": push.get("head_sha"),
         "head_branch": push.get("head_branch"),
@@ -841,14 +1247,29 @@ def _pair_entry(
         "pull_request_runner_minutes": round(_run_minutes(pr), 2),
         "push_wall_minutes": round(_wall_minutes(push), 2),
         "pull_request_wall_minutes": round(_wall_minutes(pr), 2),
-        "lane_changed_file_count": len(
-            (comparison or {}).get("lane_changed_files", [])
+        "push_completed_at": push_completed,
+        "pull_request_completed_at": pr_completed,
+        "completion_delay_minutes": round(
+            max(0.0, minutes(pr_completed, push_completed)), 2
         ),
-        "lane_relevant_files": (comparison or {}).get("lane_relevant_files", []),
-        "pr_changed_file_count": len((comparison or {}).get("pr_changed_files", [])),
-        "pr_relevant_files": (comparison or {}).get("pr_relevant_files", []),
-        "rule_decision": (comparison or {}).get("rule_decision", "unique"),
-        "rule_basis": (comparison or {}).get("rule_basis", "lane_diff"),
+        "lane_changed_file_count": len(comparison.get("lane_changed_files", [])),
+        "lane_changed_files": comparison.get("lane_changed_files", []),
+        "lane_renamed_files": comparison.get("lane_renamed_files", []),
+        "lane_relevant_files": comparison.get("lane_relevant_files", []),
+        "lane_diff_status": comparison.get("lane_diff_status", "compared"),
+        "lane_diff_error": comparison.get("lane_diff_error"),
+        "pr_diff_status": pr_diff_status,
+        "pr_diff_error": comparison.get("pr_diff_error"),
+        "pr_changed_file_count": (
+            len(comparison.get("pr_changed_files", []))
+            if pr_diff_status == "compared"
+            else None
+        ),
+        "pr_changed_files": comparison.get("pr_changed_files", []),
+        "pr_renamed_files": comparison.get("pr_renamed_files", []),
+        "pr_relevant_files": comparison.get("pr_relevant_files", []),
+        "rule_decision": comparison.get("rule_decision", "unique"),
+        "rule_basis": comparison.get("rule_basis", "lane_diff"),
         "verdict": _verdict(push, pr, comparison),
     }
 
@@ -869,6 +1290,7 @@ def analyze(snapshot: dict[str, Any]) -> dict[str, Any]:
         "workflow": snapshot.get("workflow"),
         "window": snapshot.get("window"),
         "collected_at": snapshot.get("collected_at"),
+        "comparisons_refreshed_at": snapshot.get("comparisons_refreshed_at"),
         "workflow_versions": snapshot.get("workflow_versions", {}),
         "summary": summary,
         "pairs": pairs,
@@ -876,14 +1298,59 @@ def analyze(snapshot: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _pairs_by_push(
+    pairs: list[dict[str, Any]],
+) -> dict[int, list[dict[str, Any]]]:
+    """Return the candidate pairs grouped by their push lane."""
+    grouped: dict[int, list[dict[str, Any]]] = {}
+    for pair in pairs:
+        grouped.setdefault(int(pair["push_run_id"]), []).append(pair)
+    return grouped
+
+
+def _critical_path_minutes(grouped: dict[int, list[dict[str, Any]]]) -> float:
+    """Return the wall-clock delay the redundant push lanes add.
+
+    The delay is the moment the push lane finishes after the pull request
+    lane it duplicates. A push lane that finishes earlier than the pull
+    request lane adds nothing to the completion of the pair.
+    """
+    total = 0.0
+    for pairs_of_run in grouped.values():
+        push_ends = [
+            str(pair["push_completed_at"])
+            for pair in pairs_of_run
+            if pair.get("push_completed_at")
+        ]
+        pr_ends = [
+            str(pair["pull_request_completed_at"])
+            for pair in pairs_of_run
+            if pair.get("pull_request_completed_at")
+        ]
+        if not push_ends or not pr_ends:
+            continue
+        total += max(0.0, minutes(max(pr_ends), max(push_ends)))
+    return total
+
+
 def _summarize(
     runs: list[dict[str, Any]],
     pairs: list[dict[str, Any]],
     unpaired_push: list[int],
 ) -> dict[str, Any]:
-    """Aggregate the registry numbers used by the Go/No-Go decision."""
+    """Aggregate the registry numbers used by the Go/No-Go decision.
+
+    The numbers are kept apart on purpose. The candidate metrics cover every
+    push lane that shares a head commit with a pull request lane. The
+    equivalent metrics cover the pairs whose lanes consumed the same
+    content. The rule metrics cover the pairs a conservative rule would
+    suppress. Every push lane is counted once, no matter how many pull
+    request lanes it is paired with.
+    """
     identical = [pair for pair in pairs if pair["verdict"] == "identical_tree"]
     equivalent = [pair for pair in pairs if pair["verdict"] == "equivalent_inputs"]
+    distinct = [pair for pair in pairs if pair["verdict"] == "distinct_inputs"]
+    unknown = [pair for pair in pairs if pair["verdict"] == "unknown"]
     divergent = [
         pair
         for pair in pairs
@@ -892,16 +1359,27 @@ def _summarize(
     cancelled = [
         pair for pair in divergent if pair["pull_request_conclusion"] == "cancelled"
     ]
-    duplicate_jobs = sum(len(pair["push_jobs"]) for pair in pairs)
-    duplicate_runner = sum(pair["push_runner_minutes"] for pair in pairs)
-    duplicate_wall = sum(pair["push_wall_minutes"] for pair in pairs)
-    critical_path = sum(
-        max(
-            0.0,
-            pair["push_wall_minutes"] - pair["pull_request_wall_minutes"],
-        )
+    candidate_push = {int(pair["push_run_id"]): pair for pair in pairs}
+    proven_pairs = [
+        pair
         for pair in pairs
-    )
+        if pair["verdict"] in {"identical_tree", "equivalent_inputs"}
+    ]
+    proven_push = {int(pair["push_run_id"]): pair for pair in proven_pairs}
+    rule_pairs = [pair for pair in pairs if pair["rule_decision"] == "duplicate"]
+    rule_push = {int(pair["push_run_id"]): pair for pair in rule_pairs}
+    confirmed_pairs = [
+        pair
+        for pair in rule_pairs
+        if pair["push_conclusion"] == "success"
+        and pair["pull_request_conclusion"] == "success"
+    ]
+    confirmed_push = {int(pair["push_run_id"]): pair for pair in confirmed_pairs}
+    matching_push = {
+        int(pair["push_run_id"]): pair
+        for pair in pairs
+        if pair["push_conclusion"] == pair["pull_request_conclusion"]
+    }
     push_runs = [run for run in runs if run["event"] == "push"]
     unpaired_entries = [run for run in runs if int(run["id"]) in set(unpaired_push)]
     return {
@@ -909,25 +1387,36 @@ def _summarize(
         "push_runs": len(push_runs),
         "pull_request_runs": len(runs) - len(push_runs),
         "candidate_pairs": len(pairs),
+        "candidate_push_runs": len(candidate_push),
+        "candidate_runner_minutes": round(
+            sum(float(pair["push_runner_minutes"]) for pair in candidate_push.values()),
+            1,
+        ),
+        "candidate_jobs": sum(
+            len(pair["push_jobs"]) for pair in candidate_push.values()
+        ),
+        "candidate_wall_minutes": round(
+            sum(float(pair["push_wall_minutes"]) for pair in candidate_push.values()),
+            1,
+        ),
         "identical_tree_pairs": len(identical),
         "equivalent_input_pairs": len(equivalent),
         "equivalent_pairs": len(identical) + len(equivalent),
-        "distinct_input_pairs": len(pairs) - len(identical) - len(equivalent),
-        "matching_conclusion_pairs": len(pairs) - len(divergent),
+        "equivalent_push_runs": len(proven_push),
+        "equivalent_runner_minutes": round(
+            sum(float(pair["push_runner_minutes"]) for pair in proven_push.values()),
+            1,
+        ),
+        "equivalent_jobs": sum(len(pair["push_jobs"]) for pair in proven_push.values()),
+        "distinct_input_pairs": len(distinct),
+        "unverified_pairs": len(unknown),
+        "matching_conclusion_pairs": len(matching_push),
         "matching_conclusion_runner_minutes": round(
-            sum(
-                pair["push_runner_minutes"]
-                for pair in pairs
-                if pair["push_conclusion"] == pair["pull_request_conclusion"]
-            ),
+            sum(float(pair["push_runner_minutes"]) for pair in matching_push.values()),
             1,
         ),
         "matching_conclusion_wall_minutes": round(
-            sum(
-                pair["push_wall_minutes"]
-                for pair in pairs
-                if pair["push_conclusion"] == pair["pull_request_conclusion"]
-            ),
+            sum(float(pair["push_wall_minutes"]) for pair in matching_push.values()),
             1,
         ),
         "conclusion_divergent_pairs": len(divergent),
@@ -936,24 +1425,23 @@ def _summarize(
         "workflow_version_equal_pairs": len(
             [pair for pair in pairs if pair["workflow_version_equal"]]
         ),
-        "rule_duplicate_pairs": len(
-            [pair for pair in pairs if pair["rule_decision"] == "duplicate"]
-        ),
-        "rule_unique_pairs": len(
-            [pair for pair in pairs if pair["rule_decision"] != "duplicate"]
-        ),
+        "rule_duplicate_pairs": len(rule_pairs),
         "rule_suppressible_runner_minutes": round(
-            sum(
-                pair["push_runner_minutes"]
-                for pair in pairs
-                if pair["rule_decision"] == "duplicate"
-            ),
+            sum(float(pair["push_runner_minutes"]) for pair in rule_push.values()),
             1,
         ),
-        "duplicate_jobs": duplicate_jobs,
-        "duplicate_runner_minutes": round(duplicate_runner, 1),
-        "duplicate_wall_minutes": round(duplicate_wall, 1),
-        "critical_path_extra_minutes": round(critical_path, 1),
+        "confirmed_duplicate_pairs": len(confirmed_pairs),
+        "confirmed_push_runs": len(confirmed_push),
+        "confirmed_runner_minutes": round(
+            sum(float(pair["push_runner_minutes"]) for pair in confirmed_push.values()),
+            1,
+        ),
+        "critical_path_extra_minutes": round(
+            _critical_path_minutes(_pairs_by_push(rule_pairs)), 1
+        ),
+        "pr_diff_unavailable_pairs": len(
+            [pair for pair in pairs if pair["pr_diff_status"] != "compared"]
+        ),
         "push_only_runs": len(unpaired_push),
         "push_only_runs_off_main": len(
             [run for run in unpaired_entries if run.get("head_branch") != "main"]
@@ -974,13 +1462,26 @@ def render_markdown(registry: dict[str, Any]) -> str:
     lines = [
         "# Dashboard adaptive profile - duplicate run registry",
         "",
-        f"- Workflow: `{registry.get('workflow')}`",
+        f"- Workflow: {registry.get('workflow')}",
         f"- Window: {window.get('created_from')} .. {window.get('created_to')}",
         f"- Collected at: {registry.get('collected_at')}",
-        "",
-        "| Metric | Value |",
-        "| --- | --- |",
     ]
+    refreshed = registry.get("comparisons_refreshed_at")
+    if refreshed:
+        lines.append(f"- Comparisons refreshed at: {refreshed}")
+    lines.extend(
+        [
+            "",
+            "The registry separates candidates from confirmed savings. A candidate",
+            "pair is a push lane and a pull request lane that ran for the same",
+            "head commit. A confirmed saving needs equal effective inputs, a",
+            "duplicate rule decision and two successful lanes. Runner minutes and",
+            "the critical path are counted once per push lane.",
+            "",
+            "| Metric | Value |",
+            "| --- | --- |",
+        ]
+    )
     for key, value in summary.items():
         lines.append(f"| {key} | {value} |")
     lines.extend(
@@ -1020,6 +1521,53 @@ def _write(path: Path, payload: str) -> None:
     path.write_text(payload, encoding="utf-8", newline="\n")
 
 
+def _repository_root() -> Path:
+    """Return the root of the repository the script belongs to."""
+    return Path(__file__).resolve().parents[3]
+
+
+def _validated_path(path: Path, *, root: Path, purpose: str) -> Path:
+    """Return the resolved path when it stays inside an allowed directory.
+
+    Command line paths must not reach outside the repository or the system
+    temporary directory; this module writes the artifacts it is given.
+    """
+    resolved = path.expanduser().resolve()
+    allowed = (
+        root.resolve(),
+        Path.cwd().resolve(),
+        Path(tempfile.gettempdir()).resolve(),
+    )
+    for base in allowed:
+        try:
+            resolved.relative_to(base)
+        except ValueError:
+            continue
+        return resolved
+    raise ValueError(
+        f"{purpose} must stay inside the repository or the system temporary "
+        f"directory: {resolved}"
+    )
+
+
+def _committed_artifact(path: Path, *, root: Path) -> tuple[str | None, str]:
+    """Return the committed content of one artifact and the source that was used."""
+    try:
+        relative = path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return None, "working tree"
+    completed = subprocess.run(
+        ["git", "show", f"HEAD:{relative}"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if completed.returncode == 0:
+        return completed.stdout, "HEAD"
+    return None, "working tree"
+
+
 def main(argv: list[str] | None = None) -> int:
     """Collect, analyze and publish the dedup registry."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -1034,6 +1582,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cache-dir", type=Path)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--refresh-comparisons", action="store_true")
+    parser.add_argument("--extend-snapshot", action="store_true")
     parser.add_argument("--decide-head-sha")
     parser.add_argument(
         "--decide-mode", choices=("report", "enforce"), default="report"
@@ -1053,8 +1603,44 @@ def main(argv: list[str] | None = None) -> int:
             _write(args.github_output, _github_output_lines(decision))
         return 0
 
-    if args.snapshot:
-        snapshot = json.loads(args.snapshot.read_text(encoding="utf-8"))
+    root = _repository_root()
+    try:
+        json_out = _validated_path(args.json_out, root=root, purpose="--json-out")
+        md_out = _validated_path(args.md_out, root=root, purpose="--md-out")
+        snapshot_in = (
+            _validated_path(args.snapshot, root=root, purpose="--snapshot")
+            if args.snapshot
+            else None
+        )
+        snapshot_out = (
+            _validated_path(args.snapshot_out, root=root, purpose="--snapshot-out")
+            if args.snapshot_out
+            else None
+        )
+        cache_dir = (
+            _validated_path(args.cache_dir, root=root, purpose="--cache-dir")
+            if args.cache_dir
+            else None
+        )
+    except ValueError as error:
+        print(f"[FAIL] {error}", file=sys.stderr, flush=True)
+        return 2
+
+    if snapshot_in is not None:
+        snapshot = json.loads(snapshot_in.read_text(encoding="utf-8"))
+        if args.extend_snapshot:
+            snapshot = extend_snapshot_runs(
+                snapshot,
+                args.workflow,
+                created_from=args.created_from,
+                created_to=args.created_to,
+                repository=args.repository,
+                cache_dir=cache_dir,
+            )
+        elif args.refresh_comparisons:
+            snapshot = refresh_snapshot_comparisons(
+                snapshot, repository=args.repository, cache_dir=cache_dir
+            )
     else:
         snapshot = collect_snapshot(
             args.workflow,
@@ -1062,23 +1648,31 @@ def main(argv: list[str] | None = None) -> int:
             created_to=args.created_to,
             repository=args.repository,
             limit=args.limit,
-            cache_dir=args.cache_dir,
+            cache_dir=cache_dir,
         )
-    if args.snapshot_out:
-        _write(args.snapshot_out, json.dumps(snapshot, indent=2) + "\n")
+    if snapshot_out is not None:
+        _write(snapshot_out, json.dumps(snapshot, indent=2) + "\n")
     registry = analyze(snapshot)
     payload = json.dumps(registry, indent=2) + "\n"
     markdown = render_markdown(registry)
     if args.check:
-        current = args.json_out.read_text(encoding="utf-8")
-        if current != payload:
-            print(f"[FAIL] {args.json_out} is not synchronized")
-            return 1
-        print(f"[OK] {args.json_out} is synchronized")
-        return 0
-    _write(args.json_out, payload)
-    _write(args.md_out, markdown)
-    print(f"[OK] wrote {args.json_out} and {args.md_out}")
+        ok = True
+        for target, expected in ((json_out, payload), (md_out, markdown)):
+            committed, source = _committed_artifact(target, root=root)
+            if committed is None:
+                try:
+                    committed = target.read_text(encoding="utf-8")
+                except OSError:
+                    committed = None
+            if committed != expected:
+                print(f"[FAIL] {target} ({source}) is not synchronized")
+                ok = False
+            else:
+                print(f"[OK] {target} ({source}) is synchronized")
+        return 0 if ok else 1
+    _write(json_out, payload)
+    _write(md_out, markdown)
+    print(f"[OK] wrote {json_out} and {md_out}")
     return 0
 
 

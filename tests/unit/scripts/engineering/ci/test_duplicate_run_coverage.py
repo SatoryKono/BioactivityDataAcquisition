@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import urllib.error
 from pathlib import Path
 from typing import Any
@@ -11,8 +12,10 @@ import pytest
 
 from scripts.engineering.ci.duplicate_run_coverage import (
     _comparison_key,
-    _retry_delay,
     _github_output_lines,
+    _is_rate_limited,
+    _retry_delay,
+    _validated_path,
     _workflow_paths,
     analyze,
     collect_comparisons,
@@ -20,12 +23,14 @@ from scripts.engineering.ci.duplicate_run_coverage import (
     main,
     minutes,
     path_matches,
+    refresh_snapshot_comparisons,
     render_markdown,
 )
 
 pytestmark = pytest.mark.unit
 
 WORKFLOW = ".github/workflows/dashboard-adaptive-profile.yml"
+REPOSITORY = "owner/repo"
 
 WORKFLOW_YAML = """
 name: Dashboard adaptive profile
@@ -122,15 +127,25 @@ def _snapshot(runs: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def _pull(number: int, head_sha: str, base_sha: str) -> dict[str, Any]:
+def _pull(
+    number: int,
+    head_sha: str,
+    base_sha: str,
+    *,
+    repo: str = REPOSITORY,
+) -> dict[str, Any]:
     return {
         "number": number,
         "head": {
             "sha": head_sha,
-            "repo": {"full_name": "SatoryKono/BioactivityDataAcquisition"},
+            "repo": {"full_name": repo},
         },
         "base": {"sha": base_sha},
     }
+
+
+def _file(name: str, previous: str | None = None) -> dict[str, str | None]:
+    return {"filename": name, "previous_filename": previous}
 
 
 def test_analyze_pairs_push_and_pull_request_runs() -> None:
@@ -150,7 +165,7 @@ def test_analyze_pairs_push_and_pull_request_runs() -> None:
     assert pair["pull_request_checkout_sha"] == "m" * 40
 
 
-def test_analyze_marks_distinct_inputs_when_trees_differ() -> None:
+def test_analyze_keeps_a_pair_without_comparison_evidence_unverified() -> None:
     snapshot = _snapshot(
         [
             _run(1, "push", tree="t" * 40),
@@ -161,6 +176,30 @@ def test_analyze_marks_distinct_inputs_when_trees_differ() -> None:
     registry = analyze(snapshot)
 
     assert registry["summary"]["identical_tree_pairs"] == 0
+    assert registry["summary"]["distinct_input_pairs"] == 0
+    assert registry["summary"]["unverified_pairs"] == 1
+    assert registry["pairs"][0]["verdict"] == "unknown"
+
+
+def test_analyze_marks_distinct_inputs_when_a_consumed_file_differs() -> None:
+    snapshot = _snapshot(
+        [
+            _run(1, "push", tree="t" * 40),
+            _run(2, "pull_request", tree="u" * 40, checkout_sha="m" * 40),
+        ]
+    )
+    snapshot["comparisons"] = {
+        _comparison_key(snapshot["runs"][0], snapshot["runs"][1]): {
+            "lane_changed_files": ["grafana/dashboards/adaptive/overview.json"],
+            "lane_relevant_files": ["grafana/dashboards/adaptive/overview.json"],
+            "rule_decision": "unique",
+            "rule_basis": "lane_diff",
+            "path_filters": ["grafana/dashboards/**"],
+        }
+    }
+
+    registry = analyze(snapshot)
+
     assert registry["summary"]["distinct_input_pairs"] == 1
     assert registry["pairs"][0]["verdict"] == "distinct_inputs"
 
@@ -178,8 +217,9 @@ def test_analyze_marks_equivalent_inputs_when_only_irrelevant_files_changed() ->
             "lane_relevant_files": [],
             "pr_changed_files": ["docs/05-operations/readme.md"],
             "pr_relevant_files": [],
-            "rule_decision": "duplicate",
-            "rule_basis": "lane_diff",
+            "verdict": "equivalent_inputs",
+            "rule_decision": "unique",
+            "rule_basis": "lane_diff_outside_filters",
             "path_filters": ["grafana/dashboards/**"],
         }
     }
@@ -191,6 +231,30 @@ def test_analyze_marks_equivalent_inputs_when_only_irrelevant_files_changed() ->
     assert registry["summary"]["equivalent_input_pairs"] == 1
     assert registry["summary"]["distinct_input_pairs"] == 0
     assert registry["summary"]["equivalent_pairs"] == 1
+
+
+def test_analyze_keeps_an_unverifiable_pair_unverified() -> None:
+    snapshot = _snapshot(
+        [
+            _run(1, "push", tree="t" * 40),
+            _run(2, "pull_request", tree="u" * 40, checkout_sha="m" * 40),
+        ]
+    )
+    snapshot["comparisons"] = {
+        _comparison_key(snapshot["runs"][0], snapshot["runs"][1]): {
+            "lane_changed_files": [],
+            "lane_relevant_files": [],
+            "rule_decision": "unique",
+            "rule_basis": "lane_diff_truncated",
+            "path_filters": ["grafana/dashboards/**"],
+        }
+    }
+
+    summary = analyze(snapshot)["summary"]
+
+    assert summary["equivalent_input_pairs"] == 0
+    assert summary["unverified_pairs"] == 1
+    assert summary["equivalent_pairs"] == 0
 
 
 def test_analyze_reports_cancelled_pull_request_divergence() -> None:
@@ -216,6 +280,21 @@ def test_analyze_lists_unpaired_push_runs() -> None:
     assert registry["unpaired_push_run_ids"] == [7]
 
 
+def _identical_tree_comparison() -> dict[str, Any]:
+    """Return the comparison of a pair whose lanes checked out one tree."""
+    return {
+        "lane_changed_files": [],
+        "lane_relevant_files": [],
+        "pr_changed_files": [],
+        "pr_relevant_files": [],
+        "pr_diff_status": "compared",
+        "verdict": "identical_tree",
+        "rule_decision": "duplicate",
+        "rule_basis": "identical_tree",
+        "path_filters": ["grafana/dashboards/**"],
+    }
+
+
 def test_analyze_counts_duplicate_jobs_and_runner_minutes() -> None:
     jobs = [
         _job(
@@ -238,9 +317,73 @@ def test_analyze_counts_duplicate_jobs_and_runner_minutes() -> None:
 
     summary = analyze(snapshot)["summary"]
 
-    assert summary["duplicate_jobs"] == 2
-    assert summary["duplicate_runner_minutes"] == 3.0
+    assert summary["candidate_jobs"] == 2
+    assert summary["candidate_runner_minutes"] == 3.0
     assert summary["push_runner_minutes_total"] == 3.0
+
+
+def test_analyze_counts_one_push_lane_once_for_several_pull_requests() -> None:
+    jobs = [
+        _job(
+            "Adaptive profile + scenes parity",
+            "2026-12-01T10:00:10Z",
+            "2026-12-01T10:01:10Z",
+        )
+    ]
+    snapshot = _snapshot(
+        [
+            _run(1, "push", jobs=jobs),
+            _run(2, "pull_request", jobs=jobs, checkout_sha="m" * 40),
+            _run(3, "pull_request", jobs=jobs, checkout_sha="m" * 40),
+        ]
+    )
+
+    summary = analyze(snapshot)["summary"]
+
+    assert summary["candidate_pairs"] == 2
+    assert summary["candidate_push_runs"] == 1
+    assert summary["candidate_runner_minutes"] == 1.0
+    assert summary["candidate_jobs"] == 1
+
+
+def test_analyze_measures_the_critical_path_by_completion_moments() -> None:
+    push_jobs = [_job("gate", "2026-12-01T10:00:10Z", "2026-12-01T10:02:00Z")]
+    pr_jobs = [_job("gate", "2026-12-01T10:00:20Z", "2026-12-01T10:03:00Z")]
+    snapshot = _snapshot(
+        [
+            _run(1, "push", jobs=push_jobs),
+            _run(2, "pull_request", jobs=pr_jobs, checkout_sha="m" * 40),
+        ]
+    )
+    snapshot["comparisons"] = {
+        _comparison_key(snapshot["runs"][0], snapshot["runs"][1]): (
+            _identical_tree_comparison()
+        )
+    }
+
+    summary = analyze(snapshot)["summary"]
+
+    assert summary["critical_path_extra_minutes"] == 0.0
+
+
+def test_analyze_reports_a_positive_critical_path_delay() -> None:
+    push_jobs = [_job("gate", "2026-12-01T10:00:10Z", "2026-12-01T10:05:00Z")]
+    pr_jobs = [_job("gate", "2026-12-01T10:00:20Z", "2026-12-01T10:03:00Z")]
+    snapshot = _snapshot(
+        [
+            _run(1, "push", jobs=push_jobs),
+            _run(2, "pull_request", jobs=pr_jobs, checkout_sha="m" * 40),
+        ]
+    )
+    snapshot["comparisons"] = {
+        _comparison_key(snapshot["runs"][0], snapshot["runs"][1]): (
+            _identical_tree_comparison()
+        )
+    }
+
+    summary = analyze(snapshot)["summary"]
+
+    assert summary["critical_path_extra_minutes"] == 2.0
 
 
 def test_analyze_reports_push_only_runs_off_main() -> None:
@@ -256,9 +399,11 @@ def test_analyze_reports_push_only_runs_off_main() -> None:
 def test_collect_comparisons_records_the_lane_difference() -> None:
     calls: list[tuple[str, str]] = []
 
-    def _fake_changed_files(base: str, head: str, *, repository: str = "") -> list[str]:
+    def _fake_changed_files(
+        base: str, head: str, *, repository: str = ""
+    ) -> list[dict[str, str | None]]:
         calls.append((base, head))
-        return ["docs/05-operations/readme.md"]
+        return [_file("docs/05-operations/readme.md")]
 
     monkey = pytest.MonkeyPatch()
     monkey.setattr(
@@ -283,12 +428,16 @@ def test_collect_comparisons_records_the_lane_difference() -> None:
     entry = comparisons[_comparison_key(push, pr)]
     assert entry["lane_changed_files"] == ["docs/05-operations/readme.md"]
     assert entry["lane_relevant_files"] == []
-    assert entry["rule_decision"] == "duplicate"
+    assert entry["verdict"] == "equivalent_inputs"
+    assert entry["rule_decision"] == "unique"
+    assert entry["rule_basis"] == "lane_diff_outside_filters"
 
 
 def test_collect_comparisons_keeps_the_rule_unique_for_a_consumed_file() -> None:
-    def _fake_changed_files(base: str, head: str, *, repository: str = "") -> list[str]:
-        return ["grafana/dashboards/adaptive/bioetl-overview-v2.json"]
+    def _fake_changed_files(
+        base: str, head: str, *, repository: str = ""
+    ) -> list[dict[str, str | None]]:
+        return [_file("grafana/dashboards/adaptive/bioetl-overview-v2.json")]
 
     monkey = pytest.MonkeyPatch()
     monkey.setattr(
@@ -313,12 +462,21 @@ def test_collect_comparisons_keeps_the_rule_unique_for_a_consumed_file() -> None
     assert entry["lane_relevant_files"] == [
         "grafana/dashboards/adaptive/bioetl-overview-v2.json"
     ]
+    assert entry["verdict"] == "distinct_inputs"
     assert entry["rule_decision"] == "unique"
+    assert entry["rule_basis"] == "lane_diff"
 
 
-def test_collect_comparisons_keeps_the_rule_unique_for_a_truncated_list() -> None:
-    def _fake_changed_files(base: str, head: str, *, repository: str = "") -> list[str]:
-        return [f"file-{index}.md" for index in range(300)]
+def test_collect_comparisons_keeps_the_rule_unique_for_a_renamed_file() -> None:
+    def _fake_changed_files(
+        base: str, head: str, *, repository: str = ""
+    ) -> list[dict[str, str | None]]:
+        return [
+            _file(
+                "grafana/dashboards/adaptive/new.json",
+                "grafana/dashboards/adaptive/old.json",
+            )
+        ]
 
     monkey = pytest.MonkeyPatch()
     monkey.setattr(
@@ -339,7 +497,138 @@ def test_collect_comparisons_keeps_the_rule_unique_for_a_truncated_list() -> Non
     finally:
         monkey.undo()
 
-    assert comparisons[_comparison_key(push, pr)]["rule_decision"] == "unique"
+    entry = comparisons[_comparison_key(push, pr)]
+    assert entry["lane_renamed_files"] == [
+        "grafana/dashboards/adaptive/old.json -> grafana/dashboards/adaptive/new.json"
+    ]
+    assert "grafana/dashboards/adaptive/old.json" in entry["lane_relevant_files"]
+    assert entry["verdict"] == "distinct_inputs"
+    assert entry["rule_decision"] == "unique"
+
+
+def test_collect_comparisons_keeps_the_rule_unique_for_a_truncated_list() -> None:
+    def _fake_changed_files(
+        base: str, head: str, *, repository: str = ""
+    ) -> list[dict[str, str | None]]:
+        return [_file(f"file-{index}.md") for index in range(300)]
+
+    monkey = pytest.MonkeyPatch()
+    monkey.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.changed_files",
+        _fake_changed_files,
+    )
+    try:
+        push = _run(1, "push", tree="t" * 40)
+        pr = _run(
+            2,
+            "pull_request",
+            tree="u" * 40,
+            checkout_sha="m" * 40,
+            merge_base="b" * 40,
+        )
+
+        comparisons = collect_comparisons([(push, pr)])
+    finally:
+        monkey.undo()
+
+    entry = comparisons[_comparison_key(push, pr)]
+    assert entry["rule_decision"] == "unique"
+    assert entry["rule_basis"] == "lane_diff_truncated"
+    assert entry["verdict"] == "unknown"
+    assert entry["lane_diff_status"] == "truncated"
+
+
+def test_collect_comparisons_keeps_the_rule_unique_when_the_comparison_fails() -> None:
+    def _fake_changed_files(
+        base: str, head: str, *, repository: str = ""
+    ) -> list[dict[str, str | None]]:
+        raise OSError("compare failed")
+
+    monkey = pytest.MonkeyPatch()
+    monkey.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.changed_files",
+        _fake_changed_files,
+    )
+    try:
+        push = _run(1, "push", tree="t" * 40)
+        pr = _run(
+            2,
+            "pull_request",
+            tree="u" * 40,
+            checkout_sha="m" * 40,
+            merge_base="b" * 40,
+        )
+
+        comparisons = collect_comparisons([(push, pr)])
+    finally:
+        monkey.undo()
+
+    entry = comparisons[_comparison_key(push, pr)]
+    assert entry["rule_decision"] == "unique"
+    assert entry["rule_basis"] == "lane_diff_unavailable"
+    assert entry["verdict"] == "unknown"
+    assert entry["lane_diff_status"] == "unavailable"
+
+
+def test_collect_comparisons_keeps_the_rule_unique_without_path_filters() -> None:
+    def _fake_changed_files(
+        base: str, head: str, *, repository: str = ""
+    ) -> list[dict[str, str | None]]:
+        return []
+
+    monkey = pytest.MonkeyPatch()
+    monkey.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.changed_files",
+        _fake_changed_files,
+    )
+    try:
+        push = _run(1, "push", tree="t" * 40)
+        push["workflow_paths"] = []
+        pr = _run(
+            2,
+            "pull_request",
+            tree="u" * 40,
+            checkout_sha="m" * 40,
+            merge_base="b" * 40,
+        )
+        pr["workflow_paths"] = []
+
+        comparisons = collect_comparisons([(push, pr)])
+    finally:
+        monkey.undo()
+
+    entry = comparisons[_comparison_key(push, pr)]
+    assert entry["rule_decision"] == "unique"
+    assert entry["rule_basis"] == "no_path_filters"
+
+
+def test_refresh_snapshot_comparisons_restores_the_path_filters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    snapshot = _snapshot(
+        [_run(1, "push"), _run(2, "pull_request", checkout_sha="m" * 40)]
+    )
+    snapshot["workflow_versions"] = {
+        "w" * 64: {
+            "paths": ["grafana/dashboards/**"],
+            "permissions": "read",
+            "needs": {},
+        }
+    }
+    for run in snapshot["runs"]:
+        run.pop("workflow_paths", None)
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.changed_files",
+        lambda base, head, **kwargs: [],
+    )
+
+    refreshed = refresh_snapshot_comparisons(snapshot)
+
+    key = _comparison_key(snapshot["runs"][0], snapshot["runs"][1])
+    entry = refreshed["comparisons"][key]
+    assert entry["path_filters"] == ["grafana/dashboards/**"]
+    assert entry["rule_decision"] == "duplicate"
+    assert "comparisons_refreshed_at" in refreshed
 
 
 def test_path_matches_honours_glob_and_prefix_filters() -> None:
@@ -413,6 +702,82 @@ def test_check_mode_detects_registry_drift(tmp_path: Path) -> None:
     )
 
 
+def test_check_mode_detects_a_drifted_markdown_mirror(tmp_path: Path) -> None:
+    snapshot = _snapshot(
+        [_run(1, "push"), _run(2, "pull_request", checkout_sha="m" * 40)]
+    )
+    snapshot_path = tmp_path / "snapshot.json"
+    snapshot_path.write_text(json.dumps(snapshot), encoding="utf-8")
+    json_out = tmp_path / "registry.json"
+    md_out = tmp_path / "registry.md"
+
+    assert (
+        main(
+            [
+                "--snapshot",
+                str(snapshot_path),
+                "--json-out",
+                str(json_out),
+                "--md-out",
+                str(md_out),
+            ]
+        )
+        == 0
+    )
+    md_out.write_text("stale\n", encoding="utf-8")
+
+    assert (
+        main(
+            [
+                "--snapshot",
+                str(snapshot_path),
+                "--json-out",
+                str(json_out),
+                "--md-out",
+                str(md_out),
+                "--check",
+            ]
+        )
+        == 1
+    )
+
+
+def test_main_rejects_an_output_path_outside_the_repository(tmp_path: Path) -> None:
+    snapshot = _snapshot([_run(1, "push")])
+    snapshot_path = tmp_path / "snapshot.json"
+    snapshot_path.write_text(json.dumps(snapshot), encoding="utf-8")
+    outside = Path(os.sep) / "bioetl-outside-registry" / "registry.json"
+
+    assert (
+        main(
+            [
+                "--snapshot",
+                str(snapshot_path),
+                "--json-out",
+                str(outside),
+                "--md-out",
+                str(tmp_path / "registry.md"),
+            ]
+        )
+        == 2
+    )
+    assert not outside.exists()
+
+
+def test_validated_path_accepts_the_repository_and_rejects_a_foreign_path() -> None:
+    root = Path(__file__).resolve().parents[5]
+
+    assert _validated_path(
+        root / "reports/quality/registry.json", root=root, purpose="--json-out"
+    )
+    with pytest.raises(ValueError):
+        _validated_path(
+            Path(os.sep) / "bioetl-outside-registry" / "registry.json",
+            root=root,
+            purpose="--json-out",
+        )
+
+
 def test_minutes_handles_missing_timestamps() -> None:
     assert minutes(None, None) == 0.0
     assert minutes("2026-12-01T10:00:00Z", None) == 0.0
@@ -443,14 +808,39 @@ def test_retry_delay_honours_retry_after_header() -> None:
     assert _retry_delay(error, 0) == 30.0
 
 
+def test_is_rate_limited_treats_a_plain_forbidden_as_a_denial() -> None:
+    denied = urllib.error.HTTPError(
+        "https://api.github.com/repos", 403, "Forbidden", {}, None
+    )
+    limited = urllib.error.HTTPError(
+        "https://api.github.com/repos",
+        403,
+        "rate limit exceeded",
+        {"X-RateLimit-Remaining": "0"},
+        None,
+    )
+
+    assert _is_rate_limited(denied) is False
+    assert _is_rate_limited(limited) is True
+
+
 def _stub_decide(
     monkeypatch: pytest.MonkeyPatch,
     *,
     pulls: list[dict[str, Any]],
-    files: list[str],
+    pr_files: list[dict[str, str | None]] | None = None,
+    lane_files: list[dict[str, str | None]] | None = None,
     merge_sha: str | None = "m" * 40,
+    head_sha: str = "a" * 40,
+    observed: list[str] | None = None,
+    same_tree: bool = True,
 ) -> None:
     """Stub the API surface of one push lane decision."""
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage"
+        ".observed_pull_request_conclusions",
+        lambda sha, workflow, **kwargs: list(observed or ["success"]),
+    )
     monkeypatch.setattr(
         "scripts.engineering.ci.duplicate_run_coverage.open_pull_requests",
         lambda head_sha, **kwargs: pulls,
@@ -461,36 +851,49 @@ def _stub_decide(
     )
     monkeypatch.setattr(
         "scripts.engineering.ci.duplicate_run_coverage.commit_tree",
-        lambda sha, **kwargs: f"tree-{sha[:4]}",
+        lambda sha, **kwargs: "tree-shared" if same_tree else f"tree-{str(sha)[:4]}",
     )
+
+    def _changed_files(
+        base: str, head: str, *, repository: str = ""
+    ) -> list[dict[str, str | None]]:
+        if base == head_sha:
+            return list(lane_files or [])
+        return list(pr_files or [])
+
     monkeypatch.setattr(
         "scripts.engineering.ci.duplicate_run_coverage.changed_files",
-        lambda base, head, **kwargs: files,
+        _changed_files,
     )
+
+
+def _consumed_file() -> dict[str, str | None]:
+    return _file("grafana/dashboards/adaptive/bioetl-overview-v2.json")
 
 
 def test_decide_push_run_keeps_lane_without_open_pull_request(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _stub_decide(monkeypatch, pulls=[], files=[])
+    _stub_decide(monkeypatch, pulls=[])
 
-    decision = decide_push_run("a" * 40, WORKFLOW, repository="owner/repo")
+    decision = decide_push_run("a" * 40, WORKFLOW, repository=REPOSITORY)
 
     assert decision["decision"] == "unique"
     assert decision["skip"] is False
     assert decision["duplicate_pr"] is None
 
 
-def test_decide_push_run_marks_duplicate_when_no_consumed_file_differs(
+def test_decide_push_run_marks_duplicate_when_both_lanes_share_one_tree(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _stub_decide(
         monkeypatch,
         pulls=[_pull(14049, "a" * 40, "b" * 40)],
-        files=["docs/05-operations/readme.md"],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
     )
 
-    decision = decide_push_run("a" * 40, WORKFLOW, repository="owner/repo")
+    decision = decide_push_run("a" * 40, WORKFLOW, repository=REPOSITORY)
 
     assert decision["decision"] == "duplicate"
     assert decision["duplicate_pr"] == 14049
@@ -504,51 +907,54 @@ def test_decide_push_run_enforce_mode_skips_a_proven_duplicate(
     _stub_decide(
         monkeypatch,
         pulls=[_pull(14049, "a" * 40, "b" * 40)],
-        files=["docs/05-operations/readme.md"],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
     )
 
     decision = decide_push_run(
-        "a" * 40, WORKFLOW, mode="enforce", repository="owner/repo"
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
     )
 
     assert decision["decision"] == "duplicate"
     assert decision["skip"] is True
 
 
-def test_decide_push_run_keeps_lane_when_a_consumed_file_differs(
+def test_decide_push_run_keeps_lane_when_the_trees_differ(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _stub_decide(
         monkeypatch,
         pulls=[_pull(14049, "a" * 40, "b" * 40)],
-        files=["grafana/dashboards/adaptive/bioetl-overview-v2.json"],
+        pr_files=[_consumed_file()],
+        lane_files=[_consumed_file()],
+        same_tree=False,
     )
 
     decision = decide_push_run(
-        "a" * 40, WORKFLOW, mode="enforce", repository="owner/repo"
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
     )
 
     assert decision["decision"] == "unique"
-    assert decision["relevant_files"] == [
-        "grafana/dashboards/adaptive/bioetl-overview-v2.json"
-    ]
+    assert "different tree" in decision["reason"]
     assert decision["skip"] is False
 
 
-def test_decide_push_run_keeps_lane_when_file_list_is_truncated(
+def test_decide_push_run_keeps_lane_when_the_change_set_is_truncated(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _stub_decide(
         monkeypatch,
         pulls=[_pull(14049, "a" * 40, "b" * 40)],
-        files=[f"file-{index}.md" for index in range(300)],
+        pr_files=[_file(f"file-{index}.md") for index in range(300)],
+        lane_files=[_file("docs/05-operations/readme.md")],
     )
 
     decision = decide_push_run(
-        "a" * 40, WORKFLOW, mode="enforce", repository="owner/repo"
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
     )
 
     assert decision["decision"] == "unique"
+    assert "truncated" in decision["reason"]
     assert decision["skip"] is False
 
 
@@ -558,12 +964,136 @@ def test_decide_push_run_keeps_lane_when_the_merge_ref_is_missing(
     _stub_decide(
         monkeypatch,
         pulls=[_pull(14049, "a" * 40, "b" * 40)],
-        files=[],
         merge_sha=None,
     )
 
     decision = decide_push_run(
-        "a" * 40, WORKFLOW, mode="enforce", repository="owner/repo"
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert decision["skip"] is False
+
+
+def test_decide_push_run_keeps_lane_without_path_filters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage._path_filters_at",
+        lambda sha, workflow, **kwargs: [],
+    )
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40)],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert decision["skip"] is False
+
+
+def test_decide_push_run_keeps_lane_when_the_pull_request_would_not_run(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40)],
+        pr_files=[_file("docs/05-operations/readme.md")],
+        lane_files=[_file("docs/05-operations/readme.md")],
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert "would not trigger" in decision["reason"]
+    assert decision["skip"] is False
+
+
+def test_decide_push_run_keeps_lane_for_a_fork_pull_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40, repo="someone/fork")],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert "fork" in decision["reason"]
+    assert decision["skip"] is False
+
+
+def test_decide_push_run_keeps_lane_after_a_cancelled_pull_request_lane(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40)],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
+        observed=["cancelled"],
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert "did not produce a result" in decision["reason"]
+    assert decision["skip"] is False
+
+
+def test_decide_push_run_keeps_lane_when_the_observed_lanes_are_unknown(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40)],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
+        observed=["unknown: HTTPError"],
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert decision["skip"] is False
+
+
+def test_decide_push_run_keeps_lane_when_the_pull_request_change_set_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _changed_files(
+        base: str, head: str, *, repository: str = ""
+    ) -> list[dict[str, str | None]]:
+        raise OSError("compare failed")
+
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40)],
+        pr_files=[_consumed_file()],
+    )
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.changed_files",
+        _changed_files,
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
     )
 
     assert decision["decision"] == "unique"
