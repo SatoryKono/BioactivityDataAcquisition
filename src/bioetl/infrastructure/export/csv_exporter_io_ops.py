@@ -12,10 +12,20 @@ from typing import TYPE_CHECKING
 import pyarrow as pa
 import pyarrow.csv as pv
 
-from bioetl.infrastructure.export.csv_exporter_table_ops import spreadsheet_safe_table
+from bioetl.infrastructure.export.csv_exporter_table_ops import (
+    is_complex_type,
+    spreadsheet_safe_table,
+)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from bioetl.domain.ports import LoggerPort
+
+
+_IUPHAR_STRING_IDS = frozenset(
+    {"iuphar_family_id", "iuphar_target_id", "iuphar_type_index"}
+)
 
 
 def _csv_payload_digest(path: Path) -> str:
@@ -166,10 +176,71 @@ def _fallback_unsafe_raw_types(
                 types[field.name] = pa.string()
 
 
-def read_raw_table(path: Path, *, delimiter: str = ",") -> pa.Table:
+def _legacy_csv_field_type(field: pa.Field) -> pa.DataType:
+    field_type = field.type
+    if pa.types.is_dictionary(field_type):
+        field_type = field_type.value_type
+    return pa.string() if is_complex_type(field_type) else field_type
+
+
+def validate_legacy_csv_header(
+    path: Path,
+    names: list[str],
+    column_types: dict[str, pa.DataType],
+    *,
+    has_schema: bool,
+) -> None:
+    """Reject ambiguous headers or missing Delta types for IUPHAR identifiers."""
+    if len(set(names)) != len(names):
+        raise ValueError(f"{path.name}: duplicate columns in legacy CSV header")
+    missing = set(names) - column_types.keys()
+    if has_schema and missing:
+        raise ValueError(
+            f"{path.name}: legacy CSV header columns absent from Delta schema: "
+            f"{', '.join(sorted(missing))}"
+        )
+    for name in names:
+        if name.rsplit(".", 1)[-1] in _IUPHAR_STRING_IDS and column_types.get(
+            name
+        ) not in (pa.string(), pa.large_string()):
+            raise ValueError(
+                f"{path.name}: legacy CSV field {name!r} requires a Delta string schema"
+            )
+
+
+def legacy_csv_convert_options(schema: pa.Schema | None) -> pv.ConvertOptions:
+    """Apply the exact Delta types, including text forms of flattened fields."""
+    return pv.ConvertOptions(
+        column_types={
+            field.name: _legacy_csv_field_type(field) for field in schema or ()
+        },
+        strings_can_be_null=schema is not None,
+        quoted_strings_can_be_null=schema is None,
+    )
+
+
+def read_raw_table(
+    path: Path,
+    *,
+    delimiter: str = ",",
+    resolve_schema: Callable[[], pa.Schema | None] | None = None,
+) -> pa.Table:
     """Read typed streams, retaining a compatibility path for old CSV sidecars."""
     if not raw_sidecar_is_typed(path):
-        return pv.read_csv(path, parse_options=pv.ParseOptions(delimiter=delimiter))
+        schema = resolve_schema() if resolve_schema is not None else None
+        convert_options = legacy_csv_convert_options(schema)
+        table = pv.read_csv(
+            path,
+            parse_options=pv.ParseOptions(delimiter=delimiter),
+            convert_options=convert_options,
+        )
+        validate_legacy_csv_header(
+            path,
+            table.column_names,
+            convert_options.column_types,
+            has_schema=schema is not None,
+        )
+        return table
     tables: list[pa.Table] = []
     with path.open("rb") as source:
         size = path.stat().st_size

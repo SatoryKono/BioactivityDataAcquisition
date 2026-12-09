@@ -8,7 +8,7 @@ __all__ = ["SilverWriterMaintenanceMixin"]
 from collections.abc import Awaitable, Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import pyarrow as pa
 from deltalake import DeltaTable
@@ -68,6 +68,10 @@ class SilverWriterMaintenanceMixin:
             primary_keys=csv_primary_keys,
         )
 
+    if TYPE_CHECKING:
+
+        def _get_table_schema_sync(self, table_name: str) -> pa.Schema | None: ...
+
     async def finalize_csv_export(
         self,
         table_name: str,
@@ -83,6 +87,7 @@ class SilverWriterMaintenanceMixin:
             await self.csv_exporter.finalize_csv(
                 table_name,
                 primary_keys=primary_keys,
+                resolve_schema=lambda: self._get_table_schema_sync(table_name),
             )
 
     async def vacuum(
