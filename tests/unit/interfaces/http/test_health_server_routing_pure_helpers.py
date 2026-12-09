@@ -482,6 +482,23 @@ async def test_routing_support_dispatches_control_plane_branches(
         "Control-plane selector catalog unavailable",
     )
 
+    await routing_support.dispatch_control_plane_request(
+        host,
+        writer=writer,
+        path="/ops/control-plane/filter-options",
+        query={
+            "dimension": "pipeline",
+            "response_shape": "options",
+            "allow_stale": "1",
+            "dashboard_snapshot": "1",
+        },
+    )
+    dispatch_kind, status, snapshot = host.sent[-1]
+    assert (dispatch_kind, status) == ("payload", 200)
+    assert snapshot["catalog"]["state"] == "unavailable"
+    assert snapshot["source_http_status"] == 503
+    assert snapshot["reason"] == "manifest_port_unavailable"
+
     host._run_manifest_port = _ManifestPort()
     host._data_root = "/audit-root"
     host._runtime_source_id = "a" * 64
@@ -616,8 +633,12 @@ async def test_filter_options_deadline_does_not_send_late_success(monkeypatch) -
     ("reason", "source_http_status"),
     [("capacity_exhausted", 503), ("deadline_exceeded", 504)],
 )
-async def test_dashboard_run_catalog_returns_explicit_unavailable_snapshot(
-    monkeypatch: pytest.MonkeyPatch, reason: str, source_http_status: int
+@pytest.mark.parametrize("dimension", ["workflow", "pipeline", "run_type", "run_id"])
+async def test_dashboard_catalog_returns_explicit_unavailable_snapshot(
+    monkeypatch: pytest.MonkeyPatch,
+    reason: str,
+    source_http_status: int,
+    dimension: str,
 ) -> None:
     host = _RoutingHost()
     received = []
@@ -629,7 +650,7 @@ async def test_dashboard_run_catalog_returns_explicit_unavailable_snapshot(
     monkeypatch.setattr(type(host._selector_catalog.options), "read", unavailable)
     scope = {
         "allow_stale": "1",
-        "dimension": "run_id",
+        "dimension": dimension,
         "response_shape": "options",
         "workflow": "example-workflow",
         "pipeline": "chembl_activity",
@@ -648,17 +669,17 @@ async def test_dashboard_run_catalog_returns_explicit_unavailable_snapshot(
     assert host.sent[-1][1] == 200
     assert host.sent[-1][2] == {
         **strict_payload,
-        "catalog": {"state": "unavailable"},
+        "catalog": host._selector_catalog.options.status(scope),
         "source_http_status": source_http_status,
     }
 
-    non_run = {**scope, "dimension": "pipeline"}
+    unsupported = {**scope, "dimension": "run_status"}
     await routing_support.handle_control_plane_filter_options(
-        host, _Writer(), {**non_run, "dashboard_snapshot": "1"}
+        host, _Writer(), {**unsupported, "dashboard_snapshot": "1"}
     )
     assert host.sent[-1][1] == source_http_status
     assert host.sent[-1][2] == strict_payload
-    assert received == [scope, scope, non_run]
+    assert received == [scope, scope, unsupported]
 
 
 @pytest.mark.asyncio

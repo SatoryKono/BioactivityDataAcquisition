@@ -576,13 +576,12 @@ def _apply_run_explorer_templating(payload: dict[str, Any]) -> None:
         ),
         sort=1,
     )
-    variables["pipeline"]["query"] = _infinity_filter_query(
-        str(variables["pipeline"]["definition"])
-    )
+    for dimension in ("pipeline", "run_type"):
+        selector = variables[dimension]
+        query = selector.get("query", {}).get("infinityQuery", {})
+        if query.get("source") != "inline":
+            selector["query"] = _infinity_filter_query(str(selector["definition"]))
     variables["run_type"]["multi"] = False
-    variables["run_type"]["query"] = _infinity_filter_query(
-        str(variables["run_type"]["definition"])
-    )
     variables["lookup_run_id"]["description"] = (
         "Exact UUID within the current Workflow/Pipeline/Run Type, including "
         "launches older than the latest twenty. Does not replace Selected Run until "

@@ -151,11 +151,11 @@ def test_pipeline_universe_contract_matches_shipped_query_sources() -> None:
     for uid in list(shared) + list(exceptions):
         if uid not in file_by_uid:
             continue  # retired shipping UIDs (workflow-overview / alerts-slo)
-        query = _variable_query_text(file_by_uid[uid], "pipeline")
+        query = _variable_query_text(file_by_uid[uid], "pipeline_catalog_snapshot")
         assert option_list_endpoint in query
         assert f"dimension={option_list_dimension}" in query
         source_family = registry[uid]["query_source_families"]["pipeline"]
-        assert source_family == "control_plane_filter_options_api"
+        assert source_family == "control_plane_filter_options_snapshot_projection"
 
     control_plane = exceptions["bioetl-control-plane-v1"]
     assert control_plane.get("required_relation") == "provenance_gated_overlap"
@@ -528,8 +528,11 @@ def test_shipped_run_type_source_is_filter_options_on_all_primary_boards() -> No
         assert isinstance(payload, dict)
         families = payload.get("query_source_families")
         assert isinstance(families, dict)
-        assert families.get("run_type") == "control_plane_filter_options_api", uid
-        query = _variable_query_text(f"{uid}.json", "run_type")
+        assert (
+            families.get("run_type")
+            == "control_plane_filter_options_snapshot_projection"
+        ), uid
+        query = _variable_query_text(f"{uid}.json", "run_type_catalog_snapshot")
         assert "/ops/control-plane/filter-options" in query, uid
         assert "dimension=run_type" in query, uid
 
@@ -582,12 +585,8 @@ def test_http_selector_frames_declare_columns_for_empty_catalogs() -> None:
             assert infinity["url"].count("allow_stale=1") == 1, path.name
             assert infinity["parser"] == "backend", path.name
             assert "label_style=" not in infinity["url"], path.name
-            expected_rows = (
-                RUN_CATALOG_SNAPSHOT_ROWS
-                if variable["name"] == RUN_CATALOG_STATUS_VARIABLE
-                else SELECTOR_ROWS
-            )
-            assert infinity["root_selector"] == expected_rows, path.name
+            assert infinity["url"].count("dashboard_snapshot=1") == 1, path.name
+            assert infinity["root_selector"] == RUN_CATALOG_SNAPSHOT_ROWS, path.name
             # A2 empty catalog (rev7 §3.2): client fallback matches API label.
             assert "NO RUNS" in SELECTOR_ROWS
             assert "NO MATCHES" not in SELECTOR_ROWS
@@ -641,9 +640,12 @@ def test_run_catalog_badge_and_choices_use_one_scoped_snapshot(profile: str) -> 
         nav = next(panel for panel in dashboard["panels"] if panel["id"] == 1000)
         content = nav["options"]["content"]
         assert 'class="bioetl-run-catalog-status"' in content
-        assert "width:64px;min-width:64px;max-width:64px" in content
-        assert "font:600 16px/20px Arial" in content
-        assert "${run_catalog_status:text}" in content
+        assert 'role="status"' in content
+        assert "${selector_catalog_availability:text}" in content
+        assert "${selector_catalog_availability:raw}" in content
+        assert 'aria-label="Retry catalog"' in content
+        assert "${run_id:queryparam}" in content
+        assert variables["run_id"]["allowCustomValue"] is True
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])

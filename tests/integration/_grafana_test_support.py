@@ -32,7 +32,6 @@ from pathlib import Path
 from scripts.ops.observability.grafana._selected_run_panels import (
     RUN_CATALOG_INLINE_DATA,
     RUN_CATALOG_SNAPSHOT_ROWS,
-    SELECTOR_ROWS,
 )
 from typing import Any
 
@@ -528,7 +527,7 @@ def _assert_standard_variable_contract(
     assert pipeline_var is not None, (
         f"Dashboard {dashboard_path.name} must define 'pipeline' variable"
     )
-    _assert_pipeline_filter_options_shell(dashboard_path, pipeline_var)
+    _assert_pipeline_filter_options_shell(dashboard_path, variable_map)
 
     run_type_var = variable_map.get("run_type")
     assert run_type_var is not None, (
@@ -539,7 +538,7 @@ def _assert_standard_variable_contract(
         "type": "yesoreyeram-infinity-datasource",
         "uid": "bioetl-ops-http",
     }, f"{dashboard_path.name} 'run_type' must use the control-plane catalog"
-    infinity = (run_type_var.get("query") or {}).get("infinityQuery") or {}
+    infinity = _assert_catalog_selector_source(variable_map, "run_type")
     run_type_url = str(infinity.get("url", ""))
     assert "/ops/control-plane/filter-options" in run_type_url
     assert "dimension=run_type" in run_type_url
@@ -574,12 +573,12 @@ def _assert_workflow_context_variable(
             "type": "yesoreyeram-infinity-datasource",
             "uid": "bioetl-ops-http",
         }
-        query = workflow_var["query"]["infinityQuery"]
+        query = _assert_catalog_selector_source(variable_map, "workflow")
         assert query["parser"] == "backend"
         assert "/ops/control-plane/filter-options" in query["url"]
         assert "dimension=workflow" in query["url"]
         assert "response_shape=options" in query["url"]
-        assert query["root_selector"] == SELECTOR_ROWS
+        assert query["root_selector"] == RUN_CATALOG_SNAPSHOT_ROWS
         assert workflow_var["multi"] is False
         assert workflow_var["includeAll"] is True
         return
@@ -604,22 +603,36 @@ def _assert_pipeline_filter_options_url(query_url: str) -> None:
     assert "workflow=${workflow}" in query_url
 
 
+def _assert_catalog_selector_source(
+    variables: dict[str, dict[str, object]], selector: str
+) -> dict:
+    snapshot_name = f"{selector}_catalog_snapshot"
+    query = variables[selector]["query"]["infinityQuery"]
+    assert query["source"] == "inline"
+    assert query["data"] == "${" + snapshot_name + ":raw}"
+    assert query["root_selector"] == "items"
+    snapshot = variables[snapshot_name]
+    assert snapshot["hide"] == 2 and snapshot["skipUrlSync"] is True
+    upstream = snapshot["query"]["infinityQuery"]
+    assert upstream["source"] == "url"
+    assert "dashboard_snapshot=1" in upstream["url"]
+    return upstream
+
+
 def _assert_pipeline_filter_options_shell(
-    dashboard_path: Path, pipeline_var: dict[str, object]
+    dashboard_path: Path, variables: dict[str, dict[str, object]]
 ) -> None:
+    pipeline_var = variables["pipeline"]
     assert pipeline_var.get("type") == "query"
     assert pipeline_var.get("datasource") == {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "bioetl-ops-http",
     }, f"Dashboard {dashboard_path.name} 'pipeline' must use BioETL Ops HTTP"
     assert pipeline_var.get("multi") is False
-    query = pipeline_var.get("query", {})
-    assert isinstance(query, dict)
-    assert query.get("queryType") == "infinity"
-    infinity_query = query.get("infinityQuery", {})
-    assert isinstance(infinity_query, dict)
-    assert infinity_query.get("root_selector") == SELECTOR_ROWS
-    _assert_pipeline_filter_options_url(str(infinity_query.get("url", "")))
+    assert pipeline_var["query"]["queryType"] == "infinity"
+    upstream = _assert_catalog_selector_source(variables, "pipeline")
+    assert upstream.get("root_selector") == RUN_CATALOG_SNAPSHOT_ROWS
+    _assert_pipeline_filter_options_url(str(upstream.get("url", "")))
 
 
 def _assert_run_id_infinity_shell(
@@ -686,13 +699,13 @@ def _assert_provider_health_pipeline_run_type(
     assert pipeline_var is not None, (
         f"Dashboard {dashboard_path.name} must define shared 'pipeline' context"
     )
-    _assert_pipeline_filter_options_shell(dashboard_path, pipeline_var)
+    _assert_pipeline_filter_options_shell(dashboard_path, variable_map)
 
     run_type_var = variable_map.get("run_type")
     assert run_type_var is not None, (
         f"Dashboard {dashboard_path.name} must define shared 'run_type' context"
     )
-    infinity = (run_type_var.get("query") or {}).get("infinityQuery") or {}
+    infinity = _assert_catalog_selector_source(variable_map, "run_type")
     run_type_url = str(infinity.get("url", ""))
     assert "/ops/control-plane/filter-options" in run_type_url
     assert "dimension=run_type" in run_type_url

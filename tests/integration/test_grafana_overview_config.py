@@ -92,13 +92,17 @@ def test_overview_uses_shipped_selector_order() -> None:
     }
 
     assert list(variables) == [
+        "workflow_catalog_snapshot",
         "workflow",
+        "pipeline_catalog_snapshot",
         "pipeline",
+        "run_type_catalog_snapshot",
         "run_type",
         "run_catalog_status",
         "run_id",
         "selected_run_id",
         "selected_pipeline",
+        "selector_catalog_availability",
     ]
 
     # Audit R5-06: workflow unified on Ops HTTP filter-options (same as pipeline/run_type).
@@ -110,7 +114,7 @@ def test_overview_uses_shipped_selector_order() -> None:
     assert workflow.get("includeAll") is True
     assert workflow.get("current", {}).get("text") == "All"
     assert workflow.get("current", {}).get("value") == "$__all"
-    workflow_query = workflow.get("query", {})
+    workflow_query = variables["workflow_catalog_snapshot"].get("query", {})
     assert isinstance(workflow_query, dict)
     workflow_inf = workflow_query.get("infinityQuery", {})
     assert "dimension=workflow" in str(workflow_inf.get("url", ""))
@@ -124,7 +128,7 @@ def test_overview_uses_shipped_selector_order() -> None:
     assert run_type.get("includeAll") is True
     assert run_type.get("current", {}).get("text") == "All"
     assert run_type.get("current", {}).get("value") == "$__all"
-    run_type_query = run_type.get("query", {})
+    run_type_query = variables["run_type_catalog_snapshot"].get("query", {})
     assert isinstance(run_type_query, dict)
     run_type_inf = run_type_query.get("infinityQuery", {})
     assert "dimension=run_type" in str(run_type_inf.get("url", ""))
@@ -137,7 +141,7 @@ def test_overview_uses_shipped_selector_order() -> None:
     assert pipeline.get("includeAll") is True
     assert pipeline.get("current", {}).get("text") == "All"
     assert pipeline.get("current", {}).get("value") == "$__all"
-    pipeline_query = pipeline.get("query", {})
+    pipeline_query = variables["pipeline_catalog_snapshot"].get("query", {})
     assert isinstance(pipeline_query, dict)
     infinity = pipeline_query.get("infinityQuery", {})
     assert isinstance(infinity, dict)

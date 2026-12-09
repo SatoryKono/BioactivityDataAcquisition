@@ -980,51 +980,86 @@ SELECTOR_ROWS = (
 
 
 RUN_CATALOG_STATUS_VARIABLE = "run_catalog_status"
+CATALOG_AVAILABILITY_VARIABLE = "selector_catalog_availability"
+SCOPE_CATALOG_VARIABLES = {
+    "workflow": "workflow_catalog_snapshot",
+    "pipeline": "pipeline_catalog_snapshot",
+    "run_type": "run_type_catalog_snapshot",
+    "run_id": RUN_CATALOG_STATUS_VARIABLE,
+}
 RUN_CATALOG_SNAPSHOT_ROWS = (
     '($state := catalog.state; $options := $state = "unavailable" '
     '? [{"text":"Catalog unavailable","value":"-"}] : '
     f"({SELECTOR_ROWS}); "
-    '$label := $state = "stale" ? "STALE" : $state = "fresh" ? "FRESH" : "N/A"; '
-    '[{"text":$label,"value":$string({"items":$options})}])'
+    "$empty := $exists(items) and ($count(items) = 0 or "
+    '($count(items) = 1 and items[0].value = "-" and '
+    "$contains($string(items[0].text), /^NO RUNS/))); "
+    '$effective := $state = "fresh" and $empty ? "empty" : $state; '
+    '$label := $effective = "unavailable" ? "UNAVAILABLE" : '
+    '$effective = "stale" ? "STALE" : $effective = "empty" ? "EMPTY" : '
+    '$effective = "fresh" ? "FRESH" : "N/A"; '
+    '[{"text":$label,"value":$string({"items":$options,"state":$effective,'
+    '"observed_at":catalog.observed_at})}])'
 )
 RUN_CATALOG_INLINE_DATA = "${run_catalog_status:raw}"
 _RUN_CATALOG_EMPTY = '{"items":[{"text":"Catalog unavailable","value":"-"}]}'
+_CATALOG_AVAILABILITY_ROWS = (
+    '($unavailable := snapshots[state = "unavailable"]; '
+    '$stale := snapshots[state = "stale"]; '
+    "$seen := $exists($unavailable) ? $unavailable[0].observed_at : "
+    "$exists($stale) ? $stale[0].observed_at : null; "
+    '$label := $exists($unavailable) ? "UNAVAILABLE" : '
+    '$exists($stale) ? "STALE" : $exists(snapshots[state = "empty"]) ? "EMPTY" : '
+    '$count(snapshots[state = "fresh"]) = $count(snapshots) ? "FRESH" : "N/A"; '
+    '$status := $label = "UNAVAILABLE" ? "Catalog unavailable" : '
+    '$label = "EMPTY" ? "No runs for the selected scope" : '
+    '$label = "STALE" ? "Stale catalog" : '
+    '$label = "FRESH" ? "Fresh catalog" : "Catalog status pending"; '
+    '$time := $seen ? $replace($substring($seen, 0, 16), "T", " ") & " UTC"; '
+    '$detail := $time ? $status & " · last read " & $time : $status; '
+    '$display := $label = "STALE" and $time ? $label & " · " & $time : $label; '
+    '[{"text":$display,"value":$detail}])'
+)
 SELECTOR_COLUMNS = [
     {"selector": field, "text": f"__{field}", "type": "string"}
     for field in ("text", "value")
 ]
 
 
-def render_run_catalog_badge() -> str:
-    """Render a fixed-size cache status badge outside the selector row."""
-    label = "${run_catalog_status:text}"
+def render_run_catalog_badge(*, retry_href: str) -> str:
+    """Expose one catalog status and a same-scope manual retry."""
+    label = "${selector_catalog_availability:text}"
+    detail = "${selector_catalog_availability:raw}"
     return (
         '<span class="bioetl-run-catalog-status" role="status" '
-        f'title="Run ID catalog cache: {label}" '
-        f'aria-label="Run ID catalog cache: {label}" '
-        'style="display:inline-block;flex:0 0 64px;width:64px;min-width:64px;'
-        "max-width:64px;box-sizing:border-box;align-self:center;"
-        "text-align:center;white-space:nowrap;font:600 16px/20px Arial;"
+        f'title="{detail}" aria-label="{detail}" '
+        'style="display:inline-block;flex:0 1 auto;min-width:94px;max-width:176px;'
+        "box-sizing:border-box;align-self:center;"
+        "text-align:center;white-space:normal;font:600 12px/16px Arial;"
         'border:1px solid currentColor;border-radius:3px">'
         f"{label}</span>"
+        '<a class="bioetl-run-catalog-retry" aria-label="Retry catalog" '
+        'title="Retry catalog while preserving the selected run and time range" '
+        f'href="{retry_href}" target="_top" '
+        'style="align-self:center;font:600 12px/16px Arial">Retry</a>'
     )
 
 
-def _run_catalog_status_variable(run_selector: dict, query: dict) -> dict:
-    """Fetch one scoped snapshot for the badge text and the visible Run ID list."""
+def _catalog_snapshot_variable(selector: dict, query: dict, *, name: str) -> dict:
+    """Read the status and options for one selector from the same response."""
     infinity = query["infinityQuery"]
     if "dashboard_snapshot=1" not in infinity["url"]:
         infinity["url"] += "&dashboard_snapshot=1"
     infinity["root_selector"] = RUN_CATALOG_SNAPSHOT_ROWS
     current = {"selected": True, "text": "N/A", "value": _RUN_CATALOG_EMPTY}
     return {
-        "name": RUN_CATALOG_STATUS_VARIABLE,
+        "name": name,
         "type": "query",
-        "datasource": deepcopy(run_selector["datasource"]),
+        "datasource": deepcopy(selector["datasource"]),
         "definition": infinity["url"],
-        "description": "Run ID options and catalog status from a single snapshot.",
+        "description": "Options and catalog availability from one scoped response.",
         "query": query,
-        "refresh": run_selector["refresh"],
+        "refresh": selector["refresh"],
         "hide": 2,
         "skipUrlSync": True,
         "allowCustomValue": False,
@@ -1033,39 +1068,57 @@ def _run_catalog_status_variable(run_selector: dict, query: dict) -> dict:
     }
 
 
-def _stamp_run_catalog_snapshot(
-    variables: list[dict],
-    run_selector: dict,
-    previous_snapshot: dict | None,
-) -> None:
-    """Project the Run ID list from the same response that supplies the badge."""
-    query = run_selector.get("query")
+def _stamp_catalog_snapshot(
+    variables: list[dict], selector: dict, previous: dict | None, *, name: str
+) -> dict | None:
+    query = selector.get("query")
     if not isinstance(query, dict) or "infinityQuery" not in query:
-        return
+        return None
     infinity = query["infinityQuery"]
     if infinity.get("source") == "inline":
-        if previous_snapshot is None:
-            return
-        query = previous_snapshot["query"]
-    target = query["infinityQuery"]
-    if not target.get("url", "").startswith("/ops/control-plane/filter-options?"):
-        return
-    snapshot = _run_catalog_status_variable(run_selector, deepcopy(query))
-    variables.insert(variables.index(run_selector), snapshot)
+        if previous is None:
+            return None
+        query = previous["query"]
+    if (
+        not query["infinityQuery"]
+        .get("url", "")
+        .startswith("/ops/control-plane/filter-options?")
+    ):
+        return None
+
+    snapshot = _catalog_snapshot_variable(selector, deepcopy(query), name=name)
+    variables.insert(variables.index(selector), snapshot)
+    data = "${" + name + ":raw}"
+    infinity.update(source="inline", url="", data=data, root_selector="items")
+    infinity.pop("url_options", None)
+    selector["definition"] = data
+    selector["regex"] = ""
+    if selector["name"] == "run_id":
+        selector["allowCustomValue"] = True
+    return snapshot
+
+
+def _catalog_availability(snapshots: list[dict]) -> dict:
+    """Summarize selector responses without reading the catalog again."""
+    status = deepcopy(snapshots[0])
+    data = ",".join("${" + snapshot["name"] + ":raw}" for snapshot in snapshots)
+    infinity = status["query"]["infinityQuery"]
     infinity.update(
         source="inline",
         url="",
-        data=RUN_CATALOG_INLINE_DATA,
-        root_selector="items",
+        data='{"snapshots":[' + data + "]}",
+        root_selector=_CATALOG_AVAILABILITY_ROWS,
     )
     infinity.pop("url_options", None)
-    run_selector["definition"] = RUN_CATALOG_INLINE_DATA
-    run_selector["regex"] = ""
-    run_selector["description"] = (
-        "Run ID from the control-plane catalog. See the badge for the state "
-        "of this options snapshot. Labels show the short Run ID; the full ID is retained. "
-        "Run dates describe execution."
+    current = {"selected": True, "text": "N/A", "value": "Catalog status pending"}
+    status.update(
+        name=CATALOG_AVAILABILITY_VARIABLE,
+        definition=infinity["data"],
+        description="Combined availability of the visible catalog selectors.",
+        current=current,
+        options=[dict(current)],
     )
+    return status
 
 
 def _stamp_requested_identity_variable(variable: dict[str, object]) -> None:
@@ -1122,13 +1175,21 @@ def stamp_selector_columns(payload: dict[str, object]) -> None:
     """Keep Infinity variable frames typed even when the catalog is empty."""
     variables = payload.get("templating", {}).get("list", [])
     by_name = {variable["name"]: variable for variable in variables}
-    previous_snapshot = by_name.get(RUN_CATALOG_STATUS_VARIABLE)
-    if previous_snapshot is not None:
-        variables.remove(previous_snapshot)
+    generated = {*SCOPE_CATALOG_VARIABLES.values(), CATALOG_AVAILABILITY_VARIABLE}
+    variables[:] = [
+        variable for variable in variables if variable["name"] not in generated
+    ]
     for variable in variables:
         _stamp_requested_identity_variable(variable)
         _stamp_http_selector_columns(variable)
 
-    run_selector = by_name.get("run_id")
-    if run_selector is not None:
-        _stamp_run_catalog_snapshot(variables, run_selector, previous_snapshot)
+    snapshots = []
+    for selector, name in SCOPE_CATALOG_VARIABLES.items():
+        if selector in by_name:
+            snapshot = _stamp_catalog_snapshot(
+                variables, by_name[selector], by_name.get(name), name=name
+            )
+            if snapshot is not None:
+                snapshots.append(snapshot)
+    if snapshots:
+        variables.append(_catalog_availability(snapshots))

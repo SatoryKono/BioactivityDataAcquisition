@@ -51,6 +51,10 @@ from bioetl.interfaces.http.control_plane_selector_context import (
 
 _NOT_FOUND_MESSAGE = "Not Found"
 _FILTER_OPTIONS_TIMEOUT_SECONDS = 20.0
+_FILTER_OPTIONS_ENDPOINT = "/ops/control-plane/filter-options"
+_DASHBOARD_SELECTOR_DIMENSIONS = frozenset(
+    {"workflow", "pipeline", "run_type", "run_id"}
+)
 _SELECTOR_CONTEXT_ENDPOINT = "/ops/control-plane/selector-context"
 _CONTROL_PLANE_CLIENT_ERRORS = (ValueError, RuntimeError, OSError, ConnectionError)
 
@@ -76,6 +80,15 @@ async def dispatch_control_plane_request(
         return
 
     if host._run_manifest_port is None:
+        if path == _FILTER_OPTIONS_ENDPOINT and _wants_dashboard_snapshot(query):
+            await host._send_payload_response(
+                writer,
+                200,
+                _unavailable_dashboard_snapshot(
+                    host, query, reason="manifest_port_unavailable", status_code=503
+                ),
+            )
+            return
         await host._send_response(
             writer,
             503,
@@ -112,13 +125,43 @@ async def handle_control_plane_ready(
     await host._send_payload_response(writer, status_code, payload)
 
 
+def _wants_dashboard_snapshot(query: dict[str, str]) -> bool:
+    return (
+        _read_truthy_query_param(query, "dashboard_snapshot")
+        and _read_truthy_query_param(query, "allow_stale")
+        and query.get("dimension") in _DASHBOARD_SELECTOR_DIMENSIONS
+        and query.get("response_shape") == "options"
+        and not _read_truthy_query_param(query, "status_only")
+    )
+
+
+def _unavailable_dashboard_snapshot(
+    host: _HealthRoutingHost,
+    query: dict[str, str],
+    *,
+    reason: str,
+    status_code: int,
+) -> dict[str, object]:
+    scope = {key: value for key, value in query.items() if key != "dashboard_snapshot"}
+    return {
+        **forensic_unavailable_payload(
+            endpoint=_FILTER_OPTIONS_ENDPOINT, reason=reason
+        ),
+        "catalog": {
+            **host._selector_catalog.options.status(scope),
+            "state": "unavailable",
+        },
+        "source_http_status": status_code,
+    }
+
+
 async def handle_control_plane_filter_options(
     host: _HealthRoutingHost,
     writer: asyncio.StreamWriter,
     query: dict[str, str],
 ) -> None:
     """Handle control-plane-backed selector options for Grafana variables."""
-    dashboard_snapshot = _read_truthy_query_param(query, "dashboard_snapshot")
+    dashboard_snapshot = _wants_dashboard_snapshot(query)
     query = {key: value for key, value in query.items() if key != "dashboard_snapshot"}
     allow_stale = _read_truthy_query_param(query, "allow_stale")
     if _read_truthy_query_param(query, "status_only"):
@@ -151,21 +194,38 @@ async def handle_control_plane_filter_options(
                 endpoint="/ops/control-plane/filter-options",
             )
     except ForensicEndpointUnavailable as exc:
-        payload = forensic_unavailable_payload(
-            endpoint="/ops/control-plane/filter-options",
-            reason=exc.reason,
+        await _send_filter_options_failure(
+            host, writer, query, exc, dashboard_snapshot=dashboard_snapshot
         )
-        status_code = exc.status_code
-        selector = (query.get("dimension"), query.get("response_shape"))
-        if dashboard_snapshot and allow_stale and selector == ("run_id", "options"):
-            # Grafana retains the previous variable value on query errors.
-            # Supply an explicit unavailable snapshot to clear the previous scope.
-            payload["catalog"] = {"state": "unavailable"}
-            payload["source_http_status"] = status_code
-            status_code = 200
-        await host._send_payload_response(writer, status_code, payload)
         return
     await host._send_payload_response(writer, 200, payload)
+
+
+async def _send_filter_options_failure(
+    host: _HealthRoutingHost,
+    writer: asyncio.StreamWriter,
+    query: dict[str, str],
+    failure: ForensicEndpointUnavailable,
+    *,
+    dashboard_snapshot: bool,
+) -> None:
+    if dashboard_snapshot:
+        # Infinity discards response data when the upstream HTTP status is an error.
+        await host._send_payload_response(
+            writer,
+            200,
+            _unavailable_dashboard_snapshot(
+                host, query, reason=failure.reason, status_code=failure.status_code
+            ),
+        )
+        return
+    await host._send_payload_response(
+        writer,
+        failure.status_code,
+        forensic_unavailable_payload(
+            endpoint=_FILTER_OPTIONS_ENDPOINT, reason=failure.reason
+        ),
+    )
 
 
 async def prewarm_selector_options(host: _HealthRoutingHost) -> None:
