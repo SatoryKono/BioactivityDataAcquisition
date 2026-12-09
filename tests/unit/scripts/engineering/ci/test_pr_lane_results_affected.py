@@ -50,7 +50,9 @@ def test_compact_dashboard_paths_select_browser_and_provisioning_tests(
         "tests/integration/test_grafana_datasource_provisioning.py",
     }
     assert tests <= set(affected_pytest_targets([changed], repo_root=repo_root))
-    assert tests <= set(build_shadow_compare([changed], repo_root=repo_root)["selected"])
+    assert tests <= set(
+        build_shadow_compare([changed], repo_root=repo_root)["selected"]
+    )
 
 
 _INVENTORY_REVIEW_OWNERS = {
