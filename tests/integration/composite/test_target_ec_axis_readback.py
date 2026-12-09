@@ -509,18 +509,22 @@ async def test_v37_gold_rejects_wrong_marker_and_preserves_umps(tmp_path, owner)
 
 
 @pytest.mark.parametrize(
-    ("target_taxon", "protein_taxon", "groups"),
+    ("target_taxon", "protein_taxon", "multiple_components", "groups"),
     [
-        (9606, "9606.0", [1]),
-        ("9606.0", 9606, [1]),
-        (float("nan"), "9606.0", [1]),
-        (10116, "10116.0", [1]),
-        (9606, 10116, []),
-        (9606, None, []),
+        (9606, "9606.0", False, [1]),
+        ("9606.0", 9606, False, [1]),
+        (float("nan"), "9606.0", False, [1]),
+        (10116, "10116.0", False, [1]),
+        (9606, 10116, False, []),
+        (9606, None, False, []),
+        (9606, 9606, True, []),
     ],
 )
 def test_joined_ec_scope_preserves_equivalent_taxa(
-    target_taxon: int | float | str, protein_taxon: int | str | None, groups: list[int]
+    target_taxon: int | float | str,
+    protein_taxon: int | str | None,
+    multiple_components: bool,
+    groups: list[int],
 ) -> None:
     profile = load_profile(
         Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
@@ -546,6 +550,11 @@ def test_joined_ec_scope_preserves_equivalent_taxa(
         row["taxonomy_id"] = 9606
     if target_taxon == 10116:
         row["chembl.target.organism"] = "Rattus norvegicus"
+    if multiple_components:
+        first = json.loads(row["chembl.target.target_components"])
+        second = {**first, "accession": "Q00009", "component_id": 9}
+        row["chembl.target.target_components"] = json.dumps([first, second])
+        row["chembl.target.component_accessions"] = json.dumps([case[1], "Q00009"])
     row["uniprot.protein.taxonomy_id"] = protein_taxon
     stage = CompositeTargetClassification(
         session, table_contract="3.7.0", gold_contract_version="1.7.0"

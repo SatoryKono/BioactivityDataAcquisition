@@ -149,14 +149,13 @@ def test_bound_ec_sources_non_single_protein_unbinds_both() -> None:
     assert sources["uniprot"]["bound"] is False
 
 
-def test_bound_ec_sources_multi_component_primary_specified() -> None:
-    # primary_component_id present, component_accessions would be checked in review layer;
-    # at this layer, bound only requires SINGLE PROTEIN + taxon + accession linkage
+def test_bound_ec_sources_preserves_explicit_primary_component_id() -> None:
     row = _row(target_type="SINGLE PROTEIN", taxonomy_id=9606, protein_taxon=9606)
     row["chembl.target.primary_component_id"] = 123
     row["primary_component_id"] = 123
     sources = bound_ec_sources(row, {}, "CHEMBL1", "P12345")
     assert sources["uniprot"]["bound"] is True
+    assert sources["uniprot"]["primary_component_id"] == 123
 
 
 def test_ec_token_passes_with_valid_taxon_binding() -> None:
