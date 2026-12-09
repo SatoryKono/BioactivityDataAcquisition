@@ -3,12 +3,14 @@
   "capability": "adaptive-table-v1",
   "inputs_sha256_lf": {
     "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-build-provenance.test.js": "3557511b506bc3ec432c6e63c078c239e216ec4541d89aa52a7f0ef343a3a0e6",
-    "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-module.ts": "b9c6a13c090ba63fb3eea3f687628f8a98fff2dbf9a2e541b2bc1864e86b9b5d",
-    "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-types.ts": "edbefc1db5289fd9b6ce58656bab0de5919caed738d02b0117d209c13a55b2df",
+    "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-module.ts": "7e3fa8ee54847be944ec8134e68e6bfc253bc15d00ad031cfbc0e89669e00ccc",
+    "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-types.ts": "932da5a076b29c05282f6d42ca7bcc56028fa6d6a1d9dbd932e713e87fb96b38",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.test.tsx": "46849ee8b3a2775fc677c9ff52e209bbcc30811d54db8ee9a4cd464aeff30df8",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.tsx": "b295128e6758bbb635eb6827c04ba00bd01f58d7c7033625506b83783e20c638",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.test.tsx": "ee53f1c7090412210f6f066a30562e3c80f41aa7697771b2d71e26b1aa409653",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.tsx": "b5442a42f9c56e907f619d7fe534cbd5e79de49a009d3d1b448fa381cfd9ccbf",
+    "grafana/plugins/bioetl-selectorshell-panel/src/components/ReplayVerdict.test.tsx": "9b28c8cfa7e71002120e81fc5741656b92f35cd000ee8fb4433bdf6cd8421d13",
+    "grafana/plugins/bioetl-selectorshell-panel/src/components/ReplayVerdict.tsx": "7ff487adf2ce3afaf0a0c9aa10afaea2556f5b8c828312bfcfa5d762452b6ad3",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/SimplePanel.test.tsx": "124229d28dced94a525ef31452e0252716a71cb6293a2431b38d1266716fd0d1",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/SimplePanel.tsx": "9f8962b1bbe000247a588fa2c1b6cb91e0ab22f96b03beb1e9dcb2ec939a5222",
     "grafana/plugins/bioetl-selectorshell-panel/src/img/logo.svg": "1defc6f7e585c67657bcfd8fddc599ee7dfa82f8674413f49fa274c2cd453ec6",
@@ -54,8 +56,8 @@
     "LICENSE": "c5accbbd8546e94c34aed24afe689a617627d18eed5a6c48277e48db57c23851",
     "README.md": "21cbe16d6e1b1efb90b085f59b265d5bef9e5f55ac39a80639645245a860a672",
     "img/logo.svg": "1defc6f7e585c67657bcfd8fddc599ee7dfa82f8674413f49fa274c2cd453ec6",
-    "module.js": "7ddae517ad81f5b5aee64618265ceb15b61797c257ad3c7b492d99dbdf7f16d7",
-    "module.js.map": "868bfcca35c5f3330f50bb6954f81cad5e6657d25a65953f1d340af3c3bd97c4",
+    "module.js": "a99efe8561c0b0dd1ce29c418ecb3382b86b9505ae79786c618babd2b570b734",
+    "module.js.map": "501acacc0e2967590d2d0d8a01b77600d3c39671dd3634db9d93d131cd43bc9a",
     "plugin.json": "babb71602f98b3c4d682ba60a4239b38bbc245867b9afdcbfb58a4504a8381cb"
   }
 }

@@ -678,15 +678,21 @@ _CP_TRUST = (
 )
 _CP_REPLAY_READY = (
     "[$map(replay_readiness, function($row) {"
-    "$merge([$row, {"
-    "'detail': $row.verdict = 'SELECT RUN' ? 'Choose a Run ID' : "
+    "($first := $split($row.blockers ? $row.blockers : '', ', ')[0]; "
+    "$explanation := $row.verdict = 'SELECT RUN' "
+    "? 'Choose a Run ID in Run Explorer' : "
+    "($row.verdict = 'BLOCKED' and $first and $first != '—' "
+    "? 'First blocker: ' & $replace($first, '_', ' ') : $row.explanation); "
+    "$merge([$row, {'explanation': $explanation, "
+    "'detail': $row.verdict = 'SELECT RUN' ? 'Choose a Run ID in Run Explorer' : "
     "($row.verdict = 'READY' ? 'Required replay checks passed' : "
-    "($row.explanation ? $row.explanation : 'Open replay checks for details')), "
+    "($explanation ? $explanation : 'Open replay checks for details')), "
     f"'{FRAME}': 'replay_readiness'"
-    "}])})]"
+    "}]))})]"
 )
 _CP_REPLAY_CHECKS = (
-    "$map(replay_checks^(result='fail' ? 0 : result='unknown' ? 1 : "
+    "$map(replay_checks[$not(reason = 'exact_run_required')]"
+    "^(result='fail' ? 0 : result='unknown' ? 1 : "
     "result='pass' ? 2 : 3), function($row){"
     f"$merge([$row, {{'{FRAME}': 'replay_checks'}}])}})"
 )

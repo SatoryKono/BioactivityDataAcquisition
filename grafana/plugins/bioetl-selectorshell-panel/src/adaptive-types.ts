@@ -3,7 +3,8 @@ import type { DataQuery, TableCellHeight } from '@grafana/schema';
 import type { DataTransformerConfig } from '@grafana/data';
 
 export interface AdaptiveTableOptions extends SelectorShellOptions {
-  viewMode?: 'selectors' | 'runs' | 'record' | 'rows' | 'current';
+  viewMode?: 'selectors' | 'runs' | 'record' | 'rows' | 'current' | 'replay-verdict';
+  replayVerdict?: { requestHref: string; catalogHref: string; checksHref: string };
   currentView?: {
     pluginId: 'stat' | 'table' | 'timeseries';
     queries: DataQuery[];
