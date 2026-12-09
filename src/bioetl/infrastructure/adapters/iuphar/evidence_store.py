@@ -22,7 +22,6 @@ from ._evidence_row_io import segment
 from ._evidence_status import (
     EvidenceFailureStage,
     TargetClassificationEvidenceInspection,
-    write_incomplete_status,
 )
 
 _DUPLICATE_ROWS_ERROR = "duplicate expected classification row identity"
@@ -197,34 +196,13 @@ class LocalTargetClassificationEvidenceStore:
         if len(expected_row_ids) != len(set(expected_row_ids)):
             raise ValueError(_DUPLICATE_ROWS_ERROR)
         with self._lock:
-            run_root = self._run_root(run_id)
-            old_status, _, _, old_expected = _publication.read_marker(
-                self, run_root, run_id
-            )
-            minimum = tuple(sorted(set(old_expected).union(expected_row_ids)))
-            try:
-                completed = _publication.verify_existing_manifest(
-                    self, run_root, run_id, minimum_row_ids=minimum
-                )
-            except (OSError, ValueError):
-                if old_status == "FAILED":
-                    status = "FAILED"
-                elif status != "FAILED":
-                    status = "recovery_required"
-            else:
-                if completed is not None:
-                    return completed[0]
-            return write_incomplete_status(
-                run_root=run_root,
+            return _publication.mark_run_incomplete(
+                self,
                 run_id=run_id,
-                mode=self._mode,
-                profile_sha256=self._profile_hash,
-                snapshot_manifest_sha256=self._snapshot_hash,
                 stage=stage,
                 reason=reason,
                 expected_row_ids=expected_row_ids,
                 status=status,
-                versions=self._versions,
             )
 
     def inspect_run(

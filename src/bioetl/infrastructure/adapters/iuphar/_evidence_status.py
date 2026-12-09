@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Literal, cast
+from typing import Literal, TypeGuard
 
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifactReference,
@@ -67,6 +67,10 @@ def _optional_str(value: object, *, label: str) -> str | None:
     return value
 
 
+def _is_marker_status(value: object) -> TypeGuard[EvidenceRunStatus]:
+    return value in ("incomplete", "FAILED", "recovery_required")
+
+
 def read_status_marker(
     run_root: Path,
     *,
@@ -98,7 +102,7 @@ def read_status_marker(
             "classification evidence status belongs to another run or mode"
         )
     status = document.get("status")
-    if status not in ("incomplete", "FAILED", "recovery_required"):
+    if not _is_marker_status(status):
         raise ValueError("invalid classification evidence status")
     expected = _require_str_list(
         document.get("expected_row_ids"), label="expected rows"
@@ -107,7 +111,7 @@ def read_status_marker(
         raise ValueError("duplicate expected classification row identity")
     stage = _optional_str(document.get("stage"), label="stage")
     reason = _optional_str(document.get("reason"), label="reason")
-    return cast(EvidenceRunStatus, status), stage, reason, expected
+    return status, stage, reason, expected
 
 
 def _flush_file_descriptor(file_descriptor: int) -> None:

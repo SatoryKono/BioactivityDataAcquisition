@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifactReference,
@@ -14,26 +14,32 @@ from iuphar_target_class.stage0.io import sha256_bytes as sha256
 
 from . import _evidence_recovery as _recovery
 from ._evidence_row_io import (
-    checked_bytes,
-    object_document,
     publish_files,
     row_manifest,
     row_root,
     verified_artifacts,
 )
 from ._evidence_status import (
+    EvidenceFailureStage,
     EvidenceRunStatus,
     TargetClassificationEvidenceInspection,
     clear_status,
     read_status_marker,
+    write_incomplete_status,
 )
-from ._evidence_validation import validate_row_artifacts
+from ._evidence_validation import (
+    RUN_MANIFEST_NAME,
+    manifest_bytes,
+    manifest_identity,
+    validate_row_artifacts,
+)
+from ._evidence_validation import (
+    verify_existing_manifest as verify_existing_manifest,
+)
 
 if TYPE_CHECKING:
     from .evidence_store import LocalTargetClassificationEvidenceStore
 
-_RUN_MANIFEST_NAME = "manifest.json"
-_RUN_ARTIFACT = "bioetl_iuphar_pipeline_evidence"
 _ROW_MANIFEST_NAME = "row-manifest.json"
 _FINALIZED_ERROR = "classification run is already finalized"
 _DUPLICATE_ROWS_ERROR = "duplicate expected classification row identity"
@@ -51,7 +57,7 @@ def publish_result(
         run_root = store._run_root(run_id)
         target = row_root(run_root, result, batch_id)
         manifest_path = target / _ROW_MANIFEST_NAME
-        if (run_root / _RUN_MANIFEST_NAME).exists() and not manifest_path.exists():
+        if (run_root / RUN_MANIFEST_NAME).exists() and not manifest_path.exists():
             raise ValueError(_FINALIZED_ERROR)
         validate_row_artifacts(
             result, run_id=run_id, profile_sha256=store._profile_hash
@@ -115,69 +121,6 @@ def read_marker(
     )
 
 
-def _manifest_identity(
-    store: LocalTargetClassificationEvidenceStore, run_id: str
-) -> dict[str, object]:
-    return {
-        "artifact": _RUN_ARTIFACT,
-        "schema_version": 1,
-        "pipeline_name": "chembl_target",
-        "run_id": run_id,
-        "status": "complete",
-        **store._pins(),
-    }
-
-
-def _manifest_bytes(
-    identity: dict[str, object], row_ids: set[str], artifacts: dict[str, str]
-) -> bytes:
-    return canonical_json_bytes(
-        {
-            **identity,
-            "row_count": len(row_ids),
-            "input_row_ids": sorted(row_ids),
-            "artifact_sha256": artifacts,
-        }
-    )
-
-
-def verify_existing_manifest(
-    store: LocalTargetClassificationEvidenceStore,
-    run_root: Path,
-    run_id: str,
-    *,
-    minimum_row_ids: tuple[str, ...],
-    reference: TargetClassificationArtifactReference | None = None,
-) -> tuple[TargetClassificationArtifactReference, tuple[str, ...]] | None:
-    """Verify a publication against its durable data and optional known digest."""
-    path = run_root / _RUN_MANIFEST_NAME
-    if not path.exists() and reference is None:
-        return None
-    if path.resolve().parent != run_root or not path.is_file():
-        raise ValueError("classification evidence manifest is missing or invalid")
-    if reference is not None and reference.uri != path.as_uri():
-        raise ValueError("classification evidence manifest reference mismatch")
-    payload = (
-        path.read_bytes()
-        if reference is None
-        else checked_bytes(path, reference.sha256)
-    )
-    document = object_document(payload)
-    identity = _manifest_identity(store, run_id)
-    if any(document.get(key) != value for key, value in identity.items()):
-        raise ValueError("classification evidence manifest identity or pins mismatch")
-    row_ids, artifacts = store._collect_rows(run_root, run_id)
-    if not row_ids.issuperset(minimum_row_ids):
-        raise ValueError("classification evidence repair expected rows drifted")
-    rows = tuple(sorted(row_ids))
-    _recovery.validate_finalization_intents(store, run_root, run_id, row_ids, rows)
-    if payload != _manifest_bytes(identity, row_ids, artifacts):
-        raise ValueError(
-            "classification evidence manifest differs from verified artifacts"
-        )
-    return TargetClassificationArtifactReference(path.as_uri(), sha256(payload)), rows
-
-
 def read_status(
     store: LocalTargetClassificationEvidenceStore,
     run_root: Path,
@@ -220,6 +163,42 @@ def read_status(
     )
 
 
+def mark_run_incomplete(
+    store: LocalTargetClassificationEvidenceStore,
+    *,
+    run_id: str,
+    stage: EvidenceFailureStage,
+    reason: str,
+    expected_row_ids: tuple[str, ...],
+    status: Literal["incomplete", "FAILED", "recovery_required"],
+) -> TargetClassificationArtifactReference:
+    """Preserve a verified publication or write its durable recovery status."""
+    run_root = store._run_root(run_id)
+    old_status, _, _, old_expected = read_marker(store, run_root, run_id)
+    minimum = tuple(sorted(set(old_expected).union(expected_row_ids)))
+    try:
+        completed = verify_existing_manifest(
+            store, run_root, run_id, minimum_row_ids=minimum
+        )
+    except (OSError, ValueError):
+        status = "FAILED" if "FAILED" in (old_status, status) else "recovery_required"
+    else:
+        if completed is not None:
+            return completed[0]
+    return write_incomplete_status(
+        run_root=run_root,
+        run_id=run_id,
+        mode=store._mode,
+        profile_sha256=store._profile_hash,
+        snapshot_manifest_sha256=store._snapshot_hash,
+        stage=stage,
+        reason=reason,
+        expected_row_ids=expected_row_ids,
+        status=status,
+        versions=store._versions,
+    )
+
+
 def finalize_run(
     store: LocalTargetClassificationEvidenceStore,
     *,
@@ -252,8 +231,8 @@ def finalize_run(
         _recovery.validate_finalization_intents(
             store, run_root, run_id, row_ids, expected_row_ids
         )
-        payload = _manifest_bytes(_manifest_identity(store, run_id), row_ids, artifacts)
-        path = run_root / _RUN_MANIFEST_NAME
+        payload = manifest_bytes(manifest_identity(store, run_id), row_ids, artifacts)
+        path = run_root / RUN_MANIFEST_NAME
         store._write_same(path, payload)
         clear_status(run_root)
         return TargetClassificationArtifactReference(path.as_uri(), sha256(payload))
