@@ -74,6 +74,7 @@ from bioetl.domain.normalization.target_effective_enzyme_subclass import (
 )
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
+    target_v31_normalization_profile,
     target_v32_normalization_profile,
     target_v33_normalization_profile,
     target_v34_normalization_profile,
@@ -548,9 +549,28 @@ def _expected_artifacts() -> dict[Path, str]:
     target_v31 = _build_contract(ChEMBLTargetGoldSchemaV31, "chembl_target", "3.1.0")
     profile_hash = target_v31["properties"]["target_class_profile_sha256"]
     profile_hash["pattern"] = _TARGET_PROFILE_SHA256_PATTERN
+    # Preserve the original V31 publication metadata alongside its erratum.
+    target_v31["normalization_profile"] = {
+        "ref": "chembl.target",
+        "version": "1.0.0",
+        "hash": "7375d30c12f21a666d18023ef52d071e0971ae60b9cc66efc0197fa40ba273f6",
+    }
     target_v31["x-bioetl-schema-sha256"] = target_v31_schema_hash()
-    artifacts[CONTRACTS_DIR / "chembl_target_v3.1.json"] = (
-        json.dumps(target_v31, indent=2, ensure_ascii=False) + "\n"
+    v31_path = CONTRACTS_DIR / "chembl_target_v3.1.json"
+    artifacts[v31_path] = json.dumps(target_v31, indent=2, ensure_ascii=False) + "\n"
+    v31_erratum = {
+        "contract_ref": "chembl.target",
+        "contract_version": "3.1.0",
+        "published_artifact": f"../{v31_path.name}",
+        "published_artifact_sha256": hashlib.sha256(
+            artifacts[v31_path].encode("utf-8")
+        ).hexdigest(),
+        "json_pointer": "/normalization_profile/hash",
+        "published_value": target_v31["normalization_profile"]["hash"],
+        "corrected_value": target_v31_normalization_profile().identity.profile_hash,
+    }
+    artifacts[CONTRACTS_DIR / "errata" / v31_path.name] = (
+        json.dumps(v31_erratum, indent=2) + "\n"
     )
     # V32 is selected only by an explicit table contract. V30 and V31 stay stable.
     target_v32 = _build_contract(ChEMBLTargetGoldSchemaV32, "chembl_target", "3.2.0")
@@ -676,7 +696,8 @@ def generate_contracts(*, check: bool = False) -> int:
         {path.name for path in expected if path.parent == CONTRACTS_DIR}
     )
     for output_path, content in expected.items():
-        output_path.write_text(content, encoding="utf-8")
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(content, encoding="utf-8", newline="\n")
         print(f"Generated {output_path}")
     return 0
 

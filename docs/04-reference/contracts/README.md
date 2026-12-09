@@ -66,6 +66,54 @@ truth являются доменные модели и порты в:
 - `src/bioetl/domain/control_plane/`
 - `src/bioetl/domain/ports/control_plane/`
 
+## Target contract versions
+
+The default registry lookup reads `entries.identity`. An explicit prepared
+lookup reads `entries.prepared_versions` and requires `inactive`. The
+publication catalog reads `inactive_versions` and reports these exact
+non-default descriptors as `experimental`. For versions present in both
+views, the identity hashes and DQ metadata agree. These views serve separate
+consumers and neither grants write admission.
+
+The current ChEMBL Target configuration selects `enrich` and `3.7.0`.
+The paired Composite configuration resolves to Gold `1.7.0`. Historical
+readers and rehearsals select their explicit versions and use the matching
+published artifact. The default registry and DQ lookups still resolve to
+ChEMBL Target `3.0.0` and Composite Target `1.1.0`.
+
+| Contract | Version | Registry view and consumer | Schema SHA-256 prefix | Published schema |
+| --- | --- | --- | --- | --- |
+| `chembl.target` | `3.0.0` | Active default and default DQ | `89e905a362dd` | [V3.0](gold/chembl_target_v3.0.json) |
+| `chembl.target` | `3.1.0` | Supported in the default entry, explicit enrich reader | `1f61df01d647` | [V3.1](gold/chembl_target_v3.1.json) |
+| `chembl.target` | `3.2.0` | Supported in the default entry, explicit detail reader | `8339d5b21931` | [V3.2](gold/chembl_target_v3.2.json) |
+| `chembl.target` | `3.3.0` | Experimental catalog, explicit detail and rehearsal | `3d99dbeb624b` | [V3.3](gold/chembl_target_v3.3.json) |
+| `chembl.target` | `3.4.0` | Prepared selector and experimental catalog, isolated V34 | `0d75bb3a7289` | [V3.4](gold/chembl_target_v3.4.json) |
+| `chembl.target` | `3.5.0` | Prepared selector and experimental catalog, historical EC contract | `4054febb375e` | [V3.5](gold/chembl_target_v3.5.json) |
+| `chembl.target` | `3.6.0` | Prepared selector and experimental catalog, isolated V36 | `4f04e9122686` | [V3.6](gold/chembl_target_v3.6.json) |
+| `chembl.target` | `3.7.0` | Prepared selector and experimental catalog, current configured writer | `8affb6e9b016` | [V3.7](gold/chembl_target_v3.7.json) |
+| `composite.target` | `1.1.0` | Active default and default DQ | `42a1787e7c5b` | [V1.1](gold/composite_target_v1.1.json) |
+| `composite.target` | `1.2.0` | Prepared selector and experimental catalog, isolated four-table rehearsal | `d9f9c4c7b76e` | [V1.2](gold/composite_target_v1.2.json) |
+| `composite.target` | `1.3.0` | Prepared selector and experimental catalog, historical scalar contract | `a3e79ddee290` | [V1.3](gold/composite_target_v1.3.json) |
+| `composite.target` | `1.4.0` | Prepared selector and experimental catalog, historical working subclass | `180ff993f959` | [V1.4](gold/composite_target_v1.4.json) |
+| `composite.target` | `1.5.0` | Prepared selector and experimental catalog, historical EC contract | `1b107847d876` | [V1.5](gold/composite_target_v1.5.json) |
+| `composite.target` | `1.6.0` | Prepared selector and experimental catalog, isolated V36 companion | `54fbe0bfc7f8` | [V1.6](gold/composite_target_v1.6.json) |
+| `composite.target` | `1.7.0` | Prepared selector and experimental catalog, current configured writer | `adea6b00a152` | [V1.7](gold/composite_target_v1.7.json) |
+
+The V3.1 and V3.2 schema hashes are published in their JSON files and verified
+against the selected runtime schemas. They have no separate per-version hash
+in the default registry entry. The V3.1 normalization metadata correction
+binds the original JSON by SHA-256 and records the runtime profile hash.
+The V3.1 JSON bytes and both historical schemas are preserved.
+[Generated V3.1 erratum](gold/errata/chembl_target_v3.1.json)
+
+The current Gold schemas require the effective subclass marker `1.1.0`.
+The field retains its Pandera and Delta nullability metadata. The Pandera row
+check and the published JSON constant reject missing, null or different marker
+values. Historical V36 uses the separate `enzyme_subclass_projection_version`
+marker `2.0.0`. Composite Gold 1.7.0 validates the reviewed component against
+the persisted, source-bound EC evidence when raw source columns are removed
+by projection. The physical schemas and their hashes remain unchanged.
+
 ## Supported Inspection Surface Pack
 
 Для supported control-plane inspection surface published documentation MUST
