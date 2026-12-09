@@ -11,6 +11,8 @@ Stable commands:
     iuphar-gold-rehearsal  Reclassify Gold v21 twice and verify the physical readback
     target-classification-migration
                        Prepare, promote, restore, or report target classification acceptance
+    recover-composite-target-pair
+                       Restore a sealed Composite Target 1.7 partial write
     salt-rotate        Rotate PII hashing salt
     check-observability-ports
                        Compare published observability endpoints with container health
@@ -117,6 +119,9 @@ COMMAND_SPECS.update(
         ),
         "target-classification-migration": module_command(
             "scripts.ops.target_classification_migration"
+        ),
+        "recover-composite-target-pair": module_command(
+            "scripts.ops.migrations.recover_composite_target_pair"
         ),
         "target-classification-rehearsal-receipt": module_command(
             "scripts.ops.target_classification_rehearsal_receipt"

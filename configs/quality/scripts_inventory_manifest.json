@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T18:49:03.957738+00:00",
+  "generated_at": "2026-12-09T20:56:29.252323+00:00",
   "summary": {
-    "total_scripts": 799,
+    "total_scripts": 800,
     "status_counts": {
-      "active": 335,
+      "active": 336,
       "supporting": 462,
       "temporary_diagnostic": 2
     },
@@ -12,9 +12,9 @@
       "agents": 13,
       "build": 18,
       "ci": 77,
-      "docs": 313,
+      "docs": 314,
       "other": 22,
-      "scripts": 691,
+      "scripts": 692,
       "skills": 13,
       "tests": 613
     }
@@ -271,7 +271,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 164,
+          "line": 169,
           "source_group": "scripts",
           "text": "\"diagnose-codex-wsl\": \"../ai/codex/diagnose_wsl.sh\","
         },
@@ -1985,7 +1985,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 165,
+          "line": 170,
           "source_group": "scripts",
           "text": "\"setup-agents\": \"../ai/codex/setup_agents.sh\","
         },
@@ -24224,7 +24224,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 91,
+      "reference_count": 93,
       "references": [
         {
           "path": ".github/workflows/dashboard-render-host.yml",
@@ -24922,7 +24922,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 114,
+          "line": 116,
           "source_group": "scripts",
           "text": "\"iuphar-gold-rehearsal\": module_command(\"scripts.ops.iuphar_gold_rehearsal\"),"
         },
@@ -24947,7 +24947,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 113,
+          "line": 115,
           "source_group": "scripts",
           "text": "\"iuphar-target-cohort\": module_command(\"scripts.ops.iuphar_target_cohort\"),"
         }
@@ -25410,7 +25410,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 79,
+          "line": 81,
           "source_group": "scripts",
           "text": "\"salt-rotate\": \"maintenance/security/salt_rotate.py\","
         },
@@ -25537,6 +25537,27 @@
       "next_step": "Retain only as a completed one-off migration helper with explicit sunset review; do not re-run or promote unless VCR extensionless cassette migration is reopened under reviewed governance. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
     },
     {
+      "path": "scripts/ops/migrations/recover_composite_target_pair.py",
+      "type": "py",
+      "status": "active",
+      "agent_usage": [],
+      "reference_count": 2,
+      "references": [
+        {
+          "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
+          "line": 1749,
+          "source_group": "docs",
+          "text": "running the [recovery command](../../../scripts/ops/migrations/recover_composite_target_pair.py)"
+        },
+        {
+          "path": "scripts/ops/__main__.py",
+          "line": 124,
+          "source_group": "scripts",
+          "text": "\"scripts.ops.migrations.recover_composite_target_pair\""
+        }
+      ]
+    },
+    {
       "path": "scripts/ops/migrations/validate_sunset_dates.py",
       "type": "py",
       "status": "supporting",
@@ -25621,7 +25642,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 94,
+          "line": 96,
           "source_group": "scripts",
           "text": "\"archive-control-plane\": \"observability/archive_control_plane.py\","
         },
@@ -25708,7 +25729,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 92,
+          "line": 94,
           "source_group": "scripts",
           "text": "\"observability/check_bioetl_prometheus_scrape.py\""
         },
@@ -25772,7 +25793,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 80,
+          "line": 82,
           "source_group": "scripts",
           "text": "\"check-observability-ports\": \"observability/check_published_observability_endpoints.py\","
         },
@@ -26828,7 +26849,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 140,
+          "line": 145,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.apply_phase25_srs_prr_budget\""
         },
@@ -26895,7 +26916,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 143,
+          "line": 148,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.apply_phase2_remainder\""
         },
@@ -26926,7 +26947,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 146,
+          "line": 151,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.apply_phase4_dead_vars\""
         },
@@ -26957,7 +26978,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 149,
+          "line": 154,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.apply_phase4_reflow\""
         },
@@ -27012,7 +27033,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 84,
+          "line": 86,
           "source_group": "scripts",
           "text": "\"audit-live-grafana\": \"observability/grafana/audit_live_grafana_panels.py\","
         },
@@ -27057,7 +27078,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 83,
+          "line": 85,
           "source_group": "scripts",
           "text": "\"assess-grafana-captures\": \"observability/grafana/capture_acceptance.py\","
         },
@@ -27198,7 +27219,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 86,
+          "line": 88,
           "source_group": "scripts",
           "text": "\"observability/grafana/check_dashboard_panel_fill.py\""
         },
@@ -27253,7 +27274,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 89,
+          "line": 91,
           "source_group": "scripts",
           "text": "\"observability/grafana/check_grafana_dashboard_audit_preflight.py\""
         },
@@ -27384,7 +27405,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 96,
+          "line": 98,
           "source_group": "scripts",
           "text": "\"observability/grafana/ensure_quarantine_explorer.py\""
         }
@@ -27490,7 +27511,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 152,
+          "line": 157,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.lint_dashboard_phase2\""
         },
@@ -27645,7 +27666,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 137,
+          "line": 142,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.refresh_router_delivery\""
         }
@@ -27868,7 +27889,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 81,
+          "line": 83,
           "source_group": "scripts",
           "text": "\"rerender-grafana\": \"observability/grafana/rerender_grafana_screenshots.py\","
         },
@@ -27932,7 +27953,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 134,
+          "line": 139,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.router_managed_image\""
         },
@@ -27993,7 +28014,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 131,
+          "line": 136,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.router_rootfs\""
         },
@@ -28042,7 +28063,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 99,
+          "line": 101,
           "source_group": "scripts",
           "text": "\"observability/grafana/run_grafana_dashboard_audit_cycle.py\""
         },
@@ -28087,7 +28108,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 82,
+          "line": 84,
           "source_group": "scripts",
           "text": "\"render-grafana-matrix\": (\"observability/grafana/run_grafana_render_matrix.py\"),"
         },
@@ -28391,7 +28412,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 125,
+          "line": 130,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.promote_router_host_release\""
         },
@@ -28416,7 +28437,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 128,
+          "line": 133,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.refresh_router_host_provenance\""
         },
@@ -28496,7 +28517,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 110,
+          "line": 112,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.run_report_campaign\""
         },
@@ -28521,7 +28542,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 155,
+          "line": 160,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.seed_dc6_pipeline_run_report\""
         },
@@ -28766,7 +28787,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 170,
+          "line": 175,
           "source_group": "scripts",
           "text": "\"deploy\": \"runtime/deploy/deploy-bioetl.sh\","
         }
@@ -30577,7 +30598,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 168,
+          "line": 173,
           "source_group": "scripts",
           "text": "\"check-skills\": \"support/skills/check_ai_skills_layout.sh\","
         },
@@ -30700,7 +30721,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 116,
+          "line": 118,
           "source_group": "scripts",
           "text": "\"scripts.ops.target_classification_migration\", \"qualify-subclasses\""
         },
@@ -30731,7 +30752,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 122,
+          "line": 127,
           "source_group": "scripts",
           "text": "\"scripts.ops.target_classification_rehearsal_receipt\""
         },
@@ -30758,7 +30779,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 112,
+          "line": 114,
           "source_group": "scripts",
           "text": "\"target-fk-repair\": module_command(\"scripts.ops.target_fk_repair\"),"
         }

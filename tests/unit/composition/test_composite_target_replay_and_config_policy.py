@@ -58,8 +58,8 @@ def _isolated_composite_target_root(
     return configs_root
 
 
-@pytest.mark.parametrize("gold_version", [..., None])
-def test_composite_target_missing_target_yaml_fails_closed_without_explicit_version(
+@pytest.mark.parametrize("gold_version", [..., None, "1.7.0"])
+def test_composite_target_missing_target_yaml_fails_closed_for_live_contract(
     tmp_path: Path, gold_version: object
 ) -> None:
     configs_root = _isolated_composite_target_root(
@@ -69,7 +69,7 @@ def test_composite_target_missing_target_yaml_fails_closed_without_explicit_vers
         load_composite_config("target", configs_root=configs_root)
 
 
-@pytest.mark.parametrize("gold_version", ["1.1.0", "1.2.0", "1.5.0", "1.7.0"])
+@pytest.mark.parametrize("gold_version", ["1.1.0", "1.2.0", "1.5.0"])
 def test_composite_target_with_explicit_gold_version_loads_without_target_yaml(
     tmp_path: Path, gold_version: str
 ) -> None:
@@ -107,9 +107,8 @@ def test_historical_replay_rejects_unpinned_or_unknown_replay_mode(
         reset_target_classification_dependency(token)
 
 
-@pytest.mark.parametrize("table_contract", [None, "3.0.0"])
 def test_historical_replay_allows_stage_none_only_for_legacy_1_1_0_off(
-    tmp_path: Path, table_contract: str | None
+    tmp_path: Path,
 ) -> None:
     settings = Settings(test_mode=True, data_dir=tmp_path / "data", _env_file=None)
     base_target = load_pipeline_config("chembl_target")
@@ -118,7 +117,7 @@ def test_historical_replay_allows_stage_none_only_for_legacy_1_1_0_off(
             "target_classification": base_target.target_classification.model_copy(
                 update={
                     "mode": "off",
-                    "table_contract": table_contract,
+                    "table_contract": "3.0.0",
                 }
             )
         }
@@ -146,6 +145,8 @@ def test_historical_replay_allows_stage_none_only_for_legacy_1_1_0_off(
 @pytest.mark.parametrize(
     ("gold_version", "table_contract", "expected_match"),
     [
+        (None, "3.0.0", "are pinned explicitly"),
+        ("1.1.0", None, "are pinned explicitly"),
         ("1.2.0", "3.0.0", "cannot replay without a classification stage"),
         ("1.6.0", "3.0.0", "cannot replay without a classification stage"),
         ("1.7.0", "3.0.0", "cannot replay without a classification stage"),
@@ -155,7 +156,7 @@ def test_historical_replay_allows_stage_none_only_for_legacy_1_1_0_off(
 )
 def test_historical_replay_rejects_stage_none_for_enriched_contracts(
     tmp_path: Path,
-    gold_version: str,
+    gold_version: str | None,
     table_contract: str | None,
     expected_match: str,
 ) -> None:

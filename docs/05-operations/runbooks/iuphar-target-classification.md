@@ -1742,6 +1742,41 @@ To roll back, restore the previous config and its corresponding Silver and Gold
 destinations together.
 
 
+### Recover an interrupted Composite Target 1.7 pair
+
+Use the original attempt's run ID, attempt ID, evidence root, and accepted
+profile SHA-256. Confirm the expected Silver and Gold destinations before
+running the [recovery command](../../../scripts/ops/migrations/recover_composite_target_pair.py)
+from the checkout that owns the active contract.
+
+```bash
+python -m scripts.ops recover-composite-target-pair \
+  --silver-path "$SILVER_TARGET" --gold-path "$GOLD_TARGET" \
+  --evidence-root "$TARGET_EVIDENCE" --recovery-root "$RECOVERY_JOURNAL" \
+  --profile "$IUPHAR_PROFILE" --profile-sha256 "$IUPHAR_PROFILE_SHA256" \
+  --run-id "$RUN_ID" --attempt-id "$ATTEMPT_ID"
+```
+
+If both tables had a previously confirmed pair, the command checks their
+previous seal identity under the merged write lock. It restores the interrupted
+Silver to the confirmed data version, checks the unchanged Gold version,
+refreshes existing Silver CSV exports and their raw sidecars, and records the
+outcome in the recovery journal. Verify both reported Delta versions and read
+back the expected keys before resuming writes. If the Gold version changes
+between attempts, reconcile the pair before trying again. If both commits for
+the interrupted run already landed, use the verified evidence recovery path.
+
+If no confirmed pair exists and only the first Silver was written, keep the
+partial Silver, its exports and the original evidence for diagnosis. Allocate
+a new isolated root with both destinations empty and use a new run ID. The
+original root stays blocked by the destination guard. Keep historical
+quarantine journals and their files for manual reconciliation.
+
+Historical replay without a classification stage requires explicit Composite
+Gold 1.1.0 and Target 3.0.0 pins with classification mode `off`. A Composite
+Gold 1.7.0 configuration requires `entities/chembl/target.yaml` in its own
+configuration root.
+
 ### Reproduce the historical 3.6.0 and 1.6.0 qualification
 
 The full projection uses standalone `3.6.0` and Composite Gold `1.6.0`.
