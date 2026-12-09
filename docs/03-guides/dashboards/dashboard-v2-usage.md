@@ -94,8 +94,8 @@ Operator triage updates (2026-09-07):
 
 Shipped inventory (**7 dashboards**): Control Plane, Overview, Runtime, Provider
 Provider Health, Data Quality, Incident Workspace, Run Explorer. Primary `0..6` refresh is `60s`.
-Generic primary handoffs preserve HTTP `$run_id` for identity panels only
-(not Prometheus labels).
+Scoped primary links preserve HTTP `$run_id` for identity panels only.
+The header link to `1. Run Explorer` clears the selectors and the exact-ID search.
 
 Machine-readable navigation contract: `docs/03-guides/dashboards/contracts/navigation-links.yaml` (docs/tests должны соответствовать ему).
 
@@ -555,9 +555,9 @@ Variable handoff policy for dashboard links remains strict and bounded:
 
 - `includeVars=false` for every link (no implicit variable leakage).
 - Pass only target-scoped variables directly in URL (`var-*`) when required by the destination dashboard.
-- For primary operator dashboards pass the shared shell explicitly as
-  `workflow/pipeline/run_type` plus preserved identity `run_id`; Silver
-  Explorer remains a bounded exception and receives only `pipeline/run_type`.
+- For scoped primary-dashboard links pass `workflow/pipeline/run_type` and the
+  selected `run_id` explicitly. The header link to `1. Run Explorer` uses the
+  fixed reset values in `global_explorer_reset` and passes the selected time range.
 - For provider flow pass `provider/pipeline_context` plus the shared shell;
   `adapter` remains detail-only and may fall back to its target default.
 - Workflow-specific state variables (`$status`, `$step_status`, `$step_kind`)

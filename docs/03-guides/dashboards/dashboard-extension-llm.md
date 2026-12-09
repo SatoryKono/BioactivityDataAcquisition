@@ -68,7 +68,7 @@ Grafana dashboards в BioETL.
 - Primary dashboards `0..5` expose the shared operator context shell:
   `$workflow`, `$pipeline`, `$run_type`, `$run_id`, plus role-specific
   extensions. `run_id` remains HTTP-backed identity context for the `ID` panel,
-  is preserved between primary dashboards, and MUST NOT leak into Prometheus
+  is preserved on scoped links between primary dashboards, and MUST NOT leak into Prometheus
   queries or Silver forensic selectors.
 - `2. Overview` intentionally ships with `Workflow=All`, `Pipeline=All`,
   `Run Type=All`, and `Run ID=-` as its default entry scope.
@@ -111,9 +111,11 @@ Grafana dashboards в BioETL.
   `$quarantine_run_id`; explicit record/payload drilldowns may use forensic
   selectors only when the source surface owns that evidence.
 - Для cross-dashboard links не полагайся на blanket `includeVars=true`:
-  передавай только target-scoped `var-*` параметры. Для primary dashboards это
-  общий `workflow/pipeline/run_type` shell плюс preserved `run_id`; для Silver
-  Explorer это bounded `pipeline/run_type`.
+  передавай только target-scoped `var-*` параметры. Для перехода к данным
+  выбранного запуска передавай `workflow/pipeline/run_type` и `run_id`.
+  Для пункта верхнего меню `1. Run Explorer` используй `global_explorer_reset`
+  из `navigation-links.yaml`. Каталог открывается со сброшенными селекторами и
+  пустым поиском UUID. Silver Explorer получает только `pipeline/run_type`.
 - Visual HTML anchors in navigation panel `id=1000` and machine-readable
   `panel.links` MUST preserve the same target-scoped variables. Operator clicks
   on the visible bus are the primary handoff path, so do not update only

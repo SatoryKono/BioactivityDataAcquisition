@@ -5,12 +5,14 @@ from __future__ import annotations
 from typing import Any
 
 from copy import deepcopy
+from html import escape
 from pathlib import Path
 
 import yaml
 
 from scripts.ops.observability.grafana.dashboard_context_links import (
     DASHBOARD_TITLES,
+    RUN_EXPLORER_RESET_URL,
     build_handoff_url,
 )
 
@@ -68,11 +70,6 @@ _COLUMNS = {
 _CONTEXT = "var-workflow=${__data.fields.workflow_scope:percentencode}&var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=${__data.fields.run_type:percentencode}&var-run_id=${__data.fields.run_id:percentencode}&${__url_time_range}"
 _SELECT_RUN_URL = (
     "/d/bioetl-run-explorer-v1/1-run-explorer?" + _CONTEXT + "&var-lookup_run_id="
-)
-_RESET_FILTERS = (
-    "/d/bioetl-run-explorer-v1/1-run-explorer"
-    "?var-workflow=.*&var-pipeline=.*&var-run_type=.*&var-run_id=-"
-    "&var-lookup_run_id=&${__url_time_range}"
 )
 _OPS_HTTP = "BioETL Ops HTTP"
 _NO_RUNS_LABEL = "NO RUNS"
@@ -248,9 +245,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         '<div style="padding:4px 10px;border-left:4px solid #6b7280;'
         "font-size:16px;line-height:20px;white-space:normal;"
         'overflow-wrap:anywhere;box-sizing:border-box">'
-        '<a href="/d/bioetl-run-explorer-v1/1-run-explorer?'
-        "var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*"
-        '&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}">'
+        f'<a href="{escape(RUN_EXPLORER_RESET_URL)}">'
         "<strong>Reset filters</strong></a><br>"
         "Last 20 launches · independent of the time range"
         "</div>"
@@ -511,7 +506,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
     ]
     for item in panel.get("links") or []:
         if item.get("title") == "Browse all pipelines":
-            item["url"] = _RESET_FILTERS
+            item["url"] = RUN_EXPLORER_RESET_URL
 
 
 def _infinity_filter_query(url: str) -> dict[str, object]:

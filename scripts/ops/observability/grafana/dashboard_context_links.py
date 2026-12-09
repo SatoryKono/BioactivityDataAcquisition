@@ -54,6 +54,11 @@ PATH_BY_UID: dict[str, str] = {
 
 CORE_VAR_ORDER: tuple[str, ...] = ("workflow", "pipeline", "run_type", "run_id")
 TIME_TOKEN = "${__url_time_range}"
+RUN_EXPLORER_RESET_URL = (
+    f"/d/bioetl-run-explorer-v1/{PATH_BY_UID['bioetl-run-explorer-v1']}"
+    "?var-workflow=.*&var-pipeline=.*&var-run_type=.*&var-run_id=-"
+    f"&var-lookup_run_id=&{TIME_TOKEN}"
+)
 RUN_ID_TEMPLATE = "$run_id"
 HTML_AMPERSAND = "&amp;"
 _CUSTOM_INSPECT = "custom.inspect"

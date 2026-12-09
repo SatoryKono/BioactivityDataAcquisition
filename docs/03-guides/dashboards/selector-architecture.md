@@ -41,8 +41,10 @@ Shared visible context shell:
 - `run_id`
 
 Role-specific extensions remain dashboard-owned. `run_id` is HTTP-backed
-control-plane identity context, is preserved between primary dashboards that
-expose the same selector, and MUST NOT become a Prometheus label.
+control-plane identity context. Scoped links preserve it between primary dashboards
+that expose the same selector. The header link to `1. Run Explorer` clears the
+selection and search according to `global_explorer_reset` in `navigation-links.yaml`.
+Run ID MUST NOT become a Prometheus label.
 The control-plane selector resolver exposes `/ops/control-plane/selector-context`
 for coherent local selector tuples and `/ops/control-plane/filter-options` for
 Grafana option lists.
