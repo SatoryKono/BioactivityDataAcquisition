@@ -27,6 +27,12 @@ DEFAULT_COVERAGE_THRESHOLD = 85.0
 TELEMETRY_FRESHNESS_MAX_AGE_DAYS = 45
 TESTS_WORKFLOW_PATH = ".github/workflows/tests.yml"
 UNKNOWN_LABEL = "<unknown>"
+UPDATE_BASELINE_MODULE = "scripts.engineering.ci.update_test_telemetry_baseline"
+PROVENANCE_MODULE = "scripts.engineering.ci.test_telemetry_provenance"
+UPDATE_BASELINE_CMD_MD = f"  `python -m {UPDATE_BASELINE_MODULE}"
+DEFAULT_REFRESH_COMMAND = (
+    f"python -m {UPDATE_BASELINE_MODULE} --source-commit <sha> --source-run-id <run-id>"
+)
 SUPPORTED_SOURCE_EVENTS = (
     "pull_request",
     "push",
@@ -581,6 +587,32 @@ def _no_duration_message(duration: TelemetryPayload) -> str:
     return "No committed slow-test telemetry is available yet."
 
 
+def _authority_intro_lines(payload: TelemetryPayload) -> list[str]:
+    """Render the authority heading and optional historical disclaimer."""
+    historical = payload.get("measurement_authority") == "historical_measured_tree"
+    lines = [
+        (
+            "## Historical Measured Baseline"
+            if historical
+            else "## Current Authoritative Baseline"
+        ),
+        "",
+        "- Merge-blocking truth comes from live CI status and `coverage-verify`.",
+        "- This document preserves the committed baseline snapshot so audits do not",
+        "  rely only on expiring workflow artifacts.",
+    ]
+    if historical:
+        lines.extend(
+            [
+                "- `measurement_authority: historical_measured_tree`: coverage and",
+                "  duration remain bound to the measured test-tree digest below and",
+                "  are not current-tree authority until a new producer capture or a",
+                "  reviewed `--rebind-current-tree`.",
+            ]
+        )
+    return lines
+
+
 def render_baseline_markdown(payload: TelemetryPayload) -> str:
     coverage = payload["coverage"]
     duration = payload["duration_telemetry"]
@@ -633,25 +665,7 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
         "`coverage-verify`; historical `test-health` rollups remain non-blocking",
         "trend evidence only.",
         "",
-        (
-            "## Historical Measured Baseline"
-            if payload.get("measurement_authority") == "historical_measured_tree"
-            else "## Current Authoritative Baseline"
-        ),
-        "",
-        "- Merge-blocking truth comes from live CI status and `coverage-verify`.",
-        "- This document preserves the committed baseline snapshot so audits do not",
-        "  rely only on expiring workflow artifacts.",
-        *(
-            [
-                "- `measurement_authority: historical_measured_tree`: coverage and",
-                "  duration remain bound to the measured test-tree digest below and",
-                "  are not current-tree authority until a new producer capture or a",
-                "  reviewed `--rebind-current-tree`.",
-            ]
-            if payload.get("measurement_authority") == "historical_measured_tree"
-            else []
-        ),
+        *_authority_intro_lines(payload),
         "",
         "## Baseline Snapshot",
         "",
@@ -684,7 +698,7 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
         "- `measurement_provenance.head` and `test_tree_sha256` retain the captured",
         "  run identity when the current audited test tree advances later.",
         "- To label a drifted complete capture without a new measurement, run",
-        "  `python -m scripts.engineering.ci.update_test_telemetry_baseline",
+        UPDATE_BASELINE_CMD_MD,
         "  --mark-historical-measured-tree`.",
         "- Freshness uses live UTC (injectable via `BIOETL_TELEMETRY_REFERENCE_NOW`)",
         "  and rejects future/stale `refreshed_at_utc` values.",
@@ -697,12 +711,12 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
         "  If a shallow checkout's HEAD is newer than the squash merge, unshallow",
         "  it first so merge ancestry and the merged tree can be verified locally.",
         "- To produce a receipt for an existing local capture, run",
-        "  `python -m scripts.engineering.ci.test_telemetry_provenance --measurement-repo-root",
+        f"  `python -m {PROVENANCE_MODULE} --measurement-repo-root",
         "  <original-worktree> --local-manifest <manifest.json> --pull-request <merged-PR>`.",
         "  The generator validates the complete 17-shard capture and reads the merged",
         "  PR mapping before writing the bridge. Keep the original capture available.",
         "- For a reviewed local coverage capture, run",
-        "  `python -m scripts.engineering.ci.update_test_telemetry_baseline",
+        UPDATE_BASELINE_CMD_MD,
         "  --rebind-current-tree`, then the coupled `refresh-ci-drift-families`",
         "  update/check for test-gov, flaky-fingerprint, telemetry and evidence.",
         "  Non-local captures require regeneration from their source artifacts.",
@@ -732,7 +746,7 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
         "  id and no GitHub run URL. Trust remains `local_single_host`;",
         "  `CI=BLOCKED_EXTERNAL_PERMANENT` never becomes CI PASS or lifecycle ADMIT.",
         "- Refresh a non-local capture with its recorded identity:",
-        "  `python -m scripts.engineering.ci.update_test_telemetry_baseline",
+        UPDATE_BASELINE_CMD_MD,
         "  --coverage-xml reports/coverage/coverage.xml",
         "  --slowest-json reports/test-telemetry/slowest-tests.json",
         "  --source-branch <branch> --source-commit <sha>",
@@ -788,7 +802,7 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
             "2. If XML expired or measured inputs changed, obtain a new complete "
             "measurement. Use a fresh Nightly or a verified `--local-manifest`; "
             "logs and supplied percentages cannot replace the original XML.",
-            "3. Run `python -m scripts.engineering.ci.update_test_telemetry_baseline "
+            f"3. Run `python -m {UPDATE_BASELINE_MODULE} "
             "--coverage-xml <original-xml> --source-commit <full-40-character-sha> "
             "--source-run-id <run-id> ...` with matching same-run duration inputs. "
             "The CLI rejects percentage overrides and input drift, and retains "
@@ -1025,9 +1039,7 @@ def _set_measurement_authority(payload: TelemetryPayload, authority: str) -> Non
 
 def _mark_historical_measured_tree(args: argparse.Namespace) -> int:
     """Keep measured metrics on their capture digest; do not invent a live match."""
-    provenance = importlib.import_module(
-        "scripts.engineering.ci.test_telemetry_provenance"
-    )
+    provenance = importlib.import_module(PROVENANCE_MODULE)
     from scripts.engineering.common.repo_paths import resolve_output_path
 
     if any(
@@ -1077,11 +1089,7 @@ def _mark_historical_measured_tree(args: argparse.Namespace) -> int:
     guard["require_source_tree_match"] = False
     guard["require_source_commit_is_ancestor"] = True
     guard.setdefault("require_source_commit_equals_head", False)
-    guard.setdefault(
-        "refresh_command",
-        "python -m scripts.engineering.ci.update_test_telemetry_baseline "
-        "--source-commit <sha> --source-run-id <run-id>",
-    )
+    guard.setdefault("refresh_command", DEFAULT_REFRESH_COMMAND)
     payload["branch_accurate_guard"] = guard
     _set_measurement_authority(payload, provenance.AUTHORITY_HISTORICAL)
     provenance.require_measurement_authority(
@@ -1099,9 +1107,7 @@ def _rebind_current_tree(args: argparse.Namespace) -> int:
     """Preserve only metrics bound to the reviewed capture while rehashing tests."""
     import subprocess
 
-    provenance = importlib.import_module(
-        "scripts.engineering.ci.test_telemetry_provenance"
-    )
+    provenance = importlib.import_module(PROVENANCE_MODULE)
     from scripts.engineering.common.repo_paths import resolve_output_path
 
     if any(
@@ -1204,6 +1210,107 @@ def _validate_ci_capture_inputs(source_commit: str, coverage_xml: Path) -> str:
     return datetime.fromtimestamp(int(timestamp) / 1000, UTC).isoformat()
 
 
+def _build_local_capture_payload(args: argparse.Namespace) -> TelemetryPayload:
+    """Materialize baseline payload exclusively from a verified local manifest."""
+    from scripts.engineering.common.repo_paths import resolve_output_path
+
+    local_telemetry = importlib.import_module(
+        "scripts.engineering.ci.local_test_telemetry"
+    )
+    if any(
+        (
+            args.source_commit,
+            args.source_run_id,
+            args.source_run_url,
+            args.coverage_percent is not None,
+            args.coverage_log,
+            args.junit,
+        )
+    ):
+        raise ValueError(
+            "Local telemetry identity and inputs must come from the manifest"
+        )
+    return local_telemetry.build_local_baseline(
+        resolve_output_path(str(args.local_manifest)), repo_root=REPO_ROOT
+    )
+
+
+def _build_ci_capture_payload(args: argparse.Namespace) -> TelemetryPayload:
+    """Materialize baseline payload from original CI coverage and duration artifacts."""
+    from scripts.engineering.common.repo_paths import resolve_output_path
+
+    if args.coverage_percent is not None:
+        raise ValueError(
+            "CI capture must read original XML; percentage overrides are forbidden"
+        )
+    coverage_xml_path = resolve_output_path(args.coverage_xml)
+    coverage_log_path = (
+        resolve_output_path(args.coverage_log) if args.coverage_log else None
+    )
+    payload = build_baseline_payload(
+        coverage_xml_path=coverage_xml_path,
+        coverage_percent=args.coverage_percent,
+        coverage_log_path=coverage_log_path,
+        slowest_json_path=resolve_output_path(args.slowest_json),
+        junit_paths=[resolve_output_path(path) for path in args.junit],
+        source_branch=args.source_branch,
+        source_commit=args.source_commit,
+        source_run_id=args.source_run_id,
+        source_event=args.source_event,
+        source_run_url=args.source_run_url,
+        coverage_threshold=(
+            args.coverage_threshold
+            if args.coverage_threshold is not None
+            else DEFAULT_COVERAGE_THRESHOLD
+        ),
+        source_tree_sha256=compute_test_telemetry_source_tree_sha256(),
+    )
+    if (
+        payload["duration_telemetry"]["count_semantics"]
+        == "legacy_positive_duration_rows"
+    ):
+        raise ValueError(
+            "Legacy slowest-tests.json requires --junit inputs before "
+            "refreshing a captured baseline"
+        )
+    payload["refreshed_at_utc"] = _validate_ci_capture_inputs(
+        args.source_commit, coverage_xml_path
+    )
+    return payload
+
+
+def _seal_authoritative_capture(
+    payload: TelemetryPayload,
+    *,
+    live_tree: str,
+    output_yaml_path: Path,
+) -> TelemetryPayload:
+    """Mark a fresh capture as authoritative after merging supplemental fields."""
+    provenance = importlib.import_module(PROVENANCE_MODULE)
+    guard = dict(payload.get("branch_accurate_guard") or {})
+    guard.setdefault("enforced", True)
+    guard.setdefault("require_source_commit_equals_head", False)
+    guard.setdefault("require_source_commit_is_ancestor", True)
+    guard.setdefault("refresh_command", DEFAULT_REFRESH_COMMAND)
+    guard["require_source_tree_match"] = True
+    payload["branch_accurate_guard"] = guard
+    _set_measurement_authority(payload, provenance.AUTHORITY_AUTHORITATIVE)
+    payload = merge_existing_baseline_supplemental_fields(
+        payload,
+        existing_yaml_path=output_yaml_path,
+    )
+    payload["branch_accurate_guard"] = {
+        **dict(payload.get("branch_accurate_guard") or {}),
+        "require_source_tree_match": True,
+        "enforced": True,
+    }
+    _set_measurement_authority(payload, provenance.AUTHORITY_AUTHORITATIVE)
+    provenance.require_measurement_authority(
+        payload, live_tree=live_tree, root=REPO_ROOT
+    )
+    return payload
+
+
 def main() -> int:
     from scripts.engineering.common.repo_paths import resolve_output_path
 
@@ -1215,99 +1322,15 @@ def main() -> int:
         return _rebind_current_tree(args)
     if args.source_event == "local_coverage_verify" and not args.local_manifest:
         raise ValueError("local_coverage_verify requires --local-manifest")
-    coverage_xml_path = resolve_output_path(args.coverage_xml)
-    coverage_log_path = (
-        resolve_output_path(args.coverage_log) if args.coverage_log else None
-    )
-    slowest_json_path = resolve_output_path(args.slowest_json)
-    junit_paths = [resolve_output_path(path) for path in args.junit]
     output_yaml_path = resolve_output_path(args.output_yaml)
     output_md_path = resolve_output_path(args.output_md)
-    provenance = importlib.import_module(
-        "scripts.engineering.ci.test_telemetry_provenance"
-    )
     if args.local_manifest:
-        local_telemetry = importlib.import_module(
-            "scripts.engineering.ci.local_test_telemetry"
-        )
-
-        if any(
-            (
-                args.source_commit,
-                args.source_run_id,
-                args.source_run_url,
-                args.coverage_percent is not None,
-                args.coverage_log,
-                args.junit,
-            )
-        ):
-            raise ValueError(
-                "Local telemetry identity and inputs must come from the manifest"
-            )
-        payload = local_telemetry.build_local_baseline(
-            resolve_output_path(str(args.local_manifest)), repo_root=REPO_ROOT
-        )
+        payload = _build_local_capture_payload(args)
     else:
-        if args.coverage_percent is not None:
-            raise ValueError(
-                "CI capture must read original XML; percentage overrides are forbidden"
-            )
-        payload = build_baseline_payload(
-            coverage_xml_path=coverage_xml_path,
-            coverage_percent=args.coverage_percent,
-            coverage_log_path=coverage_log_path,
-            slowest_json_path=slowest_json_path,
-            junit_paths=junit_paths,
-            source_branch=args.source_branch,
-            source_commit=args.source_commit,
-            source_run_id=args.source_run_id,
-            source_event=args.source_event,
-            source_run_url=args.source_run_url,
-            coverage_threshold=(
-                args.coverage_threshold
-                if args.coverage_threshold is not None
-                else DEFAULT_COVERAGE_THRESHOLD
-            ),
-            source_tree_sha256=compute_test_telemetry_source_tree_sha256(),
-        )
-        if (
-            payload["duration_telemetry"]["count_semantics"]
-            == "legacy_positive_duration_rows"
-        ):
-            raise ValueError(
-                "Legacy slowest-tests.json requires --junit inputs before "
-                "refreshing a captured baseline"
-            )
-        payload["refreshed_at_utc"] = _validate_ci_capture_inputs(
-            args.source_commit, coverage_xml_path
-        )
+        payload = _build_ci_capture_payload(args)
     live_tree = compute_test_telemetry_source_tree_sha256()
-    guard = dict(payload.get("branch_accurate_guard") or {})
-    guard.setdefault("enforced", True)
-    guard.setdefault("require_source_commit_equals_head", False)
-    guard.setdefault("require_source_commit_is_ancestor", True)
-    guard.setdefault(
-        "refresh_command",
-        "python -m scripts.engineering.ci.update_test_telemetry_baseline "
-        "--source-commit <sha> --source-run-id <run-id>",
-    )
-    guard["require_source_tree_match"] = True
-    payload["branch_accurate_guard"] = guard
-    _set_measurement_authority(payload, provenance.AUTHORITY_AUTHORITATIVE)
-    payload = merge_existing_baseline_supplemental_fields(
-        payload,
-        existing_yaml_path=output_yaml_path,
-    )
-    # Re-assert authority after merge so supplemental fields cannot demote a
-    # freshly measured capture without an explicit historical mark.
-    payload["branch_accurate_guard"] = {
-        **dict(payload.get("branch_accurate_guard") or {}),
-        "require_source_tree_match": True,
-        "enforced": True,
-    }
-    _set_measurement_authority(payload, provenance.AUTHORITY_AUTHORITATIVE)
-    provenance.require_measurement_authority(
-        payload, live_tree=live_tree, root=REPO_ROOT
+    payload = _seal_authoritative_capture(
+        payload, live_tree=live_tree, output_yaml_path=output_yaml_path
     )
     write_baseline_outputs(
         payload=payload,
