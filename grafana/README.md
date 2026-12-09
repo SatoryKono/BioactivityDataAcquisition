@@ -2991,6 +2991,29 @@ availability, and historical manifests must not be rewritten for a green UI.
 
 ## Appendix: Live Instance Incident Reports
 
+### Grafana metrics dashboard (UID: isFoa0z7k)
+
+The local Grafana instance owns the model through the `prometheus` plugin. The
+three first-screen indicators use five-minute traffic and keep the 5xx ratio
+scoped to completed HTTP statuses 100–599. In panel 15, HTTP status classes and
+`WebSocket (-1)` are separate request rates. The panel link opens the original
+response labels in panel 41.
+
+Panel 12 ranks handlers by completed request increase over the selected range.
+Prometheus computes increases per counter before summing by handler, which
+accounts for independent instance restarts. Displayed counts are estimates from
+scraped samples. The WebSocket series is outside this ranking.
+
+To rebuild the model, export the existing resource with
+`GET /apis/dashboard.grafana.app/v1/namespaces/default/dashboards/isFoa0z7k` and
+preserve that response as the rollback source. Pass the resource to
+`repair_dashboard` from
+`scripts.ops.observability.grafana.repair_grafana_metrics_dashboard`. Verify the
+candidate with `PUT` and `dryRun=All`, then use the observed `resourceVersion` on
+the actual update and confirm the owner, version and panel queries by reading
+the resource back.
+
+
 ### Prometheus Stats Dashboard (UID: rpfmFFz7z) - No Data Incident (LA-08)
 *   **Ownership:** Grafana 13.2.3 reported `grafana.app/managedBy=plugin` and `grafana.app/managerId=prometheus` for the historical import in General. The live model is stored in the Grafana instance database. The [reference JSON](service-dashboards/prometheus-stats.json) has status `not_provisioned` in BioETL.
 *   **Instance updates:** The legacy `POST /api/dashboards/db` rejects the save. Read and save the current model with the native dashboard API, preserve its ownership annotations and `resourceVersion`, and validate the update with `dryRun=All` before using `PUT /apis/dashboard.grafana.app/v1/namespaces/default/dashboards/rpfmFFz7z`. The evidence and version are recorded in [#13928](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13928).
