@@ -283,10 +283,7 @@ def assert_composite_target_table_compatibility(
                 assert_existing_composite_target_schema(
                     table.fields, gold_contract_version
                 )
-                if gold_contract_version == "1.7.0":
-                    table.validate_effective_projection_version()
-                if gold_contract_version == "1.6.0":
-                    table.validate_projection_version()
+                table.validate_composite_projection_version(gold_contract_version)
                 existing_layers.append(layer)
         except ValueError as error:
             error.add_note(f"Composite target {layer} destination: {path}")
@@ -303,6 +300,12 @@ class _OpenedTargetTable:
     fields: frozenset[str]
     validate_projection_version: Callable[[], None]
     validate_effective_projection_version: Callable[[], None]
+
+    def validate_composite_projection_version(self, contract: str) -> None:
+        if contract == "1.7.0":
+            self.validate_effective_projection_version()
+        elif contract == "1.6.0":
+            self.validate_projection_version()
 
 
 def _open_target_table(path: Path) -> _OpenedTargetTable | None:
