@@ -22,7 +22,6 @@ from ._evidence_row_io import segment
 from ._evidence_status import (
     EvidenceFailureStage,
     TargetClassificationEvidenceInspection,
-    read_status,
     write_incomplete_status,
 )
 
@@ -198,8 +197,25 @@ class LocalTargetClassificationEvidenceStore:
         if len(expected_row_ids) != len(set(expected_row_ids)):
             raise ValueError(_DUPLICATE_ROWS_ERROR)
         with self._lock:
+            run_root = self._run_root(run_id)
+            old_status, _, _, old_expected = _publication.read_marker(
+                self, run_root, run_id
+            )
+            minimum = tuple(sorted(set(old_expected).union(expected_row_ids)))
+            try:
+                completed = _publication.verify_existing_manifest(
+                    self, run_root, run_id, minimum_row_ids=minimum
+                )
+            except (OSError, ValueError):
+                if old_status == "FAILED":
+                    status = "FAILED"
+                elif status != "FAILED":
+                    status = "recovery_required"
+            else:
+                if completed is not None:
+                    return completed[0]
             return write_incomplete_status(
-                run_root=self._run_root(run_id),
+                run_root=run_root,
                 run_id=run_id,
                 mode=self._mode,
                 profile_sha256=self._profile_hash,
@@ -211,29 +227,24 @@ class LocalTargetClassificationEvidenceStore:
                 versions=self._versions,
             )
 
-    def inspect_run(self, *, run_id: str) -> TargetClassificationEvidenceInspection:
-        """Reload published rows and durable incomplete status after restart."""
+    def inspect_run(
+        self,
+        *,
+        run_id: str,
+        reference: TargetClassificationArtifactReference | None = None,
+    ) -> TargetClassificationEvidenceInspection:
+        """Reload verified publication or durable incomplete status after restart."""
         with self._lock:
-            run_root = self._run_root(run_id)
-            status, stage, reason, expected = read_status(
-                run_root,
-                profile_sha256=self._profile_hash,
-                snapshot_manifest_sha256=self._snapshot_hash,
+            return _publication.read_status(
+                self, self._run_root(run_id), run_id, reference=reference
             )
-            published: tuple[str, ...] = ()
-            if run_root.exists():
-                found, _ = self._collect_rows(run_root, run_id, allow_incomplete=True)
-                published = tuple(sorted(found))
-            return TargetClassificationEvidenceInspection(
-                run_id,
-                status,
-                stage,
-                reason,
-                published,
-                expected,
-                self._profile_hash,
-                self._snapshot_hash,
-            )
+
+    def _verify_recovery_boundary(self, run_id: str) -> None:
+        run_root = self._run_root(run_id)
+        _, _, _, expected = _publication.read_marker(self, run_root, run_id)
+        _publication.verify_existing_manifest(
+            self, run_root, run_id, minimum_row_ids=expected
+        )
 
     def finalize_run(
         self, *, run_id: str, expected_row_ids: tuple[str, ...]
