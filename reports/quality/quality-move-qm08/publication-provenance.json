@@ -4949,6 +4949,52 @@
       "schema_version": 1,
       "trust_statement": "Verified live GitHub squash mapping for #14036: the reviewed source is an ancestor of the published head, the published and merged Git trees are identical, and the merge commit is an ancestor of the current tree.",
       "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "d84ef4ee549a5a48a8d0f87393d47624845c1e19"
+        },
+        "merge_commit_sha": "68fb2883c95fa4560691b50f5b760d112def5f1d",
+        "merged": true,
+        "number": 14042
+      },
+      "retrieved_at_utc": "2026-12-09T17:40:33.679829+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14042",
+      "reviewed_source_commits": [
+        "52a658ee145190f154c69f114f40d2969e0d1f7c"
+      ],
+      "schema_version": 1,
+      "trust_statement": "Verified live GitHub squash mapping and equal Git trees for the reviewed source.",
+      "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "e82d76234f71c805102b379e32c43cfce1301036"
+        },
+        "merge_commit_sha": "3db996abf72772d6d3767f2d5530b45b02efb0ce",
+        "merged": true,
+        "number": 14043
+      },
+      "retrieved_at_utc": "2026-12-09T18:07:54.294491+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14043",
+      "reviewed_source_commits": [
+        "f93b3f3dea17408d325e3f8642404f43373e6db7"
+      ],
+      "schema_version": 1,
+      "trust_statement": "Verified live GitHub squash mapping and equal Git trees for the reviewed source.",
+      "verification_mode": "live_github"
     }
   ],
   "schema_version": 1,

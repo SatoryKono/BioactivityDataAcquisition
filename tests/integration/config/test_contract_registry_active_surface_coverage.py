@@ -26,6 +26,9 @@ from bioetl.composition.bootstrap.assembly.target_classification_identity import
 )
 from bioetl.composition.runtime_builders.config_access import load_pipeline_config
 from bioetl.domain.composite import CompositeConfig
+from bioetl.domain.normalization.profiles.chembl_target_classification import (
+    target_v31_normalization_profile,
+)
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.infrastructure.config.composite_config_api import (
     load_composite_config,
@@ -48,7 +51,6 @@ from bioetl.infrastructure.control_plane.file_contract_registry_store import (
 from scripts.engineering.qa.generate_semantic_pipeline_audit import (
     resolve_latest_gold_contract_path,
 )
-from tests.contract._gold_schema_snapshot_registry import versioned_gold_schema
 
 _CONFIGS_ROOT = Path("configs")
 _ENTITY_CONFIGS_ROOT = _CONFIGS_ROOT / "entities"
@@ -161,6 +163,37 @@ def test_contract_registry_dq_identity_metadata_is_entry_aligned() -> None:
 def test_prepared_extended_contract_does_not_activate_registry_or_dq(
     ref: str, pipeline: str, active_version: str, inactive_version: str
 ) -> None:
+    """Retain the fixed EX-012 cases for the earliest extended descriptors."""
+    _assert_prepared_contract_keeps_default(
+        ref, pipeline, active_version, inactive_version
+    )
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("ref", "pipeline", "active_version", "inactive_version"),
+    [
+        *(
+            ("chembl.target", "chembl_target", "3.0.0", f"3.{minor}.0")
+            for minor in range(4, 8)
+        ),
+        *(
+            ("composite.target", "composite_target", "1.1.0", f"1.{minor}.0")
+            for minor in range(3, 8)
+        ),
+    ],
+)
+def test_later_target_descriptors_keep_the_registry_default(
+    ref: str, pipeline: str, active_version: str, inactive_version: str
+) -> None:
+    _assert_prepared_contract_keeps_default(
+        ref, pipeline, active_version, inactive_version
+    )
+
+
+def _assert_prepared_contract_keeps_default(
+    ref: str, pipeline: str, active_version: str, inactive_version: str
+) -> None:
     registry = FileContractRegistryStore(_REGISTRY_PATH).load()
     entry = registry.entries[ref]
     candidate = registry.get_entry_by_version(ref, inactive_version)
@@ -192,7 +225,7 @@ def test_prepared_extended_contract_does_not_activate_registry_or_dq(
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize("version", ["1.1.0", "1.2.0"])
+@pytest.mark.parametrize("version", [f"1.{minor}.0" for minor in range(1, 8)])
 def test_composite_target_effective_config_binds_contract_tuple(version: str) -> None:
     """An explicit config selects the same model, registry, artifact and DQ version."""
     default_config = load_composite_config("target")
@@ -219,7 +252,7 @@ def test_composite_target_effective_config_binds_contract_tuple(version: str) ->
     )
     assert effective.gold_contract_version == identity["contract_version"] == version
     assert digest == identity["schema_hash"]
-    if version == "1.2.0":
+    if version != "1.1.0":
         assert digest == published["x-bioetl-schema-sha256"]
     assert published["$version"] == dq.contract_version == version
     assert dq.contract_ref == "composite.target"
@@ -227,19 +260,28 @@ def test_composite_target_effective_config_binds_contract_tuple(version: str) ->
 
 
 @pytest.mark.integration
-def test_composite_candidate_runtime_registry_and_export_agree() -> None:
+@pytest.mark.parametrize("version", [f"1.{minor}.0" for minor in range(2, 8)])
+def test_composite_candidate_runtime_registry_and_export_agree(version: str) -> None:
     """The opt-in runtime and golden contract describe exactly the same version."""
     registry = FileContractRegistryStore(_REGISTRY_PATH).load()
-    candidate = registry.get_entry_by_version("composite.target", "1.2.0")
+    candidate = registry.get_entry_by_version("composite.target", version)
     assert candidate is not None
-    schema, path = versioned_gold_schema("composite_target", "1.2.0")
-    assert resolve_composite_gold_schema("target", version="1.2.0") is schema
-    prepared = select_contract_registry_identity(
-        load_contract_registry_entry("composite.target"), "1.2.0"
-    )
+    schema = resolve_composite_gold_schema("target", version=version)
+    assert schema is not None
+    suffix = version.removesuffix(".0")
+    path = _GOLD_CONTRACTS_ROOT / f"composite_target_v{suffix}.json"
+    entry = load_contract_registry_entry("composite.target")
+    assert entry["prepared_versions"][version]["status"] == "inactive"
+    prepared = select_contract_registry_identity(entry, version)
     published = json.loads(Path(path).read_text(encoding="utf-8"))
     assert candidate.identity.schema_hash == prepared["schema_hash"]
     assert prepared["schema_hash"] == published["x-bioetl-schema-sha256"]
+    assert (
+        prepared["schema_hash"]
+        == hashlib.sha256(
+            canonical_json_dumps(schema.to_json_schema()).encode("utf-8")
+        ).hexdigest()
+    )
     for field in (
         "dq_policy_ref",
         "rule_bundle_version",
@@ -249,14 +291,14 @@ def test_composite_candidate_runtime_registry_and_export_agree() -> None:
     ):
         assert getattr(candidate.identity, field) == prepared[field]
     dq = DQContractConfigLoader(_CONFIGS_ROOT).load_dq_config_for_pipeline(
-        "composite_target", contract_version="1.2.0"
+        "composite_target", contract_version=version
     )
-    assert dq.contract_version == "1.2.0"
+    assert dq.contract_version == version
     assert dq.rule_bundle_version == prepared["rule_bundle_version"]
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize("version", ["3.1.0", "3.2.0", "3.3.0"])
+@pytest.mark.parametrize("version", [f"3.{minor}.0" for minor in range(1, 8)])
 def test_explicit_standalone_version_binds_published_schema_and_profile(
     version: str,
 ) -> None:
@@ -291,7 +333,16 @@ def test_explicit_standalone_version_binds_published_schema_and_profile(
         identity.normalization_profile_version,
         identity.normalization_profile_hash,
     )
-    if version == "3.3.0":
+    entry = load_contract_registry_entry("chembl.target")
+    if version in entry["prepared_versions"]:
+        assert entry["prepared_versions"][version]["status"] == "inactive"
+        prepared = select_contract_registry_identity(entry, version)
+        assert prepared["schema_hash"] == identity.contract_schema_hash
+        assert (
+            prepared["normalization_profile_hash"]
+            == identity.normalization_profile_hash
+        )
+    if version not in {"3.1.0", "3.2.0"}:
         candidate = (
             FileContractRegistryStore(_REGISTRY_PATH)
             .load()
@@ -306,9 +357,37 @@ def test_explicit_standalone_version_binds_published_schema_and_profile(
         )
     assert identity.contract_ref == dq.contract_ref
     assert identity.dq_policy_ref == base_identity.dq_policy_ref
-    assert identity.rule_bundle_version == dq.rule_bundle_version
-    # The candidate selection does not change the active DQ contract pin.
+    if version == "3.6.0":
+        assert identity.rule_bundle_version == "enzyme-ec-subclasses-2.0.0"
+        assert dq.rule_bundle_version == base_identity.rule_bundle_version
+    else:
+        assert identity.rule_bundle_version == dq.rule_bundle_version
+    # The base DQ contract pin identifies the default selection.
     assert dq.contract_version == base_identity.contract_version == "3.0.0"
+
+
+@pytest.mark.integration
+def test_v31_normalization_erratum_binds_published_bytes_and_runtime_profile() -> None:
+    published_path = _GOLD_CONTRACTS_ROOT / "chembl_target_v3.1.json"
+    published_bytes = published_path.read_bytes()
+    published = json.loads(published_bytes)
+    erratum_path = _GOLD_CONTRACTS_ROOT / "errata" / published_path.name
+    erratum = json.loads(erratum_path.read_bytes())
+    runtime = target_v31_normalization_profile().identity
+
+    assert erratum["contract_ref"] == "chembl.target"
+    assert erratum["contract_version"] == published["$version"] == "3.1.0"
+    assert (
+        erratum_path.parent / erratum["published_artifact"]
+    ).resolve() == published_path.resolve()
+    assert (
+        erratum["published_artifact_sha256"]
+        == hashlib.sha256(published_bytes).hexdigest()
+    )
+    assert erratum["json_pointer"] == "/normalization_profile/hash"
+    assert erratum["published_value"] == published["normalization_profile"]["hash"]
+    assert erratum["corrected_value"] == runtime.profile_hash
+    assert erratum["published_value"] != erratum["corrected_value"]
 
 
 @pytest.mark.integration

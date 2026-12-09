@@ -790,6 +790,17 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/test_generate_dashboard_content_contract.py",
         GRAFANA_DASHBOARD_PROVISIONING_TEST,
     ),
+    **dict.fromkeys(
+        (
+            "grafana/plugins/bioetl-compactchrome-app/module.js",
+            "grafana/plugins/bioetl-compactchrome-app/plugin.json",
+            "grafana/provisioning/plugins/bioetl-compactchrome.yaml",
+        ),
+        (
+            "tests/integration/test_grafana_compact_chrome.py",
+            GRAFANA_DATASOURCE_PROVISIONING_TEST,
+        ),
+    ),
     "scripts/engineering/repo/scoped_checks.py": (
         SCOPED_CHECKS_TEST,
         "tests/unit/scripts/repo/test_scoped_checks_cache.py",
@@ -1477,6 +1488,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "docs/00-project/ai/skills/README.md",
         ),
         DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "docs/04-reference/contracts/README.md": (
+        CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "docs/04-reference/contracts/gold/errata/chembl_target_v3.1.json": (
+        CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
+        "tests/unit/repo_backed/contracts/test_generate_schema_artifacts.py",
+        "tests/unit/scripts/test_generate_contracts.py",
     ),
     "docs/04-reference/contracts/gold-schemas.md": (
         "tests/architecture/test_gold_strict_validation_policy.py",
@@ -2521,6 +2541,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             ".github/workflows/provider-contract-drift.yml",
             ".github/workflows/quality-debt-weekly.yml",
             ".github/workflows/release.yml",
+            # Retired paths still need owning checks when removed in a PR.
+            ".github/workflows/reusable-mermaid-setup.yml",
             ".github/workflows/reusable-setup.yml",
             ".github/workflows/root-hygiene.yml",
             ".github/workflows/router-v7-bridge.yml",

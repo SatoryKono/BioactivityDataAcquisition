@@ -180,6 +180,11 @@ ______________________________________________________________________
 > CSS viewport, DPR, browser version, and chrome dimensions. Captures use
 > native CDP pixels without image rescaling. The acceptance assembler's
 > `--require-native-browser-zoom` gate rejects emulation-only evidence.
+>
+> At 1280×720 with native browser zoom set to 200%, the managed Grafana
+> layout keeps the navigation drawer beside the five working dashboards.
+> Workflow and Run ID stay above the dashboard. Use **Dashboard controls**
+> for the remaining filters and Escape to close the navigation drawer.
 > Typography evidence distinguishes BioETL-authored copy (19px/16px) from
 > Grafana-managed theme text (14px/12px plus the 200% reflow gate). Live values
 > and timestamps are excluded from consistency comparison.
@@ -3049,6 +3054,8 @@ using the same procedure as for Grafana metrics.
 | Rule Eval Duration | `prometheus_evaluator_duration_seconds` | 0 | `prometheus_rule_group_last_duration_seconds` (13 series) |
 
 *   **Operator path:** Select **Open Prometheus 2.0 Stats** to open `UDdpyzz7z` with the selected time range. The live dashboard link was checked on 2026-12-08 at 1280 × 720 and 640 × 360 CSS pixels. Explore can also use the current queries above.
+
+*   **Historical notes:** Expand **Historical notes** below the metric panels to read the legacy explanations. The row starts collapsed. The affected storage metrics show **UNSUPPORTED** in their panel titles. Apply `collapse_historical_notes` to the current dashboard specification. Supply `metadata.name` as `uid` when the specification omits it, and preserve the native resource shape when saving.
 
 ### Link Integrity & Context Incident (LA-10) / issue #12944
 *   **Status:** Live protocol executed 2026-11-11. See the table below.

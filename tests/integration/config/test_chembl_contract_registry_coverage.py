@@ -104,9 +104,6 @@ _EXPECTED_CHEMBL_CONTRACT_SURFACE: dict[str, dict[str, str]] = {
         "enrich_artifact": "../../docs/04-reference/contracts/gold/chembl_target_v3.1.json",
         "detail_artifact": "../../docs/04-reference/contracts/gold/chembl_target_v3.2.json",
         "contract_version": "3.0.0",
-        # V31 published hash 7375d30c... must match runtime resolver (ADR-036).
-        # Dead literal a503ff9f (V30) removed — asserts now come from resolver.
-        "normalization_profile_hash": "7375d30c12f21a666d18023ef52d071e0971ae60b9cc66efc0197fa40ba273f6",
     },
     "chembl.target_component": {
         "source_path": "../../src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py",

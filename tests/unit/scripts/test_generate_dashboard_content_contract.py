@@ -11,6 +11,7 @@ from scripts.engineering.qa.generate_dashboard_content_contract import (
 )
 
 from scripts.ops.observability.grafana.repair_legacy_prometheus_dashboard import (
+    collapse_historical_notes,
     repair_dashboard,
 )
 
@@ -120,6 +121,86 @@ def test_migration_preserves_scope_and_explains_legacy_signals():
     assert result["panels"][3] == source["panels"][3]
     assert source["panels"][0]["options"]["content"] == "old ingestion help"
     assert repair_dashboard(result) == result
+
+
+def test_legacy_notes_preserve_live_target_queries_and_the_existing_link():
+    def panel(panel_id, kind, title):
+        return {
+            "id": panel_id,
+            "type": kind,
+            "title": title,
+            "gridPos": {"x": 0, "y": panel_id, "w": 6, "h": 2},
+        }
+
+    link = panel(40, "text", "")
+    link["options"] = {
+        "mode": "markdown",
+        "content": (
+            "[Open Prometheus 2.0 Stats]"
+            "(/d/UDdpyzz7z/prometheus-20-stats?from=${__from}&to=${__to})"
+        ),
+    }
+    storage = panel(6, "stat", "Local Storage Memory Series")
+    storage["targets"] = [{"expr": "prometheus_local_storage_memory_series"}]
+    storage["fieldConfig"] = {"defaults": {"noValue": "UNSUPPORTED · Legacy metric"}}
+    duration = panel(12, "timeseries", "Rule Eval Duration")
+    duration["targets"] = [{"expr": "prometheus_evaluator_duration_seconds"}]
+    notes = [panel(panel_id, "text", "") for panel_id in (9, 8, 11, 15)]
+    notes[0]["options"] = {"mode": "html", "content": "<p>Prometheus history</p>"}
+    notes[-1]["options"] = {"mode": "markdown", "content": "Historical percentiles"}
+    source = {
+        "uid": "rpfmFFz7z",
+        "version": 3,
+        "time": {"from": "now-12h", "to": "now"},
+        "panels": [link, storage, duration, *notes],
+    }
+
+    result = collapse_historical_notes(source)
+    assert result["version"] == source["version"]
+    assert result["time"] == source["time"]
+    visible = {item["id"]: item for item in result["panels"] if item["type"] != "row"}
+    assert set(visible) == {6, 12, 40}
+    assert visible[40] == link
+    assert visible[12] == duration
+    assert visible[6]["targets"] == storage["targets"]
+    assert visible[6]["fieldConfig"] == storage["fieldConfig"]
+    assert visible[6]["gridPos"] == {"x": 8, "y": 6, "w": 8, "h": 2}
+    assert storage["title"] == "Local Storage Memory Series"
+    assert visible[6]["title"] == "UNSUPPORTED · Local Storage Memory Series"
+
+    row = result["panels"][-1]
+    assert row["title"] == "Historical notes"
+    assert row["collapsed"] is True
+    assert row["gridPos"]["y"] > link["gridPos"]["y"]
+    children = {item["id"]: item for item in row["panels"]}
+    assert set(children) == {8, 9, 11, 15}
+    assert all(item["gridPos"]["w"] == 24 for item in children.values())
+    assert children[9]["options"] == notes[0]["options"]
+    assert children[15]["options"] == notes[-1]["options"]
+    assert "unavailable" in children[8]["options"]["content"]
+    assert "scrape_duration_seconds" in children[11]["options"]["content"]
+    assert collapse_historical_notes(result) == result
+
+
+def test_legacy_reference_keeps_notes_collapsed_and_the_absolute_range_link():
+    path = (
+        Path(__file__).resolve().parents[3]
+        / "grafana/service-dashboards/prometheus-stats.json"
+    )
+    model = json.loads(path.read_text(encoding="utf-8"))
+    panels = {item["id"]: item for item in model["panels"]}
+    assert not {8, 9, 11, 15}.intersection(panels)
+    content = panels[40]["options"]["content"]
+    assert "Open Prometheus 2.0 Stats" in content
+    assert "/d/UDdpyzz7z/prometheus-20-stats?from=${__from}&to=${__to}" in content
+    assert all(
+        panels[panel_id]["title"].startswith("UNSUPPORTED") for panel_id in (3, 6, 7)
+    )
+    row = model["panels"][-1]
+    assert row["type"] == "row"
+    assert row["collapsed"] is True
+    assert {item["id"] for item in row["panels"]} == {8, 9, 11, 15}
+    assert collapse_historical_notes(model) == model
 
 
 def test_shipped_prometheus_rule_duration_uses_seconds():

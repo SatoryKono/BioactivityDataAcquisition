@@ -236,6 +236,15 @@ def test_monitoring_images_are_pinned_and_pushgateway_is_not_a_datasource() -> N
     ]
     assert unsigned == [
         "GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=bioetl-selectorshell-panel"
+        ",bioetl-compactchrome-app"
+    ]
+    assert (
+        "./grafana/plugins/bioetl-compactchrome-app:"
+        "/var/lib/grafana/plugins/bioetl-compactchrome-app:ro"
+    ) in monitoring["services"]["grafana"]["volumes"]
+    app_config = Path("grafana/provisioning/plugins/bioetl-compactchrome.yaml")
+    assert yaml.safe_load(app_config.read_text(encoding="utf-8"))["apps"] == [
+        {"type": "bioetl-compactchrome-app", "org_id": 1, "disabled": False}
     ]
     assert monitoring["services"]["prometheus"]["image"] == (
         "prom/prometheus:v3.13.1@sha256:3c42b892cf723fa54d2f262c37a0e1f80aa8c8ddb1da7b9b0df9455a35a7f893"

@@ -203,7 +203,7 @@
           "uid": "bioetl-ops-http"
         },
         "definition": "${pipeline_catalog_snapshot:raw}",
-        "hide": 0,
+        "hide": 3,
         "includeAll": true,
         "label": "Pipeline",
         "multi": false,
@@ -311,7 +311,7 @@
           "uid": "bioetl-ops-http"
         },
         "definition": "${run_type_catalog_snapshot:raw}",
-        "hide": 0,
+        "hide": 3,
         "includeAll": true,
         "label": "Run Type",
         "multi": false,
@@ -478,7 +478,7 @@
         },
         "options": [],
         "query": "",
-        "hide": 0,
+        "hide": 3,
         "skipUrlSync": false,
         "description": "Exact UUID within the current Workflow/Pipeline/Run Type, including launches older than the latest twenty. Does not replace Selected Run until a matching row is found. Clear to browse recent launches."
       },

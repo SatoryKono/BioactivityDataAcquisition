@@ -1,0 +1,16 @@
+{
+  "type": "app",
+  "name": "BioETL dashboard layout",
+  "id": "bioetl-compactchrome-app",
+  "preload": true,
+  "info": {
+    "description": "Keeps the BioETL dashboard visible alongside Grafana navigation at high zoom.",
+    "author": { "name": "BioETL Team" },
+    "keywords": ["bioetl", "dashboard", "accessibility"],
+    "links": [],
+    "screenshots": [],
+    "version": "1.0.0",
+    "updated": "2026-12-09"
+  },
+  "dependencies": { "grafanaDependency": ">=13.2.3", "plugins": [] }
+}

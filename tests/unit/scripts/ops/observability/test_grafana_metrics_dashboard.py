@@ -11,6 +11,8 @@ from scripts.ops.observability.grafana.repair_grafana_metrics_dashboard import (
     repair_dashboard,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def _model():
     panels = []
