@@ -10,8 +10,10 @@ from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
     TargetClassificationResult,
 )
-from bioetl.domain.normalization.target_effective_subclass import (
+from bioetl.domain.normalization.target_classification_values import (
     project_effective_class,
+)
+from bioetl.domain.normalization.target_effective_subclass import (
     project_effective_subclass,
 )
 from bioetl.infrastructure.config.target_classification_profile import (
@@ -30,9 +32,9 @@ from iuphar_target_class.reviewed_enzyme_evidence import (
     verify_reviewed_enzyme_sources,
 )
 
+from .detail_projection import project_batch_metrics, unclassified_result
 from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
-from .detail_projection import unclassified_result
 from .ec_projection import prepare_ec_input
 from .effective_enzyme_projection import add_enzyme_fields
 from .snapshot_loader import LoadedIupharProfile
@@ -103,7 +105,6 @@ class IupharTargetClassificationAdapter:
         )
         self._include_effective_subclass = table_contract == "3.7.0"
         self._joined_ec_sources = joined_ec_sources
-        self._extended_reference = profile.extended_reference
         # 3.0 retains the historical adapter projection used by shadow mode.
         self._expected_fields = frozenset(
             target_classification_fields_for_version(
@@ -217,8 +218,8 @@ class IupharTargetClassificationAdapter:
                 matching_policy_version=profile.matching_policy_version,
             ),
             run_id=run_id,
-            extended_reference=self._extended_reference,
-            require_extended_reference=self._extended_reference is not None,
+            extended_reference=profile.extended_reference,
+            require_extended_reference=profile.extended_reference is not None,
             reviewed_enzyme_evidence=self._reviewed_enzyme_evidence,
         )
         results.update(
@@ -227,7 +228,7 @@ class IupharTargetClassificationAdapter:
                 self.profile_sha256,
                 include_detail=self._include_detail,
                 include_extended=self._include_extended,
-                extended_reference=self._extended_reference,
+                extended_reference=profile.extended_reference,
                 project_row=_row_result,
             )
         )
@@ -238,19 +239,10 @@ class IupharTargetClassificationAdapter:
                 raise ValueError(
                     "classification projection fields do not match table contract"
                 )
-        metrics = dict(classified.metrics)
-        if self._include_effective_subclass:
-            classified_rows = sum(
-                bool(result.projection["effective_class"])
-                for result in results.values()
-            )
-            metrics.update(
-                classified_rows=classified_rows,
-                class_null=len(eligible) - classified_rows,
-            )
-        metrics.update(rows=len(inputs), not_applicable=len(inputs) - len(eligible))
         return TargetClassificationBatch(
-            tuple(results[key] for key in identities), metrics, self.profile_sha256
+            tuple(results[key] for key in identities),
+            project_batch_metrics(classified.metrics, results, len(eligible)),
+            self.profile_sha256,
         )
 
 

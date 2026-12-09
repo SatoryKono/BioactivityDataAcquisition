@@ -20,11 +20,15 @@ from bioetl.domain.contracts.gold.composite_target_v170 import (
     CompositeTargetGoldSchemaV170,
 )
 from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_classification_values import (
+    project_effective_class,
+)
 from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_VERSION,
-    NUCLEAR_RECEPTOR_MEMBERSHIP,
-    project_effective_class,
     project_effective_subclass,
+)
+from bioetl.domain.normalization.target_subclass_decision import (
+    NUCLEAR_RECEPTOR_MEMBERSHIP,
 )
 from bioetl.domain.normalization.target_subclass_reviews import ENZYME_REVIEWS
 from bioetl.domain.config.target_classification import (

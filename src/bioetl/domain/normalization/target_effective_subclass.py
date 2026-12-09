@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 from collections.abc import Mapping
 from typing import NamedTuple
 
@@ -12,7 +11,12 @@ from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
     select_effective_enzyme_subclass,
 )
-from bioetl.domain.normalization.target_subclass_decision import valid_subclass_decision
+from bioetl.domain.normalization.target_subclass_decision import (
+    NUCLEAR_RECEPTOR_SUBCLASS,
+    matches_effective_projection,
+    projects_effective_subclass,
+    valid_subclass_decision,
+)
 from bioetl.domain.normalization.target_subclass_reviews import (
     ENZYME_REVIEWS,
     TRANSPORTER_REVIEWS,
@@ -22,20 +26,6 @@ from bioetl.domain.normalization.target_subclass_reviews import (
 
 EFFECTIVE_SUBCLASS_VERSION = "1.1.0"
 EFFECTIVE_SUBCLASS_MARKER = "effective_subclass_projection_version"
-LEGACY_EFFECTIVE_CLASS_PATTERN = r"^(?:Enzyme|Receptor|Transporters?)\."
-_LEGACY_EFFECTIVE_CLASS = re.compile(LEGACY_EFFECTIVE_CLASS_PATTERN)
-_LEGACY_ENZYME_CLASSES = frozenset(
-    f"Enzyme.{label}" for label in (*EC_ENZYME_SUBCLASS_LABELS, "Multitarget")
-)
-_LEGACY_SLC_CLASS = "Transporters.SLC superfamily of solute carriers"
-NUCLEAR_RECEPTOR_SUBCLASS = "Nuclear receptor"
-NUCLEAR_RECEPTOR_MEMBERSHIP = {
-    "iuphar_class": "Receptor",
-    "iuphar_match_status": "matched",
-    "target_subclass_status": "official",
-    "target_working_subclass": "Nuclear hormone receptors",
-}
-_LEGACY_NUCLEAR_RECEPTOR = f"Receptor.{NUCLEAR_RECEPTOR_SUBCLASS}"
 _UNRESOLVED = {
     "Enzyme": "Unresolved enzyme subclass",
     "Transporter": "Unresolved transporter subclass",
@@ -254,28 +244,15 @@ def _transporter_decision(
     return _Decision(_UNRESOLVED["Transporter"], "unresolved", str(evidence["reason"]))
 
 
-def _confirmed_nuclear_receptor(row: Mapping[str, object]) -> bool:
-    return all(
-        row.get(field) == value for field, value in NUCLEAR_RECEPTOR_MEMBERSHIP.items()
-    )
-
-
-def project_effective_class(row: Mapping[str, object]) -> dict[str, str | None]:
-    """Normalize legacy policy selections at the effective-decision boundary."""
-    legacy = row.get("effective_class")
-    if isinstance(legacy, str) and legacy in _LEGACY_ENZYME_CLASSES:
-        return {"effective_class": "Enzyme"}
-    if legacy == _LEGACY_SLC_CLASS:
-        return {"effective_class": "Transporter"}
-    if legacy == _LEGACY_NUCLEAR_RECEPTOR:
-        if _confirmed_nuclear_receptor(row):
-            return {"effective_class": "Receptor"}
-        return {
-            "effective_class": None,
-            "effective_source": "none",
-            "decision_status": "requires_review",
-        }
-    return {}
+def _select_effective_subclass(
+    row: Mapping[str, object], evidence: Mapping[str, object]
+) -> _Decision:
+    parent = row.get("effective_class")
+    if parent == "Enzyme":
+        return _enzyme_decision(row, evidence)
+    if parent == "Transporter":
+        return _transporter_decision(row, evidence)
+    return _Decision(NUCLEAR_RECEPTOR_SUBCLASS, "family", str(evidence["reason"]))
 
 
 def project_effective_subclass(row: Mapping[str, object]) -> dict[str, str | None]:
@@ -284,18 +261,10 @@ def project_effective_subclass(row: Mapping[str, object]) -> dict[str, str | Non
         EFFECTIVE_SUBCLASS_MARKER: EFFECTIVE_SUBCLASS_VERSION
     }
     parent = row.get("effective_class")
-    nuclear_receptor = parent == "Receptor" and _confirmed_nuclear_receptor(row)
-    if parent not in ("Enzyme", "Transporter") and not nuclear_receptor:
+    if not projects_effective_subclass(row):
         return output
     evidence = _object(row.get("target_subclass_evidence"))
-    if parent == "Enzyme":
-        decision = _enzyme_decision(row, evidence)
-    elif parent == "Transporter":
-        decision = _transporter_decision(row, evidence)
-    else:
-        decision = _Decision(
-            NUCLEAR_RECEPTOR_SUBCLASS, "family", str(evidence["reason"])
-        )
+    decision = _select_effective_subclass(row, evidence)
     effective: dict[str, object] = {
         "label": decision.label,
         "kind": decision.kind,
@@ -321,15 +290,8 @@ def project_effective_subclass(row: Mapping[str, object]) -> dict[str, str | Non
 def valid_effective_subclasses(row: Mapping[str, object]) -> bool:
     """Reproduce the projected decision before accepting a persisted row."""
     try:
-        if _LEGACY_EFFECTIVE_CLASS.match(str(row.get("effective_class"))):
-            return False
-        expected = project_effective_subclass(row)
-        if "effective_subclasses" not in expected and NUCLEAR_RECEPTOR_SUBCLASS in (
-            json.loads(str(row.get("effective_subclasses") or "[]"))
-        ):
-            return False
-        return valid_subclass_decision(row) and all(
-            row.get(key) == value for key, value in expected.items()
+        return valid_subclass_decision(row) and matches_effective_projection(
+            row, project_effective_subclass(row)
         )
     except (KeyError, ValueError, TypeError):
         return False

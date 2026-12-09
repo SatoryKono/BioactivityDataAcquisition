@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifact,
@@ -184,6 +184,24 @@ def row_result(
             dict.fromkeys(diagnostic.code for diagnostic in output.result.diagnostics)
         ),
     )
+
+
+def project_batch_metrics(
+    metrics: Mapping[str, int],
+    results: Mapping[str, TargetClassificationResult],
+    eligible: int,
+) -> dict[str, int]:
+    """Report classified and null counts from the persisted decisions."""
+    classified = sum(
+        bool(result.projection["effective_class"]) for result in results.values()
+    )
+    return {
+        **metrics,
+        "rows": len(results),
+        "not_applicable": len(results) - eligible,
+        "classified_rows": classified,
+        "class_null": eligible - classified,
+    }
 
 
 def project_rows(

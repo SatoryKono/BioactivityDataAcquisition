@@ -61,6 +61,8 @@ from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_LABELS,
     EFFECTIVE_SUBCLASS_MARKER,
     EFFECTIVE_SUBCLASS_VERSION,
+)
+from bioetl.domain.normalization.target_subclass_decision import (
     LEGACY_EFFECTIVE_CLASS_PATTERN,
     NUCLEAR_RECEPTOR_MEMBERSHIP,
     NUCLEAR_RECEPTOR_SUBCLASS,
