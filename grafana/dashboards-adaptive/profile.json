@@ -9,6 +9,6 @@
     "bioetl-overview-v2.json": "6e7d63b803c0a66d03bb48b27cba0f9098ec97ae91eac330d3f3c51dc309ce14",
     "bioetl-run-explorer-v1.json": "b096bf92e35f6cdbd5e597d4d02999a81f4bf01db547f28e089650e7792766ac"
   },
-  "plugin_version": "1.1.10",
-  "module_sha256": "77913739c84a7ddd851ab3bfd0729349ad0b07a0f491e1edd794adf3c0b1fd36"
+  "plugin_version": "1.1.11",
+  "module_sha256": "ebf71c94458455443f27208d8c2fde548c8bc6defa3d12c5c735716a8c215a1c"
 }

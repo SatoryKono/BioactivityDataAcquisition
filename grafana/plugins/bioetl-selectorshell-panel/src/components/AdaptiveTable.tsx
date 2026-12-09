@@ -44,6 +44,29 @@ const runComparison = css`
   & th { font-weight: 600; }
 `;
 const comparisonWidths = [18, 26, 10, 10, 11, 15, 10];
+const summaryTable = css`
+  font-size: 16px;
+  line-height: 20px;
+  width: 100%;
+  border-collapse: collapse;
+  & th, & td { padding: 2px 3px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  & tr { border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+  & a { text-decoration: underline; }
+`;
+const summaryCompact = css`
+  & thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  & tbody { display: block; }
+  & tr { display: flex; flex-wrap: wrap; gap: 1px 12px; padding: 3px 4px; }
+  & td { padding: 0; min-width: 0; }
+  & td:nth-child(3) { flex-shrink: 0; max-width: 100%; }
+`;
 
 const pager = css`
   display: flex;
@@ -124,7 +147,9 @@ function safeField(field: Field): Field {
   return getLinks ? { ...field, getLinks: (options) => getLinks(options).filter(usableLink) } : field;
 }
 
-function Value({ field, row, preview = false, allLinks = false }: Readonly<{ field: Field; row: number; preview?: boolean; allLinks?: boolean }>) {
+function Value({ field, row, preview = false, allLinks = false, useLinkTitle = false }: Readonly<{
+  field: Field; row: number; preview?: boolean; allLinks?: boolean; useLinkTitle?: boolean;
+}>) {
   const full = valueText(field, row);
   // The full value remains in the explicit details view. Do not CSS-clip data.
   const text = previewText(label(field), full, preview);
@@ -133,7 +158,7 @@ function Value({ field, row, preview = false, allLinks = false }: Readonly<{ fie
   const links = field.getLinks?.({ valueRowIndex: row })?.filter(usableLink) ?? [];
   const link = links[0];
   return <>
-    {link ? <a href={link.href} title={full} target={link.target} rel="noopener noreferrer" style={{ color }}>{text}</a>
+    {link ? <a href={link.href} title={useLinkTitle ? link.title || full : full} target={link.target} rel="noopener noreferrer" style={{ color }}>{text}</a>
       : <span title={full} style={{ color }}>{text}</span>}
     {allLinks ? links.slice(1).map((item) => <React.Fragment key={`${item.title}:${item.href}`}>
       {' · '}<a href={item.href} target={item.target} rel="noopener noreferrer">{item.title}</a>
@@ -184,6 +209,26 @@ function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount
             </nav>
           ) : null}
         </>
+  );
+}
+
+function SummaryRows({ fields, rows, title, compact }: Readonly<{
+  fields: Field[]; rows: number[]; title: string; compact: boolean;
+}>) {
+  return (
+    <table role="table" aria-label={title} className={compact ? `${summaryTable} ${summaryCompact}` : summaryTable}
+      data-bioetl-incident-summary={compact ? 'compact' : 'wide'}>
+      <thead role="rowgroup">
+        <tr role="row">{fields.map((field) => <th role="columnheader" scope="col" key={field.name}>{label(field)}</th>)}</tr>
+      </thead>
+      <tbody role="rowgroup">
+        {rows.map((row) => (
+          <tr role="row" key={row}>
+            {fields.map((field) => <td role="cell" key={field.name}><Value field={field} row={row} useLinkTitle /></td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -416,8 +461,13 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   if (catalogStatus !== null) { return catalogStatus; }
   // Explicit compact summaries may use metadata hidden from the wide table.
   const summaryFields = resolveSummaryFields(frame, fields, options.compactFields);
-  if (mode === 'compact' && options.compactFields && summaryFields.length !== options.compactFields.length) {
+  const isSummary = options.viewMode === 'summary';
+  if ((isSummary || mode === 'compact') && options.compactFields && summaryFields.length !== options.compactFields.length) {
     return <div className={shell}>UNKNOWN · Required fields unavailable</div>;
+  }
+
+  if (isSummary) {
+    return <SummaryRows fields={summaryFields} rows={rowOrder} title={props.title} compact={(layoutWidth ?? width) < 640} />;
   }
 
   let table: React.ReactNode;

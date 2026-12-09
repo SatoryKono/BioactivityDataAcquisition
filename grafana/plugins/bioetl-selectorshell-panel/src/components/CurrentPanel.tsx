@@ -185,11 +185,16 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
   if (!PanelRenderer) { return <div role="alert">CURRENT source unavailable — renderer unavailable</div>; }
   const rowCount = view.pluginId === 'table' && snapshot.data.series.length === 1
     ? snapshot.data.series[0].length : undefined;
+  const summary = view.summary;
   const layout = currentPanelLayout(view.pluginId, props.width, props.height);
+  const usesAdaptiveTable = view.pluginId === 'table' && (summary || view.compactFields);
+  const options = usesAdaptiveTable
+    ? { ...view.options, viewMode: summary ? 'summary' : 'rows', compactFields: summary?.fields ?? view.compactFields }
+    : view.options;
   return (
     <div
       data-bioetl-current-query="verified"
-      style={{ width: '100%', height: '100%', display: 'flex', flexDirection: layout.direction, minHeight: 0 }}
+      style={{ width: '100%', height: summary ? undefined : '100%', display: 'flex', flexDirection: layout.direction, minHeight: 0 }}
     >
       <CurrentClock
         evaluatedAt={snapshot.evaluatedAt ?? 0}
@@ -199,12 +204,10 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
       />
       <div style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
         <PanelRenderer
-          pluginId={view.pluginId === 'table' && view.compactFields ? 'bioetl-selectorshell-panel' : view.pluginId}
+          pluginId={usesAdaptiveTable ? 'bioetl-selectorshell-panel' : view.pluginId}
           data={snapshot.data}
           title={props.title}
-          options={view.compactFields
-            ? { ...view.options, viewMode: 'rows', compactFields: view.compactFields }
-            : view.options}
+          options={options}
           fieldConfig={props.fieldConfig}
           timeZone={props.timeZone}
           width={layout.panelWidth}
@@ -227,5 +230,14 @@ export const CurrentPanel: React.FC<PanelProps<AdaptiveTableOptions>> = (props) 
   ]);
   // A scope change replaces state synchronously during reconciliation, before
   // passive effects or an old asynchronous callback can expose the old scope.
-  return <CurrentPanelView key={context} {...props} />;
+  const summary = view?.summary;
+  return (
+    <>
+      {summary && <div style={{ fontSize: 16, lineHeight: '20px' }}>
+        <strong>{summary.scope}</strong>
+        {summary.instruction && <span> · {summary.instruction}</span>}
+      </div>}
+      <CurrentPanelView key={context} {...props} />
+    </>
+  );
 };

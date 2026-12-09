@@ -180,6 +180,43 @@ function props(): PanelProps<AdaptiveTableOptions> {
   } as unknown as PanelProps<AdaptiveTableOptions>;
 }
 
+it.each([540, 860])('presents all three incident rows with their own action at %i px', (width) => {
+  const panel = props();
+  const columns = ['Rank', 'Scope / object', 'Signal', 'Verification', 'Action'];
+  const paths = [
+    '/d/bioetl-run-explorer-v1/1-run-explorer?var-pipeline=chembl_target_protein_classification&var-run_id=-',
+    '/d/bioetl-incident-v1/5-incident-workspace?viewPanel=22011&var-run_id=-',
+    '/d/bioetl-run-explorer-v1/1-run-explorer?var-pipeline=uniprot_idmapping&var-run_id=-',
+  ];
+  const fields: Field[] = [
+    { name: 'Rank', type: 'number' as FieldType, values: [1, 2, 3], config: {} },
+    { name: 'Object', type: 'string' as FieldType, values: ['chembl_target_protein_classification', 'Global', 'uniprot_idmapping'], config: { displayName: 'Scope / object' } },
+    { name: 'Signal', type: 'string' as FieldType, values: ['gold_write_missing', 'source_unavailable', 'stage_backlog'], config: {} },
+    { name: 'Confidence', type: 'string' as FieldType, values: Array(3).fill('Not verified'), config: { displayName: 'Verification' } },
+    {
+      name: 'Action', type: 'string' as FieldType, values: ['Choose run', 'Inspect signals', 'Choose run'], config: {},
+      getLinks: (({ valueRowIndex }: { valueRowIndex: number }) => [
+        { href: paths[valueRowIndex], title: 'Open suspect diagnostics', target: '_self' },
+      ]) as Field['getLinks'],
+    },
+    { name: 'history_key', type: 'string' as FieldType, values: ids, config: { custom: { hidden: true } } },
+  ];
+  const options = { ...panel.options, viewMode: 'summary' as const, compactFields: columns };
+  const data = { ...panel.data, series: [{ length: 3, fields }] };
+  render(<AdaptiveTable {...panel} title="Inspect Ranked Suspects" width={width} data={data} options={options} />);
+  const table = screen.getByRole('table', { name: 'Inspect Ranked Suspects' });
+  expect(table).toHaveAttribute('data-bioetl-incident-summary', width < 640 ? 'compact' : 'wide');
+  expect(within(table).getAllByRole('columnheader').map((header) => header.textContent)).toEqual(columns);
+  const rows = within(table).getAllByRole('row').slice(1);
+  expect(rows).toHaveLength(3);
+  rows.forEach((row, index) => {
+    expect(within(row).getByText('Not verified')).toBeInTheDocument();
+    expect(within(row).getByRole('link')).toHaveAttribute('href', paths[index]);
+  });
+  expect(within(rows[1]).getByRole('link')).toHaveTextContent('Inspect signals');
+  expect(within(table).queryByText('history_key')).not.toBeInTheDocument();
+});
+
 it('keeps all ten fields and every returned run accessible without widening the compact view', () => {
   render(<AdaptiveTable {...props()} />);
   const table = screen.getByRole('table', { name: 'Selected catalog row' });

@@ -1374,6 +1374,17 @@
               }
             ],
             "enablePagination": false
+          },
+          "summary": {
+            "fields": [
+              "Rank",
+              "Scope / object",
+              "Signal",
+              "Verification",
+              "Action"
+            ],
+            "scope": "GLOBAL / CURRENT · Independent of Run ID",
+            "instruction": "Choose run clears Run ID."
           }
         }
       },
@@ -1759,7 +1770,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Since (dashboard time)"
+                "value": "Since"
               },
               {
                 "id": "noValue",
@@ -1952,6 +1963,16 @@
             },
             "cellHeight": "sm",
             "enablePagination": false
+          },
+          "summary": {
+            "fields": [
+              "Severity",
+              "State",
+              "Alert",
+              "Pipeline / provider",
+              "Since"
+            ],
+            "scope": "GLOBAL / CURRENT · Independent of Run ID"
           }
         }
       },

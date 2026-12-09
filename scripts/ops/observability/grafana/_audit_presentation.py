@@ -528,10 +528,35 @@ def align_native_incident_fold(dashboard: dict) -> None:
 
 
 def _adapt_incident(dashboard: dict) -> None:
-    """Keep the independent CURRENT clock and render the comparison as a table."""
+    """Label global panels and keep their bounded rows actionable at narrow widths."""
+    fields = {
+        2010: ["Rank", "Scope / object", "Signal", "Verification", "Action"],
+        2005: [
+            "Severity",
+            "State",
+            "Alert",
+            "Pipeline / provider",
+            "Since",
+        ],
+    }
     for panel in dashboard["panels"]:
-        if panel["id"] in {2005, 2010}:
-            panel["options"]["currentView"].pop("compactFields", None)
+        if panel["id"] in fields:
+            summary = {
+                "fields": fields[panel["id"]],
+                "scope": "GLOBAL / CURRENT · Independent of Run ID",
+            }
+            if panel["id"] == 2010:
+                summary["instruction"] = "Choose run clears Run ID."
+            else:
+                since = next(
+                    item
+                    for item in panel["fieldConfig"]["overrides"]
+                    if item["matcher"].get("options") == "Since"
+                )
+                for setting in since["properties"]:
+                    if setting["id"] == "displayName":
+                        setting["value"] = "Since"
+            panel["options"]["currentView"]["summary"] = summary
 
 
 def project_adaptive_dashboard(source: dict) -> dict:
