@@ -411,7 +411,10 @@ def test_http_iso_timestamp_fields_convert_to_time() -> None:
                 continue
             converted = _converted_time_fields(panel)
             for unit, label in _iter_field_units(panel):
-                if unit not in {DASHBOARD_DATETIME_UNIT, "time:YYYY-MM-DD HH:mm [UTC]Z"}:
+                if unit not in {
+                    DASHBOARD_DATETIME_UNIT,
+                    "time:YYYY-MM-DD HH:mm [UTC]Z",
+                }:
                     continue
                 for field in _timestamp_names_from_matcher(label):
                     if field not in converted:
