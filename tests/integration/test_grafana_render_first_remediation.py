@@ -820,18 +820,23 @@ def test_incident_ranked_suspects_uses_one_comparable_value_column() -> None:
     assert not {value for value in rename.values() if str(value).startswith("Series ")}
 
 
-def test_incident_first_panel_exposes_the_ranked_signal_when_stacked() -> None:
+def test_incident_scope_precedes_ranked_signals_when_stacked() -> None:
     for folder in ("dashboards", "dashboards-adaptive"):
         path = Path("grafana") / folder / "bioetl-incident-v1.json"
         panels = json.loads(path.read_text(encoding="utf-8"))["panels"]
-        leading = min(
+        ordered = sorted(
             panels, key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
         )
-        assert leading["id"] == 2010
+        assert [panel["id"] for panel in ordered[:3]] == [9400, 2010, 2005]
+        assert "Unverified signals" in ordered[0]["options"]["content"]
         if folder == "dashboards-adaptive":
-            view = leading["options"]["currentView"]
+            view = ordered[1]["options"]["currentView"]
             assert view["pluginId"] == "table"
-            assert "compactFields" not in view
+            assert view["compactFields"][0] == "Action"
+            assert (
+                "history_key"
+                in ordered[2]["options"]["currentView"]["options"]["hiddenDetailFields"]
+            )
 
 
 def test_incident_ranked_suspects_comparison_preserves_rank_and_full_list() -> None:
@@ -1441,7 +1446,7 @@ def test_runtime_first_action_separates_endpoint_from_completeness() -> None:
     assert "bioetl_rt_stage_ratio" in stage_expr
     assert "bioetl_runtime_trust_gap_active_10m" in stage_expr
     header = _panel(fleet, 9400)["options"]["content"]
-    assert "Run ID does not filter" in header
+    assert "Independent of Run ID" in header
     for panel_id in (2542, 2543):
         panel = _panel(fleet, panel_id)
         assert panel["gridPos"]["h"] >= 3
@@ -1575,10 +1580,14 @@ try {
 def test_live_status_card_and_neutral_text_meet_normal_text_contrast():
     incident = _load("bioetl-incident-v1.json")
     card = _panel(incident, 9401)
+    assert card["options"]["colorMode"] == "none"
     mapping = card["fieldConfig"]["defaults"]["mappings"][0]["options"]
-    assert all(
-        _contrast_ratio("#f7f8fa", state["color"]) >= 4.5 for state in mapping.values()
-    )
+    assert {state["text"] for state in mapping.values()} == {
+        "OK",
+        "UNKNOWN",
+        "WARN",
+        "CRIT",
+    }
     zero = _panel(incident, 230)["fieldConfig"]["defaults"]["thresholds"]["steps"][0]
     assert zero["color"] == "text"
     # Grafana 13.2.3 resolves the visualization token to colors.text.primary:

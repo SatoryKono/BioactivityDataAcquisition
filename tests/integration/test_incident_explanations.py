@@ -26,6 +26,18 @@ def test_missing_sample_mapping_and_bounded_comparisons_survive_both_profiles(pr
         ]
 
     panels = {p["id"]: p for p in walk(dashboard["panels"])}
+    scope = panels[9400]
+    content = scope["options"]["content"]
+    assert "GLOBAL" in content
+    assert "Unverified signals across all pipelines" in content
+    assert "Independent of Run ID" in content
+    assert scope["gridPos"]["y"] < panels[2010]["gridPos"]["y"]
+    if profile == "dashboards-adaptive":
+        assert "CURRENT:" in content
+        assert panels[2010]["options"]["currentView"]["compactFields"][0] == "Action"
+        assert panels[2005]["options"]["currentView"]["compactFields"][0] == "Alert"
+    else:
+        assert "PERIOD END SNAPSHOT:" in content
     for panel_id in (8804, 136, 104, 101, 102):
         defaults = panels[panel_id]["fieldConfig"]["defaults"]
         assert defaults["noValue"] == "UNKNOWN · no samples"

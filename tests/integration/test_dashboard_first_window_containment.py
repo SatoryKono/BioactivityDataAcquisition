@@ -319,7 +319,7 @@ def test_first_window_scope_banners_name_current_range_and_selected_run() -> Non
             "EXPLICIT keeps the requested Run ID",
         ),
         "bioetl-dq-v2.json": ("SELECTED RUN", "TIME RANGE", "never proves this run"),
-        "bioetl-incident-v1.json": ("CURRENT", "Run ID does not filter"),
+        "bioetl-incident-v1.json": ("CURRENT", "Independent of Run ID"),
         "bioetl-run-explorer-v1.json": (
             "Last 20 launches",
             "independent of the time range",
