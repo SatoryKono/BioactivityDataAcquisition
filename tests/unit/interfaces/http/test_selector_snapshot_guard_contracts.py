@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from bioetl.interfaces.http import _health_server_routing_support as routing
+from bioetl.interfaces.http import _health_server_filter_options_routing as routing
 from bioetl.interfaces.http import _report_selector_options as options
 from bioetl.interfaces.http import _run_explorer_snapshot as snapshots
 from bioetl.interfaces.http._selector_catalog import SelectorCatalog

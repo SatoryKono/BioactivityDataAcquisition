@@ -52,6 +52,9 @@ from bioetl.interfaces.http import (
 from bioetl.interfaces.http import (
     _health_server_records_table as records_table_routing,
 )
+from bioetl.interfaces.http import (
+    _health_server_filter_options_routing as filter_routing,
+)
 from bioetl.interfaces.http import _health_server_routing_support as routing_support
 from bioetl.interfaces.http import health_server_routing_mixin as routing_mixin_module
 from bioetl.interfaces.http._forensic_request_budget import (
@@ -611,14 +614,14 @@ async def test_filter_options_deadline_does_not_send_late_success(monkeypatch) -
         completed.set()
         return {"items": []}
 
-    monkeypatch.setattr(routing_support, "_filter_options_payload", slow_options)
-    monkeypatch.setattr(routing_support, "_FILTER_OPTIONS_TIMEOUT_SECONDS", 0.01)
+    monkeypatch.setattr(filter_routing, "_filter_options_payload", slow_options)
+    monkeypatch.setattr(filter_routing, "SELECTOR_OPERATION_TIMEOUT_SECONDS", 0.01)
     monkeypatch.setattr(
-        routing_support,
+        filter_routing,
         "run_bounded_forensic_operation",
-        partial(routing_support.run_bounded_forensic_operation, timeout_seconds=0.01),
+        partial(filter_routing.run_bounded_forensic_operation, timeout_seconds=0.01),
     )
-    await routing_support.handle_control_plane_filter_options(host, _Writer(), {})
+    await filter_routing.handle_control_plane_filter_options(host, _Writer(), {})
     assert host.sent[-1][1] == 504
     assert host.sent[-1][2]["reason"] == "deadline_exceeded"
     count = len(host.sent)
@@ -657,13 +660,13 @@ async def test_dashboard_catalog_returns_explicit_unavailable_snapshot(
         "run_type": "incremental",
         "timezone": "UTC",
     }
-    await routing_support.handle_control_plane_filter_options(host, _Writer(), scope)
+    await filter_routing.handle_control_plane_filter_options(host, _Writer(), scope)
     assert host.sent[-1][1] == source_http_status
     strict_payload = host.sent[-1][2]
     assert strict_payload["status"] == "unavailable"
     assert strict_payload["reason"] == reason
 
-    await routing_support.handle_control_plane_filter_options(
+    await filter_routing.handle_control_plane_filter_options(
         host, _Writer(), {**scope, "dashboard_snapshot": "1"}
     )
     assert host.sent[-1][1] == 200
@@ -674,7 +677,7 @@ async def test_dashboard_catalog_returns_explicit_unavailable_snapshot(
     }
 
     unsupported = {**scope, "dimension": "run_status"}
-    await routing_support.handle_control_plane_filter_options(
+    await filter_routing.handle_control_plane_filter_options(
         host, _Writer(), {**unsupported, "dashboard_snapshot": "1"}
     )
     assert host.sent[-1][1] == source_http_status
@@ -735,7 +738,7 @@ async def test_routing_support_filter_options_and_selector_context(
         return {"context_kwargs": kwargs}
 
     monkeypatch.setattr(
-        routing_support,
+        filter_routing,
         "build_selector_filter_options_payload",
         fake_filter_payload,
     )
@@ -750,7 +753,7 @@ async def test_routing_support_filter_options_and_selector_context(
         lambda **_kwargs: None,
     )
 
-    await routing_support.handle_control_plane_filter_options(
+    await filter_routing.handle_control_plane_filter_options(
         host,
         writer,
         {
@@ -768,16 +771,16 @@ async def test_routing_support_filter_options_and_selector_context(
     assert payload["kwargs"]["requested_pipeline"] == "chembl_activity"
     assert payload["kwargs"]["run_id_policy"].exact_run_only is True
     assert payload["kwargs"]["run_id_policy"].fallback_value == "run-fallback"
-    assert routing_support._read_truthy_query_param({}, "exact_run_only") is False
+    assert filter_routing._read_truthy_query_param({}, "exact_run_only") is False
     assert (
-        routing_support._read_truthy_query_param(
+        filter_routing._read_truthy_query_param(
             {"exact_run_only": " false "},
             "exact_run_only",
         )
         is False
     )
 
-    await routing_support.handle_control_plane_filter_options(
+    await filter_routing.handle_control_plane_filter_options(
         host,
         writer,
         {
