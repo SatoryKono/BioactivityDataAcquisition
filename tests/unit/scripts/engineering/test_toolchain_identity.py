@@ -6,6 +6,7 @@ import hashlib
 import json
 import py_compile
 import sys
+from collections.abc import Iterator
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 from types import CodeType, SimpleNamespace
@@ -18,6 +19,24 @@ pytestmark = pytest.mark.unit
 
 _REVISION = "26eff27fe159f5fdbeba387f50fef007c032992b"
 _NAMESPACE = "research_devkit"
+
+
+@pytest.fixture(autouse=True)
+def restore_toolkit_modules() -> Iterator[None]:
+    """Do not expose the synthetic wheel to tests of the actual installation."""
+    prefix = f"{_NAMESPACE}."
+    previous = {
+        name: module
+        for name, module in sys.modules.copy().items()
+        if name == _NAMESPACE or name.startswith(prefix)
+    }
+    try:
+        yield
+    finally:
+        for name in tuple(sys.modules):
+            if name == _NAMESPACE or name.startswith(prefix):
+                del sys.modules[name]
+        sys.modules.update(previous)
 
 
 def _digest(path: Path) -> str:
