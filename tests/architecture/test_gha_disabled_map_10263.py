@@ -22,8 +22,6 @@ RE_ENABLED_OWNERS = {"docs.yml", "compiled-artifacts-block.yml"}
 MUST_STAY_DISABLED = {
     "stale.yml",
     "pr-hygiene.yml",
-    "reusable-setup.yml",
-    "reusable-mermaid-setup.yml",
     "labeler.yml",
     "vacuum.yml",
     "release.yml",
@@ -89,7 +87,7 @@ def test_every_canonical_workflow_has_keep_disabled_or_active_decision() -> None
             assert state == "disabled_manually", filename
 
 
-def test_pr_gate_owners_are_active_and_deprecated_helpers_stay_disabled() -> None:
+def test_pr_gate_owners_are_active_and_keep_disabled_lanes_stay_disabled() -> None:
     rows = _inventory_decision_rows(INVENTORY.read_text(encoding="utf-8"))
     for filename in RE_ENABLED_OWNERS:
         assert rows[filename] == ("active", "active")
@@ -164,8 +162,11 @@ def test_stale_and_pr_hygiene_are_aligned_as_keep_disabled() -> None:
     assert "AUTO_CLOSE_INACTIVE_DAYS = 21" in pr_hygiene
 
 
-def test_deprecated_reusables_keep_disabled_comment() -> None:
-    for name in ("reusable-setup.yml", "reusable-mermaid-setup.yml"):
-        text = (WORKFLOWS_DIR / name).read_text(encoding="utf-8")
-        assert "DEPRECATED" in text
-        assert "KEEP-DISABLED (#10263)" in text
+def test_retired_reusable_workflows_are_absent_and_replacements_exist() -> None:
+    actions_dir = WORKFLOWS_DIR.parent / "actions"
+    for workflow, action in (
+        ("reusable-setup.yml", "setup-python-uv"),
+        ("reusable-mermaid-setup.yml", "setup-mermaid"),
+    ):
+        assert not (WORKFLOWS_DIR / workflow).exists(), workflow
+        assert (actions_dir / action / "action.yml").is_file(), action
