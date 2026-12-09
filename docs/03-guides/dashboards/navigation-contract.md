@@ -84,7 +84,29 @@ YAML также фиксирует time handoff policy в `time_handoff_requirem
 - Dashboard: `/d/bioetl-dq-v2/4-data-quality?var-pipeline=$pipeline&var-run_type=$run_type&${__url_time_range}`
 - Dashboard: `/d/bioetl-overview-v2/3-run-overview?var-pipeline=unknown&var-run_type=All&${__url_time_range}`
 - Incident: `/d/bioetl-incident-v1/5-incident-workspace?var-pipeline=$pipeline&var-run_type=$run_type&${__url_time_range}`
-- Run Explorer: `/d/bioetl-run-explorer-v1/1-run-explorer?var-pipeline=$pipeline&var-run_type=$run_type&${__url_time_range}`
+- Верхнее меню «1. Run Explorer» — `/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&var-pipeline=.*&var-run_type=.*&var-run_id=-&var-lookup_run_id=&${__url_time_range}`
+
+## Проверка сброса при переходе через «1. Run Explorer»
+
+Верхняя ссылка открывает полный каталог с Workflow, Pipeline и Run Type в состоянии
+`All`, Run ID в состоянии `-` и пустым полем поиска UUID. Период берётся с исходного
+дашборда. Ниже приведены примеры проверки правила `global_explorer_reset` из
+`navigation-links.yaml`.
+
+| Условие перед переходом через верхнее меню | Что проверить после перехода |
+| --- | --- |
+| В Replay Readiness выбран запуск для проверки воспроизводимости | Run ID сброшен в `-`, и каталог показывает последние запуски по всем pipeline. |
+| В Run Overview открыт отчёт конкретного workflow | Workflow снова показывает `All`. |
+| В Data Quality выбран pipeline с ошибками | Pipeline снова показывает `All`. |
+| В Incident Workspace выбран тип запуска | Run Type снова показывает `All`. |
+| Одновременно заданы workflow, pipeline, тип и UUID | Сброшены все четыре селектора за один переход. |
+| Задан только pipeline, Run ID уже показывает `-` | Pipeline всё равно сбрасывается в `All`. |
+| До перехода на соседний дашборд в каталоге искали конкретный UUID | После возврата через верхнее меню поиск пуст, виден список последних запусков. |
+| В исходном дашборде задан абсолютный период | После сброса селекторов обе границы периода совпадают с исходными. |
+| В исходном дашборде задан относительный период | Селекторы сброшены, выбранное временное окно сохранено. |
+| Из строки каталога открыли Run Overview и вернулись через верхнее меню | В Run Overview виден UUID строки. После возврата верхняя ссылка очищает UUID. |
+| В каталоге снова выбрали запуск и ещё раз вернулись с соседнего дашборда | Второй переход через меню также сбрасывает селекторы и поле поиска. |
+| Сравниваются видимая ссылка и ссылка панели навигации `1000` | Обе ведут в полный каталог с одинаковыми значениями сброса и периодом. |
 
 ## Справка
 

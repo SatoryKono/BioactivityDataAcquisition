@@ -35,6 +35,7 @@ from scripts.ops.observability.grafana.action_target_routes import (
 from scripts.ops.observability.grafana.dashboard_context_links import (
     DASHBOARD_TITLES,
     PATH_BY_UID,
+    RUN_EXPLORER_RESET_URL,
     build_handoff_url,
 )
 
@@ -446,6 +447,8 @@ NAV_DESCRIPTION = (
 
 
 def _url_for(target: dict[str, str], *, source_uid: str) -> str:
+    if target["uid"] == _RUN_EXPLORER_UID:
+        return RUN_EXPLORER_RESET_URL
     return build_handoff_url(target["uid"], source_uid=source_uid, template=True)
 
 
@@ -466,6 +469,11 @@ def nav_link_tooltip(*, source_uid: str, target: dict[str, str]) -> str:
     short = target["title"].split(". ", 1)[-1]
     base = f"{target['title']} ({short})"
     target_uid = target["uid"]
+    if target_uid == _RUN_EXPLORER_UID:
+        return (
+            f"{base}. Scope reset: Workflow, Pipeline and Run Type return to All. "
+            "Clears the selected Run ID and search. Preserves the time range."
+        )
     if source_uid == _RUN_EXPLORER_UID and target_uid == "bioetl-overview-v2":
         return (
             f"{base}. {_PRESERVE_SCOPE_TOOLTIP} Context mapping: selected Run ID "
