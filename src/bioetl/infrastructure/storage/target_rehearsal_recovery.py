@@ -295,14 +295,7 @@ def _require_recovery_configurations(
 def _recovery_source_digest(
     state: dict[str, object], record: TargetDeploymentBinding, *, active: Path
 ) -> str:
-    """Return the source digest an interrupted occurrence may be recovered from.
-
-    A V31 to V34 occurrence prepared before the historical source pin recorded the
-    canonical bytes that were active at preparation time. Recovery finishes that
-    occurrence from the digest the journal itself recorded instead of rewriting
-    that evidence. Preparation stays strict: a new rehearsal still has to present
-    the pinned historical source bytes.
-    """
+    """Use the journal digest for a historical V34 occurrence, else the active file."""
     if state.get("destination_profile") == "V34":
         return record.original_config_sha256
     return sha256_file(active / _CANONICAL_TARGET_ENTITY)
