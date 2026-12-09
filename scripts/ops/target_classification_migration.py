@@ -1130,14 +1130,18 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
     target = yaml.safe_load((configs / _TARGET).read_bytes())["pipeline"][
         "target_classification"
     ]
-    if target.get("mode") != "enrich" or target.get("table_contract") != "3.6.0":
+    physical = target.get("table_contract")
+    gold_versions = {"3.6.0": "1.6.0", "3.7.0": "1.7.0"}
+    if target.get("mode") != "enrich" or physical not in gold_versions:
         raise ValueError(
-            "qualification requires an isolated enrich config with target 3.6.0"
+            "qualification requires an isolated enrich config with target 3.6.0 or 3.7.0"
         )
     if kind == "composite":
         composite = yaml.safe_load((configs / _COMPOSITE).read_bytes())["composite"]
-        if composite.get("gold_contract_version") != "1.6.0":
-            raise ValueError("Composite qualification requires Gold 1.6.0")
+        expected_gold = gold_versions[physical]
+        inferred_gold = gold_versions["3.7.0"]
+        if composite.get("gold_contract_version", inferred_gold) != expected_gold:
+            raise ValueError(f"Composite qualification requires Gold {expected_gold}")
     if any(
         path.exists()
         for path in (
@@ -1162,9 +1166,9 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
             "--no-health-server",
         ]
     )
+    if physical == "3.6.0":
+        command += ["--limit", "1000"]
     command += [
-        "--limit",
-        "1000",
         "--use-cached-bronze",
         "--cached-bronze-date",
         bronze_date.isoformat(),

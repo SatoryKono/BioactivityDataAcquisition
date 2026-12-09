@@ -85,7 +85,13 @@ def feature_bundle(
         hierarchy_columns=hierarchy_columns,
     )
     ec_sources = (
-        bound_ec_sources(row, hashes, target_id, accession)
+        bound_ec_sources(
+            row,
+            hashes,
+            target_id,
+            accession,
+            include_reactions=target_ec_policy == "complete_subclass_ec_v1",
+        )
         if target_ec_policy is not None
         else None
     )

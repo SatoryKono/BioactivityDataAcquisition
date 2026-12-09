@@ -11,6 +11,7 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_V34_FIELDS,
     TARGET_CLASSIFICATION_V35_FIELDS,
     TARGET_CLASSIFICATION_V36_FIELDS,
+    TARGET_CLASSIFICATION_V37_FIELDS,
 )
 from bioetl.infrastructure.schemas.silver_chembl_core import CHEMBL_TARGET_SCHEMA
 
@@ -55,6 +56,10 @@ CHEMBL_TARGET_SCHEMA_V36 = _insert_before_dq(
 )
 
 
+CHEMBL_TARGET_SCHEMA_V37 = _insert_before_dq(
+    CHEMBL_TARGET_SCHEMA_V35, TARGET_CLASSIFICATION_V37_FIELDS
+)
+
 __all__ = [
     "CHEMBL_TARGET_SCHEMA_V31",
     "CHEMBL_TARGET_SCHEMA_V32",
@@ -62,4 +67,5 @@ __all__ = [
     "CHEMBL_TARGET_SCHEMA_V34",
     "CHEMBL_TARGET_SCHEMA_V35",
     "CHEMBL_TARGET_SCHEMA_V36",
+    "CHEMBL_TARGET_SCHEMA_V37",
 ]

@@ -1612,8 +1612,48 @@ Read `iuphar_subclasses`, `iuphar_family_ids` and `iuphar_family_paths` for prov
 
 Open exported XLSX with the supported evidence workbook reader. Read the canonical JSON arrays and evidence objects from TSV and CSV after decoding the table format. Compare every declared column by target ID with Delta. A change to the working profile or table version requires separate release approval.
 
+### Complete effective subclasses
 
-### Run the full subclass projection on a local copy
+Standalone 3.7.0 and Composite Gold 1.7.0 require one canonical JSON label in
+`effective_subclasses` for each `Enzyme` and `Transporter`. The accompanying
+`effective_subclass_projection_version` identifies the rule at the storage boundary.
+The `effective_subclass` object in `target_subclass_evidence` records the decision
+kind, reason, reviewed source references, component role and subgroup when available.
+Provider family paths and the independent EC observation retain their original scope.
+
+For an Enzyme, a label describes a confirmed EC group, a reviewed reaction set or
+a verified component role. The reviewed component must match the target identifier,
+taxon, primary component and accession. For a Transporter, the label describes
+the family group. A verified regulatory or accessory component role is recorded
+in evidence. The `Unresolved enzyme subclass` and `Unresolved transporter subclass`
+labels retain rows where the available evidence supports no specific decision.
+Count these separately from confirmed subclass coverage.
+
+For each qualification, create a fresh attempt directory and copy the reviewed
+configuration and frozen Bronze inputs into it. In both copies set
+`pipeline.target_classification.mode: enrich` and
+`pipeline.target_classification.table_contract: "3.7.0"` in
+`configs/entities/chembl/target.yaml`. Keep the profile and digest pinned. In the
+Composite copy set `composite.gold_contract_version: "1.7.0"` in
+`configs/composites/target.yaml` and include the dependency Bronze. Pass the actual
+Bronze partition date for each copy.
+
+```bash
+python -m scripts.ops qualify-target-subclasses workflow --attempt-root /absolute/checkout/reports/local/target-standalone-v37 --bronze-date YYYY-MM-DD
+python -m scripts.ops qualify-target-subclasses composite --attempt-root /absolute/checkout/reports/local/target-composite-v170 --bronze-date YYYY-MM-DD
+```
+
+For 3.7.0 the command processes the entire selected Bronze cache. Check both
+chosen contracts, the target key set, reviewed cases, unresolved counts and
+the final Gold XLSX against its Delta version.
+The project configuration selects the new contracts for ordinary writes. Existing
+tables on an earlier contract fail preflight before any write. Build the new pair
+in a fresh output root and verify it before changing the operational data root.
+To roll back, restore the previous config and its corresponding Silver and Gold
+destinations together.
+
+
+### Reproduce the historical 3.6.0 and 1.6.0 qualification
 
 The full projection uses standalone `3.6.0` and Composite Gold `1.6.0`.
 Use a new absolute directory under the checkout's `reports/local` for each

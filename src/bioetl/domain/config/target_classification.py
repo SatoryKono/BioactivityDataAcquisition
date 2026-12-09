@@ -19,11 +19,11 @@ from typing import Literal
 
 TargetClassificationMode = Literal["off", "shadow", "enrich"]
 TargetTableContract = Literal[
-    "3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0"
+    "3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0"
 ]
 _TARGET_CLASSIFICATION_MODES = frozenset({"off", "shadow", "enrich"})
 _TARGET_TABLE_CONTRACTS = frozenset(
-    {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0"}
+    {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0"}
 )
 
 # RF-001 baseline identity for the additive V31 column set and profile rules.
@@ -97,7 +97,7 @@ def resolve_physical_table_contract(mode: str, table_contract: str | None) -> st
         return _default_physical_table_contract(mode)
     if table_contract not in _TARGET_TABLE_CONTRACTS:
         raise ValueError(
-            "target table contract must be 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 3.5.0 or 3.6.0"
+            "target table contract must be 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 3.5.0, 3.6.0 or 3.7.0"
         )
     _reject_incompatible_table_contract(mode, table_contract)
     return table_contract
@@ -192,6 +192,8 @@ TARGET_CLASSIFICATION_V36_FIELDS: tuple[str, ...] = (
 _TARGET_V32 = (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIELDS)
 _TARGET_V33 = (*_TARGET_V32, *TARGET_CLASSIFICATION_V33_FIELDS)
 _TARGET_V34 = (*_TARGET_V33, *TARGET_CLASSIFICATION_V34_FIELDS)
+TARGET_CLASSIFICATION_V37_FIELDS = ("effective_subclass_projection_version",)
+
 _TARGET_V35 = (*_TARGET_V34, *TARGET_CLASSIFICATION_V35_FIELDS)
 _TARGET_FIELDS = {
     "3.0.0": (),
@@ -201,6 +203,7 @@ _TARGET_FIELDS = {
     "3.4.0": _TARGET_V34,
     "3.5.0": _TARGET_V35,
     "3.6.0": (*_TARGET_V35, *TARGET_CLASSIFICATION_V36_FIELDS),
+    "3.7.0": (*_TARGET_V35, *TARGET_CLASSIFICATION_V37_FIELDS),
 }
 
 
@@ -267,6 +270,7 @@ __all__ = [
     "TARGET_CLASSIFICATION_V34_FIELDS",
     "TARGET_CLASSIFICATION_V35_FIELDS",
     "TARGET_CLASSIFICATION_V36_FIELDS",
+    "TARGET_CLASSIFICATION_V37_FIELDS",
     "TargetClassificationConfig",
     "TargetClassificationMode",
     "TargetTableContract",

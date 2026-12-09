@@ -31,6 +31,7 @@ from bioetl.domain.composite.enriched_target_features import (
     TARGET_CLASSIFICATION_V34_FIELDS,
     TARGET_CLASSIFICATION_V35_FIELDS,
     TARGET_CLASSIFICATION_V36_FIELDS,
+    TARGET_CLASSIFICATION_V37_FIELDS,
     composite_classification_row_id,
     target_classification_fields_for_version,
 )
@@ -53,27 +54,25 @@ def composite_classification_fields(
     table_contract: str, gold_contract_version: str | None
 ) -> tuple[str, ...]:
     """Resolve the versioned set accepted at the post-join/write boundary."""
-    if table_contract not in {
-        "3.0.0",
-        "3.1.0",
-        "3.2.0",
-        "3.3.0",
-        "3.4.0",
-        "3.5.0",
-        "3.6.0",
-    }:
-        raise ValueError(f"unknown target classification contract: {table_contract}")
+    try:
+        selected_fields = target_classification_fields_for_version(table_contract)
+    except ValueError as exc:
+        raise ValueError(
+            f"unknown target classification contract: {table_contract}"
+        ) from exc
     if gold_contract_version == "1.4.0" and table_contract != "3.4.0":
         raise ValueError(
             "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
         )
-    if (gold_contract_version == "1.6.0") != (table_contract == "3.6.0"):
-        raise ValueError(
-            "Composite Gold 1.6.0 and target contract 3.6.0 must be paired"
-        )
+    for gold_version, target_version in (("1.7.0", "3.7.0"), ("1.6.0", "3.6.0")):
+        if (gold_contract_version == gold_version) != (
+            table_contract == target_version
+        ):
+            raise ValueError(
+                f"Composite Gold {gold_version} and target contract {target_version} must be paired"
+            )
     if gold_contract_version == "1.5.0" and table_contract != "3.5.0":
         raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
-    selected_fields = target_classification_fields_for_version(table_contract)
     if gold_contract_version == "1.3.0" and table_contract == "3.2.0":
         # V32 computes no scoped scalars. Seal explicit nulls for Gold.
         selected_fields = (*selected_fields, *TARGET_CLASSIFICATION_V33_FIELDS)
@@ -114,6 +113,7 @@ def project_gold_classification_frame(df: pl.DataFrame, schema: object) -> pl.Da
             *TARGET_CLASSIFICATION_V34_FIELDS,
             *TARGET_CLASSIFICATION_V35_FIELDS,
             *TARGET_CLASSIFICATION_V36_FIELDS,
+            *TARGET_CLASSIFICATION_V37_FIELDS,
         )
         if column not in names and column in df.columns
     ]

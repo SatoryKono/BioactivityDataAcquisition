@@ -17,6 +17,8 @@ from iuphar_target_class.enzyme_subclasses import (
 )
 from iuphar_target_class.reviewed_enzyme_evidence import ReviewedEnzymeEvidence
 
+from .ec_projection import ec_projection, enzyme_subclass_projection
+
 
 def effective_enzyme_projection(
     business: Mapping[str, object],
@@ -77,3 +79,21 @@ def effective_enzyme_projection(
         target_subclass_evidence=serialize_json_canonical(evidence),
     )
     return output
+
+
+def add_enzyme_fields(
+    business: Mapping[str, object],
+    parent_class: str | None,
+    fields: dict[str, str | None],
+    *,
+    allow_preliminary: bool,
+    proof: ReviewedEnzymeEvidence | None,
+) -> None:
+    """Attach the EC evidence and the version-appropriate Enzyme projection."""
+    fields.update(ec_projection(business, allow_preliminary=allow_preliminary))
+    projection = (
+        effective_enzyme_projection(business, parent_class, fields, proof)
+        if proof is not None
+        else enzyme_subclass_projection(business, parent_class, fields)
+    )
+    fields.update(projection)

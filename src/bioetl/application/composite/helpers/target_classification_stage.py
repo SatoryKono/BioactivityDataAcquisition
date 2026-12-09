@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sys
 from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime
 
@@ -52,12 +51,13 @@ class CompositeTargetClassification:
         gold_contract_version: str | None = None,
         target_ec_policy: str | None = None,
     ) -> None:
-        self._ec_axis = table_contract in {"3.5.0", "3.6.0"}
+        self._ec_axis = table_contract in {"3.5.0", "3.6.0", "3.7.0"}
+        self._effective_subclass = table_contract == "3.7.0"
         self._effective_enzyme = table_contract == "3.6.0"
         self._check_pair: Callable[[MergedTransactionTargets], None] | None = None
-        self._target_ec_policy = target_ec_policy or (
-            "validated_sources_v1" if self._ec_axis else None
-        )
+        self._target_ec_policy = (
+            "complete_subclass_ec_v1" if self._effective_subclass else target_ec_policy
+        ) or ("validated_sources_v1" if self._ec_axis else None)
         self._session = session
         selected_fields = composite_classification_fields(
             table_contract, gold_contract_version
@@ -128,6 +128,7 @@ class CompositeTargetClassification:
             self._write_fields,
             validate_ec=self._ec_axis,
             validate_effective_enzyme=self._effective_enzyme,
+            validate_effective_subclass=self._effective_subclass,
         )
 
     def refresh_content_hash(self, df: pl.DataFrame) -> pl.DataFrame:
@@ -156,20 +157,16 @@ class CompositeTargetClassification:
     ) -> SealIdentity | None:
         """Seal the evidence set before the associated merge write."""
         if self._check_pair is not None:
-            validated = False
             try:
                 self._check_pair(targets)
-                validated = True
-            finally:
-                if not validated:
-                    refusal = sys.exception()
-                    try:
-                        self.abandon(run_id)
-                    except (OSError, ValueError, RuntimeError) as cleanup_error:
-                        assert refusal is not None
-                        refusal.add_note(
-                            f"Unsealed classification abandonment failed: {cleanup_error}"
-                        )
+            except BaseException as refusal:
+                try:
+                    self.abandon(run_id)
+                except (OSError, ValueError, RuntimeError) as cleanup_error:
+                    refusal.add_note(
+                        f"Unsealed classification abandonment failed: {cleanup_error}"
+                    )
+                raise
         return self._session.seal_detached(
             composite_classification_run_id(run_id), targets
         )

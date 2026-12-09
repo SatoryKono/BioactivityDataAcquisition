@@ -17,16 +17,21 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_V34_FIELDS,
     TARGET_CLASSIFICATION_V35_FIELDS,
     TARGET_CLASSIFICATION_V36_FIELDS,
+    TARGET_CLASSIFICATION_V37_FIELDS,
     resolve_physical_table_contract,
 )
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     ENZYME_SUBCLASS_PROJECTION_VERSION,
 )
+from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_MARKER,
+    EFFECTIVE_SUBCLASS_VERSION,
+)
 from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_rehearsal_paths,
 )
 
-_StoredProfile = Literal["V30", "V31", "V32", "V33", "V34", "V35", "V36"]
+_StoredProfile = Literal["V30", "V31", "V32", "V33", "V34", "V35", "V36", "V37"]
 _TargetProfile = Literal["empty"] | _StoredProfile
 
 TARGET_CLASSIFICATION_V32_FIELDS = TARGET_CLASSIFICATION_DETAIL_FIELDS
@@ -38,6 +43,7 @@ _PROFILE_CONTRACT_VERSIONS = {
     "V34": "3.4.0",
     "V35": "3.5.0",
     "V36": "3.6.0",
+    "V37": "3.7.0",
 }
 _INCOMPLETE_CLASSIFICATION = (
     "incomplete target classification schema; recovery required"
@@ -197,6 +203,10 @@ def classification_profile_name(fields: frozenset[str]) -> _StoredProfile:
             if not fields.issuperset(required):
                 raise ValueError(_INCOMPLETE_CLASSIFICATION)
             profile = version
+    if not fields.isdisjoint(TARGET_CLASSIFICATION_V37_FIELDS):
+        if profile != "V35" or not fields.issuperset(TARGET_CLASSIFICATION_V37_FIELDS):
+            raise ValueError(_INCOMPLETE_CLASSIFICATION)
+        return "V37"
     return profile
 
 
@@ -218,6 +228,8 @@ def get_target_table_profile(*, silver_path: Path, gold_path: Path) -> _TargetPr
         profile = classification_profile_name(table.fields)
         if profile == "V36":
             table.validate_projection_version()
+        if profile == "V37":
+            table.validate_effective_projection_version()
         profiles.add(profile)
     if len(profiles) > 1:
         if profiles == {"V30", "V31"}:
@@ -250,6 +262,8 @@ def assert_target_table_compatibility(
             _assert_target_schema_compatibility(table.fields, contract, destructive)
             if contract == "3.6.0":
                 table.validate_projection_version()
+            if contract == "3.7.0":
+                table.validate_effective_projection_version()
 
 
 def assert_composite_target_table_compatibility(
@@ -266,21 +280,39 @@ def assert_composite_target_table_compatibility(
         table = _open_target_table(path)
         if table is None:
             continue
-        fields = table.fields
-        if candidate:
-            if not fields.issuperset(_COMPOSITE_V36_FIELDS):
-                raise ValueError(
-                    "Composite target 1.6.0 requires existing V36 destinations"
-                )
-            table.validate_projection_version()
-        elif _V36_MARKER in fields:
-            raise ValueError("V36 Composite target requires Gold contract 1.6.0")
+        _assert_composite_table_contract(table, gold_contract_version)
+
+
+def _assert_composite_table_contract(table: _OpenedTargetTable, contract: str) -> None:
+    fields = table.fields
+    if contract == "1.7.0":
+        required = {
+            "effective_subclasses",
+            *TARGET_CLASSIFICATION_V35_FIELDS,
+            EFFECTIVE_SUBCLASS_MARKER,
+        }
+        if _V36_MARKER in fields or not fields.issuperset(required):
+            raise ValueError(
+                "Composite target 1.7.0 requires existing V37 destinations"
+            )
+        table.validate_effective_projection_version()
+    elif EFFECTIVE_SUBCLASS_MARKER in fields:
+        raise ValueError("V37 Composite target requires Gold contract 1.7.0")
+    elif contract == "1.6.0":
+        if not fields.issuperset(_COMPOSITE_V36_FIELDS):
+            raise ValueError(
+                "Composite target 1.6.0 requires existing V36 destinations"
+            )
+        table.validate_projection_version()
+    elif _V36_MARKER in fields:
+        raise ValueError("V36 Composite target requires Gold contract 1.6.0")
 
 
 @dataclass(frozen=True, slots=True)
 class _OpenedTargetTable:
     fields: frozenset[str]
     validate_projection_version: Callable[[], None]
+    validate_effective_projection_version: Callable[[], None]
 
 
 def _open_target_table(path: Path) -> _OpenedTargetTable | None:
@@ -294,21 +326,31 @@ def _open_target_table(path: Path) -> _OpenedTargetTable | None:
 
     table = DeltaTable(str(path))
 
-    def validate_projection_version() -> None:
+    def validate_marker(column: str, version: str, profile: str) -> None:
         from pyarrow import types
         from pyarrow.dataset import field
 
         dataset = table.to_pyarrow_dataset()
-        dtype = dataset.schema.field(_V36_MARKER).type
+        dtype = dataset.schema.field(column).type
         if not (types.is_string(dtype) or types.is_large_string(dtype)):
-            raise ValueError("V36 projection version column must contain strings")
-        marker = field(_V36_MARKER)
-        invalid = marker.is_null() | (marker != ENZYME_SUBCLASS_PROJECTION_VERSION)
+            raise ValueError(
+                f"{profile} projection version column must contain strings"
+            )
+        marker = field(column)
+        invalid = marker.is_null() | (marker != version)
         if dataset.count_rows(filter=invalid):
-            raise ValueError("V36 target table contains an unknown projection version")
+            raise ValueError(
+                f"{profile} target table contains an unknown projection version"
+            )
 
     fields = frozenset(field.name for field in table.schema().fields)
-    return _OpenedTargetTable(fields, validate_projection_version)
+    return _OpenedTargetTable(
+        fields,
+        lambda: validate_marker(_V36_MARKER, ENZYME_SUBCLASS_PROJECTION_VERSION, "V36"),
+        lambda: validate_marker(
+            EFFECTIVE_SUBCLASS_MARKER, EFFECTIVE_SUBCLASS_VERSION, "V37"
+        ),
+    )
 
 
 def _assert_legacy_contract(profile: str, table_contract: str) -> None:
@@ -344,6 +386,7 @@ def _assert_scoped_contract(profile: str, table_contract: str) -> None:
         "3.4.0": "V34",
         "3.5.0": "V35",
         "3.6.0": "V36",
+        "3.7.0": "V37",
     }.get(table_contract)
     if expected is not None and profile != expected:
         raise ValueError(
@@ -353,7 +396,7 @@ def _assert_scoped_contract(profile: str, table_contract: str) -> None:
 
 
 def _assert_destructive_profile(profile: str, destructive: bool) -> None:
-    if destructive and profile in {"V31", "V32", "V33", "V34", "V35", "V36"}:
+    if destructive and profile in {"V31", "V32", "V33", "V34", "V35", "V36", "V37"}:
         raise ValueError(
             f"{profile} target requires staged complete-cohort migration before destructive writes"
         )
@@ -364,6 +407,10 @@ def _assert_target_schema_compatibility(
 ) -> None:
     """Require one coherent contract and preserve existing enriched tables."""
     profile = classification_profile_name(fields)
+    if profile == "V37" and table_contract != "3.7.0":
+        raise ValueError(
+            f"V37 target requires physical rollback before writing contract {table_contract}"
+        )
     if profile == "V36" and table_contract != "3.6.0":
         raise ValueError(
             f"V36 target requires physical rollback before writing contract {table_contract}"

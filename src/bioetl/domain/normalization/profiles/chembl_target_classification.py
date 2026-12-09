@@ -26,6 +26,7 @@ from bioetl.domain.schemas.chembl.target import (
     TargetSchemaV34,
     TargetSchemaV35,
     TargetSchemaV36,
+    TargetSchemaV37,
 )
 
 __all__ = [
@@ -35,6 +36,7 @@ __all__ = [
     "target_v34_normalization_profile",
     "target_v35_normalization_profile",
     "target_v36_normalization_profile",
+    "target_v37_normalization_profile",
 ]
 
 
@@ -219,4 +221,29 @@ def target_v36_normalization_profile() -> NormalizationProfile:
         description=profile.description,
     )
     result.assert_covers_schema(tuple(TargetSchemaV36.to_schema().columns))
+    return result
+
+
+def target_v37_normalization_profile() -> NormalizationProfile:
+    """Hash the projection policy and preserve V35 normalization rules."""
+    profile = target_v35_normalization_profile()
+    version_field = "effective_subclass_projection_version"
+    rules = {
+        **profile.field_rules,
+        version_field: FieldRule(
+            field_name=version_field,
+            normalizer=normalize_profile_passthrough,
+            include_in_hash=True,
+            notes="Version of the complete effective subclass projection.",
+        ),
+    }
+    result = NormalizationProfile(
+        profile_name=profile.profile_name,
+        field_rules=rules,
+        profile_version=profile.profile_version,
+        meta_fields=profile.meta_fields,
+        field_aliases=profile.field_aliases,
+        description=profile.description,
+    )
+    result.assert_covers_schema(tuple(TargetSchemaV37.to_schema().columns))
     return result

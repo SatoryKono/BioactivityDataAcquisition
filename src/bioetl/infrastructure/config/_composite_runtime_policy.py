@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from pandera.pandas import DataFrameModel
@@ -20,8 +21,12 @@ from bioetl.domain.composite.target_classification_hash import (
 from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
 )
+from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.config._composite_gold_schema_registry import (
     resolve_composite_target_gold_schema,
+)
+from bioetl.infrastructure.config.pipeline_config_api import (
+    load_pipeline_config_from_root,
 )
 
 if TYPE_CHECKING:
@@ -61,4 +66,21 @@ def build_composite_runtime_policy() -> CompositeRuntimePolicy:
     )
 
 
-__all__ = ["build_composite_runtime_policy"]
+def bind_target_gold_contract(payload: JsonDict, path: Path) -> None:
+    """Derive the paired target Gold contract from the same configuration root."""
+    composite = payload.get("composite")
+    if not isinstance(composite, dict) or composite.get("name") != "composite_target":
+        return
+    if "gold_contract_version" in composite:
+        return
+    root = path.parent.parent
+    if not (root / "entities/chembl/target.yaml").is_file():
+        return
+    classification = load_pipeline_config_from_root(
+        "chembl_target", configs_root=root
+    ).target_classification
+    if (classification.mode, classification.table_contract) == ("enrich", "3.7.0"):
+        composite["gold_contract_version"] = "1.7.0"
+
+
+__all__ = ["bind_target_gold_contract", "build_composite_runtime_policy"]
