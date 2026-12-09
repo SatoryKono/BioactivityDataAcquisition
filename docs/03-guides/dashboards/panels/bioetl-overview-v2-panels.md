@@ -44,6 +44,20 @@ selected Run ID, exercise pagination beyond the first visible rows, and verify
 the Incident handoff, in addition to individual panel renders. This protocol
 does not change the historical acceptance result.
 
+## Track Processing Start Age
+
+Panel `9606` shows the age in hours of the oldest observed successful processing
+start for the selected Pipeline. Changing Run ID keeps the same scope. WARN
+starts above 24 hours and CRIT above 72 hours. The corresponding alerts also
+require 15 minutes pending. A missing or future anchor yields UNKNOWN when no
+valid start is observed. Open Telemetry Coverage to check which entities
+reported evidence.
+
+The Native panel evaluates at the selected period end and displays the
+dashboard's UTC offset. Adaptive evaluates at Global Now and displays UTC.
+In Review Run Context, Read at is the query clock and Saved at is the persisted
+assessment clock. Both display their effective UTC offset.
+
 ## Review Run Identity
 
 Table `9300` consumes the identity frame from Overview donor `9002` through the

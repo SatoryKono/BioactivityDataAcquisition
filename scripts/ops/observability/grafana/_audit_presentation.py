@@ -12,6 +12,7 @@ from scripts.ops.observability.grafana._incident_explanations import (
     apply_incident_evidence_clocks,
 )
 from scripts.ops.observability.grafana._overview_identity import (
+    _PROCESSING_EVALUATION_LABEL,
     apply_overview_evidence_clocks,
 )
 
@@ -424,10 +425,18 @@ def _current_queries(panel: dict, native_panels: dict) -> list[dict]:
 
 
 def _wrap_current_panel(panel: dict, queries: list[dict]) -> None:
+    transforms = panel.get("transformations", [])
+    if panel["id"] == 9606:
+        # Adaptive displays the verified query clock in its panel header.
+        transforms = [
+            transform
+            for transform in transforms
+            if transform["options"].get("alias") != _PROCESSING_EVALUATION_LABEL
+        ]
     view = {
         "pluginId": panel["type"],
         "queries": deepcopy(queries),
-        "transformations": deepcopy(panel.get("transformations", [])),
+        "transformations": deepcopy(transforms),
         "options": deepcopy(panel.get("options", {})),
     }
     panel["type"] = "bioetl-selectorshell-panel"

@@ -41,7 +41,11 @@ from tests.integration._grafana_test_support import (
     load_dashboard,
     panel_display_title,
 )
-from tests.integration.test_dashboard_units_decimals import DASHBOARD_DATETIME_UNIT
+from tests.integration.test_dashboard_units_decimals import (
+    DASHBOARD_DATETIME_UNIT,
+    DASHBOARD_OFFSET_DATETIME_FIELDS,
+    DASHBOARD_OFFSET_DATETIME_UNIT,
+)
 
 
 pytestmark = pytest.mark.integration
@@ -368,7 +372,7 @@ def test_status_scope_tokens_keep_canonical_caps_in_authored_html() -> None:
 
 
 def test_datetime_units_are_yyyy_mm_dd_hh_mm() -> None:
-    """DASH-TIME-001: operator clock is YYYY-MM-DD HH:MM (Grafana mm = minutes)."""
+    """DASH-TIME-001: operator clocks use full dates and declared offsets."""
     violations: list[str] = []
     for path in get_dashboard_files():
         dashboard = load_dashboard(path)
@@ -379,14 +383,10 @@ def test_datetime_units_are_yyyy_mm_dd_hh_mm() -> None:
                     violations.append(f"{loc} forbids {unit!r}")
                     continue
                 if unit.startswith("time:") or unit.startswith("dateTime"):
-                    is_recent_run_started = (
-                        path.stem == "bioetl-run-explorer-v1"
-                        and panel.get("id") == 3010
-                        and label == "Started"
-                    )
+                    field = (path.stem, panel.get("id"), label)
                     expected = (
-                        "time:YYYY-MM-DD HH:mm [UTC]Z"
-                        if is_recent_run_started
+                        DASHBOARD_OFFSET_DATETIME_UNIT
+                        if field in DASHBOARD_OFFSET_DATETIME_FIELDS
                         else DASHBOARD_DATETIME_UNIT
                     )
                     if unit != expected:
@@ -413,14 +413,14 @@ def test_http_iso_timestamp_fields_convert_to_time() -> None:
             for unit, label in _iter_field_units(panel):
                 if unit not in {
                     DASHBOARD_DATETIME_UNIT,
-                    "time:YYYY-MM-DD HH:mm [UTC]Z",
+                    DASHBOARD_OFFSET_DATETIME_UNIT,
                 }:
                     continue
                 for field in _timestamp_names_from_matcher(label):
                     if field not in converted:
                         violations.append(
                             f"{path.name}:id={panel.get('id')} {field} uses "
-                            f"{DASHBOARD_DATETIME_UNIT} but has no convertFieldType→time"
+                            f"{unit} but has no convertFieldType→time"
                         )
     assert not violations, "timestamp convertFieldType gaps:\n" + "\n".join(violations)
 

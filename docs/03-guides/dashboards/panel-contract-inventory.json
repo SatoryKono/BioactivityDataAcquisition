@@ -16,7 +16,7 @@
   "target_counts": {
     "http": 13,
     "loki": 0,
-    "promql": 117,
+    "promql": 115,
     "tempo": 0,
     "unknown": 0
   },
@@ -3907,97 +3907,18 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400),\"freshness\",\"Within 24h (observed only)\",\"\",\"\")",
+      "formula": "(max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0) / 3600) or vector(-1)",
       "kind": "promql",
       "panel_id": 9606,
       "panel_title": "Track Processing Start Age \u00b7 Selected Period",
-      "query": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400),\"freshness\",\"Within 24h (observed only)\",\"\",\"\")",
+      "query": "(max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0) / 3600) or vector(-1)",
       "query_tokens": [
         "bioetl_data_freshness_seconds"
       ],
       "ref_id": "A",
       "runbook_urls": [],
-      "thresholds": [
-        {
-          "color": "text",
-          "value": null
-        },
-        {
-          "color": "orange",
-          "value": 86400.000001
-        },
-        {
-          "color": "red",
-          "value": 259200.000001
-        }
-      ],
-      "unit": "s"
-    },
-    {
-      "coverage_class": "required_current",
-      "dashboard_uid": "bioetl-overview-v2",
-      "datasource_type": "prometheus",
-      "documents_backend_down": false,
-      "documents_valid_empty": false,
-      "empty_state": "coverage_gap",
-      "formula": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200),\"freshness\",\"STALE 24-72h (observed)\",\"\",\"\")",
-      "kind": "promql",
-      "panel_id": 9606,
-      "panel_title": "Track Processing Start Age \u00b7 Selected Period",
-      "query": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200),\"freshness\",\"STALE 24-72h (observed)\",\"\",\"\")",
-      "query_tokens": [
-        "bioetl_data_freshness_seconds"
-      ],
-      "ref_id": "B",
-      "runbook_urls": [],
-      "thresholds": [
-        {
-          "color": "text",
-          "value": null
-        },
-        {
-          "color": "orange",
-          "value": 86400.000001
-        },
-        {
-          "color": "red",
-          "value": 259200.000001
-        }
-      ],
-      "unit": "s"
-    },
-    {
-      "coverage_class": "required_current",
-      "dashboard_uid": "bioetl-overview-v2",
-      "datasource_type": "prometheus",
-      "documents_backend_down": false,
-      "documents_valid_empty": false,
-      "empty_state": "coverage_gap",
-      "formula": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200),\"freshness\",\"STALE >72h (observed)\",\"\",\"\")",
-      "kind": "promql",
-      "panel_id": 9606,
-      "panel_title": "Track Processing Start Age \u00b7 Selected Period",
-      "query": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200),\"freshness\",\"STALE >72h (observed)\",\"\",\"\")",
-      "query_tokens": [
-        "bioetl_data_freshness_seconds"
-      ],
-      "ref_id": "C",
-      "runbook_urls": [],
-      "thresholds": [
-        {
-          "color": "text",
-          "value": null
-        },
-        {
-          "color": "orange",
-          "value": 86400.000001
-        },
-        {
-          "color": "red",
-          "value": 259200.000001
-        }
-      ],
-      "unit": "s"
+      "thresholds": [],
+      "unit": "suffix: h"
     },
     {
       "coverage_class": null,

@@ -642,78 +642,146 @@ def _provider_card(panels):
     )
 
 
+_PROCESSING_AGE_LABEL = "Oldest observed success"
+_PROCESSING_EVALUATION_LABEL = "Evaluated at"
+_PROCESSING_COVERAGE_LABEL = "Telemetry Coverage"
+_PROCESSING_SOURCE = {"type": "prometheus", "uid": "prometheus"}
+
+
 def _ingestion_age_card() -> dict:
-    """Expose observed ingestion age with the alert's 24h/72h bounds."""
+    """Show observed processing start age and its evaluation scope."""
     metric = 'bioetl_data_freshness_seconds{pipeline=~"$pipeline"}'
-    # Match the rules' per-entity deduplication, then reject future timestamps.
-    # Disjoint targets avoid repeating this aggregation in a long union query.
+    # Match per-entity deduplication in the alert rules before rejecting future timestamps.
     age = f"max((time()-max by(pipeline,entity)({metric}>0))>=0)"
-    branches = [
-        ("<=86400", "Within 24h (observed only)"),
-        (">86400<=259200", "STALE 24-72h (observed)"),
-        (">259200", "STALE >72h (observed)"),
+    # Mappings are tried in order and include both bounds.
+    bands = [
+        (0, 24, "≤24h", "text"),
+        (24, 72, "WARN", "orange"),
+        (72, None, "CRIT", "red"),
     ]
+    status_mappings = [
+        {"type": "value", "options": {"-1": {"text": "UNKNOWN", "color": "text"}}},
+        *[
+            {
+                "type": "range",
+                "options": {
+                    "from": lower,
+                    "to": upper,
+                    "result": {"text": label, "color": color},
+                },
+            }
+            for lower, upper, label, color in bands
+        ],
+    ]
+    coverage = {
+        "title": "Open Telemetry Coverage",
+        "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491"
+        "&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
+        "&${run_id:queryparam}&${__url_time_range}",
+        "includeVars": False,
+        "targetBlank": False,
+    }
     return {
         "id": 9606,
         "type": "stat",
         "title": "Track Processing Start Age",
-        "gridPos": {"x": 0, "y": 10, "w": 10, "h": 2},
-        "datasource": {"type": "prometheus", "uid": "prometheus"},
+        "gridPos": {"x": 0, "y": 9, "w": 10, "h": 3},
+        "datasource": dict(_PROCESSING_SOURCE),
         "targets": [
             {
-                "refId": chr(65 + index),
+                "refId": "A",
                 "instant": True,
                 "format": "time_series",
-                "legendFormat": "{{freshness}}",
-                "datasource": {"type": "prometheus", "uid": "prometheus"},
-                "expr": f'label_replace(({age}{condition}),"freshness","{label}","","")',
-            }
-            for index, (condition, label) in enumerate(branches)
+                "legendFormat": _PROCESSING_AGE_LABEL,
+                "datasource": dict(_PROCESSING_SOURCE),
+                "expr": f"({age} / 3600) or vector(-1)",
+            },
         ],
-        "transformations": [],
+        "transformations": [
+            {
+                "id": "calculateField",
+                "options": {
+                    "mode": "binary",
+                    "alias": label,
+                    "binary": {"left": source, "operator": "+", "right": "0"},
+                },
+            }
+            for label, source in (
+                ("Threshold", _PROCESSING_AGE_LABEL),
+                (_PROCESSING_EVALUATION_LABEL, "Time"),
+                (_PROCESSING_COVERAGE_LABEL, "1"),
+            )
+        ],
         "description": (
             "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. "
             "Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. "
             "This measures processing start. Source-data freshness and provider check time are separate signals. "
             "Per-entity duplicate sources use max timestamp, matching the alert rules. "
-            "STALE >24h is warning and >72h is critical, matching BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. "
-            "Within 24h applies only to observed entities and does not prove complete coverage, a live provider probe or saved-run health. "
-            "Entities with missing/invalid/future timestamps are unverified; no valid entities remains UNKNOWN. Inspect Telemetry Coverage for missing entities; query time is not primary event time."
+            "WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. "
+            "Freshness among observed entities does not imply full coverage. "
+            "Entities with missing/invalid/future timestamps are unverified. Open Telemetry Coverage for missing entities. Evaluation time is the query clock."
         ),
         "fieldConfig": {
             "defaults": {
-                "unit": "s",
+                "unit": "suffix: h",
                 "decimals": 1,
-                "noValue": "UNKNOWN · no processing anchor",
-                "color": {"mode": "thresholds"},
-                "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                        {"color": "text", "value": None},
-                        {"color": "orange", "value": 86400.000001},
-                        {"color": "red", "value": 259200.000001},
+                "noValue": "UNKNOWN",
+                "mappings": [
+                    {
+                        "type": "value",
+                        "options": {"-1": {"text": "—", "color": "text"}},
+                    }
+                ],
+                "color": {"mode": "fixed", "fixedColor": "text"},
+            },
+            "overrides": [
+                {
+                    "matcher": {"id": "byName", "options": "Threshold"},
+                    "properties": [
+                        {"id": "unit", "value": "none"},
+                        {"id": "mappings", "value": status_mappings},
                     ],
                 },
-            },
-            "overrides": [],
+                {
+                    "matcher": {
+                        "id": "byName",
+                        "options": _PROCESSING_EVALUATION_LABEL,
+                    },
+                    "properties": [
+                        {"id": "unit", "value": "time:YYYY-MM-DD HH:mm [UTC]Z"},
+                        {
+                            "id": "color",
+                            "value": {"mode": "fixed", "fixedColor": "text"},
+                        },
+                    ],
+                },
+                {
+                    "matcher": {"id": "byName", "options": _PROCESSING_COVERAGE_LABEL},
+                    "properties": [
+                        {
+                            "id": "mappings",
+                            "value": [
+                                {
+                                    "type": "value",
+                                    "options": {"1": {"text": "Open", "color": "text"}},
+                                }
+                            ],
+                        },
+                        {"id": "links", "value": [coverage]},
+                    ],
+                },
+            ],
         },
         "options": {
             "colorMode": "value",
             "graphMode": "none",
+            "orientation": "vertical",
+            "wideLayout": True,
             "textMode": "value_and_name",
-            "text": {"valueSize": 24, "titleSize": 14},
+            "text": {"valueSize": 16, "titleSize": 14},
             "reduceOptions": {"calcs": ["last"], "fields": "", "values": False},
         },
-        "links": [
-            {
-                "title": "Inspect current telemetry coverage",
-                "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491"
-                "&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
-                "&${run_id:queryparam}&${__url_time_range}",
-                "includeVars": False,
-                "targetBlank": False,
-            }
-        ],
+        "links": [coverage],
     }
 
 
@@ -728,7 +796,7 @@ def place_overview_evidence(panels: dict) -> None:
     if 1000 in panels:
         panels[1000]["gridPos"].update(x=0, y=3, w=24, h=2)
     panels[9603]["gridPos"].update(x=0, y=6, w=14, h=4)
-    panels[9300]["gridPos"].update(x=0, y=11, w=10, h=7)
+    panels[9300]["gridPos"].update(x=0, y=12, w=10, h=6)
     panels[99]["gridPos"].update(x=14, y=6, w=10, h=5)
     panels[9002]["gridPos"].update(x=10, y=11, w=14, h=7)
 

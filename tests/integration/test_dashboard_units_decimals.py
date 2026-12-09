@@ -44,6 +44,13 @@ def test_event_counters_have_correct_units_decimals():
 
 
 DASHBOARD_DATETIME_UNIT = "time:YYYY-MM-DD HH:mm"
+DASHBOARD_OFFSET_DATETIME_UNIT = "time:YYYY-MM-DD HH:mm [UTC]Z"
+DASHBOARD_OFFSET_DATETIME_FIELDS = {
+    ("bioetl-run-explorer-v1", 3010, "Started"),
+    ("bioetl-overview-v2", 99, "Read at"),
+    ("bioetl-overview-v2", 99, "Saved at"),
+    ("bioetl-overview-v2", 9606, "Evaluated at"),
+}
 
 
 def _iter_field_units(panel: dict) -> list[tuple[str, str | None]]:
@@ -93,14 +100,10 @@ def test_shipped_dashboards_do_not_use_iso_datetime_unit():
                     f"{panel.get('title')!r} still uses dateTimeAsIso"
                 )
                 if unit.startswith("time:") or unit.startswith("dateTime"):
-                    is_recent_run_started = (
-                        dashboard_path.stem == "bioetl-run-explorer-v1"
-                        and panel.get("id") == 3010
-                        and label == "Started"
-                    )
+                    field = (dashboard_path.stem, panel.get("id"), label)
                     expected = (
-                        "time:YYYY-MM-DD HH:mm [UTC]Z"
-                        if is_recent_run_started
+                        DASHBOARD_OFFSET_DATETIME_UNIT
+                        if field in DASHBOARD_OFFSET_DATETIME_FIELDS
                         else DASHBOARD_DATETIME_UNIT
                     )
                     assert unit == expected, (
