@@ -4,11 +4,20 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections.abc import Mapping
 from typing import TypeGuard
 
 from bioetl.domain.normalization.json import serialize_json_canonical
 
+LEGACY_EFFECTIVE_CLASS_PATTERN = r"^(?:Enzyme|Receptor|Transporters?)\."
+NUCLEAR_RECEPTOR_SUBCLASS = "Nuclear receptor"
+NUCLEAR_RECEPTOR_MEMBERSHIP = {
+    "iuphar_class": "Receptor",
+    "iuphar_match_status": "matched",
+    "target_subclass_status": "official",
+    "target_working_subclass": "Nuclear hormone receptors",
+}
 _ION_CHANNEL = "Ion Channel"
 
 OFFICIAL_SUBCLASS_CLASSES = {
@@ -40,6 +49,36 @@ _EVIDENCE_FIELDS = {
     "rule_version",
     "reason",
 }
+
+
+def confirmed_nuclear_receptor(row: Mapping[str, object]) -> bool:
+    """Use official classification from a matched provider target."""
+    return all(
+        row.get(field) == value for field, value in NUCLEAR_RECEPTOR_MEMBERSHIP.items()
+    )
+
+
+def projects_effective_subclass(row: Mapping[str, object]) -> bool:
+    parent = row.get("effective_class")
+    return parent in ("Enzyme", "Transporter") or (
+        parent == "Receptor" and confirmed_nuclear_receptor(row)
+    )
+
+
+def _has_nuclear_subclass(row: Mapping[str, object]) -> bool:
+    labels = json.loads(str(row.get("effective_subclasses") or "[]"))
+    return NUCLEAR_RECEPTOR_SUBCLASS in labels
+
+
+def matches_effective_projection(
+    row: Mapping[str, object], expected: Mapping[str, object]
+) -> bool:
+    """Reject legacy class labels and unsupported nuclear-receptor labels."""
+    if re.match(LEGACY_EFFECTIVE_CLASS_PATTERN, str(row.get("effective_class"))):
+        return False
+    if "effective_subclasses" not in expected and _has_nuclear_subclass(row):
+        return False
+    return all(row.get(key) == value for key, value in expected.items())
 
 
 def _missing(value: object) -> bool:
