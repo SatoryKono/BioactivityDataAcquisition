@@ -296,6 +296,18 @@ entries:
     rationale:
       Dashboard UX freshness validation is only meaningful when Grafana dashboard JSON changed in the current diff
       scope.
+  - path: tests/integration/test_grafana_compact_chrome.py
+    suite: integration
+    category: conditional_environment_guard
+    owner: "@bioetl-observability"
+    linked_issue: "#13983"
+    lifecycle: permanent_policy
+    reviewed_skip_calls: 2
+    vcr_related: false
+    review_date: "2026-12-09"
+    rationale: >-
+      The compact navigation browser test requires Node.js and the optional
+      Playwright installation.
   - path: tests/integration/test_grafana_config.py
     suite: integration
     category: live_endpoint_unavailability
