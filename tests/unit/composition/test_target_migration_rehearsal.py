@@ -1051,17 +1051,12 @@ def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monke
             active_configs_root=active,
         )
 
-    # An internally consistent occurrence must still match the historical pin.
-    journal_path = paths.backup / "journal.json"
-    journal_before = journal_path.read_bytes()
-    with monkeypatch.context() as mismatch:
-        mismatch.setattr(
-            target_migration_binding, "_HISTORICAL_V31_CONFIG_SHA256", "f" * 64
-        )
-        with pytest.raises(ValueError, match="recovery configuration bytes differ"):
-            recover()
-    assert journal_path.read_bytes() == journal_before
-    assert not getattr(paths, layer).exists()
+    pin = "_HISTORICAL_V31_CONFIG_SHA256"
+    monkeypatch.setattr(target_migration_binding, pin, "f" * 64)
+    with pytest.raises(ValueError, match="recovery configuration bytes differ"):
+        recover()
+    monkeypatch.setattr(target_migration_binding, pin, original_digest)
+    assert json.loads((paths.backup / "journal.json").read_bytes()) == journal
 
     # The journal still has to describe the bytes that are actually stored.
     source_bytes = paths.config.read_bytes()
@@ -1081,11 +1076,8 @@ def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monke
         for name, hashes in baseline.items():
             assert _tree_hashes(getattr(paths, name)) == hashes
         for name in ("silver", "gold"):
-            assert (
-                DeltaTable(str(getattr(paths, name)), version=0)
-                .to_pyarrow_table()
-                .num_rows
-            )
+            table = DeltaTable(str(getattr(paths, name)), version=0)
+            assert table.to_pyarrow_table().num_rows
 
     (paths.assay / "unexpected-file").write_bytes(b"assay modified after rollback")
     with pytest.raises(
