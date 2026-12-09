@@ -17,11 +17,11 @@ __all__ = [
     "LEGACY_SILVER_FILTER_COMPATIBILITY_MODE",
     "SILVER_FILTER_COMPATIBILITY_MODES",
     "RuntimeConfig",
+    "SilverFilterCompatibilityMode",
     "StereoEmbeddingMode",
     "StereoExecutionConfig",
     "StereoPolicy",
     "StereoPolicyOverrides",
-    "SilverFilterCompatibilityMode",
 ]
 
 HealthCheckMode = Literal["strict", "probe"]
