@@ -768,7 +768,7 @@
     "strict_validation": false
   },
   "effective_config_loader": "scripts.docs.passports.source_facts.load_effective_pipeline_facts",
-  "effective_config_sha256": "ca50c12b1434d90fcbd17a8055a5a2dd4f6874c7e9b64414af4c43611b187b96",
+  "effective_config_sha256": "ef3e831d4e9a7e9b665dd872d708108f945d8173a455bc4211b1a640f568d0a4",
   "entity": "activity",
   "extraction_criteria": [
     {
@@ -853,7 +853,7 @@
       "value": false
     }
   ],
-  "generated_date": "2026-11-17",
+  "generated_date": "2026-12-09",
   "generator_version": "1.0.0",
   "gold": {
     "contract_field_count": 72,
