@@ -930,8 +930,14 @@ def test_incident_alert_history_has_readable_full_width_layout() -> None:
     assert history["fieldConfig"]["defaults"]["custom"]["axisWidth"] >= 360
     assert history["fieldConfig"]["defaults"]["custom"]["lineWidth"] > 0
     assert history["targets"][1]["legendFormat"] == "Alert history coverage"
-    assert mappings["4"]["text"] == "NO ACTIVE ALERTS"
-    assert mappings["5"]["text"] == "TELEMETRY MISSING"
+    assert mappings["4"]["text"] == "No active alerts"
+    assert mappings["5"]["text"] == "Telemetry missing"
+    assert history["title"] == "Track ${alert_history_caption}"
+    assert history["fieldConfig"]["defaults"]["noValue"] == "History unavailable"
+    assert {
+        "matcher": {"id": "byFrameRefID", "options": "A"},
+        "properties": [{"id": "noValue", "value": "No alert sample"}],
+    } in history["fieldConfig"]["overrides"]
     coverage = history["targets"][1]["expr"]
     assert "prometheus_rule_group_last_evaluation_timestamp_seconds" in coverage
     assert "prometheus_rule_evaluation_failures_total" in coverage

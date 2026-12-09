@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T14:19:24.931811+00:00",
+  "generated_at": "2026-12-09T14:42:36.391404+00:00",
   "summary": {
     "total_scripts": 797,
     "status_counts": {
@@ -15766,7 +15766,7 @@
         },
         {
           "path": "tests/integration/test_grafana_render_first_remediation.py",
-          "line": 1469,
+          "line": 1475,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_dashboard_visual_semantics import ("
         },
