@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T08:23:18.003813+00:00",
+  "generated_at": "2026-12-09T09:19:59.432925+00:00",
   "summary": {
     "total_scripts": 797,
     "status_counts": {
@@ -26181,7 +26181,7 @@
         },
         {
           "path": "tests/integration/test_incident_explanations.py",
-          "line": 246,
+          "line": 265,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._incident_explanations import ("
         }

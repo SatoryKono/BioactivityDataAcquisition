@@ -388,6 +388,17 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
         excluded.pop(name, None)
     excluded.update(dict.fromkeys(comparison_metadata, True))
     _limit_comparison(suspect)
+    full_suspects = panels[22010]
+    full_suspects["transformations"] = deepcopy(full_suspects["transformations"])
+    full_exclusions = next(
+        t["options"]["excludeByName"]
+        for t in full_suspects["transformations"]
+        if t["id"] == "organize"
+    )
+    routing_fields = {"action_dashboard_uid", "incident_scope", "route_pipeline"}
+    for field in comparison_metadata:
+        if field not in routing_fields:
+            full_exclusions.pop(field, None)
     previous = "All returned suspects remain available through pagination; the row count includes every suspect."
     summary = "Shows the three highest-ranked suspects. Open Browse Global Suspects for the complete list."
     suspect["description"] = suspect["description"].replace(previous, summary)

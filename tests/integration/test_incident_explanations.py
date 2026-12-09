@@ -57,6 +57,25 @@ def test_missing_sample_mapping_and_bounded_comparisons_survive_both_profiles(pr
         view = panel["options"].get("currentView", panel)
         assert view["options"]["footer"]["enablePagination"] is True
         assert all(transform["id"] != "limit" for transform in view["transformations"])
+    full_suspects = panels[22010]
+    view = full_suspects["options"].get("currentView", full_suspects)
+    excluded = next(
+        item["options"]["excludeByName"]
+        for item in view["transformations"]
+        if item["id"] == "organize"
+    )
+    retained = (
+        "freshness",
+        "Value",
+        "pipeline",
+        "provider",
+        "action_detail",
+        "domain",
+        "owner",
+        "next_step",
+    )
+    assert not any(excluded.get(field, False) for field in retained)
+    assert excluded["route_context"] is True
 
 
 def _panels():
