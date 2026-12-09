@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Mapping
 from typing import NamedTuple
 
@@ -189,7 +190,19 @@ def _enzyme_decision(
 
 
 def _transporter_subgroup(value: object, group: str) -> str | None:
-    paths = json.loads(str(value or "[]"))
+    if value is None:
+        return None
+    if isinstance(value, float) and math.isnan(value):
+        return None
+    text = str(value).strip()
+    if not text or text.lower() == "nan":
+        return None
+    try:
+        paths = json.loads(text)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(paths, list):
+        return None
     families = _TRANSPORTER_SUBGROUPS.get(group, {})
     approved = {
         families[path["family_id"]] for path in paths if path["family_id"] in families

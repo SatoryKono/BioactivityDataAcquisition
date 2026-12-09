@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from typing import Final
 
@@ -46,11 +47,45 @@ def _uniprot_ec_observation(
     )
 
 
+def _normalize_taxon(value: object) -> str | None:
+    """Normalize taxon to canonical integer string; None for missing/NaN."""
+    if value is None:
+        return None
+    if isinstance(value, float):
+        if math.isnan(value):
+            return None
+        if value.is_integer():
+            return str(int(value))
+        return str(value)
+    if isinstance(value, int):
+        return str(value)
+    text = str(value).strip()
+    if not text or text.lower() == "nan":
+        return None
+    try:
+        parsed = float(text)
+        if math.isnan(parsed):
+            return None
+        if parsed.is_integer():
+            return str(int(parsed))
+        return text
+    except ValueError:
+        return text
+
+
 def _matching_taxon(target_taxon: object, protein_taxon: object) -> bool:
-    """Reject a known UniProt taxon that cannot be bound to the target taxon."""
-    return protein_taxon is None or (
-        target_taxon is not None and str(protein_taxon) == str(target_taxon)
-    )
+    """Reject a known UniProt taxon that cannot be bound to the target taxon.
+
+    Equivalent integral taxons (9606, 9606.0, "9606", "9606.0") match;
+    a truly different taxon (9606 vs 9607) and a missing target with a
+    known protein taxon are rejected. NaN/None protein taxon is treated
+    as unknown and passes.
+    """
+    protein_norm = _normalize_taxon(protein_taxon)
+    if protein_norm is None:
+        return True
+    target_norm = _normalize_taxon(target_taxon)
+    return target_norm is not None and target_norm == protein_norm
 
 
 def bound_ec_sources(
