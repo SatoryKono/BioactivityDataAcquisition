@@ -119,9 +119,7 @@ class _GoldWriterSimpleDeltaMixin(_GoldWriterExecutorArrowMixin):
         module = cast(_GoldWriterDeltaModuleProtocol, _load_gold_writer_module())  # pyright: ignore[reportInvalidCast]
         await _execute_prepared_simple_gold_write(self, module, prepared)
 
-    if TYPE_CHECKING:
-
-        def _get_table_schema_sync(self, table_name: str) -> pa.Schema | None: ...
+    _get_table_schema_sync: Callable[[str], pa.Schema | None]  # pyright: ignore[reportUninitializedInstanceVariable]
 
     async def finalize_csv_export(
         self,
