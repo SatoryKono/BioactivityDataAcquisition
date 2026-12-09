@@ -1,0 +1,63 @@
+{
+  "issue": 14051,
+  "test": "isolated_tag_restore_from_object_bundle",
+  "production_mutated": false,
+  "bundle_path": "/tmp/issue-14051-tag-backup/tags-backup.bundle",
+  "bundle_sha256": "0a53108465dc531c2c576a17a78f8b3be61271d773cf26c5ea8e1f38f85f6135",
+  "bundle_verify_excerpt": "The bundle contains these 366 refs:\n443ee919221d2b978ff6142f955a61aece97dcac refs/tags/archive/branch-consolidation-20261003/remote/11q\n515b04bd797a8cb21a557c4089797a09a82cd834 refs/tags/archive/branch-consolidation-20261003/remote/MASTER20261001-1\n1606c683090d0e71250fbaca17fbee92a6a14c65 refs/tags/archive/branch-consolidation-20261003/remote/codex/grafana-vis-acceptance\n21fcc34d4ea25dc9092ba6f65764a0ab26a06b70 refs/tags/archive/branch-consolidation-20261003/remote/codex/grdb-rate-legend-20260923\n0a9e544679a0575e5b335d253a28aac1ae784d35 refs/tags/archive/branch-consolidation-20261003/remote/codex/grdb-trust-detail-widths-20260923\n06b99beb486e823e257ca1354469bf2ce4844145 refs/tags/archive/branch-consolidation-20261003/remote/fix/11852-fan-in-baseline\n83f36d7141081334061683fda3b721bd75aa8b79 refs/tags/archive/branch-consolidation-20261003/remote/fix/audit-11857-11859-acceptance-20261002\n6b7e9cd8ff8f67d4fdfc17ce05929b37b9fe389b refs/tags/archive/branch-consolidation-20261003/remote/fix/audit-p2-11856-11859-20261002\n52aa4b87fd87b2358474d637d3e1724bdaec9b1f refs/tags/archive/branch-consolidation-20261003/remote/fix/audit-p2p3-closeout-11856-11859-20261002\ncb43c0591a74a633920bdb8e76e26d4d8a0cc3b5 refs/tags/archive/branch-consolidation-20261003/remote/fix/tech-debt-gm-005-curated_script_clusters-10526\n4ade69c7d8bdeba6daa7104df5034cffeef17465 refs/tags/archive/branch-consolidation-20261003/remote/fix/tech-debt-gm-006-sync_run_id-10526\n0373e5a407079615a616ecb186f8acc72c67dd08 refs/tags/archive/branch-consolidation-20261003/remote/fix/tech-debt-gm-007-curated_quality_gates-10526\n0c1ec118ba4ebfce5400f5e335d2391c73482a17 refs/tags/archive/branch-consolidation-20261003/remote/fix/tech-debt-gm-008-storage_surface_format-10526\nfc902f3eca593bc716676a8de44ae367d7110c85 refs/tags/archive/branch-consolidation-20261003/remote/fix/tech-debt-gm-009-workflow_output_expression-10526\n622b4ae9161f3effcbda0f25f7d185902fe47839 refs/tags/archive/branch-consolidation-20261003/remote/fix/tech-deb",
+  "totals": {
+    "source_tags": 366,
+    "restored_tags": 366,
+    "matched": 366,
+    "mismatches": 0,
+    "missing_in_restore": 0,
+    "extra_in_restore": 0,
+    "peeled_commits_typed_commit": 366,
+    "annotated_matched": 32,
+    "lightweight_matched": 334
+  },
+  "sample_lightweight_proof": {
+    "name": "archive/branch-consolidation-20261003/remote/11q",
+    "ref_type": "lightweight",
+    "source": {
+      "ref_type": "lightweight",
+      "object_sha": "443ee919221d2b978ff6142f955a61aece97dcac",
+      "tag_object_sha": "",
+      "peeled_commit_sha": "443ee919221d2b978ff6142f955a61aece97dcac"
+    },
+    "restored": {
+      "ref_type": "lightweight",
+      "object_sha": "443ee919221d2b978ff6142f955a61aece97dcac",
+      "tag_object_sha": "",
+      "peeled_commit_sha": "443ee919221d2b978ff6142f955a61aece97dcac"
+    },
+    "metadata_equal": true,
+    "object_present": true,
+    "peeled_present": true,
+    "peel_operator_match": true
+  },
+  "sample_annotated_proof": {
+    "name": "archive/master20260820-1/39afa7c364de",
+    "ref_type": "annotated",
+    "source": {
+      "ref_type": "annotated",
+      "object_sha": "b2db33e296d74b8a6f81e9bb736a1f2688990860",
+      "tag_object_sha": "b2db33e296d74b8a6f81e9bb736a1f2688990860",
+      "peeled_commit_sha": "39afa7c364de925e9e4ae04be73c425424cd9628"
+    },
+    "restored": {
+      "ref_type": "annotated",
+      "object_sha": "b2db33e296d74b8a6f81e9bb736a1f2688990860",
+      "tag_object_sha": "b2db33e296d74b8a6f81e9bb736a1f2688990860",
+      "peeled_commit_sha": "39afa7c364de925e9e4ae04be73c425424cd9628"
+    },
+    "metadata_equal": true,
+    "object_present": true,
+    "peeled_present": true,
+    "peel_operator_match": true
+  },
+  "missing_in_restore": [],
+  "extra_in_restore": [],
+  "mismatches": [],
+  "result": "PASS"
+}

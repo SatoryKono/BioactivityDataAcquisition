@@ -327,7 +327,7 @@
       "github_issue_url": null,
       "inbound_links": 18,
       "lifecycle": null,
-      "outbound_links": 154,
+      "outbound_links": 155,
       "owner": "BioETL Team",
       "path": "docs/00-project/00-map.md",
       "recommended_action": "keep",
@@ -7745,9 +7745,9 @@
       "generator": null,
       "github_issue_number": null,
       "github_issue_url": null,
-      "inbound_links": 7,
+      "inbound_links": 8,
       "lifecycle": null,
-      "outbound_links": 10,
+      "outbound_links": 11,
       "owner": "BioETL Team",
       "path": "docs/00-project/governance/05-github-policy.md",
       "recommended_action": "keep",
@@ -7834,6 +7834,34 @@
       "outbound_links": 0,
       "owner": "BioETL Team",
       "path": "docs/00-project/governance/08-debt-ownership-playbook.md",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "00-project",
+      "status": "Active",
+      "surface_family": "active",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": "published",
+      "declared_status": "active",
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 3,
+      "lifecycle": null,
+      "outbound_links": 7,
+      "owner": "BioETL Team",
+      "path": "docs/00-project/governance/09-git-tag-policy.md",
       "recommended_action": "keep",
       "root_doc_kind": null,
       "section": "00-project",
@@ -42773,7 +42801,7 @@
       "generator": null,
       "github_issue_number": null,
       "github_issue_url": null,
-      "inbound_links": 9,
+      "inbound_links": 10,
       "lifecycle": null,
       "outbound_links": 5,
       "owner": "BioETL Team",
@@ -50837,9 +50865,9 @@
       "generator": null,
       "github_issue_number": null,
       "github_issue_url": null,
-      "inbound_links": 1,
+      "inbound_links": 3,
       "lifecycle": null,
-      "outbound_links": 1,
+      "outbound_links": 2,
       "owner": "BioETL Team",
       "path": "docs/05-operations/release-checklist.md",
       "recommended_action": "keep",
@@ -51061,7 +51089,7 @@
       "generator": null,
       "github_issue_number": null,
       "github_issue_url": null,
-      "inbound_links": 0,
+      "inbound_links": 1,
       "lifecycle": null,
       "outbound_links": 2,
       "owner": "BioETL Team",
@@ -120149,11 +120177,11 @@
     "by_recommended_action": {
       "archive-after-migration": 462,
       "generate-automatically": 1073,
-      "keep": 2725
+      "keep": 2726
     },
     "by_section": {
       ".github": 6,
-      "00-project": 281,
+      "00-project": 282,
       "01-requirements": 6,
       "02-architecture": 1003,
       "03-data-model": 2,
@@ -120178,21 +120206,21 @@
       "security": 2
     },
     "by_status": {
-      "Active": 799,
+      "Active": 800,
       "Archived": 1554,
       "Canonical": 78,
       "Generated": 1073,
       "Working": 756
     },
     "by_surface_family": {
-      "active": 799,
+      "active": 800,
       "archive": 1554,
       "canonical": 78,
       "generated": 1073,
       "working": 756
     },
     "by_tracking_state": {
-      "tracked": 4260
+      "tracked": 4261
     },
     "docs_reports_local_count": 87,
     "duplicate_group_count": 80,
@@ -120205,8 +120233,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4260,
+    "total_doc_like": 4261,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4260
+    "total_doc_like_tracked": 4261
   }
 }
