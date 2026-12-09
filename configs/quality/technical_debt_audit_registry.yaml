@@ -5,7 +5,7 @@ audits:
     status: current
     report_path: reports/quality/total-tech-debt-audit-main-current.md
     audited_commit_sha: 9c4625cfc2587f014e066feed5c84093640c9914
-    evidence_surface_sha256: 1df4545cdcb9e326d3294b6c78bb84f4fb3e307abf2640872fe67dcc7904065b
+    evidence_surface_sha256: 3bc0569c452d350502879fbcee58a93bd3cfa42ba54c0d93a659f4b5eb924a55
     evidence_paths:
       - configs/quality/constructor_waivers.yaml
       - reports/quality/architecture-quality-scorecard.json
