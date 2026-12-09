@@ -71,9 +71,7 @@ def stamp_exact_replay_queries(payload: dict) -> None:
             "or status = 'QUERY ERROR' or summary.overall_status = 'QUERY ERROR') ? "
             "[{'status':'QUERY ERROR','label':'Run selection',"
             "'value_full':'Exact-run evidence unavailable','present':false}] : "
-            "(summary.overall_status = 'SELECT RUN' ? "
-            "[{'status':'SELECT RUN','label':'Run selection',"
-            "'value_full':'Choose a Run ID','present':false}] : "
+            "(summary.overall_status = 'SELECT RUN' ? [] : "
             "($count(rows) > 0 ? [$map(rows^(present ? 1 : 0, priority, name), "
             "function($row){$merge([$row, {'why': $row.status = 'N/A' ? "
             "($row.name in ['replay_of_run_id','replay_of_manifest_id'] ? "
@@ -251,6 +249,7 @@ def apply_replay_readiness_design(payload: dict) -> None:
             "targetBlank": False,
         }
     ]
+    card["fieldConfig"]["defaults"]["links"] = deepcopy(card["links"])
     if row is None:
         return
     children = row.setdefault("panels", [])

@@ -551,6 +551,35 @@ def _adapt_incident(dashboard: dict) -> None:
             view["options"]["hiddenDetailFields"] = routing_fields[panel_id]
 
 
+def _adapt_replay_verdict(dashboard: dict) -> None:
+    panels = {panel["id"]: panel for panel in dashboard["panels"]}
+    verdict = panels[9422]
+    verdict["type"] = "bioetl-selectorshell-panel"
+    # Grafana withholds the panel body until a configured query returns data.
+    # Adaptive owns the request lifecycle so the cold-load status can render.
+    verdict.pop("datasource", None)
+    verdict["targets"] = []
+    verdict["transformations"] = []
+    verdict["options"] = {
+        "viewMode": "replay-verdict",
+        "replayVerdict": {
+            "requestHref": (
+                "/api/datasources/proxy/uid/bioetl-ops-http"
+                + panels[9418]["targets"][0]["url"].replace(
+                    "pipeline=${pipeline}&run_id=${run_id}",
+                    "pipeline=${pipeline:percentencode}&run_id=${run_id:percentencode}",
+                )
+            ),
+            "checksHref": verdict["links"][0]["url"],
+            "catalogHref": (
+                "/d/bioetl-run-explorer-v1/1-run-explorer?"
+                "${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
+                "&var-run_id=-&${__url_time_range}"
+            ),
+        },
+    }
+
+
 def project_adaptive_dashboard(source: dict) -> dict:
     """Preserve queries and identity; adapt the catalog and prioritize the verdict."""
     result = deepcopy(source)
@@ -559,6 +588,7 @@ def project_adaptive_dashboard(source: dict) -> dict:
         "bioetl-run-explorer-v1": enable_adaptive_catalog,
         "bioetl-dq-v2": _adapt_dq,
         "bioetl-incident-v1": _adapt_incident,
+        "bioetl-control-plane-v1": _adapt_replay_verdict,
     }
     projector = projectors.get(result.get("uid"))
     if projector is not None:
