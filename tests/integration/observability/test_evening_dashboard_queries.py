@@ -391,32 +391,14 @@ def test_ingestion_age_obeys_alert_boundary_and_preserves_invalid_or_missing(
                 "values": f"{864000 - age}+0x240",
             }
         )
-    state = None
-    if age is not None and 0 <= age < 864000:
-        state = (
-            "CRIT · Oldest observed success"
-            if age > 259200
-            else "WARN · Oldest observed success"
-            if age > 86400
-            else "Oldest observed success · ≤24h"
-        )
-    tests = []
-    for target in panel["targets"][:4]:
-        if state is None:
-            expected = [{"labels": "{}", "value": -1}] if target["refId"] == "D" else []
-        else:
-            expected = (
-                [{"labels": '{freshness="' + state + '"}', "value": age / 3600}]
-                if state in target["expr"]
-                else []
-            )
-        tests.append(
-            {
-                "expr": target["expr"].replace("$pipeline", "chosen"),
-                "eval_time": "240h",
-                "exp_samples": expected,
-            }
-        )
+    observed = age is not None and 0 <= age < 864000
+    tests = [
+        {
+            "expr": panel["targets"][0]["expr"].replace("$pipeline", "chosen"),
+            "eval_time": "240h",
+            "exp_samples": [{"labels": "{}", "value": age / 3600 if observed else -1}],
+        }
+    ]
     result = _evaluate(
         tmp_path,
         {
@@ -432,6 +414,42 @@ def test_ingestion_age_obeys_alert_boundary_and_preserves_invalid_or_missing(
         },
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_ingestion_age_thresholds_share_one_prometheus_result():
+    dashboard = json.loads(
+        Path("grafana/dashboards/bioetl-overview-v2.json").read_text()
+    )
+    panel = next(p for p in dashboard["panels"] if p["id"] == 9606)
+    (age,) = panel["targets"]
+    assert "bioetl_data_freshness_seconds" in age["expr"]
+    calculations = {
+        transform["options"]["alias"]: transform["options"]["binary"]["left"]
+        for transform in panel["transformations"]
+    }
+    assert calculations == {
+        "Threshold": age["legendFormat"],
+        "Evaluated at": "Time",
+        "Telemetry Coverage": "1",
+    }
+    threshold = next(
+        override
+        for override in panel["fieldConfig"]["overrides"]
+        if override["matcher"]["options"] == "Threshold"
+    )
+    mappings = next(
+        prop["value"] for prop in threshold["properties"] if prop["id"] == "mappings"
+    )
+    assert mappings[0]["options"]["-1"]["text"] == "UNKNOWN"
+    ranges = [
+        (
+            entry["options"]["from"],
+            entry["options"]["to"],
+            entry["options"]["result"]["text"],
+        )
+        for entry in mappings[1:]
+    ]
+    assert ranges == [(0, 24, "≤24h"), (24, 72, "WARN"), (72, None, "CRIT")]
 
 
 def test_ingestion_age_deduplicates_sources_before_taking_oldest_entity(tmp_path):
@@ -457,18 +475,10 @@ def test_ingestion_age_deduplicates_sources_before_taking_oldest_entity(tmp_path
     ]
     tests = [
         {
-            "expr": target["expr"].replace("$pipeline", "chosen"),
+            "expr": panel["targets"][0]["expr"].replace("$pipeline", "chosen"),
             "eval_time": "240h",
-            "exp_samples": [
-                {
-                    "labels": '{freshness="Oldest observed success · ≤24h"}',
-                    "value": 100 / 3600,
-                }
-            ]
-            if index == 0
-            else [],
+            "exp_samples": [{"labels": "{}", "value": 100 / 3600}],
         }
-        for index, target in enumerate(panel["targets"][:4])
     ]
     result = _evaluate(
         tmp_path,

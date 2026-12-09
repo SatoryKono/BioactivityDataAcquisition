@@ -1755,70 +1755,52 @@
           "refId": "A",
           "instant": true,
           "format": "time_series",
-          "legendFormat": "{{freshness}}",
+          "legendFormat": "Oldest observed success",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400) / 3600,\"freshness\",\"Oldest observed success · ≤24h\",\"\",\"\")"
-        },
-        {
-          "refId": "B",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "{{freshness}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200) / 3600,\"freshness\",\"WARN · Oldest observed success\",\"\",\"\")"
-        },
-        {
-          "refId": "C",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "{{freshness}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200) / 3600,\"freshness\",\"CRIT · Oldest observed success\",\"\",\"\")"
-        },
-        {
-          "refId": "D",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "Processing start",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "vector(-1) unless on() max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)"
-        },
-        {
-          "refId": "E",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "Evaluated at",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "vector(time() * 1000)"
-        },
-        {
-          "refId": "F",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "Telemetry Coverage",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "vector(1)"
+          "expr": "(max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0) / 3600) or vector(-1)"
         }
       ],
-      "transformations": [],
+      "transformations": [
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "Threshold",
+            "binary": {
+              "left": "Oldest observed success",
+              "operator": "+",
+              "right": "0"
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "Evaluated at",
+            "binary": {
+              "left": "Time",
+              "operator": "+",
+              "right": "0"
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "Telemetry Coverage",
+            "binary": {
+              "left": "1",
+              "operator": "+",
+              "right": "0"
+            }
+          }
+        }
+      ],
       "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Open Telemetry Coverage for missing entities. Evaluation time is the query clock.",
       "fieldConfig": {
         "defaults": {
@@ -1830,7 +1812,7 @@
               "type": "value",
               "options": {
                 "-1": {
-                  "text": "UNKNOWN",
+                  "text": "—",
                   "color": "text"
                 }
               }
@@ -1845,30 +1827,59 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "WARN · Oldest observed success"
+              "options": "Threshold"
             },
             "properties": [
               {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "orange"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "CRIT · Oldest observed success"
-            },
-            "properties": [
+                "id": "unit",
+                "value": "none"
+              },
               {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "UNKNOWN",
+                        "color": "text"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 0,
+                      "to": 24,
+                      "result": {
+                        "text": "≤24h",
+                        "color": "text"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 24,
+                      "to": 72,
+                      "result": {
+                        "text": "WARN",
+                        "color": "orange"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 72,
+                      "to": null,
+                      "result": {
+                        "text": "CRIT",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },

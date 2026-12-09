@@ -642,21 +642,10 @@ def _provider_card(panels):
     )
 
 
-_PROCESSING_EVALUATION_REF = "E"
+_PROCESSING_AGE_LABEL = "Oldest observed success"
 _PROCESSING_EVALUATION_LABEL = "Evaluated at"
 _PROCESSING_COVERAGE_LABEL = "Telemetry Coverage"
 _PROCESSING_SOURCE = {"type": "prometheus", "uid": "prometheus"}
-
-
-def _processing_age_target(ref_id: str, expression: str, label: str) -> dict:
-    return {
-        "refId": ref_id,
-        "instant": True,
-        "format": "time_series",
-        "legendFormat": label,
-        "datasource": dict(_PROCESSING_SOURCE),
-        "expr": expression,
-    }
 
 
 def _ingestion_age_card() -> dict:
@@ -664,32 +653,26 @@ def _ingestion_age_card() -> dict:
     metric = 'bioetl_data_freshness_seconds{pipeline=~"$pipeline"}'
     # Match per-entity deduplication in the alert rules before rejecting future timestamps.
     age = f"max((time()-max by(pipeline,entity)({metric}>0))>=0)"
+    # Mappings are tried in order and include both bounds.
     bands = [
-        ("<=86400", "Oldest observed success · ≤24h"),
-        (">86400<=259200", "WARN · Oldest observed success"),
-        (">259200", "CRIT · Oldest observed success"),
+        (0, 24, "≤24h", "text"),
+        (24, 72, "WARN", "orange"),
+        (72, None, "CRIT", "red"),
     ]
-    targets = [
-        _processing_age_target(
-            chr(65 + index),
-            f'label_replace(({age}{condition}) / 3600,"freshness","{label}","","")',
-            "{{freshness}}",
-        )
-        for index, (condition, label) in enumerate(bands)
+    status_mappings = [
+        {"type": "value", "options": {"-1": {"text": "UNKNOWN", "color": "text"}}},
+        *[
+            {
+                "type": "range",
+                "options": {
+                    "from": lower,
+                    "to": upper,
+                    "result": {"text": label, "color": color},
+                },
+            }
+            for lower, upper, label, color in bands
+        ],
     ]
-    targets.extend(
-        [
-            _processing_age_target(
-                "D", f"vector(-1) unless on() {age}", "Processing start"
-            ),
-            _processing_age_target(
-                _PROCESSING_EVALUATION_REF,
-                "vector(time() * 1000)",
-                _PROCESSING_EVALUATION_LABEL,
-            ),
-            _processing_age_target("F", "vector(1)", _PROCESSING_COVERAGE_LABEL),
-        ]
-    )
     coverage = {
         "title": "Open Telemetry Coverage",
         "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491"
@@ -704,8 +687,31 @@ def _ingestion_age_card() -> dict:
         "title": "Track Processing Start Age",
         "gridPos": {"x": 0, "y": 9, "w": 10, "h": 3},
         "datasource": dict(_PROCESSING_SOURCE),
-        "targets": targets,
-        "transformations": [],
+        "targets": [
+            {
+                "refId": "A",
+                "instant": True,
+                "format": "time_series",
+                "legendFormat": _PROCESSING_AGE_LABEL,
+                "datasource": dict(_PROCESSING_SOURCE),
+                "expr": f"({age} / 3600) or vector(-1)",
+            },
+        ],
+        "transformations": [
+            {
+                "id": "calculateField",
+                "options": {
+                    "mode": "binary",
+                    "alias": label,
+                    "binary": {"left": source, "operator": "+", "right": "0"},
+                },
+            }
+            for label, source in (
+                ("Threshold", _PROCESSING_AGE_LABEL),
+                (_PROCESSING_EVALUATION_LABEL, "Time"),
+                (_PROCESSING_COVERAGE_LABEL, "1"),
+            )
+        ],
         "description": (
             "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. "
             "Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. "
@@ -723,21 +729,19 @@ def _ingestion_age_card() -> dict:
                 "mappings": [
                     {
                         "type": "value",
-                        "options": {"-1": {"text": "UNKNOWN", "color": "text"}},
+                        "options": {"-1": {"text": "—", "color": "text"}},
                     }
                 ],
                 "color": {"mode": "fixed", "fixedColor": "text"},
             },
             "overrides": [
                 {
-                    "matcher": {"id": "byName", "options": label},
+                    "matcher": {"id": "byName", "options": "Threshold"},
                     "properties": [
-                        {"id": "color", "value": {"mode": "fixed", "fixedColor": color}}
+                        {"id": "unit", "value": "none"},
+                        {"id": "mappings", "value": status_mappings},
                     ],
-                }
-                for (_, label), color in zip(bands[1:], ("orange", "red"), strict=True)
-            ]
-            + [
+                },
                 {
                     "matcher": {
                         "id": "byName",

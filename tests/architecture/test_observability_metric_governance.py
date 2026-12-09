@@ -264,9 +264,8 @@ def test_typed_observability_inventory_is_bidirectional_and_source_specific() ->
         str(target["url"]).startswith(("/ops/", "/health/")) for target in http_targets
     )
     assert report["typed_target_counts"] == {
-        # Fleet states, ingestion age and stage clocks; one redundant Overview
-        # full-list target removed while the paginated list retains all alerts.
-        "promql": 117,
+        # The Overview age card derives its threshold and clock from one result.
+        "promql": 115,
         "http": 13,
         "loki": 0,
         "tempo": 0,
@@ -283,11 +282,13 @@ def test_typed_observability_inventory_is_bidirectional_and_source_specific() ->
     assert {
         ("bioetl-overview-v2", 9605, "A"),
         ("bioetl-overview-v2", 9605, "B"),
-        ("bioetl-overview-v2", 9606, "A"),
-        ("bioetl-overview-v2", 9606, "B"),
-        ("bioetl-overview-v2", 9606, "C"),
         ("bioetl-incident-v1", 22012, "A"),
     } <= promql_targets
+    assert {
+        ref
+        for uid, panel, ref in promql_targets
+        if uid == "bioetl-overview-v2" and panel == 9606
+    } == {"A"}
     assert all(target["datasource_type"] for target in report["typed_targets"])
     assert all(
         target["datasource_type"] == "yesoreyeram-infinity-datasource"
