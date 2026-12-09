@@ -53,6 +53,43 @@ def test_audit_rewrite_refreshes_score_narrative_without_relabeling_history(
     assert "Audited commit SHA: `original`" in updated
 
 
+def test_audit_rewrite_marks_unevaluated_snapshot_gate_as_partial_idempotently(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts.engineering.qa import technical_debt_audit_registry as registry
+
+    report = tmp_path / "report.md"
+    report.write_text(
+        "Audited commit SHA: `original`\n"
+        "Current result: debt-governance gates passing. The current architecture score `9.89`\n"
+        "is reported below.\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(refresh, "ROOT", tmp_path)
+    monkeypatch.setattr(
+        registry,
+        "build_current_audit_semantic_summary",
+        lambda *_: {
+            "metrics": {
+                "architecture_integral_score": 10.0,
+                "debt_gate_unevaluated_count": 1,
+                "debt_gate_unevaluated_names": ["debt_scorecard_budget_no_growth"],
+            }
+        },
+    )
+    current = SimpleNamespace(report_path="report.md")
+    refresh._rewrite_current_audit_report(old="same", live="same", current=current)
+    first = report.read_text(encoding="utf-8")
+    assert (
+        "Current result: debt-governance gates passing "
+        "(partial static snapshot: `debt_scorecard_budget_no_growth` not evaluated without `--changed-from-ref`). "
+        "The current architecture score `10.00`"
+    ) in first
+
+    refresh._rewrite_current_audit_report(old="same", live="same", current=current)
+    assert report.read_text(encoding="utf-8") == first
+
+
 @pytest.mark.parametrize(
     "override",
     [
