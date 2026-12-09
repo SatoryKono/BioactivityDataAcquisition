@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2778`
-- Internal import edges (raw): `9540`
+- Internal import edges (raw): `9542`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -23,13 +23,13 @@ flowchart LR
     interfaces[interfaces]
     application -->|1724 OK| application
     application -->|1199 OK| domain
-    composition -->|271 OK| application
+    composition -->|272 OK| application
     composition -->|702 OK| composition
     composition -->|344 OK| domain
     composition -->|389 OK| infrastructure
     domain -->|1384 OK| domain
     infrastructure -->|901 OK| domain
-    infrastructure -->|1858 OK| infrastructure
+    infrastructure -->|1859 OK| infrastructure
     interfaces -->|87 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|104 OK| domain
@@ -42,13 +42,13 @@ flowchart LR
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1724 | allowed |
 | `application`    | `domain`         |    1199 | allowed |
-| `composition`    | `application`    |     271 | allowed |
+| `composition`    | `application`    |     272 | allowed |
 | `composition`    | `composition`    |     702 | allowed |
 | `composition`    | `domain`         |     344 | allowed |
 | `composition`    | `infrastructure` |     389 | allowed |
 | `domain`         | `domain`         |    1384 | allowed |
 | `infrastructure` | `domain`         |     901 | allowed |
-| `infrastructure` | `infrastructure` |    1858 | allowed |
+| `infrastructure` | `infrastructure` |    1859 | allowed |
 | `interfaces`     | `application`    |      87 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     104 | allowed |
@@ -83,9 +83,9 @@ flowchart LR
 | `interfaces.cli`               | `application.services`         |      34 |
 | `interfaces.http`              | `domain.control_plane`         |      33 |
 | `application.core`             | `domain.ports`                 |      32 |
+| `composition.bootstrap`        | `application.composite`        |      31 |
 | `composition.bootstrap`        | `infrastructure.control_plane` |      31 |
 | `infrastructure.storage`       | `domain.medallion`             |      31 |
-| `composition.bootstrap`        | `application.composite`        |      30 |
 | `infrastructure.adapters`      | `domain.exceptions`            |      29 |
 | `composition.factories`        | `infrastructure.adapters`      |      28 |
 | `infrastructure.config`        | `domain.types`                 |      27 |

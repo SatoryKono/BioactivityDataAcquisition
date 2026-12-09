@@ -78,6 +78,7 @@ class CompositeTargetClassificationContext:
 
     settings: Settings | None = None
     capture: CompositeTargetReplayRecorder | None = None
+    dry_run: bool = False
     reviewed_enzyme_sources: Mapping[str, bytes] | None = None
 
 
@@ -187,6 +188,7 @@ def build_composite_merge_service(
     stage = build_composite_target_classification_stage(
         config,
         settings=classification.settings,
+        dry_run=classification.dry_run,
         replay_capture=classification.capture,
         reviewed_enzyme_sources=classification.reviewed_enzyme_sources,
     )
