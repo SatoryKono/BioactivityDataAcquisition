@@ -1708,8 +1708,12 @@ Provider family paths and the independent EC observation retain their original s
 
 For an Enzyme, a label describes a confirmed EC group, a reviewed reaction set or
 a verified component role. The reviewed component must match the target identifier,
-taxon, primary component and accession. For a Transporter, the label describes
-the family group. A verified regulatory or accessory component role is recorded
+taxon, primary component and accession. The joined UniProt EC observation is
+bound only when its accession, target and component agree with the ChEMBL scope
+and both sources establish the same taxon. Integral representations such as
+`9606` and `"9606.0"` identify the same taxon. Missing or conflicting taxa leave
+that UniProt observation unbound. For a Transporter, the label describes the
+family group even when the optional family path is missing. A verified regulatory or accessory component role is recorded
 in evidence. The `Unresolved enzyme subclass` and `Unresolved transporter subclass`
 labels retain rows where the available evidence supports no specific decision.
 Count these separately from confirmed subclass coverage.

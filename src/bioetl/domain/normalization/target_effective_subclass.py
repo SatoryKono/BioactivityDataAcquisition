@@ -6,6 +6,7 @@ import json
 from collections.abc import Mapping
 from typing import NamedTuple
 
+from bioetl.domain.normalization._reference_id_support import _parse_json_array
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
@@ -189,11 +190,13 @@ def _enzyme_decision(
 
 
 def _transporter_subgroup(value: object, group: str) -> str | None:
-    paths = json.loads(str(value or "[]"))
+    paths = _parse_json_array(value) or ()
     families = _TRANSPORTER_SUBGROUPS.get(group, {})
     approved = {
-        families[path["family_id"]] for path in paths if path["family_id"] in families
-    }
+        families.get(path.get("family_id", ""))
+        for path in paths
+        if isinstance(path, dict)
+    } - {None}
     return next(iter(approved)) if len(approved) == 1 else None
 
 
