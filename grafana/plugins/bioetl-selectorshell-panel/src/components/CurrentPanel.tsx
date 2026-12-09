@@ -203,7 +203,7 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
           data={snapshot.data}
           title={props.title}
           options={view.compactFields
-            ? { ...view.options, viewMode: 'rows', compactFields: view.compactFields }
+            ? { ...view.options, viewMode: 'rows', compactFields: view.compactFields, compactViewportOnly: true }
             : view.options}
           fieldConfig={props.fieldConfig}
           timeZone={props.timeZone}

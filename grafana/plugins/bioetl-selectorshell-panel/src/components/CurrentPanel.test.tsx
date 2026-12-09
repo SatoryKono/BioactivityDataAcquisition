@@ -168,7 +168,7 @@ it('retains current trend duration while moving its end to now', () => {
 it('keeps the full transformed frame when current tables use compact row details', () => {
   const panel = props();
   panel.options.currentView!.compactFields = ['Value'];
-  render(<CurrentPanel {...panel} />);
+  render(<CurrentPanel {...panel} width={640} />);
   act(() => {
     const timeRange = (runners[0].run.mock.calls[0][0] as QueryRunnerOptions).timeRange;
     runners[0].events.next({state: LoadingState.Done, timeRange,
@@ -183,6 +183,7 @@ it('keeps the full transformed frame when current tables use compact row details
   expect(rendered.options.compactFields).toEqual(['Value']);
   expect(rendered.series[0].fields[1].values).toEqual(['retained for details']);
   expect(rendered.fieldConfig).toEqual(panel.fieldConfig);
+  expect(rendered.options.compactViewportOnly).toBe(true);
 });
 
 it('shows the full returned row count and retains the third signal for the renderer', () => {

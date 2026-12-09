@@ -495,7 +495,7 @@ def _adapt_dq(dashboard: dict) -> None:
 
 
 def align_native_incident_fold(dashboard: dict) -> None:
-    """Show the ranked suspects before the context when Grafana stacks panels."""
+    """Keep the scope above the bounded incident comparisons."""
     from scripts.ops.observability.grafana._evidence_readability import _table
     from scripts.ops.observability.grafana._incident_alert_history import (
         apply_alert_history,
@@ -515,23 +515,40 @@ def align_native_incident_fold(dashboard: dict) -> None:
             "Event freshness": 112,
         },
     )
-    panels[2010]["gridPos"].update(x=0, y=0, w=24, h=7)
-    panels[2005]["gridPos"].update(x=0, y=7, w=24, h=7)
-    panels[1000]["gridPos"].update(y=14)
-    panels[9401]["gridPos"].update(x=0, y=16, w=9, h=2)
-    panels[9400]["gridPos"].update(x=9, y=16, w=10, h=2)
-    panels[2001]["gridPos"].update(x=19, y=16, w=5, h=2)
     detail_start = panels[2020]["gridPos"]["y"]
-    _move_detail_rows(root, detail_start, 18)
+    _move_detail_rows(root, detail_start, 20)
+    panels[9400]["gridPos"].update(x=0, y=0, w=24, h=2)
+    panels[2010]["gridPos"].update(x=0, y=2, w=24, h=7)
+    panels[2005]["gridPos"].update(x=0, y=9, w=24, h=7)
+    panels[1000]["gridPos"].update(y=16)
+    panels[9401]["gridPos"].update(x=0, y=18, w=9, h=2)
+    panels[9401]["options"]["colorMode"] = "value"
+    panels[2001]["gridPos"].update(x=9, y=18, w=15, h=2)
     apply_alert_history(dashboard, {panel["id"]: panel for panel in _walk_panels(root)})
     root.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
 
 
 def _adapt_incident(dashboard: dict) -> None:
-    """Keep the independent CURRENT clock and render the comparison as a table."""
+    """Make row actions visible in the compact CURRENT view."""
+    compact_fields = {
+        2010: ["Action", "Scope / object", "Signal"],
+        2005: ["Alert", "State", "Pipeline / provider"],
+    }
+    routing_fields = {
+        2010: [
+            "action_scope",
+            "action_dashboard_uid",
+            "route_pipeline",
+            "route_context",
+        ],
+        2005: ["history_key", "alert_clock_key", "pipeline_context"],
+    }
     for panel in dashboard["panels"]:
-        if panel["id"] in {2005, 2010}:
-            panel["options"]["currentView"].pop("compactFields", None)
+        panel_id = panel["id"]
+        if panel_id in compact_fields:
+            view = panel["options"]["currentView"]
+            view["compactFields"] = compact_fields[panel_id]
+            view["options"]["hiddenDetailFields"] = routing_fields[panel_id]
 
 
 def project_adaptive_dashboard(source: dict) -> dict:

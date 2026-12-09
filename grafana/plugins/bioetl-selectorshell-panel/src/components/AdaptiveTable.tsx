@@ -305,14 +305,17 @@ function selectDetailFields(
   fields: Field[],
   viewMode: AdaptiveTableOptions['viewMode'],
   isRuns: boolean,
+  hiddenDetailFields: readonly string[] = [],
 ): Field[] {
   const identityNames = new Set(['run_id', 'pipeline', 'run_type', 'workflow_scope']);
   const runExtraLabels = new Set(['Workflow', 'Provider', 'Duration', 'Saved Evidence', 'Data Quality']);
   return frame.fields.filter((field) =>
-    viewMode === 'rows'
-    || fields.includes(field)
-    || identityNames.has(field.name)
-    || (isRuns && runExtraLabels.has(label(field)))
+    !hiddenDetailFields.includes(field.name) && (
+      viewMode === 'rows'
+      || fields.includes(field)
+      || identityNames.has(field.name)
+      || (isRuns && runExtraLabels.has(label(field)))
+    )
   );
 }
 
@@ -403,7 +406,8 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
   const isPaged = isRuns || options.viewMode === 'rows';
   // The comparison grid can gain a vertical scrollbar. Its border box stays stable.
   const layoutWidth = isRuns ? bounds?.borderWidth : bounds?.width;
-  const mode = tableMode(isRuns, isPaged, viewport, layoutWidth ?? width);
+  const compactOnPanelWidth = isPaged && !options.compactViewportOnly;
+  const mode = tableMode(isRuns, compactOnPanelWidth, viewport, layoutWidth ?? width);
 
   // Supported Grafana versions expose query details through errors. A failed
   // request remains unavailable even when no details accompany its state.
@@ -438,7 +442,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
         width={Math.max(0, (bounds?.width ?? width) - 2)}
         height={Math.max(0, (bounds?.height ?? height) - 2)}
         fieldConfig={fieldConfig}
-        enablePagination={(isPaged && !isRuns) || options.enablePagination === true || options.footer?.enablePagination === true}
+        enablePagination={(compactOnPanelWidth && !isRuns) || options.enablePagination === true || options.footer?.enablePagination === true}
         cellHeight={options.cellHeight}
         noHeader={options.showHeader === false}
         sortBy={options.sortBy}
@@ -450,7 +454,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
     );
   }
 
-  const detailFields = selectDetailFields(frame, fields, options.viewMode, isRuns);
+  const detailFields = selectDetailFields(frame, fields, options.viewMode, isRuns, options.hiddenDetailFields);
   return (
     <div ref={setHost} className={tableClassName[mode]} data-bioetl-adaptive-table={mode}>
       {table}
