@@ -78,15 +78,21 @@ def _parse_args() -> argparse.Namespace:
             "slowest-tests.json, or from resilient CI diagnostics artifacts."
         )
     )
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--local-manifest",
         type=Path,
         help="Complete canonical 17-shard manifest; derives local identity and all inputs.",
     )
-    parser.add_argument(
+    mode.add_argument(
         "--rebind-current-tree",
         action="store_true",
-        help="Rehash current audited test inputs while preserving a verified captured run.",
+        help="Republish a verified capture for its original measured test tree.",
+    )
+    mode.add_argument(
+        "--mark-historical",
+        action="store_true",
+        help="Label a retained capture without changing its identity, timestamps or metrics.",
     )
     parser.add_argument(
         "--coverage-xml",
@@ -272,6 +278,8 @@ def _read_slowest_summary(path: Path) -> TelemetryPayload:
     if not path.exists():
         return {"total_cases": None, "top_slowest": [], "execution_context": {}}
     payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("publication_scope") == "historical":
+        raise ValueError("Historical durations cannot be used as fresh capture inputs")
     total_cases = payload.get("total_cases")
     top_slowest = payload.get("top_slowest")
     if top_slowest is None:
@@ -572,6 +580,16 @@ def _no_duration_message(duration: TelemetryPayload) -> str:
     return "No committed slow-test telemetry is available yet."
 
 
+def _historical_notice(payload: TelemetryPayload) -> list[str]:
+    if payload.get("publication_scope") != "historical":
+        return []
+    return [
+        "These coverage and duration figures are historical evidence for the recorded test tree.",
+        "Use the live coverage gate for current merge acceptance.",
+        "",
+    ]
+
+
 def render_baseline_markdown(payload: TelemetryPayload) -> str:
     coverage = payload["coverage"]
     duration = payload["duration_telemetry"]
@@ -601,6 +619,12 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
         ]
     )
     freshness_guard = payload["freshness_guard"]
+    historical_notice = _historical_notice(payload)
+    verified_on = (
+        datetime.fromisoformat(payload["refreshed_at_utc"]).date()
+        if historical_notice
+        else datetime.now(UTC).date()
+    )
 
     lines = [
         "______________________________________________________________________",
@@ -612,7 +636,7 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
         "Reviewers:",
         "",
         "- BioETL Team",
-        f"  Last verified: '{datetime.now(UTC).date().isoformat()}'",
+        f"  Last verified: '{verified_on.isoformat()}'",
         "",
         "______________________________________________________________________",
         "",
@@ -632,6 +656,7 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
         "",
         "## Baseline Snapshot",
         "",
+        *historical_notice,
         f"- Source branch: `{payload['source_branch']}`",
         f"- Source commit: `{source_commit}`",
         f"- Source run id: `{source_run_id}`",
@@ -643,6 +668,9 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
         "",
         "## Branch-accurate provenance (#5729)",
         "",
+        "- Use the updater's `--mark-historical` mode to retain a capture as historical evidence.",
+        "  The mode preserves its source, metrics and original capture time.",
+        "- Current publication requires the branch-accurate guards below.",
         "- Continuous identity is `source_tree_sha256` over `tests/**/*.py`,",
         "  `pyproject.toml`, `configs/quality/test_matrix.yaml`,",
         "  `.github/workflows/tests.yml`, and the live JUnit producers",
@@ -665,7 +693,7 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
         "  <original-worktree> --local-manifest <manifest.json> --pull-request <merged-PR>`.",
         "  The generator validates the complete 17-shard capture and reads the merged",
         "  PR mapping before writing the bridge. Keep the original capture available.",
-        "- For a reviewed local coverage capture, run",
+        "- For a reviewed local coverage capture whose original test digest still matches, run",
         "  `python -m scripts.engineering.ci.update_test_telemetry_baseline",
         "  --rebind-current-tree`, then the coupled `refresh-ci-drift-families`",
         "  update/check for test-gov, flaky-fingerprint, telemetry and evidence.",
@@ -792,6 +820,7 @@ def render_branch_telemetry_markdown(payload: TelemetryPayload) -> str:
     lines = [
         "# Slowest Tests",
         "",
+        *_historical_notice(payload),
         f"Source commit: `{payload.get('source_commit') or 'pending'}`",
         f"Source run id: `{payload.get('source_run_id') or 'pending'}`",
         f"Source event: `{payload.get('source_event') or 'pending'}`",
@@ -845,6 +874,7 @@ def build_branch_telemetry_reports(payload: TelemetryPayload) -> dict[str, str]:
                 "source_tree_sha256": payload.get("source_tree_sha256"),
                 "refreshed_at_utc": payload["refreshed_at_utc"],
                 "refresh_status": payload["refresh_status"],
+                "publication_scope": payload.get("publication_scope", "current"),
                 "coverage_percent": coverage_percent,
                 "coverage": coverage,
                 **provenance,
@@ -862,6 +892,7 @@ def build_branch_telemetry_reports(payload: TelemetryPayload) -> dict[str, str]:
                 "source_tree_sha256": payload.get("source_tree_sha256"),
                 "refreshed_at_utc": payload["refreshed_at_utc"],
                 "refresh_status": payload["refresh_status"],
+                "publication_scope": payload.get("publication_scope", "current"),
                 "total_cases": duration["total_cases"],
                 **(
                     {"count_semantics": duration["count_semantics"]}
@@ -935,31 +966,18 @@ def write_baseline_outputs(
     output_md_path: Path,
     branch_reports_dir: Path = BRANCH_TELEMETRY_DIR,
 ) -> None:
+    yaml_content = yaml.safe_dump(payload, sort_keys=False, allow_unicode=False)
+    markdown = render_baseline_markdown(payload)
     output_yaml_path.parent.mkdir(parents=True, exist_ok=True)
     output_md_path.parent.mkdir(parents=True, exist_ok=True)
-    output_yaml_path.write_text(
-        yaml.safe_dump(payload, sort_keys=False, allow_unicode=False),
-        encoding="utf-8",
-    )
-    output_md_path.write_text(
-        render_baseline_markdown(payload),
-        encoding="utf-8",
-    )
+    output_yaml_path.write_text(yaml_content, encoding="utf-8")
+    output_md_path.write_text(markdown, encoding="utf-8")
     write_branch_telemetry_reports(payload=payload, output_dir=branch_reports_dir)
 
 
-def _rebind_current_tree(args: argparse.Namespace) -> int:
-    """Preserve only metrics bound to the reviewed capture while rehashing tests."""
-    import subprocess
-
-    provenance = importlib.import_module(
-        "scripts.engineering.ci.test_telemetry_provenance"
-    )
-    from scripts.engineering.common.repo_paths import resolve_output_path
-
-    if any(
+def _has_capture_arguments(args: argparse.Namespace) -> bool:
+    return any(
         (
-            args.local_manifest,
             args.source_commit,
             args.source_run_id,
             args.source_run_url,
@@ -972,11 +990,62 @@ def _rebind_current_tree(args: argparse.Namespace) -> int:
             args.junit,
             args.coverage_threshold is not None,
         )
+    )
+
+
+def _mark_historical(
+    args: argparse.Namespace, *, output_yaml_path: Path, output_md_path: Path
+) -> int:
+    """Retain the original measurement while removing current applicability."""
+    if _has_capture_arguments(args):
+        raise ValueError("Historical publication only accepts existing report outputs")
+    payload = yaml.safe_load(output_yaml_path.read_text(encoding="utf-8"))
+    if (
+        not isinstance(payload, dict)
+        or payload.get("refresh_status") != "captured"
+        or not re.fullmatch(r"[0-9a-f]{40}", payload.get("source_commit") or "")
+        or not payload.get("source_run_id")
+        or not re.fullmatch(r"[0-9a-f]{64}", payload.get("source_tree_sha256") or "")
+        or payload["coverage"]["actual_percent"] is None
+        or payload["duration_telemetry"]["total_cases"] is None
     ):
+        raise ValueError(
+            "Historical publication requires recorded coverage and durations"
+        )
+    measurement = payload.get("measurement_provenance", {})
+    if payload.get("source_event") == "local_coverage_verify" and (
+        measurement.get("complete") is not True
+        or measurement.get("head") != payload["source_commit"]
+        or measurement.get("test_tree_sha256") != payload["source_tree_sha256"]
+    ):
+        raise ValueError(
+            "Historical publication requires the original measured identity"
+        )
+    payload["publication_scope"] = "historical"
+    write_baseline_outputs(
+        payload=payload,
+        output_yaml_path=output_yaml_path,
+        output_md_path=output_md_path,
+    )
+    return 0
+
+
+def _rebind_current_tree(args: argparse.Namespace) -> int:
+    """Republish reviewed metrics for their original measured test tree."""
+    import subprocess
+
+    provenance = importlib.import_module(
+        "scripts.engineering.ci.test_telemetry_provenance"
+    )
+    from scripts.engineering.common.repo_paths import resolve_output_path
+
+    if args.local_manifest or _has_capture_arguments(args):
         raise ValueError("Rebind uses only the existing verified capture")
     output_yaml_path = resolve_output_path(args.output_yaml)
     output_md_path = resolve_output_path(args.output_md)
     payload = yaml.safe_load(output_yaml_path.read_text(encoding="utf-8"))
+    if payload.get("publication_scope") == "historical":
+        raise ValueError("Historical telemetry requires a new measurement")
     if payload.get("source_event") != "local_coverage_verify":
         raise ValueError(
             "Rebind requires a reviewed local coverage capture; "
@@ -989,7 +1058,11 @@ def _rebind_current_tree(args: argparse.Namespace) -> int:
         raise ValueError("Captured run lacks proven ancestry or reviewed squash bridge")
     if not provenance.capture_metrics_are_bound(payload, REPO_ROOT):
         raise ValueError("Captured telemetry metrics lack a reviewed binding")
-    payload["source_tree_sha256"] = compute_test_telemetry_source_tree_sha256()
+    live_tree = compute_test_telemetry_source_tree_sha256()
+    measurement = payload.get("measurement_provenance", {})
+    if measurement.get("test_tree_sha256") != live_tree:
+        raise ValueError("Rebind requires the original measured test tree")
+    payload["source_tree_sha256"] = live_tree
     write_baseline_outputs(
         payload=payload,
         output_yaml_path=output_yaml_path,
@@ -1063,6 +1136,10 @@ def main() -> int:
     junit_paths = [resolve_output_path(path) for path in args.junit]
     output_yaml_path = resolve_output_path(args.output_yaml)
     output_md_path = resolve_output_path(args.output_md)
+    if args.mark_historical:
+        return _mark_historical(
+            args, output_yaml_path=output_yaml_path, output_md_path=output_md_path
+        )
     if args.local_manifest:
         local_telemetry = importlib.import_module(
             "scripts.engineering.ci.local_test_telemetry"

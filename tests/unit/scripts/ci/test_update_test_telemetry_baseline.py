@@ -46,6 +46,58 @@ from scripts.engineering.ci.update_test_telemetry_baseline import (
 pytestmark = pytest.mark.unit
 
 
+def test_mark_historical_preserves_capture_and_rejects_reuse(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    baseline = tmp_path / "baseline.yaml"
+    markdown = tmp_path / "baseline.md"
+    original = {
+        "refresh_status": "captured",
+        "source_branch": "main",
+        "source_commit": "a" * 40,
+        "source_run_id": "run-42",
+        "source_event": "push",
+        "source_tree_sha256": "b" * 64,
+        "refreshed_at_utc": "2026-01-02T03:04:05+00:00",
+        "freshness_guard": {"timestamp_field": "refreshed_at_utc", "max_age_days": 45},
+        "coverage": {
+            "actual_percent": 91.23,
+            "threshold_percent": 85.0,
+            "threshold_satisfied": True,
+        },
+        "duration_telemetry": {
+            "total_cases": 321,
+            "top_slowest": [],
+            "top_slowest_zones": [],
+        },
+    }
+    baseline.write_text(yaml.safe_dump(original), encoding="utf-8")
+    paths = ["--output-yaml", str(baseline), "--output-md", str(markdown)]
+    monkeypatch.setattr(sys, "argv", ["telemetry", "--mark-historical", *paths])
+
+    assert updater.main() == 0
+
+    assert yaml.safe_load(baseline.read_text(encoding="utf-8")) == {
+        **original,
+        "publication_scope": "historical",
+    }
+    assert "historical evidence for the recorded test tree" in markdown.read_text(
+        encoding="utf-8"
+    )
+    reports = tmp_path / "reports" / "test-telemetry"
+    for name in ("coverage-summary.json", "slowest-tests.json"):
+        report = json.loads((reports / name).read_text(encoding="utf-8"))
+        assert report["publication_scope"] == "historical"
+        assert report["source_tree_sha256"] == original["source_tree_sha256"]
+        assert report["refreshed_at_utc"] == original["refreshed_at_utc"]
+    with pytest.raises(ValueError, match="Historical durations"):
+        _read_slowest_summary(reports / "slowest-tests.json")
+    monkeypatch.setattr(sys, "argv", ["telemetry", "--rebind-current-tree", *paths])
+    with pytest.raises(ValueError, match="requires a new measurement"):
+        updater.main()
+
+
 def test_ci_capture_cannot_override_original_xml_with_a_supplied_percentage(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -749,6 +801,7 @@ def test_legacy_only_refresh_rejects_before_overwriting_baseline(
         "_parse_args",
         lambda: SimpleNamespace(
             rebind_current_tree=False,
+            mark_historical=False,
             local_manifest=None,
             source_commit="source",
             source_run_id="run",
@@ -1547,8 +1600,9 @@ def test_rebind_rejects_tampered_or_unverified_metrics(
     assert not output_md.exists()
 
 
+@pytest.mark.parametrize("live_tree", ["captured-tree", "different-tree"])
 def test_rebind_preserves_measured_identity_and_metrics(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, live_tree: str
 ) -> None:
     payload = {
         "source_event": "local_coverage_verify",
@@ -1605,7 +1659,7 @@ def test_rebind_preserves_measured_identity_and_metrics(
     monkeypatch.setattr(provenance, "source_commit_is_reachable", lambda *_: True)
     monkeypatch.setattr(subprocess, "check_output", lambda *_args, **_kwargs: "b" * 40)
     monkeypatch.setattr(
-        updater, "compute_test_telemetry_source_tree_sha256", lambda: "current-tree"
+        updater, "compute_test_telemetry_source_tree_sha256", lambda: live_tree
     )
     monkeypatch.setattr(
         updater,
@@ -1613,8 +1667,15 @@ def test_rebind_preserves_measured_identity_and_metrics(
         lambda **kwargs: captured.update(copy.deepcopy(kwargs["payload"])),
     )
 
+    if live_tree != "captured-tree":
+        with pytest.raises(ValueError, match="original measured test tree"):
+            updater.main()
+        assert not captured
+        assert yaml.safe_load(baseline_path.read_text(encoding="utf-8")) == payload
+        return
+
     assert updater.main() == 0
-    assert captured["source_tree_sha256"] == "current-tree"
+    assert captured["source_tree_sha256"] == live_tree
     for field in (
         "source_commit",
         "source_run_id",
