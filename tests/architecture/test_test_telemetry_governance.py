@@ -212,10 +212,7 @@ def test_measured_coverage_and_duration_share_one_test_tree() -> None:
     assert slowest.get("measurement_authority") == authority
     assert coverage.get("measurement_authority") == authority
     if payload["source_event"] == "local_coverage_verify":
-        assert (
-            payload["measurement_provenance"]["test_tree_sha256"]
-            == measured
-        )
+        assert payload["measurement_provenance"]["test_tree_sha256"] == measured
         assert slowest["measurement_provenance"] == payload["measurement_provenance"]
         assert coverage["measurement_provenance"] == payload["measurement_provenance"]
 

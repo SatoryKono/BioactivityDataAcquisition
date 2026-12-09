@@ -465,9 +465,7 @@ def require_measurement_authority(
             "measurement_authority must be authoritative_current_tree or "
             "historical_measured_tree"
         )
-    expected = classify_measurement_authority(
-        payload, live_tree=live_tree, root=root
-    )
+    expected = classify_measurement_authority(payload, live_tree=live_tree, root=root)
     if declared != expected:
         raise ValueError(
             f"measurement_authority={declared} disagrees with digests "
@@ -502,7 +500,9 @@ def require_measurement_authority(
         raise ValueError("Coverage and duration must share one measured capture")
     measurement = payload.get("measurement_provenance")
     if isinstance(measurement, dict) and measurement.get("complete") is not True:
-        raise ValueError("Incomplete measurement cannot be published as telemetry truth")
+        raise ValueError(
+            "Incomplete measurement cannot be published as telemetry truth"
+        )
     return declared
 
 

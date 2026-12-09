@@ -1102,9 +1102,7 @@ def test_classify_measurement_authority_separates_historical_and_authoritative(
         == provenance.AUTHORITY_HISTORICAL
     )
     assert (
-        provenance.require_measurement_authority(
-            payload, live_tree=live, root=tmp_path
-        )
+        provenance.require_measurement_authority(payload, live_tree=live, root=tmp_path)
         == provenance.AUTHORITY_HISTORICAL
     )
 
@@ -1161,6 +1159,4 @@ def test_historical_claim_rejects_require_source_tree_match(tmp_path: Path) -> N
         "branch_accurate_guard": {"require_source_tree_match": True, "enforced": True},
     }
     with pytest.raises(ValueError, match="cannot claim require_source_tree_match"):
-        provenance.require_measurement_authority(
-            payload, live_tree=live, root=tmp_path
-        )
+        provenance.require_measurement_authority(payload, live_tree=live, root=tmp_path)
