@@ -13,6 +13,7 @@
 from html import unescape
 from pathlib import Path
 import re
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from tests.integration._grafana_test_support import (
@@ -723,7 +724,7 @@ def test_catalog_reset_is_explicit_and_does_not_weaken_identity_handoff(damage):
         "bioetl-incident-v1",
     ],
 )
-def test_visual_return_to_run_explorer_preserves_the_page_context(profile, source):
+def test_global_return_to_run_explorer_resets_selectors_and_keeps_time(profile, source):
     dashboard = load_dashboard(Path("grafana") / profile / f"{source}.json")
     panel = next(panel for panel in dashboard["panels"] if panel["id"] == 1000)
     content = unescape(panel["options"]["content"])
@@ -731,11 +732,27 @@ def test_visual_return_to_run_explorer_preserves_the_page_context(profile, sourc
     return_url = next(
         url for url in hrefs if url.startswith("/d/bioetl-run-explorer-v1/")
     )
-    assert return_url.endswith(
-        "${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
-        "&${run_id:queryparam}&${__url_time_range}"
-    )
-    assert "Scope reset" not in content
+    assert parse_qs(urlsplit(return_url).query, keep_blank_values=True) == {
+        "var-workflow": [".*"],
+        "var-pipeline": [".*"],
+        "var-run_type": [".*"],
+        "var-run_id": ["-"],
+        "var-lookup_run_id": [""],
+        "${__url_time_range}": [""],
+    }
     link = next(link for link in panel["links"] if link["title"] == "1. Run Explorer")
     assert link["url"] == return_url
-    assert "Preserves selected scope and time range." in link["tooltip"]
+    assert "Scope reset" in link["tooltip"]
+    assert link["includeVars"] is False
+
+    contextual_links = [
+        item
+        for item in _collect_dashboard_links(dashboard)
+        if item.get("title") == "Open Run Explorer"
+    ]
+    assert contextual_links
+    for item in contextual_links:
+        assert urlsplit(item["url"]).path == urlsplit(return_url).path
+        for name in ("workflow", "pipeline", "run_type", "run_id"):
+            assert f"${{{name}:queryparam}}" in item["url"]
+        assert "${__url_time_range}" in item["url"]

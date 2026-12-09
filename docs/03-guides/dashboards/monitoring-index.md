@@ -51,8 +51,9 @@ First-screen policy rule: every operator dashboard should expose one
 Primary dashboards `0..5` share the Overview-derived context shell
 (`workflow`, `pipeline`, `run_type`, `run_id`) and common
 `Inspect Scope & Evidence` / `Status` / `ID` / `Processed Records` panels. `run_id` remains
-HTTP identity context, is preserved between primary dashboards, and must not
-become a Prometheus label.
+HTTP identity context for scoped links between primary dashboards and must not
+become a Prometheus label. The header link to `1. Run Explorer` clears the
+selectors and UUID search and keeps the selected period.
 The shipped question/scope/evidence readability contract uses the `5. Data Quality` visual
 pattern across all seven dashboards: 16px body, 18px question, orange accent,
 normal wrapping, and a four-grid-row first-screen panel. Run Explorer maps its

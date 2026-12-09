@@ -1058,11 +1058,13 @@ has an omission exception.
 `workflow/pipeline/run_type`, а coherent tuple для будущей selector-shell
 интеграции отдаёт `/ops/control-plane/selector-context`. Native Grafana
 variables не умеют безопасно auto-write sibling selectors без custom shell.
-Dashboard-to-dashboard links поэтому явно передают общий shell
+Контекстные ссылки между дашбордами явно передают общий shell
 `workflow/pipeline/run_type`, preserved identity `run_id` для primary targets
 и target-specific bounded vars через `var-*`, без `includeVars=true`.
-`1. Trust` and `Run Explorer` preserve exact-run handoff through the
-BioETL Ops HTTP endpoints without turning `run_id` into a Prometheus label.
+Верхний пункт «1. Run Explorer» открывает полный каталог. Workflow, Pipeline
+и Run Type сбрасываются в All, Run ID — в `-`, поле поиска UUID очищается.
+Выбранный период сохраняется. Ссылки на конкретный запуск передают его Run ID
+в BioETL Ops HTTP.
 Для local-only pilot rollout repo also ships an optional unsigned panel plugin
 under `grafana/plugins/bioetl-selectorshell-panel`; it can call
 `/ops/control-plane/selector-context` and write visible sibling selectors as one
@@ -1074,8 +1076,8 @@ default.
 | Variable | Primary dashboards | Source | Semantics |
 | --- | --- | --- | --- |
 | `$workflow` | `0..6` | `label_values(bioetl_workflow_universe, workflow)` on query-backed dashboards; Run Explorer uses Ops HTTP `/ops/control-plane/filter-options?dimension=workflow`. | Context/evidence unless a panel documents truthful current-status intersection. The universe includes terminal workflow outcomes and started workflows published through `bioetl_workflow_expected`. |
-| `$pipeline` | `0..6` | BioETL Ops HTTP `/ops/control-plane/filter-options?dimension=pipeline&response_shape=list&workflow=${workflow}` (catalog option list). PromQL current-state panels still match `$pipeline` against the dashboard-bounded universe metrics. | Canonical pipeline context; Overview may default to `All`, non-Overview dashboards fail-close to `unknown`. A catalog pipeline stays selectable when Prometheus has no series. |
-| `$run_type` | `0..6` | Same bounded universe as `$pipeline` for the dashboard role. | Multi-select Include All on query-backed boards; Run Explorer is single-select Include All. Overview default `All`; other boards default `backfill`. Never `unknown`. |
+| `$pipeline` | `0..6` | BioETL Ops HTTP `/ops/control-plane/filter-options?dimension=pipeline&response_shape=list&workflow=${workflow}` (catalog option list). PromQL current-state panels still match `$pipeline` against the dashboard-bounded universe metrics. | The Run Explorer header opens all pipelines. A catalog pipeline stays selectable when Prometheus has no series. |
+| `$run_type` | `0..6` | Same bounded universe as `$pipeline` for the dashboard role. | Run Explorer is single-select with Include All. Its header link resets Run Type to `All`. |
 | `$run_id` | `0..6` | BioETL Ops HTTP `/ops/control-plane/filter-options?dimension=run_id...&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}` | Preserved HTTP identity context for `ID`/details panels; no Include All; default `-`; options start-time desc (`sort=0`); never a Prometheus label. |
 
 `$workflow` stays single-select with Include All across the five shipped

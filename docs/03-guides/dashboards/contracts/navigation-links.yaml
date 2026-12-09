@@ -199,9 +199,11 @@ preserved_identity_handoff:
   - bioetl-run-explorer-v1
   excluded_source_uids: []
   excluded_target_uids: []
-  semantics: Dashboard navigation carries Workflow, Pipeline, Run Type, Run ID,
-    period and time zone, including on return to Run Explorer. The dedicated
-    catalog reset clears filters and search. Row selection uses concrete row identity.
+  semantics: Scoped links carry Workflow, Pipeline, Run Type, Run ID and the
+    selected time context. The header link titled "1. Run Explorer" always
+    applies global_explorer_reset, even when a run is selected. Contextual
+    links to Run Explorer keep their declared scope. Row selection uses the
+    concrete row identity.
 required_discoverable_inbound_paths:
   L1:
     bioetl-control-plane-v1:
@@ -352,10 +354,10 @@ navigation_transition_contract:
     bioetl-dq-v2->bioetl-control-plane-v1: scoped_handoff
     bioetl-dq-v2->bioetl-overview-v2: scoped_handoff
     bioetl-run-explorer-v1->bioetl-overview-v2: context_mapping
-    bioetl-overview-v2->bioetl-run-explorer-v1: scoped_handoff
-    bioetl-control-plane-v1->bioetl-run-explorer-v1: scoped_handoff
-    bioetl-dq-v2->bioetl-run-explorer-v1: scoped_handoff
-    bioetl-incident-v1->bioetl-run-explorer-v1: scoped_handoff
+    bioetl-overview-v2->bioetl-run-explorer-v1: global_navigation
+    bioetl-control-plane-v1->bioetl-run-explorer-v1: global_navigation
+    bioetl-dq-v2->bioetl-run-explorer-v1: global_navigation
+    bioetl-incident-v1->bioetl-run-explorer-v1: global_navigation
   incident_critical_reciprocal_paths:
   - - bioetl-control-plane-v1
     - bioetl-incident-v1
@@ -434,6 +436,8 @@ visual_bus_uids_ordered:
 - bioetl-dq-v2
 - bioetl-incident-v1
 global_explorer_reset:
+  # Panel 1000, visible anchor and panel link titled "1. Run Explorer".
+  # Send literal reset values on every inbound header click.
   target_uid: bioetl-run-explorer-v1
   workflow: .*
   pipeline: .*
