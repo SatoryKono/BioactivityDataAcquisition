@@ -43,6 +43,7 @@ def _component_fields(evidence: Mapping[str, object]) -> dict[str, object]:
     return {
         "component_accessions": [evidence["accession"]],
         "primary_component_id": evidence["component_id"],
+        "taxonomy_id": evidence["taxon"],
     }
 
 

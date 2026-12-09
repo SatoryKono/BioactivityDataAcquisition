@@ -410,6 +410,59 @@ def test_gold_rejects_reviewed_role_when_stored_component_disagrees():
         )
 
 
+@pytest.mark.parametrize("ec_taxon", ["9606", "10116"])
+def test_composite_gold_closes_review_scope_when_taxonomy_is_missing(ec_taxon):
+    schema = CompositeTargetGoldSchemaV170
+    frame, ec = _synthetic_partial_ec_row(schema, 2)
+    observation = {
+        "provider": "chembl",
+        "groups": [],
+        "component_bound": True,
+        "target_id": "CHEMBL4928",
+        "taxonomy_id": ec_taxon,
+        "primary_component_id": "3241",
+        "accession": "P10644",
+    }
+    ec.update(
+        target_id="CHEMBL4928",
+        component_id="3241",
+        accession="P10644",
+        taxon=ec_taxon,
+        status="unassigned",
+        sources=[observation],
+        reported_groups=[],
+    )
+    row = frame.assign(
+        taxonomy_id=float("nan"),
+        target_id="CHEMBL4928",
+        uniprot_accession="P10644",
+        effective_class="Enzyme",
+        target_working_subclass=None,
+        target_subclass_status="unassigned",
+        target_subclass_evidence=_subclass_evidence(
+            {**ec, "taxon": "9606"}, reason="no_bound_ec"
+        ),
+        ec_assignment_status="unassigned",
+        ec_top_level_categories="[]",
+        ec_evidence=serialize_json_canonical(ec),
+    )
+    projection = project_effective_subclass(
+        {
+            **row.iloc[0].to_dict(),
+            "primary_component_id": 3241.0,
+            "component_accessions": ["P10644"],
+        }
+    )
+    candidate = row.assign(**projection)
+    if ec_taxon == "9606":
+        assert schema.validate(candidate).iloc[0]["effective_subclasses"] == (
+            '["Regulatory enzyme subunit"]'
+        )
+    else:
+        with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+            schema.validate(candidate)
+
+
 def test_joined_ec_from_names_and_reactions_keep_provider_scope():
     row = {
         "target_type": "SINGLE PROTEIN",
