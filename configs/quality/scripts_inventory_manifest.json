@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T18:49:03.957738+00:00",
+  "generated_at": "2026-12-09T21:04:34.475538+00:00",
   "summary": {
     "total_scripts": 799,
     "status_counts": {
@@ -3580,7 +3580,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
-          "line": 337,
+          "line": 375,
           "source_group": "tests",
           "text": "str(ROOT / \"scripts/ai/mcp/github-mcp-wrapper.ps1\"),"
         }
@@ -4393,7 +4393,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
-          "line": 392,
+          "line": 430,
           "source_group": "tests",
           "text": "str(ROOT / \"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\"),"
         },
@@ -4448,7 +4448,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
-          "line": 405,
+          "line": 443,
           "source_group": "tests",
           "text": "command = [executable, str(ROOT / \"scripts/ai/mcp/mcp_filesystem_wrapper.sh\")]"
         },
@@ -6366,7 +6366,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
-          "line": 256,
+          "line": 294,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/wrappers.py\","
         },
@@ -12997,7 +12997,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
-          "line": 259,
+          "line": 297,
           "source_group": "tests",
           "text": "\"scripts/engineering/common/platform.py\","
         },
@@ -30620,7 +30620,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
-          "line": 258,
+          "line": 296,
           "source_group": "tests",
           "text": "\"scripts/ops/support/skills/check_skills_mirror.sh\","
         }
