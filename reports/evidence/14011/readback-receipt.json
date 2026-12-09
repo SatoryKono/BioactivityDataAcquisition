@@ -1,0 +1,769 @@
+{
+  "active_guard_rejects_1_0_marker_fixtures": {
+    "chembl": "V37 target table contains an unknown projection version",
+    "composite": "V37 target table contains an unknown projection version"
+  },
+  "active_guard_rejects_older_tables": {
+    "chembl": "physical table contract 3.7.0 requires an empty destination or an existing V37 table; migration is a later task",
+    "composite": "Composite target 1.7.0 requires existing V37 destinations"
+  },
+  "comparison": {
+    "common_silver_keys": 1000,
+    "composite_gold_keys_omitted": 0,
+    "standalone_gold_keys_omitted": 78
+  },
+  "fresh_tables": {
+    "chembl": {
+      "gold": {
+        "classes": {
+          "Enzyme": 434,
+          "Ion Channel": 66,
+          "None": 25,
+          "Other Protein Target": 72,
+          "Receptor": 293,
+          "Transporter": 32
+        },
+        "controls": {
+          "CHEMBL1807": [
+            "Transporter",
+            [
+              "P-type ATPases"
+            ],
+            "Na+/K+-ATPase family"
+          ],
+          "CHEMBL1835": [
+            "Enzyme",
+            [
+              "Multifunctional"
+            ],
+            null
+          ],
+          "CHEMBL1838": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC18"
+          ],
+          "CHEMBL1874": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC12"
+          ],
+          "CHEMBL1876": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC12"
+          ],
+          "CHEMBL1879": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC25"
+          ],
+          "CHEMBL1893": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC18"
+          ],
+          "CHEMBL3313": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            null
+          ],
+          "CHEMBL4771": [
+            "Transporter",
+            [
+              "P-type ATPases"
+            ],
+            "H+/K+-ATPase family"
+          ],
+          "CHEMBL4828": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC18"
+          ],
+          "CHEMBL4833": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC19"
+          ],
+          "CHEMBL4834": [
+            "Enzyme",
+            [
+              "Multifunctional"
+            ],
+            null
+          ],
+          "CHEMBL4878": [
+            "Enzyme",
+            [
+              "Multifunctional"
+            ],
+            null
+          ],
+          "CHEMBL4928": [
+            "Enzyme",
+            [
+              "Regulatory enzyme subunit"
+            ],
+            null
+          ]
+        },
+        "delta_id": "670fa0bd-386a-47a5-af88-4a3bf1eac423",
+        "dq_flags": {},
+        "key_column": "target_id",
+        "key_set_sha256": "d95a0a4c5f5ec0bc6a6a491961f46aacbdf0f8d94019a4a861dd85e1284f62f4",
+        "nuclear_receptors": 25,
+        "row_count": 922,
+        "row_set_sha256": "79384ea93b8a73939acfae821ca69a5f0677f63ae834fca53604fa00f2e87a0c",
+        "schema_sha256": "cd92daf083cc59e118de84bbfca05f5ccf2755c1dbd9c997c52f0fec7a7e091d",
+        "storage_marker": [
+          "1.1.0"
+        ],
+        "subclasses": {
+          "Enzyme/Enzyme cofactor": 1,
+          "Enzyme/Enzyme inhibitor": 1,
+          "Enzyme/Enzyme-associated protein": 1,
+          "Enzyme/Hydrolase": 162,
+          "Enzyme/Isomerase": 10,
+          "Enzyme/Ligase": 5,
+          "Enzyme/Lyase": 27,
+          "Enzyme/Multifunctional": 5,
+          "Enzyme/Oxidoreductase": 72,
+          "Enzyme/Regulatory enzyme subunit": 6,
+          "Enzyme/Transferase": 142,
+          "Enzyme/Translocase": 1,
+          "Enzyme/Unresolved enzyme subclass": 1,
+          "Transporter/ABC": 3,
+          "Transporter/P-type ATPases": 5,
+          "Transporter/SLC": 22,
+          "Transporter/Unresolved transporter subclass": 2
+        },
+        "unresolved": {
+          "Enzyme": 1,
+          "Transporter": 2
+        },
+        "version": 0,
+        "xlsx": {
+          "columns": 63,
+          "matches_all_exported_values": true,
+          "provenance_sha256": "b4c5093448a1a0f46aed64354e147095ccab43ab9635193c78e4d139ab1d3330",
+          "rows": 922,
+          "sha256": "b5e83dded7cd2c2f9812ba7547009f62117653c180e80b88fd4824548d965848",
+          "workspace_path": "standalone/exports/gold/gold_chembl_target.xlsx"
+        }
+      },
+      "silver": {
+        "classes": {
+          "Enzyme": 491,
+          "Ion Channel": 66,
+          "None": 46,
+          "Other Protein Target": 72,
+          "Receptor": 293,
+          "Transporter": 32
+        },
+        "controls": {
+          "CHEMBL1807": [
+            "Transporter",
+            [
+              "P-type ATPases"
+            ],
+            "Na+/K+-ATPase family"
+          ],
+          "CHEMBL1835": [
+            "Enzyme",
+            [
+              "Multifunctional"
+            ],
+            null
+          ],
+          "CHEMBL1838": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC18"
+          ],
+          "CHEMBL1874": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC12"
+          ],
+          "CHEMBL1876": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC12"
+          ],
+          "CHEMBL1879": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC25"
+          ],
+          "CHEMBL1893": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC18"
+          ],
+          "CHEMBL3313": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            null
+          ],
+          "CHEMBL4771": [
+            "Transporter",
+            [
+              "P-type ATPases"
+            ],
+            "H+/K+-ATPase family"
+          ],
+          "CHEMBL4828": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC18"
+          ],
+          "CHEMBL4833": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC19"
+          ],
+          "CHEMBL4834": [
+            "Enzyme",
+            [
+              "Multifunctional"
+            ],
+            null
+          ],
+          "CHEMBL4878": [
+            "Enzyme",
+            [
+              "Multifunctional"
+            ],
+            null
+          ],
+          "CHEMBL4928": [
+            "Enzyme",
+            [
+              "Regulatory enzyme subunit"
+            ],
+            null
+          ]
+        },
+        "delta_id": "310828f5-b6c0-4a8c-b15b-1f9aa6606b49",
+        "dq_flags": {
+          "_dq_error": {
+            "False": 1000
+          },
+          "_dq_warn": {
+            "False": 1000
+          }
+        },
+        "key_column": "target_id",
+        "key_set_sha256": "03d11565388d47a853a9b2fb9f18913e239a34af390bbd5fc310f65a2dd50039",
+        "nuclear_receptors": 25,
+        "row_count": 1000,
+        "row_set_sha256": "0e7823c5c62128c1572f4aad4aff4c288abef8eb67acab1a6e2559132e294cb5",
+        "schema_sha256": "b588846840dfd3f847989d316c26472f3f344913b81fc4e2982a66e4ba7c7f6b",
+        "storage_marker": [
+          "1.1.0"
+        ],
+        "subclasses": {
+          "Enzyme/Enzyme cofactor": 1,
+          "Enzyme/Enzyme inhibitor": 1,
+          "Enzyme/Enzyme-associated protein": 1,
+          "Enzyme/Hydrolase": 177,
+          "Enzyme/Isomerase": 15,
+          "Enzyme/Ligase": 10,
+          "Enzyme/Lyase": 28,
+          "Enzyme/Multifunctional": 5,
+          "Enzyme/Oxidoreductase": 90,
+          "Enzyme/Regulatory enzyme subunit": 6,
+          "Enzyme/Transferase": 155,
+          "Enzyme/Translocase": 1,
+          "Enzyme/Unresolved enzyme subclass": 1,
+          "Transporter/ABC": 3,
+          "Transporter/P-type ATPases": 5,
+          "Transporter/SLC": 22,
+          "Transporter/Unresolved transporter subclass": 2
+        },
+        "unresolved": {
+          "Enzyme": 1,
+          "Transporter": 2
+        },
+        "version": 0,
+        "xlsx": {
+          "columns": 63,
+          "matches_all_exported_values": true,
+          "provenance_sha256": "a4f05719b465e89a2a0dfa22575ffd420655d76a8b78f9c417b6716cba048c16",
+          "rows": 1000,
+          "sha256": "88672d430451ba4b4ddf6fef541b83cf2b7c7c0a777cd59240abda5d1bc5c3be",
+          "workspace_path": "standalone/exports/silver/silver_chembl_target.xlsx"
+        }
+      }
+    },
+    "composite": {
+      "gold": {
+        "classes": {
+          "Enzyme": 491,
+          "Ion Channel": 66,
+          "None": 46,
+          "Other Protein Target": 72,
+          "Receptor": 293,
+          "Transporter": 32
+        },
+        "controls": {
+          "CHEMBL1807": [
+            "Transporter",
+            [
+              "P-type ATPases"
+            ],
+            "Na+/K+-ATPase family"
+          ],
+          "CHEMBL1835": [
+            "Enzyme",
+            [
+              "Multifunctional"
+            ],
+            null
+          ],
+          "CHEMBL1838": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC18"
+          ],
+          "CHEMBL1874": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC12"
+          ],
+          "CHEMBL1876": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC12"
+          ],
+          "CHEMBL1879": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC25"
+          ],
+          "CHEMBL1893": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC18"
+          ],
+          "CHEMBL3313": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            null
+          ],
+          "CHEMBL4771": [
+            "Transporter",
+            [
+              "P-type ATPases"
+            ],
+            "H+/K+-ATPase family"
+          ],
+          "CHEMBL4828": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC18"
+          ],
+          "CHEMBL4833": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC19"
+          ],
+          "CHEMBL4834": [
+            "Enzyme",
+            [
+              "Multifunctional"
+            ],
+            null
+          ],
+          "CHEMBL4878": [
+            "Enzyme",
+            [
+              "Multifunctional"
+            ],
+            null
+          ],
+          "CHEMBL4928": [
+            "Enzyme",
+            [
+              "Regulatory enzyme subunit"
+            ],
+            null
+          ]
+        },
+        "delta_id": "e6e533a6-6db1-451d-987e-6adf4ddc2644",
+        "dq_flags": {
+          "_dq_error": {
+            "False": 1000
+          },
+          "_dq_warn": {
+            "False": 1000
+          }
+        },
+        "key_column": "target_id",
+        "key_set_sha256": "03d11565388d47a853a9b2fb9f18913e239a34af390bbd5fc310f65a2dd50039",
+        "nuclear_receptors": 25,
+        "row_count": 1000,
+        "row_set_sha256": "957fa9ba15a317ee6a80b268ed1cf7cb102003354d3855e06005c0e255f259bb",
+        "schema_sha256": "86ed9bcde7903ecb26d233902977894050d0f3f3490bed890c1bc4f90bbe19b1",
+        "storage_marker": [
+          "1.1.0"
+        ],
+        "subclasses": {
+          "Enzyme/Enzyme cofactor": 1,
+          "Enzyme/Enzyme inhibitor": 1,
+          "Enzyme/Enzyme-associated protein": 1,
+          "Enzyme/Hydrolase": 177,
+          "Enzyme/Isomerase": 15,
+          "Enzyme/Ligase": 10,
+          "Enzyme/Lyase": 28,
+          "Enzyme/Multifunctional": 5,
+          "Enzyme/Oxidoreductase": 90,
+          "Enzyme/Regulatory enzyme subunit": 6,
+          "Enzyme/Transferase": 155,
+          "Enzyme/Translocase": 1,
+          "Enzyme/Unresolved enzyme subclass": 1,
+          "Transporter/ABC": 3,
+          "Transporter/P-type ATPases": 5,
+          "Transporter/SLC": 22,
+          "Transporter/Unresolved transporter subclass": 2
+        },
+        "unresolved": {
+          "Enzyme": 1,
+          "Transporter": 2
+        },
+        "version": 0,
+        "xlsx": {
+          "columns": 66,
+          "matches_all_exported_values": true,
+          "provenance_sha256": "214f2c706deab2238ed6b617684e3ec8342ce64c3a624c5e8a30847226df6dc1",
+          "rows": 1000,
+          "sha256": "36cc50274e44c125d34af3d5719916a804e3eb8dd74871eba180d9a76252a472",
+          "workspace_path": "composite/exports/gold/gold_composite_target.xlsx"
+        }
+      },
+      "silver": {
+        "classes": {
+          "Enzyme": 491,
+          "Ion Channel": 66,
+          "None": 46,
+          "Other Protein Target": 72,
+          "Receptor": 293,
+          "Transporter": 32
+        },
+        "controls": {
+          "CHEMBL1807": [
+            "Transporter",
+            [
+              "P-type ATPases"
+            ],
+            "Na+/K+-ATPase family"
+          ],
+          "CHEMBL1835": [
+            "Enzyme",
+            [
+              "Multifunctional"
+            ],
+            null
+          ],
+          "CHEMBL1838": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC18"
+          ],
+          "CHEMBL1874": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC12"
+          ],
+          "CHEMBL1876": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC12"
+          ],
+          "CHEMBL1879": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC25"
+          ],
+          "CHEMBL1893": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC18"
+          ],
+          "CHEMBL3313": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            null
+          ],
+          "CHEMBL4771": [
+            "Transporter",
+            [
+              "P-type ATPases"
+            ],
+            "H+/K+-ATPase family"
+          ],
+          "CHEMBL4828": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC18"
+          ],
+          "CHEMBL4833": [
+            "Transporter",
+            [
+              "SLC"
+            ],
+            "SLC19"
+          ],
+          "CHEMBL4834": [
+            "Enzyme",
+            [
+              "Multifunctional"
+            ],
+            null
+          ],
+          "CHEMBL4878": [
+            "Enzyme",
+            [
+              "Multifunctional"
+            ],
+            null
+          ],
+          "CHEMBL4928": [
+            "Enzyme",
+            [
+              "Regulatory enzyme subunit"
+            ],
+            null
+          ]
+        },
+        "delta_id": "ae79e88b-8f06-4cb6-bd0c-ee1fbd248641",
+        "dq_flags": {
+          "_dq_error": {
+            "False": 1000
+          },
+          "_dq_warn": {
+            "False": 1000
+          }
+        },
+        "key_column": "chembl.target.target_id",
+        "key_set_sha256": "03d11565388d47a853a9b2fb9f18913e239a34af390bbd5fc310f65a2dd50039",
+        "nuclear_receptors": 25,
+        "row_count": 1000,
+        "row_set_sha256": "285ce049368f23435ac33b81979490eb4c598f9145fff2bcc61dc6ee99d78cbe",
+        "schema_sha256": "f20d2e58205315981fc9d6c5b7ef8babb920ddebfaf567195adb3841b99f82da",
+        "storage_marker": [
+          "1.1.0"
+        ],
+        "subclasses": {
+          "Enzyme/Enzyme cofactor": 1,
+          "Enzyme/Enzyme inhibitor": 1,
+          "Enzyme/Enzyme-associated protein": 1,
+          "Enzyme/Hydrolase": 177,
+          "Enzyme/Isomerase": 15,
+          "Enzyme/Ligase": 10,
+          "Enzyme/Lyase": 28,
+          "Enzyme/Multifunctional": 5,
+          "Enzyme/Oxidoreductase": 90,
+          "Enzyme/Regulatory enzyme subunit": 6,
+          "Enzyme/Transferase": 155,
+          "Enzyme/Translocase": 1,
+          "Enzyme/Unresolved enzyme subclass": 1,
+          "Transporter/ABC": 3,
+          "Transporter/P-type ATPases": 5,
+          "Transporter/SLC": 22,
+          "Transporter/Unresolved transporter subclass": 2
+        },
+        "unresolved": {
+          "Enzyme": 1,
+          "Transporter": 2
+        },
+        "version": 0,
+        "xlsx": {
+          "columns": 180,
+          "matches_all_exported_values": true,
+          "provenance_sha256": "c7398649e309baaef9d33ef176016042bdd59b2034b5210d66053319c0490255",
+          "rows": 1000,
+          "sha256": "8f6f55b1ab4b5e39b1e7bad7de2d38d60ff79fde6ed1e079aa549677a43b12a2",
+          "workspace_path": "composite/exports/silver/silver_composite_target.xlsx"
+        }
+      }
+    }
+  },
+  "input": {
+    "bronze_date": "2026-12-06",
+    "bronze_file_count_per_attempt": 130,
+    "bronze_manifest_sha256": "7fbf374a590fe0195c7b23e54bf4e4d19610e91c9d06dd92bd59f0346cbf6ec2",
+    "code_revision": "8c930e43f300829352c9a1e58a7a2bcc9c49109a",
+    "profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+    "target_configs": {
+      "composite": {
+        "configs/composites/target.yaml": "ffeffd0fb49a7e2654076ea9d40c32219cab39b1c10296c69431f4603fdfef11",
+        "configs/entities/chembl/target.yaml": "fc44efe9e3556003ef3ba1f48f47a8a5cbb60f88e32cf3f96422363d0cb6c337"
+      },
+      "standalone": {
+        "configs/composites/target.yaml": "ffeffd0fb49a7e2654076ea9d40c32219cab39b1c10296c69431f4603fdfef11",
+        "configs/entities/chembl/target.yaml": "fc44efe9e3556003ef3ba1f48f47a8a5cbb60f88e32cf3f96422363d0cb6c337"
+      }
+    }
+  },
+  "isolated_selection_rehearsal": {
+    "interrupted_before_publication_kept_old_selection": true,
+    "original_table_tree_sha256": {
+      "new/chembl/gold": "9d433a35a957def213183bd96259682fad8ef6320a9f2f2dcbcc03bea5a65af2",
+      "new/chembl/silver": "e8391c9dd9fe89961ea58d0208626c605ea1d8a428249f2243ef636c26409a1d",
+      "new/composite/gold": "7c4cdd2f2d3925bb9a7ba43c19c983c7581f3cd04e833d3c98e5de794cd36407",
+      "new/composite/silver": "67b5459b1e8419040a670dd9a8da85368ff3c5394b073bddb884673047c765ce",
+      "previous/chembl/gold": "cc6005277b0ddb2cae422100e1192a87e7ee10dfd145b964815d961c3b0121ac",
+      "previous/chembl/silver": "8ebfe88f7fe5ffb238b41a00cf502bd52c4c285457452c0c2bd15b1a539785ac",
+      "previous/composite/gold": "33154e2b562cb98425817e5f5712ee4fa2958b5200c730c6268b7116f131c740",
+      "previous/composite/silver": "cca295afbbf8dd6045932cf7a6c777cdb0deeef4a96043c82672f5ba7def6169"
+    },
+    "originals_unchanged": true,
+    "restored_previous_selection_bytes_and_four_readbacks": true,
+    "verified_four_candidate_destinations": true
+  },
+  "live_cutover": "NOT_RUN",
+  "previous_configuration": {
+    "checkout": "6353395ea3ecf6ae9928eb9708ab0b91f99bb8b6",
+    "chembl_contract": "3.1.0",
+    "composite_contract": "1.1.0",
+    "launch_manifest_sha256": "341d674318cc31cff4d56494c172354dcd6335abde4014115072678ca68c60b0",
+    "pins": {
+      "configs/composites/target.yaml": "7e7622c9c5c884f25b444bc233045fe18e70855dd46f0b8d6759d72420544828",
+      "configs/entities/chembl/target.yaml": "caef823532c33732aac24350bca0feb3762df0e69bd37c1e9adb348785c3b83d"
+    }
+  },
+  "previous_tables": {
+    "chembl": {
+      "gold": {
+        "delta_id": "8a3fa924-e8e7-4638-b260-1470fc6ed0f7",
+        "dq_flags": {},
+        "key_column": "target_id",
+        "key_set_sha256": "d95a0a4c5f5ec0bc6a6a491961f46aacbdf0f8d94019a4a861dd85e1284f62f4",
+        "row_count": 922,
+        "row_set_sha256": "b6b8bb5b39ca31dce680d18a34ecf7337bda8abb952fa11b11aa2c9596494915",
+        "schema_sha256": "a3aa394741fab3657ee5722cbccc32ff288ccb3911773341c96b82fcad639c5e",
+        "storage_marker": [],
+        "version": 0
+      },
+      "silver": {
+        "delta_id": "c11881d6-6380-416b-98d8-8c2cf2832e8e",
+        "dq_flags": {
+          "_dq_error": {
+            "False": 1000
+          },
+          "_dq_warn": {
+            "False": 1000
+          }
+        },
+        "key_column": "target_id",
+        "key_set_sha256": "03d11565388d47a853a9b2fb9f18913e239a34af390bbd5fc310f65a2dd50039",
+        "row_count": 1000,
+        "row_set_sha256": "8bce428a2fbd8191a024ec9c25b66f8b4582034c5ad14b40730d3d6a0ac57cf1",
+        "schema_sha256": "0adec0adfe14fc6f3e59ecdcbd35d68db5fb45544d7195847ed2ed1755b839dd",
+        "storage_marker": [],
+        "version": 0
+      }
+    },
+    "composite": {
+      "gold": {
+        "delta_id": "7250b907-9bd8-4405-9e14-4bc9b88e9238",
+        "dq_flags": {
+          "_dq_error": {
+            "False": 1000
+          },
+          "_dq_warn": {
+            "False": 1000
+          }
+        },
+        "key_column": "target_id",
+        "key_set_sha256": "03d11565388d47a853a9b2fb9f18913e239a34af390bbd5fc310f65a2dd50039",
+        "row_count": 1000,
+        "row_set_sha256": "84fb292ccea104ec933894a63951dbbe2c7d5203bb047f02b5c8bd08cc2fc4b3",
+        "schema_sha256": "ffbe3afc0ecfcbcbc5297096069fea9122c9ba684490271e393eb0215c0175b4",
+        "storage_marker": [],
+        "version": 0
+      },
+      "silver": {
+        "delta_id": "8d4e66cc-0815-4e77-a69d-1454cd1eabc8",
+        "dq_flags": {
+          "_dq_error": {
+            "False": 1000
+          },
+          "_dq_warn": {
+            "False": 1000
+          }
+        },
+        "key_column": "chembl.target.target_id",
+        "key_set_sha256": "03d11565388d47a853a9b2fb9f18913e239a34af390bbd5fc310f65a2dd50039",
+        "row_count": 1000,
+        "row_set_sha256": "00df86cad9dafea08c8e22241dd74273fbcb6564cd48eabd53334cb965ba81e5",
+        "schema_sha256": "b897e8584accb9c60bf631fc183e957f1f37174fc3bea75c072d2128ea7a195b",
+        "storage_marker": [],
+        "version": 0
+      }
+    }
+  }
+}
