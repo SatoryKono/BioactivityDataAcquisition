@@ -55613,7 +55613,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "c2476692c6247bc2a6832eba19e2fa3a2bbf7f6c6d408a5d9685d998973a2ab0",
+  "source_tree_sha256": "f5d27addc9dc680483bff150885cec018cc0877d3cc82b84ef90002e687905d5",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
