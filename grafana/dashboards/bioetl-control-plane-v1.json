@@ -210,7 +210,7 @@
           "uid": "bioetl-ops-http"
         },
         "definition": "${pipeline_catalog_snapshot:raw}",
-        "hide": 0,
+        "hide": 3,
         "includeAll": true,
         "label": "Pipeline",
         "multi": false,
@@ -318,7 +318,7 @@
           "uid": "bioetl-ops-http"
         },
         "definition": "${run_type_catalog_snapshot:raw}",
-        "hide": 0,
+        "hide": 3,
         "includeAll": true,
         "label": "Run Type",
         "multi": false,
