@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from unittest.mock import Mock
 
 import pyarrow as pa
 import pyarrow.csv as csv
@@ -11,6 +12,7 @@ import pytest
 from click.testing import CliRunner
 from deltalake import write_deltalake
 
+from bioetl.application.services.export_lineage.export_models import ExportOptions
 from bioetl.application.services.export_lineage.export_service import ExportService
 from bioetl.infrastructure.export.export_catalog_adapter import ExportCatalogAdapter
 from bioetl.infrastructure.export.export_writer_adapter import (
@@ -154,3 +156,51 @@ def test_cli_exports_historical_version_with_redaction_and_readback(
     )
     assert missing.exit_code != 0
     assert not (tmp_path / "missing").exists()
+
+
+@pytest.mark.asyncio
+async def test_audit_reference_identifies_explicit_delta_snapshot(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "silver"
+    table_path = root / "chembl" / "target"
+    data = pa.table({"target_id": ["CHEMBL402"]})
+    write_deltalake(str(table_path), data)
+    write_deltalake(str(table_path), data, mode="overwrite")
+    logger = Mock(spec=NoOpLogger)
+    service = ExportService(
+        reader=DeltaReader(root, NoOpLogger()),
+        catalog=ExportCatalogAdapter(),
+        writer=ExportWriterAdapter(),
+        logger=logger,
+        silver_path=root,
+        gold_path=tmp_path / "gold",
+    )
+
+    async def exported_ref(directory: str, version: int | None) -> str:
+        result = await service.export(
+            "chembl.target",
+            options=ExportOptions(
+                table_version=version,
+                output_path=tmp_path / directory,
+                manifest_generated_at="2026-01-01T00:00:00Z",
+            ),
+        )
+        assert result.success, result.error
+        assert result.output_path is not None
+        assert csv.read_csv(result.output_path).to_pylist() == data.to_pylist()
+        path = result.output_path.with_suffix(".provenance-manifest.json")
+        provenance = json.loads(path.read_text(encoding="utf-8"))
+        assert provenance["table_version"] == (1 if version is None else version)
+        assert result.audit_ref is not None
+        assert provenance["export_governance"]["audit_ref"] == result.audit_ref
+        assert logger.info.call_args.args == ("Export completed",)
+        assert logger.info.call_args.kwargs["audit_ref"] == result.audit_ref
+        return result.audit_ref
+
+    latest = await exported_ref("latest", None)
+    first = await exported_ref("version-0", 0)
+    second = await exported_ref("version-1", 1)
+    assert latest == "export-audit:5ce4aeeed71e5020d5acb3b2"
+    assert len({latest, first, second}) == 3
+    assert await exported_ref("version-0-repeat", 0) == first
