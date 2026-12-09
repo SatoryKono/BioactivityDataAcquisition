@@ -146,7 +146,9 @@ def create_and_persist_effective_config_artifact(
         pipeline_name=ctx.pipeline_name,
         pipeline_kind="standard",
         resolved_config=inputs.yaml_config,
-        runtime_overrides=build_runtime_overrides_snapshot(ctx, inputs.settings),
+        runtime_overrides=build_runtime_overrides_snapshot(
+            ctx, inputs.settings, stereo=inputs.runtime_config.stereochemistry
+        ),
         provider=provider,
         entity=entity,
         required_persistence_profile=(

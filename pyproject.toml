@@ -57,6 +57,9 @@ dependencies = [
 bioetl = "bioetl.interfaces.cli:main"
 
 [project.optional-dependencies]
+chemistry = [
+    "rdkit>=2026.9.3,<2027.3",
+]
 agentdebugx = [
     # Optional, subprocess-only diagnostic producer. Keep exact for reproducibility.
     "agentdebugx==0.5.2",

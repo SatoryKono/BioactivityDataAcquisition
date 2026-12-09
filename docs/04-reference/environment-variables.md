@@ -34,6 +34,37 @@ variables, see [README.md](../../README.md#installation) and `.env.example`.
 
 The default log level is `INFO`. Use `bioetl run --debug` or workflow `--log-level`. Settings does not read a log-level environment variable.
 
+## Stereochemistry policy
+
+The optional `chemistry` extra installs RDKit. Use `uv sync --locked --extra
+chemistry`. The lockfile pins RDKit to 2026.9.3. For CPython 3.12 and 3.13
+it includes wheels for Windows x86-64, macOS 11 or later on Apple Silicon,
+and glibc 2.28 or later on Linux x86-64 and ARM64.
+
+Precedence applies to each field independently. Explicit `bioetl run` flags
+override process environment variables, followed by the repository-root
+`.env`, the entity YAML block `pipeline.stereochemistry`, and typed defaults.
+
+| YAML field | Environment variable | CLI flag | Default |
+|-----------|----------------------|----------|---------|
+| `enabled` | `BIOETL_STEREOCHEMISTRY__ENABLED` | `--stereo-enabled` / `--no-stereo-enabled` | `false` |
+| `max_isomers_limit` | `BIOETL_STEREOCHEMISTRY__MAX_ISOMERS_LIMIT` | `--max-isomers-limit` | `1024` |
+| `try_embedding_mode` | `BIOETL_STEREOCHEMISTRY__TRY_EMBEDDING_MODE` | `--try-embedding-mode` | `polycyclic` |
+| `random_seed` | `BIOETL_STEREOCHEMISTRY__RANDOM_SEED` | `--stereo-random-seed` | `42` |
+
+The mode accepts `never`, `polycyclic` or `always`. The limit must be
+positive. The seed must be between 0 and 2147483647 inclusive. A disabled
+policy does not load RDKit or add stereochemistry to the manifest runtime
+snapshot. An enabled policy requires the extra and records the effective
+settings, policy version `1.0.0` and the version reported by RDKit in the
+manifest and effective configuration. This records execution configuration.
+Enumeration in the ChEMBL and PubChem transformers is tracked in #13953.
+
+Keep the policy version, toolkit version and effective settings fixed when
+reproducing results. A fixed seed establishes neither compatibility across
+RDKit releases nor byte-identical output across platform builds. Treat a
+change in RDKit version as a change in execution identity.
+
 ## Pipeline Configuration
 
 | Variable | Description | Default | Required |

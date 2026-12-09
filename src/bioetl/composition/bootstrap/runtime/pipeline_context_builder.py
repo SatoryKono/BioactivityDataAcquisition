@@ -160,5 +160,6 @@ def build_pipeline_context(
         debug_export_formats=tuple(options.debug_export_formats or ()),
         debug_export_dir=options.debug_export_dir,
         workflow_id=options.workflow_id or "standalone",
+        stereo_overrides=options.stereo_overrides,
         execution_context=ExecutionContext(options.execution_context),
     )

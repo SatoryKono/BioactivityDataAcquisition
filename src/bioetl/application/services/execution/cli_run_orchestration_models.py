@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from bioetl.application.services.execution.pipeline_runner_models import RunOptions
+
+if TYPE_CHECKING:
+    from bioetl.domain.config.runtime import StereoPolicyOverrides
 
 __all__ = [
     "CliRunOptionsInput",
@@ -54,6 +58,7 @@ class CliRunOptionsSpec:
     debug_export_formats: tuple[str, ...] | None = None
     debug_export_dir: str | None = None
     no_control_plane_archive: bool = False
+    stereo_overrides: StereoPolicyOverrides | None = None
 
 
 @dataclass(frozen=True, slots=True)

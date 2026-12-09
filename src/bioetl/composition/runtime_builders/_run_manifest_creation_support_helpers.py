@@ -109,6 +109,11 @@ def assemble_manifest_create_spec(
     ctx = request_inputs.ctx
     inputs = request_inputs.inputs
     runtime_config = to_serializable_mapping(inputs.runtime_config)
+    stereo = inputs.runtime_config.stereochemistry
+    if stereo is None:
+        runtime_config.pop("stereochemistry", None)
+    else:
+        runtime_config["stereochemistry"] = stereo.to_payload()
     # Authoritative: always stamp the current compatibility mode rather than
     # preserving a stale caller-supplied value via setdefault.
     runtime_config["silver_filter_compatibility_mode"] = (

@@ -7,15 +7,20 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from enum import StrEnum
 from typing import Literal, TypedDict
 
-from bioetl.domain.types import RunType
+from bioetl.domain.types import JsonDict, RunType
 
 __all__ = [
     "CANONICAL_SILVER_FILTER_COMPATIBILITY_MODE",
     "LEGACY_SILVER_FILTER_COMPATIBILITY_MODE",
     "SILVER_FILTER_COMPATIBILITY_MODES",
     "RuntimeConfig",
+    "StereoEmbeddingMode",
+    "StereoExecutionConfig",
+    "StereoPolicy",
+    "StereoPolicyOverrides",
     "SilverFilterCompatibilityMode",
 ]
 
@@ -36,6 +41,58 @@ SILVER_FILTER_COMPATIBILITY_MODES: frozenset[SilverFilterCompatibilityMode] = fr
         LEGACY_SILVER_FILTER_COMPATIBILITY_MODE,
     }
 )
+
+
+STEREO_POLICY_VERSION = "1.0.0"
+MAX_STEREO_RANDOM_SEED = 2**31 - 1
+
+
+class StereoEmbeddingMode(StrEnum):
+    """When a stereochemistry calculation may attempt embedding."""
+
+    NEVER = "never"
+    POLYCYCLIC = "polycyclic"
+    ALWAYS = "always"
+
+
+@dataclass(frozen=True, slots=True)
+class StereoPolicyOverrides:
+    """Partial launch intent. Unspecified fields defer to lower-priority sources."""
+
+    enabled: bool | None = None
+    max_isomers_limit: int | None = None
+    try_embedding_mode: StereoEmbeddingMode | None = None
+    random_seed: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class StereoPolicy:
+    """Resolved configuration passed to stereochemistry calculations."""
+
+    enabled: bool = False
+    max_isomers_limit: int = 1024
+    try_embedding_mode: StereoEmbeddingMode = StereoEmbeddingMode.POLYCYCLIC
+    random_seed: int = 42
+    policy_version: str = STEREO_POLICY_VERSION
+
+
+@dataclass(frozen=True, slots=True)
+class StereoExecutionConfig:
+    """Effective configuration for a calculation and its RDKit installation."""
+
+    policy: StereoPolicy
+    rdkit_version: str
+
+    def to_payload(self) -> JsonDict:
+        """Project the effective policy for manifests and execution identity."""
+        return {
+            "enabled": self.policy.enabled,
+            "max_isomers_limit": self.policy.max_isomers_limit,
+            "try_embedding_mode": self.policy.try_embedding_mode.value,
+            "random_seed": self.policy.random_seed,
+            "policy_version": self.policy.policy_version,
+            "rdkit_version": self.rdkit_version,
+        }
 
 
 def _normalize_debug_export_formats(formats: tuple[str, ...]) -> tuple[str, ...]:
@@ -119,6 +176,8 @@ class RuntimeConfig:
     silver_filter_compatibility_mode: SilverFilterCompatibilityMode = (
         CANONICAL_SILVER_FILTER_COMPATIBILITY_MODE
     )
+
+    stereochemistry: StereoExecutionConfig | None = None
 
     def __post_init__(self) -> None:
         """Validate runtime config."""

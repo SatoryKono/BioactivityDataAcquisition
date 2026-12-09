@@ -1719,6 +1719,74 @@
       "title": "SourceProfileYamlConfig",
       "type": "object"
     },
+    "StereoEmbeddingMode": {
+      "description": "When a stereochemistry calculation may attempt embedding.",
+      "enum": [
+        "never",
+        "polycyclic",
+        "always"
+      ],
+      "title": "StereoEmbeddingMode",
+      "type": "string"
+    },
+    "StereoPolicyOverrideSchema": {
+      "additionalProperties": false,
+      "description": "Validate optional overrides independently of precedence.",
+      "properties": {
+        "enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enabled"
+        },
+        "max_isomers_limit": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Isomers Limit"
+        },
+        "try_embedding_mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StereoEmbeddingMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "random_seed": {
+          "anyOf": [
+            {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Random Seed"
+        }
+      },
+      "title": "StereoPolicyOverrideSchema",
+      "type": "object"
+    },
     "TargetClassificationYamlConfig": {
       "additionalProperties": false,
       "allOf": [
@@ -2016,6 +2084,17 @@
       "minimum": 100,
       "title": "Checkpoint Interval",
       "type": "integer"
+    },
+    "stereochemistry": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StereoPolicyOverrideSchema"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "dq_config_file": {
       "anyOf": [

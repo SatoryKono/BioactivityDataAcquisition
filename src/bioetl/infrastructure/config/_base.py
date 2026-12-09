@@ -32,6 +32,9 @@ from bioetl.infrastructure.config.config_root import (
     resolve_configs_root,
 )
 from bioetl.infrastructure.config.converters import yaml_config_to_domain
+from bioetl.infrastructure.schemas.pipeline_config_common import (
+    StereoPolicyOverrideSchema,
+)
 from bioetl.infrastructure.schemas.source_config import SourceYamlConfig
 
 
@@ -114,6 +117,7 @@ class Settings(StoragePathSettingsMixin, BaseSettings):
     """Optional separate local archive root; no archive availability is assumed."""
 
     pipeline: PipelineSettings = Field(default_factory=PipelineSettings)
+    stereochemistry: StereoPolicyOverrideSchema | None = None
     observability: ObservabilitySettings = Field(default_factory=ObservabilitySettings)
 
     # Security settings (PII hashing)
