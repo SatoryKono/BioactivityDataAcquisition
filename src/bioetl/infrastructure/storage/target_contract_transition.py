@@ -1,8 +1,19 @@
-"""Explicit target-table contract transitions. Main tables stay put."""
+"""Physical target table contracts and admitted transitions."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
+
+from bioetl.domain.config.target_classification import (
+    TARGET_CLASSIFICATION_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
+    TARGET_CLASSIFICATION_V34_FIELDS,
+    TARGET_CLASSIFICATION_V35_FIELDS,
+    TARGET_CLASSIFICATION_V36_FIELDS,
+)
+from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_MARKER,
+)
 
 SUPPORTED_TRANSITIONS = frozenset(
     {
@@ -61,8 +72,49 @@ def assert_live_promotion_allowed(plan: Mapping[str, object]) -> None:
         raise ValueError("live 3.2.0 target promotion is refused")
 
 
+_V36_MARKER = TARGET_CLASSIFICATION_V36_FIELDS[0]
+_COMPOSITE_V36_FIELDS = frozenset(
+    (_V36_MARKER, "effective_subclasses", *TARGET_CLASSIFICATION_V35_FIELDS)
+)
+# Both layers hold the decision; Silver can retain additional lineage.
+_COMPOSITE_V37_FIELDS = frozenset(
+    (
+        *TARGET_CLASSIFICATION_FIELDS,
+        "iuphar_family_paths",
+        "iuphar_family_ids",
+        "iuphar_subclasses",
+        "effective_subclasses",
+        *TARGET_CLASSIFICATION_V33_FIELDS,
+        *TARGET_CLASSIFICATION_V34_FIELDS,
+        *TARGET_CLASSIFICATION_V35_FIELDS,
+        EFFECTIVE_SUBCLASS_MARKER,
+    )
+)
+
+
+def assert_existing_composite_target_schema(
+    fields: frozenset[str], contract: str
+) -> None:
+    """Check the target decision columns common to Composite Silver and Gold."""
+    if contract == "1.7.0":
+        if _V36_MARKER in fields or not fields.issuperset(_COMPOSITE_V37_FIELDS):
+            raise ValueError(
+                "Composite target 1.7.0 requires existing V37 destinations"
+            )
+    elif EFFECTIVE_SUBCLASS_MARKER in fields:
+        raise ValueError("V37 Composite target requires Gold contract 1.7.0")
+    elif contract == "1.6.0":
+        if not fields.issuperset(_COMPOSITE_V36_FIELDS):
+            raise ValueError(
+                "Composite target 1.6.0 requires existing V36 destinations"
+            )
+    elif _V36_MARKER in fields:
+        raise ValueError("V36 Composite target requires Gold contract 1.6.0")
+
+
 __all__ = [
     "SUPPORTED_TRANSITIONS",
+    "assert_existing_composite_target_schema",
     "assert_live_promotion_allowed",
     "plan_target_contract_transition",
 ]

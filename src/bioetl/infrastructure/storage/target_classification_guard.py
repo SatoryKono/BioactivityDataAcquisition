@@ -27,6 +27,9 @@ from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_MARKER,
     EFFECTIVE_SUBCLASS_VERSION,
 )
+from bioetl.infrastructure.storage.target_contract_transition import (
+    assert_existing_composite_target_schema,
+)
 from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_rehearsal_paths,
 )
@@ -51,9 +54,6 @@ _INCOMPLETE_CLASSIFICATION = (
 
 
 _V36_MARKER = TARGET_CLASSIFICATION_V36_FIELDS[0]
-_COMPOSITE_V36_FIELDS = frozenset(
-    (_V36_MARKER, "effective_subclasses", *TARGET_CLASSIFICATION_V35_FIELDS)
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -280,7 +280,13 @@ def assert_composite_target_table_compatibility(
         try:
             table = _open_target_table(path)
             if table is not None:
-                _assert_composite_table_contract(table, gold_contract_version)
+                assert_existing_composite_target_schema(
+                    table.fields, gold_contract_version
+                )
+                if gold_contract_version == "1.7.0":
+                    table.validate_effective_projection_version()
+                if gold_contract_version == "1.6.0":
+                    table.validate_projection_version()
                 existing_layers.append(layer)
         except ValueError as error:
             error.add_note(f"Composite target {layer} destination: {path}")
@@ -290,38 +296,6 @@ def assert_composite_target_table_compatibility(
             "Composite target 1.7.0 requires a complete Silver/Gold destination pair; "
             f"only {existing_layers[0]} exists"
         )
-
-
-def _assert_composite_table_contract(table: _OpenedTargetTable, contract: str) -> None:
-    fields = table.fields
-    if contract == "1.7.0":
-        # Both layers hold the decision; Silver can retain additional lineage.
-        required = {
-            *TARGET_CLASSIFICATION_FIELDS,
-            "iuphar_family_paths",
-            "iuphar_family_ids",
-            "iuphar_subclasses",
-            "effective_subclasses",
-            *TARGET_CLASSIFICATION_V33_FIELDS,
-            *TARGET_CLASSIFICATION_V34_FIELDS,
-            *TARGET_CLASSIFICATION_V35_FIELDS,
-            EFFECTIVE_SUBCLASS_MARKER,
-        }
-        if _V36_MARKER in fields or not fields.issuperset(required):
-            raise ValueError(
-                "Composite target 1.7.0 requires existing V37 destinations"
-            )
-        table.validate_effective_projection_version()
-    elif EFFECTIVE_SUBCLASS_MARKER in fields:
-        raise ValueError("V37 Composite target requires Gold contract 1.7.0")
-    elif contract == "1.6.0":
-        if not fields.issuperset(_COMPOSITE_V36_FIELDS):
-            raise ValueError(
-                "Composite target 1.6.0 requires existing V36 destinations"
-            )
-        table.validate_projection_version()
-    elif _V36_MARKER in fields:
-        raise ValueError("V36 Composite target requires Gold contract 1.6.0")
 
 
 @dataclass(frozen=True, slots=True)
