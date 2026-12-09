@@ -9,7 +9,7 @@ Reviewers:
 - BioETL Team
   Priority: P2
   Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, MemoryLock.
-Last verified: '2026-12-03'
+Last verified: '2026-12-09'
 
 ______________________________________________________________________
 
@@ -1682,8 +1682,11 @@ Supply `--plan`, `--rehearsal-root`, `--rehearsal-configs` and
 4. After an interrupted promotion, preserve the backup and journal and run
    `rehearsal-recover` with the same plan and occurrence options. Recheck the
    original versions and file hashes. Repeat the command against the
-   `rolled_back` journal to verify the restored occurrence again. Both binding
-   paths use the same historical V31 source pin.
+   `rolled_back` journal to verify the restored occurrence again. Preparation
+   stays strict: a new rehearsal has to present the pinned historical V31 source
+   bytes. Recovery reads the source digest from the journal of the occurrence it
+   recovers, so an occurrence prepared before that pin was introduced still
+   finishes without rewriting its recorded evidence.
 
 This procedure qualifies an isolated standalone copy. Live V34 admission remains
 deferred under [the historical V34 decision](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13929#issuecomment-7509136826).
