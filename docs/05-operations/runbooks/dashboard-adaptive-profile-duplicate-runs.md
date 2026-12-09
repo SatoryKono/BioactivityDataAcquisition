@@ -236,7 +236,13 @@ The rule lands in a separate pull request and touches only
 - a `skip` output that the three heavy jobs read;
 - a mode switch that keeps the workflow in report mode by default.
 
-## Reproduction
+## Procedure
+
+1. Collect the registry for the measured window.
+2. Verify that the committed registry still matches the committed snapshot.
+3. Decide one push lane offline.
+4. Apply the rule through its own pull request. The mode switch keeps the
+   workflow in report mode until the owner enables suppression.
 
 ```bash
 # collect the registry for the measured window
@@ -259,13 +265,69 @@ python scripts/engineering/ci/duplicate_run_coverage.py \
   --decide-head-sha <head-sha> --decide-mode report
 ```
 
-## Governance invariants
+## Verification
 
-- `pr-gate-complete` and `bioetl/no-partial-tree` are unchanged, together
-  with their owners.
-- The `main` branch rules are unchanged.
-- The Skills Consistency workflow is unchanged.
-- `push` stays enabled for every branch; nothing is disabled globally.
-- No check is started in bulk by this change.
+- The committed registry still matches the committed snapshot:
+
+  ```bash
+  python scripts/engineering/ci/duplicate_run_coverage.py \
+    --snapshot reports/quality/dashboard-adaptive-profile-run-snapshot.json \
+    --json-out reports/quality/dashboard-adaptive-profile-duplicate-runs.json \
+    --md-out reports/quality/dashboard-adaptive-profile-duplicate-runs.md \
+    --check
+  ```
+
+  The command prints `[OK] ... is synchronized` and exits 0.
+- The equivalence proof of one pair is readable in
+  `reports/quality/dashboard-adaptive-profile-duplicate-runs.json`: the
+  `verdict` field is `identical_tree` or `equivalent_inputs`, and the
+  `rule_decision` field of the same pair is `duplicate`.
+- The published markdown mirror is rendered from that registry, so the `.md`
+  file cannot drift away from the `.json` file.
+- The guard job of the rule pull request publishes its decision in the job
+  summary of every `push` run. The three heavy jobs keep running unless the
+  guard published `skip=true`.
+
+## Rollback/Recovery
+
+- Report mode is the default and needs no rollback: the guard publishes a
+  decision and never skips a job.
+- Suppression is enabled by the repository variable
+  `DASHBOARD_ADAPTIVE_DEDUP_MODE=enforce`. Removing that variable restores
+  report mode with one repository settings change.
+- A code rollback of the rule is one revert of the rule pull request. The rule
+  touches only `.github/workflows/dashboard-adaptive-profile.yml`.
+- A failed guard never removes coverage: the heavy jobs are skipped only when
+  the guard published `skip=true`, and a failed guard publishes no output. The
+  red guard job is the only signal that the decision was not taken.
+
+## Post-incident
+
+- A red `duplicate-run-guard` job means the decision could not be taken. The
+  push lane still ran, so no coverage was lost. Re-run the same push after the
+  API problem is over.
+- A `skip=true` decision that turns out to be wrong is reverted by removing the
+  repository variable and by re-running the lane with `workflow_dispatch`.
+- The registry under `reports/quality/` is always regenerated from a fresh
+  collection. It is never edited by hand.
+
+## Compliance
+
+- Owner: BioETL Team. Status: active. Version: 1.0.0. Last verified:
+  2026-12-09.
+- Runtime profile: Local-Only single-instance (ADR-010), local filesystem
+  storage, MemoryLock. The change adds no Docker, Redis or external
+  orchestration requirement.
+- Permissions: the rule reads `contents` and `pull_requests` only. No
+  workflow and no job gains a write permission.
 - The collector is registered as a supporting script, so the active script
   budget does not grow.
+- No `.env` file, secret or repository variable is created by the change. The
+  mode switch is a repository variable that the owner sets explicitly.
+- Governance invariants:
+  - `pr-gate-complete` and `bioetl/no-partial-tree` are unchanged, together
+    with their owners.
+  - The `main` branch rules are unchanged.
+  - The Skills Consistency workflow is unchanged.
+  - `push` stays enabled for every branch; nothing is disabled globally.
+  - No check is started in bulk by this change.
