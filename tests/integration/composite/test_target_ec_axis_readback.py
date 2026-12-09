@@ -519,7 +519,9 @@ async def test_v37_gold_rejects_wrong_marker_and_preserves_umps(tmp_path, owner)
         (9606, None, []),
     ],
 )
-def test_joined_ec_scope_preserves_equivalent_taxa(target_taxon, protein_taxon, groups):
+def test_joined_ec_scope_preserves_equivalent_taxa(
+    target_taxon: int | float | str, protein_taxon: int | str | None, groups: list[int]
+) -> None:
     profile = load_profile(
         Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
         "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",

@@ -271,8 +271,8 @@ def test_exported_contract_rejects_unconfirmed_nuclear_receptor_in_any_position(
     ],
 )
 def test_transporter_subgroups_only_consider_mapped_families_of_the_confirmed_group(
-    group, family_ids, expected
-):
+    group: str, family_ids: list[str] | None, expected: str | None
+) -> None:
     row = {
         "effective_class": "Transporter",
         "target_working_subclass": group,
@@ -289,7 +289,8 @@ def test_transporter_subgroups_only_consider_mapped_families_of_the_confirmed_gr
         ),
     }
     actual = project_effective_subclass(row)
-    assert json.loads(actual["effective_subclasses"]) == [group]
+    subclasses = actual["effective_subclasses"]
+    assert subclasses and json.loads(subclasses) == [group]
     assert actual["target_subgroup"] == expected
 
 
