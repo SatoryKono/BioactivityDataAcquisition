@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T15:53:46.417063+00:00",
+  "generated_at": "2026-12-09T16:16:14.027690+00:00",
   "summary": {
-    "total_scripts": 798,
+    "total_scripts": 799,
     "status_counts": {
       "active": 335,
-      "supporting": 461,
+      "supporting": 462,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
@@ -16,7 +16,7 @@
       "other": 22,
       "scripts": 691,
       "skills": 13,
-      "tests": 612
+      "tests": 613
     }
   },
   "scripts": [
@@ -25922,7 +25922,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3070,
+          "line": 3091,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26057,7 +26057,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3070,
+          "line": 3091,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26200,7 +26200,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3070,
+          "line": 3091,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26388,7 +26388,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3070,
+          "line": 3091,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26439,7 +26439,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3070,
+          "line": 3091,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26895,7 +26895,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3070,
+          "line": 3091,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -27821,6 +27821,25 @@
       "lifecycle_decision": "shared_helper_module",
       "review_by": "2027-02-10",
       "next_step": "Retain as the pure transformation for the existing exported legacy Prometheus dashboard; no I/O, provisioning or standalone command surface."
+    },
+    {
+      "path": "scripts/ops/observability/grafana/repair_prometheus_stats_dashboard.py",
+      "type": "py",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 1,
+      "references": [
+        {
+          "path": "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py",
+          "line": 7,
+          "source_group": "tests",
+          "text": "from scripts.ops.observability.grafana.repair_prometheus_stats_dashboard import ("
+        }
+      ],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2027-02-10",
+      "next_step": "Retain as the pure transformation for the existing plugin-owned Prometheus 2.0 Stats resource; verified timeout fallback is bound to the observed config reload."
     },
     {
       "path": "scripts/ops/observability/grafana/rerender_grafana_screenshots.py",
