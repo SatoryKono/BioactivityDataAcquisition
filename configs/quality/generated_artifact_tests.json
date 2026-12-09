@@ -2711,6 +2711,15 @@
       "reason": "Reads committed generated evidence directly or through a helper/fixture, or checks generator output against committed bytes."
     },
     {
+      "node": "tests/architecture/test_test_telemetry_governance.py::test_measured_coverage_and_duration_share_one_test_tree",
+      "artifacts": [
+        "configs/quality/test_telemetry_baseline.yaml",
+        "reports/test-telemetry/coverage-summary.json",
+        "reports/test-telemetry/slowest-tests.json"
+      ],
+      "reason": "Reads committed generated evidence directly or through a helper/fixture, or checks generator output against committed bytes."
+    },
+    {
       "node": "tests/architecture/test_test_telemetry_governance.py::test_duration_telemetry_execution_context_accounts_for_lane_exclusions",
       "artifacts": [
         "configs/quality/test_telemetry_baseline.yaml"

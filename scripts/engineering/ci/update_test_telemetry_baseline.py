@@ -89,6 +89,15 @@ def _parse_args() -> argparse.Namespace:
         help="Rehash current audited test inputs while preserving a verified captured run.",
     )
     parser.add_argument(
+        "--mark-historical-measured-tree",
+        action="store_true",
+        help=(
+            "Label a complete measured capture as historical when the live test "
+            "tree advanced and no reviewed rebind/receipt is available. Does not "
+            "restamp dates, SHAs, coverage, or duration."
+        ),
+    )
+    parser.add_argument(
         "--coverage-xml",
         default="reports/coverage/coverage.xml",
         help="Path to coverage XML produced by coverage-verify.",
@@ -624,11 +633,25 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
         "`coverage-verify`; historical `test-health` rollups remain non-blocking",
         "trend evidence only.",
         "",
-        "## Current Authoritative Baseline",
+        (
+            "## Historical Measured Baseline"
+            if payload.get("measurement_authority") == "historical_measured_tree"
+            else "## Current Authoritative Baseline"
+        ),
         "",
         "- Merge-blocking truth comes from live CI status and `coverage-verify`.",
         "- This document preserves the committed baseline snapshot so audits do not",
         "  rely only on expiring workflow artifacts.",
+        *(
+            [
+                "- `measurement_authority: historical_measured_tree`: coverage and",
+                "  duration remain bound to the measured test-tree digest below and",
+                "  are not current-tree authority until a new producer capture or a",
+                "  reviewed `--rebind-current-tree`.",
+            ]
+            if payload.get("measurement_authority") == "historical_measured_tree"
+            else []
+        ),
         "",
         "## Baseline Snapshot",
         "",
@@ -638,6 +661,7 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
         f"- Source event: `{source_event}`",
         f"- Source run URL: `{source_run_url}`",
         f"- Source tree sha256: `{payload.get('source_tree_sha256') or 'pending'}`",
+        f"- Measurement authority: `{payload.get('measurement_authority') or 'pending'}`",
         f"- Refresh status: `{payload['refresh_status']}`",
         f"- Refreshed at (UTC): `{payload['refreshed_at_utc']}`",
         "",
@@ -648,8 +672,20 @@ def render_baseline_markdown(payload: TelemetryPayload) -> str:
         "  `.github/workflows/tests.yml`, and the live JUnit producers",
         "  `scripts/engineering/ci/junit_duration_summary.py` and",
         "  `scripts/engineering/dev/pytest_junit_subtests.py`.",
+        "- `measurement_authority` is either `authoritative_current_tree` (live digest",
+        "  match, optionally after a reviewed rebind) or `historical_measured_tree`",
+        "  (complete capture kept on its measured digest; not current-tree truth).",
+        "  Incomplete captures are never authoritative. Date or SHA restamping",
+        "  without a new producer measurement is rejected (#13907).",
+        "- Coverage and duration always share one measured tree via",
+        "  `measurement_provenance.test_tree_sha256` (or `source_tree_sha256` for",
+        "  non-local captures). They are never summed from a separate telemetry",
+        "  inventory outside that tree.",
         "- `measurement_provenance.head` and `test_tree_sha256` retain the captured",
         "  run identity when the current audited test tree advances later.",
+        "- To label a drifted complete capture without a new measurement, run",
+        "  `python -m scripts.engineering.ci.update_test_telemetry_baseline",
+        "  --mark-historical-measured-tree`.",
         "- Freshness uses live UTC (injectable via `BIOETL_TELEMETRY_REFERENCE_NOW`)",
         "  and rejects future/stale `refreshed_at_utc` values.",
         "- `source_commit` must remain an ancestor of HEAD or have a reviewed squash",
@@ -834,6 +870,11 @@ def build_branch_telemetry_reports(payload: TelemetryPayload) -> dict[str, str]:
         if "measurement_provenance" in payload
         else {}
     )
+    authority = (
+        {"measurement_authority": payload["measurement_authority"]}
+        if "measurement_authority" in payload
+        else {}
+    )
     return {
         "coverage-summary.json": json.dumps(
             {
@@ -847,6 +888,7 @@ def build_branch_telemetry_reports(payload: TelemetryPayload) -> dict[str, str]:
                 "refresh_status": payload["refresh_status"],
                 "coverage_percent": coverage_percent,
                 "coverage": coverage,
+                **authority,
                 **provenance,
             },
             indent=2,
@@ -872,6 +914,7 @@ def build_branch_telemetry_reports(payload: TelemetryPayload) -> dict[str, str]:
                 "top_slowest_tests": top_slowest,
                 "top_slowest_zones": duration["top_slowest_zones"],
                 "execution_context": duration.get("execution_context", {}),
+                **authority,
                 **provenance,
             },
             indent=2,
@@ -948,6 +991,110 @@ def write_baseline_outputs(
     write_branch_telemetry_reports(payload=payload, output_dir=branch_reports_dir)
 
 
+def _exclusive_capture_mode_flags(args: argparse.Namespace) -> None:
+    """Reject combining mutually exclusive capture identity modes."""
+    selected = [
+        name
+        for name, enabled in (
+            ("--local-manifest", bool(args.local_manifest)),
+            ("--rebind-current-tree", bool(args.rebind_current_tree)),
+            (
+                "--mark-historical-measured-tree",
+                bool(args.mark_historical_measured_tree),
+            ),
+        )
+        if enabled
+    ]
+    if len(selected) > 1:
+        raise ValueError("Choose only one of " + ", ".join(selected))
+
+
+def _set_measurement_authority(payload: TelemetryPayload, authority: str) -> None:
+    """Place authority beside source_tree_sha256 for stable identity ordering."""
+    payload.pop("measurement_authority", None)
+    rebuilt: TelemetryPayload = {}
+    for key, value in payload.items():
+        rebuilt[key] = value
+        if key == "source_tree_sha256":
+            rebuilt["measurement_authority"] = authority
+    if "measurement_authority" not in rebuilt:
+        rebuilt["measurement_authority"] = authority
+    payload.clear()
+    payload.update(rebuilt)
+
+
+def _mark_historical_measured_tree(args: argparse.Namespace) -> int:
+    """Keep measured metrics on their capture digest; do not invent a live match."""
+    provenance = importlib.import_module(
+        "scripts.engineering.ci.test_telemetry_provenance"
+    )
+    from scripts.engineering.common.repo_paths import resolve_output_path
+
+    if any(
+        (
+            args.local_manifest,
+            args.rebind_current_tree,
+            args.source_commit,
+            args.source_run_id,
+            args.source_run_url,
+            args.source_branch != "main",
+            args.source_event != "push",
+            args.coverage_percent is not None,
+            args.coverage_xml != CANONICAL_COVERAGE_XML,
+            args.coverage_log,
+            args.slowest_json != CANONICAL_SLOWEST_TESTS_JSON,
+            args.junit,
+            args.coverage_threshold is not None,
+        )
+    ):
+        raise ValueError("Historical mark uses only the existing verified capture")
+    output_yaml_path = resolve_output_path(args.output_yaml)
+    output_md_path = resolve_output_path(args.output_md)
+    payload = yaml.safe_load(output_yaml_path.read_text(encoding="utf-8"))
+    live_tree = compute_test_telemetry_source_tree_sha256()
+    measured = provenance.measured_test_tree_sha256(payload)
+    if measured is None:
+        raise ValueError("Baseline lacks a measured test-tree digest")
+    if payload.get("source_tree_sha256") != measured:
+        raise ValueError(
+            "Historical mark requires source_tree_sha256 to stay on the measured tree"
+        )
+    if live_tree == measured and provenance.capture_metrics_are_bound(
+        payload, REPO_ROOT
+    ):
+        raise ValueError(
+            "Capture already matches the live tree; use authoritative publication"
+        )
+    measurement = payload.get("measurement_provenance")
+    if isinstance(measurement, dict) and measurement.get("complete") is not True:
+        raise ValueError("Incomplete measurement cannot be marked historical truth")
+    if payload.get("coverage", {}).get("actual_percent") is None:
+        raise ValueError("Historical mark requires measured coverage")
+    if payload.get("duration_telemetry", {}).get("total_cases") is None:
+        raise ValueError("Historical mark requires measured duration telemetry")
+    guard = dict(payload.get("branch_accurate_guard") or {})
+    guard["enforced"] = True
+    guard["require_source_tree_match"] = False
+    guard["require_source_commit_is_ancestor"] = True
+    guard.setdefault("require_source_commit_equals_head", False)
+    guard.setdefault(
+        "refresh_command",
+        "python -m scripts.engineering.ci.update_test_telemetry_baseline "
+        "--source-commit <sha> --source-run-id <run-id>",
+    )
+    payload["branch_accurate_guard"] = guard
+    _set_measurement_authority(payload, provenance.AUTHORITY_HISTORICAL)
+    provenance.require_measurement_authority(
+        payload, live_tree=live_tree, root=REPO_ROOT
+    )
+    write_baseline_outputs(
+        payload=payload,
+        output_yaml_path=output_yaml_path,
+        output_md_path=output_md_path,
+    )
+    return 0
+
+
 def _rebind_current_tree(args: argparse.Namespace) -> int:
     """Preserve only metrics bound to the reviewed capture while rehashing tests."""
     import subprocess
@@ -960,6 +1107,7 @@ def _rebind_current_tree(args: argparse.Namespace) -> int:
     if any(
         (
             args.local_manifest,
+            args.mark_historical_measured_tree,
             args.source_commit,
             args.source_run_id,
             args.source_run_url,
@@ -989,7 +1137,16 @@ def _rebind_current_tree(args: argparse.Namespace) -> int:
         raise ValueError("Captured run lacks proven ancestry or reviewed squash bridge")
     if not provenance.capture_metrics_are_bound(payload, REPO_ROOT):
         raise ValueError("Captured telemetry metrics lack a reviewed binding")
-    payload["source_tree_sha256"] = compute_test_telemetry_source_tree_sha256()
+    live_tree = compute_test_telemetry_source_tree_sha256()
+    payload["source_tree_sha256"] = live_tree
+    guard = dict(payload.get("branch_accurate_guard") or {})
+    guard["enforced"] = True
+    guard["require_source_tree_match"] = True
+    payload["branch_accurate_guard"] = guard
+    _set_measurement_authority(payload, provenance.AUTHORITY_AUTHORITATIVE)
+    provenance.require_measurement_authority(
+        payload, live_tree=live_tree, root=REPO_ROOT
+    )
     write_baseline_outputs(
         payload=payload,
         output_yaml_path=output_yaml_path,
@@ -1051,6 +1208,9 @@ def main() -> int:
     from scripts.engineering.common.repo_paths import resolve_output_path
 
     args = _parse_args()
+    _exclusive_capture_mode_flags(args)
+    if args.mark_historical_measured_tree:
+        return _mark_historical_measured_tree(args)
     if args.rebind_current_tree:
         return _rebind_current_tree(args)
     if args.source_event == "local_coverage_verify" and not args.local_manifest:
@@ -1063,6 +1223,9 @@ def main() -> int:
     junit_paths = [resolve_output_path(path) for path in args.junit]
     output_yaml_path = resolve_output_path(args.output_yaml)
     output_md_path = resolve_output_path(args.output_md)
+    provenance = importlib.import_module(
+        "scripts.engineering.ci.test_telemetry_provenance"
+    )
     if args.local_manifest:
         local_telemetry = importlib.import_module(
             "scripts.engineering.ci.local_test_telemetry"
@@ -1118,9 +1281,33 @@ def main() -> int:
         payload["refreshed_at_utc"] = _validate_ci_capture_inputs(
             args.source_commit, coverage_xml_path
         )
+    live_tree = compute_test_telemetry_source_tree_sha256()
+    guard = dict(payload.get("branch_accurate_guard") or {})
+    guard.setdefault("enforced", True)
+    guard.setdefault("require_source_commit_equals_head", False)
+    guard.setdefault("require_source_commit_is_ancestor", True)
+    guard.setdefault(
+        "refresh_command",
+        "python -m scripts.engineering.ci.update_test_telemetry_baseline "
+        "--source-commit <sha> --source-run-id <run-id>",
+    )
+    guard["require_source_tree_match"] = True
+    payload["branch_accurate_guard"] = guard
+    _set_measurement_authority(payload, provenance.AUTHORITY_AUTHORITATIVE)
     payload = merge_existing_baseline_supplemental_fields(
         payload,
         existing_yaml_path=output_yaml_path,
+    )
+    # Re-assert authority after merge so supplemental fields cannot demote a
+    # freshly measured capture without an explicit historical mark.
+    payload["branch_accurate_guard"] = {
+        **dict(payload.get("branch_accurate_guard") or {}),
+        "require_source_tree_match": True,
+        "enforced": True,
+    }
+    _set_measurement_authority(payload, provenance.AUTHORITY_AUTHORITATIVE)
+    provenance.require_measurement_authority(
+        payload, live_tree=live_tree, root=REPO_ROOT
     )
     write_baseline_outputs(
         payload=payload,

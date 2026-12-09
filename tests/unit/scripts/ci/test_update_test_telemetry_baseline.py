@@ -749,6 +749,7 @@ def test_legacy_only_refresh_rejects_before_overwriting_baseline(
         "_parse_args",
         lambda: SimpleNamespace(
             rebind_current_tree=False,
+            mark_historical_measured_tree=False,
             local_manifest=None,
             source_commit="source",
             source_run_id="run",
@@ -1520,6 +1521,7 @@ def test_rebind_rejects_tampered_or_unverified_metrics(
         "_parse_args",
         lambda: SimpleNamespace(
             rebind_current_tree=True,
+            mark_historical_measured_tree=False,
             local_manifest=None,
             source_commit=None,
             source_run_id=None,
@@ -1550,24 +1552,32 @@ def test_rebind_rejects_tampered_or_unverified_metrics(
 def test_rebind_preserves_measured_identity_and_metrics(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    previous_tree = "1" * 64
+    captured_tree = "2" * 64
+    current_tree = "3" * 64
     payload = {
         "source_event": "local_coverage_verify",
         "source_commit": "a" * 40,
         "source_run_id": "local-capture",
-        "source_tree_sha256": "previous-audited-tree",
+        "source_tree_sha256": previous_tree,
         "measurement_provenance": {
             "head": "a" * 40,
-            "test_tree_sha256": "captured-tree",
+            "test_tree_sha256": captured_tree,
             "manifest_sha256": "captured-manifest",
+            "complete": True,
         },
         "coverage": {"actual_percent": 99.0},
         "duration_telemetry": {"total_cases": 17},
+        "branch_accurate_guard": {
+            "enforced": True,
+            "require_source_tree_match": True,
+        },
     }
     receipt = {
         "schema_version": 1,
         "source_commit": payload["source_commit"],
         "source_run_id": payload["source_run_id"],
-        "source_tree_sha256": "captured-tree",
+        "source_tree_sha256": captured_tree,
         "manifest_sha256": "captured-manifest",
         "metrics_sha256": provenance.telemetry_metrics_sha256(payload),
     }
@@ -1583,6 +1593,7 @@ def test_rebind_preserves_measured_identity_and_metrics(
         "_parse_args",
         lambda: SimpleNamespace(
             rebind_current_tree=True,
+            mark_historical_measured_tree=False,
             local_manifest=None,
             source_commit=None,
             source_run_id=None,
@@ -1605,7 +1616,7 @@ def test_rebind_preserves_measured_identity_and_metrics(
     monkeypatch.setattr(provenance, "source_commit_is_reachable", lambda *_: True)
     monkeypatch.setattr(subprocess, "check_output", lambda *_args, **_kwargs: "b" * 40)
     monkeypatch.setattr(
-        updater, "compute_test_telemetry_source_tree_sha256", lambda: "current-tree"
+        updater, "compute_test_telemetry_source_tree_sha256", lambda: current_tree
     )
     monkeypatch.setattr(
         updater,
@@ -1614,7 +1625,9 @@ def test_rebind_preserves_measured_identity_and_metrics(
     )
 
     assert updater.main() == 0
-    assert captured["source_tree_sha256"] == "current-tree"
+    assert captured["source_tree_sha256"] == current_tree
+    assert captured["measurement_authority"] == provenance.AUTHORITY_AUTHORITATIVE
+    assert captured["branch_accurate_guard"]["require_source_tree_match"] is True
     for field in (
         "source_commit",
         "source_run_id",
@@ -1624,3 +1637,78 @@ def test_rebind_preserves_measured_identity_and_metrics(
     ):
         assert captured[field] == payload[field]
     assert json.loads(receipt_path.read_text(encoding="utf-8")) == receipt
+
+
+def test_mark_historical_keeps_measured_tree_without_restamping(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    measured = "a" * 64
+    live = "b" * 64
+    payload = {
+        "source_event": "local_coverage_verify",
+        "source_commit": "a" * 40,
+        "source_run_id": "local-capture",
+        "source_tree_sha256": measured,
+        "measurement_provenance": {
+            "complete": True,
+            "head": "a" * 40,
+            "test_tree_sha256": measured,
+            "manifest_sha256": "manifest",
+        },
+        "coverage": {"actual_percent": 99.0},
+        "duration_telemetry": {"total_cases": 17},
+        "branch_accurate_guard": {
+            "enforced": True,
+            "require_source_tree_match": True,
+            "require_source_commit_is_ancestor": True,
+        },
+        "refreshed_at_utc": "2026-11-29T12:43:52.392187+00:00",
+        "refresh_status": "captured",
+        "source_branch": "fix/example",
+    }
+    baseline_path = tmp_path / "baseline.yaml"
+    baseline_path.write_text(yaml.safe_dump(payload), encoding="utf-8")
+    captured: dict[str, object] = {}
+    monkeypatch.setattr(updater, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(
+        updater,
+        "_parse_args",
+        lambda: SimpleNamespace(
+            rebind_current_tree=False,
+            mark_historical_measured_tree=True,
+            local_manifest=None,
+            source_commit=None,
+            source_run_id=None,
+            source_run_url=None,
+            source_branch="main",
+            source_event="push",
+            coverage_percent=None,
+            coverage_xml=updater.CANONICAL_COVERAGE_XML,
+            coverage_log=None,
+            slowest_json=updater.CANONICAL_SLOWEST_TESTS_JSON,
+            junit=[],
+            coverage_threshold=None,
+            output_yaml=baseline_path,
+            output_md=tmp_path / "baseline.md",
+        ),
+    )
+    monkeypatch.setattr(
+        "scripts.engineering.common.repo_paths.resolve_output_path", Path
+    )
+    monkeypatch.setattr(
+        updater, "compute_test_telemetry_source_tree_sha256", lambda: live
+    )
+    monkeypatch.setattr(
+        updater,
+        "write_baseline_outputs",
+        lambda **kwargs: captured.update(copy.deepcopy(kwargs["payload"])),
+    )
+
+    assert updater.main() == 0
+    assert captured["source_tree_sha256"] == measured
+    assert captured["measurement_authority"] == provenance.AUTHORITY_HISTORICAL
+    assert captured["branch_accurate_guard"]["require_source_tree_match"] is False
+    assert captured["coverage"] == payload["coverage"]
+    assert captured["duration_telemetry"] == payload["duration_telemetry"]
+    assert captured["refreshed_at_utc"] == payload["refreshed_at_utc"]
+    assert captured["source_commit"] == payload["source_commit"]

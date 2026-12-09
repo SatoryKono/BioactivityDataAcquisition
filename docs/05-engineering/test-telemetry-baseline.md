@@ -7,7 +7,7 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-11-29'
+  Last verified: '2026-12-09'
 
 ______________________________________________________________________
 
@@ -19,11 +19,15 @@ This baseline is the committed evidence companion for the live CI hard gate
 `coverage-verify`; historical `test-health` rollups remain non-blocking
 trend evidence only.
 
-## Current Authoritative Baseline
+## Historical Measured Baseline
 
 - Merge-blocking truth comes from live CI status and `coverage-verify`.
 - This document preserves the committed baseline snapshot so audits do not
   rely only on expiring workflow artifacts.
+- `measurement_authority: historical_measured_tree`: coverage and
+  duration remain bound to the measured test-tree digest below and
+  are not current-tree authority until a new producer capture or a
+  reviewed `--rebind-current-tree`.
 
 ## Baseline Snapshot
 
@@ -33,6 +37,7 @@ trend evidence only.
 - Source event: `local_coverage_verify`
 - Source run URL: `pending`
 - Source tree sha256: `ea4e6bcc48fc4d3b2dd1d82f9f1fb697922a8f7d15ea4a4c2f4d97194cfbd70f`
+- Measurement authority: `historical_measured_tree`
 - Refresh status: `captured`
 - Refreshed at (UTC): `2026-11-29T12:43:52.392187+00:00`
 
@@ -43,8 +48,20 @@ trend evidence only.
   `.github/workflows/tests.yml`, and the live JUnit producers
   `scripts/engineering/ci/junit_duration_summary.py` and
   `scripts/engineering/dev/pytest_junit_subtests.py`.
+- `measurement_authority` is either `authoritative_current_tree` (live digest
+  match, optionally after a reviewed rebind) or `historical_measured_tree`
+  (complete capture kept on its measured digest; not current-tree truth).
+  Incomplete captures are never authoritative. Date or SHA restamping
+  without a new producer measurement is rejected (#13907).
+- Coverage and duration always share one measured tree via
+  `measurement_provenance.test_tree_sha256` (or `source_tree_sha256` for
+  non-local captures). They are never summed from a separate telemetry
+  inventory outside that tree.
 - `measurement_provenance.head` and `test_tree_sha256` retain the captured
   run identity when the current audited test tree advances later.
+- To label a drifted complete capture without a new measurement, run
+  `python -m scripts.engineering.ci.update_test_telemetry_baseline
+  --mark-historical-measured-tree`.
 - Freshness uses live UTC (injectable via `BIOETL_TELEMETRY_REFERENCE_NOW`)
   and rejects future/stale `refreshed_at_utc` values.
 - `source_commit` must remain an ancestor of HEAD or have a reviewed squash

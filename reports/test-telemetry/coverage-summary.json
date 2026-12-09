@@ -13,6 +13,7 @@
     "actual_percent": 99.33,
     "threshold_satisfied": true
   },
+  "measurement_authority": "historical_measured_tree",
   "measurement_provenance": {
     "producer": "run_local_coverage_verify.py",
     "trust_tier": "local_single_host",

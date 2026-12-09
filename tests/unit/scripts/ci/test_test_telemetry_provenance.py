@@ -1077,3 +1077,90 @@ def test_each_real_capture_producer_is_required(index, fault) -> None:
         provenance._qualified_capture_jobs(
             {"id": 123, "run_attempt": 1, "head_sha": "a" * 40}, jobs
         )
+
+
+def test_classify_measurement_authority_separates_historical_and_authoritative(
+    tmp_path: Path,
+) -> None:
+    measured = "a" * 64
+    live = "b" * 64
+    payload = {
+        "source_tree_sha256": measured,
+        "measurement_authority": provenance.AUTHORITY_HISTORICAL,
+        "measurement_provenance": {
+            "complete": True,
+            "test_tree_sha256": measured,
+        },
+        "coverage": {"actual_percent": 99.0},
+        "duration_telemetry": {"total_cases": 3},
+        "branch_accurate_guard": {"require_source_tree_match": False, "enforced": True},
+    }
+    assert (
+        provenance.classify_measurement_authority(
+            payload, live_tree=live, root=tmp_path
+        )
+        == provenance.AUTHORITY_HISTORICAL
+    )
+    assert (
+        provenance.require_measurement_authority(
+            payload, live_tree=live, root=tmp_path
+        )
+        == provenance.AUTHORITY_HISTORICAL
+    )
+
+    authoritative = copy.deepcopy(payload)
+    authoritative["source_tree_sha256"] = live
+    authoritative["measurement_provenance"]["test_tree_sha256"] = live
+    authoritative["measurement_authority"] = provenance.AUTHORITY_AUTHORITATIVE
+    authoritative["branch_accurate_guard"]["require_source_tree_match"] = True
+    assert (
+        provenance.classify_measurement_authority(
+            authoritative, live_tree=live, root=tmp_path
+        )
+        == provenance.AUTHORITY_AUTHORITATIVE
+    )
+    assert (
+        provenance.require_measurement_authority(
+            authoritative, live_tree=live, root=tmp_path
+        )
+        == provenance.AUTHORITY_AUTHORITATIVE
+    )
+
+
+def test_incomplete_measurement_cannot_be_authoritative(tmp_path: Path) -> None:
+    digest = "c" * 64
+    payload = {
+        "source_tree_sha256": digest,
+        "measurement_authority": provenance.AUTHORITY_AUTHORITATIVE,
+        "measurement_provenance": {
+            "complete": False,
+            "test_tree_sha256": digest,
+        },
+        "coverage": {"actual_percent": 99.0},
+        "duration_telemetry": {"total_cases": 3},
+        "branch_accurate_guard": {"require_source_tree_match": True, "enforced": True},
+    }
+    with pytest.raises(ValueError, match="Incomplete measurement"):
+        provenance.classify_measurement_authority(
+            payload, live_tree=digest, root=tmp_path
+        )
+
+
+def test_historical_claim_rejects_require_source_tree_match(tmp_path: Path) -> None:
+    measured = "d" * 64
+    live = "e" * 64
+    payload = {
+        "source_tree_sha256": measured,
+        "measurement_authority": provenance.AUTHORITY_HISTORICAL,
+        "measurement_provenance": {
+            "complete": True,
+            "test_tree_sha256": measured,
+        },
+        "coverage": {"actual_percent": 99.0},
+        "duration_telemetry": {"total_cases": 3},
+        "branch_accurate_guard": {"require_source_tree_match": True, "enforced": True},
+    }
+    with pytest.raises(ValueError, match="cannot claim require_source_tree_match"):
+        provenance.require_measurement_authority(
+            payload, live_tree=live, root=tmp_path
+        )

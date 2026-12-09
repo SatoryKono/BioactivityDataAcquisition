@@ -25,7 +25,13 @@ from scripts.engineering.ci.update_test_telemetry_baseline import (
     compute_test_telemetry_source_tree_sha256,
 )
 from scripts.engineering.ci import test_telemetry_provenance as telemetry_provenance
-from scripts.engineering.ci.test_telemetry_provenance import source_commit_is_reachable
+from scripts.engineering.ci.test_telemetry_provenance import (
+    AUTHORITY_AUTHORITATIVE,
+    AUTHORITY_HISTORICAL,
+    measured_test_tree_sha256,
+    require_measurement_authority,
+    source_commit_is_reachable,
+)
 
 pytestmark = pytest.mark.architecture
 
@@ -83,10 +89,21 @@ def test_committed_test_telemetry_baseline_is_populated() -> None:
     assert payload["source_commit"], "Committed baseline must pin a source commit"
     assert payload["source_run_id"], "Committed baseline must pin a source run id"
     live_tree = compute_test_telemetry_source_tree_sha256()
-    assert payload["source_tree_sha256"] == live_tree, (
-        "Committed telemetry source_tree_sha256 drifted from the audited test tree. "
-        f"{REFRESH_HINT}"
+    authority = require_measurement_authority(
+        payload, live_tree=live_tree, root=Path.cwd()
     )
+    measured = measured_test_tree_sha256(payload)
+    assert measured is not None
+    if authority == AUTHORITY_AUTHORITATIVE:
+        assert payload["source_tree_sha256"] == live_tree, (
+            "Committed telemetry source_tree_sha256 drifted from the audited test tree. "
+            f"{REFRESH_HINT}"
+        )
+    else:
+        assert authority == AUTHORITY_HISTORICAL
+        assert payload["source_tree_sha256"] == measured, (
+            "Historical telemetry must stay bound to its measured test tree"
+        )
     assert payload["coverage"]["actual_percent"] is not None, (
         "Committed baseline must preserve current coverage telemetry"
     )
@@ -125,13 +142,12 @@ def test_committed_test_telemetry_baseline_respects_freshness_guard() -> None:
 
 @pytest.mark.generated_artifact
 def test_committed_test_telemetry_branch_accurate_source_identity() -> None:
-    """Fail closed when branch-accurate telemetry provenance drifts (#5729)."""
+    """Fail closed when branch-accurate telemetry provenance drifts (#5729/#13907)."""
     payload = _load_baseline()
     guard = payload.get("branch_accurate_guard") or {}
     assert guard.get("enforced") is True, (
         "branch_accurate_guard.enforced must remain true for committed telemetry"
     )
-    assert guard.get("require_source_tree_match") is True
 
     source_commit = str(payload["source_commit"])
     head = _git_head()
@@ -142,10 +158,23 @@ def test_committed_test_telemetry_branch_accurate_source_identity() -> None:
     )
 
     live_tree = compute_test_telemetry_source_tree_sha256()
-    assert payload["source_tree_sha256"] == live_tree, (
-        "Branch-accurate telemetry requires source_tree_sha256 to match the audited "
-        f"HEAD test tree. {REFRESH_HINT}"
+    authority = require_measurement_authority(
+        payload, live_tree=live_tree, root=Path.cwd()
     )
+    measured = measured_test_tree_sha256(payload)
+    assert measured is not None
+    if authority == AUTHORITY_AUTHORITATIVE:
+        assert guard.get("require_source_tree_match") is True
+        assert payload["source_tree_sha256"] == live_tree, (
+            "Branch-accurate telemetry requires source_tree_sha256 to match the audited "
+            f"HEAD test tree. {REFRESH_HINT}"
+        )
+    else:
+        assert authority == AUTHORITY_HISTORICAL
+        assert guard.get("require_source_tree_match") is False
+        assert payload["source_tree_sha256"] == measured
+        assert payload["coverage"]["actual_percent"] is not None
+        assert payload["duration_telemetry"]["total_cases"] is not None
 
     # When strict HEAD equality is requested (CI audit / local override), enforce it.
     require_head = guard.get("require_source_commit_equals_head") is True
@@ -159,6 +188,38 @@ def test_committed_test_telemetry_branch_accurate_source_identity() -> None:
         )
 
 
+@pytest.mark.generated_artifact
+def test_measured_coverage_and_duration_share_one_test_tree() -> None:
+    """Measured telemetry must not invent a second inventory outside the test tree."""
+    payload = _load_baseline()
+    live_tree = compute_test_telemetry_source_tree_sha256()
+    authority = require_measurement_authority(
+        payload, live_tree=live_tree, root=Path.cwd()
+    )
+    measured = measured_test_tree_sha256(payload)
+    assert measured is not None
+    assert payload["source_tree_sha256"] in {measured, live_tree}
+    if authority == AUTHORITY_HISTORICAL:
+        assert payload["source_tree_sha256"] == measured
+    slowest = json.loads(
+        Path("reports/test-telemetry/slowest-tests.json").read_text(encoding="utf-8")
+    )
+    coverage = json.loads(
+        Path("reports/test-telemetry/coverage-summary.json").read_text(encoding="utf-8")
+    )
+    assert slowest["source_tree_sha256"] == payload["source_tree_sha256"]
+    assert coverage["source_tree_sha256"] == payload["source_tree_sha256"]
+    assert slowest.get("measurement_authority") == authority
+    assert coverage.get("measurement_authority") == authority
+    if payload["source_event"] == "local_coverage_verify":
+        assert (
+            payload["measurement_provenance"]["test_tree_sha256"]
+            == measured
+        )
+        assert slowest["measurement_provenance"] == payload["measurement_provenance"]
+        assert coverage["measurement_provenance"] == payload["measurement_provenance"]
+
+
 def test_testing_docs_distinguish_authoritative_baseline_from_historical_rollup() -> (
     None
 ):
@@ -168,10 +229,14 @@ def test_testing_docs_distinguish_authoritative_baseline_from_historical_rollup(
 
     assert "`coverage-verify`" in testing_guide
     assert "historical evidence only" in testing_guide
-    assert "Current Authoritative Baseline" in baseline_doc
+    assert (
+        "Current Authoritative Baseline" in baseline_doc
+        or "Historical Measured Baseline" in baseline_doc
+    )
     assert "historical `test-health` rollups remain non-blocking" in baseline_doc
     assert "historical lane history" in qa_readme
     assert "branch_accurate" in baseline_doc or "source_tree_sha256" in baseline_doc
+    assert "measurement_authority" in baseline_doc
     assert "update_test_telemetry_baseline" in baseline_doc
 
 
@@ -191,6 +256,7 @@ def test_branch_consumable_test_telemetry_reports_match_committed_baseline() -> 
     assert slowest["source_commit"] == payload["source_commit"]
     assert slowest["source_run_id"] == payload["source_run_id"]
     assert slowest["source_tree_sha256"] == payload["source_tree_sha256"]
+    assert slowest["measurement_authority"] == payload["measurement_authority"]
     assert slowest["total_cases"] == payload["duration_telemetry"]["total_cases"]
     assert slowest["top_slowest"] == payload["duration_telemetry"]["top_slowest"]
     assert (
@@ -204,6 +270,7 @@ def test_branch_consumable_test_telemetry_reports_match_committed_baseline() -> 
     assert coverage["source_commit"] == payload["source_commit"]
     assert coverage["source_run_id"] == payload["source_run_id"]
     assert coverage["source_tree_sha256"] == payload["source_tree_sha256"]
+    assert coverage["measurement_authority"] == payload["measurement_authority"]
     assert coverage["coverage"] == payload["coverage"]
     if payload["source_event"] == "local_coverage_verify":
         assert slowest["measurement_provenance"] == payload["measurement_provenance"]

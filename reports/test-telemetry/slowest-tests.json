@@ -416,6 +416,7 @@
       }
     ]
   },
+  "measurement_authority": "historical_measured_tree",
   "measurement_provenance": {
     "producer": "run_local_coverage_verify.py",
     "trust_tier": "local_single_host",

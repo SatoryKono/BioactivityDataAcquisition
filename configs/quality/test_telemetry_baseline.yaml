@@ -9,6 +9,7 @@ source_run_id: local-issue-13483-local-coverage
 source_event: local_coverage_verify
 source_run_url: null
 source_tree_sha256: ea4e6bcc48fc4d3b2dd1d82f9f1fb697922a8f7d15ea4a4c2f4d97194cfbd70f
+measurement_authority: historical_measured_tree
 freshness_guard:
   timestamp_field: refreshed_at_utc
   max_age_days: 45
@@ -380,10 +381,10 @@ slow_governance_cache_probe: &id001
       cache_path: .cache/bioetl-architecture-governance
       cache_key: source_tree_sha256 from module-coverage-inventory.json
       workflow_owner: .github/workflows/tests.yml#test-fast
-branch_accurate_guard: &id002
+branch_accurate_guard:
   enforced: true
   require_source_commit_equals_head: false
-  require_source_tree_match: true
+  require_source_tree_match: false
   require_source_commit_is_ancestor: true
   refresh_command: python -m scripts.engineering.ci.update_test_telemetry_baseline
     --source-commit <sha> --source-run-id <run-id>
@@ -618,7 +619,13 @@ historical_snapshots:
         lane_wall_time_source: junit_testsuite_time
         worker_mode: 'mixed: xdist unit/integration; serial contracts/repo-backed/memory'
     slow_governance_cache_probe: *id001
-    branch_accurate_guard: *id002
+    branch_accurate_guard: &id002
+      enforced: true
+      require_source_commit_equals_head: false
+      require_source_tree_match: true
+      require_source_commit_is_ancestor: true
+      refresh_command: python -m scripts.engineering.ci.update_test_telemetry_baseline
+        --source-commit <sha> --source-run-id <run-id>
 - provenance_status: historical_unverified_ci_binding
   baseline:
     version: 1

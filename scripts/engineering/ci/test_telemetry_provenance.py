@@ -405,6 +405,107 @@ def telemetry_metrics_sha256(payload: dict[str, Any]) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+AUTHORITY_AUTHORITATIVE = "authoritative_current_tree"
+AUTHORITY_HISTORICAL = "historical_measured_tree"
+_VALID_AUTHORITIES = frozenset({AUTHORITY_AUTHORITATIVE, AUTHORITY_HISTORICAL})
+
+
+def measured_test_tree_sha256(payload: dict[str, Any]) -> str | None:
+    """Return the digest of the tree the coverage/duration metrics were measured on."""
+    measurement = payload.get("measurement_provenance")
+    if isinstance(measurement, dict):
+        digest = measurement.get("test_tree_sha256")
+        if isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest):
+            return digest
+    digest = payload.get("source_tree_sha256")
+    if isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest):
+        return digest
+    return None
+
+
+def classify_measurement_authority(
+    payload: dict[str, Any],
+    *,
+    live_tree: str,
+    root: Path,
+) -> str:
+    """Decide whether metrics speak for the live tree or only a historical capture.
+
+    Incomplete captures are never authoritative. Date or SHA restamping without a
+    reviewed binding cannot promote a drifted baseline to the live tree.
+    """
+    if not re.fullmatch(r"[0-9a-f]{64}", live_tree):
+        raise ValueError("live_tree must be a 64-char sha256 digest")
+    measurement = payload.get("measurement_provenance")
+    if isinstance(measurement, dict) and measurement.get("complete") is not True:
+        raise ValueError("Incomplete measurement cannot be classified as authoritative")
+    measured = measured_test_tree_sha256(payload)
+    if measured is None:
+        raise ValueError("Baseline lacks a measured test-tree digest")
+    declared = payload.get("source_tree_sha256")
+    if declared != live_tree:
+        return AUTHORITY_HISTORICAL
+    if measured == live_tree:
+        return AUTHORITY_AUTHORITATIVE
+    if capture_metrics_are_bound(payload, root):
+        return AUTHORITY_AUTHORITATIVE
+    return AUTHORITY_HISTORICAL
+
+
+def require_measurement_authority(
+    payload: dict[str, Any],
+    *,
+    live_tree: str,
+    root: Path,
+) -> str:
+    """Fail closed when the declared authority disagrees with digests or binding."""
+    declared = payload.get("measurement_authority")
+    if declared not in _VALID_AUTHORITIES:
+        raise ValueError(
+            "measurement_authority must be authoritative_current_tree or "
+            "historical_measured_tree"
+        )
+    expected = classify_measurement_authority(
+        payload, live_tree=live_tree, root=root
+    )
+    if declared != expected:
+        raise ValueError(
+            f"measurement_authority={declared} disagrees with digests "
+            f"(expected {expected}); obtain a new measurement or mark historical"
+        )
+    guard = payload.get("branch_accurate_guard") or {}
+    if declared == AUTHORITY_AUTHORITATIVE:
+        if guard.get("require_source_tree_match") is not True:
+            raise ValueError(
+                "Authoritative telemetry requires require_source_tree_match=true"
+            )
+        if payload.get("source_tree_sha256") != live_tree:
+            raise ValueError(
+                "Authoritative telemetry requires source_tree_sha256 to match the "
+                "live audited test tree"
+            )
+    else:
+        if guard.get("require_source_tree_match") is True:
+            raise ValueError(
+                "Historical measured telemetry cannot claim require_source_tree_match"
+            )
+        measured = measured_test_tree_sha256(payload)
+        if payload.get("source_tree_sha256") != measured:
+            raise ValueError(
+                "Historical telemetry must keep source_tree_sha256 on the measured tree"
+            )
+    coverage = payload.get("coverage")
+    duration = payload.get("duration_telemetry")
+    if not isinstance(coverage, dict) or not isinstance(duration, dict):
+        raise ValueError("Coverage and duration must share one measured capture")
+    if coverage.get("actual_percent") is None or duration.get("total_cases") is None:
+        raise ValueError("Coverage and duration must share one measured capture")
+    measurement = payload.get("measurement_provenance")
+    if isinstance(measurement, dict) and measurement.get("complete") is not True:
+        raise ValueError("Incomplete measurement cannot be published as telemetry truth")
+    return declared
+
+
 def capture_metrics_are_bound(payload: dict[str, Any], root: Path) -> bool:
     """Require a capture-matched receipt before preserving metrics on rebind."""
     try:
