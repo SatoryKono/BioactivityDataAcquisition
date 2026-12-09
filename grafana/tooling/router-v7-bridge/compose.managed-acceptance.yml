@@ -3,4 +3,4 @@ services:
   grafana:
     image: satorykono/bioetl-grafana-router7-canvas@sha256:23447d1dec5d1f9fda446c0b8adc290ddbd225953f3be2ef57aba05c9a1e2108
     environment:
-      - GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=bioetl-selectorshell-panel
+      - GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=bioetl-selectorshell-panel,bioetl-compactchrome-app

@@ -65,6 +65,9 @@ ______________________________________________________________________
   name segment of `$pipeline` when pipeline is set (same heuristic as runtime
   `$provider_hint`); else first segment of `$workflow` when workflow is set;
   else fail-closed `unknown` when neither is set.
+- Workflow and Run ID stay above the working dashboard. Open **Dashboard
+  controls** for Pipeline, Run Type, and the available dashboard-specific
+  controls. Their selected values stay in the dashboard URL.
 
 ## UID → Variables (inventory parity reference)
 

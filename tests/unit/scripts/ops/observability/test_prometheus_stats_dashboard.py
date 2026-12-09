@@ -8,6 +8,8 @@ from scripts.ops.observability.grafana.repair_prometheus_stats_dashboard import 
     repair_dashboard,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def _dashboard():
     def panel(panel_id, title, kind, x, y, height):

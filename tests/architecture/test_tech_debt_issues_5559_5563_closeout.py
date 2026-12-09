@@ -178,6 +178,7 @@ def test_issue_5562_skip_inventory_entries_are_individually_accountable() -> Non
         "#13170": 1,
         # EX-014 (#13527) Windows symlink traversal skip for V33 rehearsal lock root.
         "#13527": 1,
+        "#13983": 1,
     }
 
 

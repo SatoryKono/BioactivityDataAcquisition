@@ -129,7 +129,7 @@
           "uid": "bioetl-ops-http"
         },
         "definition": "${pipeline_catalog_snapshot:raw}",
-        "hide": 0,
+        "hide": 3,
         "includeAll": true,
         "label": "Pipeline",
         "multi": false,
@@ -237,7 +237,7 @@
           "uid": "bioetl-ops-http"
         },
         "definition": "${run_type_catalog_snapshot:raw}",
-        "hide": 0,
+        "hide": 3,
         "includeAll": true,
         "label": "Run Type",
         "multi": false,
@@ -406,7 +406,7 @@
           "uid": "prometheus"
         },
         "definition": "query_result(label_replace(label_replace(label_replace(label_replace(label_replace(vector(1), \"src\", \"${pipeline}|${workflow}\", \"\", \"\"), \"hint\", \"unknown\", \"src\", \".*\"), \"hint\", \"$1\", \"src\", \"^(?:workflow_)?([^_|]+)(?:_[^|]*)?[|].*$\"), \"hint\", \"$1\", \"src\", \"^(?:unknown|[$]__all|All|[.][*]|)[|](?:workflow_)?([^_|]+)(?:_[^|]*)?$\"), \"hint\", \"unknown\", \"hint\", \"^(?:unknown|[$]|[$]__all|All|[.][*]|)$\"))",
-        "hide": 0,
+        "hide": 3,
         "includeAll": false,
         "label": "Provider",
         "multi": false,
@@ -433,7 +433,7 @@
           "text": "p95 quantile",
           "value": "0.95"
         },
-        "hide": 0,
+        "hide": 3,
         "includeAll": false,
         "label": "Read latency quantile",
         "multi": false,
