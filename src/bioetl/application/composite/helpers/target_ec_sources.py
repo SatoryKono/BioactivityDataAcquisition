@@ -12,10 +12,8 @@ from bioetl.application.composite.helpers.target_classification_values import (
     has_ec_tokens,
     sha256_text,
 )
-from bioetl.domain.config.composite_classification_features import (
-    composite_target_taxon,
-)
 from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.reference_ids import composite_target_taxon
 from bioetl.domain.normalization.reference_ids import (
     normalize_target_taxon_id as _normalize_taxon,
 )

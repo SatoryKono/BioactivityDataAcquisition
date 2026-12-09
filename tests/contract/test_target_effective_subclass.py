@@ -33,6 +33,7 @@ from bioetl.domain.normalization.target_effective_subclass import (
 )
 from bioetl.domain.normalization.target_subclass_decision import (
     NUCLEAR_RECEPTOR_MEMBERSHIP,
+    valid_subclass_decision,
 )
 from bioetl.domain.normalization.target_subclass_reviews import (
     ENZYME_REVIEWS,
@@ -460,6 +461,12 @@ def test_composite_gold_closes_review_scope_when_taxonomy_is_missing(ec_taxon):
         }
     )
     candidate = row.assign(**projection)
+    scoped = {
+        **candidate.iloc[0].to_dict(),
+        "taxonomy_id": "nan",
+        "chembl.target.taxonomy_id": ec_taxon,
+    }
+    assert valid_subclass_decision(scoped) is (ec_taxon == "9606")
     if ec_taxon == "9606":
         assert schema.validate(candidate).iloc[0]["effective_subclasses"] == (
             '["Regulatory enzyme subunit"]'

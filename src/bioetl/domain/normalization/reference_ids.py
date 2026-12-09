@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from types import NoneType
 
 from bioetl.domain.normalization._reference_id_json_normalizers import (
@@ -59,6 +60,7 @@ from bioetl.domain.normalization.identifiers import normalize_doi, normalize_pmi
 __all__ = [
     "ReferenceIdentifierFamily",
     "ReferenceNormalizer",
+    "composite_target_taxon",
     "normalize_chembl_reference_id",
     "normalize_doi_reference_id",
     "normalize_drugbank_reference_id",
@@ -85,6 +87,7 @@ __all__ = [
     "normalize_uniprot_mixed_mapping_reference_id",
     "reference_identifier_families",
     "reference_identifier_family",
+    "target_scope_taxon_id",
 ]
 
 
@@ -101,6 +104,21 @@ def normalize_target_taxon_id(value: object) -> str | None:
     if _INTEGRAL_TARGET_TAXON.fullmatch(text):
         return text.partition(".")[0].lstrip("0") or "0"
     return text
+
+
+def composite_target_taxon(row: Mapping[str, object]) -> object:
+    """Prefer the qualified taxonomy value when the join supplies it."""
+    qualified = row.get("chembl.target.taxonomy_id")
+    if normalize_target_taxon_id(qualified) is not None:
+        return qualified
+    return row.get("taxonomy_id")
+
+
+def target_scope_taxon_id(row: Mapping[str, object]) -> str | None:
+    """Read the taxonomy used to validate persisted target evidence."""
+    return normalize_target_taxon_id(
+        row.get("taxonomy_id")
+    ) or normalize_target_taxon_id(row.get("chembl.target.taxonomy_id"))
 
 
 def normalize_uniprot_mixed_mapping_reference_id(value: object) -> object:

@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from typing import TypeGuard
 
 from bioetl.domain.normalization.json import serialize_json_canonical
-from bioetl.domain.normalization.reference_ids import normalize_target_taxon_id
+from bioetl.domain.normalization.reference_ids import target_scope_taxon_id
 from bioetl.domain.normalization.target_ec_tokens import raw_tokens, supports_level
 
 EC_STATUSES = frozenset(
@@ -185,21 +185,13 @@ def _accessions_match(
     return True
 
 
-def _target_taxon_matches(
-    row: Mapping[str, object], evidence: Mapping[str, object]
-) -> bool:
-    value = normalize_target_taxon_id(
-        row.get("taxonomy_id")
-    ) or normalize_target_taxon_id(row.get("chembl.target.taxonomy_id"))
-    return value is None or value == evidence["taxon"]
-
-
 def _scope_matches(row: Mapping[str, object], evidence: Mapping[str, object]) -> bool:
     for key, field in _ROW_SCOPE:
         value = _ident(row.get(key)) or _ident(row.get("chembl.target." + key))
         if value is not None and value != evidence[field]:
             return False
-    return _target_taxon_matches(row, evidence)
+    taxon = target_scope_taxon_id(row)
+    return taxon in (None, evidence["taxon"])
 
 
 def _row_matches(row: Mapping[str, object], evidence: Mapping[str, object]) -> bool:

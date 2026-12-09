@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from typing import TypeGuard
 
 from bioetl.domain.normalization.json import serialize_json_canonical
-from bioetl.domain.normalization.reference_ids import normalize_target_taxon_id
+from bioetl.domain.normalization.reference_ids import target_scope_taxon_id
 
 LEGACY_EFFECTIVE_CLASS_PATTERN = r"^(?:Enzyme|Receptor|Transporters?)\."
 NUCLEAR_RECEPTOR_SUBCLASS = "Nuclear receptor"
@@ -213,13 +213,13 @@ def _matches_row_scope(
 ) -> bool:
     for field, key in (
         ("target_id", "target_id"),
-        ("taxonomy_id", "taxon"),
         ("target_type", "entity"),
         ("target_class_profile_sha256", "profile_sha256"),
     ):
         if not _scope_value_matches(row, field, evidence[key]):
             return False
-    return True
+    taxon = target_scope_taxon_id(row)
+    return taxon is None or evidence["taxon"] in (None, taxon)
 
 
 def _scope_value_matches(
@@ -228,8 +228,6 @@ def _scope_value_matches(
     value = row.get(field)
     if _missing(value):
         value = row.get(f"chembl.target.{field}")
-    if field == "taxonomy_id":
-        value = normalize_target_taxon_id(value)
     if _missing(value) or expected is None:
         return True
     return _scope_value_text(value) == expected
