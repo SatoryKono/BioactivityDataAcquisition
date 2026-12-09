@@ -205,11 +205,12 @@ def _bind_target_destination_guard(
 ) -> None:
     """Check real outputs before starting and again under the merged pair lock."""
     version = config.gold_contract_version or "1.1.0"
-    if stage is None:
-        if version == "1.6.0":
-            raise ValueError("Composite target 1.6.0 requires a classification stage")
-        if not callable(getattr(storage, "merged_transaction_targets", None)):
+    if stage is None and version in {"1.6.0", "1.7.0"}:
+        raise ValueError(f"Composite target {version} requires a classification stage")
+    if not callable(getattr(storage, "merged_transaction_targets", None)):
+        if stage is None:
             return
+        raise ValueError(f"Composite target {version} requires a destination resolver")
     silver_table = MergeService._path_to_table_name(config.merge.output_silver_path)
     gold_table = MergeService._path_to_table_name(config.merge.output_gold_path)
 
