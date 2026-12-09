@@ -24,6 +24,9 @@ from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_classification_values import (
     project_effective_class,
 )
+from bioetl.domain.normalization.target_composite_gold_validation import (
+    valid_projected_effective_subclasses,
+)
 from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_VERSION,
     project_effective_subclass,
@@ -227,6 +230,15 @@ def test_exported_contract_rejects_unconfirmed_nuclear_receptor_in_any_position(
             encoding="utf-8"
         )
     )
+    marker = "effective_subclass_projection_version"
+    assert marker in published["required"]
+    marker_validator = Draft202012Validator(
+        {"properties": {marker: published["properties"][marker]}, "required": [marker]}
+    )
+    assert marker_validator.is_valid({marker: "1.1.0"})
+    for row in ({}, {marker: None}, {marker: "1.0.0"}):
+        assert not marker_validator.is_valid(row)
+
     validator = Draft202012Validator({"allOf": published["allOf"]})
     confirmed = {
         "effective_class": "Receptor",
@@ -366,6 +378,89 @@ def test_gold_rejects_reviewed_role_when_stored_component_disagrees():
                 ec_evidence=serialize_json_canonical({**ec, "component_id": "999"}),
             )
         )
+
+    projected = sealed.drop(columns=["primary_component_id", "component_accessions"])
+    record = projected.iloc[0].to_dict()
+    observation = {
+        "provider": "chembl",
+        "groups": [],
+        "component_bound": True,
+        "target_id": "CHEMBL4928",
+        "taxonomy_id": "9606",
+        "primary_component_id": "3241",
+        "accession": "P10644",
+    }
+    bound = {**ec, "sources": [observation]}
+    valid = {**record, "ec_evidence": serialize_json_canonical(bound)}
+    assert valid_projected_effective_subclasses(valid)
+    assert not valid_projected_effective_subclasses(record)
+    assert not valid_projected_effective_subclasses({**valid, "ec_evidence": None})
+    assert not valid_projected_effective_subclasses(
+        {**valid, "uniprot_accession": "P00742"}
+    )
+
+    wrong_component = {**observation, "primary_component_id": "999"}
+    for source in (
+        {**observation, "component_bound": False},
+        wrong_component,
+    ):
+        invalid = {**bound, "sources": [source]}
+        assert not valid_projected_effective_subclasses(
+            {**record, "ec_evidence": serialize_json_canonical(invalid)}
+        )
+
+
+@pytest.mark.parametrize("ec_taxon", ["9606", "10116"])
+def test_composite_gold_closes_review_scope_when_taxonomy_is_missing(ec_taxon):
+    schema = CompositeTargetGoldSchemaV170
+    frame, ec = _synthetic_partial_ec_row(schema, 2)
+    observation = {
+        "provider": "chembl",
+        "groups": [],
+        "component_bound": True,
+        "target_id": "CHEMBL4928",
+        "taxonomy_id": ec_taxon,
+        "primary_component_id": "3241",
+        "accession": "P10644",
+    }
+    ec.update(
+        target_id="CHEMBL4928",
+        component_id="3241",
+        accession="P10644",
+        taxon=ec_taxon,
+        status="unassigned",
+        sources=[observation],
+        reported_groups=[],
+    )
+    row = frame.assign(
+        taxonomy_id=float("nan"),
+        target_id="CHEMBL4928",
+        uniprot_accession="P10644",
+        effective_class="Enzyme",
+        target_working_subclass=None,
+        target_subclass_status="unassigned",
+        target_subclass_evidence=_subclass_evidence(
+            {**ec, "taxon": "9606"}, reason="no_bound_ec"
+        ),
+        ec_assignment_status="unassigned",
+        ec_top_level_categories="[]",
+        ec_evidence=serialize_json_canonical(ec),
+    )
+    projection = project_effective_subclass(
+        {
+            **row.iloc[0].to_dict(),
+            "primary_component_id": 3241.0,
+            "component_accessions": ["P10644"],
+        }
+    )
+    candidate = row.assign(**projection)
+    if ec_taxon == "9606":
+        assert schema.validate(candidate).iloc[0]["effective_subclasses"] == (
+            '["Regulatory enzyme subunit"]'
+        )
+    else:
+        with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+            schema.validate(candidate)
 
 
 def test_joined_ec_from_names_and_reactions_keep_provider_scope():
