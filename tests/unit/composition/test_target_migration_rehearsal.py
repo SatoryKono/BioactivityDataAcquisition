@@ -968,6 +968,7 @@ def test_v31_refresh_promotes_and_restores_the_previous_enrich_bundle(rehearsal)
 @pytest.mark.parametrize("layer", ["silver", "gold"])
 def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monkeypatch):
     from bioetl.infrastructure.storage import target_classification_migration as driver
+    from bioetl.infrastructure.storage import target_migration_binding
     from bioetl.infrastructure.storage.target_migration_rehearsal import (
         StandaloneRehearsalEvidence,
     )
@@ -982,16 +983,29 @@ def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monke
     promote_target_migration(paths, deployment=initial)
 
     active_config = active / "entities/chembl/target.yaml"
-    active_config.write_bytes(paths.config.read_bytes())
+    active_v37 = yaml.safe_load(paths.config.read_bytes())
+    active_v37["pipeline"]["target_classification"]["table_contract"] = "3.7.0"
+    active_config.write_text(yaml.safe_dump(active_v37), encoding="utf-8")
+    active_digest = sha256_file(active_config)
+    original_config = paths.config.read_bytes()
+    original_digest = sha256_file(paths.config)
+    monkeypatch.setattr(
+        target_migration_binding, "_HISTORICAL_V31_CONFIG_SHA256", original_digest
+    )
     baseline = {
         name: _tree_hashes(getattr(paths, name))
         for name in ("silver", "gold", "assay", "config")
     }
-    next_config = yaml.safe_load(paths.config.read_bytes())
+    next_config = yaml.safe_load(original_config)
     next_config["pipeline"]["target_classification"]["table_contract"] = "3.4.0"
     paths.candidate_config.write_text(yaml.safe_dump(next_config), encoding="utf-8")
     paths = replace(paths, backup=occurrence / "v34-backup")
+    paths.config.write_bytes(b"# Modified source bytes\n" + original_config)
+    with pytest.raises(ValueError, match="canonical bytes"):
+        _bind((paths, *rehearsal[1:]))
+    paths.config.write_bytes(original_config)
     binding = _bind((paths, *rehearsal[1:]))
+    assert binding.original_config_sha256 == original_digest
     _build_rehearsal_candidates(paths, fields, binding, source_profile="V31")
     frozen = occurrence / "build-v31.json"
     built = occurrence / "build-v31/build-manifest.json"
@@ -1028,18 +1042,20 @@ def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monke
     assert layer not in journal["activated"]
     assert not getattr(paths, layer).exists()
 
-    recovery = bind_target_rehearsal_recovery(
-        paths,
-        rehearsal_root=occurrence,
-        configs_root=copied,
-        settings=settings,
-        active_configs_root=active,
-    )
     for _ in range(2):
+        recovery = bind_target_rehearsal_recovery(
+            paths,
+            rehearsal_root=occurrence,
+            configs_root=copied,
+            settings=settings,
+            active_configs_root=active,
+        )
+        assert recovery == binding
         state = rollback_target_migration(
             paths, deployment=recovery, source_profile="V31", destination_profile="V34"
         )
         assert state["phase"] == "rolled_back"
+        assert sha256_file(active_config) == active_digest
         for name, hashes in baseline.items():
             assert _tree_hashes(getattr(paths, name)) == hashes
         for name in ("silver", "gold"):
@@ -1048,6 +1064,14 @@ def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monke
                 .to_pyarrow_table()
                 .num_rows
             )
+
+    (paths.assay / "unexpected-file").write_bytes(b"assay modified after rollback")
+    with pytest.raises(
+        ValueError, match="restored assay bytes differ from the journal"
+    ):
+        rollback_target_migration(
+            paths, deployment=recovery, source_profile="V31", destination_profile="V34"
+        )
 
 
 def test_rehearsal_refuses_dependency_outside_its_occurrence(rehearsal):

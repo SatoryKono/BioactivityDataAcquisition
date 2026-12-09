@@ -46,6 +46,7 @@ from bioetl.infrastructure.storage.target_migration_binding import (
     TablePathResolver,
     _composite_paths,
     _entity_document,
+    _rehearsal_source_digest,
     _require_enrich_v31,
     _without_classification,
 )
@@ -90,11 +91,6 @@ def _rehearsal_locations(
         copied / _CANONICAL_TARGET_ENTITY
     ):
         raise ValueError("rehearsal must load its copied configs tree")
-    canonical = active / _CANONICAL_TARGET_ENTITY
-    if sha256_file(canonical) != sha256_file(checked["config"]):
-        raise ValueError(
-            "rehearsal old configuration must equal the active canonical bytes"
-        )
     _require_copied_composite_alignment(checked, copied=copied, active=active)
     if not settings.test_mode or not settings.data_dir.resolve().is_relative_to(root):
         raise ValueError(
@@ -350,13 +346,14 @@ def _rehearsal_binding(
     rehearsal_root: Path,
     workspace: Path,
     composite: tuple[Path, Path] | tuple[()],
+    source_digest: str,
     candidate_config_sha256: str,
     candidate_composite_config_sha256: str,
 ) -> TargetDeploymentBinding:
     composite_config = checked[_COMPOSITE_CONFIG] if composite else None
     return TargetDeploymentBinding(
         str(checked["config"]),
-        sha256_file(checked["config"]),
+        source_digest,
         candidate_config_sha256,
         str(silver.resolve()),
         str(gold.resolve()),
@@ -392,16 +389,20 @@ def _bind_target_rehearsal(
     )
     protect_active_resources(checked, active)
     future, candidate_config_sha256 = _rehearsal_future(checked, copied)
+    historical_v31 = (
+        future.target_classification is not None
+        and future.target_classification.table_contract == "3.4.0"
+    )
+    source_digest = _rehearsal_source_digest(active, historical_v31=historical_v31)
+    if sha256_file(checked["config"]) != source_digest:
+        raise ValueError("rehearsal old configuration must equal the canonical bytes")
     profile = load_profile(future)
     if profile is None:
         raise ValueError("rehearsal has no admitted profile")
     silver, gold = resolve_table_paths(settings, future)
     if (silver.resolve(), gold.resolve()) != (checked["silver"], checked["gold"]):
         raise ValueError("rehearsal resolves different physical target destinations")
-    if (
-        future.target_classification is not None
-        and future.target_classification.table_contract == "3.4.0"
-    ):
+    if historical_v31:
         assay = load_pipeline_config_uncached(_PIPELINE_ASSAY, configs_root=copied)
         if resolve_table_paths(settings, assay)[1].resolve() != checked["assay"]:
             raise ValueError(
@@ -429,6 +430,7 @@ def _bind_target_rehearsal(
         rehearsal_root=rehearsal_root,
         workspace=paths.workspace,
         composite=composite,
+        source_digest=source_digest,
         candidate_config_sha256=candidate_config_sha256,
         candidate_composite_config_sha256=candidate_composite_config_sha256,
     )
