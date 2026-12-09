@@ -68,6 +68,8 @@ class SilverWriterMaintenanceMixin:
             primary_keys=csv_primary_keys,
         )
 
+    _get_table_schema_sync: Callable[[str], pa.Schema | None]  # pyright: ignore[reportUninitializedInstanceVariable]
+
     async def finalize_csv_export(
         self,
         table_name: str,
@@ -83,6 +85,7 @@ class SilverWriterMaintenanceMixin:
             await self.csv_exporter.finalize_csv(
                 table_name,
                 primary_keys=primary_keys,
+                resolve_schema=lambda: self._get_table_schema_sync(table_name),
             )
 
     async def vacuum(

@@ -18,10 +18,19 @@ from bioetl.infrastructure.export.csv_exporter_io_ops import (
     atomic_csv_write as _atomic_csv_write,
 )
 from bioetl.infrastructure.export.csv_exporter_io_ops import (
+    legacy_csv_convert_options as _legacy_csv_convert_options,
+)
+from bioetl.infrastructure.export.csv_exporter_io_ops import (
     raw_sidecar_is_typed as _raw_sidecar_is_typed,
 )
 from bioetl.infrastructure.export.csv_exporter_io_ops import (
     read_raw_table as _read_raw_table,
+)
+from bioetl.infrastructure.export.csv_exporter_io_ops import (
+    validate_legacy_csv_header as _validate_legacy_csv_header,
+)
+from bioetl.infrastructure.export.csv_exporter_pair_ops import (
+    invalid_csv_table_name as _invalid_csv_table_name,
 )
 from bioetl.infrastructure.export.csv_exporter_pair_ops import (
     list_all_clear_pairs as _list_all_clear_pairs,
@@ -61,24 +70,13 @@ from bioetl.infrastructure.export.csv_exporter_table_ops import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from bioetl.domain.ports import LoggerPort
 
 
 def _export_root(base_path: Path) -> Path:
     return base_path.expanduser().resolve(strict=False)
-
-
-def _invalid_table_name(candidate: Path, name: str) -> bool:
-    """Reject both native path components and cross-platform separators."""
-    return (
-        candidate.is_absolute()
-        or len(candidate.parts) != 1
-        or candidate.name != name
-        or name in {".", ".."}
-        or "/" in name
-        or "\\" in name
-        or "\0" in name
-    )
 
 
 def _resolve_table_csv_path(base_path: Path, table_name: str) -> Path:
@@ -94,10 +92,9 @@ def _resolve_table_csv_path(base_path: Path, table_name: str) -> Path:
         and entity.isidentifier()
     ):
         name = f"{provider}.{entity}"
-    candidate = Path(name)
     # Reject separators explicitly: on POSIX a backslash is a legal name
     # character and would otherwise pass Path.parts checks.
-    if _invalid_table_name(candidate, name):
+    if _invalid_csv_table_name(name):
         raise ValueError(f"invalid CSV export table name: {table_name!r}")
     root = _export_root(base_path)
     csv_path = (root / f"{name}.csv").resolve(strict=False)
@@ -341,9 +338,12 @@ class CsvExporter:
         table_name: str,
         sort_by: list[str] | None = None,
         primary_keys: list[str] | None = None,
+        *,
+        resolve_schema: Callable[[], pa.Schema | None] | None = None,
     ) -> Path | None:
+        """Sort and deduplicate a CSV, resolving Delta types for legacy text."""
         return await asyncio.to_thread(
-            self._finalize_csv_sync, table_name, sort_by, primary_keys
+            self._finalize_csv_sync, table_name, sort_by, primary_keys, resolve_schema
         )
 
     def _finalize_csv_sync(
@@ -351,17 +351,30 @@ class CsvExporter:
         table_name: str,
         sort_by: list[str] | None,
         primary_keys: list[str] | None,
+        resolve_schema: Callable[[], pa.Schema | None] | None,
     ) -> Path | None:
         csv_full_path, raw_path = self._resolve_table_export_paths(table_name)
-        if not csv_full_path.exists() and not raw_path.exists():
+        has_raw = raw_path.exists()
+        if not has_raw and not csv_full_path.exists():
             return None
-        parse_options = pv.ParseOptions(delimiter=self.delimiter)
-        source_path = raw_path if raw_path.exists() else csv_full_path
-        table = (
-            _read_raw_table(raw_path, delimiter=self.delimiter)
-            if raw_path.exists()
-            else pv.read_csv(source_path, parse_options=parse_options)
-        )
+        if has_raw:
+            table = _read_raw_table(
+                raw_path, delimiter=self.delimiter, resolve_schema=resolve_schema
+            )
+        else:
+            schema = resolve_schema() if resolve_schema is not None else None
+            convert_options = _legacy_csv_convert_options(schema)
+            table = pv.read_csv(
+                csv_full_path,
+                parse_options=pv.ParseOptions(delimiter=self.delimiter),
+                convert_options=convert_options,
+            )
+            _validate_legacy_csv_header(
+                csv_full_path,
+                table.column_names,
+                convert_options.column_types,
+                has_schema=schema is not None,
+            )
         if primary_keys:
             table = self._deduplicate(table, primary_keys)
         sort_columns = sort_by if sort_by is not None else self.sort_by

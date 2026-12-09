@@ -36,6 +36,17 @@ class BaseDeltaWriterTableAccessMixin:
 
         return await asyncio.to_thread(_open)
 
+    def _get_table_schema_sync(self, table_name: str) -> pa.Schema | None:
+        """Resolve the current Delta schema inside the CSV export worker."""
+        from bioetl.infrastructure.storage import base_delta_writer as _base
+
+        table_path = self._resolve_table_path(table_name)
+        try:
+            table = _base._load_delta_table(table_path)
+        except _base.DeltaTableNotFoundError:
+            return None
+        return _base._get_delta_table_arrow_schema(table)
+
     async def _get_table_schema(self, table_name: str) -> pa.Schema | None:
         """Get the existing table schema when the Delta table exists."""
         from bioetl.infrastructure.storage import base_delta_writer as _base

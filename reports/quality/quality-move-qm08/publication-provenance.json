@@ -4790,6 +4790,29 @@
           }
         },
         "head": {
+          "sha": "986af672a85f1cfe4a91299781d7d67729dd570e"
+        },
+        "merge_commit_sha": "7c3ad5b99df459207ae8b599940aaabc704f1b7d",
+        "merged": true,
+        "number": 14021
+      },
+      "retrieved_at_utc": "2026-12-09T09:13:43.711457+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14021",
+      "reviewed_source_commits": [
+        "7319caed27b04bda0f761fdf05881aba24af6a9b"
+      ],
+      "schema_version": 1,
+      "trust_statement": "Verified live GitHub squash mapping and equal Git trees for the reviewed source.",
+      "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
           "sha": "d220860a9a1c3f3ddbbcc7c0a75e22e384d6456f"
         },
         "merge_commit_sha": null,
@@ -4805,29 +4828,6 @@
       ],
       "schema_version": 1,
       "trust_statement": "The verifier checks the final GitHub squash mapping and source ancestry after publication.",
-      "verification_mode": "live_github"
-    },
-    {
-      "github_pull_request": {
-        "base": {
-          "repo": {
-            "full_name": "SatoryKono/BioactivityDataAcquisition"
-          }
-        },
-        "head": {
-          "sha": "986af672a85f1cfe4a91299781d7d67729dd570e"
-        },
-        "merge_commit_sha": "7c3ad5b99df459207ae8b599940aaabc704f1b7d",
-        "merged": true,
-        "number": 14021
-      },
-      "retrieved_at_utc": "2026-12-09T08:56:24.272345+00:00",
-      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14021",
-      "reviewed_source_commits": [
-        "7319caed27b04bda0f761fdf05881aba24af6a9b"
-      ],
-      "schema_version": 1,
-      "trust_statement": "The pinned export source is an ancestor of the published PR head. Its squash publication preserves the Git tree.",
       "verification_mode": "live_github"
     }
   ],

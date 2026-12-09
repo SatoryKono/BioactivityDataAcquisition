@@ -35,7 +35,7 @@ from __future__ import annotations
 from bioetl.domain.medallion import WriteMode
 
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import ANY, AsyncMock, MagicMock
 
 import pyarrow as pa
 import pytest
@@ -158,9 +158,17 @@ class TestMaybeExportCsvEdgeCases:
         exporter.finalize_csv = AsyncMock()
         mixin = _ConcreteMaintMixin(tmp_path, csv_exporter=exporter)
 
+        resolve_schema = MagicMock(return_value=None)
+        mixin._get_table_schema_sync = resolve_schema
+
         await mixin.finalize_csv_export("t", primary_keys=["id"])
 
-        exporter.finalize_csv.assert_called_once_with("t", primary_keys=["id"])
+        exporter.finalize_csv.assert_awaited_once_with(
+            "t", primary_keys=["id"], resolve_schema=ANY
+        )
+        resolve_schema.assert_not_called()
+        exporter.finalize_csv.call_args.kwargs["resolve_schema"]()
+        resolve_schema.assert_called_once_with("t")
 
     @pytest.mark.asyncio
     async def test_finalize_csv_without_exporter_does_nothing(

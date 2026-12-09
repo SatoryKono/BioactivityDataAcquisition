@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     import pyarrow as pa
 
 
@@ -26,6 +28,8 @@ class CsvExporterProtocol(Protocol):
         table_name: str,
         sort_by: list[str] | None = None,
         primary_keys: list[str] | None = None,
+        *,
+        resolve_schema: Callable[[], pa.Schema | None] | None = None,
     ) -> Path | None: ...
 
     def clear(self, table_name: str | None = None) -> list[Path]: ...
