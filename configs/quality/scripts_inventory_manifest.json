@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T15:30:54.334276+00:00",
+  "generated_at": "2026-12-09T15:53:46.417063+00:00",
   "summary": {
     "total_scripts": 798,
     "status_counts": {
@@ -30647,7 +30647,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 15,
+      "reference_count": 16,
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
@@ -30680,6 +30680,12 @@
           "text": "- Physical migration CLI: `scripts/ops/target_classification_migration.py`"
         },
         {
+          "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
+          "line": 1668,
+          "source_group": "docs",
+          "text": "Run the following actions with `python -m scripts.ops.target_classification_migration`."
+        },
+        {
           "path": "scripts/ops/__main__.py",
           "line": 116,
           "source_group": "scripts",
@@ -30688,12 +30694,6 @@
         {
           "path": "tests/integration/composite/test_assay_snapshot_merge_replay.py",
           "line": 1631,
-          "source_group": "tests",
-          "text": "from scripts.ops import target_classification_migration as cli"
-        },
-        {
-          "path": "tests/integration/infrastructure/storage/test_iuphar_v33_rehearsal.py",
-          "line": 76,
           "source_group": "tests",
           "text": "from scripts.ops import target_classification_migration as cli"
         }
