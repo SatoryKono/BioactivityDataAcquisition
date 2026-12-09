@@ -1683,10 +1683,9 @@ Supply `--plan`, `--rehearsal-root`, `--rehearsal-configs` and
    `rehearsal-recover` with the same plan and occurrence options. Recheck the
    original versions and file hashes. Repeat the command against the
    `rolled_back` journal to verify the restored occurrence again. Preparation
-   stays strict: a new rehearsal has to present the pinned historical V31 source
-   bytes. Recovery reads the source digest from the journal of the occurrence it
-   recovers, so an occurrence prepared before that pin was introduced still
-   finishes without rewriting its recorded evidence.
+   and recovery both require the same pinned historical V31 source bytes.
+   Verify that an interrupted occurrence and its journal match that pin before
+   restoring either table.
 
 This procedure qualifies an isolated standalone copy. Live V34 admission remains
 deferred under [the historical V34 decision](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13929#issuecomment-7509136826).
