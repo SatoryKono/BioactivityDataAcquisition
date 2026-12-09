@@ -13,6 +13,10 @@ from bioetl.application.composite.helpers.target_classification_values import (
     sha256_text,
 )
 from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.reference_ids import composite_target_taxon
+from bioetl.domain.normalization.reference_ids import (
+    normalize_target_taxon_id as _normalize_taxon,
+)
 from bioetl.domain.normalization.target_ec_tokens import raw_tokens
 from bioetl.domain.types import JsonDict
 
@@ -47,10 +51,18 @@ def _uniprot_ec_observation(
 
 
 def _matching_taxon(target_taxon: object, protein_taxon: object) -> bool:
-    """Reject a known UniProt taxon that cannot be bound to the target taxon."""
-    return protein_taxon is None or (
-        target_taxon is not None and str(protein_taxon) == str(target_taxon)
-    )
+    """Reject a known UniProt taxon that cannot be bound to the target taxon.
+
+    Equivalent integral taxons (9606, 9606.0, "9606", "9606.0") match;
+    a truly different taxon (9606 vs 9607) and a missing target with a
+    known protein taxon are rejected. NaN/None protein taxon is treated
+    as unknown and passes.
+    """
+    protein_norm = _normalize_taxon(protein_taxon)
+    if protein_norm is None:
+        return True
+    target_norm = _normalize_taxon(target_taxon)
+    return target_norm is not None and target_norm == protein_norm
 
 
 def bound_ec_sources(
@@ -68,7 +80,7 @@ def bound_ec_sources(
     )
     protein = first_text(row, ("uniprot.protein.accession",))[1]
     linked = first_text(row, ("uniprot.idmapping.uniprot_accession",))[1]
-    target_taxon = first_present(row, ("chembl.target.taxonomy_id", "taxonomy_id"))[1]
+    target_taxon = composite_target_taxon(row)
     protein_taxon = row.get("uniprot.protein.taxonomy_id")
     matching_taxon = _matching_taxon(target_taxon, protein_taxon)
     single_protein = (

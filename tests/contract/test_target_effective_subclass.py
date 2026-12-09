@@ -33,6 +33,7 @@ from bioetl.domain.normalization.target_effective_subclass import (
 )
 from bioetl.domain.normalization.target_subclass_decision import (
     NUCLEAR_RECEPTOR_MEMBERSHIP,
+    valid_subclass_decision,
 )
 from bioetl.domain.normalization.target_subclass_reviews import (
     ENZYME_REVIEWS,
@@ -267,11 +268,12 @@ def test_exported_contract_rejects_unconfirmed_nuclear_receptor_in_any_position(
         ("SLC", ["176", "177"], "SLC6"),
         ("ABC", ["152", "153"], None),
         ("SLC", ["unmapped"], None),
+        ("SLC", None, None),
     ],
 )
 def test_transporter_subgroups_only_consider_mapped_families_of_the_confirmed_group(
-    group, family_ids, expected
-):
+    group: str, family_ids: list[str] | None, expected: str | None
+) -> None:
     row = {
         "effective_class": "Transporter",
         "target_working_subclass": group,
@@ -279,12 +281,17 @@ def test_transporter_subgroups_only_consider_mapped_families_of_the_confirmed_gr
         "target_subclass_evidence": serialize_json_canonical(
             {"reason": "reviewed_transporter_branch"}
         ),
-        "iuphar_family_paths": serialize_json_canonical(
-            [{"family_id": family_id} for family_id in family_ids]
+        "iuphar_family_paths": (
+            float("nan")
+            if family_ids is None
+            else serialize_json_canonical(
+                [{"family_id": family_id} for family_id in family_ids]
+            )
         ),
     }
     actual = project_effective_subclass(row)
-    assert json.loads(actual["effective_subclasses"]) == [group]
+    subclasses = actual["effective_subclasses"]
+    assert subclasses and json.loads(subclasses) == [group]
     assert actual["target_subgroup"] == expected
 
 
@@ -454,6 +461,12 @@ def test_composite_gold_closes_review_scope_when_taxonomy_is_missing(ec_taxon):
         }
     )
     candidate = row.assign(**projection)
+    scoped = {
+        **candidate.iloc[0].to_dict(),
+        "taxonomy_id": "nan",
+        "chembl.target.taxonomy_id": ec_taxon,
+    }
+    assert valid_subclass_decision(scoped) is (ec_taxon == "9606")
     if ec_taxon == "9606":
         assert schema.validate(candidate).iloc[0]["effective_subclasses"] == (
             '["Regulatory enzyme subunit"]'

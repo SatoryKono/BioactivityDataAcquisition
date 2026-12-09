@@ -12,6 +12,10 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
 )
+from bioetl.domain.normalization.reference_ids import (
+    composite_target_taxon,
+    normalize_target_taxon_id,
+)
 
 COMPOSITE_CLASSIFICATION_OWNER = "composite.target_classification"
 COMPOSITE_CLASSIFICATION_BATCH_ID = "composite-target-classification"
@@ -79,8 +83,8 @@ def composite_target_scope(row: Mapping[str, object]) -> dict[str, object]:
         _, value = first_text(row, (f"chembl.target.{field}", field))
         if value is not None:
             scope[field] = value
-    _, taxon = first_present(row, ("chembl.target.taxonomy_id", "taxonomy_id"))
-    if taxon is not None:
+    taxon = composite_target_taxon(row)
+    if normalize_target_taxon_id(taxon) is not None:
         scope["taxonomy_id"] = taxon
     return scope
 
