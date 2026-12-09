@@ -260,28 +260,34 @@ def test_run_explorer_visible_selectors_use_ops_http_catalog() -> None:
         for item in dashboard["templating"]["list"]
         if isinstance(item, dict)
     }
-    for name in ("workflow", "pipeline", "run_type", "run_catalog_status"):
-        variable = variables[name]
-        assert variable["datasource"] == {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "bioetl-ops-http",
-        }
-        query = variable["query"]["infinityQuery"]["url"]
-        assert query.startswith("/ops/control-plane/filter-options?dimension=")
-        assert "label_values(" not in query
-        assert "$__all" not in query
-    snapshot = variables["run_catalog_status"]["query"]["infinityQuery"]["url"]
-    params = parse_qs(urlparse(snapshot).query)
-    assert params["dimension"] == ["run_id"]
-    assert params["dashboard_snapshot"] == ["1"]
-    options = variables["run_id"]["query"]["infinityQuery"]
-    assert options["source"] == "inline"
-    assert options["data"] == "${run_catalog_status:raw}"
-    assert (
-        variables["run_id"]["datasource"]
-        == variables["run_catalog_status"]["datasource"]
-    )
-    assert "dimension=workflow" in variables["workflow"]["definition"]
+    datasource = {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "bioetl-ops-http",
+    }
+    snapshots = {
+        "workflow": "workflow_catalog_snapshot",
+        "pipeline": "pipeline_catalog_snapshot",
+        "run_type": "run_type_catalog_snapshot",
+        "run_id": "run_catalog_status",
+    }
+    for dimension, snapshot_name in snapshots.items():
+        variable = variables[dimension]
+        snapshot = variables[snapshot_name]
+        assert variable["datasource"] == snapshot["datasource"] == datasource
+        assert snapshot["hide"] == 2
+        query = snapshot["query"]["infinityQuery"]
+        assert query["source"] == "url"
+        url = urlparse(query["url"])
+        assert url.path == "/ops/control-plane/filter-options"
+        params = parse_qs(url.query)
+        assert params["dimension"] == [dimension]
+        assert params["dashboard_snapshot"] == ["1"]
+        assert "label_values(" not in query["url"]
+        assert "$__all" not in query["url"]
+        options = variable["query"]["infinityQuery"]
+        assert options["source"] == "inline"
+        assert options["data"] == variable["definition"] == f"${{{snapshot_name}:raw}}"
+        assert "Selector catalog unavailable" in options["root_selector"]
     assert variables["run_type"]["multi"] is False
     assert variables["workflow"]["allValue"] == ".*"
     scope = next(panel for panel in dashboard["panels"] if panel["id"] == 1)
@@ -342,7 +348,7 @@ def test_run_explorer_flex_columns_omit_custom_width() -> None:
     assert widths["Replay Readiness"] == 125
     assert widths["Run ID"] == 110
     assert min_widths["Run ID"] == 50
-    assert widths["Started"] == 170
+    assert widths["Started"] == 224
     assert widths["Overview"] == min_widths["Overview"] == 80
     visible_width = _visible_table_width(widths, min_widths, hidden)
     budget = (1366 // 2) * panel["gridPos"]["w"] // 24 - 40

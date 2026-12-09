@@ -236,10 +236,10 @@ def test_wide_recent_run_table_exposes_decision_fields_without_changing_data():
     assert required <= visible, f"Wide catalog hides {required - visible}"
     assert {"Pipeline", "Run ID", "Started", "Overview"} <= visible
     assert adaptive["options"]["compactFields"] == [
-        "Provider",
+        "Overview",
+        "Started (browser time)",
         "Pipeline",
         "Run ID",
-        "Overview",
     ]
     assert "in the table data inspector" not in adaptive["description"]
     for key in ("targets", "transformations"):

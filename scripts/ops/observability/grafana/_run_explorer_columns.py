@@ -60,7 +60,7 @@ _COLUMNS = {
     "provider": ("Provider", 60, 50),
     # Full UUID stays in the hidden identity field and Inspect; keep the preview bounded.
     "run_label": (_RUN_ID_LABEL, 110, 50),
-    "started_at": ("Started", 170, 50),
+    "started_at": ("Started", 224, 50),
     "duration_display": ("Duration", 70, 50),
     "status": ("Overview", 80, 80),
     "saved_evidence_status": ("Saved Evidence", None, 80),
@@ -270,7 +270,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         "GLOBAL · BROWSE the launch catalog filtered by Workflow/Pipeline/Run Type. "
         "With no exact run selected, browse the matching launches in this catalog. "
         "Last 20 launches, newest Started first, independent of the time range. "
-        "Started is shown in the browser time zone in the table and Details. "
+        "Started includes the browser UTC offset. Adaptive Details also shows ISO UTC. "
         "Review Run Identity in Run Overview gives the saved start time and UTC offset. "
         "All twenty rows fit the wide table without pagination or internal scrolling; "
         "scroll the page to see the complete catalog. "
@@ -293,6 +293,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         "run_id",
         "workflow_scope",
         "run_type",
+        "started_at_iso",
         "report_url",
         "report_label",
         "workflow_passport_url",
@@ -458,7 +459,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         if name == "Started":
             properties.extend(
                 [
-                    {"id": "unit", "value": "time:YY-MM-DD:HH:mm"},
+                    {"id": "unit", "value": "time:YYYY-MM-DD HH:mm [UTC]Z"},
                     {"id": "displayName", "value": "Started (browser time)"},
                 ]
             )
