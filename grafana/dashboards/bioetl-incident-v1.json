@@ -12237,10 +12237,6 @@
                     }
                   },
                   {
-                    "id": "custom.hidden",
-                    "value": true
-                  },
-                  {
                     "id": "custom.width",
                     "value": 85
                   },
@@ -12269,6 +12265,10 @@
                         }
                       }
                     ]
+                  },
+                  {
+                    "id": "custom.hidden",
+                    "value": false
                   }
                 ]
               },

@@ -356,7 +356,13 @@ def test_rf003_navigation_is_theme_safe_ordered_and_wrapping() -> None:
         assert "flex-wrap:wrap" in containers[0]["style"]
         assert "flex-wrap:nowrap" not in containers[0]["style"]
         anchors = [a for t, a in parser.elements if t == "a"]
-        assert len(anchors) == 4
+        destinations = [a for a in anchors if a.get("class") == "bioetl-nav-link"]
+        retry = [a for a in anchors if a.get("class") == "bioetl-run-catalog-retry"]
+        assert len(anchors) == 5
+        assert len(destinations) == 4
+        assert len(retry) == 1
+        assert retry[0]["href"].startswith(f"/d/{dashboard['uid']}/")
+        assert retry[0]["aria-label"] == "Retry catalog"
         current = [
             (tag, attrs)
             for tag, attrs in parser.elements
@@ -370,7 +376,7 @@ def test_rf003_navigation_is_theme_safe_ordered_and_wrapping() -> None:
         assert "href" not in attrs
         assert dashboard["title"] in attrs["title"]
         assert "pointer-events:none" in attrs["style"]
-        for anchor in anchors:
+        for anchor in destinations:
             assert "font:600 16px/18px Arial" in anchor["style"]
             assert "overflow-wrap:anywhere" in anchor["style"]
             assert "min-width:0" in anchor["style"]

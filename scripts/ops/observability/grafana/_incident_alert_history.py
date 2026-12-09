@@ -389,6 +389,7 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
     excluded.update(dict.fromkeys(comparison_metadata, True))
     _limit_comparison(suspect)
     full_suspects = panels[22010]
+    _update_field(full_suspects, "Severity", {_HIDDEN: False})
     full_suspects["transformations"] = deepcopy(full_suspects["transformations"])
     full_exclusions = next(
         t["options"]["excludeByName"]

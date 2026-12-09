@@ -76,6 +76,8 @@ def test_missing_sample_mapping_and_bounded_comparisons_survive_both_profiles(pr
     )
     assert not any(excluded.get(field, False) for field in retained)
     assert excluded["route_context"] is True
+    for field in ("Severity", "Event freshness", "owner", "next_step"):
+        assert _properties(full_suspects, field)["custom.hidden"] is False
 
 
 def _panels():
