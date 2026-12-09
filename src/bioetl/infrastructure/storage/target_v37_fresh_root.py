@@ -215,14 +215,10 @@ def assert_migrator_matrix_unchanged() -> None:
         resolve_target_migration_transition(
             source, destination, isolated_rehearsal=True
         )
-    resolve_target_migration_transition(
-        "V31", "V34", isolated_rehearsal=True
-    )
+    resolve_target_migration_transition("V31", "V34", isolated_rehearsal=True)
     for source in ("V30", "V35", "V36", "V37"):
         try:
-            resolve_target_migration_transition(
-                source, "V37", isolated_rehearsal=True
-            )
+            resolve_target_migration_transition(source, "V37", isolated_rehearsal=True)
         except ValueError:
             continue
         raise AssertionError(f"migrator unexpectedly accepts {source}->V37")
@@ -496,19 +492,25 @@ def switch_tables(occurrence_root: Path) -> CutoverJournal:
         data_root=Path(journal["active_data_root"]),
         release_id=journal["release_id"],
     )
+    journal = _read_journal(occurrence_root)
+    if journal["phase"] != "switching_tables":
+        raise ValueError("table switch interrupted before activation")
     journal["phase"] = "active"
     _write_json(_journal_path(occurrence_root), journal)
     return journal
 
 
-def interrupt_cutover(
-    occurrence_root: Path, *, after: CutoverPhase
-) -> CutoverJournal:
+def interrupt_cutover(occurrence_root: Path, *, after: CutoverPhase) -> CutoverJournal:
     """Record an operator interrupt between cutover steps for recovery drills."""
     journal = _read_journal(occurrence_root)
     if after not in {"switching_config", "switching_tables", "active"}:
         raise ValueError("interrupt is only meaningful after a pointer step")
-    if journal["phase"] not in {after, "active", "switching_config", "switching_tables"}:
+    if journal["phase"] not in {
+        after,
+        "active",
+        "switching_config",
+        "switching_tables",
+    }:
         raise ValueError("interrupt phase does not match the journal")
     journal["interrupted_after"] = after
     _write_json(_journal_path(occurrence_root), journal)
@@ -533,6 +535,9 @@ def rollback_cutover(occurrence_root: Path) -> CutoverJournal:
         data_root=Path(journal["active_data_root"]),
         release_id=journal["release_id"],
     )
+    journal = _read_journal(occurrence_root)
+    if journal["phase"] != "rolling_back":
+        raise ValueError("rollback interrupted before completion")
     journal["phase"] = "rolled_back"
     _write_json(_journal_path(occurrence_root), journal)
     return journal

@@ -30,8 +30,8 @@ def _dump(path: Path | None, payload: object) -> None:
     text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     if path is None:
         sys.stdout.write(text)
-        return
-    atomic_write_bytes(path, text.encode())
+    else:
+        atomic_write_bytes(path, text.encode())
 
 
 def _cmd_matrix(args: argparse.Namespace) -> int:
@@ -113,18 +113,24 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    matrix = sub.add_parser("matrix", help="Print the V30…V37 matrix and Phase 0 decisions")
+    matrix = sub.add_parser(
+        "matrix", help="Print the V30…V37 matrix and Phase 0 decisions"
+    )
     matrix.add_argument("--output", type=Path)
     matrix.set_defaults(func=_cmd_matrix)
 
-    baseline = sub.add_parser("baseline", help="Capture a read-only four-table baseline")
+    baseline = sub.add_parser(
+        "baseline", help="Capture a read-only four-table baseline"
+    )
     baseline.add_argument("--release-id", required=True)
     baseline.add_argument("--config-root", type=Path, required=True)
     baseline.add_argument("--data-root", type=Path, required=True)
     baseline.add_argument("--output", type=Path)
     baseline.set_defaults(func=_cmd_baseline)
 
-    begin = sub.add_parser("begin-cutover", help="Start a journalled fresh-root cutover")
+    begin = sub.add_parser(
+        "begin-cutover", help="Start a journalled fresh-root cutover"
+    )
     begin.add_argument("--occurrence-root", type=Path, required=True)
     begin.add_argument("--release-id", required=True)
     begin.add_argument("--legacy-config-root", type=Path, required=True)

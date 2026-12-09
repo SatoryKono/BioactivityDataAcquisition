@@ -86,7 +86,10 @@ def test_passport_covers_acceptance_and_audit_v8_deltas() -> None:
         "standalone_composite_qualification_runner",
         "v36_isolation_and_separate_operational_admission",
     }
-    assert all(item[1] in {EXECUTED, SELF_QUALIFIED, NOT_RUN} for item in ISSUE_ACCEPTANCE_PASSPORT)
+    assert all(
+        item[1] in {EXECUTED, SELF_QUALIFIED, NOT_RUN}
+        for item in ISSUE_ACCEPTANCE_PASSPORT
+    )
     assert EFFECTIVE_SUBCLASS_VERSION == "1.1.0"
     assert REQUIRED_MARKER == "1.1.0"
     assert LEGACY_MARKER == "1.0.0"

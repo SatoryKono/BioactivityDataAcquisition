@@ -106,9 +106,7 @@ def test_baseline_accepts_legacy_v37_tables_with_marker_100(tmp_path: Path) -> N
     config = tmp_path / "legacy-v37" / "configs"
     config.mkdir(parents=True)
     for owner in ("chembl", "composite"):
-        _write_pair(
-            data, owner, marker=fresh.LEGACY_MARKER, tag=f"legacy-{owner}"
-        )
+        _write_pair(data, owner, marker=fresh.LEGACY_MARKER, tag=f"legacy-{owner}")
     baseline = fresh.capture_baseline(
         release_id="release-legacy-v37", config_root=config, data_root=data
     )
@@ -190,7 +188,9 @@ def test_switch_tables_retries_from_switching_tables_phase(tmp_path: Path) -> No
     )
     fresh.mark_writers_stopped(occurrence)
     fresh.switch_configuration(occurrence)
-    journal = json.loads((occurrence / "cutover-journal.json").read_text(encoding="utf-8"))
+    journal = json.loads(
+        (occurrence / "cutover-journal.json").read_text(encoding="utf-8")
+    )
     journal["phase"] = "switching_tables"
     journal["active_data_root"] = str(candidate_data.resolve())
     (occurrence / "cutover-journal.json").write_text(
