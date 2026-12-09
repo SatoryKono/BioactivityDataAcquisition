@@ -8,6 +8,9 @@ import pytest
 
 from scripts.ops.observability.grafana import rerender_grafana_screenshots as rerender
 
+pytestmark = pytest.mark.integration
+
+
 _PLUGIN = Path("grafana/plugins/bioetl-compactchrome-app/module.js")
 
 

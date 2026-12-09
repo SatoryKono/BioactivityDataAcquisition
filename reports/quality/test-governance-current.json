@@ -846,14 +846,7 @@
     }
   },
   "assertless_total_candidates": 72,
-  "budget_violations": [
-    {
-      "actual": 6,
-      "budget": "markerless_test_functions_max",
-      "expected_max": 0,
-      "metric": "markerless_test_functions"
-    }
-  ],
+  "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
   "compatibility_test_files": 0,
@@ -1027,15 +1020,8 @@
     ]
   },
   "intentional_no_exception_contract": 70,
-  "markerless_examples": [
-    "tests/integration/test_grafana_compact_chrome.py:14",
-    "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:50",
-    "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:74",
-    "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:99",
-    "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py:53",
-    "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py:82"
-  ],
-  "markerless_test_functions": 6,
+  "markerless_examples": [],
+  "markerless_test_functions": 0,
   "parse_errors": [],
   "refined_assertless_tests": 0,
   "repo_backed_unit_inventory": {
@@ -1795,15 +1781,8 @@
         ".yml"
       ]
     },
-    "markerless_examples": [
-      "tests/integration/test_grafana_compact_chrome.py:14",
-      "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:50",
-      "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:74",
-      "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:99",
-      "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py:53",
-      "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py:82"
-    ],
-    "markerless_test_functions": 6,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "parse_errors": [],
     "refined_assertless_tests": 0,
     "repo_backed_unit_inventory": {
@@ -1871,7 +1850,7 @@
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "8841b40fc654d95d11e3efb8b8440051b131d69884dfcb8ba025ecbac3b16504",
+  "source_tree_sha256": "2c1c4987a1ee512b30540f0b9290f38c0398282b3278a0327bff3b9c30e46140",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
@@ -1880,15 +1859,8 @@
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
     "intentional_no_exception_contract": 70,
-    "markerless_examples": [
-      "tests/integration/test_grafana_compact_chrome.py:14",
-      "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:50",
-      "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:74",
-      "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:99",
-      "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py:53",
-      "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py:82"
-    ],
-    "markerless_test_functions": 6,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "refined_assertless_tests": 0,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
