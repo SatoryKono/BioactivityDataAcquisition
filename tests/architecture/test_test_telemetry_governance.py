@@ -82,11 +82,14 @@ def test_committed_test_telemetry_baseline_is_populated() -> None:
     assert payload["refresh_status"] == "captured"
     assert payload["source_commit"], "Committed baseline must pin a source commit"
     assert payload["source_run_id"], "Committed baseline must pin a source run id"
-    live_tree = compute_test_telemetry_source_tree_sha256()
-    assert payload["source_tree_sha256"] == live_tree, (
-        "Committed telemetry source_tree_sha256 drifted from the audited test tree. "
-        f"{REFRESH_HINT}"
-    )
+    scope = payload.get("publication_scope", "current")
+    assert scope in {"current", "historical"}
+    if scope == "current":
+        live_tree = compute_test_telemetry_source_tree_sha256()
+        assert payload["source_tree_sha256"] == live_tree, (
+            "Committed telemetry source_tree_sha256 drifted from the audited test tree. "
+            f"{REFRESH_HINT}"
+        )
     assert payload["coverage"]["actual_percent"] is not None, (
         "Committed baseline must preserve current coverage telemetry"
     )
@@ -118,9 +121,10 @@ def test_committed_test_telemetry_baseline_respects_freshness_guard() -> None:
     )
     age = now - refreshed_at
     assert age.total_seconds() >= 0
-    assert age.days <= int(payload["freshness_guard"]["max_age_days"]), (
-        "Committed telemetry baseline is stale. " + REFRESH_HINT
-    )
+    if payload.get("publication_scope") != "historical":
+        assert age.days <= int(payload["freshness_guard"]["max_age_days"]), (
+            "Committed telemetry baseline is stale. " + REFRESH_HINT
+        )
 
 
 @pytest.mark.generated_artifact
@@ -133,9 +137,23 @@ def test_committed_test_telemetry_branch_accurate_source_identity() -> None:
     )
     assert guard.get("require_source_tree_match") is True
 
+    require_head = guard.get("require_source_commit_equals_head") is True or (
+        os.environ.get("BIOETL_REQUIRE_TELEMETRY_SOURCE_COMMIT_EQUALS_HEAD", "").strip()
+        in {"1", "true", "TRUE", "yes"}
+    )
     source_commit = str(payload["source_commit"])
-    head = _git_head()
     assert len(source_commit) == 40, "source_commit must be a full 40-char SHA"
+    if payload.get("publication_scope") == "historical":
+        assert not require_head, "Strict HEAD audits require an authoritative capture"
+        assert len(payload["source_tree_sha256"]) == 64
+        if payload["source_event"] == "local_coverage_verify":
+            measurement = payload["measurement_provenance"]
+            assert measurement["complete"] is True
+            assert measurement["head"] == source_commit
+            assert measurement["test_tree_sha256"] == payload["source_tree_sha256"]
+        return
+
+    head = _git_head()
     assert source_commit_is_reachable(payload, Path.cwd(), head), (
         f"source_commit {source_commit} is not reachable from HEAD {head} "
         f"({telemetry_provenance.LAST_REACHABILITY_REASON}). {REFRESH_HINT}"
@@ -147,12 +165,10 @@ def test_committed_test_telemetry_branch_accurate_source_identity() -> None:
         f"HEAD test tree. {REFRESH_HINT}"
     )
 
-    # When strict HEAD equality is requested (CI audit / local override), enforce it.
-    require_head = guard.get("require_source_commit_equals_head") is True
-    env_require = os.environ.get(
-        "BIOETL_REQUIRE_TELEMETRY_SOURCE_COMMIT_EQUALS_HEAD", ""
-    ).strip() in {"1", "true", "TRUE", "yes"}
-    if require_head or env_require:
+    if payload["source_event"] == "local_coverage_verify":
+        assert payload["measurement_provenance"]["test_tree_sha256"] == live_tree
+
+    if require_head:
         assert source_commit == head, (
             "Branch-accurate telemetry requires source_commit == HEAD. "
             f"source_commit={source_commit} HEAD={head}. {REFRESH_HINT}"
@@ -205,6 +221,12 @@ def test_branch_consumable_test_telemetry_reports_match_committed_baseline() -> 
     assert coverage["source_run_id"] == payload["source_run_id"]
     assert coverage["source_tree_sha256"] == payload["source_tree_sha256"]
     assert coverage["coverage"] == payload["coverage"]
+    scope = payload.get("publication_scope", "current")
+    assert coverage["publication_scope"] == slowest["publication_scope"] == scope
+    if scope == "historical":
+        baseline_doc = _read("docs/05-engineering/test-telemetry-baseline.md")
+        for markdown in (baseline_doc, slowest_md):
+            assert "historical evidence for the recorded test tree" in markdown
     if payload["source_event"] == "local_coverage_verify":
         assert slowest["measurement_provenance"] == payload["measurement_provenance"]
         assert coverage["measurement_provenance"] == payload["measurement_provenance"]

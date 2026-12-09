@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T21:45:09.491444+00:00",
+  "generated_at": "2026-12-09T22:04:02.686140+00:00",
   "summary": {
     "total_scripts": 799,
     "status_counts": {
@@ -11706,7 +11706,7 @@
         },
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 44,
+          "line": 50,
           "source_group": "docs",
           "text": "`scripts/engineering/ci/junit_duration_summary.py` and"
         },
@@ -11730,7 +11730,7 @@
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 649,
+          "line": 677,
           "source_group": "scripts",
           "text": "\"  `scripts/engineering/ci/junit_duration_summary.py` and\","
         },
@@ -12578,13 +12578,13 @@
       "references": [
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 59,
+          "line": 65,
           "source_group": "docs",
           "text": "`python -m scripts.engineering.ci.test_telemetry_provenance --measurement-repo-root"
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 664,
+          "line": 692,
           "source_group": "scripts",
           "text": "\"  `python -m scripts.engineering.ci.test_telemetry_provenance --measurement-repo-root\","
         },
@@ -12645,19 +12645,19 @@
         },
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 64,
+          "line": 70,
           "source_group": "docs",
           "text": "`python -m scripts.engineering.ci.update_test_telemetry_baseline"
         },
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 94,
+          "line": 100,
           "source_group": "docs",
           "text": "`python -m scripts.engineering.ci.update_test_telemetry_baseline"
         },
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 152,
+          "line": 158,
           "source_group": "docs",
           "text": "3. Run `python -m scripts.engineering.ci.update_test_telemetry_baseline --coverage-xml <original-xml> --source-commit <full-40-character-sha> --source-run-id <run-id> ...` with matching same-run durat"
         },
@@ -13524,7 +13524,7 @@
       "references": [
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 45,
+          "line": 51,
           "source_group": "docs",
           "text": "`scripts/engineering/dev/pytest_junit_subtests.py`."
         },
@@ -13536,7 +13536,7 @@
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 650,
+          "line": 678,
           "source_group": "scripts",
           "text": "\"  `scripts/engineering/dev/pytest_junit_subtests.py`.\","
         },
@@ -13548,7 +13548,7 @@
         },
         {
           "path": "tests/unit/scripts/ci/test_update_test_telemetry_baseline.py",
-          "line": 784,
+          "line": 837,
           "source_group": "tests",
           "text": "producer = tmp_path / \"scripts/engineering/dev/pytest_junit_subtests.py\""
         }
@@ -20253,7 +20253,7 @@
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 234,
+          "line": 240,
           "source_group": "scripts",
           "text": "and local_capture.get(\"producer\") == \"run_local_coverage_verify.py\""
         },
@@ -20337,7 +20337,7 @@
         },
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 122,
+          "line": 128,
           "source_group": "docs",
           "text": "| 1 | `17.145` | `tests.unit.scripts.engineering.ci.test_pr_lane_results_runtime_acceptance_routes::test_runtime_evidence_selects_owning_contract[tests/helpers/runtime_acceptance_12553.py]` | `unit-sc"
         },
