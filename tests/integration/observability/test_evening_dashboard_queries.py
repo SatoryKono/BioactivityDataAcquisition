@@ -328,11 +328,17 @@ def test_rank_score_does_not_masquerade_as_alert_severity():
     assert props["mappings"][0]["options"]["2"]["text"] == "HIGH"
     assert props["mappings"][0]["options"]["1"]["text"] == "ELEVATED"
     assert "Not verified: no event timestamp" in panel["targets"][0]["expr"]
-    # The default hides unspecified metadata: a query label alone was not
-    # visible in the wide table, even though compact Details could show it.
+    # The first-window list is a bounded comparison. Its detailed table
+    # keeps the age context and event clock available.
+    full = next(
+        child
+        for root in dashboard["panels"]
+        for child in root.get("panels", [])
+        if child["id"] == 22010
+    )
     freshness = next(
         o
-        for o in panel["fieldConfig"]["overrides"]
+        for o in full["fieldConfig"]["overrides"]
         if o["matcher"]["options"] == "Event freshness"
     )
     assert (
@@ -341,14 +347,29 @@ def test_rank_score_does_not_masquerade_as_alert_severity():
     )
     order = next(
         t["options"]["indexByName"]
-        for t in panel["transformations"]
+        for t in full["transformations"]
         if t["id"] == "organize"
     )
     assert order["freshness"] == order["confidence"] + 1
 
 
 @pytest.mark.parametrize(
-    "age", [0, 86399, 86400, 86401, 259199, 259200, 259201, 604800, -1, None, 864000]
+    "age",
+    [
+        0,
+        86399,
+        86400,
+        86401,
+        90000,
+        259199,
+        259200,
+        259201,
+        262800,
+        604800,
+        -1,
+        None,
+        864000,
+    ],
 )
 def test_ingestion_age_obeys_alert_boundary_and_preserves_invalid_or_missing(
     tmp_path, age
@@ -370,29 +391,14 @@ def test_ingestion_age_obeys_alert_boundary_and_preserves_invalid_or_missing(
                 "values": f"{864000 - age}+0x240",
             }
         )
-    state = None
-    if age is not None and 0 <= age < 864000:
-        state = (
-            "STALE >72h (observed)"
-            if age > 259200
-            else "STALE 24-72h (observed)"
-            if age > 86400
-            else "Within 24h (observed only)"
-        )
-    tests = []
-    for target in panel["targets"]:
-        expected = (
-            [{"labels": '{freshness="' + state + '"}', "value": age}]
-            if state and state in target["expr"]
-            else []
-        )
-        tests.append(
-            {
-                "expr": target["expr"].replace("$pipeline", "chosen"),
-                "eval_time": "240h",
-                "exp_samples": expected,
-            }
-        )
+    observed = age is not None and 0 <= age < 864000
+    tests = [
+        {
+            "expr": panel["targets"][0]["expr"].replace("$pipeline", "chosen"),
+            "eval_time": "240h",
+            "exp_samples": [{"labels": "{}", "value": age / 3600 if observed else -1}],
+        }
+    ]
     result = _evaluate(
         tmp_path,
         {
@@ -408,6 +414,42 @@ def test_ingestion_age_obeys_alert_boundary_and_preserves_invalid_or_missing(
         },
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_ingestion_age_thresholds_share_one_prometheus_result():
+    dashboard = json.loads(
+        Path("grafana/dashboards/bioetl-overview-v2.json").read_text()
+    )
+    panel = next(p for p in dashboard["panels"] if p["id"] == 9606)
+    (age,) = panel["targets"]
+    assert "bioetl_data_freshness_seconds" in age["expr"]
+    calculations = {
+        transform["options"]["alias"]: transform["options"]["binary"]["left"]
+        for transform in panel["transformations"]
+    }
+    assert calculations == {
+        "Threshold": age["legendFormat"],
+        "Evaluated at": "Time",
+        "Telemetry Coverage": "1",
+    }
+    threshold = next(
+        override
+        for override in panel["fieldConfig"]["overrides"]
+        if override["matcher"]["options"] == "Threshold"
+    )
+    mappings = next(
+        prop["value"] for prop in threshold["properties"] if prop["id"] == "mappings"
+    )
+    assert mappings[0]["options"]["-1"]["text"] == "UNKNOWN"
+    ranges = [
+        (
+            entry["options"]["from"],
+            entry["options"]["to"],
+            entry["options"]["result"]["text"],
+        )
+        for entry in mappings[1:]
+    ]
+    assert ranges == [(0, 24, "≤24h"), (24, 72, "WARN"), (72, None, "CRIT")]
 
 
 def test_ingestion_age_deduplicates_sources_before_taking_oldest_entity(tmp_path):
@@ -433,15 +475,10 @@ def test_ingestion_age_deduplicates_sources_before_taking_oldest_entity(tmp_path
     ]
     tests = [
         {
-            "expr": target["expr"].replace("$pipeline", "chosen"),
+            "expr": panel["targets"][0]["expr"].replace("$pipeline", "chosen"),
             "eval_time": "240h",
-            "exp_samples": [
-                {"labels": '{freshness="Within 24h (observed only)"}', "value": 100}
-            ]
-            if index == 0
-            else [],
+            "exp_samples": [{"labels": "{}", "value": 100 / 3600}],
         }
-        for index, target in enumerate(panel["targets"])
     ]
     result = _evaluate(
         tmp_path,

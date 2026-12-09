@@ -1531,7 +1531,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "SELECTED RUN · SELECT RUN prompts for an exact Run ID. EXPLICIT keeps the requested Run ID and shows evidence for that run only. An explicit Run ID takes precedence over Pipeline. EXPLICIT · Override marks this case in Context. Context checked at is this Grafana query evaluation time, not run start, browser click, server cache load or catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection. Local time uses the browser time zone for both query evaluation and assessment persistence. The saved run's start clock is shown in Review Run Identity. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error. Choose a Run ID to view the saved assessment. SELECT RUN appears until a Run ID is selected. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
+      "description": "SELECTED RUN · SELECT RUN prompts for an exact Run ID. EXPLICIT keeps the requested Run ID and shows evidence for that run only. An explicit Run ID takes precedence over Pipeline. EXPLICIT · Override marks this case in Context. Context checked at is this Grafana query evaluation time, not run start, browser click, server cache load or catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection. Read at is the query evaluation clock. Both clocks display the effective UTC offset. The saved run's start clock is shown in Review Run Identity. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error. Choose a Run ID to view the saved assessment. SELECT RUN appears until a Run ID is selected. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
       "targets": [
         {
           "refId": "A",
@@ -1622,11 +1622,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "time:YYYY-MM-DD HH:mm"
-              },
-              {
-                "id": "displayName",
-                "value": "Read at (local)"
+                "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
               }
             ]
           },
@@ -1638,11 +1634,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "time:YYYY-MM-DD HH:mm"
-              },
-              {
-                "id": "displayName",
-                "value": "Saved at (local)"
+                "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
               },
               {
                 "id": "noValue",
@@ -1756,7 +1748,7 @@
         "x": 0,
         "y": 9,
         "w": 10,
-        "h": 2
+        "h": 3
       },
       "datasource": {
         "type": "prometheus",
@@ -1764,34 +1756,141 @@
       },
       "targets": [],
       "transformations": [],
-      "description": "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. STALE >24h is warning and >72h is critical, matching BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Within 24h applies only to observed entities and does not prove complete coverage, a live provider probe or saved-run health. Entities with missing/invalid/future timestamps are unverified; no valid entities remains UNKNOWN. Inspect Telemetry Coverage for missing entities; query time is not primary event time. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
+      "description": "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Open Telemetry Coverage for missing entities. Evaluation time is the query clock. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
       "fieldConfig": {
         "defaults": {
-          "unit": "s",
+          "unit": "suffix: h",
           "decimals": 1,
-          "noValue": "UNKNOWN · no processing anchor",
+          "noValue": "UNKNOWN",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "—",
+                  "color": "text"
+                }
+              }
+            }
+          ],
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Threshold"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "UNKNOWN",
+                        "color": "text"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 0,
+                      "to": 24,
+                      "result": {
+                        "text": "≤24h",
+                        "color": "text"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 24,
+                      "to": 72,
+                      "result": {
+                        "text": "WARN",
+                        "color": "orange"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 72,
+                      "to": null,
+                      "result": {
+                        "text": "CRIT",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Evaluated at"
+            },
+            "properties": [
               {
-                "color": "text",
-                "value": null
+                "id": "unit",
+                "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
               },
               {
-                "color": "orange",
-                "value": 86400.000001
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Telemetry Coverage"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "Open",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
               },
               {
-                "color": "red",
-                "value": 259200.000001
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open Telemetry Coverage",
+                    "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+                    "includeVars": false,
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           }
-        },
-        "overrides": []
+        ]
       },
       "options": {
         "viewMode": "current",
@@ -1802,43 +1901,48 @@
               "refId": "A",
               "instant": true,
               "format": "time_series",
-              "legendFormat": "{{freshness}}",
+              "legendFormat": "Oldest observed success",
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400),\"freshness\",\"Within 24h (observed only)\",\"\",\"\")"
-            },
-            {
-              "refId": "B",
-              "instant": true,
-              "format": "time_series",
-              "legendFormat": "{{freshness}}",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200),\"freshness\",\"STALE 24-72h (observed)\",\"\",\"\")"
-            },
-            {
-              "refId": "C",
-              "instant": true,
-              "format": "time_series",
-              "legendFormat": "{{freshness}}",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200),\"freshness\",\"STALE >72h (observed)\",\"\",\"\")"
+              "expr": "(max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0) / 3600) or vector(-1)"
             }
           ],
-          "transformations": [],
+          "transformations": [
+            {
+              "id": "calculateField",
+              "options": {
+                "mode": "binary",
+                "alias": "Threshold",
+                "binary": {
+                  "left": "Oldest observed success",
+                  "operator": "+",
+                  "right": "0"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "mode": "binary",
+                "alias": "Telemetry Coverage",
+                "binary": {
+                  "left": "1",
+                  "operator": "+",
+                  "right": "0"
+                }
+              }
+            }
+          ],
           "options": {
             "colorMode": "value",
             "graphMode": "none",
+            "orientation": "vertical",
+            "wideLayout": true,
             "textMode": "value_and_name",
             "text": {
-              "valueSize": 24,
+              "valueSize": 16,
               "titleSize": 14
             },
             "reduceOptions": {
@@ -1853,7 +1957,7 @@
       },
       "links": [
         {
-          "title": "Inspect current telemetry coverage",
+          "title": "Open Telemetry Coverage",
           "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
           "includeVars": false,
           "targetBlank": false
@@ -2172,9 +2276,9 @@
       "title": "Review Run Identity",
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 12,
         "w": 10,
-        "h": 7
+        "h": 6
       },
       "description": "SELECTED RUN · Pipeline and full Run ID identify the saved run. Run Type and Started at (with saved UTC offset) characterize its execution. SELECT RUN means no selected run context. Missing saved values are Not recorded; request failures remain QUERY ERROR. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
       "datasource": {

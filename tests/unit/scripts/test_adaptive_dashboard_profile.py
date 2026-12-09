@@ -141,9 +141,20 @@ def test_historical_native_snapshot_and_independent_current_are_distinct(uid, pa
     elif panel_id == 9606:
         assert native["title"] == "Track Processing Start Age · Selected Period"
         assert presentation["title"] == "Track Processing Start Age"
+        assert any(
+            transform["options"].get("alias") == "Evaluated at"
+            for transform in native["transformations"]
+        )
     else:
         assert "Snapshot" in native["title"] or "period end" in native["title"]
     queries = deepcopy(native["targets"])
+    transforms = deepcopy(native["transformations"])
+    if panel_id == 9606:
+        transforms = [
+            transform
+            for transform in transforms
+            if transform["options"].get("alias") != "Evaluated at"
+        ]
     # Marking the saved fallback repeatedly cannot accumulate prefixes or data.
     before = deepcopy(source)
     mark_native_snapshot_clocks(source)
@@ -153,6 +164,7 @@ def test_historical_native_snapshot_and_independent_current_are_distinct(uid, pa
     )
     assert adaptive["options"]["viewMode"] == "current"
     assert adaptive["options"]["currentView"]["queries"] == queries
+    assert adaptive["options"]["currentView"]["transformations"] == transforms
     assert adaptive["targets"] == []
     assert not adaptive["description"].startswith("TIME RANGE SNAPSHOT")
     assert "independent clock" in adaptive["description"]
@@ -322,7 +334,14 @@ def test_overview_saved_status_is_first_when_columns_stack():
         if after.get("options", {}).get("viewMode") == "current":
             view = after["options"]["currentView"]
             assert view["queries"] == before["targets"]
-            assert view["transformations"] == before.get("transformations", [])
+            transforms = before.get("transformations", [])
+            if before["id"] == 9606:
+                transforms = [
+                    transform
+                    for transform in transforms
+                    if transform["options"].get("alias") != "Evaluated at"
+                ]
+            assert view["transformations"] == transforms
             assert view["options"] == {
                 key: value
                 for key, value in before["options"].items()
