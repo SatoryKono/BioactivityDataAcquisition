@@ -3,12 +3,16 @@ import { PanelPlugin, type PanelProps } from '@grafana/data';
 import type { TableFieldOptions } from '@grafana/ui';
 import { AdaptiveTable } from './components/AdaptiveTable';
 import { CurrentPanel } from './components/CurrentPanel';
+import { ReplayVerdict } from './components/ReplayVerdict';
 import { SimplePanel } from './components/SimplePanel';
 import type { AdaptiveTableOptions } from './adaptive-types';
 
 // Separate managed entrypoint: the previously accepted selector-shell build
 // and its immutable host image retain their original inputs and behaviour.
 const ManagedPanel: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
+  if (props.options.viewMode === 'replay-verdict') {
+    return React.createElement(ReplayVerdict, props);
+  }
   if (props.options.viewMode === 'current') {
     return React.createElement(CurrentPanel, props);
   }
@@ -53,6 +57,7 @@ export const plugin = new PanelPlugin<AdaptiveTableOptions, TableFieldOptions>(M
         { label: 'Responsive record', value: 'record' },
         { label: 'Responsive evidence rows', value: 'rows' },
         { label: 'Independent current observations', value: 'current' },
+        { label: 'Saved replay verdict', value: 'replay-verdict' },
       ],
     },
   }));

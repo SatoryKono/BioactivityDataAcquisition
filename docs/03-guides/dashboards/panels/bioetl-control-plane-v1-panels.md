@@ -8,21 +8,20 @@ Dashboard `2. Replay Readiness` is the shipped exact-replay workspace.
 Shipped dashboard JSON is the source of truth. This page describes only panels
 present in that JSON.
 
-The first-window answer `9422` (`Review Exact Replay Readiness`) is a saved
-exact-replay assessment, not current Prometheus health. Its missing value is
-`UNKNOWN`, never `READY`. `SELECT RUN` means no Run ID is selected. Source
-unavailable means a failed request or an unavailable backend. `UNSUPPORTED`,
-`UNKNOWN`, and `INCOMPLETE` stay gray. Open `9423` (`Review Exact Replay
-Checks`) for the recorded basis: a failed check blocks replay, and unknown is
-not a pass.
+The verdict card `9422` displays the saved exact-replay assessment for the
+selected Run ID. Adaptive shows **Loading saved readiness** while it reads the
+assessment, then offers **View replay checks**. Native uses the Grafana query
+indicator. **Select run** opens Run Explorer when there is no Run ID. A
+completed response without an assessment shows unknown. Source failures remain
+visible as unavailable.
 
-`9400` (`Review Run Context`) uses the same selected-run response as `9422`.
-It asks for a Run ID on `SELECT RUN`, confirms required checks on `READY`, and
-shows the saved explanation for other verdicts. Open `9423` for the full
-checks. A source run needs no parent replay ID, and `9408` distinguishes
+`9400` (**Review Run Context**) names the first blocker for a blocked assessment
+and confirms the required checks for a ready assessment. **Review Exact Replay
+Checks** (`9423`) lists the saved checks in order of failed, unknown, passed, and
+not applicable. The table displays no check for an empty Run ID. A failed check
+blocks replay. A source run needs no parent replay ID, and `9408` distinguishes
 inapplicable replay and composite anchors from missing evidence. `9418` keeps
-`processing_status` (saved ETL outcome) separate from `trust_status` (historical
-Trust). Trust status does not authorize replay.
+the saved ETL outcome and historical Trust assessment visible as separate values.
 
 Panel `1000` (`Navigate Dashboards`) is the shared navigation band.
 
@@ -30,8 +29,9 @@ Panel `1000` (`Navigate Dashboards`) is the shared navigation band.
 
 - Panels inherit the shared shell selectors: `workflow`, `pipeline`,
   `run_type`, `run_id`.
-- HTTP tables use `BioETL Ops HTTP`. Panels `9400`, `9422`, and `9423` use the built-in
-  Grafana `-- Dashboard --` datasource.
+- HTTP tables use `BioETL Ops HTTP`. Panels `9400` and `9423` reuse the built-in
+  Grafana `-- Dashboard --` datasource. Native also uses it for `9422`. Adaptive
+  reads the selected-run endpoint through the Grafana datasource proxy.
 - This dashboard ships no Prometheus `expr`.
 
 ## Shipped panels

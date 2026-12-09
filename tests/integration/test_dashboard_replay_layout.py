@@ -35,6 +35,11 @@ def test_replay_layout_preserves_checks_and_identity_scope():
     assert anchors["parser"] == "backend"
     assert "uql" not in anchors
     assert "present ? 1 : 0" in anchors["root_selector"]
+    assert "summary.overall_status = 'SELECT RUN' ? []" in anchors["root_selector"]
+    readiness_query = by_id[9418]["targets"][0]["root_selector"]
+    assert "replay_checks[$not(reason = 'exact_run_required')]" in readiness_query
+    assert "result='fail' ? 0 : result='unknown' ? 1" in readiness_query
+    assert "First blocker: " in readiness_query
     for panel in by_id.values():
         for target in panel.get("targets", []):
             if panel["id"] in {9400, 9422, 9423}:
@@ -122,8 +127,22 @@ def test_recovery_guidance_reuses_the_readiness_frame(profile):
     }
 
     guidance = panels[9400]
-    assert guidance["targets"] == panels[9422]["targets"]
-    assert guidance["transformations"][0] == panels[9422]["transformations"][0]
+    verdict = panels[9422]
+    if profile == "dashboards":
+        assert guidance["targets"] == verdict["targets"]
+        assert guidance["transformations"][0] == verdict["transformations"][0]
+        assert verdict["fieldConfig"]["defaults"]["links"] == verdict["links"]
+    else:
+        assert verdict["type"] == "bioetl-selectorshell-panel"
+        assert verdict["options"]["viewMode"] == "replay-verdict"
+        assert verdict["targets"] == []
+        links = verdict["options"]["replayVerdict"]
+        request = urlsplit(links["requestHref"])
+        assert request.path.endswith("/ops/observability/selected-run-status")
+        assert parse_qs(request.query)["require_exact_run"] == ["1"]
+        assert parse_qs(request.query)["run_id"] == ["${run_id:percentencode}"]
+        assert "var-run_id=-" in links["catalogHref"]
+        assert "${run_id:queryparam}" in links["checksHref"]
     assert guidance["transformations"][1]["options"]["include"]["names"] == ["detail"]
     assert any("viewPanel=9423" in link["url"] for link in guidance["links"])
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T10:44:41.865642+00:00",
+  "generated_at": "2026-12-09T12:35:06.767496+00:00",
   "summary": {
     "total_scripts": 797,
     "status_counts": {
@@ -26369,7 +26369,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_replay_layout.py",
-          "line": 89,
+          "line": 94,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._replay_layout import ("
         }
@@ -26525,7 +26525,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1936,
+          "line": 1942,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
@@ -26592,7 +26592,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_replay_readiness_design.py",
-          "line": 177,
+          "line": 175,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         },
@@ -26616,7 +26616,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1265,
+          "line": 1271,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         }
