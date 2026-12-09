@@ -736,3 +736,88 @@ def test_v36_composite_replay_rejects_outside_and_overlapping_output_roots(
                 destination=destination,
             ):
                 pytest.fail("parent writer routed to replay")
+
+
+def _empty_table(
+    path: Path, fields: tuple[str, ...], *, marker_int: bool = False
+) -> None:
+    schema_fields: list[pa.Field] = [pa.field("target_id", pa.string())]
+    for name in fields:
+        dtype = (
+            pa.int64()
+            if marker_int and name == "effective_subclass_projection_version"
+            else pa.string()
+        )
+        schema_fields.append(pa.field(name, dtype))
+    schema = pa.schema(schema_fields)
+    empty = pa.Table.from_arrays(
+        [pa.array([], type=field.type) for field in schema],
+        schema=schema,
+    )
+    write_deltalake(str(path), empty)
+
+
+def test_empty_delta_tables_validate_schema_marker_and_partial_pair(
+    tmp_path: Path,
+) -> None:
+    from bioetl.domain.config.target_classification import (
+        target_classification_fields_for_version,
+    )
+
+    v37_fields = tuple(sorted(target_classification_fields_for_version("3.7.0")))
+    silver, gold = tmp_path / "ok-silver", tmp_path / "ok-gold"
+    _empty_table(silver, v37_fields)
+    _empty_table(gold, v37_fields)
+    guard.assert_composite_target_table_compatibility(
+        silver_path=silver, gold_path=gold, gold_contract_version="1.7.0"
+    )
+
+    # Partial pair: single empty Silver table fails closed
+    partial_silver, missing_gold = tmp_path / "p-silver", tmp_path / "p-gold"
+    _empty_table(partial_silver, v37_fields)
+    with pytest.raises(ValueError, match="complete Silver/Gold destination pair"):
+        guard.assert_composite_target_table_compatibility(
+            silver_path=partial_silver,
+            gold_path=missing_gold,
+            gold_contract_version="1.7.0",
+        )
+
+    # Wrong marker type (int64) on empty Delta table fails with destination note
+    bad_silver, bad_gold = tmp_path / "int-silver", tmp_path / "int-gold"
+    _empty_table(bad_silver, v37_fields, marker_int=True)
+    _empty_table(bad_gold, v37_fields)
+    with pytest.raises(
+        ValueError, match="V37 projection version column must contain strings"
+    ) as int_exc:
+        guard.assert_composite_target_table_compatibility(
+            silver_path=bad_silver,
+            gold_path=bad_gold,
+            gold_contract_version="1.7.0",
+        )
+    assert any("silver" in note.lower() for note in int_exc.value.__notes__)
+
+    # Missing V37 columns on empty Delta table fails with destination note
+    v36_fields = (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIELDS)
+    v36_silver, v36_gold = tmp_path / "v36-silver", tmp_path / "v36-gold"
+    _empty_table(v36_silver, v36_fields)
+    _empty_table(v36_gold, v36_fields)
+    with pytest.raises(ValueError, match="1.7.0"):
+        guard.assert_composite_target_table_compatibility(
+            silver_path=v36_silver,
+            gold_path=v36_gold,
+            gold_contract_version="1.7.0",
+        )
+
+    # Empty _delta_log directory without commits raises ValueError with destination note
+    corrupt_silver, corrupt_gold = tmp_path / "c-silver", tmp_path / "c-gold"
+    (corrupt_silver / "_delta_log").mkdir(parents=True)
+    _empty_table(corrupt_gold, v37_fields)
+    with pytest.raises(
+        ValueError, match="unreadable Delta target directory"
+    ) as corrupt_exc:
+        guard.assert_composite_target_table_compatibility(
+            silver_path=corrupt_silver,
+            gold_path=corrupt_gold,
+            gold_contract_version="1.7.0",
+        )
+    assert any("silver" in note.lower() for note in corrupt_exc.value.__notes__)
