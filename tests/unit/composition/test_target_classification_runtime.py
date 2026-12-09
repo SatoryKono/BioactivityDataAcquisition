@@ -831,6 +831,7 @@ async def test_approved_spindlin_uses_the_same_profile_at_all_target_writers(tmp
     from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
         build_composite_target_classification_stage,
     )
+    from bioetl.infrastructure.config.composite_config_api import load_composite_config
     from bioetl.infrastructure.config.settings_api import Settings
 
     # Frozen ChEMBL 37 primary component of CHEMBL4523325, qualified for Nucleus-readers.
@@ -886,7 +887,7 @@ async def test_approved_spindlin_uses_the_same_profile_at_all_target_writers(tmp
     token = bind_target_classification_dependency(dependency)
     try:
         stage = build_composite_target_classification_stage(
-            SimpleNamespace(name="composite_target"), settings=settings
+            load_composite_config("target"), settings=settings
         )
         assert stage is not None
         joined = pl.DataFrame(

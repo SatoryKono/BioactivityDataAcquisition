@@ -25,9 +25,11 @@ from tests.unit.composition.bootstrap.runtime.test_composite_support_services_fa
 pytestmark = pytest.mark.unit
 
 
-def test_supported_replay_composite_rejects_non_bundle_storage(monkeypatch):
+@pytest.mark.parametrize("name", sorted(composite.SUPPORTED_COMPOSITES))
+def test_supported_replay_composite_rejects_non_bundle_storage(monkeypatch, name):
     factory = _make_factory()
-    factory._config.name = next(iter(composite.SUPPORTED_COMPOSITES))
+    factory._config.name = name
+    factory._config.gold_contract_version = None
     factory._infra = replace(factory._infra, storage=object())
     context = SimpleNamespace(
         logger=Mock(),

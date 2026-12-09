@@ -1056,8 +1056,19 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "docs/04-reference/contracts/gold/composite_target_v1.6.json",
         ),
         (
-            "tests/architecture/test_gold_schema_contracts.py",
+            GOLD_SCHEMA_CONTRACTS_TEST,
             "tests/contract/test_target_effective_enzyme_subclass.py",
+            _TARGET_EC_INTEGRATION_TEST,
+        ),
+    ),
+    **dict.fromkeys(
+        (
+            "docs/04-reference/contracts/gold/chembl_target_v3.7.json",
+            "docs/04-reference/contracts/gold/composite_target_v1.7.json",
+        ),
+        (
+            GOLD_SCHEMA_CONTRACTS_TEST,
+            "tests/contract/test_target_effective_subclass.py",
             _TARGET_EC_INTEGRATION_TEST,
         ),
     ),
@@ -1933,6 +1944,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13902_main_merge_review.json",
             "configs/quality/external_resource_inventory_pr13944_review.json",
             "configs/quality/external_resource_inventory_pr13987_review.json",
+            "configs/quality/external_resource_inventory_pr13972_review.json",
+            "configs/quality/external_resource_inventory_pr13972_main_sync_review.json",
             "configs/quality/external_resource_inventory_pr13937_review.json",
             "configs/quality/external_resource_inventory_13846_review.json",
             "configs/quality/external_resource_inventory_security_aud003_extraction_review.json",
@@ -2408,6 +2421,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/coverage/iuphar-ec-13865-scope.xml",
             "reports/coverage/pr13902-merge-missing-modules.xml",
             "reports/coverage/grafana-followup-11-modules.xml",
+            "reports/coverage/pr13972-postmerge-coverage.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
             "reports/quality/ex007-candidate-coverage.xml",
         ),

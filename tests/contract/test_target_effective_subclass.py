@@ -1,0 +1,255 @@
+"""Effective subclass contract for the standalone and joined target outputs."""
+
+import json
+from pathlib import Path
+
+import pandera.pandas as pa
+import pytest
+import yaml
+
+from bioetl.application.composite.helpers.target_ec_sources import bound_ec_sources
+from bioetl.application.pipelines.uniprot.extractors.extractor_helpers import (
+    ExtractorHelper,
+)
+from bioetl.domain.contracts.gold.chembl_target_classification import (
+    ChEMBLTargetGoldSchemaV37,
+    TargetSchemaV37,
+)
+from bioetl.domain.contracts.gold.composite_target_v170 import (
+    CompositeTargetGoldSchemaV170,
+)
+from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_effective_subclass import (
+    project_effective_subclass,
+)
+from bioetl.domain.normalization.target_subclass_reviews import ENZYME_REVIEWS
+from bioetl.domain.config.target_classification import (
+    target_classification_fields_for_version,
+)
+from bioetl.infrastructure.config.composite_config_api import load_composite_config
+from bioetl.infrastructure.storage.target_classification_guard import (
+    classification_profile_name,
+)
+from tests.contract.test_target_ec_axis import _synthetic_partial_ec_row
+from tests.contract.test_target_effective_enzyme_subclass import _subclass_evidence
+
+pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
+
+SCHEMAS = (TargetSchemaV37, ChEMBLTargetGoldSchemaV37, CompositeTargetGoldSchemaV170)
+
+
+def test_reviewed_reaction_levels_keep_complete_and_partial_ec_codes():
+    assert ENZYME_REVIEWS["CHEMBL2392"].codes == (
+        "2.7.7.7",
+        "4.2.99.-",
+        "4.2.99.18",
+    )
+
+
+def test_production_configs_select_the_complete_pair():
+    configs = Path(__file__).resolve().parents[2] / "configs"
+    standalone = yaml.safe_load(
+        (configs / "entities/chembl/target.yaml").read_text(encoding="utf-8")
+    )
+    assert standalone["pipeline"]["target_classification"]["table_contract"] == "3.7.0"
+    assert (
+        load_composite_config("target", configs_root=configs).gold_contract_version
+        == "1.7.0"
+    )
+
+
+def test_effective_subclass_marker_identifies_the_complete_storage_profile():
+    prior = frozenset(target_classification_fields_for_version("3.6.0"))
+    complete = frozenset(target_classification_fields_for_version("3.7.0"))
+    assert classification_profile_name(prior) == "V36"
+    assert classification_profile_name(complete) == "V37"
+    with pytest.raises(ValueError, match="incomplete"):
+        classification_profile_name(prior | complete)
+
+
+def test_protein_name_ec_keeps_alternative_annotations():
+    names = {
+        "recommendedName": {"ecNumbers": [{"value": "3.2.1.45"}]},
+        "alternativeNames": [
+            {"ecNumbers": [{"value": "2.4.1.-"}, {"value": "3.2.1.45"}]}
+        ],
+    }
+    assert (
+        ExtractorHelper.extract_protein_description_ec_numbers(names)
+        == '["2.4.1.-","3.2.1.45"]'
+    )
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+@pytest.mark.parametrize(
+    ("parent", "working", "reason", "label"),
+    [
+        ("Enzyme", "Transferase", "confirmed_ec_group", "Transferase"),
+        ("Transporter", "SLC", "reviewed_transporter_branch", "SLC"),
+        ("Transporter", None, "source_unavailable", "Unresolved transporter subclass"),
+    ],
+)
+def test_effective_subclass_is_one_versioned_label(
+    schema, parent, working, reason, label
+):
+    row, ec = _synthetic_partial_ec_row(schema, 2)
+    legacy = row.assign(
+        effective_class=parent,
+        target_working_subclass=working,
+        target_subclass_status="local" if working else "unassigned",
+        target_subclass_evidence=_subclass_evidence(ec, reason=reason),
+    )
+    complete = legacy.assign(**project_effective_subclass(legacy.iloc[0].to_dict()))
+    assert json.loads(schema.validate(complete).iloc[0]["effective_subclasses"]) == [
+        label
+    ]
+    for malformed in (None, "[]", '["Enzymes"]', '["Transporters"]'):
+        with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+            schema.validate(complete.assign(effective_subclasses=malformed))
+
+
+@pytest.mark.parametrize(
+    ("group", "family_ids", "expected"),
+    [
+        ("ABC", ["152", "unmapped"], "ABCB"),
+        ("SLC", ["181", "153"], "SLC9"),
+        ("SLC", ["176", "177"], "SLC6"),
+        ("ABC", ["152", "153"], None),
+        ("SLC", ["unmapped"], None),
+    ],
+)
+def test_transporter_subgroups_only_consider_mapped_families_of_the_confirmed_group(
+    group, family_ids, expected
+):
+    row = {
+        "effective_class": "Transporter",
+        "target_working_subclass": group,
+        "target_subclass_status": "local",
+        "target_subclass_evidence": serialize_json_canonical(
+            {"reason": "reviewed_transporter_branch"}
+        ),
+        "iuphar_family_paths": serialize_json_canonical(
+            [{"family_id": family_id} for family_id in family_ids]
+        ),
+    }
+    actual = project_effective_subclass(row)
+    assert json.loads(actual["effective_subclasses"]) == [group]
+    assert actual["target_subgroup"] == expected
+
+
+@pytest.mark.parametrize("prefix", ["", "chembl.target."])
+def test_reviewed_role_requires_exact_component_and_absence_of_ec(prefix):
+    reviewed = {
+        "target_id": "CHEMBL4928",
+        "taxon": "9606",
+        "component_id": "3241",
+        "accession": "P10644",
+        "entity": "SINGLE PROTEIN",
+        "status": "unassigned",
+        "sources": [],
+    }
+    row = {
+        "effective_class": "Enzyme",
+        f"{prefix}component_accessions": '["P10644"]',
+        f"{prefix}primary_component_id": 3241.0,
+        "ec_evidence": "{}",
+        "ec_top_level_categories": "[]",
+        "ec_assignment_status": "unassigned",
+    }
+    for component_id, expected in (
+        ("3241", "Regulatory enzyme subunit"),
+        ("999", "Unresolved enzyme subclass"),
+    ):
+        evidence = _subclass_evidence(
+            {**reviewed, "component_id": component_id}, reason="no_bound_ec"
+        )
+        projected = project_effective_subclass(
+            {**row, "target_subclass_evidence": evidence}
+        )
+        assert projected["effective_subclasses"] == serialize_json_canonical([expected])
+
+
+@pytest.mark.parametrize("reason", ["not_found", "source_unavailable"])
+def test_reviewed_transporter_fallback_uses_actual_provider_status(reason):
+    row = {
+        "effective_class": "Transporter",
+        "component_accessions": '["Q27963"]',
+        "primary_component_id": 2590,
+        "target_subclass_evidence": _subclass_evidence(
+            {
+                "target_id": "CHEMBL4271",
+                "taxon": "9913",
+                "component_id": "2590",
+                "accession": "Q27963",
+                "entity": "SINGLE PROTEIN",
+                "status": "unassigned",
+                "sources": [],
+            },
+            reason=reason,
+        ),
+    }
+    assert project_effective_subclass(row)["effective_subclasses"] == '["SLC"]'
+
+
+def test_gold_rejects_reviewed_role_when_stored_component_disagrees():
+    schema = ChEMBLTargetGoldSchemaV37
+    frame, ec = _synthetic_partial_ec_row(schema, 2)
+    ec.update(
+        target_id="CHEMBL4928",
+        component_id="3241",
+        accession="P10644",
+        status="unassigned",
+        sources=[],
+        reported_groups=[],
+    )
+    row = frame.assign(
+        target_id="CHEMBL4928",
+        effective_class="Enzyme",
+        primary_component_id=3241.0,
+        component_accessions='["P10644"]',
+        target_working_subclass=None,
+        target_subclass_status="unassigned",
+        target_subclass_evidence=_subclass_evidence(ec, reason="no_bound_ec"),
+        ec_assignment_status="unassigned",
+        ec_top_level_categories="[]",
+        ec_evidence=serialize_json_canonical(ec),
+    )
+    sealed = row.assign(**project_effective_subclass(row.iloc[0].to_dict()))
+    assert schema.validate(sealed).iloc[0]["effective_subclasses"] == (
+        '["Regulatory enzyme subunit"]'
+    )
+    with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+        schema.validate(sealed.assign(component_accessions='["P00742"]'))
+    with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+        schema.validate(
+            sealed.assign(
+                primary_component_id=999.0,
+                ec_evidence=serialize_json_canonical({**ec, "component_id": "999"}),
+            )
+        )
+
+
+def test_joined_ec_from_names_and_reactions_keep_provider_scope():
+    row = {
+        "target_type": "SINGLE PROTEIN",
+        "taxonomy_id": 9606,
+        "primary_component_id": 135,
+        "uniprot.protein.accession": "P24557",
+        "uniprot.idmapping.uniprot_accession": "P24557",
+        "uniprot.protein.taxonomy_id": 9606,
+        "uniprot.protein.protein_ec_numbers": '["5.3.99.5"]',
+        "uniprot.protein.reaction_ec_numbers": '["5.3.99.5","4.2.1.152"]',
+    }
+    source = bound_ec_sources(row, {}, "CHEMBL1835", "P24557", include_reactions=True)[
+        "uniprot"
+    ]
+    assert source["bound"] is True
+    assert source["raw"] == '["4.2.1.152","5.3.99.5"]'
+    assert (
+        source["column"]
+        == "uniprot.protein.protein_ec_numbers|uniprot.protein.reaction_ec_numbers"
+    )
+    assert (
+        bound_ec_sources(row, {}, "CHEMBL1835", "P24557")["uniprot"]["raw"]
+        == '["5.3.99.5"]'
+    )

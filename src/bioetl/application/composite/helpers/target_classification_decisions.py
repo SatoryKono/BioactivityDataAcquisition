@@ -19,6 +19,9 @@ from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     valid_effective_enzyme_subclasses,
 )
+from bioetl.domain.normalization.target_effective_subclass import (
+    valid_effective_subclasses,
+)
 from bioetl.domain.types import JsonDict
 
 
@@ -87,6 +90,7 @@ def seal_decisions(
     *,
     validate_ec: bool,
     validate_effective_enzyme: bool,
+    validate_effective_subclass: bool = False,
 ) -> pl.DataFrame:
     """Restore, then validate the exact row still destined for Silver."""
     sealed = write_columns(df, sealed_columns(df, decisions, fields))
@@ -98,4 +102,8 @@ def seal_decisions(
         valid_effective_enzyme_subclasses(row) for row in sealed.iter_rows(named=True)
     ):
         raise ValueError("invalid effective Enzyme subclass before merged Silver write")
+    if validate_effective_subclass and not all(
+        valid_effective_subclasses(row) for row in sealed.iter_rows(named=True)
+    ):
+        raise ValueError("invalid effective target subclass before merged Silver write")
     return sealed

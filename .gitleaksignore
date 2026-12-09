@@ -272,3 +272,8 @@ c7a15512b4b1dddef9ba3494f34f5b0caca664d2:configs/quality/external_resource_inven
 
 # PR #13730: verified Git blob ID for target_migration_rehearsal_access.py.
 ebbae682cad714985874fc7b5efb3481e7e31cff:configs/quality/external_resource_inventory.json:generic-api-key:4768
+
+# PR #13972: verified Git blob IDs for composite_config_api.py.
+871e7fc780d185e160e3917aa948317b164fe088:configs/quality/external_resource_inventory.json:generic-api-key:4297
+188ebf17b990eaee57add8dd953964b6874bb0c3:configs/quality/external_resource_inventory.json:generic-api-key:4297
+59e74473742b19de1de2fc2c3c41fcd4ab60bb39:configs/quality/external_resource_inventory.json:generic-api-key:4297

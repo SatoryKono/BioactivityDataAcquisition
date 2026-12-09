@@ -173,6 +173,24 @@ class ExtractorHelper:
         return orjson.dumps(values).decode("utf-8") if values else None
 
     @staticmethod
+    def extract_protein_description_ec_numbers(protein_desc: JsonDict) -> str | None:
+        """Collect EC annotations from the recommended and alternative names."""
+        primary = protein_desc.get("recommendedName")
+        alternatives = protein_desc.get("alternativeNames")
+        names = [primary, *(alternatives if isinstance(alternatives, list) else [])]
+        values: set[str] = set()
+        for name in names:
+            if isinstance(name, dict) and isinstance(
+                raw_ec := name.get("ecNumbers"), list
+            ):
+                values.update(
+                    value
+                    for value in ExtractorHelper._extract_values_from_list(raw_ec)
+                    if isinstance(value, str)
+                )
+        return orjson.dumps(sorted(values)).decode("utf-8") if values else None
+
+    @staticmethod
     def parse_uniprot_date(date_str: object) -> date | None:
         """Parse UniProt date string to datetime.date.
 

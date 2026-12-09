@@ -6,11 +6,14 @@ from collections.abc import Mapping
 from typing import Final
 
 from bioetl.application.composite.helpers.target_classification_values import (
+    first_ec,
     first_present,
     first_text,
     has_ec_tokens,
     sha256_text,
 )
+from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_ec_tokens import raw_tokens
 from bioetl.domain.types import JsonDict
 
 UNIPROT_EC_COLUMNS: Final = (
@@ -18,6 +21,29 @@ UNIPROT_EC_COLUMNS: Final = (
     "protein_ec_numbers",
 )
 CHEMBL_EC_COLUMNS: Final = ("chembl.target.target_ec_numbers", "target_ec_numbers")
+_UNIPROT_REACTION_EC_COLUMNS: Final = (
+    "uniprot.protein.reaction_ec_numbers",
+    "reaction_ec_numbers",
+)
+
+
+def _uniprot_ec_observation(
+    row: Mapping[str, object], *, include_reactions: bool
+) -> tuple[str | None, object]:
+    if not include_reactions:
+        return first_present(row, UNIPROT_EC_COLUMNS)
+    values = (
+        first_ec(row, columns)
+        for columns in (UNIPROT_EC_COLUMNS, _UNIPROT_REACTION_EC_COLUMNS)
+    )
+    observations = [(column, raw) for column, raw in values if column is not None]
+    if len(observations) < 2:
+        return observations[0] if observations else (None, None)
+    tokens = {token for _, raw in observations for token in raw_tokens(raw)}
+    return (
+        "|".join(column for column, _ in observations),
+        serialize_json_canonical(sorted(tokens)),
+    )
 
 
 def _matching_taxon(target_taxon: object, protein_taxon: object) -> bool:
@@ -32,10 +58,14 @@ def bound_ec_sources(
     hashes: Mapping[tuple[str, str], str],
     target_id: str | None,
     accession: str | None,
+    *,
+    include_reactions: bool = False,
 ) -> JsonDict:
     """Capture both EC source values and their join-specific identity evidence."""
     chembl_column, chembl_value = first_present(row, CHEMBL_EC_COLUMNS)
-    uniprot_column, uniprot_value = first_present(row, UNIPROT_EC_COLUMNS)
+    uniprot_column, uniprot_value = _uniprot_ec_observation(
+        row, include_reactions=include_reactions
+    )
     protein = first_text(row, ("uniprot.protein.accession",))[1]
     linked = first_text(row, ("uniprot.idmapping.uniprot_accession",))[1]
     target_taxon = first_present(row, ("chembl.target.taxonomy_id", "taxonomy_id"))[1]
