@@ -111,6 +111,39 @@ def test_baseline_accepts_legacy_v37_tables_with_marker_100(tmp_path: Path) -> N
         release_id="release-legacy-v37", config_root=config, data_root=data
     )
     assert all(table["marker"] == fresh.LEGACY_MARKER for table in baseline["tables"])
+    fresh.require_legacy_rollback_ready(baseline)
+
+
+def test_legacy_rollback_requires_all_four_destinations(tmp_path: Path) -> None:
+    data = tmp_path / "partial-legacy" / "data"
+    config = tmp_path / "partial-legacy" / "configs"
+    config.mkdir(parents=True)
+    _write_pair(data, "chembl", marker=None, fields=_V36_FIELDS, tag="legacy-chembl")
+    baseline = fresh.capture_baseline(
+        release_id="release-partial", config_root=config, data_root=data
+    )
+    with pytest.raises(ValueError, match="all four Target destinations"):
+        fresh.require_legacy_rollback_ready(baseline)
+
+
+def test_interrupt_requires_matching_phase(tmp_path: Path) -> None:
+    occurrence, legacy_config, legacy_data, candidate_config, candidate_data = _roots(
+        tmp_path
+    )
+    fresh.begin_cutover(
+        occurrence_root=occurrence,
+        release_id="release-interrupt",
+        legacy_config_root=legacy_config,
+        legacy_data_root=legacy_data,
+        candidate_config_root=candidate_config,
+        candidate_data_root=candidate_data,
+    )
+    fresh.mark_writers_stopped(occurrence)
+    fresh.switch_configuration(occurrence)
+    with pytest.raises(ValueError, match="match the current journal phase"):
+        fresh.interrupt_cutover(occurrence, after="active")
+    interrupted = fresh.interrupt_cutover(occurrence, after="switching_config")
+    assert interrupted["interrupted_after"] == "switching_config"
 
 
 def test_cutover_switch_interrupt_and_rollback_without_manual_edits(

@@ -159,6 +159,9 @@ def switch_tables(occurrence_root: Path) -> CutoverJournal:
     journal["phase"] = "switching_tables"
     journal["active_data_root"] = journal["candidate_data_root"]
     _write_json(_journal_path(occurrence_root), journal)
+    journal = _read_journal(occurrence_root)
+    if journal["phase"] != "switching_tables":
+        raise ValueError("table switch aborted before publish")
     _publish_active(
         occurrence_root,
         config_root=Path(journal["active_config_root"]),
@@ -178,13 +181,8 @@ def interrupt_cutover(occurrence_root: Path, *, after: CutoverPhase) -> CutoverJ
     journal = _read_journal(occurrence_root)
     if after not in {"switching_config", "switching_tables", "active"}:
         raise ValueError("interrupt is only meaningful after a pointer step")
-    if journal["phase"] not in {
-        after,
-        "active",
-        "switching_config",
-        "switching_tables",
-    }:
-        raise ValueError("interrupt phase does not match the journal")
+    if journal["phase"] != after:
+        raise ValueError("interrupt after must match the current journal phase")
     journal["interrupted_after"] = after
     _write_json(_journal_path(occurrence_root), journal)
     return journal
@@ -202,6 +200,9 @@ def rollback_cutover(occurrence_root: Path) -> CutoverJournal:
     journal["active_data_root"] = journal["legacy_data_root"]
     journal.pop("interrupted_after", None)
     _write_json(_journal_path(occurrence_root), journal)
+    journal = _read_journal(occurrence_root)
+    if journal["phase"] != "rolling_back":
+        raise ValueError("rollback aborted before publish")
     _publish_active(
         occurrence_root,
         config_root=Path(journal["active_config_root"]),

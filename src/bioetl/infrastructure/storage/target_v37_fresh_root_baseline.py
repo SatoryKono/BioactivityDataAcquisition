@@ -142,12 +142,15 @@ def require_candidate_ready(baseline: FreshRootBaseline) -> None:
 
 
 def require_legacy_rollback_ready(baseline: FreshRootBaseline) -> None:
-    """Require the legacy root to remain intact for coordinated rollback."""
+    """Require the legacy root to keep both complete Silver/Gold pairs."""
     if len(baseline["tables"]) != 4:
         raise ValueError("legacy baseline must cover four destinations")
-    present = sum(1 for table in baseline["tables"] if table["exists"])
-    if present == 0:
-        raise ValueError("legacy root has no Target tables for rollback")
+    missing = [table["path"] for table in baseline["tables"] if not table["exists"]]
+    if missing:
+        raise ValueError(
+            "legacy root must keep all four Target destinations for rollback: "
+            + ", ".join(missing)
+        )
 
 
 __all__ = [

@@ -1780,8 +1780,13 @@ python -m scripts.ops target-v37-fresh-root baseline \
 ```
 
 Build and verify the candidate pairs with `qualify-target-subclasses` in fresh
-`reports/local` roots, then capture the candidate baseline the same way. Reject
-any candidate whose marker is still `1.0.0`. Keep the legacy root untouched for
+`reports/local` roots (separate attempt roots for standalone and Composite).
+Assemble one candidate data root that contains both qualified Silver/Gold pairs
+under `output/{silver,gold}/{chembl,composite}/target`, with a matching
+candidate config root whose contracts are `3.7.0` / `1.7.0`. Capture that
+combined candidate baseline the same way and confirm its Delta versions are the
+qualified ones (including `0`). Reject any candidate whose marker is still
+`1.0.0`. Keep the legacy root untouched with all four destinations present for
 coordinated rollback.
 
 Versioned cutover rehearsal under one occurrence (writers stopped, config
