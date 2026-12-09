@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -265,6 +266,7 @@ def _proof_path(
     trees: dict[str, str], root_oid: str, path: str
 ) -> tuple[bytes, str] | None:
     oid = root_oid
+    mode: bytes | None = None
     parts = path.encode("utf-8").split(b"/")
     for index, part in enumerate(parts):
         raw = _verified_object(trees[oid], "tree", oid)
@@ -274,6 +276,8 @@ def _proof_path(
         mode, oid = entry
         if index < len(parts) - 1 and mode not in {b"40000", b"040000"}:
             return None
+    if mode is None:
+        return None
     return mode, oid
 
 
@@ -470,13 +474,17 @@ def _pr_tree(root: Path, pr_head: str, *, live: bool) -> str:
     return tree
 
 
-LAST_REACHABILITY_REASON = ""
+LAST_REACHABILITY_REASON: str = ""
+
+
+def _set_last_reachability_reason(reason: str) -> None:
+    """Update the module-level reachability reason preserved for callers/tests."""
+    globals()["LAST_REACHABILITY_REASON"] = reason
 
 
 def _reject(reason: str) -> bool:
     """Record why a squash bridge was rejected and return False."""
-    global LAST_REACHABILITY_REASON
-    LAST_REACHABILITY_REASON = reason
+    _set_last_reachability_reason(reason)
     return False
 
 
@@ -526,8 +534,7 @@ def validate_squash_bridge(
 
 def source_commit_is_reachable(payload: dict[str, Any], root: Path, head: str) -> bool:
     """Keep normal ancestry; require a reviewed bridge for a squash capture."""
-    global LAST_REACHABILITY_REASON
-    LAST_REACHABILITY_REASON = ""
+    _set_last_reachability_reason("")
     if _ancestor(root, str(payload["source_commit"]), head):
         return True
     try:
