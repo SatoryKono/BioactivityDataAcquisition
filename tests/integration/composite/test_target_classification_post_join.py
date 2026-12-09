@@ -624,11 +624,32 @@ def test_historical_replay_binding_skips_live_profile(
         "bioetl.composition.bootstrap.assembly.target_classification_runtime.load_pipeline_config",
         fail,
     )
+    # Unpinned historical replay fails closed without touching live config
     token = bind_target_classification_dependency({"replay_mode": "historical"})
+    try:
+        with pytest.raises(ValueError, match="requires a pinned target_config"):
+            build_composite_target_classification_stage(
+                SimpleNamespace(name="composite_target")
+            )
+    finally:
+        reset_target_classification_dependency(token)
+
+    # Pinned legacy 1.1.0 + mode=off skips live profile and returns None
+    pinned_off = {
+        "pipeline_name": "chembl_target",
+        "provider": "chembl",
+        "entity_type": "target",
+        "business_primary_keys": ["target_id"],
+        "silver_table": "chembl.target",
+        "target_classification": {"mode": "off", "table_contract": "3.0.0"},
+    }
+    token = bind_target_classification_dependency(
+        {"replay_mode": "historical", "target_config": pinned_off}
+    )
     try:
         assert (
             build_composite_target_classification_stage(
-                SimpleNamespace(name="composite_target")
+                SimpleNamespace(name="composite_target", gold_contract_version="1.1.0")
             )
             is None
         )
