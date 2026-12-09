@@ -37,17 +37,17 @@
       "status": "pass"
     },
     {
-      "current": 0,
+      "current": "not_evaluated_without_changed_from_ref",
       "limit": 0,
       "metric": "budget_increase_count",
       "name": "debt_scorecard_budget_no_growth",
-      "remediation": "Lower or revert increased scorecard budgets; debt budgets must be flat or decreasing.",
+      "remediation": "Run with --changed-from-ref in CI so scorecard budgets cannot grow.",
       "source_artifact": "configs/quality/debt_scorecard.yaml",
       "status": "pass"
     },
     {
-      "current": "737743b3439a5832deebef4b50fcf54cb879225e664a31a56a08ed5f633d72a5",
-      "limit": "737743b3439a5832deebef4b50fcf54cb879225e664a31a56a08ed5f633d72a5",
+      "current": "c2476692c6247bc2a6832eba19e2fa3a2bbf7f6c6d408a5d9685d998973a2ab0",
+      "limit": "c2476692c6247bc2a6832eba19e2fa3a2bbf7f6c6d408a5d9685d998973a2ab0",
       "metric": "source_tree_sha256",
       "name": "module_coverage_source_tree_hash_current",
       "remediation": "Regenerate module coverage inventory before release gate closeout.",
@@ -56,14 +56,14 @@
     },
     {
       "current": {
-        "source_module_count": 2777,
-        "source_tree_sha256": "737743b3439a5832deebef4b50fcf54cb879225e664a31a56a08ed5f633d72a5",
+        "source_module_count": 2780,
+        "source_tree_sha256": "c2476692c6247bc2a6832eba19e2fa3a2bbf7f6c6d408a5d9685d998973a2ab0",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
       "limit": {
-        "source_module_count": 2777,
-        "source_tree_sha256": "737743b3439a5832deebef4b50fcf54cb879225e664a31a56a08ed5f633d72a5",
+        "source_module_count": 2780,
+        "source_tree_sha256": "c2476692c6247bc2a6832eba19e2fa3a2bbf7f6c6d408a5d9685d998973a2ab0",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
@@ -427,7 +427,7 @@
       "status": "pass"
     },
     {
-      "current": "d738476aadbc7ad57f26c7f82b146c67270240289e03c91aedc3ca160c266d45",
+      "current": "195fc8167d095d0d6ef95bc6a386d0ab8869b919a4a5ef2d3b72ef6806cf3a5d",
       "limit": "clean remote-main artifact blobs",
       "metric": "baseline_artifact_fingerprint",
       "name": "remote_main_architecture_debt_baseline",
