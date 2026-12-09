@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from importlib import import_module
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol, cast
+from typing import TYPE_CHECKING, Literal, Protocol, cast
 
 from bioetl.domain.ports import DomainConfigMapperPort
 from bioetl.infrastructure.config.config_root import resolve_configs_root
@@ -106,10 +106,10 @@ def load_domain_pipeline_config(
     )
 
 
-def read_rdkit_runtime_version() -> str:
+def read_rdkit_runtime_version(*, distribution: Literal["rdkit"]) -> str:
     """Load the optional toolkit and read its actual runtime version."""
     try:
-        rdkit = import_module("rdkit.rdBase")
+        rdkit = import_module(f"{distribution}.rdBase")
     except (ImportError, OSError) as exc:
         raise ValueError(
             "Stereochemistry requires a working RDKit installation. "

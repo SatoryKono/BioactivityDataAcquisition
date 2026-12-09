@@ -82,7 +82,7 @@ def _resolve_stereo_execution_config(
     if not policy.enabled:
         return None
     return StereoExecutionConfig(
-        policy=policy, rdkit_version=read_rdkit_runtime_version()
+        policy=policy, rdkit_version=read_rdkit_runtime_version(distribution="rdkit")
     )
 
 
