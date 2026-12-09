@@ -7,13 +7,14 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-09-25'
+
+Last verified: '2026-09-25'
 
 ______________________________________________________________________
 
 # Extending BioETL: Providers and Pipelines
 
-*Synchronized with RULES.md v6.1.3 | Updated: 2026-04-29*
+*Synchronized with current `RULES.md` (see file header `Version:`) | Updated: 2026-12-09*
 
 This document is the governance playbook for extending BioETL.
 

@@ -2,7 +2,7 @@
 %% All data acquisition and storage ports.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   System / Component
 %% @nodes   20
@@ -24,7 +24,7 @@ graph LR
     subgraph Domain["Domain Ports"]
         DSP["fa:fa-plug DataSourcePort"]:::size-md
         FDSP["fa:fa-filter FilterableDataSourcePort"]:::size-lg
-        STP["fa:fa-database Bronze/Silver/Gold/MergedStoragePorts"]:::size-lg
+        STP["fa:fa-database Bronze/Silver/Gold<br/>MergedStoragePorts"]:::size-lg
         DRP["fa:fa-book-open DeltaReaderPort"]:::size-md
         IFP["fa:fa-file-import InputFilterPort"]:::size-md
     end

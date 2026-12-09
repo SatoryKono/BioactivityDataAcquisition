@@ -88,7 +88,7 @@ The domain layer implements Domain-Driven Design patterns:
 | **PubMed**             | Publication                                                                                                                                                            | Production | 3 req/sec (10 req/sec with API key)   |
 | **CrossRef**           | Publication                                                                                                                                                            | Production | Polite pool                           |
 | **OpenAlex**           | Publication                                                                                                                                                            | Production | 10 req/sec with API key / credit model |
-| **Semantic Scholar**   | Publication                                                                                                                                                            | Production | 0.1 req/sec (1 req/sec with API key)  |
+| **Semantic Scholar**   | Publication                                                                                                                                                            | Production | 0.01 req/sec (`semanticscholar.yaml`, burst 1; 1 req/sec with API key) |
 
 ## Documentation
 
@@ -252,7 +252,7 @@ pip install -e ".[dev,tests,tracing,docs]"
    AI/runtime agents must not create or edit `.env` files without explicit
    per-task approval; this copy step is for a human local setup session.
 
-   *Note: Secrets follow the pattern `BIOETL_{PROVIDER}_{KEY}`. UniProt remains public by default and `BIOETL_UNIPROT_API_KEY` is optional. OpenAlex production-like runs should set `BIOETL_OPENALEX_API_KEY`; `BIOETL_OPENALEX_EMAIL` is only contact attribution and does not replace the API key.*
+   *Note: Secrets follow the pattern `BIOETL_{PROVIDER}_{KEY}`. UniProt remains public by default and `BIOETL_UNIPROT_API_KEY` is optional. OpenAlex production-like runs should set `BIOETL_OPENALEX_API_KEY`. Technical contact email for bibliographic providers (PubMed, Crossref, OpenAlex) resolves from pipeline YAML `source.email` or `BIOETL_DEFAULT_EMAIL` (`Settings.default_email`).*
 
    **Environment Variables:**
 
@@ -267,26 +267,23 @@ pip install -e ".[dev,tests,tracing,docs]"
    | `BIOETL_ENV`                               | Environment (`dev` / `staging` / `prod`)                    | `dev`                     |
    | `BIOETL_DATA_DIR`                          | Base directory for Bronze/Silver/Gold data                  | `data`                    |
    | `BIOETL_DEBUG`                             | Enable debug features                                       | `false`                   |
-   | `BIOETL_TEST_MODE`                         | Use fixtures instead of real APIs                           | `false`                   |
+   | `BIOETL_TEST_MODE`                         | Shortens HTTP retries/timeouts and ignores YAML input filters (not offline / no fixture substitution) | `false`                   |
    | **Pipeline**                               |                                                             |                           |
-   | `BIOETL_PIPELINE__BATCH_SIZE`              | Records per batch write (1–10000)                           | `100`                     |
-   | `BIOETL_PIPELINE__CHECKPOINT_INTERVAL`     | Save checkpoint every N records (≥100)                      | `1000`                    |
+   | `BIOETL_PIPELINE__BATCH_SIZE`              | Populates `Settings.pipeline.batch_size` (batch execution reads pipeline YAML) | `100`                     |
+   | `BIOETL_PIPELINE__CHECKPOINT_INTERVAL`     | Populates `Settings.pipeline.checkpoint_interval` (execution reads pipeline YAML) | `1000`                    |
    | `BIOETL_PIPELINE__MAX_CONCURRENT_BATCHES`  | Max concurrent batch writes (1–16)                          | `4`                       |
    | `BIOETL_PIPELINE__HEARTBEAT_INTERVAL`      | Lock heartbeat interval in seconds (5–60)                   | `30`                      |
-   | **Provider API Keys**                      |                                                             |                           |
+   | **Provider API Keys & Contact**            |                                                             |                           |
+   | `BIOETL_DEFAULT_EMAIL`                     | Technical contact email for PubMed, Crossref, and OpenAlex (`source.email` overrides) | `default@example.com`     |
    | `BIOETL_UNIPROT_API_KEY`                   | Optional UniProt API key (higher rate limits)               | —                         |
    | `BIOETL_PUBMED_API_KEY`                    | NCBI E-utilities API key                                    | —                         |
-   | `BIOETL_PUBMED_EMAIL`                      | Email for NCBI tool identification                          | —                         |
    | `BIOETL_OPENALEX_API_KEY`                  | OpenAlex API key for production-like runs                   | —                         |
-   | `BIOETL_OPENALEX_EMAIL`                    | Optional OpenAlex contact email for request attribution     | —                         |
    | `BIOETL_SEMANTICSCHOLAR_API_KEY`           | Semantic Scholar API key                                    | —                         |
-   | `BIOETL_CROSSREF_EMAIL`                    | Email for Crossref polite pool                              | —                         |
    | **Security**                               |                                                             |                           |
    | `BIOETL_PII_SALT_CURRENT`                  | Salt for PII hashing (≥32 chars, required in prod)          | —                         |
    | `BIOETL_PII_SALT_NEXT`                     | Next salt for rotation                                      | —                         |
-   | `BIOETL_SALT_ROTATION_ACTIVE`              | Whether salt rotation is active                             | `false`                   |
+   | `BIOETL_PII_SALT_ROTATION_ACTIVE`          | Whether salt rotation is active (`Settings`; direct `Sha256PiiHasher.from_env()` uses `BIOETL_SALT_ROTATION_ACTIVE`) | `false`                   |
    | **Observability**                          |                                                             |                           |
-   | `BIOETL_LOG_FORMAT`                        | Log format (`json` / `text`)                                | `json`                    |
    | `BIOETL_LOG_FILE`                          | Log file path                                               | `reports/logs/bioetl.log` |
    | `BIOETL_OBSERVABILITY__METRICS_ENABLED`    | Enable Prometheus metrics                                   | `true`                    |
    | `BIOETL_METRICS_PORT`                      | Prometheus HTTP server port                                 | `8000`                    |
@@ -295,7 +292,7 @@ pip install -e ".[dev,tests,tracing,docs]"
 
    See [`.env.example`](.env.example) for the full list with comments.
    DQ thresholds, circuit breaker, retry, Delta vacuum, and quarantine retention are not `Settings` environment variables. `thresholds.hard_fail` is `0.50` in `configs/base/quality.yaml`. Provider `circuit_breaker` blocks live in provider YAML. Vacuum retention is `maintenance` in `configs/base/pipeline.yaml`.
-   The default log level is `INFO`. Use `bioetl run --debug` or workflow `--log-level`.
+   The default log level is `INFO` (use `bioetl run --debug` or workflow `--log-level`). Structured JSON logging is fixed by runtime bootstrap and is not controlled by a `BIOETL_LOG_FORMAT` environment variable.
 
 1. **Verify Installation**:
    Run tests to ensure everything works.

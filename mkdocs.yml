@@ -248,7 +248,7 @@ nav:
           - "ADR-031 Loading Strategy": 02-architecture/decisions/ADR-031-loading-strategy-formalization.md
           - "ADR-032 Unified HTTP Client": 02-architecture/decisions/ADR-032-unified-http-client.md
           - "ADR-033 Publication Validation": 02-architecture/decisions/ADR-033-publication-validation-strategy.md
-          - "ADR-034 Schemaâ†”Domain Pairs": 02-architecture/decisions/ADR-034-schema-domain-pairs.md
+          - "ADR-034 Schema↔Domain Pairs": 02-architecture/decisions/ADR-034-schema-domain-pairs.md
           - "ADR-035 JSON Field Typing": 02-architecture/decisions/ADR-035-json-field-typing-policy.md
           - "ADR-036 Gold Contract Versioning": 02-architecture/decisions/ADR-036-gold-contract-versioning-policy.md
           - "ADR-037 Canonical Schema Generation": 02-architecture/decisions/ADR-037-canonical-schema-generation.md
@@ -274,6 +274,7 @@ nav:
           - "ADR-057 Deterministic Runtime Config Authority": 02-architecture/decisions/ADR-057-deterministic-runtime-config-authority-and-identity.md
           - "ADR-058 Layered Port Registries": 02-architecture/decisions/ADR-058-layered-port-registries.md
           - "ADR-059 Package Cohesion Budgets": 02-architecture/decisions/ADR-059-package-cohesion-budgets.md
+          - "ADR-060 Prompt Kernel and Overlay Architecture": 02-architecture/decisions/ADR-060-prompt-kernel-and-overlay-architecture.md
           - "ADR-061 Persisted Selected Run Assessment": 02-architecture/decisions/ADR-061-persisted-selected-run-assessment.md
           - "ADR-062 Immutable Composite Parent Merge Replay": 02-architecture/decisions/ADR-062-assay-parent-exact-replay.md
           - "ADR-063 Exclude Generated Artifact Tests from GitHub Actions": 02-architecture/decisions/ADR-063-exclude-generated-artifact-tests-from-actions.md
@@ -291,6 +292,8 @@ nav:
       - "Workflows": 03-guides/workflows.md
       - "GitHub Local Workflow": 03-guides/github-local-workflow.md
       - "GitHub Quick Reference": 03-guides/github-quick-reference.md
+      - "GitHub Workflow Diagrams": 03-guides/github-workflow-diagrams.md
+      - "Compatibility Entrypoint Migration": 03-guides/compatibility-entrypoint-migration-guide.md
       - "Pipeline Configuration": 03-guides/pipeline-configuration.md
       - "Config Merge Strategy": 03-guides/config-merge-strategy.md
       - "Pipeline Dataflow Documentation": 03-guides/pipeline-dataflow-documentation.md
@@ -335,6 +338,12 @@ nav:
           - "Codex WSL2 Setup": 03-guides/development/codex-wsl2-setup.md
           - "Platform Tooling": 03-guides/development/platform-tooling.md
           - "PyCharm Setup": 03-guides/development/pycharm-setup.md
+          - "PyCharm Baseline": 03-guides/development/pycharm-baseline.md
+          - "CodeRabbit Local Reviews": 03-guides/development/coderabbit-local-reviews.md
+          - "Mistral Vibe WSL2 Setup": 03-guides/development/mistral-vibe-wsl2-setup.md
+      - "Script Management":
+          - "Overview": 03-guides/script-management/README.md
+          - "Script Analysis Prompt": 03-guides/script-management/script-analysis-prompt.md
       - Dashboards:
           - "Overview": 03-guides/dashboards/README.md
           - "Regression Acceptance": 03-guides/dashboards/regression-acceptance.md
@@ -349,16 +358,23 @@ nav:
           - "Monitoring Index": 03-guides/dashboards/monitoring-index.md
           - "Variables Guide": 03-guides/dashboards/variables-guide.md
           - "Operator UX v2": 03-guides/dashboards/operator-ux-v2.md
+          - "Operator Scenarios (S1-S6)": 03-guides/dashboards/operator-scenarios-s1-s6.md
+          - "Library Panels Inventory": 03-guides/dashboards/library-panels-inventory.md
+          - "Panel Title Inventory": 03-guides/dashboards/panel-title-inventory.md
+          - "Selector Architecture": 03-guides/dashboards/selector-architecture.md
+          - "Usability Baseline Protocol": 03-guides/dashboards/usability-baseline-protocol.md
           - "Scenes Dual Path": 03-guides/dashboards/scenes-dual-path.md
           - "Verdict Ontology": 03-guides/dashboards/verdict-ontology.md
           - "Observability States": 03-guides/dashboards/contracts/observability-states.md
           - "Panels":
               - "Panels Guide": 03-guides/dashboards/panels/dashboard-panels-guide.md
-              - "Overview v2 Panels": 03-guides/dashboards/panels/bioetl-overview-v2-panels.md
+              - "Run Explorer v1 Panels": 03-guides/dashboards/panels/bioetl-run-explorer-v1-panels.md
               - "Control Plane v1 Panels": 03-guides/dashboards/panels/bioetl-control-plane-v1-panels.md
+              - "Overview v2 Panels": 03-guides/dashboards/panels/bioetl-overview-v2-panels.md
               - "Data Quality v2 Panels": 03-guides/dashboards/panels/bioetl-dq-v2-panels.md
-              - "Provider Health v2 Panels": 03-guides/dashboards/panels/bioetl-provider-health-v2-panels.md
-              - "Runtime Panels": 03-guides/dashboards/panels/bioetl-runtime-panels.md
+              - "Incident Workspace v1 Panels": 03-guides/dashboards/panels/bioetl-incident-v1-panels.md
+              - "Provider Health v2 Panels (Retired)": 03-guides/dashboards/panels/bioetl-provider-health-v2-panels.md
+              - "Runtime Panels (Retired)": 03-guides/dashboards/panels/bioetl-runtime-panels.md
           - "V3 Draft (non-shipping)":
               - "Overview": 03-guides/dashboards/v3.0/README.md
               - "1. Overview": 03-guides/dashboards/v3.0/1-overview.md
@@ -392,9 +408,11 @@ nav:
           - "Invariants": 04-reference/domain/invariants.md
           - "Aggregate State Machines": 04-reference/domain/aggregate-state-machines.md
           - "Workflow State Machine": 04-reference/domain/workflow-state-machine.md
+          - "Symbol Invariant Traceability": 04-reference/domain/symbol-invariant-traceability.md
       # DOC-GOV-08: docs/05-engineering is a stub+archive lane (exclude_docs).
       - Providers:
           - "Overview": 04-reference/providers/README.md
+          - "Publication Normalization (Providers)": 04-reference/providers/publication-normalization.md
           - ChEMBL:
               - "Activity": 04-reference/providers/chembl/activity.md
               - "Assay": 04-reference/providers/chembl/assay.md
@@ -427,6 +445,7 @@ nav:
       - Pipelines:
           - "Overview": 04-reference/pipelines/README.md
           - "Pipeline Operational Coverage": 04-reference/pipelines/INDEX.md
+          - "Contract Facet Matrix": 04-reference/pipelines/contract-facet-matrix.md
           - ChEMBL:
               - "Protein Class": 04-reference/pipelines/chembl/01-protein-class-spec.md
               - "Cell Line": 04-reference/pipelines/chembl/02-cell-line-spec.md
@@ -440,6 +459,7 @@ nav:
               - "Assay Parameters": 04-reference/pipelines/chembl/08-assay-parameters-spec.md
               - "Compound Record": 04-reference/pipelines/chembl/09-compound-record-spec.md
               - "Target Component": 04-reference/pipelines/chembl/10-target-component-spec.md
+              - "Target Protein Classification": 04-reference/pipelines/chembl/11-target-protein-classification-spec.md
               - "Publication Term": 04-reference/pipelines/chembl/13-publication-term-spec.md
               - "Publication Similarity": 04-reference/pipelines/chembl/12-publication-similarity-spec.md
               - "Subcellular Fraction": 04-reference/pipelines/chembl/14-subcellular-fraction-spec.md
@@ -471,6 +491,9 @@ nav:
           - "Observability Metrics": 04-reference/contracts/observability.md
           - "Observability Rollout Contracts": 04-reference/contracts/observability-rollout-contracts.md
           - "Run Manifest & Ledger": 04-reference/contracts/run-manifest-ledger.md
+          - "Canonical Field Registry": 04-reference/contracts/canonical-field-registry.md
+          - "Reproducibility Scoring Rubric": 04-reference/contracts/reproducibility-scoring-rubric.md
+      - "Run Reports": 04-reference/reports/run-reports.md
       - Observability:
           - "Metrics Catalog": 04-reference/observability/metrics-catalog.md
           - "Alerting Guide": 04-reference/observability/alerting-guide.md
@@ -516,8 +539,11 @@ nav:
           - "Assay Schema": 04-reference/schemas/domain/chembl/assay-schema.md
           - "Molecule Schema": 04-reference/schemas/domain/chembl/molecule-schema.md
           - "Target Schema": 04-reference/schemas/domain/chembl/target-schema.md
+          - "Observed Vocabulary Inventory": 04-reference/schemas/domain/chembl/observed-vocab-inventory.md
+          - "Ontology Governance (ChEMBL)": 04-reference/schemas/domain/chembl/ontology-governance.md
   - Operations:
       - Overview: 05-operations/README.md
+      - "Operations Doc Inventory": 05-operations/operations-doc-inventory.md
       - "CI Workflow Map": 05-operations/ci-workflow-map.md
       - "CI/CD Integration": 05-operations/ci-cd-integration.md
       - "Class Lane Separation Experiment": ci/card-0.10-class-lane-separation.md
@@ -568,6 +594,14 @@ nav:
           - "Generated Artifact Drift": 05-operations/runbooks/generated-artifact-drift-workflow.md
           - "Game Day": 05-operations/runbooks/game-day.md
           - "Workflow Control Plane": 05-operations/runbooks/workflow-control-plane.md
+          - "Codex WSL Docker Sandbox Troubleshooting": 05-operations/runbooks/codex-wsl-docker-sandbox-troubleshooting.md
+          - "Docker Compose Project Migration": 05-operations/runbooks/docker-compose-project-migration.md
+          - "Docker Image Resource Promotion": 05-operations/runbooks/docker-image-resource-promotion.md
+          - "Docker Security Baseline": 05-operations/runbooks/docker-security-baseline.md
+          - "Docker Stability": 05-operations/runbooks/docker-stability.md
+          - "Merge Campaign": 05-operations/runbooks/merge-campaign.md
+          - "Neo4j Backend Recovery Quick Start": 05-operations/runbooks/neo4j-backend-recovery-quick-start.md
+          - "Windows C to D Migration": 05-operations/runbooks/windows-c-to-d-migration.md
       - "Performance Baselines": 05-operations/performance-baselines.md
       - "VACUUM & Retention": 05-operations/vacuum-retention.md
       - Tooling:

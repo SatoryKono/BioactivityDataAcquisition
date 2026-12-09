@@ -2,7 +2,7 @@
 %% Covers Logger/Metrics/Tracing ports plus resilience control ports.
 
 %% @version 1.1.1
-%% @date    2026-09-10
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   System / Component
 %% @view    observability
@@ -56,7 +56,7 @@ graph LR
     AUP --- FAA
     CBP --- CB
     RLP --- TB_I
-    MCO -.compat wrapper over exported metric families.-> PME
+    MCO -.->|compat wrapper| PME
 
     classDef domain fill:#f5f3ff,stroke:#7c3aed
     classDef noop fill:#eff6ff,stroke:#2563eb

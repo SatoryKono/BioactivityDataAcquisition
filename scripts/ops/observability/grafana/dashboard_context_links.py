@@ -547,6 +547,12 @@ def finalize_dashboard_links(node: object) -> None:
             finalize_dashboard_links(value)
 
 
+_OVERVIEW_RETIRED_SCOPE = re.compile(
+    r"&(?:amp;)?(?:var-(?:stage|provider_hint|provider|pipeline_context|adapter)"
+    r'=[^&\s"<>]*|\$\{(?:stage|provider_hint|provider|pipeline_context|adapter):queryparam\})'
+)
+
+
 def retire_runtime_links(node: object) -> None:
     """Retarget legacy saved-run handoffs without transferring dashboard panels."""
     if isinstance(node, list):
@@ -564,17 +570,11 @@ def retire_runtime_links(node: object) -> None:
                             value,
                         )
                         value = value.replace(retired_uid, "bioetl-overview-v2")
-                if "/d/bioetl-overview-v2/" in value:
-                    value = re.sub(
-                        r"&(?:amp;)?var-(?:stage|provider_hint|provider|pipeline_context|adapter)=[^&\s\"<>]*",
-                        "",
-                        value,
-                    )
-                    value = re.sub(
-                        r"&(?:amp;)?\$\{(?:stage|provider_hint|provider|pipeline_context|adapter):queryparam\}",
-                        "",
-                        value,
-                    )
+                value = re.sub(
+                    r'/d/bioetl-overview-v2/[^\s"<>]+',
+                    lambda match: _OVERVIEW_RETIRED_SCOPE.sub("", match[0]),
+                    value,
+                )
                 value = value.replace("Pipeline Diagnostics", "Run Overview")
                 value = value.replace("Open Provider Health", "Open Provider Evidence")
                 node[key] = value

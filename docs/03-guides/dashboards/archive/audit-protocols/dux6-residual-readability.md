@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: archived
+Class: published
+Owner: BioETL Team
+Last verified: '2026-07-29'
+
+______________________________________________________________________
 # DUX6 residual readability (post-DUX5 re-audit)
 
 **Status:** archived

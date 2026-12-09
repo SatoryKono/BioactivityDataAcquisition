@@ -8,6 +8,13 @@ from collections.abc import Iterable, Mapping, Sequence
 from typing import cast
 
 from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    EC_ENZYME_SUBCLASS_LABELS,
+)
+from bioetl.domain.normalization.target_subclass_decision import (
+    NUCLEAR_RECEPTOR_SUBCLASS,
+    confirmed_nuclear_receptor,
+)
 
 IUPHAR_SOURCE_COMPLETENESS = frozenset(
     {"family_only", "source_unavailable", "typed", "unannotated"}
@@ -41,6 +48,30 @@ _EVIDENCE_FIELD = "classification_evidence_refs"
 _PATH_KEYS = frozenset({"family_id", "root_to_leaf"})
 _EVIDENCE_KEYS = frozenset({"local_evidence_ids", "match_evidence_ids"})
 _EvidenceIds = tuple[Iterable[object], Iterable[object]]
+
+
+_LEGACY_NUCLEAR_RECEPTOR = f"Receptor.{NUCLEAR_RECEPTOR_SUBCLASS}"
+_LEGACY_PARENTS = {
+    **dict.fromkeys(
+        (f"Enzyme.{label}" for label in (*EC_ENZYME_SUBCLASS_LABELS, "Multitarget")),
+        "Enzyme",
+    ),
+    "Transporters.SLC superfamily of solute carriers": "Transporter",
+    _LEGACY_NUCLEAR_RECEPTOR: "Receptor",
+}
+
+
+def project_effective_class(row: Mapping[str, object]) -> dict[str, str | None]:
+    """Normalize legacy policy selections at the effective-decision boundary."""
+    legacy = str(row.get("effective_class"))
+    if legacy == _LEGACY_NUCLEAR_RECEPTOR and not confirmed_nuclear_receptor(row):
+        return {
+            "effective_class": None,
+            "effective_source": "none",
+            "decision_status": "requires_review",
+        }
+    parent = _LEGACY_PARENTS.get(legacy)
+    return {"effective_class": parent} if parent else {}
 
 
 def _missing(value: object) -> bool:

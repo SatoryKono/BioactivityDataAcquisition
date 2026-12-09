@@ -30,38 +30,28 @@
   "templating": {
     "list": [
       {
-        "allValue": ".*",
-        "current": {
-          "selected": true,
-          "text": "All",
-          "value": "$__all"
-        },
+        "name": "workflow_catalog_snapshot",
+        "type": "query",
         "datasource": {
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "/ops/control-plane/filter-options?dimension=workflow&response_shape=options&allow_stale=1",
-        "description": "Browse scope from the local control-plane catalog. Default All includes every workflow. Filters the recent-launches table.",
-        "hide": 0,
-        "includeAll": true,
-        "label": "Workflow",
-        "multi": false,
-        "name": "workflow",
-        "options": [],
+        "definition": "/ops/control-plane/filter-options?dimension=workflow&response_shape=options&allow_stale=1&dashboard_snapshot=1",
+        "description": "Options and catalog availability from one scoped response.",
         "query": {
           "queryType": "infinity",
           "refId": "variable",
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]",
+            "root_selector": "($state := catalog.state; $options := $state = \"unavailable\" ? [{\"text\":\"Catalog unavailable\",\"value\":\"-\"}] : ($exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]); $empty := $exists(items) and ($count(items) = 0 or ($count(items) = 1 and items[0].value = \"-\" and $contains($string(items[0].text), /^NO RUNS/))); $effective := $state = \"fresh\" and $empty ? \"empty\" : $state; $label := $effective = \"unavailable\" ? \"UNAVAILABLE\" : $effective = \"stale\" ? \"STALE\" : $effective = \"empty\" ? \"EMPTY\" : $effective = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$string({\"items\":$options,\"state\":$effective,\"observed_at\":catalog.observed_at})}])",
             "type": "json",
             "source": "url",
             "url_options": {
               "method": "GET",
               "data": ""
             },
-            "url": "/ops/control-plane/filter-options?dimension=workflow&response_shape=options&allow_stale=1",
+            "url": "/ops/control-plane/filter-options?dimension=workflow&response_shape=options&allow_stale=1&dashboard_snapshot=1",
             "columns": [
               {
                 "selector": "text",
@@ -77,14 +67,21 @@
           }
         },
         "refresh": 1,
-        "regex": "",
-        "skipUrlSync": false,
-        "sort": 1,
-        "tagValuesQuery": "",
-        "tags": [],
-        "tagsQuery": "",
-        "type": "query",
-        "useTags": false
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false,
+        "current": {
+          "selected": true,
+          "text": "N/A",
+          "value": "{\"items\":[{\"text\":\"Catalog unavailable\",\"value\":\"-\"}]}"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "N/A",
+            "value": "{\"items\":[{\"text\":\"Catalog unavailable\",\"value\":\"-\"}]}"
+          }
+        ]
       },
       {
         "allValue": ".*",
@@ -97,12 +94,13 @@
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "/ops/control-plane/filter-options?dimension=pipeline&response_shape=options&workflow=${workflow}&allow_stale=1",
+        "definition": "${workflow_catalog_snapshot:raw}",
+        "description": "Browse scope from the local control-plane catalog. Default All includes every workflow. Filters the recent-launches table.",
         "hide": 0,
         "includeAll": true,
-        "label": "Pipeline",
+        "label": "Workflow",
         "multi": false,
-        "name": "pipeline",
+        "name": "workflow",
         "options": [],
         "query": {
           "queryType": "infinity",
@@ -110,14 +108,58 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]",
+            "root_selector": "(state = \"unavailable\" ? $error(\"Selector catalog unavailable\") : items)",
+            "type": "json",
+            "source": "inline",
+            "url": "",
+            "columns": [
+              {
+                "selector": "text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "value",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "data": "${workflow_catalog_snapshot:raw}"
+          }
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "tagValuesQuery": "",
+        "tags": [],
+        "tagsQuery": "",
+        "type": "query",
+        "useTags": false
+      },
+      {
+        "name": "pipeline_catalog_snapshot",
+        "type": "query",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "bioetl-ops-http"
+        },
+        "definition": "/ops/control-plane/filter-options?dimension=pipeline&response_shape=options&workflow=${workflow}&allow_stale=1&dashboard_snapshot=1",
+        "description": "Options and catalog availability from one scoped response.",
+        "query": {
+          "queryType": "infinity",
+          "refId": "variable",
+          "infinityQuery": {
+            "format": "table",
+            "parser": "backend",
+            "root_selector": "($state := catalog.state; $options := $state = \"unavailable\" ? [{\"text\":\"Catalog unavailable\",\"value\":\"-\"}] : ($exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]); $empty := $exists(items) and ($count(items) = 0 or ($count(items) = 1 and items[0].value = \"-\" and $contains($string(items[0].text), /^NO RUNS/))); $effective := $state = \"fresh\" and $empty ? \"empty\" : $state; $label := $effective = \"unavailable\" ? \"UNAVAILABLE\" : $effective = \"stale\" ? \"STALE\" : $effective = \"empty\" ? \"EMPTY\" : $effective = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$string({\"items\":$options,\"state\":$effective,\"observed_at\":catalog.observed_at})}])",
             "type": "json",
             "source": "url",
             "url_options": {
               "method": "GET",
               "data": ""
             },
-            "url": "/ops/control-plane/filter-options?dimension=pipeline&response_shape=options&workflow=${workflow}&allow_stale=1",
+            "url": "/ops/control-plane/filter-options?dimension=pipeline&response_shape=options&workflow=${workflow}&allow_stale=1&dashboard_snapshot=1",
             "columns": [
               {
                 "selector": "text",
@@ -130,6 +172,66 @@
                 "type": "string"
               }
             ]
+          }
+        },
+        "refresh": 1,
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false,
+        "current": {
+          "selected": true,
+          "text": "N/A",
+          "value": "{\"items\":[{\"text\":\"Catalog unavailable\",\"value\":\"-\"}]}"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "N/A",
+            "value": "{\"items\":[{\"text\":\"Catalog unavailable\",\"value\":\"-\"}]}"
+          }
+        ]
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "bioetl-ops-http"
+        },
+        "definition": "${pipeline_catalog_snapshot:raw}",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Pipeline",
+        "multi": false,
+        "name": "pipeline",
+        "options": [],
+        "query": {
+          "queryType": "infinity",
+          "refId": "variable",
+          "infinityQuery": {
+            "format": "table",
+            "parser": "backend",
+            "root_selector": "(state = \"unavailable\" ? $error(\"Selector catalog unavailable\") : items)",
+            "type": "json",
+            "source": "inline",
+            "url": "",
+            "columns": [
+              {
+                "selector": "text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "value",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "data": "${pipeline_catalog_snapshot:raw}"
           }
         },
         "refresh": 1,
@@ -144,37 +246,28 @@
         "description": "Browse scope from the local control-plane catalog. Default All includes every pipeline. Explicit URL selections take precedence. Select a table row to inspect its exact pipeline and Run ID."
       },
       {
-        "allValue": ".*",
-        "current": {
-          "selected": true,
-          "text": "All",
-          "value": "$__all"
-        },
+        "name": "run_type_catalog_snapshot",
+        "type": "query",
         "datasource": {
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "/ops/control-plane/filter-options?dimension=run_type&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&allow_stale=1",
-        "hide": 0,
-        "includeAll": true,
-        "label": "Run Type",
-        "multi": false,
-        "name": "run_type",
-        "options": [],
+        "definition": "/ops/control-plane/filter-options?dimension=run_type&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&allow_stale=1&dashboard_snapshot=1",
+        "description": "Options and catalog availability from one scoped response.",
         "query": {
           "queryType": "infinity",
           "refId": "variable",
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]",
+            "root_selector": "($state := catalog.state; $options := $state = \"unavailable\" ? [{\"text\":\"Catalog unavailable\",\"value\":\"-\"}] : ($exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]); $empty := $exists(items) and ($count(items) = 0 or ($count(items) = 1 and items[0].value = \"-\" and $contains($string(items[0].text), /^NO RUNS/))); $effective := $state = \"fresh\" and $empty ? \"empty\" : $state; $label := $effective = \"unavailable\" ? \"UNAVAILABLE\" : $effective = \"stale\" ? \"STALE\" : $effective = \"empty\" ? \"EMPTY\" : $effective = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$string({\"items\":$options,\"state\":$effective,\"observed_at\":catalog.observed_at})}])",
             "type": "json",
             "source": "url",
             "url_options": {
               "method": "GET",
               "data": ""
             },
-            "url": "/ops/control-plane/filter-options?dimension=run_type&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&allow_stale=1",
+            "url": "/ops/control-plane/filter-options?dimension=run_type&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&allow_stale=1&dashboard_snapshot=1",
             "columns": [
               {
                 "selector": "text",
@@ -187,6 +280,66 @@
                 "type": "string"
               }
             ]
+          }
+        },
+        "refresh": 1,
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false,
+        "current": {
+          "selected": true,
+          "text": "N/A",
+          "value": "{\"items\":[{\"text\":\"Catalog unavailable\",\"value\":\"-\"}]}"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "N/A",
+            "value": "{\"items\":[{\"text\":\"Catalog unavailable\",\"value\":\"-\"}]}"
+          }
+        ]
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "bioetl-ops-http"
+        },
+        "definition": "${run_type_catalog_snapshot:raw}",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Run Type",
+        "multi": false,
+        "name": "run_type",
+        "options": [],
+        "query": {
+          "queryType": "infinity",
+          "refId": "variable",
+          "infinityQuery": {
+            "format": "table",
+            "parser": "backend",
+            "root_selector": "(state = \"unavailable\" ? $error(\"Selector catalog unavailable\") : items)",
+            "type": "json",
+            "source": "inline",
+            "url": "",
+            "columns": [
+              {
+                "selector": "text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "value",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "data": "${run_type_catalog_snapshot:raw}"
           }
         },
         "refresh": 1,
@@ -208,14 +361,14 @@
           "uid": "bioetl-ops-http"
         },
         "definition": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&dashboard_snapshot=1",
-        "description": "Run ID options and catalog status from a single snapshot.",
+        "description": "Options and catalog availability from one scoped response.",
         "query": {
           "queryType": "infinity",
           "refId": "variable",
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "($state := catalog.state; $options := $state = \"unavailable\" ? [{\"text\":\"Catalog unavailable\",\"value\":\"-\"}] : ($exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]); $label := $state = \"stale\" ? \"STALE\" : $state = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$string({\"items\":$options})}])",
+            "root_selector": "($state := catalog.state; $options := $state = \"unavailable\" ? [{\"text\":\"Catalog unavailable\",\"value\":\"-\"}] : ($exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]); $empty := $exists(items) and ($count(items) = 0 or ($count(items) = 1 and items[0].value = \"-\" and $contains($string(items[0].text), /^NO RUNS/))); $effective := $state = \"fresh\" and $empty ? \"empty\" : $state; $label := $effective = \"unavailable\" ? \"UNAVAILABLE\" : $effective = \"stale\" ? \"STALE\" : $effective = \"empty\" ? \"EMPTY\" : $effective = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$string({\"items\":$options,\"state\":$effective,\"observed_at\":catalog.observed_at})}])",
             "type": "json",
             "source": "url",
             "url_options": {
@@ -285,7 +438,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "items",
+            "root_selector": "(state = \"unavailable\" ? $error(\"Selector catalog unavailable\") : items)",
             "type": "json",
             "source": "inline",
             "url": "",
@@ -312,7 +465,8 @@
         "tags": [],
         "tagsQuery": "",
         "type": "query",
-        "useTags": false
+        "useTags": false,
+        "allowCustomValue": true
       },
       {
         "name": "lookup_run_id",
@@ -327,6 +481,57 @@
         "hide": 0,
         "skipUrlSync": false,
         "description": "Exact UUID within the current Workflow/Pipeline/Run Type, including launches older than the latest twenty. Does not replace Selected Run until a matching row is found. Clear to browse recent launches."
+      },
+      {
+        "name": "selector_catalog_availability",
+        "type": "query",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "bioetl-ops-http"
+        },
+        "definition": "{\"snapshots\":[${workflow_catalog_snapshot:raw},${pipeline_catalog_snapshot:raw},${run_type_catalog_snapshot:raw},${run_catalog_status:raw}]}",
+        "description": "Combined availability of the visible catalog selectors.",
+        "query": {
+          "queryType": "infinity",
+          "refId": "variable",
+          "infinityQuery": {
+            "format": "table",
+            "parser": "backend",
+            "root_selector": "($unavailable := snapshots[state = \"unavailable\"]; $stale := snapshots[state = \"stale\"]; $seen := $exists($unavailable) ? $unavailable[0].observed_at : $exists($stale) ? $stale[0].observed_at : null; $label := $exists($unavailable) ? \"UNAVAILABLE\" : $exists($stale) ? \"STALE\" : $exists(snapshots[state = \"empty\"]) ? \"EMPTY\" : $count(snapshots[state = \"fresh\"]) = $count(snapshots) ? \"FRESH\" : \"N/A\"; $status := $label = \"UNAVAILABLE\" ? \"Catalog unavailable\" : $label = \"EMPTY\" ? \"No runs for the selected scope\" : $label = \"STALE\" ? \"Stale catalog\" : $label = \"FRESH\" ? \"Fresh catalog\" : \"Catalog status pending\"; $time := $seen ? $replace($substring($seen, 0, 16), \"T\", \" \") & \" UTC\"; $detail := $time ? $status & \" · last read \" & $time : $status; $display := $label = \"STALE\" and $time ? $label & \" · \" & $time : $label; [{\"text\":$display,\"value\":$detail}])",
+            "type": "json",
+            "source": "inline",
+            "url": "",
+            "columns": [
+              {
+                "selector": "text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "value",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "data": "{\"snapshots\":[${workflow_catalog_snapshot:raw},${pipeline_catalog_snapshot:raw},${run_type_catalog_snapshot:raw},${run_catalog_status:raw}]}"
+          }
+        },
+        "refresh": 1,
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false,
+        "current": {
+          "selected": true,
+          "text": "N/A",
+          "value": "Catalog status pending"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "N/A",
+            "value": "Catalog status pending"
+          }
+        ]
       }
     ]
   },
@@ -367,7 +572,7 @@
       "options": {
         "mode": "html",
         "bioetlDisplayTitle": "Navigate Dashboards",
-        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"1. Run Explorer (Run Explorer)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">1. Run Explorer</span><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"3. Run Overview (Run Overview). Preserves selected scope and time range. Context mapping: selected Run ID opens saved-run evidence; Run ID search stays in Run Explorer.\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">3. Run Overview</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">5. Incident Workspace</a><span class=\"bioetl-run-catalog-status\" role=\"status\" title=\"Run ID catalog cache: ${run_catalog_status:text}\" aria-label=\"Run ID catalog cache: ${run_catalog_status:text}\" style=\"display:inline-block;flex:0 0 64px;width:64px;min-width:64px;max-width:64px;box-sizing:border-box;align-self:center;text-align:center;white-space:nowrap;font:600 16px/20px Arial;border:1px solid currentColor;border-radius:3px\">${run_catalog_status:text}</span></div>"
+        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"1. Run Explorer (Run Explorer)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">1. Run Explorer</span><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"3. Run Overview (Run Overview). Preserves selected scope and time range. Context mapping: selected Run ID opens saved-run evidence; Run ID search stays in Run Explorer.\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">3. Run Overview</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">5. Incident Workspace</a><span class=\"bioetl-run-catalog-status\" role=\"status\" title=\"${selector_catalog_availability:raw}\" aria-label=\"${selector_catalog_availability:raw}\" style=\"display:inline-block;flex:0 1 auto;min-width:94px;max-width:176px;box-sizing:border-box;align-self:center;text-align:center;white-space:normal;font:600 16px/19px Arial;border:1px solid currentColor;border-radius:3px\">${selector_catalog_availability:text}</span><a class=\"bioetl-run-catalog-retry\" aria-label=\"Retry catalog\" title=\"Retry catalog while preserving the selected run and time range\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${lookup_run_id:queryparam}&amp;${__url_time_range}\" target=\"_top\" style=\"align-self:center;font:600 16px/19px Arial\">Retry</a></div>"
       },
       "links": [
         {

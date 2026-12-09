@@ -2,7 +2,7 @@
 %% Covers core ports, base adapters, reusable mixins, and adapter decorators.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   System / Component
 %% @view    hierarchy-base
@@ -25,6 +25,7 @@ graph TB
 %% keep-orphan: FSM, HCP, NSMF, PFM
     subgraph Domain["Domain Layer"]
         DSP["DataSourcePort"]:::size-sm
+        FDSP["FilterableDataSourcePort"]:::size-sm
         HCP["HealthCheckPort"]:::size-sm
     end
 
@@ -35,6 +36,9 @@ graph TB
         PFM["PaginatedFetcherMixin"]:::size-sm
         BHA["BaseHttpAdapter"]:::size-sm
         BSA["BaseSyncAdapter"]:::size-sm
+        CBD["CircuitBreakerDataSourceDecorator"]:::size-sm
+        RDD["RetryingDataSourceDecorator"]:::size-sm
+        CBDS["CachedBronzeDataSource"]:::size-sm
     end
 
     DSP -->|extends| FDSP
@@ -49,5 +53,5 @@ graph TB
     classDef domain fill:#f5f3ff,stroke:#7c3aed
     classDef infra fill:#fff1f2,stroke:#dc2626
 
-    class DSP,HCP domain
-    class HCPM,NSMF,FSM,PFM,BHA,BSA infra
+    class DSP,FDSP,HCP domain
+    class HCPM,NSMF,FSM,PFM,BHA,BSA,CBD,RDD,CBDS infra

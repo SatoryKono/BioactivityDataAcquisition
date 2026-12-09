@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: Accepted
+Class: published
+Owner: BioETL Team
+Last verified: '2026-07-27'
+
+______________________________________________________________________
 # Decision note: Composite exact-replay vs rebuild_only
 
 **Date:** 2026-07-27

@@ -7,7 +7,8 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-08-12'
+
+Last verified: '2026-08-12'
 
 ______________________________________________________________________
 
@@ -52,31 +53,30 @@ ______________________________________________________________________
 
 `src/bioetl/domain/ports/` содержит `Protocol`-контракты для Ports & Adapters:
 
-Сейчас пакет включает **81** Python files (**72** port modules + **9** package
+Сейчас пакет включает **82** Python files (**73** port modules + **9** package
 `__init__.py` facades) во вложенной структуре
-(`reports/quality/domain-ports-inventory.json`: `port_module_files=72`,
-`scanned_python_files=81`, `port_protocol_classes=88`). На корневом уровне
+(`reports/quality/domain-ports-inventory.json`: `port_module_files=73`,
+`scanned_python_files=82`, `port_protocol_classes=93`). На корневом уровне
 пакета — **24** `*.py` files (22 public port modules + `__init__.py` +
 `_facade_support.py`). Полный module catalog:
 [Domain Ports](../04-reference/domain/ports.md).
 
 - config/ (3 port modules)
-- control_plane/ (9 port modules)
+- control_plane/ (10 port modules)
 - metadata/ (2 port modules)
 - observability/ (4 port modules)
 - quality/ (9 port modules)
 - runtime/ (10 port modules)
 - storage/ (6 port modules)
 - noop/ (6 NoOp fallback modules)
-- flat root modules: `adr.py`, `audit.py`, `config_mapper.py`,
-  `data_normalization.py`, `data_source.py`,
-  `delta_reader.py`, `entity_type.py`, `export.py`, `filtering.py`,
-  `health_check.py`, `idmapping.py`,
-  `logger_port.py` (compatibility re-export), `pii.py`, `pipeline_callbacks.py`,
-  `protein_classification.py`, `publication_strategy.py`,
-  `resilience.py`, `serialization.py`, `source_config.py`, `stage_accounting.py`,
-  `storage_maintenance.py`,
-  `workflow_foreign_key_reconciliation.py`, `workflow_row_reconciliation.py`
+- flat root modules: `adr.py`, `audit.py`, `data_normalization.py`,
+  `data_source.py`, `delta_reader.py`, `entity_type.py`, `export.py`,
+  `filtering.py`, `health_check.py`, `idmapping.py`, `pii.py`,
+  `pipeline_callbacks.py`, `protein_classification.py`,
+  `publication_strategy.py`, `resilience.py`, `serialization.py`,
+  `source_config.py`, `stage_accounting.py`, `storage_maintenance.py`,
+  `target_classification.py`, `workflow_foreign_key_reconciliation.py`,
+  `workflow_row_reconciliation.py`
   (plus private `_facade_support.py` and package `__init__.py`)
 
 Корневое число **25** (`Path.glob("*.py")`) синхронизируется архитектурным
@@ -654,9 +654,9 @@ strategy и не является решением для этого слоя.
   19 skipped** — narrative `#12564` @ Run Base SHA `1528cb5a…`, tip
   `100854af87…` наследует evidence, не fresh re-run; waiver ≠ PASS).
   Closeout / owner path:
-  [`reports/domain-io-psc-rf004-closeout.md`](../../reports/domain-io-psc-rf004-closeout.md);
+  `reports/domain-io-psc-rf004-closeout.md`;
   named blocker `#12464` ← `#12477`:
-  [`reports/NAMED_BLOCKER_12464.md`](../../reports/NAMED_BLOCKER_12464.md)
+  `reports/NAMED_BLOCKER_12464.md`
   (KEEP).
 - Между агрегатами взаимодействие строится через идентификаторы и доменные события, а не через инфраструктурные зависимости.
 - Value objects валидируют и нормализуют данные при создании.

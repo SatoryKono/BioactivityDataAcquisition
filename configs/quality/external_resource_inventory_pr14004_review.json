@@ -1,0 +1,9 @@
+{
+  "catalog_ref": "2849e3c391b2afaab47c40c5e74c6dc9455a53b5",
+  "schema_version": 1,
+  "source_ref": "15883a119204de477de16774e577ea3dd2701216",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_health_server_filter_options_payload.py": "Projects the existing dimension options and typed unavailable snapshot in the response module. The callers, external resource acquisitions and their owners are unchanged.",
+    "src/bioetl/interfaces/http/_health_server_routing_support.py": "Delegates filter response formatting while retaining the existing bounded filter operations, prewarming, cache lifetime and asyncio.to_thread sites."
+  }
+}

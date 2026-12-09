@@ -7,7 +7,8 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-08-05'
+
+Last verified: '2026-08-05'
 
 ______________________________________________________________________
 
@@ -69,11 +70,11 @@ ______________________________________________________________________
 
 | Dashboard UID | Variables |
 |---|---|
-| `bioetl-control-plane-v1` | `$pipeline`, `$run_catalog_status`, `$run_id`, `$run_type`, `$workflow` |
-| `bioetl-dq-v2` | `$pipeline`, `$run_catalog_status`, `$run_id`, `$run_type`, `$selected_pipeline`, `$selected_run_id`, `$workflow` |
-| `bioetl-incident-v1` | `$alert_history`, `$pipeline`, `$provider`, `$read_latency_quantile`, `$run_catalog_status`, `$run_id`, `$run_type`, `$workflow`, `$workflow_evidence_freshness` |
-| `bioetl-overview-v2` | `$pipeline`, `$run_catalog_status`, `$run_id`, `$run_type`, `$selected_pipeline`, `$selected_run_id`, `$workflow` |
-| `bioetl-run-explorer-v1` | `$lookup_run_id`, `$pipeline`, `$run_catalog_status`, `$run_id`, `$run_type`, `$workflow` |
+| `bioetl-control-plane-v1` | `$pipeline`, `$pipeline_catalog_snapshot`, `$run_catalog_status`, `$run_id`, `$run_type`, `$run_type_catalog_snapshot`, `$selector_catalog_availability`, `$workflow`, `$workflow_catalog_snapshot` |
+| `bioetl-dq-v2` | `$pipeline`, `$pipeline_catalog_snapshot`, `$run_catalog_status`, `$run_id`, `$run_type`, `$run_type_catalog_snapshot`, `$selected_pipeline`, `$selected_run_id`, `$selector_catalog_availability`, `$workflow`, `$workflow_catalog_snapshot` |
+| `bioetl-incident-v1` | `$alert_history`, `$pipeline`, `$pipeline_catalog_snapshot`, `$provider`, `$read_latency_quantile`, `$run_catalog_status`, `$run_id`, `$run_type`, `$run_type_catalog_snapshot`, `$selector_catalog_availability`, `$workflow`, `$workflow_evidence_freshness` |
+| `bioetl-overview-v2` | `$pipeline`, `$pipeline_catalog_snapshot`, `$run_catalog_status`, `$run_id`, `$run_type`, `$run_type_catalog_snapshot`, `$selected_pipeline`, `$selected_run_id`, `$selector_catalog_availability`, `$workflow`, `$workflow_catalog_snapshot` |
+| `bioetl-run-explorer-v1` | `$lookup_run_id`, `$pipeline`, `$pipeline_catalog_snapshot`, `$run_catalog_status`, `$run_id`, `$run_type`, `$run_type_catalog_snapshot`, `$selector_catalog_availability`, `$workflow`, `$workflow_catalog_snapshot` |
 | `bioetl-silver-reject-explorer` (retired) | `$field`, `$payload_hash`, `$pipeline`, `$quarantine_run_id`, `$reason_code`, `$run_type` |
 | `bioetl-workflow-overview` (retired) | `$pipeline`, `$pipeline_context`, `$pipeline_context_exact`, `$provider_context`, `$provider_context_exact`, `$run_id`, `$run_type`, `$run_type_context`, `$run_type_context_exact`, `$status`, `$step_kind`, `$step_status`, `$workflow`, `$workflow_context` |
 | `bioetl-alerts-slo` (retired) | `$pipeline`, `$run_type`, `$workflow` |
@@ -86,5 +87,6 @@ Overview and Data Quality show Review Run Context on the first screen.
 SELECT RUN prompts for an exact Run ID. Choosing an ID changes the context
 to EXPLICIT and keeps that exact request. Execution and Verdict remain distinct.
 Context checked at records the Grafana query evaluation. The navigation badge
-shows the state of the snapshot that supplies the Run ID options. The hidden
-`run_catalog_status` variable carries both from one scoped query.
+summarizes the HTTP-backed selector snapshots. Run ID options and their status
+come from the same scoped response. Retry catalog preserves the selected Run ID
+and time range.

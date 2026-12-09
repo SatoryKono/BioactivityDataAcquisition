@@ -7,7 +7,8 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-09-25'
+
+Last verified: '2026-09-25'
 
 ______________________________________________________________________
 
@@ -18,6 +19,7 @@ Current source of truth:
 - Entity data contract YAML:
   `configs/contracts/{chembl,composite,crossref,openalex,pubchem,pubmed,semanticscholar,uniprot}/*.yaml`
 - Error catalog contract: `configs/contracts/errors/error_catalog.yaml`
+- Run-report reason catalog contract: `configs/contracts/reports/reason_catalog.v1.yaml`
 - Entity config schemas: `configs/entities/**/*.yaml`
 - Gold domain contracts: `src/bioetl/domain/contracts/gold/`
 - Contract identity model: `src/bioetl/domain/types/contract_identity.py`
@@ -32,8 +34,9 @@ Current source of truth:
 
 There are 27 active YAML entity data contracts, aligned one-to-one with the 27
 entity pipeline configs. The error catalog at
-`configs/contracts/errors/error_catalog.yaml` is a separate error-code taxonomy
-contract and is not counted in the 27 entity data contracts.
+`configs/contracts/errors/error_catalog.yaml` and the run-report reason catalog
+at `configs/contracts/reports/reason_catalog.v1.yaml` are separate supporting
+catalog contracts and are not counted in the 27 entity data contracts.
 
 | Provider | Contracts |
 | --- | --- |

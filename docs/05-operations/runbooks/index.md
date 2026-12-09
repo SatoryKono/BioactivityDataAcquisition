@@ -9,7 +9,7 @@ Reviewers:
 - BioETL Team
   Priority: Informational
   Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, MemoryLock.
-  Last verified: '2026-09-11'
+Last verified: '2026-09-11'
 
 ______________________________________________________________________
 

@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: active
+Class: published
+Owner: BioETL Team
+Last verified: '2026-12-09'
+
+______________________________________________________________________
 # Incident Workspace: observability states
 
 This contract applies to Incident Workspace v2 and legacy Isolated 100000.
@@ -51,11 +60,13 @@ Not verified when its timestamp is absent. Retained evidence and workflow health
 rules do not expire at this display threshold. Refresh the dashboard to evaluate
 age again; query failures remain errors, never fresh evidence.
 
-Run ID selectors show stable option labels and distinguish run execution dates
-from catalog age. The navigation badge shows FRESH, STALE or N/A for the same
-snapshot that supplies the displayed options. An unavailable catalog clears
-the previous scope and shows Catalog unavailable. A healthy empty catalog
-shows NO RUNS. Every shipped dashboard uses this projection in both profiles.
+The navigation badge combines availability from the snapshots that supply the
+HTTP-backed selectors. It shows FRESH, STALE, EMPTY or UNAVAILABLE. Stale
+snapshots carry the last successful read time in UTC. During an outage,
+Grafana preserves the current selector values and the badge shows UNAVAILABLE.
+A successful empty list offers NO RUNS. Retry catalog reloads the snapshots with
+the current scope and time range. In Incident, Retry also preserves the provider
+and alert history filters. The separate saved-evidence query retains the Run ID.
 
 Repository validation proves generated layout and copy only. Live application
 to **Incident Workspace v2** and **Isolated 100000 Incident Workspace** must each

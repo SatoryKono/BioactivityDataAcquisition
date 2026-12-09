@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: Added
+Class: published
+Owner: BioETL Team
+Last verified: '2026-11-30'
+
+______________________________________________________________________
 # ADR-064: Extract repository engineering tools with a staged consumer cutover
 
 **Date:** 2026-11-30

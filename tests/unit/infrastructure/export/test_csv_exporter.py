@@ -1551,3 +1551,53 @@ def test_legacy_raw_csv_reader_preserves_delimiter_and_values(tmp_path: Path) ->
     actual = read_raw_table(raw, delimiter=";")
     assert actual.to_pydict() == {"id": [1, 2], "value": ["alpha;beta", "gamma"]}
     assert raw.read_bytes() == payload
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+@pytest.mark.parametrize("legacy_raw", [False, True])
+@pytest.mark.parametrize("schema_case", ["missing", "unknown_header", "numeric_id"])
+async def test_legacy_finalize_retains_source_on_schema_error(
+    tmp_path: Path, mock_logger, legacy_raw: bool, schema_case: str
+) -> None:
+    exporter = CsvExporter(str(tmp_path), mock_logger, delimiter=";")
+    published = tmp_path / "target.csv"
+    raw = tmp_path / "target.csv.raw"
+    published.write_bytes(b"iuphar_family_id;rank\n0007;2\n")
+    if legacy_raw:
+        raw.write_bytes(published.read_bytes())
+
+    schema, error = {
+        "missing": (None, "iuphar_family_id.*requires a Delta string schema"),
+        "unknown_header": (
+            pa.schema([("iuphar_family_id", pa.string())]),
+            "absent from Delta schema: rank",
+        ),
+        "numeric_id": (
+            pa.schema([("iuphar_family_id", pa.int64()), ("rank", pa.int64())]),
+            "iuphar_family_id.*requires a Delta string schema",
+        ),
+    }[schema_case]
+    before = {path.name: path.read_bytes() for path in tmp_path.iterdir()}
+
+    with pytest.raises(ValueError, match=error):
+        await exporter.finalize_csv("target", resolve_schema=lambda: schema)
+
+    assert {path.name: path.read_bytes() for path in tmp_path.iterdir()} == before
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_finalize_arrow_ipc_does_not_resolve_delta_schema(
+    tmp_path: Path, mock_logger
+) -> None:
+    exporter = CsvExporter(str(tmp_path), mock_logger)
+    await exporter.export("target", pa.table({"iuphar_family_id": ["0007"]}))
+    resolve_schema = MagicMock(side_effect=RuntimeError("unexpected Delta read"))
+
+    await exporter.finalize_csv("target", resolve_schema=resolve_schema)
+
+    resolve_schema.assert_not_called()
+    assert read_raw_table(tmp_path / "target.csv.raw").to_pydict() == {
+        "iuphar_family_id": ["0007"]
+    }

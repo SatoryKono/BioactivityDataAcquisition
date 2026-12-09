@@ -13,6 +13,20 @@ if TYPE_CHECKING:
     from bioetl.domain.ports import LoggerPort
 
 
+def invalid_csv_table_name(name: str) -> bool:
+    """Reject both native path components and cross-platform separators."""
+    candidate = Path(name)
+    return (
+        candidate.is_absolute()
+        or len(candidate.parts) != 1
+        or candidate.name != name
+        or name in {".", ".."}
+        or "/" in name
+        or "\\" in name
+        or "\0" in name
+    )
+
+
 def raw_csv_path(csv_path: Path) -> Path:
     return csv_path.with_name(f"{csv_path.name}.raw")
 

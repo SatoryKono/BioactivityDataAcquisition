@@ -21,6 +21,13 @@ from bioetl.interfaces.http._health_server_control_plane_scope import (
     read_selected_run_id,
 )
 from bioetl.interfaces.http._health_server_filter_options_payload import (
+    FILTER_OPTIONS_ENDPOINT,
+    add_run_id_items,
+    send_filter_options_failure,
+    unavailable_dashboard_snapshot,
+    wants_dashboard_snapshot,
+)
+from bioetl.interfaces.http._health_server_filter_options_payload import (
     build_filter_options_payload as _build_filter_options_payload,
 )
 from bioetl.interfaces.http._health_server_identity_routing_support import (
@@ -44,7 +51,6 @@ from bioetl.interfaces.http._selector_catalog import (
     SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
 )
 from bioetl.interfaces.http.control_plane_selector_context import (
-    RUN_ID_NO_SELECTION,
     build_selector_context_payload,
     build_selector_filter_options_payload,
 )
@@ -76,6 +82,15 @@ async def dispatch_control_plane_request(
         return
 
     if host._run_manifest_port is None:
+        if path == FILTER_OPTIONS_ENDPOINT and wants_dashboard_snapshot(query):
+            await host._send_payload_response(
+                writer,
+                200,
+                unavailable_dashboard_snapshot(
+                    host, query, reason="manifest_port_unavailable", status_code=503
+                ),
+            )
+            return
         await host._send_response(
             writer,
             503,
@@ -118,7 +133,7 @@ async def handle_control_plane_filter_options(
     query: dict[str, str],
 ) -> None:
     """Handle control-plane-backed selector options for Grafana variables."""
-    dashboard_snapshot = _read_truthy_query_param(query, "dashboard_snapshot")
+    dashboard_snapshot = wants_dashboard_snapshot(query)
     query = {key: value for key, value in query.items() if key != "dashboard_snapshot"}
     allow_stale = _read_truthy_query_param(query, "allow_stale")
     if _read_truthy_query_param(query, "status_only"):
@@ -148,22 +163,12 @@ async def handle_control_plane_filter_options(
                 ),
                 timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
                 queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
-                endpoint="/ops/control-plane/filter-options",
+                endpoint=FILTER_OPTIONS_ENDPOINT,
             )
     except ForensicEndpointUnavailable as exc:
-        payload = forensic_unavailable_payload(
-            endpoint="/ops/control-plane/filter-options",
-            reason=exc.reason,
+        await send_filter_options_failure(
+            host, writer, query, exc, dashboard_snapshot=dashboard_snapshot
         )
-        status_code = exc.status_code
-        selector = (query.get("dimension"), query.get("response_shape"))
-        if dashboard_snapshot and allow_stale and selector == ("run_id", "options"):
-            # Grafana retains the previous variable value on query errors.
-            # Supply an explicit unavailable snapshot to clear the previous scope.
-            payload["catalog"] = {"state": "unavailable"}
-            payload["source_http_status"] = status_code
-            status_code = 200
-        await host._send_payload_response(writer, status_code, payload)
         return
     await host._send_payload_response(writer, 200, payload)
 
@@ -201,7 +206,7 @@ async def _filter_options_payload(
             host,
             query,
             options_builder=build_selector_filter_options_payload,
-            add_run_id_items=_add_run_id_items,
+            add_run_id_items=add_run_id_items,
             include_reports=True,
             deadline=deadline,
         )
@@ -209,28 +214,10 @@ async def _filter_options_payload(
         host,
         query,
         options_builder=build_selector_filter_options_payload,
-        add_run_id_items=_add_run_id_items,
+        add_run_id_items=add_run_id_items,
         include_reports=False,
         deadline=deadline,
     )
-
-
-def _add_run_id_items(
-    payload: dict[str, object], *, response_shape: str, dimension: str
-) -> None:
-    """Expose run IDs without the sentinel only in the object response shape."""
-    if response_shape != "list" and dimension == "run_id":
-        payload["run_ids"] = [
-            value
-            for value in _string_payload_items(payload.get("items"))
-            if value != RUN_ID_NO_SELECTION
-        ]
-
-
-def _string_payload_items(value: object) -> tuple[str, ...]:
-    if not isinstance(value, list):
-        return ()
-    return tuple(item for item in value if isinstance(item, str))
 
 
 def _read_truthy_query_param(query: dict[str, str], name: str) -> bool:
@@ -403,7 +390,7 @@ async def _dispatch_ops_endpoints(
         await handle_control_plane_ready(host, writer)
         return True
     handlers = {
-        "/ops/control-plane/filter-options": handle_control_plane_filter_options,
+        FILTER_OPTIONS_ENDPOINT: handle_control_plane_filter_options,
         _SELECTOR_CONTEXT_ENDPOINT: handle_control_plane_selector_context,
         "/ops/control-plane/identity-table": handle_control_plane_identity_table,
         "/ops/control-plane/identity-evidence": handle_control_plane_identity_evidence,

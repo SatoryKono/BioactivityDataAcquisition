@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: active
+Class: published
+Owner: BioETL Team
+Last verified: '2026-12-09'
+
+______________________________________________________________________
 # Local CodeRabbit review launcher
 
 Use `scripts/ops/run-coderabbit-reviews.sh changes` for one local diff review.

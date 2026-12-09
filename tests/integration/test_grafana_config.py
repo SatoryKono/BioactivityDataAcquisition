@@ -18,6 +18,7 @@ from pathlib import Path
 
 from scripts.ops.observability.grafana._selected_run_panels import (
     RUN_CATALOG_INLINE_DATA,
+    CATALOG_OPTIONS_ROWS,
     RUN_CATALOG_SNAPSHOT_ROWS,
 )
 import re
@@ -542,7 +543,7 @@ def _assert_overview_run_id_infinity_query(
     assert infinity_query.get("parser") == "backend"
     assert infinity_query.get("source") == "inline"
     assert infinity_query.get("data") == RUN_CATALOG_INLINE_DATA
-    assert infinity_query.get("root_selector") == "items"
+    assert infinity_query.get("root_selector") == CATALOG_OPTIONS_ROWS
     selectors = {
         (i.get("selector"), i.get("text")) for i in infinity_query.get("columns") or []
     }
@@ -593,7 +594,7 @@ def _assert_overview_variable_sources(
     _assert_workflow_context_variable(dashboard_path, variable_map)
 
     pipeline_var = variable_map["pipeline"]
-    pipeline_query = pipeline_var.get("query", {})
+    pipeline_query = variable_map["pipeline_catalog_snapshot"].get("query", {})
     assert isinstance(pipeline_query, dict)
     infinity = pipeline_query.get("infinityQuery", {})
     assert isinstance(infinity, dict)
@@ -606,7 +607,7 @@ def _assert_overview_variable_sources(
     }
 
     run_type_var = variable_map["run_type"]
-    run_type_query = run_type_var.get("query", {})
+    run_type_query = variable_map["run_type_catalog_snapshot"].get("query", {})
     assert isinstance(run_type_query, dict)
     run_type_infinity = run_type_query.get("infinityQuery", {})
     assert isinstance(run_type_infinity, dict)
@@ -1006,7 +1007,14 @@ def test_dashboard_has_required_variables(dashboard_path):
         f"Unexpected dashboard file: {dashboard_path.name}"
     )
     assert "provider_for_pipeline" not in variables
-    expected_vars = expected_vars | {"run_catalog_status"}
+    expected_vars = expected_vars | {
+        "run_catalog_status",
+        "pipeline_catalog_snapshot",
+        "run_type_catalog_snapshot",
+        "selector_catalog_availability",
+    }
+    if dashboard_path.name != "bioetl-incident-v1.json":
+        expected_vars.add("workflow_catalog_snapshot")
     assert variables == expected_vars, (
         f"Dashboard {dashboard_path.name} variables mismatch. "
         f"Expected: {sorted(expected_vars)}, got: {sorted(variables)}"

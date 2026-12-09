@@ -483,6 +483,107 @@ def test_v36_and_v35_cannot_write_each_others_destinations(
         get_target_table_profile(silver_path=silver, gold_path=gold)
 
 
+@pytest.mark.parametrize(
+    ("stage", "resolver", "expected"),
+    [
+        (None, None, "classification stage"),
+        (None, Mock(), "classification stage"),
+        (SimpleNamespace(), None, "destination resolver"),
+    ],
+)
+def test_v37_composite_builder_requires_stage_and_resolver(
+    stage: object, resolver: object, expected: str
+) -> None:
+    from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
+        _bind_target_destination_guard,
+    )
+
+    config = SimpleNamespace(gold_contract_version="1.7.0")
+    storage = SimpleNamespace(merged_transaction_targets=resolver)
+    with pytest.raises(ValueError, match=expected):
+        _bind_target_destination_guard(config, storage, stage)
+
+
+def _v37_composite_table(
+    path: Path, *, marker: str | None, missing: str | None = None
+) -> None:
+    from bioetl.domain.contracts.gold.composite_target_v170 import (
+        CompositeTargetGoldSchemaV170,
+    )
+    from bioetl.domain.config.target_classification import (
+        target_classification_fields_for_version,
+    )
+
+    schema = CompositeTargetGoldSchemaV170.to_schema().columns
+    fields = {
+        name: pa.array(["fixture"], type=pa.string())
+        for name in target_classification_fields_for_version("3.7.0")
+        if name in schema and name != missing
+    }
+    fields[guard.EFFECTIVE_SUBCLASS_MARKER] = pa.array([marker], type=pa.string())
+    write_deltalake(str(path), pa.table(fields))
+
+
+@pytest.mark.parametrize("layer", ["silver", "gold"])
+def test_v37_composite_refuses_unlogged_and_incomplete_pairs(
+    tmp_path: Path, layer: str
+) -> None:
+    silver, gold = tmp_path / "silver", tmp_path / "gold"
+    existing = tmp_path / layer
+    existing.mkdir()
+    options = {
+        "silver_path": silver,
+        "gold_path": gold,
+        "gold_contract_version": "1.7.0",
+    }
+    guard.assert_composite_target_table_compatibility(**options)
+    invalid = existing / "not-delta"
+    invalid.touch()
+    with pytest.raises(ValueError, match="unrecognised target directory") as error:
+        guard.assert_composite_target_table_compatibility(**options)
+    assert f"{layer.title()} destination:" in error.value.__notes__[0]
+    invalid.unlink()
+    _v37_composite_table(existing, marker=guard.EFFECTIVE_SUBCLASS_VERSION)
+    with pytest.raises(ValueError, match="requires a complete Silver/Gold"):
+        guard.assert_composite_target_table_compatibility(**options)
+    other = silver if layer == "gold" else gold
+    _v37_composite_table(other, marker=guard.EFFECTIVE_SUBCLASS_VERSION)
+    guard.assert_composite_target_table_compatibility(**options)
+
+
+@pytest.mark.parametrize(
+    ("marker", "missing", "expected"),
+    [
+        (None, None, "unknown projection version"),
+        ("stale", None, "unknown projection version"),
+        (guard.EFFECTIVE_SUBCLASS_VERSION, "target_subclass_evidence", "existing V37"),
+    ],
+)
+def test_v37_composite_refuses_invalid_decisions(
+    tmp_path: Path, marker: str | None, missing: str | None, expected: str
+) -> None:
+    silver, gold = tmp_path / "silver", tmp_path / "gold"
+    _v37_composite_table(silver, marker=guard.EFFECTIVE_SUBCLASS_VERSION)
+    _v37_composite_table(gold, marker=marker, missing=missing)
+    with pytest.raises(ValueError, match=expected) as error:
+        guard.assert_composite_target_table_compatibility(
+            silver_path=silver, gold_path=gold, gold_contract_version="1.7.0"
+        )
+    assert "Gold destination:" in error.value.__notes__[0]
+
+
+@pytest.mark.parametrize("version", ["1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0"])
+def test_composite_historical_contracts_still_accept_unlogged_paths(
+    tmp_path: Path, version: str
+) -> None:
+    silver, gold = tmp_path / "silver", tmp_path / "gold"
+    silver.mkdir()
+    (silver / "auxiliary").touch()
+    guard.assert_composite_target_table_compatibility(
+        silver_path=silver, gold_path=gold, gold_contract_version=version
+    )
+
+
 def test_v36_composite_checks_both_existing_outputs(
     tmp_path: Path, v36_occurrence: Path
 ) -> None:

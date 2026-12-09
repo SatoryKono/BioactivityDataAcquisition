@@ -2,7 +2,7 @@
 %% Shows how each provider adapter inherits from base classes and implements DataSourcePort.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   System / Component
 %% @nodes   27
@@ -24,6 +24,7 @@ graph TB
 %% keep-orphan: DFM, HCP, UIDM
     subgraph Ports["Domain Ports"]
         DSP["DataSourcePort<br/>(Protocol)"]:::size-lg
+        FDSP["FilterableDataSourcePort<br/>(Protocol)"]:::size-lg
         HCP["HealthCheckPort<br/>(Protocol)"]:::size-lg
     end
 
@@ -107,6 +108,9 @@ graph TB
     FSM --> PCA
 
     subgraph Decorators["Adapter Decorators"]
+        CBD["CircuitBreakerDataSourceDecorator"]:::size-lg
+        RDD["RetryingDataSourceDecorator"]:::size-lg
+        CBDS["CachedBronzeDataSource"]:::size-lg
     end
 
     DSP -.->|wraps| CBD

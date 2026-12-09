@@ -7,7 +7,8 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-09-03'
+
+Last verified: '2026-09-03'
 
 ______________________________________________________________________
 
@@ -177,6 +178,16 @@ bioetl run-composite --composite publication --seed-limit 100
 bioetl run-composite --composite publication --enrich-only crossref,openalex
 ```
 
+### `replay-composite` / `replay-assay` — Offline exact replay композитных пайплайнов (ADR-062)
+
+```bash
+# Offline replay композитного пайплайна с верификацией Silver/Gold
+bioetl replay-composite --envelope <path/to/parent.json> --sha256 <parent-envelope-digest> --output <new-directory>
+
+# Offline replay композитного assay-пайплайна (те же обязательные опции)
+bioetl replay-assay --envelope <path/to/parent.json> --sha256 <parent-envelope-digest> --output <new-directory>
+```
+
 ______________________________________________________________________
 
 ## Инспекция и диагностика
@@ -195,6 +206,23 @@ bioetl run-manifest diff <left> <right> [--format text|json|yaml]
 
 # Full-universe historical replay claim
 bioetl run-manifest universe-report [--external-pack path/to/archive-pack.json ...] [--write] [--require-universal-claim] [--require-durable-evidence-coverage] [--format text|json|yaml]
+
+# Верификация replay-доказательств, forensic-diff и историческая сертификация
+bioetl run-manifest verify <left> <right> [--format text|json|yaml]
+bioetl run-manifest forensic-diff <left> <right> [--format text|json|yaml]
+bioetl run-manifest inventory [--format text|json|yaml]
+bioetl run-manifest replay-bundle <identifier> [--format text|json|yaml]
+bioetl run-manifest closure-report [--dispositions FILE] [--write] [--format text|json|yaml]
+bioetl run-manifest certify-historical-bulk <PLAN_PATH> [--format text|json|yaml]
+```
+
+### `report` — Просмотр и сравнение отчётов запусков
+
+```bash
+bioetl report list [--pipeline <NAME>] [--workflow <NAME>] [--limit 20] [--root PATH]
+bioetl report show --pipeline <NAME> [--run-id <UUID>] [--latest] [--json]
+bioetl report diff --pipeline <NAME> --run-id-a <UUID> --run-id-b <UUID> [--root PATH]
+bioetl report prune --kind <pipeline|workflow> [--owner <NAME>] [--max-count N] [--max-age-days N] [--apply] [--root PATH]
 ```
 
 ### `diagnostics` — Диагностика системы
@@ -208,6 +236,11 @@ bioetl diagnostics metrics [--json]
 bioetl diagnostics contract-checks [--json]
 bioetl diagnostics dossier --run-id <RUN_ID>
 bioetl diagnostics dossier --manifest-id <MANIFEST_ID>
+bioetl diagnostics run --run-id <RUN_ID> [--limit 100] [--format text|json|yaml]
+bioetl diagnostics checkpoint --pipeline <NAME> [--run-id <UUID>] [--manifest-id <ID>] [--audit-limit 100] [--format text|json|yaml]
+bioetl diagnostics manifest <run-id|manifest-id> [--format text|json|yaml]
+bioetl diagnostics forensic-diff <left> <right> [--format text|json|yaml]
+bioetl diagnostics quarantine --pipeline <NAME> [--json] [--error-code CODE] [--run-id UUID] [--group-by reason-code] [--top 10]
 ```
 
 ### `health` — Health checks
@@ -355,6 +388,9 @@ bioetl quarantine purge --pipeline <NAME> [OPTIONS]
 
 # Пометить как решённое
 bioetl quarantine resolve --pipeline <NAME> --payload-hash <HASH> [--status IGNORED|REPROCESSED]
+
+# Legacy HTTP helper (не входит в канонический Ops HTTP на :8000)
+bioetl quarantine serve [OPTIONS]
 ```
 
 **Опции `inspect`:**

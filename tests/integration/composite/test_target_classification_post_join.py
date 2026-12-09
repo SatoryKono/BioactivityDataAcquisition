@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -374,6 +375,59 @@ def test_repeat_run_is_deterministic() -> None:
     left = first.apply(_joined_frame(), **kwargs).sort("target_id")
     right = second.apply(_joined_frame(), **kwargs).sort("target_id")
     assert left.to_dicts() == right.to_dicts()
+
+
+@pytest.mark.asyncio
+async def test_v37_composite_rechecks_destination_under_the_pair_lock(
+    tmp_path: Path,
+) -> None:
+    from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
+        _bind_target_destination_guard,
+    )
+
+    legacy_stage, _, evidence = _stage()
+    stage = CompositeTargetClassification(
+        legacy_stage._session, table_contract="3.7.0", gold_contract_version="1.7.0"
+    )
+    host = _host(stage)
+    config = SimpleNamespace(gold_contract_version="1.7.0", merge=host._config)
+    silver, gold = tmp_path / "silver", tmp_path / "gold"
+    targets = MergedTransactionTargets(
+        silver_table="target",
+        gold_table="target",
+        silver_uri=str(silver),
+        gold_uri=str(gold),
+    )
+    host._storage.merged_transaction_targets.return_value = targets
+    _bind_target_destination_guard(config, host._storage, stage)
+
+    @asynccontextmanager
+    async def lock_pair(silver_name: str, gold_name: str):
+        assert (silver_name, gold_name) == ("target", "target")
+        gold.mkdir()
+        (gold / "unexpected").touch()
+        yield
+
+    host._storage.merged_write_pair_lock.side_effect = lock_pair
+    with pytest.raises(ValueError, match="unrecognised target directory"):
+        await persist_and_build_result(
+            host,
+            merged_df=_joined_frame(),
+            enrichers=(),
+            records_merged=1,
+            records_from_seed=1,
+            records_enriched=1,
+            sources_used=["seed"],
+            cv_stats=None,
+            quarantine_payloads=[],
+            metadata_timestamp=_STARTED,
+            run_id="v37-destination-changed",
+            started_at=_STARTED,
+            started_monotonic=1.0,
+        )
+    assert host._storage.merged_transaction_targets.call_count == 2
+    host._write_outputs.assert_not_awaited()
+    assert evidence.events == []
 
 
 @pytest.mark.asyncio

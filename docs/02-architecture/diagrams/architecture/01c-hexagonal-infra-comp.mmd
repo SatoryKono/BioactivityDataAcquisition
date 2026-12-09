@@ -2,7 +2,7 @@
 %% Covers infrastructure adapters and composition-root wiring points.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   System / Component
 %% @view    infra-comp
@@ -43,6 +43,7 @@ graph TB
     end
 
     subgraph Domain["Domain Layer"]
+        PORTS["Domain Ports<br/>(Protocols)"]:::size-sm
     end
 
     BOOTSTRAP ==> ADAPTERS

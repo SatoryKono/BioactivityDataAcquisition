@@ -52,6 +52,26 @@ def test_phase4_linter_passes_on_provisioned_dashboards() -> None:
     assert lint.main(["--profile", "phase4"]) == 0
 
 
+def test_phase4_linter_follows_reachable_variable_dependencies() -> None:
+    dashboard = {
+        "panels": [{"options": {"content": "${selector_status:text}"}}],
+        "templating": {
+            "list": [
+                {"name": "selector_status", "query": {"data": "${snapshot:raw}"}},
+                {"name": "snapshot", "definition": "/catalog?workflow=$workflow"},
+                {"name": "workflow", "query": "query_result(metric)"},
+                {"name": "unreachable_a", "query": "$unreachable_b"},
+                {"name": "unreachable_b", "query": "$unreachable_a"},
+            ]
+        },
+    }
+
+    assert lint._lint_unused_variables(Path("board.json"), dashboard) == [
+        "board.json: unused template variable 'unreachable_a'",
+        "board.json: unused template variable 'unreachable_b'",
+    ]
+
+
 def test_phase2_linter_flags_missing_nav_and_index_collision(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

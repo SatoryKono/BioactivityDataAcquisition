@@ -7,7 +7,8 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-08-05'
+
+Last verified: '2026-08-05'
 
 ______________________________________________________________________
 
@@ -21,9 +22,11 @@ Primary operator dashboards expose the shared context shell: `$workflow`, `$pipe
 `$workflow` is Single-select with Include All. It remains single-select with Include All across primary dashboards.
 `$pipeline` is single-select with Include All; native defaults browse All.
 `$run_id` is HTTP-backed control-plane identity context, never a Prometheus label.
-All five primary dashboards use hidden `$run_catalog_status` for the Run ID
-catalog badge and the options projected from the same snapshot. It defaults
-to `N/A` and is excluded from URL sync.
+All five primary dashboards project Run ID options from `$run_catalog_status`.
+The other HTTP-backed options come from `$workflow_catalog_snapshot`,
+`$pipeline_catalog_snapshot` and `$run_type_catalog_snapshot` where present.
+`$selector_catalog_availability` summarizes the same snapshots for the navigation
+badge. These hidden variables default to `N/A` and are excluded from URL sync.
 Exact-run handoffs retain workflow, pipeline, run type, Run ID and time; the global Run Explorer bus resets the selection.
 
 `$stage` belongs to Pipeline Diagnostics only. Live provider filtering belongs to Incident Workspace; saved Provider Evidence in Overview needs no provider/adapter selector.

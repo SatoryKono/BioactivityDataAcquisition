@@ -2,7 +2,7 @@
 %% Shows how command families route through registry helpers and narrow composition APIs, while entrypoints remains a retained broad seam.
 
 %% @version 1.4.0
-%% @date    2026-09-03
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   System / Component
 %% @view    cli-routing
@@ -23,7 +23,7 @@ graph TB
     RUN["run / run-all"]:::size-sm
     RC["run-composite"]:::size-sm
     INS["run-manifest / lineage"]:::size-sm
-    OPS["health / export / quarantine<br/>checkpoint / config / dq / lock / maintenance"]:::size-md
+    OPS["health / export / quarantine<br/>checkpoint / config / dq<br/>lock / maintenance"]:::size-md
 
     subgraph Interfaces["interfaces/cli helpers"]
         REG["registry_helpers"]:::size-sm
@@ -32,7 +32,7 @@ graph TB
     subgraph Composition["composition boundary"]
         EXEC["entrypoints / composite_catalog"]:::size-sm
         CTRL["control_plane_service_access"]:::size-sm
-        HEALTH["health_service_access / observability_runtime"]:::size-sm
+        HEALTH["health_service_access<br/>observability_runtime"]:::size-sm
         RES["resources_runtime"]:::size-sm
         ENTRY["entrypoints<br/>retained broad seam"]:::size-sm
         PIPE["registry_api / PipelineRegistry"]:::size-sm

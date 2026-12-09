@@ -19,6 +19,7 @@ SHA_PATTERN = re.compile(r"^[0-9a-f]{40,64}$")
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 SEMANTIC_SUMMARY_START = "<!-- technical-debt-audit-summary-v1"
 SEMANTIC_SUMMARY_END = "-->"
+UNEVALUATED_GATE_CURRENT_PREFIX = "not_evaluated_"
 SEMANTIC_EVIDENCE_PATHS = frozenset(
     {
         "configs/quality/constructor_waivers.yaml",
@@ -184,9 +185,9 @@ def build_current_audit_semantic_summary(
     modules = _load_mapping(root, "reports/quality/module-coverage-inventory.json").get(
         "summary"
     )
-    gates = _load_mapping(root, "reports/quality/debt-governance-gates.json").get(
-        "summary"
-    )
+    gates_payload = _load_mapping(root, "reports/quality/debt-governance-gates.json")
+    gates = gates_payload.get("summary")
+    unevaluated_gates = _unevaluated_debt_gates(gates_payload)
     scorecard = _load_mapping(
         root, "reports/quality/architecture-quality-scorecard.json"
     )
@@ -214,6 +215,8 @@ def build_current_audit_semantic_summary(
             "debt_gate_count": gates.get("gate_count"),
             "debt_gate_fail_count": gates.get("fail_count"),
             "debt_gate_pass_count": gates.get("pass_count"),
+            "debt_gate_unevaluated_count": len(unevaluated_gates),
+            "debt_gate_unevaluated_names": unevaluated_gates,
             "debt_gate_warn_count": gates.get("warn_count"),
             "expired_compat_count": metrics.get("expired_compat_count"),
             "fully_covered_module_count": statuses.get("fully_covered"),
@@ -254,6 +257,36 @@ def _parse_report_semantic_summary(report: str) -> dict[str, Any]:
     return payload
 
 
+def _unevaluated_debt_gates(gates_payload: dict[str, Any]) -> list[str]:
+    """Return sorted gate names not evaluated in the static snapshot."""
+    raw_gates = gates_payload.get("gates")
+    if not isinstance(raw_gates, list):
+        return []
+    unevaluated: set[str] = set()
+    for gate in raw_gates:
+        if not isinstance(gate, dict):
+            continue
+        name = gate.get("name")
+        current = gate.get("current")
+        if (
+            isinstance(name, str)
+            and isinstance(current, str)
+            and current.startswith(UNEVALUATED_GATE_CURRENT_PREFIX)
+        ):
+            unevaluated.add(name)
+    return sorted(unevaluated)
+
+
+def _unevaluated_gate_names(summary: dict[str, Any]) -> tuple[str, ...]:
+    metrics = summary.get("metrics")
+    if not isinstance(metrics, dict):
+        return ()
+    raw = metrics.get("debt_gate_unevaluated_names", ())
+    if not isinstance(raw, (list, tuple)):
+        return ()
+    return tuple(name for name in raw if isinstance(name, str) and name)
+
+
 def _headline_markers(summary: dict[str, Any]) -> tuple[str, ...]:
     metrics = summary["metrics"]
     module_total = sum(
@@ -267,33 +300,62 @@ def _headline_markers(summary: dict[str, Any]) -> tuple[str, ...]:
             "coverage_xml_missing_module_count",
         )
     )
-    return (
+    unevaluated = _unevaluated_gate_names(summary)
+    markers: list[str] = [
         f"Debt-governance gates: **{metrics['debt_gate_pass_count']} pass / "
         f"{metrics['debt_gate_fail_count']} fail**",
-        f"Architecture quality integral score: **{metrics['architecture_integral_score']}** "
-        f"(`{metrics['architecture_interpretation']}`)",
-        f"source_module_count: **{metrics['source_module_count']}**",
-        f"fully_covered: **{metrics['fully_covered_module_count']}**",
-        f"partially_covered: **{metrics['partially_covered_module_count']}**",
-        f"no_executable_lines: **{metrics['no_executable_lines_module_count']}**",
-        f"uncovered: **{metrics['uncovered_module_count']}**",
-        f"unmeasured: **{metrics['unmeasured_module_count']}**",
-        f"coverage_xml_missing: **{metrics['coverage_xml_missing_module_count']}**",
-        f"= {module_total} == source_module_count",
-        f"Contract coverage matrix schema: **{metrics['contract_coverage_schema']}**",
-        f"Constructor waivers (shrink-only inventory): "
-        f"**{metrics['constructor_waiver_count']}** entries",
-        "Compatibility transition/sunset/expired: "
-        f"**{metrics['transition_compat_count']}/{metrics['sunset_compat_count']}/"
-        f"{metrics['expired_compat_count']}**; twin pairs: "
-        f"**{metrics['twin_pair_count']}**",
-        f"Layer violations: **{metrics['layer_violation_count']}**",
+    ]
+    if unevaluated:
+        gates_csv = ", ".join(f"`{name}`" for name in unevaluated)
+        markers.append(
+            "Debt-governance snapshot caveat (partial): "
+            f"**{len(unevaluated)}** gate(s) not evaluated without "
+            f"`--changed-from-ref` ({gates_csv})"
+        )
+    markers.extend(
+        (
+            f"Architecture quality integral score: **{metrics['architecture_integral_score']}** "
+            f"(`{metrics['architecture_interpretation']}`)",
+            f"source_module_count: **{metrics['source_module_count']}**",
+            f"fully_covered: **{metrics['fully_covered_module_count']}**",
+            f"partially_covered: **{metrics['partially_covered_module_count']}**",
+            f"no_executable_lines: **{metrics['no_executable_lines_module_count']}**",
+            f"uncovered: **{metrics['uncovered_module_count']}**",
+            f"unmeasured: **{metrics['unmeasured_module_count']}**",
+            f"coverage_xml_missing: **{metrics['coverage_xml_missing_module_count']}**",
+            f"= {module_total} == source_module_count",
+            f"Contract coverage matrix schema: **{metrics['contract_coverage_schema']}**",
+            f"Constructor waivers (shrink-only inventory): "
+            f"**{metrics['constructor_waiver_count']}** entries",
+            "Compatibility transition/sunset/expired: "
+            f"**{metrics['transition_compat_count']}/{metrics['sunset_compat_count']}/"
+            f"{metrics['expired_compat_count']}**; twin pairs: "
+            f"**{metrics['twin_pair_count']}**",
+            f"Layer violations: **{metrics['layer_violation_count']}**",
+        )
     )
+    return tuple(markers)
 
 
 def _score_narrative_marker(summary: dict[str, Any]) -> str:
     return (
         f"architecture score `{summary['metrics']['architecture_integral_score']:.2f}`"
+    )
+
+
+def _current_result_narrative_line(summary: dict[str, Any]) -> str:
+    unevaluated = _unevaluated_gate_names(summary)
+    if unevaluated:
+        gates_csv = ", ".join(f"`{name}`" for name in unevaluated)
+        caveat = (
+            f" (partial static snapshot: {gates_csv} "
+            "not evaluated without `--changed-from-ref`)"
+        )
+    else:
+        caveat = ""
+    return (
+        f"Current result: debt-governance gates passing{caveat}. "
+        f"The current {_score_narrative_marker(summary)}"
     )
 
 
@@ -313,7 +375,10 @@ def _validate_current_report_semantics(root: Path, current: Any) -> list[str]:
     for marker in _headline_markers(expected):
         if marker not in report:
             issues.append(f"current audit headline metric is stale: {marker}")
-    if "Current result:" in report and _score_narrative_marker(expected) not in report:
+    if (
+        "Current result:" in report
+        and _current_result_narrative_line(expected) not in report
+    ):
         issues.append("current audit score narrative is stale")
     return issues
 

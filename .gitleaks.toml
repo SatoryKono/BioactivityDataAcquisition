@@ -286,6 +286,13 @@ regexes = [
 
 
 [[rules.allowlists]]
+description = "Reviewed #14007 exact CSV schema lookup Git blob OID in the resource inventory"
+condition = "AND"
+paths = ['''^configs/quality/external_resource_inventory\.json$''']
+regexTarget = "line"
+regexes = ['''^(?:\n)?[ \t]*"src/bioetl/infrastructure/storage/base_delta_writer_access\.py"[ \t]*:[ \t]*"651b38b75788e4a18e6324fb634233d7f71a4129",?[ \t]*\r?$''']
+
+[[rules.allowlists]]
 description = "Reviewed #13003 inventory content_sha256 for resource-free secret_support rebind (not a credential)"
 condition = "AND"
 paths = ['''^configs/quality/external_resource_inventory\.json$''']
