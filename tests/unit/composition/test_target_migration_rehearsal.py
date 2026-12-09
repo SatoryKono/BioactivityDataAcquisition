@@ -1051,8 +1051,17 @@ def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monke
             active_configs_root=active,
         )
 
-    # The rollout pinned another source after preparation; recovery must still finish.
-    monkeypatch.undo()
+    # An internally consistent occurrence must still match the historical pin.
+    journal_path = paths.backup / "journal.json"
+    journal_before = journal_path.read_bytes()
+    with monkeypatch.context() as mismatch:
+        mismatch.setattr(
+            target_migration_binding, "_HISTORICAL_V31_CONFIG_SHA256", "f" * 64
+        )
+        with pytest.raises(ValueError, match="recovery configuration bytes differ"):
+            recover()
+    assert journal_path.read_bytes() == journal_before
+    assert not getattr(paths, layer).exists()
 
     # The journal still has to describe the bytes that are actually stored.
     source_bytes = paths.config.read_bytes()
