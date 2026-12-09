@@ -182,10 +182,10 @@ bioetl run-composite --composite publication --enrich-only crossref,openalex
 
 ```bash
 # Offline replay композитного пайплайна с верификацией Silver/Gold
-bioetl replay-composite --composite <NAME> [OPTIONS]
+bioetl replay-composite --envelope <path/to/parent.json> --sha256 <parent-envelope-digest> --output <new-directory>
 
-# Offline replay композитного assay-пайплайна
-bioetl replay-assay [OPTIONS]
+# Offline replay композитного assay-пайплайна (те же обязательные опции)
+bioetl replay-assay --envelope <path/to/parent.json> --sha256 <parent-envelope-digest> --output <new-directory>
 ```
 
 ______________________________________________________________________
