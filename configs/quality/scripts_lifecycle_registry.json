@@ -2413,6 +2413,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-12-31"
     },
+    "scripts/ops/observability/grafana/repair_grafana_metrics_dashboard.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain as the pure transformation for the existing plugin-owned Grafana metrics resource; no I/O, provisioning or standalone command surface.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
+    },
     "scripts/ops/observability/grafana/repair_legacy_prometheus_dashboard.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain as the pure transformation for the existing exported legacy Prometheus dashboard; no I/O, provisioning or standalone command surface.",
