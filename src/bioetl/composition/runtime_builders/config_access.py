@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from functools import cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from bioetl.domain.mapping.classification_data import ClassificationData
 from bioetl.domain.mapping.protein_class_target_type import (
@@ -22,7 +23,12 @@ import bioetl.infrastructure.config.pipeline_config_api as _pipeline_config_api
 import bioetl.infrastructure.config.settings_api as _settings_api
 import bioetl.infrastructure.config.source_config_loader as _source_config_loader
 
+if TYPE_CHECKING:
+    from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
+    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
+
 __all__ = [
+    "build_target_dependency_binding",
     "create_dq_config_loader",
     "create_pipeline_config_loader",
     "create_source_config_loader",
@@ -32,6 +38,7 @@ __all__ = [
     "load_settings",
     "load_source_config",
     "resolve_configs_root",
+    "validate_target_write_admission",
 ]
 
 
@@ -119,3 +126,44 @@ def initialize_protein_class_target_type_mapping(configs_root: Path) -> None:
 
     data = _load_protein_class_target_type_mapping_data(str(configs_root))
     protein_class_target_type.initialize_protein_class_target_type_mapping(data)
+
+
+def build_target_dependency_binding(
+    config: PipelineYamlConfig, profile: LoadedIupharProfile | None
+) -> dict[str, object]:
+    """Capture the validated dependency shared by workflow and Composite launches."""
+    binding: dict[str, object] = {"target_config": config.model_dump(mode="json")}
+    if profile is not None:
+        binding.update(
+            {
+                "profile_sha256": profile.profile_sha256,
+                "profile_uri": profile.profile_uri,
+                "snapshot_manifest_sha256": profile.snapshot.snapshot_manifest_sha256,
+                "snapshot_uri": profile.snapshot.immutable_uri,
+                "snapshot_id": profile.snapshot.snapshot.snapshot_id,
+                "acceptance_sha256": profile.acceptance_sha256,
+                "acceptance_uri": profile.acceptance_uri,
+                "reference_pins": dict(sorted(profile.reference_pins.items())),
+                "reference_uris": dict(sorted(profile.reference_uris.items())),
+                "classification_schema_version": profile.classification_schema_version,
+                "table_contract": config.target_classification.to_domain().contract_version,
+            }
+        )
+    return binding
+
+
+def validate_target_write_admission(
+    config: PipelineYamlConfig,
+    profile: LoadedIupharProfile | None,
+    *,
+    composite: tuple[str, str] | None = None,
+    composite_contract: str | None = None,
+) -> None:
+    """Admit target writes under the active deployment configuration root."""
+    _pipeline_config_api.validate_target_write_admission(
+        config,
+        profile,
+        path=resolve_configs_root() / "reference/iuphar/operational-admission.json",
+        composite=composite,
+        composite_contract=composite_contract,
+    )

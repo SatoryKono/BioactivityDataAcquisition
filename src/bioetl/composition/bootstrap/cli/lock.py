@@ -68,6 +68,7 @@ class WorkflowTargetAdmission:
 
     required: bool
     pending_writes: bool
+    pending_operational_writes: bool = False
 
 
 def validate_workflow_target_mutations(
@@ -86,7 +87,9 @@ def validate_workflow_target_mutations(
     required = any(item.step.pipeline_name == "chembl_target" for item in intents)
     pending_writes = any(item.pending_writes for item in admissions)
     return WorkflowTargetAdmission(
-        required or any(item.required for item in admissions), pending_writes
+        required or any(item.required for item in admissions),
+        pending_writes,
+        any(item.pending_operational_writes for item in admissions),
     )
 
 
@@ -122,9 +125,12 @@ def _validate_bundle(
         if item.step.pipeline_name != "chembl_target"
         or not config.defaults.merged_with(item.step.run_options).exact_replay
     )
-    if _has_pending_writes(ordinary_writers, transforms):
+    operational = _has_pending_writes(ordinary_writers, transforms)
+    if operational:
         target.target_classification.to_domain().require_active()
-    return WorkflowTargetAdmission(True, _has_pending_writes(writers, transforms))
+    return WorkflowTargetAdmission(
+        True, _has_pending_writes(writers, transforms), operational
+    )
 
 
 def _validate_existing_transforms(

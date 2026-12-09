@@ -61,6 +61,7 @@ from bioetl.domain.composite.strategy import MergeStrategy
 
 def _make_factory(
     *,
+    dry_run: bool = False,
     checkpoint_manager_cls: type[
         CompositeCheckpointService
     ] = CompositeCheckpointService,
@@ -85,7 +86,7 @@ def _make_factory(
             },
         ),
     )
-    runtime = CompositeRuntimeConfig(resume=False)
+    runtime = CompositeRuntimeConfig(resume=False, dry_run=dry_run)
     settings = cast(Any, SimpleNamespace(data_dir="data", report_root=Path("reports")))
     logger = MagicMock()
     metrics = MagicMock()
@@ -213,7 +214,7 @@ def test_build_uses_canonical_composite_checkpoint_port(
         Any,
         MagicMock(return_value=checkpoint_manager),
     )
-    factory = _make_factory(checkpoint_manager_cls=checkpoint_manager_cls)
+    factory = _make_factory(dry_run=True, checkpoint_manager_cls=checkpoint_manager_cls)
     checkpoint_storage = MagicMock(name="checkpoint_storage")
     merger = MagicMock(name="merger")
 
@@ -246,6 +247,7 @@ def test_build_uses_canonical_composite_checkpoint_port(
     mock_bootstrap_checkpoint_adapter.assert_called_once_with()
     factory._infra.logger.bind.assert_called_once_with(manifest_id="manifest-123")
     mock_build_merge_service.assert_called_once()
+    assert mock_build_merge_service.call_args.kwargs["classification"].dry_run is True
     checkpoint_manager_cls.assert_called_once()
     checkpoint_context = checkpoint_manager_cls.call_args.args[0]
     assert isinstance(checkpoint_context, CompositeCheckpointServiceContext)
