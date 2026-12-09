@@ -3014,6 +3014,27 @@ the actual update and confirm the owner, version and panel queries by reading
 the resource back.
 
 
+### Prometheus 2.0 Stats dashboard (UID: UDdpyzz7z)
+
+The Grafana instance owns this model through the `prometheus` plugin. The
+scrape table gives priority to DOWN, MISSING DATA and SLOW. SLOW begins at
+80% of the job's own timeout. The history shows job p95 in seconds with one
+common line when all observed limits agree. If known limits differ, it shows
+each job's percentage of its limit and the 80% reference. A missing limit
+does not produce a reference line. The WAL panel keeps measured zero and
+`METRIC ABSENT` distinct.
+
+To rebuild the model, export the native v1 dashboard and retain the response
+as the rollback source. Read job timeouts from Prometheus
+`/api/v1/targets?state=active` and verify the successful configuration reload
+timestamp before and after reading the targets. Pass the resource, per-job
+`verified_timeouts` and `reload_time` to `repair_dashboard` from
+`scripts.ops.observability.grafana.repair_prometheus_stats_dashboard`.
+Exported `scrape_timeout_seconds` takes precedence. The configured fallback
+expires after a reload. Use the native API dry-run and check the saved model
+using the same procedure as for Grafana metrics.
+
+
 ### Prometheus Stats Dashboard (UID: rpfmFFz7z) - No Data Incident (LA-08)
 *   **Ownership:** Grafana 13.2.3 reported `grafana.app/managedBy=plugin` and `grafana.app/managerId=prometheus` for the historical import in General. The live model is stored in the Grafana instance database. The [reference JSON](service-dashboards/prometheus-stats.json) has status `not_provisioned` in BioETL.
 *   **Instance updates:** The legacy `POST /api/dashboards/db` rejects the save. Read and save the current model with the native dashboard API, preserve its ownership annotations and `resourceVersion`, and validate the update with `dryRun=All` before using `PUT /apis/dashboard.grafana.app/v1/namespaces/default/dashboards/rpfmFFz7z`. The evidence and version are recorded in [#13928](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13928).
