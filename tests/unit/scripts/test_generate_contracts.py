@@ -81,9 +81,8 @@ def test_expected_artifacts_are_reproducible_without_historical_diff_state(
     """Expected output must depend only on schemas, never previous file contents."""
     monkeypatch.setattr(generator, "CONTRACTS_DIR", tmp_path)
     first = generator._expected_artifacts()
-    for path, content in first.items():
-        path.write_text(content, encoding="utf-8")
-
+    assert generator.generate_contracts() == 0
+    assert {path: path.read_text(encoding="utf-8") for path in first} == first
     assert generator._expected_artifacts() == first
 
 
