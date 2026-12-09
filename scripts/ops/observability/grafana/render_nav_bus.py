@@ -385,8 +385,8 @@ _OVERVIEW_ANSWER_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     1000: (0, 4, 24, 2),
     9605: (0, 6, 10, 3),
     99: (10, 6, 14, 4),
-    9606: (0, 9, 10, 2),
-    9300: (0, 11, 10, 7),
+    9606: (0, 9, 10, 3),
+    9300: (0, 12, 10, 6),
     9002: (10, 10, 14, 8),
 }
 _DQ_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {

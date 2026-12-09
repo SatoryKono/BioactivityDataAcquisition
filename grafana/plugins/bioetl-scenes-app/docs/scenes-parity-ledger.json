@@ -23,7 +23,7 @@
     "bioetl-control-plane-v1": "c2847aa74e9070e9be55d4573538ab5bc8f1a1b9182aaf1987d423cead763214",
     "bioetl-dq-v2": "3fea6555aa8ba5b9e1e7bdfe575e830e4a7bda5c595ba0b0a1cf6f682fad9e0a",
     "bioetl-incident-v1": "6163b097fc93b7e32fa5c4c85d16c02286e8aef4550ca6f13db1f40b760ef35f",
-    "bioetl-overview-v2": "6e7d63b803c0a66d03bb48b27cba0f9098ec97ae91eac330d3f3c51dc309ce14",
+    "bioetl-overview-v2": "3426fb39fadb87d8f50e80a78e0bc920d2fce72207e921294295a432eacf7e1a",
     "bioetl-run-explorer-v1": "b096bf92e35f6cdbd5e597d4d02999a81f4bf01db547f28e089650e7792766ac"
   },
   "panels": [
@@ -2275,11 +2275,14 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400),\"freshness\",\"Within 24h (observed only)\",\"\",\"\")",
-          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200),\"freshness\",\"STALE 24-72h (observed)\",\"\",\"\")",
-          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200),\"freshness\",\"STALE >72h (observed)\",\"\",\"\")"
+          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400) / 3600,\"freshness\",\"Oldest observed success · ≤24h\",\"\",\"\")",
+          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200) / 3600,\"freshness\",\"WARN · Oldest observed success\",\"\",\"\")",
+          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200) / 3600,\"freshness\",\"CRIT · Oldest observed success\",\"\",\"\")",
+          "vector(-1) unless on() max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)",
+          "vector(time() * 1000)",
+          "vector(1)"
         ],
-        "target_count": 3
+        "target_count": 6
       }
     },
     {

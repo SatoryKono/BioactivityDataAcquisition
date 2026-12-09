@@ -12,6 +12,7 @@ from scripts.ops.observability.grafana._incident_explanations import (
     apply_incident_evidence_clocks,
 )
 from scripts.ops.observability.grafana._overview_identity import (
+    _PROCESSING_EVALUATION_REF,
     apply_overview_evidence_clocks,
 )
 
@@ -420,6 +421,13 @@ def _current_queries(panel: dict, native_panels: dict) -> list[dict]:
         queries = donor.get("targets", [])
     if not queries or any("expr" not in query for query in queries):
         raise ValueError(f"Current panel {panel['id']} requires Prometheus queries")
+    if panel["id"] == 9606:
+        # Adaptive renders its verified evaluation clock in the panel header.
+        return [
+            query
+            for query in queries
+            if query.get("refId") != _PROCESSING_EVALUATION_REF
+        ]
     return queries
 
 

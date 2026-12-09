@@ -141,9 +141,16 @@ def test_historical_native_snapshot_and_independent_current_are_distinct(uid, pa
     elif panel_id == 9606:
         assert native["title"] == "Track Processing Start Age · Selected Period"
         assert presentation["title"] == "Track Processing Start Age"
+        assert any(
+            target["expr"] == "vector(time() * 1000)" for target in native["targets"]
+        )
     else:
         assert "Snapshot" in native["title"] or "period end" in native["title"]
     queries = deepcopy(native["targets"])
+    if panel_id == 9606:
+        queries = [
+            query for query in queries if query["expr"] != "vector(time() * 1000)"
+        ]
     # Marking the saved fallback repeatedly cannot accumulate prefixes or data.
     before = deepcopy(source)
     mark_native_snapshot_clocks(source)
@@ -321,7 +328,14 @@ def test_overview_saved_status_is_first_when_columns_stack():
     ):
         if after.get("options", {}).get("viewMode") == "current":
             view = after["options"]["currentView"]
-            assert view["queries"] == before["targets"]
+            queries = before["targets"]
+            if before["id"] == 9606:
+                queries = [
+                    query
+                    for query in queries
+                    if query["expr"] != "vector(time() * 1000)"
+                ]
+            assert view["queries"] == queries
             assert view["transformations"] == before.get("transformations", [])
             assert view["options"] == {
                 key: value
