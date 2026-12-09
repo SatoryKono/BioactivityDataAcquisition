@@ -1580,10 +1580,14 @@ try {
 def test_live_status_card_and_neutral_text_meet_normal_text_contrast():
     incident = _load("bioetl-incident-v1.json")
     card = _panel(incident, 9401)
+    assert card["options"]["colorMode"] == "none"
     mapping = card["fieldConfig"]["defaults"]["mappings"][0]["options"]
-    assert all(
-        _contrast_ratio("#f7f8fa", state["color"]) >= 4.5 for state in mapping.values()
-    )
+    assert {state["text"] for state in mapping.values()} == {
+        "OK",
+        "UNKNOWN",
+        "WARN",
+        "CRIT",
+    }
     zero = _panel(incident, 230)["fieldConfig"]["defaults"]["thresholds"]["steps"][0]
     assert zero["color"] == "text"
     # Grafana 13.2.3 resolves the visualization token to colors.text.primary:
