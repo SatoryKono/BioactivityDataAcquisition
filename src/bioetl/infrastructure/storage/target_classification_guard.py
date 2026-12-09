@@ -270,24 +270,40 @@ def assert_composite_target_table_compatibility(
     *, silver_path: Path, gold_path: Path, gold_contract_version: str
 ) -> None:
     """Validate both real merged outputs before a target pair can be written."""
-    candidate = gold_contract_version == "1.6.0"
-    paths = (silver_path, gold_path)
-    if candidate:
-        _assert_isolated_v36_pair(paths, composite=True)
-    for path in paths:
-        if not candidate and not (path / "_delta_log").is_dir():
+    if gold_contract_version == "1.6.0":
+        _assert_isolated_v36_pair((silver_path, gold_path), composite=True)
+    validate_unlogged_paths = gold_contract_version in {"1.6.0", "1.7.0"}
+    existing_layers: list[str] = []
+    for layer, path in (("Silver", silver_path), ("Gold", gold_path)):
+        if not validate_unlogged_paths and not (path / "_delta_log").is_dir():
             continue
-        table = _open_target_table(path)
-        if table is None:
-            continue
-        _assert_composite_table_contract(table, gold_contract_version)
+        try:
+            table = _open_target_table(path)
+            if table is not None:
+                _assert_composite_table_contract(table, gold_contract_version)
+                existing_layers.append(layer)
+        except ValueError as error:
+            error.add_note(f"Composite target {layer} destination: {path}")
+            raise
+    if gold_contract_version == "1.7.0" and len(existing_layers) == 1:
+        raise ValueError(
+            "Composite target 1.7.0 requires a complete Silver/Gold destination pair; "
+            f"only {existing_layers[0]} exists"
+        )
 
 
 def _assert_composite_table_contract(table: _OpenedTargetTable, contract: str) -> None:
     fields = table.fields
     if contract == "1.7.0":
+        # Both layers hold the decision; Silver can retain additional lineage.
         required = {
+            *TARGET_CLASSIFICATION_FIELDS,
+            "iuphar_family_paths",
+            "iuphar_family_ids",
+            "iuphar_subclasses",
             "effective_subclasses",
+            *TARGET_CLASSIFICATION_V33_FIELDS,
+            *TARGET_CLASSIFICATION_V34_FIELDS,
             *TARGET_CLASSIFICATION_V35_FIELDS,
             EFFECTIVE_SUBCLASS_MARKER,
         }
