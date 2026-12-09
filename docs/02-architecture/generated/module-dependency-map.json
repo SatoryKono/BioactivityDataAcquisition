@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2782,
-    "total_internal_imports": 9566,
+    "total_internal_imports": 9574,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
-    "cross_layer_group_edges_total": 330,
+    "cross_layer_group_edges_total": 332,
     "violations": 0,
-    "source_fingerprint": "e25fa2327a178f9aa49fdb9e45da2c05076d442940827ab5d39138450b6896c7"
+    "source_fingerprint": "e20154585a2177775428fea43cdd7f0ce31dcde3a58e4a423108cce487ade161"
   },
   "layer_edges": [
     {
@@ -18,7 +18,7 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1201,
+      "imports": 1202,
       "allowed": true
     },
     {
@@ -36,31 +36,31 @@
     {
       "source": "composition",
       "target": "domain",
-      "imports": 344,
+      "imports": 345,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 389,
+      "imports": 390,
       "allowed": true
     },
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1391,
+      "imports": 1392,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 905,
+      "imports": 906,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1870,
+      "imports": 1871,
       "allowed": true
     },
     {
@@ -78,7 +78,7 @@
     {
       "source": "interfaces",
       "target": "domain",
-      "imports": 104,
+      "imports": 106,
       "allowed": true
     },
     {
@@ -320,6 +320,11 @@
       "imports": 20
     },
     {
+      "source": "infrastructure.schemas",
+      "target": "domain.config",
+      "imports": 20
+    },
+    {
       "source": "application.composite",
       "target": "domain.types",
       "imports": 19
@@ -327,11 +332,6 @@
     {
       "source": "composition.bootstrap",
       "target": "infrastructure.observability",
-      "imports": 19
-    },
-    {
-      "source": "infrastructure.schemas",
-      "target": "domain.config",
       "imports": 19
     },
     {

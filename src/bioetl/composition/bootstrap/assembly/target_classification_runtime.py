@@ -229,13 +229,14 @@ def _resolve_composite_target_stage_config(
     )
     if historical and yaml_config.target_classification.mode == "off":
         gold_ver = getattr(config, "gold_contract_version", None)
-        if gold_ver in (
-            None,
+        if (gold_ver, yaml_config.target_classification.table_contract) == (
             "1.1.0",
-        ) and yaml_config.target_classification.table_contract in (None, "3.0.0"):
+            "3.0.0",
+        ):
             return None, True
         raise ValueError(
-            f"Composite target {gold_ver or '1.1.0'} cannot replay without a classification stage"
+            "Composite target cannot replay without a classification stage "
+            "unless historical Gold 1.1.0 and Target 3.0.0 are pinned explicitly"
         )
     return yaml_config, historical
 

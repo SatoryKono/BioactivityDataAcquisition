@@ -6,10 +6,10 @@
 ## Summary
 
 - Scanned modules: `2782`
-- Internal import edges (raw): `9566`
+- Internal import edges (raw): `9574`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
-- Cross-layer module-group edges (total): `330`
+- Cross-layer module-group edges (total): `332`
 - Cross-layer module-group edges (top 55): `55`
 
 ## Layer Dependency Graph
@@ -22,17 +22,17 @@ flowchart LR
     composition[composition]
     interfaces[interfaces]
     application -->|1724 OK| application
-    application -->|1201 OK| domain
+    application -->|1202 OK| domain
     composition -->|272 OK| application
     composition -->|702 OK| composition
-    composition -->|344 OK| domain
-    composition -->|389 OK| infrastructure
-    domain -->|1391 OK| domain
-    infrastructure -->|905 OK| domain
-    infrastructure -->|1870 OK| infrastructure
+    composition -->|345 OK| domain
+    composition -->|390 OK| infrastructure
+    domain -->|1392 OK| domain
+    infrastructure -->|906 OK| domain
+    infrastructure -->|1871 OK| infrastructure
     interfaces -->|87 OK| application
     interfaces -->|64 OK| composition
-    interfaces -->|104 OK| domain
+    interfaces -->|106 OK| domain
     interfaces -->|513 OK| interfaces
 ```
 
@@ -41,17 +41,17 @@ flowchart LR
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1724 | allowed |
-| `application`    | `domain`         |    1201 | allowed |
+| `application`    | `domain`         |    1202 | allowed |
 | `composition`    | `application`    |     272 | allowed |
 | `composition`    | `composition`    |     702 | allowed |
-| `composition`    | `domain`         |     344 | allowed |
-| `composition`    | `infrastructure` |     389 | allowed |
-| `domain`         | `domain`         |    1391 | allowed |
-| `infrastructure` | `domain`         |     905 | allowed |
-| `infrastructure` | `infrastructure` |    1870 | allowed |
+| `composition`    | `domain`         |     345 | allowed |
+| `composition`    | `infrastructure` |     390 | allowed |
+| `domain`         | `domain`         |    1392 | allowed |
+| `infrastructure` | `domain`         |     906 | allowed |
+| `infrastructure` | `infrastructure` |    1871 | allowed |
 | `interfaces`     | `application`    |      87 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
-| `interfaces`     | `domain`         |     104 | allowed |
+| `interfaces`     | `domain`         |     106 | allowed |
 | `interfaces`     | `interfaces`     |     513 | allowed |
 
 ## Cross-Layer Module-Group Edges (Compact)
@@ -104,9 +104,9 @@ flowchart LR
 | `composition.factories`        | `application.services`         |      21 |
 | `composition.factories`        | `domain.types`                 |      21 |
 | `composition.runtime_builders` | `application.services`         |      20 |
+| `infrastructure.schemas`       | `domain.config`                |      20 |
 | `application.composite`        | `domain.types`                 |      19 |
 | `composition.bootstrap`        | `infrastructure.observability` |      19 |
-| `infrastructure.schemas`       | `domain.config`                |      19 |
 | `application.services`         | `domain.run_reports`           |      18 |
 | `infrastructure.storage`       | `domain.exceptions`            |      18 |
 | `application.observability`    | `domain.control_plane`         |      17 |
