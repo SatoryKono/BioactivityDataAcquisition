@@ -10,9 +10,96 @@ from copy import deepcopy
 from typing import Any
 
 
+_LEGACY_DASHBOARD_UID = "rpfmFFz7z"
+_HISTORICAL_NOTES_TITLE = "Historical notes"
+_HISTORICAL_NOTE_IDS = frozenset({8, 9, 11, 15})
+_UNSUPPORTED_STORAGE_IDS = frozenset({3, 6, 7})
+_UNSUPPORTED_PREFIX = "UNSUPPORTED · "
+_MODERN_DASHBOARD_LINK = (
+    "**Legacy** · [Open Prometheus 2.0 Stats]"
+    "(/d/UDdpyzz7z/prometheus-20-stats?from=${__from}&to=${__to})"
+)
+
+
+def collapse_historical_notes(source: dict[str, Any]) -> dict[str, Any]:
+    """Group the legacy notes while retaining the diagnostic links and queries."""
+    if source.get("uid") != _LEGACY_DASHBOARD_UID:
+        raise ValueError("Expected the existing Prometheus Stats service dashboard")
+
+    dashboard = deepcopy(source)
+    panels = dashboard["panels"]
+    row = next(
+        (
+            panel
+            for panel in panels
+            if panel.get("type") == "row"
+            and panel.get("title") == _HISTORICAL_NOTES_TITLE
+        ),
+        None,
+    )
+    inline_notes = [
+        panel
+        for panel in panels
+        if panel.get("id") in _HISTORICAL_NOTE_IDS and panel.get("type") == "text"
+    ]
+    nested_notes = row.get("panels", []) if row else []
+    notes = [*nested_notes, *inline_notes]
+    if not notes:
+        return dashboard
+
+    visible = [
+        panel for panel in panels if panel not in inline_notes and panel is not row
+    ]
+    if not any(panel.get("id") == 40 for panel in visible):
+        _prepend_modern_dashboard_link(visible)
+
+    for panel in visible:
+        panel_id = panel.get("id")
+        if panel_id in {5, 6, 7}:
+            panel["gridPos"].update(x=(panel_id - 5) * 8, w=8)
+        if panel_id in _UNSUPPORTED_STORAGE_IDS:
+            title = panel["title"].removeprefix(_UNSUPPORTED_PREFIX)
+            panel["title"] = f"{_UNSUPPORTED_PREFIX}{title}"
+
+    row_y = max(panel["gridPos"]["y"] + panel["gridPos"]["h"] for panel in visible)
+    if row is None:
+        row = {
+            "id": max(panel["id"] for panel in [*visible, *notes]) + 1,
+            "type": "row",
+            "title": _HISTORICAL_NOTES_TITLE,
+        }
+    for index, panel in enumerate(notes):
+        _repair_text_note(panel)
+        panel["gridPos"] = {"x": 0, "y": row_y + 1 + index * 4, "w": 24, "h": 4}
+
+    row.update(
+        collapsed=True,
+        gridPos={"x": 0, "y": row_y, "w": 24, "h": 1},
+        panels=notes,
+    )
+    dashboard["panels"] = [*visible, row]
+    return dashboard
+
+
+def _prepend_modern_dashboard_link(panels: list[dict[str, Any]]) -> None:
+    """Make room for the navigation panel on the stored reference dashboard."""
+    for panel in panels:
+        panel["gridPos"]["y"] += 2
+    panels.insert(
+        0,
+        {
+            "id": 40,
+            "type": "text",
+            "transparent": True,
+            "gridPos": {"x": 0, "y": 0, "w": 24, "h": 2},
+            "options": {"content": _MODERN_DASHBOARD_LINK, "mode": "markdown"},
+        },
+    )
+
+
 def repair_dashboard(source: dict[str, Any]) -> dict[str, Any]:
     """Retain the existing UID and distinguish unavailable legacy signals."""
-    if source.get("uid") != "rpfmFFz7z":
+    if source.get("uid") != _LEGACY_DASHBOARD_UID:
         raise ValueError("Expected the existing Prometheus Stats service dashboard")
     dashboard = deepcopy(source)
     dashboard["title"] = "Prometheus Stats (legacy)"
@@ -32,15 +119,22 @@ def _repair_panel(panel: dict[str, Any]) -> None:
     panel_id = panel.get("id")
     if panel_id in {3, 6, 7}:
         _mark_unsupported_storage(panel)
-    if panel.get("type") == "text":
-        if panel_id == 8:
-            _explain_unavailable_ingestion(panel)
-        elif panel_id == 11:
-            _explain_scrape_interval(panel)
+    _repair_text_note(panel)
     if panel_id == 12:
         _repair_rule_duration(panel)
     if panel_id == 14:
         _repair_scrape_interval(panel)
+
+
+def _repair_text_note(panel: dict[str, Any]) -> None:
+    """Refresh descriptions for legacy ingestion and scrape interval panels."""
+    if panel.get("type") != "text":
+        return
+    panel_id = panel.get("id")
+    if panel_id == 8:
+        _explain_unavailable_ingestion(panel)
+    elif panel_id == 11:
+        _explain_scrape_interval(panel)
 
 
 def _mark_unsupported_storage(panel: dict[str, Any]) -> None:
