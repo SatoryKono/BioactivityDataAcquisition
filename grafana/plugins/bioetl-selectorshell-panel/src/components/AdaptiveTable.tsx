@@ -31,19 +31,22 @@ const compact = css`
   & th { width: 36%; font-weight: 600; }
 `;
 const runComparison = css`
-  overflow: auto;
   box-sizing: border-box;
   & table { width: 100%; table-layout: fixed; border-collapse: collapse; }
   & th, & td {
-    padding: 6px 8px;
+    padding: 3px 6px;
     text-align: left;
     vertical-align: middle;
     overflow-wrap: anywhere;
     border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   }
   & th { font-weight: 600; }
+  & tbody tr { height: 42px; }
 `;
-const comparisonWidths = [18, 26, 10, 10, 11, 15, 10];
+const comparisonWidths = [27, 25, 11, 10, 16, 11];
+const RUN_COMPARISON_MIN_WIDTH = 800;
+
+const compactResult = css`display: flex; flex-wrap: wrap; gap: 0 6px;`;
 
 const pager = css`
   display: flex;
@@ -141,6 +144,11 @@ function Value({ field, row, preview = false, allLinks = false }: Readonly<{ fie
   </>;
 }
 
+function OverviewAction({ field, row }: Readonly<{ field?: Field; row: number }>) {
+  const link = field?.getLinks?.({ valueRowIndex: row })?.[0];
+  return link ? <a href={link.href} target={link.target} rel="noopener noreferrer">Open Overview</a> : null;
+}
+
 function orderedRows(frame: DataFrame | undefined, sortBy: AdaptiveTableOptions['sortBy']): number[] {
   const indices = Array.from({ length: frame?.length ?? 0 }, (_, index) => index);
   const sort = sortBy?.[0];
@@ -171,7 +179,9 @@ function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount
                 <th scope="row">{label(field)}{!isPaged && index === 0 ? (
                   <button className={more} aria-label="Open full details" title="Full details" onClick={() => onDetails(row)}>⋯</button>
                 ) : null}</th>
-                <td><Value field={field} row={row} preview={!isRuns} /></td>
+                <td>{isRuns && label(field) === 'Overview'
+                  ? <div className={compactResult}><span>{valueText(field, row)}</span><OverviewAction field={field} row={row} /></div>
+                  : <Value field={field} row={row} preview={!isRuns} />}</td>
               </tr>
             ))}</tbody>
           </table>
@@ -193,7 +203,6 @@ function RunComparison({ frame, rows, onDetails }: Readonly<{
   const find = (name: string) => frame.fields.find((field) => field.name === name || label(field) === name);
   const started = find('Started (browser time)') ?? find('Started');
   const pipeline = find('pipeline') ?? find('Pipeline');
-  const runType = find('run_type');
   const overview = find('Overview');
   const id = find('Run ID');
   const display = (field: Field | undefined, row: number) => field ? valueText(field, row) : 'UNKNOWN';
@@ -205,25 +214,22 @@ function RunComparison({ frame, rows, onDetails }: Readonly<{
         <tr>
           <th scope="col">{started ? label(started) : 'Started'}</th>
           <th scope="col">Pipeline</th>
-          <th scope="col">Run Type</th>
-          <th scope="col">Result</th>
           <th scope="col">Run ID</th>
+          <th scope="col">Processing</th>
           <th scope="col">Overview</th>
           <th scope="col">Details</th>
         </tr>
       </thead>
       <tbody>{rows.map((row) => {
-        const overviewLink = overview?.getLinks?.({ valueRowIndex: row })?.[0];
         const resultColor = overview?.display?.(overview.values[row])?.color;
         const runLabel = display(id, row);
         return (
           <tr key={row}>
             <td>{display(started, row)}</td>
             <td>{display(pipeline, row)}</td>
-            <td>{display(runType, row)}</td>
-            <td style={{ color: resultColor }}>{display(overview, row)}</td>
             <td>{id ? <Value field={id} row={row} /> : runLabel}</td>
-            <td>{overviewLink && <a href={overviewLink.href} target={overviewLink.target} rel="noopener noreferrer">Open Overview</a>}</td>
+            <td style={{ color: resultColor }}>{display(overview, row)}</td>
+            <td><OverviewAction field={overview} row={row} /></td>
             <td><Button size="sm" variant="secondary" aria-label={`Details for ${runLabel}`} onClick={() => onDetails(row)}>Details</Button></td>
           </tr>
         );
@@ -242,19 +248,35 @@ function queryStatus(data: PanelProps<AdaptiveTableOptions>['data']): React.Reac
   return null;
 }
 
+function exactUtcStart(raw: unknown, converted: unknown): string | undefined {
+  const value = typeof raw === 'string' && raw ? raw : converted;
+  if (typeof value !== 'string' && typeof value !== 'number') { return undefined; }
+  const date = new Date(value);
+  if (!Number.isFinite(date.valueOf())) { return undefined; }
+  const utc = date.toISOString();
+  if (typeof raw !== 'string') { return utc; }
+  const fraction = /T\d{2}:\d{2}:\d{2}(\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/i.exec(raw);
+  return fraction ? `${utc.slice(0, 19)}${fraction[1] ?? ''}Z` : utc;
+}
+
 function RunDetails({fields, row, isRuns, onDismiss}: Readonly<{
   fields: Field[]; row: number | null; isRuns: boolean; onDismiss: () => void;
 }>) {
   if (row === null) { return null; }
+  const originalStart = fields.find((field) => field.name === 'started_at_iso');
+  const started = fields.find((field) => label(field) === 'Started (browser time)')?.values[row];
+  const utc = isRuns ? exactUtcStart(originalStart?.values[row], started) : undefined;
   return (
     <Modal title={isRuns ? 'Run details' : 'Full context'} isOpen onDismiss={onDismiss}>
       <div className={details}>
-        <dl>{fields.map((field) => (
+        <dl>{fields.filter((field) => field !== originalStart).map((field) => (
           <React.Fragment key={field.name}>
             <dt>{detailNames[field.name] ?? label(field)}</dt>
             <dd><Value field={field} row={row} allLinks /></dd>
           </React.Fragment>
-        ))}</dl>
+        ))}
+          {utc && <><dt>Started (UTC)</dt><dd><code>{utc}</code></dd></>}
+        </dl>
       </div>
       <Modal.ButtonRow><Button onClick={onDismiss}>Close</Button></Modal.ButtonRow>
     </Modal>
@@ -307,7 +329,7 @@ function selectDetailFields(
   isRuns: boolean,
   hiddenDetailFields: readonly string[] = [],
 ): Field[] {
-  const identityNames = new Set(['run_id', 'pipeline', 'run_type', 'workflow_scope']);
+  const identityNames = new Set(['run_id', 'pipeline', 'run_type', 'workflow_scope', 'started_at_iso']);
   const runExtraLabels = new Set(['Workflow', 'Provider', 'Duration', 'Saved Evidence', 'Data Quality']);
   return frame.fields.filter((field) =>
     !hiddenDetailFields.includes(field.name) && (
@@ -337,7 +359,7 @@ const tableClassName: Record<TableMode, string> = {
 };
 
 function tableMode(isRuns: boolean, isPaged: boolean, viewport: number, width: number): TableMode {
-  if (isRuns && viewport >= 1024 && width >= 960 && width < 1280) {
+  if (isRuns && viewport >= 1024 && width >= RUN_COMPARISON_MIN_WIDTH && width < 1280) {
     return 'comparison';
   }
   if (viewport < 1024 || (isPaged && width < 1280)) {

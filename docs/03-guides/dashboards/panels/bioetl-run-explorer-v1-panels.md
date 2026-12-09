@@ -5,21 +5,17 @@
 
 ## Scope and layout
 
-Panel `1000` (`Navigate Dashboards`) is the shared navigation band at `y=0`,
-`h=3`, `w=16`, with HTML class `bioetl-nav`. Beside it, panel `1`
-(`Understand Run Scope`) is the scope banner at `y=0`, `h=3`. Inspect Recent
-Runs (last 20) is panel `3010` at `y=3`, `h=30`. Visible selectors are Ops HTTP
-catalog options (`filter-options` for Workflow, Pipeline, Run Type, Selected Run).
-Workflow=All, Pipeline=All, Run Type=All and Run ID=- are the defaults.
-The newest twenty launches are shown together without pagination,
-independently of the dashboard time range. Filters and exact Run ID lookup apply
-before the global twenty-row limit.
-The wide table retains Grafana's readable small rows (36px), with room for all
-twenty rows and wrapped headers. Scroll the page, rather than an inner table,
-to reach the last launch. The operator approved page scrolling on 2026-11-16;
-the bounded catalog is recorded in the layout contract as a page-containment
-exception. Internal and horizontal scrolling remain prohibited. The adaptive
-compact view keeps its existing single-run summary, controls and full details.
+Panel `1000` provides navigation above `3010` (**Inspect Recent Runs**). The
+scope banner below the catalog provides **Reset filters**. Selectors read
+Workflow, Pipeline, Run Type and Run ID options from the Ops HTTP catalog.
+The defaults are All for Workflow, Pipeline and Run Type, and `-` for Run ID.
+
+The catalog shows the newest twenty launches independently of the dashboard
+period. Filters and exact Run ID lookup apply before the twenty-row limit.
+On a desktop viewport the Adaptive comparison fits the catalog when the docked
+menu leaves at least 800 CSS pixels for the panel. Each row offers **Open Overview**
+and **Details**. Scroll the page to reach the last launch. The narrow card puts
+**Open Overview** first and offers **Previous** and **Next** for all twenty runs.
 
 ## Columns and links
 
@@ -29,7 +25,7 @@ compact view keeps its existing single-run summary, controls and full details.
 | Pipeline | Pipeline name | Pipeline passport |
 | Provider | Recorded provider; N/A when absent | Overview Provider Evidence (`9480`) / Incident |
 | Run ID | Short UUID; Select this run writes `$run_id`; full UUID in report link title | Same dashboard Selected Run, then persisted Report |
-| Started | YY-MM-DD:HH:mm; N/A when absent | None; descending sort |
+| Started | YYYY-MM-DD HH:mm with browser UTC offset. Adaptive Details includes the source time in ISO UTC. | Descending sort |
 | Duration | Compact elapsed duration, e.g. 2m 32s; N/A when unavailable | None |
 | Overview | Execution status | Run Overview |
 | Saved Evidence | Verified saved-evidence status | Selected-run Pipeline Diagnostics |
