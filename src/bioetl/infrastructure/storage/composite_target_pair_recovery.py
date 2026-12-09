@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from deltalake import CommitProperties
+from deltalake import CommitProperties, DeltaTable
 
 from bioetl.domain.types.merged_transaction import (
     MergedTransactionMetadata,
@@ -22,19 +22,15 @@ from bioetl.infrastructure.storage._composite_target_pair_recovery_journal impor
     JOURNAL_NAME,
     PAIR_RECOVERY_ARTIFACT,
     PAIR_RECOVERY_SCHEMA_VERSION,
-    QUARANTINE_SILVER_DIR,
     RecoveryContext,
     RecoveryPlan,
     RecoveryStrategy,
-    atomic_quarantine_rename,
     commit_by_version,
     commit_matches,
-    ensure_same_filesystem,
     is_matching_restore,
     is_nonempty_path,
     open_delta,
     plan_from_journal,
-    quarantine_silver_csv_exports,
     read_existing_journal,
     reconcile_restored_silver_csv,
     resolve_effective_commit,
@@ -78,16 +74,9 @@ def _plan_recovery(ctx: RecoveryContext) -> RecoveryPlan:
         raise ValueError("Silver latest commit does not match the failed attempt")
 
     if not is_nonempty_path(ctx.gold):
-        if silver_version != 0:
-            raise ValueError(
-                "cannot quarantine multi-version Silver table when Gold is missing"
-            )
-        ensure_same_filesystem(ctx.silver, ctx.recovery_dir)
-        return RecoveryPlan(
-            strategy="quarantine_initial_silver",
-            silver_version_before=0,
-            gold_version_before=None,
-            backup_silver_path=ctx.recovery_dir / QUARANTINE_SILVER_DIR,
+        raise ValueError(
+            "no confirmed prior Silver/Gold pair; preserve the original root and "
+            "retry from a new isolated root"
         )
 
     gold_dt = open_delta(ctx.gold, layer="Gold")
@@ -102,14 +91,26 @@ def _plan_recovery(ctx: RecoveryContext) -> RecoveryPlan:
             "cannot restore Silver version 0 while Gold already exists; "
             "manual reconciliation required"
         )
-    prior_silver = resolve_effective_commit(silver_dt, silver_version - 1)
+    plan = RecoveryPlan(
+        strategy="restore_silver_previous_version",
+        silver_version_before=silver_version,
+        gold_version_before=gold_version,
+    )
+    _assert_prior_pair(silver_dt, gold_dt, plan)
+    return plan
+
+
+def _assert_prior_pair(
+    silver: DeltaTable, gold: DeltaTable, plan: RecoveryPlan
+) -> None:
+    if gold.version() != plan.gold_version_before:
+        raise ValueError("Gold changed before recovery restore could complete")
+    prior_silver = resolve_effective_commit(silver, plan.silver_version_before - 1)
+    effective_gold = resolve_effective_commit(gold, plan.gold_version_before)
     prior_digest = prior_silver.get("seal_digest")
     gold_digest = effective_gold.get("seal_digest")
-    if (
-        not isinstance(prior_digest, str)
-        or not prior_digest
-        or not isinstance(gold_digest, str)
-        or not gold_digest
+    if not all(
+        isinstance(digest, str) and digest for digest in (prior_digest, gold_digest)
     ):
         raise ValueError(
             "cannot verify prior Silver/Gold pair identity without seal_digest; "
@@ -117,41 +118,13 @@ def _plan_recovery(ctx: RecoveryContext) -> RecoveryPlan:
         )
     if prior_digest != gold_digest:
         raise ValueError("prior Silver commit does not match current Gold commit")
-    return RecoveryPlan(
-        strategy="restore_silver_previous_version",
-        silver_version_before=silver_version,
-        gold_version_before=gold_version,
-        backup_silver_path=None,
-    )
-
-
-def _execute_quarantine(
-    ctx: RecoveryContext, backup: Path
-) -> tuple[int | None, int | None]:
-    if is_nonempty_path(ctx.silver):
-        if is_nonempty_path(ctx.gold):
-            raise ValueError(
-                "Gold destination exists; refusing to quarantine Silver on resume"
-            )
-        silver_dt = open_delta(ctx.silver, layer="Silver")
-        silver_version = silver_dt.version()
-        latest_silver = commit_by_version(silver_dt, silver_version)
-        if silver_version != 0 or not commit_matches(latest_silver, ctx.silver_meta):
-            raise ValueError("Silver changed before recovery quarantine could complete")
-        atomic_quarantine_rename(ctx.silver, backup)
-    else:
-        # Повторный запуск после прерывания уже после переноса Silver в карантин.
-        backup_dt = open_delta(backup, layer="quarantined Silver")
-        latest_backup = commit_by_version(backup_dt, backup_dt.version())
-        if not commit_matches(latest_backup, ctx.silver_meta):
-            raise ValueError("quarantined Silver backup does not match failed attempt")
-    quarantine_silver_csv_exports(ctx)
-    return None, None
 
 
 def _execute_restore(ctx: RecoveryContext, plan: RecoveryPlan) -> tuple[int, int]:
     target_version = plan.silver_version_before - 1
     silver_dt = open_delta(ctx.silver, layer="Silver")
+    gold_dt = open_delta(ctx.gold, layer="Gold")
+    _assert_prior_pair(silver_dt, gold_dt, plan)
     latest_silver = commit_by_version(silver_dt, silver_dt.version())
     if is_matching_restore(
         latest_silver, seal_digest=ctx.seal_digest, target_version=target_version
@@ -249,7 +222,7 @@ def _build_result(
         silver_version_after=silver_after,
         gold_version_after=gold_after,
         journal_path=ctx.journal_path,
-        backup_silver_path=plan.backup_silver_path,
+        backup_silver_path=None,
     )
 
 
@@ -312,7 +285,6 @@ def recover_composite_target_pair(
             gold=gold,
             silver_table=silver_table,
             gold_table=gold_table,
-            recovery_dir=recovery_dir,
             journal_path=recovery_dir / JOURNAL_NAME,
             run_id=run_id,
             attempt_id=attempt_id,
@@ -346,12 +318,7 @@ def recover_composite_target_pair(
                 gold_after=raw_gold_after if type(raw_gold_after) is int else None,
             )
         plan = _resolve_plan(ctx, existing)
-        if plan.strategy == "quarantine_initial_silver":
-            if plan.backup_silver_path is None:
-                raise ValueError("quarantine strategy requires a backup path")
-            silver_after, gold_after = _execute_quarantine(ctx, plan.backup_silver_path)
-        else:
-            silver_after, gold_after = _execute_restore(ctx, plan)
+        silver_after, gold_after = _execute_restore(ctx, plan)
         _verify_and_close(ctx, evidence_store)
         write_journal(
             ctx,
