@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from fnmatch import fnmatchcase
 from pathlib import Path
 
@@ -153,17 +154,54 @@ def test_metrics_load_migrates_zero_samples_without_fabricating_measurements(
     )
 
 
-def test_doctor_deadline_does_not_hold_process_until_worker_finishes() -> None:
-    body = "import sys,time;sys.path.insert(0,'scripts/ai/codex');import doctor;doctor._probe=lambda *args:time.sleep(10);r=doctor._run_profile_probes({'fixture':{'port':1}},['fixture'],{'fixture'},timeout=10,overall_timeout=0.05);print(r[0]['ready'])"
-    completed = subprocess.run(
-        [sys.executable, "-c", body],
+def test_doctor_deadline_does_not_hold_process_until_worker_finishes(
+    tmp_path: Path,
+) -> None:
+    ready = tmp_path / "doctor-ready"
+    body = """
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "scripts/ai/codex")
+import doctor
+
+Path(sys.argv[1]).touch()
+sys.stdin.readline()
+doctor._probe = lambda *args: time.sleep(10)
+results = doctor._run_profile_probes(
+    {"fixture": {"port": 1}}, ["fixture"], {"fixture"}, timeout=10,
+    overall_timeout=0.05,
+)
+print(results[0]["ready"])
+"""
+    with subprocess.Popen(
+        [sys.executable, "-c", body, str(ready)],
         cwd=ROOT,
-        capture_output=True,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
-        timeout=5,
-    )
-    assert completed.returncode == 0, completed.stderr
-    assert completed.stdout.strip() == "False"
+    ) as process:
+        try:
+            startup_deadline = time.monotonic() + 30
+            while not ready.is_file() and process.poll() is None:
+                if time.monotonic() >= startup_deadline:
+                    pytest.fail("The doctor subprocess did not finish importing")
+                time.sleep(0.01)
+
+            # Start the exit deadline only after the child has imported doctor.
+            stdout, stderr = process.communicate(
+                input="\n" if ready.is_file() else None,
+                timeout=5,
+            )
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
+
+    assert process.returncode == 0, stderr
+    assert stdout.strip() == "False"
 
 
 @pytest.mark.parametrize(

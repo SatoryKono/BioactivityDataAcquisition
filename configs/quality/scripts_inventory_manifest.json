@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T18:49:03.957738+00:00",
+  "generated_at": "2026-12-09T22:04:02.686140+00:00",
   "summary": {
     "total_scripts": 799,
     "status_counts": {
@@ -271,7 +271,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 164,
+          "line": 171,
           "source_group": "scripts",
           "text": "\"diagnose-codex-wsl\": \"../ai/codex/diagnose_wsl.sh\","
         },
@@ -1985,7 +1985,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 165,
+          "line": 172,
           "source_group": "scripts",
           "text": "\"setup-agents\": \"../ai/codex/setup_agents.sh\","
         },
@@ -3580,7 +3580,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
-          "line": 337,
+          "line": 375,
           "source_group": "tests",
           "text": "str(ROOT / \"scripts/ai/mcp/github-mcp-wrapper.ps1\"),"
         }
@@ -4393,7 +4393,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
-          "line": 392,
+          "line": 430,
           "source_group": "tests",
           "text": "str(ROOT / \"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\"),"
         },
@@ -4448,7 +4448,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
-          "line": 405,
+          "line": 443,
           "source_group": "tests",
           "text": "command = [executable, str(ROOT / \"scripts/ai/mcp/mcp_filesystem_wrapper.sh\")]"
         },
@@ -6366,7 +6366,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
-          "line": 256,
+          "line": 294,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/wrappers.py\","
         },
@@ -11706,7 +11706,7 @@
         },
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 44,
+          "line": 50,
           "source_group": "docs",
           "text": "`scripts/engineering/ci/junit_duration_summary.py` and"
         },
@@ -11730,7 +11730,7 @@
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 649,
+          "line": 677,
           "source_group": "scripts",
           "text": "\"  `scripts/engineering/ci/junit_duration_summary.py` and\","
         },
@@ -12578,13 +12578,13 @@
       "references": [
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 59,
+          "line": 65,
           "source_group": "docs",
           "text": "`python -m scripts.engineering.ci.test_telemetry_provenance --measurement-repo-root"
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 664,
+          "line": 692,
           "source_group": "scripts",
           "text": "\"  `python -m scripts.engineering.ci.test_telemetry_provenance --measurement-repo-root\","
         },
@@ -12645,19 +12645,19 @@
         },
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 64,
+          "line": 70,
           "source_group": "docs",
           "text": "`python -m scripts.engineering.ci.update_test_telemetry_baseline"
         },
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 94,
+          "line": 100,
           "source_group": "docs",
           "text": "`python -m scripts.engineering.ci.update_test_telemetry_baseline"
         },
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 152,
+          "line": 158,
           "source_group": "docs",
           "text": "3. Run `python -m scripts.engineering.ci.update_test_telemetry_baseline --coverage-xml <original-xml> --source-commit <full-40-character-sha> --source-run-id <run-id> ...` with matching same-run durat"
         },
@@ -12997,7 +12997,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
-          "line": 259,
+          "line": 297,
           "source_group": "tests",
           "text": "\"scripts/engineering/common/platform.py\","
         },
@@ -13524,7 +13524,7 @@
       "references": [
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 45,
+          "line": 51,
           "source_group": "docs",
           "text": "`scripts/engineering/dev/pytest_junit_subtests.py`."
         },
@@ -13536,7 +13536,7 @@
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 650,
+          "line": 678,
           "source_group": "scripts",
           "text": "\"  `scripts/engineering/dev/pytest_junit_subtests.py`.\","
         },
@@ -13548,7 +13548,7 @@
         },
         {
           "path": "tests/unit/scripts/ci/test_update_test_telemetry_baseline.py",
-          "line": 784,
+          "line": 837,
           "source_group": "tests",
           "text": "producer = tmp_path / \"scripts/engineering/dev/pytest_junit_subtests.py\""
         }
@@ -20253,7 +20253,7 @@
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 234,
+          "line": 240,
           "source_group": "scripts",
           "text": "and local_capture.get(\"producer\") == \"run_local_coverage_verify.py\""
         },
@@ -20337,7 +20337,7 @@
         },
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
-          "line": 122,
+          "line": 128,
           "source_group": "docs",
           "text": "| 1 | `17.145` | `tests.unit.scripts.engineering.ci.test_pr_lane_results_runtime_acceptance_routes::test_runtime_evidence_selects_owning_contract[tests/helpers/runtime_acceptance_12553.py]` | `unit-sc"
         },
@@ -24224,7 +24224,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 91,
+      "reference_count": 93,
       "references": [
         {
           "path": ".github/workflows/dashboard-render-host.yml",
@@ -24922,7 +24922,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 114,
+          "line": 118,
           "source_group": "scripts",
           "text": "\"iuphar-gold-rehearsal\": module_command(\"scripts.ops.iuphar_gold_rehearsal\"),"
         },
@@ -24947,7 +24947,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 113,
+          "line": 117,
           "source_group": "scripts",
           "text": "\"iuphar-target-cohort\": module_command(\"scripts.ops.iuphar_target_cohort\"),"
         }
@@ -25410,7 +25410,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 79,
+          "line": 83,
           "source_group": "scripts",
           "text": "\"salt-rotate\": \"maintenance/security/salt_rotate.py\","
         },
@@ -25621,7 +25621,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 94,
+          "line": 98,
           "source_group": "scripts",
           "text": "\"archive-control-plane\": \"observability/archive_control_plane.py\","
         },
@@ -25708,7 +25708,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 92,
+          "line": 96,
           "source_group": "scripts",
           "text": "\"observability/check_bioetl_prometheus_scrape.py\""
         },
@@ -25772,7 +25772,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 80,
+          "line": 84,
           "source_group": "scripts",
           "text": "\"check-observability-ports\": \"observability/check_published_observability_endpoints.py\","
         },
@@ -26828,7 +26828,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 140,
+          "line": 147,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.apply_phase25_srs_prr_budget\""
         },
@@ -26895,7 +26895,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 143,
+          "line": 150,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.apply_phase2_remainder\""
         },
@@ -26926,7 +26926,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 146,
+          "line": 153,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.apply_phase4_dead_vars\""
         },
@@ -26957,7 +26957,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 149,
+          "line": 156,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.apply_phase4_reflow\""
         },
@@ -27012,7 +27012,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 84,
+          "line": 88,
           "source_group": "scripts",
           "text": "\"audit-live-grafana\": \"observability/grafana/audit_live_grafana_panels.py\","
         },
@@ -27057,7 +27057,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 83,
+          "line": 87,
           "source_group": "scripts",
           "text": "\"assess-grafana-captures\": \"observability/grafana/capture_acceptance.py\","
         },
@@ -27198,7 +27198,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 86,
+          "line": 90,
           "source_group": "scripts",
           "text": "\"observability/grafana/check_dashboard_panel_fill.py\""
         },
@@ -27253,7 +27253,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 89,
+          "line": 93,
           "source_group": "scripts",
           "text": "\"observability/grafana/check_grafana_dashboard_audit_preflight.py\""
         },
@@ -27384,7 +27384,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 96,
+          "line": 100,
           "source_group": "scripts",
           "text": "\"observability/grafana/ensure_quarantine_explorer.py\""
         }
@@ -27490,7 +27490,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 152,
+          "line": 159,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.lint_dashboard_phase2\""
         },
@@ -27645,7 +27645,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 137,
+          "line": 144,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.refresh_router_delivery\""
         }
@@ -27868,7 +27868,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 81,
+          "line": 85,
           "source_group": "scripts",
           "text": "\"rerender-grafana\": \"observability/grafana/rerender_grafana_screenshots.py\","
         },
@@ -27932,7 +27932,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 134,
+          "line": 141,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.router_managed_image\""
         },
@@ -27993,7 +27993,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 131,
+          "line": 138,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.router_rootfs\""
         },
@@ -28042,7 +28042,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 99,
+          "line": 103,
           "source_group": "scripts",
           "text": "\"observability/grafana/run_grafana_dashboard_audit_cycle.py\""
         },
@@ -28087,7 +28087,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 82,
+          "line": 86,
           "source_group": "scripts",
           "text": "\"render-grafana-matrix\": (\"observability/grafana/run_grafana_render_matrix.py\"),"
         },
@@ -28391,7 +28391,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 125,
+          "line": 132,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.promote_router_host_release\""
         },
@@ -28416,7 +28416,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 128,
+          "line": 135,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.refresh_router_host_provenance\""
         },
@@ -28496,7 +28496,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 110,
+          "line": 114,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.run_report_campaign\""
         },
@@ -28521,7 +28521,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 155,
+          "line": 162,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.seed_dc6_pipeline_run_report\""
         },
@@ -28766,7 +28766,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 170,
+          "line": 177,
           "source_group": "scripts",
           "text": "\"deploy\": \"runtime/deploy/deploy-bioetl.sh\","
         }
@@ -30577,7 +30577,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 168,
+          "line": 175,
           "source_group": "scripts",
           "text": "\"check-skills\": \"support/skills/check_ai_skills_layout.sh\","
         },
@@ -30620,7 +30620,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",
-          "line": 258,
+          "line": 296,
           "source_group": "tests",
           "text": "\"scripts/ops/support/skills/check_skills_mirror.sh\","
         }
@@ -30660,7 +30660,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 16,
+      "reference_count": 17,
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
@@ -30699,16 +30699,16 @@
           "text": "Run the following actions with `python -m scripts.ops.target_classification_migration`."
         },
         {
-          "path": "scripts/ops/__main__.py",
-          "line": 116,
-          "source_group": "scripts",
-          "text": "\"scripts.ops.target_classification_migration\", \"qualify-subclasses\""
+          "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
+          "line": 1749,
+          "source_group": "docs",
+          "text": "running the [recovery command](../../../scripts/ops/target_classification_migration.py)"
         },
         {
-          "path": "tests/integration/composite/test_assay_snapshot_merge_replay.py",
-          "line": 1631,
-          "source_group": "tests",
-          "text": "from scripts.ops import target_classification_migration as cli"
+          "path": "scripts/ops/__main__.py",
+          "line": 80,
+          "source_group": "scripts",
+          "text": "_TARGET_CLASSIFICATION_MIGRATION_MODULE = \"scripts.ops.target_classification_migration\""
         }
       ],
       "owner": "@bioetl-platform",
@@ -30731,7 +30731,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 122,
+          "line": 129,
           "source_group": "scripts",
           "text": "\"scripts.ops.target_classification_rehearsal_receipt\""
         },
@@ -30758,7 +30758,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 112,
+          "line": 116,
           "source_group": "scripts",
           "text": "\"target-fk-repair\": module_command(\"scripts.ops.target_fk_repair\"),"
         }

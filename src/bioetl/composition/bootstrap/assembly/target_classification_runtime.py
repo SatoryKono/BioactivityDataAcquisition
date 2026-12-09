@@ -192,29 +192,53 @@ def select_target_transformer(
     )
 
 
-def _validate_composite_gold_version(
-    gold_contract_version: str | None, physical: str
-) -> None:
-    if (gold_contract_version == "1.7.0") != (physical == "3.7.0"):
-        raise ValueError(
-            "Composite Gold 1.7.0 and target contract 3.7.0 must be paired"
-        )
-    if (gold_contract_version == "1.6.0") != (physical == "3.6.0"):
-        raise ValueError(
-            "Composite Gold 1.6.0 and target contract 3.6.0 must be paired"
-        )
-    if gold_contract_version == "1.5.0" and physical != "3.5.0":
+def _validate_composite_gold_version(gold: str | None, physical: str) -> None:
+    for g_ver, p_ver in (("1.7.0", "3.7.0"), ("1.6.0", "3.6.0")):
+        if (gold == g_ver) != (physical == p_ver):
+            raise ValueError(
+                f"Composite Gold {g_ver} and target contract {p_ver} must be paired"
+            )
+    if gold == "1.5.0" and physical != "3.5.0":
         raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
-    if gold_contract_version == "1.4.0" and physical != "3.4.0":
+    if gold == "1.4.0" and physical != "3.4.0":
         raise ValueError(
             "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
         )
-    if gold_contract_version == "1.3.0" and physical not in {
-        "3.2.0",
-        "3.3.0",
-        "3.4.0",
-    }:
+    if gold == "1.3.0" and physical not in {"3.2.0", "3.3.0", "3.4.0"}:
         raise ValueError("Composite target Gold 1.3.0 requires a detail contract")
+
+
+def _resolve_composite_target_stage_config(
+    config: CompositeConfig, binding: Mapping[str, object] | None
+) -> tuple[PipelineYamlConfig | None, bool]:
+    replay_mode = binding.get("replay_mode") if isinstance(binding, Mapping) else None
+    if replay_mode not in (None, "historical"):
+        raise ValueError(f"unsupported composite target replay_mode: {replay_mode!r}")
+    historical = replay_mode == "historical"
+    pinned = binding.get("target_config") if isinstance(binding, Mapping) else None
+    if historical and not isinstance(pinned, Mapping):
+        raise ValueError(
+            "historical composite target replay requires a pinned target_config"
+        )
+    yaml_config = (
+        resolve_target_classification_profile(
+            hydrate_target_runtime_config(pinned)
+        ).resolved_yaml_config
+        if isinstance(pinned, Mapping)
+        else resolve_target_runtime_config(load_pipeline_config("chembl_target"))
+    )
+    if historical and yaml_config.target_classification.mode == "off":
+        gold_ver = getattr(config, "gold_contract_version", None)
+        if (gold_ver, yaml_config.target_classification.table_contract) == (
+            "1.1.0",
+            "3.0.0",
+        ):
+            return None, True
+        raise ValueError(
+            "Composite target cannot replay without a classification stage "
+            "unless historical Gold 1.1.0 and Target 3.0.0 are pinned explicitly"
+        )
+    return yaml_config, historical
 
 
 def build_composite_target_classification_stage(
@@ -228,22 +252,10 @@ def build_composite_target_classification_stage(
     """Wire post-join classification only for an enabled composite target."""
     if getattr(config, "name", None) != "composite_target":
         return None
-    binding = get_target_classification_dependency()
-    historical = (
-        isinstance(binding, Mapping) and binding.get("replay_mode") == "historical"
+    yaml_config, historical = _resolve_composite_target_stage_config(
+        config, get_target_classification_dependency()
     )
-    pinned = binding.get("target_config") if isinstance(binding, Mapping) else None
-    if historical and pinned is None:
-        return None
-    if isinstance(pinned, Mapping):
-        yaml_config = resolve_target_classification_profile(
-            hydrate_target_runtime_config(pinned)
-        ).resolved_yaml_config
-    else:
-        yaml_config = resolve_target_runtime_config(
-            load_pipeline_config("chembl_target")
-        )
-    if historical and yaml_config.target_classification.mode == "off":
+    if yaml_config is None:
         return None
     yaml_config.target_classification.to_domain().require_active()
     versions = select_target_classification_versions(yaml_config, None)

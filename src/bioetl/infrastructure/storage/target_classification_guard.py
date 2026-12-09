@@ -316,8 +316,12 @@ def _open_target_table(path: Path) -> _OpenedTargetTable | None:
         raise ValueError("unrecognised target directory; refusing pre-backfill clear")
 
     from deltalake import DeltaTable
+    from deltalake.exceptions import DeltaError
 
-    table = DeltaTable(str(path))
+    try:
+        table = DeltaTable(str(path))
+    except DeltaError as error:
+        raise ValueError(f"unreadable Delta target directory: {error}") from error
 
     def validate_marker(column: str, version: str, profile: str) -> None:
         from pyarrow import types
