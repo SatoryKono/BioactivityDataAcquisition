@@ -30,7 +30,7 @@ CodeQL analysis on `main` is no more than seven days old.
 
 ## Purpose
 
-This page is the canonical published inventory of the **63** live GitHub Actions
+This page is the canonical published inventory of the **61** live GitHub Actions
 workflow files tracked under `.github/workflows/` on the default branch.
 The count is derived from those tracked `*.yml` files; it is not a separately
 maintained target and it is **not** equal to the GitHub Actions API
@@ -40,16 +40,16 @@ Live GET `2026-09-17`: API `total_count` is **79**.
 
 | Bucket | Count | Meaning |
 | --- | --- | --- |
-| Tracked `.github/workflows/*.yml` | 63 | Canonical inventory on `main`; this page |
+| Tracked `.github/workflows/*.yml` | 61 | Canonical inventory on `main`; this page |
 | GitHub-hosted `dynamic/**` | 10 | Dependabot, CodeQL default, agent reviewers; not PR gates |
 | GitHub-only orphan temp/codex IDs | 16 | Files left `main`; `disabled_manually` after #10265 |
 | GitHub-only residual deleted files | 3 | Former tracked workflows; `disabled_manually`; not gates |
 | API `total_count` | 79 | 50 + 10 + 16 + 3 (snapshot before `no-partial-tree-commits.yml`) |
 
 GitHub live `state` in the tables below is the Actions UI/API value
-(`active` or `disabled_manually`) after the #10263 map. `deprecated` reusable
-helpers stay `disabled_manually` and **MUST** remain so. Every canonical file
-has a Decision of `active` or `keep-disabled`.
+(`active` or `disabled_manually`) after the #10263 map. Every tracked canonical
+file has a Decision of `active` or `keep-disabled`. Retired files are not part
+of this inventory.
 
 Use it when you need to answer:
 
@@ -161,8 +161,6 @@ retired; a current schedule owner and automatic execution are not established
 
 | File | Workflow name | Triggers | GitHub live state | Decision | Current status |
 | --- | --- | --- | --- | --- | --- |
-| `reusable-mermaid-setup.yml` | `[DEPRECATED] Reusable Mermaid setup` | `workflow_call` | `disabled_manually` | `keep-disabled` | Deprecated reusable helper |
-| `reusable-setup.yml` | `[DEPRECATED] Reusable CI setup` | `workflow_call` | `disabled_manually` | `keep-disabled` | Deprecated reusable helper |
 
 ## Keep-disabled reasons (#10263)
 
@@ -188,8 +186,6 @@ enable heavy nightlies without Actions spend evidence. Do not reopen #9975 or
 | `provider-contract-drift.yml` | Optional drift lane; not a `pr-required.yml` owner |
 | `quality-debt-weekly.yml` | Optional weekly scorecard; do not raise debt budgets to justify enable |
 | `release.yml` | Keep-disabled policy from #11182. GitHub API GET 2026-12-08 confirms `disabled_manually`. A new owner decision is required before enabling or dispatching it. |
-| `reusable-mermaid-setup.yml` | Deprecated; use `.github/actions/setup-mermaid` |
-| `reusable-setup.yml` | Deprecated; use `.github/actions/setup-python-uv` |
 | `semantic-governance.yml` | Overlaps schema/docs governance; not a `pr-required.yml` owner |
 | `stale.yml` | YAML 14/7 PR stale/close contradicts `.github/PULL_REQUEST_HYGIENE.md` (21 days, draft + report-noise only). Do not enable until days/exemptions match that policy. Do not weaken stale to close non-draft engineering PRs. |
 | `vacuum.yml` | Optional Delta VACUUM. Schedule removed; run locally (#11189) |
@@ -220,9 +216,9 @@ Route only to **active** GitHub lanes. Keep-disabled files above do not run.
 
 - This inventory is descriptive; branch protection and required-check policy
   still live in the GitHub governance docs and repository settings.
-- The reusable setup workflows are retained for compatibility but are explicitly
-  marked deprecated in the workflow files themselves and remain
-  `keep-disabled`.
+- The two deprecated reusable setup workflows are retired by maintainer
+  decision. Use the `setup-python-uv` and `setup-mermaid` composite actions
+  in `.github/actions/`. Prior versions remain in Git history.
 - YAML `on.schedule` on a `keep-disabled` workflow is a cadence claim only; it
   does **not** run while GitHub `state` is `disabled_manually`.
 - `mutation-testing.yml` is the #10263 exception: GitHub `state` is `active`,
