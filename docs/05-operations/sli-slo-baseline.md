@@ -8,7 +8,7 @@ Reviewers:
 
 - BioETL Team
   Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, MemoryLock.
-  Last verified: '2026-10-15'
+Last verified: '2026-10-15'
 
 ______________________________________________________________________
 

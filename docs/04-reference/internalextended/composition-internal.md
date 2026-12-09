@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: active
+Class: published
+Owner: BioETL Team
+Last verified: '2026-12-09'
+
+______________________________________________________________________
 # Composition Layer Internal Modules
 
 *Status: Active | Class: internal | Last Updated: 2026-04-24*

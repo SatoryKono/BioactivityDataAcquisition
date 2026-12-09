@@ -1,6 +1,6 @@
 # BioETL Views Diagrams Bundle
 
-- Generated: 2026-10-16T02:51:43+00:00
+- Generated: 2026-12-09T06:30:38+00:00
 - Diagram count: 165
 
 ## Table of Contents
@@ -111,7 +111,7 @@
 ### Метаданные
 - Тип: `flowchart`
 - Уровень: `Mixed (System / Component / Class)`
-- Дата: `2026-09-03`
+- Дата: `2026-12-09`
 - Представление: `Full`
 - Узлы (metadata): `35`
 - ADR: `ADR-040`
@@ -288,7 +288,7 @@
 ### Метаданные
 - Тип: `flowchart`
 - Уровень: `Mixed (System / Component / Class)`
-- Дата: `2026-07-31`
+- Дата: `2026-12-09`
 - Представление: `Full`
 
 \newpage
@@ -1157,7 +1157,7 @@
 ![13-port-protocol-contracts-full](../views/svg/13-port-protocol-contracts-full.svg)
 
 ### Описание
-Диаграмма «13 Port Protocol Contracts» из views-набора представляет фокусированный срез родительской диаграммы для точечного анализа. Она представлена в формате блок-схема (graph). Тип представления: Full. Родительская диаграмма: `13-port-protocol-contracts.mmd`. В комментариях исходника зафиксирован фокус диаграммы: Full reference diagram retained after decomposition.. Схема имеет плотность порядка 70 узлов и 7 связей; её удобно использовать как обзорный архитектурный срез для проверки влияния изменений, согласования интерфейсов и подготовки рефакторинга, но не как исчерпывающий каталог текущей кодовой поверхности. Ключевые блоки/подграфы: Domain ports (Protocols), Application consumers, Infrastructure adapters. Показательные узлы для быстрого чтения: DataSourcePort, FilterableDataSourcePort, BronzeStoragePort / SilverStoragePort GoldStoragePort / MergedStoragePort, LockPort, CheckpointPort, CompositeCheckpointPort.
+Диаграмма «13 Port Protocol Contracts» из views-набора представляет фокусированный срез родительской диаграммы для точечного анализа. Она представлена в формате блок-схема (graph). Тип представления: Full. Родительская диаграмма: `13-port-protocol-contracts.mmd`. В комментариях исходника зафиксирован фокус диаграммы: Full reference diagram retained after decomposition.. Схема имеет плотность порядка 70 узлов и 8 связей; её удобно использовать как обзорный архитектурный срез для проверки влияния изменений, согласования интерфейсов и подготовки рефакторинга, но не как исчерпывающий каталог текущей кодовой поверхности. Ключевые блоки/подграфы: Domain ports (Protocols), Application consumers, Infrastructure adapters. Показательные узлы для быстрого чтения: DataSourcePort, FilterableDataSourcePort, BronzeStoragePort / SilverStoragePort GoldStoragePort / MergedStoragePort, LockPort, CheckpointPort, CompositeCheckpointPort.
 
 ### Метаданные
 - Тип: `graph`
@@ -1755,7 +1755,7 @@
 ### Метаданные
 - Тип: `flowchart`
 - Уровень: `Mixed (System / Component / Class)`
-- Дата: `2026-09-03`
+- Дата: `2026-12-09`
 - Представление: `Full`
 - Узлы (metadata): `20`
 
@@ -2281,7 +2281,7 @@
 ### Метаданные
 - Тип: `flowchart`
 - Уровень: `Mixed (System / Component / Class)`
-- Дата: `2026-08-21`
+- Дата: `2026-12-09`
 - Представление: `Full`
 - Узлы (metadata): `28`
 
@@ -2715,12 +2715,12 @@
 ![46-yaml-config-resolution-full](../views/svg/46-yaml-config-resolution-full.svg)
 
 ### Описание
-Диаграмма «YAML Configuration and Contract Rollout Resolution Chain» из views-набора представляет фокусированный срез родительской диаграммы для точечного анализа. Она представлена в формате блок-схема потоков (flowchart) и служит ориентиром на уровне детализации «Mixed (System / Component / Class)». Тип представления: Full. Родительская диаграмма: `(root)`. В комментариях исходника зафиксирован фокус диаграммы: unified config path, contract rollout policy, and planner/runtime version routing. Схема имеет плотность порядка 23 узлов и 29 связей; её удобно использовать как обзорный архитектурный срез для проверки влияния изменений, согласования интерфейсов и подготовки рефакторинга, но не как исчерпывающий каталог текущей кодовой поверхности. Ключевые блоки/подграфы: YAML File Hierarchy, Infrastructure Config Loaders, Domain Config Objects (Frozen), Contract / rollout policy, Pydantic Validation Layer. Показательные узлы для быстрого чтения: configs/base/pipeline.yaml (global defaults), configs/providers/{provider}.yaml (provider defaults), configs/entities/{provider}/{entity}.yaml (unified entity config), configs/providers/{provider}.yaml (source config + legacy-flat fallback), DQ hierarchy base + provider + entity + inline, Filter hierarchy base + provider + entity + inline.
+Диаграмма «YAML Configuration and Contract Rollout Resolution Chain» из views-набора представляет фокусированный срез родительской диаграммы для точечного анализа. Она представлена в формате блок-схема потоков (flowchart) и служит ориентиром на уровне детализации «Mixed (System / Component / Class)». Тип представления: Full. Родительская диаграмма: `(root)`. В комментариях исходника зафиксирован фокус диаграммы: unified config path, contract rollout policy, and planner/runtime version routing. Схема имеет плотность порядка 23 узлов и 29 связей; её удобно использовать как обзорный архитектурный срез для проверки влияния изменений, согласования интерфейсов и подготовки рефакторинга, но не как исчерпывающий каталог текущей кодовой поверхности. Ключевые блоки/подграфы: YAML File Hierarchy, Infrastructure Config Loaders, Domain Config Objects (Frozen), Contract / rollout policy, Pydantic Validation Layer. Показательные узлы для быстрого чтения: configs/base/pipeline.yaml (global defaults), configs/providers/provider.yaml (provider defaults), configs/entities/provider/entity.yaml (unified entity config), configs/providers/provider.yaml (source config + legacy fallback), DQ hierarchy base + provider + entity + inline, Filter hierarchy base + provider + entity + inline.
 
 ### Метаданные
 - Тип: `flowchart`
 - Уровень: `Mixed (System / Component / Class)`
-- Дата: `2026-09-03`
+- Дата: `2026-12-09`
 - Представление: `Full`
 - Узлы (metadata): `23`
 

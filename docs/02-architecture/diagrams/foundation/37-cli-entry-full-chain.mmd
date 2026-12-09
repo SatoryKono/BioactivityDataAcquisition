@@ -4,7 +4,7 @@
 %% Updated: 2026-09-03
 
 %% @version 1.2.0
-%% @date    2026-09-03
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   Component / Class
 %% @nodes   23
@@ -25,7 +25,7 @@ flowchart TB
         MAIN["bioetl main group"]
         CMD["bioetl run / run-all / run-composite"]
         INSPECT["bioetl run-manifest / lineage"]
-        OPS["bioetl checkpoint / health / export / quarantine"]
+        OPS["bioetl checkpoint / health<br/>export / quarantine"]
     end
 
     subgraph CLI["Run command path"]
@@ -47,7 +47,7 @@ flowchart TB
     end
 
     subgraph Composition["Composition Layer"]
-        BUILD["build_pipeline_runner()<br/>registry + config + observability + control-plane"]
+        BUILD["build_pipeline_runner()<br/>registry + config + observability<br/>+ control-plane"]
     end
 
     subgraph AppCore["Application Runtime"]
@@ -55,7 +55,7 @@ flowchart TB
         EXEC_SVC["PipelineRunExecutionService.execute()<br/>runner.run() + extract metrics"]
         PIPELINE["PipelineRunner.run()<br/>preflight -> execution -> postrun"]
         MANIFEST["RunManifestInspectionService.show / diff"]
-        LINEAGE["LineageInspectionService.show / trace / explain"]
+        LINEAGE["LineageInspectionService<br/>show / trace / explain"]
     end
 
     subgraph Result["Result & Exit"]

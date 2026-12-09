@@ -1,6 +1,6 @@
 # BioETL Class Diagrams Bundle
 
-- Generated: 2026-10-25T18:11:35+00:00
+- Generated: 2026-12-09T06:12:08+00:00
 - Diagram count: 151
 
 ## Table of Contents
@@ -173,7 +173,7 @@
 ### Метаданные
 - Тип: `classDiagram`
 - Уровень: `Class / Interface`
-- Дата: `2026-08-14`
+- Дата: `2026-12-09`
 - Узлы (metadata): `23`
 
 \newpage
@@ -192,7 +192,7 @@
 ### Метаданные
 - Тип: `classDiagram`
 - Уровень: `Class / Interface`
-- Дата: `2026-07-31`
+- Дата: `2026-12-09`
 - Узлы (metadata): `13`
 
 \newpage

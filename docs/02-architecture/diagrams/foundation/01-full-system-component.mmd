@@ -4,7 +4,7 @@
 %% Components: CLI command families, first-party composition owner seams, compatibility APIs, control-plane builders, PipelineRunnerService, PipelineRunner, BatchExecutor, BatchProcessingService, inspection/control-plane services, provider adapters, medallion + control-plane storage
 
 %% @version 1.4.0
-%% @date    2026-09-03
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   Mixed (System / Component / Class)
 %% @nodes   35
@@ -32,7 +32,7 @@ flowchart TB
         direction TB
         ExecAPI["entrypoints / composite_catalog"]
         ControlPlaneAPI["control_plane_service_access"]
-        HealthAPI["health_service_access / observability_runtime"]
+        HealthAPI["health_service_access<br/>observability_runtime"]
         MaintenanceAPI["entrypoints / maintenance_api"]
         ResourcesAPI["resources_runtime"]
         BuildRunner["build_pipeline_runner"]
@@ -72,7 +72,7 @@ flowchart TB
         HTTPStack["Unified HTTP stack"]
         StorageRuntime["Bronze / Delta / Gold storage"]
         StateAdapters["Lock / checkpoint adapters"]
-        ControlPlaneStores["FileRunManifestStore / FileRunLedgerStore /<br/>FileLineageStore"]
+        ControlPlaneStores["FileRunManifestStore<br/>FileRunLedgerStore /<br/>FileLineageStore"]
         Observability["Metrics / tracing adapters"]
     end
 

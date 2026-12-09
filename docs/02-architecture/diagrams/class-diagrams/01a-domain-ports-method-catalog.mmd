@@ -2,7 +2,7 @@
 %% Detailed method surface extracted from 01-domain-ports L1 overview.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2026-12-09
 %% @type    classDiagram
 %% @level   Class / Interface
 %% @nodes   13
@@ -34,7 +34,7 @@ classDiagram
 
     class BronzeStoragePort {
         <<Protocol>>
-        +write_bronze(records, provider, entity, date, batch_id, run_id, run_type, ingestion_ts): BronzeWriteResult
+        +write_bronze(records, provider, entity, date, batch_id, run_id, ...): BronzeWriteResult
         +cleanup_bronze(cutoff_date, dry_run): dict~str, int~
     }
 

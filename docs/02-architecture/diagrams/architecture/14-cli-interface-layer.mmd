@@ -2,7 +2,7 @@
 %% Shows current CLI routing through registry helpers, narrow composition APIs, and inspection/admin services.
 
 %% @version 1.4.0
-%% @date    2026-09-03
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   System / Component
 %% @nodes   18
@@ -35,7 +35,7 @@ graph LR
     subgraph Composition["composition boundary"]
         EXEC["entrypoints + composite_catalog<br/>run / composite runtime"]:::size-md
         CTRL["control_plane_service_access<br/>inspection + admin services"]:::size-md
-        HEALTH["health_service_access / observability_runtime<br/>health + operational diagnostics"]:::size-md
+        HEALTH["health_service_access<br/>observability_runtime<br/>health + operational diagnostics"]:::size-md
         RES["resources_runtime + entrypoints<br/>cleanup / archive / lifecycle"]:::size-md
         ENTRY["entrypoints<br/>retained broad public seam"]:::size-md
         PIPE["registry_api<br/>PipelineRegistry"]:::size-md
@@ -74,7 +74,7 @@ graph LR
     OPS -.->|"server mode"| HSRV
     HEALTH -.->|"health deps"| HSRV
 
-    NOTE["CLI uses first-party owner seams.<br/>Use registry_api, control_plane_service_access,<br/>health_service_access, observability_runtime,<br/>resources_runtime, and entrypoints.<br/>Compatibility *_api shims stay external-only."]:::size-md
+    NOTE["CLI uses first-party owner seams.<br/>Use registry_api, control_plane,<br/>health_service_access, observability,<br/>resources_runtime, and entrypoints.<br/>Compat *_api shims stay external-only."]:::size-md
     ENTRY -.-> NOTE
     REG -.-> NOTE
 

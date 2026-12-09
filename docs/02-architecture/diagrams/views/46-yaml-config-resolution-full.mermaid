@@ -1,7 +1,7 @@
 %% View: Full | Parent: (root)
 %% Parent source: docs/02-architecture/diagrams/foundation/46-yaml-config-resolution.mmd
 %% Full reference diagram retained after decomposition.
-%% Synced: 2026-09-03
+%% Synced: 2026-12-09
 
 %% Title: YAML Configuration and Contract Rollout Resolution Chain
 %% Covers: unified config path, contract rollout policy, and planner/runtime version routing
@@ -9,7 +9,7 @@
 %% Updated: 2026-09-03
 
 %% @version 1.2.0
-%% @date    2026-09-03
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   Mixed (System / Component / Class)
 %% @nodes   23
@@ -23,9 +23,9 @@ flowchart TD
     subgraph YAML_FILES["YAML File Hierarchy"]
         direction TB
         BASE["configs/base/pipeline.yaml<br/>(global defaults)"]
-        PROVIDER_BASE["configs/providers/&#123;provider&#125;.yaml<br/>(provider defaults)"]
-        PIPELINE["configs/entities/&#123;provider&#125;/&#123;entity&#125;.yaml<br/>(unified entity config)"]
-        SOURCE["configs/providers/&#123;provider&#125;.yaml<br/>(source config + legacy-flat fallback)"]
+        PROVIDER_BASE["configs/providers/provider.yaml<br/>(provider defaults)"]
+        PIPELINE["configs/entities/provider/entity.yaml<br/>(unified entity config)"]
+        SOURCE["configs/providers/provider.yaml<br/>(source config + legacy fallback)"]
     end
 
     DQ_HIER["DQ hierarchy<br/>base + provider + entity + inline"]:::size-md

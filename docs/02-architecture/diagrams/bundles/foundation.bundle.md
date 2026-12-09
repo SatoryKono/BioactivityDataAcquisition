@@ -1,6 +1,6 @@
 # BioETL Foundation Diagrams Bundle
 
-- Generated: 2026-10-16T02:51:43+00:00
+- Generated: 2026-12-09T06:12:08+00:00
 - Diagram count: 55
 
 ## Table of Contents
@@ -77,7 +77,7 @@
 ### Метаданные
 - Тип: `flowchart`
 - Уровень: `Mixed (System / Component / Class)`
-- Дата: `2026-09-03`
+- Дата: `2026-12-09`
 - Узлы (metadata): `35`
 - ADR: `ADR-040`
 
@@ -116,7 +116,7 @@
 ### Метаданные
 - Тип: `flowchart`
 - Уровень: `Mixed (System / Component / Class)`
-- Дата: `2026-02-24`
+- Дата: `2026-12-09`
 - Узлы (metadata): `16`
 
 \newpage
@@ -420,7 +420,7 @@
 ### Метаданные
 - Тип: `classDiagram`
 - Уровень: `Mixed (System / Component / Class)`
-- Дата: `2026-02-24`
+- Дата: `2026-12-09`
 - Узлы (metadata): `15`
 
 \newpage
@@ -724,7 +724,7 @@
 ### Метаданные
 - Тип: `flowchart`
 - Уровень: `Mixed (System / Component / Class)`
-- Дата: `2026-09-03`
+- Дата: `2026-12-09`
 - Узлы (metadata): `20`
 
 \newpage
@@ -838,7 +838,7 @@
 ### Метаданные
 - Тип: `flowchart`
 - Уровень: `Mixed (System / Component / Class)`
-- Дата: `2026-08-21`
+- Дата: `2026-12-09`
 - Узлы (metadata): `28`
 
 \newpage
@@ -871,12 +871,12 @@
 ![37-cli-entry-full-chain](../foundation/svg/37-cli-entry-full-chain.svg)
 
 ### Описание
-Диаграмма «CLI Entry Point to Pipeline and Inspection Chains» из foundation-набора фиксирует устойчивый архитектурный или процессный паттерн проекта BioETL. Она представлена в формате блок-схема потоков (flowchart) и служит ориентиром на уровне детализации «Component / Class». В комментариях исходника зафиксирован фокус диаграммы: interfaces/cli/main.py, interfaces/cli/commands/domains/run/{command,command_policy,runtime_helpers}.py, interfaces/cli/commands/{run_manifest,lineage,checkpoint}.py, application/services/{cli_run_orchestration_service,pipeline_runner_service}.py. Схема имеет плотность порядка 23 узлов и 25 связей; её удобно использовать как обзорный архитектурный срез для проверки влияния изменений, согласования интерфейсов и подготовки рефакторинга, но не как исчерпывающий каталог текущей кодовой поверхности. Ключевые блоки/подграфы: Interfaces Layer (Click), Run command path, CLI Policy / App Service, Async Runtime Helper, Composition Layer, Application Runtime. Показательные узлы для быстрого чтения: bioetl main group, bioetl run / run-all / run-composite, bioetl run-manifest / lineage, bioetl checkpoint / health / export / quarantine, build_run_command_input() normalized RunCommandInput, run_command_flow().
+Диаграмма «CLI Entry Point to Pipeline and Inspection Chains» из foundation-набора фиксирует устойчивый архитектурный или процессный паттерн проекта BioETL. Она представлена в формате блок-схема потоков (flowchart) и служит ориентиром на уровне детализации «Component / Class». В комментариях исходника зафиксирован фокус диаграммы: interfaces/cli/main.py, interfaces/cli/commands/domains/run/{command,command_policy,runtime_helpers}.py, interfaces/cli/commands/{run_manifest,lineage,checkpoint}.py, application/services/{cli_run_orchestration_service,pipeline_runner_service}.py. Схема имеет плотность порядка 23 узлов и 25 связей; её удобно использовать как обзорный архитектурный срез для проверки влияния изменений, согласования интерфейсов и подготовки рефакторинга, но не как исчерпывающий каталог текущей кодовой поверхности. Ключевые блоки/подграфы: Interfaces Layer (Click), Run command path, CLI Policy / App Service, Async Runtime Helper, Composition Layer, Application Runtime. Показательные узлы для быстрого чтения: bioetl main group, bioetl run / run-all / run-composite, bioetl run-manifest / lineage, bioetl checkpoint / health export / quarantine, build_run_command_input() normalized RunCommandInput, run_command_flow().
 
 ### Метаданные
 - Тип: `flowchart`
 - Уровень: `Component / Class`
-- Дата: `2026-09-03`
+- Дата: `2026-12-09`
 - Узлы (metadata): `23`
 
 \newpage
@@ -1023,12 +1023,12 @@
 ![46-yaml-config-resolution](../foundation/svg/46-yaml-config-resolution.svg)
 
 ### Описание
-Диаграмма «YAML Configuration and Contract Rollout Resolution Chain» из foundation-набора фиксирует устойчивый архитектурный или процессный паттерн проекта BioETL. Она представлена в формате блок-схема потоков (flowchart) и служит ориентиром на уровне детализации «Mixed (System / Component / Class)». В комментариях исходника зафиксирован фокус диаграммы: unified config path, contract rollout policy, and planner/runtime version routing. Схема имеет плотность порядка 23 узлов и 29 связей; её удобно использовать как обзорный архитектурный срез для проверки влияния изменений, согласования интерфейсов и подготовки рефакторинга, но не как исчерпывающий каталог текущей кодовой поверхности. Ключевые блоки/подграфы: YAML File Hierarchy, Infrastructure Config Loaders, Domain Config Objects (Frozen), Contract / rollout policy, Pydantic Validation Layer. Показательные узлы для быстрого чтения: configs/base/pipeline.yaml (global defaults), configs/providers/{provider}.yaml (provider defaults), configs/entities/{provider}/{entity}.yaml (unified entity config), configs/providers/{provider}.yaml (source config + legacy-flat fallback), DQ hierarchy base + provider + entity + inline, Filter hierarchy base + provider + entity + inline.
+Диаграмма «YAML Configuration and Contract Rollout Resolution Chain» из foundation-набора фиксирует устойчивый архитектурный или процессный паттерн проекта BioETL. Она представлена в формате блок-схема потоков (flowchart) и служит ориентиром на уровне детализации «Mixed (System / Component / Class)». В комментариях исходника зафиксирован фокус диаграммы: unified config path, contract rollout policy, and planner/runtime version routing. Схема имеет плотность порядка 23 узлов и 29 связей; её удобно использовать как обзорный архитектурный срез для проверки влияния изменений, согласования интерфейсов и подготовки рефакторинга, но не как исчерпывающий каталог текущей кодовой поверхности. Ключевые блоки/подграфы: YAML File Hierarchy, Infrastructure Config Loaders, Domain Config Objects (Frozen), Contract / rollout policy, Pydantic Validation Layer. Показательные узлы для быстрого чтения: configs/base/pipeline.yaml (global defaults), configs/providers/provider.yaml (provider defaults), configs/entities/provider/entity.yaml (unified entity config), configs/providers/provider.yaml (source config + legacy fallback), DQ hierarchy base + provider + entity + inline, Filter hierarchy base + provider + entity + inline.
 
 ### Метаданные
 - Тип: `flowchart`
 - Уровень: `Mixed (System / Component / Class)`
-- Дата: `2026-09-03`
+- Дата: `2026-12-09`
 - Узлы (metadata): `23`
 
 \newpage

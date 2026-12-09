@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: active
+Class: published
+Owner: BioETL Team
+Last verified: '2026-12-09'
+
+______________________________________________________________________
 # Aggregate Invariants
 
 This document provides architecture-level canonical documentation for BioETL aggregate invariants and lifecycle rules. For detailed reference documentation with examples, see [Domain Invariants](../../04-reference/domain/invariants.md) in the published reference surfaces.

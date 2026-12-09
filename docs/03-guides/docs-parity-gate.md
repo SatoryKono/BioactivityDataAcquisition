@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: active
+Class: published
+Owner: BioETL Team
+Last verified: '2026-12-09'
+
+______________________________________________________________________
 # Documentation Parity Gate
 
 *Status: Active | Version: 1.1.0 | Last Updated: 2026-10-01*

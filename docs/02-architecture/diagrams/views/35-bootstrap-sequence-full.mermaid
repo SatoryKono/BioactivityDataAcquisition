@@ -1,7 +1,7 @@
 %% View: Full | Parent: (root)
 %% Parent source: docs/02-architecture/diagrams/foundation/35-bootstrap-sequence.mmd
 %% Full reference diagram retained after decomposition.
-%% Synced: 2026-07-08
+%% Synced: 2026-12-09
 
 %% Title: Composition Layer Bootstrap Sequence
 %% Covers: RULES.md §1.1 (Composition Root), composition/bootstrap/runtime/
@@ -10,7 +10,7 @@
 %% Decomposed views: views/35-bootstrap-sequence-{overview,domain,infra,dataflow,full}.mermaid
 
 %% @version 1.1.0
-%% @date    2026-08-21
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   Mixed (System / Component / Class)
 %% @nodes   28
@@ -77,7 +77,7 @@ flowchart TB
 
     subgraph Step9["Step 9: Pipeline Creation & Runner"]
         S9A["GenericPipelineFactory.create_runner()"]
-        S9B["GenericPipelineFactory.create_with_services()"]
+        S9B["GenericPipelineFactory<br/>.create_with_services()"]
         S9C["creation_support / _creation_wiring"]
         S9D["assemble_runner() → PipelineRunner"]
     end
