@@ -284,3 +284,6 @@ ebbae682cad714985874fc7b5efb3481e7e31cff:configs/quality/external_resource_inven
 # PR #14030: verified Git blob OIDs after regenerating the reviewed inventory.
 839e3be99e6ffcac2dca3ff993a7c8ad1282f171:configs/quality/external_resource_inventory.json:generic-api-key:3288
 839e3be99e6ffcac2dca3ff993a7c8ad1282f171:configs/quality/external_resource_inventory.json:generic-api-key:4317
+
+# PR #14030: verified Git blob OID of pipeline_config_api.py after cycle removal.
+b198ec66e66e8c90ca10584d82a4280e0694143e:configs/quality/external_resource_inventory.json:generic-api-key:4317
