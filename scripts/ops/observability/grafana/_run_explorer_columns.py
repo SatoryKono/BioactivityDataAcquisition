@@ -60,7 +60,7 @@ _COLUMNS = {
     "provider": ("Provider", 60, 50),
     # Full UUID stays in the hidden identity field and Inspect; keep the preview bounded.
     "run_label": (_RUN_ID_LABEL, 110, 50),
-    "started_at": ("Started", 170, 50),
+    "started_at": ("Started", 224, 50),
     "duration_display": ("Duration", 70, 50),
     "status": ("Overview", 80, 80),
     "saved_evidence_status": ("Saved Evidence", None, 80),
