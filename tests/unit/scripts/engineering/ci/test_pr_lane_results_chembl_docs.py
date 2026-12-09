@@ -40,3 +40,29 @@ def test_unknown_provider_reference_still_fails_closed(path: str) -> None:
     root = Path(__file__).resolve().parents[5]
     with pytest.raises(ValueError, match="unmapped paths"):
         build_shadow_compare([path], repo_root=root)
+
+
+@pytest.mark.parametrize(
+    ("path", "owners"),
+    [
+        (
+            "docs/04-reference/contracts/README.md",
+            {"tests/architecture/test_documentation_cleanup_inventory.py"},
+        ),
+        (
+            "docs/04-reference/contracts/gold/errata/chembl_target_v3.1.json",
+            {
+                "tests/unit/repo_backed/contracts/test_generate_schema_artifacts.py",
+                "tests/unit/scripts/test_generate_contracts.py",
+            },
+        ),
+    ],
+)
+def test_target_contract_docs_keep_explicit_owners(path: str, owners: set[str]) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([path], repo_root=root)
+    assert report["covers_full_suite"] is False
+    assert {
+        "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+        *owners,
+    } <= set(report["selected"])

@@ -1,0 +1,66 @@
+"""Validate effective subclass decisions on the published Composite Gold shape."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+
+from bioetl.domain.normalization.target_ec_decision import (
+    _records,
+    _validate_source_scope,
+    valid_ec_decision,
+)
+from bioetl.domain.normalization.target_effective_subclass import (
+    valid_effective_subclasses,
+)
+
+
+def _has_bound_observation(evidence: Mapping[str, object]) -> bool:
+    for source in _records(evidence["sources"]):
+        try:
+            _validate_source_scope(source, evidence)
+        except ValueError:
+            continue
+        return True
+    return False
+
+
+def _matches_projected_target(
+    row: Mapping[str, object], evidence: Mapping[str, object]
+) -> bool:
+    return (
+        bool(row.get("target_id"))
+        and row.get("target_id") == evidence.get("target_id")
+        and row.get("uniprot_accession") in (None, evidence.get("accession"))
+    )
+
+
+def _component_fields(evidence: Mapping[str, object]) -> dict[str, object]:
+    if evidence.get("entity") != "SINGLE PROTEIN" or not all(
+        evidence.get(field) for field in ("accession", "component_id", "taxon")
+    ):
+        return {}
+    return {
+        "component_accessions": [evidence["accession"]],
+        "primary_component_id": evidence["component_id"],
+        "taxonomy_id": evidence["taxon"],
+    }
+
+
+def _projected_component_fields(row: Mapping[str, object]) -> dict[str, object]:
+    raw = row.get("ec_evidence")
+    if not isinstance(raw, str) or not valid_ec_decision(row):
+        return {}
+    evidence = json.loads(raw)
+    if not _matches_projected_target(row, evidence) or not _has_bound_observation(
+        evidence
+    ):
+        return {}
+    return _component_fields(evidence)
+
+
+def valid_projected_effective_subclasses(row: Mapping[str, object]) -> bool:
+    """Recover the component scope from the independently bound EC observation."""
+    if row.get("effective_class") in {"Enzyme", "Transporter"}:
+        row = {**row, **_projected_component_fields(row)}
+    return valid_effective_subclasses(row)
