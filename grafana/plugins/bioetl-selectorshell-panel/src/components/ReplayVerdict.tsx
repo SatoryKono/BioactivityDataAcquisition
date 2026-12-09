@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { PanelProps } from '@grafana/data';
+import { RefreshEvent } from '@grafana/runtime';
 import type { AdaptiveTableOptions } from '../adaptive-types';
 
 const messageStyle: React.CSSProperties = {
@@ -25,52 +26,75 @@ type VerdictState =
   | { status: 'error' }
   | { status: 'loading' };
 
-const SavedReadiness: React.FC<{ requestHref: string; checksHref: string }> = ({ requestHref, checksHref }) => {
+type VerdictProps = PanelProps<AdaptiveTableOptions>;
+
+const SavedReadiness: React.FC<{
+  requestHref: string;
+  checksHref: string;
+  eventBus: VerdictProps['eventBus'];
+}> = ({ requestHref, checksHref, eventBus }) => {
   const [result, setResult] = useState<VerdictState>({ status: 'loading' });
 
   useEffect(() => {
-    const controller = new AbortController();
-    const deadline = setTimeout(() => {
-      controller.abort();
-      setResult({ status: 'error' });
-    }, 30_000);
-    fetch(requestHref, { credentials: 'same-origin', signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) { throw new Error('Saved readiness query failed'); }
-        const payload = (await response.json()) as { replay_readiness?: SavedVerdict[] };
-        if (controller.signal.aborted) { return; }
-        const readiness = payload.replay_readiness?.[0];
-        const value = readiness?.status_display || readiness?.verdict;
-        setResult(value ? { status: 'ready', value } : { status: 'empty' });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) { setResult({ status: 'error' }); }
-      })
-      .finally(() => clearTimeout(deadline));
-    return () => {
-      clearTimeout(deadline);
-      controller.abort();
+    let cancel: (() => void) | undefined;
+    const refresh = () => {
+      cancel?.();
+      const controller = new AbortController();
+      const { signal } = controller;
+      setResult({ status: 'loading' });
+      const deadline = setTimeout(() => {
+        controller.abort();
+        setResult({ status: 'error' });
+      }, 30_000);
+      cancel = () => {
+        clearTimeout(deadline);
+        controller.abort();
+      };
+      fetch(requestHref, { credentials: 'same-origin', signal })
+        .then(async (response) => {
+          if (!response.ok) { throw new Error('Saved readiness query failed'); }
+          const payload = (await response.json()) as { replay_readiness?: SavedVerdict[] };
+          if (signal.aborted) { return; }
+          const readiness = payload.replay_readiness?.[0];
+          const value = readiness?.status_display || readiness?.verdict;
+          setResult(value ? { status: 'ready', value } : { status: 'empty' });
+        })
+        .catch(() => {
+          if (!signal.aborted) { setResult({ status: 'error' }); }
+        })
+        .finally(() => clearTimeout(deadline));
     };
-  }, [requestHref]);
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+    const subscription = eventBus.getStream(RefreshEvent).subscribe(() => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(refresh, 200);
+    });
+    refresh();
+    return () => {
+      subscription.unsubscribe();
+      clearTimeout(refreshTimer);
+      cancel?.();
+    };
+  }, [eventBus, requestHref]);
 
   if (result.status === 'loading') {
-    return <div role="status" style={messageStyle}>Loading saved readiness</div>;
+    return <output style={messageStyle}>Loading saved readiness</output>;
   }
   if (result.status === 'error') {
     return <div role="alert" style={messageStyle}>Saved readiness unavailable</div>;
   }
   if (result.status === 'empty') {
-    return <div role="status" style={messageStyle}>Unknown · no saved readiness</div>;
+    return <output style={messageStyle}>Unknown · no saved readiness</output>;
   }
   return (
     <div style={messageStyle}>
-      <strong role="status">{result.value}</strong>
+      <output><strong>{result.value}</strong></output>
       <a href={checksHref}>View replay checks</a>
     </div>
   );
 };
 
-export const ReplayVerdict: React.FC<PanelProps<AdaptiveTableOptions>> = ({ options, replaceVariables }) => {
+export const ReplayVerdict: React.FC<VerdictProps> = ({ eventBus, options, replaceVariables }) => {
   const replay = options.replayVerdict;
   if (!replay) { return <div role="alert" style={messageStyle}>Saved readiness unavailable</div>; }
   const runId = replaceVariables('${run_id}');
@@ -79,6 +103,11 @@ export const ReplayVerdict: React.FC<PanelProps<AdaptiveTableOptions>> = ({ opti
   }
   const requestHref = replaceVariables(replay.requestHref);
   return (
-    <SavedReadiness key={requestHref} requestHref={requestHref} checksHref={replaceVariables(replay.checksHref)} />
+    <SavedReadiness
+      key={requestHref}
+      requestHref={requestHref}
+      checksHref={replaceVariables(replay.checksHref)}
+      eventBus={eventBus}
+    />
   );
 };
