@@ -558,8 +558,11 @@ def _refresh_cleanup_labels(record: dict[str, Any]) -> None:
             raise ValueError("One cleanup label has multiple verified destinations")
         source["cleanup_relation"] = updated
     for owner in [record, *record["shutdown_by_site"]]:
+        closer = owner["closer"]
+        if not isinstance(closer, str):
+            raise TypeError("Resource closer label must be a string")
         owner["closer"] = "; ".join(
-            replacements.get(label, label) for label in owner["closer"].split("; ")
+            replacements.get(component, component) for component in closer.split("; ")
         )
 
 
