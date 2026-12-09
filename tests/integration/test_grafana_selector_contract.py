@@ -17,6 +17,7 @@ from pathlib import Path
 
 from scripts.ops.observability.grafana._selected_run_panels import (
     RUN_CATALOG_INLINE_DATA,
+    CATALOG_OPTIONS_ROWS,
     RUN_CATALOG_SNAPSHOT_ROWS,
     RUN_CATALOG_STATUS_VARIABLE,
     SELECTOR_ROWS,
@@ -635,7 +636,7 @@ def test_run_catalog_badge_and_choices_use_one_scoped_snapshot(profile: str) -> 
         assert "status_only=" not in snapshot_queries[0]["url"]
         assert options["source"] == "inline"
         assert options["data"] == RUN_CATALOG_INLINE_DATA
-        assert options["root_selector"] == "items"
+        assert options["root_selector"] == CATALOG_OPTIONS_ROWS
         assert not options["url"]
         nav = next(panel for panel in dashboard["panels"] if panel["id"] == 1000)
         content = nav["options"]["content"]
@@ -646,6 +647,11 @@ def test_run_catalog_badge_and_choices_use_one_scoped_snapshot(profile: str) -> 
         assert 'aria-label="Retry catalog"' in content
         assert "${run_id:queryparam}" in content
         assert variables["run_id"]["allowCustomValue"] is True
+        assert "font:600 16px/19px Arial" in content
+        if dashboard["uid"] == "bioetl-incident-v1":
+            retry = content.split('class="bioetl-run-catalog-retry"', 1)[1]
+            assert "${provider:queryparam}" in retry
+            assert "${alert_history:queryparam}" in retry
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])

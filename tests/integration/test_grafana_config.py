@@ -18,6 +18,7 @@ from pathlib import Path
 
 from scripts.ops.observability.grafana._selected_run_panels import (
     RUN_CATALOG_INLINE_DATA,
+    CATALOG_OPTIONS_ROWS,
     RUN_CATALOG_SNAPSHOT_ROWS,
 )
 import re
@@ -542,7 +543,7 @@ def _assert_overview_run_id_infinity_query(
     assert infinity_query.get("parser") == "backend"
     assert infinity_query.get("source") == "inline"
     assert infinity_query.get("data") == RUN_CATALOG_INLINE_DATA
-    assert infinity_query.get("root_selector") == "items"
+    assert infinity_query.get("root_selector") == CATALOG_OPTIONS_ROWS
     selectors = {
         (i.get("selector"), i.get("text")) for i in infinity_query.get("columns") or []
     }

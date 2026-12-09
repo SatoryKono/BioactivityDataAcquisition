@@ -141,7 +141,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "items",
+            "root_selector": "(state = \"unavailable\" ? $error(\"Selector catalog unavailable\") : items)",
             "type": "json",
             "source": "inline",
             "url": "",
@@ -249,7 +249,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "items",
+            "root_selector": "(state = \"unavailable\" ? $error(\"Selector catalog unavailable\") : items)",
             "type": "json",
             "source": "inline",
             "url": "",
@@ -364,7 +364,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "items",
+            "root_selector": "(state = \"unavailable\" ? $error(\"Selector catalog unavailable\") : items)",
             "type": "json",
             "source": "inline",
             "url": "",
@@ -1982,7 +1982,7 @@
       "options": {
         "mode": "html",
         "bioetlDisplayTitle": "Navigate Dashboards",
-        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"1. Run Explorer (Run Explorer). Scope reset: Workflow, Pipeline and Run Type return to All. Clears the selected Run ID and search. Preserves the time range.\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}\">1. Run Explorer</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"3. Run Overview (Run Overview). Preserves selected scope and time range.\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">3. Run Overview</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"5. Incident Workspace (Incident Workspace)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">5. Incident Workspace</span><span class=\"bioetl-run-catalog-status\" role=\"status\" title=\"${selector_catalog_availability:raw}\" aria-label=\"${selector_catalog_availability:raw}\" style=\"display:inline-block;flex:0 1 auto;min-width:94px;max-width:176px;box-sizing:border-box;align-self:center;text-align:center;white-space:normal;font:600 12px/16px Arial;border:1px solid currentColor;border-radius:3px\">${selector_catalog_availability:text}</span><a class=\"bioetl-run-catalog-retry\" aria-label=\"Retry catalog\" title=\"Retry catalog while preserving the selected run and time range\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\" target=\"_top\" style=\"align-self:center;font:600 12px/16px Arial\">Retry</a></div>"
+        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"1. Run Explorer (Run Explorer). Scope reset: Workflow, Pipeline and Run Type return to All. Clears the selected Run ID and search. Preserves the time range.\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}\">1. Run Explorer</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"3. Run Overview (Run Overview). Preserves selected scope and time range.\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">3. Run Overview</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"5. Incident Workspace (Incident Workspace)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">5. Incident Workspace</span><span class=\"bioetl-run-catalog-status\" role=\"status\" title=\"${selector_catalog_availability:raw}\" aria-label=\"${selector_catalog_availability:raw}\" style=\"display:inline-block;flex:0 1 auto;min-width:94px;max-width:176px;box-sizing:border-box;align-self:center;text-align:center;white-space:normal;font:600 16px/19px Arial;border:1px solid currentColor;border-radius:3px\">${selector_catalog_availability:text}</span><a class=\"bioetl-run-catalog-retry\" aria-label=\"Retry catalog\" title=\"Retry catalog while preserving the selected run and time range\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${provider:queryparam}&amp;${alert_history:queryparam}&amp;${__url_time_range}\" target=\"_top\" style=\"align-self:center;font:600 16px/19px Arial\">Retry</a></div>"
       },
       "title": "",
       "description": "Sanitizer-compatible navigation bus with native keyboard focus. Shared five-dashboard bus, numbered 1-5 (flex-wrap chips): 1. Run Explorer / 2. Replay Readiness / 3. Run Overview / 4. Data Quality / 5. Incident Workspace. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, underlined) so active state is not color-only and is not a link. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chips wrap at narrow and 200% CSS budgets without horizontal clipping. Chip colors are theme-safe for dark and light.",
@@ -12115,7 +12115,7 @@
                   },
                   {
                     "id": "custom.hidden",
-                    "value": false
+                    "value": true
                   },
                   {
                     "id": "custom.width",
@@ -12341,6 +12341,10 @@
                     "value": false
                   },
                   {
+                    "id": "displayName",
+                    "value": "Scope / object"
+                  },
+                  {
                     "id": "links",
                     "value": []
                   },
@@ -12555,6 +12559,22 @@
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "incident_scope"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Scope"
+                  },
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "Details"
                 },
                 "properties": [
@@ -12593,22 +12613,6 @@
                       "type": "auto",
                       "wrapText": true
                     }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "incident_scope"
-                },
-                "properties": [
-                  {
-                    "id": "displayName",
-                    "value": "Scope"
-                  },
-                  {
-                    "id": "custom.hidden",
-                    "value": true
                   }
                 ]
               },
@@ -12788,21 +12792,31 @@
                       "row_index": true,
                       "run_type": true,
                       "severity": true,
+                      "route_context": true,
+                      "freshness": true,
+                      "Value": true,
+                      "pipeline": true,
+                      "provider": true,
+                      "action_detail": true,
+                      "domain": true,
                       "action_dashboard_uid": false,
-                      "route_context": true
+                      "owner": true,
+                      "next_step": true,
+                      "incident_scope": true,
+                      "route_pipeline": true
                     },
                     "indexByName": {
                       "Rank": 0,
-                      "Value": 1,
-                      "confidence": 2,
-                      "freshness": 3,
-                      "pipeline": 4,
-                      "provider": 5,
-                      "signal": 6,
-                      "action": 7,
-                      "action_detail": 8,
-                      "domain": 9,
-                      "object": 10
+                      "object": 1,
+                      "signal": 2,
+                      "confidence": 3,
+                      "freshness": 4,
+                      "action": 5,
+                      "Value": 6,
+                      "pipeline": 7,
+                      "provider": 8,
+                      "action_detail": 9,
+                      "domain": 10
                     },
                     "renameByName": {
                       "Value": "Severity",
@@ -12882,7 +12896,8 @@
                 "inspect": true,
                 "minWidth": 50,
                 "wrapText": false,
-                "wrapHeaderText": true
+                "wrapHeaderText": true,
+                "hidden": true
               },
               "color": {
                 "mode": "fixed",
@@ -12950,6 +12965,14 @@
                     }
                   },
                   {
+                    "id": "custom.hidden",
+                    "value": false
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 203
+                  },
+                  {
                     "id": "displayName",
                     "value": "Alert"
                   },
@@ -13002,6 +13025,10 @@
                     }
                   },
                   {
+                    "id": "custom.hidden",
+                    "value": false
+                  },
+                  {
                     "id": "custom.width",
                     "value": 100
                   },
@@ -13049,6 +13076,10 @@
                   "options": "severity"
                 },
                 "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": false
+                  },
                   {
                     "id": "custom.width",
                     "value": 90
@@ -13219,6 +13250,14 @@
                 },
                 "properties": [
                   {
+                    "id": "custom.hidden",
+                    "value": false
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 129
+                  },
+                  {
                     "id": "unit",
                     "value": "time:YYYY-MM-DD HH:mm"
                   },
@@ -13251,6 +13290,10 @@
                   "options": "scope_object"
                 },
                 "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": false
+                  },
                   {
                     "id": "displayName",
                     "value": "Pipeline / provider"

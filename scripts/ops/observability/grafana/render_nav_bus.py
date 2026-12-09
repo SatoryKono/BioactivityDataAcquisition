@@ -528,11 +528,11 @@ def render_html(*, current_uid: str) -> str:
         if item["uid"] in _NAV_HIDDEN_UIDS:
             continue
         parts.append(_chip_html(item, current_uid=current_uid, source_uid=current_uid))
-    extras = (
-        {"lookup_run_id": "$lookup_run_id"}
-        if current_uid == _RUN_EXPLORER_UID
-        else None
-    )
+    extras = None
+    if current_uid == _RUN_EXPLORER_UID:
+        extras = {"lookup_run_id": "$lookup_run_id"}
+    elif current_uid == "bioetl-incident-v1":
+        extras = {"provider": "$provider", "alert_history": "$alert_history"}
     retry_url = build_handoff_url(current_uid, source_uid=current_uid, extras=extras)
     parts.extend((render_run_catalog_badge(retry_href=_html_href(retry_url)), "</div>"))
     return "".join(parts)

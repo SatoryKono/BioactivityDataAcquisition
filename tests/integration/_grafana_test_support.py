@@ -30,6 +30,7 @@ from functools import cache
 from pathlib import Path
 
 from scripts.ops.observability.grafana._selected_run_panels import (
+    CATALOG_OPTIONS_ROWS,
     RUN_CATALOG_INLINE_DATA,
     RUN_CATALOG_SNAPSHOT_ROWS,
 )
@@ -610,7 +611,7 @@ def _assert_catalog_selector_source(
     query = variables[selector]["query"]["infinityQuery"]
     assert query["source"] == "inline"
     assert query["data"] == "${" + snapshot_name + ":raw}"
-    assert query["root_selector"] == "items"
+    assert query["root_selector"] == CATALOG_OPTIONS_ROWS
     snapshot = variables[snapshot_name]
     assert snapshot["hide"] == 2 and snapshot["skipUrlSync"] is True
     upstream = snapshot["query"]["infinityQuery"]
@@ -655,7 +656,7 @@ def _assert_run_id_infinity_shell(
     assert infinity_query.get("parser") == "backend"
     assert infinity_query.get("source") == "inline"
     assert infinity_query.get("data") == RUN_CATALOG_INLINE_DATA
-    assert infinity_query.get("root_selector") == "items"
+    assert infinity_query.get("root_selector") == CATALOG_OPTIONS_ROWS
     columns = infinity_query.get("columns")
     assert isinstance(columns, list)
     selectors = {(item.get("selector"), item.get("text")) for item in columns}

@@ -1002,6 +1002,11 @@ RUN_CATALOG_SNAPSHOT_ROWS = (
     '"observed_at":catalog.observed_at})}])'
 )
 RUN_CATALOG_INLINE_DATA = "${run_catalog_status:raw}"
+# A failed options refresh preserves Grafana's existing selection. The hidden
+# snapshot still succeeds so the separate status badge can report the failure.
+CATALOG_OPTIONS_ROWS = (
+    '(state = "unavailable" ? $error("Selector catalog unavailable") : items)'
+)
 _RUN_CATALOG_EMPTY = '{"items":[{"text":"Catalog unavailable","value":"-"}]}'
 _CATALOG_AVAILABILITY_ROWS = (
     '($unavailable := snapshots[state = "unavailable"]; '
@@ -1035,13 +1040,13 @@ def render_run_catalog_badge(*, retry_href: str) -> str:
         f'title="{detail}" aria-label="{detail}" '
         'style="display:inline-block;flex:0 1 auto;min-width:94px;max-width:176px;'
         "box-sizing:border-box;align-self:center;"
-        "text-align:center;white-space:normal;font:600 12px/16px Arial;"
+        "text-align:center;white-space:normal;font:600 16px/19px Arial;"
         'border:1px solid currentColor;border-radius:3px">'
         f"{label}</span>"
         '<a class="bioetl-run-catalog-retry" aria-label="Retry catalog" '
         'title="Retry catalog while preserving the selected run and time range" '
         f'href="{retry_href}" target="_top" '
-        'style="align-self:center;font:600 12px/16px Arial">Retry</a>'
+        'style="align-self:center;font:600 16px/19px Arial">Retry</a>'
     )
 
 
@@ -1089,7 +1094,9 @@ def _stamp_catalog_snapshot(
     snapshot = _catalog_snapshot_variable(selector, deepcopy(query), name=name)
     variables.insert(variables.index(selector), snapshot)
     data = "${" + name + ":raw}"
-    infinity.update(source="inline", url="", data=data, root_selector="items")
+    infinity.update(
+        source="inline", url="", data=data, root_selector=CATALOG_OPTIONS_ROWS
+    )
     infinity.pop("url_options", None)
     selector["definition"] = data
     selector["regex"] = ""
