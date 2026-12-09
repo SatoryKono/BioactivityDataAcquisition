@@ -180,6 +180,11 @@ ______________________________________________________________________
 > CSS viewport, DPR, browser version, and chrome dimensions. Captures use
 > native CDP pixels without image rescaling. The acceptance assembler's
 > `--require-native-browser-zoom` gate rejects emulation-only evidence.
+>
+> At 1280×720 with native browser zoom set to 200%, the managed Grafana
+> layout keeps the navigation drawer beside the five working dashboards.
+> Workflow and Run ID stay above the dashboard. Use **Dashboard controls**
+> for the remaining filters and Escape to close the navigation drawer.
 > Typography evidence distinguishes BioETL-authored copy (19px/16px) from
 > Grafana-managed theme text (14px/12px plus the 200% reflow gate). Live values
 > and timestamps are excluded from consistency comparison.

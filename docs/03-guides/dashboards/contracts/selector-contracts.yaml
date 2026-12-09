@@ -13,6 +13,16 @@ normative_source:
 
     '
 version: 1
+dashboard_controls:
+  primary:
+  - workflow
+  - run_id
+  controls_menu:
+  - pipeline
+  - run_type
+  - provider
+  - read_latency_quantile
+  - lookup_run_id
 catalog_availability:
   endpoint: /ops/control-plane/filter-options
   opt_in: allow_stale=1

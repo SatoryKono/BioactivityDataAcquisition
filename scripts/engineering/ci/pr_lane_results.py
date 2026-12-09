@@ -790,6 +790,17 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/test_generate_dashboard_content_contract.py",
         GRAFANA_DASHBOARD_PROVISIONING_TEST,
     ),
+    **dict.fromkeys(
+        (
+            "grafana/plugins/bioetl-compactchrome-app/module.js",
+            "grafana/plugins/bioetl-compactchrome-app/plugin.json",
+            "grafana/provisioning/plugins/bioetl-compactchrome.yaml",
+        ),
+        (
+            "tests/integration/test_grafana_compact_chrome.py",
+            GRAFANA_DATASOURCE_PROVISIONING_TEST,
+        ),
+    ),
     "scripts/engineering/repo/scoped_checks.py": (
         SCOPED_CHECKS_TEST,
         "tests/unit/scripts/repo/test_scoped_checks_cache.py",
