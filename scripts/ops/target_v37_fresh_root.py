@@ -26,13 +26,12 @@ from bioetl.infrastructure.storage.target_v37_fresh_root import (
 )
 
 
-def _dump(path: Path | None, payload: object) -> int:
+def _dump(path: Path | None, payload: object) -> None:
     text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     if path is None:
         sys.stdout.write(text)
-        return 0
+        return
     atomic_write_bytes(path, text.encode())
-    return 0
 
 
 def _cmd_matrix(args: argparse.Namespace) -> int:
@@ -50,7 +49,8 @@ def _cmd_matrix(args: argparse.Namespace) -> int:
         "phase0": list(phase0_decisions()),
         "audit_v8_deltas": list(audit_v8_qualification_deltas()),
     }
-    return _dump(args.output, payload)
+    _dump(args.output, payload)
+    return 0
 
 
 def _cmd_baseline(args: argparse.Namespace) -> int:
@@ -59,7 +59,8 @@ def _cmd_baseline(args: argparse.Namespace) -> int:
         config_root=args.config_root,
         data_root=args.data_root,
     )
-    return _dump(args.output, baseline)
+    _dump(args.output, baseline)
+    return 0
 
 
 def _cmd_begin(args: argparse.Namespace) -> int:
@@ -71,34 +72,41 @@ def _cmd_begin(args: argparse.Namespace) -> int:
         candidate_config_root=args.candidate_config_root,
         candidate_data_root=args.candidate_data_root,
     )
-    return _dump(args.output, journal)
+    _dump(args.output, journal)
+    return 0
 
 
 def _cmd_stop_writers(args: argparse.Namespace) -> int:
-    return _dump(args.output, mark_writers_stopped(args.occurrence_root))
+    _dump(args.output, mark_writers_stopped(args.occurrence_root))
+    return 0
 
 
 def _cmd_switch_config(args: argparse.Namespace) -> int:
-    return _dump(args.output, switch_configuration(args.occurrence_root))
+    _dump(args.output, switch_configuration(args.occurrence_root))
+    return 0
 
 
 def _cmd_switch_tables(args: argparse.Namespace) -> int:
-    return _dump(args.output, switch_tables(args.occurrence_root))
+    _dump(args.output, switch_tables(args.occurrence_root))
+    return 0
 
 
 def _cmd_interrupt(args: argparse.Namespace) -> int:
-    return _dump(
+    _dump(
         args.output,
         interrupt_cutover(args.occurrence_root, after=args.after),
     )
+    return 0
 
 
 def _cmd_rollback(args: argparse.Namespace) -> int:
-    return _dump(args.output, rollback_cutover(args.occurrence_root))
+    _dump(args.output, rollback_cutover(args.occurrence_root))
+    return 0
 
 
 def _cmd_active(args: argparse.Namespace) -> int:
-    return _dump(args.output, read_active_binding(args.occurrence_root))
+    _dump(args.output, read_active_binding(args.occurrence_root))
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
