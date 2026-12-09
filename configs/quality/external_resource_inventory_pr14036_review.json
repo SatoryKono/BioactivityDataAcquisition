@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "catalog_ref": "01d0702781c0bf8c6fc501f4a58fa0d8e5475c85",
-  "source_ref": "1f138966aa91a5290540acbc3cd094375d67df23",
+  "catalog_ref": "52a658ee145190f154c69f114f40d2969e0d1f7c",
+  "source_ref": "52a658ee145190f154c69f114f40d2969e0d1f7c",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_rehearsal_recovery.py": "Follow-up to PR 14036: an interrupted historical V31 to V34 rehearsal now reads the source digest from the occurrence's own journal, so an occurrence prepared before the historical source pin changed still finishes without rewriting its recorded evidence. The recorded file acquisitions, their owners and the creation and shutdown sites of every catalogued resource are unchanged."
+    "src/bioetl/infrastructure/storage/target_rehearsal_recovery.py": "Follow-up to PR 14036: an interrupted historical V31 to V34 rehearsal now reads the source digest from the occurrence's own journal, so an occurrence prepared before the historical source pin changed still finishes without rewriting its recorded evidence. This commit only shortens the helper contract and comment so the module stays inside the architecture file size limit. The recorded file acquisitions, their owners and the creation and shutdown sites of every catalogued resource are unchanged."
   }
 }
