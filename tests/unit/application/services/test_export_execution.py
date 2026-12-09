@@ -34,6 +34,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
+import pyarrow as pa
 import pytest
 
 import bioetl.application.services.export_lineage.export_execution as export_execution
@@ -100,6 +101,7 @@ def test_build_audit_ref_is_stable_and_includes_governance_material() -> None:
     assert first == second
     assert first.startswith("export-audit:")
     assert len(first.removeprefix("export-audit:")) == 24
+    assert "table_version" not in payload
 
 
 def test_apply_redaction_policy_removes_sensitive_columns_for_viewer() -> None:
@@ -297,3 +299,34 @@ async def test_export_existing_table_redacts_writes_and_logs_manifest_paths(
     assert result.redacted_columns == ("raw_payload",)
     assert result.audit_ref is not None
     assert logger.info.call_count == 2
+
+
+@pytest.mark.parametrize("metadata", [{}, {b"bioetl.table_version": b"1"}])
+async def test_export_refuses_unconfirmed_version_before_writing(
+    tmp_path: Path, metadata: dict[bytes, bytes]
+) -> None:
+    table = pa.table({"id": [1]}).replace_schema_metadata(metadata)
+    reader = SimpleNamespace(read_table_at_version=AsyncMock(return_value=table))
+    writer = MagicMock()
+    manifest_writer = MagicMock()
+    logger = MagicMock()
+
+    with pytest.raises(ValueError, match="did not confirm the requested table version"):
+        await export_execution.export_existing_table(
+            reader=reader,
+            writer=writer,
+            logger=logger,
+            export_path=tmp_path,
+            table_name="activity",
+            layer="gold",
+            options=ExportOptions(table_version=0),
+            table_path=tmp_path / "activity",
+            _manifest_writer=manifest_writer,
+        )
+
+    reader.read_table_at_version.assert_awaited_once_with(
+        (tmp_path / "activity").as_posix(), 0, columns=None, limit=None
+    )
+    writer.write_export.assert_not_called()
+    manifest_writer.assert_not_called()
+    assert logger.info.call_count == 1

@@ -362,7 +362,7 @@ def build_audit_ref_payload(
     redacted_columns: tuple[str, ...],
 ) -> dict[str, object]:
     """Build canonical audit identity material for one export."""
-    return {
+    payload: dict[str, object] = {
         "table_name": table_name,
         "layer": layer,
         "format": options.format,
@@ -377,6 +377,9 @@ def build_audit_ref_payload(
         "run_ids": options.run_ids,
         "code_revision": options.code_revision,
     }
+    if options.table_version is not None:
+        payload["table_version"] = options.table_version
+    return payload
 
 
 def _is_sensitive_export_column(column_name: str) -> bool:
