@@ -3055,6 +3055,8 @@ using the same procedure as for Grafana metrics.
 
 *   **Operator path:** Select **Open Prometheus 2.0 Stats** to open `UDdpyzz7z` with the selected time range. The live dashboard link was checked on 2026-12-08 at 1280 × 720 and 640 × 360 CSS pixels. Explore can also use the current queries above.
 
+*   **Historical notes:** Expand **Historical notes** below the metric panels to read the legacy explanations. The row starts collapsed. The affected storage metrics show **UNSUPPORTED** in their panel titles. Apply `collapse_historical_notes` to the current dashboard specification. Supply `metadata.name` as `uid` when the specification omits it, and preserve the native resource shape when saving.
+
 ### Link Integrity & Context Incident (LA-10) / issue #12944
 *   **Status:** Live protocol executed 2026-11-11. See the table below.
 *   **Diagnosis:** Issue #12944 (PR #12981). Data links within panels addressed context loss and bad routing targets. Dashboard JSON generation confirmed via CI but live click interactions require manual audit.
