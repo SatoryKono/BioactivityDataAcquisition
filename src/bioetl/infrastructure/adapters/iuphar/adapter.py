@@ -11,6 +11,7 @@ from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationResult,
 )
 from bioetl.domain.normalization.target_effective_subclass import (
+    project_effective_class,
     project_effective_subclass,
 )
 from bioetl.infrastructure.config.target_classification_profile import (
@@ -155,10 +156,13 @@ class IupharTargetClassificationAdapter:
                 rejected=reason,
                 family_snapshot=profile.snapshot.snapshot,
             )
+            if self._include_effective_subclass:
+                extra.update(project_effective_class({**result.projection, **extra}))
             if self._include_ec:
+                parent = row.result.effective_class if row else None
                 add_enzyme_fields(
                     item.business_data,
-                    row.result.effective_class if row else None,
+                    extra.get("effective_class", parent),
                     extra,
                     allow_preliminary=allows_preliminary_ec(
                         profile.matching_policy_version
@@ -235,6 +239,15 @@ class IupharTargetClassificationAdapter:
                     "classification projection fields do not match table contract"
                 )
         metrics = dict(classified.metrics)
+        if self._include_effective_subclass:
+            classified_rows = sum(
+                bool(result.projection["effective_class"])
+                for result in results.values()
+            )
+            metrics.update(
+                classified_rows=classified_rows,
+                class_null=len(eligible) - classified_rows,
+            )
         metrics.update(rows=len(inputs), not_applicable=len(inputs) - len(eligible))
         return TargetClassificationBatch(
             tuple(results[key] for key in identities), metrics, self.profile_sha256

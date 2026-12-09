@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+import pandas as pd
 import pandera.pandas as pa
 import pytest
 import yaml
@@ -20,6 +21,9 @@ from bioetl.domain.contracts.gold.composite_target_v170 import (
 )
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_VERSION,
+    NUCLEAR_RECEPTOR_MEMBERSHIP,
+    project_effective_class,
     project_effective_subclass,
 )
 from bioetl.domain.normalization.target_subclass_reviews import ENZYME_REVIEWS
@@ -106,6 +110,100 @@ def test_effective_subclass_is_one_versioned_label(
     for malformed in (None, "[]", '["Enzymes"]', '["Transporters"]'):
         with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
             schema.validate(complete.assign(effective_subclasses=malformed))
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+@pytest.mark.parametrize(
+    ("group", "label"),
+    [
+        (1, "Oxidoreductase"),
+        (2, "Transferase"),
+        (3, "Hydrolase"),
+        (4, "Lyase"),
+        (5, "Isomerase"),
+        (6, "Ligase"),
+        (7, "Translocase"),
+    ],
+)
+def test_legacy_enzyme_labels_use_the_canonical_parent_and_bound_ec(
+    schema, group, label
+):
+    row, ec = _synthetic_partial_ec_row(schema, group)
+    legacy = row.assign(
+        effective_class=f"Enzyme.{label}",
+        effective_source="ec_rule",
+        effective_subclasses="[]",
+        target_subclass_status="unassigned",
+        target_subclass_evidence=_subclass_evidence(ec, reason="source_unavailable"),
+        effective_subclass_projection_version=EFFECTIVE_SUBCLASS_VERSION,
+    )
+    with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+        schema.validate(legacy)
+    canonical = legacy.assign(**project_effective_class(legacy.iloc[0].to_dict()))
+    canonical = canonical.assign(
+        **project_effective_subclass(canonical.iloc[0].to_dict())
+    )
+    projection = schema.validate(canonical).iloc[0]
+    assert projection["effective_class"] == "Enzyme"
+    assert json.loads(projection["effective_subclasses"]) == [label]
+    assert projection["effective_source"] == "ec_rule"
+
+
+def test_legacy_label_without_bound_ec_stays_unresolved():
+    row = {
+        "effective_class": "Enzyme.Isomerase",
+        "ec_assignment_status": "unassigned",
+        "ec_top_level_categories": "[]",
+        "ec_evidence": "{}",
+        "target_subclass_evidence": "{}",
+    }
+    row.update(project_effective_class(row))
+    projection = project_effective_subclass(row)
+    assert row["effective_class"] == "Enzyme"
+    assert projection["effective_subclasses"] == '["Unresolved enzyme subclass"]'
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+def test_nuclear_receptor_requires_official_membership(schema):
+    frame, ec = _synthetic_partial_ec_row(schema, 2)
+    legacy = frame.assign(
+        effective_class="Receptor.Nuclear receptor",
+        effective_source="keyword_rule",
+        target_subclass_status="unassigned",
+        target_subclass_evidence=_subclass_evidence(ec, reason="source_unavailable"),
+        effective_subclasses="[]",
+        effective_subclass_projection_version=EFFECTIVE_SUBCLASS_VERSION,
+    )
+    with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+        schema.validate(legacy)
+    unconfirmed = legacy.assign(**project_effective_class(legacy.iloc[0].to_dict()))
+    observed = schema.validate(unconfirmed).iloc[0]
+    assert pd.isna(observed["effective_class"])
+    assert observed["effective_source"] == "none"
+    assert observed["decision_status"] == "requires_review"
+    with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+        schema.validate(unconfirmed.assign(effective_subclasses='["Nuclear receptor"]'))
+    confirmed = legacy.assign(
+        **NUCLEAR_RECEPTOR_MEMBERSHIP,
+        iuphar_target_id="27",
+        effective_source="iuphar_normalized",
+        iuphar_subclasses='["Nuclear hormone receptors"]',
+        target_subclass_evidence=_subclass_evidence(
+            ec,
+            reason="direct_provider_family_type",
+            source="GtoPdb",
+            release="2026.3.1",
+            scope="target",
+            provider_target_id="27",
+        ),
+    )
+    confirmed = confirmed.assign(**project_effective_class(confirmed.iloc[0].to_dict()))
+    confirmed = confirmed.assign(
+        **project_effective_subclass(confirmed.iloc[0].to_dict())
+    )
+    observed = schema.validate(confirmed).iloc[0]
+    assert observed["effective_class"] == "Receptor"
+    assert observed["effective_subclasses"] == '["Nuclear receptor"]'
 
 
 @pytest.mark.parametrize(

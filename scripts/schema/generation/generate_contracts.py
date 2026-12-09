@@ -61,6 +61,9 @@ from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_LABELS,
     EFFECTIVE_SUBCLASS_MARKER,
     EFFECTIVE_SUBCLASS_VERSION,
+    LEGACY_EFFECTIVE_CLASS_PATTERN,
+    NUCLEAR_RECEPTOR_MEMBERSHIP,
+    NUCLEAR_RECEPTOR_SUBCLASS,
 )
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
@@ -439,6 +442,10 @@ def _describe_effective_enzyme_subclasses(contract: dict[str, Any]) -> None:
 def _describe_effective_target_subclasses(contract: dict[str, Any]) -> None:
     properties = contract["properties"]
     properties[EFFECTIVE_SUBCLASS_MARKER]["const"] = EFFECTIVE_SUBCLASS_VERSION
+    properties["effective_class"]["not"] = {
+        "type": "string",
+        "pattern": LEGACY_EFFECTIVE_CLASS_PATTERN,
+    }
     properties["effective_subclasses"].update(
         _detail_logical_contract()["effective_subclasses"]
     )
@@ -464,6 +471,26 @@ def _describe_effective_target_subclasses(contract: dict[str, Any]) -> None:
         }
         for parent, labels in EFFECTIVE_SUBCLASS_LABELS.items()
     ]
+    nuclear_scope = {"effective_class": "Receptor", **NUCLEAR_RECEPTOR_MEMBERSHIP}
+    nuclear_subclass = {"const": serialize_json_canonical([NUCLEAR_RECEPTOR_SUBCLASS])}
+    contract["allOf"].append(
+        {
+            "if": {
+                "properties": {
+                    key: {"const": value} for key, value in nuclear_scope.items()
+                },
+                "required": sorted(nuclear_scope),
+            },
+            "then": {
+                "properties": {
+                    "effective_subclasses": nuclear_subclass,
+                    "target_subclass_evidence": {"type": "string"},
+                },
+                "required": ["effective_subclasses", "target_subclass_evidence"],
+            },
+            "else": {"properties": {"effective_subclasses": {"not": nuclear_subclass}}},
+        }
+    )
 
 
 def _composite_target_contract(schema: type[Any], version: str) -> dict[str, Any]:
