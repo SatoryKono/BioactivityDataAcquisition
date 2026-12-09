@@ -7,7 +7,8 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-11-17'
+
+Last verified: '2026-11-17'
 
 ______________________________________________________________________
 
@@ -345,9 +346,9 @@ Classic branch protection `GET /repos/SatoryKono/BioactivityDataAcquisition/bran
 
 `deployment.provider` and `policy.enforcement_provider` remain `github_actions` because they name the runnable coordinator in this catalog. They do not mean the ruleset stores or enforces that provider. `policy.github_ruleset_13643213_enforcement` stays `disabled`, matching the enforcement field from this read. `policy.github_ruleset_15730586_enforcement` is now `deleted`, matching the 2026-11-02 phase-0 deletion of that ruleset. `24517966` is outside those two catalog keys, was also `disabled` on that read, did not target `main`, and was deleted in the same phase-0 step.
 
-### Hist### Historical CircleCI activation — #11928
+### Historical CircleCI activation — #11928
 
-As of 2026-10-05, a previous read recorded ruleset `main` (13643213) with stored context `ci/circleci: pr-gate-complete` and companion `root-hygiene-required-check` (15730586) with `ci/circleci: root-hygiene`, both then treated as active. The [GET receipt](../../../reports/governance/ruleset-11928-closeout-get-2026-10-05.json) is that historical record. It does not describe the 2026-10-16 enforcement mode. Main pipelines 218–220 and negative PR #11954 belong to that historical activation.
+As of 2026-10-05, a previous read recorded ruleset `main` (13643213) with stored context `ci/circleci: pr-gate-complete` and companion `root-hygiene-required-check` (15730586) with `ci/circleci: root-hygiene`, both then treated as active. The GET receipt (`reports/governance/ruleset-11928-closeout-get-2026-10-05.json`) is that historical record. It does not describe the 2026-10-16 enforcement mode. Main pipelines 218–220 and negative PR #11954 belong to that historical activation.
 
 ### Historical Actions protection — #10267
 

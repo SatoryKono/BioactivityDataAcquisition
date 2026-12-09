@@ -1882,7 +1882,7 @@ ______________________________________________________________________
 | **PubChem**  | `pubchempy` via `BaseSyncAdapter` | 5 req/sec                      | 429 -> wait Retry-After | Public              | Lightweight: `GET /rest/pug/compound/cid/2244/property/MolecularFormula/JSON` |
 | **UniProt**  | `httpx` via `UnifiedHTTPClient`   | 10 req/sec (100 with API key)  | Exponential backoff     | API Key (optional)  | Search probe query                                                            |
 | **OpenAlex** | `httpx` via `UnifiedHTTPClient`   | 10 req/sec                     | 429 -> backoff          | API Key (`BIOETL_OPENALEX_API_KEY`; email is attribution only) | Generic Probe\*                                                               |
-| **Semantic** | `httpx` via `UnifiedHTTPClient`   | 0.1 req/sec (1.0 with API key) | Sliding window          | API Key             | Generic Probe\*                                                               |
+| **Semantic** | `httpx` via `UnifiedHTTPClient`   | 0.01 req/sec (`semanticscholar.yaml`, burst 1; 1.0 with API key) | Sliding window          | API Key             | Generic Probe\*                                                               |
 | **PubMed**   | `httpx` via `UnifiedHTTPClient`   | 3 req/sec (10 with API key)    | 429 -> backoff          | API Key             | Generic Probe\*                                                               |
 | **Crossref** | `httpx` via `UnifiedHTTPClient`   | 50 req/sec (polite pool)       | Exponential backoff     | Email               | Generic Probe\*                                                               |
 
@@ -1897,33 +1897,38 @@ URL-адреса для ChEMBL формируются в `infrastructure/adapter
 
 | Компонент         | Константа/Метод                              | Значение                                |
 | ----------------- | -------------------------------------------- | --------------------------------------- |
-| **Base URL**      | `CHEMBL-API-BASE`                            | `https://www.ebi.ac.uk/chembl/api/data` |
-| **Status URL**    | `CHEMBL-STATUS-URL`                          | `{BASE}/status`                         |
-| **Resource URL**  | `ChemblEntityMapper.get-resource-url()`      | `{BASE}/{resource}`                     |
-| **Direct record** | `ChemblEntityMapper.get-direct-record-url()` | `{BASE}/{resource}/{id}`                |
+| **Base URL**      | `CHEMBL_API_BASE`                            | `https://www.ebi.ac.uk/chembl/api/data` |
+| **Status URL**    | `CHEMBL_STATUS_URL`                          | `{BASE}/status`                         |
+| **Resource URL**  | `ChemblEntityMapper.get_resource_url()`      | `{BASE}/{resource}`                     |
+| **Direct record** | `ChemblEntityMapper.get_direct_record_url()` | `{BASE}/{resource}/{id}`                |
 
-**Маппинг entity → API resource** (`-NON-PUBLICATION-ENTITY-MAPPING`):
+**Маппинг entity → API resource** (`_NON_PUBLICATION_ENTITY_MAPPING` в `_entity_mapping_lookup.py` и `domain/registry/publication_data.py`):
 
-| Entity Type        | API Resource             | Primary Key          |
-| ------------------ | ------------------------ | -------------------- |
-| `activity`         | `activity`               | `activity-id`        |
-| `assay`            | `assay`                  | `assay-chembl-id`    |
-| `assay-parameters` | `assay`                  | *(composite)*        |
-| `cell-line`        | `cell-line`              | `cell-chembl-id`     |
-| `compound`         | `molecule`               | `molecule-chembl-id` |
-| `compound-record`  | `compound-record`        | `record-id`          |
-| `molecule`         | `molecule`               | `molecule-chembl-id` |
-| `protein-class`    | `protein-classification` | `protein-class-id`   |
-| `publication`      | `document`               | `document-chembl-id` |
-| `target`           | `target`                 | `target-chembl-id`   |
-| `target-component` | `target-component`       | `component-id`       |
-| `tissue`           | `tissue`                 | `tissue-chembl-id`   |
+| Entity Type                | API Resource             | Primary Key (`resolve_primary_key_field`) |
+| -------------------------- | ------------------------ | ----------------------------------------- |
+| `activity`                 | `activity`               | `activity_id`                             |
+| `assay`                    | `assay`                  | `assay_id`                                |
+| `assay_parameters`         | `assay`                  | `assay_param_id`                          |
+| `cell_line`                | `cell_line`              | `cell_id`                                 |
+| `compound` *(legacy alias)*| `molecule`               | `molecule_id`                             |
+| `compound_record`          | `compound_record`        | `record_id`                               |
+| `molecule`                 | `molecule`               | `molecule_id`                             |
+| `protein_class`            | `protein_classification` | `protein_class_id`                        |
+| `publication`              | `document`               | `publication_id`                          |
+| `publication_similarity`   | `document_similarity`    | `sim_id` *(dedup: `doc_1`, `doc_2`, `sim_id`)* |
+| `publication_term`         | `document`               | `publication_id` *(dedup: `publication_id`, `term_type`, `term`)* |
+| `subcellular_fraction`     | `assay`                  | `assay_id`                                |
+| `target`                   | `target`                 | `target_id`                               |
+| `target_component`         | `target_component`       | `component_id`                            |
+| `tissue`                   | `tissue`                 | `tissue_id`                               |
 
-**Query parameters** (формируются в `ChemblAdapter.-build-params()`):
+*(Пайплайн `chembl_target_protein_classification` работает поверх локального/derived источника и не обращается к отдельному ресурсу ChEMBL REST API.)*
+
+**Query parameters** (формируются в `ChemblAdapter._build_params()`):
 
 - `format=json` — обязательный (ChEMBL не поддерживает `.json` extension)
 - `limit`, `offset` — пагинация (health-aware: уменьшается при деградации)
-- `{field}--in=ID1,ID2,...` — фильтрация по списку ID
+- `{field}__in=ID1,ID2,...` — фильтрация по списку ID
 
 **Конфигурация**: `configs/providers/chembl.yaml`
 

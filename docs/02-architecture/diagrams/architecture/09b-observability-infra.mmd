@@ -2,7 +2,7 @@
 %% Infrastructure implementations: logging, metrics, tracing, anomaly detection, external systems.
 
 %% @version 1.1.1
-%% @date    2026-09-10
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   System / Component
 %% @view    observability-infra
@@ -20,6 +20,7 @@
   }
 }}%%
 graph TB
+%% keep-orphan: DQM, NOL, NOM, NOT, UL
     subgraph InfraLogging["Infrastructure: Logging"]
         UL["UnifiedLogger<br/>(impl LoggerPort)"]:::size-sm
         NOL["NoOpLogger<br/>(compat fallback)"]:::size-sm
@@ -43,14 +44,14 @@ graph TB
     end
 
     subgraph External["External Systems"]
-        PROM["Prometheus + Grafana (optional, ADR-010/053)"]:::size-sm
+        PROM["Prometheus + Grafana<br/>(optional, ADR-010/053)"]:::size-sm
         OTEL_COL["OTLP collector / console exporter"]:::size-sm
     end
 
     %% Metrics to external
     PM --> MSA --> PROM
     MPA --> PROM
-    MC -.compat helper over exported metric families.-> PM
+    MC -.->|compat helper| PM
 
     %% Tracing to external
     OTT --> OTEL_COL

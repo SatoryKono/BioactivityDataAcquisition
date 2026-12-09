@@ -7,13 +7,14 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-08-26'
+
+Last verified: '2026-08-26'
 
 ______________________________________________________________________
 
 # Operations Documentation
 
-*Synced with RULES.md v6.1.11 (2026-08-26)*
+*Synced with current `RULES.md` (see file header `Version:`) | Updated: 2026-12-09*
 
 > Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, `MemoryLock`.
 

@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: active
+Class: published
+Owner: BioETL Team
+Last verified: '2026-12-09'
+
+______________________________________________________________________
 # scripts/ops tooling docs
 
 This directory is the canonical documentation surface for operational guidance

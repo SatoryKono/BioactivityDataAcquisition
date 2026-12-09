@@ -7,7 +7,8 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-10-27'
+
+Last verified: '2026-10-27'
 
 ______________________________________________________________________
 
@@ -35,7 +36,7 @@ ______________________________________________________________________
 
 Реализует CLI для взаимодействия с пользователем. Использует библиотеку **Click** для определения команд.
 
-**Доступные top-level команды и support/compat модули в `commands/` (снимок сверён с `cli/main.py` на 2026-10-02, ARCH-007 #11859):**
+**Доступные top-level команды CLI (20 групп/команд, сверено с `bioetl.interfaces.cli.main:cli` на 2026-12-09):**
 
 | Команда         | Модуль             | Описание                                                                            |
 | --------------- | ------------------ | ----------------------------------------------------------------------------------- |
@@ -55,11 +56,12 @@ ______________________________________________________________________
 | `maintenance`   | `maintenance.py`   | Public CLI seam; canonical implementation lives in `domains/maintenance/command.py` |
 | `adr`           | `adr.py`           | Управление ADR (Architecture Decisions)                                             |
 | `debug`         | `debug.py`         | Диагностические утилиты                                                             |
-| `archive`       | `archive.py`       | Архивация таблиц в cold storage                                                     |
-| `cleanup`       | `cleanup.py`       | Очистка Bronze-слоя по retention-политике RULES.md                                  |
-| `report`        | `report.py`        | Inspection отчётов pipeline/workflow run-ов                                         |
-| `vacuum`        | `vacuum.py`        | Vacuum Delta-таблиц, возврат места в хранилище                                      |
-| `workflow`      | `workflow.py`      | Декларативные workflow-команды                                                      |
+| `replay-assay`     | `domains/composite/` | Offline exact replay для composite `assay` и верификация Silver/Gold (ADR-062) |
+| `replay-composite` | `domains/composite/` | Offline exact replay для composite-пайплайнов и верификация Silver/Gold (ADR-062) |
+| `report`           | `report.py`          | Inspection отчётов pipeline/workflow run-ов                                    |
+| `workflow`         | `workflow.py`        | Декларативные workflow-команды                                                 |
+
+*(Операции `archive`, `bronze-cleanup`, `cleanup-preview`, `vacuum`, `vacuum-all`, `control-plane-lifecycle` и `plan` являются подкомандами группы `maintenance`.)*
 
 **Вспомогательные реализации:**
 
@@ -103,7 +105,7 @@ HTTP endpoint families и владельцы данных:
 
 | Family | Назначение и владелец |
 | --- | --- |
-| `/health`, `/health/live`, `/health/ready` | Состояние процесса, готовность collaborators и локальных artifact roots |
+| `/health`, `/healthz`, `/health/live`, `/health/ready`, `/health/providers` | Состояние процесса, liveness/readiness collaborators, локальных artifact roots и health-probe провайдеров |
 | `/metrics` | Prometheus exposition через observability collaborators |
 | `/ops/quarantine/` | Read-only inspection quarantine через injected quarantine port |
 | `/ops/control-plane/` | Manifest, ledger, checkpoint и replay diagnostics через control-plane ports |

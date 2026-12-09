@@ -10,7 +10,7 @@ Reviewers:
 - Release engineering
 Priority: P2
 Runtime profile: Local-Only governance review; GitHub API read-only access.
-  Last verified: '2026-09-11'
+Last verified: '2026-09-11'
 
 ______________________________________________________________________
 

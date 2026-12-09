@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: archived
+Class: published
+Owner: BioETL Team
+Last verified: '2026-07-29'
+
+______________________________________________________________________
 # DUX5 operator copy dictionary
 
 **Status:** archived

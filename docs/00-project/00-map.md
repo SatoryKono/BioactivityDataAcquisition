@@ -7,7 +7,8 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-08-14'
+
+Last verified: '2026-08-14'
 
 ______________________________________________________________________
 
@@ -139,16 +140,9 @@ docs/
 │   ├── diagrams/            # Canonical Mermaid source files and rendered views
 │   └── ... (Layer docs: 01-domain, 02-application, etc.)
 │
-├── 03-data-model/               # Identifier families & JSON field typing
-│
 ├── 03-guides/                   # Guides & Manuals
 │   ├── development/             # Developer guides (config schema, etc.)
 │   └── ... (User guides: getting-started, testing, etc.)
-│
-├── 03-data-model/               # Data-model notes (repo-only supporting)
-├── 05-engineering/              # Engineering baselines (telemetry, etc.)
-├── filters/                     # Filter-rule notes (repo-only supporting)
-├── security/                    # Security notes (repo-only supporting)
 │
 ├── 04-reference/                # Reference Documentation
 │   ├── index.md                 # Reference landing page
@@ -160,16 +154,16 @@ docs/
 │   ├── schemas/                 # Auxiliary schemas & field maps
 │   └── templates/               # Code & doc templates + published template index
 │
-├── 05-engineering/              # Engineering notes (repo-published)
-│
 ├── 05-operations/               # Operations & Runbooks
 │   ├── archive-index.md         # Historical / archive-only operations surface
 │   ├── runbooks/                # Incident response playbooks
 │   ├── verification/            # Data verification reports
 │   └── ... (Ops guides: vacuum, performance)
 │
-├── filters/                     # Filter inventory baselines
-├── security/                    # Export policy & RBAC
+├── 03-data-model/               # Supporting data-model notes (identifier families, JSON typing)
+├── 05-engineering/              # Stub/archive engineering baselines (excluded from MkDocs)
+├── filters/                     # Supporting filter inventory baselines
+├── security/                    # Supporting export policy & RBAC notes
 │
 └── 99-archive/                  # Historical / superseded (repo-only, non-canonical)
     ├── reports/                 # Old project reports
@@ -213,12 +207,10 @@ ______________________________________________________________________
 | [ADR-007: Circuit Breaker](../02-architecture/decisions/ADR-007-circuit-breaker-implementation.md)                              | Failure handling pattern                               | §3.1.4     |
 | [ADR-015: Pipeline Services Lifecycle](../02-architecture/decisions/ADR-015-pipeline-services-lifecycle.md)                    | Current SIGTERM/SIGINT handling and shutdown coordination | §5.3    |
 | [ADR-009: Paginated Fetcher](../02-architecture/decisions/ADR-009-paginated-fetcher-mixin.md)                                   | Pagination abstraction                                 | App D      |
-| [ADR-010: Local-Only Deploy](../02-architecture/decisions/ADR-010-local-only-deployment.md)                                     | File-based deployment (no Docker)                      | §5.6       |
 | [ADR-011: Watermark Removal](../02-architecture/decisions/ADR-011-remove-watermark-mechanism.md)                                | Simplified checkpoint model                            | §2.4       |
 | [ADR-012: Storage Clear Contract](../02-architecture/decisions/ADR-012-storage-clear-contract-and-run-id.md)                    | Storage clear API, run-id injection                    | §2.1       |
 | [ADR-013: Async Storage Cleanup](../02-architecture/decisions/ADR-013-async-storage-cleanup.md)                                 | MedallionLifecycleService pattern                      | §2.1       |
 | [ADR-014: Deterministic Writes](../02-architecture/decisions/ADR-014-deterministic-writes.md)                                   | SCD2 ingestion-ts, reproducible writes                 | §2.1       |
-| [ADR-015: Pipeline Services Lifecycle](../02-architecture/decisions/ADR-015-pipeline-services-lifecycle.md)                     | Port lifecycle contracts                               | §1.1       |
 | [ADR-016: Error Handling Strategy](../02-architecture/decisions/ADR-016-error-handling-strategy.md)                             | Unified error classification                           | §3.1       |
 | [ADR-017: Observability Architecture](../02-architecture/decisions/ADR-017-observability-architecture.md)                       | Metrics, tracing, logging ports                        | §5.1       |
 | [ADR-018: Gold Strict Validation](../02-architecture/decisions/ADR-018-gold-strict-validation.md)                               | Pandera Gold validation                                | §2.7       |
@@ -390,11 +382,12 @@ graph TD
         direction LR
         A(entities) --> A1("chembl/activity.yaml")
         A --> A2("pubmed/publication.yaml")
+        A --> A3("composite/publication.yaml")
         B(providers) --> B1("chembl.yaml")
         B --> B2("openalex.yaml")
         C(base) --> C1("pipeline.yaml")
         C --> C2("quality.yaml")
-        D(composites) --> D1("publication.yaml")
+        D(composites) --> D1("publication.yaml (merge/enrich)")
     end
 ```
 

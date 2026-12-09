@@ -147,7 +147,7 @@
 | `reports/12375_b_repeat_blocker.md` | Working | 0 | archive-after-migration |
 | `reports/12375_restart_c_no_change_report.md` | Working | 0 | archive-after-migration |
 | `reports/12553_runtime_acceptance_report.md` | Working | 0 | archive-after-migration |
-| `reports/NAMED_BLOCKER_12464.md` | Working | 1 | archive-after-migration |
+| `reports/NAMED_BLOCKER_12464.md` | Working | 0 | archive-after-migration |
 | `reports/acceptance/P04-REM-R10-acceptance-matrix.json` | Working | 0 | archive-after-migration |
 | `reports/acceptance/P04-REM-R10-acceptance-matrix.md` | Working | 0 | archive-after-migration |
 | `reports/acceptance/receipt-12069.md` | Working | 0 | archive-after-migration |

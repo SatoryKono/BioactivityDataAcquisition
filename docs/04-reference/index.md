@@ -7,7 +7,8 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-09-25'
+
+Last verified: '2026-09-25'
 
 ______________________________________________________________________
 
@@ -95,8 +96,8 @@ design rationale and layer structure.
 - Use this reference section for concrete published surfaces that operators,
   integrators, or maintainers must consult directly.
 - Use the repo-only plans index for working context:
-  [`../plans/README.md`](../plans/README.md).
-- Historical report material lives in the
-  [archived reports index](../99-archive/reports/README.md).
+  `docs/plans/README.md`.
+- Historical report material lives in the repository-path archived reports index
+  `docs/99-archive/reports/README.md`.
 - Reports remain non-canonical and should be navigated directly through the
   `docs/reports/` tree when needed.

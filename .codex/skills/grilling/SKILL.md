@@ -25,3 +25,12 @@ taking external action. The task class determines when to consult
    further clarification questions.
 5. On follow-up, revisit only decisions affected by a scope change. Follow the
    root rule for an explicit request to proceed without questions.
+
+## Source Of Truth
+
+- Root runtime contract: `../../../AGENTS.md`
+- Project rules: `../../../docs/00-project/RULES.md`
+- Requirements: `../../../docs/01-requirements/REQUIREMENTS.md`
+- Accepted ADRs: `../../../docs/02-architecture/decisions`
+- Normative index: `../../../docs/00-project/NORMATIVE_SOURCES.md`
+

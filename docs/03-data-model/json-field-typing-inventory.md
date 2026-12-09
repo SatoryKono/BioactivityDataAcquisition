@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: active
+Class: published
+Owner: BioETL Team
+Last verified: '2026-12-09'
+
+______________________________________________________________________
 # JSON Field Typing Inventory (Bronze -> Silver -> Gold)
 
 Scope: inferred Bronze CSV samples + Silver Pandera + Silver PyArrow + Gold contracts, including governed non-ChEMBL structured fields under [ADR-035](../02-architecture/decisions/ADR-035-json-field-typing-policy.md) (canonical JSON string Silver/Gold contract).

@@ -7,13 +7,14 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-09-25'
+
+Last verified: '2026-09-25'
 
 ______________________________________________________________________
 
 # BioETL Pipeline Documentation
 
-*Updated: 2026-07-07 | Aligned with RULES.md v6.1.4*
+*Updated: 2026-12-09 | Aligned with current `RULES.md` (see file header `Version:`)*
 
 This directory contains the active pipeline reference surface for BioETL,
 including composite pipelines.

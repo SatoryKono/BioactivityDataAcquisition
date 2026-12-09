@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: active
+Class: published
+Owner: BioETL Team
+Last verified: '2026-09-25'
+
+______________________________________________________________________
 # Observability Dashboard And Export Rollout Contracts
 
 Last verified: 2026-09-25

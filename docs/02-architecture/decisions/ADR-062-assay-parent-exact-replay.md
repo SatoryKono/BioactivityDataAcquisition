@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: Accepted
+Class: published
+Owner: BioETL maintainers
+Last verified: '2026-10-03'
+
+______________________________________________________________________
 # ADR-062: Immutable composite parent merge replay
 
 Status: Accepted
