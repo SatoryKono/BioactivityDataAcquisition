@@ -12,7 +12,7 @@
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
-| Generated routes | 76 |
+| Generated routes | 77 |
 
 ## Tracking State
 
@@ -334,6 +334,7 @@
 | contract-registry-dq-diagnostics-quality-report | `scripts/engineering/ci/validate_registry_dq_refs.py` | working_output |
 | contract-schema-classifier-diagnostics-quality-report | `scripts/engineering/ci/validate_schema_classifier_gate.py` | working_output |
 | contract-tests-junit-report | `.github/workflows/contract-tests.yml` | ignored_ci_output |
+| dashboard-adaptive-profile-duplicate-run-registry | `scripts/engineering/ci/duplicate_run_coverage.py` | tracked_quality_baseline |
 | dashboard-dux7-live-residual-protocol-archived | `historical DUX audit protocol (archived, issue` | tracked_curated_generated_doc |
 | dashboard-navigation-contract-generated-doc | `scripts/ops/observability/grafana/render_nav_bus.py` | tracked_curated_generated_doc |
 | dashboard-panel-title-inventory-generated-doc | `scripts/engineering/qa/report_panel_title_inventory.py` | tracked_curated_generated_doc |

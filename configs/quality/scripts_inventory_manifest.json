@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T17:03:38.849872+00:00",
+  "generated_at": "2026-12-09T18:30:45.893449+00:00",
   "summary": {
-    "total_scripts": 799,
+    "total_scripts": 800,
     "status_counts": {
       "active": 335,
-      "supporting": 462,
+      "supporting": 463,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
@@ -11565,6 +11565,18 @@
       "lifecycle_decision": "temporary_diagnostic",
       "review_by": "2026-12-15",
       "next_step": "Keep only to reproduce and archive the Stage 0 closure report. The local tests verified exact LF bytes, SHA-256, size and rejection of incomplete evidence; remote cache acceptance remains open."
+    },
+    {
+      "path": "scripts/engineering/ci/duplicate_run_coverage.py",
+      "type": "py",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 0,
+      "references": [],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "legacy_manual_utility",
+      "review_by": "2027-01-15",
+      "next_step": "Retain as the reviewed manual diagnostic that measures duplicate push and pull_request runs of one path-filtered workflow for issue #14049. It only reads the Actions API and writes evidence under reports/quality; it never changes trigger conditions. Keep it supporting so active_script_count_max does not grow, and retire it once the deduplication rule it justifies has landed and been measured."
     },
     {
       "path": "scripts/engineering/ci/evaluate_mypy.py",

@@ -51483,7 +51483,7 @@
       "github_issue_url": null,
       "inbound_links": 7,
       "lifecycle": null,
-      "outbound_links": 51,
+      "outbound_links": 52,
       "owner": "BioETL Team",
       "path": "docs/05-operations/runbooks/index.md",
       "recommended_action": "keep",
@@ -119560,6 +119560,18 @@
       ]
     },
     {
+      "commit_policy": "tracked_quality_baseline",
+      "generator": "scripts/engineering/ci/duplicate_run_coverage.py",
+      "id": "dashboard-adaptive-profile-duplicate-run-registry",
+      "notes": "Duplicate run registry for issue",
+      "output_kind": "working_report",
+      "outputs": [
+        "reports/quality/dashboard-adaptive-profile-run-snapshot.json",
+        "reports/quality/dashboard-adaptive-profile-duplicate-runs.json",
+        "reports/quality/dashboard-adaptive-profile-duplicate-runs.md"
+      ]
+    },
+    {
       "commit_policy": "tracked_curated_generated_doc",
       "generator": "historical DUX audit protocol (archived, issue",
       "id": "dashboard-dux7-live-residual-protocol-archived",
@@ -120168,7 +120180,7 @@
     },
     "docs_reports_local_count": 87,
     "duplicate_group_count": 80,
-    "generated_route_count": 76,
+    "generated_route_count": 77,
     "generated_without_route_count": 214,
     "generated_without_route_or_exception_count": 0,
     "github_issue_lifecycle_counts": {

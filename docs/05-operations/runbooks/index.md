@@ -68,6 +68,7 @@ ______________________________________________________________________
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------- |
 | [Checkpoint Debugging](checkpoint-debugging.md)                             | Debugging checkpoint issues                                          | P2       |
 | [Codex WSL/Docker Sandbox Troubleshooting](codex-wsl-docker-sandbox-troubleshooting.md) | Optional Codex sandbox failure triage with a guarded WSL recovery path | P2       |
+| [Dashboard Adaptive Profile Duplicate Run Registry](dashboard-adaptive-profile-duplicate-runs.md) | Reproducible registry of duplicate push/pull_request lanes and the Go/No-Go decision for #14049 | P2       |
 | [Docker Security Baseline](docker-security-baseline.md) | Reproduce RF-001/RF-002 image baseline and attach bounded Trivy/SBOM evidence | P2       |
 | [Neo4j Backend Recovery Quick Start](neo4j-backend-recovery-quick-start.md) | Short recovery checklist for local Neo4j backend incidents           | P2       |
 | [Stale Lock](stale-lock.md)                                                 | Handling stale lock situations                                       | P1       |
