@@ -383,13 +383,16 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     assert ranked_view["transformations"] == before[2010]["transformations"]
     assert ranked["targets"] == [] and ranked["transformations"] == []
     assert ranked["fieldConfig"] == before[2010]["fieldConfig"]
-    # Both CURRENT panels use the comparison table instead of paging one card.
-    for panel_id in (2010, 2005):
+    compact_fields = {
+        2010: ["Action", "Scope / object", "Signal"],
+        2005: ["Alert", "State", "Pipeline / provider"],
+    }
+    for panel_id, fields in compact_fields.items():
         panel = after[panel_id]
         assert panel["options"]["viewMode"] == "current"
         current = panel["options"]["currentView"]
         assert current["pluginId"] == "table"
-        assert "compactFields" not in current
+        assert current["compactFields"] == fields
         assert current["options"]["enablePagination"] is False
         assert current["transformations"][-1] == {
             "id": "limit",
@@ -421,8 +424,10 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     assert stage_view["options"]["footer"]["enablePagination"] is True
     assert stage_view["options"]["enablePagination"] is True
     alerts = after[2005]
-    assert ranked["gridPos"]["y"] == 0
-    assert ranked["gridPos"]["h"] == alerts["gridPos"]["y"]
+    scope = after[9400]["gridPos"]
+    assert scope["y"] == 0
+    assert ranked["gridPos"]["y"] == scope["y"] + scope["h"]
+    assert alerts["gridPos"]["y"] == ranked["gridPos"]["y"] + ranked["gridPos"]["h"]
     for panel in (ranked, alerts):
         assert panel["gridPos"]["w"] == 24
 

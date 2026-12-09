@@ -463,15 +463,14 @@ def apply_workflow_scope(payload: dict) -> None:
                         'step_kind="pipeline",pipeline_context=~"$pipeline",run_type_context=~"$run_type",',
                     )
         if panel.get("type") == "text" and panel.get("id") in {99, 9400}:
-            # Incident scope banner must stay single-line (GD-28 containment):
-            # a <br> in h=3 overflows under Playwright panelContainment.
+            # Keep the scope concise and let it wrap in the full-width banner.
             if payload["uid"] == "bioetl-incident-v1":
                 panel["options"]["content"] = (
                     '<div style="max-width:96ch;white-space:normal;padding:4px 10px;'
                     "border-left:4px solid #6b7280;font-size:16px;line-height:1.2;"
                     'overflow-wrap:anywhere">'
-                    "CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}; "
-                    "Run ID does not filter GLOBAL tables.</div>"
+                    "GLOBAL · CURRENT: Unverified signals across all pipelines. "
+                    "Independent of Run ID.</div>"
                 )
                 cause_note = "Suspects are not verified causes."
                 description = panel.get("description", "")

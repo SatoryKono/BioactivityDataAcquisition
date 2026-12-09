@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T09:46:02.330026+00:00",
+  "generated_at": "2026-12-09T10:44:41.865642+00:00",
   "summary": {
     "total_scripts": 797,
     "status_counts": {
@@ -15766,7 +15766,7 @@
         },
         {
           "path": "tests/integration/test_grafana_render_first_remediation.py",
-          "line": 1464,
+          "line": 1469,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_dashboard_visual_semantics import ("
         },
@@ -26181,7 +26181,7 @@
         },
         {
           "path": "tests/integration/test_incident_explanations.py",
-          "line": 267,
+          "line": 279,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._incident_explanations import ("
         }
@@ -26716,7 +26716,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_workflow_scope.py",
-          "line": 635,
+          "line": 634,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._workflow_freshness import ("
         }

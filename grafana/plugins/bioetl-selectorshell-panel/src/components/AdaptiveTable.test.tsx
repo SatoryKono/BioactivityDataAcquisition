@@ -425,6 +425,25 @@ it.each([['Signal', 'Object'], ['Signal']])('retains hidden ranked-suspect metad
   }
 });
 
+it('uses wide comparison for current evidence and keeps routing keys out of compact details', () => {
+  const panel = props();
+  const rows = panel.data.series[0];
+  rows.fields.push({ name: 'history_key', type: 'string' as FieldType,
+    config: { custom: { hidden: true } }, values: ids.map(id => 'history:' + id) });
+  panel.options = { ...panel.options, viewMode: 'rows', compactFields: ['Pipeline', 'Overview'],
+    compactViewportOnly: true, hiddenDetailFields: ['history_key'] };
+  viewport(1280);
+  render(<AdaptiveTable {...panel} width={975} />);
+  const wide = screen.getByTestId('native-table');
+  expect(wide).toHaveAttribute('data-row-count', '3');
+  expect(wide).toHaveAttribute('data-pagination', 'false');
+  expect(wide).not.toHaveTextContent('history_key');
+  viewport(640);
+  expect(screen.getAllByRole('rowheader')).toHaveLength(2);
+  fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+  expect(screen.getByRole('dialog')).not.toHaveTextContent('history_key');
+});
+
 it('reports an incomplete required summary rather than rendering partial success', () => {
   const panelProps = props();
   panelProps.options = { ...panelProps.options, viewMode: 'rows', compactFields: ['Pipeline', 'Missing required status'] };

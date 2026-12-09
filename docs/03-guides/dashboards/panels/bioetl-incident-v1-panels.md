@@ -13,9 +13,11 @@ rules only. Not a persistent working record. Not Grafana Drilldown Investigation
 
 ### 2. Understand Incident Scope
 - **Type:** Text
-- **Purpose:** Explicit GLOBAL fleet triage scope. Pipeline and Run ID selections
-  do not filter ranked suspects; selected-run evidence is separate.
-- **Data sources:** Dashboard variables and operator copy.
+- **Purpose:** The banner above both tables identifies GLOBAL fleet coverage and
+  labels the signals as unverified. Pipeline and Run ID selections do not filter
+  either table. Inspect Selected Run opens saved evidence for one run.
+- **Clocks:** Adaptive shows CURRENT fleet signals. Native samples the end of
+  the dashboard period.
 
 ### 3. Monitor Scope Status
 - **Type:** Stat
@@ -46,8 +48,12 @@ rules only. Not a persistent working record. Not Grafana Drilldown Investigation
   The first three rows are comparable in the summary. Use
   Browse Global Suspects for the full list and diagnostic priority. The scope is
   global. Verification reports the evidential state of the cause.
-- **Action:** Opens the indicated domain workspace for the row's Pipeline,
-  preserving the time range and applicable filters while clearing the selected Run ID.
+- **Action:** Choose run opens Run Explorer for the signal's Pipeline. It keeps
+  the time range and clears the selected Run ID. Browser Back returns to the
+  previous Incident selection. Inspect signals opens global measurements when
+  the row has no Pipeline.
+- **Narrow Adaptive view:** Action appears in the row summary. Use Next and
+  Previous to move through the first three records.
 - **Details:** Offers a separate **Inspect value** control for the original action
   value. Inspecting it leaves the Incident Workspace open; Action performs the
   diagnostic handoff. Details uses available width without a fixed reservation.
@@ -83,8 +89,9 @@ rules only. Not a persistent working record. Not Grafana Drilldown Investigation
   `ALERTS_FOR_STATE`. The dashboard defaults to UTC. Unknown means that no
   corresponding activation time was returned.
 - **History:** Select the alert name to open panel 2006 for its raw alert scope
-  and the current period. The raw scope is retained when the table enriches
-  missing provider labels.
+  and the current period. In the narrow Adaptive view, Alert appears first.
+  The link keeps the original alert scope when the table displays an inferred
+  provider label.
 
 ### 9. Track Alert State History
 - **Type:** State timeline
@@ -151,10 +158,10 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 
 | ID | Title | Type |
 | --- | --- | --- |
+| 9400 | Understand Incident Scope | text |
 | 2010 | Inspect Ranked Suspects | table |
 | 2005 | Monitor Global Alerts | table |
 | 9401 | Monitor Scope Status | stat |
-| 9400 | Understand Incident Scope | text |
 | 2001 | Start Incident Triage | text |
 | 2020 | Review Alert Evidence | row |
 | 2006 | Track Alert State History | state-timeline |
