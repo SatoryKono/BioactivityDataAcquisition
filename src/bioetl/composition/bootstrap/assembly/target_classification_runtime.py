@@ -23,7 +23,7 @@ from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
     get_target_classification_dependency,
 )
-from bioetl.composition.bootstrap.assembly.storage import (
+from bioetl.composition.bootstrap.assembly.target_classification_session import (
     build_target_classification_session,
     hydrate_target_runtime_config,
     load_target_runtime_profile,

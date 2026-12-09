@@ -13,7 +13,9 @@ from bioetl.application.observability.control_plane_integrity_metrics import (
     ControlPlaneIntegrityMetricsService,
 )
 from bioetl.application.services.ops.metrics_service import MetricsService
-from bioetl.composition.bootstrap.assembly.storage import load_target_runtime_profile
+from bioetl.composition.bootstrap.assembly.target_classification_session import (
+    load_target_runtime_profile,
+)
 from bioetl.composition.bootstrap.runtime.assay_replay import replay_assay
 from bioetl.composition.factories.dq.composite_validation import (
     resolve_target_table_paths,

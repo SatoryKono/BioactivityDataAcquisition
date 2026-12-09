@@ -13,8 +13,10 @@ from bioetl.composition.bootstrap.assembly.target_classification_identity import
     target_classification_normalization_identity,
     target_classification_source_refs,
 )
+from bioetl.composition.bootstrap.assembly import target_classification_session
 from bioetl.composition.bootstrap.assembly.storage import (
     build_target_classification_session,
+    hydrate_target_runtime_config,
     load_target_runtime_profile,
 )
 from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
@@ -112,6 +114,21 @@ def test_explicit_v33_contract_selects_schema_and_normalization_identity():
         identity.profile_name,
         identity.profile_version,
         identity.profile_hash,
+    )
+
+
+def test_storage_keeps_the_target_classification_public_entrypoints():
+    assert (
+        build_target_classification_session
+        is target_classification_session.build_target_classification_session
+    )
+    assert (
+        hydrate_target_runtime_config
+        is target_classification_session.hydrate_target_runtime_config
+    )
+    assert (
+        load_target_runtime_profile
+        is target_classification_session.load_target_runtime_profile
     )
 
 
