@@ -368,7 +368,13 @@ def test_status_scope_tokens_keep_canonical_caps_in_authored_html() -> None:
 
 
 def test_datetime_units_are_yyyy_mm_dd_hh_mm() -> None:
-    """DASH-TIME-001: operator clock is YYYY-MM-DD HH:MM (Grafana mm = minutes)."""
+    """DASH-TIME-001: operator clocks use full dates and declared offsets."""
+    formats = {
+        ("bioetl-run-explorer-v1", 3010, "Started"): "time:YY-MM-DD:HH:mm",
+        ("bioetl-overview-v2", 99, "Read at"): "time:YYYY-MM-DD HH:mm [UTC]Z",
+        ("bioetl-overview-v2", 99, "Saved at"): "time:YYYY-MM-DD HH:mm [UTC]Z",
+        ("bioetl-overview-v2", 9606, "Evaluated at"): "time:YYYY-MM-DD HH:mm [UTC]Z",
+    }
     violations: list[str] = []
     for path in get_dashboard_files():
         dashboard = load_dashboard(path)
@@ -379,15 +385,8 @@ def test_datetime_units_are_yyyy_mm_dd_hh_mm() -> None:
                     violations.append(f"{loc} forbids {unit!r}")
                     continue
                 if unit.startswith("time:") or unit.startswith("dateTime"):
-                    is_recent_run_started = (
-                        path.stem == "bioetl-run-explorer-v1"
-                        and panel.get("id") == 3010
-                        and label == "Started"
-                    )
-                    expected = (
-                        "time:YY-MM-DD:HH:mm"
-                        if is_recent_run_started
-                        else DASHBOARD_DATETIME_UNIT
+                    expected = formats.get(
+                        (path.stem, panel.get("id"), label), DASHBOARD_DATETIME_UNIT
                     )
                     if unit != expected:
                         violations.append(
