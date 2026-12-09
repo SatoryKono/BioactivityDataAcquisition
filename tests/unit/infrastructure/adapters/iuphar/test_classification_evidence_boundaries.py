@@ -1169,3 +1169,270 @@ def test_restart_reconciles_only_after_both_real_delta_commits(
     assert restarted.recover_verified_run(**args) == (result.input_row_id,)
     assert restarted.recover_verified_run(**args) == (result.input_row_id,)
     restarted.finalize_run(run_id="run-a", expected_row_ids=(result.input_row_id,))
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "truncated",
+        "wrong_profile",
+        "wrong_snapshot",
+        "missing_row",
+        "missing_digest",
+        "unreadable_artifact",
+        "changed_artifact",
+    ],
+)
+@pytest.mark.parametrize("stale_marker", [False, True])
+def test_corrupt_manifest_cannot_report_complete(
+    classification_boundary, damage, stale_marker
+):
+    _, store, result, _, root = classification_boundary
+    store.publish_result(result, run_id="run-a", batch_id="batch-1")
+    rows = (result.input_row_id,)
+    run_root = root / "run-a"
+    if stale_marker:
+        store.mark_run_incomplete(
+            run_id="run-a",
+            stage="publish",
+            reason="sequence interrupted",
+            expected_row_ids=rows,
+            status="FAILED",
+        )
+    marker_path = run_root / "run-status.json"
+    old_marker = marker_path.read_bytes() if stale_marker else None
+    store.finalize_run(run_id="run-a", expected_row_ids=rows)
+    if old_marker is not None:
+        marker_path.write_bytes(old_marker)
+
+    manifest_path = run_root / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    artifact = next(
+        name
+        for name in manifest["artifact_sha256"]
+        if not name.endswith("row-manifest.json")
+    )
+    if damage == "truncated":
+        manifest_path.write_bytes(b"{")
+    elif damage == "unreadable_artifact":
+        (run_root / artifact).unlink()
+    elif damage == "changed_artifact":
+        (run_root / artifact).write_bytes(b"changed")
+    else:
+        if damage == "wrong_profile":
+            manifest["profile_sha256"] = "0" * 64
+        elif damage == "wrong_snapshot":
+            manifest["snapshot_manifest_sha256"] = "0" * 64
+        elif damage == "missing_row":
+            manifest["input_row_ids"] = []
+            manifest["row_count"] = 0
+        else:
+            del manifest["artifact_sha256"][artifact]
+        manifest_path.write_bytes(canonical_json_bytes(manifest))
+    before = manifest_path.read_bytes()
+
+    inspection = store.inspect_run(run_id="run-a")
+    assert inspection.status == ("FAILED" if stale_marker else "recovery_required")
+    assert inspection.expected_row_ids == (rows if stale_marker else ())
+    reference = store.mark_run_incomplete(
+        run_id="run-a",
+        stage="finalize",
+        reason="manifest validation failed",
+        expected_row_ids=rows,
+        status="incomplete",
+    )
+    assert reference.uri == marker_path.as_uri()
+    with pytest.raises((OSError, ValueError)):
+        store.finalize_run(run_id="run-a", expected_row_ids=rows)
+    assert store.inspect_run(run_id="run-a").expected_row_ids == rows
+    assert manifest_path.read_bytes() == before
+
+
+def test_complete_evidence_wins_after_marker_cleanup_interruption(
+    classification_boundary, monkeypatch
+):
+    from bioetl.infrastructure.adapters.iuphar import _evidence_publication
+
+    _, store, result, _, root = classification_boundary
+    store.publish_result(result, run_id="run-a", batch_id="batch-1")
+    marker = {
+        "run_id": "run-a",
+        "stage": "publish",
+        "reason": "already-published row",
+        "expected_row_ids": (result.input_row_id,),
+        "status": "FAILED",
+    }
+    store.mark_run_incomplete(**marker)
+    marker_path = root / "run-a/run-status.json"
+
+    def interrupt_cleanup(_run_root):
+        raise OSError("marker cleanup interrupted")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(_evidence_publication, "clear_status", interrupt_cleanup)
+        with pytest.raises(OSError, match="cleanup interrupted"):
+            store.finalize_run(
+                run_id="run-a", expected_row_ids=marker["expected_row_ids"]
+            )
+
+    assert marker_path.is_file()
+    inspection = store.inspect_run(run_id="run-a")
+    assert inspection.status == "complete"
+    assert (
+        inspection.published_row_ids
+        == inspection.expected_row_ids
+        == (result.input_row_id,)
+    )
+    known = store.mark_run_incomplete(**marker)
+    assert known.uri == (root / "run-a/manifest.json").as_uri()
+    assert store.inspect_run(run_id="run-a", reference=known).status == "complete"
+    invalid_reference = replace(known, sha256="0" * 64)
+    assert (
+        store.inspect_run(run_id="run-a", reference=invalid_reference).status
+        == "FAILED"
+    )
+    assert (
+        store.finalize_run(run_id="run-a", expected_row_ids=marker["expected_row_ids"])
+        == known
+    )
+    assert not marker_path.exists()
+
+
+def test_completed_manifest_cannot_override_a_wider_marker(classification_boundary):
+    _, store, result, _, root = classification_boundary
+    store.publish_result(result, run_id="run-a", batch_id="batch-1")
+    published = (result.input_row_id,)
+    store.finalize_run(run_id="run-a", expected_row_ids=published)
+
+    expected = (*published, "target:missing")
+    pending = store.mark_run_incomplete(
+        run_id="run-a",
+        stage="finalize",
+        reason="expected second row",
+        expected_row_ids=expected,
+        status="incomplete",
+    )
+
+    assert pending.uri == (root / "run-a/run-status.json").as_uri()
+    inspection = store.inspect_run(run_id="run-a")
+    assert inspection.status == "recovery_required"
+    assert inspection.expected_row_ids == expected
+    assert inspection.missing_row_ids == ("target:missing",)
+    with pytest.raises(ValueError, match="expected rows drifted"):
+        store.finalize_run(run_id="run-a", expected_row_ids=published)
+
+
+@pytest.mark.parametrize("key, other", [("run_id", "foreign"), ("mode", "enrich")])
+def test_foreign_marker_blocks_inspection_and_row_publication(
+    classification_boundary, key, other
+):
+    _, store, result, _, root = classification_boundary
+    store.mark_run_incomplete(
+        run_id="run-a",
+        stage="publish",
+        reason="row needs publication",
+        expected_row_ids=(result.input_row_id,),
+    )
+    marker_path = root / "run-a/run-status.json"
+    marker = json.loads(marker_path.read_bytes())
+    marker[key] = other
+    marker_path.write_bytes(canonical_json_bytes(marker))
+
+    with pytest.raises(ValueError, match="belongs to another run or mode"):
+        store.inspect_run(run_id="run-a")
+    with pytest.raises(ValueError, match="belongs to another run or mode"):
+        store.publish_result(result, run_id="run-a", batch_id="batch-1")
+    assert not (root / "run-a/batches").exists()
+
+
+@pytest.mark.parametrize("committed", [False, True])
+def test_recovery_refuses_a_corrupt_publication_before_changes(
+    classification_boundary, targets, committed
+):
+    _, store, result, _, root = classification_boundary
+    run_id, attempt_id, batch_id = "run-a", "attempt-1", "batch-1"
+    store.begin_attempt(run_id=run_id, attempt_id=attempt_id)
+    store.prepare_result(
+        result, run_id=run_id, batch_id=batch_id, attempt_id=attempt_id
+    )
+    store.seal_attempt(
+        run_id=run_id,
+        attempt_id=attempt_id,
+        rows=((batch_id, result.input_row_id),),
+        targets=targets,
+    )
+    if committed:
+        store.commit_attempt(run_id=run_id, attempt_id=attempt_id)
+    run_root = root / run_id
+    (run_root / "manifest.json").write_bytes(b"{}")
+    outcome = run_root / "attempts" / attempt_id / "outcome.json"
+    before = outcome.read_bytes() if committed else None
+
+    def unexpected_verification(*_args, **_kwargs):
+        pytest.fail("physical verification reached after invalid publication")
+
+    with pytest.raises(ValueError, match="manifest identity or pins mismatch"):
+        if committed:
+            store.recover_run(run_id=run_id, attempt_id=attempt_id)
+        else:
+            store.recover_verified_run(
+                run_id=run_id,
+                attempt_id=attempt_id,
+                silver_uri=targets.silver_uri,
+                gold_uri=targets.gold_uri,
+                silver_table=targets.silver_table,
+                gold_table=targets.gold_table,
+                verify=unexpected_verification,
+            )
+    assert (outcome.read_bytes() if outcome.exists() else None) == before
+    assert not (run_root / "batches").exists()
+
+
+def test_row_replay_does_not_verify_whole_manifest(
+    classification_boundary, monkeypatch
+):
+    _, store, result, _, _ = classification_boundary
+    row_ref = store.publish_result(result, run_id="run-a", batch_id="batch-1")
+    store.finalize_run(run_id="run-a", expected_row_ids=(result.input_row_id,))
+
+    def unexpected_scan(*_args, **_kwargs):
+        pytest.fail("row-level retry attempted to verify every published row")
+
+    monkeypatch.setattr(store, "_collect_rows", unexpected_scan)
+    assert store.publish_result(result, run_id="run-a", batch_id="batch-1") == row_ref
+
+
+def test_only_owner_can_abandon_an_attempt(classification_boundary):
+    classifier, owner, _, _, root = classification_boundary
+    params = {"run_id": "run-a", "attempt_id": "attempt-1"}
+    owner.begin_attempt(**params)
+    restarted = LocalTargetClassificationEvidenceStore(
+        root,
+        snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
+        profile_sha256=classifier.profile_sha256,
+    )
+    outcome = root / "run-a/attempts/attempt-1/outcome.json"
+    with pytest.raises(ValueError, match="ownership"):
+        restarted.abandon_attempt(**params)
+    assert not outcome.exists()
+
+    owner.abandon_attempt(**params)
+    payload = outcome.read_bytes()
+    assert json.loads(payload) == {"status": "abandoned"}
+    owner.abandon_attempt(**params)
+    assert outcome.read_bytes() == payload
+
+
+def test_abandon_refuses_a_mismatched_durable_attempt_record(classification_boundary):
+    _, owner, _, _, root = classification_boundary
+    params = {"run_id": "run-a", "attempt_id": "attempt-1"}
+    owner.begin_attempt(**params)
+    attempt = root / "run-a/attempts/attempt-1"
+    begin = attempt / "begin.json"
+    metadata = json.loads(begin.read_bytes())
+    metadata["pins"]["profile_sha256"] = "0" * 64
+    begin.write_bytes(canonical_json_bytes(metadata))
+
+    with pytest.raises(ValueError, match="pins mismatch"):
+        owner.abandon_attempt(**params)
+    assert not (attempt / "outcome.json").exists()

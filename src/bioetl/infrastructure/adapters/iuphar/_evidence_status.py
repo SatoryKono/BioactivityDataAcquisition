@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Literal
+from typing import Literal, TypeGuard
 
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifactReference,
@@ -16,7 +16,6 @@ from iuphar_target_class.stage0.io import canonical_json_bytes
 from ._evidence_row_io import object_document, sha256
 
 _RUN_STATUS_NAME = "run-status.json"
-_RUN_MANIFEST_NAME = "manifest.json"
 _STATUS_ARTIFACT = "bioetl_iuphar_pipeline_evidence_status"
 
 EvidenceRunStatus = Literal[
@@ -68,32 +67,48 @@ def _optional_str(value: object, *, label: str) -> str | None:
     return value
 
 
-def read_status(
+def _is_marker_status(value: object) -> TypeGuard[EvidenceRunStatus]:
+    return value in ("incomplete", "FAILED", "recovery_required")
+
+
+def read_status_marker(
     run_root: Path,
     *,
+    run_id: str,
+    mode: str,
     profile_sha256: str,
     snapshot_manifest_sha256: str,
 ) -> tuple[EvidenceRunStatus, str | None, str | None, tuple[str, ...]]:
+    """Read only the incomplete marker, without opening the run publication."""
     path = status_path(run_root)
-    if not path.is_file():
-        if (run_root / _RUN_MANIFEST_NAME).is_file():
-            return "complete", None, None, ()
+    if not path.exists():
         return "absent", None, None, ()
+    if path.resolve().parent != run_root or not path.is_file():
+        raise ValueError("invalid classification evidence status path")
     document = object_document(path.read_bytes())
-    if (
-        document.get("artifact") != _STATUS_ARTIFACT
-        or document.get("schema_version") != 1
-        or document.get("run_id") is None
-        or document.get("profile_sha256") != profile_sha256
-        or document.get("snapshot_manifest_sha256") != snapshot_manifest_sha256
-    ):
+    identity = {
+        "artifact": _STATUS_ARTIFACT,
+        "schema_version": 1,
+        "pipeline_name": "chembl_target",
+        "profile_sha256": profile_sha256,
+        "snapshot_manifest_sha256": snapshot_manifest_sha256,
+    }
+    if {key: document.get(key) for key in identity} != identity or type(
+        document.get("schema_version")
+    ) is not int:
         raise ValueError("classification evidence status belongs to another profile")
+    if document.get("run_id") != run_id or document.get("mode") != mode:
+        raise ValueError(
+            "classification evidence status belongs to another run or mode"
+        )
     status = document.get("status")
-    if status != "incomplete" and status != "FAILED" and status != "recovery_required":
+    if not _is_marker_status(status):
         raise ValueError("invalid classification evidence status")
     expected = _require_str_list(
         document.get("expected_row_ids"), label="expected rows"
     )
+    if len(set(expected)) != len(expected):
+        raise ValueError("duplicate expected classification row identity")
     stage = _optional_str(document.get("stage"), label="stage")
     reason = _optional_str(document.get("reason"), label="reason")
     return status, stage, reason, expected
@@ -128,13 +143,11 @@ def write_incomplete_status(
     status: Literal["incomplete", "FAILED", "recovery_required"],
     versions: dict[str, str | None],
 ) -> TargetClassificationArtifactReference:
-    completed = run_root / _RUN_MANIFEST_NAME
-    if completed.exists():
-        return TargetClassificationArtifactReference(
-            completed.as_uri(), sha256(completed.read_bytes())
-        )
-    _, _, _, previous_expected = read_status(
+    """Record failed evidence work without treating file existence as completion."""
+    _, _, _, previous_expected = read_status_marker(
         run_root,
+        run_id=run_id,
+        mode=mode,
         profile_sha256=profile_sha256,
         snapshot_manifest_sha256=snapshot_manifest_sha256,
     )
@@ -178,7 +191,7 @@ __all__ = [
     "EvidenceRunStatus",
     "TargetClassificationEvidenceInspection",
     "clear_status",
-    "read_status",
+    "read_status_marker",
     "status_path",
     "write_incomplete_status",
 ]
