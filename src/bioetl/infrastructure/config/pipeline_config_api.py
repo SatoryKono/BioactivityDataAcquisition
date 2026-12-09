@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
@@ -12,7 +13,6 @@ from typing import TYPE_CHECKING, Any, Protocol, cast
 import yaml
 
 from bioetl.domain.types import JsonDict
-from bioetl.infrastructure.adapters.iuphar import decode_json
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.entity_filter_metadata_registry import (
     apply_shared_filter_metadata,
@@ -351,6 +351,13 @@ def validate_target_write_admission(
     )
 
 
+def _unique_admission_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate IUPHAR operational admission field")
+    return fields
+
+
 def _validate_operational_admission(
     path: Path,
     profile: LoadedIupharProfile,
@@ -362,7 +369,9 @@ def _validate_operational_admission(
 ) -> None:
     """Require the one active, owner-selected rollout record for these writes."""
     try:
-        admission = decode_json(path.read_bytes())
+        admission: object = json.loads(
+            path.read_bytes(), object_pairs_hook=_unique_admission_fields
+        )
     except (OSError, ValueError) as exc:
         raise ValueError("cannot read IUPHAR operational admission") from exc
     if (
