@@ -974,6 +974,7 @@ def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monke
     )
 
     paths, occurrence, copied, active, settings, fields, _ = rehearsal
+    historical_pin = target_migration_binding._HISTORICAL_V31_CONFIG_SHA256
     initial_config = yaml.safe_load(paths.candidate_config.read_bytes())
     initial_config["pipeline"]["target_classification"]["table_contract"] = "3.1.0"
     paths.candidate_config.write_text(yaml.safe_dump(initial_config), encoding="utf-8")
@@ -1041,6 +1042,37 @@ def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monke
     assert journal["moved"][-1] == layer
     assert layer not in journal["activated"]
     assert not getattr(paths, layer).exists()
+
+    # The rollout pinned another historical source after this occurrence was
+    # prepared. Recovery finishes the occurrence from the digest its own journal
+    # recorded instead of rewriting that evidence.
+    monkeypatch.setattr(
+        target_migration_binding, "_HISTORICAL_V31_CONFIG_SHA256", historical_pin
+    )
+    legacy = bind_target_rehearsal_recovery(
+        paths,
+        rehearsal_root=occurrence,
+        configs_root=copied,
+        settings=settings,
+        active_configs_root=active,
+    )
+    assert legacy == binding
+
+    # The journal still has to describe the bytes that are actually stored.
+    source_bytes = paths.config.read_bytes()
+    paths.config.write_bytes(b"# tampered source bytes\n")
+    with pytest.raises(
+        ValueError,
+        match="recovery configuration bytes differ from the prepared occurrence",
+    ):
+        bind_target_rehearsal_recovery(
+            paths,
+            rehearsal_root=occurrence,
+            configs_root=copied,
+            settings=settings,
+            active_configs_root=active,
+        )
+    paths.config.write_bytes(source_bytes)
 
     for _ in range(2):
         recovery = bind_target_rehearsal_recovery(

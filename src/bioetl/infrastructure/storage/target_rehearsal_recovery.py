@@ -24,7 +24,6 @@ from bioetl.infrastructure.storage.target_migration_binding import (
     ActiveResourceProtector,
     ProfileLoader,
     TablePathResolver,
-    _rehearsal_source_digest,
 )
 from bioetl.infrastructure.storage.target_rehearsal_binding import (
     _CANONICAL_TARGET_COMPOSITE,
@@ -293,6 +292,22 @@ def _require_recovery_configurations(
         raise ValueError("recovery configurations differ from the prepared occurrence")
 
 
+def _recovery_source_digest(
+    state: dict[str, object], record: TargetDeploymentBinding, *, active: Path
+) -> str:
+    """Return the source digest an interrupted occurrence may be recovered from.
+
+    A V31 to V34 occurrence prepared before the historical source pin recorded the
+    canonical bytes that were active at preparation time. Recovery finishes that
+    occurrence from the digest the journal itself recorded instead of rewriting
+    that evidence. Preparation stays strict: a new rehearsal still has to present
+    the pinned historical source bytes.
+    """
+    if state.get("destination_profile") == "V34":
+        return record.original_config_sha256
+    return sha256_file(active / _CANONICAL_TARGET_ENTITY)
+
+
 def _recover_v31_binding(
     state: dict[str, object],
     checked: dict[str, Path],
@@ -313,9 +328,7 @@ def _recover_v31_binding(
     }:
         raise ValueError(_ERR_RECOVERY_BINDING)
     record = _load_recovery_binding(state)
-    canonical_digest = _rehearsal_source_digest(
-        active, historical_v31=state.get("destination_profile") == "V34"
-    )
+    canonical_digest = _recovery_source_digest(state, record, active=active)
     (original, _), (candidate, _) = _recovery_config_files(
         checked, "config", canonical_digest, record.deployment_config_sha256
     )
