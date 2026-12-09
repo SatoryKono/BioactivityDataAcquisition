@@ -1001,9 +1001,9 @@
   ],
   "current_source_binding": {
     "kind": "source_topology_only",
-    "source_tree_sha256": "412ebcb46f9ccb6b737050fbc1246772fa39589c8cabf25d4aba71d57c400446",
-    "test_governance_source_tree_sha256": "17fdb637bdf94249a0162f7d67a4624322f625abfcf1c10878357d52a54c76e9",
-    "test_file_count": 49,
+    "source_tree_sha256": "b253079bf64a7aff7c29ec36ee00a431be8f162d5613356bc1d737ee46d7eec5",
+    "test_governance_source_tree_sha256": "b365571d35ecee71318bcda80094282038ed3bd025009ce9bc7dd271dfc541de",
+    "test_file_count": 50,
     "test_files": [
       "tests/unit/composition/bootstrap/cli/test_config.py",
       "tests/unit/composition/bootstrap/cli/test_config_helpers.py",
@@ -1026,6 +1026,7 @@
       "tests/unit/composition/bootstrap/runtime/test_composite_runner_bootstrap.py",
       "tests/unit/composition/bootstrap/runtime/test_composite_support_service_builders.py",
       "tests/unit/composition/bootstrap/runtime/test_composite_support_services_factory.py",
+      "tests/unit/composition/bootstrap/runtime/test_composite_target_binding.py",
       "tests/unit/composition/bootstrap/runtime/test_dq_bootstrap.py",
       "tests/unit/composition/bootstrap/runtime/test_logger_bootstrap.py",
       "tests/unit/composition/bootstrap/runtime/test_metrics_bootstrap.py",
