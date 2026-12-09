@@ -35,6 +35,10 @@ dashboards:
       - run_id
       - run_type
       - run_catalog_status
+      - workflow_catalog_snapshot
+      - pipeline_catalog_snapshot
+      - run_type_catalog_snapshot
+      - selector_catalog_availability
   - uid: bioetl-overview-v2
     title: Run Overview
     owner: "@bioetl-observability"
@@ -75,6 +79,10 @@ dashboards:
       - selected_run_id
       - selected_pipeline
       - run_catalog_status
+      - workflow_catalog_snapshot
+      - pipeline_catalog_snapshot
+      - run_type_catalog_snapshot
+      - selector_catalog_availability
   - uid: bioetl-dq-v2
     title: Data Quality
     owner: "@bioetl-observability"
@@ -112,6 +120,10 @@ dashboards:
       - selected_run_id
       - selected_pipeline
       - run_catalog_status
+      - workflow_catalog_snapshot
+      - pipeline_catalog_snapshot
+      - run_type_catalog_snapshot
+      - selector_catalog_availability
 
   - uid: bioetl-incident-v1
     title: Incident Workspace
@@ -148,6 +160,9 @@ dashboards:
       - provider
       - workflow_evidence_freshness
       - run_catalog_status
+      - pipeline_catalog_snapshot
+      - run_type_catalog_snapshot
+      - selector_catalog_availability
       - alert_history
   - uid: bioetl-run-explorer-v1
     title: Run Explorer
@@ -173,6 +188,10 @@ dashboards:
       - run_type
       - run_id
       - run_catalog_status
+      - workflow_catalog_snapshot
+      - pipeline_catalog_snapshot
+      - run_type_catalog_snapshot
+      - selector_catalog_availability
 
 # Path+profile delivery status for JSON outside the shipped five-board portfolio.
 # Gate: `report-dashboard-inventory --check --json --all-profiles` (F-13).

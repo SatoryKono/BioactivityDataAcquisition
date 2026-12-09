@@ -88,8 +88,11 @@ def test_runtime_variable_dependencies():
         "read_latency_quantile",
         "workflow_evidence_freshness",
         "run_catalog_status",
+        "pipeline_catalog_snapshot",
+        "run_type_catalog_snapshot",
+        "selector_catalog_availability",
     } == set(variables)
-    query = str(variables["run_type"].get("definition") or "")
+    query = str(variables["run_type_catalog_snapshot"].get("definition") or "")
     assert "filter-options?dimension=run_type" in query
     assert "${pipeline}" in query
     assert variables["run_type"]["current"]["value"] == "$__all"
@@ -105,7 +108,10 @@ def test_overview_variable_dependencies():
     """Run Overview owns runtime context after Pipeline Diagnostics retirement."""
     variables = _templating_map("grafana/dashboards/bioetl-overview-v2.json")
     assert {"workflow", "pipeline", "run_type", "run_id"} <= variables.keys()
-    assert "filter-options?dimension=run_type" in variables["run_type"]["definition"]
+    assert (
+        "filter-options?dimension=run_type"
+        in variables["run_type_catalog_snapshot"]["definition"]
+    )
     assert variables["run_type"]["current"]["value"] == "$__all"
     assert variables["run_id"]["definition"] == "${run_catalog_status:raw}"
     run_query = variables["run_catalog_status"]["definition"]

@@ -45,6 +45,10 @@ def test_variable_reference_documents_all_shipped_dashboard_variables() -> None:
         "$adapter",
         "$run_id",
         "$run_catalog_status",
+        "$workflow_catalog_snapshot",
+        "$pipeline_catalog_snapshot",
+        "$run_type_catalog_snapshot",
+        "$selector_catalog_availability",
         "$quarantine_run_id",
         "$payload_hash",
         "$workflow",
@@ -97,7 +101,20 @@ def test_variable_defaults_follow_repo_aligned_contract() -> None:
         "selected_pipeline",
         "selected_run_id",
         "run_catalog_status",
+        "workflow_catalog_snapshot",
+        "pipeline_catalog_snapshot",
+        "run_type_catalog_snapshot",
+        "selector_catalog_availability",
     }
+    for name in (
+        "workflow_catalog_snapshot",
+        "pipeline_catalog_snapshot",
+        "run_type_catalog_snapshot",
+        "selector_catalog_availability",
+    ):
+        assert overview[name]["hide"] == 2
+        assert overview[name]["skipUrlSync"] is True
+        assert overview[name]["current"]["text"] == "N/A"
     catalog_status = overview["run_catalog_status"]
     assert catalog_status["hide"] == 2
     assert catalog_status["skipUrlSync"] is True

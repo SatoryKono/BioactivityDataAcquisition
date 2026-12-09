@@ -6,6 +6,10 @@ import asyncio
 from collections.abc import Callable
 from functools import partial
 
+from bioetl.interfaces.http._forensic_request_budget import (
+    ForensicEndpointUnavailable,
+    forensic_unavailable_payload,
+)
 from bioetl.interfaces.http._health_server_control_plane_scope import (
     read_selected_run_id,
 )
@@ -20,6 +24,7 @@ from bioetl.interfaces.http._run_type_universe_options import (
     supplement_prometheus_run_type_options,
 )
 from bioetl.interfaces.http.control_plane_selector_context import (
+    RUN_ID_NO_SELECTION,
     RunIdOptionPolicy,
     finalize_run_id_empty_catalog_label,
 )
@@ -157,4 +162,93 @@ def _read_truthy_query_param(query: dict[str, str], name: str) -> bool:
     return value is not None and value.strip().lower() in {"1", "true", "yes"}
 
 
-__all__ = ("build_filter_options_payload",)
+FILTER_OPTIONS_ENDPOINT = "/ops/control-plane/filter-options"
+_DASHBOARD_SELECTOR_DIMENSIONS = frozenset(
+    {"workflow", "pipeline", "run_type", "run_id"}
+)
+
+
+def wants_dashboard_snapshot(query: dict[str, str]) -> bool:
+    """Identify Grafana requests that can consume availability snapshots."""
+    return (
+        _read_truthy_query_param(query, "dashboard_snapshot")
+        and _read_truthy_query_param(query, "allow_stale")
+        and query.get("dimension") in _DASHBOARD_SELECTOR_DIMENSIONS
+        and query.get("response_shape") == "options"
+        and not _read_truthy_query_param(query, "status_only")
+    )
+
+
+def unavailable_dashboard_snapshot(
+    host: _HealthRoutingHost,
+    query: dict[str, str],
+    *,
+    reason: str,
+    status_code: int,
+) -> dict[str, object]:
+    """Preserve scoped catalog state and upstream failure details."""
+    scope = {key: value for key, value in query.items() if key != "dashboard_snapshot"}
+    return {
+        **forensic_unavailable_payload(endpoint=FILTER_OPTIONS_ENDPOINT, reason=reason),
+        "catalog": {
+            **host._selector_catalog.options.status(scope),
+            "state": "unavailable",
+        },
+        "source_http_status": status_code,
+    }
+
+
+async def send_filter_options_failure(
+    host: _HealthRoutingHost,
+    writer: asyncio.StreamWriter,
+    query: dict[str, str],
+    failure: ForensicEndpointUnavailable,
+    *,
+    dashboard_snapshot: bool,
+) -> None:
+    """Send an availability snapshot for Grafana or an HTTP error to other callers."""
+    if dashboard_snapshot:
+        # Infinity discards response data when the upstream HTTP status is an error.
+        await host._send_payload_response(
+            writer,
+            200,
+            unavailable_dashboard_snapshot(
+                host, query, reason=failure.reason, status_code=failure.status_code
+            ),
+        )
+        return
+    await host._send_payload_response(
+        writer,
+        failure.status_code,
+        forensic_unavailable_payload(
+            endpoint=FILTER_OPTIONS_ENDPOINT, reason=failure.reason
+        ),
+    )
+
+
+def add_run_id_items(
+    payload: dict[str, object], *, response_shape: str, dimension: str
+) -> None:
+    """Expose run IDs without the sentinel only in the object response shape."""
+    if response_shape != "list" and dimension == "run_id":
+        payload["run_ids"] = [
+            value
+            for value in _string_payload_items(payload.get("items"))
+            if value != RUN_ID_NO_SELECTION
+        ]
+
+
+def _string_payload_items(value: object) -> tuple[str, ...]:
+    if not isinstance(value, list):
+        return ()
+    return tuple(item for item in value if isinstance(item, str))
+
+
+__all__ = (
+    "FILTER_OPTIONS_ENDPOINT",
+    "add_run_id_items",
+    "build_filter_options_payload",
+    "send_filter_options_failure",
+    "unavailable_dashboard_snapshot",
+    "wants_dashboard_snapshot",
+)

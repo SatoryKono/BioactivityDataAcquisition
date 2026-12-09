@@ -4804,6 +4804,54 @@
       "schema_version": 1,
       "trust_statement": "Verified live GitHub squash mapping and equal Git trees for the reviewed source.",
       "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "d220860a9a1c3f3ddbbcc7c0a75e22e384d6456f"
+        },
+        "merge_commit_sha": null,
+        "merged": false,
+        "number": 14004
+      },
+      "retrieved_at_utc": "2026-12-09T07:58:34.609107+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14004",
+      "reviewed_source_commits": [
+        "f601fb473898076b188c513b242b3c5db4f82b8f",
+        "4fb7afb6112eb261331a03d555b4b838801e1c23",
+        "5740809f2abc13ab8ec54cbe3bb58f4f74a55e26"
+      ],
+      "schema_version": 1,
+      "trust_statement": "The verifier checks the final GitHub squash mapping and source ancestry after publication.",
+      "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "27be11c87b25f09951ee42c53be0f66958275430"
+        },
+        "merge_commit_sha": "2849e3c391b2afaab47c40c5e74c6dc9455a53b5",
+        "merged": true,
+        "number": 14022
+      },
+      "retrieved_at_utc": "2026-12-09T09:56:07.626691+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14022",
+      "reviewed_source_commits": [
+        "ead5bd598c9e9c073b09868fa96691217c010609"
+      ],
+      "schema_version": 1,
+      "trust_statement": "The pinned source commit is an ancestor of the published PR head. The PR head and the recorded merge have identical Git trees.",
+      "verification_mode": "live_github"
     }
   ],
   "schema_version": 1,

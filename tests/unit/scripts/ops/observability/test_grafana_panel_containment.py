@@ -175,13 +175,17 @@ catch {duplicateRejected = true;}
 console.log(JSON.stringify({overviewExpected:overview.navigationExpected,
   sourceOptionsPreserved:overview.navigationHtml===source.panels.find(p=>p.id===1000).options.content,
   sourceLinks:(overview.navigationHtml.match(/<a\b/g)||[]).length,
+  destinationLinks:(overview.navigationHtml.match(/class="bioetl-nav-link"/g)||[]).length,
+  retryLinks:(overview.navigationHtml.match(/class="bioetl-run-catalog-retry"/g)||[]).length,
   nestedOptionsPreserved:nested.navigationHtml===overview.navigationHtml,
   absentExpected:absent.navigationExpected, absentHtml:absent.navigationHtml,duplicateRejected}));
 """)
     assert json.loads(output) == {
         "overviewExpected": True,
         "sourceOptionsPreserved": True,
-        "sourceLinks": 4,
+        "sourceLinks": 5,
+        "destinationLinks": 4,
+        "retryLinks": 1,
         "nestedOptionsPreserved": True,
         "absentExpected": False,
         "absentHtml": "",

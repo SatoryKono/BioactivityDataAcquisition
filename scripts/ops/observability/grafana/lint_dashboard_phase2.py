@@ -460,20 +460,42 @@ def _variable_reference_patterns(name: str) -> tuple[str, ...]:
 
 
 def _lint_unused_variables(path: Path, payload: dict[str, Any]) -> list[str]:
-    """Phase-4: every templating variable must be referenced outside templating."""
-    variables = (payload.get("templating") or {}).get("list") or []
-    body = {key: value for key, value in payload.items() if key != "templating"}
-    blob = json.dumps(body)
-    findings: list[str] = []
-    for var in variables:
-        if not isinstance(var, dict):
-            continue
-        name = str(var.get("name") or "")
-        if not name:
-            continue
-        if not any(pattern in blob for pattern in _variable_reference_patterns(name)):
-            findings.append(f"{path.name}: unused template variable {name!r}")
-    return findings
+    """Find variables unreachable from the dashboard or a referenced variable."""
+    variables = {
+        str(var["name"]): var
+        for var in (payload.get("templating") or {}).get("list") or []
+        if isinstance(var, dict) and var.get("name")
+    }
+    remaining = set(variables)
+    pending = [
+        json.dumps(
+            {key: value for key, value in payload.items() if key != "templating"}
+        )
+    ]
+    while pending and remaining:
+        blob = pending.pop()
+        referenced = {
+            name
+            for name in remaining
+            if any(pattern in blob for pattern in _variable_reference_patterns(name))
+        }
+        remaining.difference_update(referenced)
+        for name in referenced:
+            definition = variables[name]
+            pending.append(
+                json.dumps(
+                    {
+                        key: definition[key]
+                        for key in ("query", "definition", "regex", "datasource")
+                        if key in definition
+                    }
+                )
+            )
+    return [
+        f"{path.name}: unused template variable {name!r}"
+        for name in variables
+        if name in remaining
+    ]
 
 
 def _organize_transformations(panel: dict[str, Any]):

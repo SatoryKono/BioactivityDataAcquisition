@@ -15,6 +15,7 @@ import pytest
 import yaml
 
 from scripts.ops.observability.grafana._selected_run_panels import (
+    CATALOG_OPTIONS_ROWS,
     RUN_CATALOG_SNAPSHOT_ROWS,
 )
 from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import _OV_DONOR
@@ -139,17 +140,17 @@ def test_run_catalog_snapshot_preserves_labels_values_and_order_across_freshness
     stale_rows = evaluate_donor(stale, RUN_CATALOG_SNAPSHOT_ROWS)
     assert fresh_rows[0]["text"] == "FRESH"
     assert stale_rows[0]["text"] == "STALE"
-    assert json.loads(fresh_rows[0]["value"]) == {"items": options}
-    assert json.loads(stale_rows[0]["value"]) == {"items": options}
+    assert json.loads(fresh_rows[0]["value"]) == {"items": options, "state": "fresh"}
+    assert json.loads(stale_rows[0]["value"]) == {"items": options, "state": "stale"}
 
 
 @pytest.mark.parametrize(
     ("payload", "badge", "sentinel"),
     [
-        ({"items": [], "catalog": {"state": "fresh"}}, "FRESH", "NO RUNS"),
+        ({"items": [], "catalog": {"state": "fresh"}}, "EMPTY", "NO RUNS"),
         (
             {"status": "unavailable", "catalog": {"state": "unavailable"}},
-            "N/A",
+            "UNAVAILABLE",
             "Catalog unavailable",
         ),
     ],
@@ -159,7 +160,15 @@ def test_run_catalog_snapshot_distinguishes_empty_and_unavailable(
 ):
     rows = evaluate_donor(payload, RUN_CATALOG_SNAPSHOT_ROWS)
     assert rows[0]["text"] == badge
-    assert json.loads(rows[0]["value"]) == {"items": [{"text": sentinel, "value": "-"}]}
+    projection = json.loads(rows[0]["value"])
+    options = [{"text": sentinel, "value": "-"}]
+    assert projection == {"items": options, "state": badge.lower()}
+    if badge == "UNAVAILABLE":
+        with pytest.raises(subprocess.CalledProcessError) as error:
+            evaluate_donor(projection, CATALOG_OPTIONS_ROWS)
+        assert "Selector catalog unavailable" in error.value.stderr
+    else:
+        assert evaluate_donor(projection, CATALOG_OPTIONS_ROWS) == options
 
 
 @pytest.mark.parametrize("cache_state", ["fresh", "stale", "unavailable"])

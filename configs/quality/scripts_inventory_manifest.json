@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T06:07:40.569606+00:00",
+  "generated_at": "2026-12-09T09:46:02.330026+00:00",
   "summary": {
     "total_scripts": 797,
     "status_counts": {
@@ -29,25 +29,25 @@
       "references": [
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 17,
+          "line": 18,
           "source_group": "docs",
           "text": "Windows through the preferred router `python -m scripts.ai vibe` and the"
         },
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 82,
+          "line": 83,
           "source_group": "docs",
           "text": "python -m scripts.ai vibe"
         },
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 83,
+          "line": 84,
           "source_group": "docs",
           "text": "python -m scripts.ai vibe \"inspect the failing architecture tests\""
         },
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 84,
+          "line": 85,
           "source_group": "docs",
           "text": "python -m scripts.ai vibe --prompt \"fix the failing architecture test\" --max-turns 5"
         },
@@ -145,7 +145,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/script-naming-conventions.md",
-          "line": 137,
+          "line": 138,
           "source_group": "docs",
           "text": "- Underscores instead of hyphens: `check_skills_layout.sh`"
         },
@@ -196,7 +196,7 @@
         },
         {
           "path": "docs/05-operations/verification/root-hygiene-refactoring-plan-2026-07-08.md",
-          "line": 159,
+          "line": 168,
           "source_group": "docs",
           "text": "| HGN-007 / #6177 | `configs/quality/generated_artifact_routing.yaml` owns `ai-skill-reference-mirror` and `ai-skill-license-mirrors` through `scripts/ai/codex/check_skills_mirror.sh`. | Closed. Skill"
         },
@@ -253,7 +253,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/script-naming-conventions.md",
-          "line": 138,
+          "line": 139,
           "source_group": "docs",
           "text": "- Mixed naming: `diagnose_wsl.sh`"
         },
@@ -663,7 +663,7 @@
         },
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 38,
+          "line": 39,
           "source_group": "docs",
           "text": "| MCP sync helper | `scripts/ai/codex/helper/ensure-mcp.sh` | Synchronizes workspace and user-level Codex MCP config before launch. |"
         },
@@ -718,7 +718,7 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 36,
+          "line": 37,
           "source_group": "docs",
           "text": "| Implementation helper | `scripts/ai/codex/helper/run-codex-impl.sh` | Final shell executor used by the compatibility launcher flow. |"
         },
@@ -779,7 +779,7 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 37,
+          "line": 38,
           "source_group": "docs",
           "text": "| Non-interactive helper | `scripts/ai/codex/helper/run-codex-wsl-noninteractive.sh` | Non-interactive WSL wrapper for scripted Codex runs. |"
         },
@@ -847,7 +847,7 @@
       "references": [
         {
           "path": "docs/05-operations/verification/root-hygiene-refactoring-plan-2026-07-08.md",
-          "line": 77,
+          "line": 86,
           "source_group": "docs",
           "text": "| `setup-codex-wsl.sh` | `scripts/ai/codex/helper/setup-wsl-complete.sh` | Do not restore root Bash setup transport. |"
         },
@@ -904,49 +904,49 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 68,
+          "line": 69,
           "source_group": "docs",
           "text": "| `setup-wsl.sh` | `scripts/ai/codex/helper/` | Codex WSL bootstrap (deps + env); dual-OS venv: `setup_env_wsl.sh` |"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 285,
+          "line": 286,
           "source_group": "docs",
           "text": "**Layer 1: Codex WSL bootstrap** (`scripts/ai/codex/helper/setup-wsl.sh`)"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 298,
+          "line": 299,
           "source_group": "docs",
           "text": "bash \"$BIOETL_DIR/scripts/ai/codex/helper/setup-wsl.sh\""
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 325,
+          "line": 326,
           "source_group": "docs",
           "text": "bash \"$BIOETL_DIR/scripts/ai/codex/helper/setup-wsl.sh\" 2>/dev/null"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 382,
+          "line": 383,
           "source_group": "docs",
           "text": "bash \"$BIOETL_DIR/scripts/ai/codex/helper/setup-wsl.sh\""
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 26,
+          "line": 35,
           "source_group": "docs",
           "text": "├── ../scripts/ai/codex/helper/setup-wsl.sh          ⭐ NEW - Installation & setup"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 47,
+          "line": 56,
           "source_group": "docs",
           "text": "wsl -- bash ./scripts/ai/codex/helper/setup-wsl.sh"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 60,
+          "line": 69,
           "source_group": "docs",
           "text": "bash ./scripts/ai/codex/helper/setup-wsl.sh"
         }
@@ -961,13 +961,13 @@
       "references": [
         {
           "path": "docs/05-operations/tooling/scripts-ops/INSTALLATION_COMPLETE.md",
-          "line": 94,
+          "line": 103,
           "source_group": "docs",
           "text": "- `scripts/ai/codex/helper/test-basic.sh` - Basic functionality test"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/INSTALLATION_COMPLETE.md",
-          "line": 203,
+          "line": 212,
           "source_group": "docs",
           "text": "- **Testing**: `bash ./scripts/ai/codex/helper/test-basic.sh`"
         },
@@ -994,49 +994,49 @@
       "references": [
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 27,
+          "line": 36,
           "source_group": "docs",
           "text": "├── ../scripts/ai/codex/helper/verify-setup.sh       ⭐ NEW - Verification script"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 50,
+          "line": 59,
           "source_group": "docs",
           "text": "wsl -- bash ./scripts/ai/codex/helper/verify-setup.sh"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 63,
+          "line": 72,
           "source_group": "docs",
           "text": "bash ./scripts/ai/codex/helper/verify-setup.sh"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 100,
+          "line": 109,
           "source_group": "docs",
           "text": "→ Run: scripts/ai/codex/helper/verify-setup.sh (automated checker)"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 123,
+          "line": 132,
           "source_group": "docs",
           "text": "| `scripts/ai/codex/helper/verify-setup.sh` | Check installation & connectivity         | Medium     |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 153,
+          "line": 162,
           "source_group": "docs",
           "text": "bash ./scripts/ai/codex/helper/verify-setup.sh"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 190,
+          "line": 199,
           "source_group": "docs",
           "text": "$ bash ./scripts/ai/codex/helper/verify-setup.sh"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 290,
+          "line": 299,
           "source_group": "docs",
           "text": "bash ./scripts/ai/codex/helper/verify-setup.sh"
         }
@@ -1717,13 +1717,13 @@
       "references": [
         {
           "path": "docs/00-project/governance/03-file-policy.md",
-          "line": 102,
+          "line": 103,
           "source_group": "docs",
           "text": "`codex.bat`, `setup-codex-wsl.*`, `run-codex.ps1`, and"
         },
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 35,
+          "line": 36,
           "source_group": "docs",
           "text": "| AI Codex PowerShell entrypoint | `scripts/ai/codex/run-codex.ps1` | PowerShell transport for the older AI Codex launcher flow. |"
         },
@@ -1753,7 +1753,7 @@
         },
         {
           "path": "docs/05-operations/verification/root-hygiene-refactoring-plan-2026-07-08.md",
-          "line": 74,
+          "line": 83,
           "source_group": "docs",
           "text": "| `codex.ps1` | `scripts/ai/codex/run-codex.ps1` | Do not restore root PowerShell transport. |"
         },
@@ -1792,13 +1792,13 @@
         },
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 34,
+          "line": 35,
           "source_group": "docs",
           "text": "| AI Codex shell entrypoint | `scripts/ai/codex/run-codex.sh` | Older WSL launcher entrypoint retained for compatibility and setup checks. |"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 259,
+          "line": 260,
           "source_group": "docs",
           "text": "new Codex session. `bash scripts/ai/codex/run-codex.sh`,"
         },
@@ -1831,7 +1831,7 @@
       "references": [
         {
           "path": "docs/05-operations/verification/root-hygiene-refactoring-plan-2026-07-08.md",
-          "line": 75,
+          "line": 84,
           "source_group": "docs",
           "text": "| `setup-codex-wsl.bat` | `scripts/ai/codex/setup-codex-wsl.bat` | Do not restore root Windows setup transport. |"
         },
@@ -1918,13 +1918,13 @@
       "references": [
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_SETUP.md",
-          "line": 41,
+          "line": 50,
           "source_group": "docs",
           "text": ".\\scripts\\ai\\codex\\setup.ps1"
         },
         {
           "path": "docs/05-operations/verification/root-hygiene-refactoring-plan-2026-07-08.md",
-          "line": 76,
+          "line": 85,
           "source_group": "docs",
           "text": "| `setup-codex-wsl.ps1` | `scripts/ai/codex/setup.ps1` | Deletion-first decision; do not add a new alias without lifecycle review. |"
         },
@@ -2116,7 +2116,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/script-testing-standards.md",
-          "line": 254,
+          "line": 255,
           "source_group": "docs",
           "text": "- `scripts/ai/codex/sync_native_skills.py` - Skills synchronization"
         },
@@ -3059,7 +3059,7 @@
         },
         {
           "path": "docs/00-project/governance/script-naming-conventions.md",
-          "line": 118,
+          "line": 119,
           "source_group": "docs",
           "text": "- Python: `check_junie_mirror.py`"
         },
@@ -3126,7 +3126,7 @@
         },
         {
           "path": "docs/00-project/NORMATIVE_SOURCES.md",
-          "line": 119,
+          "line": 120,
           "source_group": "docs",
           "text": "- `../../scripts/ai/junie/check_junie_mirror.sh` — `.codex/**` ↔ `.junie/**` parity check"
         },
@@ -3171,25 +3171,25 @@
         },
         {
           "path": "docs/03-guides/development/platform-tooling.md",
-          "line": 28,
+          "line": 37,
           "source_group": "docs",
           "text": "python -m scripts.ai.mcp wrappers check"
         },
         {
           "path": "docs/03-guides/development/platform-tooling.md",
-          "line": 34,
+          "line": 43,
           "source_group": "docs",
           "text": "python -m scripts.ai.mcp wrappers list"
         },
         {
           "path": "docs/03-guides/development/platform-tooling.md",
-          "line": 35,
+          "line": 44,
           "source_group": "docs",
           "text": "python -m scripts.ai.mcp wrappers run context7"
         },
         {
           "path": "docs/03-guides/development/platform-tooling.md",
-          "line": 42,
+          "line": 51,
           "source_group": "docs",
           "text": "python -m scripts.ai.mcp wrappers generate --output /tmp/bioetl-mcp-wrappers"
         },
@@ -3222,7 +3222,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/script-testing-standards.md",
-          "line": 259,
+          "line": 260,
           "source_group": "docs",
           "text": "- `scripts/ai/mcp/_check_env_keys.py` - Environment validation"
         },
@@ -3259,7 +3259,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/script-testing-standards.md",
-          "line": 260,
+          "line": 261,
           "source_group": "docs",
           "text": "- `scripts/ai/mcp/_patch_grok_mcp_tokens.py` - Token management"
         },
@@ -3333,25 +3333,25 @@
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-INDEX.md",
-          "line": 97,
+          "line": 106,
           "source_group": "docs",
           "text": "| **check.sh**              | `scripts/ai/mcp/` | General MCP validation across registered servers |"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-INDEX.md",
-          "line": 105,
+          "line": 114,
           "source_group": "docs",
           "text": "bash scripts/ai/mcp/check.sh"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-STARTUP-GUIDE.md",
-          "line": 101,
+          "line": 102,
           "source_group": "docs",
           "text": "bash scripts/ai/mcp/check.sh"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-STARTUP-GUIDE.md",
-          "line": 206,
+          "line": 207,
           "source_group": "docs",
           "text": "1. ✅ Запустить тест: `bash scripts/ai/mcp/check.sh`"
         },
@@ -3363,7 +3363,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3220,
+          "line": 3221,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -3382,49 +3382,49 @@
       "references": [
         {
           "path": "docs/05-operations/deployment/NEO4J-COMPLETION-GUIDE.md",
-          "line": 69,
+          "line": 78,
           "source_group": "docs",
           "text": "bash scripts/ai/mcp/check_neo4j_memory.sh"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-COMPLETION-GUIDE.md",
-          "line": 174,
+          "line": 183,
           "source_group": "docs",
           "text": "1. Run verification: `bash scripts/ai/mcp/check_neo4j_memory.sh`"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-COMPLETION-GUIDE.md",
-          "line": 193,
+          "line": 202,
           "source_group": "docs",
           "text": "bash scripts/ai/mcp/check_neo4j_memory.sh"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-INDEX.md",
-          "line": 70,
+          "line": 79,
           "source_group": "docs",
           "text": "bash scripts/ai/mcp/check_neo4j_memory.sh"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-INDEX.md",
-          "line": 98,
+          "line": 107,
           "source_group": "docs",
           "text": "| **check_neo4j_memory.sh** | `scripts/ai/mcp/` | Full Neo4j Memory MCP + backend health check     |"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-INDEX.md",
-          "line": 108,
+          "line": 117,
           "source_group": "docs",
           "text": "bash scripts/ai/mcp/check_neo4j_memory.sh"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-INDEX.md",
-          "line": 193,
+          "line": 202,
           "source_group": "docs",
           "text": "bash scripts/ai/mcp/check_neo4j_memory.sh"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-SESSION-SUMMARY.md",
-          "line": 35,
+          "line": 44,
           "source_group": "docs",
           "text": "- **[check_neo4j_memory.sh](../../../scripts/ai/mcp/check_neo4j_memory.sh)** - Comprehensive MCP + backend health check"
         }
@@ -3925,13 +3925,13 @@
         },
         {
           "path": "docs/00-project/governance/script-naming-conventions.md",
-          "line": 111,
+          "line": 112,
           "source_group": "docs",
           "text": "- ❌ `mcp_code_analyzer_wrapper.sh`"
         },
         {
           "path": "docs/00-project/governance/script-naming-conventions.md",
-          "line": 139,
+          "line": 140,
           "source_group": "docs",
           "text": "- Wrapper scripts: `mcp_code_analyzer_wrapper.sh`"
         },
@@ -4094,7 +4094,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3172,
+          "line": 3173,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.ps1\": ("
         },
@@ -4281,7 +4281,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3178,
+          "line": 3179,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         },
@@ -4354,7 +4354,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3175,
+          "line": 3176,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4387,7 +4387,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3171,
+          "line": 3172,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4442,7 +4442,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3170,
+          "line": 3171,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -4877,43 +4877,43 @@
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-COMPLETION-GUIDE.md",
-          "line": 11,
+          "line": 20,
           "source_group": "docs",
           "text": "- `scripts/ai/mcp/mcp_neo4j_memory_wrapper.sh` (wrapper script)"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-COMPLETION-GUIDE.md",
-          "line": 62,
+          "line": 71,
           "source_group": "docs",
           "text": "Command: scripts/ai/mcp/mcp_neo4j_memory_wrapper.sh"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-COMPLETION-GUIDE.md",
-          "line": 173,
+          "line": 182,
           "source_group": "docs",
           "text": "1. Check wrapper script exists: `ls -la scripts/ai/mcp/mcp_neo4j_memory_wrapper.sh`"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-INDEX.md",
-          "line": 49,
+          "line": 58,
           "source_group": "docs",
           "text": "| `scripts/ai/mcp/mcp_neo4j_memory_wrapper.sh`         | MCP wrapper script    | ✅ Ready      |"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-SESSION-SUMMARY.md",
-          "line": 15,
+          "line": 24,
           "source_group": "docs",
           "text": "- **Wrapper Script**: `scripts/ai/mcp/mcp_neo4j_memory_wrapper.sh` created"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-SESSION-SUMMARY.md",
-          "line": 22,
+          "line": 31,
           "source_group": "docs",
           "text": "# Expected: scripts/ai/mcp/mcp_neo4j_memory_wrapper.sh"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-SESSION-SUMMARY.md",
-          "line": 114,
+          "line": 123,
           "source_group": "docs",
           "text": "│ scripts/ai/mcp/mcp_neo4j_memory_wrapper.sh             │"
         }
@@ -5451,7 +5451,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3216,
+          "line": 3217,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5684,7 +5684,7 @@
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/WSL_SETUP_SUMMARY.md",
-          "line": 11,
+          "line": 20,
           "source_group": "docs",
           "text": "- `scripts/ai/mcp/support/load_repo_env.ps1` - PowerShell environment loader"
         },
@@ -5735,7 +5735,7 @@
         },
         {
           "path": "docs/05-operations/deployment/WSL-NEO4J-SETUP.md",
-          "line": 116,
+          "line": 125,
           "source_group": "docs",
           "text": "| `scripts/ai/mcp/support/load_repo_env.sh`    | Env variable loader                |"
         },
@@ -5858,7 +5858,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3179,
+          "line": 3180,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/protected_mcp_python.ps1\","
         },
@@ -6054,7 +6054,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3212,
+          "line": 3213,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6217,7 +6217,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3211,
+          "line": 3212,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -6686,43 +6686,43 @@
         },
         {
           "path": "docs/00-project/governance/04-extending-bioetl.md",
-          "line": 65,
+          "line": 66,
           "source_group": "docs",
           "text": "- `PIPELINE_CONFIGS` entry in `pipeline/registry.py`"
         },
         {
           "path": "docs/00-project/governance/04-extending-bioetl.md",
-          "line": 109,
+          "line": 110,
           "source_group": "docs",
           "text": "- [ ] `pipeline/registry.py` updated (`PIPELINE_CONFIGS`, imports)."
         },
         {
           "path": "docs/02-architecture/05-composition-layer.md",
-          "line": 118,
+          "line": 119,
           "source_group": "docs",
           "text": "| `pipeline/registry.py`              | Реестр фабрик                                   | Все зарегистрированные pipeline factories                      |"
         },
         {
           "path": "docs/02-architecture/05-composition-layer.md",
-          "line": 230,
+          "line": 231,
           "source_group": "docs",
           "text": "### 2.4. `registry.py` — Реестр пайплайнов"
         },
         {
           "path": "docs/02-architecture/05-composition-layer.md",
-          "line": 268,
+          "line": 269,
           "source_group": "docs",
           "text": "- **Декларативность:** `GenericPipelineFactory`, `PIPELINE_CONFIGS` и `factories/pipeline/registry.py` позволяют добавлять новые пайплайны без дублирования шаблонного assembly-кода."
         },
         {
           "path": "docs/02-architecture/current-state-inventory.md",
-          "line": 115,
+          "line": 117,
           "source_group": "docs",
           "text": "| Pipeline factory registry | `src/bioetl/composition/factories/pipeline/registry.py` | Registers provider/composite factories for composition-time lookup. | Composition registry API and pipeline fact"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-024-entity-naming-unification.md",
-          "line": 165,
+          "line": 166,
           "source_group": "docs",
           "text": "- `pipeline/registry.py` — imports, configs, and exports updated"
         }
@@ -7133,13 +7133,13 @@
       "references": [
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 27,
+          "line": 28,
           "source_group": "docs",
           "text": "- Vibe setup helper: `scripts/ai/vibe/helper/setup-env.sh`"
         },
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 53,
+          "line": 54,
           "source_group": "docs",
           "text": "bash scripts/ai/vibe/helper/setup-env.sh"
         },
@@ -7172,31 +7172,31 @@
       "references": [
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 26,
+          "line": 27,
           "source_group": "docs",
           "text": "- Canonical Windows PowerShell launcher: `scripts/ai/vibe/launch.ps1`"
         },
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 98,
+          "line": 99,
           "source_group": "docs",
           "text": "pwsh -File .\\scripts\\ai\\vibe\\launch.ps1"
         },
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 99,
+          "line": 100,
           "source_group": "docs",
           "text": "pwsh -File .\\scripts\\ai\\vibe\\launch.ps1 \"inspect the failing architecture tests\""
         },
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 105,
+          "line": 106,
           "source_group": "docs",
           "text": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\ai\\vibe\\launch.ps1"
         },
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 106,
+          "line": 107,
           "source_group": "docs",
           "text": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\ai\\vibe\\launch.ps1 \"inspect the failing architecture tests\""
         },
@@ -7229,25 +7229,25 @@
       "references": [
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 25,
+          "line": 26,
           "source_group": "docs",
           "text": "- Canonical WSL launcher: `scripts/ai/vibe/launch.sh`"
         },
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 90,
+          "line": 91,
           "source_group": "docs",
           "text": "bash scripts/ai/vibe/launch.sh"
         },
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 91,
+          "line": 92,
           "source_group": "docs",
           "text": "bash scripts/ai/vibe/launch.sh \"inspect the failing architecture tests\""
         },
         {
           "path": "docs/03-guides/development/mistral-vibe-wsl2-setup.md",
-          "line": 92,
+          "line": 93,
           "source_group": "docs",
           "text": "bash scripts/ai/vibe/launch.sh --prompt \"fix the failing architecture test\" --max-turns 5"
         },
@@ -7307,13 +7307,13 @@
         },
         {
           "path": "docs/03-guides/docs-parity-gate.md",
-          "line": 19,
+          "line": 28,
           "source_group": "docs",
           "text": "uv run --frozen --no-build python -m scripts.data_quality"
         },
         {
           "path": "docs/03-guides/docs-parity-gate.md",
-          "line": 29,
+          "line": 38,
           "source_group": "docs",
           "text": "uv run --frozen --no-build python -m scripts.data_quality check-entity-config-parity"
         },
@@ -7389,7 +7389,7 @@
       "references": [
         {
           "path": "docs/03-guides/docs-parity-gate.md",
-          "line": 35,
+          "line": 44,
           "source_group": "docs",
           "text": "`scripts/data_quality/check_entity_config_parity.py` and is invoked through the"
         },
@@ -7416,7 +7416,7 @@
       "references": [
         {
           "path": "docs/04-reference/schemas/domain/chembl/observed-vocab-inventory.md",
-          "line": 9,
+          "line": 18,
           "source_group": "docs",
           "text": "./.venv/bin/python scripts/data_quality/export_chembl_observed_vocab.py"
         },
@@ -7595,7 +7595,7 @@
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 96,
+          "line": 97,
           "source_group": "docs",
           "text": "uv run python -m scripts.diagrams lint"
         },
@@ -7616,19 +7616,19 @@
       "references": [
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 311,
+          "line": 312,
           "source_group": "docs",
           "text": "python scripts/diagrams/check/check_class_method_render_integrity.py \\"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 475,
+          "line": 476,
           "source_group": "docs",
           "text": "1. Выполнен `python scripts/diagrams/check/check_class_method_render_integrity.py --source-dir docs/02-architecture/diagrams/class-diagrams --svg-dir docs/02-architecture/diagrams/class-diagrams/svg`."
         },
         {
           "path": "docs/02-architecture/diagrams/governance/diagram-regression-test-plan.md",
-          "line": 75,
+          "line": 76,
           "source_group": "docs",
           "text": "| DIAG-T033 | Class method render integrity     | Целостность сигнатур методов в classDiagram              | `scripts/diagrams/check/check_class_method_render_integrity.py` | Auto      | PR           "
         },
@@ -7691,25 +7691,25 @@
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 460,
+          "line": 461,
           "source_group": "docs",
           "text": "1. **Проверить обязательные SVG-артефакты:** `python scripts/diagrams/check/check_diagram_artifacts.py --manifest docs/02-architecture/diagrams/manifests/visual-smoke.txt`"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 461,
+          "line": 462,
           "source_group": "docs",
           "text": "Для дополнительной compatibility-проверки PNG используйте curated manifest: `python scripts/diagrams/check/check_diagram_artifacts.py --manifest docs/02-architecture/diagrams/manifests/png-compatibili"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 490,
+          "line": 491,
           "source_group": "docs",
           "text": "| check_diagram_artifacts.py     | `scripts/diagrams/` | DIAG-T010/T012 для обязательных SVG и DIAG-T011/T012 для optional PNG compatibility |"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/diagram-regression-test-plan.md",
-          "line": 161,
+          "line": 162,
           "source_group": "docs",
           "text": "- запуск `check_diagram_artifacts.py` (DIAG-T010/T011/T012);"
         },
@@ -7742,37 +7742,37 @@
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 463,
+          "line": 464,
           "source_group": "docs",
           "text": "1. **Прогнать quality-gates:** `python scripts/diagrams/check/check_diagram_quality_gates.py --manifest docs/02-architecture/diagrams/manifests/quality-gates.txt`"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 492,
+          "line": 493,
           "source_group": "docs",
           "text": "| check_diagram_quality_gates.py | `scripts/diagrams/` | DIAG-T018..T023 (style/classDef/decomposition/legend/labels)                        |"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/diagram-regression-test-plan.md",
-          "line": 60,
+          "line": 61,
           "source_group": "docs",
           "text": "| DIAG-T018 | Link style guide compliance       | Семантика линий                                          | `scripts/diagrams/check/check_diagram_quality_gates.py`         | Auto      | PR           "
         },
         {
           "path": "docs/02-architecture/diagrams/governance/diagram-regression-test-plan.md",
-          "line": 61,
+          "line": 62,
           "source_group": "docs",
           "text": "| DIAG-T019 | classDef coverage                 | Типизация узлов                                          | `scripts/diagrams/check/check_diagram_quality_gates.py`         | Auto      | PR           "
         },
         {
           "path": "docs/02-architecture/diagrams/governance/diagram-regression-test-plan.md",
-          "line": 62,
+          "line": 63,
           "source_group": "docs",
           "text": "| DIAG-T020 | Large diagram decomposition       | Наличие L1/L2/L3                                         | `scripts/diagrams/check/check_diagram_quality_gates.py`         | Auto      | PR           "
         },
         {
           "path": "docs/02-architecture/diagrams/governance/diagram-regression-test-plan.md",
-          "line": 63,
+          "line": 64,
           "source_group": "docs",
           "text": "| DIAG-T021 | Legend present for large          | Пояснение семантики                                      | `scripts/diagrams/check/check_diagram_quality_gates.py`         | Auto      | PR           "
         }
@@ -7825,13 +7825,13 @@
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 458,
+          "line": 459,
           "source_group": "docs",
           "text": ".\\.venv-win\\Scripts\\python.exe scripts/diagrams/check/check_diagram_visual_smoke.py `"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 440,
+          "line": 441,
           "source_group": "docs",
           "text": ".\\.venv-win\\Scripts\\python.exe scripts/diagrams/check/check_diagram_visual_smoke.py `"
         }
@@ -7846,7 +7846,7 @@
       "references": [
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 389,
+          "line": 390,
           "source_group": "docs",
           "text": "- post-check: `scripts/diagrams/check/check_pdf_image_bounds.py`"
         },
@@ -7903,25 +7903,25 @@
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 360,
+          "line": 361,
           "source_group": "docs",
           "text": "Скрипт `scripts/diagrams/check/check_svg_text_visibility.py` валидирует smoke-набор SVG на предмет"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 370,
+          "line": 371,
           "source_group": "docs",
           "text": "python scripts/diagrams/check/check_svg_text_visibility.py --manifest docs/02-architecture/diagrams/manifests/visual-smoke.txt"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 371,
+          "line": 372,
           "source_group": "docs",
           "text": "python scripts/diagrams/check/check_svg_text_visibility.py --manifest docs/02-architecture/diagrams/manifests/visual-smoke.txt --json"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 462,
+          "line": 463,
           "source_group": "docs",
           "text": "1. **Проверить видимость текста в SVG:** `python scripts/diagrams/check/check_svg_text_visibility.py --manifest docs/02-architecture/diagrams/manifests/visual-smoke.txt`"
         }
@@ -8055,13 +8055,13 @@
       "references": [
         {
           "path": "docs/02-architecture/diagrams/governance/diagram-modernization-program.md",
-          "line": 135,
+          "line": 136,
           "source_group": "docs",
           "text": "1. `scripts/diagrams/fix/add_svg_text_fallback.py`"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/diagram-regression-test-plan.md",
-          "line": 58,
+          "line": 59,
           "source_group": "docs",
           "text": "| DIAG-T016 | Fallback text applied             | Совместимость просмотрщиков                              | `add_svg_text_fallback.py` + check                        | Auto      | PR             | Ha"
         },
@@ -8112,19 +8112,19 @@
       "references": [
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 211,
+          "line": 212,
           "source_group": "docs",
           "text": "### 4.5. Автоматизация: apply_elk_layout.py"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 213,
+          "line": 214,
           "source_group": "docs",
           "text": "Утилита `scripts/diagrams/fix/apply_elk_layout.py` автоматически добавляет ELK init к диаграммам, превышающим порог нод:"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 486,
+          "line": 487,
           "source_group": "docs",
           "text": "| apply_elk_layout.py            | `scripts/diagrams/` | Добавление ELK init к flowchart с >20 нод                                           |"
         },
@@ -8214,13 +8214,13 @@
       "references": [
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 246,
+          "line": 247,
           "source_group": "docs",
           "text": "Инструмент `scripts/diagrams/fix/differentiate_linkstyle.py` классифицирует связи по 6 семантическим типам:"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 487,
+          "line": 488,
           "source_group": "docs",
           "text": "| differentiate_linkstyle.py     | `scripts/diagrams/` | Семантическая стилизация рёбер                                                      |"
         },
@@ -8388,49 +8388,49 @@
       "references": [
         {
           "path": "docs/02-architecture/decisions/ADR-040-diagram-governance.md",
-          "line": 212,
+          "line": 213,
           "source_group": "docs",
           "text": "Реализован в `scripts/diagrams/fix/prune_orphan_nodes.py`. Нода считается orphan, если:"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-040-diagram-governance.md",
-          "line": 227,
+          "line": 228,
           "source_group": "docs",
           "text": "python scripts/diagrams/fix/prune_orphan_nodes.py --check      # аудит"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-040-diagram-governance.md",
-          "line": 228,
+          "line": 229,
           "source_group": "docs",
           "text": "python scripts/diagrams/fix/prune_orphan_nodes.py --fix         # удалить garbage orphans"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-040-diagram-governance.md",
-          "line": 229,
+          "line": 230,
           "source_group": "docs",
           "text": "python scripts/diagrams/fix/prune_orphan_nodes.py --grandfather # exemption для всех текущих"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-040-diagram-governance.md",
-          "line": 235,
+          "line": 236,
           "source_group": "docs",
           "text": "с разбором рёбер из `scripts/diagrams/fix/prune_orphan_nodes.py`."
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 630,
+          "line": 631,
           "source_group": "docs",
           "text": "`scripts/diagrams/fix/prune_orphan_nodes.py` detects nodes defined in a diagram but not"
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 637,
+          "line": 638,
           "source_group": "docs",
           "text": "# Report orphans (CI mode)python scripts/diagrams/fix/prune_orphan_nodes.py --check"
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 640,
+          "line": 641,
           "source_group": "docs",
           "text": "python scripts/diagrams/fix/prune_orphan_nodes.py --check --json"
         }
@@ -8496,31 +8496,31 @@
       "references": [
         {
           "path": "docs/02-architecture/decisions/ADR-040-diagram-governance.md",
-          "line": 202,
+          "line": 203,
           "source_group": "docs",
           "text": "Примечание по size-normalization (`scripts/diagrams/fix/uniform_diagram_sizes.py`):"
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 577,
+          "line": 578,
           "source_group": "docs",
           "text": "Use `scripts/diagrams/fix/uniform_diagram_sizes.py` to normalize class/flowchart object sizes:"
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 581,
+          "line": 582,
           "source_group": "docs",
           "text": "python3 scripts/diagrams/fix/uniform_diagram_sizes.py --check"
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 584,
+          "line": 585,
           "source_group": "docs",
           "text": "python3 scripts/diagrams/fix/uniform_diagram_sizes.py --fix -f docs/02-architecture/diagrams/class-diagrams/07-application-core-services.mmd"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/policy.md",
-          "line": 140,
+          "line": 141,
           "source_group": "docs",
           "text": "`uniform_diagram_sizes.py` использовать только точечно и только после ручной проверки,"
         },
@@ -8559,7 +8559,7 @@
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 533,
+          "line": 534,
           "source_group": "docs",
           "text": "`scripts/diagrams/lint/enforce_diagram_quality_budget.py`."
         },
@@ -8624,25 +8624,25 @@
         },
         {
           "path": "docs/02-architecture/decisions/ADR-040-diagram-governance.md",
-          "line": 65,
+          "line": 66,
           "source_group": "docs",
           "text": "- Lint: `scripts/diagrams/lint/lint_diagrams.py`"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-040-diagram-governance.md",
-          "line": 183,
+          "line": 184,
           "source_group": "docs",
           "text": "`scripts/diagrams/lint/lint_diagrams.py` проверяет оба каталога:"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-040-diagram-governance.md",
-          "line": 234,
+          "line": 235,
           "source_group": "docs",
           "text": "Реализован в `scripts/diagrams/lint/lint_diagrams.py` (`check_undeclared_edge_nodes`)"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-040-diagram-governance.md",
-          "line": 275,
+          "line": 276,
           "source_group": "docs",
           "text": "**CI Rules (lint_diagrams.py):**"
         }
@@ -8684,7 +8684,7 @@
       "references": [
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 345,
+          "line": 346,
           "source_group": "docs",
           "text": "- repo scripts now use `scripts/diagrams/mmdc_wrapper.sh` as the default `mmdc` entrypoint;"
         },
@@ -8735,43 +8735,43 @@
       "references": [
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 434,
+          "line": 435,
           "source_group": "docs",
           "text": "Run the renderer through `scripts/diagrams/render.ps1` from PowerShell. The"
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 450,
+          "line": 451,
           "source_group": "docs",
           "text": ".\\scripts\\diagrams\\render.ps1"
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 451,
+          "line": 452,
           "source_group": "docs",
           "text": ".\\scripts\\diagrams\\render.ps1 --svg-only"
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 452,
+          "line": 453,
           "source_group": "docs",
           "text": ".\\scripts\\diagrams\\render.ps1 --filter \"01-*\""
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 433,
+          "line": 434,
           "source_group": "docs",
           "text": "`scripts/diagrams/render.ps1`: wrapper запускает тот же Bash renderer через Git"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 439,
+          "line": 440,
           "source_group": "docs",
           "text": ".\\scripts\\diagrams\\render.ps1 --svg-only"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 770,
+          "line": 806,
           "source_group": "docs",
           "text": "| `scripts/diagrams/render.ps1` | Diagram render helper |"
         },
@@ -8837,7 +8837,7 @@
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 89,
+          "line": 90,
           "source_group": "docs",
           "text": "Нижележащий backend `python -m scripts.diagrams.render.generate_all_bundles --collection <name>`"
         },
@@ -8945,25 +8945,25 @@
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 50,
+          "line": 51,
           "source_group": "docs",
           "text": "| `class-diagrams/90-pkg-*.mmd` | generated source | `scripts/diagrams/render/generate_package_family_class_diagrams.py` | Regenerate from source tree; do not hand-edit for cleanup. |"
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 203,
+          "line": 204,
           "source_group": "docs",
           "text": "- Supplemental generator: `scripts/diagrams/render/generate_package_family_class_diagrams.py`"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 377,
+          "line": 378,
           "source_group": "docs",
           "text": "`class-diagrams/90-pkg-*.mmd` намеренно не имеют `generate_package_family_class_diagrams.py --check`"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/diagrams-index.md",
-          "line": 66,
+          "line": 67,
           "source_group": "docs",
           "text": "- Class families: 19 curated families (`class-diagrams/01-*.mmd` ... `class-diagrams/16-*.mmd`, including focused method/operation catalogs `01a`, `08a`, `14a`), 1 frontmatter sandbox copy, and genera"
         },
@@ -9029,7 +9029,7 @@
       "references": [
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 386,
+          "line": 387,
           "source_group": "docs",
           "text": "- `scripts/diagrams/render/generate_with_descriptions_docx.py`"
         },
@@ -9074,7 +9074,7 @@
       "references": [
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 385,
+          "line": 386,
           "source_group": "docs",
           "text": "- `scripts/diagrams/render/generate_with_descriptions_pdf.py`"
         },
@@ -9199,43 +9199,43 @@
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 569,
+          "line": 570,
           "source_group": "docs",
           "text": "bash scripts/diagrams/run_diagram_checks.sh --profile pr --enforce-budget"
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 570,
+          "line": 571,
           "source_group": "docs",
           "text": "bash scripts/diagrams/run_diagram_checks.sh --profile nightly --enforce-budget"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 485,
+          "line": 486,
           "source_group": "docs",
           "text": "| run_diagram_checks.sh          | `scripts/diagrams/` | Единый запуск профилей проверок (`pr`/`nightly`/`quick`)                            |"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 503,
+          "line": 504,
           "source_group": "docs",
           "text": "scripts/diagrams/run_diagram_checks.sh --profile pr"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 522,
+          "line": 523,
           "source_group": "docs",
           "text": "scripts/diagrams/run_diagram_checks.sh --profile pr \\"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/diagram-regression-test-plan.md",
-          "line": 182,
+          "line": 183,
           "source_group": "docs",
           "text": "scripts/diagrams/run_diagram_checks.sh --profile pr"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/diagram-regression-test-plan.md",
-          "line": 188,
+          "line": 189,
           "source_group": "docs",
           "text": "scripts/diagrams/run_diagram_checks.sh --profile nightly"
         }
@@ -9250,13 +9250,13 @@
       "references": [
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 380,
+          "line": 381,
           "source_group": "docs",
           "text": "bash scripts/diagrams/run_diagram_docs_agent.sh"
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 387,
+          "line": 388,
           "source_group": "docs",
           "text": "- unified orchestrator: `scripts/diagrams/run_diagram_docs_agent.sh`"
         },
@@ -9301,13 +9301,13 @@
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 493,
+          "line": 494,
           "source_group": "docs",
           "text": "| run_diagram_nightly_suite.py   | `scripts/diagrams/` | DIAG-T024..T029 nightly heuristics (interactivity/chaos/growth/theme)               |"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 509,
+          "line": 510,
           "source_group": "docs",
           "text": "1. `nightly` — `pr` + DIAG-T024..T029 (`run_diagram_nightly_suite.py`)."
         },
@@ -9423,25 +9423,25 @@
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 429,
+          "line": 430,
           "source_group": "docs",
           "text": "bash scripts/diagrams/validate_mermaid_syntax.sh --include-embedded --puppeteer /tmp/puppeteer-config.json"
         },
         {
           "path": "docs/02-architecture/diagrams/README.md",
-          "line": 447,
+          "line": 448,
           "source_group": "docs",
           "text": "bash scripts/diagrams/validate_mermaid_syntax.sh --include-embedded --puppeteer /tmp/puppeteer-config.json"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/DIAGRAM-WORKFLOW-GUIDE.md",
-          "line": 438,
+          "line": 439,
           "source_group": "docs",
           "text": "bash scripts/diagrams/validate_mermaid_syntax.sh --include-embedded --puppeteer /tmp/puppeteer-config.json"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/diagram-modernization-program.md",
-          "line": 133,
+          "line": 134,
           "source_group": "docs",
           "text": "1. `scripts/diagrams/validate_mermaid_syntax.sh`"
         }
@@ -9671,7 +9671,7 @@
       "references": [
         {
           "path": "docs/03-guides/docs-verification.md",
-          "line": 95,
+          "line": 96,
           "source_group": "docs",
           "text": "1. `python -m scripts.docs.checks.check_docstrings --summary`"
         },
@@ -9708,7 +9708,7 @@
       "references": [
         {
           "path": "docs/03-guides/docs-verification.md",
-          "line": 93,
+          "line": 94,
           "source_group": "docs",
           "text": "1. `python -m scripts.docs.checks.check_drift --ports --classes --runtime-mirrors --freshness --modules --ai-surfaces`"
         },
@@ -9801,7 +9801,7 @@
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 64,
+          "line": 65,
           "source_group": "docs",
           "text": "uv run python -m scripts.docs check-links"
         },
@@ -9828,7 +9828,7 @@
       "references": [
         {
           "path": "docs/03-guides/docs-verification.md",
-          "line": 96,
+          "line": 97,
           "source_group": "docs",
           "text": "1. `python -m scripts.docs.checks.documentation_cleanup_inventory --check`"
         },
@@ -9922,7 +9922,7 @@
       "references": [
         {
           "path": "docs/03-guides/docs-verification.md",
-          "line": 89,
+          "line": 90,
           "source_group": "docs",
           "text": "With no skip flags, `scripts/docs/checks/verify.py` runs these steps:"
         },
@@ -10744,25 +10744,25 @@
       "references": [
         {
           "path": "docs/02-architecture/decisions/ADR-005-composition-layer-separation.md",
-          "line": 38,
+          "line": 39,
           "source_group": "docs",
           "text": "└── cli/main.py   # canonical entrypoint (historical shim: cli.py)"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-005-composition-layer-separation.md",
-          "line": 154,
+          "line": 155,
           "source_group": "docs",
           "text": "├── cli/main.py  # historical shim: cli.py"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-019-observability-port-enforcement.md",
-          "line": 25,
+          "line": 26,
           "source_group": "docs",
           "text": "1. `src/bioetl/interfaces/cli/main.py` (historically `interfaces/cli.py`) imported `structlog.BoundLogger` for type hints"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-019-observability-port-enforcement.md",
-          "line": 48,
+          "line": 49,
           "source_group": "docs",
           "text": "│  cli/main.py (historical shim: cli.py)           │"
         },
@@ -11013,49 +11013,49 @@
       "references": [
         {
           "path": "docs/02-architecture/03-infrastructure-layer.md",
-          "line": 319,
+          "line": 320,
           "source_group": "docs",
           "text": "| `validation.py`                | Validation utilities     | Валидация параметров адаптеров               |"
         },
         {
           "path": "docs/02-architecture/current-state-inventory.md",
-          "line": 286,
+          "line": 288,
           "source_group": "docs",
           "text": "| Manifest service orchestration | `src/bioetl/application/services/control_plane/manifest/service.py`, `models.py`, `validation.py` | Create/inspect immutable run manifests and enforce application-le"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-018-gold-strict-validation.md",
-          "line": 394,
+          "line": 395,
           "source_group": "docs",
           "text": "| `GoldValidatorPort` протокол           | ✅ Реализован | `domain/ports/validation.py:41-61`                       |"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-020-basepipeline-decomposition.md",
-          "line": 62,
+          "line": 63,
           "source_group": "docs",
           "text": "- `src/bioetl/domain/config/` (package: `pipeline.py`, `runtime.py`, `dq.py`, `validation.py`) - **NEW**"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-033-publication-validation-strategy.md",
-          "line": 461,
+          "line": 462,
           "source_group": "docs",
           "text": "| 2     | Structural Validation (cross-field)    | **RETIRED FOR SILVER RUNTIME** | Data model and config loading remain as governed config/contract evidence: `domain/config/validation.py` (`CrossFiel"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/PROMPT-diagram-expansion.md",
-          "line": 142,
+          "line": 143,
           "source_group": "docs",
           "text": "src/bioetl/domain/ports/validation.py"
         },
         {
           "path": "docs/02-architecture/diagrams/governance/PROMPT-diagram-expansion.md",
-          "line": 153,
+          "line": 154,
           "source_group": "docs",
           "text": "src/bioetl/domain/config/validation.py"
         },
         {
           "path": "docs/04-reference/domain/ports.md",
-          "line": 42,
+          "line": 43,
           "source_group": "docs",
           "text": "| Quality | `quality/validation.py`, `quality/quarantine.py`, `quality/dq_report.py`, `quality/contract_policy.py`, `quality/fallback_policy.py` | Validation, quarantine, contract-policy, and DQ repor"
         }
@@ -11159,7 +11159,7 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 119,
+          "line": 120,
           "source_group": "docs",
           "text": "| `dq_baseline_update.py`        | scripts/engineering/baselines/   | Нет     | `uv run python -m scripts.engineering.baselines dq-baseline` | —            | Пересчёт DQ baseline                      "
         },
@@ -11186,13 +11186,13 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 119,
+          "line": 120,
           "source_group": "docs",
           "text": "| `dq_baseline_update.py`        | scripts/engineering/baselines/   | Нет     | `uv run python -m scripts.engineering.baselines dq-baseline` | —            | Пересчёт DQ baseline                      "
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 166,
+          "line": 167,
           "source_group": "docs",
           "text": "| RULES.md §3.4.1                                             | `dq_baseline_update.py`                                        |"
         },
@@ -11853,7 +11853,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3160,
+          "line": 3161,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -12024,7 +12024,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3022,
+          "line": 3023,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/presubmit_gate.py\": ("
         },
@@ -12067,7 +12067,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3239,
+          "line": 3240,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -12496,13 +12496,13 @@
         },
         {
           "path": "docs/03-guides/coverage-configuration.md",
-          "line": 124,
+          "line": 125,
           "source_group": "docs",
           "text": "COVERAGE_FILE=reports/coverage/.coverage.serial uv run python scripts/engineering/ci/run_pytest_resilient.py \\"
         },
         {
           "path": "docs/03-guides/coverage-configuration.md",
-          "line": 302,
+          "line": 303,
           "source_group": "docs",
           "text": "scripts/engineering/ci/run_pytest_resilient.py"
         },
@@ -12535,7 +12535,7 @@
       "references": [
         {
           "path": "docs/03-guides/test-optimization-guide.md",
-          "line": 326,
+          "line": 327,
           "source_group": "docs",
           "text": "`scripts/engineering/ci/sync_control.py`, `dependency-profile`,"
         },
@@ -12928,7 +12928,7 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 114,
+          "line": 115,
           "source_group": "docs",
           "text": "| `file_merger.py`               | scripts/engineering/common/       | Нет     | —                                                            | —            | Объединение файлов с метаданными         "
         },
@@ -13153,7 +13153,7 @@
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 112,
+          "line": 113,
           "source_group": "docs",
           "text": "| `create_pipeline.py`           | scripts/engineering/dev/          | Да      | `uv run python -m scripts.engineering.dev create-pipeline`   | —            | Генерация boilerplate для новых пайплайно"
         },
@@ -13165,31 +13165,31 @@
         },
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 53,
+          "line": 54,
           "source_group": "docs",
           "text": "python -m scripts.engineering.dev setup-mcp"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 231,
+          "line": 232,
           "source_group": "docs",
           "text": "The generated workspace config from `python -m scripts.engineering.dev setup-mcp`"
         },
         {
           "path": "docs/03-guides/getting-started.md",
-          "line": 76,
+          "line": 77,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.dev setup-mcp"
         },
         {
           "path": "docs/03-guides/getting-started.md",
-          "line": 79,
+          "line": 80,
           "source_group": "docs",
           "text": "If you activated `.venv` instead of using `uv`, `python -m scripts.engineering.dev setup-mcp`"
         },
         {
           "path": "docs/03-guides/getting-started.md",
-          "line": 183,
+          "line": 184,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.dev run-tests smoke"
         }
@@ -13204,49 +13204,49 @@
       "references": [
         {
           "path": "docs/00-project/governance/03-file-policy.md",
-          "line": 101,
+          "line": 102,
           "source_group": "docs",
           "text": "- Root launcher/setup shims such as `.wsl_proxy_env.sh`, `codex.ps1`,"
         },
         {
           "path": "docs/00-project/governance/03-file-policy.md",
-          "line": 107,
+          "line": 108,
           "source_group": "docs",
           "text": "the shared WSL proxy helper under `scripts/engineering/dev/bash/.wsl_proxy_env.sh`."
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 69,
+          "line": 70,
           "source_group": "docs",
           "text": "| `.wsl_proxy_env.sh`    | `scripts/engineering/dev/bash/` | Auto-configure proxy env vars            |"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 178,
+          "line": 179,
           "source_group": "docs",
           "text": "> via `~/.bashrc` → `scripts/engineering/dev/bash/.wsl_proxy_env.sh`)."
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 306,
+          "line": 307,
           "source_group": "docs",
           "text": "environment variables (set by `scripts/engineering/dev/bash/.wsl_proxy_env.sh`)."
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 329,
+          "line": 330,
           "source_group": "docs",
           "text": "source \"$BIOETL_DIR/scripts/engineering/dev/bash/.wsl_proxy_env.sh\" 2>/dev/null"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_WSL_QUICK_REF.md",
-          "line": 10,
+          "line": 19,
           "source_group": "docs",
           "text": "source scripts/engineering/dev/bash/.wsl_proxy_env.sh"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_WSL_QUICK_REF.md",
-          "line": 65,
+          "line": 74,
           "source_group": "docs",
           "text": "| `OpenAI timeout`     | Source proxy: `source scripts/engineering/dev/bash/.wsl_proxy_env.sh` then `curl -I https://api.openai.com` |"
         }
@@ -13298,13 +13298,13 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 112,
+          "line": 113,
           "source_group": "docs",
           "text": "| `create_pipeline.py`           | scripts/engineering/dev/          | Да      | `uv run python -m scripts.engineering.dev create-pipeline`   | —            | Генерация boilerplate для новых пайплайно"
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 162,
+          "line": 163,
           "source_group": "docs",
           "text": "| [03-file-policy.md](governance/03-file-policy.md)           | `audit_structure.py`, `create_pipeline.py`                     |"
         },
@@ -13460,7 +13460,7 @@
         },
         {
           "path": "docs/04-reference/contracts/proof-or-stop-evidence.md",
-          "line": 134,
+          "line": 143,
           "source_group": "docs",
           "text": "Governance uses `pretest_guardrails.sh --reuse-ci-architecture` to validate the"
         },
@@ -13676,19 +13676,19 @@
         },
         {
           "path": "docs/00-project/index.md",
-          "line": 83,
+          "line": 84,
           "source_group": "docs",
           "text": "`.\\scripts\\engineering\\dev\\run_pytest.ps1`, `.\\scripts\\engineering\\dev\\run_mypy.ps1`, or"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 608,
+          "line": 644,
           "source_group": "docs",
           "text": ".\\scripts\\engineering\\dev\\run_mypy.ps1"
         },
         {
           "path": "docs/03-guides/development/pycharm-setup.md",
-          "line": 369,
+          "line": 378,
           "source_group": "docs",
           "text": ".\\scripts\\engineering\\dev\\run_mypy.ps1"
         }
@@ -13741,13 +13741,13 @@
         },
         {
           "path": "docs/00-project/index.md",
-          "line": 87,
+          "line": 88,
           "source_group": "docs",
           "text": "`bash scripts/engineering/dev/run_pytest.sh`, `bash scripts/engineering/dev/run_mypy.sh`, or"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 618,
+          "line": 654,
           "source_group": "docs",
           "text": "bash scripts/engineering/dev/run_mypy.sh"
         }
@@ -13891,7 +13891,7 @@
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 142,
+          "line": 143,
           "source_group": "docs",
           "text": "bash scripts/engineering/dev/run_pytest.sh tests/benchmarks/ -v --benchmark-only"
         },
@@ -13948,37 +13948,37 @@
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 134,
+          "line": 135,
           "source_group": "docs",
           "text": "BIOETL_PYTEST_SHARDED_FORCE_COVERAGE=1 bash scripts/engineering/dev/run_pytest_sharded.sh --stream --keep-coverage-files --coverage-dir .coverage-sharded -- -vv --cov-report=term-missing"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 147,
+          "line": 148,
           "source_group": "docs",
           "text": "ignore/deselect inventory for `run_pytest_sharded.sh` lives in"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 836,
+          "line": 837,
           "source_group": "docs",
           "text": "BIOETL_PYTEST_SHARDED_FORCE_COVERAGE=1 bash scripts/engineering/dev/run_pytest_sharded.sh --stream"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 855,
+          "line": 856,
           "source_group": "docs",
           "text": "bash scripts/engineering/dev/run_pytest_sharded.sh \\"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 947,
+          "line": 948,
           "source_group": "docs",
           "text": "| 5   | `BIOETL_PYTEST_SHARDED_FORCE_COVERAGE=1 bash scripts/engineering/dev/run_pytest_sharded.sh --stream` | Выполнить ускоренный coverage/sharded прогон |"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 948,
+          "line": 949,
           "source_group": "docs",
           "text": "| 6   | `BIOETL_PYTEST_SHARDED_FORCE_COVERAGE=1 bash scripts/engineering/dev/run_pytest_sharded.sh --stream --keep-coverage-files --coverage-dir .coverage-sharded -- -vv --cov-report=term-missing` | В"
         }
@@ -13993,7 +13993,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/script-naming-conventions.md",
-          "line": 72,
+          "line": 73,
           "source_group": "docs",
           "text": "- ❌ `run_tests.ps1`"
         },
@@ -14032,19 +14032,19 @@
       "references": [
         {
           "path": "docs/00-project/governance/script-naming-conventions.md",
-          "line": 37,
+          "line": 38,
           "source_group": "docs",
           "text": "- ✅ `run_tests.py`"
         },
         {
           "path": "docs/00-project/governance/script-testing-standards.md",
-          "line": 255,
+          "line": 256,
           "source_group": "docs",
           "text": "- `scripts/engineering/dev/run_tests.py` - Test execution"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 189,
+          "line": 190,
           "source_group": "docs",
           "text": "Developer wrappers such as `scripts/engineering/dev/run_tests.py`,"
         },
@@ -14089,13 +14089,13 @@
       "references": [
         {
           "path": "docs/00-project/governance/script-naming-conventions.md",
-          "line": 56,
+          "line": 57,
           "source_group": "docs",
           "text": "- ❌ `run_tests.sh`"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 191,
+          "line": 192,
           "source_group": "docs",
           "text": "`scripts/engineering/dev/run_tests.sh` are convenience entry points for local"
         },
@@ -14203,19 +14203,19 @@
         },
         {
           "path": "docs/00-project/index.md",
-          "line": 82,
+          "line": 83,
           "source_group": "docs",
           "text": "`.\\scripts\\engineering\\dev\\setup_env_windows.ps1`, then prefer"
         },
         {
           "path": "docs/00-project/index.md",
-          "line": 152,
+          "line": 153,
           "source_group": "docs",
           "text": ".\\scripts\\engineering\\dev\\setup_env_windows.ps1"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 604,
+          "line": 640,
           "source_group": "docs",
           "text": ".\\scripts\\engineering\\dev\\setup_env_windows.ps1"
         }
@@ -14254,25 +14254,25 @@
         },
         {
           "path": "docs/00-project/index.md",
-          "line": 86,
+          "line": 87,
           "source_group": "docs",
           "text": "`bash scripts/engineering/dev/setup_env_wsl.sh`, then prefer"
         },
         {
           "path": "docs/00-project/index.md",
-          "line": 157,
+          "line": 158,
           "source_group": "docs",
           "text": "bash scripts/engineering/dev/setup_env_wsl.sh"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 614,
+          "line": 650,
           "source_group": "docs",
           "text": "bash scripts/engineering/dev/setup_env_wsl.sh"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 68,
+          "line": 69,
           "source_group": "docs",
           "text": "| `setup-wsl.sh` | `scripts/ai/codex/helper/` | Codex WSL bootstrap (deps + env); dual-OS venv: `setup_env_wsl.sh` |"
         }
@@ -14293,25 +14293,25 @@
         },
         {
           "path": "docs/03-guides/development/pycharm-setup.md",
-          "line": 189,
+          "line": 198,
           "source_group": "docs",
           "text": "4. Run `.\\scripts\\engineering\\dev\\sync_pycharm_ide_templates.ps1`."
         },
         {
           "path": "docs/03-guides/development/pycharm-setup.md",
-          "line": 355,
+          "line": 364,
           "source_group": "docs",
           "text": ".\\scripts\\engineering\\dev\\sync_pycharm_ide_templates.ps1"
         },
         {
           "path": "docs/03-guides/development/pycharm-setup.md",
-          "line": 618,
+          "line": 627,
           "source_group": "docs",
           "text": ".\\scripts\\engineering\\dev\\sync_pycharm_ide_templates.ps1"
         },
         {
           "path": "docs/03-guides/development/pycharm-setup.md",
-          "line": 619,
+          "line": 628,
           "source_group": "docs",
           "text": ".\\scripts\\engineering\\dev\\sync_pycharm_ide_templates.ps1 -DryRun"
         },
@@ -14350,19 +14350,19 @@
         },
         {
           "path": "docs/03-guides/development/pycharm-setup.md",
-          "line": 360,
+          "line": 369,
           "source_group": "docs",
           "text": "bash scripts/engineering/dev/sync_pycharm_ide_templates.sh"
         },
         {
           "path": "docs/03-guides/development/pycharm-setup.md",
-          "line": 623,
+          "line": 632,
           "source_group": "docs",
           "text": "bash scripts/engineering/dev/sync_pycharm_ide_templates.sh"
         },
         {
           "path": "docs/03-guides/development/pycharm-setup.md",
-          "line": 624,
+          "line": 633,
           "source_group": "docs",
           "text": "bash scripts/engineering/dev/sync_pycharm_ide_templates.sh --dry-run"
         },
@@ -14502,7 +14502,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2581,
+          "line": 2582,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/zed_mypy.py\","
         },
@@ -14685,19 +14685,19 @@
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 115,
+          "line": 116,
           "source_group": "docs",
           "text": "| `cleanup_project.py`           | scripts/engineering/diagnostics/ | Нет     | `uv run python -m scripts.engineering.diagnostics cleanup`   | `make clean` | Очистка локальных кэшей и build-артефактов"
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 117,
+          "line": 118,
           "source_group": "docs",
           "text": "| `audit_structure.py`           | scripts/engineering/diagnostics/ | Нет     | `uv run python -m scripts.engineering.diagnostics audit-structure` | —     | Аудит соответствия File Policy             "
         },
         {
           "path": "docs/03-guides/cleanup-policy.md",
-          "line": 182,
+          "line": 183,
           "source_group": "docs",
           "text": "| `make clean`                                   | Local-only cleanup через `python -m scripts.engineering.diagnostics cleanup`    |"
         }
@@ -14739,25 +14739,25 @@
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 117,
+          "line": 118,
           "source_group": "docs",
           "text": "| `audit_structure.py`           | scripts/engineering/diagnostics/ | Нет     | `uv run python -m scripts.engineering.diagnostics audit-structure` | —     | Аудит соответствия File Policy             "
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 162,
+          "line": 163,
           "source_group": "docs",
           "text": "| [03-file-policy.md](governance/03-file-policy.md)           | `audit_structure.py`, `create_pipeline.py`                     |"
         },
         {
           "path": "docs/00-project/governance/03-file-policy.md",
-          "line": 188,
+          "line": 189,
           "source_group": "docs",
           "text": "python3 scripts/engineering/diagnostics/audit_structure.py --path ."
         },
         {
           "path": "docs/03-guides/cleanup-policy.md",
-          "line": 247,
+          "line": 248,
           "source_group": "docs",
           "text": "python3 scripts/engineering/diagnostics/audit_structure.py --path ."
         },
@@ -14790,7 +14790,7 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 116,
+          "line": 117,
           "source_group": "docs",
           "text": "| `cleanup_consolidate.py`       | scripts/engineering/diagnostics/ | Нет     | —                                                            | —            | Консолидированный аудит очистки           "
         },
@@ -14817,13 +14817,13 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 115,
+          "line": 116,
           "source_group": "docs",
           "text": "| `cleanup_project.py`           | scripts/engineering/diagnostics/ | Нет     | `uv run python -m scripts.engineering.diagnostics cleanup`   | `make clean` | Очистка локальных кэшей и build-артефактов"
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 163,
+          "line": 164,
           "source_group": "docs",
           "text": "| [cleanup-policy.md](../03-guides/cleanup-policy.md)         | `cleanup_project.py`, `cleanup_repository.py`, `vacuum_delta.py`, `verify_checksums.py` |"
         },
@@ -14980,7 +14980,7 @@
       "references": [
         {
           "path": "docs/02-architecture/finances-github-billing.md",
-          "line": 44,
+          "line": 53,
           "source_group": "docs",
           "text": "- `scripts/engineering/finances/github_billing_pipeline.py`"
         },
@@ -15005,7 +15005,7 @@
       "references": [
         {
           "path": "docs/02-architecture/finances-github-billing.md",
-          "line": 42,
+          "line": 51,
           "source_group": "docs",
           "text": "- `scripts/engineering/finances/github_billing_schema.py`"
         },
@@ -15042,7 +15042,7 @@
       "references": [
         {
           "path": "docs/02-architecture/finances-github-billing.md",
-          "line": 43,
+          "line": 52,
           "source_group": "docs",
           "text": "- `scripts/engineering/finances/github_billing_validator.py`"
         },
@@ -15628,13 +15628,13 @@
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 91,
+          "line": 92,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.qa check-c901 --target src/bioetl"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 568,
+          "line": 604,
           "source_group": "docs",
           "text": "python -m scripts.engineering.qa check-c901              # Проверка сложности C901"
         },
@@ -15766,7 +15766,7 @@
         },
         {
           "path": "tests/integration/test_grafana_render_first_remediation.py",
-          "line": 1458,
+          "line": 1464,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_dashboard_visual_semantics import ("
         },
@@ -15875,13 +15875,13 @@
       "references": [
         {
           "path": "docs/04-reference/contracts/canonical-field-registry.md",
-          "line": 111,
+          "line": 112,
           "source_group": "docs",
           "text": "`scripts/engineering/qa/check_generic_field_ownership.py --check` validates that"
         },
         {
           "path": "docs/04-reference/contracts/canonical-field-registry.md",
-          "line": 227,
+          "line": 228,
           "source_group": "docs",
           "text": "`python3 scripts/engineering/qa/check_generic_field_ownership.py --check`"
         },
@@ -15908,7 +15908,7 @@
       "references": [
         {
           "path": "docs/04-reference/contracts/gold-schemas.md",
-          "line": 127,
+          "line": 128,
           "source_group": "docs",
           "text": "`python3 scripts/engineering/qa/check_gold_nullable_numeric_compatibility.py --check`."
         },
@@ -15992,13 +15992,13 @@
       "references": [
         {
           "path": "docs/04-reference/contracts/canonical-field-registry.md",
-          "line": 202,
+          "line": 203,
           "source_group": "docs",
           "text": "`scripts/engineering/qa/check_ontology_unit_semantics.py --check` validates"
         },
         {
           "path": "docs/04-reference/contracts/canonical-field-registry.md",
-          "line": 229,
+          "line": 230,
           "source_group": "docs",
           "text": "`python3 scripts/engineering/qa/check_ontology_unit_semantics.py --check`"
         },
@@ -16076,7 +16076,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/08-debt-ownership-playbook.md",
-          "line": 46,
+          "line": 47,
           "source_group": "docs",
           "text": "1. `scripts/engineering/qa/check_quality_exemptions.py --mode warn` passes."
         },
@@ -16115,13 +16115,13 @@
       "references": [
         {
           "path": "docs/04-reference/contracts/canonical-field-registry.md",
-          "line": 85,
+          "line": 86,
           "source_group": "docs",
           "text": "`scripts/engineering/qa/check_semantic_anchor_parity.py --check` is the"
         },
         {
           "path": "docs/04-reference/contracts/canonical-field-registry.md",
-          "line": 225,
+          "line": 226,
           "source_group": "docs",
           "text": "`python3 scripts/engineering/qa/check_semantic_anchor_parity.py --check`"
         },
@@ -16148,7 +16148,7 @@
       "references": [
         {
           "path": "docs/04-reference/contracts/canonical-field-registry.md",
-          "line": 219,
+          "line": 220,
           "source_group": "docs",
           "text": "- QA check: `python3 scripts/engineering/qa/check_semantic_field_registry.py --check`"
         },
@@ -16190,13 +16190,13 @@
       "references": [
         {
           "path": "docs/04-reference/contracts/canonical-field-registry.md",
-          "line": 169,
+          "line": 170,
           "source_group": "docs",
           "text": "`scripts/engineering/qa/check_semantic_pair_matrix_budget.py --check` validates"
         },
         {
           "path": "docs/04-reference/contracts/canonical-field-registry.md",
-          "line": 223,
+          "line": 224,
           "source_group": "docs",
           "text": "`python3 scripts/engineering/qa/check_semantic_pair_matrix_budget.py --check`"
         },
@@ -16223,13 +16223,13 @@
       "references": [
         {
           "path": "docs/04-reference/contracts/canonical-field-registry.md",
-          "line": 118,
+          "line": 119,
           "source_group": "docs",
           "text": "`scripts/engineering/qa/check_semantic_registry_drift.py --check` regenerates"
         },
         {
           "path": "docs/04-reference/contracts/canonical-field-registry.md",
-          "line": 221,
+          "line": 222,
           "source_group": "docs",
           "text": "`python3 scripts/engineering/qa/check_semantic_registry_drift.py --check`"
         },
@@ -16268,13 +16268,13 @@
         },
         {
           "path": "docs/03-guides/github-local-workflow.md",
-          "line": 88,
+          "line": 89,
           "source_group": "docs",
           "text": "python3 scripts/engineering/dev/run_project_python.py -m scripts.engineering.qa.check_test_audit_preflight --strict"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 217,
+          "line": 218,
           "source_group": "docs",
           "text": "python -m scripts.engineering.qa.check_test_audit_preflight --strict"
         },
@@ -16922,7 +16922,7 @@
       "references": [
         {
           "path": "docs/04-reference/normalization/pubchem-normalization.md",
-          "line": 78,
+          "line": 79,
           "source_group": "docs",
           "text": "fixtures by `scripts/engineering/qa/extract_pubchem_property_vocab.py`."
         },
@@ -16961,7 +16961,7 @@
       "references": [
         {
           "path": "docs/04-reference/normalization/publication-normalization.md",
-          "line": 146,
+          "line": 147,
           "source_group": "docs",
           "text": "and the extractor `scripts/engineering/qa/extract_publication_nested_vocab.py`."
         },
@@ -17161,13 +17161,13 @@
         },
         {
           "path": "docs/02-architecture/07-compatibility-facade-inventory.md",
-          "line": 73,
+          "line": 74,
           "source_group": "docs",
           "text": "uv run python scripts/engineering/qa/generate_architecture_dependency_map.py --check"
         },
         {
           "path": "docs/02-architecture/07-compatibility-facade-inventory.md",
-          "line": 74,
+          "line": 75,
           "source_group": "docs",
           "text": "uv run python scripts/engineering/qa/generate_architecture_dependency_map.py --update"
         }
@@ -17182,37 +17182,37 @@
       "references": [
         {
           "path": "docs/02-architecture/07-compatibility-facade-inventory.md",
-          "line": 78,
+          "line": 79,
           "source_group": "docs",
           "text": "uv run python scripts/engineering/qa/generate_compatibility_facade_snapshot.py --check"
         },
         {
           "path": "docs/02-architecture/07-compatibility-facade-inventory.md",
-          "line": 79,
+          "line": 80,
           "source_group": "docs",
           "text": "uv run python scripts/engineering/qa/generate_compatibility_facade_snapshot.py --update"
         },
         {
           "path": "docs/02-architecture/07-compatibility-facade-inventory.md",
-          "line": 80,
+          "line": 81,
           "source_group": "docs",
           "text": "./.venv/Scripts/python.exe scripts/engineering/qa/generate_compatibility_facade_snapshot.py --check"
         },
         {
           "path": "docs/02-architecture/07-compatibility-facade-inventory.md",
-          "line": 81,
+          "line": 82,
           "source_group": "docs",
           "text": "./.venv/Scripts/python.exe scripts/engineering/qa/generate_compatibility_facade_snapshot.py --update"
         },
         {
           "path": "docs/02-architecture/07-compatibility-facade-inventory.md",
-          "line": 94,
+          "line": 95,
           "source_group": "docs",
           "text": "- compatibility snapshot markdown: generated only by `scripts/engineering/qa/generate_compatibility_facade_snapshot.py`"
         },
         {
           "path": "docs/02-architecture/07-compatibility-facade-inventory.md",
-          "line": 103,
+          "line": 104,
           "source_group": "docs",
           "text": "1. If compatibility snapshot drift fails, update `configs/quality/compatibility_facade_inventory.yaml` first when policy changed, then run `uv run python scripts/engineering/qa/generate_compatibility_"
         },
@@ -17239,7 +17239,7 @@
       "references": [
         {
           "path": "docs/03-guides/dashboards/design-system.md",
-          "line": 402,
+          "line": 411,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.qa.generate_dashboard_content_contract --check"
         },
@@ -17288,7 +17288,7 @@
         },
         {
           "path": "docs/05-operations/performance-baselines.md",
-          "line": 27,
+          "line": 28,
           "source_group": "docs",
           "text": "- `scripts/engineering/qa/generate_hotspot_degradation_report.py` (`uv run python -m scripts.engineering.qa report-hotspots`, rolling-window degradation report)"
         },
@@ -17738,13 +17738,13 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 123,
+          "line": 124,
           "source_group": "docs",
           "text": "| `lint_terminology.py`          | scripts/engineering/qa/          | Нет     | `uv run python -m scripts.engineering.qa check-terminology`  | —            | Линтер терминологии                       "
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 168,
+          "line": 169,
           "source_group": "docs",
           "text": "| [glossary.md](glossary.md)                                  | `lint_terminology.py`                                          |"
         },
@@ -17783,13 +17783,13 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 122,
+          "line": 123,
           "source_group": "docs",
           "text": "| `naming_audit.py`              | scripts/engineering/qa/          | Нет     | `uv run python -m scripts.engineering.qa check-naming`       | —            | Аудит naming conventions                  "
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 164,
+          "line": 165,
           "source_group": "docs",
           "text": "| RULES.md §2                                                 | `naming_audit.py`                                              |"
         },
@@ -18211,7 +18211,7 @@
         },
         {
           "path": "docs/00-project/governance/08-debt-ownership-playbook.md",
-          "line": 78,
+          "line": 79,
           "source_group": "docs",
           "text": "python -m scripts.engineering.qa.refresh_governance_artifacts"
         }
@@ -18226,13 +18226,13 @@
       "references": [
         {
           "path": "docs/03-guides/testing.md",
-          "line": 240,
+          "line": 241,
           "source_group": "docs",
           "text": "python -m scripts.engineering.qa.refresh_test_governance_baseline"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 244,
+          "line": 245,
           "source_group": "docs",
           "text": "`scripts/engineering/qa/refresh_test_governance_baseline.py`."
         },
@@ -18508,7 +18508,7 @@
         },
         {
           "path": "docs/00-project/governance/makefile-and-temporary-scripts-management.md",
-          "line": 163,
+          "line": 164,
           "source_group": "docs",
           "text": "- `report_basedpyright_suppression_inventory.py` - Generate basedpyright suppression inventory"
         },
@@ -18601,7 +18601,7 @@
       "references": [
         {
           "path": "docs/02-architecture/07-compatibility-facade-inventory.md",
-          "line": 75,
+          "line": 76,
           "source_group": "docs",
           "text": "uv run python scripts/engineering/qa/report_compatibility_importer_census.py"
         },
@@ -19058,7 +19058,7 @@
       "references": [
         {
           "path": "docs/02-architecture/current-state-inventory.md",
-          "line": 310,
+          "line": 312,
           "source_group": "docs",
           "text": "| Generated artifact drift gate did not include module coverage source-tree hash freshness | `report-module-coverage --check` could fail stale source-tree evidence while `report-debt-governance-gates "
         },
@@ -19492,13 +19492,13 @@
         },
         {
           "path": "docs/02-architecture/decisions/ADR-042-testing-strategy-matrix.md",
-          "line": 93,
+          "line": 94,
           "source_group": "docs",
           "text": "- `scripts/engineering/qa/report_module_coverage_inventory.py` converts the"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-042-testing-strategy-matrix.md",
-          "line": 182,
+          "line": 183,
           "source_group": "docs",
           "text": "- [Module coverage inventory generator](../../../scripts/engineering/qa/report_module_coverage_inventory.py)"
         },
@@ -19828,7 +19828,7 @@
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 219,
+          "line": 220,
           "source_group": "docs",
           "text": "python -m scripts.engineering.qa.report_test_governance_audit --check"
         },
@@ -19877,7 +19877,7 @@
       "references": [
         {
           "path": "docs/02-architecture/current-state-inventory.md",
-          "line": 347,
+          "line": 349,
           "source_group": "docs",
           "text": "Derived by scripts/engineering/qa/report_topology_source_binding.py from"
         },
@@ -19908,7 +19908,7 @@
       "references": [
         {
           "path": "docs/03-guides/testing.md",
-          "line": 608,
+          "line": 609,
           "source_group": "docs",
           "text": "`python scripts/engineering/qa/report_vcr_cassette_census.py`; результат в"
         }
@@ -19946,19 +19946,19 @@
       "references": [
         {
           "path": "docs/02-architecture/decisions/ADR-042-testing-strategy-matrix.md",
-          "line": 69,
+          "line": 70,
           "source_group": "docs",
           "text": "`scripts/engineering/qa/report_vcr_metadata_catalog.py` and"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 372,
+          "line": 373,
           "source_group": "docs",
           "text": "- canonical tooling paths активированы для enforced rollout: `scripts/engineering/qa/report_vcr_metadata_catalog.py` генерирует/проверяет catalog, а `scripts/ops/migrations/active/backfill_vcr_metadat"
         },
         {
           "path": "docs/05-operations/verification/vcr-test-tasks.md",
-          "line": 26,
+          "line": 27,
           "source_group": "docs",
           "text": "- `scripts/engineering/qa/report_vcr_metadata_catalog.py --check`"
         },
@@ -20047,7 +20047,7 @@
       "references": [
         {
           "path": "docs/02-architecture/05-composition-layer.md",
-          "line": 255,
+          "line": 256,
           "source_group": "docs",
           "text": "`scripts/engineering/qa/run_architecture_audit_read_only.py`."
         },
@@ -20127,7 +20127,7 @@
       "references": [
         {
           "path": "docs/04-reference/contracts/run-manifest-ledger.md",
-          "line": 330,
+          "line": 331,
           "source_group": "docs",
           "text": "- `scripts/engineering/qa/run_historical_replay_closure_campaign.py --require-global-claim`"
         },
@@ -20166,19 +20166,19 @@
       "references": [
         {
           "path": "docs/04-reference/contracts/run-manifest-ledger.md",
-          "line": 327,
+          "line": 328,
           "source_group": "docs",
           "text": "- `scripts/engineering/qa/run_historical_replay_universe_campaign.py` persists"
         },
         {
           "path": "docs/04-reference/contracts/run-manifest-ledger.md",
-          "line": 333,
+          "line": 334,
           "source_group": "docs",
           "text": "- `scripts/engineering/qa/run_historical_replay_universe_campaign.py --require-universal-claim`"
         },
         {
           "path": "docs/04-reference/contracts/run-manifest-ledger.md",
-          "line": 336,
+          "line": 337,
           "source_group": "docs",
           "text": "- `scripts/engineering/qa/run_historical_replay_universe_campaign.py --require-durable-evidence-coverage`"
         },
@@ -20563,7 +20563,7 @@
       "references": [
         {
           "path": "docs/03-guides/dashboards/design-system.md",
-          "line": 403,
+          "line": 412,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.qa.validate_dashboard_content_contract"
         },
@@ -20677,7 +20677,7 @@
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 93,
+          "line": 94,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.qa.vcr check-naming"
         }
@@ -20757,7 +20757,7 @@
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 888,
+          "line": 889,
           "source_group": "docs",
           "text": "- `python -m scripts.engineering.qa.vcr check-placement`"
         },
@@ -20802,13 +20802,13 @@
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 93,
+          "line": 94,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.qa.vcr check-naming"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 889,
+          "line": 890,
           "source_group": "docs",
           "text": "- `python -m scripts.engineering.qa.vcr check-naming`"
         },
@@ -20853,13 +20853,13 @@
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 370,
+          "line": 371,
           "source_group": "docs",
           "text": "- `vcr_cassette_max_age_days: 90` является blocking stale-age threshold: CI теперь валидирует managed metadata inventory через `scripts/engineering/qa/vcr/check_vcr_metadata_age.py --max-age-days 90`"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 894,
+          "line": 895,
           "source_group": "docs",
           "text": "- `python -m scripts.engineering.qa.vcr check-metadata-age --max-age-days 90`"
         },
@@ -21577,7 +21577,7 @@
       "references": [
         {
           "path": "docs/00-project/architecture-index.md",
-          "line": 92,
+          "line": 93,
           "source_group": "docs",
           "text": "`scripts/engineering/quality/architecture_quality_scoring.py`) match"
         },
@@ -21761,7 +21761,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/08-debt-ownership-playbook.md",
-          "line": 38,
+          "line": 39,
           "source_group": "docs",
           "text": "- Validator check in `scripts/engineering/quality/exemptions_registry.py`."
         },
@@ -22464,43 +22464,43 @@
         },
         {
           "path": "docs/00-project/governance/03-file-policy.md",
-          "line": 42,
+          "line": 43,
           "source_group": "docs",
           "text": "| Human-facing root docs | `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE`, `AGENTS.md`, and reviewed vendor guidance such as `best_practices.md`. Root `GEMINI.md` is not a project file. | c"
         },
         {
           "path": "docs/00-project/governance/03-file-policy.md",
-          "line": 187,
+          "line": 188,
           "source_group": "docs",
           "text": "python3 scripts/engineering/repo/audit_root_cleanliness.py"
         },
         {
           "path": "docs/00-project/governance/03-file-policy.md",
-          "line": 217,
+          "line": 218,
           "source_group": "docs",
           "text": "`scripts/engineering/repo/audit_root_cleanliness.py` MUST использовать этот"
         },
         {
           "path": "docs/03-guides/cleanup-policy.md",
-          "line": 238,
+          "line": 239,
           "source_group": "docs",
           "text": "| Structure policy green | `python3 scripts/engineering/repo/audit_root_cleanliness.py --strict-untracked` |"
         },
         {
           "path": "docs/03-guides/cleanup-policy.md",
-          "line": 246,
+          "line": 247,
           "source_group": "docs",
           "text": "python3 scripts/engineering/repo/audit_root_cleanliness.py"
         },
         {
           "path": "docs/03-guides/cleanup-policy.md",
-          "line": 317,
+          "line": 318,
           "source_group": "docs",
           "text": "- CI **MUST** run `scripts/engineering/repo/audit_root_cleanliness.py --strict-untracked`;"
         },
         {
           "path": "docs/03-guides/cleanup-policy.md",
-          "line": 347,
+          "line": 348,
           "source_group": "docs",
           "text": "python3 scripts/engineering/repo/audit_root_cleanliness.py"
         }
@@ -22683,13 +22683,13 @@
         },
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 229,
+          "line": 230,
           "source_group": "docs",
           "text": "| `sha_pinning_required` | `true` | Workflow SHA-pin SSOT: [`check_github_actions_runtime_policy.py`](../../../scripts/engineering/repo/check_github_actions_runtime_policy.py) `ALLOWED_USES` |"
         },
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 662,
+          "line": 663,
           "source_group": "docs",
           "text": "- `scripts/engineering/repo/check_github_actions_runtime_policy.py` enforces the"
         },
@@ -22701,7 +22701,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3395,
+          "line": 3396,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -22794,7 +22794,7 @@
       "references": [
         {
           "path": "docs/05-operations/verification/docker-helper-root-relocation-audit.md",
-          "line": 118,
+          "line": 127,
           "source_group": "docs",
           "text": "python3 scripts/engineering/repo/check_root_governance_docs.py"
         },
@@ -22866,7 +22866,7 @@
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 595,
+          "line": 631,
           "source_group": "docs",
           "text": "python -m scripts.engineering.repo check-catalog         # Каталог"
         },
@@ -22923,31 +22923,31 @@
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 90,
+          "line": 91,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.repo check-inventory --check"
         },
         {
           "path": "docs/00-project/governance/script-testing-standards.md",
-          "line": 256,
+          "line": 257,
           "source_group": "docs",
           "text": "- `scripts/engineering/repo/check_scripts_inventory.py` - Script inventory"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 594,
+          "line": 630,
           "source_group": "docs",
           "text": "python -m scripts.engineering.repo check-inventory       # Инвентарь репозитория"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 744,
+          "line": 780,
           "source_group": "docs",
           "text": "| `scripts.engineering.repo` | Inventory, catalog, version/root hygiene checks | `python -m scripts.engineering.repo.check_scripts_inventory` (via package entry) |"
         },
         {
           "path": "docs/03-guides/script-management/README.md",
-          "line": 67,
+          "line": 76,
           "source_group": "docs",
           "text": "python3 -m scripts.engineering.repo check-inventory --check"
         },
@@ -23076,7 +23076,7 @@
         },
         {
           "path": "docs/05-operations/verification/root-hygiene-refactoring-plan-2026-07-08.md",
-          "line": 61,
+          "line": 70,
           "source_group": "docs",
           "text": "./.venv/bin/python scripts/engineering/repo/cleanup_root_local_clutter.py --json"
         },
@@ -23306,7 +23306,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 230,
+          "line": 231,
           "source_group": "docs",
           "text": "| `allowed_actions` | `selected` | `github_owned_allowed: true`, `verified_allowed: false`. Third-party patterns are `owner/repo@*` plus nested `owner/repo/path@*` from `ALLOWED_USES` (GitHub `*` does"
         },
@@ -23864,25 +23864,25 @@
       "references": [
         {
           "path": "docs/02-architecture/04-interfaces-layer.md",
-          "line": 42,
+          "line": 43,
           "source_group": "docs",
           "text": "| `run`           | `run.py`           | Public CLI seam; canonical orchestration lives directly in `run.py` via `domains/run/*` helpers |"
         },
         {
           "path": "docs/02-architecture/04-interfaces-layer.md",
-          "line": 123,
+          "line": 125,
           "source_group": "docs",
           "text": "публичные command-модули `interfaces/cli/commands/run.py`,"
         },
         {
           "path": "docs/02-architecture/05-composition-layer.md",
-          "line": 244,
+          "line": 245,
           "source_group": "docs",
           "text": "| Pipeline run CLI | `src/bioetl/interfaces/cli/commands/run.py` resolves the canonical `bioetl.composition.entrypoints` seam; `execution_api` is external compatibility only | `src/bioetl/composition/"
         },
         {
           "path": "docs/02-architecture/07-compatibility-facade-inventory.md",
-          "line": 144,
+          "line": 145,
           "source_group": "docs",
           "text": "| `src/bioetl/interfaces/cli/commands/run.py` | Permanent public run command seam over the retained domain helper package under `bioetl.interfaces.cli.commands.domains.run`. | `bioetl.interfaces.cli.c"
         },
@@ -23900,7 +23900,7 @@
         },
         {
           "path": "docs/02-architecture/decisions/ADR-005-composition-layer-separation.md",
-          "line": 43,
+          "line": 44,
           "source_group": "docs",
           "text": "[04-interfaces-layer.md](../04-interfaces-layer.md) §2.3 (`run.py`, `run_all.py`,"
         },
@@ -24130,37 +24130,37 @@
         },
         {
           "path": "docs/05-operations/deployment/WSL-NEO4J-SETUP.md",
-          "line": 14,
+          "line": 23,
           "source_group": "docs",
           "text": "bash scripts/memory/setup/wsl_startup.sh"
         },
         {
           "path": "docs/05-operations/deployment/WSL-NEO4J-SETUP.md",
-          "line": 112,
+          "line": 121,
           "source_group": "docs",
           "text": "| `scripts/memory/setup/wsl_startup.sh`        | ⭐ Start Neo4j (run first)         |"
         },
         {
           "path": "docs/05-operations/deployment/WSL-NEO4J-SETUP.md",
-          "line": 133,
+          "line": 142,
           "source_group": "docs",
           "text": "bash scripts/memory/setup/wsl_startup.sh"
         },
         {
           "path": "docs/05-operations/deployment/WSL-NEO4J-SETUP.md",
-          "line": 175,
+          "line": 184,
           "source_group": "docs",
           "text": "bash scripts/memory/setup/wsl_startup.sh"
         },
         {
           "path": "docs/05-operations/deployment/WSL-NEO4J-SETUP.md",
-          "line": 270,
+          "line": 279,
           "source_group": "docs",
           "text": "# Edit wsl_startup.sh and modify:"
         },
         {
           "path": "docs/05-operations/deployment/WSL-NEO4J-SETUP.md",
-          "line": 327,
+          "line": 336,
           "source_group": "docs",
           "text": "**Ready to start?** Run: `bash scripts/memory/setup/wsl_startup.sh`"
         },
@@ -24329,49 +24329,49 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 122,
+          "line": 123,
           "source_group": "docs",
           "text": "scripts\\ops\\codex-exec.bat \"fix the bug\"        # full-auto"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 146,
+          "line": 147,
           "source_group": "docs",
           "text": "- by default, `scripts\\ops\\codex.bat` and `scripts\\ops\\codex-exec.bat` use the"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 74,
+          "line": 83,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex-exec.bat \"refactor code\""
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_SETUP.md",
-          "line": 80,
+          "line": 89,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex-exec.bat \"run technical debt audit and identify high-impact improvements\""
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_WSL_QUICK_REF.md",
-          "line": 29,
+          "line": 38,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex-exec.bat \"refactor\"    # Auto-exec"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_WSL_SETUP.md",
-          "line": 181,
+          "line": 190,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex-exec.bat \"run technical debt audit and identify high-impact improvements\""
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/INSTALLATION_COMPLETE.md",
-          "line": 32,
+          "line": 41,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex-exec.bat \"add docstrings to all public functions\""
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/WSL_SETUP_SUMMARY.md",
-          "line": 106,
+          "line": 115,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex-exec.bat \"refactor the transformer\""
         }
@@ -24386,49 +24386,49 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 120,
+          "line": 121,
           "source_group": "docs",
           "text": "scripts\\ops\\codex.bat                           # interactive"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 121,
+          "line": 122,
           "source_group": "docs",
           "text": "scripts\\ops\\codex.bat \"add retry logic\"         # interactive with prompt"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 146,
+          "line": 147,
           "source_group": "docs",
           "text": "- by default, `scripts\\ops\\codex.bat` and `scripts\\ops\\codex-exec.bat` use the"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 73,
+          "line": 82,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex.bat"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_QUICK_REF.md",
-          "line": 23,
+          "line": 32,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex.bat \"analyze the entire bioetl pipeline architecture\""
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_QUICK_REF.md",
-          "line": 24,
+          "line": 33,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex.bat \"show data flow from ChemBL to Gold layer\""
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_QUICK_REF.md",
-          "line": 25,
+          "line": 34,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex.bat \"explain the incremental run logic\""
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_QUICK_REF.md",
-          "line": 31,
+          "line": 40,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex.bat \"identify bottlenecks in the data transformation pipeline\""
         }
@@ -24443,49 +24443,49 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 94,
+          "line": 95,
           "source_group": "docs",
           "text": "uv run python -m scripts.ops.data check-delta"
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 118,
+          "line": 119,
           "source_group": "docs",
           "text": "| `vacuum_delta.py`              | scripts/ops/data/                | Нет     | `uv run python -m scripts.ops.data vacuum`                   | —            | VACUUM Delta Lake таблиц                  "
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 120,
+          "line": 121,
           "source_group": "docs",
           "text": "| `verify_checksums.py`          | scripts/ops/data/                | Нет     | `uv run python -m scripts.ops.data checksums`                | —            | Верификация контрольных сумм              "
         },
         {
           "path": "docs/00-project/governance/03-file-policy.md",
-          "line": 451,
+          "line": 452,
           "source_group": "docs",
           "text": "uv run python -m scripts.ops.data check-data-dir"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 589,
+          "line": 625,
           "source_group": "docs",
           "text": "python -m scripts.ops.data checksums                     # Checksums"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 590,
+          "line": 626,
           "source_group": "docs",
           "text": "python -m scripts.ops.data check-delta                   # Delta operations"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 591,
+          "line": 627,
           "source_group": "docs",
           "text": "python -m scripts.ops.data check-data-dir                # Data directory operations"
         },
         {
           "path": "docs/04-reference/templates/pipeline-review-checklist.md",
-          "line": 187,
+          "line": 188,
           "source_group": "docs",
           "text": "- [ ] `uv run python -m scripts.ops.data check-data-dir` проходит без ошибок"
         }
@@ -24569,49 +24569,49 @@
       "references": [
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
-          "line": 70,
+          "line": 71,
           "source_group": "docs",
           "text": "# In scripts/ops/data/neo4j_audit.py"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
-          "line": 102,
+          "line": 103,
           "source_group": "docs",
           "text": "### scripts/ops/data/neo4j_audit.py"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
-          "line": 131,
+          "line": 132,
           "source_group": "docs",
           "text": "from scripts/ops/data/neo4j_audit.py import get_neo4j_uri, get_neo4j_auth"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-implementation.md",
-          "line": 39,
+          "line": 40,
           "source_group": "docs",
           "text": "1. ✅ **scripts/ops/data/neo4j_audit.py**"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-implementation.md",
-          "line": 63,
+          "line": 64,
           "source_group": "docs",
           "text": "- [ ] Review scripts/ops/data/neo4j_audit.py helper functions"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-implementation.md",
-          "line": 193,
+          "line": 194,
           "source_group": "docs",
           "text": "# Then update scripts/ops/data/neo4j_audit.py get_neo4j_uri()"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-implementation.md",
-          "line": 295,
+          "line": 296,
           "source_group": "docs",
           "text": "| scripts/ops/data/neo4j_audit.py                 | Connection helper              | ✅ Ready |"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-quick-start.md",
-          "line": 31,
+          "line": 32,
           "source_group": "docs",
           "text": "- **scripts/ops/data/neo4j_audit.py** — Helper functions for context-aware connections"
         }
@@ -24630,19 +24630,19 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 118,
+          "line": 119,
           "source_group": "docs",
           "text": "| `vacuum_delta.py`              | scripts/ops/data/                | Нет     | `uv run python -m scripts.ops.data vacuum`                   | —            | VACUUM Delta Lake таблиц                  "
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 163,
+          "line": 164,
           "source_group": "docs",
           "text": "| [cleanup-policy.md](../03-guides/cleanup-policy.md)         | `cleanup_project.py`, `cleanup_repository.py`, `vacuum_delta.py`, `verify_checksums.py` |"
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 165,
+          "line": 166,
           "source_group": "docs",
           "text": "| RULES.md §2.1.1                                             | `vacuum_delta.py`                                              |"
         },
@@ -24672,7 +24672,7 @@
         },
         {
           "path": "docs/05-operations/vacuum-retention.md",
-          "line": 146,
+          "line": 147,
           "source_group": "docs",
           "text": "#   python -m scripts.ops.data.vacuum_delta --help"
         }
@@ -24687,7 +24687,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/script-testing-standards.md",
-          "line": 261,
+          "line": 262,
           "source_group": "docs",
           "text": "- `scripts/ops/data/validate_data_dir.py` - Data validation"
         },
@@ -24708,13 +24708,13 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 120,
+          "line": 121,
           "source_group": "docs",
           "text": "| `verify_checksums.py`          | scripts/ops/data/                | Нет     | `uv run python -m scripts.ops.data checksums`                | —            | Верификация контрольных сумм              "
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 163,
+          "line": 164,
           "source_group": "docs",
           "text": "| [cleanup-policy.md](../03-guides/cleanup-policy.md)         | `cleanup_project.py`, `cleanup_repository.py`, `vacuum_delta.py`, `verify_checksums.py` |"
         },
@@ -24735,49 +24735,49 @@
       "references": [
         {
           "path": "docs/00-project/governance/03-file-policy.md",
-          "line": 57,
+          "line": 58,
           "source_group": "docs",
           "text": "| `docker-setup.ps1` | retired root script | `scripts/ops/docker-setup.ps1` | do not restore root filename; use the scripts-owned command-compatible helper |"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 748,
+          "line": 784,
           "source_group": "docs",
           "text": "| `scripts.ops` | Ops helpers (docker setup, data maintenance) | `scripts/ops/docker-setup.ps1` / `.sh` |"
         },
         {
           "path": "docs/03-guides/cheatsheets/cli-commands.md",
-          "line": 769,
+          "line": 805,
           "source_group": "docs",
           "text": "| `scripts/ops/docker-setup.ps1` | Docker stack helpers (when Docker work is explicitly required) |"
         },
         {
           "path": "docs/05-operations/verification/docker-helper-root-relocation-audit.md",
-          "line": 49,
+          "line": 58,
           "source_group": "docs",
           "text": "| `docker-setup.ps1` | retired root Windows bootstrap helper | legacy operator docs, launcher instructions | `retired_root_script_2026_07_10` | `scripts/ops/docker-setup.ps1` command-compatible helper"
         },
         {
           "path": "docs/05-operations/verification/docker-helper-root-relocation-audit.md",
-          "line": 73,
+          "line": 82,
           "source_group": "docs",
           "text": "| `docker-setup.ps1` | retired root script; command parity retained in `scripts/ops/docker-setup.ps1` | Do not restore the root filename. |"
         },
         {
           "path": "docs/05-operations/verification/docker-helper-root-relocation-audit.md",
-          "line": 77,
+          "line": 86,
           "source_group": "docs",
           "text": "script filenames: legacy verbs are retained by `scripts/ops/docker-setup.ps1`"
         },
         {
           "path": "docs/05-operations/verification/docker-helper-root-relocation-audit.md",
-          "line": 87,
+          "line": 96,
           "source_group": "docs",
           "text": "| `check` | `scripts/ops/docker-setup.sh check` | `.\\scripts\\ops\\docker-setup.ps1 check` | retained non-mutating Docker/Compose check |"
         },
         {
           "path": "docs/05-operations/verification/docker-helper-root-relocation-audit.md",
-          "line": 88,
+          "line": 97,
           "source_group": "docs",
           "text": "| `build` | `scripts/ops/docker-setup.sh build` | `.\\scripts\\ops\\docker-setup.ps1 build` | retained `bioetl:latest` build from `Dockerfile.bioetl` |"
         }
@@ -24901,7 +24901,7 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 131,
+          "line": 132,
           "source_group": "docs",
           "text": "scripts\\ops\\install-codex-cmd.bat"
         },
@@ -24972,25 +24972,25 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 27,
+          "line": 28,
           "source_group": "docs",
           "text": "| Windows shell exec | `scripts/ops/launchers/codex/codex-exec.bat` | Windows full-auto launcher that routes into the WSL Codex flow. |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_SETUP.md",
-          "line": 163,
+          "line": 172,
           "source_group": "docs",
           "text": "- `scripts/ops/launchers/codex/codex-exec.bat` - Auto-execution launcher"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_WSL_SETUP.md",
-          "line": 415,
+          "line": 424,
           "source_group": "docs",
           "text": "- `scripts/ops/launchers/codex/codex-exec.bat` - Original auto-exec"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/WSL_SETUP_SUMMARY.md",
-          "line": 8,
+          "line": 17,
           "source_group": "docs",
           "text": "- `scripts/ops/launchers/codex/codex-exec.bat` - WSL2-based auto-execution launcher"
         },
@@ -25029,49 +25029,49 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 25,
+          "line": 26,
           "source_group": "docs",
           "text": "| WSL shell exec | `scripts/ops/launchers/codex/codex-exec.sh` | Canonical full-auto launcher for WSL/Linux shells. |"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 261,
+          "line": 262,
           "source_group": "docs",
           "text": "`scripts/ops/launchers/codex/codex-exec.sh` verify the persisted workspace"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 25,
+          "line": 34,
           "source_group": "docs",
           "text": "├── codex-exec.sh              ⭐ NEW - WSL auto-exec launcher"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 83,
+          "line": 92,
           "source_group": "docs",
           "text": "| **Auto-Apply Changes**   | `./codex-exec.sh \"refactor\"` | WSL        |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 121,
+          "line": 130,
           "source_group": "docs",
           "text": "| `codex-exec.sh`                       | Auto-execute changes (full-auto mode)     | Simple     |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 243,
+          "line": 252,
           "source_group": "docs",
           "text": "./scripts/ops/launchers/codex/codex-exec.sh \"add type hints to all modules\""
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 244,
+          "line": 253,
           "source_group": "docs",
           "text": "./scripts/ops/launchers/codex/codex-exec.sh \"run technical debt audit and identify high-impact improvements\""
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 259,
+          "line": 268,
           "source_group": "docs",
           "text": "├─ codex-exec.sh ──────├─ npm/Node.js"
         }
@@ -25086,49 +25086,49 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 28,
+          "line": 29,
           "source_group": "docs",
           "text": "| Windows WSL helper | `scripts/ops/launchers/codex/codex-wsl.bat` | Compatibility WSL launcher retained during launcher consolidation. |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 28,
+          "line": 37,
           "source_group": "docs",
           "text": "└── codex-wsl.bat              ⭐ NEW - Modern Windows wrapper"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 53,
+          "line": 62,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex-wsl.bat \"analyze the pipeline\""
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 84,
+          "line": 93,
           "source_group": "docs",
           "text": "| **Windows Interactive**  | `.\\codex-wsl.bat`            | PowerShell |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 85,
+          "line": 94,
           "source_group": "docs",
           "text": "| **Windows One-Shot**     | `.\\codex-wsl.bat \"analyze\"`  | PowerShell |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 129,
+          "line": 138,
           "source_group": "docs",
           "text": "| `codex-wsl.bat`  | Modern wrapper for WSL scripts | Recommended          |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 252,
+          "line": 261,
           "source_group": "docs",
           "text": "├─ codex-wsl.bat ──────────────────────┐"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_WSL_QUICK_REF.md",
-          "line": 21,
+          "line": 30,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\codex-wsl.bat"
         }
@@ -25143,25 +25143,25 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 26,
+          "line": 27,
           "source_group": "docs",
           "text": "| Windows shell | `scripts/ops/launchers/codex/codex.bat` | Windows launcher that routes into the WSL Codex flow. |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_SETUP.md",
-          "line": 162,
+          "line": 171,
           "source_group": "docs",
           "text": "- `scripts/ops/launchers/codex/codex.bat` - Main launcher (interactive & prompt modes)"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_WSL_SETUP.md",
-          "line": 414,
+          "line": 423,
           "source_group": "docs",
           "text": "- `scripts/ops/launchers/codex/codex.bat` - Original Windows launcher"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/WSL_SETUP_SUMMARY.md",
-          "line": 7,
+          "line": 16,
           "source_group": "docs",
           "text": "- `scripts/ops/launchers/codex/codex.bat` - WSL2-based interactive launcher"
         },
@@ -25200,49 +25200,49 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 24,
+          "line": 25,
           "source_group": "docs",
           "text": "| WSL shell | `scripts/ops/launchers/codex/codex.sh` | Canonical interactive launcher for WSL/Linux shells. |"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 260,
+          "line": 261,
           "source_group": "docs",
           "text": "`scripts/ops/launchers/codex/codex.sh`, and"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 24,
+          "line": 33,
           "source_group": "docs",
           "text": "├── codex.sh                    ⭐ NEW - WSL bash launcher"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 66,
+          "line": 75,
           "source_group": "docs",
           "text": "./scripts/ops/launchers/codex/codex.sh \"analyze the pipeline\""
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 81,
+          "line": 90,
           "source_group": "docs",
           "text": "| **Interactive Analysis** | `./codex.sh`                 | WSL        |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 82,
+          "line": 91,
           "source_group": "docs",
           "text": "| **One-Shot Analysis**    | `./codex.sh \"analyze code\"`  | WSL        |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 120,
+          "line": 129,
           "source_group": "docs",
           "text": "| `codex.sh`                            | Launch Codex interactively or with prompt | Simple     |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 215,
+          "line": 224,
           "source_group": "docs",
           "text": "./scripts/ops/launchers/codex/codex.sh \"explain the ChemBL data extraction pipeline\""
         }
@@ -25263,13 +25263,13 @@
         },
         {
           "path": "docs/03-guides/github-local-workflow.md",
-          "line": 70,
+          "line": 71,
           "source_group": "docs",
           "text": "bash scripts/ops/launchers/codex/setup_plugins.sh --hooks-only"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 327,
+          "line": 328,
           "source_group": "docs",
           "text": "`scripts/ops/launchers/codex/setup_plugins.sh --pytest-only` перед запуском pytest."
         },
@@ -25314,19 +25314,19 @@
       "references": [
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 11,
+          "line": 20,
           "source_group": "docs",
           "text": "├── start-codex.bat     ← Quick start wrapper"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/WSL_SETUP_SUMMARY.md",
-          "line": 9,
+          "line": 18,
           "source_group": "docs",
           "text": "- `scripts/ops/launchers/codex/start-codex.bat` - Quick start wrapper"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/WSL_SETUP_SUMMARY.md",
-          "line": 185,
+          "line": 194,
           "source_group": "docs",
           "text": "| `start-codex.bat`                  | Existing quick launcher            | PowerShell       |"
         },
@@ -25385,7 +25385,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 582,
+          "line": 583,
           "source_group": "docs",
           "text": "`bash scripts/ops/maintenance/github/remove_required_status_check.sh --dry-run`."
         }
@@ -25404,13 +25404,13 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 121,
+          "line": 122,
           "source_group": "docs",
           "text": "| `salt_rotate.py`               | scripts/ops/                     | Нет     | —                                                            | —            | Ротация PII-соли                          "
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 167,
+          "line": 168,
           "source_group": "docs",
           "text": "| RULES.md §5.4.1                                             | `salt_rotate.py`                                               |"
         },
@@ -25443,13 +25443,13 @@
         },
         {
           "path": "docs/02-architecture/decisions/ADR-042-testing-strategy-matrix.md",
-          "line": 70,
+          "line": 71,
           "source_group": "docs",
           "text": "`scripts/ops/migrations/active/backfill_vcr_metadata_sidecars.py`"
         },
         {
           "path": "docs/03-guides/testing.md",
-          "line": 372,
+          "line": 373,
           "source_group": "docs",
           "text": "- canonical tooling paths активированы для enforced rollout: `scripts/engineering/qa/report_vcr_metadata_catalog.py` генерирует/проверяет catalog, а `scripts/ops/migrations/active/backfill_vcr_metadat"
         },
@@ -25551,7 +25551,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/script-testing-standards.md",
-          "line": 262,
+          "line": 263,
           "source_group": "docs",
           "text": "- `scripts/ops/migrations/validate_sunset_dates.py` - Migration validation"
         },
@@ -25576,37 +25576,37 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/windows-c-to-d-migration.md",
-          "line": 39,
+          "line": 40,
           "source_group": "docs",
           "text": "pwsh -NoProfile -File scripts/ops/migrations/windows_disk_to_d_migration.ps1 `"
         },
         {
           "path": "docs/05-operations/runbooks/windows-c-to-d-migration.md",
-          "line": 47,
+          "line": 48,
           "source_group": "docs",
           "text": "pwsh -NoProfile -File scripts/ops/migrations/windows_disk_to_d_migration.ps1 `"
         },
         {
           "path": "docs/05-operations/runbooks/windows-c-to-d-migration.md",
-          "line": 57,
+          "line": 58,
           "source_group": "docs",
           "text": "pwsh -NoProfile -File scripts/ops/migrations/windows_disk_to_d_migration.ps1 `"
         },
         {
           "path": "docs/05-operations/runbooks/windows-c-to-d-migration.md",
-          "line": 71,
+          "line": 72,
           "source_group": "docs",
           "text": "pwsh -NoProfile -File scripts/ops/migrations/windows_disk_to_d_migration.ps1 `"
         },
         {
           "path": "docs/05-operations/runbooks/windows-c-to-d-migration.md",
-          "line": 86,
+          "line": 87,
           "source_group": "docs",
           "text": "'-NoProfile', '-File', 'scripts/ops/migrations/windows_disk_to_d_migration.ps1',"
         },
         {
           "path": "docs/05-operations/runbooks/windows-c-to-d-migration.md",
-          "line": 142,
+          "line": 143,
           "source_group": "docs",
           "text": "- For script source, see `scripts/ops/migrations/windows_disk_to_d_migration.ps1`."
         },
@@ -25830,7 +25830,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3044,
+          "line": 3053,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._apply_dsa_residual import ("
         },
@@ -25903,7 +25903,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2661,
+          "line": 2668,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._audit_presentation import ("
         }
@@ -25934,7 +25934,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2729,
+          "line": 2738,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._dashboard_state_followup import ("
         },
@@ -25965,7 +25965,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3028,
+          "line": 3037,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._empty_observation_contract import ("
         },
@@ -26014,13 +26014,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2785,
+          "line": 2794,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3165,
+          "line": 3174,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
@@ -26075,19 +26075,19 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2782,
+          "line": 2791,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import apply_corrections"
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 629,
+          "line": 638,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 662,
+          "line": 671,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
@@ -26181,7 +26181,7 @@
         },
         {
           "path": "tests/integration/test_incident_explanations.py",
-          "line": 246,
+          "line": 267,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._incident_explanations import ("
         }
@@ -26243,7 +26243,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3057,
+          "line": 3066,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
         },
@@ -26286,7 +26286,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2835,
+          "line": 2844,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._overview_identity import ("
         }
@@ -26320,25 +26320,25 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2804,
-          "source_group": "scripts",
-          "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
-        },
-        {
-          "path": "scripts/ops/observability/grafana/render_nav_bus.py",
           "line": 2813,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2830,
+          "line": 2822,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2896,
+          "line": 2839,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/render_nav_bus.py",
+          "line": 2905,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         }
@@ -26357,13 +26357,13 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2842,
+          "line": 2851,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_layout import apply_replay_layout"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2887,
+          "line": 2896,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_layout import apply_replay_layout"
         },
@@ -26406,25 +26406,25 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2843,
+          "line": 2852,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2888,
+          "line": 2897,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3088,
+          "line": 3097,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 339,
+          "line": 348,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         }
@@ -26445,7 +26445,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2799,
+          "line": 2808,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._run_explorer_columns import ("
         },
@@ -26482,7 +26482,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3020,
+          "line": 3029,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._run_selection_context import ("
         },
@@ -26537,13 +26537,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 1661,
+          "line": 1668,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import STATUS_URL"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2821,
+          "line": 2830,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
@@ -26635,7 +26635,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3040,
+          "line": 3049,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._table_wrapping import apply_table_wrapping"
         },
@@ -26691,13 +26691,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2777,
+          "line": 2786,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._visual_usability import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3076,
+          "line": 3085,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._visual_usability import ("
         }
@@ -26735,7 +26735,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2793,
+          "line": 2802,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._workflow_scope import apply_workflow_scope"
         },
@@ -26852,31 +26852,31 @@
         },
         {
           "path": "scripts/ops/observability/grafana/lint_dashboard_phase2.py",
-          "line": 563,
+          "line": 585,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3139,
+          "line": 3148,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 20,
+          "line": 21,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import _OV_DONOR"
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 342,
+          "line": 351,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 609,
+          "line": 618,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         }
@@ -26907,7 +26907,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3146,
+          "line": 3155,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase2_remainder import ("
         },
@@ -26969,13 +26969,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3047,
+          "line": 3056,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase4_reflow import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3188,
+          "line": 3197,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase4_reflow import ("
         },
@@ -27130,7 +27130,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3693,
+          "line": 3694,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -27253,7 +27253,7 @@
         },
         {
           "path": "docs/03-guides/dashboards/archive/audit-protocols/dux5-screenshot-regression-protocol.md",
-          "line": 37,
+          "line": 46,
           "source_group": "docs",
           "text": "python scripts/ops/observability/grafana/check_grafana_dashboard_audit_preflight.py"
         },
@@ -27346,7 +27346,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2721,
+          "line": 2730,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.dashboard_context_links import ("
         }
@@ -27428,7 +27428,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3351,
+          "line": 3360,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.generate_prometheus_only_dashboards import ("
         },
@@ -27577,7 +27577,7 @@
       "references": [
         {
           "path": "docs/05-operations/01-monitoring-guide.md",
-          "line": 339,
+          "line": 340,
           "source_group": "docs",
           "text": "`python scripts/ops/observability/grafana/recover_renderer.py` /"
         },
@@ -27744,19 +27744,19 @@
         },
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 101,
+          "line": 102,
           "source_group": "docs",
           "text": "`python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile`."
         },
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 289,
+          "line": 290,
           "source_group": "docs",
           "text": "`scripts/ops/observability/grafana/render_nav_bus.py` on Replay Readiness,"
         },
         {
           "path": "docs/03-guides/dashboards/archive/audit-protocols/dux6-residual-readability.md",
-          "line": 23,
+          "line": 32,
           "source_group": "docs",
           "text": "`render_nav_bus.py` remains the maintained navigation generator."
         },
@@ -27812,19 +27812,19 @@
       "references": [
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 107,
+          "line": 108,
           "source_group": "docs",
           "text": "Render this profile with `python -m scripts.ops.observability.grafana.rerender_grafana_screenshots --dashboard-profile adaptive --fallback playwright`."
         },
         {
           "path": "docs/03-guides/dashboards/archive/audit-protocols/dux5-screenshot-regression-protocol.md",
-          "line": 39,
+          "line": 48,
           "source_group": "docs",
           "text": "# python scripts/ops/observability/grafana/rerender_grafana_screenshots.py"
         },
         {
           "path": "docs/03-guides/dashboards/design-system.md",
-          "line": 410,
+          "line": 419,
           "source_group": "docs",
           "text": "`rerender_grafana_screenshots.py --fixture-manifest tests/fixtures/grafana/dashboard_states/INDEX.json`."
         },
@@ -28167,13 +28167,13 @@
       "references": [
         {
           "path": "docs/03-guides/dashboard-guide.md",
-          "line": 66,
+          "line": 67,
           "source_group": "docs",
           "text": "Use `bash scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.sh`"
         },
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 282,
+          "line": 283,
           "source_group": "docs",
           "text": "- On Linux, `setup_grafana_screenshot_runtime.sh` is the canonical bootstrap"
         },
@@ -28228,7 +28228,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/monitoring-surface-reduction-2026-07-23.md",
-          "line": 96,
+          "line": 97,
           "source_group": "docs",
           "text": "`scripts/ops/observability/grafana/start_quarantine_explorer.ps1` delegates to"
         }
@@ -28495,37 +28495,37 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 446,
+          "line": 466,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import ("
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 485,
+          "line": 505,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import main"
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 517,
+          "line": 537,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import ("
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 575,
+          "line": 595,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import ("
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 614,
+          "line": 634,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import ("
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 655,
+          "line": 675,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import ("
         }
@@ -28544,7 +28544,7 @@
       "references": [
         {
           "path": "docs/05-operations/monitoring-architecture.md",
-          "line": 403,
+          "line": 404,
           "source_group": "docs",
           "text": "python scripts/ops/observability/start_read_only_audit_stack.py \\"
         },
@@ -28679,25 +28679,25 @@
       "references": [
         {
           "path": "docs/03-guides/development/coderabbit-local-reviews.md",
-          "line": 3,
+          "line": 12,
           "source_group": "docs",
           "text": "Use `scripts/ops/run-coderabbit-reviews.sh changes` for one local diff review."
         },
         {
           "path": "docs/03-guides/development/coderabbit-local-reviews.md",
-          "line": 62,
+          "line": 71,
           "source_group": "docs",
           "text": "wsl -d Ubuntu --cd $repoWsl --exec bash scripts/ops/run-coderabbit-reviews.sh --preflight"
         },
         {
           "path": "docs/03-guides/development/coderabbit-local-reviews.md",
-          "line": 65,
+          "line": 74,
           "source_group": "docs",
           "text": "wsl -d Ubuntu --cd $repoWsl --exec bash scripts/ops/run-coderabbit-reviews.sh changes --uncommitted"
         },
         {
           "path": "docs/03-guides/development/coderabbit-local-reviews.md",
-          "line": 68,
+          "line": 77,
           "source_group": "docs",
           "text": "wsl -d Ubuntu --cd $repoWsl --exec bash scripts/ops/run-coderabbit-reviews.sh changes --base origin/main --dir src/bioetl/interfaces"
         },
@@ -28722,13 +28722,13 @@
       "references": [
         {
           "path": "docs/05-operations/deployment/k8s-summary.md",
-          "line": 68,
+          "line": 69,
           "source_group": "docs",
           "text": "1. `scripts/ops/runtime/deploy/deploy-bioetl.sh`"
         },
         {
           "path": "docs/05-operations/deployment/k8s-summary.md",
-          "line": 79,
+          "line": 80,
           "source_group": "docs",
           "text": "1. Optionally use `scripts/ops/runtime/deploy/deploy-bioetl.sh`"
         },
@@ -28792,7 +28792,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3720,
+          "line": 3721,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -29257,37 +29257,37 @@
         },
         {
           "path": "docs/04-reference/environment-variables.md",
-          "line": 135,
+          "line": 149,
           "source_group": "docs",
           "text": "| `BIOETL_RUNTIME_SOURCE_ID` | Opaque digest computed from the runtime root and mount roots and injected by `runtime_manager.py` | No |"
         },
         {
           "path": "docs/04-reference/reports/run-reports.md",
-          "line": 228,
+          "line": 237,
           "source_group": "docs",
           "text": "python scripts/ops/runtime/docker/runtime_manager.py start --stack main --timeout 180"
         },
         {
           "path": "docs/05-operations/01-monitoring-guide.md",
-          "line": 296,
+          "line": 297,
           "source_group": "docs",
           "text": "`python scripts/ops/runtime/docker/runtime_manager.py status --stack main`"
         },
         {
           "path": "docs/05-operations/monitoring-architecture.md",
-          "line": 448,
+          "line": 449,
           "source_group": "docs",
           "text": "python scripts/ops/runtime/docker/runtime_manager.py ensure-networks --stack main"
         },
         {
           "path": "docs/05-operations/monitoring-architecture.md",
-          "line": 451,
+          "line": 452,
           "source_group": "docs",
           "text": "python scripts/ops/runtime/docker/runtime_manager.py start --stack main"
         },
         {
           "path": "docs/05-operations/monitoring-architecture.md",
-          "line": 456,
+          "line": 457,
           "source_group": "docs",
           "text": "python scripts/ops/runtime/docker/runtime_manager.py start --stack monitoring"
         }
@@ -29326,19 +29326,19 @@
         },
         {
           "path": "docs/04-reference/reports/run-reports.md",
-          "line": 185,
+          "line": 194,
           "source_group": "docs",
           "text": "python scripts/ops/runtime/docker/verify_report_bind.py --pipeline chembl_assay"
         },
         {
           "path": "docs/04-reference/reports/run-reports.md",
-          "line": 212,
+          "line": 221,
           "source_group": "docs",
           "text": "`verify_report_bind.py`. The verifier compares the normalized bind path,"
         },
         {
           "path": "docs/04-reference/reports/run-reports.md",
-          "line": 216,
+          "line": 225,
           "source_group": "docs",
           "text": "6. Operator re-check: `python scripts/ops/runtime/docker/verify_report_bind.py`."
         },
@@ -29431,7 +29431,7 @@
         },
         {
           "path": "docs/00-project/governance/script-naming-conventions.md",
-          "line": 129,
+          "line": 130,
           "source_group": "docs",
           "text": "- `scripts/ops/runtime/mcp/apply-shared-to-devin.py`"
         },
@@ -30130,37 +30130,37 @@
       "references": [
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-INDEX.md",
-          "line": 73,
+          "line": 82,
           "source_group": "docs",
           "text": "bash scripts/ops/runtime/neo4j/neo4j_quick_start.sh"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-INDEX.md",
-          "line": 99,
+          "line": 108,
           "source_group": "docs",
           "text": "| **neo4j_quick_start.sh**  | `scripts/ops/`    | One-command startup & verification               |"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-INDEX.md",
-          "line": 111,
+          "line": 120,
           "source_group": "docs",
           "text": "bash scripts/ops/runtime/neo4j/neo4j_quick_start.sh"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-SESSION-SUMMARY.md",
-          "line": 43,
+          "line": 52,
           "source_group": "docs",
           "text": "- **[neo4j_quick_start.sh](../../../scripts/ops/runtime/neo4j/neo4j_quick_start.sh)** - One-command startup"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-SESSION-SUMMARY.md",
-          "line": 137,
+          "line": 146,
           "source_group": "docs",
           "text": "- `scripts/ops/runtime/neo4j/neo4j_quick_start.sh` — Quick startup helper"
         },
         {
           "path": "docs/05-operations/deployment/NEO4J-MCP-SESSION-SUMMARY.md",
-          "line": 161,
+          "line": 170,
           "source_group": "docs",
           "text": "| **Quick Start**      | `bash scripts/ops/runtime/neo4j/neo4j_quick_start.sh`                                                                         |"
         },
@@ -30191,49 +30191,49 @@
       "references": [
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
-          "line": 21,
+          "line": 22,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\start-neo4j-audit.ps1"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
-          "line": 51,
+          "line": 52,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\start-neo4j-audit.ps1 -Stop"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
-          "line": 144,
+          "line": 145,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\start-neo4j-audit.ps1"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
-          "line": 159,
+          "line": 160,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\start-neo4j-audit.ps1 -Logs"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
-          "line": 162,
+          "line": 163,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\start-neo4j-audit.ps1 -Stop"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
-          "line": 226,
+          "line": 227,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\start-neo4j-audit.ps1 -Logs"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
-          "line": 276,
+          "line": 277,
           "source_group": "docs",
           "text": "| Run live validation        | bioetl-neo4j-audit | `.\\scripts\\ops\\start-neo4j-audit.ps1`              |"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-guide.md",
-          "line": 281,
+          "line": 282,
           "source_group": "docs",
           "text": "**Status**: Audit instance ready. Use `start-neo4j-audit.ps1` before running live validation. Expected: No OOMKilled errors."
         }
@@ -30252,37 +30252,37 @@
       "references": [
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-implementation.md",
-          "line": 34,
+          "line": 35,
           "source_group": "docs",
           "text": "1. ✅ **scripts/ops/runtime/neo4j/start-neo4j-audit.sh**"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-implementation.md",
-          "line": 294,
+          "line": 295,
           "source_group": "docs",
           "text": "| scripts/ops/runtime/neo4j/start-neo4j-audit.sh  | Start/stop script (Bash)       | ✅ Ready |"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-quick-start.md",
-          "line": 27,
+          "line": 28,
           "source_group": "docs",
           "text": "- **scripts/ops/runtime/neo4j/start-neo4j-audit.sh** — Bash: start/stop/logs (WSL)"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-quick-start.md",
-          "line": 62,
+          "line": 63,
           "source_group": "docs",
           "text": "chmod +x scripts/ops/runtime/neo4j/start-neo4j-audit.sh"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-quick-start.md",
-          "line": 63,
+          "line": 64,
           "source_group": "docs",
           "text": "./scripts/ops/runtime/neo4j/start-neo4j-audit.sh"
         },
         {
           "path": "docs/05-operations/deployment/neo4j-audit-instance-quick-start.md",
-          "line": 89,
+          "line": 90,
           "source_group": "docs",
           "text": "./scripts/ops/runtime/neo4j/start-neo4j-audit.sh --stop"
         },
@@ -30307,49 +30307,49 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 45,
+          "line": 46,
           "source_group": "docs",
           "text": "| WSL proxy launcher | `scripts/ops/runtime/wsl/start-wsl-proxy.bat` | Starts the Windows-side proxy for WSL network access when needed. |"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 65,
+          "line": 66,
           "source_group": "docs",
           "text": "| `start-wsl-proxy.bat`  | `scripts/ops/runtime/wsl/`             | Start proxy in background                |"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 84,
+          "line": 85,
           "source_group": "docs",
           "text": "scripts\\ops\\runtime\\wsl\\start-wsl-proxy.bat 172.30.32.1 172.30.32.0/20"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 12,
+          "line": 21,
           "source_group": "docs",
           "text": "├── start-wsl-proxy.bat ← Proxy launcher"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_WSL_QUICK_REF.md",
-          "line": 68,
+          "line": 77,
           "source_group": "docs",
           "text": "| `No internet in WSL` | Start Windows proxy: `.\\scripts\\ops\\start-wsl-proxy.bat`                       |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_WSL_SETUP.md",
-          "line": 122,
+          "line": 131,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\start-wsl-proxy.bat"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_WSL_SETUP.md",
-          "line": 221,
+          "line": 230,
           "source_group": "docs",
           "text": "| `start-wsl-proxy.bat`              | Proxy launcher               | Windows PowerShell |"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_WSL_SETUP.md",
-          "line": 293,
+          "line": 302,
           "source_group": "docs",
           "text": "# PowerShell: .\\scripts\\ops\\start-wsl-proxy.bat"
         }
@@ -30364,49 +30364,49 @@
       "references": [
         {
           "path": "docs/03-guides/development/codex-paths.md",
-          "line": 46,
+          "line": 47,
           "source_group": "docs",
           "text": "| WSL proxy server | `scripts/ops/runtime/wsl/wsl_proxy.py` | Minimal proxy implementation used by the WSL launcher flow. |"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 27,
+          "line": 28,
           "source_group": "docs",
           "text": "| Python (Windows)   | 3.12+   | Proxy helper only (`wsl_proxy.py`); not the BioETL runtime baseline |"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 40,
+          "line": 41,
           "source_group": "docs",
           "text": "│  scripts/ops/runtime/wsl/wsl_proxy.py ──► VPN ──► Internet  │"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 64,
+          "line": 65,
           "source_group": "docs",
           "text": "| `wsl_proxy.py`         | `scripts/ops/runtime/wsl/`             | HTTP CONNECT proxy (Python stdlib)       |"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 90,
+          "line": 91,
           "source_group": "docs",
           "text": "python scripts\\ops\\runtime\\wsl\\wsl_proxy.py --bind-host 172.30.32.1 --allow-cidr 172.30.32.0/20"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 301,
+          "line": 302,
           "source_group": "docs",
           "text": "**Layer 2: Proxy** (`scripts/ops/runtime/wsl/wsl_proxy.py`)"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/00_START_HERE.md",
-          "line": 13,
+          "line": 22,
           "source_group": "docs",
           "text": "├── wsl_proxy.py        ← HTTP proxy bridge"
         },
         {
           "path": "docs/05-operations/tooling/scripts-ops/CODEX_WSL_SETUP.md",
-          "line": 125,
+          "line": 134,
           "source_group": "docs",
           "text": "python .\\scripts\\ops\\wsl_proxy.py"
         }
@@ -30488,19 +30488,19 @@
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 163,
+          "line": 164,
           "source_group": "docs",
           "text": "| [cleanup-policy.md](../03-guides/cleanup-policy.md)         | `cleanup_project.py`, `cleanup_repository.py`, `vacuum_delta.py`, `verify_checksums.py` |"
         },
         {
           "path": "docs/03-guides/cleanup-policy.md",
-          "line": 189,
+          "line": 190,
           "source_group": "docs",
           "text": "`scripts/ops/support/repo/cleanup_repository.py` больше не является broad"
         },
         {
           "path": "docs/03-guides/cleanup-policy.md",
-          "line": 262,
+          "line": 263,
           "source_group": "docs",
           "text": "python -m scripts.ops.support.repo.cleanup_repository --dry-run"
         },
@@ -30832,13 +30832,13 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 124,
+          "line": 125,
           "source_group": "docs",
           "text": "| `config_gap_analysis.py`       | scripts/schema/                  | Нет     | `uv run python -m scripts.schema analyze-gaps`               | —            | Анализ расхождений конфигов               "
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 169,
+          "line": 170,
           "source_group": "docs",
           "text": "| [03-file-policy.md](governance/03-file-policy.md) (configs) | `config_gap_analysis.py`, `validate_pipeline_configs.py`       |"
         },
@@ -30976,7 +30976,7 @@
       "references": [
         {
           "path": "docs/03-data-model/json-field-typing-inventory.md",
-          "line": 11,
+          "line": 20,
           "source_group": "docs",
           "text": "Generator: `scripts/schema/analysis/generate_json_field_typing_inventory.py`."
         },
@@ -31048,13 +31048,13 @@
       "references": [
         {
           "path": "docs/02-architecture/decisions/ADR-037-canonical-schema-generation.md",
-          "line": 45,
+          "line": 46,
           "source_group": "docs",
           "text": "(`scripts/schema/generation/generate_contracts.py`),"
         },
         {
           "path": "docs/04-reference/contracts/gold-schemas.md",
-          "line": 21,
+          "line": 22,
           "source_group": "docs",
           "text": "> кодовых контрактов скриптом `scripts/schema/generation/generate_contracts.py`."
         },
@@ -31206,7 +31206,7 @@
       "references": [
         {
           "path": "docs/02-architecture/decisions/ADR-037-canonical-schema-generation.md",
-          "line": 39,
+          "line": 40,
           "source_group": "docs",
           "text": "На этой основе вводится единый генератор `scripts/schema/generation/generate_schema_artifacts.py`,"
         },
@@ -31303,7 +31303,7 @@
       "references": [
         {
           "path": "docs/02-architecture/decisions/ADR-034-schema-domain-pairs.md",
-          "line": 113,
+          "line": 114,
           "source_group": "docs",
           "text": "- [Config invariants checker](../../../scripts/schema/validation/check_config_invariants.py)"
         },
@@ -31396,19 +31396,19 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 125,
+          "line": 126,
           "source_group": "docs",
           "text": "| `validate_pipeline_configs.py` | scripts/schema/                  | Нет     | `uv run python -m scripts.schema validate-configs`           | —            | Валидация configs vs JSON Schema          "
         },
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 169,
+          "line": 170,
           "source_group": "docs",
           "text": "| [03-file-policy.md](governance/03-file-policy.md) (configs) | `config_gap_analysis.py`, `validate_pipeline_configs.py`       |"
         },
         {
           "path": "docs/02-architecture/decisions/ADR-025-pipeline-config-unification.md",
-          "line": 132,
+          "line": 133,
           "source_group": "docs",
           "text": "python scripts/schema/validation/validate_pipeline_configs.py"
         },
@@ -31478,7 +31478,7 @@
       "references": [
         {
           "path": "docs/00-project/TOOLS.md",
-          "line": 113,
+          "line": 114,
           "source_group": "docs",
           "text": "| `verify_schema_parity.py`      | scripts/schema/validation/        | Да      | `uv run python -m scripts.schema verify-schema-parity`       | —            | Верификация Silver↔Gold schema parity    "
         },
