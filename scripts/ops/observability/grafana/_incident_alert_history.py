@@ -10,6 +10,8 @@ _HISTORY_KEY = "history_key"
 _CLOCK_KEY = "alert_clock_key"
 _SCOPE_FIELDS = '"alertname","pipeline","provider","instance","job","severity"'
 _SCOPE_VARIABLE = "alert_history"
+_CAPTION_VARIABLE = "alert_history_caption"
+_HISTORY_TITLE = "Alert State History"
 _RUNBOOK_LINK = {
     "title": "Open alert runbook",
     "url": (
@@ -36,11 +38,13 @@ _ALERT_GROUPS = (
 )
 _ALERT_HISTORY_DESCRIPTION = (
     "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. "
-    "FIRING and PENDING are explicit states. NO ACTIVE ALERTS requires recent "
-    "self-scrapes and successful evaluations across the configured alert groups. "
-    "TELEMETRY MISSING marks coverage gaps. Recent alert samples remain visible "
-    "when the self-scrape is healthy. Display resolution is limited by the "
-    "range query step. The dashboard defaults to UTC."
+    "The heading shows the alert rule and the object recorded in its scope. "
+    "FIRING and PENDING show observed alert samples. No alert sample in either "
+    "row refers to that state; use the coverage row to interpret the interval. "
+    "No active alerts requires recent self-scrapes and successful evaluations "
+    "across the configured alert groups. Telemetry missing marks coverage gaps. "
+    "Query errors use Grafana's panel error indicator. The minimum query step "
+    "is 30 seconds and the dashboard uses UTC."
 )
 _ALERT_TABLE_DESCRIPTION = (
     " Select an alert name to open its history with the same raw alert scope and period. "
@@ -77,11 +81,34 @@ def _active_since() -> str:
     )
 
 
+def _selected_history_key() -> str:
+    # Grafana doublequote supplies a quoted PromQL string. Compare the original
+    # scope literally, including dots in pipeline names or addresses.
+    return 'label_replace(vector(1),"history_key",${alert_history:doublequote},"","")'
+
+
+def _history_caption_query() -> str:
+    """Resolve the display caption from the same raw scope as the history."""
+    expr = (
+        f'label_replace({_selected_history_key()},"caption","{_HISTORY_TITLE}","","")'
+    )
+    for pattern, caption in (
+        ("([^;]+);.*", "$1"),
+        ("([^;]+);;;;([^;]+);.*", "$1·$2"),
+        ("([^;]+);;;([^;]+);.*", "$1·$2"),
+        ("([^;]+);;([^;]+);.*", "$1·$2"),
+        ("([^;]+);([^;]+);.*", "$1·$2"),
+        ("([^;]+);([^;]+);([^;]+);.*", "$1·$2/$3"),
+    ):
+        expr = (
+            f'label_replace({expr},"caption","{caption}","{_HISTORY_KEY}","{pattern}")'
+        )
+    return f"query_result({expr})"
+
+
 def _focused_alerts(expression: str) -> str:
-    # Grafana doublequote supplies a quoted PromQL string. Match the label
-    # value literally, including dots in pipeline identifiers or addresses.
     keyed = alert_history_key(expression)
-    scope = 'label_replace(vector(1),"history_key",${alert_history:doublequote},"","")'
+    scope = _selected_history_key()
     return (
         f"(({keyed} and on(history_key) {scope}) or "
         f"({keyed} and on() ({scope} and on(history_key) vector(1))))"
@@ -296,13 +323,28 @@ def _stamp_alert_range(history: dict) -> None:
             "legendFormat": "Alert history coverage",
         },
     ]
-    history["fieldConfig"]["defaults"]["mappings"][0]["options"].update(
+    defaults = history["fieldConfig"]["defaults"]
+    defaults["noValue"] = "History unavailable"
+    defaults["custom"]["axisWidth"] = 360
+    overrides = history["fieldConfig"]["overrides"]
+    event_match = {"id": "byFrameRefID", "options": "A"}
+    overrides[:] = [
+        override for override in overrides if override["matcher"] != event_match
+    ]
+    overrides.append(
         {
-            "3": {"text": "ALERT OBSERVED", "color": "blue"},
-            "4": {"text": "NO ACTIVE ALERTS", "color": "green"},
-            "5": {"text": "TELEMETRY MISSING", "color": "gray"},
+            "matcher": event_match,
+            "properties": [{"id": "noValue", "value": "No alert sample"}],
         }
     )
+    defaults["mappings"][0]["options"].update(
+        {
+            "3": {"text": "ALERT OBSERVED", "color": "blue"},
+            "4": {"text": "No active alerts", "color": "green"},
+            "5": {"text": "Telemetry missing", "color": "gray"},
+        }
+    )
+    history["title"] = f"Track ${{{_CAPTION_VARIABLE}}}"
     history["description"] = _ALERT_HISTORY_DESCRIPTION
     history["links"] = [
         {
@@ -339,6 +381,27 @@ def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
                 "skipUrlSync": False,
             }
         )
+    caption = _history_caption_query()
+    variables[:] = [item for item in variables if item["name"] != _CAPTION_VARIABLE]
+    variables.append(
+        {
+            "name": _CAPTION_VARIABLE,
+            "label": "Alert history caption",
+            "type": "query",
+            "datasource": {"type": "prometheus", "uid": "prometheus"},
+            "hide": 2,
+            "definition": caption,
+            "query": {"query": caption, "refId": "StandardVariableQuery"},
+            "regex": '/caption="([^"]+)"/',
+            "refresh": 2,
+            "skipUrlSync": True,
+            "multi": False,
+            "includeAll": False,
+            "options": [],
+            "current": {"text": _HISTORY_TITLE, "value": _HISTORY_TITLE},
+            "description": "Display only. Derived from the exact history scope retained by alert links.",
+        }
+    )
     suspect = panels[2010]
     for field in (
         "Severity",

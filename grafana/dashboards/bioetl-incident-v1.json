@@ -548,6 +548,32 @@
             "value": "Catalog status pending"
           }
         ]
+      },
+      {
+        "name": "alert_history_caption",
+        "label": "Alert history caption",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "hide": 2,
+        "definition": "query_result(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\"),\"caption\",\"Alert State History\",\"\",\"\"),\"caption\",\"$1\",\"history_key\",\"([^;]+);.*\"),\"caption\",\"$1·$2\",\"history_key\",\"([^;]+);;;;([^;]+);.*\"),\"caption\",\"$1·$2\",\"history_key\",\"([^;]+);;;([^;]+);.*\"),\"caption\",\"$1·$2\",\"history_key\",\"([^;]+);;([^;]+);.*\"),\"caption\",\"$1·$2\",\"history_key\",\"([^;]+);([^;]+);.*\"),\"caption\",\"$1·$2/$3\",\"history_key\",\"([^;]+);([^;]+);([^;]+);.*\"))",
+        "query": {
+          "query": "query_result(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(vector(1),\"history_key\",${alert_history:doublequote},\"\",\"\"),\"caption\",\"Alert State History\",\"\",\"\"),\"caption\",\"$1\",\"history_key\",\"([^;]+);.*\"),\"caption\",\"$1·$2\",\"history_key\",\"([^;]+);;;;([^;]+);.*\"),\"caption\",\"$1·$2\",\"history_key\",\"([^;]+);;;([^;]+);.*\"),\"caption\",\"$1·$2\",\"history_key\",\"([^;]+);;([^;]+);.*\"),\"caption\",\"$1·$2\",\"history_key\",\"([^;]+);([^;]+);.*\"),\"caption\",\"$1·$2/$3\",\"history_key\",\"([^;]+);([^;]+);([^;]+);.*\"))",
+          "refId": "StandardVariableQuery"
+        },
+        "regex": "/caption=\"([^\"]+)\"/",
+        "refresh": 2,
+        "skipUrlSync": true,
+        "multi": false,
+        "includeAll": false,
+        "options": [],
+        "current": {
+          "text": "Alert State History",
+          "value": "Alert State History"
+        },
+        "description": "Display only. Derived from the exact history scope retained by alert links."
       }
     ]
   },
@@ -2249,8 +2275,8 @@
         {
           "id": 2006,
           "type": "state-timeline",
-          "title": "Track Alert State History",
-          "description": "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. FIRING and PENDING are explicit states. NO ACTIVE ALERTS requires recent self-scrapes and successful evaluations across the configured alert groups. TELEMETRY MISSING marks coverage gaps. Recent alert samples remain visible when the self-scrape is healthy. Display resolution is limited by the range query step. The dashboard defaults to UTC.",
+          "title": "Track ${alert_history_caption}",
+          "description": "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. The heading shows the alert rule and the object recorded in its scope. FIRING and PENDING show observed alert samples. No alert sample in either row refers to that state; use the coverage row to interpret the interval. No active alerts requires recent self-scrapes and successful evaluations across the configured alert groups. Telemetry missing marks coverage gaps. Query errors use Grafana's panel error indicator. The minimum query step is 30 seconds and the dashboard uses UTC.",
           "gridPos": {
             "h": 14,
             "w": 24,
@@ -2289,11 +2315,11 @@
           ],
           "fieldConfig": {
             "defaults": {
-              "noValue": "GAP",
+              "noValue": "History unavailable",
               "custom": {
                 "fillOpacity": 0,
                 "lineWidth": 2,
-                "axisWidth": 650
+                "axisWidth": 360
               },
               "color": {
                 "mode": "fixed",
@@ -2329,11 +2355,11 @@
                       "color": "blue"
                     },
                     "4": {
-                      "text": "NO ACTIVE ALERTS",
+                      "text": "No active alerts",
                       "color": "green"
                     },
                     "5": {
-                      "text": "TELEMETRY MISSING",
+                      "text": "Telemetry missing",
                       "color": "gray"
                     }
                   }
@@ -2341,7 +2367,20 @@
               ],
               "unit": "none"
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "A"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": "No alert sample"
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "mergeValues": true,

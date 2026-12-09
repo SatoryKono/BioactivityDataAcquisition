@@ -2162,7 +2162,7 @@ dashboards:
         - first_window_dark
         - first_window_light
       '2006':
-        title: Track Alert State History
+        title: Track ${alert_history_caption}
         role: alert_timeline
         tier: 3
         scope: global

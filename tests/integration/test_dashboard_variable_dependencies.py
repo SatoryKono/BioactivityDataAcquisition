@@ -80,6 +80,7 @@ def test_runtime_variable_dependencies():
     # Phase 4.5: selected_* removed from Incident (unused outside Overview/DQ).
     assert {
         "alert_history",
+        "alert_history_caption",
         "workflow",
         "pipeline",
         "run_type",
@@ -92,6 +93,10 @@ def test_runtime_variable_dependencies():
         "run_type_catalog_snapshot",
         "selector_catalog_availability",
     } == set(variables)
+    caption = variables["alert_history_caption"]
+    assert caption["skipUrlSync"] is True
+    assert "${alert_history:doublequote}" in caption["definition"]
+    assert "run_id" not in caption["definition"]
     query = str(variables["run_type_catalog_snapshot"].get("definition") or "")
     assert "filter-options?dimension=run_type" in query
     assert "${pipeline}" in query

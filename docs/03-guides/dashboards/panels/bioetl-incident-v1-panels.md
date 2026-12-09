@@ -101,8 +101,12 @@ rules only. Not a persistent working record. Not Grafana Drilldown Investigation
 - **Coverage:** No active alerts is reported only when the self-scrape is fresh
   and all provisioned alert groups have evaluated successfully. Telemetry missing
   covers an unavailable or stale source within the selected interval.
-- **Presentation:** The coverage row is separate from firing and pending alert
-  rows. Show history for all alerts clears the row selection and keeps the period.
+- **Presentation:** The heading uses the rule and object recorded in the
+  filtered alert scope. The coverage row is separate from FIRING and PENDING.
+  No alert sample in an event row identifies a pause in that state. Read the
+  coverage row to distinguish No active alerts from Telemetry missing.
+  The panel status icon shows query failures. Show history for all alerts
+  clears the row selection and keeps the period.
 
 ### 10. Assess Impact & Confidence
 - **Type:** Text
@@ -164,7 +168,7 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 9401 | Monitor Scope Status | stat |
 | 2001 | Start Incident Triage | text |
 | 2020 | Review Alert Evidence | row |
-| 2006 | Track Alert State History | state-timeline |
+| 2006 | Track ${alert_history_caption} | state-timeline |
 | 2007 | Assess Impact & Confidence | text |
 | 2099 | Domain Suspect Details · GLOBAL / CURRENT | row |
 | 2002 | Inspect Runtime Suspects | table |

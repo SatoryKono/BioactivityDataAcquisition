@@ -148,7 +148,7 @@ dashboards:
         type: table
         description: Instant ALERTS snapshot (evidence timeline chain)
       - id: 2006
-        title: Track Alert State History
+        title: Track ${alert_history_caption}
         type: state-timeline
         description: Range ALERTS history (same chain; not persistent incident log)
     selector_variables:

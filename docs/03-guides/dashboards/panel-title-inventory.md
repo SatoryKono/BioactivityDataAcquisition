@@ -44,7 +44,7 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 9401 | Monitor Scope Status |
 | bioetl-incident-v1.json | 2001 | Start Incident Triage |
 | bioetl-incident-v1.json | 2020 | Review Alert Evidence |
-| bioetl-incident-v1.json | 2006 | Track Alert State History |
+| bioetl-incident-v1.json | 2006 | Track ${alert_history_caption} |
 | bioetl-incident-v1.json | 2007 | Assess Impact & Confidence |
 | bioetl-incident-v1.json | 2099 | Domain Suspect Details · GLOBAL / CURRENT |
 | bioetl-incident-v1.json | 2002 | Inspect Runtime Suspects |
