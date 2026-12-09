@@ -91,7 +91,12 @@ def _load_recovery_journal(checked: dict[str, Path]) -> dict[str, object]:
         not isinstance(state, dict)
         or state.get("artifact") != "bioetl_target_migration"
         or state.get("schema_version") != 2
-        or state.get("phase") not in {"promoting", "promoted"}
+        or state.get("phase") not in {"promoting", "promoted", "rolled_back"}
+        or (
+            state.get("phase") == "rolled_back"
+            and (state.get("source_profile"), state.get("destination_profile"))
+            != ("V31", "V34")
+        )
         or state.get("paths") != {key: str(value) for key, value in checked.items()}
     ):
         raise ValueError("recovery journal does not match the isolated occurrence")

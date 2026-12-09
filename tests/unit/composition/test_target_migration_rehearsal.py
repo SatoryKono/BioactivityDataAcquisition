@@ -1042,14 +1042,15 @@ def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monke
     assert layer not in journal["activated"]
     assert not getattr(paths, layer).exists()
 
-    recovery = bind_target_rehearsal_recovery(
-        paths,
-        rehearsal_root=occurrence,
-        configs_root=copied,
-        settings=settings,
-        active_configs_root=active,
-    )
     for _ in range(2):
+        recovery = bind_target_rehearsal_recovery(
+            paths,
+            rehearsal_root=occurrence,
+            configs_root=copied,
+            settings=settings,
+            active_configs_root=active,
+        )
+        assert recovery == binding
         state = rollback_target_migration(
             paths, deployment=recovery, source_profile="V31", destination_profile="V34"
         )

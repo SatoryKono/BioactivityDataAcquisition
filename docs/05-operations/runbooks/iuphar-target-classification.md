@@ -1681,8 +1681,9 @@ Supply `--plan`, `--rehearsal-root`, `--rehearsal-configs` and
    assay files match the input manifest.
 4. After an interrupted promotion, preserve the backup and journal and run
    `rehearsal-recover` with the same plan and occurrence options. Recheck the
-   original versions and file hashes. Both binding paths use the same
-   historical V31 source pin.
+   original versions and file hashes. Repeat the command against the
+   `rolled_back` journal to verify the restored occurrence again. Both binding
+   paths use the same historical V31 source pin.
 
 This procedure qualifies an isolated standalone copy. Live V34 admission remains
 deferred under [the historical V34 decision](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13929#issuecomment-7509136826).
