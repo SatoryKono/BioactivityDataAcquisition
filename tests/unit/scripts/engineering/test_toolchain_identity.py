@@ -39,7 +39,6 @@ def restore_toolkit_modules() -> Iterator[None]:
         sys.modules.update(previous)
 
 
-
 def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
