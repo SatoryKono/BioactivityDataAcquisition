@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2783`
-- Internal import edges (raw): `9569`
+- Scanned modules: `2786`
+- Internal import edges (raw): `9576`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -28,8 +28,8 @@ flowchart LR
     composition -->|344 OK| domain
     composition -->|389 OK| infrastructure
     domain -->|1391 OK| domain
-    infrastructure -->|906 OK| domain
-    infrastructure -->|1872 OK| infrastructure
+    infrastructure -->|907 OK| domain
+    infrastructure -->|1878 OK| infrastructure
     interfaces -->|87 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|104 OK| domain
@@ -47,8 +47,8 @@ flowchart LR
 | `composition`    | `domain`         |     344 | allowed |
 | `composition`    | `infrastructure` |     389 | allowed |
 | `domain`         | `domain`         |    1391 | allowed |
-| `infrastructure` | `domain`         |     906 | allowed |
-| `infrastructure` | `infrastructure` |    1872 | allowed |
+| `infrastructure` | `domain`         |     907 | allowed |
+| `infrastructure` | `infrastructure` |    1878 | allowed |
 | `interfaces`     | `application`    |      87 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     104 | allowed |
@@ -107,9 +107,9 @@ flowchart LR
 | `application.composite`        | `domain.types`                 |      19 |
 | `composition.bootstrap`        | `infrastructure.observability` |      19 |
 | `infrastructure.schemas`       | `domain.config`                |      19 |
+| `infrastructure.storage`       | `domain.normalization`         |      19 |
 | `application.services`         | `domain.run_reports`           |      18 |
 | `infrastructure.storage`       | `domain.exceptions`            |      18 |
-| `infrastructure.storage`       | `domain.normalization`         |      18 |
 | `application.observability`    | `domain.control_plane`         |      17 |
 | `application.pipelines`        | `domain.value_objects`         |      17 |
 | `application.services`         | `domain.lineage`               |      17 |
