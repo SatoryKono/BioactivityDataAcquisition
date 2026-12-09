@@ -480,6 +480,14 @@ class TestCompositeDQExternalization:
             yaml.safe_load(shared_policy_path.read_text(encoding="utf-8")),
         )
         _write_yaml(quality_dir / f"{entity}.yaml", external_payload)
+        if entity == "target":
+            from shutil import copytree
+
+            copytree(
+                Path("configs/entities/chembl"), configs_root / "entities" / "chembl"
+            )
+            copytree(Path("configs/base"), configs_root / "base")
+            copytree(Path("configs/providers"), configs_root / "providers")
 
         monkeypatch.setattr(
             composite_runtime, "DEFAULT_COMPOSITE_CONFIG_DIR", composites_dir

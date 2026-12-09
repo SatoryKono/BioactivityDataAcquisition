@@ -71,11 +71,16 @@ def bind_target_gold_contract(payload: JsonDict, path: Path) -> None:
     composite = payload.get("composite")
     if not isinstance(composite, dict) or composite.get("name") != "composite_target":
         return
-    if "gold_contract_version" in composite:
+    if composite.get("gold_contract_version") is not None:
         return
     root = path.parent.parent
-    if not (root / "entities/chembl/target.yaml").is_file():
-        return
+    target_config_path = root / "entities/chembl/target.yaml"
+    if not target_config_path.is_file():
+        raise ValueError(
+            "composite_target requires entities/chembl/target.yaml in the same "
+            "configuration root unless gold_contract_version is set explicitly: "
+            f"{target_config_path}"
+        )
     classification = load_pipeline_config_from_root(
         "chembl_target", configs_root=root
     ).target_classification
