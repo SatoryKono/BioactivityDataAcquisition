@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import errno
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from itertools import combinations
@@ -22,15 +21,11 @@ from iuphar_target_class.stage0.io import canonical_json_bytes
 PAIR_RECOVERY_ARTIFACT = "bioetl_composite_target_pair_recovery"
 PAIR_RECOVERY_SCHEMA_VERSION = 1
 JOURNAL_NAME = "journal.json"
-QUARANTINE_SILVER_DIR = "quarantined-silver"
 _MAINTENANCE_OPERATIONS: frozenset[str] = frozenset(
     {"VACUUM START", "VACUUM END", "OPTIMIZE"}
 )
 
-RecoveryStrategy = Literal[
-    "quarantine_initial_silver",
-    "restore_silver_previous_version",
-]
+RecoveryStrategy = Literal["restore_silver_previous_version"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,7 +36,6 @@ class RecoveryContext:
     gold: Path
     silver_table: str
     gold_table: str
-    recovery_dir: Path
     journal_path: Path
     run_id: str
     attempt_id: str
@@ -57,8 +51,7 @@ class RecoveryPlan:
 
     strategy: RecoveryStrategy
     silver_version_before: int
-    gold_version_before: int | None
-    backup_silver_path: Path | None
+    gold_version_before: int
 
 
 def validate_paths(
@@ -199,11 +192,7 @@ def write_journal(
         "gold_version_before": plan.gold_version_before,
         "silver_version_after": silver_version_after,
         "gold_version_after": gold_version_after,
-        "backup_silver_path": (
-            str(plan.backup_silver_path)
-            if plan.backup_silver_path is not None
-            else None
-        ),
+        "backup_silver_path": None,
         "guard_verified": guard_verified,
     }
     ctx.journal_path.parent.mkdir(parents=True, exist_ok=True)
@@ -240,59 +229,28 @@ def read_existing_journal(ctx: RecoveryContext) -> dict[str, object] | None:
 def plan_from_journal(journal: Mapping[str, object]) -> RecoveryPlan:
     """Reconstruct a validated RecoveryPlan from a persisted journal."""
     raw_strategy = journal.get("strategy")
-    strategy: RecoveryStrategy
     if raw_strategy == "quarantine_initial_silver":
-        strategy = "quarantine_initial_silver"
-    elif raw_strategy == "restore_silver_previous_version":
-        strategy = "restore_silver_previous_version"
-    else:
+        raise ValueError(
+            "historical quarantine journal requires manual reconciliation; "
+            "retry from a new isolated root"
+        )
+    if raw_strategy != "restore_silver_previous_version":
         raise ValueError("composite pair recovery journal has unsupported strategy")
     silver_before = journal.get("silver_version_before")
     gold_before = journal.get("gold_version_before")
-    backup = journal.get("backup_silver_path")
-    if type(silver_before) is not int or silver_before < 0:
+    if type(silver_before) is not int or silver_before < 1:
         raise ValueError(
             "composite pair recovery journal has invalid silver_version_before"
         )
-    if gold_before is not None and (type(gold_before) is not int or gold_before < 0):
+    if type(gold_before) is not int or gold_before < 0:
         raise ValueError(
             "composite pair recovery journal has invalid gold_version_before"
         )
     return RecoveryPlan(
-        strategy=strategy,
+        strategy="restore_silver_previous_version",
         silver_version_before=silver_before,
         gold_version_before=gold_before,
-        backup_silver_path=Path(backup) if isinstance(backup, str) else None,
     )
-
-
-def ensure_same_filesystem(source: Path, target_dir: Path) -> None:
-    """Fail closed when source and target_dir reside on different filesystems."""
-    probe = target_dir
-    while not probe.exists() and probe != probe.parent:
-        probe = probe.parent
-    if source.stat().st_dev != probe.stat().st_dev:
-        raise ValueError(
-            "composite pair quarantine requires recovery_root on the same filesystem "
-            "as silver_path"
-        )
-
-
-def atomic_quarantine_rename(source: Path, destination: Path) -> None:
-    """Atomically move a path into recovery_root without cross-filesystem copy fallback."""
-    if destination.exists():
-        raise ValueError(f"quarantine backup destination already exists: {destination}")
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    ensure_same_filesystem(source, destination.parent)
-    try:
-        source.rename(destination)
-    except OSError as error:
-        if error.errno == errno.EXDEV:
-            raise ValueError(
-                "composite pair quarantine requires recovery_root on the same "
-                "filesystem as silver_path"
-            ) from error
-        raise
 
 
 def candidate_silver_csv_paths(silver: Path, silver_table: str) -> tuple[Path, ...]:
@@ -310,17 +268,6 @@ def candidate_silver_csv_paths(silver: Path, silver_table: str) -> tuple[Path, .
         if layer_csv not in candidates:
             candidates.append(layer_csv)
     return tuple(candidates)
-
-
-def quarantine_silver_csv_exports(ctx: RecoveryContext) -> None:
-    """Move abandoned Silver CSV exports and .raw sidecars into recovery_root."""
-    for csv_path in candidate_silver_csv_paths(ctx.silver, ctx.silver_table):
-        raw_path = raw_csv_path(csv_path)
-        backup_csv = ctx.recovery_dir / f"quarantined-{csv_path.name}"
-        backup_raw = raw_csv_path(backup_csv)
-        for src, dst in ((csv_path, backup_csv), (raw_path, backup_raw)):
-            if src.exists():
-                atomic_quarantine_rename(src, dst)
 
 
 def reconcile_restored_silver_csv(ctx: RecoveryContext) -> None:
