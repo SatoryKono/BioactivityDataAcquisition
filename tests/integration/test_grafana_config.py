@@ -1427,8 +1427,15 @@ def test_control_plane_dashboard_links_are_scoped() -> None:
     for link in links:
         assert link["includeVars"] is False
         assert "${__url_time_range}" in link["url"]
-        for selector in ("workflow", "pipeline", "run_type", "run_id"):
-            assert f"${{{selector}:queryparam}}" in link["url"]
+        if link["title"] == "1. Run Explorer":
+            assert link["url"] == (
+                "/d/bioetl-run-explorer-v1/1-run-explorer"
+                "?var-workflow=.*&var-pipeline=.*&var-run_type=.*"
+                "&var-run_id=-&var-lookup_run_id=&${__url_time_range}"
+            )
+        else:
+            for selector in ("workflow", "pipeline", "run_type", "run_id"):
+                assert f"${{{selector}:queryparam}}" in link["url"]
 
 
 def test_silver_validation_panels_use_explicit_pipeline_label() -> None:

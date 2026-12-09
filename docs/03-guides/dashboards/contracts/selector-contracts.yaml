@@ -111,9 +111,9 @@ operator_context_shell:
 
     control-plane identity context: it is loaded from the local run-manifest
 
-    catalog, preserved between primary dashboards that expose the same
+    catalog, preserved by scoped links between primary dashboards that expose the same
 
-    `run_id` selector, and MUST NOT be used as a Prometheus label. Dashboard-to-
+    `run_id` selector, and MUST NOT be used as a Prometheus label. Scoped
 
     dashboard links pass the shared shell (`workflow`, `pipeline`, `run_type`)
 
@@ -121,7 +121,9 @@ operator_context_shell:
 
     `var-*` parameters; native Grafana variable copying by label or semantic
 
-    meaning is not relied on. Generic links MUST NOT map primary `run_id` to
+    meaning is not relied on. The "1. Run Explorer" header link applies
+    global_explorer_reset from navigation-links.yaml, clearing both the selection
+    and the exact-ID search. Generic links MUST NOT map primary `run_id` to
 
     Silver `quarantine_run_id`.
 
@@ -673,7 +675,7 @@ control_plane_selector_context_contract:
 
     not embed the unsigned plugin by default (local enable required).
 
-    Primary-dashboard links preserve selected `run_id` only as HTTP identity
+    Scoped primary-dashboard links preserve selected `run_id` only as HTTP identity
 
     context. Current-status PromQL remains selected-scope, not exact run-id
 
