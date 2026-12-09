@@ -2,8 +2,10 @@
 
 Version: 1.12.7
 Status: active
+Class: published
+Owner: BioETL Team
 Aligned with: RULES.md v6.1.13 ([source](../00-project/RULES.md); architecture stamp re-check 2026-09-16)
-Last verified: 2026-08-28
+Last verified: 2026-12-09
 
 ## Purpose and authority
 
@@ -83,8 +85,8 @@ MUST сохранять этот label contract; детализация по col
 
 ## ADR coverage
 
-The catalog explicitly covers the current architecture through ADR-052,
-including:
+The catalog references the current architecture decision stack through ADR-064
+(see [ADR Registry](../02-architecture/adr-registry.md)), including:
 
 - ADR-044 — Run Manifest and Run Ledger control plane;
 - ADR-045 — DQ Contract System;
@@ -94,9 +96,20 @@ including:
 - ADR-049 — context-aware LOC target policy;
 - ADR-050 — Silver structural and Gold semantic filter boundary;
 - ADR-051 — QuarantineEntry wide constructor as intentional aggregate surface;
-- ADR-052 — `bioetl.infrastructure.config` package root as permanent public API.
+- ADR-052 — `bioetl.infrastructure.config` package root as permanent public API;
+- ADR-053 — optional Grafana Scenes app shell as presentation adapter;
+- ADR-054 — evidence-backed passport documentation projections;
+- ADR-055 — workflow foreign-key reconciliation data step ownership;
+- ADR-056 — Proof-or-Stop lifecycle control;
 - ADR-057 — deterministic Settings/provider authority and versioned raw,
-  resolved, and effective configuration identity.
+  resolved, and effective configuration identity;
+- ADR-058 — layered port registries;
+- ADR-059 — shrink-only package cohesion budgets;
+- ADR-060 — prompt kernel and overlay architecture;
+- ADR-061 — persisted selected-run assessment;
+- ADR-062 — immutable composite parent merge replay;
+- ADR-063 — exclude generated artifact tests from GitHub Actions;
+- ADR-064 — staged engineering toolkit extraction (status: `Added`).
 
 ADR presence is not proof of implementation. Use the executable evidence in the
 traceability CSV and inspect the cited code, configuration, and tests.

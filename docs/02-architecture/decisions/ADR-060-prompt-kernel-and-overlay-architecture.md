@@ -14,7 +14,7 @@ ______________________________________________________________________
 **Status:** Accepted
 **Linked issues:** #9807
 **Related:** ADR-041, ADR-043, ADR-044, ADR-046
-**Source:** `BIOETL-PROMPT-ARCH-KERNEL-V3-003` (`bioetl_prompt_system_kernel_v3_full_portfolio_formatted_v2.1.docx`) @ `main@3aba8559a58038cd9ff9a90621f19ea39b930a2f`
+**Source:** `BIOETL_PROMPT_ARCH_KERNEL_V3_003` (`bioetl_prompt_system_kernel_v3_full_portfolio_formatted_v2.1.docx`) @ `main@3aba8559a58038cd9ff9a90621f19ea39b930a2f`
 **Materialization:** `docs/99-archive/prompts-2026-09/project-materialized/materialized-v3/` frozen 2026-08-28
 
 ## Context
@@ -45,7 +45,7 @@ and summarized in `MIGRATION-PLAN.md`:
 Library defaults must remain **fail-closed** (`MODE=audit`, `ALLOW_*=false`); full write
 capabilities must be an explicit, named operator override, not a property of each domain card.
 The normative source for this decision is the DOCX document
-`BIOETL-PROMPT-ARCH-KERNEL-V3-003` baseline `main @ 3aba8559` dated 2026-08-28,
+`BIOETL_PROMPT_ARCH_KERNEL_V3_003` baseline `main @ 3aba8559` dated 2026-08-28,
 as extracted to `materialized-v3/_kernel-v3.md` (гл.3.1), `_plan-v3.md` (гл.4.1),
 `_methodology-v3.md` (гл.2) and `_annex-tables-v3.md`.
 
@@ -274,7 +274,7 @@ Additional costs: P0–P1 compiler + 15 CI checks + golden snapshots; one-time m
 ## References
 
 - Source DOCX: `bioetl_prompt_system_kernel_v3_full_portfolio_formatted_v2.1.docx`
-  — `BIOETL-PROMPT-ARCH-KERNEL-V3-003` @ `3aba8559`
+  — `BIOETL_PROMPT_ARCH_KERNEL_V3_003` @ `3aba8559`
 - Frozen materialization (do not edit):
   `docs/99-archive/prompts-2026-09/project-materialized/materialized-v3/README.md`
 - Kernel extraction source: `docs/99-archive/prompts-2026-09/project-materialized/materialized-v3/_kernel-v3.md` (§3.1)

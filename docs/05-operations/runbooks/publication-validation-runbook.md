@@ -9,7 +9,7 @@ Reviewers:
 - BioETL Team
   Priority: P1
   Runtime profile: Local-Only single-instance (ADR-010)
-  Last verified: '2026-08-21'
+Last verified: '2026-08-21'
 
 ______________________________________________________________________
 

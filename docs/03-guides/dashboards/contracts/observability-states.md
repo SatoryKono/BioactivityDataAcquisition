@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: active
+Class: published
+Owner: BioETL Team
+Last verified: '2026-12-09'
+
+______________________________________________________________________
 # Incident Workspace: observability states
 
 This contract applies to Incident Workspace v2 and legacy Isolated 100000.

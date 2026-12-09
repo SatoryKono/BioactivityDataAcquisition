@@ -2,7 +2,7 @@
 %% Terminal entrypoint, main group, and the current command families registered in cli.main.
 
 %% @version 1.2.0
-%% @date    2026-09-03
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   System / Component
 %% @view    cli-commands
@@ -32,7 +32,7 @@ graph LR
         AUX["adr / debug"]:::size-sm
     end
 
-    NOTE["Main CLI builds a fresh explicit registry instance<br/>before command dispatch."]:::size-sm
+    NOTE["Main CLI builds a fresh explicit<br/>registry instance before dispatch."]:::size-sm
 
     TERM --> MAIN
     MAIN --> RUN

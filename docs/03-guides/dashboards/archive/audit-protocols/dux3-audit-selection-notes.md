@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: archived
+Class: published
+Owner: BioETL Team
+Last verified: '2026-07-29'
+
+______________________________________________________________________
 > **ARCHIVED** (issue #8632) — historical DUX audit protocol. Not operator guidance. See [archive index](../README.md).
 
 # DUX3 audit selection notes (#7054)

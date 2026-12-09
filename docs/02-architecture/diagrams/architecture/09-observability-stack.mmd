@@ -2,7 +2,7 @@
 %% Logging, Metrics, Tracing architecture.
 
 %% @version 1.1.1
-%% @date    2026-09-10
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   System / Component
 %% @nodes   24
@@ -69,15 +69,15 @@ graph TB
     end
 
     subgraph External["External Systems"]
-        PROM["Prometheus + Grafana (optional, ADR-010/053)"]:::size-lg
+        PROM["Prometheus + Grafana<br/>(optional, ADR-010/053)"]:::size-lg
         OTEL_COL["OTLP collector / console exporter"]:::size-lg
     end
 
     %% Port implementations
-    LP -.implements.-> UL & NOL
-    MP -.implements.-> PM & NOM
-    TP -.implements.-> OTT & NOT
-    DQMP -.implements.-> DQM
+    LP -.->|implements| UL & NOL
+    MP -.->|implements| PM & NOM
+    TP -.->|implements| OTT & NOT
+    DQMP -.->|implements| DQM
 
     %% Application publication boundaries
     PO --> LP & MP & TP
@@ -89,8 +89,8 @@ graph TB
 
     %% Composition-owned wiring and public seams
     BOB --> UL & PM & OTT & DQM
-    BOB -.disabled mode.-> NOM & NOT
-    IOBS -.delegates to.-> OAPI
+    BOB -.->|disabled mode| NOM & NOT
+    IOBS -.->|delegates to| OAPI
     OAPI --> MSA & MPA
 
     %% Adapter/provider metrics

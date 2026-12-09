@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: active
+Class: published
+Owner: BioETL Team
+Last verified: '2026-12-09'
+
+______________________________________________________________________
 # Environment Variables Reference
 
 This document is a **partial** published reference for commonly used
@@ -18,6 +27,9 @@ variables, see [README.md](../../README.md#installation) and `.env.example`.
 | `BIOETL_TEST_MODE` | Shortens HTTP retry delays, caps request timeout, ignores YAML input filters, and relaxes some local durability paths. It does not replace provider calls with fixtures and is not an offline mode | `False` | No |
 | `BIOETL_STRICT_ERROR_HANDLING` | When True, API client errors raise exceptions instead of being silently ignored | `False` | No |
 | `BIOETL_ARCHIVE_ROOT` | Optional separate local archive root | unset | No |
+| `BIOETL_CONFIGS_ROOT` | Optional override path to the `configs/` tree (read by `configs_root_env.read_bioetl_configs_root_env`) | repository `configs/` | No |
+| `BIOETL_ENV_FILE` | Explicit path to an environment file for run-report source identity and diff tooling | `.env` | No |
+| `BIOETL_SKIP_ENV_LOCAL` | When set to `1`, skips loading `.env.local` in run-report diff support | `0` | No |
 | `BIOETL_PIPELINE` | Root dictionary for pipeline settings | - | No |
 
 The default log level is `INFO`. Use `bioetl run --debug` or workflow `--log-level`. Settings does not read a log-level environment variable.
@@ -110,6 +122,8 @@ Log output format is **not** controlled by a `BIOETL_LOG_FORMAT` environment var
 | `BIOETL_METRICS_ADDR` | Prometheus metrics endpoint address | `0.0.0.0` | No |
 | `BIOETL_OBSERVABILITY` | Root dictionary for observability settings | - | No |
 | `BIOETL_PROMETHEUS_URL` | Optional Prometheus base URL for local HTTP probes | unset (`http://localhost:9090` loopback default in health/processed-records) | No |
+| `BIOETL_OBSERVABILITY_PROMETHEUS_URL` | Prometheus base URL used by `metric_inventory_shared` live inventory queries | unset | No |
+| `BIOETL_OBSERVABILITY_PROMETHEUS_TOKEN` | Optional Bearer token for authenticated Prometheus queries in `metric_inventory_shared` | unset | No |
 | `BIOETL_OBSERVABILITY__METRICS_ENABLED` | Runtime metrics switch (`Settings.observability.metrics_enabled`). Metrics bootstrap and the observability builder read this field | `True` | No |
 | `BIOETL_OBSERVABILITY__METRICS_SERVER_ENABLED` | Enable Prometheus metrics HTTP server (requires `metrics_enabled` to be active) | `True` | No |
 | `BIOETL_OBSERVABILITY__METRICS_FAIL_FAST` | If True, exit with error when the metrics server fails to start. `resolve_metrics_fail_fast` (used by `maybe_start_metrics_server`) automatically enables fail-fast only when `env` is `prod`, `test_mode` is not `True`, and the field was not set explicitly; explicit `True` and `False` are preserved. `bioetl health server` passes the declared value and does not apply that override | `False` | No |

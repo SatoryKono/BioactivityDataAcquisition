@@ -1,3 +1,12 @@
+______________________________________________________________________
+
+Version: 1.0.0
+Status: active
+Class: published
+Owner: BioETL Team
+Last verified: '2026-12-09'
+
+______________________________________________________________________
 # Docker Helper Root Relocation Audit
 
 Status: implemented for post-2026-07 candidate adjuncts and RF-003 root setup

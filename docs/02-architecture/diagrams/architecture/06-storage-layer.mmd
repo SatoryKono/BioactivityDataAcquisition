@@ -3,7 +3,7 @@
 %% Re-verified 2026-08-17 against live src/bioetl symbols
 
 %% @version 1.1.1
-%% @date    2026-08-17
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   System / Component
 %% @nodes   23
@@ -63,9 +63,9 @@ graph LR
     end
 
     subgraph FileSystem["File System Layout"]
-        FS_B["bronze/&#123;provider&#125;/&#123;entity&#125;/&#123;date&#125;<br/>batch_*.jsonl.zst + _metadata.yaml"]:::size-lg
-        FS_S["silver/&#123;provider&#125;_&#123;entity&#125;<br/>_delta_log + parquet + metadata"]:::size-lg
-        FS_G["gold/&#123;provider&#125;_&#123;entity&#125;<br/>_delta_log + parquet + metadata"]:::size-lg
+        FS_B["bronze/provider/entity/date<br/>batch_*.jsonl.zst + _metadata.yaml"]:::size-lg
+        FS_S["silver/provider_entity<br/>_delta_log + parquet + metadata"]:::size-lg
+        FS_G["gold/provider_entity<br/>_delta_log + parquet + metadata"]:::size-lg
     end
 
     %% Inheritance

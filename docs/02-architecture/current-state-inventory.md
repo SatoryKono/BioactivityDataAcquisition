@@ -7,7 +7,8 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-09-23'
+
+Last verified: '2026-09-23'
 
 ______________________________________________________________________
 
@@ -26,9 +27,10 @@ truth; existing documentation is evidence only when it matches those sources.
 | Workflow configs | 27 | `configs/workflows/*.yaml` | Strict `workflow.steps` DAG schema with `pipeline` and `transform` step kinds. |
 | Entity data contracts | 27 | `configs/contracts/{chembl,composite,crossref,openalex,pubchem,pubmed,semanticscholar,uniprot}/*.yaml` | One contract per configured entity pipeline surface. |
 | Error catalog | 1 | `configs/contracts/errors/error_catalog.yaml` | Canonical error-code taxonomy; not counted as an entity data contract. |
+| Run-report reason catalog | 1 | `configs/contracts/reports/reason_catalog.v1.yaml` | Canonical run-report reason taxonomy; not counted as an entity data contract. |
 | Provider configs | 7 | `configs/providers/*.yaml` | ChEMBL, CrossRef, OpenAlex, PubChem, PubMed, Semantic Scholar, UniProt. |
-| Grafana dashboards | 7 | `grafana/dashboards/*.json` | Trust/control-plane, overview, runtime, provider health, DQ, incident, run-explorer (Silver Reject Explorer removed 2026-07-23). |
-| Domain port files | 80 | `src/bioetl/domain/ports/**/*.py` | 71 port modules + 9 package `__init__.py` (inventory: `reports/quality/domain-ports-inventory.json`); 23 top-level `*.py` including `__init__.py` and `_facade_support.py`. |
+| Grafana dashboards | 5 | `grafana/dashboards/*.json` | Run Explorer, Replay Readiness (`control-plane-v1`), Run Overview (`overview-v2`), Data Quality (`dq-v2`), Incident Workspace (`incident-v1`); `runtime`, `provider-health-v2`, and `silver-reject-explorer` retired. |
+| Domain port files | 82 | `src/bioetl/domain/ports/**/*.py` | 73 port modules + 9 package `__init__.py` (inventory: `reports/quality/domain-ports-inventory.json`, 93 `*Port` Protocols); 24 top-level `*.py` including `__init__.py` and `_facade_support.py`. |
 
 ## Architecture Quality Evidence
 
@@ -56,7 +58,7 @@ evidence, not CircleCI acceptance or lifecycle ADMIT for the final PR head.
 | Hotspot family count | `5` | `reports/quality/architecture-quality-scorecard.json` |
 | Families at fan-in budget | `0` | `reports/quality/hotspot-family-baseline.json`, scorecard metrics |
 | Module-boundaries coupling | `10.0` (`control-plane` fan-in `1/2`, `runtime_builders` fan-in `2/3`) | `reports/quality/architecture-quality-scorecard.json`, `tests/architecture/test_issue_10468_module_boundaries_coupling_closeout.py` |
-| Debt-governance gates | `46` pass, `0` warn, `0` fail | `reports/quality/debt-governance-gates.json` |
+| Debt-governance gates | `47` pass, `0` warn, `0` fail | `reports/quality/debt-governance-gates.json` |
 | Full-app duplication hotspot baseline | `0` actionable / `58` raw excluded clusters | `reports/quality/full-app-duplication-baseline.json` |
 
 The full-app duplication baseline distinguishes actionable clusters from raw
@@ -155,7 +157,7 @@ Full pipeline catalog: [Pipeline Catalog](../04-reference/pipeline-catalog.md).
 | Data source and filtering | `src/bioetl/domain/ports/data_source.py`, `filtering.py` | Fetch/filter contracts for provider adapters. | `src/bioetl/infrastructure/adapters/**` |
 | Storage | `src/bioetl/domain/ports/storage/*.py`, `storage_maintenance.py` | Narrow Bronze/Silver/Gold/Merged/lifecycle storage contracts. | `src/bioetl/infrastructure/storage/**` |
 | Runtime control | `src/bioetl/domain/ports/runtime/*.py` | Lock, checkpoint, clock, runner, registry, shutdown, debug, memory. | Application/composition/infrastructure runtime services. |
-| Observability | `src/bioetl/domain/ports/observability/*.py`; `logger_port.py` compatibility re-export | Logger, metrics, tracing, DQ monitor contracts. | `src/bioetl/infrastructure/observability/**` and NoOp ports. |
+| Observability | `src/bioetl/domain/ports/observability/*.py` | Logger, metrics, tracing, DQ monitor contracts. | `src/bioetl/infrastructure/observability/**` and NoOp ports. |
 | Quality | `src/bioetl/domain/ports/quality/*.py` | DQ config, analyzers, reports, quarantine, validation, fallback/error policy. | `src/bioetl/application/services/dq/**`, `scripts/engineering/quality/**`. |
 | Control plane | `src/bioetl/domain/ports/control_plane/*.py` | Run/workflow manifest, ledger, effective config, lineage, artifact comparison stores. | `src/bioetl/infrastructure/control_plane/**`. |
 | Config/metadata/export | `src/bioetl/domain/ports/config/*.py`, `metadata/*.py`, `export.py` | Config loading, metadata writing/coordinating, export catalog/writer. | Infrastructure config, metadata, and export adapters. |

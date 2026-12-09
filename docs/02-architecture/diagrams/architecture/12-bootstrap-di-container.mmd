@@ -2,7 +2,7 @@
 %% Shows current public composition seams, runtime assembly, and control-plane artifact wiring.
 
 %% @version 1.5.0
-%% @date    2026-09-03
+%% @date    2026-12-09
 %% @type    flowchart
 %% @level   System / Component
 %% @nodes   25
@@ -25,7 +25,7 @@ graph TB
 
     subgraph Public["Public composition seams"]
         ENTRY["composition.entrypoints<br/>broad public facade"]:::size-md
-        APIS["execution_api / health_api / maintenance_api / registry_api<br/>plus first-party owner access modules"]:::size-md
+        APIS["execution_api / health_api<br/>maintenance_api / registry_api<br/>+ first-party owner access modules"]:::size-md
         BOOT["composition.bootstrap<br/>lower-level runtime / cli seam"]:::size-md
     end
 
@@ -38,7 +38,7 @@ graph TB
     end
 
     subgraph Runtime["Runtime assembly path"]
-        INPUTS["prepare_runner_inputs<br/>settings + yaml + runtime/filter + cached bronze"]:::size-md
+        INPUTS["prepare_runner_inputs<br/>settings + yaml + runtime/filter<br/>+ cached bronze"]:::size-md
         OBSB["build_observability_bundle<br/>logger + metrics + tracer"]:::size-md
         BUILDER["build_pipeline_runner<br/>runtime assembly leaf"]:::size-md
         CTRL["runtime_builders.control_plane<br/>manifest + effective-config orchestration"]:::size-md
