@@ -426,6 +426,7 @@ CONTAINER_STYLE = (
     "display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;"
     "padding:0 2px;overflow:visible;white-space:normal;font-size:16px"
 )
+_PROVIDER_SELECTOR = "$provider"
 _PROVIDER_VARIABLE_UIDS = {"bioetl-provider-health-v2", "bioetl-incident-v1"}
 # Phase 4.1 removed DQ $stage; keep only retired/runtime boards that still use it.
 _STAGE_TARGET_UIDS = {"bioetl-runtime"}
@@ -532,7 +533,7 @@ def render_html(*, current_uid: str) -> str:
     if current_uid == _RUN_EXPLORER_UID:
         extras = {"lookup_run_id": "$lookup_run_id"}
     elif current_uid == "bioetl-incident-v1":
-        extras = {"provider": "$provider", "alert_history": "$alert_history"}
+        extras = {"provider": _PROVIDER_SELECTOR, "alert_history": "$alert_history"}
     retry_url = build_handoff_url(current_uid, source_uid=current_uid, extras=extras)
     parts.extend((render_run_catalog_badge(retry_href=_html_href(retry_url)), "</div>"))
     return "".join(parts)
@@ -2719,7 +2720,9 @@ def apply_to_dashboard(
             for target in panel.get("targets", []):
                 expression = target.get("expr")
                 if isinstance(expression, str):
-                    target["expr"] = expression.replace("$provider_hint", "$provider")
+                    target["expr"] = expression.replace(
+                        "$provider_hint", _PROVIDER_SELECTOR
+                    )
     # Remove generated details before earlier layout passes measure bottom rows.
     payload["panels"] = [
         panel for panel in payload.get("panels", []) if panel.get("id") != 9450
@@ -2937,7 +2940,7 @@ def apply_to_dashboard(
             for target in panel.get("targets", []):
                 if isinstance(target.get("expr"), str):
                     target["expr"] = target["expr"].replace(
-                        "$provider_hint", "$provider"
+                        "$provider_hint", _PROVIDER_SELECTOR
                     )
     # Compact tables keep the same row height as first-window summaries.
     for panel in _walk_panels(payload.get("panels", [])):
