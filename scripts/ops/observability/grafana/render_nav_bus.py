@@ -46,6 +46,11 @@ if __package__ in {None, ""}:
     if root_str not in sys.path:
         sys.path.insert(0, root_str)
 DASH_DIR = ROOT / "grafana" / "dashboards"
+_SELECTOR_CONTRACT_PATH = (
+    ROOT / "docs/03-guides/dashboards/contracts/selector-contracts.yaml"
+)
+# Grafana VariableHide.inControlsMenu.
+_CONTROLS_MENU = 3
 CUSTOM_WIDTH = "custom.width"
 _SELECT_RUN_OR_SOURCE_UNAVAILABLE = (
     "SELECT RUN if no Run ID is selected. "
@@ -3110,6 +3115,12 @@ def apply_to_dashboard(
         panels = payload["panels"]
         _apply_first_window_geometry(panels, _OVERVIEW_ANSWER_GEOMETRY, uid=current_uid)
         panels.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
+    if current_uid in _BUS_UIDS:
+        contract = yaml.safe_load(_SELECTOR_CONTRACT_PATH.read_text(encoding="utf-8"))
+        secondary = set(contract["dashboard_controls"]["controls_menu"])
+        for variable in payload.get("templating", {}).get("list", []):
+            if variable.get("name") in secondary and variable.get("hide", 0) != 2:
+                variable["hide"] = _CONTROLS_MENU
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     current = safe_path.read_text(encoding="utf-8")
     if check:

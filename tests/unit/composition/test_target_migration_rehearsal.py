@@ -1051,8 +1051,12 @@ def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monke
             active_configs_root=active,
         )
 
-    # The rollout pinned another source after preparation; recovery must still finish.
-    monkeypatch.undo()
+    pin = "_HISTORICAL_V31_CONFIG_SHA256"
+    monkeypatch.setattr(target_migration_binding, pin, "f" * 64)
+    with pytest.raises(ValueError, match="recovery configuration bytes differ"):
+        recover()
+    monkeypatch.setattr(target_migration_binding, pin, original_digest)
+    assert json.loads((paths.backup / "journal.json").read_bytes()) == journal
 
     # The journal still has to describe the bytes that are actually stored.
     source_bytes = paths.config.read_bytes()
@@ -1072,11 +1076,8 @@ def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monke
         for name, hashes in baseline.items():
             assert _tree_hashes(getattr(paths, name)) == hashes
         for name in ("silver", "gold"):
-            assert (
-                DeltaTable(str(getattr(paths, name)), version=0)
-                .to_pyarrow_table()
-                .num_rows
-            )
+            table = DeltaTable(str(getattr(paths, name)), version=0)
+            assert table.to_pyarrow_table().num_rows
 
     (paths.assay / "unexpected-file").write_bytes(b"assay modified after rollback")
     with pytest.raises(

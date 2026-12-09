@@ -657,6 +657,28 @@ def test_shadow_compare_routes_gemini_toolchain(manifest: str) -> None:
     assert report["selected"] == ["tests/architecture/test_gemini_cli_bootstrap.py"]
 
 
+@pytest.mark.parametrize(
+    "changed",
+    [
+        "grafana/plugins/bioetl-compactchrome-app/module.js",
+        "grafana/plugins/bioetl-compactchrome-app/plugin.json",
+        "grafana/provisioning/plugins/bioetl-compactchrome.yaml",
+    ],
+)
+def test_compact_dashboard_paths_select_browser_and_provisioning_tests(
+    changed: str,
+) -> None:
+    repo_root = Path(__file__).resolve().parents[5]
+    tests = {
+        "tests/integration/test_grafana_compact_chrome.py",
+        "tests/integration/test_grafana_datasource_provisioning.py",
+    }
+    assert tests <= set(affected_pytest_targets([changed], repo_root=repo_root))
+    assert tests <= set(
+        build_shadow_compare([changed], repo_root=repo_root)["selected"]
+    )
+
+
 def test_shadow_compare_routes_grafana_npm_projects() -> None:
     """Grafana package updates select their project governance tests."""
     repo_root = Path(__file__).resolve().parents[5]

@@ -459,6 +459,24 @@ def test_ship_now_selector_contract_matches_registry_visible_selectors() -> None
         )
 
 
+@pytest.mark.parametrize("directory", ["dashboards", "dashboards-adaptive"])
+def test_working_dashboards_keep_run_identity_above_secondary_controls(
+    directory: str,
+) -> None:
+    placement = _SELECTOR_CONTRACT["dashboard_controls"]
+    for uid, registry in _SELECTOR_CONTRACT["shipped_selector_registry"].items():
+        model = load_dashboard(Path("grafana") / directory / f"{uid}.json")
+        variables = {
+            variable["name"]: variable for variable in model["templating"]["list"]
+        }
+        for name in placement["primary"]:
+            assert variables[name].get("hide", 0) == 0
+        for name in set(registry["visible_selectors"]) & set(
+            placement["controls_menu"]
+        ):
+            assert variables[name]["hide"] == 3
+
+
 def test_hidden_handoff_contract_matches_shipped_hidden_vars() -> None:
     hidden_contract = _SELECTOR_CONTRACT.get("hidden_handoff_contract")
     registry = _SELECTOR_CONTRACT.get("shipped_selector_registry")
