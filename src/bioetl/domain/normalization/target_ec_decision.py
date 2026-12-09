@@ -8,7 +8,10 @@ from collections.abc import Mapping
 from typing import TypeGuard
 
 from bioetl.domain.normalization.json import serialize_json_canonical
-from bioetl.domain.normalization.reference_ids import target_scope_taxon_id
+from bioetl.domain.normalization.reference_ids import (
+    normalize_target_taxon_id,
+    target_scope_taxon_id,
+)
 from bioetl.domain.normalization.target_ec_tokens import raw_tokens, supports_level
 
 EC_STATUSES = frozenset(
@@ -191,7 +194,7 @@ def _scope_matches(row: Mapping[str, object], evidence: Mapping[str, object]) ->
         if value is not None and value != evidence[field]:
             return False
     taxon = target_scope_taxon_id(row)
-    return taxon in (None, evidence["taxon"])
+    return taxon in (None, normalize_target_taxon_id(evidence["taxon"]))
 
 
 def _row_matches(row: Mapping[str, object], evidence: Mapping[str, object]) -> bool:

@@ -569,6 +569,28 @@ def test_joined_ec_scope_preserves_equivalent_taxa(
     assert valid_ec_decision(result)
 
 
+def test_v34_subclass_evidence_accepts_legacy_taxonomy_representation() -> None:
+    profile = load_profile(
+        Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+        require_acceptance=True,
+    )
+    adapter = IupharTargetClassificationAdapter(profile, table_contract="3.4.0")
+    business = _business(("CHEMBL980008", "Q00008", 8, None, None, []))
+    business.update(taxonomy_id="9606.0", target_type="PROTEIN FAMILY")
+    decision = adapter.classify_record(
+        business,
+        input_row_id="CHEMBL980008",
+        run_id=_RUN,
+        run_started_at=_STARTED.isoformat(),
+    ).projection
+    assert decision["target_subclass_status"] == "out_of_scope"
+    assert json.loads(decision["target_subclass_evidence"])["taxon"] == "9606.0"
+    full_row = {**business, **decision}
+    assert valid_subclass_decision(full_row)
+    assert not valid_subclass_decision({**full_row, "taxonomy_id": "10116.0"})
+
+
 @pytest.mark.parametrize(("raw", "expected"), [("2.7.11.n1", [2]), ("2.7.n1", [])])
 def test_ec_axis_matches_ranked_policy_and_ignores_unbound_enrichment(raw, expected):
     profile = load_profile(
