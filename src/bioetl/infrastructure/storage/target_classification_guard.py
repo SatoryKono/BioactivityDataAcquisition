@@ -27,6 +27,9 @@ from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_MARKER,
     EFFECTIVE_SUBCLASS_VERSION,
 )
+from bioetl.infrastructure.storage.target_contract_transition import (
+    assert_existing_composite_target_schema,
+)
 from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_rehearsal_paths,
 )
@@ -51,9 +54,6 @@ _INCOMPLETE_CLASSIFICATION = (
 
 
 _V36_MARKER = TARGET_CLASSIFICATION_V36_FIELDS[0]
-_COMPOSITE_V36_FIELDS = frozenset(
-    (_V36_MARKER, "effective_subclasses", *TARGET_CLASSIFICATION_V35_FIELDS)
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -270,42 +270,29 @@ def assert_composite_target_table_compatibility(
     *, silver_path: Path, gold_path: Path, gold_contract_version: str
 ) -> None:
     """Validate both real merged outputs before a target pair can be written."""
-    candidate = gold_contract_version == "1.6.0"
-    paths = (silver_path, gold_path)
-    if candidate:
-        _assert_isolated_v36_pair(paths, composite=True)
-    for path in paths:
-        if not candidate and not (path / "_delta_log").is_dir():
+    if gold_contract_version == "1.6.0":
+        _assert_isolated_v36_pair((silver_path, gold_path), composite=True)
+    validate_unlogged_paths = gold_contract_version in {"1.6.0", "1.7.0"}
+    existing_layers: list[str] = []
+    for layer, path in (("Silver", silver_path), ("Gold", gold_path)):
+        if not validate_unlogged_paths and not (path / "_delta_log").is_dir():
             continue
-        table = _open_target_table(path)
-        if table is None:
-            continue
-        _assert_composite_table_contract(table, gold_contract_version)
-
-
-def _assert_composite_table_contract(table: _OpenedTargetTable, contract: str) -> None:
-    fields = table.fields
-    if contract == "1.7.0":
-        required = {
-            "effective_subclasses",
-            *TARGET_CLASSIFICATION_V35_FIELDS,
-            EFFECTIVE_SUBCLASS_MARKER,
-        }
-        if _V36_MARKER in fields or not fields.issuperset(required):
-            raise ValueError(
-                "Composite target 1.7.0 requires existing V37 destinations"
-            )
-        table.validate_effective_projection_version()
-    elif EFFECTIVE_SUBCLASS_MARKER in fields:
-        raise ValueError("V37 Composite target requires Gold contract 1.7.0")
-    elif contract == "1.6.0":
-        if not fields.issuperset(_COMPOSITE_V36_FIELDS):
-            raise ValueError(
-                "Composite target 1.6.0 requires existing V36 destinations"
-            )
-        table.validate_projection_version()
-    elif _V36_MARKER in fields:
-        raise ValueError("V36 Composite target requires Gold contract 1.6.0")
+        try:
+            table = _open_target_table(path)
+            if table is not None:
+                assert_existing_composite_target_schema(
+                    table.fields, gold_contract_version
+                )
+                table.validate_composite_projection_version(gold_contract_version)
+                existing_layers.append(layer)
+        except ValueError as error:
+            error.add_note(f"Composite target {layer} destination: {path}")
+            raise
+    if gold_contract_version == "1.7.0" and len(existing_layers) == 1:
+        raise ValueError(
+            "Composite target 1.7.0 requires a complete Silver/Gold destination pair; "
+            f"only {existing_layers[0]} exists"
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -313,6 +300,12 @@ class _OpenedTargetTable:
     fields: frozenset[str]
     validate_projection_version: Callable[[], None]
     validate_effective_projection_version: Callable[[], None]
+
+    def validate_composite_projection_version(self, contract: str) -> None:
+        if contract == "1.7.0":
+            self.validate_effective_projection_version()
+        elif contract == "1.6.0":
+            self.validate_projection_version()
 
 
 def _open_target_table(path: Path) -> _OpenedTargetTable | None:
