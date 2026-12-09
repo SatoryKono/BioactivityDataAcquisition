@@ -583,3 +583,25 @@ def test_github_output_lines_render_decision_outputs() -> None:
     assert "decision=duplicate" in lines
     assert "skip=true" in lines
     assert "duplicate_pr=14049" in lines
+
+
+@pytest.mark.generated_artifact
+def test_committed_registry_matches_the_committed_snapshot() -> None:
+    """The committed registry must be reproducible from the committed snapshot."""
+    root = Path(__file__).resolve().parents[5]
+    snapshot = json.loads(
+        (
+            root / "reports/quality/dashboard-adaptive-profile-run-snapshot.json"
+        ).read_text(encoding="utf-8")
+    )
+    committed = json.loads(
+        (
+            root / "reports/quality/dashboard-adaptive-profile-duplicate-runs.json"
+        ).read_text(encoding="utf-8")
+    )
+    markdown = (
+        root / "reports/quality/dashboard-adaptive-profile-duplicate-runs.md"
+    ).read_text(encoding="utf-8")
+
+    assert analyze(snapshot) == committed
+    assert render_markdown(committed) == markdown

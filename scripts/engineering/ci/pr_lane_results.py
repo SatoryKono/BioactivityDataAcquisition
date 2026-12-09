@@ -710,6 +710,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         PUBLIC_FETCH_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
+    "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md": (
+        "tests/unit/scripts/engineering/ci/test_duplicate_run_coverage.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
     "configs/quality/root_hygiene_review_registry.yaml": (
         ROOT_HYGIENE_REVIEW_REGISTRY_TEST,
         "tests/unit/scripts/repo/test_check_root_hygiene_review_registry.py",
