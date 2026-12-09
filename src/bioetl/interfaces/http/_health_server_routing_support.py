@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 
 from bioetl.domain.control_plane import RunManifest, WorkflowManifest
 from bioetl.interfaces.http._forensic_request_budget import (
@@ -19,15 +20,15 @@ from bioetl.interfaces.http._health_server_control_plane_evidence_routing import
 from bioetl.interfaces.http._health_server_control_plane_scope import (
     read_selected_run_id,
 )
-from bioetl.interfaces.http._health_server_filter_options_routing import (
+from bioetl.interfaces.http._health_server_filter_options_payload import (
     FILTER_OPTIONS_ENDPOINT,
-    SELECTOR_OPERATION_TIMEOUT_SECONDS,
-    handle_control_plane_filter_options,
+    add_run_id_items,
+    send_filter_options_failure,
     unavailable_dashboard_snapshot,
     wants_dashboard_snapshot,
 )
-from bioetl.interfaces.http._health_server_filter_options_routing import (
-    prewarm_selector_options as prewarm_selector_options,
+from bioetl.interfaces.http._health_server_filter_options_payload import (
+    build_filter_options_payload as _build_filter_options_payload,
 )
 from bioetl.interfaces.http._health_server_identity_routing_support import (
     handle_control_plane_identity_evidence,
@@ -51,9 +52,11 @@ from bioetl.interfaces.http._selector_catalog import (
 )
 from bioetl.interfaces.http.control_plane_selector_context import (
     build_selector_context_payload,
+    build_selector_filter_options_payload,
 )
 
 _NOT_FOUND_MESSAGE = "Not Found"
+_FILTER_OPTIONS_TIMEOUT_SECONDS = 20.0
 _SELECTOR_CONTEXT_ENDPOINT = "/ops/control-plane/selector-context"
 _CONTROL_PLANE_CLIENT_ERRORS = (ValueError, RuntimeError, OSError, ConnectionError)
 
@@ -122,6 +125,106 @@ async def handle_control_plane_ready(
     }
     status_code = 200 if payload["run_manifest_port"] else 503
     await host._send_payload_response(writer, status_code, payload)
+
+
+async def handle_control_plane_filter_options(
+    host: _HealthRoutingHost,
+    writer: asyncio.StreamWriter,
+    query: dict[str, str],
+) -> None:
+    """Handle control-plane-backed selector options for Grafana variables."""
+    dashboard_snapshot = wants_dashboard_snapshot(query)
+    query = {key: value for key, value in query.items() if key != "dashboard_snapshot"}
+    allow_stale = _read_truthy_query_param(query, "allow_stale")
+    if _read_truthy_query_param(query, "status_only"):
+        await host._send_payload_response(
+            writer,
+            200,
+            {
+                "catalog": host._selector_catalog.options.status(query),
+            },
+        )
+        return
+    deadline = time.monotonic() + _FILTER_OPTIONS_TIMEOUT_SECONDS
+    try:
+        if allow_stale:
+            payload = await host._selector_catalog.options.read(
+                query,
+                lambda: _filter_options_payload(host, query, deadline=deadline),
+                limiter=host._selector_endpoint_limiter,
+                timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
+                queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
+            )
+        else:
+            payload = await run_bounded_forensic_operation(
+                limiter=host._selector_endpoint_limiter,
+                operation_factory=lambda: _filter_options_payload(
+                    host, query, deadline=deadline
+                ),
+                timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
+                queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
+                endpoint=FILTER_OPTIONS_ENDPOINT,
+            )
+    except ForensicEndpointUnavailable as exc:
+        await send_filter_options_failure(
+            host, writer, query, exc, dashboard_snapshot=dashboard_snapshot
+        )
+        return
+    await host._send_payload_response(writer, 200, payload)
+
+
+async def prewarm_selector_options(host: _HealthRoutingHost) -> None:
+    """Warm the unscoped entry point through the same bounded refresh path."""
+    query = {"dimension": "workflow", "response_shape": "options"}
+    try:
+        await host._selector_catalog.options.read(
+            query,
+            lambda: _filter_options_payload(host, query),
+            limiter=host._selector_endpoint_limiter,
+            timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
+            queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
+        )
+    except ForensicEndpointUnavailable:
+        # Failure is retained in cache status; startup remains independent.
+        return
+
+
+async def _filter_options_payload(
+    host: _HealthRoutingHost,
+    query: dict[str, str],
+    *,
+    deadline: float | None = None,
+) -> dict[str, object]:
+    """Build filter options using the injected selector-catalog builders."""
+    if deadline is None:
+        deadline = time.monotonic() + _FILTER_OPTIONS_TIMEOUT_SECONDS
+    exact_run_only = _read_truthy_query_param(query, "exact_run_only")
+    selected_run_id = read_selected_run_id(host, query)
+    include_reports = not exact_run_only or selected_run_id is not None
+    if include_reports:
+        return await _build_filter_options_payload(
+            host,
+            query,
+            options_builder=build_selector_filter_options_payload,
+            add_run_id_items=add_run_id_items,
+            include_reports=True,
+            deadline=deadline,
+        )
+    return await _build_filter_options_payload(
+        host,
+        query,
+        options_builder=build_selector_filter_options_payload,
+        add_run_id_items=add_run_id_items,
+        include_reports=False,
+        deadline=deadline,
+    )
+
+
+def _read_truthy_query_param(query: dict[str, str], name: str) -> bool:
+    value = query.get(name)
+    if value is None:
+        return False
+    return value.strip().lower() in {"1", "true", "yes"}
 
 
 def _selector_context_payload_with_a2(
@@ -233,7 +336,7 @@ async def handle_control_plane_selector_context(
         payload = await run_bounded_forensic_operation(
             limiter=host._selector_endpoint_limiter,
             operation_factory=lambda: _selector_context_bounded_payload(host, query),
-            timeout_seconds=SELECTOR_OPERATION_TIMEOUT_SECONDS,
+            timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
             queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
             endpoint=_SELECTOR_CONTEXT_ENDPOINT,
         )

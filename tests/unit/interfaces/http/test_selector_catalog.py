@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from bioetl.interfaces.http import _health_server_filter_options_routing as routing
+from bioetl.interfaces.http import _health_server_routing_support as routing
 from bioetl.interfaces.http import _selector_catalog as catalog_module
 from bioetl.interfaces.http._selector_catalog import SelectorCatalog
 from bioetl.interfaces.http.health_server import HealthServer
@@ -239,7 +239,7 @@ async def test_selector_timeout_retains_slot_until_operation_finishes(monkeypatc
 
     monkeypatch.setattr(routing, "_filter_options_payload", blocked)
 
-    monkeypatch.setattr(routing, "SELECTOR_OPERATION_TIMEOUT_SECONDS", 0.01)
+    monkeypatch.setattr(routing, "_FILTER_OPTIONS_TIMEOUT_SECONDS", 0.01)
     try:
         await routing.handle_control_plane_filter_options(host, None, {})
         assert host._send_payload_response.call_args.args[1] == 504

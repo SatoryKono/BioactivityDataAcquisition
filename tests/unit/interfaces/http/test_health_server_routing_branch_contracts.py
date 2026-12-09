@@ -13,7 +13,7 @@ from bioetl.interfaces.http import (
 )
 from bioetl.interfaces.http import _health_server_records_table as records_table_routing
 from bioetl.interfaces.http import (
-    _health_server_filter_options_routing as filter_routing,
+    _health_server_filter_options_payload as filter_payload,
 )
 from bioetl.interfaces.http import _health_server_routing_support as routing_support
 from bioetl.interfaces.http._forensic_request_budget import (
@@ -822,7 +822,7 @@ async def test_control_plane_ops_dispatch_delegates_every_endpoint(
 async def test_routing_helpers_cover_non_list_and_workflow_port_paths(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    assert filter_routing._string_payload_items({"items": []}) == ()
+    assert filter_payload._string_payload_items({"items": []}) == ()
 
     workflow_port = _ListPort(("workflow-a", "workflow-b"))
     host = _RoutingHost()

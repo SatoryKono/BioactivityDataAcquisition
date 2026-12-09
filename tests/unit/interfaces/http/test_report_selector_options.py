@@ -292,7 +292,7 @@ async def test_filter_catalog_reads_overlap_without_losing_options(monkeypatch) 
     from bioetl.interfaces.http import (
         _health_server_filter_options_payload as filter_payload,
     )
-    from bioetl.interfaces.http import _health_server_filter_options_routing as module
+    from bioetl.interfaces.http import _health_server_routing_support as module
     from bioetl.interfaces.http.health_server_routing_mixin import (
         HealthServerRoutingMixin,
     )
@@ -460,7 +460,7 @@ async def test_http_handler_merges_report_only_options(
     tmp_path: Path, monkeypatch
 ) -> None:
     from unittest.mock import AsyncMock, Mock
-    from bioetl.interfaces.http._health_server_filter_options_routing import (
+    from bioetl.interfaces.http._health_server_routing_support import (
         handle_control_plane_filter_options,
     )
     from bioetl.interfaces.http.health_server_routing_mixin import (
