@@ -1,9 +1,189 @@
 {
   "schema_version": 1,
-  "catalog_ref": "d618132ee1c601ee1464d17529c59e0cf61730a1",
-  "source_ref": "d618132ee1c601ee1464d17529c59e0cf61730a1",
+  "catalog_ref": "6e65c939c6eb56597949d1d04150972e0fe96712",
+  "source_ref": "6e65c939c6eb56597949d1d04150972e0fe96712",
   "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root.py": "Public facade for Target V37 fresh-root qualification. Re-exports matrix, baseline and cutover helpers without acquiring external resources.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Typed contracts, V30…V37 matrix and Phase 0 decisions for fresh-root qualification. No resource acquisition.",
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Read-only four-destination baseline: enumerates local Delta table files for digests and opens DeltaTable for version/marker inspection. Legacy rollback requires all four destinations present.",
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Journalled cutover/rollback under one occurrence. Interrupt after must match the current journal phase. Re-reads the journal before publishing active-deployment.json. Reads cutover-journal.json and active-deployment.json with Path.read_bytes; writes through atomic_write_bytes."
-  }
+  },
+  "new_resources": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_v37_fresh_root_baseline.delta",
+      "type": "delta",
+      "creator": [
+        "inspect_table"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_v37_fresh_root_baseline owns these read-only Delta inspections for V37 fresh-root qualification",
+      "closer": "DeltaTable finishes the native table open before return; no table handle is stored on a process-global owner.",
+      "shutdown_contract": "The owning function acquires this local table and releases it before return.",
+      "production_entrypoint": "Target V37 fresh-root qualification baseline and cutover rehearsal (#14011)",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_v37_fresh_root_baseline -> inspect_table -> DeltaTable"
+      ],
+      "lifetime": "operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py",
+          "scope": "inspect_table",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(path))"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The owning function acquires this local table and releases it before return.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "Preserve the original failure and release any handle this function already acquired.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_v37_fresh_root_baseline.directory-enumeration",
+      "type": "directory-enumeration",
+      "creator": [
+        "_path_digest"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_v37_fresh_root_baseline owns digest enumeration of local Delta table trees",
+      "closer": "path.rglob yields Path objects without retaining an open OS directory handle after iteration completes.",
+      "shutdown_contract": "The iterator is exhausted inside the digest helper before return; no directory handle escapes.",
+      "production_entrypoint": "Target V37 fresh-root qualification baseline (#14011)",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_v37_fresh_root_baseline -> _path_digest -> path.rglob"
+      ],
+      "lifetime": "operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py",
+          "scope": "_path_digest",
+          "call": "path.rglob",
+          "expression": "path.rglob('*')"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The owning function enumerates local files and finishes the iterator before return.",
+          "observation": "At acquisition and owning return: iterator completion and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "Preserve the original failure; do not retain an open iterator.",
+          "observation": "Inject after allocation; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous iterator open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_v37_fresh_root_cutover.file",
+      "type": "file",
+      "creator": [
+        "_read_journal",
+        "read_active_binding"
+      ],
+      "owner": "Path.read_bytes owns the transient stream for cutover journal and active-deployment reads.",
+      "closer": "Path.read_bytes closes its internally opened stream on return or exception.",
+      "shutdown_contract": "The synchronous read retains no handle after returning; no asynchronous shutdown is implied.",
+      "production_entrypoint": "Target V37 fresh-root cutover rehearsal (#14011)",
+      "call_path": [
+        "target_v37_fresh_root_cutover -> _read_journal -> path.read_bytes",
+        "target_v37_fresh_root_cutover -> read_active_binding -> path.read_bytes"
+      ],
+      "lifetime": "operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py",
+          "scope": "_read_journal",
+          "call": "path.read_bytes",
+          "expression": "path.read_bytes()"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py",
+          "scope": "read_active_binding",
+          "call": "path.read_bytes",
+          "expression": "path.read_bytes()"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "successful synchronous read",
+          "expected": "Internal stream closes after reading.",
+          "observation": "Observe stream closure after return.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "read fails",
+          "expected": "Internal stream closes if opened; exception propagates.",
+          "observation": "Inject read failure and observe closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "outer cancellation",
+          "expected": "Cancellation does not imply interruption of a synchronous read.",
+          "observation": "Observe read completion and closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "caller retries",
+          "expected": "Each read owns its transient stream.",
+          "observation": "Observe handles across attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "outer deadline",
+          "expected": "A deadline does not prove the synchronous read stopped.",
+          "observation": "Observe completion after deadline.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ]
 }
