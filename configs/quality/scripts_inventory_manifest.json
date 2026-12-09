@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T16:16:14.027690+00:00",
+  "generated_at": "2026-12-09T16:24:18.817890+00:00",
   "summary": {
     "total_scripts": 799,
     "status_counts": {
@@ -11718,19 +11718,19 @@
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 18,
+          "line": 19,
           "source_group": "scripts",
           "text": "from scripts.engineering.ci.junit_duration_summary import ("
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 55,
+          "line": 56,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/junit_duration_summary.py\","
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 648,
+          "line": 649,
           "source_group": "scripts",
           "text": "\"  `scripts/engineering/ci/junit_duration_summary.py` and\","
         },
@@ -11757,19 +11757,13 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 7,
+      "reference_count": 6,
       "references": [
         {
           "path": "scripts/engineering/ci/test_telemetry_provenance.py",
-          "line": 853,
+          "line": 860,
           "source_group": "scripts",
           "text": "from scripts.engineering.ci.local_test_telemetry import ("
-        },
-        {
-          "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 1067,
-          "source_group": "scripts",
-          "text": "from scripts.engineering.ci.local_test_telemetry import build_local_baseline"
         },
         {
           "path": "scripts/engineering/qa/run_local_coverage_verify.py",
@@ -12580,7 +12574,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 14,
+      "reference_count": 13,
       "references": [
         {
           "path": "docs/05-engineering/test-telemetry-baseline.md",
@@ -12590,15 +12584,9 @@
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 663,
+          "line": 664,
           "source_group": "scripts",
           "text": "\"  `python -m scripts.engineering.ci.test_telemetry_provenance --measurement-repo-root\","
-        },
-        {
-          "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 954,
-          "source_group": "scripts",
-          "text": "from scripts.engineering.ci.test_telemetry_provenance import ("
         },
         {
           "path": "scripts/engineering/qa/requalify_external_resource_inventory.py",
@@ -12629,6 +12617,12 @@
           "line": 27,
           "source_group": "tests",
           "text": "from scripts.engineering.ci import test_telemetry_provenance as telemetry_provenance"
+        },
+        {
+          "path": "tests/architecture/test_test_telemetry_governance.py",
+          "line": 28,
+          "source_group": "tests",
+          "text": "from scripts.engineering.ci.test_telemetry_provenance import source_commit_is_reachable"
         }
       ],
       "owner": "@bioetl-quality",
@@ -13536,13 +13530,13 @@
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 56,
+          "line": 57,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/pytest_junit_subtests.py\","
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 649,
+          "line": 650,
           "source_group": "scripts",
           "text": "\"  `scripts/engineering/dev/pytest_junit_subtests.py`.\","
         },
@@ -19510,7 +19504,7 @@
         },
         {
           "path": "scripts/engineering/ci/test_telemetry_provenance.py",
-          "line": 860,
+          "line": 867,
           "source_group": "scripts",
           "text": "from scripts.engineering.qa.report_module_coverage_inventory import ("
         },
@@ -20259,7 +20253,7 @@
         },
         {
           "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
-          "line": 233,
+          "line": 234,
           "source_group": "scripts",
           "text": "and local_capture.get(\"producer\") == \"run_local_coverage_verify.py\""
         },

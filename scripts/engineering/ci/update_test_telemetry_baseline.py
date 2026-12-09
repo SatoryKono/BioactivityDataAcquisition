@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -951,9 +952,8 @@ def _rebind_current_tree(args: argparse.Namespace) -> int:
     """Preserve only metrics bound to the reviewed capture while rehashing tests."""
     import subprocess
 
-    from scripts.engineering.ci.test_telemetry_provenance import (
-        capture_metrics_are_bound,
-        source_commit_is_reachable,
+    provenance = importlib.import_module(
+        "scripts.engineering.ci.test_telemetry_provenance"
     )
     from scripts.engineering.common.repo_paths import resolve_output_path
 
@@ -985,9 +985,9 @@ def _rebind_current_tree(args: argparse.Namespace) -> int:
     head = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True
     ).strip()
-    if not source_commit_is_reachable(payload, REPO_ROOT, head):
+    if not provenance.source_commit_is_reachable(payload, REPO_ROOT, head):
         raise ValueError("Captured run lacks proven ancestry or reviewed squash bridge")
-    if not capture_metrics_are_bound(payload, REPO_ROOT):
+    if not provenance.capture_metrics_are_bound(payload, REPO_ROOT):
         raise ValueError("Captured telemetry metrics lack a reviewed binding")
     payload["source_tree_sha256"] = compute_test_telemetry_source_tree_sha256()
     write_baseline_outputs(
@@ -1064,7 +1064,9 @@ def main() -> int:
     output_yaml_path = resolve_output_path(args.output_yaml)
     output_md_path = resolve_output_path(args.output_md)
     if args.local_manifest:
-        from scripts.engineering.ci.local_test_telemetry import build_local_baseline
+        local_telemetry = importlib.import_module(
+            "scripts.engineering.ci.local_test_telemetry"
+        )
 
         if any(
             (
@@ -1079,7 +1081,7 @@ def main() -> int:
             raise ValueError(
                 "Local telemetry identity and inputs must come from the manifest"
             )
-        payload = build_local_baseline(
+        payload = local_telemetry.build_local_baseline(
             resolve_output_path(str(args.local_manifest)), repo_root=REPO_ROOT
         )
     else:
