@@ -2541,6 +2541,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             ".github/workflows/provider-contract-drift.yml",
             ".github/workflows/quality-debt-weekly.yml",
             ".github/workflows/release.yml",
+            # Retired paths still need owning checks when removed in a PR.
+            ".github/workflows/reusable-mermaid-setup.yml",
             ".github/workflows/reusable-setup.yml",
             ".github/workflows/root-hygiene.yml",
             ".github/workflows/router-v7-bridge.yml",
