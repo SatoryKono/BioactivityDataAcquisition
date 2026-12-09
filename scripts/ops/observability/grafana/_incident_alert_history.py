@@ -92,12 +92,13 @@ def _history_caption_query() -> str:
     expr = (
         f'label_replace({_selected_history_key()},"caption","{_HISTORY_TITLE}","","")'
     )
+    rule_and_object = "$1·$2"
     for pattern, caption in (
         ("([^;]+);.*", "$1"),
-        ("([^;]+);;;;([^;]+);.*", "$1·$2"),
-        ("([^;]+);;;([^;]+);.*", "$1·$2"),
-        ("([^;]+);;([^;]+);.*", "$1·$2"),
-        ("([^;]+);([^;]+);.*", "$1·$2"),
+        ("([^;]+);;;;([^;]+);.*", rule_and_object),
+        ("([^;]+);;;([^;]+);.*", rule_and_object),
+        ("([^;]+);;([^;]+);.*", rule_and_object),
+        ("([^;]+);([^;]+);.*", rule_and_object),
         ("([^;]+);([^;]+);([^;]+);.*", "$1·$2/$3"),
     ):
         expr = (
