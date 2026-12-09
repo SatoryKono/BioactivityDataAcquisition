@@ -475,6 +475,8 @@ def _describe_effective_target_subclasses(contract: dict[str, Any]) -> None:
     ]
     nuclear_scope = {"effective_class": "Receptor", **NUCLEAR_RECEPTOR_MEMBERSHIP}
     nuclear_subclass = {"const": serialize_json_canonical([NUCLEAR_RECEPTOR_SUBCLASS])}
+    # Match the label as a full element of the serialized JSON array.
+    nuclear_element = rf'(?:\[|,)\s*"{NUCLEAR_RECEPTOR_SUBCLASS}"\s*(?:,|\])'
     contract["allOf"].append(
         {
             "if": {
@@ -490,7 +492,13 @@ def _describe_effective_target_subclasses(contract: dict[str, Any]) -> None:
                 },
                 "required": ["effective_subclasses", "target_subclass_evidence"],
             },
-            "else": {"properties": {"effective_subclasses": {"not": nuclear_subclass}}},
+            "else": {
+                "properties": {
+                    "effective_subclasses": {
+                        "not": {"type": "string", "pattern": nuclear_element}
+                    }
+                }
+            },
         }
     )
 

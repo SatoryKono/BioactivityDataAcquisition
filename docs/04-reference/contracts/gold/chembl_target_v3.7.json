@@ -726,7 +726,8 @@
         "properties": {
           "effective_subclasses": {
             "not": {
-              "const": "[\"Nuclear receptor\"]"
+              "type": "string",
+              "pattern": "(?:\\[|,)\\s*\"Nuclear receptor\"\\s*(?:,|\\])"
             }
           }
         }

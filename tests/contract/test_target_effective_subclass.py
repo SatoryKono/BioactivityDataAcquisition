@@ -7,6 +7,7 @@ import pandas as pd
 import pandera.pandas as pa
 import pytest
 import yaml
+from jsonschema import Draft202012Validator
 
 from bioetl.application.composite.helpers.target_ec_sources import bound_ec_sources
 from bioetl.application.pipelines.uniprot.extractors.extractor_helpers import (
@@ -208,6 +209,38 @@ def test_nuclear_receptor_requires_official_membership(schema):
     observed = schema.validate(confirmed).iloc[0]
     assert observed["effective_class"] == "Receptor"
     assert observed["effective_subclasses"] == '["Nuclear receptor"]'
+
+
+@pytest.mark.parametrize(
+    "contract", ["chembl_target_v3.7.json", "composite_target_v1.7.json"]
+)
+def test_exported_contract_rejects_unconfirmed_nuclear_receptor_in_any_position(
+    contract,
+):
+    root = Path(__file__).resolve().parents[2]
+    published = json.loads(
+        (root / "docs/04-reference/contracts/gold" / contract).read_text(
+            encoding="utf-8"
+        )
+    )
+    validator = Draft202012Validator({"allOf": published["allOf"]})
+    confirmed = {
+        "effective_class": "Receptor",
+        "target_subclass_evidence": "{}",
+        **NUCLEAR_RECEPTOR_MEMBERSHIP,
+    }
+    unconfirmed = {**confirmed, "iuphar_match_status": "not_found"}
+    assert validator.is_valid(
+        {**confirmed, "effective_subclasses": '["Nuclear receptor"]'}
+    )
+    for value in (
+        '["Nuclear receptor"]',
+        '["Nuclear receptor","Other"]',
+        '[ "Other", "Nuclear receptor" ]',
+    ):
+        assert not validator.is_valid({**unconfirmed, "effective_subclasses": value})
+    for value in (None, "[]", '["Other Nuclear receptor"]'):
+        assert validator.is_valid({**unconfirmed, "effective_subclasses": value})
 
 
 @pytest.mark.parametrize(
