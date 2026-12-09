@@ -6,6 +6,7 @@ import json
 from collections.abc import Mapping
 
 from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.reference_ids import normalize_target_taxon_id
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters.iuphar._ec_source import (
     source_component,
@@ -32,21 +33,26 @@ def _bind_uniprot(
 ) -> None:
     if not isinstance(uniprot, Mapping):
         return
+    observed = {
+        **uniprot,
+        "taxonomy_id": normalize_target_taxon_id(uniprot.get("taxonomy_id")),
+    }
     same_owner = (
         has_component
         and bool(scope["target_id"] and scope["taxonomy_id"])
         and uniprot.get("bound") is True
         and all(
-            source_id(uniprot.get(key)) == expected for key, expected in scope.items()
+            source_id(observed.get(key)) == expected for key, expected in scope.items()
         )
         and uniprot.get("accession") == accession
     )
-    records["uniprot"] = {**uniprot, "bound": same_owner}
+    records["uniprot"] = {**observed, "bound": same_owner}
 
 
 def prepare_ec_input(business: Mapping[str, object], *, joined: bool) -> JsonDict:
     """Specify the source surface before the kernel selects any matching evidence."""
-    taxon = source_id(business.get("taxonomy_id"))
+    taxon = normalize_target_taxon_id(business.get("taxonomy_id"))
+    business = {**business, "taxonomy_id": taxon}
     primary = project_primary_component(business, taxon=taxon)
     component = primary.features
     supplied = business.get("target_ec_sources_v1") if joined else None

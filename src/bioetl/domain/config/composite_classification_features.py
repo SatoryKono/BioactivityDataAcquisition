@@ -12,6 +12,7 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
 )
+from bioetl.domain.normalization.reference_ids import normalize_target_taxon_id
 
 COMPOSITE_CLASSIFICATION_OWNER = "composite.target_classification"
 COMPOSITE_CLASSIFICATION_BATCH_ID = "composite-target-classification"
@@ -72,6 +73,14 @@ def first_text(
     return column, text_value(value)
 
 
+def composite_target_taxon(row: Mapping[str, object]) -> object:
+    """Prefer the qualified taxonomy value when the join supplies it."""
+    qualified = row.get("chembl.target.taxonomy_id")
+    if normalize_target_taxon_id(qualified) is not None:
+        return qualified
+    return row.get("taxonomy_id")
+
+
 def composite_target_scope(row: Mapping[str, object]) -> dict[str, object]:
     """Select the joined ChEMBL scope fields used by classification and replay."""
     scope: dict[str, object] = {}
@@ -79,8 +88,8 @@ def composite_target_scope(row: Mapping[str, object]) -> dict[str, object]:
         _, value = first_text(row, (f"chembl.target.{field}", field))
         if value is not None:
             scope[field] = value
-    _, taxon = first_present(row, ("chembl.target.taxonomy_id", "taxonomy_id"))
-    if taxon is not None:
+    taxon = composite_target_taxon(row)
+    if normalize_target_taxon_id(taxon) is not None:
         scope["taxonomy_id"] = taxon
     return scope
 
@@ -94,6 +103,7 @@ __all__ = [
     "composite_classification_row_id",
     "composite_classification_run_id",
     "composite_target_scope",
+    "composite_target_taxon",
     "first_present",
     "first_text",
     "text_value",

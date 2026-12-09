@@ -6,8 +6,6 @@ and taxon equivalence (9606 vs 9606.0, missing, conflict).
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from bioetl.application.composite.helpers.target_ec_sources import (
@@ -18,6 +16,9 @@ from bioetl.application.composite.helpers.target_ec_sources import (
 from bioetl.domain.normalization.target_effective_subclass import (
     _transporter_subgroup,
 )
+
+
+pytestmark = [pytest.mark.unit, pytest.mark.no_api]
 
 
 @pytest.mark.parametrize(
@@ -45,28 +46,13 @@ from bioetl.domain.normalization.target_effective_subclass import (
 def test_normalize_and_match_taxon(target, protein, expected):
     """14014: equivalent integral taxons match, true mismatch and NaN are handled."""
     assert _matching_taxon(target, protein) is expected
-    # _normalize_taxon is the canonical form used for the comparison
-    if (
-        expected
-        and protein is not None
-        and not (isinstance(protein, float) and math.isnan(protein))
-    ):
-        # when both are present and match, normalized forms are equal
-        if (
-            _normalize_taxon(target) is not None
-            and _normalize_taxon(protein) is not None
-        ):
-            if str(target).strip().lower() != "" and str(
-                protein
-            ).strip().lower() not in ("", "nan"):
-                # for the positive cases above, normalized equality holds
-                pass
 
 
 def test_normalize_taxon_canonical():
     assert _normalize_taxon(9606) == "9606"
     assert _normalize_taxon(9606.0) == "9606"
     assert _normalize_taxon("9606.0") == "9606"
+    assert _normalize_taxon("0009606.0") == "9606"
     assert _normalize_taxon(" 9606 ") == "9606"
     assert _normalize_taxon(None) is None
     assert _normalize_taxon(float("nan")) is None

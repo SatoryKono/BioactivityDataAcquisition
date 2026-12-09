@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from dataclasses import replace
 from pathlib import Path
 
@@ -505,6 +506,55 @@ async def test_v37_gold_rejects_wrong_marker_and_preserves_umps(tmp_path, owner)
     assert stored["target_id"] == target
     assert stored["effective_subclasses"] == '["Multifunctional"]'
     assert (evidence["accession"], evidence["component_id"]) == ("P11172", "3516")
+
+
+@pytest.mark.parametrize(
+    ("target_taxon", "protein_taxon", "groups"),
+    [
+        (9606, "9606.0", [1]),
+        ("9606.0", 9606, [1]),
+        (float("nan"), "9606.0", [1]),
+        (10116, "10116.0", [1]),
+        (9606, 10116, []),
+        (9606, None, []),
+    ],
+)
+def test_joined_ec_scope_preserves_equivalent_taxa(target_taxon, protein_taxon, groups):
+    profile = load_profile(
+        Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+        require_acceptance=True,
+    )
+    session = TargetClassificationRunState(
+        classifier=IupharTargetClassificationAdapter(
+            profile, table_contract="3.7.0", joined_ec_sources=True
+        ),
+        evidence=_Evidence(),
+        mode="enrich",
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+        occurrence_id_factory=lambda: "ec-taxonomy-scope",
+    )
+    case = ("CHEMBL980008", "Q00008", 8, None, None, [])
+    row = _joined_target(_business(case), case[0], case[1], "1.1.1.1")
+    row["chembl.target.taxonomy_id"] = target_taxon
+    if isinstance(target_taxon, float) and math.isnan(target_taxon):
+        row["taxonomy_id"] = 9606
+    if target_taxon == 10116:
+        row["chembl.target.organism"] = "Rattus norvegicus"
+    row["uniprot.protein.taxonomy_id"] = protein_taxon
+    stage = CompositeTargetClassification(
+        session, table_contract="3.7.0", gold_contract_version="1.7.0"
+    )
+    frame = stage.apply(pl.DataFrame([row]), run_id=_RUN, started_at=_STARTED)
+    result = stage.seal_decision(frame).row(0, named=True)
+    assert json.loads(result["ec_top_level_categories"]) == groups
+    assert json.loads(result["effective_subclasses"]) == (
+        ["Oxidoreductase"] if groups else []
+    )
+    assert valid_ec_decision(result)
 
 
 @pytest.mark.parametrize(("raw", "expected"), [("2.7.11.n1", [2]), ("2.7.n1", [])])

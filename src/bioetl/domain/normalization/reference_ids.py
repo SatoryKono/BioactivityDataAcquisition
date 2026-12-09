@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from bioetl.domain.normalization._reference_id_json_normalizers import (
     normalize_json_array_reference_ids,
     normalize_json_object_reference_id,
@@ -77,11 +79,26 @@ __all__ = [
     "normalize_reactome_reference_id",
     "normalize_ror_reference_id",
     "normalize_semantic_scholar_reference_id",
+    "normalize_target_taxon_id",
     "normalize_uniprot_accession_reference_id",
     "normalize_uniprot_mixed_mapping_reference_id",
     "reference_identifier_families",
     "reference_identifier_family",
 ]
+
+
+_INTEGRAL_TARGET_TAXON = re.compile(r"0*([0-9]+)(?:\.0+)?")
+
+
+def normalize_target_taxon_id(value: object) -> str | None:
+    """Normalize integral target taxa and treat serialized missing values as absent."""
+    if value is None or isinstance(value, bool):
+        return None
+    text = str(value).strip()
+    if text.lower() in ("", "nan"):
+        return None
+    integral = _INTEGRAL_TARGET_TAXON.fullmatch(text)
+    return integral[1] if integral else text
 
 
 def normalize_uniprot_mixed_mapping_reference_id(value: object) -> object:

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Mapping
 from typing import Final
 
@@ -13,7 +12,13 @@ from bioetl.application.composite.helpers.target_classification_values import (
     has_ec_tokens,
     sha256_text,
 )
+from bioetl.domain.config.composite_classification_features import (
+    composite_target_taxon,
+)
 from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.reference_ids import (
+    normalize_target_taxon_id as _normalize_taxon,
+)
 from bioetl.domain.normalization.target_ec_tokens import raw_tokens
 from bioetl.domain.types import JsonDict
 
@@ -47,32 +52,6 @@ def _uniprot_ec_observation(
     )
 
 
-def _normalize_taxon(value: object) -> str | None:
-    """Normalize taxon to canonical integer string; None for missing/NaN."""
-    if value is None:
-        return None
-    if isinstance(value, float):
-        if math.isnan(value):
-            return None
-        if value.is_integer():
-            return str(int(value))
-        return str(value)
-    if isinstance(value, int):
-        return str(value)
-    text = str(value).strip()
-    if not text or text.lower() == "nan":
-        return None
-    try:
-        parsed = float(text)
-        if math.isnan(parsed):
-            return None
-        if parsed.is_integer():
-            return str(int(parsed))
-        return text
-    except ValueError:
-        return text
-
-
 def _matching_taxon(target_taxon: object, protein_taxon: object) -> bool:
     """Reject a known UniProt taxon that cannot be bound to the target taxon.
 
@@ -103,7 +82,7 @@ def bound_ec_sources(
     )
     protein = first_text(row, ("uniprot.protein.accession",))[1]
     linked = first_text(row, ("uniprot.idmapping.uniprot_accession",))[1]
-    target_taxon = first_present(row, ("chembl.target.taxonomy_id", "taxonomy_id"))[1]
+    target_taxon = composite_target_taxon(row)
     protein_taxon = row.get("uniprot.protein.taxonomy_id")
     matching_taxon = _matching_taxon(target_taxon, protein_taxon)
     single_protein = (

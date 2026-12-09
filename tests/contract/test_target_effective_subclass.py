@@ -267,6 +267,7 @@ def test_exported_contract_rejects_unconfirmed_nuclear_receptor_in_any_position(
         ("SLC", ["176", "177"], "SLC6"),
         ("ABC", ["152", "153"], None),
         ("SLC", ["unmapped"], None),
+        ("SLC", None, None),
     ],
 )
 def test_transporter_subgroups_only_consider_mapped_families_of_the_confirmed_group(
@@ -279,8 +280,12 @@ def test_transporter_subgroups_only_consider_mapped_families_of_the_confirmed_gr
         "target_subclass_evidence": serialize_json_canonical(
             {"reason": "reviewed_transporter_branch"}
         ),
-        "iuphar_family_paths": serialize_json_canonical(
-            [{"family_id": family_id} for family_id in family_ids]
+        "iuphar_family_paths": (
+            float("nan")
+            if family_ids is None
+            else serialize_json_canonical(
+                [{"family_id": family_id} for family_id in family_ids]
+            )
         ),
     }
     actual = project_effective_subclass(row)
