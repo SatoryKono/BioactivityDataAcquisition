@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2782,
-    "total_internal_imports": 9574,
+    "total_internal_imports": 9575,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 332,
     "violations": 0,
-    "source_fingerprint": "e20154585a2177775428fea43cdd7f0ce31dcde3a58e4a423108cce487ade161"
+    "source_fingerprint": "3dcf33caa3e5d8b4e6e034ae8fd5798081e83ef95d1e06cf5d1671a2a7648667"
   },
   "layer_edges": [
     {
@@ -42,7 +42,7 @@
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 390,
+      "imports": 391,
       "allowed": true
     },
     {
@@ -245,6 +245,11 @@
       "imports": 27
     },
     {
+      "source": "composition.runtime_builders",
+      "target": "infrastructure.config",
+      "imports": 26
+    },
+    {
       "source": "infrastructure.adapters",
       "target": "domain.ports",
       "imports": 26
@@ -262,11 +267,6 @@
     {
       "source": "application.services",
       "target": "domain.value_objects",
-      "imports": 25
-    },
-    {
-      "source": "composition.runtime_builders",
-      "target": "infrastructure.config",
       "imports": 25
     },
     {

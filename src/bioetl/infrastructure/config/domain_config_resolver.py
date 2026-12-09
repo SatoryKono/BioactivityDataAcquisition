@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from importlib import import_module
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, cast
 
@@ -105,8 +106,24 @@ def load_domain_pipeline_config(
     )
 
 
+def read_rdkit_runtime_version() -> str:
+    """Load the optional toolkit and read its actual runtime version."""
+    try:
+        rdkit = import_module("rdkit.rdBase")
+    except (ImportError, OSError) as exc:
+        raise ValueError(
+            "Stereochemistry requires a working RDKit installation. "
+            "Install or repair the chemistry extra from uv.lock."
+        ) from exc
+    version = getattr(rdkit, "rdkitVersion", None)
+    if not isinstance(version, str) or not version.strip():
+        raise ValueError("RDKit did not report its runtime version")
+    return version
+
+
 __all__ = [
     "DomainConfigResolver",
     "load_domain_pipeline_config",
+    "read_rdkit_runtime_version",
     "resolve_domain_pipeline_config",
 ]

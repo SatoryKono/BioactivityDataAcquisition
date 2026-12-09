@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T22:04:02.686140+00:00",
+  "generated_at": "2026-12-09T22:31:30.580800+00:00",
   "summary": {
     "total_scripts": 799,
     "status_counts": {
@@ -14490,7 +14490,7 @@
       "references": [
         {
           "path": "pyproject.toml",
-          "line": 375,
+          "line": 378,
           "source_group": "build",
           "text": "# (type-checking.yml / run_mypy.* / Zed Type check / zed_mypy.py); memory"
         },
@@ -29289,7 +29289,7 @@
         },
         {
           "path": "docs/04-reference/environment-variables.md",
-          "line": 149,
+          "line": 180,
           "source_group": "docs",
           "text": "| `BIOETL_RUNTIME_SOURCE_ID` | Opaque digest computed from the runtime root and mount roots and injected by `runtime_manager.py` | No |"
         },
@@ -31446,7 +31446,7 @@
         },
         {
           "path": "pyproject.toml",
-          "line": 170,
+          "line": 173,
           "source_group": "build",
           "text": "# JSON Schema validation (scripts/validate_pipeline_configs.py)"
         },

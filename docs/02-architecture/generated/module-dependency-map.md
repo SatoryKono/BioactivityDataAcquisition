@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2782`
-- Internal import edges (raw): `9574`
+- Internal import edges (raw): `9575`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `332`
@@ -26,7 +26,7 @@ flowchart LR
     composition -->|272 OK| application
     composition -->|702 OK| composition
     composition -->|345 OK| domain
-    composition -->|390 OK| infrastructure
+    composition -->|391 OK| infrastructure
     domain -->|1392 OK| domain
     infrastructure -->|906 OK| domain
     infrastructure -->|1871 OK| infrastructure
@@ -45,7 +45,7 @@ flowchart LR
 | `composition`    | `application`    |     272 | allowed |
 | `composition`    | `composition`    |     702 | allowed |
 | `composition`    | `domain`         |     345 | allowed |
-| `composition`    | `infrastructure` |     390 | allowed |
+| `composition`    | `infrastructure` |     391 | allowed |
 | `domain`         | `domain`         |    1392 | allowed |
 | `infrastructure` | `domain`         |     906 | allowed |
 | `infrastructure` | `infrastructure` |    1871 | allowed |
@@ -89,11 +89,11 @@ flowchart LR
 | `infrastructure.adapters`      | `domain.exceptions`            |      29 |
 | `composition.factories`        | `infrastructure.adapters`      |      28 |
 | `infrastructure.config`        | `domain.types`                 |      27 |
+| `composition.runtime_builders` | `infrastructure.config`        |      26 |
 | `infrastructure.adapters`      | `domain.ports`                 |      26 |
 | `application.core`             | `domain.exceptions`            |      25 |
 | `application.services`         | `domain.exceptions`            |      25 |
 | `application.services`         | `domain.value_objects`         |      25 |
-| `composition.runtime_builders` | `infrastructure.config`        |      25 |
 | `interfaces.http`              | `application.services`         |      25 |
 | `composition.factories`        | `infrastructure.storage`       |      24 |
 | `application.pipelines`        | `domain.entities`              |      23 |

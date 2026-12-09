@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import asdict, replace
-from importlib import import_module
 from typing import TYPE_CHECKING, Literal
 
 from bioetl.composition.observability import ObservabilityBundle
@@ -27,6 +26,9 @@ from bioetl.infrastructure.schemas.pipeline_config_common import (
     StereoPolicyOverrideSchema,
 )
 from bioetl.domain.filtering import InputFilterConfig
+from bioetl.infrastructure.config.domain_config_resolver import (
+    read_rdkit_runtime_version,
+)
 
 if TYPE_CHECKING:
     from bioetl.composition.runtime_builders.inputs_runtime_models import (
@@ -79,17 +81,9 @@ def _resolve_stereo_execution_config(
     policy = StereoPolicy(**overrides.model_dump(exclude_none=True))
     if not policy.enabled:
         return None
-    try:
-        rdkit = import_module("rdkit.rdBase")
-    except (ImportError, OSError) as exc:
-        raise ValueError(
-            "Stereochemistry requires a working RDKit installation. "
-            "Install or repair the chemistry extra from uv.lock."
-        ) from exc
-    rdkit_version = getattr(rdkit, "rdkitVersion", None)
-    if not isinstance(rdkit_version, str) or not rdkit_version.strip():
-        raise ValueError("RDKit did not report its runtime version")
-    return StereoExecutionConfig(policy=policy, rdkit_version=rdkit_version)
+    return StereoExecutionConfig(
+        policy=policy, rdkit_version=read_rdkit_runtime_version()
+    )
 
 
 def resolve_runner_runtime_config(

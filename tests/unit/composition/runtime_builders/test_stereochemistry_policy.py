@@ -25,7 +25,7 @@ from bioetl.composition.bootstrap.runtime.pipeline_context_builder import (
     build_pipeline_context,
 )
 from bioetl.composition.observability import ObservabilityBundle
-from bioetl.composition.runtime_builders import inputs_resolution_orchestration
+from bioetl.infrastructure.config import domain_config_resolver
 from bioetl.composition.runtime_builders._effective_config_artifact_builder_support import (
     build_runtime_overrides_snapshot,
 )
@@ -100,7 +100,7 @@ def configs_with_stereo(tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest.fixture
 def rdkit(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        inputs_resolution_orchestration,
+        domain_config_resolver,
         "import_module",
         lambda _name: SimpleNamespace(rdkitVersion="2026.09.3"),
     )
@@ -169,9 +169,7 @@ def test_default_and_explicit_disable_do_not_import_rdkit(
     def forbidden_lookup(_name: str) -> str:
         pytest.fail("disabled policy imported RDKit")
 
-    monkeypatch.setattr(
-        inputs_resolution_orchestration, "import_module", forbidden_lookup
-    )
+    monkeypatch.setattr(domain_config_resolver, "import_module", forbidden_lookup)
     _, runtime = _resolve([], settings, PipelineConfigLoader(None))
     assert runtime.stereochemistry is None
     monkeypatch.setenv("BIOETL_STEREOCHEMISTRY__ENABLED", "true")
@@ -231,7 +229,7 @@ def test_enabled_policy_requires_optional_dependency(
     def no_rdkit(name: str) -> str:
         raise ModuleNotFoundError(name)
 
-    monkeypatch.setattr(inputs_resolution_orchestration, "import_module", no_rdkit)
+    monkeypatch.setattr(domain_config_resolver, "import_module", no_rdkit)
     with pytest.raises(ValueError, match="requires a working RDKit"):
         _resolve(["--stereo-enabled"], settings, PipelineConfigLoader(None))
 
