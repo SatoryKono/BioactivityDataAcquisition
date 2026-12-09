@@ -7,6 +7,11 @@ on:
       - "src/bioetl_engineering/**"
       - "src/memory/fs_confine.py"
       - "src/memory/proof.py"
+      - "src/memory/proof_ci.py"
+      - "src/memory/proof_cli.py"
+      - "src/memory/proof_gate.py"
+      - "tests/unit/memory/test_gate_evidence_ingestion.py"
+      - "tests/unit/scripts/ci/test_proof_closeout_runner.py"
       - "tests/unit/scripts/engineering/qa/test_proof_or_stop.py"
       - "scripts/engineering/common/**"
       - "tests/unit/scripts/engineering/common/**"
@@ -100,7 +105,7 @@ jobs:
           subprocess.run([str(python), "-I", "-c", "from research_devkit import ProjectContext"], cwd=work, check=True)
           install(python, "--require-hashes", "-r", str(requirements / "test.txt"))
           config = work / "pytest.ini"
-          config.write_text("[pytest]\nmarkers =\n    unit: consumer contract\n", encoding="utf-8")
+          config.write_text("[pytest]\nmarkers =\n    unit: consumer contract\n    memory: proof ingestion contract\n", encoding="utf-8")
           tests = repo / "tests/unit/scripts/engineering"
           env = {**os.environ, "PYTHONPATH": os.pathsep.join(map(str, (repo, repo / "src"))),
                  "BIOETL_RF002_TOOLKIT": "1", "PYTHONDONTWRITEBYTECODE": "1"}
@@ -113,5 +118,8 @@ jobs:
           for mode in ("0", "1"):
               subprocess.run([str(python), "-m", "pytest", "-q", "--noconftest", "-c", str(config),
                               str(tests / "qa/test_proof_or_stop.py"),
-                              str(tests / "test_toolchain_identity.py")], cwd=work, check=True,
+                              str(tests / "test_toolchain_identity.py"),
+                               str(repo / "tests/unit/memory/test_gate_evidence_ingestion.py"),
+                               str(repo / "tests/unit/scripts/ci/test_proof_closeout_runner.py")],
+                              cwd=work, check=True,
                              env={**env, "BIOETL_RF003_EVIDENCE": mode})
