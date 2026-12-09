@@ -1746,7 +1746,7 @@ destinations together.
 
 Use the original attempt's run ID, attempt ID, evidence root, and accepted
 profile SHA-256. Confirm the expected Silver and Gold destinations before
-running the [recovery command](../../../scripts/ops/migrations/recover_composite_target_pair.py)
+running the [recovery command](../../../scripts/ops/target_classification_migration.py)
 from the checkout that owns the active contract.
 
 ```bash

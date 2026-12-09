@@ -121,7 +121,7 @@ COMMAND_SPECS.update(
             "scripts.ops.target_classification_migration"
         ),
         "recover-composite-target-pair": module_command(
-            "scripts.ops.migrations.recover_composite_target_pair"
+            "scripts.ops.target_classification_migration", "recover-composite-pair"
         ),
         "target-classification-rehearsal-receipt": module_command(
             "scripts.ops.target_classification_rehearsal_receipt"
