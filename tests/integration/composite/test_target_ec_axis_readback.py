@@ -513,6 +513,7 @@ async def test_v37_gold_rejects_wrong_marker_and_preserves_umps(tmp_path, owner)
     [
         (9606, "9606.0", False, [1]),
         ("9606.0", 9606, False, [1]),
+        ("0009606.000", 9606, False, [1]),
         (float("nan"), "9606.0", False, [1]),
         (10116, "10116.0", False, [1]),
         (9606, 10116, False, []),
