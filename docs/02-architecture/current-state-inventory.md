@@ -26,7 +26,8 @@ truth; existing documentation is evidence only when it matches those sources.
 | Composite merge configs | 5 | `configs/composites/*.yaml` | ADR-026 seed/enrich/merge policies for activity, assay, molecule, publication, target. |
 | Workflow configs | 27 | `configs/workflows/*.yaml` | Strict `workflow.steps` DAG schema with `pipeline` and `transform` step kinds. |
 | Entity data contracts | 27 | `configs/contracts/{chembl,composite,crossref,openalex,pubchem,pubmed,semanticscholar,uniprot}/*.yaml` | One contract per configured entity pipeline surface. |
-| Error & report catalogs | 2 | `configs/contracts/errors/error_catalog.yaml`, `configs/contracts/reports/reason_catalog.v1.yaml` | Canonical error-code taxonomy and run-report reason catalog; not counted as entity data contracts. |
+| Error catalog | 1 | `configs/contracts/errors/error_catalog.yaml` | Canonical error-code taxonomy; not counted as an entity data contract. |
+| Run-report reason catalog | 1 | `configs/contracts/reports/reason_catalog.v1.yaml` | Canonical run-report reason taxonomy; not counted as an entity data contract. |
 | Provider configs | 7 | `configs/providers/*.yaml` | ChEMBL, CrossRef, OpenAlex, PubChem, PubMed, Semantic Scholar, UniProt. |
 | Grafana dashboards | 5 | `grafana/dashboards/*.json` | Run Explorer, Replay Readiness (`control-plane-v1`), Run Overview (`overview-v2`), Data Quality (`dq-v2`), Incident Workspace (`incident-v1`); `runtime`, `provider-health-v2`, and `silver-reject-explorer` retired. |
 | Domain port files | 82 | `src/bioetl/domain/ports/**/*.py` | 73 port modules + 9 package `__init__.py` (inventory: `reports/quality/domain-ports-inventory.json`, 93 `*Port` Protocols); 24 top-level `*.py` including `__init__.py` and `_facade_support.py`. |
