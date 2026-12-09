@@ -1801,11 +1801,15 @@ python -m scripts.ops target-v37-fresh-root interrupt --occurrence-root /absolut
 python -m scripts.ops target-v37-fresh-root rollback --occurrence-root /absolute/checkout/reports/local/v37-cutover
 ```
 
-After a clean rollback drill, repeat `stop-writers`, `switch-config` and
-`switch-tables`, then re-read XLSX against the active candidate Delta version.
-The published `active-deployment.json` must restore the legacy roots after
-rollback and the candidate roots after a completed switch. This rehearsal is
-not permission to run the live cutover in #14025.
+After a clean rollback drill, start a **new** occurrence with `begin-cutover`
+(a journal in `rolled_back` cannot resume `stop-writers` in the same root).
+Then run `stop-writers`, `switch-config` and `switch-tables`, and re-read XLSX
+against the active candidate Delta version. If `switch-tables` is interrupted
+while the journal still says `switching_tables`, repeat the same command; it
+republishes the candidate binding and then advances to `active`. The published
+`active-deployment.json` must restore the legacy roots after rollback and the
+candidate roots after a completed switch. This rehearsal is not permission to
+run the live cutover in #14025.
 
 
 ### Reproduce the historical 3.6.0 and 1.6.0 qualification

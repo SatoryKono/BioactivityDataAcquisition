@@ -259,8 +259,12 @@ def _path_digest(path: Path) -> str:
 
 
 def _read_marker(table: DeltaTable) -> str | None:
+    """Return the V37 marker when present; legacy schemas without it yield None."""
+    names = frozenset(field.name for field in table.schema().fields)
+    if EFFECTIVE_SUBCLASS_MARKER not in names:
+        return None
     frame = table.to_pyarrow_table(columns=[EFFECTIVE_SUBCLASS_MARKER])
-    if EFFECTIVE_SUBCLASS_MARKER not in frame.column_names or frame.num_rows == 0:
+    if frame.num_rows == 0:
         return None
     values = {
         None if value is None else str(value)
@@ -475,13 +479,16 @@ def switch_configuration(occurrence_root: Path) -> CutoverJournal:
 
 
 def switch_tables(occurrence_root: Path) -> CutoverJournal:
-    """Switch both Silver/Gold pairs by publishing the candidate data root."""
+    """Switch both Silver/Gold pairs by publishing the candidate data root.
+
+    Keep ``switching_tables`` until ``active-deployment.json`` is published so an
+    interrupted process can retry the same command without manual edits.
+    """
     journal = _read_journal(occurrence_root)
     if journal["phase"] not in {"switching_config", "switching_tables"}:
         raise ValueError("table switch requires the configuration switch first")
     journal["phase"] = "switching_tables"
     journal["active_data_root"] = journal["candidate_data_root"]
-    journal["phase"] = "active"
     _write_json(_journal_path(occurrence_root), journal)
     _publish_active(
         occurrence_root,
@@ -489,6 +496,8 @@ def switch_tables(occurrence_root: Path) -> CutoverJournal:
         data_root=Path(journal["active_data_root"]),
         release_id=journal["release_id"],
     )
+    journal["phase"] = "active"
+    _write_json(_journal_path(occurrence_root), journal)
     return journal
 
 
@@ -511,11 +520,11 @@ def rollback_cutover(occurrence_root: Path) -> CutoverJournal:
     journal = _read_journal(occurrence_root)
     if not journal["writers_stopped"]:
         raise ValueError("stop writers before rollback")
+    if journal["phase"] == "rolled_back":
+        return journal
     journal["phase"] = "rolling_back"
-    _write_json(_journal_path(occurrence_root), journal)
     journal["active_config_root"] = journal["legacy_config_root"]
     journal["active_data_root"] = journal["legacy_data_root"]
-    journal["phase"] = "rolled_back"
     journal.pop("interrupted_after", None)
     _write_json(_journal_path(occurrence_root), journal)
     _publish_active(
@@ -524,6 +533,8 @@ def rollback_cutover(occurrence_root: Path) -> CutoverJournal:
         data_root=Path(journal["active_data_root"]),
         release_id=journal["release_id"],
     )
+    journal["phase"] = "rolled_back"
+    _write_json(_journal_path(occurrence_root), journal)
     return journal
 
 

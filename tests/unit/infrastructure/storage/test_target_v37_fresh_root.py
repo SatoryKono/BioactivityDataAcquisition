@@ -20,13 +20,24 @@ from bioetl.infrastructure.storage import target_v37_fresh_root as fresh
 
 pytestmark = pytest.mark.unit
 
+_V36_FIELDS = tuple(sorted(target_classification_fields_for_version("3.6.0")))
 _V37_FIELDS = tuple(sorted(target_classification_fields_for_version("3.7.0")))
 
 
-def _write_pair(data_root: Path, owner: str, *, marker: str, tag: str) -> None:
+def _write_pair(
+    data_root: Path,
+    owner: str,
+    *,
+    tag: str,
+    fields: tuple[str, ...] = _V37_FIELDS,
+    marker: str | None = EFFECTIVE_SUBCLASS_VERSION,
+) -> None:
     data = {"target_id": [tag]}
-    for field in _V37_FIELDS:
-        data[field] = [marker if field == EFFECTIVE_SUBCLASS_MARKER else f"{field}:{tag}"]
+    for field in fields:
+        if field == EFFECTIVE_SUBCLASS_MARKER and marker is not None:
+            data[field] = [marker]
+        else:
+            data[field] = [f"{field}:{tag}"]
     table = pa.table(data)
     for layer in ("silver", "gold"):
         path = data_root / "output" / layer / owner / "target"
@@ -42,9 +53,18 @@ def _roots(tmp_path: Path) -> tuple[Path, Path, Path, Path, Path]:
     for path in (legacy_config, candidate_config):
         path.mkdir(parents=True)
     for owner in ("chembl", "composite"):
-        _write_pair(legacy_data, owner, marker=fresh.LEGACY_MARKER, tag=f"legacy-{owner}")
         _write_pair(
-            candidate_data, owner, marker=EFFECTIVE_SUBCLASS_VERSION, tag=f"cand-{owner}"
+            legacy_data,
+            owner,
+            fields=_V36_FIELDS,
+            marker=None,
+            tag=f"legacy-{owner}",
+        )
+        _write_pair(
+            candidate_data,
+            owner,
+            marker=EFFECTIVE_SUBCLASS_VERSION,
+            tag=f"cand-{owner}",
         )
     return occurrence, legacy_config, legacy_data, candidate_config, candidate_data
 
@@ -75,9 +95,24 @@ def test_baseline_captures_four_destinations_and_markers(tmp_path: Path) -> None
     assert len(baseline["tables"]) == 4
     assert {table["owner"] for table in baseline["tables"]} == {"chembl", "composite"}
     assert all(table["delta_version"] == 0 for table in baseline["tables"])
-    assert all(table["marker"] == fresh.LEGACY_MARKER for table in baseline["tables"])
+    # Real V36 legacy roots have no effective_subclass_projection_version column.
+    assert all(table["marker"] is None for table in baseline["tables"])
     with pytest.raises(ValueError, match="1.1.0"):
         fresh.require_candidate_ready(baseline)
+
+
+def test_baseline_accepts_legacy_v37_tables_with_marker_100(tmp_path: Path) -> None:
+    data = tmp_path / "legacy-v37" / "data"
+    config = tmp_path / "legacy-v37" / "configs"
+    config.mkdir(parents=True)
+    for owner in ("chembl", "composite"):
+        _write_pair(
+            data, owner, marker=fresh.LEGACY_MARKER, tag=f"legacy-{owner}"
+        )
+    baseline = fresh.capture_baseline(
+        release_id="release-legacy-v37", config_root=config, data_root=data
+    )
+    assert all(table["marker"] == fresh.LEGACY_MARKER for table in baseline["tables"])
 
 
 def test_cutover_switch_interrupt_and_rollback_without_manual_edits(
@@ -139,3 +174,47 @@ def test_cutover_switch_interrupt_and_rollback_without_manual_edits(
     assert all(table["delta_version"] == 0 for table in candidate_baseline["tables"])
     payload = json.loads((second / "cutover-journal.json").read_text(encoding="utf-8"))
     assert payload["artifact"] == fresh.ARTIFACT
+
+
+def test_switch_tables_retries_from_switching_tables_phase(tmp_path: Path) -> None:
+    occurrence, legacy_config, legacy_data, candidate_config, candidate_data = _roots(
+        tmp_path
+    )
+    fresh.begin_cutover(
+        occurrence_root=occurrence,
+        release_id="release-retry",
+        legacy_config_root=legacy_config,
+        legacy_data_root=legacy_data,
+        candidate_config_root=candidate_config,
+        candidate_data_root=candidate_data,
+    )
+    fresh.mark_writers_stopped(occurrence)
+    fresh.switch_configuration(occurrence)
+    journal = json.loads((occurrence / "cutover-journal.json").read_text(encoding="utf-8"))
+    journal["phase"] = "switching_tables"
+    journal["active_data_root"] = str(candidate_data.resolve())
+    (occurrence / "cutover-journal.json").write_text(
+        json.dumps(journal, ensure_ascii=False, indent=2, sort_keys=True),
+        encoding="utf-8",
+    )
+    # Simulate an interrupted publish that still points at the legacy data root.
+    (occurrence / "active-deployment.json").write_text(
+        json.dumps(
+            {
+                "artifact": fresh.ARTIFACT,
+                "schema_version": fresh.SCHEMA_VERSION,
+                "instruction_version": fresh.INSTRUCTION_VERSION,
+                "release_id": "release-retry",
+                "config_root": str(candidate_config.resolve()),
+                "data_root": str(legacy_data.resolve()),
+            },
+            ensure_ascii=False,
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding="utf-8",
+    )
+    resumed = fresh.switch_tables(occurrence)
+    assert resumed["phase"] == "active"
+    binding = fresh.read_active_binding(occurrence)
+    assert Path(str(binding["data_root"])) == candidate_data.resolve()
