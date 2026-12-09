@@ -69,10 +69,7 @@ def collapse_historical_notes(source: dict[str, Any]) -> dict[str, Any]:
             "title": _HISTORICAL_NOTES_TITLE,
         }
     for index, panel in enumerate(notes):
-        if panel.get("id") == 8:
-            _explain_unavailable_ingestion(panel)
-        elif panel.get("id") == 11:
-            _explain_scrape_interval(panel)
+        _repair_text_note(panel)
         panel["gridPos"] = {"x": 0, "y": row_y + 1 + index * 4, "w": 24, "h": 4}
 
     row.update(
@@ -122,15 +119,22 @@ def _repair_panel(panel: dict[str, Any]) -> None:
     panel_id = panel.get("id")
     if panel_id in {3, 6, 7}:
         _mark_unsupported_storage(panel)
-    if panel.get("type") == "text":
-        if panel_id == 8:
-            _explain_unavailable_ingestion(panel)
-        elif panel_id == 11:
-            _explain_scrape_interval(panel)
+    _repair_text_note(panel)
     if panel_id == 12:
         _repair_rule_duration(panel)
     if panel_id == 14:
         _repair_scrape_interval(panel)
+
+
+def _repair_text_note(panel: dict[str, Any]) -> None:
+    """Refresh descriptions for legacy ingestion and scrape interval panels."""
+    if panel.get("type") != "text":
+        return
+    panel_id = panel.get("id")
+    if panel_id == 8:
+        _explain_unavailable_ingestion(panel)
+    elif panel_id == 11:
+        _explain_scrape_interval(panel)
 
 
 def _mark_unsupported_storage(panel: dict[str, Any]) -> None:
