@@ -669,8 +669,8 @@ def _rewrite_current_audit_report(
     from scripts.engineering.qa.technical_debt_audit_registry import (
         SEMANTIC_SUMMARY_END,
         SEMANTIC_SUMMARY_START,
+        _current_result_narrative_line,
         _headline_markers,
-        _score_narrative_marker,
         build_current_audit_semantic_summary,
         render_current_audit_semantic_summary,
     )
@@ -683,24 +683,22 @@ def _rewrite_current_audit_report(
     )
     summary = build_current_audit_semantic_summary(ROOT, current)
     report = re.sub(
-        r"(?m)^(Current result: debt-governance gates passing\. The current )architecture score `[^`]+`",
-        lambda match: match[1] + _score_narrative_marker(summary),
+        r"(?m)^Current result: debt-governance gates passing(?: \([^)\n]+\))?\. The current architecture score `[^`]+`",
+        lambda _: _current_result_narrative_line(summary),
         report,
         count=1,
     )
     start = report.find(SEMANTIC_SUMMARY_START)
     end = report.find(SEMANTIC_SUMMARY_END, start + len(SEMANTIC_SUMMARY_START))
     if start >= 0 and end >= 0:
-        new_block = render_current_audit_semantic_summary(
-            build_current_audit_semantic_summary(ROOT, current)
-        )
+        new_block = render_current_audit_semantic_summary(summary)
         report = report[:start] + new_block + report[end + len(SEMANTIC_SUMMARY_END) :]
     headline_start = "<!-- current-audit-headlines:start -->"
     headline_end = "<!-- current-audit-headlines:end -->"
     if headline_start in report and headline_end in report:
         prefix, rest = report.split(headline_start, 1)
         _, suffix = rest.split(headline_end, 1)
-        markers = _headline_markers(build_current_audit_semantic_summary(ROOT, current))
+        markers = _headline_markers(summary)
         headlines = "\n\n".join(markers)
         report = (
             prefix

@@ -215,3 +215,96 @@ def test_evidence_hash_is_independent_of_checkout_line_endings(
         )
         == windows_hash
     )
+
+
+def test_registry_requires_partial_snapshot_caveat_for_unevaluated_gate(
+    tmp_path: Path,
+) -> None:
+    registry = _write_registry_fixture(tmp_path)
+    (tmp_path / "reports/quality/debt-governance-gates.json").write_text(
+        '{"summary":{"gate_count":2,"pass_count":2,"fail_count":0,"warn_count":0},'
+        '"gates":[{"name":"debt_scorecard_budget_no_growth","status":"pass",'
+        '"current":"not_evaluated_without_changed_from_ref"}]}\n',
+        encoding="utf-8",
+    )
+    evidence_paths = [
+        "configs/quality/constructor_waivers.yaml",
+        "reports/quality/architecture-quality-scorecard.json",
+        "reports/quality/contract-coverage-matrix.json",
+        "reports/quality/debt-governance-gates.json",
+        "reports/quality/module-coverage-inventory.json",
+    ]
+    new_hash = compute_evidence_surface_sha256(tmp_path, evidence_paths)
+    record = TechnicalDebtAuditRecord(
+        audit_id="audit-current",
+        status="current",
+        report_path="reports/quality/current.md",
+        audited_commit_sha="1111111111111111111111111111111111111111",
+        evidence_surface_sha256=new_hash,
+        evidence_paths=tuple(evidence_paths),
+    )
+    summary = build_current_audit_semantic_summary(tmp_path, record)
+    assert summary["metrics"]["debt_gate_unevaluated_count"] == 1
+    assert summary["metrics"]["debt_gate_unevaluated_names"] == [
+        "debt_scorecard_budget_no_growth"
+    ]
+
+    reg_path = tmp_path / registry
+    reg_text = reg_path.read_text(encoding="utf-8")
+    old_hash = reg_text.split("evidence_surface_sha256: '", 1)[1].split("'", 1)[0]
+    reg_path.write_text(reg_text.replace(old_hash, new_hash), encoding="utf-8")
+
+    report = tmp_path / "reports/quality/current.md"
+    report_text = (
+        "Lifecycle status: current\n"
+        "Audited commit SHA: `1111111111111111111111111111111111111111`\n"
+        f"Evidence surface SHA-256: `{new_hash}`\n"
+        "Current result: debt-governance gates passing. The current architecture score `9.50`\n"
+        "Debt-governance gates: **2 pass / 0 fail**\n"
+        "Architecture quality integral score: **9.5** (`good`)\n"
+        "source_module_count: **4**\n"
+        "fully_covered: **1**\n"
+        "partially_covered: **1**\n"
+        "no_executable_lines: **1**\n"
+        "uncovered: **0**\n"
+        "unmeasured: **0**\n"
+        "coverage_xml_missing: **1**\n"
+        "= 4 == source_module_count\n"
+        "Contract coverage matrix schema: **contract-v1**\n"
+        "Constructor waivers (shrink-only inventory): **1** entries\n"
+        "Compatibility transition/sunset/expired: **0/0/0**; twin pairs: **0**\n"
+        "Layer violations: **0**\n"
+        f"{render_current_audit_semantic_summary(summary)}\n"
+    )
+    report.write_text(report_text, encoding="utf-8")
+
+    issues = validate_technical_debt_audit_registry(
+        tmp_path,
+        registry,
+        verify_git_commit=False,
+    )
+    assert "current audit score narrative is stale" in issues
+    assert any(
+        "Debt-governance snapshot caveat (partial):" in issue for issue in issues
+    )
+
+    fixed_text = report_text.replace(
+        "Current result: debt-governance gates passing. The current architecture score `9.50`",
+        "Current result: debt-governance gates passing "
+        "(partial static snapshot: `debt_scorecard_budget_no_growth` not evaluated without `--changed-from-ref`). "
+        "The current architecture score `9.50`",
+    ).replace(
+        "Debt-governance gates: **2 pass / 0 fail**\n",
+        "Debt-governance gates: **2 pass / 0 fail**\n"
+        "Debt-governance snapshot caveat (partial): **1** gate(s) not evaluated without `--changed-from-ref` (`debt_scorecard_budget_no_growth`)\n",
+    )
+    report.write_text(fixed_text, encoding="utf-8")
+
+    assert (
+        validate_technical_debt_audit_registry(
+            tmp_path,
+            registry,
+            verify_git_commit=False,
+        )
+        == []
+    )
