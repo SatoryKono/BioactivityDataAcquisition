@@ -1311,3 +1311,4 @@ historical_snapshots:
         worker_mode: 'mixed: xdist unit/integration; serial contracts/repo-backed/memory'
     slow_governance_cache_probe: *id001
     branch_accurate_guard: *id002
+publication_scope: historical
