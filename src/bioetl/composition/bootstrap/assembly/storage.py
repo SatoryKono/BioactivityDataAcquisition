@@ -51,10 +51,15 @@ from bioetl.composition.bootstrap.cli.lock import (
     resolve_workflow_target_replay_config,
     validate_workflow_target_mutations,
 )
-from bioetl.composition.runtime_builders.config_access import load_pipeline_config
+from bioetl.composition.runtime_builders.config_access import (
+    build_target_dependency_binding,
+    load_pipeline_config,
+    validate_target_write_admission,
+)
 from bioetl.composition.runtime_builders.input_snapshot_resolution import (
     resolve_replay_parent_manifest,
 )
+from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.filtering.silver_config import FORBIDDEN_SILVER_SEMANTIC_FILTER_KEYS
 from bioetl.infrastructure.adapters.iuphar import (
     IupharTargetClassificationAdapter,
@@ -251,9 +256,15 @@ def build_target_classification_session(
     settings: Settings,
     *,
     joined_ec_sources: bool = False,
+    live_composite: CompositeConfig | None = None,
+    require_new_admission: bool = True,
     reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
 ) -> TargetClassificationRunState | None:
-    profile = load_target_runtime_profile(config)
+    profile = load_target_runtime_profile(
+        config, require_new_admission=require_new_admission
+    )
+    if live_composite is not None:
+        validate_target_write_admission(config, profile, composite=live_composite)
     if profile is None:
         return None
     mode = config.target_classification.mode
@@ -325,23 +336,9 @@ def preflight_workflow_target_dependencies(
     profile = load_target_runtime_profile(
         target, require_new_admission=admission.pending_writes
     )
-    binding: dict[str, object] = {"target_config": target.model_dump(mode="json")}
-    if profile is not None:
-        binding.update(
-            {
-                "profile_sha256": profile.profile_sha256,
-                "profile_uri": profile.profile_uri,
-                "snapshot_manifest_sha256": profile.snapshot.snapshot_manifest_sha256,
-                "snapshot_uri": profile.snapshot.immutable_uri,
-                "snapshot_id": profile.snapshot.snapshot.snapshot_id,
-                "acceptance_sha256": profile.acceptance_sha256,
-                "acceptance_uri": profile.acceptance_uri,
-                "reference_pins": dict(sorted(profile.reference_pins.items())),
-                "reference_uris": dict(sorted(profile.reference_uris.items())),
-                "classification_schema_version": profile.classification_schema_version,
-                "table_contract": target.target_classification.to_domain().contract_version,
-            }
-        )
+    if admission.pending_operational_writes:
+        validate_target_write_admission(target, profile)
+    binding = build_target_dependency_binding(target, profile)
     if isinstance(stored, Mapping):
         if not equivalent_target_binding(stored, binding):
             raise ValueError("stored target classification dependency identity changed")

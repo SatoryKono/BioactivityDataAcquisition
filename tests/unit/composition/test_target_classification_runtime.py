@@ -32,6 +32,7 @@ from bioetl.composition.factories.services._record_processor_policy_support impo
     extract_hash_policy,
     extract_hash_policy_by_version,
 )
+from bioetl.composition.runtime_builders import config_access
 from bioetl.composition.runtime_builders.config_access import load_pipeline_config
 from bioetl.composition.bootstrap.assembly.storage import (
     preflight_workflow_target_dependencies,
@@ -1231,6 +1232,34 @@ async def test_real_runner_persists_both_layers_and_completes_evidence(
     config = (
         _admitted_synthetic_config(shadow_config) if mode == "enrich" else shadow_config
     )
+    if mode == "enrich":
+        from bioetl.composition.bootstrap.assembly import storage
+
+        profile = storage.load_target_runtime_profile(config)
+        assert profile is not None
+        authority = tmp_path / "configs/reference/iuphar/operational-admission.json"
+        authority.parent.mkdir(parents=True)
+        authority.write_text(
+            json.dumps(
+                {
+                    "artifact": "bioetl_iuphar_operational_admission",
+                    "schema_version": 1,
+                    "authority": "issue-14009",
+                    "valid_until": "EX-014/EX-015 activation",
+                    "profile_sha256": profile.profile_sha256,
+                    "acceptance_sha256": profile.acceptance_sha256,
+                    "snapshot_manifest_sha256": profile.snapshot.snapshot_manifest_sha256,
+                    "table_contract": "3.1.0",
+                    "composite_contract": "1.1.0",
+                    "destinations": {
+                        "chembl_target": ["chembl.target", "chembl.target"]
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(config_access, "get_default_repo_root", lambda: tmp_path)
+
     factory = create_pipeline_factory(
         "chembl_target",
         chembl_target_factory.pipeline_class,

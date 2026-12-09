@@ -1327,7 +1327,10 @@ def test_pinned_replay_classification_uses_supplied_settings(
     session = MagicMock(return_value=stage._session)
     monkeypatch.setattr(runtime, "build_target_classification_session", session)
     token = bind_target_classification_dependency(
-        {"target_config": {"pipeline_name": "chembl_target"}}
+        {
+            "target_config": {"pipeline_name": "chembl_target"},
+            "replay_mode": "historical",
+        }
     )
     try:
         assert (
@@ -1338,7 +1341,14 @@ def test_pinned_replay_classification_uses_supplied_settings(
         )
     finally:
         reset_target_classification_dependency(token)
-    session.assert_called_once_with(yaml_config, settings)
+    session.assert_called_once_with(
+        yaml_config,
+        settings,
+        joined_ec_sources=False,
+        reviewed_enzyme_sources=None,
+        live_composite=None,
+        require_new_admission=False,
+    )
 
 
 # These are bounded developer controls from the pinned ChEMBL/GtoPdb records.

@@ -1,0 +1,15 @@
+{
+  "artifact": "bioetl_iuphar_operational_admission",
+  "schema_version": 1,
+  "authority": "issue-14009",
+  "valid_until": "EX-014/EX-015 activation",
+  "profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+  "acceptance_sha256": "438cc2bf299ab81830193e1892bf37c67b603e12c21670ce01bd6fd0a4f26f29",
+  "snapshot_manifest_sha256": "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e",
+  "table_contract": "3.7.0",
+  "composite_contract": "1.7.0",
+  "destinations": {
+    "chembl_target": ["chembl.target", "chembl.target"],
+    "composite_target": ["composite/target", "composite/target"]
+  }
+}

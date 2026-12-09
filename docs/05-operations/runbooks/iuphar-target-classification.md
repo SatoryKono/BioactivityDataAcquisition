@@ -15,10 +15,37 @@ ______________________________________________________________________
 
 # IUPHAR Target Classification
 
+## Operating the V37 target writers
+
+The repository deployment selects one operating authorization in
+`configs/reference/iuphar/operational-admission.json`. It binds the approved
+profile, executed acceptance and snapshot by SHA-256, the standalone
+`3.7.0` and Composite Gold `1.7.0` contracts, and the logical Silver/Gold
+table names for each writer. The temporary authorization from #14009 ends
+when the approved EX-014/EX-015 record replaces it in the deployment. Keep a
+single record during the switch. Before activation, verify the new record
+against the destination pair and all three artifact hashes. An unreadable,
+ambiguous or mismatched record stops new operational writes.
+
+| Invocation | Before writing or verifying |
+| --- | --- |
+| Standalone or Composite operational enrich | Verify the bound acceptance and the current operating authorization before any writes. |
+| Resume with pending operational target mutations | Repeat the same check against the persisted profile and the current authorization. |
+| Resume verification of completed steps | Recheck the persisted dependency fingerprints. |
+| Shadow | Use the shadow profile checks. |
+| Isolated exact replay or V36 qualification | Use the verified replay binding or the exact isolated V36 destination pair. |
+| EX-013 acceptance qualification | Load the pinned qualification envelope with `require_acceptance=True`. |
+
+The schema-2 receipt validates the declared bounded scientific scope and
+requires `biological_accuracy_accepted: false`. The rollout authorization
+binds the exact receipt bytes and grants a narrower permission to operate the
+specified writers. A qualification receipt remains usable for qualification,
+including when its profile is deferred for live writes.
+
 ## Extended release: activation protocol (EX-015)
 
 This section describes the required future release, not an executed cutover.
-The active standalone configuration uses the reviewed V2 policy in `enrich`
+The historical standalone configuration used the reviewed V2 policy in `enrich`
 mode under table contract `3.1.0`. Keep the original V1 envelope at
 `configs/reference/iuphar/2026.3.1/profile.json`, its snapshot, receipt and
 raw dependencies byte-for-byte for historical replay and rollback. The extended model contracts in the source do

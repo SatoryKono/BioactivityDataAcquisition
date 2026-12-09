@@ -31,8 +31,10 @@ from bioetl.composition.bootstrap.runtime.composite_merge_dependency_builder imp
     build_composite_candidates as build_composite_candidates,
 )
 from bioetl.composition.runtime_builders.config_access import (
+    build_target_dependency_binding,
     get_settings,
     load_pipeline_config,
+    validate_target_write_admission,
 )
 from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.ports import ContractPolicyProtocol
@@ -101,28 +103,11 @@ def resolve_composite_target_binding(name: str) -> dict[str, object] | None:
         return binding
     config = resolve_target_runtime_config(load_pipeline_config("chembl_target"))
     profile = load_target_runtime_profile(config)
-    binding = {"target_config": config.model_dump(mode="json")}
-    if profile is not None:
-        binding.update(
-            {
-                "profile_sha256": profile.profile_sha256,
-                "profile_uri": profile.profile_uri,
-                "snapshot_manifest_sha256": profile.snapshot.snapshot_manifest_sha256,
-                "snapshot_uri": profile.snapshot.immutable_uri,
-                "snapshot_id": profile.snapshot.snapshot.snapshot_id,
-                "acceptance_sha256": profile.acceptance_sha256,
-                "acceptance_uri": profile.acceptance_uri,
-                "reference_pins": dict(sorted(profile.reference_pins.items())),
-                "reference_uris": dict(sorted(profile.reference_uris.items())),
-                "classification_schema_version": profile.classification_schema_version,
-                "table_contract": config.target_classification.to_domain().contract_version,
-            }
-        )
-    return binding
+    return build_target_dependency_binding(config, profile)
 
 
 def validate_target_runtime_dependency(
-    config: object, *, exact_replay: bool = False
+    config: object, *, exact_replay: bool = False, dry_run: bool = False
 ) -> None:
     """Recheck pinned bytes immediately before a target run can clear outputs."""
     if (
@@ -133,7 +118,9 @@ def validate_target_runtime_dependency(
     historical = exact_replay or config is _isolated_v30_repair.get()
     if not historical:
         config.target_classification.to_domain().require_active()
-    profile = load_target_runtime_profile(config)
+    profile = load_target_runtime_profile(config, require_new_admission=not historical)
+    if not historical and not dry_run:
+        validate_target_write_admission(config, profile)
     stored = None if historical else get_target_classification_dependency()
     if stored is None or profile is None:
         return
@@ -230,7 +217,7 @@ def _validate_composite_gold_version(
 
 
 def build_composite_target_classification_stage(
-    config: object,
+    config: CompositeConfig,
     *,
     settings: Settings | None = None,
     replay_capture: CompositeTargetReplayRecorder | None = None,
@@ -261,15 +248,14 @@ def build_composite_target_classification_stage(
     gold_contract_version = getattr(config, "gold_contract_version", None)
     _validate_composite_gold_version(gold_contract_version, versions.composite_physical)
     runtime_settings = settings or get_settings()
-    if versions.composite_physical in {"3.5.0", "3.6.0", "3.7.0"}:
-        session = build_target_classification_session(
-            yaml_config,
-            runtime_settings,
-            joined_ec_sources=True,
-            reviewed_enzyme_sources=reviewed_enzyme_sources,
-        )
-    else:
-        session = build_target_classification_session(yaml_config, runtime_settings)
+    session = build_target_classification_session(
+        yaml_config,
+        runtime_settings,
+        joined_ec_sources=versions.composite_physical in {"3.5.0", "3.6.0", "3.7.0"},
+        reviewed_enzyme_sources=reviewed_enzyme_sources,
+        live_composite=None if historical else config,
+        require_new_admission=not historical,
+    )
     if session is None:
         raise ValueError("composite_target requires a target classification session")
     return CompositeTargetClassification(
