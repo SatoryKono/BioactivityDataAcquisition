@@ -480,3 +480,79 @@ class TestExportContracts:
         assert DQReportFormat.JSON is not None
         assert DQReportFormat.YAML is not None
         assert DQReportFormat.HTML is not None
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+@pytest.mark.parametrize("layer", ["silver", "gold"])
+@pytest.mark.parametrize("legacy_raw", [False, True])
+async def test_legacy_finalize_from_delta_schema(
+    tmp_path: Path, layer: str, legacy_raw: bool
+) -> None:
+    from deltalake import write_deltalake
+
+    from bioetl.infrastructure.export.csv_exporter import CsvExporter
+    from bioetl.infrastructure.export.csv_exporter_io_ops import read_raw_table
+    from bioetl.infrastructure.storage.gold_writer import GoldWriter
+    from bioetl.infrastructure.storage.silver.runtime_helpers import (
+        SilverWriterRuntimeServicesRequest,
+    )
+    from bioetl.infrastructure.storage.silver_writer import SilverWriter
+    from bioetl.infrastructure.time import SystemClock
+
+    table_name = "chembl.target"
+    logger = MagicMock()
+    storage_root = tmp_path / layer
+    writer = (
+        SilverWriter(
+            storage_root,
+            logger,
+            runtime_request=SilverWriterRuntimeServicesRequest(clock=SystemClock()),
+        )
+        if layer == "silver"
+        else GoldWriter(storage_root, logger)
+    )
+    export_root = tmp_path / "export"
+    export_root.mkdir()
+    writer.csv_exporter = CsvExporter(
+        str(export_root), logger, delimiter=";", sort_by=["rank"]
+    )
+    schema = pa.schema(
+        [
+            ("iuphar_family_id", pa.string()),
+            ("rank", pa.int32()),
+            ("note", pa.string()),
+            ("subclasses", pa.list_(pa.string())),
+        ]
+    )
+    write_deltalake(writer.get_table_path(table_name), pa.Table.from_pylist([], schema))
+    published = export_root / "chembl.target.csv"
+    raw = export_root / "chembl.target.csv.raw"
+    source = raw if legacy_raw else published
+    source.write_text(
+        "iuphar_family_id;rank;note;subclasses\n"
+        "0007;100;superseded;\n"
+        "7;10;separate;\n"
+        '0007;2;;"[""SLC""]"\n',
+        encoding="utf-8",
+    )
+    if legacy_raw:
+        published.write_text("stale CSV\n", encoding="utf-8")
+
+    await writer.finalize_csv_export(table_name, primary_keys=["iuphar_family_id"])
+
+    assert _read_csv_rows(published, delimiter=";")[1:] == [
+        ["0007", "2", "", '["SLC"]'],
+        ["7", "10", "separate", ""],
+    ]
+    table = read_raw_table(raw)
+    assert pa.types.is_string(table.schema.field("iuphar_family_id").type) or (
+        pa.types.is_large_string(table.schema.field("iuphar_family_id").type)
+    )
+    assert table.schema.field("rank").type == pa.int32()
+    assert table.to_pydict() == {
+        "iuphar_family_id": ["0007", "7"],
+        "rank": [2, 10],
+        "note": [None, "separate"],
+        "subclasses": ['["SLC"]', None],
+    }

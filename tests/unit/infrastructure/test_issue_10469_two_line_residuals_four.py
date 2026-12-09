@@ -5,7 +5,7 @@ from __future__ import annotations
 from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import ANY, AsyncMock, MagicMock
 
 import pytest
 
@@ -195,11 +195,17 @@ def test_external_composite_dq_rejects_non_mapping_payloads(tmp_path: Path) -> N
 @pytest.mark.asyncio
 async def test_gold_csv_finalizer_delegates_to_exporter() -> None:
     host = _GoldWriterSimpleDeltaMixin()
-    host.csv_exporter = SimpleNamespace(finalize_csv=AsyncMock())
+    finalize = AsyncMock()
+    resolve_schema = MagicMock(return_value=None)
+    host.csv_exporter = SimpleNamespace(finalize_csv=finalize)
+    host._get_table_schema_sync = resolve_schema
     await host.finalize_csv_export("gold/activity", primary_keys=["id"])
-    host.csv_exporter.finalize_csv.assert_awaited_once_with(  # type: ignore[union-attr]
-        "gold/activity", primary_keys=["id"]
+    finalize.assert_awaited_once_with(
+        "gold/activity", primary_keys=["id"], resolve_schema=ANY
     )
+    resolve_schema.assert_not_called()
+    finalize.call_args.kwargs["resolve_schema"]()
+    resolve_schema.assert_called_once_with("gold/activity")
 
 
 def test_gold_merged_table_drops_ingestion_timestamp() -> None:
