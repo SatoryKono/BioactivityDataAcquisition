@@ -46,7 +46,7 @@ def enable_adaptive_catalog(dashboard: dict[str, Any]) -> None:
     panel["type"] = "bioetl-selectorshell-panel"
     panel["options"].update(
         viewMode="runs",
-        compactFields=["Provider", "Pipeline", _RUN_ID, "Overview"],
+        compactFields=["Overview", "Started (browser time)", "Pipeline", _RUN_ID],
     )
     overrides = panel.get("fieldConfig", {}).get("overrides", [])
     run_id = next(
@@ -76,7 +76,7 @@ def enable_adaptive_catalog(dashboard: dict[str, Any]) -> None:
             "Workflow, Provider, Duration, Saved Evidence and Data Quality remain "
             "in the table data inspector.",
             "Wide table: Workflow, Pipeline, Run ID, Started, Duration, Overview, "
-            "Data Quality and Replay Readiness. Compact view: Provider, Pipeline, "
+            "Data Quality and Replay Readiness. Compact view: Started, Pipeline, "
             "Run ID and Overview. Details retains all fields.",
         )
 

@@ -98,20 +98,22 @@ it('compares twenty recent runs at the audit width with exact row actions', () =
   expect(rows[0]).toHaveTextContent('chembl_pipeline_19');
   expect(rows[19]).toHaveTextContent('chembl_pipeline_0');
   expect(rows[4]).toHaveTextContent('1015');
-  expect(rows[4]).toHaveTextContent('backfill');
   expect(rows[4]).toHaveTextContent('success');
   expect(within(rows[4]).getByRole('link', { name: 'Open Overview' })).toHaveAttribute(
     'href', `/d/bioetl-overview-v2/3-run-overview?var-run_id=${runIds[15]}`
   );
   fireEvent.click(within(rows[4]).getByRole('button', { name: 'Details for 00000015' }));
-  expect(within(screen.getByRole('dialog')).getByText(runIds[15])).toBeInTheDocument();
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.getByText(runIds[15])).toBeInTheDocument();
+  expect(dialog.getByText('backfill')).toBeInTheDocument();
   expect(screen.queryByRole('navigation', { name: 'Catalog pagination' })).not.toBeInTheDocument();
 });
 
 it.each([
-  [1280, 959, 'runs', 'compact'],
+  [1280, 799, 'runs', 'compact'],
   [1023, 1238, 'runs', 'compact'],
-  [1280, 960, 'runs', 'comparison'],
+  [1280, 800, 'runs', 'comparison'],
+  [1280, 860, 'runs', 'comparison'],
   [1366, 1280, 'runs', 'wide'],
   [1280, 1238, 'rows', 'compact'],
 ] as const)('uses the expected mode at viewport %i and panel width %i for %s', (screenWidth, width, viewMode, mode) => {
@@ -135,11 +137,11 @@ it('keeps comparison mode when a vertical scrollbar reduces the available conten
     return observer;
   });
   try {
-    const view = render(<AdaptiveTable {...props()} width={960} />);
+    const view = render(<AdaptiveTable {...props()} width={800} />);
     const table = view.container.querySelector('[data-bioetl-adaptive-table]');
     Object.defineProperties(table, {
-      offsetWidth: { value: 960 },
-      clientWidth: { value: 945 },
+      offsetWidth: { value: 800 },
+      clientWidth: { value: 785 },
       clientHeight: { value: 340 },
     });
     act(() => measure?.([], observer));
@@ -231,7 +233,7 @@ it('returns to the native table at a wide size without dropping fields or identi
 it('keeps a desktop panel constrained by the navigation menu readable', () => {
   viewport(1366);
   const panelProps = props();
-  render(<AdaptiveTable {...panelProps} width={944} options={{ ...panelProps.options, compactFields: ['Provider', 'Pipeline', 'Run ID', 'Overview'] }} />);
+  render(<AdaptiveTable {...panelProps} width={784} options={{ ...panelProps.options, compactFields: ['Provider', 'Pipeline', 'Run ID', 'Overview'] }} />);
   expect(screen.getAllByRole('rowheader')).toHaveLength(4);
   expect(screen.queryByTestId('native-table')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Next run' }));
@@ -246,7 +248,7 @@ it('uses explicitly requested hidden metadata in the compact summary without rev
   const provider = panelProps.data.series[0].fields.find((field) => field.name === 'Provider')!;
   provider.config.custom = { hidden: true };
   const options = { ...panelProps.options, compactFields: ['Provider', 'Pipeline', 'Run ID', 'Overview'] };
-  const view = render(<AdaptiveTable {...panelProps} width={959} options={options} />);
+  const view = render(<AdaptiveTable {...panelProps} width={799} options={options} />);
   expect(screen.getByRole('rowheader', { name: 'Provider' })).toBeInTheDocument();
   expect(screen.getByText('Provider one')).toBeInTheDocument();
   expect(screen.queryByText('UNKNOWN · Required fields unavailable')).not.toBeInTheDocument();
@@ -262,7 +264,7 @@ it('keeps a genuinely missing required Provider unavailable at the desktop compa
   viewport(1366);
   const panelProps = props();
   panelProps.data.series[0].fields = panelProps.data.series[0].fields.filter((field) => field.name !== 'Provider');
-  render(<AdaptiveTable {...panelProps} width={959}
+  render(<AdaptiveTable {...panelProps} width={799}
     options={{ ...panelProps.options, compactFields: ['Provider', 'Pipeline', 'Run ID', 'Overview'] }} />);
   expect(screen.getByText('UNKNOWN · Required fields unavailable')).toBeInTheDocument();
   expect(screen.queryByRole('table')).not.toBeInTheDocument();
@@ -522,4 +524,28 @@ it.each([
   if (valid) { expect(passport).toHaveAttribute('href', href); }
   else { expect(passport).not.toBeInTheDocument(); }
   expect(within(dialog).getByRole('link', { name: ids[0].slice(0, 8) })).toHaveAttribute('href', '/d/run?var-run_id=' + ids[0]);
+});
+
+it('keeps the primary Overview action and copyable UTC start in the narrow catalog', () => {
+  const panel = props();
+  const fields = panel.data.series[0].fields;
+  const started = fields.find((field) => field.name === 'Started')!;
+  const sourceTime = '2026-12-08T16:05:29.021118+03:00';
+  started.config.displayName = 'Started (browser time)';
+  started.values[0] = Date.parse(sourceTime);
+  fields.push({
+    name: 'started_at_iso', type: 'string' as FieldType, values: [sourceTime],
+    config: { custom: { hidden: true } },
+  });
+  const overview = fields.find((field) => field.name === 'Overview')!;
+  overview.getLinks = () => [{ href: '/d/overview?var-run_id=' + ids[0], title: 'Run Overview', target: '_self', origin: overview }];
+  panel.options.compactFields = ['Started (browser time)', 'Pipeline', 'Run ID', 'Overview'];
+
+  render(<AdaptiveTable {...panel} />);
+  expect(screen.getByRole('link', { name: 'Open Overview' }))
+    .toHaveAttribute('href', '/d/overview?var-run_id=' + ids[0]);
+  fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+  const dialog = within(screen.getByRole('dialog', { name: 'Run details' }));
+  expect(dialog.getByText('Started (UTC)')).toBeInTheDocument();
+  expect(dialog.getByText('2026-12-08T13:05:29.021118Z')).toBeInTheDocument();
 });
