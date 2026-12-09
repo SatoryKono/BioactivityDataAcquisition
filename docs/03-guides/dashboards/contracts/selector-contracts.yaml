@@ -493,6 +493,7 @@ shipped_selector_registry:
     - selector_catalog_availability
     - run_catalog_status
     - alert_history
+    - alert_history_caption
     - workflow_evidence_freshness
     top_bar_order:
     - workflow
@@ -513,6 +514,7 @@ shipped_selector_registry:
       provider: prometheus_provider_health_union
       read_latency_quantile: custom
       alert_history: incident_alert_scope
+      alert_history_caption: incident_alert_scope_caption
       workflow_evidence_freshness: prometheus_publication_age
   bioetl-run-explorer-v1:
     family: exact_run_explorer
@@ -575,6 +577,7 @@ hidden_handoff_contract:
   - selected_pipeline
   - workflow_evidence_freshness
   - alert_history
+  - alert_history_caption
   reserved_future_vars:
   - selected_manifest_id
   - selected_started_at
@@ -586,6 +589,7 @@ hidden_handoff_contract:
   rules:
   - Hidden vars preserve navigation or detail-only scope and do not automatically become visible top-level selectors.
   - workflow_evidence_freshness is a derived publication-age heading, hidden and excluded from URL sync; it is not a health or navigation selector.
+  - alert_history_caption is derived from the exact alert_history scope, hidden and excluded from URL sync.
   - Visible selectors MUST NOT be propagated implicitly with blanket includeVars semantics.
   - selected_run_id / selected_pipeline are detail-only A2 resolves from selector-context for
     Overview + DQ selected-run report/artifact URLs; Incident and Run Explorer dropped the

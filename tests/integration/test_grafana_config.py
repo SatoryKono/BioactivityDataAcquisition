@@ -109,6 +109,7 @@ EXPECTED_VARS_BY_DASHBOARD = {
     },
     "bioetl-incident-v1.json": {
         "alert_history",
+        "alert_history_caption",
         "workflow",
         "pipeline",
         "run_type",
