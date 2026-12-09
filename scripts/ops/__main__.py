@@ -77,6 +77,8 @@ from scripts.engineering.common.cli_dispatch import (
     shell_command,
 )
 
+_TARGET_CLASSIFICATION_MIGRATION_MODULE = "scripts.ops.target_classification_migration"
+
 _PYTHON_COMMAND_PATHS = {
     "salt-rotate": "maintenance/security/salt_rotate.py",
     "check-observability-ports": "observability/check_published_observability_endpoints.py",
@@ -115,13 +117,13 @@ COMMAND_SPECS.update(
         "iuphar-target-cohort": module_command("scripts.ops.iuphar_target_cohort"),
         "iuphar-gold-rehearsal": module_command("scripts.ops.iuphar_gold_rehearsal"),
         "qualify-target-subclasses": module_command(
-            "scripts.ops.target_classification_migration", "qualify-subclasses"
+            _TARGET_CLASSIFICATION_MIGRATION_MODULE, "qualify-subclasses"
         ),
         "target-classification-migration": module_command(
-            "scripts.ops.target_classification_migration"
+            _TARGET_CLASSIFICATION_MIGRATION_MODULE
         ),
         "recover-composite-target-pair": module_command(
-            "scripts.ops.target_classification_migration", "recover-composite-pair"
+            _TARGET_CLASSIFICATION_MIGRATION_MODULE, "recover-composite-pair"
         ),
         "target-classification-rehearsal-receipt": module_command(
             "scripts.ops.target_classification_rehearsal_receipt"
