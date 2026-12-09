@@ -69,9 +69,16 @@ Live GET 2026-12-09:
 1. Preflight: confirm no existing `v*` tags need rewrite; confirm admin rights
    for ruleset update; record current GET payload.
 1. PUT `enforcement: active` on ruleset `26429996` only.
-1. Verify GET shows `active`; attempt a dry-run delete of a non-existent
-   `v0.0.0-probe` must be rejected by the ruleset (do not create probe tags on
-   production without a throwaway plan).
+1. Verify GET shows `active`, then prove **server-side** enforcement (a local
+   `git push --dry-run` does **not** send updates and cannot exercise the
+   ruleset). Use one of:
+   - GitHub Rulesets “evaluate” / ruleset insights for a simulated delete or
+     non-fast-forward update of `refs/tags/v*`; or
+   - a separately approved disposable probe tag in a non-production fork or
+     throwaway repo that mirrors the same ruleset, where a real
+     `git push origin :refs/tags/<probe>` is rejected by the active rule.
+   Do not create probe tags on the production remote without that throwaway
+   plan and owner approval.
 1. Rollback: PUT `enforcement: disabled` with the preflight payload; re-GET.
 
 Do not combine ruleset activation with archive cleanup or Release enablement.

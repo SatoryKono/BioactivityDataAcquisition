@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4261 |
-| Tracked doc-like files | 4261 |
+| Doc-like files | 4267 |
+| Tracked doc-like files | 4267 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,14 +18,14 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4261 |
+| tracked | 4267 |
 
 ## Lifecycle Counts
 
 | Lifecycle | Count |
 | --- | --- |
 | active_backlog | 1 |
-| active_quality_baseline | 126 |
+| active_quality_baseline | 132 |
 | closeout_evidence | 168 |
 | docs_reports_curated_entrypoint | 2 |
 | docs_reports_curated_or_historical_report | 48 |
@@ -56,7 +56,7 @@
 | Archived | 1554 |
 | Canonical | 78 |
 | Generated | 1073 |
-| Working | 756 |
+| Working | 762 |
 
 ## Surface Families
 
@@ -66,7 +66,7 @@
 | archive | 1554 |
 | canonical | 78 |
 | generated | 1073 |
-| working | 756 |
+| working | 762 |
 
 ## Recommended Actions
 
@@ -74,7 +74,7 @@
 | --- | --- |
 | archive-after-migration | 462 |
 | generate-automatically | 1073 |
-| keep | 2726 |
+| keep | 2732 |
 
 ## Cleanup Candidates
 
