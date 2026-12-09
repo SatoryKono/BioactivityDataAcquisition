@@ -24,6 +24,7 @@ from bioetl.infrastructure.storage.target_migration_binding import (
     ActiveResourceProtector,
     ProfileLoader,
     TablePathResolver,
+    _rehearsal_source_digest,
 )
 from bioetl.infrastructure.storage.target_rehearsal_binding import (
     _CANONICAL_TARGET_COMPOSITE,
@@ -307,7 +308,9 @@ def _recover_v31_binding(
     }:
         raise ValueError(_ERR_RECOVERY_BINDING)
     record = _load_recovery_binding(state)
-    canonical_digest = sha256_file(active / _CANONICAL_TARGET_ENTITY)
+    canonical_digest = _rehearsal_source_digest(
+        active, historical_v31=state.get("destination_profile") == "V34"
+    )
     (original, _), (candidate, _) = _recovery_config_files(
         checked, "config", canonical_digest, record.deployment_config_sha256
     )

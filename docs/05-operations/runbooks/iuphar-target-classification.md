@@ -1642,6 +1642,51 @@ Read `iuphar_subclasses`, `iuphar_family_ids` and `iuphar_family_paths` for prov
 
 Open exported XLSX with the supported evidence workbook reader. Read the canonical JSON arrays and evidence objects from TSV and CSV after decoding the table format. Compare every declared column by target ID with Delta. A change to the working profile or table version requires separate release approval.
 
+### Repeat the historical standalone V31 to V34 rehearsal
+
+Use a dedicated `reports/local/<occurrence>` tree containing copied V31
+Silver and Gold target tables, the matching assay Gold table and the historical
+entity configuration. Keep the copied configs and data under that occurrence
+and stop its writers before freezing the inputs. The source YAML is the exact
+Git blob at `5b0159d6730217d0474545d996d26210447e97ec:configs/entities/chembl/target.yaml`.
+Preserve its line endings when extracting it and verify both source pins.
+
+| Source artifact | Required SHA-256 |
+| --- | --- |
+| V31 target YAML | `caef823532c33732aac24350bca0feb3762df0e69bd37c1e9adb348785c3b83d` |
+| `configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json` | `769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716` |
+
+Set the plan's `source_profile` to `V31` and `destination_profile` to
+`V34`. Use the historical YAML's full `hash_policy.hash_policy.include_fields`
+as `legacy_include_fields`. Bind all four source resources and allocate
+disjoint candidate and backup paths within the occurrence. The candidate YAML
+declares `enrich` and table contract `3.4.0`, with changes limited to
+`target_classification`. Point the candidate at the profile copy inside that
+occurrence with a repository-relative path. Keep its runtime dependency closure
+inside the occurrence and verify it against the profile digest.
+
+Run the following actions with `python -m scripts.ops.target_classification_migration`.
+Supply `--plan`, `--rehearsal-root`, `--rehearsal-configs` and
+`--rehearsal-data` each time.
+
+1. Run `rehearsal-freeze-inputs` with `--output` for a fresh input manifest.
+2. Run `rehearsal-build-candidates` with `--input-manifest`,
+   `--input-manifest-sha256`, `--output` for a fresh build directory,
+   `--run-id` and `--run-started-at` with an explicit time zone.
+3. Run `rehearsal-cycle` with both input manifest options and
+   `--standalone-manifest` pointing to `build-manifest.json` in that build
+   directory, plus `--standalone-manifest-sha256`. Expect the same Silver and
+   Gold table IDs at the next Delta version during promotion and their original
+   versions after rollback. Verify that the restored target YAML and unchanged
+   assay files match the input manifest.
+4. After an interrupted promotion, preserve the backup and journal and run
+   `rehearsal-recover` with the same plan and occurrence options. Recheck the
+   original versions and file hashes. Both binding paths use the same
+   historical V31 source pin.
+
+This procedure qualifies an isolated standalone copy. Live V34 admission remains
+deferred under [the historical V34 decision](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13929#issuecomment-7509136826).
+
 ### Complete effective subclasses
 
 Standalone 3.7.0 and Composite Gold 1.7.0 require one canonical JSON label in
