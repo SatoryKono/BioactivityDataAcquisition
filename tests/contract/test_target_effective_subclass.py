@@ -31,7 +31,11 @@ from bioetl.domain.normalization.target_effective_subclass import (
 from bioetl.domain.normalization.target_subclass_decision import (
     NUCLEAR_RECEPTOR_MEMBERSHIP,
 )
-from bioetl.domain.normalization.target_subclass_reviews import ENZYME_REVIEWS
+from bioetl.domain.normalization.target_subclass_reviews import (
+    ENZYME_REVIEWS,
+    TRANSPORTER_REVIEWS,
+    TRANSPORTER_ROLE_REVIEWS,
+)
 from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
 )
@@ -388,3 +392,59 @@ def test_joined_ec_from_names_and_reactions_keep_provider_scope():
         bound_ec_sources(row, {}, "CHEMBL1835", "P24557")["uniprot"]["raw"]
         == '["5.3.99.5"]'
     )
+
+
+def test_v37_review_provenance_covers_exact_review_scopes():
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "configs/reference/iuphar/v37-subclass-review-provenance.json"
+    )
+    provenance = json.loads(path.read_bytes())
+    assert provenance["target_table_contract"] == "3.7.0"
+    assert (
+        provenance["effective_subclass_projection_version"]
+        == EFFECTIVE_SUBCLASS_VERSION
+    )
+
+    expected = {
+        target_id: (kind, review)
+        for kind, catalog in (
+            ("enzyme", ENZYME_REVIEWS),
+            ("transporter_family", TRANSPORTER_REVIEWS),
+            ("transporter_role", TRANSPORTER_ROLE_REVIEWS),
+        )
+        for target_id, review in catalog.items()
+    }
+    rows = provenance["reviews"]
+    assert len(rows) == len(expected) == 22
+    assert {row["target_id"] for row in rows} == expected.keys()
+    for row in rows:
+        kind, review = expected[row["target_id"]]
+        assert row["review_kind"] == kind
+        assert (row["accession"], row["component_id"], row["taxon"]) == (
+            review.accession,
+            review.component_id,
+            review.taxon,
+        )
+        assert (row["subclass"], row["subgroup"], row["form"]) == (
+            review.label,
+            review.subgroup,
+            review.form,
+        )
+        assert tuple(row["ec_codes"]) == review.codes
+        sources = row["sources"]
+        assert tuple(source["reference"] for source in sources) == review.references
+        assert all(source["url"].startswith("https://") for source in sources)
+        assert all(source["status"] in {"VERIFIED", "UNVERIFIED"} for source in sources)
+        assert row["observed_support"].strip()
+        if any(source["status"] == "UNVERIFIED" for source in sources):
+            assert row["status"] == "UNVERIFIED"
+        if row["status"] == "UNVERIFIED":
+            assert isinstance(row["acceptance_limitation"], str)
+            assert row["acceptance_limitation"].strip()
+        else:
+            assert row["status"] == "VERIFIED"
+            assert row["acceptance_limitation"] is None
+
+    assert provenance["acceptance_policy"]["owner_decision_issue"] == 14010
+    assert "UNVERIFIED" in provenance["acceptance_policy"]["unverified_handling"]

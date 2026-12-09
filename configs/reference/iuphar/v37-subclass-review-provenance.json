@@ -1,0 +1,660 @@
+{
+  "artifact": "bioetl_iuphar_v37_subclass_review_provenance",
+  "schema_version": 1,
+  "checked_on": "2026-12-09",
+  "review_catalog": "src/bioetl/domain/normalization/target_subclass_reviews.py",
+  "target_table_contract": "3.7.0",
+  "effective_subclass_projection_version": "1.1.0",
+  "source_releases": {
+    "chembl": "ChEMBL_37",
+    "uniprot": "2026_04"
+  },
+  "verification_scope": "Exact ChEMBL component identity plus source metadata and reviewed annotations supporting each recorded assertion. PMID checks confirm bibliographic identity. Source bytes are hashed where an exact UniSave entry was read.",
+  "acceptance_policy": {
+    "owner_decision_issue": 14010,
+    "unverified_handling": "Record each UNVERIFIED row and its explicit limitation in the V37 acceptance evidence.",
+    "historical_v36_scope": "V36 UMPS source verification is a separate qualification."
+  },
+  "reviews": [
+    {
+      "target_id": "CHEMBL1835",
+      "review_kind": "enzyme",
+      "accession": "P24557",
+      "component_id": "135",
+      "taxon": "9606",
+      "subclass": "Multifunctional",
+      "subgroup": null,
+      "form": "Thromboxane-A synthase",
+      "ec_codes": [
+        "4.2.1.152",
+        "5.3.99.5"
+      ],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL1835.json",
+      "observed_support": "The reviewed entry assigns thromboxane synthase and hydroperoxide dehydratase activities to this protein. They span EC classes 5 and 4.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:P24557",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/P24557?format=txt&versions=242",
+          "entry_version": 242,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "01d86b5d0c547462f6c940798a38607047d9dbbf9e2c0b13546b827c842f56f1"
+        },
+        {
+          "reference": "PMID:22735388",
+          "status": "VERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/22735388/",
+          "doi": "10.1097/fpc.0b013e3283562d82",
+          "publication_year": 2012
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL1950",
+      "review_kind": "enzyme",
+      "accession": "P01008",
+      "component_id": "273",
+      "taxon": "9606",
+      "subclass": "Enzyme inhibitor",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL1950.json",
+      "observed_support": "The reviewed function describes inhibition of multiple coagulation serine proteases by antithrombin.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:P01008",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/P01008?format=txt&versions=277",
+          "entry_version": 277,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "9564d63d8a0bb14665e5aa902603b4a5f8b346934848d310aad4f42b73d8ad45"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL1971",
+      "review_kind": "transporter_role",
+      "accession": "O60706",
+      "component_id": "294",
+      "taxon": "9606",
+      "subclass": "KATP regulatory subunit",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL1971.json",
+      "observed_support": "The reviewed function identifies ABCC9 as a regulatory subunit of the ATP-sensitive potassium channel complex.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:O60706",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/O60706?format=txt&versions=217",
+          "entry_version": 217,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "b2db18994ee73684915185e8a89a74a522fc6f91550fb3be9fe27f2c759727bc"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2071",
+      "review_kind": "transporter_role",
+      "accession": "Q09428",
+      "component_id": "412",
+      "taxon": "9606",
+      "subclass": "KATP regulatory subunit",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2071.json",
+      "observed_support": "The reviewed function assigns channel regulation to ABCC8 in the pancreatic ATP-sensitive potassium channel.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:Q09428",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/Q09428?format=txt&versions=241",
+          "entry_version": 241,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "2afdf9693505b067b663a6781bae8387d96c3456f9794079b9587b7451870d9f"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2117",
+      "review_kind": "enzyme",
+      "accession": "O43741",
+      "component_id": "459",
+      "taxon": "9606",
+      "subclass": "Regulatory enzyme subunit",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2117.json",
+      "observed_support": "The reviewed entry identifies PRKAB2 as a non-catalytic beta subunit of AMP-activated protein kinase.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:O43741",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/O43741?format=txt&versions=219",
+          "entry_version": 219,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "22ea5e3bcd3ae8a6166cb21205714898d2f3d24ec0fda0788124e8bb2ecc906a"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2172",
+      "review_kind": "enzyme",
+      "accession": "Q925U2",
+      "component_id": "513",
+      "taxon": "10116",
+      "subclass": "Lyase",
+      "subgroup": null,
+      "form": "Leukotriene C4 synthase",
+      "ec_codes": [
+        "2.5.1.-",
+        "4.4.1.20"
+      ],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2172.json",
+      "observed_support": "The reviewed rat entry links EC 4.4.1.20 to rat cloning and expression evidence. IUBMB records the transfer of the leukotriene C4 synthase reaction from EC 2.5.1.37.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:Q925U2",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/Q925U2?format=txt&versions=116",
+          "entry_version": 116,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "879e43545fd533db3bbe0ba281c05427c84b4bdb6267051916961eab26ef6999"
+        },
+        {
+          "reference": "IUBMB:4.4.1.20",
+          "status": "VERIFIED",
+          "url": "https://www.enzyme-database.org/query.php?ec=4.4.1.20"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2179",
+      "review_kind": "enzyme",
+      "accession": "P04062",
+      "component_id": "520",
+      "taxon": "9606",
+      "subclass": "Multifunctional",
+      "subgroup": null,
+      "form": "Lysosomal acid glucosylceramidase",
+      "ec_codes": [
+        "2.4.1.-",
+        "3.2.1.-",
+        "3.2.1.45",
+        "3.2.1.46"
+      ],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2179.json",
+      "observed_support": "The reviewed enzyme function and cited studies support both lysosomal glucosylceramide hydrolysis and transfer of glucose to cholesterol.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:P04062",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/P04062?format=txt&versions=277",
+          "entry_version": 277,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "53423e91d060dc27f780c2dd8a8c83c43f97892e376ff9e166df4a1b4a744a88"
+        },
+        {
+          "reference": "PMID:24211208",
+          "status": "VERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24211208/",
+          "doi": "10.1016/j.bbrc.2013.10.145",
+          "publication_year": 2013
+        },
+        {
+          "reference": "PMID:26724485",
+          "status": "VERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/26724485/",
+          "doi": "10.1194/jlr.m064923",
+          "publication_year": 2016
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2392",
+      "review_kind": "enzyme",
+      "accession": "P06746",
+      "component_id": "734",
+      "taxon": "9606",
+      "subclass": "Multifunctional",
+      "subgroup": null,
+      "form": "DNA polymerase beta",
+      "ec_codes": [
+        "2.7.7.7",
+        "4.2.99.-",
+        "4.2.99.18"
+      ],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2392.json",
+      "observed_support": "The reviewed entry assigns DNA polymerase and deoxyribose phosphate lyase activities to DNA polymerase beta.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:P06746",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/P06746?format=txt&versions=262",
+          "entry_version": 262,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "b5365b8648d555a1fff41eeb71be6aead008524280ed19a539b3535de0cb3f5d"
+        },
+        {
+          "reference": "PMID:9572863",
+          "status": "VERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/9572863/",
+          "doi": "10.1021/bi9727545",
+          "publication_year": 1998
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2393",
+      "review_kind": "enzyme",
+      "accession": "P54619",
+      "component_id": "735",
+      "taxon": "9606",
+      "subclass": "Regulatory enzyme subunit",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2393.json",
+      "observed_support": "The reviewed entry identifies an AMP-binding gamma subunit of the AMP-activated protein kinase complex.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:P54619",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/P54619?format=txt&versions=218",
+          "entry_version": 218,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "fe8d7ff262a044ef9f60ce04b4dc35535a3fe140bab6378b09ce6648e35ad859"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2453",
+      "review_kind": "enzyme",
+      "accession": "Q9UGJ0",
+      "component_id": "794",
+      "taxon": "9606",
+      "subclass": "Regulatory enzyme subunit",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2453.json",
+      "observed_support": "The reviewed entry identifies an AMP-binding gamma subunit of the AMP-activated protein kinase complex.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:Q9UGJ0",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/Q9UGJ0?format=txt&versions=208",
+          "entry_version": 208,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "d1ebf70ee68a0b699297f0791dd278339bd8312b8a2b79fab0f698036199872f"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL2506",
+      "review_kind": "enzyme",
+      "accession": "P27986",
+      "component_id": "846",
+      "taxon": "9606",
+      "subclass": "Regulatory enzyme subunit",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2506.json",
+      "observed_support": "The reviewed subunit annotation identifies PIK3R1 as the regulatory component paired with catalytic PI3K p110.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:P27986",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/P27986?format=txt&versions=272",
+          "entry_version": 272,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "4c04fceca44907c57ce12bdfe46dad0215e384ff786cdcf808673856c1149688"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL3143",
+      "review_kind": "enzyme",
+      "accession": "P00451",
+      "component_id": "1468",
+      "taxon": "9606",
+      "subclass": "Enzyme cofactor",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3143.json",
+      "observed_support": "The reviewed entry assigns factor VIII a cofactor role in factor IXa-mediated activation of factor X.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:P00451",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/P00451?format=txt&versions=285",
+          "entry_version": 285,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "9982d3d419d69dc357a2fcabd156a3cf8cc4082b60d43cfaf6d2463cecf7cc7c"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL3256",
+      "review_kind": "transporter_role",
+      "accession": "P54709",
+      "component_id": "1577",
+      "taxon": "9606",
+      "subclass": "Non-catalytic beta subunit",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3256.json",
+      "observed_support": "The reviewed entry explicitly identifies ATP1B3 as a non-catalytic beta component of the sodium/potassium ATPase.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:P54709",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/P54709?format=txt&versions=211",
+          "entry_version": 211,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "e5fe1506293cd6efcca5beda38f388d61707c87628be9b05bb625486ca882d7d"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL3313",
+      "review_kind": "transporter_family",
+      "accession": "P81721",
+      "component_id": "1633",
+      "taxon": "7787",
+      "subclass": "SLC",
+      "subgroup": "SLC18",
+      "form": null,
+      "ec_codes": [],
+      "status": "UNVERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3313.json",
+      "observed_support": "The reviewed Torpedo record supports vesicular acetylcholine transport for P81721. The cited GtoPdb ligand link could not be checked for the claimed SLC18 subgroup association.",
+      "acceptance_limitation": "List the unresolved GtoPdb association explicitly in V37 acceptance. The checked vesicular transport annotation supplies partial support for the reviewed subgroup.",
+      "sources": [
+        {
+          "reference": "UniProt:P81721",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/P81721?format=txt&versions=76",
+          "entry_version": 76,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "547c18a3d106912f020e22ef5876cf27a1f6b1550d683f68dc4f670ea3fc91ba"
+        },
+        {
+          "reference": "GtoPdb:ligand:4759",
+          "status": "UNVERIFIED",
+          "url": "https://www.guidetopharmacology.org/GRAC/LigandDisplayForward?ligandId=4759",
+          "reason": "The public web request redirected to login and the API returned HTTP 401."
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL3847",
+      "review_kind": "enzyme",
+      "accession": "Q9Y478",
+      "component_id": "2164",
+      "taxon": "9606",
+      "subclass": "Regulatory enzyme subunit",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3847.json",
+      "observed_support": "The reviewed entry assigns PRKAB1 to the non-catalytic beta subunits of AMP-activated protein kinase.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:Q9Y478",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/Q9Y478?format=txt&versions=225",
+          "entry_version": 225,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "3fd0c1f085f670e0994ab2265940c0e53f8316ea03b27c7c022934bb475dfc00"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL3860",
+      "review_kind": "enzyme",
+      "accession": "O43924",
+      "component_id": "2178",
+      "taxon": "9606",
+      "subclass": "Enzyme-associated protein",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3860.json",
+      "observed_support": "The reviewed entry describes PDE6D binding prenylated catalytic PDE6 proteins and trafficking their cargo.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:O43924",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/O43924?format=txt&versions=206",
+          "entry_version": 206,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "94e95217eb5155efa5c13f79c51b00e3654c61fd2fbc01a6811d95c9bf8e2e9a"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL4271",
+      "review_kind": "transporter_family",
+      "accession": "Q27963",
+      "component_id": "2590",
+      "taxon": "9913",
+      "subclass": "SLC",
+      "subgroup": "SLC18",
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4271.json",
+      "observed_support": "The reviewed bovine entry and cited functional-expression study support the vesicular monoamine transporter role of SLC18A2.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:Q27963",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/Q27963?format=txt&versions=139",
+          "entry_version": 139,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "157b1e968cebaac027e80be31751789d79ad0c561cc5bfabf5c7820f4a2f74f7"
+        },
+        {
+          "reference": "PMID:8307150",
+          "status": "VERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/8307150/",
+          "doi": "10.1016/0014-5793(94)80108-8",
+          "publication_year": 1994
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL4771",
+      "review_kind": "transporter_role",
+      "accession": "P18598",
+      "component_id": "3087",
+      "taxon": "10116",
+      "subclass": "Non-catalytic beta subunit",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4771.json",
+      "observed_support": "The reviewed rat entry assigns ATP4B to the beta regulatory component of the gastric proton/potassium pump. Its subunit annotation assigns catalysis to the alpha component.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:P18598",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/P18598?format=txt&versions=166",
+          "entry_version": 166,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "d7dc84e0f1e7677517faa79fc15c9f9ac045e671e1f6d6b3e38ebf50bf1390fb"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL4834",
+      "review_kind": "enzyme",
+      "accession": "Q9UP65",
+      "component_id": "3150",
+      "taxon": "9606",
+      "subclass": "Multifunctional",
+      "subgroup": null,
+      "form": "Cytosolic phospholipase A2 gamma",
+      "ec_codes": [
+        "2.3.1.-",
+        "3.1.1.4",
+        "3.1.1.5"
+      ],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4834.json",
+      "observed_support": "The reviewed entry and cited human study support both phospholipid hydrolysis and transacylation by cytosolic phospholipase A2 gamma.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:Q9UP65",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/Q9UP65?format=txt&versions=184",
+          "entry_version": 184,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "c69571d79b7998c7e3ef3c820fdfdb8da1aded3c8eb1c8b44502f3fa48d27694"
+        },
+        {
+          "reference": "PMID:15944408",
+          "status": "VERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/15944408/",
+          "doi": "10.1093/jb/mvi067",
+          "publication_year": 2005
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL4878",
+      "review_kind": "enzyme",
+      "accession": "Q16678",
+      "component_id": "3194",
+      "taxon": "9606",
+      "subclass": "Multifunctional",
+      "subgroup": null,
+      "form": "Cytochrome P450 1B1",
+      "ec_codes": [
+        "1.14.14.1",
+        "4.2.1.152"
+      ],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4878.json",
+      "observed_support": "The pinned human UniProt entry assigns CYP1B1 activity to EC 1.14.14.1 and EC 4.2.1.152. The ENZYME cross-reference confirms the latter for Q16678.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:Q16678",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/Q16678?format=txt&versions=255",
+          "entry_version": 255,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "90a31ed484e9c530020cf2eded31e0a5b752607078ffe6cc14a8789f9a7c5c8f"
+        },
+        {
+          "reference": "IUBMB:4.2.1.152",
+          "status": "VERIFIED",
+          "url": "https://enzyme.expasy.org/EC/4.2.1.152"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL4928",
+      "review_kind": "enzyme",
+      "accession": "P10644",
+      "component_id": "3241",
+      "taxon": "9606",
+      "subclass": "Regulatory enzyme subunit",
+      "subgroup": null,
+      "form": null,
+      "ec_codes": [],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4928.json",
+      "observed_support": "The reviewed entry identifies PRKAR1A as the regulatory subunit of cAMP-dependent protein kinase.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:P10644",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/P10644?format=txt&versions=261",
+          "entry_version": 261,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "983a607bdb303de9e5badf7037890990b2901bb475626c0250ec111639987316"
+        }
+      ]
+    },
+    {
+      "target_id": "CHEMBL5216",
+      "review_kind": "enzyme",
+      "accession": "P11172",
+      "component_id": "3516",
+      "taxon": "9606",
+      "subclass": "Multifunctional",
+      "subgroup": null,
+      "form": "Uridine 5'-monophosphate synthase",
+      "ec_codes": [
+        "2.4.2.10",
+        "4.1.1.23"
+      ],
+      "status": "VERIFIED",
+      "chembl_target_url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL5216.json",
+      "observed_support": "The pinned human entry and cited study describe both catalytic roles of UMP synthase, corresponding to EC 2.4.2.10 and EC 4.1.1.23.",
+      "acceptance_limitation": null,
+      "sources": [
+        {
+          "reference": "UniProt:P11172",
+          "status": "VERIFIED",
+          "url": "https://rest.uniprot.org/unisave/P11172?format=txt&versions=249",
+          "entry_version": 249,
+          "entry_date": "04-NOV-2026",
+          "content_sha256": "50a2df3c8ebdca1e135ac31bc99590a5a6a8ec534208ff1be48581c867431b04"
+        },
+        {
+          "reference": "PMID:8631878",
+          "status": "VERIFIED",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/8631878/",
+          "doi": "10.1074/jbc.271.18.10704",
+          "publication_year": 1996
+        }
+      ]
+    }
+  ]
+}
