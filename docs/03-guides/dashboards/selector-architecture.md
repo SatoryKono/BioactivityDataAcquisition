@@ -70,11 +70,13 @@ for a stale snapshot. Run dates describe execution.
 The JSON `catalog` object exposes snapshot identity, age, refresh state and the
 last refresh error. Dashboard options queries opt into `dashboard_snapshot=1`
 along with `allow_stale=1`. Typed source failures expose the original reason
-and HTTP status as data that Infinity can project to `Catalog unavailable`.
-A successful empty snapshot shows `NO RUNS`. Retry catalog preserves the
-current selector values and time range, and requests remain subject to the
-server backoff. An exact Run ID remains available to the saved-evidence
-endpoint. Use `status_only=1` to inspect the cache without refreshing it.
+and HTTP status as data for the availability badge. The options projection
+reports a Grafana variable error when the catalog is unavailable so Grafana
+retains the selection during dependent refreshes. A successful empty snapshot
+shows `NO RUNS`. Retry catalog preserves selector values and the time range.
+Requests remain subject to the server backoff. An exact Run ID remains available
+to the saved-evidence endpoint. Use `status_only=1` to inspect the cache without
+refreshing it.
 
 Deploy the backend before provisioning the generated dashboard changes. To
 roll back the opt-in, remove `allow_stale=1` in the canonical generator and

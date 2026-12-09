@@ -20,6 +20,7 @@ from scripts.ops.observability.grafana._selected_run_panels import (
     CATALOG_OPTIONS_ROWS,
     RUN_CATALOG_SNAPSHOT_ROWS,
     RUN_CATALOG_STATUS_VARIABLE,
+    SCOPE_CATALOG_VARIABLES,
     SELECTOR_ROWS,
 )
 
@@ -636,7 +637,10 @@ def test_run_catalog_badge_and_choices_use_one_scoped_snapshot(profile: str) -> 
         assert "status_only=" not in snapshot_queries[0]["url"]
         assert options["source"] == "inline"
         assert options["data"] == RUN_CATALOG_INLINE_DATA
-        assert options["root_selector"] == CATALOG_OPTIONS_ROWS
+        for name, snapshot_name in SCOPE_CATALOG_VARIABLES.items():
+            if snapshot_name in variables:
+                selector = variables[name]["query"]["infinityQuery"]
+                assert selector["root_selector"] == CATALOG_OPTIONS_ROWS
         assert not options["url"]
         nav = next(panel for panel in dashboard["panels"] if panel["id"] == 1000)
         content = nav["options"]["content"]

@@ -62,10 +62,11 @@ age again; query failures remain errors, never fresh evidence.
 
 The navigation badge combines availability from the snapshots that supply the
 HTTP-backed selectors. It shows FRESH, STALE, EMPTY or UNAVAILABLE. Stale
-snapshots carry the last successful read time in UTC. An unavailable list
-offers Catalog unavailable, while a successful empty list offers NO RUNS.
-Retry catalog reloads these snapshots with the current scope and time range.
-The requested Run ID stays available to the separate saved-evidence query.
+snapshots carry the last successful read time in UTC. During an outage,
+Grafana preserves the current selector values and the badge shows UNAVAILABLE.
+A successful empty list offers NO RUNS. Retry catalog reloads the snapshots with
+the current scope and time range. In Incident, Retry also preserves the provider
+and alert history filters. The separate saved-evidence query retains the Run ID.
 
 Repository validation proves generated layout and copy only. Live application
 to **Incident Workspace v2** and **Isolated 100000 Incident Workspace** must each

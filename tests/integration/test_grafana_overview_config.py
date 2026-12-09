@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 
 from scripts.ops.observability.grafana._selected_run_panels import (
+    CATALOG_OPTIONS_ROWS,
     RUN_CATALOG_INLINE_DATA,
     RUN_CATALOG_SNAPSHOT_ROWS,
 )
@@ -179,7 +180,7 @@ def test_run_id_selector_is_control_plane_backed_table_query() -> None:
     assert infinity_query.get("parser") == "backend"
     assert infinity_query.get("source") == "inline"
     assert infinity_query.get("data") == RUN_CATALOG_INLINE_DATA
-    assert infinity_query.get("root_selector") == "items"
+    assert infinity_query.get("root_selector") == CATALOG_OPTIONS_ROWS
     snapshot = variables["run_catalog_status"]["query"]["infinityQuery"]
     assert snapshot["root_selector"] == RUN_CATALOG_SNAPSHOT_ROWS
     assert snapshot["url_options"]["method"] == "GET"
