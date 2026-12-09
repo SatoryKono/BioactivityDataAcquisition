@@ -848,7 +848,7 @@
   "assertless_total_candidates": 72,
   "budget_violations": [
     {
-      "actual": 3,
+      "actual": 5,
       "budget": "markerless_test_functions_max",
       "expected_max": 0,
       "metric": "markerless_test_functions"
@@ -1030,9 +1030,11 @@
   "markerless_examples": [
     "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:50",
     "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:74",
-    "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:99"
+    "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:99",
+    "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py:53",
+    "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py:82"
   ],
-  "markerless_test_functions": 3,
+  "markerless_test_functions": 5,
   "parse_errors": [],
   "refined_assertless_tests": 0,
   "repo_backed_unit_inventory": {
@@ -1795,9 +1797,11 @@
     "markerless_examples": [
       "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:50",
       "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:74",
-      "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:99"
+      "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:99",
+      "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py:53",
+      "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py:82"
     ],
-    "markerless_test_functions": 3,
+    "markerless_test_functions": 5,
     "parse_errors": [],
     "refined_assertless_tests": 0,
     "repo_backed_unit_inventory": {
@@ -1817,8 +1821,8 @@
         "test_*.py"
       ],
       "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-      "test_glob_file_count": 3557,
-      "test_python_file_count": 3817,
+      "test_glob_file_count": 3558,
+      "test_python_file_count": 3818,
       "top_level_directories": [
         "tests/architecture/",
         "tests/benchmarks/",
@@ -1859,13 +1863,13 @@
       "top_level_directory_count_including_pycache": 16
     },
     "top_duplicate_test_names": [],
-    "total_test_files": 3557,
-    "total_test_functions": 36241,
+    "total_test_files": 3558,
+    "total_test_functions": 36243,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "1de83a042953f652aee73d8be22dddd1baa2de5051a7cb944bb3265614f1b589",
+  "source_tree_sha256": "90a78161cf03480117628b8a296c5cb27e656474f111a9a1fd7093e3b2f9fde3",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
@@ -1877,9 +1881,11 @@
     "markerless_examples": [
       "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:50",
       "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:74",
-      "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:99"
+      "tests/unit/scripts/ops/observability/test_grafana_metrics_dashboard.py:99",
+      "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py:53",
+      "tests/unit/scripts/ops/observability/test_prometheus_stats_dashboard.py:82"
     ],
-    "markerless_test_functions": 3,
+    "markerless_test_functions": 5,
     "refined_assertless_tests": 0,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
@@ -1889,8 +1895,8 @@
       "test_*.py"
     ],
     "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-    "test_glob_file_count": 3557,
-    "test_python_file_count": 3817,
+    "test_glob_file_count": 3558,
+    "test_python_file_count": 3818,
     "top_level_directories": [
       "tests/architecture/",
       "tests/benchmarks/",
@@ -1931,8 +1937,8 @@
     "top_level_directory_count_including_pycache": 16
   },
   "top_duplicate_test_names": [],
-  "total_test_files": 3557,
-  "total_test_functions": 36241,
+  "total_test_files": 3558,
+  "total_test_functions": 36243,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }
