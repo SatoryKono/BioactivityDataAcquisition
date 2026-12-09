@@ -2425,6 +2425,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2027-02-10"
     },
+    "scripts/ops/observability/grafana/repair_prometheus_stats_dashboard.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain as the pure transformation for the existing plugin-owned Prometheus 2.0 Stats resource; verified timeout fallback is bound to the observed config reload.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
+    },
     "scripts/ops/observability/grafana/router_candidate.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain candidate image qualification as internal stages of the existing verify-router-managed-image facade; no standalone command or main guard. Preserve full rootfs, immutable image, original plugin artifact and default-delivery checks.",
