@@ -107,9 +107,21 @@ def commit_attempt(
 def abandon_attempt(
     store: LocalTargetClassificationEvidenceStore, *, run_id: str, attempt_id: str
 ) -> None:
-    """Record an abandoned outcome for an attempt."""
+    """Record an abandoned outcome for an attempt owned by this store."""
     with store._lock:
-        attempt = store._run_root(run_id) / "attempts" / _segment(attempt_id)
+        if (run_id, attempt_id) not in store._owned_attempts:
+            raise ValueError(_OWNERSHIP_ERROR)
+        root = store._run_root(run_id)
+        attempt = root / "attempts" / _segment(attempt_id)
+        begin = attempt / "begin.json"
+        if begin.is_symlink() or not begin.resolve().is_relative_to(root):
+            raise ValueError("classification attempt path escapes run root")
+        if not begin.is_file() or object_document(begin.read_bytes()) != {
+            "run_id": run_id,
+            "attempt_id": attempt_id,
+            "pins": store._pins(),
+        }:
+            raise ValueError("classification attempt was not started or pins mismatch")
         store._write_same(
             attempt / _OUTCOME_NAME, canonical_json_bytes({"status": "abandoned"})
         )
@@ -129,6 +141,7 @@ def recover_run(
             "seal_sha256": sha256(seal),
         }:
             raise ValueError(_COMMIT_ERROR)
+        store._verify_recovery_boundary(run_id)
         intents = store._intents(run_id, attempt_id)
         for batch_id, result in intents:
             store.publish_result(result, run_id=run_id, batch_id=batch_id)
@@ -170,6 +183,7 @@ def recover_verified_run(
             if object_document(outcome.read_bytes()) != committed:
                 raise ValueError(_COMMIT_ERROR)
             return store.recover_run(run_id=run_id, attempt_id=attempt_id)
+        store._verify_recovery_boundary(run_id)
         silver = MergedTransactionMetadata(
             run_id, attempt_id, digest, "silver", silver_table
         )

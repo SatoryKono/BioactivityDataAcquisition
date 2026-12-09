@@ -438,14 +438,14 @@ it is not a new coverage measurement or a complete topology re-audit.
 
 ## Current source inventory binding
 
-- `source_tree_sha256=412ebcb46f9ccb6b737050fbc1246772fa39589c8cabf25d4aba71d57c400446`
-- `source_module_count=2687`
-- Source modules: `2687`
-- `coverage_inventory_module_count=2686`
-- Accepted coverage inventory: `2686` modules
-- Accepted inventory: `2538` fully covered
-- Accepted inventory: `135` partially covered
-- Test inventory: `assertless_total_candidates=71`
+- `source_tree_sha256=b253079bf64a7aff7c29ec36ee00a431be8f162d5613356bc1d737ee46d7eec5`
+- `source_module_count=2780`
+- Source modules: `2780`
+- `coverage_inventory_module_count=2780`
+- Accepted coverage inventory: `2780` modules
+- Accepted inventory: `2524` fully covered
+- Accepted inventory: `255` partially covered
+- Test inventory: `assertless_total_candidates=72`
 
 Derived by scripts/engineering/qa/report_topology_source_binding.py from
 the verified source tree and accepted inventory. This is a source-only projection, not a
