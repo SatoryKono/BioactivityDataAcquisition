@@ -277,3 +277,6 @@ ebbae682cad714985874fc7b5efb3481e7e31cff:configs/quality/external_resource_inven
 871e7fc780d185e160e3917aa948317b164fe088:configs/quality/external_resource_inventory.json:generic-api-key:4297
 188ebf17b990eaee57add8dd953964b6874bb0c3:configs/quality/external_resource_inventory.json:generic-api-key:4297
 59e74473742b19de1de2fc2c3c41fcd4ab60bb39:configs/quality/external_resource_inventory.json:generic-api-key:4297
+
+# PR #14030: verified public Git blob OID for config_access.py at the reviewed source.
+9760279d3631861cbd3227de6ddaf372587133b3:configs/quality/external_resource_inventory.json:generic-api-key:3288

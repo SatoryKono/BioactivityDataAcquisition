@@ -5,15 +5,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from functools import cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from bioetl.application.composite.merge_service import MergeService
-from bioetl.domain.composite import CompositeConfig
-from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile, decode_json
-from bioetl.infrastructure.config.config_root import get_default_repo_root
-from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
-from bioetl.infrastructure.storage.target_classification_guard import (
-    isolated_target_v36_source_root,
-)
 from bioetl.domain.mapping.classification_data import ClassificationData
 from bioetl.domain.mapping.protein_class_target_type import (
     ProteinClassTargetTypeMappingData,
@@ -29,6 +22,10 @@ import bioetl.infrastructure.config.dq_contract_config_loader as _dq_config_load
 import bioetl.infrastructure.config.pipeline_config_api as _pipeline_config_api
 import bioetl.infrastructure.config.settings_api as _settings_api
 import bioetl.infrastructure.config.source_config_loader as _source_config_loader
+
+if TYPE_CHECKING:
+    from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
+    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 
 __all__ = [
     "build_target_dependency_binding",
@@ -159,80 +156,14 @@ def validate_target_write_admission(
     config: PipelineYamlConfig,
     profile: LoadedIupharProfile | None,
     *,
-    composite: CompositeConfig | None = None,
+    composite: tuple[str, str] | None = None,
+    composite_contract: str | None = None,
 ) -> None:
-    """Check enrich writes against the deployment-owned policy and table scope."""
-    if config.target_classification.mode != "enrich":
-        return
-    if profile is None:
-        raise ValueError("IUPHAR operational admission requires a loaded profile")
-    table_contract = config.target_classification.to_domain().contract_version
-    if table_contract == "3.6.0":
-        # Its physical writer guard separately verifies the exact isolated pair.
-        isolated_target_v36_source_root()
-        return
-    if composite is None:
-        pipeline = "chembl_target"
-        table = f"{config.provider}.{config.entity_type}"
-        destinations = (config.silver_table or table, config.gold_table or table)
-    else:
-        pipeline = composite.name
-        destinations = (
-            MergeService._path_to_table_name(composite.merge.output_silver_path),
-            MergeService._path_to_table_name(composite.merge.output_gold_path),
-        )
-    _validate_operational_admission(
-        get_default_repo_root() / "configs/reference/iuphar/operational-admission.json",
+    """Admit target writes under the active deployment configuration root."""
+    _pipeline_config_api.validate_target_write_admission(
+        config,
         profile,
-        table_contract=table_contract,
-        composite_contract=composite.gold_contract_version if composite else None,
-        pipeline=pipeline,
-        destinations=destinations,
+        path=resolve_configs_root() / "reference/iuphar/operational-admission.json",
+        composite=composite,
+        composite_contract=composite_contract,
     )
-
-
-def _validate_operational_admission(
-    path: Path,
-    profile: LoadedIupharProfile,
-    *,
-    table_contract: str,
-    composite_contract: str | None,
-    pipeline: str,
-    destinations: tuple[str, str],
-) -> None:
-    """Require the one active, owner-selected rollout record for these writes."""
-    try:
-        admission = decode_json(path.read_bytes())
-    except (OSError, ValueError) as exc:
-        raise ValueError("cannot read IUPHAR operational admission") from exc
-    if (
-        not isinstance(admission, dict)
-        or admission.get("artifact") != "bioetl_iuphar_operational_admission"
-        or type(admission.get("schema_version")) is not int
-        or admission["schema_version"] != 1
-    ):
-        raise ValueError("invalid IUPHAR operational admission schema")
-    destination_scope = admission.get("destinations")
-    if (admission.get("authority"), admission.get("valid_until")) not in (
-        ("issue-14009", "EX-014/EX-015 activation"),
-        ("EX-014/EX-015", None),
-    ):
-        raise ValueError("IUPHAR operational admission has no active authority")
-    if (
-        profile.acceptance_sha256 is None
-        or admission.get("profile_sha256") != profile.profile_sha256
-        or admission.get("acceptance_sha256") != profile.acceptance_sha256
-        or admission.get("snapshot_manifest_sha256")
-        != profile.snapshot.snapshot_manifest_sha256
-        or admission.get("table_contract") != table_contract
-        or not isinstance(admission.get("composite_contract"), str)
-        or (
-            composite_contract is not None
-            and admission["composite_contract"] != composite_contract
-        )
-        or not isinstance(destination_scope, dict)
-        or destination_scope.get(pipeline) != list(destinations)
-    ):
-        raise ValueError(
-            "IUPHAR operational admission does not match the target writer"
-        )

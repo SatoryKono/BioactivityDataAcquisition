@@ -1347,6 +1347,7 @@ def test_pinned_replay_classification_uses_supplied_settings(
         joined_ec_sources=False,
         reviewed_enzyme_sources=None,
         live_composite=None,
+        composite_contract=None,
         require_new_admission=False,
     )
 

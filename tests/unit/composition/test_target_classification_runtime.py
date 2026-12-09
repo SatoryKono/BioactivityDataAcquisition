@@ -1258,7 +1258,9 @@ async def test_real_runner_persists_both_layers_and_completes_evidence(
             ),
             encoding="utf-8",
         )
-        monkeypatch.setattr(config_access, "get_default_repo_root", lambda: tmp_path)
+        monkeypatch.setattr(
+            config_access, "resolve_configs_root", lambda: tmp_path / "configs"
+        )
 
     factory = create_pipeline_factory(
         "chembl_target",

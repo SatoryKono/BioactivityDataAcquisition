@@ -13,6 +13,7 @@ from bioetl.application.composite.helpers.target_classification_replay import (
 from bioetl.application.composite.helpers.target_classification_stage import (
     CompositeTargetClassification,
 )
+from bioetl.application.composite.runtime_wiring_api import MergeService
 from bioetl.application.core.wiring.registry import (
     TargetClassifiedTransformer,
     TargetTransformer,
@@ -220,6 +221,7 @@ def build_composite_target_classification_stage(
     config: CompositeConfig,
     *,
     settings: Settings | None = None,
+    dry_run: bool = False,
     replay_capture: CompositeTargetReplayRecorder | None = None,
     reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
 ) -> CompositeTargetClassification | None:
@@ -253,7 +255,13 @@ def build_composite_target_classification_stage(
         runtime_settings,
         joined_ec_sources=versions.composite_physical in {"3.5.0", "3.6.0", "3.7.0"},
         reviewed_enzyme_sources=reviewed_enzyme_sources,
-        live_composite=None if historical else config,
+        live_composite=None
+        if historical or dry_run
+        else (
+            MergeService._path_to_table_name(config.merge.output_silver_path),
+            MergeService._path_to_table_name(config.merge.output_gold_path),
+        ),
+        composite_contract=gold_contract_version,
         require_new_admission=not historical,
     )
     if session is None:

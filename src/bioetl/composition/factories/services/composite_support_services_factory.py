@@ -172,7 +172,8 @@ class CompositeSupportServicesFactory:
             clock=self._infra.clock,
             execution_hook=execution_hook,
             classification=CompositeTargetClassificationContext(
-                reviewed_enzyme_sources=reviewed_sources
+                dry_run=self._runtime.dry_run,
+                reviewed_enzyme_sources=reviewed_sources,
             ),
         )
         runtime_management_services = build_runtime_management_services(

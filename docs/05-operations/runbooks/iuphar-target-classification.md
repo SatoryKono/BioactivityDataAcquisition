@@ -17,8 +17,10 @@ ______________________________________________________________________
 
 ## Operating the V37 target writers
 
-The repository deployment selects one operating authorization in
-`configs/reference/iuphar/operational-admission.json`. It binds the approved
+The deployment selects one operating authorization at
+`reference/iuphar/operational-admission.json` under its active configuration
+root. The default root is `configs/`, and `BIOETL_CONFIGS_ROOT` can select
+another deployment root. It binds the approved
 profile, executed acceptance and snapshot by SHA-256, the standalone
 `3.7.0` and Composite Gold `1.7.0` contracts, and the logical Silver/Gold
 table names for each writer. The temporary authorization from #14009 ends
@@ -33,6 +35,7 @@ ambiguous or mismatched record stops new operational writes.
 | Resume with pending operational target mutations | Repeat the same check against the persisted profile and the current authorization. |
 | Resume verification of completed steps | Recheck the persisted dependency fingerprints. |
 | Shadow | Use the shadow profile checks. |
+| Dry run | Check profile dependencies and applicable contracts without requesting write admission. |
 | Isolated exact replay or V36 qualification | Use the verified replay binding or the exact isolated V36 destination pair. |
 | EX-013 acceptance qualification | Load the pinned qualification envelope with `require_acceptance=True`. |
 

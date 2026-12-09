@@ -151,16 +151,17 @@ def test_invalid_target_run_stops_before_outputs(
         assert not (tmp_path / "data" / "output" / layer).exists()
 
 
-_ADMISSION = Path("configs/reference/iuphar/operational-admission.json")
+_ADMISSION = Path("reference/iuphar/operational-admission.json")
 _EX013 = "17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662"
 
 
 @pytest.fixture
 def rollout(tmp_path, monkeypatch):
-    path = tmp_path / _ADMISSION
+    config_root = tmp_path / "configs"
+    path = config_root / _ADMISSION
     path.parent.mkdir(parents=True)
-    path.write_bytes((config_access.get_default_repo_root() / _ADMISSION).read_bytes())
-    monkeypatch.setattr(config_access, "get_default_repo_root", lambda: tmp_path)
+    path.write_bytes((config_access.resolve_configs_root() / _ADMISSION).read_bytes())
+    monkeypatch.setattr(config_access, "resolve_configs_root", lambda: config_root)
     return path
 
 
@@ -214,6 +215,30 @@ def test_invalid_rollout_stops_standalone_before_writes(rollout, field):
         target_classification_runtime.validate_target_runtime_dependency(
             load_pipeline_config("chembl_target")
         )
+
+
+def test_override_config_root_can_withdraw_live_admission(tmp_path, monkeypatch):
+    config = load_pipeline_config("chembl_target")
+    source_root = config_access.resolve_configs_root()
+    custom_root = tmp_path / "configs"
+    copytree(
+        source_root / "reference/iuphar/2026.3.1",
+        custom_root / "reference/iuphar/2026.3.1",
+    )
+    monkeypatch.setenv("BIOETL_CONFIGS_ROOT", str(custom_root))
+    with pytest.raises(ValueError, match="cannot read IUPHAR operational admission"):
+        target_classification_runtime.validate_target_runtime_dependency(config)
+    (custom_root / _ADMISSION).write_bytes((source_root / _ADMISSION).read_bytes())
+    target_classification_runtime.validate_target_runtime_dependency(config)
+
+
+def test_composite_dry_run_checks_profile_without_write_admission(rollout, tmp_path):
+    rollout.unlink()
+    settings = Settings(test_mode=True, data_dir=tmp_path / "data", _env_file=None)
+    assert target_classification_runtime.build_composite_target_classification_stage(
+        load_composite_config("target"), settings=settings, dry_run=True
+    )
+    assert not (tmp_path / "data" / "output").exists()
 
 
 def test_composite_scope_is_checked_before_session(rollout, tmp_path):

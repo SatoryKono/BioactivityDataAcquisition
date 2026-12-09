@@ -1,7 +1,6 @@
-"""Runtime-safe storage bundle assembly for callers that own run identity.
+"""Assemble runtime storage for callers that own run identity and timestamps.
 
-CLI preview must use ``composition.bootstrap.cli.storage``. This module must
-not generate run identity or wall-clock timestamps.
+CLI preview uses ``composition.bootstrap.cli.storage``.
 """
 
 from __future__ import annotations
@@ -59,7 +58,6 @@ from bioetl.composition.runtime_builders.config_access import (
 from bioetl.composition.runtime_builders.input_snapshot_resolution import (
     resolve_replay_parent_manifest,
 )
-from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.filtering.silver_config import FORBIDDEN_SILVER_SEMANTIC_FILTER_KEYS
 from bioetl.infrastructure.adapters.iuphar import (
     IupharTargetClassificationAdapter,
@@ -256,7 +254,8 @@ def build_target_classification_session(
     settings: Settings,
     *,
     joined_ec_sources: bool = False,
-    live_composite: CompositeConfig | None = None,
+    live_composite: tuple[str, str] | None = None,
+    composite_contract: str | None = None,
     require_new_admission: bool = True,
     reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
 ) -> TargetClassificationRunState | None:
@@ -264,7 +263,12 @@ def build_target_classification_session(
         config, require_new_admission=require_new_admission
     )
     if live_composite is not None:
-        validate_target_write_admission(config, profile, composite=live_composite)
+        validate_target_write_admission(
+            config,
+            profile,
+            composite=live_composite,
+            composite_contract=composite_contract,
+        )
     if profile is None:
         return None
     mode = config.target_classification.mode
