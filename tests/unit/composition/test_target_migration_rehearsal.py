@@ -1065,6 +1065,14 @@ def test_v34_recovers_after_interruption_between_renames(rehearsal, layer, monke
                 .num_rows
             )
 
+    (paths.assay / "unexpected-file").write_bytes(b"assay modified after rollback")
+    with pytest.raises(
+        ValueError, match="restored assay bytes differ from the journal"
+    ):
+        rollback_target_migration(
+            paths, deployment=recovery, source_profile="V31", destination_profile="V34"
+        )
+
 
 def test_rehearsal_refuses_dependency_outside_its_occurrence(rehearsal):
     paths, _, _, _, _, fields, profile = rehearsal
