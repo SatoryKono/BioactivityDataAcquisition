@@ -836,6 +836,16 @@ def _append_baseline_section(
         )
         return
 
+    if baseline.get("publication_scope") == "historical":
+        lines.extend(
+            [
+                "",
+                "## Historical Measurement Snapshot",
+                "",
+                "Coverage and duration apply to the recorded test tree.",
+            ]
+        )
+
     coverage = baseline.get("coverage", {})
     duration = baseline.get("duration_telemetry", {})
     actual_percent = coverage.get("actual_percent")

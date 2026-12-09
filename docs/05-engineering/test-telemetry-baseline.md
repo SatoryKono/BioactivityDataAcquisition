@@ -27,6 +27,9 @@ trend evidence only.
 
 ## Baseline Snapshot
 
+These coverage and duration figures are historical evidence for the recorded test tree.
+Use the live coverage gate for current merge acceptance.
+
 - Source branch: `fix/13483-test-telemetry`
 - Source commit: `854c924a1a7e278302a8784ad7636e2cf7e3cd50`
 - Source run id: `local-issue-13483-local-coverage`
@@ -38,6 +41,9 @@ trend evidence only.
 
 ## Branch-accurate provenance (#5729)
 
+- Use the updater's `--mark-historical` mode to retain a capture as historical evidence.
+  The mode preserves its source, metrics and original capture time.
+- Current publication requires the branch-accurate guards below.
 - Continuous identity is `source_tree_sha256` over `tests/**/*.py`,
   `pyproject.toml`, `configs/quality/test_matrix.yaml`,
   `.github/workflows/tests.yml`, and the live JUnit producers
@@ -60,7 +66,7 @@ trend evidence only.
   <original-worktree> --local-manifest <manifest.json> --pull-request <merged-PR>`.
   The generator validates the complete 17-shard capture and reads the merged
   PR mapping before writing the bridge. Keep the original capture available.
-- For a reviewed local coverage capture, run
+- For a reviewed local coverage capture whose original test digest still matches, run
   `python -m scripts.engineering.ci.update_test_telemetry_baseline
   --rebind-current-tree`, then the coupled `refresh-ci-drift-families`
   update/check for test-gov, flaky-fingerprint, telemetry and evidence.

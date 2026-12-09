@@ -343,7 +343,8 @@ def test_rollup_reads_recent_run_summaries(tmp_path: Path, capsys) -> None:
     assert "- `assertion`: 1" in markdown
 
 
-def test_format_rollup_markdown_renders_committed_baseline_snapshot() -> None:
+@pytest.mark.parametrize("scope", ["current", "historical"])
+def test_format_rollup_markdown_renders_committed_baseline_snapshot(scope: str) -> None:
     markdown = test_health.format_rollup_markdown(
         {"run_count": 0, "suites": {}},
         baseline={
@@ -351,6 +352,7 @@ def test_format_rollup_markdown_renders_committed_baseline_snapshot() -> None:
             "source_commit": "abc123",
             "source_run_id": "run-42",
             "refresh_status": "captured",
+            "publication_scope": scope,
             "coverage": {
                 "actual_percent": 91.23,
                 "threshold_percent": 85.0,
@@ -361,6 +363,7 @@ def test_format_rollup_markdown_renders_committed_baseline_snapshot() -> None:
         },
     )
 
+    assert ("## Historical Measurement Snapshot" in markdown) is (scope == "historical")
     assert "- Source branch: `main`" in markdown
     assert "- Source commit: `abc123`" in markdown
     assert "- Source run id: `run-42`" in markdown
