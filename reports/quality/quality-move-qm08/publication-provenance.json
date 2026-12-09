@@ -4925,6 +4925,7 @@
     {
       "github_pull_request": {
         "base": {
+          "ref": "main",
           "repo": {
             "full_name": "SatoryKono/BioactivityDataAcquisition"
           }
@@ -4934,12 +4935,39 @@
         },
         "merge_commit_sha": "01d0702781c0bf8c6fc501f4a58fa0d8e5475c85",
         "merged": true,
-        "number": 14036
+        "number": 14036,
+        "state": "closed"
       },
-      "retrieved_at_utc": "2026-12-09T16:13:32.819481+00:00",
+      "merged_tree": "6f963be35aac3800d52b18723fd1da674989fa2c",
+      "published_tree": "6f963be35aac3800d52b18723fd1da674989fa2c",
+      "retrieved_at_utc": "2026-12-09T15:56:23.557937+00:00",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14036",
       "reviewed_source_commits": [
-        "bab5e408990f0f498799545b0eaa2743f419ed73"
+        "bab5e408990f0f498799545b0eaa2743f419ed73",
+        "d53efe548cf660a0a5f891e8ebb1bcf0ca22625b"
+      ],
+      "schema_version": 1,
+      "trust_statement": "Verified live GitHub squash mapping for #14036: the reviewed source is an ancestor of the published head, the published and merged Git trees are identical, and the merge commit is an ancestor of the current tree.",
+      "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "d84ef4ee549a5a48a8d0f87393d47624845c1e19"
+        },
+        "merge_commit_sha": "68fb2883c95fa4560691b50f5b760d112def5f1d",
+        "merged": true,
+        "number": 14042
+      },
+      "retrieved_at_utc": "2026-12-09T17:40:33.679829+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14042",
+      "reviewed_source_commits": [
+        "52a658ee145190f154c69f114f40d2969e0d1f7c"
       ],
       "schema_version": 1,
       "trust_statement": "Verified live GitHub squash mapping and equal Git trees for the reviewed source.",
