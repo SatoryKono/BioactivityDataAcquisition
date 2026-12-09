@@ -62,6 +62,7 @@ FIELD_LAYER_BY_NAME: dict[str, str] = {
     "ec_assignment_status": "catalytic",
     "ec_evidence": "catalytic",
     "enzyme_subclass_projection_version": "effective",
+    "effective_subclass_projection_version": "effective",
 }
 
 
