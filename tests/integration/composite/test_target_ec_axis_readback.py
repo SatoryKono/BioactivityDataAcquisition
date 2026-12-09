@@ -22,12 +22,15 @@ from bioetl.application.services.target_runtime.classification import (
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV35,
     ChEMBLTargetGoldSchemaV36,
+    ChEMBLTargetGoldSchemaV37,
 )
+from bioetl.domain.exceptions.gold_write import GoldWriteValidationFailure
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     valid_effective_enzyme_subclasses,
 )
 from bioetl.domain.normalization.target_subclass_decision import valid_subclass_decision
+from bioetl.domain.types.gold_contracts_rejects import GoldContractValidationError
 from bioetl.infrastructure.adapters.iuphar import (
     IupharTargetClassificationAdapter,
     load_profile,
@@ -184,6 +187,22 @@ def _verify_exports(table, expected, layer, dest, effective=None):
             assert _effective_observations(rows) == effective
 
 
+def _joined_target(inputs, target, accession, raw):
+    return {
+        **{"chembl.target." + key: value for key, value in inputs.items()},
+        "entity_id": "chembl:" + target,
+        "uniprot.idmapping.uniprot_accession": accession,
+        "uniprot.protein.accession": accession,
+        "uniprot.protein.taxonomy_id": 9606,
+        "uniprot.protein.protein_ec_numbers": "3.4.21.5"
+        if target == "CHEMBL203"
+        else raw,
+        "_source_providers": '["chembl","uniprot"]',
+        "_enrichment_status": "complete",
+        "content_hash": _SOURCE_HASH,
+    }
+
+
 def _prepare_records(adapter, schema):
     standalone, joined = [], []
     for index, case in enumerate(_CASES):
@@ -211,21 +230,7 @@ def _prepare_records(adapter, schema):
             "_index": index,
         }
         standalone.append(record)
-        joined.append(
-            {
-                **{"chembl.target." + k: v for k, v in inputs.items()},
-                "entity_id": record["entity_id"],
-                "uniprot.idmapping.uniprot_accession": accession,
-                "uniprot.protein.accession": accession,
-                "uniprot.protein.taxonomy_id": 9606,
-                "uniprot.protein.protein_ec_numbers": "3.4.21.5"
-                if target == "CHEMBL203"
-                else raw,
-                "_source_providers": '["chembl","uniprot"]',
-                "_enrichment_status": "complete",
-                "content_hash": _SOURCE_HASH,
-            }
-        )
+        joined.append(_joined_target(inputs, target, accession, raw))
     _assert_enzyme_subclasses(standalone)
     return standalone, joined
 
@@ -407,6 +412,99 @@ async def test_catalytic_axis_survives_silver_gold_and_exports(
             _verify_exports(
                 table, expected, layer, tmp_path / "exports" / owner / layer, effective
             )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("owner", ["chembl", "composite"])
+async def test_v37_gold_rejects_wrong_marker_and_preserves_umps(tmp_path, owner):
+    profile = load_profile(
+        Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+        require_acceptance=True,
+    )
+    target, accession, _, raw, _, _ = case = next(
+        case for case in _CASES if case[0] == "CHEMBL5216"
+    )
+    inputs = _business(case)
+    writer = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
+    if owner == "chembl":
+        schema = ChEMBLTargetGoldSchemaV37.to_schema()
+        decision = (
+            IupharTargetClassificationAdapter(profile, table_contract="3.7.0")
+            .classify_record(
+                inputs,
+                input_row_id=target,
+                run_id=_RUN,
+                run_started_at=_STARTED.isoformat(),
+            )
+            .projection
+        )
+        row = {
+            **dict.fromkeys(schema.columns),
+            **inputs,
+            **decision,
+            "entity_id": "chembl:" + target,
+            "content_hash": _SOURCE_HASH,
+            "species_group_flag": False,
+            "_dq_warn": False,
+            "_dq_error": False,
+            "_index": 0,
+        }
+
+        async def write(record):
+            await writer.write_gold(
+                table_name="chembl.target",
+                records=[record],
+                schema=schema,
+                primary_keys=["target_id"],
+                mode="overwrite",
+            )
+
+    else:
+        schema = resolve_composite_target_gold_schema("1.7.0").to_schema()
+        session = TargetClassificationRunState(
+            classifier=IupharTargetClassificationAdapter(
+                profile, table_contract="3.7.0", joined_ec_sources=True
+            ),
+            evidence=_Evidence(),
+            mode="enrich",
+            normalization_version=profile.normalization_version,
+            rules_version=profile.rules_version,
+            classification_schema_version=profile.classification_schema_version,
+            matching_policy_version=profile.matching_policy_version,
+            occurrence_id_factory=lambda: "v37-readback",
+        )
+        stage = CompositeTargetClassification(
+            session, table_contract="3.7.0", gold_contract_version="1.7.0"
+        )
+        frame = stage.apply(
+            pl.DataFrame([_joined_target(inputs, target, accession, raw)]),
+            run_id=_RUN,
+            started_at=_STARTED,
+        )
+        sealed = stage.refresh_content_hash(stage.seal_decision(frame))
+        row = project_gold_classification_frame(sealed, schema).to_dicts()[0]
+
+        async def write(record):
+            await writer.write_gold_merged("composite/target", [record], schema=schema)
+
+    error_type = (
+        GoldWriteValidationFailure if owner == "chembl" else GoldContractValidationError
+    )
+    marker = "effective_subclass_projection_version"
+    missing = {key: value for key, value in row.items() if key != marker}
+    for invalid in (missing, {**row, marker: None}, {**row, marker: "1.0.0"}):
+        with pytest.raises(error_type, match="effective_subclass"):
+            await write(invalid)
+        assert not (tmp_path / owner / "target" / "_delta_log").exists()
+
+    await write(row)
+    stored = DeltaTable(tmp_path / owner / "target").to_pyarrow_table().to_pylist()[0]
+    evidence = json.loads(stored["ec_evidence"])
+    assert stored[marker] == "1.1.0"
+    assert stored["target_id"] == target
+    assert stored["effective_subclasses"] == '["Multifunctional"]'
+    assert (evidence["accession"], evidence["component_id"]) == ("P11172", "3516")
 
 
 @pytest.mark.parametrize(("raw", "expected"), [("2.7.11.n1", [2]), ("2.7.n1", [])])
