@@ -250,7 +250,7 @@ def _run_gold_contract_generation(check: bool) -> bool:
 def _snapshot_generated_contracts() -> dict[str, str]:
     """Read generated contract files into a deterministic snapshot."""
     snapshot: dict[str, str] = {}
-    for path in sorted(GENERATED_CONTRACTS_DIR.glob("*.json")):
+    for path in sorted(GENERATED_CONTRACTS_DIR.rglob("*.json")):
         rel = path.relative_to(PROJECT_ROOT).as_posix()
         snapshot[rel] = path.read_text(encoding="utf-8")
     return snapshot
@@ -267,7 +267,7 @@ def _expected_generated_contracts_snapshot() -> dict[str, str]:
     return {
         path.relative_to(PROJECT_ROOT).as_posix(): content
         for path, content in module._expected_artifacts().items()
-        if path.parent == GENERATED_CONTRACTS_DIR
+        if path.is_relative_to(GENERATED_CONTRACTS_DIR)
     }
 
 

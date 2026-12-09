@@ -1489,6 +1489,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
+    "docs/04-reference/contracts/README.md": (
+        CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "docs/04-reference/contracts/gold/errata/chembl_target_v3.1.json": (
+        CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
+        "tests/unit/repo_backed/contracts/test_generate_schema_artifacts.py",
+        "tests/unit/scripts/test_generate_contracts.py",
+    ),
     "docs/04-reference/contracts/gold-schemas.md": (
         "tests/architecture/test_gold_strict_validation_policy.py",
         "tests/architecture/test_issue_12029_remaining_parity_gates.py",

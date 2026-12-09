@@ -1,0 +1,9 @@
+{
+  "contract_ref": "chembl.target",
+  "contract_version": "3.1.0",
+  "published_artifact": "../chembl_target_v3.1.json",
+  "published_artifact_sha256": "0f2830a9fd61c831ddf4717a00922d97f7af852ba13af1aa06b03cf28c0e669e",
+  "json_pointer": "/normalization_profile/hash",
+  "published_value": "7375d30c12f21a666d18023ef52d071e0971ae60b9cc66efc0197fa40ba273f6",
+  "corrected_value": "ab49877e4cfe998594b3dd11859baa88fa5daae379aa278000b2628f5f08294b"
+}
