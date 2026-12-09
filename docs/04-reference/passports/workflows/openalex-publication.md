@@ -5,7 +5,7 @@
 - Kind: `workflow`
 - Typed identity: `workflow:openalex_publication`
 - Schema: `1.0.0`
-- Source revision: `sha256:07015073cdfdad29ae90f1aa3c1291dcc9e531fa6afe639a37204abcb2b9bf96`
+- Source revision: `sha256:503ea79a2998d9e71f7202011d32ab9908624bae8544a350570a04ebdc5ce34b`
 
 ## Evidence
 
@@ -75,7 +75,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:c6cfeea4142f76d56aa6aa6ccd74c68a8251dbef0f3f07443e2817a7eba3cc79",
-    "source_revision": "sha256:07015073cdfdad29ae90f1aa3c1291dcc9e531fa6afe639a37204abcb2b9bf96"
+    "source_revision": "sha256:503ea79a2998d9e71f7202011d32ab9908624bae8544a350570a04ebdc5ce34b"
   },
   "source_references": [
     {
