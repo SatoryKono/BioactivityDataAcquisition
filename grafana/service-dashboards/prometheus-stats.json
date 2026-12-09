@@ -50,6 +50,21 @@
   ],
   "panels": [
     {
+      "id": 40,
+      "type": "text",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 2
+      },
+      "options": {
+        "content": "**Legacy** · [Open Prometheus 2.0 Stats](/d/UDdpyzz7z/prometheus-20-stats?from=${__from}&to=${__to})",
+        "mode": "markdown"
+      }
+    },
+    {
       "cacheTimeout": null,
       "datasource": "Prometheus",
       "fieldConfig": {
@@ -88,9 +103,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 6,
+        "w": 8,
         "x": 0,
-        "y": 0
+        "y": 2
       },
       "id": 5,
       "interval": null,
@@ -156,9 +171,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 6,
-        "x": 6,
-        "y": 0
+        "w": 8,
+        "x": 8,
+        "y": 2
       },
       "id": 6,
       "interval": null,
@@ -187,7 +202,7 @@
           "refId": "A"
         }
       ],
-      "title": "Local Storage Memory Series",
+      "title": "UNSUPPORTED · Local Storage Memory Series",
       "type": "stat",
       "description": "Unsupported legacy local-storage metric; use Prometheus 2.0 Stats."
     },
@@ -234,9 +249,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 6,
-        "x": 12,
-        "y": 0
+        "w": 8,
+        "x": 16,
+        "y": 2
       },
       "id": 7,
       "interval": null,
@@ -265,30 +280,9 @@
           "refId": "A"
         }
       ],
-      "title": "Internal Storage Queue Length",
+      "title": "UNSUPPORTED · Internal Storage Queue Length",
       "type": "stat",
       "description": "Unsupported legacy local-storage metric; use Prometheus 2.0 Stats."
-    },
-    {
-      "datasource": null,
-      "editable": true,
-      "error": false,
-      "gridPos": {
-        "h": 5,
-        "w": 6,
-        "x": 18,
-        "y": 0
-      },
-      "id": 9,
-      "links": [],
-      "options": {
-        "content": "<span style=\"font-family: 'Open Sans', 'Helvetica Neue', Helvetica; font-size: 25px;vertical-align: text-top;color: #bbbfc2;margin-left: 10px;\">Prometheus</span>\n\n<p style=\"margin-top: 10px;\">You're using Prometheus, an open-source systems monitoring and alerting toolkit originally built at SoundCloud. For more information, check out the <a href=\"https://grafana.com/\">Grafana</a> and <a href=\"http://prometheus.io/\">Prometheus</a> projects.</p>",
-        "mode": "html"
-      },
-      "pluginVersion": "8.1.0-pre",
-      "style": {},
-      "transparent": true,
-      "type": "text"
     },
     {
       "datasource": "Prometheus",
@@ -381,7 +375,7 @@
         "h": 6,
         "w": 18,
         "x": 0,
-        "y": 5
+        "y": 7
       },
       "id": 3,
       "links": [],
@@ -408,30 +402,9 @@
       ],
       "timeFrom": null,
       "timeShift": null,
-      "title": "Samples ingested (rate-5m)",
+      "title": "UNSUPPORTED · Samples ingested (rate-5m)",
       "type": "timeseries",
       "description": "Unsupported legacy local-storage metric; use Prometheus 2.0 Stats."
-    },
-    {
-      "datasource": null,
-      "editable": true,
-      "error": false,
-      "gridPos": {
-        "h": 6,
-        "w": 4,
-        "x": 18,
-        "y": 5
-      },
-      "id": 8,
-      "links": [],
-      "options": {
-        "content": "#### Samples Ingested\nLegacy local-storage export unavailable on the current TSDB. This panel does not show accepted sample counts and is not a diagnostic signal for ingestion health.",
-        "mode": "markdown"
-      },
-      "pluginVersion": "8.1.0-pre",
-      "style": {},
-      "transparent": true,
-      "type": "text"
     },
     {
       "datasource": "Prometheus",
@@ -522,7 +495,7 @@
         "h": 7,
         "w": 10,
         "x": 0,
-        "y": 11
+        "y": 13
       },
       "id": 2,
       "links": [],
@@ -608,7 +581,7 @@
         "h": 7,
         "w": 8,
         "x": 10,
-        "y": 11
+        "y": 13
       },
       "id": 14,
       "links": [],
@@ -638,27 +611,6 @@
       "title": "Scrape Interval",
       "type": "timeseries",
       "description": "Observed time between target scrapes, not scrape execution duration. Use scrape_duration_seconds to diagnose scrape execution cost."
-    },
-    {
-      "datasource": null,
-      "editable": true,
-      "error": false,
-      "gridPos": {
-        "h": 7,
-        "w": 6,
-        "x": 18,
-        "y": 11
-      },
-      "id": 11,
-      "links": [],
-      "options": {
-        "content": "#### Scrape Interval\nThis graph shows the observed scrape interval between target scrapes. For scrape execution duration and percentiles, use ``scrape_duration_seconds``; this panel does not show duration.",
-        "mode": "markdown"
-      },
-      "pluginVersion": "8.1.0-pre",
-      "style": {},
-      "transparent": true,
-      "type": "text"
     },
     {
       "datasource": "Prometheus",
@@ -718,7 +670,7 @@
         "h": 7,
         "w": 18,
         "x": 0,
-        "y": 18
+        "y": 20
       },
       "id": 12,
       "links": [],
@@ -748,25 +700,102 @@
       "type": "timeseries"
     },
     {
-      "datasource": null,
-      "editable": true,
-      "error": false,
+      "id": 41,
+      "type": "row",
+      "title": "Historical notes",
+      "collapsed": true,
       "gridPos": {
-        "h": 7,
-        "w": 6,
-        "x": 18,
-        "y": 18
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 1
       },
-      "id": 15,
-      "links": [],
-      "options": {
-        "content": "#### Rule Evaluation Duration\nThis graph panel plots the duration for all evaluations to execute. The 50th percentile, 90th percentile and 99th percentile are shown as three separate series to help identify outliers that may be skewing the data.",
-        "mode": "markdown"
-      },
-      "pluginVersion": "8.1.0-pre",
-      "style": {},
-      "transparent": true,
-      "type": "text"
+      "panels": [
+        {
+          "datasource": null,
+          "editable": true,
+          "error": false,
+          "gridPos": {
+            "x": 0,
+            "y": 28,
+            "w": 24,
+            "h": 4
+          },
+          "id": 9,
+          "links": [],
+          "options": {
+            "content": "<span style=\"font-family: 'Open Sans', 'Helvetica Neue', Helvetica; font-size: 25px;vertical-align: text-top;color: #bbbfc2;margin-left: 10px;\">Prometheus</span>\n\n<p style=\"margin-top: 10px;\">You're using Prometheus, an open-source systems monitoring and alerting toolkit originally built at SoundCloud. For more information, check out the <a href=\"https://grafana.com/\">Grafana</a> and <a href=\"http://prometheus.io/\">Prometheus</a> projects.</p>",
+            "mode": "html"
+          },
+          "pluginVersion": "8.1.0-pre",
+          "style": {},
+          "transparent": true,
+          "type": "text"
+        },
+        {
+          "datasource": null,
+          "editable": true,
+          "error": false,
+          "gridPos": {
+            "x": 0,
+            "y": 32,
+            "w": 24,
+            "h": 4
+          },
+          "id": 8,
+          "links": [],
+          "options": {
+            "content": "#### Samples Ingested\nLegacy local-storage export unavailable on the current TSDB. This panel does not show accepted sample counts and is not a diagnostic signal for ingestion health.",
+            "mode": "markdown"
+          },
+          "pluginVersion": "8.1.0-pre",
+          "style": {},
+          "transparent": true,
+          "type": "text"
+        },
+        {
+          "datasource": null,
+          "editable": true,
+          "error": false,
+          "gridPos": {
+            "x": 0,
+            "y": 36,
+            "w": 24,
+            "h": 4
+          },
+          "id": 11,
+          "links": [],
+          "options": {
+            "content": "#### Scrape Interval\nThis graph shows the observed scrape interval between target scrapes. For scrape execution duration and percentiles, use ``scrape_duration_seconds``; this panel does not show duration.",
+            "mode": "markdown"
+          },
+          "pluginVersion": "8.1.0-pre",
+          "style": {},
+          "transparent": true,
+          "type": "text"
+        },
+        {
+          "datasource": null,
+          "editable": true,
+          "error": false,
+          "gridPos": {
+            "x": 0,
+            "y": 40,
+            "w": 24,
+            "h": 4
+          },
+          "id": 15,
+          "links": [],
+          "options": {
+            "content": "#### Rule Evaluation Duration\nThis graph panel plots the duration for all evaluations to execute. The 50th percentile, 90th percentile and 99th percentile are shown as three separate series to help identify outliers that may be skewing the data.",
+            "mode": "markdown"
+          },
+          "pluginVersion": "8.1.0-pre",
+          "style": {},
+          "transparent": true,
+          "type": "text"
+        }
+      ]
     }
   ],
   "refresh": false,
