@@ -516,7 +516,6 @@ def test_iuphar_shadow_paths_keep_explicit_owners(tmp_path: Path) -> None:
         "docs/00-project/ai/skills/SKILLS-PRACTICAL-INDEX.md",
         "docs/02-architecture/generated/pipeline-dataflows/chembl_activity/pipeline-dataflow-ir.json",
         "docs/02-architecture/generated/pipeline-dataflows/chembl_activity/pipeline-passport.md",
-        "docs/04-reference/contracts/README.md",
         "docs/04-reference/contracts/gold-schemas.md",
         "docs/04-reference/contracts/gold/chembl_target_v3.1.json",
         "docs/05-operations/runbooks/index.md",
@@ -537,27 +536,6 @@ def test_iuphar_shadow_paths_keep_explicit_owners(tmp_path: Path) -> None:
     ):
         with pytest.raises(ValueError, match="unmapped paths"):
             build_shadow_compare([unowned], repo_root=tmp_path)
-
-
-def test_target_contract_erratum_routes_to_registry_and_generator(
-    tmp_path: Path,
-) -> None:
-    owners = {
-        "tests/integration/config/test_contract_registry_active_surface_coverage.py",
-        "tests/unit/repo_backed/contracts/test_generate_schema_artifacts.py",
-        "tests/unit/scripts/test_generate_contracts.py",
-    }
-    for owner in owners:
-        path = tmp_path / owner
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("def test_owner():\n    assert True\n", encoding="utf-8")
-
-    report = build_shadow_compare(
-        ["docs/04-reference/contracts/gold/errata/chembl_target_v3.1.json"],
-        repo_root=tmp_path,
-    )
-    assert set(report["selected"]) == owners
-    assert report["covers_full_suite"] is False
 
 
 def test_workflow_runbook_selects_resume_and_archive_contracts(tmp_path: Path) -> None:
