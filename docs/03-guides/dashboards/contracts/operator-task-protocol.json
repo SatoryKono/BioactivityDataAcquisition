@@ -857,7 +857,7 @@
         },
         {
           "panel_id": 2006,
-          "title": "Track Alert State History"
+          "title": "Track ${alert_history_caption}"
         },
         {
           "panel_id": 2007,
@@ -872,7 +872,7 @@
           "title": "Review Alert Evidence",
           "status": "not_applicable",
           "replacement_panel_id": 2006,
-          "replacement_title": "Track Alert State History"
+          "replacement_title": "Track ${alert_history_caption}"
         }
       ],
       "initial_context": {

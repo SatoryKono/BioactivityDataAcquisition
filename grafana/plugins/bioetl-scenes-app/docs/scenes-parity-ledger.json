@@ -22,7 +22,7 @@
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "c2847aa74e9070e9be55d4573538ab5bc8f1a1b9182aaf1987d423cead763214",
     "bioetl-dq-v2": "3fea6555aa8ba5b9e1e7bdfe575e830e4a7bda5c595ba0b0a1cf6f682fad9e0a",
-    "bioetl-incident-v1": "6163b097fc93b7e32fa5c4c85d16c02286e8aef4550ca6f13db1f40b760ef35f",
+    "bioetl-incident-v1": "d02b8e1a8e0c854d23ac3c3a36e385f090139efdf64676ae6ed51d5b527c527e",
     "bioetl-overview-v2": "878b8fe69079558bad4973e75c93bce2b5f7dfd1a168455e6687e4806e15425d",
     "bioetl-run-explorer-v1": "7dd661c257b1ec04dbedaef2f15960f17eaf9a1ccf3af99e0522b37f4b7afe94"
   },
@@ -502,7 +502,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2006,
-      "panel_title": "Track Alert State History",
+      "panel_title": "Track ${alert_history_caption}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
