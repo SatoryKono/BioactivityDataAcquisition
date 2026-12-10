@@ -2045,7 +2045,7 @@
       ],
       "duplication_clusters": 0,
       "files": 32,
-      "total_loc": 3992,
+      "total_loc": 3997,
       "files_ge_250_loc": 0,
       "helper_function_ratio": 0.307,
       "max_internal_fan_in": 2,
