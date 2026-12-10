@@ -14,6 +14,10 @@ name: Architecture timing pilot
 permissions:
   contents: read
 
+env:
+  # Mirror the required Architecture lane on manual dispatch.
+  BIOETL_ARTIFACT_TEST_SELECTION: ci
+
 concurrency:
   group: architecture-timing-pilot
   cancel-in-progress: false

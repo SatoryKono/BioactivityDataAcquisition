@@ -65,6 +65,14 @@ def test_workflow_is_manual_and_requires_all_exact_attempt_receipts() -> None:
     )
     assert set(workflow["on"]) == {"workflow_dispatch"}
     assert workflow["permissions"] == {"contents": "read"}
+    stock = safe_load(
+        Path(".github/workflows/pr-required.yml").read_text(encoding="utf-8")
+    )
+    assert (
+        workflow["env"]["BIOETL_ARTIFACT_TEST_SELECTION"]
+        == stock["env"]["BIOETL_ARTIFACT_TEST_SELECTION"]
+        == "ci"
+    )
     assert set(workflow["jobs"]) == {"sample", "parity"}
     sample = workflow["jobs"]["sample"]
     parity = workflow["jobs"]["parity"]
