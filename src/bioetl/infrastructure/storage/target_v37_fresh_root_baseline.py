@@ -141,6 +141,41 @@ def require_candidate_ready(baseline: FreshRootBaseline) -> None:
             raise ValueError(f"candidate table is empty: {table['path']}")
 
 
+def require_candidate_matches_qualified_baseline(
+    qualified: FreshRootBaseline,
+    current: FreshRootBaseline,
+) -> None:
+    """Reject cutover when candidate tables drifted after begin-cutover."""
+    if qualified["data_root"] != current["data_root"]:
+        raise ValueError("candidate data root drifted after begin-cutover")
+    keyed = {
+        (table["owner"], table["layer"]): table for table in qualified["tables"]
+    }
+    if len(keyed) != 4:
+        raise ValueError("qualified candidate baseline must cover four destinations")
+    for table in current["tables"]:
+        expected = keyed.get((table["owner"], table["layer"]))
+        if expected is None:
+            raise ValueError(
+                "candidate destination missing from qualified baseline: "
+                f"{table['owner']}/{table['layer']}"
+            )
+        if (
+            table["delta_version"] != expected["delta_version"]
+            or table["marker"] != expected["marker"]
+            or table["row_count"] != expected["row_count"]
+            or table["path_sha256"] != expected["path_sha256"]
+        ):
+            raise ValueError(
+                "candidate tables changed after begin-cutover; "
+                f"refusing publish for {table['owner']}/{table['layer']} "
+                f"(qualified delta={expected['delta_version']!r} "
+                f"marker={expected['marker']!r}; "
+                f"current delta={table['delta_version']!r} "
+                f"marker={table['marker']!r})"
+            )
+
+
 def require_legacy_rollback_ready(baseline: FreshRootBaseline) -> None:
     """Require the legacy root to keep both complete Silver/Gold pairs."""
     if len(baseline["tables"]) != 4:
@@ -157,6 +192,7 @@ __all__ = [
     "capture_baseline",
     "destination_pairs",
     "inspect_table",
+    "require_candidate_matches_qualified_baseline",
     "require_candidate_ready",
     "require_legacy_rollback_ready",
 ]

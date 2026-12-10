@@ -13,6 +13,7 @@ from bioetl.infrastructure.storage.target_v37_fresh_root_baseline import (
     capture_baseline,
     destination_pairs,
     inspect_table,
+    require_candidate_matches_qualified_baseline,
     require_candidate_ready,
     require_legacy_rollback_ready,
 )
@@ -71,6 +72,7 @@ __all__ = [
     "mark_writers_stopped",
     "phase0_decisions",
     "read_active_binding",
+    "require_candidate_matches_qualified_baseline",
     "require_candidate_ready",
     "require_legacy_rollback_ready",
     "rollback_cutover",

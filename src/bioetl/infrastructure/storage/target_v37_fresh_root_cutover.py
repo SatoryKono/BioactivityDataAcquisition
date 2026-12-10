@@ -11,6 +11,7 @@ import orjson
 from bioetl.infrastructure.storage.atomic import atomic_write_bytes
 from bioetl.infrastructure.storage.target_v37_fresh_root_baseline import (
     capture_baseline,
+    require_candidate_matches_qualified_baseline,
     require_candidate_ready,
     require_legacy_rollback_ready,
 )
@@ -151,11 +152,22 @@ def switch_tables(occurrence_root: Path) -> CutoverJournal:
     """Switch both Silver/Gold pairs by publishing the candidate data root.
 
     Keep ``switching_tables`` until ``active-deployment.json`` is published so an
-    interrupted process can retry the same command without manual edits.
+    interrupted process can retry the same command without manual edits. Re-read
+    the candidate tables before publish and refuse drift from the qualified
+    baseline captured at ``begin-cutover``.
     """
     journal = _read_journal(occurrence_root)
     if journal["phase"] not in {"switching_config", "switching_tables"}:
         raise ValueError("table switch requires the configuration switch first")
+    current = capture_baseline(
+        release_id=journal["release_id"],
+        config_root=Path(journal["candidate_config_root"]),
+        data_root=Path(journal["candidate_data_root"]),
+    )
+    require_candidate_ready(current)
+    require_candidate_matches_qualified_baseline(
+        journal["candidate_baseline"], current
+    )
     journal["phase"] = "switching_tables"
     journal["active_data_root"] = journal["candidate_data_root"]
     _write_json(_journal_path(occurrence_root), journal)

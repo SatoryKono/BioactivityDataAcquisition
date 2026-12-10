@@ -207,6 +207,41 @@ def test_cutover_switch_interrupt_and_rollback_without_manual_edits(
     assert payload["artifact"] == fresh.ARTIFACT
 
 
+def test_switch_tables_refuses_candidate_drift_after_begin(tmp_path: Path) -> None:
+    occurrence, legacy_config, legacy_data, candidate_config, candidate_data = _roots(
+        tmp_path
+    )
+    fresh.begin_cutover(
+        occurrence_root=occurrence,
+        release_id="release-drift",
+        legacy_config_root=legacy_config,
+        legacy_data_root=legacy_data,
+        candidate_config_root=candidate_config,
+        candidate_data_root=candidate_data,
+    )
+    # Mutate Composite Silver/Gold after qualification with legacy marker 1.0.0.
+    _write_pair(
+        candidate_data,
+        "composite",
+        marker=fresh.LEGACY_MARKER,
+        tag="drifted-composite",
+    )
+    fresh.mark_writers_stopped(occurrence)
+    fresh.switch_configuration(occurrence)
+    with pytest.raises(ValueError, match="candidate"):
+        fresh.switch_tables(occurrence)
+    binding = fresh.read_active_binding(occurrence)
+    assert Path(str(binding["data_root"])) == legacy_data.resolve()
+    journal = json.loads(
+        (occurrence / "cutover-journal.json").read_text(encoding="utf-8")
+    )
+    assert journal["phase"] == "switching_config"
+    assert all(
+        table["marker"] == EFFECTIVE_SUBCLASS_VERSION
+        for table in journal["candidate_baseline"]["tables"]
+    )
+
+
 def test_switch_tables_retries_from_switching_tables_phase(tmp_path: Path) -> None:
     occurrence, legacy_config, legacy_data, candidate_config, candidate_data = _roots(
         tmp_path
