@@ -42,7 +42,7 @@ from bioetl.composition.runtime_builders.inputs_runtime_assembly import (
 )
 from bioetl.domain.config import RuntimeConfig
 from bioetl.domain.config.runtime import StereoExecutionConfig
-from bioetl.domain.config.runtime import StereoEmbeddingMode
+from bioetl.domain.types.stereochemistry import StereoEmbeddingMode
 from bioetl.domain.context import PipelineRunContext
 from bioetl.domain.ports.noop import NoOpAudit, NoOpMetrics, NoOpTracing
 from bioetl.infrastructure.config.pipeline_config_loader import PipelineConfigLoader
