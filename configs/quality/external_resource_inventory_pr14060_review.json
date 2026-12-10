@@ -1,16 +1,14 @@
 {
   "schema_version": 1,
-  "catalog_ref": "551fb8e976b745a504d87148d7b82f5b5cfca96d",
-  "source_ref": "3eaac9a43507cdb0e6f7509ec08c398b744069ef",
+  "catalog_ref": "45f05c9786bd645b89de25a796e2c209b7ed13ed",
+  "source_ref": "83ed5257b33971fdc5985b3607f78d30fed87d96",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root.py": "Export require_candidate_matches_qualified_baseline from the V37 fresh-root facade. No new resource acquisition.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Add require_candidate_matches_qualified_baseline to compare qualified vs current Delta version, marker, row_count, and path digest before publish. Existing DeltaTable and rglob sites are unchanged.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Re-capture and verify the candidate baseline inside switch_tables before publishing active-deployment.json. Existing Path.read_bytes sites shift by import/line growth only; relocate 42→43 and 225→237."
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Ruff-format only: collapse keyed dict comprehension onto one line. DeltaTable and rglob acquisition sites unchanged.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Ruff-format only: collapse require_candidate_matches_qualified_baseline call onto one line. Relocate Path.read_bytes site 237→235; line 43 unchanged."
   },
   "line_updates": {
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": {
-      "42": 43,
-      "225": 237
+      "237": 235
     }
   },
   "new_resources": []
