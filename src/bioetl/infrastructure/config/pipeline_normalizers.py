@@ -190,18 +190,9 @@ def _validate_column_groups(
     return {g.get("name") for g in groups if isinstance(g, dict)}
 
 
-def _has_business_group(group_names: set[str | None]) -> bool:
-    """Check if group names contain a business group.
-
-    Returns:
-        True if 'business' is present or any non-system, non-dq group name exists.
-    """
-    if "business" in group_names:
-        return True
-    return any(
-        isinstance(name, str) and name != "system" and not name.startswith("dq")
-        for name in group_names
-    )
+def is_business_column_group(name: object) -> bool:
+    """Identify a business group using the schema configuration naming contract."""
+    return isinstance(name, str) and name != "system" and not name.startswith("dq")
 
 
 def _validate_layer_include_groups(
@@ -231,7 +222,9 @@ def _validate_schema_config(
         data_schema.get("column_groups") or [], schema_source
     )
 
-    if not ("system" in group_names and _has_business_group(group_names)):
+    if "system" not in group_names or not any(
+        is_business_column_group(name) for name in group_names
+    ):
         raise ValueError(
             f"schema '{schema_source}' must contain system and business groups"
         )

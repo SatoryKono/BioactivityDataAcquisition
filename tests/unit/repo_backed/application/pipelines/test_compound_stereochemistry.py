@@ -11,6 +11,7 @@ from unittest.mock import MagicMock
 import pyarrow as pa
 import pytest
 
+from bioetl.application.composite.column_service import ColumnOrderService
 from bioetl.application.core.stereochemistry import (
     StereochemistryService,
     project_stereochemistry_silver_records,
@@ -58,7 +59,7 @@ if TYPE_CHECKING:
     from bioetl.domain.context import PipelineContext
     from bioetl.domain.types import BronzeRecord
 
-pytestmark = pytest.mark.unit
+pytestmark = [pytest.mark.unit, pytest.mark.repo_backed]
 
 
 @pytest.mark.asyncio
@@ -277,7 +278,10 @@ def test_projection_keeps_unknown_input_visible_to_the_strict_writer() -> None:
     ]
 
 
-def test_profile_checks_pipeline_and_keeps_explicit_layer_selection() -> None:
+@pytest.mark.parametrize("group_name", ["business", "properties", "compound_data"])
+def test_profile_checks_pipeline_and_keeps_explicit_layer_selection(
+    group_name: str,
+) -> None:
     yaml = load_pipeline_config_from_root(
         "chembl_assay", configs_root=Path("configs")
     ).model_copy(update={"stereochemistry_output_schema": "v1"})
@@ -291,9 +295,8 @@ def test_profile_checks_pipeline_and_keeps_explicit_layer_selection() -> None:
         configs_root=Path("configs"),
     )
     layer = LayerColumnConfig(columns=("cid", "stereochemistry_status"))
-    gold = LayerColumnConfig(
-        column_groups=(ColumnGroupConfig(name="business", fields=("cid",)),)
-    )
+    business = ColumnGroupConfig(name=group_name, fields=("cid",))
+    gold = LayerColumnConfig(column_groups=(business,))
     projected = extend_stereochemistry_projection(
         replace(domain, data_schema=DataSchemaConfig(silver=layer, gold=gold))
     )
@@ -317,3 +320,17 @@ def test_profile_checks_pipeline_and_keeps_explicit_layer_selection() -> None:
         extend_stereochemistry_projection(replace(domain, data_schema=None)).data_schema
         is None
     )
+
+    groups = (ColumnGroupConfig(name="system", fields=("_run_id",)), business)
+    included = LayerColumnConfig(include_groups=(group_name,))
+    grouped = extend_stereochemistry_projection(
+        replace(
+            domain,
+            column_groups=groups,
+            data_schema=DataSchemaConfig(column_groups=groups, silver=included),
+        )
+    )
+    order = ColumnOrderService(MagicMock(), column_groups=grouped.column_groups)
+    assert order.filter_by_layer_config(
+        ("_run_id", "cid", *STEREOCHEMISTRY_COLUMNS), included
+    ) == ["cid", *STEREOCHEMISTRY_COLUMNS]

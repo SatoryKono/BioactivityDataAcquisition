@@ -24,6 +24,7 @@ from bioetl.domain.normalization.profiles import (
     NormalizationProfile,
     resolve_normalization_profile,
 )
+from bioetl.infrastructure.config.pipeline_normalizers import is_business_column_group
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 
 
@@ -117,7 +118,7 @@ def _extend_groups(
 ) -> tuple[ColumnGroupConfig, ...]:
     return tuple(
         replace(group, fields=_append_columns(group.fields))
-        if group.name == "business"
+        if is_business_column_group(group.name)
         else group
         for group in groups
     )
