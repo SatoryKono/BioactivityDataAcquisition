@@ -2,19 +2,22 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from bioetl.application.services.export_lineage.export_manifests import (
+    ExportManifestAccessInfo,
     write_export_sidecar_manifests,
 )
 from bioetl.application.services.export_lineage.export_models import (
     ExportOptions,
     ExportResult,
+    ExportSnapshotInfo,
     _SelectableTable,
+    build_audit_ref,
+    build_audit_ref_payload,
+    extract_snapshot_provenance,
 )
 
 if TYPE_CHECKING:
@@ -73,16 +76,42 @@ async def export_existing_table(
         )
     if not isinstance(table_payload, _SelectableTable):
         raise TypeError("Delta reader returned a table without export capabilities")
-    if options.table_version is not None:
-        metadata = getattr(table_payload.schema, "metadata", None) or {}
-        if metadata.get(b"bioetl.table_version") != str(options.table_version).encode(
-            "ascii"
-        ):
-            raise ValueError("Delta reader did not confirm the requested table version")
+    snapshot_provenance = extract_snapshot_provenance(
+        table_payload,
+        requested_version=options.table_version,
+    )
     export_table, redacted_columns = apply_redaction_policy(
         table=table_payload,
         options=options,
     )
+    return _materialize_governed_export(
+        writer=writer,
+        logger=logger,
+        export_path=export_path,
+        table_name=table_name,
+        layer=layer,
+        options=options,
+        export_table=export_table,
+        redacted_columns=redacted_columns,
+        snapshot_provenance=snapshot_provenance,
+        _manifest_writer=_manifest_writer,
+    )
+
+
+def _materialize_governed_export(
+    *,
+    writer: ExportWriterPort,
+    logger: LoggerPort,
+    export_path: Path,
+    table_name: str,
+    layer: str,
+    options: ExportOptions,
+    export_table: _SelectableTable,
+    redacted_columns: tuple[str, ...],
+    snapshot_provenance: ExportSnapshotInfo,
+    _manifest_writer: Callable[..., tuple[Path, ...]] | None = None,
+) -> ExportResult:
+    """Write export artifact, sidecars, completion log, and ExportResult."""
     row_count = export_table.num_rows
     audit_ref = build_audit_ref(
         table_name=table_name,
@@ -91,12 +120,14 @@ async def export_existing_table(
         row_count=row_count,
         output_columns=tuple(field.name for field in export_table.schema),
         redacted_columns=redacted_columns,
+        resolved_table_version=snapshot_provenance.table_version,
     )
+    raw_table = cast(
+        Any, export_table
+    )  # Any: export port accepts Arrow/table duck-type
     output_path = Path(
         writer.write_export(
-            table=cast(
-                Any, export_table
-            ),  # Any: export port accepts Arrow/table duck-type
+            table=raw_table,
             table_name=table_name,
             layer=layer,
             fmt=options.format,
@@ -105,7 +136,7 @@ async def export_existing_table(
     )
     manifest_paths = write_export_manifests_if_enabled(
         writer=writer,
-        table=cast(Any, export_table),  # Any: export port accepts Arrow/table duck-type
+        table=raw_table,
         table_name=table_name,
         layer=layer,
         options=options,
@@ -113,6 +144,7 @@ async def export_existing_table(
         row_count=row_count,
         audit_ref=audit_ref,
         redacted_columns=redacted_columns,
+        snapshot_provenance=snapshot_provenance,
         _manifest_writer=_manifest_writer,
     )
     logger.info(
@@ -121,6 +153,8 @@ async def export_existing_table(
         rows=row_count,
         output=str(output_path),
         audit_ref=audit_ref,
+        table_version=snapshot_provenance.table_version,
+        requested_table_version=options.table_version,
         role=options.role,
         redaction_profile=options.redaction_profile,
         redacted_columns=list(redacted_columns),
@@ -149,11 +183,20 @@ def write_export_manifests_if_enabled(
     row_count: int,
     audit_ref: str,
     redacted_columns: tuple[str, ...],
+    snapshot_provenance: ExportSnapshotInfo | None = None,
     _manifest_writer: Callable[..., tuple[Path, ...]] | None = None,
 ) -> tuple[Path, ...]:
     if not options.include_manifests:
         return ()
     manifest_writer = _manifest_writer or write_export_sidecar_manifests
+    governance = (
+        options.requester,
+        options.role,
+        options.filters_hash,
+        options.expires_at,
+        options.redaction_profile,
+        audit_ref,
+    )
     return manifest_writer(
         writer=writer,
         table=cast(Any, table),  # Any: export port accepts Arrow/table duck-type
@@ -170,12 +213,9 @@ def write_export_manifests_if_enabled(
         run_ids=options.run_ids,
         code_revision=options.code_revision,
         access=(
-            options.requester,
-            options.role,
-            options.filters_hash,
-            options.expires_at,
-            options.redaction_profile,
-            audit_ref,
+            ExportManifestAccessInfo(governance, snapshot_provenance)
+            if snapshot_provenance is not None
+            else governance
         ),
         redacted_columns=redacted_columns,
         strict=options.manifest_strict,
@@ -189,7 +229,7 @@ def create_missing_table_result(
     options: ExportOptions,
     table_path: Path | str,
 ) -> ExportResult:
-    """Build result payload for missing table case."""
+    """Build result payload for missing table case without read-snapshot claim."""
     return ExportResult(
         table_name=table_name,
         layer=layer,
@@ -204,6 +244,7 @@ def create_missing_table_result(
             row_count=0,
             output_columns=(),
             redacted_columns=(),
+            resolved_table_version=None,
         ),
         expires_at=options.expires_at,
         redaction_profile=options.redaction_profile,
@@ -244,7 +285,7 @@ def create_failed_result(
     options: ExportOptions,
     error: str,
 ) -> ExportResult:
-    """Build result payload for failed export case."""
+    """Build result payload for failed export case without read-snapshot claim."""
     return ExportResult(
         table_name=table_name,
         layer=layer,
@@ -259,6 +300,7 @@ def create_failed_result(
             row_count=0,
             output_columns=(),
             redacted_columns=(),
+            resolved_table_version=None,
         ),
         expires_at=options.expires_at,
         redaction_profile=options.redaction_profile,
@@ -328,58 +370,6 @@ def _retained_export_columns(
             f"Role '{role}' cannot export a table containing only sensitive fields"
         )
     return retained_columns
-
-
-def build_audit_ref(
-    *,
-    table_name: str,
-    layer: str,
-    options: ExportOptions,
-    row_count: int,
-    output_columns: tuple[str, ...],
-    redacted_columns: tuple[str, ...],
-) -> str:
-    """Return a stable audit reference without writing from application code."""
-    payload = build_audit_ref_payload(
-        table_name=table_name,
-        layer=layer,
-        options=options,
-        row_count=row_count,
-        output_columns=output_columns,
-        redacted_columns=redacted_columns,
-    )
-    digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
-    return f"export-audit:{digest[:24]}"
-
-
-def build_audit_ref_payload(
-    *,
-    table_name: str,
-    layer: str,
-    options: ExportOptions,
-    row_count: int,
-    output_columns: tuple[str, ...],
-    redacted_columns: tuple[str, ...],
-) -> dict[str, object]:
-    """Build canonical audit identity material for one export."""
-    payload: dict[str, object] = {
-        "table_name": table_name,
-        "layer": layer,
-        "format": options.format,
-        "row_count": row_count,
-        "columns": output_columns,
-        "redacted_columns": redacted_columns,
-        "requester": options.requester,
-        "role": options.role,
-        "filters_hash": options.filters_hash,
-        "expires_at": options.expires_at,
-        "redaction_profile": options.redaction_profile,
-        "run_ids": options.run_ids,
-        "code_revision": options.code_revision,
-    }
-    if options.table_version is not None:
-        payload["table_version"] = options.table_version
-    return payload
 
 
 def _is_sensitive_export_column(column_name: str) -> bool:

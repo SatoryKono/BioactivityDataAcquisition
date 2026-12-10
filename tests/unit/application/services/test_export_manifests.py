@@ -31,12 +31,19 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest.mock import MagicMock
 
+import pyarrow as pa
 import pytest
 
 from bioetl.application.services.export_lineage.export_manifests import (
     build_export_checksum_manifest,
     build_export_sidecar_payloads,
+    write_export_sidecar_manifests,
+)
+from bioetl.application.services.export_lineage.export_models import (
+    ExportSnapshotInfo,
+    extract_snapshot_provenance,
 )
 from bioetl.domain.ports import ExportFileFingerprint
 
@@ -87,6 +94,14 @@ def test_build_export_sidecar_payloads_is_deterministic_for_stable_inputs() -> N
     assert first.provenance_manifest["dataset_bundle_id"] == first.dataset_bundle_id
     assert first.licensing_manifest["dataset_bundle_id"] == first.dataset_bundle_id
     assert first.provenance_manifest["run_ids"] == ["run-1"]
+    assert first.provenance_manifest["table_version"] is None
+    assert first.provenance_manifest["table_version_status"] == (
+        "unversioned_legacy_reader"
+    )
+    assert first.provenance_manifest["target_class_profile_sha256"] is None
+    assert first.provenance_manifest["target_class_profile_sha256_status"] == (
+        "not_collected"
+    )
     assert first.licensing_manifest["code_license"] == {
         "license_name": "MIT",
         "license_url": "https://opensource.org/license/mit",
@@ -251,3 +266,186 @@ def test_checksum_manifest_operator_timestamp_opt_in_can_use_clock_port() -> Non
     )
 
     assert payload["generated_at"] == "2026-05-01T02:03:04Z"
+
+
+def test_extract_snapshot_provenance_distinguishes_verified_absent_and_ambiguous_fields() -> (
+    None
+):
+    digest_a = "a" * 64
+    digest_b = "b" * 64
+
+    ordinary = pa.table({"activity_id": [1, 2]}).replace_schema_metadata(
+        {b"bioetl.table_version": b"0"}
+    )
+    assert extract_snapshot_provenance(ordinary) == ExportSnapshotInfo(
+        requested_table_version=None,
+        table_version=0,
+        table_version_status="verified",
+        schema_version="not_collected",
+        target_class_profile_sha256=None,
+        target_class_profile_sha256_status="column_not_present",
+    )
+
+    verified = pa.table(
+        {
+            "target_id": ["CHEMBL1", "CHEMBL2"],
+            "target_class_profile_sha256": [digest_a, digest_a],
+        }
+    ).replace_schema_metadata(
+        {
+            b"bioetl.table_version": b"5",
+            b"bioetl.schema_version": b"3.7.0",
+        }
+    )
+    assert extract_snapshot_provenance(verified, requested_version=5) == (
+        ExportSnapshotInfo(
+            requested_table_version=5,
+            table_version=5,
+            table_version_status="verified",
+            schema_version="3.7.0",
+            target_class_profile_sha256=digest_a,
+            target_class_profile_sha256_status="verified",
+        )
+    )
+
+    empty_snapshot = pa.table(
+        {
+            "target_id": pa.array([], type=pa.string()),
+            "target_class_profile_sha256": pa.array([], type=pa.string()),
+        }
+    ).replace_schema_metadata({b"bioetl.table_version": b"1"})
+    assert (
+        extract_snapshot_provenance(empty_snapshot).target_class_profile_sha256_status
+        == "empty_snapshot"
+    )
+
+    partial_null = pa.table(
+        {
+            "target_id": ["CHEMBL1", "CHEMBL2"],
+            "target_class_profile_sha256": [digest_a, None],
+        }
+    )
+    partial_null = partial_null.replace_schema_metadata({b"bioetl.table_version": b"1"})
+    assert (
+        extract_snapshot_provenance(partial_null).target_class_profile_sha256_status
+        == "partial_or_null"
+    )
+
+    invalid_digest = pa.table(
+        {
+            "target_id": ["CHEMBL1"],
+            "target_class_profile_sha256": ["not-a-sha256"],
+        }
+    )
+    invalid_digest = invalid_digest.replace_schema_metadata(
+        {b"bioetl.table_version": b"1"}
+    )
+    assert (
+        extract_snapshot_provenance(invalid_digest).target_class_profile_sha256_status
+        == "invalid_sha256"
+    )
+
+    ambiguous = pa.table(
+        {
+            "target_id": ["CHEMBL1", "CHEMBL2"],
+            "target_class_profile_sha256": [digest_a, digest_b],
+        }
+    )
+    ambiguous = ambiguous.replace_schema_metadata({b"bioetl.table_version": b"1"})
+    assert (
+        extract_snapshot_provenance(ambiguous).target_class_profile_sha256_status
+        == "ambiguous_multiple_values"
+    )
+
+    legacy = verified.replace_schema_metadata({b"bioetl.schema_version": b"3.7.0"})
+    assert extract_snapshot_provenance(legacy) == ExportSnapshotInfo()
+
+    blank_schema = pa.table({"id": [1]}).replace_schema_metadata(
+        {b"bioetl.table_version": b"1", b"bioetl.schema_version": b"   "}
+    )
+    assert extract_snapshot_provenance(blank_schema).schema_version == "not_collected"
+
+    bad_utf8_schema = pa.table({"id": [1]}).replace_schema_metadata(
+        {b"bioetl.table_version": b"1", b"bioetl.schema_version": b"\xff\xfe"}
+    )
+    with pytest.raises(ValueError, match="bioetl.schema_version metadata"):
+        extract_snapshot_provenance(bad_utf8_schema)
+
+
+def test_write_export_sidecar_manifests_persists_verified_and_fallback_snapshot_provenance() -> (
+    None
+):
+    digest = "c" * 64
+    table = pa.table(
+        {
+            "target_id": ["CHEMBL1"],
+            "target_class_profile_sha256": [digest],
+        }
+    ).replace_schema_metadata(
+        {
+            b"bioetl.table_version": b"7",
+            b"bioetl.schema_version": b"3.7.0",
+        }
+    )
+    written_manifests: dict[str, dict[str, object]] = {}
+    writer = MagicMock()
+    writer.fingerprint_file.side_effect = lambda *, path: ExportFileFingerprint(
+        path=Path(path),
+        size_bytes=25,
+        sha256="d" * 64,
+    )
+
+    def _capture_manifest(
+        *,
+        manifest_name: str,
+        payload: dict[str, object],
+        output_dir: str,
+    ) -> str:
+        written_manifests[manifest_name] = payload
+        return str(Path(output_dir) / f"{manifest_name}.json")
+
+    writer.write_manifest.side_effect = _capture_manifest
+
+    paths = write_export_sidecar_manifests(
+        writer=writer,
+        table=table,
+        table_name="chembl.target",
+        layer="gold",
+        export_format="csv",
+        output_path=Path("exports/gold_chembl_target.csv"),
+        row_count=1,
+        timestamp_opts=("2026-06-30T00:00:00Z", False, None),
+        access=(
+            "operator@example.test",
+            "viewer",
+            None,
+            None,
+            "default",
+            "export-audit:verified7",
+        ),
+    )
+
+    assert paths == (
+        Path("exports/gold_chembl_target.provenance-manifest.json"),
+        Path("exports/gold_chembl_target.licensing-manifest.json"),
+        Path("exports/gold_chembl_target.checksums-manifest.json"),
+    )
+    provenance = written_manifests["gold_chembl_target.provenance-manifest"]
+    assert provenance["schema_version"] == "1.0.0"
+    assert provenance["table_version"] == 7
+    assert provenance["table_version_status"] == "verified"
+    assert provenance["requested_table_version"] is None
+    assert provenance["target_class_profile_sha256"] == digest
+    assert provenance["target_class_profile_sha256_status"] == "verified"
+    assert provenance["source_columns"] == [
+        "target_id",
+        "target_class_profile_sha256",
+    ]
+    assert provenance["schema_contract"] == {
+        "contract_ref": "gold:chembl.target",
+        "schema_version": "3.7.0",
+        "field_count": 2,
+    }
+    assert provenance["export_governance"]["audit_ref"] == "export-audit:verified7"
+    checksums = written_manifests["gold_chembl_target.checksums-manifest"]
+    assert len(checksums["files"]) == 3
