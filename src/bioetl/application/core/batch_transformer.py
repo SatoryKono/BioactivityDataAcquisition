@@ -163,6 +163,7 @@ class BatchTransformer:
                 records=state.dq_records,
                 batch_id=batch_id,
             ),
+            batch_id=batch_id,
         )
 
     async def transform_single(
@@ -205,4 +206,5 @@ class BatchTransformer:
             # Streaming mode routes quarantine side effects per record already.
             flush_filtered_records=lambda: asyncio.sleep(0),
             flush_dq_records=lambda: asyncio.sleep(0),
+            batch_id=batch_id,
         )

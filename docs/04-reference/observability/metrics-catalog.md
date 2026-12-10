@@ -11,7 +11,7 @@ ______________________________________________________________________
 
 Complete catalog of all Prometheus metrics defined in BioETL observability system.
 
-**Runtime Metrics: 183** (excluding aliases; derived from
+**Runtime Metrics: 186** (excluding aliases; derived from
 `REGISTERED_PROMETHEUS_METRIC_NAMES`)
 **Governed Recording/Current-State Metrics: 41**
 
@@ -31,7 +31,7 @@ Canonical reconciliation command:
 - [Pipeline Memory Metrics](#pipeline-memory-metrics) - 4 metrics
 - [Pipeline Quality Metrics](#pipeline-quality-metrics) - 6 metrics
 - [Pipeline Replay Metrics](#pipeline-replay-metrics) - 4 metrics
-- [Pipeline Transform Metrics](#pipeline-transform-metrics) - 3 metrics
+- [Pipeline Transform Metrics](#pipeline-transform-metrics) - 6 metrics
 - [Pipeline Workflow Metrics](#pipeline-workflow-metrics) - 13 metrics
 - [Storage Metrics](#storage-metrics) - 39 metrics
 - [Governed Recording And Current-State Metrics](#governed-recording-and-current-state-metrics) - 41 metrics
@@ -274,6 +274,17 @@ Canonical reconciliation command:
 | `bioetl_transform_duration_seconds` | Histogram | provider, entity_type | Duration of data transformation in seconds |
 | `bioetl_transform_errors_total` | Counter | provider, entity_type, error_type | Total transformation errors |
 | `bioetl_filter_combinations_loaded_total` | Counter | pipeline, source_kind | Total filter combinations loaded from multi-filter source |
+| `bioetl_stereochemistry_records_total` | Counter | provider, status | Total compound records processed by stereochemistry calculation (bounded status: computed, achiral, limit_exceeded, invalid_smiles, missing_structure, toolkit_unavailable) |
+| `bioetl_stereochemistry_batch_duration_seconds` | Histogram | provider | Duration of stereochemistry calculation per finalized batch in seconds |
+| `bioetl_stereochemistry_state_events_total` | Counter | provider, state | Stereochemistry runtime mode and failure state transitions (disabled, enabled, toolkit_unavailable, adapter_error) |
+
+**Stereochemistry telemetry contract:** `bioetl_stereochemistry_records_total` and
+`bioetl_stereochemistry_batch_duration_seconds` are committed once per finalized
+batch (`batch_id` retry boundary) to avoid double counting across record or batch
+retries. `bioetl_stereochemistry_state_events_total` distinguishes disabled pipelines
+(`state="disabled"`), active execution (`state="enabled"`), missing optional RDKit
+(`state="toolkit_unavailable"`), and adapter exceptions (`state="adapter_error"`).
+SMILES strings are forbidden as Prometheus label names and excluded from log fields.
 
 ---
 
@@ -435,7 +446,7 @@ separate from actual `record:` outputs and direct runtime collector families.
 
 ## Summary
 
-- **Runtime Metrics**: 183 (excluding aliases; canonical registry-backed count)
+- **Runtime Metrics**: 186 (excluding aliases; canonical registry-backed count)
 - **Governed Recording/Current-State Metrics**: 41
 - **Total Categories**: 15
 - **Metric Types Distribution**:

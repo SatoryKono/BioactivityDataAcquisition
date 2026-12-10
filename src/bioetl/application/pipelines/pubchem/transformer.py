@@ -57,6 +57,7 @@ class PubChemCompoundTransformer(StereochemistryRecordMixin, BaseTransformer):
                 standardized=business_data.get("standardized_isomeric_smiles"),
                 fallback=business_data.get("isomeric_smiles"),
                 fallback_source="isomeric_smiles",
+                index=index,
             ),
         }
 

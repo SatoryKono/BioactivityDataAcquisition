@@ -35,6 +35,11 @@ FORBIDDEN_PROMETHEUS_LABEL_NAMES = frozenset(
         "query_string",
         "dataset_hash",
         "source_batch_id",
+        "smiles",
+        "canonical_smiles",
+        "isomeric_smiles",
+        "standardized_canonical_smiles",
+        "standardized_isomeric_smiles",
     }
 )
 _ADAPTER_ENDPOINT_LABEL_METRICS = frozenset(
