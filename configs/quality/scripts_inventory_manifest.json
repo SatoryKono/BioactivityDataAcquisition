@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T06:33:13.743956+00:00",
+  "generated_at": "2026-12-10T06:38:16.392630+00:00",
   "summary": {
     "total_scripts": 800,
     "status_counts": {
@@ -6759,13 +6759,13 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_duplicate_run_coverage.py",
-          "line": 745,
+          "line": 803,
           "source_group": "tests",
           "text": "patterns = [\"grafana/dashboards/**\", \"scripts/ops/grafana/render.py\"]"
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_duplicate_run_coverage.py",
-          "line": 748,
+          "line": 806,
           "source_group": "tests",
           "text": "assert path_matches(\"scripts/ops/grafana/render.py\", patterns)"
         }
@@ -11593,37 +11593,37 @@
         },
         {
           "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
-          "line": 302,
+          "line": 303,
           "source_group": "docs",
           "text": "scripts/engineering/ci/duplicate_run_coverage.py --decide-head-sha;"
         },
         {
           "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
-          "line": 322,
+          "line": 320,
           "source_group": "docs",
           "text": "python scripts/engineering/ci/duplicate_run_coverage.py \\"
         },
         {
           "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
-          "line": 329,
+          "line": 333,
           "source_group": "docs",
           "text": "python scripts/engineering/ci/duplicate_run_coverage.py \\"
         },
         {
           "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
-          "line": 338,
+          "line": 340,
           "source_group": "docs",
           "text": "python scripts/engineering/ci/duplicate_run_coverage.py \\"
         },
         {
           "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
-          "line": 348,
+          "line": 354,
           "source_group": "docs",
           "text": "python scripts/engineering/ci/duplicate_run_coverage.py \\"
         },
         {
           "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
-          "line": 356,
+          "line": 362,
           "source_group": "docs",
           "text": "python scripts/engineering/ci/duplicate_run_coverage.py \\"
         },

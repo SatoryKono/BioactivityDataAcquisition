@@ -42,7 +42,7 @@ ______________________________________________________________________
   storage, MemoryLock.
 - Required access: a repository checkout, a GitHub token with read access to
   Actions runs, and the gh CLI for the run links.
-- The collector is offline: it reads the Actions API and writes evidence under
+- The collector reads the Actions API and writes evidence under
   reports/quality/. It does not talk to the workflow runtime.
 - Every path the collector writes to must stay inside the repository or the
   system temporary directory. Any other path is rejected before the first
@@ -191,8 +191,8 @@ the ones whose pull request lane was cancelled and produced no result. The
 second row drops the pairs that could not be verified. The third and the
 fourth rows are what the rule really releases: the rule also requires that
 the pull request lane would really run for the change set and produced a
-result, so the four pairs with a cancelled pull request lane stay in the
-first row only. The fourth row additionally requires that both lanes
+result, so the four pairs with a cancelled pull request lane are excluded
+from the savings even though their trees match. The fourth row additionally requires that both lanes
 finished successfully, so it is the part of the cost that was paid twice
 for the same inputs.
 
@@ -219,17 +219,17 @@ reports/quality/dashboard-adaptive-profile-duplicate-runs.json.
 | 47349530732 | 47349547003 | 63c1e54686e0 | fix/grafana-audit-f01-f16 | 63c1e54686e0 | 40ff9f1bd394 | identical_tree | duplicate | success | success | 3.13 | 3.05 |
 | 47367721082 | 47367730717 | 339abe9a8b94 | fix/grafana-audit-f01-f16 | 339abe9a8b94 | 58dbe2fa6589 | identical_tree | duplicate | failure | failure | 3.12 | 2.6 |
 | 47668072258 | 47668075896 | ffe786b53874 | fix/grafana-audit-13822 | ffe786b53874 | ac0e3f6fcd37 | equivalent_inputs | unique | failure | cancelled | 4.02 | 2.12 |
-| 47675346961 | 47675350057 | b9097591ed87 | fix/grafana-audit-13822 | b9097591ed87 | c3b7d2dec584 | identical_tree | duplicate | success | cancelled | 4.15 | 4.08 |
+| 47675346961 | 47675350057 | b9097591ed87 | fix/grafana-audit-13822 | b9097591ed87 | c3b7d2dec584 | identical_tree | unique | success | cancelled | 4.15 | 4.08 |
 | 47678567992 | 47678576246 | 852546dc1095 | fix/grafana-audit-13822 | 852546dc1095 | 1a9d816c5b9a | identical_tree | duplicate | success | success | 3.77 | 3.98 |
 | 47863928864 | 47863947950 | bb9bf6c14cb9 | grafana/gf-01-gf-02-gf-03-confirm-error-rate-and-overview | bb9bf6c14cb9 | e05be7bf9df8 | equivalent_inputs | unique | success | success | 4.55 | 3.97 |
 | 47904859550 | 47904882400 | 8750fef6ac85 | grafana/gf-01-gf-02-gf-03-confirm-error-rate-and-overview | 8750fef6ac85 | 2a48294912a5 | identical_tree | duplicate | success | success | 5.13 | 3.83 |
 | 48000248123 | 48000277910 | 8c5e1418963c | fix/grafana-ux-13914 | 8c5e1418963c | 04fa2f5e6c32 | identical_tree | duplicate | success | success | 4.38 | 4.22 |
 | 48015219993 | 48015226622 | 2d39772a29bc | fix/grafana-ux-13916 | 2d39772a29bc | 4947c511446a | identical_tree | duplicate | success | success | 4.12 | 3.82 |
-| 48024597607 | 48024646945 | 852629469b97 | fix/grafana-ux-13918 | 852629469b97 | cbdd0748684b | identical_tree | duplicate | success | cancelled | 4.2 | 2.97 |
+| 48024597607 | 48024646945 | 852629469b97 | fix/grafana-ux-13918 | 852629469b97 | cbdd0748684b | identical_tree | unique | success | cancelled | 4.2 | 2.97 |
 | 48035498315 | 48035507928 | 60e0ef5d69ce | fix/grafana-ux-13919 | 60e0ef5d69ce | be40b1fbdfb5 | equivalent_inputs | unique | cancelled | cancelled | 4.03 | 3.93 |
 | 48046659008 | 48046688942 | 705415c7534d | fix/grafana-ux-13921 | 705415c7534d | 1a92615d9f06 | identical_tree | duplicate | failure | failure | 3.97 | 4.1 |
 | 48048763956 | 48048772201 | da619672d5d6 | fix/grafana-ux-13921 | da619672d5d6 | 4368a86dbc5b | equivalent_inputs | unique | success | cancelled | 4.55 | 0.83 |
-| 48049081243 | 48049087799 | 58bf0e5b358d | fix/grafana-ux-13921 | 58bf0e5b358d | f1d1d8858676 | identical_tree | duplicate | failure | cancelled | 4.0 | 5.6 |
+| 48049081243 | 48049087799 | 58bf0e5b358d | fix/grafana-ux-13921 | 58bf0e5b358d | f1d1d8858676 | identical_tree | unique | failure | cancelled | 4.0 | 5.6 |
 | 48050315737 | 48050325578 | 7dc780a14f96 | fix/grafana-ux-13921 | 7dc780a14f96 | dc2bbc88f4e6 | identical_tree | duplicate | success | success | 4.0 | 4.02 |
 | 48071687449 | 48071699227 | c890de05f601 | fix/grafana-ux-13922 | c890de05f601 | 326767cb220a | identical_tree | duplicate | success | success | 4.23 | 3.93 |
 | 48084211459 | 48084230348 | c001db5de506 | fix/grafana-ux-13924 | c001db5de506 | 2ac34b6c38bd | identical_tree | duplicate | failure | failure | 4.38 | 4.05 |
@@ -253,9 +253,10 @@ reports/quality/dashboard-adaptive-profile-duplicate-runs.json.
 Every divergence of the slice is a pull request lane that was cancelled by the
 workflow concurrency group cancel-in-progress: true while its push lane
 finished. The two lanes consumed the same content, but the cancelled lane
-produced no result, so those pairs are reported separately and are not
-counted as a confirmed saving. The rule also refuses to suppress a push lane
-when it observes a cancelled pull request lane for the same head commit.
+produced no result. The registry retains the tree verdict and excludes the
+four identical-tree pairs with a cancelled pull request lane from the
+estimated savings. The rule keeps a push lane whenever an observed pull
+request lane for the same head commit was cancelled.
 
 ## Control cases
 
@@ -307,50 +308,55 @@ The rule lands in a separate pull request and touches only
 
 1. Check the committed artifacts against the committed snapshot.
 2. Collect the registry for the measured window into temporary paths.
-3. Extend the snapshot to the end of the window and refresh the comparisons.
+3. Extend the committed snapshot and refresh the comparisons in the temporary directory.
 4. Promote the reviewed artifacts into reports/quality/.
-5. Decide one push lane offline.
+5. Preview the decision for one push lane in report mode.
 6. Apply the rule through its own pull request. The mode switch keeps the
    workflow in report mode until the owner enables suppression.
 
-The check in step 1 compares the regenerated registry with the committed
-artifacts of the branch, not with the files of the previous command, and it
-checks the markdown mirror as well.
+Step 1 reads the committed snapshot without calling GitHub. It checks the
+registry and its Markdown mirror against the committed artifacts.
 
-    # verify that the committed registry and its markdown mirror still match
-    # the committed snapshot
     python scripts/engineering/ci/duplicate_run_coverage.py \
       --snapshot reports/quality/dashboard-adaptive-profile-run-snapshot.json \
       --json-out reports/quality/dashboard-adaptive-profile-duplicate-runs.json \
       --md-out reports/quality/dashboard-adaptive-profile-duplicate-runs.md \
       --check
 
-    # collect the registry into temporary paths, never over the committed files
+For Steps 2 and 3, set COLLECTION_MOMENT to the desired UTC end of the
+collection window. Both commands read the GitHub Actions API. Review the
+staged files before copying them into reports/quality/.
+
+    COLLECTION_MOMENT="2026-12-10T00:00:00Z"
+    scratch_dir="$(mktemp -d)"
+
     python scripts/engineering/ci/duplicate_run_coverage.py \
       --created-from 2026-11-09T00:00:00Z \
-      --created-to <collection-moment> \
-      --snapshot-out "$TMP/dashboard-adaptive-profile-run-snapshot.json" \
-      --json-out "$TMP/dashboard-adaptive-profile-duplicate-runs.json" \
-      --md-out "$TMP/dashboard-adaptive-profile-duplicate-runs.md"
+      --created-to "$COLLECTION_MOMENT" \
+      --snapshot-out "$scratch_dir/dashboard-adaptive-profile-run-snapshot.json" \
+      --json-out "$scratch_dir/dashboard-adaptive-profile-duplicate-runs.json" \
+      --md-out "$scratch_dir/dashboard-adaptive-profile-duplicate-runs.md"
 
-    # extend the committed snapshot to the end of the window and refresh the
-    # comparisons with the current rules
     python scripts/engineering/ci/duplicate_run_coverage.py \
       --snapshot reports/quality/dashboard-adaptive-profile-run-snapshot.json \
-      --snapshot-out reports/quality/dashboard-adaptive-profile-run-snapshot.json \
+      --snapshot-out "$scratch_dir/dashboard-adaptive-profile-run-snapshot-extended.json" \
       --extend-snapshot \
       --created-from 2026-11-09T00:00:00Z \
-      --created-to <collection-moment> \
-      --json-out reports/quality/dashboard-adaptive-profile-duplicate-runs.json \
-      --md-out reports/quality/dashboard-adaptive-profile-duplicate-runs.md
+      --created-to "$COLLECTION_MOMENT" \
+      --json-out "$scratch_dir/dashboard-adaptive-profile-duplicate-runs-extended.json" \
+      --md-out "$scratch_dir/dashboard-adaptive-profile-duplicate-runs-extended.md"
 
-    # decide one push lane offline
+Step 5 reads current GitHub evidence and prints a report-mode decision. Set
+HEAD_SHA to the push commit to inspect. The default below uses the current
+checkout.
+
+    HEAD_SHA="$(git rev-parse HEAD)"
     python scripts/engineering/ci/duplicate_run_coverage.py \
-      --decide-head-sha <head-sha> --decide-mode report
+      --decide-head-sha "$HEAD_SHA" --decide-mode report
 
 ## Verification
 
-- The committed registry and the committed markdown mirror still match the
+- The committed registry and the committed Markdown mirror still match the
   committed snapshot:
 
       python scripts/engineering/ci/duplicate_run_coverage.py \
@@ -366,7 +372,8 @@ checks the markdown mirror as well.
   reports/quality/dashboard-adaptive-profile-duplicate-runs.json: the
   verdict field is identical_tree, equivalent_inputs, distinct_inputs or
   unknown, and the rule_decision field of the same pair is duplicate only
-  when both lanes checked out the same tree.
+  when the trees match, the recorded PR changes trigger the workflow and
+  every observed PR run for the head has a usable result.
 - A pair whose pull request base is unknown carries the state
   pr_diff_status other than compared and a null pr_changed_file_count. A
   zero count always means a comparison that really ran.

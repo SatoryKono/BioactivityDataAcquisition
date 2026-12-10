@@ -5973,7 +5973,7 @@
         "tests/integration/test_grafana_dashboard_first_screen_contract.py"
       ],
       "rule_decision": "unique",
-      "rule_basis": "identical_tree_pr_lane_no_result",
+      "rule_basis": "pr_lane_no_result",
       "verdict": "identical_tree"
     },
     {
@@ -9715,7 +9715,7 @@
         "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json"
       ],
       "rule_decision": "unique",
-      "rule_basis": "identical_tree_pr_lane_no_result",
+      "rule_basis": "pr_lane_no_result",
       "verdict": "identical_tree"
     },
     {
@@ -14740,7 +14740,7 @@
         "tests/integration/test_dashboard_geometry_and_purpose_contracts.py"
       ],
       "rule_decision": "unique",
-      "rule_basis": "identical_tree_pr_lane_no_result",
+      "rule_basis": "pr_lane_no_result",
       "verdict": "identical_tree"
     },
     {
@@ -15743,7 +15743,7 @@
         "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.tsx"
       ],
       "rule_decision": "unique",
-      "rule_basis": "identical_tree_pr_lane_no_result",
+      "rule_basis": "pr_lane_no_result",
       "verdict": "identical_tree"
     },
     {

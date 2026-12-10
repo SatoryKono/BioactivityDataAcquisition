@@ -49,6 +49,9 @@ FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 CHECKOUT_COMMAND = "git log -1 --format=%H"
 COMPARE_FILE_LIMIT = 300
 COMPARISON_SCHEMA_VERSION = 4
+PR_NO_RESULT = frozenset(
+    {"action_required", "cancelled", "skipped", "stale", "timed_out"}
+)
 MAX_RETRY_WAIT_SECONDS = 900.0
 RATE_LIMIT_STATUS = frozenset({429})
 
@@ -571,32 +574,23 @@ def _comparison_cache_key(
     return f"{_comparison_key(push, pr)}|{'|'.join(sorted(filters))}"
 
 
-NO_RESULT_CONCLUSIONS = frozenset({"cancelled", "skipped", "stale"})
-
-
 def _lane_verdict(
     *,
     filters: list[str],
     identical: bool,
     files: list[dict[str, str | None]] | None,
-    pr_lane_ready: bool,
-    pr_basis: str,
 ) -> tuple[str, str, str]:
     """Return the verdict, the rule decision and the basis of one lane difference.
 
     The verdict classifies the pair for the registry. The rule decision is
     deliberately stricter: the path filters of the workflow are not the whole
     set of consumed inputs, so a pair whose trees differ is never a proven
-    duplicate even when every differing file sits outside the filters. A pair
-    with one and the same tree is only suppressible when the pull request
-    lane would really run for the change set and produced a result, exactly
-    like the runtime decision of the rule.
+    duplicate even when every differing file sits outside the filters. The
+    historical registry evaluates the run-specific eligibility separately.
     """
     if not filters:
         return "unknown", "unique", "no_path_filters"
     if identical:
-        if not pr_lane_ready:
-            return "identical_tree", "unique", pr_basis
         return "identical_tree", "duplicate", "identical_tree"
     if files is None:
         return "unknown", "unique", "lane_diff_unavailable"
@@ -655,6 +649,12 @@ def _compare_pair(
             entry["lane_relevant_files"] = _relevant_paths(files, filters)
             if len(files) >= COMPARE_FILE_LIMIT:
                 entry["lane_diff_status"] = "truncated"
+    verdict, decision, basis = _lane_verdict(
+        filters=filters, identical=identical, files=files
+    )
+    entry["verdict"] = verdict
+    entry["rule_decision"] = decision
+    entry["rule_basis"] = basis
     rule_base = pr.get("merge_base")
     rule_head = pr.get("head_sha")
     if filters and rule_base and rule_head:
@@ -671,26 +671,6 @@ def _compare_pair(
             entry["pr_diff_status"] = (
                 "truncated" if len(pr_files) >= COMPARE_FILE_LIMIT else "compared"
             )
-    pr_conclusion = pr.get("conclusion")
-    pr_lane_ready = False
-    pr_basis = "identical_tree_pr_change_set_unavailable"
-    if entry["pr_diff_status"] == "compared":
-        if not entry["pr_relevant_files"]:
-            pr_basis = "identical_tree_pr_lane_not_triggered"
-        elif isinstance(pr_conclusion, str) and pr_conclusion in NO_RESULT_CONCLUSIONS:
-            pr_basis = "identical_tree_pr_lane_no_result"
-        else:
-            pr_lane_ready = True
-    verdict, decision, basis = _lane_verdict(
-        filters=filters,
-        identical=identical,
-        files=files,
-        pr_lane_ready=pr_lane_ready,
-        pr_basis=pr_basis,
-    )
-    entry["verdict"] = verdict
-    entry["rule_decision"] = decision
-    entry["rule_basis"] = basis
     return entry
 
 
@@ -822,6 +802,10 @@ def _pull_merge_ref_sha(number: int, *, repository: str = REPOSITORY) -> str | N
     return str(sha)
 
 
+def _pr_result_unavailable(conclusion: str) -> bool:
+    return conclusion.startswith("unknown") or conclusion in PR_NO_RESULT
+
+
 def observed_pull_request_conclusions(
     head_sha: str, workflow: str, *, repository: str = REPOSITORY
 ) -> list[str]:
@@ -949,11 +933,7 @@ def decide_push_run(
         observed = observed_pull_request_conclusions(
             head_sha, workflow, repository=repository
         )
-        if any(
-            item.startswith("unknown")
-            or item in {"cancelled", "timed_out", "action_required", "stale"}
-            for item in observed
-        ):
+        if any(_pr_result_unavailable(item) for item in observed):
             blockers.append(
                 f"a pull request lane for this head commit did not produce a result: "
                 f"{', '.join(observed) or 'no pull request lane observed'}"
@@ -1270,15 +1250,71 @@ def _job_view(job: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _recorded_filters(run: dict[str, Any], versions: dict[str, Any]) -> list[str]:
+    digest = run.get("workflow_sha256")
+    version = versions.get(digest, {}) if isinstance(digest, str) else {}
+    paths = version.get("paths", run.get("workflow_paths"))
+    return sorted(paths) if isinstance(paths, list) else []
+
+
+def _historical_rule_basis(
+    push: dict[str, Any],
+    pr: dict[str, Any],
+    comparison: dict[str, Any],
+    *,
+    verdict: str,
+    versions: dict[str, Any],
+    repository: str,
+    pr_result_unavailable: bool,
+) -> str:
+    """Use run-specific evidence when deciding which push lanes to keep."""
+    if verdict != "identical_tree":
+        return str(comparison.get("rule_basis") or "lane_diff")
+    if not push.get("tree") or push.get("tree") != pr.get("tree"):
+        return "checkout_tree_unavailable"
+    if not push.get("checkout_sha") or not pr.get("checkout_sha"):
+        return "checkout_unavailable"
+    if pr.get("head_repository") != repository:
+        return "pr_repository_unverified"
+    if pr_result_unavailable:
+        return "pr_lane_no_result"
+    pr_filters = _recorded_filters(pr, versions)
+    if (
+        not pr_filters
+        or pr_filters != _recorded_filters(push, versions)
+        or pr_filters != sorted(comparison.get("path_filters") or [])
+    ):
+        return "pr_path_filters_unverified"
+    if not pr.get("merge_base") or comparison.get("pr_diff_status") != "compared":
+        return "pr_change_set_unavailable"
+    if not comparison.get("pr_relevant_files"):
+        return "pr_lane_not_triggered"
+    return "identical_tree"
+
+
 def _pair_entry(
     push: dict[str, Any],
     pr: dict[str, Any],
     comparison: dict[str, Any] | None,
+    *,
+    versions: dict[str, Any],
+    repository: str,
+    pr_result_unavailable: bool,
 ) -> dict[str, Any]:
     """Describe one push/pull_request candidate pair."""
     push_jobs = [_job_view(job) for job in push.get("jobs", [])]
     pr_jobs = [_job_view(job) for job in pr.get("jobs", [])]
+    verdict = _verdict(push, pr, comparison)
     comparison = comparison or {}
+    basis = _historical_rule_basis(
+        push,
+        pr,
+        comparison,
+        verdict=verdict,
+        versions=versions,
+        repository=repository,
+        pr_result_unavailable=pr_result_unavailable,
+    )
     pr_diff_status = comparison.get("pr_diff_status", "no_base")
     push_completed = _run_completed_at(push)
     pr_completed = _run_completed_at(pr)
@@ -1331,9 +1367,11 @@ def _pair_entry(
         "pr_changed_files": comparison.get("pr_changed_files", []),
         "pr_renamed_files": comparison.get("pr_renamed_files", []),
         "pr_relevant_files": comparison.get("pr_relevant_files", []),
-        "rule_decision": comparison.get("rule_decision", "unique"),
-        "rule_basis": comparison.get("rule_basis", "lane_diff"),
-        "verdict": _verdict(push, pr, comparison),
+        "rule_decision": (
+            "duplicate" if verdict == basis == "identical_tree" else "unique"
+        ),
+        "rule_basis": basis,
+        "verdict": verdict,
     }
 
 
@@ -1341,9 +1379,27 @@ def analyze(snapshot: dict[str, Any]) -> dict[str, Any]:
     """Build the dedup registry from a collected snapshot."""
     runs = snapshot.get("runs", [])
     comparisons = snapshot.get("comparisons", {})
+    versions = snapshot.get("workflow_versions", {})
+    repository = snapshot.get("repository") or REPOSITORY
+    unavailable_pr_heads = {
+        run.get("head_sha")
+        for run in runs
+        if run.get("event") == "pull_request"
+        and (
+            run.get("collection_error")
+            or _pr_result_unavailable(str(run.get("conclusion") or "unknown"))
+        )
+    }
     paired, unpaired_push = _pair_runs(runs)
     pairs = [
-        _pair_entry(push, pr, comparisons.get(_comparison_key(push, pr)))
+        _pair_entry(
+            push,
+            pr,
+            comparisons.get(_comparison_key(push, pr)),
+            versions=versions,
+            repository=repository,
+            pr_result_unavailable=pr.get("head_sha") in unavailable_pr_heads,
+        )
         for push, pr in paired
     ]
     summary = _summarize(runs, pairs, unpaired_push)
@@ -1579,38 +1635,59 @@ def _github_output_lines(decision: dict[str, Any]) -> str:
 
 
 def _write(path: Path, payload: str) -> None:
-    """Write one artifact deterministically."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(payload, encoding="utf-8", newline="\n")
+    """Write a registry artifact only within the approved output roots."""
+    target = _validated_path(
+        path, root=_repository_root(), purpose="artifact", output=True
+    )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(payload, encoding="utf-8", newline="\n")
 
 
 def _repository_root() -> Path:
-    """Return the root of the repository the script belongs to."""
+    """Return the root of the repository that owns the registry."""
     return Path(__file__).resolve().parents[3]
 
 
-def _validated_path(path: Path, *, root: Path, purpose: str) -> Path:
-    """Return the resolved path when it stays inside an allowed directory.
-
-    Command line paths must not reach outside the repository or the system
-    temporary directory; this module writes the artifacts it is given.
-    """
+def _validated_path(
+    path: Path, *, root: Path, purpose: str, output: bool = False
+) -> Path:
+    """Confine an input or output path to the roots that serve that role."""
     resolved = path.expanduser().resolve()
+    temp_root = Path(tempfile.gettempdir()).resolve()
     allowed = (
-        root.resolve(),
-        Path.cwd().resolve(),
-        Path(tempfile.gettempdir()).resolve(),
+        (root / "reports" / "quality", root / "reports" / "local", temp_root)
+        if output
+        else (root.resolve(), temp_root)
     )
-    for base in allowed:
-        try:
-            resolved.relative_to(base)
-        except ValueError:
-            continue
+    if output and (
+        any(
+            part.casefold() == ".env" or part.casefold().startswith(".env.")
+            for part in resolved.parts
+        )
+        or resolved.suffix not in {".json", ".md"}
+    ):
+        raise ValueError(f"{purpose} must be a JSON or Markdown report path")
+    if any(resolved.is_relative_to(base) for base in allowed):
         return resolved
+    allowed_area = "the reports directories" if output else "the repository"
     raise ValueError(
-        f"{purpose} must stay inside the repository or the system temporary "
-        f"directory: {resolved}"
+        f"{purpose} must stay inside {allowed_area} or the system temporary directory"
     )
+
+
+def _github_output_file(requested: Path) -> Path:
+    """Use only the existing output file assigned by the GitHub runner."""
+    destination = os.environ.get("GITHUB_OUTPUT")
+    if not destination:
+        raise ValueError("--github-output requires the runner's GITHUB_OUTPUT file")
+    runner_file = Path(destination)
+    if (
+        requested != runner_file
+        or runner_file.is_symlink()
+        or not runner_file.is_file()
+    ):
+        raise ValueError("--github-output must match the runner's GITHUB_OUTPUT file")
+    return runner_file
 
 
 def _committed_artifact(path: Path, *, root: Path) -> tuple[str | None, str]:
@@ -1655,6 +1732,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.decide_head_sha:
+        try:
+            github_output = (
+                _github_output_file(args.github_output) if args.github_output else None
+            )
+        except ValueError as error:
+            print(f"[FAIL] {error}", file=sys.stderr, flush=True)
+            return 2
         decision = decide_push_run(
             args.decide_head_sha,
             args.workflow,
@@ -1662,21 +1746,28 @@ def main(argv: list[str] | None = None) -> int:
             repository=args.repository,
         )
         print(json.dumps(decision, indent=2))
-        if args.github_output:
-            _write(args.github_output, _github_output_lines(decision))
+        if github_output is not None:
+            with github_output.open("a", encoding="utf-8", newline="\n") as stream:
+                stream.write(_github_output_lines(decision))
         return 0
 
     root = _repository_root()
     try:
-        json_out = _validated_path(args.json_out, root=root, purpose="--json-out")
-        md_out = _validated_path(args.md_out, root=root, purpose="--md-out")
+        json_out = _validated_path(
+            args.json_out, root=root, purpose="--json-out", output=True
+        )
+        md_out = _validated_path(
+            args.md_out, root=root, purpose="--md-out", output=True
+        )
         snapshot_in = (
             _validated_path(args.snapshot, root=root, purpose="--snapshot")
             if args.snapshot
             else None
         )
         snapshot_out = (
-            _validated_path(args.snapshot_out, root=root, purpose="--snapshot-out")
+            _validated_path(
+                args.snapshot_out, root=root, purpose="--snapshot-out", output=True
+            )
             if args.snapshot_out
             else None
         )

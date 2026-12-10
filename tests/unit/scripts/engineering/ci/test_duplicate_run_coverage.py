@@ -285,14 +285,58 @@ def _identical_tree_comparison() -> dict[str, Any]:
     return {
         "lane_changed_files": [],
         "lane_relevant_files": [],
-        "pr_changed_files": [],
-        "pr_relevant_files": [],
+        "pr_changed_files": ["grafana/dashboards/main.json"],
+        "pr_relevant_files": ["grafana/dashboards/main.json"],
         "pr_diff_status": "compared",
         "verdict": "identical_tree",
         "rule_decision": "duplicate",
         "rule_basis": "identical_tree",
         "path_filters": ["grafana/dashboards/**"],
     }
+
+
+@pytest.mark.parametrize(
+    ("conclusions", "diff_status", "relevant", "basis"),
+    [
+        (["success"], "compared", True, "identical_tree"),
+        (["failure"], "compared", True, "identical_tree"),
+        (["success", "cancelled"], "compared", True, "pr_lane_no_result"),
+        (["timed_out"], "compared", True, "pr_lane_no_result"),
+        (["skipped"], "compared", True, "pr_lane_no_result"),
+        (["success"], "truncated", True, "pr_change_set_unavailable"),
+        (["success"], "compared", False, "pr_lane_not_triggered"),
+    ],
+)
+def test_historical_suppression_needs_pr_coverage(
+    conclusions: list[str], diff_status: str, relevant: bool, basis: str
+) -> None:
+    push = _run(1, "push")
+    prs = [
+        _run(
+            run_id,
+            "pull_request",
+            conclusion=conclusion,
+            checkout_sha="m" * 40,
+            merge_base="b" * 40,
+        )
+        for run_id, conclusion in enumerate(conclusions, 2)
+    ]
+    snapshot = _snapshot([push, *prs])
+    comparison = _identical_tree_comparison()
+    comparison["pr_diff_status"] = diff_status
+    if not relevant:
+        comparison["pr_relevant_files"] = []
+    snapshot["comparisons"] = {_comparison_key(push, prs[0]): comparison}
+
+    registry = analyze(snapshot)
+
+    assert {pair["verdict"] for pair in registry["pairs"]} == {"identical_tree"}
+    assert {pair["rule_basis"] for pair in registry["pairs"]} == {basis}
+    expected_pairs = len(prs) if basis == "identical_tree" else 0
+    assert registry["summary"]["rule_duplicate_pairs"] == expected_pairs
+    assert registry["summary"]["rule_suppressible_runner_minutes"] == (
+        0.8 if expected_pairs else 0
+    )
 
 
 def test_analyze_counts_duplicate_jobs_and_runner_minutes() -> None:
@@ -352,7 +396,13 @@ def test_analyze_measures_the_critical_path_by_completion_moments() -> None:
     snapshot = _snapshot(
         [
             _run(1, "push", jobs=push_jobs),
-            _run(2, "pull_request", jobs=pr_jobs, checkout_sha="m" * 40),
+            _run(
+                2,
+                "pull_request",
+                jobs=pr_jobs,
+                checkout_sha="m" * 40,
+                merge_base="b" * 40,
+            ),
         ]
     )
     snapshot["comparisons"] = {
@@ -372,7 +422,13 @@ def test_analyze_reports_a_positive_critical_path_delay() -> None:
     snapshot = _snapshot(
         [
             _run(1, "push", jobs=push_jobs),
-            _run(2, "pull_request", jobs=pr_jobs, checkout_sha="m" * 40),
+            _run(
+                2,
+                "pull_request",
+                jobs=pr_jobs,
+                checkout_sha="m" * 40,
+                merge_base="b" * 40,
+            ),
         ]
     )
     snapshot["comparisons"] = {
@@ -694,10 +750,12 @@ def _identical_tree_pair(
         merge_base=merge_base,
         conclusion=pr_conclusion,
     )
-    return collect_comparisons([(push, pr)])[_comparison_key(push, pr)]
+    snapshot = _snapshot([push, pr])
+    snapshot["comparisons"] = collect_comparisons([(push, pr)])
+    return analyze(snapshot)["pairs"][0]
 
 
-def test_collect_comparisons_keeps_the_rule_duplicate_for_an_identical_tree(
+def test_a_collected_triggered_lane_can_cover_an_identical_tree(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entry = _identical_tree_pair(monkeypatch, pr_files=[_consumed_file()])
@@ -707,7 +765,7 @@ def test_collect_comparisons_keeps_the_rule_duplicate_for_an_identical_tree(
     assert entry["rule_basis"] == "identical_tree"
 
 
-def test_collect_comparisons_keeps_the_rule_unique_after_a_cancelled_lane(
+def test_a_collected_cancelled_lane_cannot_cover_an_identical_tree(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entry = _identical_tree_pair(
@@ -716,10 +774,10 @@ def test_collect_comparisons_keeps_the_rule_unique_after_a_cancelled_lane(
 
     assert entry["verdict"] == "identical_tree"
     assert entry["rule_decision"] == "unique"
-    assert entry["rule_basis"] == "identical_tree_pr_lane_no_result"
+    assert entry["rule_basis"] == "pr_lane_no_result"
 
 
-def test_collect_comparisons_keeps_the_rule_unique_without_a_triggered_lane(
+def test_a_collected_lane_with_no_relevant_change_cannot_cover_an_identical_tree(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entry = _identical_tree_pair(
@@ -727,10 +785,10 @@ def test_collect_comparisons_keeps_the_rule_unique_without_a_triggered_lane(
     )
 
     assert entry["rule_decision"] == "unique"
-    assert entry["rule_basis"] == "identical_tree_pr_lane_not_triggered"
+    assert entry["rule_basis"] == "pr_lane_not_triggered"
 
 
-def test_collect_comparisons_keeps_the_rule_unique_without_a_known_base(
+def test_a_collected_lane_with_no_base_cannot_cover_an_identical_tree(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entry = _identical_tree_pair(
@@ -738,7 +796,7 @@ def test_collect_comparisons_keeps_the_rule_unique_without_a_known_base(
     )
 
     assert entry["rule_decision"] == "unique"
-    assert entry["rule_basis"] == "identical_tree_pr_change_set_unavailable"
+    assert entry["rule_basis"] == "pr_change_set_unavailable"
 
 
 def test_path_matches_honours_glob_and_prefix_filters() -> None:
@@ -886,6 +944,39 @@ def test_validated_path_accepts_the_repository_and_rejects_a_foreign_path() -> N
             root=root,
             purpose="--json-out",
         )
+
+
+def test_registry_output_cannot_write_repository_config() -> None:
+    root = Path(__file__).resolve().parents[5]
+    with pytest.raises(ValueError, match="reports directories"):
+        _validated_path(
+            root / "configs" / "registry.json",
+            root=root,
+            purpose="--json-out",
+            output=True,
+        )
+
+
+def test_decision_writes_only_to_the_runner_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner_file = tmp_path / "runner-output"
+    runner_file.write_text("existing=1\n", encoding="utf-8")
+    unrelated_file = tmp_path / "unrelated"
+    unrelated_file.write_text("preserve", encoding="utf-8")
+    monkeypatch.setenv("GITHUB_OUTPUT", str(runner_file))
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.decide_push_run",
+        lambda *args, **kwargs: {"decision": "unique", "skip": False},
+    )
+
+    args = ["--decide-head-sha", "a" * 40, "--github-output"]
+    assert main([*args, str(unrelated_file)]) == 2
+    assert unrelated_file.read_text(encoding="utf-8") == "preserve"
+    assert main([*args, str(runner_file)]) == 0
+    assert runner_file.read_text(encoding="utf-8").startswith(
+        "existing=1\ndecision=unique\n"
+    )
 
 
 def test_minutes_handles_missing_timestamps() -> None:
