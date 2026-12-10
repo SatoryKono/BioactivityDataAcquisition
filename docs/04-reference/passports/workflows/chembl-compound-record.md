@@ -5,7 +5,7 @@
 - Kind: `workflow`
 - Typed identity: `workflow:chembl_compound_record`
 - Schema: `1.0.0`
-- Source revision: `sha256:8de58138e2b762bcd12e3bb04a1aa27dba67bb672a1811e8001aaafea9ceca9c`
+- Source revision: `sha256:72728250f5b009f0117f79007ea273f05a4d3b2ddbb78d1a0a354341bff1ea75`
 
 ## Evidence
 
@@ -75,7 +75,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:7eaf09b9c73e2d7681c3879ff8e46d9d48320f5d8f1dfcbadb109aff83b5af61",
-    "source_revision": "sha256:8de58138e2b762bcd12e3bb04a1aa27dba67bb672a1811e8001aaafea9ceca9c"
+    "source_revision": "sha256:72728250f5b009f0117f79007ea273f05a4d3b2ddbb78d1a0a354341bff1ea75"
   },
   "source_references": [
     {

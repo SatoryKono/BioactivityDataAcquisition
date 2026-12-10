@@ -5053,13 +5053,13 @@
       "src/bioetl/application/observability/pipeline_metrics.py"
     ],
     "bioetl_stereochemistry_batch_duration_seconds": [
-      "src/bioetl/application/core/stereochemistry.py"
+      "src/bioetl/application/core/stereochemistry_metrics.py"
     ],
     "bioetl_stereochemistry_records_total": [
-      "src/bioetl/application/core/stereochemistry.py"
+      "src/bioetl/application/core/stereochemistry_metrics.py"
     ],
     "bioetl_stereochemistry_state_events_total": [
-      "src/bioetl/application/core/stereochemistry.py"
+      "src/bioetl/application/core/stereochemistry_metrics.py"
     ],
     "bioetl_storage_optimization_total": [
       "src/bioetl/application/services/medallion/medallion_lifecycle.py"

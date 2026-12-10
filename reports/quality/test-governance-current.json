@@ -1034,8 +1034,8 @@
   },
   "intentional_no_exception_contract": 70,
   "markerless_examples": [
-    "tests/unit/application/core/test_stereochemistry_observability.py:98",
-    "tests/unit/application/core/test_stereochemistry_observability.py:229",
+    "tests/unit/application/core/test_stereochemistry_observability.py:101",
+    "tests/unit/application/core/test_stereochemistry_observability.py:232",
     "tests/unit/application/core/test_stereochemistry_telemetry.py:18",
     "tests/unit/application/core/test_stereochemistry_telemetry.py:43",
     "tests/unit/application/core/test_stereochemistry_telemetry.py:62",
@@ -1802,8 +1802,8 @@
       ]
     },
     "markerless_examples": [
-      "tests/unit/application/core/test_stereochemistry_observability.py:98",
-      "tests/unit/application/core/test_stereochemistry_observability.py:229",
+      "tests/unit/application/core/test_stereochemistry_observability.py:101",
+      "tests/unit/application/core/test_stereochemistry_observability.py:232",
       "tests/unit/application/core/test_stereochemistry_telemetry.py:18",
       "tests/unit/application/core/test_stereochemistry_telemetry.py:43",
       "tests/unit/application/core/test_stereochemistry_telemetry.py:62",
@@ -1877,7 +1877,7 @@
     "uuid4_call_sites": 12
   },
   "root": ".",
-  "source_tree_sha256": "be510ee921727b5d5a4835f0b2fe92de9ca18ac4675efd51efe8af56dbf38d17",
+  "source_tree_sha256": "fdb8966356ac9192cf57c09c117b959bb3a4fb697951846d21ed3292a508a271",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
@@ -1887,8 +1887,8 @@
     "duplicate_test_names": 0,
     "intentional_no_exception_contract": 70,
     "markerless_examples": [
-      "tests/unit/application/core/test_stereochemistry_observability.py:98",
-      "tests/unit/application/core/test_stereochemistry_observability.py:229",
+      "tests/unit/application/core/test_stereochemistry_observability.py:101",
+      "tests/unit/application/core/test_stereochemistry_observability.py:232",
       "tests/unit/application/core/test_stereochemistry_telemetry.py:18",
       "tests/unit/application/core/test_stereochemistry_telemetry.py:43",
       "tests/unit/application/core/test_stereochemistry_telemetry.py:62",

@@ -3,7 +3,7 @@
     "snapshot_date": "2026-09-11",
     "families": 5,
     "scorecard": "configs/quality/debt_scorecard.yaml",
-    "budget_warnings": 2,
+    "budget_warnings": 0,
     "budget_review_notes": 0
   },
   "families": [
@@ -17,10 +17,10 @@
         "src/bioetl/application/core/"
       ],
       "duplication_clusters": 0,
-      "files": 208,
-      "total_loc": 26558,
-      "files_ge_250_loc": 2,
-      "helper_function_ratio": 0.376,
+      "files": 209,
+      "total_loc": 26655,
+      "files_ge_250_loc": 0,
+      "helper_function_ratio": 0.377,
       "max_internal_fan_in": 5,
       "max_internal_fan_in_module": "bioetl.application.core.record_processor_config",
       "bounded_growth_budgets": {
@@ -31,7 +31,7 @@
         "distribution": {
           "0": 18,
           "1": 106,
-          "2": 46,
+          "2": 47,
           "3": 17,
           "4": 13,
           "5": 8
@@ -1479,6 +1479,14 @@
             ]
           },
           {
+            "module": "bioetl.application.core.stereochemistry_metrics",
+            "fan_in": 2,
+            "runtime_importers": [
+              "bioetl.application.core.batch_transformer",
+              "bioetl.application.core.stereochemistry"
+            ]
+          },
+          {
             "module": "bioetl.application.core.subcellular_fraction_data_source",
             "fan_in": 0,
             "runtime_importers": []
@@ -1621,9 +1629,7 @@
           "bioetl.application.core.record_processor_config"
         ]
       },
-      "budget_warnings": [
-        "over_budget:files_ge_250_loc=2/0"
-      ],
+      "budget_warnings": [],
       "budget_review_notes": [],
       "at_budget_modules": [],
       "at_budget_module_count": 0
@@ -2039,8 +2045,8 @@
       ],
       "duplication_clusters": 0,
       "files": 32,
-      "total_loc": 4000,
-      "files_ge_250_loc": 1,
+      "total_loc": 3992,
+      "files_ge_250_loc": 0,
       "helper_function_ratio": 0.307,
       "max_internal_fan_in": 2,
       "max_internal_fan_in_module": "bioetl.composition.factories.pipeline.runner_constructor",
@@ -2296,9 +2302,7 @@
           "bioetl.composition.factories.pipeline.runner_constructor"
         ]
       },
-      "budget_warnings": [
-        "over_budget:files_ge_250_loc=1/0"
-      ],
+      "budget_warnings": [],
       "budget_review_notes": [],
       "at_budget_modules": [],
       "at_budget_module_count": 0
