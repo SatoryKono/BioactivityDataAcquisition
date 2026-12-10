@@ -113,13 +113,24 @@ def test_provenance_panels_share_readability_contract() -> None:
                 assert token in provenance["description"], filename
             assert "font-size:12px" not in json.dumps(provenance), filename
             continue
+        if filename == "bioetl-control-plane-v1.json":
+            # Compact Review Run Context stat (exact-run replay scope), not HTML.
+            assert provenance["title"] == "Review Run Context"
+            assert provenance["type"] == "stat"
+            assert provenance["gridPos"] == ROOT_PANEL_GEOMETRY[filename][panel_id]
+            target = provenance["targets"][0]
+            assert target["withTransforms"] is False, filename
+            assert target["panelId"] == 9418
+            assert "SELECTED RUN" in provenance["description"]
+            continue
         content = str((provenance.get("options") or {}).get("content") or "")
 
         compact_banner = "font-size:16px" in content and (
             "padding:4px 10px" in content or "padding:0 6px" in content
         )
-        min_h = 3 if compact_banner else 4
-        assert provenance.get("gridPos", {}).get("h", 0) >= min_h, filename
+        assert provenance.get("gridPos") == ROOT_PANEL_GEOMETRY[filename][panel_id], (
+            filename
+        )
         assert provenance.get("options", {}).get("mode") == "html", filename
         if compact_banner:
             assert "font-size:16px" in content, filename
@@ -187,7 +198,10 @@ def test_pfill_12_browse_explains_artifact_backing_and_backend_failure() -> None
     assert "$count(items) = 0" in selector
     assert '"pipeline": "VALID EMPTY"' in selector
     assert '"pipeline_label": "VALID EMPTY"' in selector
-    assert ": items.($merge([$, {" in selector
+    # Identity-gated row merge: only UUID rows keep passport/report fields.
+    assert "items.(($type(run_id)" in selector
+    assert "$merge([$, {" in selector
+    assert "IDENTITY_UNHEALTHY" in selector
     handoffs = {
         "Overview": ("Overview", "bioetl-overview-v2"),
         "Saved Evidence": ("Saved Evidence", "bioetl-control-plane-v1"),
@@ -213,10 +227,10 @@ def test_pfill_12_browse_explains_artifact_backing_and_backend_failure() -> None
             f'"{field}_passport_path": $substringAfter({field}_passport_url,'
             in selector
         )
-    assert selector.endswith("}]))")
+    assert selector.endswith("})")
     assert target.get("url") == (
-        "/ops/observability/pipeline-run-reports?pipeline=${pipeline}&limit=20"
-        "&run_id=${run_id}&view=recent&workflow=${workflow}"
+        "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}&limit=20"
+        "&run_id=${run_id:percentencode}&view=recent&workflow=${workflow:percentencode}"
         "&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}"
     )
     organize = next(
@@ -307,7 +321,7 @@ def test_primary_status_documents_unknown_class() -> None:
             assert no_value == "no result · inspect source panel 9002"
             assert status["targets"][0]["panelId"] == 9002
             assert "query status" in desc
-            assert "missing checks are incomplete" in desc
+            assert "incomplete means saved checks are missing" in desc
             processing = next(
                 item
                 for item in status["fieldConfig"]["overrides"]

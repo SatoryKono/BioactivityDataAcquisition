@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Run Explorer panel 3010 (#14116):** Infinity `pipeline-run-reports` target
+  now percent-encodes `pipeline`, `workflow`, and `run_id` (same as
+  `lookup_run_id`). Catalog reset link «Browse all pipelines» stays the
+  explicit `.*` / `-` handoff.
+
 - Gold writers now retain the contract type when every value in a column is
   null in the first batch. SCD2 rejects an existing string column used for a
   numeric contract field before creating a new version (#13812).

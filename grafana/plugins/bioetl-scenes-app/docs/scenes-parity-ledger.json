@@ -24,7 +24,7 @@
     "bioetl-dq-v2": "3a118a9634a1badd88bea8d980e1ff2fd2a11acc4f1518d04bc2eace8aebc213",
     "bioetl-incident-v1": "19be0cad68c0cff2aba7b6e76b93c9a60c8ab40fe94bed8935edcea8c765851c",
     "bioetl-overview-v2": "05bb3622664ed815567d6589e3f36c83605cfbc20b71a945aec52c30c2dfaa75",
-    "bioetl-run-explorer-v1": "e2414279cb09eab5af7b7bed6f011ebdf24dc14b7eb042e51ac09f89506d5ff6"
+    "bioetl-run-explorer-v1": "aa463911caf32d42286037ed8f63510cd3a96b77304bfaaa12566444ebf5a09b"
   },
   "panels": [
     {
@@ -2451,7 +2451,7 @@
         "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
         "expressions": [
-          "/ops/observability/pipeline-run-reports?pipeline=${pipeline}&limit=20&run_id=${run_id}&view=recent&workflow=${workflow}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}"
+          "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}&limit=20&run_id=${run_id:percentencode}&view=recent&workflow=${workflow:percentencode}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}"
         ],
         "target_count": 1
       }
