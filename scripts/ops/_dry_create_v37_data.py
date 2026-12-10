@@ -1,7 +1,7 @@
 """Create synthetic V36/V37 Delta tables for dry cutover rehearsal (#14011)."""
 
+import argparse
 from pathlib import Path
-import shutil
 
 import pyarrow as pa
 from deltalake import write_deltalake
@@ -31,24 +31,25 @@ def write_pair(
     for layer in ("silver", "gold"):
         for owner in ("chembl", "composite"):
             p = root / "output" / layer / owner / "target"
-            write_deltalake(str(p), t, mode="overwrite")
+            write_deltalake(str(p), t)
             print(f"wrote {p} marker={marker} fields={len(fields)}")
 
 
 def _main() -> None:
-    tmp = Path("reports/local/v37-dry-data")
-    if tmp.exists():
-        shutil.rmtree(tmp)
-    legacy = tmp / "legacy" / "data"
-    candidate = tmp / "candidate" / "data"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "root", type=Path, help="New directory for this rehearsal's data"
+    )
+    root = parser.parse_args().root
+    root.mkdir(parents=True)
+    legacy = root / "legacy" / "data"
+    candidate = root / "candidate" / "data"
     legacy.mkdir(parents=True, exist_ok=True)
     candidate.mkdir(parents=True, exist_ok=True)
 
     write_pair(legacy, "legacy-v36", _V36, None)
     write_pair(candidate, "cand-v37", _V37, EFFECTIVE_SUBCLASS_VERSION)
 
-    cand_cfg = tmp / "candidate" / "configs"
-    cand_cfg.mkdir(parents=True, exist_ok=True)
     print(f"LEGACY={legacy}")
     print(f"CANDIDATE={candidate}")
 
