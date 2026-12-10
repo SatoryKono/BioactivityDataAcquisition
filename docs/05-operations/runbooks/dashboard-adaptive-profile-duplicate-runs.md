@@ -1,6 +1,6 @@
 ______________________________________________________________________
 
-Version: 1.1.0
+Version: 1.2.3
 Status: active
 Class: published
 Owner: BioETL Team
@@ -9,7 +9,7 @@ Reviewers:
 - BioETL Team
   Priority: P2
   Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, MemoryLock.
-Last verified: '2026-12-09'
+Last verified: '2026-12-10'
 
 ______________________________________________________________________
 
@@ -22,10 +22,13 @@ ______________________________________________________________________
   commit and the question is whether one of them repeats work already done by
   the other one.
 - Use it to reproduce the registry published for issue #14049, to re-measure
-  the duplicate runner time, and to verify what the deduplication rule would
-  decide for a push lane.
-- The registry is diagnostic. It never changes trigger conditions and never
-  skips a job.
+  the duplicate runner time, and to verify what the deduplication rule decides
+  for a push lane.
+- The registry stays diagnostic: it never changes trigger conditions. The
+  Go rule that landed after the registry adds a push-only guard job. In the
+  default report mode the guard publishes a decision and never skips a job.
+  Suppression needs the repository variable
+  DASHBOARD_ADAPTIVE_DEDUP_MODE=enforce.
 
 ## Impact
 
@@ -35,6 +38,9 @@ ______________________________________________________________________
   this workflow.
 - Suppressing a lane that is not proven equivalent removes a check that nobody
   else runs. Every doubt keeps the push lane.
+- With the Go rule in report mode the push lane still runs; the owner turns on
+  enforce only after accepting the residual checkout-log evidence limit
+  documented under Post-incident.
 
 ## Preconditions
 
@@ -277,7 +283,7 @@ request lane for the same head commit was cancelled.
 
 ## Decision
 
-**Go**, with the scope limits below.
+**Go**, applied. Scope limits below stay in force.
 
 - The reason is the measured evidence: every candidate pair of the window is
   equivalent on the effective inputs, and the duplicate runner time is large
@@ -286,23 +292,38 @@ request lane for the same head commit was cancelled.
   rule, no other workflow and no required check changes.
 - The rule only removes a push lane when an open pull request carries the same
   head commit, the pull request lane would really run for that change set,
-  both lanes checked out the same tree and no observed pull request lane for
-  that head commit failed to produce a result. Every other push lane runs
-  exactly as before.
+  both lanes checked out the same tree, at least one observed pull request
+  run for that head finished with success, checked out that same tree, and
+  succeeded for every suppressed heavy job (adaptive-plugin-build,
+  adaptive-profile-gate, and both dashboard-geometry matrix profiles), and no
+  observed pull request lane for that head commit is cancelled, in progress or
+  otherwise incomplete. A current merge-ref that only now matches the push
+  tree is not enough. A PR run that finished with failure or neutral also
+  keeps the push lane — including when another observed run for the same head
+  already succeeded — so a later or partial PR failure cannot suppress the
+  push checks. Every other push lane runs exactly as before.
 - The rule ships in report mode first: the guard job decides and publishes the
   decision, and no job is skipped. Suppression is enabled later through a
   repository variable, and reverting it is a single edit or a single revert
   pull request.
+- Measured saving the rule can release once enforce is on: 422.1 runner
+  minutes across 136 pairs (328.4 minutes when both lanes succeeded), with
+  31.3 extra critical-path minutes removed. Unique coverage stays for the
+  cases the rule keeps: push-only lanes, fork PRs, cancelled or in-progress
+  PR lanes, failed or neutral PR lanes, PR runs that did not succeed every
+  suppressed heavy job, different trees, unreadable observed checkout trees
+  and non-triggering PR change sets.
 
 ## The minimal rule
 
-The rule lands in a separate pull request and touches only
-.github/workflows/dashboard-adaptive-profile.yml:
+The rule lives in .github/workflows/dashboard-adaptive-profile.yml:
 
 - a duplicate-run-guard job that runs only on push events and decides through
   scripts/engineering/ci/duplicate_run_coverage.py --decide-head-sha;
-- a skip output that the three heavy jobs read;
-- a mode switch that keeps the workflow in report mode by default.
+- a skip output that the three heavy jobs read
+  (adaptive-plugin-build, adaptive-profile-gate, dashboard-geometry);
+- a mode switch that keeps the workflow in report mode by default;
+- actions: read, contents: read and pull-requests: read on the guard only.
 
 ## Procedure
 
@@ -311,8 +332,8 @@ The rule lands in a separate pull request and touches only
 3. Extend the committed snapshot and refresh the comparisons in the temporary directory.
 4. Promote the reviewed artifacts into reports/quality/.
 5. Preview the decision for one push lane in report mode.
-6. Apply the rule through its own pull request. The mode switch keeps the
-   workflow in report mode until the owner enables suppression.
+6. The rule is already in the workflow. Leave report mode until the owner
+   sets DASHBOARD_ADAPTIVE_DEDUP_MODE=enforce.
 
 Step 1 reads the committed snapshot without calling GitHub. It checks the
 registry and its Markdown mirror against the committed artifacts.
@@ -379,9 +400,10 @@ checkout.
   zero count always means a comparison that really ran.
 - The published markdown mirror is rendered from that registry, so the .md
   file cannot drift away from the .json file.
-- The guard job of the rule pull request publishes its decision in the job
-  summary of every push run. The three heavy jobs keep running unless the
-  guard published skip=true.
+- The duplicate-run-guard job publishes its decision in the job summary of
+  every push run. The three heavy jobs keep running unless the guard
+  published skip=true. In report mode skip stays false, so a trial merge of
+  the rule does not cancel or skip any heavy job.
 
 ## Rollback/Recovery
 
@@ -403,23 +425,38 @@ checkout.
   API problem is over.
 - A skip=true decision that turns out to be wrong is reverted by removing the
   repository variable and by re-running the lane with workflow_dispatch.
-- The decision is taken before the pull request lane of the same head commit
-  finishes. When the pull request lane is cancelled later, the push lane of
-  that head commit has already been skipped. The guard refuses to suppress a
-  push lane when it observes a cancelled pull request lane for the same head
-  commit, and the report mode is the default until the owner accepts that
-  residual risk.
+- The decision requires at least one successful observed pull request run
+  whose checkout tree equals the push tree and whose suppressed heavy jobs
+  all succeeded. Every successful observed run for that head must have a
+  readable checkout tree; if any of them is unreadable, `_observed_runs_cover_tree`
+  keeps the push lane even when another run already matches. An in-progress,
+  missing, failed, neutral or cancelled PR run also keeps the push lane, even
+  when another observed run for the same head already succeeded. The decide
+  path accepts only checkout-command evidence from job logs (not a bare fetch
+  line). When a finished PR run later turns out to have checked a different
+  merge tree than the current merge-ref, the guard keeps the push lane.
+- Known residuals before `DASHBOARD_ADAPTIVE_DEDUP_MODE=enforce` (default
+  remains `report`):
+  - **Addressed on tip:** per-job coverage for every suppressed heavy job,
+    including both `dashboard-geometry` matrix profiles
+    (`REQUIRED_SKIP_JOB_NAMES`); success-only + mixed failure/neutral keep
+    the push lane; fail-closed unreadable trees; `commit_tree` errors;
+    strict checkout-command parsing (no fetch-only fallback on decide).
+  - **Deferred residual:** even with `strict=True`, checkout identity still
+    comes from job logs, not a dedicated Actions checkout attestation API.
+    That residual is accepted only when the owner explicitly enables
+    enforce; until then report mode must stay on.
 - The registry under reports/quality/ is always regenerated from a fresh
   collection. It is never edited by hand.
 
 ## Compliance
 
-- Owner: BioETL Team. Status: active. Version: 1.1.0. Last verified:
-  2026-12-09.
+- Owner: BioETL Team. Status: active. Version: 1.2.3. Last verified:
+  2026-12-10.
 - Runtime profile: Local-Only single-instance (ADR-010), local filesystem
   storage, MemoryLock. The change adds no Docker, Redis or external
   orchestration requirement.
-- Permissions: the rule reads contents and pull_requests only. No
+- Permissions: the guard reads actions, contents and pull_requests. No
   workflow and no job gains a write permission.
 - The collector is registered as a supporting script, so the active script
   budget does not grow.
