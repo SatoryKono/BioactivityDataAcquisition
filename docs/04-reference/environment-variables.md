@@ -65,6 +65,69 @@ reproducing results. A fixed seed establishes neither compatibility across
 RDKit releases nor byte-identical output across platform builds. Treat a
 change in RDKit version as a change in execution identity.
 
+### RDKit adapter controls
+
+The adapter recognizes tetrahedral atom stereochemistry and double-bond
+stereochemistry. The enumeration keeps specified centers and expands supported
+unassigned centers. The RDKit estimate is an upper bound for the configured
+limit. The adapter counts only after it receives a complete set, deduplicates
+canonical isomeric SMILES, and checks whether each mirror is a member of that
+set. Reflection inverts tetrahedral tags and preserves double-bond geometry.
+The C++ enumerator options and upper bound are documented by [RDKit](https://rdkit.org/docs/source/rdkit.Chem.rdEnumerateStereoisomers.html).
+
+The adapter leaves process-wide stereo perception unchanged. In legacy mode,
+unassigned stereochemistry involving tied ligand ranks in the non-isomeric
+graph returns null counters with `legacy_dependent_stereo`. Modern perception
+can enumerate the dependent test structure below. The bounded 256-entry process
+cache keys on canonical isomeric SMILES, configuration signature, all effective
+policy fields, the RDKit runtime version, and the observed perception mode.
+
+`polycyclic` requests embedding when the connected graph has at least two
+independent cycles, measured as bonds minus atoms plus one. `always` requests
+embedding for all enumerated candidates. The adapter uses ETKDGv3 with the
+configured seed and one thread. An embedding failure returns null counters
+with `embedding_inconclusive`. A disconnected structure returns
+`multicomponent_input`. Relative CXSMILES `AND` or `OR` groups return
+`unsupported_enhanced_stereo`. Absolute groups retain the same embedded
+stereochemical constraints as their explicitly specified SMILES.
+[RDKit Book on enhanced stereochemistry](https://www.rdkit.org/docs/RDKit_Book.html#support-for-enhanced-stereochemistry)
+
+The following controls use RDKit `2026.09.3` and policy `1.0.0` with
+seed `42` and `polycyclic` unless a row specifies otherwise. P is the number of
+complete mirror pairs, C is the number of chiral members, and A is the number
+of achiral members. Meso members contribute to A.
+
+| Control | Input SMILES | Expected P, C, A or outcome |
+|---------|--------------|-----------------------------|
+| Tartaric acid | `O=C(O)C(O)C(O)C(=O)O` | 1, 2, 1 |
+| Tartaric acid with one center specified | `O=C(O)[C@H](O)C(O)C(=O)O` | 0, 1, 1 |
+| Selected pseudoasymmetric center | `CC[C@H](C)[C@H](O)[C@H](C)CC` | 0, 0, 1 |
+| Unspecified dependent centers | `CCC(C)C(O)C(C)CC` | 2, 4, 2 with modern perception; `legacy_dependent_stereo` in legacy mode |
+| Selected (R)-2-butanol | `CC[C@@H](C)O` | 0, 1, 0 |
+| Camphor graph with configurations unspecified | `CC12CCC(CC1=O)C2(C)C` | 1, 2, 0 |
+| Selected D-camphor | `C[C@@]12CC[C@@H](C1(C)C)CC2=O` | 0, 1, 0 |
+| Unspecified but-2-ene | `CC=CC` | 0, 0, 2 |
+| Selected (E)-but-2-ene | `C/C=C/C` | 0, 0, 1 |
+| Double bond and one tetrahedral center | `CC(O)C=CC` | 2, 4, 0 |
+| Benzene | `c1ccccc1` | 0, 0, 1 |
+| Disconnected acetaminophen and aspirin | `CC(=O)NC1=CC=C(C=C1)O.CC(=O)OC1=CC=CC=C1C(=O)O` | `multicomponent_input` |
+| Invalid ring expression | `C1CC(` | `smiles_parse_failed` |
+| Missing input | empty string | `missing_structure` |
+| Tartaric acid with limit 3 | `O=C(O)C(O)C(O)C(=O)O` | `limit_exceeded` because the upper bound is 4 |
+
+The graph controls derive their expected counts from symmetry and complete
+reflection pairs. The adjusted tartaric control fixes one center, leaving one
+chiral member and one meso member. The selected pseudoasymmetric center
+has two opposite stereogenic ligands, and its reflected canonical structure is
+the same. D-camphor uses PubChem CID 159055; the unspecified input is the
+same graph written without isomeric annotations. RDKit CIP labeling verifies
+the selected R configuration of 2-butanol and the pseudoasymmetric label.
+[IUPAC Gold Book on pseudoasymmetric centers](https://goldbook.iupac.org/terms/view/P04921)
+[D-camphor in PubChem](https://pubchem.ncbi.nlm.nih.gov/compound/159055)
+[Acetaminophen in PubChem](https://pubchem.ncbi.nlm.nih.gov/compound/1983)
+[Aspirin in PubChem](https://pubchem.ncbi.nlm.nih.gov/compound/2244)
+
+
 ## Pipeline Configuration
 
 | Variable | Description | Default | Required |
