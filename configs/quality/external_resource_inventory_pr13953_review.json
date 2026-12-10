@@ -1,10 +1,8 @@
 {
   "schema_version": 1,
-  "catalog_ref": "2695ebdd40485e1ba26c336c437eb23e2f50fbc5",
-  "source_ref": "00b9d39ed5b736036ecf29243f076d41487bf853",
+  "catalog_ref": "857d0c74ee380d20d8d22585433c0fddfc894dde",
+  "source_ref": "c1710c7ec22cd1ce943c642fd2d00bcac23f1183",
   "source_reviews": {
-    "src/bioetl/application/core/base_transformer/base.py": "Retains the injected run-scoped stereochemistry calculation in the transformer. No independent resource acquisition.",
-    "src/bioetl/application/core/base_transformer/types.py": "Adds a typed optional injected calculation dependency. No resource access.",
     "src/bioetl/application/core/batch_writer_io_mixin.py": "Projects declared columns for the explicit layout before the existing Silver write request. Current storage, accounting and error paths are preserved.",
     "src/bioetl/application/core/record_processor_config.py": "Carries the optional normalization profile from composition to the staged processor. No resource access.",
     "src/bioetl/application/core/stereochemistry.py": "Selects the input string and projects typed results from the injected calculation port. Silver projection is in memory and retains undeclared fields for strict drift detection.",
@@ -12,7 +10,7 @@
     "src/bioetl/application/pipelines/pubchem/transformer.py": "Reads the existing normalized or input-provided isomeric structure and calls the injected port without trusting provider counters.",
     "src/bioetl/composition/factories/pipeline/_creation_wiring.py": "Passes existing runtime configuration to DI and selects the explicit compound schema and projection. Existing configuration and service acquisitions are unchanged.",
     "src/bioetl/composition/factories/pipeline/runner_assembly.py": "Selects explicit in-memory Arrow and Pandera contracts before the existing runner factory completes.",
-    "src/bioetl/composition/factories/pipeline/stereochemistry_schema.py": "Selects configured Arrow and Pandera contracts and attaches pure rules for derived fields to an opt-in copy of the existing normalization profile. No new acquisition.",
+    "src/bioetl/infrastructure/config/stereochemistry_profile.py": "Selects configured Arrow and Pandera contracts and attaches pure rules for derived fields to an opt-in copy of the existing normalization profile. No new acquisition.",
     "src/bioetl/composition/factories/pipeline/transformer_builder.py": "Instantiates the in-process adapter only for an enabled compound run and adds only its output fields to the hash policy for that run. Native RDKit imports remain lazy inside the adapter.",
     "src/bioetl/composition/factories/services/_builder_record_processor_support.py": "Passes the typed optional normalization profile through the existing processor factory. Existing service, storage and validator ownership is unchanged.",
     "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Selects the supplied normalization profile before constructing the existing staged normalizer. Existing debug export and storage resources retain their original ownership.",
@@ -22,10 +20,11 @@
     "src/bioetl/domain/contracts/gold/pubchem.py": "Declares an additive in-memory Pandera contract without changing the legacy Gold contract.",
     "src/bioetl/domain/normalization/chemical_standardization_contract.py": "Declares shared field-name constants for the additive schema. No resource access.",
     "src/bioetl/domain/schemas/chembl/molecule.py": "Declares a new Pandera layout while preserving the existing Silver contract.",
-    "src/bioetl/domain/schemas/common/stereochemistry.py": "Declares in-memory nullable count, status and source constraints without I/O.",
+    "src/bioetl/domain/schemas/common/molecule_base.py": "Defines the reusable optional Pandera fields using the existing molecule schema imports and library ownership. No resource access.",
     "src/bioetl/domain/schemas/pubchem/compound.py": "Declares a new Pandera layout while preserving the existing Silver contract.",
     "src/bioetl/infrastructure/config/config_ci_contract.py": "Recognizes the explicit schema key through the existing configuration shape classifier.",
     "src/bioetl/infrastructure/schemas/pipeline_config.py": "Declares an optional schema selector and omits it from serialization when unset. No independent resource acquisition.",
+    "src/bioetl/infrastructure/schemas/silver_common_field_blocks.py": "Creates pure nullable Arrow field descriptors for compound stereochemistry. Existing schema builders and I/O are preserved.",
     "src/bioetl/infrastructure/storage/stereochemistry_guard.py": "Reads Delta transaction-log metadata through the existing qualified Delta load and schema-conversion operations at the effective Silver and Gold writer paths. No new acquisition site or table mutation."
   }
 }

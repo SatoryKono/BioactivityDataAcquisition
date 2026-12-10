@@ -18,7 +18,7 @@
       ],
       "duplication_clusters": 0,
       "files": 208,
-      "total_loc": 26288,
+      "total_loc": 26291,
       "files_ge_250_loc": 0,
       "helper_function_ratio": 0.379,
       "max_internal_fan_in": 5,
@@ -2036,12 +2036,12 @@
         "src/bioetl/composition/factories/pipeline/"
       ],
       "duplication_clusters": 0,
-      "files": 33,
-      "total_loc": 4108,
+      "files": 32,
+      "total_loc": 3971,
       "files_ge_250_loc": 0,
-      "helper_function_ratio": 0.315,
+      "helper_function_ratio": 0.307,
       "max_internal_fan_in": 2,
-      "max_internal_fan_in_module": "bioetl.composition.factories.pipeline.stereochemistry_schema",
+      "max_internal_fan_in_module": "bioetl.composition.factories.pipeline.runner_constructor",
       "bounded_growth_budgets": {
         "files_ge_250_loc": 0,
         "max_internal_fan_in": 3
@@ -2050,7 +2050,7 @@
         "distribution": {
           "0": 4,
           "1": 18,
-          "2": 11
+          "2": 10
         },
         "modules": [
           {
@@ -2266,14 +2266,6 @@
             ]
           },
           {
-            "module": "bioetl.composition.factories.pipeline.stereochemistry_schema",
-            "fan_in": 2,
-            "runtime_importers": [
-              "bioetl.composition.factories.pipeline._creation_wiring",
-              "bioetl.composition.factories.pipeline.runner_assembly"
-            ]
-          },
-          {
             "module": "bioetl.composition.factories.pipeline.transformer_builder",
             "fan_in": 1,
             "runtime_importers": [
@@ -2299,8 +2291,7 @@
           "bioetl.composition.factories.pipeline.postrun_assembly",
           "bioetl.composition.factories.pipeline.registry",
           "bioetl.composition.factories.pipeline.registry_manifest",
-          "bioetl.composition.factories.pipeline.runner_constructor",
-          "bioetl.composition.factories.pipeline.stereochemistry_schema"
+          "bioetl.composition.factories.pipeline.runner_constructor"
         ]
       },
       "budget_warnings": [],

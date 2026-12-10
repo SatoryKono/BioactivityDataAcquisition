@@ -1030,8 +1030,9 @@
     "marked_test_files": 87,
     "marker": "pytest.mark.repo_backed",
     "subtree": "tests/unit/repo_backed/",
-    "test_files": 88,
+    "test_files": 89,
     "unmarked_test_files": [
+      "tests/unit/repo_backed/application/pipelines/test_compound_stereochemistry.py",
       "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py"
     ]
   },
@@ -1791,8 +1792,9 @@
       "marked_test_files": 87,
       "marker": "pytest.mark.repo_backed",
       "subtree": "tests/unit/repo_backed/",
-      "test_files": 88,
+      "test_files": 89,
       "unmarked_test_files": [
+        "tests/unit/repo_backed/application/pipelines/test_compound_stereochemistry.py",
         "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py"
       ]
     },
@@ -1850,7 +1852,7 @@
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "6b0edea5fe8ec6a5a2768929a953987308cc783d9284b5d106b05113d9b63403",
+  "source_tree_sha256": "e7c6bcab07670fa9834e5744cac27a27b2aaef3b347e891b180335bd2524da15",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
