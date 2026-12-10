@@ -281,8 +281,10 @@ Canonical reconciliation command:
 The record counter and duration histogram are emitted after transformation and
 batch DQ finalization. The histogram sums the stereochemistry calculation time
 for the observed records. A record retry replaces the pending outcome at its
-record index. Repeated finalization of the same `batch_id` is deduplicated for
-the most recent 1,024 finalized batches within the current pipeline run.
+record index. Chunked transformation emits one sample after all chunks finish.
+An incomplete attempt discards pending observations. Repeated finalization of
+the same `batch_id` is deduplicated for the most recent 1,024 finalized batches
+within the current pipeline run.
 
 The state counter distinguishes disabled calculation (`disabled`), enabled
 calculation (`enabled`), missing RDKit (`toolkit_unavailable`), and adapter

@@ -12,7 +12,10 @@ from uuid import uuid4
 import pytest
 
 from bioetl.application.core.batch_metrics import BatchMetricsRecorderService
-from bioetl.application.core.batch_transformer import BatchTransformer
+from bioetl.application.core.batch_transformer import (
+    BatchTransformer,
+    StreamingBatchProcessor,
+)
 from bioetl.application.core.record_processor_config import RecordProcessorConfig
 from bioetl.application.core.stereochemistry import (
     STEREOCHEMISTRY_BATCH_DURATION_METRIC,
@@ -327,9 +330,10 @@ def test_distinct_signals_for_disabled_missing_rdkit_and_adapter_failure() -> No
 
 
 @pytest.mark.asyncio
-async def test_batch_retry_boundary_prevents_double_counting_and_avoids_quarantine_for_limits() -> (
-    None
-):
+@pytest.mark.parametrize("chunked", [False, True], ids=["eager", "streaming"])
+async def test_batch_retry_boundary_prevents_double_counting_and_avoids_quarantine_for_limits(
+    chunked: bool,
+) -> None:
     """Computation limits do not quarantine, and batch/record retries never double-count metrics."""
     policy = _enabled_policy()
     metrics = _RecordingMetrics()
@@ -384,6 +388,7 @@ async def test_batch_retry_boundary_prevents_double_counting_and_avoids_quaranti
     )
 
     fail_first_attempt = True
+    fail_at_index = 3 if chunked else 1
 
     async def _transform_callback(
         _ctx: PipelineContext, record: dict[str, Any], index: int
@@ -395,7 +400,7 @@ async def test_batch_retry_boundary_prevents_double_counting_and_avoids_quaranti
             fallback_source="canonical_smiles",
             index=index,
         )
-        if fail_first_attempt and index == 1:
+        if fail_first_attempt and index == fail_at_index:
             fail_first_attempt = False
             raise DataQualityThresholdError(error_rate=1.0, threshold=0.2)
         return {"entity_id": record["id"], **fields}
@@ -416,11 +421,33 @@ async def test_batch_retry_boundary_prevents_double_counting_and_avoids_quaranti
     )
 
     batch_id = BatchID(uuid4())
-    records = [{"id": "m1", "smiles": "LIMIT"}, {"id": "m2", "smiles": "NO_RDKIT"}]
+    record_count = 5 if chunked else 2
+    limit_count = 2 if chunked else 1
+    records = [
+        {"id": f"m{index}", "smiles": "LIMIT" if index < limit_count else "NO_RDKIT"}
+        for index in range(record_count)
+    ]
 
-    # First batch attempt aborts mid-batch before finalization -> must NOT commit metrics.
+    async def _transform_batch() -> tuple[int, int]:
+        if chunked:
+            processor = StreamingBatchProcessor(transformer)
+            chunks = [
+                chunk
+                async for chunk in processor.process_in_chunks(
+                    records, batch_id, chunk_size=2
+                )
+            ]
+            assert [len(chunk.silver_records) for chunk in chunks] == [2, 2, 1]
+        else:
+            chunks = [await transformer.transform_batch(records, batch_id=batch_id)]
+        return (
+            sum(len(chunk.silver_records) for chunk in chunks),
+            sum(chunk.quarantined_count for chunk in chunks),
+        )
+
+    # The streaming failure occurs after the first chunk has already succeeded.
     with pytest.raises(DataQualityThresholdError):
-        await transformer.transform_batch(records, batch_id=batch_id)
+        await _transform_batch()
     assert not any(
         name == STEREOCHEMISTRY_RECORDS_METRIC for name, _ in metrics.counters
     )
@@ -428,13 +455,11 @@ async def test_batch_retry_boundary_prevents_double_counting_and_avoids_quaranti
     quarantine_manager.quarantine_records.reset_mock()
 
     # Retried batch succeeds -> limit_exceeded and toolkit_unavailable pass without quarantine.
-    result = await transformer.transform_batch(records, batch_id=batch_id)
-    assert len(result.silver_records) == 2
-    assert result.quarantined_count == 0
+    assert await _transform_batch() == (record_count, 0)
     quarantine_manager.quarantine_records.assert_not_awaited()
 
-    # Outer retry of the already-committed batch_id -> MUST NOT double-count.
-    await transformer.transform_batch(records, batch_id=batch_id)
+    # Reprocessing an already committed batch must not double-count any chunk.
+    assert await _transform_batch() == (record_count, 0)
 
     assert (
         metrics.counters[
@@ -443,13 +468,22 @@ async def test_batch_retry_boundary_prevents_double_counting_and_avoids_quaranti
                 (("provider", "chembl"), ("status", "limit_exceeded")),
             )
         ]
-        == 1
+        == limit_count
     )
     assert (
         metrics.counters[
             (
                 STEREOCHEMISTRY_RECORDS_METRIC,
                 (("provider", "chembl"), ("status", "toolkit_unavailable")),
+            )
+        ]
+        == record_count - limit_count
+    )
+    assert (
+        metrics.counters[
+            (
+                STEREOCHEMISTRY_STATE_EVENTS_METRIC,
+                (("provider", "chembl"), ("state", "toolkit_unavailable")),
             )
         ]
         == 1

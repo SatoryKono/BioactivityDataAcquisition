@@ -10,6 +10,7 @@ __all__ = [
 ]
 
 import asyncio
+from contextlib import nullcontext
 from typing import TYPE_CHECKING, cast
 
 from bioetl.application.core._batch_transformer_support import (
@@ -19,6 +20,9 @@ from bioetl.application.core._batch_transformer_support import (
 )
 from bioetl.application.core.record_normalization_processor import (
     RecordNormalizationProcessor,
+)
+from bioetl.application.core.stereochemistry_metrics import (
+    StereochemistryBatchMetricsService,
 )
 from bioetl.application.core.transformer_runtime.attempts import (
     transform_record_attempt,
@@ -47,6 +51,8 @@ from bioetl.application.core.transformer_runtime.streaming import (
 from bioetl.domain.types import BronzeRecord
 
 if TYPE_CHECKING:
+    from contextlib import AbstractContextManager
+
     from bioetl.application.core.batch_metrics import BatchMetricsRecorderService
     from bioetl.application.core.protocols import (
         GoldFilterCallback,
@@ -181,6 +187,15 @@ class BatchTransformer:
             attempt=attempt,
             batch_id=batch_id,
         )
+
+    def stereochemistry_batch_scope(
+        self, batch_id: BatchID
+    ) -> AbstractContextManager[None]:
+        """Defer stereochemistry observations until a chunked transform is complete."""
+        telemetry = getattr(self._batch_metrics, "stereochemistry_telemetry", None)
+        if isinstance(telemetry, StereochemistryBatchMetricsService):
+            return telemetry.collect_batch(batch_id)
+        return nullcontext()
 
     async def transform_stream(
         self,

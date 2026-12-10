@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter, deque
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
@@ -11,6 +12,8 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from bioetl.domain.config.runtime import StereoPolicy
     from bioetl.domain.ports import LoggerPort, MetricsPort
     from bioetl.domain.types import BatchID
@@ -95,6 +98,7 @@ class StereochemistryBatchMetricsService:
     _committed_batches: set[BatchID] = field(default_factory=set)
     _toolkit_unavailable_emitted: bool = False
     _policy_logged: bool = False
+    _collecting_batch: bool = False
 
     def attach_runtime(
         self,
@@ -107,25 +111,38 @@ class StereochemistryBatchMetricsService:
             self.metrics = metrics
         if self.logger is None and logger is not None:
             self.logger = logger
-        if (
-            self.logger is not None
-            and self.policy is not None
-            and not self._policy_logged
-        ):
-            self._policy_logged = True
-            self.logger.info(
-                "stereochemistry_policy_active",
-                provider=self.provider,
-                state="enabled",
-                policy_version=self.policy.policy_version,
-                max_isomers_limit=self.policy.max_isomers_limit,
-                try_embedding_mode=self.policy.try_embedding_mode.value,
-                random_seed=self.policy.random_seed,
-            )
+        if self._policy_logged or self.logger is None or self.policy is None:
+            return
+        self._policy_logged = True
+        record_stereochemistry_mode_state(
+            provider=self.provider,
+            state="enabled",
+            metrics=None,
+            logger=self.logger,
+            policy=self.policy,
+        )
 
     def begin_batch(self) -> None:
         """Reset staged observations when a new batch attempt starts."""
+        if not self._collecting_batch:
+            self._pending_records.clear()
+
+    @contextmanager
+    def collect_batch(self, batch_id: BatchID) -> Iterator[None]:
+        """Commit once after every chunk succeeds and discard incomplete attempts."""
+        if self._collecting_batch:
+            raise RuntimeError("Stereochemistry batch collection is already active")
         self._pending_records.clear()
+        self._collecting_batch = True
+        completed = False
+        try:
+            yield
+            completed = True
+        finally:
+            self._collecting_batch = False
+            if not completed:
+                self._pending_records.clear()
+        self.commit_batch(batch_id)
 
     def stage_record(
         self,
@@ -184,7 +201,9 @@ class StereochemistryBatchMetricsService:
             )
 
     def commit_batch(self, batch_id: BatchID) -> None:
-        """Flush staged batch metrics once per committed batch_id (retry boundary)."""
+        """Flush staged observations when the whole batch is finalized."""
+        if self._collecting_batch:
+            return
         if batch_id in self._committed_batches:
             self._pending_records.clear()
             return
