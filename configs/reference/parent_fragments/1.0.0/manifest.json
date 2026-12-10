@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "version": "1.0.0",
+  "matching": "exact_whitelisted_smiles",
+  "default_action": "retain",
+  "upstream_commit": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+  "files": {
+    "pharmaceutical_salts.json": "782555f39407f86c4292a6befd05d72f1569e61506baa962bd4527a767de3bbf",
+    "retained_counterions.json": "8e3788196a2da6c130424b20fac02db1056cf95eaacbc11551036f419c79f3d3",
+    "solvents.json": "558ba0fbac72b790c447a29bfaa3cbab262d2112b61ae2f2fe09f1f33a332a9b",
+    "unreviewed_salts.json": "4949bae38972d8478ee8a0997b914db47c1cd5b4c067ec218dfba5cfc23f1ff2",
+    "upstream/LICENSE": "36b1ee91639d4be92a468f7597955163ac0196bd99bea1e5ca38faaa47f6451c",
+    "upstream/salts.smi": "ee021b99d844bda607f3f8a41fcf4f81dd5fead073cd03dc80936cafd2eb99a5",
+    "upstream/solvents.smi": "3ff218cceb49fdd0c3d94902421bf0d5b602472dc7181a73e4fcdbe4c8a3ac96",
+    "water.json": "61b8369f7be8b31a8cfb888fcb3156241ac0fb19c968d26feba81fc04f813975"
+  }
+}
