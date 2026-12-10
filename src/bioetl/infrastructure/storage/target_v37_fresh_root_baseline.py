@@ -314,7 +314,32 @@ def require_historical_rollback_matches_baseline(
     current_tables = _inspect_destinations(data_root.resolve(), include_identity=False)
     _require_legacy_tables_ready(current_tables)
     if len(expected["tables"]) != len(current_tables) or any(
-        any(actual.get(key) != value for key, value in before.items())
+        not _matches_historical_table(actual, before)
         for actual, before in zip(current_tables, expected["tables"], strict=True)
     ):
         raise ValueError("legacy Delta tables differ from the rollback baseline")
+
+
+def _matches_historical_table(current: TableBaseline, recorded: TableBaseline) -> bool:
+    current_version = current["delta_version"]
+    version = recorded["delta_version"]
+    if version is None or current_version is None or current_version < version:
+        return False
+    if current_version == version:
+        return all(current.get(key) == value for key, value in recorded.items())
+    if any(
+        current[key] != recorded[key] for key in ("owner", "layer", "path", "exists")
+    ):
+        return False
+
+    # The v1 snapshot predates the writer stop. Verify its observations through
+    # Delta history without restoring the table or comparing newer filenames.
+    table = DeltaTable(current["path"])
+    table_id = table.metadata().id
+    table.load_as_version(version)
+    return (
+        table.version() == version
+        and table.metadata().id == table_id
+        and table.to_pyarrow_dataset().count_rows() == recorded["row_count"]
+        and _read_marker(table) == recorded["marker"]
+    )

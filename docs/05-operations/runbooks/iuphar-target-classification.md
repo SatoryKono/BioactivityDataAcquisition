@@ -1823,9 +1823,11 @@ the config and Delta identities to the saved candidate baseline, then publishes
 both roots together in the rehearsal's `active-deployment.json`. Repeat
 `switch-tables` after an interruption in `switching_tables`. Compare the XLSX
 to the active candidate Delta versions. Rollback rechecks the saved legacy
-baseline before restoring both bindings. A version-1 journal can still
-roll back using its recorded table fields without hashing the configuration
-tree. Start from a new baseline for a forward
+baseline before restoring both bindings. For a version-1 journal, rollback
+checks the four recorded Delta snapshots without hashing the configuration
+tree. Keep those versions and their files available in Delta history. The
+restored binding opens the latest legacy tables and preserves writes committed
+since the rehearsal began. Start from a new baseline for a forward
 switch. Real readers and writers, deployment pointers and operator Go are
 verified separately in #14025.
 

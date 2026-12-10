@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pyarrow as pa
 import pytest
-from deltalake import write_deltalake
+from deltalake import DeltaTable, write_deltalake
 
 from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
@@ -570,17 +570,44 @@ def test_rollback_refuses_changed_legacy_config(tmp_path: Path) -> None:
     assert Path(str(active["config_root"])) == candidate_config.resolve()
 
 
+@pytest.mark.parametrize(
+    ("phase", "finish_write", "snapshot_matches"),
+    [
+        ("switching_config", False, True),
+        ("switching_config", True, True),
+        ("active", True, True),
+        ("active", True, False),
+    ],
+)
 def test_historical_journal_only_supports_rollback(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    phase: str,
+    finish_write: bool,
+    snapshot_matches: bool,
 ) -> None:
     roots = _roots(tmp_path)
-    occurrence, legacy_config, legacy_data, _, _ = roots
+    occurrence, legacy_config, legacy_data, candidate_config, candidate_data = roots
     _open_test_rehearsal(roots)
-    fresh.mark_writers_stopped(occurrence)
-    fresh.switch_configuration(occurrence)
+    if finish_write:
+        _write_pair(
+            legacy_data,
+            "chembl",
+            fields=_V36_FIELDS,
+            marker=None,
+            tag="last-legacy-write",
+        )
+
     path = occurrence / "cutover-journal.json"
     journal = json.loads(path.read_bytes())
-    journal["schema_version"] = 1
+    active_data = candidate_data if phase == "active" else legacy_data
+    journal.update(
+        schema_version=1,
+        phase=phase,
+        writers_stopped=True,
+        active_config_root=str(candidate_config.resolve()),
+        active_data_root=str(active_data.resolve()),
+    )
     for name in ("legacy_baseline", "candidate_baseline"):
         baseline = journal[name]
         baseline["schema_version"] = 1
@@ -589,15 +616,38 @@ def test_historical_journal_only_supports_rollback(
         for table in baseline["tables"]:
             table.pop("delta_table_id")
             table.pop("delta_schema_sha256")
+    if not snapshot_matches:
+        journal["legacy_baseline"]["tables"][0]["row_count"] = 99
     path.write_text(json.dumps(journal), encoding="utf-8")
-    with pytest.raises(ValueError, match="start a new rehearsal"):
-        fresh.switch_tables(occurrence)
+    binding = fresh.read_active_binding(occurrence)
+    binding.update(
+        schema_version=1,
+        config_root=journal["active_config_root"],
+        data_root=journal["active_data_root"],
+    )
+    (occurrence / "active-deployment.json").write_text(
+        json.dumps(binding), encoding="utf-8"
+    )
+    if phase == "switching_config":
+        with pytest.raises(ValueError, match="start a new rehearsal"):
+            fresh.switch_tables(occurrence)
 
     def forbid_config_scan(_config_root: Path) -> str:
         pytest.fail("V1 rollback attempted to inspect the configuration tree")
 
     monkeypatch.setattr(baseline_io, "_config_digest", forbid_config_scan)
+    if not snapshot_matches:
+        with pytest.raises(ValueError, match="differ from the rollback baseline"):
+            fresh.rollback_cutover(occurrence)
+        assert fresh.read_active_binding(occurrence) == binding
+        return
+
     assert fresh.rollback_cutover(occurrence)["phase"] == "rolled_back"
-    binding = fresh.read_active_binding(occurrence)
-    assert Path(str(binding["config_root"])) == legacy_config.resolve()
-    assert Path(str(binding["data_root"])) == legacy_data.resolve()
+    restored = fresh.read_active_binding(occurrence)
+    assert Path(str(restored["config_root"])) == legacy_config.resolve()
+    assert Path(str(restored["data_root"])) == legacy_data.resolve()
+    table = DeltaTable(str(fresh.destination_pairs(legacy_data)[0].gold))
+    assert table.version() == int(finish_write)
+    assert table.to_pyarrow_table(columns=["target_id"]).column(
+        "target_id"
+    ).to_pylist() == ["last-legacy-write" if finish_write else "legacy-chembl"]
