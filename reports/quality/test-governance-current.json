@@ -848,13 +848,13 @@
   "assertless_total_candidates": 72,
   "budget_violations": [
     {
-      "actual": 2,
+      "actual": 6,
       "budget": "markerless_test_functions_max",
       "expected_max": 0,
       "metric": "markerless_test_functions"
     },
     {
-      "actual": 6,
+      "actual": 12,
       "budget": "uuid4_call_sites_max",
       "expected_max": 0,
       "metric": "uuid4_call_sites"
@@ -1035,9 +1035,13 @@
   "intentional_no_exception_contract": 70,
   "markerless_examples": [
     "tests/unit/application/core/test_stereochemistry_observability.py:98",
-    "tests/unit/application/core/test_stereochemistry_observability.py:229"
+    "tests/unit/application/core/test_stereochemistry_observability.py:229",
+    "tests/unit/application/core/test_stereochemistry_telemetry.py:18",
+    "tests/unit/application/core/test_stereochemistry_telemetry.py:43",
+    "tests/unit/application/core/test_stereochemistry_telemetry.py:62",
+    "tests/unit/application/core/test_stereochemistry_telemetry.py:108"
   ],
-  "markerless_test_functions": 2,
+  "markerless_test_functions": 6,
   "parse_errors": [],
   "refined_assertless_tests": 0,
   "repo_backed_unit_inventory": {
@@ -1799,9 +1803,13 @@
     },
     "markerless_examples": [
       "tests/unit/application/core/test_stereochemistry_observability.py:98",
-      "tests/unit/application/core/test_stereochemistry_observability.py:229"
+      "tests/unit/application/core/test_stereochemistry_observability.py:229",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:18",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:43",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:62",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:108"
     ],
-    "markerless_test_functions": 2,
+    "markerless_test_functions": 6,
     "parse_errors": [],
     "refined_assertless_tests": 0,
     "repo_backed_unit_inventory": {
@@ -1821,8 +1829,8 @@
         "test_*.py"
       ],
       "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-      "test_glob_file_count": 3574,
-      "test_python_file_count": 3834,
+      "test_glob_file_count": 3575,
+      "test_python_file_count": 3835,
       "top_level_directories": [
         "tests/architecture/",
         "tests/benchmarks/",
@@ -1863,13 +1871,13 @@
       "top_level_directory_count_including_pycache": 16
     },
     "top_duplicate_test_names": [],
-    "total_test_files": 3574,
-    "total_test_functions": 36424,
+    "total_test_files": 3575,
+    "total_test_functions": 36428,
     "unreviewed_assertion_bypass_count": 0,
-    "uuid4_call_sites": 6
+    "uuid4_call_sites": 12
   },
   "root": ".",
-  "source_tree_sha256": "ba8a19678f13e33c71193895857c4c1375fee4e255adf65fd7414b6a3a46e8a2",
+  "source_tree_sha256": "be510ee921727b5d5a4835f0b2fe92de9ca18ac4675efd51efe8af56dbf38d17",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
@@ -1880,20 +1888,24 @@
     "intentional_no_exception_contract": 70,
     "markerless_examples": [
       "tests/unit/application/core/test_stereochemistry_observability.py:98",
-      "tests/unit/application/core/test_stereochemistry_observability.py:229"
+      "tests/unit/application/core/test_stereochemistry_observability.py:229",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:18",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:43",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:62",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:108"
     ],
-    "markerless_test_functions": 2,
+    "markerless_test_functions": 6,
     "refined_assertless_tests": 0,
     "unreviewed_assertion_bypass_count": 0,
-    "uuid4_call_sites": 6
+    "uuid4_call_sites": 12
   },
   "test_file_inventory": {
     "pytest_python_files": [
       "test_*.py"
     ],
     "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-    "test_glob_file_count": 3574,
-    "test_python_file_count": 3834,
+    "test_glob_file_count": 3575,
+    "test_python_file_count": 3835,
     "top_level_directories": [
       "tests/architecture/",
       "tests/benchmarks/",
@@ -1934,8 +1946,8 @@
     "top_level_directory_count_including_pycache": 16
   },
   "top_duplicate_test_names": [],
-  "total_test_files": 3574,
-  "total_test_functions": 36424,
+  "total_test_files": 3575,
+  "total_test_functions": 36428,
   "unreviewed_assertion_bypass_count": 0,
-  "uuid4_call_sites": 6
+  "uuid4_call_sites": 12
 }

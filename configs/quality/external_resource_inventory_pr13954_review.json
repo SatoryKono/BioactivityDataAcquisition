@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "7471850581a04a4374c40784ed75e1b053df64b6",
-  "source_ref": "b36cdd807e91ca3dbb41918d63708ccff6cfc430",
+  "source_ref": "6a67275fe23a7223baf3ffc94c575729184a0ec4",
   "source_reviews": {
     "src/bioetl/application/core/batch_metrics.py": "Delegates per-batch metric reset and commit to an injected in-memory service. Existing MetricsPort remains the resource boundary.",
     "src/bioetl/application/core/batch_transformer.py": "Passes the existing batch identifier to finalization. No resource access.",
