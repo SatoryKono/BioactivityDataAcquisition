@@ -27,7 +27,7 @@ _POLICY = StereoPolicy(enabled=True)
 
 
 @pytest.fixture
-def toolkit() -> adapter._Toolkit:
+def toolkit() -> adapter.Toolkit:
     pytest.importorskip("rdkit")
     return adapter._load_rdkit()
 
@@ -126,7 +126,7 @@ def test_missing_native_toolkit_has_no_counters(
     ],
 )
 def test_reference_sets(
-    toolkit: adapter._Toolkit,
+    toolkit: adapter.Toolkit,
     smiles: str,
     status: StereochemistryStatus,
     expected: tuple[int, int, int],
@@ -149,7 +149,7 @@ def test_reference_sets(
     ],
 )
 def test_invalid_or_unsupported_input_returns_null_counters(
-    toolkit: adapter._Toolkit, smiles: str, reason: str
+    toolkit: adapter.Toolkit, smiles: str, reason: str
 ) -> None:
     result = adapter.RdkitStereochemistry().count_enantiomers(smiles, policy=_POLICY)
     assert result.status is StereochemistryStatus.INVALID_SMILES
@@ -158,7 +158,7 @@ def test_invalid_or_unsupported_input_returns_null_counters(
 
 
 def test_absolute_cxsmiles_never_aliases_relative_groups_in_cache(
-    toolkit: adapter._Toolkit,
+    toolkit: adapter.Toolkit,
 ) -> None:
     calculator = adapter.RdkitStereochemistry()
     absolute = calculator.count_enantiomers(f"{_R_BUTANOL} |a:2|", policy=_POLICY)
@@ -173,7 +173,7 @@ def test_absolute_cxsmiles_never_aliases_relative_groups_in_cache(
 
 
 def test_upper_bound_blocks_even_when_the_final_set_would_fit(
-    toolkit: adapter._Toolkit,
+    toolkit: adapter.Toolkit,
 ) -> None:
     calculator = adapter.RdkitStereochemistry()
     limited = calculator.count_enantiomers(
@@ -189,7 +189,7 @@ def test_upper_bound_blocks_even_when_the_final_set_would_fit(
 
 
 def test_native_upper_bound_never_overflows_or_starts_enumeration(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def forbidden(*args, **kwargs):
         pytest.fail("The native enumerator was called with an unrepresentable bound")
@@ -204,7 +204,7 @@ def test_native_upper_bound_never_overflows_or_starts_enumeration(
 
 
 def test_bound_overrun_still_rejects_a_partial_native_result(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     class _Enumerator:
         def GetStereoisomerCount(self) -> int:
@@ -225,7 +225,7 @@ def test_bound_overrun_still_rejects_a_partial_native_result(
 
 
 def test_perception_ambiguity_and_parallel_operations_do_not_change_global_state(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     chem = toolkit.chem
     initial = chem.GetUseLegacyStereoPerception()
@@ -258,7 +258,7 @@ def test_perception_ambiguity_and_parallel_operations_do_not_change_global_state
 
 
 def test_polycyclic_embedding_uses_configured_seed_and_failure_is_inconclusive(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     observed: list[tuple[int, int]] = []
 
@@ -287,7 +287,7 @@ def test_polycyclic_embedding_uses_configured_seed_and_failure_is_inconclusive(
 
 
 def test_cache_separates_policy_controls_and_actual_toolkit_version(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     calculator = adapter.RdkitStereochemistry()
     first = calculator.count_enantiomers("CCO", policy=_POLICY)
@@ -309,7 +309,7 @@ def test_cache_separates_policy_controls_and_actual_toolkit_version(
 
 
 def test_toolkit_runtime_errors_return_a_machine_readable_outcome(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def fail(*args, **kwargs):
         raise RuntimeError("Synthetic native failure")
@@ -321,7 +321,7 @@ def test_toolkit_runtime_errors_return_a_machine_readable_outcome(
 
 
 def test_embedding_exception_is_inconclusive_without_partial_counters(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def fail(*args, **kwargs):
         raise RuntimeError("Synthetic embedding failure")
@@ -334,7 +334,7 @@ def test_embedding_exception_is_inconclusive_without_partial_counters(
 
 
 def test_empty_native_iterator_abstains(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     class _EmptyEnumerator:
         def GetStereoisomerCount(self) -> int:
@@ -352,7 +352,7 @@ def test_empty_native_iterator_abstains(
 
 
 def test_zero_upper_estimate_cannot_be_an_exact_zero(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     class _ZeroEstimate:
         def GetStereoisomerCount(self) -> int:
@@ -370,7 +370,7 @@ def test_zero_upper_estimate_cannot_be_an_exact_zero(
 
 
 def test_partial_native_stereo_assignment_is_rejected(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     class _UnassignedEnumerator:
         def GetStereoisomerCount(self) -> int:
@@ -390,9 +390,9 @@ def test_partial_native_stereo_assignment_is_rejected(
 
 
 def test_isomeric_key_cannot_drop_assigned_stereo(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(adapter, "_isomeric_key", lambda *_: "CC(O)CC")
+    monkeypatch.setattr(adapter, "isomeric_key", lambda *_: "CC(O)CC")
     result = adapter.RdkitStereochemistry().count_enantiomers(
         _R_BUTANOL, policy=_POLICY
     )
@@ -401,7 +401,7 @@ def test_isomeric_key_cannot_drop_assigned_stereo(
 
 
 def test_nonreciprocal_mirror_mapping_is_rejected(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     mirror = "O=C(O)[C@H](O)[C@@H](O)C(=O)O"
     monkeypatch.setattr(adapter, "_mirror_key", lambda *_: mirror)
@@ -411,11 +411,11 @@ def test_nonreciprocal_mirror_mapping_is_rejected(
 
 
 def test_changed_process_perception_is_neither_published_nor_cached(
-    toolkit: adapter._Toolkit, monkeypatch: pytest.MonkeyPatch
+    toolkit: adapter.Toolkit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     sequence = iter((True, False))
     monkeypatch.setattr(
-        adapter._Toolkit, "uses_legacy_perception", lambda _: next(sequence)
+        adapter.Toolkit, "uses_legacy_perception", lambda _: next(sequence)
     )
     calculator = adapter.RdkitStereochemistry()
     result = calculator.count_enantiomers("CCO", policy=_POLICY)
