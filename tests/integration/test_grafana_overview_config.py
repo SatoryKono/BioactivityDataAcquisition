@@ -357,8 +357,11 @@ def test_overview_queries_are_backed_by_expected_records_and_metrics() -> None:
     assert (
         "selected-run-status?pipeline=${pipeline}&run_id=${run_id}" in all_expressions
     )
-    # Stages use the canonical diagnostics projection with exact selected identity.
-    assert "selected-run-status?pipeline=${pipeline:percentencode}" in all_expressions
+    # #14115: stages (9460) reuse donor 9002; no second percentencoded SRS URL.
+    assert (
+        "selected-run-status?pipeline=${pipeline:percentencode}" not in all_expressions
+    )
+    assert all_expressions.count("selected-run-status?") == 1
 
 
 def test_overview_timelines_use_all_labels_and_hide_clipped_in_band_text() -> None:
