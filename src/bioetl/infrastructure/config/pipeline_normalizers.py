@@ -195,6 +195,11 @@ def is_business_column_group(name: object) -> bool:
     return isinstance(name, str) and name != "system" and not name.startswith("dq")
 
 
+def _has_business_group(group_names: set[str | None]) -> bool:
+    """Check whether any column group satisfies the business group contract."""
+    return any(is_business_column_group(name) for name in group_names)
+
+
 def _validate_layer_include_groups(
     data_schema: JsonDict,  # Any: YAML config has heterogeneous values
     layer: str,
