@@ -49,7 +49,9 @@ def _walk(panels: list[dict]):
 
 def _panel_9701() -> dict:
     dashboard = load_dashboard(_INCIDENT)
-    return next(panel for panel in _walk(dashboard["panels"]) if panel.get("id") == 9701)
+    return next(
+        panel for panel in _walk(dashboard["panels"]) if panel.get("id") == 9701
+    )
 
 
 def _run_type_variable() -> dict:
@@ -131,6 +133,8 @@ def test_incident_run_type_variable_all_single_contract() -> None:
     # Multi (2+) is not a shipped UI mode; Prometheus formatting would still
     # keep bare $run_type valid if multi were later enabled.
     assert (
-        _prometheus_expand_run_type(selection=("full", "sample"), format_name="prometheus")
+        _prometheus_expand_run_type(
+            selection=("full", "sample"), format_name="prometheus"
+        )
         == "(full|sample)"
     )
