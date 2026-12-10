@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "95a2ab532ae6e0da058cb098eabd9449f3964734",
-  "source_ref": "9d41c0eec1b398ac4e6a802d5e7a26fa0b117c82",
+  "catalog_ref": "9d3c74dec7cb8124a1670fa681d1a0125f93b504",
+  "source_ref": "a766377458e4dcaecb88d0956e4b0e4de39e06b5",
   "source_reviews": {
     "src/bioetl/application/core/batch_writer_io_mixin.py": "Projects declared columns for the explicit layout before the existing Silver write request. Current storage, accounting and error paths are preserved.",
     "src/bioetl/application/core/record_processor_config.py": "Carries the optional normalization profile from composition to the staged processor. No resource access.",
