@@ -215,8 +215,8 @@ def test_pfill_12_browse_explains_artifact_backing_and_backend_failure() -> None
         )
     assert selector.endswith("}]))")
     assert target.get("url") == (
-        "/ops/observability/pipeline-run-reports?pipeline=${pipeline}&limit=20"
-        "&run_id=${run_id}&view=recent&workflow=${workflow}"
+        "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}&limit=20"
+        "&run_id=${run_id:percentencode}&view=recent&workflow=${workflow:percentencode}"
         "&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}"
     )
     organize = next(
