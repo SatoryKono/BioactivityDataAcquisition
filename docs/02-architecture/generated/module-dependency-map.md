@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2783`
-- Internal import edges (raw): `9570`
+- Scanned modules: `2782`
+- Internal import edges (raw): `9569`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -23,10 +23,10 @@ flowchart LR
     interfaces[interfaces]
     application -->|1724 OK| application
     application -->|1201 OK| domain
-    composition -->|273 OK| application
-    composition -->|704 OK| composition
+    composition -->|272 OK| application
+    composition -->|703 OK| composition
     composition -->|344 OK| domain
-    composition -->|390 OK| infrastructure
+    composition -->|391 OK| infrastructure
     domain -->|1391 OK| domain
     infrastructure -->|905 OK| domain
     infrastructure -->|1870 OK| infrastructure
@@ -42,10 +42,10 @@ flowchart LR
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1724 | allowed |
 | `application`    | `domain`         |    1201 | allowed |
-| `composition`    | `application`    |     273 | allowed |
-| `composition`    | `composition`    |     704 | allowed |
+| `composition`    | `application`    |     272 | allowed |
+| `composition`    | `composition`    |     703 | allowed |
 | `composition`    | `domain`         |     344 | allowed |
-| `composition`    | `infrastructure` |     390 | allowed |
+| `composition`    | `infrastructure` |     391 | allowed |
 | `domain`         | `domain`         |    1391 | allowed |
 | `infrastructure` | `domain`         |     905 | allowed |
 | `infrastructure` | `infrastructure` |    1870 | allowed |
@@ -83,9 +83,9 @@ flowchart LR
 | `interfaces.cli`               | `application.services`         |      34 |
 | `interfaces.http`              | `domain.control_plane`         |      33 |
 | `application.core`             | `domain.ports`                 |      32 |
-| `composition.bootstrap`        | `application.composite`        |      31 |
 | `composition.bootstrap`        | `infrastructure.control_plane` |      31 |
 | `infrastructure.storage`       | `domain.medallion`             |      31 |
+| `composition.bootstrap`        | `application.composite`        |      30 |
 | `infrastructure.adapters`      | `domain.exceptions`            |      29 |
 | `composition.factories`        | `infrastructure.adapters`      |      28 |
 | `infrastructure.config`        | `domain.types`                 |      27 |

@@ -438,9 +438,9 @@ it is not a new coverage measurement or a complete topology re-audit.
 
 ## Current source inventory binding
 
-- `source_tree_sha256=0ed53b113382c5d29a831af872d15f388d26ead6f12f9f2e0ebf32f3a972d3dd`
-- `source_module_count=2785`
-- Source modules: `2785`
+- `source_tree_sha256=bbfc53105b24fbc3089da898e68e45023524982e5bd1904654c31c14610327fa`
+- `source_module_count=2784`
+- Source modules: `2784`
 - `coverage_inventory_module_count=2784`
 - Accepted coverage inventory: `2784` modules
 - Accepted inventory: `2524` fully covered

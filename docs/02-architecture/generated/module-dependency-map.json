@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2783,
-    "total_internal_imports": 9570,
+    "scanned_modules": 2782,
+    "total_internal_imports": 9569,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "4477c90692a4878e94d1736498d518d20047bcebc644bfaa372374215e39de8f"
+    "source_fingerprint": "12561a29a068e71a08d602a32939ad853d238ed4be203b3710dd61e15bf89a1b"
   },
   "layer_edges": [
     {
@@ -24,13 +24,13 @@
     {
       "source": "composition",
       "target": "application",
-      "imports": 273,
+      "imports": 272,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "composition",
-      "imports": 704,
+      "imports": 703,
       "allowed": true
     },
     {
@@ -42,7 +42,7 @@
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 390,
+      "imports": 391,
       "allowed": true
     },
     {
@@ -216,11 +216,6 @@
     },
     {
       "source": "composition.bootstrap",
-      "target": "application.composite",
-      "imports": 31
-    },
-    {
-      "source": "composition.bootstrap",
       "target": "infrastructure.control_plane",
       "imports": 31
     },
@@ -228,6 +223,11 @@
       "source": "infrastructure.storage",
       "target": "domain.medallion",
       "imports": 31
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "application.composite",
+      "imports": 30
     },
     {
       "source": "infrastructure.adapters",
