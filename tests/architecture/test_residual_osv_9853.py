@@ -130,6 +130,7 @@ def test_mermaid_lockfile_keeps_patched_overrides() -> None:
     pkg = _json(MERMAID_PKG)
     overrides = pkg["overrides"]
     assert overrides["svgo"] == "3.3.5"
+    assert overrides["css-what"] == "8.1.0"
     assert overrides["tar-fs"] == "2.1.5"
     assert overrides["ws"] == "8.23.1"
     assert overrides["js-yaml"] == "4.3.2"
@@ -139,6 +140,12 @@ def test_mermaid_lockfile_keeps_patched_overrides() -> None:
     extract = packages["vendor/extract-zip"]
     assert extract["version"] == "2.0.2"
     assert packages["node_modules/svgo"]["version"] == "3.3.5"
+
+    assert {
+        package["version"]
+        for path, package in packages.items()
+        if path.endswith("node_modules/css-what")
+    } == {"8.1.0"}
     assert packages["node_modules/tar-fs"]["version"] == "2.1.5"
     assert packages["node_modules/ws"]["version"] == "8.23.1"
     assert packages["node_modules/js-yaml"]["version"] == "4.3.2"
