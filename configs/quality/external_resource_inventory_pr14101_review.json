@@ -1,5 +1,5 @@
 {
-  "catalog_ref": "6b0bfeba7d9a50c503539ddc637a60f3a33fe02f",
+  "catalog_ref": "5947ddc0f39af332dff934e65488bff606862592",
   "new_resources": [
     {
       "binding_selectors": [
@@ -73,7 +73,7 @@
     }
   ],
   "schema_version": 1,
-  "source_ref": "2ad077a632c1111e756791428d3fa14a278e2556",
+  "source_ref": "bf44f18bb15a04ee56ba026975645b45ea9d80c0",
   "source_reviews": {
     "src/bioetl/domain/normalization/parent_fragments.py": "Classifies literal fragments from an in-memory catalog and retains them, including unknown forms. No resource acquisition.",
     "src/bioetl/domain/types/parent_fragments.py": "Defines immutable classification values and policy enums shared by the domain and bundle schema. No I/O.",

@@ -1,7 +1,9 @@
 """Retry-window and runtime attachment regressions for STEREO-05."""
 
 from unittest.mock import create_autospec
-from uuid import uuid4
+from uuid import UUID
+
+import pytest
 
 from bioetl.application.core.stereochemistry import StereochemistryService
 from bioetl.application.observability.stereochemistry_telemetry import (
@@ -18,6 +20,8 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
 from bioetl.domain.ports import LoggerPort, MetricsPort, StereochemistryPort
 from bioetl.domain.types import BatchID
 
+pytestmark = pytest.mark.unit
+
 
 def test_toolkit_unavailable_status_matches_domain_enum() -> None:
     """The telemetry status vocabulary must stay aligned with the domain enum."""
@@ -32,7 +36,7 @@ def test_record_retry_keeps_last_status_and_duration() -> None:
     telemetry.stage_record(index=0, status="limit_exceeded", duration_seconds=3.0)
     telemetry.stage_record(index=0, status="computed", duration_seconds=0.25)
     telemetry.stage_record(index=1, status="achiral", duration_seconds=0.5)
-    batch_id = BatchID(uuid4())
+    batch_id = BatchID(UUID(int=1))
     telemetry.commit_batch(batch_id)
     telemetry.commit_batch(batch_id)
     assert metrics.increment_counter.call_count == 2
@@ -53,7 +57,7 @@ def test_collect_batch_keeps_chunk_observations_until_outer_scope() -> None:
     """Shared batch_id chunk finalizations must accumulate, then flush once."""
     metrics = create_autospec(MetricsPort, instance=True)
     telemetry = StereochemistryTelemetryRecorder(provider="chembl", metrics=metrics)
-    batch_id = BatchID(uuid4())
+    batch_id = BatchID(UUID(int=2))
     with telemetry.collect_batch(batch_id):
         telemetry.begin_batch()
         telemetry.stage_record(index=0, status="limit_exceeded", duration_seconds=0.4)
@@ -85,9 +89,9 @@ def test_collect_batch_keeps_chunk_observations_until_outer_scope() -> None:
 def test_recent_batches_deduplicate_and_old_ids_expire() -> None:
     metrics = create_autospec(MetricsPort, instance=True)
     telemetry = StereochemistryTelemetryRecorder(provider="pubchem", metrics=metrics)
-    telemetry.commit_batch(BatchID(uuid4()))
+    telemetry.commit_batch(BatchID(UUID(int=0)))
     metrics.increment_counter.assert_not_called()
-    batches = [BatchID(uuid4()) for _ in range(1025)]
+    batches = [BatchID(UUID(int=value)) for value in range(1, 1026)]
     for batch_id in batches:
         telemetry.stage_record(index=0, status="computed", duration_seconds=-1.0)
         telemetry.commit_batch(batch_id)
@@ -113,7 +117,7 @@ def test_late_runtime_attachment_preserves_bindings_and_policy() -> None:
         input_source=None,
     )
     telemetry.stage_record(index=0, status="computed", duration_seconds=0.1)
-    telemetry.commit_batch(BatchID(uuid4()))
+    telemetry.commit_batch(BatchID(UUID(int=3)))
     telemetry.attach_runtime(logger=logger, metrics=metrics)
     telemetry.attach_runtime(
         logger=create_autospec(LoggerPort, instance=True),
@@ -123,7 +127,7 @@ def test_late_runtime_attachment_preserves_bindings_and_policy() -> None:
     assert telemetry.logger is logger
     logger.info.assert_called_once()
     telemetry.stage_record(index=0, status="toolkit_unavailable", duration_seconds=0.1)
-    telemetry.commit_batch(BatchID(uuid4()))
+    telemetry.commit_batch(BatchID(UUID(int=4)))
     assert logger.warning.call_args.kwargs["policy_version"] == policy.policy_version
     record_stereochemistry_mode_state(
         provider="pubchem",
@@ -164,7 +168,7 @@ def test_disabled_service_does_not_call_adapter_or_stage_metrics() -> None:
         )
         == {}
     )
-    telemetry.commit_batch(BatchID(uuid4()))
+    telemetry.commit_batch(BatchID(UUID(int=5)))
     calculator.count_enantiomers.assert_not_called()
     metrics.increment_counter.assert_not_called()
     metrics.observe_histogram.assert_not_called()
