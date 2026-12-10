@@ -70,6 +70,7 @@ class FakeClient:
         self.guard_attempt = 1
         self.guard_created = CREATED
         self.state = "success"
+        self.guard_run_id = "11"
         self.created_at = "2026-12-10T16:45:31Z"
 
     def run(self, args: list[str]) -> CompletedProcess[str]:
@@ -100,7 +101,7 @@ class FakeClient:
                     "context": "bioetl/no-partial-tree",
                     "creator": {"login": "github-actions[bot]"},
                     "created_at": self.created_at,
-                    "target_url": f"https://github.com/{REPO}/actions/runs/11",
+                    "target_url": f"https://github.com/{REPO}/actions/runs/{self.guard_run_id}",
                 }
             ]
         if url.endswith(f"/commits/{HEAD}/pulls?per_page=100"):
@@ -108,7 +109,7 @@ class FakeClient:
         if url.endswith("/actions/runs/11"):
             return {
                 "id": 11,
-                "head_sha": HEAD,
+                "head_sha": BASE,
                 "event": "pull_request_target",
                 "run_attempt": self.guard_attempt,
                 "created_at": self.guard_created,
@@ -155,6 +156,14 @@ def test_incomplete_or_conflicting_evidence_never_produces_timing(
         run["conclusion"] = "cancelled"
     result = observe_exact_evidence(client, REPO, run, _jobs(), _parse)
     assert result["both_required_checks_at"] is None
+
+
+@pytest.mark.unit
+def test_full_tree_guard_run_id_must_be_ascii() -> None:
+    client = FakeClient()
+    client.guard_run_id = "1\u0661"
+    evidence = observe_exact_evidence(client, REPO, _run(), _jobs(), _parse)
+    assert evidence["both_required_checks_at"] is None
 
 
 @pytest.mark.unit

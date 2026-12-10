@@ -209,7 +209,7 @@ def _status_matches(
     if not isinstance(target, str) or not target.startswith(prefix):
         return False
     run_id = target.removeprefix(prefix)
-    if not re.fullmatch(r"[1-9][0-9]*", run_id):
+    if not re.fullmatch(r"[1-9]\d*", run_id, re.ASCII):
         return False
     endpoint = f"repos/{repository}/actions/runs/{run_id}"
     run = _mapping(_fetch(client, endpoint))
@@ -217,7 +217,8 @@ def _status_matches(
     status_created = parse_time(status.get("created_at"))
     if (
         run.get("id") != int(run_id)
-        or run.get("head_sha") != ref["head_sha"]
+        # A pull_request_target run can report the base SHA; the published
+        # status and the guard logs below bind the actual protected candidate.
         or run.get("event") != "pull_request_target"
         or run.get("run_attempt") != 1
         or run.get("path") != ".github/workflows/no-partial-tree-commits.yml"
