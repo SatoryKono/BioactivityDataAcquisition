@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from bioetl.domain.normalization.parent_fragments import (
+from bioetl.domain.types.parent_fragments import (
     FragmentCategory,
     FragmentEntry,
     FragmentForm,

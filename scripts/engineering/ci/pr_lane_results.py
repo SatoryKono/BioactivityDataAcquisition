@@ -2007,6 +2007,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13952_review.json",
             "configs/quality/external_resource_inventory_pr13953_review.json",
             "configs/quality/external_resource_inventory_pr13954_review.json",
+            "configs/quality/external_resource_inventory_pr14101_review.json",
             "configs/quality/external_resource_inventory_pr14060_review.json",
             "configs/quality/external_resource_inventory_issue14025_rehearsal_review.json",
         ),
@@ -3534,6 +3535,11 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         CONFIG_VALIDATION_SURFACE_TEST,
         "tests/unit/composition/test_target_classification_admission.py",
         _TARGET_CLASSIFICATION_RUNTIME_TEST,
+    ),
+    "configs/reference/parent_fragments/": (
+        "tests/architecture/test_config_validation_surface.py",
+        "tests/unit/domain/normalization/test_parent_fragments.py",
+        "tests/unit/infrastructure/config/test_parent_fragment_loader.py",
     ),
     "configs/reference/iuphar/extended-v1/": (
         IUPHAR_PIPELINE_TEST,
