@@ -4,10 +4,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from bioetl.application.core._quarantine_metrics_support import (
-    record_service_quarantined_records,
-    record_service_silver_filter_rejection,
-)
 from bioetl.application.core.batch_metrics_accounting import (
     _FLOW_ACCOUNTING_STAGES,
     _record_batch_lifecycle_event,
@@ -18,18 +14,21 @@ from bioetl.application.core.batch_metrics_accounting import (
     _record_stage_outcome_accounting,
     _record_terminal_exposure_metrics,
 )
+from bioetl.application.core.batch_metrics_quarantine import (
+    BatchQuarantineMetricsMixin,
+)
 from bioetl.application.observability.pipeline_metrics import PipelineMetricsRecorder
 from bioetl.domain.types import ErrorType
 
 if TYPE_CHECKING:
-    from bioetl.application.core.stereochemistry import (
-        StereochemistryBatchMetricsService,
+    from bioetl.application.observability.stereochemistry_telemetry import (
+        StereochemistryTelemetryRecorder,
     )
     from bioetl.domain.ports import MetricsPort
-    from bioetl.domain.types import BatchID, JsonDict
+    from bioetl.domain.types import BatchID
 
 
-class BatchMetricsRecorderService:
+class BatchMetricsRecorderService(BatchQuarantineMetricsMixin):
     """Record bounded batch-processing metrics; methods are metrics-safe no-ops."""
 
     def __init__(
@@ -38,7 +37,7 @@ class BatchMetricsRecorderService:
         pipeline_label: str,
         run_type_label: str,
         pipeline_metrics: PipelineMetricsRecorder | None = None,
-        stereochemistry_telemetry: StereochemistryBatchMetricsService | None = None,
+        stereochemistry_telemetry: StereochemistryTelemetryRecorder | None = None,
     ) -> None:
         """Initialize pipeline-scoped batch metrics helpers."""
         self._metrics = metrics
@@ -47,7 +46,7 @@ class BatchMetricsRecorderService:
         if pipeline_metrics is None:
             pipeline_metrics = PipelineMetricsRecorder(metrics, pipeline_label)
         self._pipeline_metrics = pipeline_metrics
-        self.stereochemistry_telemetry = stereochemistry_telemetry
+        self._stereochemistry_telemetry = stereochemistry_telemetry
         self._error_count = 0
         self._batch_error_count = 0
         self._bronze_records_observed = 0
@@ -61,19 +60,24 @@ class BatchMetricsRecorderService:
         """Return errors recorded for the current batch."""
         return self._batch_error_count
 
+    @property
+    def stereochemistry_telemetry(self) -> StereochemistryTelemetryRecorder | None:
+        """Expose the optional run-scoped stereochemistry recorder."""
+        return self._stereochemistry_telemetry
+
     def begin_batch(self) -> None:
         """Reset per-batch error accounting before transform/finalize."""
         self._batch_error_count = 0
-        if self.stereochemistry_telemetry is not None:
-            self.stereochemistry_telemetry.begin_batch()
+        if self._stereochemistry_telemetry is not None:
+            self._stereochemistry_telemetry.begin_batch()
         for error_type in ErrorType:
             if error_type.is_data_quality():
                 self.track_quarantined_records(error_type, 0)
 
     def commit_stereochemistry_batch(self, batch_id: BatchID | None) -> None:
         """Commit staged stereochemistry metrics once on batch finalization."""
-        if self.stereochemistry_telemetry is not None and batch_id is not None:
-            self.stereochemistry_telemetry.commit_batch(batch_id)
+        if self._stereochemistry_telemetry is not None and batch_id is not None:
+            self._stereochemistry_telemetry.commit_batch(batch_id)
 
     def track_batch_size(self, stage: str, size: int) -> None:
         """Record a batch-size histogram sample for one processing stage."""
@@ -201,47 +205,6 @@ class BatchMetricsRecorderService:
             count=count,
         )
         _record_stage_outcome_accounting(stage, outcome, count)
-
-    def track_quarantined_records(
-        self,
-        error_type: ErrorType,
-        count: int,
-        *,
-        stage: str = "silver",
-        reason_code: str | None = None,
-    ) -> None:
-        """Record quarantined-record counters and flow projections."""
-        record_service_quarantined_records(
-            metrics=self._metrics,
-            pipeline_metrics=self._pipeline_metrics,
-            pipeline_label=self._pipeline_label,
-            run_type_label=self._run_type_label,
-            error_type=error_type,
-            count=count,
-            stage=stage,
-            reason_code=reason_code,
-        )
-
-    def track_silver_filter_rejection(
-        self,
-        details: JsonDict | None = None,
-        count: int = 1,
-        *,
-        account: bool = False,
-    ) -> None:
-        """Emit bounded reject labels; account only when no durable filter write follows.
-
-        Durable quarantine persistence owns filtered-out removals. Pass
-        ``account=True`` for skip/fail policies that never persist a row.
-        """
-        record_service_silver_filter_rejection(
-            pipeline_metrics=self._pipeline_metrics,
-            run_type_label=self._run_type_label,
-            details=details,
-            count=count,
-            account=account,
-            emit_pipeline_metric=self._metrics is not None,
-        )
 
 
 BatchMetricsRecorder = BatchMetricsRecorderService

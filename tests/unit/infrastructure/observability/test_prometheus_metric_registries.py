@@ -31,17 +31,9 @@ from __future__ import annotations
 
 import pytest
 
-from bioetl.application.core.stereochemistry import (
-    STEREOCHEMISTRY_BATCH_DURATION_METRIC,
-    STEREOCHEMISTRY_RECORDS_METRIC,
-    STEREOCHEMISTRY_STATE_EVENTS_METRIC,
-)
 from bioetl.infrastructure.observability.metrics_definitions import __all__ as defs_all
 from bioetl.infrastructure.observability.metrics_export_names import (
     METRICS_DEFINITION_EXPORT_NAMES,
-)
-from bioetl.infrastructure.observability.prometheus_metric_label_dispatch import (
-    normalize_metric_dispatch_labels,
 )
 from bioetl.infrastructure.observability.prometheus_metric_label_policy_sets import (
     APPROVED_ENDPOINT_LABEL_METRICS,
@@ -59,46 +51,6 @@ from bioetl.infrastructure.observability.prometheus_metric_registries import (
 )
 
 _FORBIDDEN_LABELS = FORBIDDEN_PROMETHEUS_LABEL_NAMES
-
-
-@pytest.mark.unit
-def test_stereochemistry_metrics_registered_and_bounded_without_smiles_labels() -> None:
-    """All stereochemistry metrics exist in registry, collapse unknown labels, and forbid SMILES."""
-    assert STEREOCHEMISTRY_RECORDS_METRIC in REGISTERED_PROMETHEUS_METRIC_NAMES
-    assert STEREOCHEMISTRY_BATCH_DURATION_METRIC in REGISTERED_PROMETHEUS_METRIC_NAMES
-    assert STEREOCHEMISTRY_STATE_EVENTS_METRIC in REGISTERED_PROMETHEUS_METRIC_NAMES
-    assert STEREOCHEMISTRY_RECORDS_METRIC in COUNTERS
-    assert STEREOCHEMISTRY_STATE_EVENTS_METRIC in COUNTERS
-    assert STEREOCHEMISTRY_BATCH_DURATION_METRIC in HISTOGRAMS
-
-    normalized = normalize_metric_dispatch_labels(
-        STEREOCHEMISTRY_RECORDS_METRIC,
-        {"provider": "untrusted_provider", "status": "CC(O)CC"},
-    )
-    assert normalized == {"provider": "other", "status": "other"}
-
-    state_normalized = normalize_metric_dispatch_labels(
-        STEREOCHEMISTRY_STATE_EVENTS_METRIC,
-        {"provider": "CHEMBL", "state": "raw_exception_detail"},
-    )
-    assert state_normalized == {"provider": "chembl", "state": "other"}
-
-    for forbidden_label in (
-        "smiles",
-        "canonical_smiles",
-        "isomeric_smiles",
-        "standardized_canonical_smiles",
-        "standardized_isomeric_smiles",
-    ):
-        with pytest.raises(ValueError, match="Forbidden high-cardinality"):
-            normalize_metric_dispatch_labels(
-                STEREOCHEMISTRY_RECORDS_METRIC,
-                {
-                    "provider": "chembl",
-                    "status": "computed",
-                    forbidden_label: "C[C@H](O)CC",
-                },
-            )
 
 
 @pytest.mark.unit

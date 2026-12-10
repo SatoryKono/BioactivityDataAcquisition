@@ -493,6 +493,7 @@
         "docs/04-reference/templates/adr-template.md",
         "docs/05-operations/performance-baselines.md",
         "docs/05-operations/performance-tuning.md",
+        "docs/05-operations/runbooks/schema-evolution.md",
         "docs/05-operations/troubleshooting/common-errors.md",
         "scripts/docs/fixers/fix_links_explicit.py",
         "scripts/ops/data/vacuum_delta.py",
