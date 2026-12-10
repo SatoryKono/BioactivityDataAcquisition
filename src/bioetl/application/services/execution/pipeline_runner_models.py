@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
+from bioetl.domain.config.runtime import StereoPolicyOverrides
 from bioetl.domain.context import MISSING_RUNTIME_TIMESTAMP
 from bioetl.domain.exceptions.network.service import ProviderRequestFailure
 from bioetl.domain.run_reports.models import StageFunnelRow, StageId
@@ -113,6 +114,7 @@ class RunOptions:
     workflow_name: str | None = None
     workflow_step_id: str | None = None
     no_control_plane_archive: bool = False
+    stereo_overrides: StereoPolicyOverrides | None = None
 
 
 class PipelineNotFoundError(ValueError):
