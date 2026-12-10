@@ -1090,6 +1090,30 @@ _TARGET = Path("entities/chembl/target.yaml")
 _COMPOSITE = Path("composites/target.yaml")
 
 
+def _qualification_table_contract(kind: str, configs: Path) -> str:
+    """Resolve the admitted physical versions for an isolated probe."""
+    target = yaml.safe_load((configs / _TARGET).read_bytes())["pipeline"][
+        "target_classification"
+    ]
+    physical = target.get("table_contract")
+    gold_versions = {"3.6.0": "1.6.0", "3.7.0": "1.7.0", "4.0.0": "2.0.0"}
+    if (
+        target.get("mode") != "enrich"
+        or not isinstance(physical, str)
+        or physical not in gold_versions
+    ):
+        raise ValueError(
+            "qualification requires an isolated enrich config with target 3.6.0, 3.7.0 or 4.0.0"
+        )
+    if kind == "composite":
+        composite = yaml.safe_load((configs / _COMPOSITE).read_bytes())["composite"]
+        expected_gold = gold_versions[physical]
+        inferred_gold = gold_versions["3.7.0"] if physical == "3.6.0" else expected_gold
+        if composite.get("gold_contract_version", inferred_gold) != expected_gold:
+            raise ValueError(f"Composite qualification requires Gold {expected_gold}")
+    return physical
+
+
 def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int:
     configs = root / "configs"
     data = root / "data"
@@ -1127,21 +1151,7 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
         raise ValueError("qualification paths cannot use symlinks or junctions")
     if not bronze.is_dir() or not configs.is_dir():
         raise ValueError("prepare local configs and data/output/bronze first")
-    target = yaml.safe_load((configs / _TARGET).read_bytes())["pipeline"][
-        "target_classification"
-    ]
-    physical = target.get("table_contract")
-    gold_versions = {"3.6.0": "1.6.0", "3.7.0": "1.7.0", "4.0.0": "2.0.0"}
-    if target.get("mode") != "enrich" or physical not in gold_versions:
-        raise ValueError(
-            "qualification requires an isolated enrich config with target 3.6.0, 3.7.0 or 4.0.0"
-        )
-    if kind == "composite":
-        composite = yaml.safe_load((configs / _COMPOSITE).read_bytes())["composite"]
-        expected_gold = gold_versions[physical]
-        inferred_gold = gold_versions["3.7.0"] if physical == "3.6.0" else expected_gold
-        if composite.get("gold_contract_version", inferred_gold) != expected_gold:
-            raise ValueError(f"Composite qualification requires Gold {expected_gold}")
+    physical = _qualification_table_contract(kind, configs)
     if any(
         path.exists()
         for path in (

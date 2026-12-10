@@ -6,12 +6,17 @@ import json
 from collections.abc import Mapping
 from typing import NamedTuple
 
-from bioetl.domain.normalization._reference_id_support import _parse_json_array
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
     MULTIFUNCTIONAL_ENZYME_SUBCLASS,
     select_effective_enzyme_subclass,
+)
+from bioetl.domain.normalization.target_effective_subclass_scope import (
+    row_accessions,
+    row_component_id,
+    scoped_subclass_review,
+    transporter_subgroup,
 )
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
@@ -52,30 +57,6 @@ EFFECTIVE_SUBCLASS_LABELS = {
     "Transporter": _TRANSPORTER_GROUPS
     | {_OTHER_TRANSPORTER, _UNRESOLVED["Transporter"]},
 }
-# Reviewed GtoPdb 2026.3.1 family IDs, including narrower subfamilies.
-_TRANSPORTER_SUBGROUPS = {
-    "ABC": {"152": "ABCB", "153": "ABCC"},
-    "SLC": {
-        "176": "SLC6",
-        "177": "SLC6",
-        "180": "SLC8",
-        "181": "SLC9",
-        "184": "SLC12",
-        "187": "SLC15",
-        "189": "SLC17",
-        "193": "SLC18",
-        "194": "SLC19",
-        "204": "SLC25",
-        "206": "SLC25",
-        "216": "SLC29",
-        "1017": "SLC65",
-    },
-    "P-type ATPases": {
-        "158": "Na+/K+-ATPase family",
-        "159": "Ca2+-ATPase family",
-        "160": "H+/K+-ATPase family",
-    },
-}
 
 
 class _Decision(NamedTuple):
@@ -94,55 +75,6 @@ def _object(value: object) -> dict[str, object]:
     if not isinstance(parsed, dict):
         raise ValueError("Effective subclass evidence must be an object")
     return parsed
-
-
-def _decode_accessions(value: object) -> object:
-    if isinstance(value, tuple):
-        return list(value)
-    if not isinstance(value, str):
-        return value
-    try:
-        return json.loads(value) if value.lstrip().startswith("[") else [value]
-    except ValueError:
-        return None
-
-
-def _row_accessions(row: Mapping[str, object]) -> object:
-    for column in ("chembl.target.component_accessions", "component_accessions"):
-        if column in row:
-            return _decode_accessions(row[column])
-    return [row.get("uniprot_accession")]
-
-
-def _row_component_id(row: Mapping[str, object]) -> str:
-    value = row.get(
-        "chembl.target.primary_component_id", row.get("primary_component_id")
-    )
-    if isinstance(value, float) and value.is_integer():
-        value = int(value)
-    return str(value)
-
-
-def _review(
-    row: Mapping[str, object],
-    evidence: Mapping[str, object],
-    reviews: Mapping[str, SubclassReview],
-) -> SubclassReview | None:
-    review = reviews.get(str(evidence.get("target_id")))
-    if review is None or evidence.get("entity") != "SINGLE PROTEIN":
-        return None
-    scope = (
-        evidence.get("accession"),
-        evidence.get("component_id"),
-        evidence.get("taxon"),
-    )
-    row_component = (_row_accessions(row), _row_component_id(row))
-    if scope == review[:3] and row_component == (
-        [review.accession],
-        review.component_id,
-    ):
-        return review
-    return None
 
 
 def _same_reported_form(review: SubclassReview, ec: Mapping[str, object]) -> bool:
@@ -186,7 +118,7 @@ def _enzyme_decision(
 ) -> _Decision:
     ec = _object(row.get("ec_evidence"))
     status = str(row["ec_assignment_status"])
-    if (review := _review(row, evidence, ENZYME_REVIEWS)) and (
+    if (review := scoped_subclass_review(row, evidence, ENZYME_REVIEWS)) and (
         decision := _reviewed_enzyme_decision(review, status, ec)
     ):
         return decision
@@ -199,17 +131,6 @@ def _enzyme_decision(
     return _Decision(_UNRESOLVED["Enzyme"], "unresolved", reason)
 
 
-def _transporter_subgroup(value: object, group: str) -> str | None:
-    paths = _parse_json_array(value) or ()
-    families = _TRANSPORTER_SUBGROUPS.get(group, {})
-    approved = {
-        families.get(path.get("family_id", ""))
-        for path in paths
-        if isinstance(path, dict)
-    } - {None}
-    return next(iter(approved)) if len(approved) == 1 else None
-
-
 def _transporter_branch(
     row: Mapping[str, object], evidence: Mapping[str, object]
 ) -> _Decision | None:
@@ -218,14 +139,14 @@ def _transporter_branch(
         return None
     if evidence.get("reason") != "reviewed_transporter_branch":
         return None
-    role = _review(row, evidence, TRANSPORTER_ROLE_REVIEWS)
+    role = scoped_subclass_review(row, evidence, TRANSPORTER_ROLE_REVIEWS)
     references, component_role = (role.references, role.label) if role else ((), None)
     return _Decision(
         working,
         "family",
         "reviewed_transporter_branch",
         references,
-        _transporter_subgroup(row.get("iuphar_family_paths"), working),
+        transporter_subgroup(row.get("iuphar_family_paths"), working),
         component_role,
     )
 
@@ -243,7 +164,7 @@ def _transporter_decision(
 ) -> _Decision:
     if branch := _transporter_branch(row, evidence):
         return branch
-    review = _review(row, evidence, TRANSPORTER_REVIEWS)
+    review = scoped_subclass_review(row, evidence, TRANSPORTER_REVIEWS)
     if review and evidence.get("reason") in {"source_unavailable", "not_found"}:
         return _Decision(
             review.label,
@@ -268,42 +189,52 @@ def _select_effective_subclass(
     return _Decision(NUCLEAR_RECEPTOR_SUBCLASS, "family", str(evidence["reason"]))
 
 
+def _candidate_family_decision(
+    row: Mapping[str, object], working: Mapping[str, object]
+) -> V4Subclass | None:
+    if row.get("effective_class") not in {"Enzyme", "Transporter"}:
+        return None
+    scope = (row_accessions(row), row_component_id(row))
+    if scope != ([working.get("accession")], working.get("component_id")):
+        return None
+    return family_subclass(scoped_family_subclasses(row, working))
+
+
+def _enzyme_review_prevents_override(base: _Decision) -> bool:
+    return base.kind == "role" or (
+        base.reason == "reviewed_component_reactions"
+        and base.label == MULTIFUNCTIONAL_ENZYME_SUBCLASS
+    )
+
+
 def _new_subclass_decision(
     row: Mapping[str, object], working: Mapping[str, object], base: _Decision
 ) -> V4Subclass | None:
-    if row.get("effective_class") == "Enzyme":
-        # A scoped review can establish that two reported EC groups describe
-        # one transferred reaction. It can also identify a non-catalytic role.
-        if base.kind == "role":
-            return None
-        if base.reason == "reviewed_component_reactions":
-            if base.label == MULTIFUNCTIONAL_ENZYME_SUBCLASS:
-                return None
-        elif ec := ec_multifunctional(row, working):
-            return ec
-    if row.get("effective_class") in {"Enzyme", "Transporter"} and (
-        _row_accessions(row) == [working.get("accession")]
-        and _row_component_id(row) == working.get("component_id")
-    ):
-        return family_subclass(scoped_family_subclasses(row, working))
-    return None
+    if _enzyme_review_prevents_override(base):
+        return None
+    # A scoped review can establish that two reported EC groups describe one
+    # transferred reaction.
+    if (
+        row.get("effective_class") == "Enzyme"
+        and base.reason != "reviewed_component_reactions"
+    ) and (ec := ec_multifunctional(row, working)):
+        return ec
+    return _candidate_family_decision(row, working)
 
 
-def project_effective_subclass(
-    row: Mapping[str, object], *, projection_version: str = EFFECTIVE_SUBCLASS_VERSION
-) -> dict[str, str | None]:
-    """Keep provenance and the working decision alongside one effective label."""
+def _projection_markers(projection_version: str) -> dict[str, str | None]:
     output: dict[str, str | None] = {EFFECTIVE_SUBCLASS_MARKER: projection_version}
-    v4 = projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
-    if v4:
+    if projection_version == EFFECTIVE_SUBCLASS_V4_VERSION:
         output[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD] = EFFECTIVE_SUBCLASS_V4_POLICY_SHA256
     elif projection_version != EFFECTIVE_SUBCLASS_VERSION:
         raise ValueError("unsupported effective subclass projection")
-    parent = row.get("effective_class")
-    if not projects_effective_subclass(row):
-        return output
-    evidence = _object(row.get("target_subclass_evidence"))
-    decision = _select_effective_subclass(row, evidence)
+    return output
+
+
+def _decision_evidence(
+    row: Mapping[str, object], working: Mapping[str, object], *, v4: bool
+) -> tuple[str, str | None, dict[str, object]]:
+    decision = _select_effective_subclass(row, working)
     effective: dict[str, object] = {
         "label": decision.label,
         "kind": decision.kind,
@@ -312,21 +243,35 @@ def project_effective_subclass(
         "component_role": decision.component_role,
         "subgroup": decision.subgroup,
     }
-    label = decision.label
-    subgroup = decision.subgroup
-    if v4 and (new := _new_subclass_decision(row, evidence, decision)):
-        label = new.label
-        subgroup = _transporter_subgroup(row.get("iuphar_family_paths"), label)
+    if v4 and (new := _new_subclass_decision(row, working, decision)):
+        subgroup = transporter_subgroup(row.get("iuphar_family_paths"), new.label)
         effective.update(
-            label=label, kind=new.kind, reason=new.reason, subgroup=subgroup
+            label=new.label, kind=new.kind, reason=new.reason, subgroup=subgroup
         )
         effective["subclass_evidence"] = new.evidence
+        return new.label, subgroup, effective
+    return decision.label, decision.subgroup, effective
+
+
+def project_effective_subclass(
+    row: Mapping[str, object], *, projection_version: str = EFFECTIVE_SUBCLASS_VERSION
+) -> dict[str, str | None]:
+    """Keep provenance and the working decision alongside one effective label."""
+    output = _projection_markers(projection_version)
+    if not projects_effective_subclass(row):
+        return output
+    evidence = _object(row.get("target_subclass_evidence"))
+    label, subgroup, effective = _decision_evidence(
+        row, evidence, v4=projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
+    )
     evidence["effective_subclass"] = effective
     output.update(
         effective_subclasses=serialize_json_canonical([label]),
         target_subclass_evidence=serialize_json_canonical(evidence),
     )
-    if parent == "Transporter" and row.get("target_subclass_status") in (
+    if row.get("effective_class") == "Transporter" and row.get(
+        "target_subclass_status"
+    ) in (
         "official",
         "local",
         "fallback",

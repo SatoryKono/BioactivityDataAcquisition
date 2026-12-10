@@ -85,38 +85,83 @@ def ec_multifunctional(
     )
 
 
-def _family_scope(row: Mapping[str, object], working: Mapping[str, object]) -> bool:
-    # Match metadata and membership come from the same frozen target projection.
-    # A failed or conflicting identity may not contribute a family vote.
+def _family_profile_matches(
+    row: Mapping[str, object], working: Mapping[str, object]
+) -> bool:
+    identity = (
+        row.get("iuphar_target_id") == working.get("provider_target_id"),
+        row.get("target_class_profile_sha256") == working.get("profile_sha256"),
+        working.get("snapshot_id") == FAMILY_SUBCLASS_SNAPSHOT,
+        working.get("release") == FAMILY_SUBCLASS_RELEASE,
+    )
+    return all(identity)
+
+
+def _family_component_matches(working: Mapping[str, object]) -> bool:
     return (
-        row.get("iuphar_match_status") == "matched"
-        and row.get("iuphar_annotation_status") in {"complete", "partial"}
-        and row.get("iuphar_target_id") == working.get("provider_target_id")
-        and row.get("target_class_profile_sha256") == working.get("profile_sha256")
-        and working.get("snapshot_id") == FAMILY_SUBCLASS_SNAPSHOT
-        and working.get("release") == FAMILY_SUBCLASS_RELEASE
-        and working.get("entity") == "SINGLE PROTEIN"
+        working.get("entity") == "SINGLE PROTEIN"
         and working.get("scope") == "target"
         and _SHA256.fullmatch(str(working.get("provider_payload_sha256"))) is not None
         and all(working.get(key) for key in ("taxon", "component_id", "accession"))
     )
 
 
-def _family_label(parent: object, family_id: str, nodes: list[object]) -> str | None:
+def _family_scope(row: Mapping[str, object], working: Mapping[str, object]) -> bool:
+    # Membership and identity must come from the same frozen target projection.
+    return (
+        row.get("iuphar_match_status") == "matched"
+        and row.get("iuphar_annotation_status") in {"complete", "partial"}
+        and _family_profile_matches(row, working)
+        and _family_component_matches(working)
+    )
+
+
+def _transporter_family_label(label: str | None, nodes: list[str]) -> str | None:
+    branches = TRANSPORTER_BRANCHES.keys() & set(nodes)
+    groups = {TRANSPORTER_BRANCHES[branch] for branch in branches}
+    if len(groups) != 1:
+        return None
+    (group,) = groups
+    return group if label in {None, group} else None
+
+
+def _family_label(parent: object, family_id: str, nodes: list[str]) -> str | None:
     label = FAMILY_SUBCLASS_BY_ID.get(family_id)
     if label == OTHER_PROTEIN:
         return label
     if parent == "Enzyme":
         return label if label in EC_LABELS else None
-    groups = {
-        TRANSPORTER_BRANCHES[node]
-        for node in nodes
-        if isinstance(node, str) and node in TRANSPORTER_BRANCHES
-    }
-    if len(groups) != 1:
+    return _transporter_family_label(label, nodes)
+
+
+def _path_nodes(value: object, family_id: str) -> list[str] | None:
+    if not isinstance(value, list) or value[-1:] != [family_id]:
         return None
-    (group,) = groups
-    return group if label in {None, group} else None
+    return value if all(isinstance(node, str) for node in value) else None
+
+
+def _known_family_path(
+    path: object, accepted: set[str]
+) -> tuple[str, list[str]] | None:
+    if not isinstance(path, dict):
+        return None
+    family_id = path.get("family_id")
+    if not isinstance(family_id, str) or family_id not in accepted:
+        return None
+    nodes = _path_nodes(path.get("root_to_leaf"), family_id)
+    return (family_id, nodes) if nodes is not None else None
+
+
+def _labels_by_family(
+    row: Mapping[str, object], accepted: set[str]
+) -> dict[str, set[str]]:
+    labels: dict[str, set[str]] = {}
+    for raw in _parse_json_array(row.get("iuphar_family_paths")) or ():
+        if path := _known_family_path(raw, accepted):
+            family_id, nodes = path
+            if label := _family_label(row.get("effective_class"), family_id, nodes):
+                labels.setdefault(family_id, set()).add(label)
+    return labels
 
 
 def scoped_family_subclasses(
@@ -130,24 +175,10 @@ def scoped_family_subclasses(
         for identifier in _parse_json_array(row.get("iuphar_family_ids")) or ()
         if isinstance(identifier, str)
     }
-    paths = _parse_json_array(row.get("iuphar_family_paths")) or ()
-    labels: dict[str, set[str]] = {}
-    for path in paths:
-        if not isinstance(path, dict):
-            continue
-        family_id, nodes = path.get("family_id"), path.get("root_to_leaf")
-        if (
-            not isinstance(family_id, str)
-            or family_id not in accepted
-            or not isinstance(nodes, list)
-            or not nodes
-            or nodes[-1] != family_id
-            or not all(isinstance(node, str) for node in nodes)
-        ):
-            continue
-        label = _family_label(row.get("effective_class"), family_id, nodes)
-        if label is not None:
-            labels.setdefault(family_id, set()).add(label)
+    return _unambiguous_subclasses(_labels_by_family(row, accepted))
+
+
+def _unambiguous_subclasses(labels: dict[str, set[str]]) -> tuple[FamilySubclass, ...]:
     return tuple(
         FamilySubclass(key, next(iter(values)))
         for key, values in sorted(labels.items())
@@ -155,19 +186,23 @@ def scoped_family_subclasses(
     )
 
 
+def _concrete_family_label(labels: set[str]) -> tuple[str, str] | None:
+    concrete = labels - {OTHER_PROTEIN}
+    if len(concrete) >= 2:
+        return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "multiple_confirmed_family_subclasses"
+    if len(concrete) == 1 and OTHER_PROTEIN in labels:
+        return next(iter(concrete)), "concrete_family_subclass_over_other_protein"
+    return None
+
+
 def family_subclass(
     pairs: tuple[FamilySubclass, ...],
 ) -> V4Subclass | None:
     """Combine reviewed family votes after excluding the generic Other Protein."""
-    concrete = {pair.label for pair in pairs} - {OTHER_PROTEIN}
-    if len(concrete) >= 2:
-        label = MULTIFUNCTIONAL_ENZYME_SUBCLASS
-        reason = "multiple_confirmed_family_subclasses"
-    elif len(concrete) == 1 and any(pair.label == OTHER_PROTEIN for pair in pairs):
-        label = next(iter(concrete))
-        reason = "concrete_family_subclass_over_other_protein"
-    else:
+    selected = _concrete_family_label({pair.label for pair in pairs})
+    if selected is None:
         return None
+    label, reason = selected
     return V4Subclass(
         label,
         reason,

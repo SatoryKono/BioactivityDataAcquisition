@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
 
@@ -86,7 +86,13 @@ def isolated_target_v40_replay_destinations(
         layer_root = destination / "output" / layer
         if path == layer_root or not path.is_relative_to(layer_root):
             raise ValueError("V4 replay writer must stay under its output layer")
-    replacement = replace(binding, replay_composite=replay)
+    replacement = _Qualification(
+        workspace=binding.workspace,
+        root=binding.root,
+        standalone=binding.standalone,
+        composite=binding.composite,
+        replay_composite=replay,
+    )
     _verify_paths(replacement)
     token = _binding.set(replacement)
     try:

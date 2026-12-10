@@ -24,19 +24,15 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
-from iuphar_target_class.bioetl_input import (
-    input_contract_for_policy as _input_contract,
-)
-from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
-from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
-from iuphar_target_class.models import RawTargetRow, RunProvenance
+from iuphar_target_class.models import RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
 from iuphar_target_class.reviewed_enzyme_evidence import (
     ReviewedEnzymeEvidence,
     verify_reviewed_enzyme_sources,
 )
 
-from .detail_projection import project_batch_metrics, unclassified_result
+from .adapter_inputs import adapt_inputs
+from .detail_projection import project_batch_metrics
 from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
 from .ec_projection import prepare_ec_input
@@ -47,40 +43,6 @@ from .snapshot_models import (
     validate_adapter_compatibility,
 )
 from .subclass_projection import subclass_projection
-
-
-def _adapt_inputs(
-    inputs: tuple[TargetClassificationInput, ...],
-    profile: LoadedIupharProfile,
-    *,
-    include_detail: bool,
-    include_extended: bool = False,
-) -> tuple[list[RawTargetRow], dict[str, TargetClassificationResult]]:
-    results: dict[str, TargetClassificationResult] = {}
-    eligible: list[RawTargetRow] = []
-    for row in inputs:
-        taxon, reason = _eligibility(
-            row.business_data,
-            profile.snapshot.species_taxon_ids,
-            policy=profile.matching_policy_version,
-        )
-        if reason is not None:
-            results[row.input_row_id] = unclassified_result(
-                row,
-                profile.profile_sha256,
-                reason,
-                include_detail=include_detail,
-                include_extended=include_extended,
-            )
-        else:
-            fields = _raw_fields(
-                row.business_data,
-                taxon,
-                input_contract_version=_input_contract(profile.matching_policy_version),
-                matching_policy_version=profile.matching_policy_version,
-            )
-            eligible.append(RawTargetRow(row.input_row_id, fields, "protein"))
-    return eligible, results
 
 
 class IupharTargetClassificationAdapter:
@@ -215,7 +177,7 @@ class IupharTargetClassificationAdapter:
                 )
                 for item in inputs
             )
-        eligible, results = _adapt_inputs(
+        eligible, results = adapt_inputs(
             inputs,
             profile,
             include_detail=self._include_detail,

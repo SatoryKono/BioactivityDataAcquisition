@@ -7,8 +7,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 from uuid import UUID
 
-from iuphar_target_class.reviewed_enzyme_evidence import REVIEWED_ENZYME_SOURCE_FILES
-
 from bioetl.application.composite.helpers.replay_context import (
     output_table_name,
     required_replay_tables,
@@ -70,13 +68,10 @@ from bioetl.infrastructure.storage.composite_replay_evidence import (
 from bioetl.infrastructure.storage.composite_replay_inputs import (
     CompositeReplayInputReader,
 )
+from bioetl.composition.bootstrap.runtime.assay_replay_target_destinations import (
+    bind_target_replay_destinations,
+)
 from bioetl.infrastructure.storage.delta_reader import DeltaReader
-from bioetl.infrastructure.storage.target_classification_guard import (
-    isolated_target_v36_replay_destinations,
-)
-from bioetl.infrastructure.storage.target_v40_qualification import (
-    isolated_target_v40_replay_destinations,
-)
 from bioetl.infrastructure.time import SystemClock
 
 if TYPE_CHECKING:
@@ -84,42 +79,6 @@ if TYPE_CHECKING:
     from bioetl.composition.factories.storage import StorageBundle
 
 _FIELD_GROUPS = "field-groups.json"
-
-
-def _bind_target_replay_destinations(
-    scope: ExitStack,
-    root: Path,
-    destination: Path,
-    config: CompositeConfig,
-    objects: JsonDict,
-) -> None:
-    version = config.gold_contract_version
-    if version not in {"1.6.0", "2.0.0"}:
-        return
-    output = destination / "output"
-    silver = (
-        output / "silver" / output_table_name(config.merge.output_silver_path, "silver")
-    )
-    gold = output / "gold" / output_table_name(config.merge.output_gold_path, "gold")
-    if version == "2.0.0":
-        scope.enter_context(
-            isolated_target_v40_replay_destinations(
-                silver, gold, destination=destination
-            )
-        )
-        return
-    sources = root / "reviewed-enzyme-sources"
-    for name in REVIEWED_ENZYME_SOURCE_FILES:
-        if (sources / name).is_file() != (f"reviewed-enzyme-sources/{name}" in objects):
-            raise ValueError("reviewed enzyme replay source is missing or unbound")
-    scope.enter_context(
-        isolated_target_v36_replay_destinations(
-            silver,
-            gold,
-            destination=destination,
-            reviewed_source_root=sources,
-        )
-    )
 
 
 def bootstrap_replay_storage(
@@ -182,7 +141,7 @@ async def replay_assay(
         ):
             config = CompositeConfig.from_dict(verified_json("config.json"))
             validate_replay_config(config, envelope)
-            _bind_target_replay_destinations(scope, root, destination, config, objects)
+            bind_target_replay_destinations(scope, root, destination, config, objects)
             reader = CompositeReplayInputReader(
                 root / "inputs", envelope_sha256=envelope["input_snapshot_fingerprint"]
             )

@@ -1094,6 +1094,17 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             _TARGET_EC_INTEGRATION_TEST,
         ),
     ),
+    **dict.fromkeys(
+        (
+            "docs/04-reference/contracts/gold/chembl_target_v4.0.json",
+            "docs/04-reference/contracts/gold/composite_target_v2.0.json",
+        ),
+        (
+            GOLD_SCHEMA_CONTRACTS_TEST,
+            "tests/contract/test_target_effective_subclass_v40.py",
+            _TARGET_EC_INTEGRATION_TEST,
+        ),
+    ),
     "src/bioetl/domain/normalization/target_subclass_decision.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
