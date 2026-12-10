@@ -7,7 +7,7 @@
     "created_to": "2026-12-09T21:44:48Z"
   },
   "collected_at": "2026-12-09T19:29:35.462901+00:00",
-  "comparisons_refreshed_at": "2026-12-09T21:47:39.478210+00:00",
+  "comparisons_refreshed_at": "2026-12-09T22:00:17.069861+00:00",
   "workflow_versions": {
     "6e36d3ab23f8a498fc5323d965fd3c3bbae65fc9e672dea9b2371e65b49102d9": {
       "paths": [
@@ -26,8 +26,12 @@
         "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
         "tests/architecture/test_dashboard_scenes_contract.py"
       ],
-      "permissions": null,
-      "needs": null
+      "permissions": {
+        "contents": "read"
+      },
+      "needs": {
+        "adaptive-profile-gate": []
+      }
     },
     "c208dc8f725b66d95ac1fc2e5f17771dff24776ea377fb183f07ae441976a6ae": {
       "paths": [
@@ -48,8 +52,12 @@
         "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
         "tests/architecture/test_dashboard_scenes_contract.py"
       ],
-      "permissions": null,
-      "needs": null
+      "permissions": {
+        "contents": "read"
+      },
+      "needs": {
+        "adaptive-profile-gate": []
+      }
     },
     "4a1245106b0d13627cac0c9e21355bbfaa0aca6fc1192867e96d4cda95cd462c": {
       "paths": [
@@ -78,8 +86,13 @@
         "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
         "tests/architecture/test_dashboard_scenes_contract.py"
       ],
-      "permissions": null,
-      "needs": null
+      "permissions": {
+        "contents": "read"
+      },
+      "needs": {
+        "adaptive-profile-gate": [],
+        "dashboard-geometry": []
+      }
     },
     "aefe2e2817c6643e2df39bfa76ce439b41b9412ed4c4c4d1ef4858c515abf4b1": {
       "paths": [
@@ -108,8 +121,13 @@
         "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
         "tests/architecture/test_dashboard_scenes_contract.py"
       ],
-      "permissions": null,
-      "needs": null
+      "permissions": {
+        "contents": "read"
+      },
+      "needs": {
+        "adaptive-profile-gate": [],
+        "dashboard-geometry": []
+      }
     },
     "8554947b2e8ad7e7561396fc49952eed3d398435df2c1aeb70a41bd70e0a890c": {
       "paths": [

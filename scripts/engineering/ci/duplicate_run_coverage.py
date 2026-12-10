@@ -1044,6 +1044,29 @@ def collect_snapshot(
     return snapshot
 
 
+def _merge_workflow_versions(snapshot: dict[str, Any]) -> dict[str, Any]:
+    """Return the workflow versions of a snapshot without losing metadata.
+
+    The collected run records drop the permissions and the needs of the
+    workflow version. The version index keeps them, so an extension merges
+    the new versions into the existing index instead of rebuilding it.
+    """
+    versions = dict(snapshot.get("workflow_versions", {}))
+    for run in snapshot.get("runs", []):
+        digest = run.get("workflow_sha256")
+        paths = run.get("workflow_paths")
+        if not isinstance(digest, str) or not isinstance(paths, list):
+            continue
+        entry = versions.get(digest)
+        if not isinstance(entry, dict):
+            versions[digest] = {
+                "paths": list(paths),
+                "permissions": run.get("workflow_permissions"),
+                "needs": run.get("workflow_needs"),
+            }
+    return versions
+
+
 def extend_snapshot_runs(
     snapshot: dict[str, Any],
     workflow: str,
@@ -1094,7 +1117,7 @@ def extend_snapshot_runs(
         list(snapshot.get("runs", [])) + added, key=lambda item: int(item["id"])
     )
     snapshot["window"] = {"created_from": created_from, "created_to": created_to}
-    snapshot["workflow_versions"] = _workflow_versions(snapshot)
+    snapshot["workflow_versions"] = _merge_workflow_versions(snapshot)
     snapshot = refresh_snapshot_comparisons(
         snapshot, repository=repository, cache_dir=cache_dir
     )
@@ -1127,6 +1150,8 @@ def refresh_snapshot_comparisons(
     snapshot["comparisons_refreshed_at"] = datetime.now(UTC).isoformat()
     for run in runs:
         run.pop("workflow_paths", None)
+        run.pop("workflow_permissions", None)
+        run.pop("workflow_needs", None)
     return snapshot
 
 

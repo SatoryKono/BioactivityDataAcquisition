@@ -135,7 +135,7 @@ duplicates. A push lane that finishes earlier adds nothing.
 | --- | --- |
 | Window | 2026-11-09T00:00:00Z .. 2026-12-09T21:44:48Z |
 | First collection moment | 2026-12-09T19:29:35Z |
-| Last collection moment | 2026-12-09T21:47:39Z |
+| Last collection moment | 2026-12-09T22:00:17Z |
 | Runs observed | 654 |
 | Push runs / pull request runs | 324 / 330 |
 | Candidate pairs (same head commit) | 156 |

@@ -3,7 +3,7 @@
 - Workflow: .github/workflows/dashboard-adaptive-profile.yml
 - Window: 2026-11-09T00:00:00Z .. 2026-12-09T21:44:48Z
 - Collected at: 2026-12-09T19:29:35.462901+00:00
-- Comparisons refreshed at: 2026-12-09T21:47:39.478210+00:00
+- Comparisons refreshed at: 2026-12-09T22:00:17.069861+00:00
 
 The registry separates candidates from confirmed savings. A candidate
 pair is a push lane and a pull request lane that ran for the same
