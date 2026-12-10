@@ -6,14 +6,21 @@ import shutil
 import pyarrow as pa
 from deltalake import write_deltalake
 
-from bioetl.domain.config.target_classification import target_classification_fields_for_version
-from bioetl.domain.normalization.target_effective_subclass import EFFECTIVE_SUBCLASS_MARKER, EFFECTIVE_SUBCLASS_VERSION
+from bioetl.domain.config.target_classification import (
+    target_classification_fields_for_version,
+)
+from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_MARKER,
+    EFFECTIVE_SUBCLASS_VERSION,
+)
 
 _V36 = sorted(target_classification_fields_for_version("3.6.0"))
 _V37 = sorted(target_classification_fields_for_version("3.7.0"))
 
 
-def write_pair(root: Path, tag: str, fields: tuple[str, ...] | list[str], marker: str | None) -> None:
+def write_pair(
+    root: Path, tag: str, fields: tuple[str, ...] | list[str], marker: str | None
+) -> None:
     data = {"target_id": [tag]}
     for f in fields:
         if f == EFFECTIVE_SUBCLASS_MARKER and marker is not None:
@@ -26,6 +33,7 @@ def write_pair(root: Path, tag: str, fields: tuple[str, ...] | list[str], marker
             p = root / "output" / layer / owner / "target"
             write_deltalake(str(p), t, mode="overwrite")
             print(f"wrote {p} marker={marker} fields={len(fields)}")
+
 
 def _main() -> None:
     tmp = Path("reports/local/v37-dry-data")
