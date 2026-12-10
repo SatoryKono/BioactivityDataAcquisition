@@ -20,7 +20,6 @@ from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from bioetl.domain.normalization.chemical_standardization_contract import (
     EnantiomerCountResult,
-    StereochemistryStatus,
 )
 from bioetl.domain.types import JsonDict
 
@@ -31,7 +30,6 @@ if TYPE_CHECKING:
 
 __all__ = [
     "DataNormalizationPort",
-    "NoOpStereochemistry",
     "StereochemistryPort",
 ]
 
@@ -285,18 +283,12 @@ class StereochemistryPort(Protocol):
     def count_enantiomers(
         self, smiles: str, /, *, policy: StereoPolicy
     ) -> EnantiomerCountResult:
-        """Return counts for the full admissible set or an outcome with nulls."""
+        """Count the admissible set for the selected policy.
+
+        Args:
+            smiles: Nonempty structure passed to the calculation.
+            policy: Enabled policy with its limits and version.
+        Returns:
+            Counts for the complete set or an outcome with null counts.
+        """
         ...
-
-
-class NoOpStereochemistry:
-    """Represent an unavailable toolkit without inventing counts."""
-
-    def count_enantiomers(
-        self, _smiles: str, /, *, policy: StereoPolicy
-    ) -> EnantiomerCountResult:
-        """Return an unavailable outcome for a valid orchestration request."""
-        return EnantiomerCountResult(
-            status=StereochemistryStatus.TOOLKIT_UNAVAILABLE,
-            policy_version=policy.policy_version,
-        )

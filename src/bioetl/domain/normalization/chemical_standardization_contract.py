@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Literal
+from typing import Literal, cast
 
 from bioetl.domain.pubchem_standardization_catalog import (
     PUBCHEM_CHEMICAL_STANDARDIZATION_POLICY_VERSION,
@@ -38,6 +38,49 @@ class StereochemistryStatus(StrEnum):
     TOOLKIT_UNAVAILABLE = "toolkit_unavailable"
 
 
+def _validate_warnings(warnings: tuple[str, ...]) -> None:
+    if not isinstance(warnings, tuple) or any(
+        not isinstance(warning, str) for warning in warnings
+    ):
+        raise TypeError("warnings must be a tuple of strings")
+
+
+def _validate_metadata(
+    status: StereochemistryStatus, policy_version: str, warnings: tuple[str, ...]
+) -> None:
+    if not isinstance(status, StereochemistryStatus):
+        raise TypeError("status must be a StereochemistryStatus")
+    if not isinstance(policy_version, str) or not policy_version.strip():
+        raise ValueError("policy_version is required")
+    _validate_warnings(warnings)
+
+
+def _validated_counts(
+    counts: tuple[int | None, int | None, int | None],
+) -> tuple[int, int, int]:
+    if None in counts:
+        raise ValueError("A completed calculation requires all three counts")
+    values = cast("tuple[int, int, int]", counts)
+    if any(type(value) is not int or value < 0 for value in values):
+        raise ValueError("Counts must be non-negative integers")
+    return values
+
+
+def _validate_count_status(
+    status: StereochemistryStatus, counts: tuple[int, int, int]
+) -> None:
+    pairs, chiral, achiral = counts
+    if 2 * pairs > chiral:
+        raise ValueError("Each mirror pair requires two enumerated chiral members")
+    if (status is StereochemistryStatus.ACHIRAL) != (chiral == 0):
+        raise ValueError(
+            "An achiral result requires zero chiral members. "
+            "A computed result requires at least one chiral member."
+        )
+    if chiral + achiral == 0:
+        raise ValueError("An achiral result requires an achiral member")
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EnantiomerCountResult:
     """Counts within the admissible, fully enumerated set.
@@ -56,48 +99,15 @@ class EnantiomerCountResult:
     warnings: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        if not isinstance(self.status, StereochemistryStatus):
-            raise TypeError("status must be a StereochemistryStatus")
-        if not isinstance(self.policy_version, str) or not self.policy_version.strip():
-            raise ValueError("policy_version is required")
-        if not isinstance(self.warnings, tuple) or any(
-            not isinstance(warning, str) for warning in self.warnings
-        ):
-            raise TypeError("warnings must be a tuple of strings")
+        _validate_metadata(self.status, self.policy_version, self.warnings)
+        counts = (self.enantiomer_pairs, self.chiral_isomers, self.achiral_isomers)
         if self.status in (
             StereochemistryStatus.COMPUTED,
             StereochemistryStatus.ACHIRAL,
         ):
-            self._validate_counts()
-        elif any(
-            count is not None
-            for count in (
-                self.enantiomer_pairs,
-                self.chiral_isomers,
-                self.achiral_isomers,
-            )
-        ):
+            _validate_count_status(self.status, _validated_counts(counts))
+        elif counts != (None, None, None):
             raise ValueError("An unavailable calculation requires null counts")
-
-    def _validate_counts(self) -> None:
-        pairs = self.enantiomer_pairs
-        chiral = self.chiral_isomers
-        achiral = self.achiral_isomers
-        if pairs is None or chiral is None or achiral is None:
-            raise ValueError("A completed calculation requires all three counts")
-        if any(
-            type(value) is not int or value < 0 for value in (pairs, chiral, achiral)
-        ):
-            raise ValueError("Counts must be non-negative integers")
-        if 2 * pairs > chiral:
-            raise ValueError("Each mirror pair requires two enumerated chiral members")
-        if self.status is StereochemistryStatus.ACHIRAL:
-            if chiral != 0 or achiral == 0:
-                raise ValueError(
-                    "An achiral result requires an achiral member and zero chiral members"
-                )
-        elif chiral == 0:
-            raise ValueError("A computed result requires at least one chiral member")
 
     def to_payload(self) -> JsonDict:
         """Serialize the result with stable JSON status, warnings, and nulls."""
