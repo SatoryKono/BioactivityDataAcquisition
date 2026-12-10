@@ -12108,10 +12108,10 @@
     }
   ],
   "source_requalification": {
-    "catalog_ref": "88fbd28563f14c414a89c5f0c2be152e813bc2f7",
+    "catalog_ref": "d7a408e10ffb71351c5cc65c84fdfe2089d620c8",
     "source_ref": "54e266ed2ee3d44e781a0b25677a312924720d38",
     "baseline_source_ref": "9a49630d9fa6fcfcd69a66f6372a85c636754880",
-    "review_sha256": "debbd3d1acc86422a576b9faf57946392225f56570f59bbc2cde11e9428d396e",
+    "review_sha256": "f6e3962aba457d8fe20f85d64b7c524b830ec53c5194d0ec5dcbf39e661ffaa0",
     "production_file_count": 2796,
     "definition_count": 288,
     "creation_site_count": 728,
