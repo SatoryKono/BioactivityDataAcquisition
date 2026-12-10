@@ -79,19 +79,20 @@ def isolated_target_v40_replay_destinations(
     if binding is None:
         yield
         return
-    if binding.composite is None or binding.replay_composite is not None:
+    composite = binding.composite
+    if composite is None or binding.replay_composite is not None:
         raise ValueError("V4 replay requires a parent Composite qualification pair")
     replay = (silver_path, gold_path)
     for layer, path in zip(("silver", "gold"), replay, strict=True):
         layer_root = destination / "output" / layer
         if path == layer_root or not path.is_relative_to(layer_root):
             raise ValueError("V4 replay writer must stay under its output layer")
-    replacement = _Qualification(
-        workspace=binding.workspace,
-        root=binding.root,
-        standalone=binding.standalone,
-        composite=binding.composite,
-        replay_composite=replay,
+    replacement: _Qualification = _Qualification(
+        binding.workspace,
+        binding.root,
+        binding.standalone,
+        composite,
+        replay,
     )
     _verify_paths(replacement)
     token = _binding.set(replacement)
