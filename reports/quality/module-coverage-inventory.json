@@ -55813,7 +55813,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "e6c96f84e7ca7502e65f397b6d85547de67a9457cbce5c35ffd7eb076931b343",
+  "source_tree_sha256": "5828947658c7ae38dd7d1d2eaf0b528b680b10254b74a97b9f2bbd6a2608701b",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
