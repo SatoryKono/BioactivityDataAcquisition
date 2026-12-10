@@ -691,7 +691,9 @@ def test_bootstrap_selects_static_dashboard_profile_when_ops_http_is_deferred(
     published = tmp_path / "grafana-data" / relative
     assert published.read_bytes() == source.read_bytes()
     assert not (published.parent / "retired.json").exists()
-    source.write_text('{"uid":"bioetl-test","title":"checkout changed"}', encoding="utf-8")
+    source.write_text(
+        '{"uid":"bioetl-test","title":"checkout changed"}', encoding="utf-8"
+    )
     assert json.loads(published.read_text(encoding="utf-8"))["title"] == (
         "dashboards-prometheus-only"
     )
