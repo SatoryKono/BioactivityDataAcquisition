@@ -1,6 +1,6 @@
 {
-  "additive_coverage_xml_path": "reports/local/gh-13952/coverage-9cada1d85b/coverage.xml",
-  "additive_coverage_xml_sha256": "6f4c3a886c8cc16ae637f537f8c9b786ace3148cafbdf45823cceed9cd913c28",
+  "additive_coverage_xml_path": "reports/local/gh-13952/coverage-bc910a5f28/coverage.xml",
+  "additive_coverage_xml_sha256": "97f0e1cb0120519dc24f928c7685aea64bc29de74f6c8a4b15ad003fad7b0e9b",
   "additive_measured_module_count": 2,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
@@ -18119,14 +18119,14 @@
       "source_lines": 79
     },
     {
-      "coverage_percent": 96.0,
+      "coverage_percent": 96.23,
       "coverage_status": "partially_covered",
-      "covered_lines": 96,
-      "executable_lines": 100,
+      "covered_lines": 102,
+      "executable_lines": 106,
       "missing_lines": 4,
       "module": "bioetl.infrastructure.adapters._stereochemistry_input",
       "path": "src/bioetl/infrastructure/adapters/_stereochemistry_input.py",
-      "source_lines": 219
+      "source_lines": 226
     },
     {
       "coverage_percent": 100.0,
@@ -45981,14 +45981,14 @@
       "source_lines": 79
     },
     {
-      "coverage_percent": 96.0,
+      "coverage_percent": 96.23,
       "coverage_status": "partially_covered",
-      "covered_lines": 96,
-      "executable_lines": 100,
+      "covered_lines": 102,
+      "executable_lines": 106,
       "missing_lines": 4,
       "module": "bioetl.infrastructure.adapters._stereochemistry_input",
       "path": "src/bioetl/infrastructure/adapters/_stereochemistry_input.py",
-      "source_lines": 219
+      "source_lines": 226
     },
     {
       "coverage_percent": 100.0,
@@ -55733,7 +55733,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "daf7f8bf4c0db0060e81bc53490b4f6463c7596b0e5d82a366f76489b9417a97",
+  "source_tree_sha256": "d7c046010010d17c2ef23fbe512b5135e78dd2ae578a8f16813aeb6643a61cd9",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
