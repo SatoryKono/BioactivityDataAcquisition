@@ -8,8 +8,10 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from bioetl.application.core.stereochemistry import (
+    StereochemistryBatchTelemetry,
     StereochemistryRecordMixin,
     StereochemistryService,
+    record_stereochemistry_mode_state,
 )
 from bioetl.application.core.wiring.registry import (
     TargetClassifiedTransformer,
@@ -161,7 +163,7 @@ class TransformerBuilder:
             pandera_silver_schema,
         )
 
-        calculation = self._build_stereochemistry()
+        calculation = self._build_stereochemistry(metrics=metrics)
         authoritative_hash_policy = yaml_config.content_hash_policy
         hash_include = (
             set(authoritative_hash_policy.include_fields)
@@ -206,13 +208,40 @@ class TransformerBuilder:
         configure_target_transformer(transformer, yaml_config, target_profile, settings)
         return transformer
 
-    def _build_stereochemistry(self) -> StereochemistryService | None:
-        execution = self.stereochemistry
-        if execution is None or not execution.policy.enabled:
-            return None
+    def _build_stereochemistry(
+        self,
+        *,
+        metrics: MetricsPort | None = None,
+    ) -> StereochemistryService | None:
         if self.pipeline_name not in {"chembl_molecule", "pubchem_compound"}:
             return None
-        return StereochemistryService(execution.policy, RdkitStereochemistry())
+        execution = self.stereochemistry
+        if execution is None or not execution.policy.enabled:
+            record_stereochemistry_mode_state(
+                provider=self.provider,
+                state="disabled",
+                metrics=metrics,
+                logger=None,
+            )
+            return None
+        telemetry = StereochemistryBatchTelemetry(
+            provider=self.provider,
+            metrics=metrics,
+            logger=None,
+            policy=execution.policy,
+        )
+        record_stereochemistry_mode_state(
+            provider=self.provider,
+            state="enabled",
+            metrics=metrics,
+            logger=None,
+            policy=execution.policy,
+        )
+        return StereochemistryService(
+            execution.policy,
+            RdkitStereochemistry(),
+            telemetry=telemetry,
+        )
 
     def _load_contract_policy(
         self, entity_type: str | None

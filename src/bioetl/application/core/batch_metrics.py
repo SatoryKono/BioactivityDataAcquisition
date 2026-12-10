@@ -23,8 +23,9 @@ from bioetl.domain.run_reports.models import StageId
 from bioetl.domain.types import ErrorType
 
 if TYPE_CHECKING:
+    from bioetl.application.core.stereochemistry import StereochemistryBatchTelemetry
     from bioetl.domain.ports import MetricsPort
-    from bioetl.domain.types import JsonDict
+    from bioetl.domain.types import BatchID, JsonDict
 
 
 class BatchMetricsRecorderService:
@@ -36,6 +37,7 @@ class BatchMetricsRecorderService:
         pipeline_label: str,
         run_type_label: str,
         pipeline_metrics: PipelineMetricsRecorder | None = None,
+        stereochemistry_telemetry: StereochemistryBatchTelemetry | None = None,
     ) -> None:
         """Initialize pipeline-scoped batch metrics helpers."""
         self._metrics = metrics
@@ -44,6 +46,7 @@ class BatchMetricsRecorderService:
         if pipeline_metrics is None:
             pipeline_metrics = PipelineMetricsRecorder(metrics, pipeline_label)
         self._pipeline_metrics = pipeline_metrics
+        self._stereochemistry_telemetry = stereochemistry_telemetry
         self._error_count = 0
         self._batch_error_count = 0
         self._bronze_records_observed = 0
@@ -60,9 +63,16 @@ class BatchMetricsRecorderService:
     def begin_batch(self) -> None:
         """Reset per-batch error accounting before transform/finalize."""
         self._batch_error_count = 0
+        if self._stereochemistry_telemetry is not None:
+            self._stereochemistry_telemetry.begin_batch()
         for error_type in ErrorType:
             if error_type.is_data_quality():
                 self.track_quarantined_records(error_type, 0)
+
+    def commit_stereochemistry_batch(self, batch_id: BatchID | None) -> None:
+        """Commit staged stereochemistry metrics once on batch finalization."""
+        if self._stereochemistry_telemetry is not None and batch_id is not None:
+            self._stereochemistry_telemetry.commit_batch(batch_id)
 
     def track_batch_size(self, stage: str, size: int) -> None:
         """Record a batch-size histogram sample for one processing stage."""

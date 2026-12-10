@@ -86,10 +86,27 @@ def create_batch_processing_components(
     lock_validator: Callable[[], Awaitable[bool]] | None = None,
 ) -> BatchProcessingComponents:
     """Create batch metrics, transformer, and writer via composition DI."""
+    stereochemistry_telemetry = getattr(
+        getattr(transform_callback, "__self__", None),
+        "stereochemistry_telemetry",
+        None,
+    )
+    if stereochemistry_telemetry is not None:
+        stereochemistry_telemetry.attach_runtime(
+            logger=context.logger,
+            metrics=services.metrics,
+        )
+    elif config.pipeline_name in {"chembl_molecule", "pubchem_compound"}:
+        context.logger.debug(
+            "stereochemistry_policy_disabled",
+            provider=config.provider,
+            state="disabled",
+        )
     batch_metrics = BatchMetricsRecorderService(
         services.metrics,
         f"{config.provider}_{config.entity_type}",
         context.run_type.value,
+        stereochemistry_telemetry=stereochemistry_telemetry,
     )
     quarantine_manager = QuarantineRuntimeService(
         quarantine_port=services.quarantine,
