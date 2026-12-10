@@ -17,7 +17,7 @@ from bioetl.application.core.batch_transformer_state import (
 )
 from bioetl.domain.exceptions.data_quality import DataQualityThresholdError
 from bioetl.domain.ports import LoggerPort
-from bioetl.domain.types import BronzeRecord
+from bioetl.domain.types import BatchID, BronzeRecord
 
 
 class _BatchTransformContext(Protocol):
@@ -56,6 +56,7 @@ async def finalize_batch_transform_result(
     records: list[BronzeRecord],
     flush_filtered_records: FlushCountCallback,
     flush_dq_records: FlushCountCallback,
+    batch_id: BatchID | None = None,
 ) -> TransformResult:
     """Finalize one batch result with DQ checks and quarantine flushing."""
     dq_config = config.dq_config
@@ -112,6 +113,9 @@ async def finalize_batch_transform_result(
             stage="threshold",
             severity="soft_fail",
         )
+    commit_stereo = getattr(batch_metrics, "commit_stereochemistry_batch", None)
+    if callable(commit_stereo):
+        commit_stereo(batch_id)
     return build_transform_result(state)
 
 
@@ -124,6 +128,7 @@ async def finalize_stream_transform_result(
     records: list[BronzeRecord],
     flush_filtered_records: FlushCountCallback,
     flush_dq_records: FlushCountCallback,
+    batch_id: BatchID | None = None,
 ) -> TransformResult:
     """Finalize one streaming result via the shared batch finalizer."""
     return await finalize_batch_transform_result(
@@ -134,6 +139,7 @@ async def finalize_stream_transform_result(
         records=records,
         flush_filtered_records=flush_filtered_records,
         flush_dq_records=flush_dq_records,
+        batch_id=batch_id,
     )
 
 

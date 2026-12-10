@@ -421,7 +421,7 @@ if [[ -n "$CHANGE_BASE" ]]; then
   fi
   actual_tip="$(git -C "$REPO_ROOT" rev-parse --verify 'HEAD^{commit}')"
   [[ "$actual_tip" == "$CHANGE_TIP" ]] || { echo "Mermaid checkout does not match detected tip" >&2; exit 2; }
-  scoped_args=(--root "$REPO_ROOT" --base "$CHANGE_BASE" --tip "$CHANGE_TIP")
+  scoped_args=(--base "$CHANGE_BASE" --tip "$CHANGE_TIP")
   syntax_mode="$("$PYTHON_BIN" "$REPO_ROOT/scripts/diagrams/mermaid_scope.py" scope "${scoped_args[@]}")"
   printf 'Mermaid syntax scope: %s (%s -> %s)\n' "$syntax_mode" "$CHANGE_BASE" "$CHANGE_TIP"
   case "$syntax_mode" in
@@ -434,7 +434,7 @@ fi
 if [[ "$INCLUDE_SOURCES" -eq 1 && "$syntax_mode" == affected ]]; then
   source_manifest="$TMP_DIR/sources.nul"
   "$PYTHON_BIN" "$REPO_ROOT/scripts/diagrams/mermaid_scope.py" sources \
-    "${scoped_args[@]}" "$source_manifest"
+    "${scoped_args[@]}" > "$source_manifest"
   while IFS= read -r -d '' file; do
     queue_validation "$file" "$file"
   done < "$source_manifest"
@@ -457,11 +457,17 @@ if [[ "$INCLUDE_EMBEDDED" -eq 1 ]]; then
   embedded_manifest="$TMP_DIR/embedded-mermaid.nul"
   mkdir -p "$embedded_dir"
   "$PYTHON_BIN" "$REPO_ROOT/scripts/diagrams/mermaid_scope.py" embedded \
-    "${scoped_args[@]}" "$DOCS_ROOT" "$embedded_dir" "$embedded_manifest"
+    "${scoped_args[@]}" "$DOCS_ROOT" > "$embedded_manifest"
 
-  while IFS= read -r -d '' file && IFS= read -r -d '' label; do
+  embedded_count=0
+  while IFS= read -r -d '' label; do
+    IFS= read -r -d '' body || { echo "Incomplete embedded Mermaid manifest" >&2; exit 2; }
+    embedded_count=$((embedded_count + 1))
+    file="$embedded_dir/embedded-$embedded_count.mmd"
+    printf '%s\n' "$body" > "$file"
     queue_validation "$file" "$label"
   done < "$embedded_manifest"
+  printf 'Extracted %s embedded Mermaid diagram block(s) for syntax validation.\n' "$embedded_count"
   finish_validation_batch
 fi
 

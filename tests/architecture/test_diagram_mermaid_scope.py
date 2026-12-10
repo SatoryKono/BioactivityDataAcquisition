@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import subprocess
+from io import BytesIO
 from pathlib import Path
 
 import pytest
 
-from scripts.diagrams.mermaid_scope import _mode, _write_embedded, embedded_blocks
+from scripts.diagrams.mermaid_scope import _mode, _emit_embedded, embedded_blocks
 
 _FENCE = chr(96) * 3
 
@@ -56,12 +57,12 @@ def test_malformed_recognized_block_is_extracted_for_validation(
     _put(repo, path, f"# Title\n{_FENCE}Mermaid\n{body}\n{_FENCE}\n")
     mode, standalone, markdown = _mode(repo, base, _commit(repo))
     assert (mode, standalone, markdown) == ("affected", [], {repo / path: [(2, body)]})
-    out = repo / "output"
-    out.mkdir()
-    manifest = out / "manifest"
-    _write_embedded(markdown.items(), out, manifest)
-    assert [p.read_text(encoding="utf-8") for p in out.glob("*.mmd")] == [body + "\n"]
-    assert f"{path}:2".encode() in manifest.read_bytes()
+    output = BytesIO()
+    _emit_embedded(markdown.items(), output)
+    label, payload, trailer = output.getvalue().split(b"\0")
+    assert label.endswith(f"{path}:2".encode())
+    assert payload == body.encode()
+    assert trailer == b""
 
 
 def test_rename_selects_new_source_without_absent_old_one(
@@ -121,3 +122,10 @@ def test_prose_change_around_existing_diagram_does_not_validate_it(
 def test_unterminated_recognized_block_blocks_selection() -> None:
     with pytest.raises(ValueError, match="Unterminated Mermaid block"):
         list(embedded_blocks(f"{_FENCE}mermaid\nflowchart LR\nA --> [\n"))
+
+
+def test_binary_delimiters_cannot_be_injected_into_manifest() -> None:
+    output = BytesIO()
+    with pytest.raises(ValueError, match="NUL"):
+        _emit_embedded([(Path("docs/test.md"), [(1, "graph TD\0garbage")])], output)
+    assert not output.getvalue()

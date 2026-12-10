@@ -194,6 +194,7 @@ class MoleculeTransformer(StereochemistryRecordMixin, BaseChemblTransformer):
                 standardized=standardized,
                 fallback=business_data.get("canonical_smiles"),
                 fallback_source="canonical_smiles",
+                index=index,
             ),
         }
 

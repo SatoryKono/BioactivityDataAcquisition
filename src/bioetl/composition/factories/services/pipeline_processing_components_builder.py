@@ -8,6 +8,9 @@ from dataclasses import is_dataclass, replace
 from typing import TYPE_CHECKING, cast
 
 from bioetl.application.composite.column_service import ColumnOrderService
+from bioetl.application.core.stereochemistry_metrics import (
+    StereochemistryBatchMetricsService,
+)
 from bioetl.application.core.wiring.runtime import (
     BatchMetricsRecorderService,
     BatchProcessingComponents,
@@ -86,10 +89,14 @@ def create_batch_processing_components(
     lock_validator: Callable[[], Awaitable[bool]] | None = None,
 ) -> BatchProcessingComponents:
     """Create batch metrics, transformer, and writer via composition DI."""
+    stereochemistry_telemetry = _attach_stereochemistry_metrics(
+        transform_callback, config, context, services
+    )
     batch_metrics = BatchMetricsRecorderService(
         services.metrics,
         f"{config.provider}_{config.entity_type}",
         context.run_type.value,
+        stereochemistry_telemetry=stereochemistry_telemetry,
     )
     quarantine_manager = QuarantineRuntimeService(
         quarantine_port=services.quarantine,
@@ -157,6 +164,26 @@ def create_batch_processing_components(
         transformer=transformer,
         writer=writer,
     )
+
+
+def _attach_stereochemistry_metrics(
+    transform_callback: TransformCallback,
+    config: RecordProcessorConfig,
+    context: PipelineContext,
+    services: PipelineService,
+) -> StereochemistryBatchMetricsService | None:
+    if config.pipeline_name not in {"chembl_molecule", "pubchem_compound"}:
+        return None
+    telemetry = getattr(
+        getattr(transform_callback, "__self__", None), "stereochemistry_telemetry", None
+    )
+    if isinstance(telemetry, StereochemistryBatchMetricsService):
+        telemetry.attach_runtime(logger=context.logger, metrics=services.metrics)
+        return telemetry
+    context.logger.debug(
+        "stereochemistry_policy_disabled", provider=config.provider, state="disabled"
+    )
+    return None
 
 
 def _build_debug_export_service(

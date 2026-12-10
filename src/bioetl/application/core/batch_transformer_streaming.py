@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Iterator
+from contextlib import nullcontext
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
@@ -53,19 +54,29 @@ class StreamingBatchProcessor:
         current_chunk_size = chunk_size
         i = 0
         total_records = len(records)
-        while i < total_records:
-            if self._memory_monitor:
-                current_chunk_size = self._memory_monitor.get_recommended_batch_size(
-                    current_chunk_size
+        batch_scope = getattr(self._transformer, "stereochemistry_batch_scope", None)
+        final_result: TransformResult | None = None
+        with batch_scope(batch_id) if callable(batch_scope) else nullcontext():
+            while i < total_records:
+                if self._memory_monitor:
+                    current_chunk_size = (
+                        self._memory_monitor.get_recommended_batch_size(
+                            current_chunk_size
+                        )
+                    )
+                if current_chunk_size < 1:
+                    current_chunk_size = 1
+                batch_slice = records[i : i + current_chunk_size]
+                result = await self._transformer.transform_stream(
+                    batch_slice, batch_id, start_index + i
                 )
-            if current_chunk_size < 1:
-                current_chunk_size = 1
-            batch_slice = records[i : i + current_chunk_size]
-            result = await self._transformer.transform_stream(
-                batch_slice, batch_id, start_index + i
-            )
-            yield result
-            i += len(batch_slice)
+                i += len(batch_slice)
+                if i < total_records:
+                    yield result
+                else:
+                    final_result = result
+        if final_result is not None:
+            yield final_result
 
     def iter_records(self, records: list[BronzeRecord]) -> Iterator[BronzeRecord]:
         """Iterate over records without loading all into memory.

@@ -529,6 +529,16 @@
     "family": "pipeline_runtime",
     "type": "counter"
   },
+  "bioetl_stereochemistry_records_total": {
+    "description": "Total compound records processed by stereochemistry calculation",
+    "family": "pipeline_runtime",
+    "type": "counter"
+  },
+  "bioetl_stereochemistry_state_events_total": {
+    "description": "Stereochemistry runtime mode and failure state transitions",
+    "family": "pipeline_runtime",
+    "type": "counter"
+  },
   "bioetl_storage_optimization_total": {
     "description": "Total storage optimization operations",
     "family": "storage_medallion",

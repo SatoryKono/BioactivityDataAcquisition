@@ -415,6 +415,9 @@
     "bioetl_stage_lag_seconds",
     "bioetl_stage_records_total",
     "bioetl_stage_snapshot_observed_timestamp_seconds",
+    "bioetl_stereochemistry_batch_duration_seconds",
+    "bioetl_stereochemistry_records_total",
+    "bioetl_stereochemistry_state_events_total",
     "bioetl_storage_optimization_total",
     "bioetl_structural_policy_events_total",
     "bioetl_structural_policy_shadow_comparisons_total",
@@ -844,6 +847,9 @@
     "bioetl_stage_lag_seconds",
     "bioetl_stage_records_total",
     "bioetl_stage_snapshot_observed_timestamp_seconds",
+    "bioetl_stereochemistry_batch_duration_seconds",
+    "bioetl_stereochemistry_records_total",
+    "bioetl_stereochemistry_state_events_total",
     "bioetl_storage_optimization_total",
     "bioetl_structural_policy_events_total",
     "bioetl_structural_policy_shadow_comparisons_total",
@@ -1121,6 +1127,9 @@
     "bioetl_stage_lag_seconds",
     "bioetl_stage_records_total",
     "bioetl_stage_snapshot_observed_timestamp_seconds",
+    "bioetl_stereochemistry_batch_duration_seconds",
+    "bioetl_stereochemistry_records_total",
+    "bioetl_stereochemistry_state_events_total",
     "bioetl_storage_optimization_total",
     "bioetl_structural_policy_events_total",
     "bioetl_structural_policy_shadow_comparisons_total",
@@ -2396,6 +2405,15 @@
       "docs/04-reference/observability/metrics-catalog.md",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
+    "bioetl_stereochemistry_batch_duration_seconds": [
+      "docs/04-reference/observability/metrics-catalog.md"
+    ],
+    "bioetl_stereochemistry_records_total": [
+      "docs/04-reference/observability/metrics-catalog.md"
+    ],
+    "bioetl_stereochemistry_state_events_total": [
+      "docs/04-reference/observability/metrics-catalog.md"
+    ],
     "bioetl_storage_optimization_total": [
       "docs/04-reference/observability/metrics-catalog.md",
       "grafana/README.md"
@@ -2707,6 +2725,9 @@
     "bioetl_stage_lag_seconds",
     "bioetl_stage_records_total",
     "bioetl_stage_snapshot_observed_timestamp_seconds",
+    "bioetl_stereochemistry_batch_duration_seconds",
+    "bioetl_stereochemistry_records_total",
+    "bioetl_stereochemistry_state_events_total",
     "bioetl_storage_optimization_total",
     "bioetl_structural_policy_events_total",
     "bioetl_structural_policy_shadow_comparisons_total",
@@ -3019,6 +3040,9 @@
     "bioetl_stage_lag_seconds",
     "bioetl_stage_records_total",
     "bioetl_stage_snapshot_observed_timestamp_seconds",
+    "bioetl_stereochemistry_batch_duration_seconds",
+    "bioetl_stereochemistry_records_total",
+    "bioetl_stereochemistry_state_events_total",
     "bioetl_storage_optimization_total",
     "bioetl_structural_policy_events_total",
     "bioetl_structural_policy_shadow_comparisons_total",
@@ -3425,6 +3449,9 @@
     "bioetl_stage_lag_seconds",
     "bioetl_stage_records_total",
     "bioetl_stage_snapshot_observed_timestamp_seconds",
+    "bioetl_stereochemistry_batch_duration_seconds",
+    "bioetl_stereochemistry_records_total",
+    "bioetl_stereochemistry_state_events_total",
     "bioetl_storage_optimization_total",
     "bioetl_structural_policy_events_total",
     "bioetl_structural_policy_shadow_comparisons_total",
@@ -4447,6 +4474,15 @@
     "bioetl_stage_snapshot_observed_timestamp_seconds": [
       "observed_series_count=0"
     ],
+    "bioetl_stereochemistry_batch_duration_seconds": [
+      "observed_series_count=0"
+    ],
+    "bioetl_stereochemistry_records_total": [
+      "observed_series_count=0"
+    ],
+    "bioetl_stereochemistry_state_events_total": [
+      "observed_series_count=0"
+    ],
     "bioetl_storage_optimization_total": [
       "observed_series_count=0"
     ],
@@ -5015,6 +5051,15 @@
     ],
     "bioetl_stage_snapshot_observed_timestamp_seconds": [
       "src/bioetl/application/observability/pipeline_metrics.py"
+    ],
+    "bioetl_stereochemistry_batch_duration_seconds": [
+      "src/bioetl/application/core/stereochemistry_metrics.py"
+    ],
+    "bioetl_stereochemistry_records_total": [
+      "src/bioetl/application/core/stereochemistry_metrics.py"
+    ],
+    "bioetl_stereochemistry_state_events_total": [
+      "src/bioetl/application/core/stereochemistry_metrics.py"
     ],
     "bioetl_storage_optimization_total": [
       "src/bioetl/application/services/medallion/medallion_lifecycle.py"

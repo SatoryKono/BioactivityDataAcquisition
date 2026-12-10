@@ -17,10 +17,10 @@
         "src/bioetl/application/core/"
       ],
       "duplication_clusters": 0,
-      "files": 208,
-      "total_loc": 26291,
+      "files": 209,
+      "total_loc": 26655,
       "files_ge_250_loc": 0,
-      "helper_function_ratio": 0.379,
+      "helper_function_ratio": 0.377,
       "max_internal_fan_in": 5,
       "max_internal_fan_in_module": "bioetl.application.core.record_processor_config",
       "bounded_growth_budgets": {
@@ -31,7 +31,7 @@
         "distribution": {
           "0": 18,
           "1": 106,
-          "2": 46,
+          "2": 47,
           "3": 17,
           "4": 13,
           "5": 8
@@ -1479,6 +1479,14 @@
             ]
           },
           {
+            "module": "bioetl.application.core.stereochemistry_metrics",
+            "fan_in": 2,
+            "runtime_importers": [
+              "bioetl.application.core.batch_transformer",
+              "bioetl.application.core.stereochemistry"
+            ]
+          },
+          {
             "module": "bioetl.application.core.subcellular_fraction_data_source",
             "fan_in": 0,
             "runtime_importers": []
@@ -2037,7 +2045,7 @@
       ],
       "duplication_clusters": 0,
       "files": 32,
-      "total_loc": 3971,
+      "total_loc": 3997,
       "files_ge_250_loc": 0,
       "helper_function_ratio": 0.307,
       "max_internal_fan_in": 2,

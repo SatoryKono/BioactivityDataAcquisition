@@ -12,6 +12,9 @@ __all__ = [
     "_ALLOWED_POSTRUN_PHASE_LABELS",
     "_ALLOWED_STAGE_MODEL_OUTCOME_LABELS",
     "_ALLOWED_STAGE_MODEL_STAGE_LABELS",
+    "_ALLOWED_STEREOCHEMISTRY_PROVIDER_LABELS",
+    "_ALLOWED_STEREOCHEMISTRY_STATE_LABELS",
+    "_ALLOWED_STEREOCHEMISTRY_STATUS_LABELS",
 ]
 
 _ALLOWED_STAGE_MODEL_STAGE_LABELS = frozenset(
@@ -87,6 +90,28 @@ _ALLOWED_POSTRUN_PHASE_LABELS = frozenset(
         "compaction",
         "vacuum",
         "final_metadata",
+        "other",
+    }
+)
+
+_ALLOWED_STEREOCHEMISTRY_PROVIDER_LABELS = frozenset({"chembl", "pubchem", "other"})
+_ALLOWED_STEREOCHEMISTRY_STATUS_LABELS = frozenset(
+    {
+        "computed",
+        "achiral",
+        "limit_exceeded",
+        "invalid_smiles",
+        "missing_structure",
+        "toolkit_unavailable",
+        "other",
+    }
+)
+_ALLOWED_STEREOCHEMISTRY_STATE_LABELS = frozenset(
+    {
+        "disabled",
+        "enabled",
+        "toolkit_unavailable",
+        "adapter_error",
         "other",
     }
 )
