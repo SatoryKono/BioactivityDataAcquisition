@@ -111,9 +111,12 @@ def _matched(schema, parent="Enzyme", groups=()):
 
 
 def _project(frame):
+    candidate = frame.iloc[0].to_dict()
+    candidate.setdefault("primary_component_id", 23)
+    candidate.setdefault("component_accessions", '["P00742"]')
     return frame.assign(
         **project_effective_subclass(
-            frame.iloc[0].to_dict(), projection_version=EFFECTIVE_SUBCLASS_V4_VERSION
+            candidate, projection_version=EFFECTIVE_SUBCLASS_V4_VERSION
         )
     )
 
@@ -178,6 +181,24 @@ def test_v40_ec_subclasses_reproduce_and_win_over_other_protein(schema):
         "Hydrolase",
         "Oxidoreductase",
     ]
+
+
+def test_v40_family_evidence_requires_the_same_component():
+    frame, _ = _matched(TargetSchemaV40, groups=(("249", "690"), ("275", "690")))
+    row = frame.iloc[0].to_dict()
+    assert (
+        project_effective_subclass(
+            row, projection_version=EFFECTIVE_SUBCLASS_V4_VERSION
+        )["effective_subclasses"]
+        == '["Multifunctional"]'
+    )
+    row["primary_component_id"] = 24
+    assert (
+        project_effective_subclass(
+            row, projection_version=EFFECTIVE_SUBCLASS_V4_VERSION
+        )["effective_subclasses"]
+        == '["Oxidoreductase"]'
+    )
 
 
 def test_pinned_dictionary_reproduces_from_reviewed_csv():
