@@ -3,21 +3,24 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING
+from typing import Protocol
 
 from bioetl.domain.types.merged_transaction import (
     MergedTransactionIdentity as SealIdentity,
 )
 from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 
-if TYPE_CHECKING:
-    from bioetl.application.composite.helpers.target_classification_stage import (
-        CompositeTargetClassification,
-    )
+
+class _ClassificationWriteStage(Protocol):
+    def seal(self, run_id: str, targets: MergedTransactionTargets) -> SealIdentity: ...
+
+    def record_write_failure(self, run_id: str, error: BaseException) -> None: ...
+
+    def commit(self, run_id: str) -> None: ...
 
 
 async def commit_joined_classification(
-    stage: CompositeTargetClassification | None,
+    stage: _ClassificationWriteStage | None,
     run_id: str,
     write: Callable[[], Awaitable[None]],
     *,

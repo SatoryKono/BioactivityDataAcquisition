@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from contextlib import ExitStack
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
@@ -105,6 +106,43 @@ def bootstrap_replay_storage(
     )
 
 
+def _build_replay_merger(
+    *,
+    config: CompositeConfig,
+    storage: StorageBundle,
+    reader: CompositeReplayInputReader,
+    settings: Settings,
+    objects: dict[str, str],
+    verified_json: Callable[[str], JsonDict],
+    logger: LoggerPort,
+    classification_capture: CompositeTargetReplayRecorder | None,
+):
+    """Assemble the production merge service for an offline assay replay."""
+    return build_composite_merge_service(
+        config=config,
+        storage=cast(CompositeMergeStorageProtocol, storage),
+        resolve_gold_schema=resolve_composite_gold_schema,
+        delta_reader=reader,
+        classification=CompositeTargetClassificationContext(
+            settings=settings, capture=classification_capture
+        ),
+        field_group_registry=(
+            restore_field_groups(verified_json(_FIELD_GROUPS))
+            if _FIELD_GROUPS in objects
+            else None
+        ),
+        cross_validator=(
+            EnrichmentCrossValidator(config=config.cross_validation, logger=logger)
+            if config.cross_validation.enabled
+            else None
+        ),
+        logger=logger,
+        system_columns_to_drop=SYSTEM_COLUMNS_TO_DROP,
+        normalization_policies=JOIN_KEY_NORMALIZATION_POLICIES,
+        clock=SystemClock(),
+    )
+
+
 async def replay_assay(
     root: Path,
     envelope_hash: str,
@@ -172,28 +210,15 @@ async def replay_assay(
             target_token = None
             try:
                 target_token = bind_target_replay(root, envelope)
-                merger = build_composite_merge_service(
+                merger = _build_replay_merger(
                     config=config,
-                    storage=cast(CompositeMergeStorageProtocol, storage),
-                    resolve_gold_schema=resolve_composite_gold_schema,
-                    delta_reader=reader,
-                    classification=CompositeTargetClassificationContext(
-                        settings=settings, capture=classification_capture
-                    ),
-                    field_group_registry=restore_field_groups(
-                        verified_json(_FIELD_GROUPS)
-                    )
-                    if _FIELD_GROUPS in objects
-                    else None,
-                    cross_validator=EnrichmentCrossValidator(
-                        config=config.cross_validation, logger=logger
-                    )
-                    if config.cross_validation.enabled
-                    else None,
+                    storage=storage,
+                    reader=reader,
+                    settings=settings,
+                    objects=objects,
+                    verified_json=verified_json,
                     logger=logger,
-                    system_columns_to_drop=SYSTEM_COLUMNS_TO_DROP,
-                    normalization_policies=JOIN_KEY_NORMALIZATION_POLICIES,
-                    clock=SystemClock(),
+                    classification_capture=classification_capture,
                 )
                 result = await merger.execute_request(request)
                 await _verify_replayed_pair(root, destination, config, storage, logger)

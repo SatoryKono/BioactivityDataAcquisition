@@ -13,8 +13,8 @@ from bioetl.application.composite.helpers.target_ec_sources import (
     _normalize_taxon,
     bound_ec_sources,
 )
-from bioetl.domain.normalization.target_effective_subclass import (
-    _transporter_subgroup,
+from bioetl.domain.normalization.target_effective_subclass_scope import (
+    transporter_subgroup as _transporter_subgroup,
 )
 
 
