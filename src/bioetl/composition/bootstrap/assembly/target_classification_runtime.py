@@ -6,31 +6,28 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar, Token
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from bioetl.application.composite.helpers.target_classification_replay import (
     CompositeTargetReplayRecorder,
 )
-from bioetl.application.composite.helpers.target_classification_stage import (
-    CompositeTargetClassification,
-)
+from bioetl.application.composite.helpers import target_classification_stage
 from bioetl.application.composite.runtime_wiring_api import MergeService
-from bioetl.application.core.wiring.registry import (
-    TargetClassifiedTransformer,
-    TargetTransformer,
-)
-from bioetl.application.core.wiring.transformer import BaseTransformer
+from bioetl.application.services.target_runtime import classification
 from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
     get_target_classification_dependency,
 )
 from bioetl.composition.bootstrap.assembly.storage import (
-    build_target_classification_session,
     hydrate_target_runtime_config,
     load_target_runtime_profile,
 )
 from bioetl.composition.bootstrap.runtime.composite_merge_dependency_builder import (
     build_composite_candidates as build_composite_candidates,
+    validate_replay_config as validate_replay_config,
 )
+from bioetl.composition.lazy_exports import install_lazy_exports
+from bioetl.composition.occurrence_identity import create_runtime_occurrence_id
 from bioetl.composition.runtime_builders.config_access import (
     build_target_dependency_binding,
     get_settings,
@@ -38,24 +35,29 @@ from bioetl.composition.runtime_builders.config_access import (
     validate_target_write_admission,
 )
 from bioetl.domain.composite import CompositeConfig
-from bioetl.domain.ports import ContractPolicyProtocol
 from bioetl.domain.types import JsonDict
+from bioetl.infrastructure.adapters import iuphar
+from bioetl.infrastructure.adapters.iuphar import (
+    reviewed_enzyme_sources as enzyme_sources,
+)
 from bioetl.infrastructure.config.settings_api import Settings
+from bioetl.infrastructure.storage import target_classification_guard
 from bioetl.infrastructure.config.target_classification_profile import (
-    TargetClassificationSchemaProfile,
     resolve_target_classification_profile,
     select_target_classification_versions as select_target_classification_versions,
 )
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
-from bioetl.infrastructure.schemas.pipeline_contract_policy import (
-    PipelineContractPolicy,
-)
 from bioetl.infrastructure.storage.composite_replay_bundle import (
-    SUPPORTED_COMPOSITES,
     TARGET_CLASSIFICATION_CONFIG,
     load_verified_json,
     restore_target_classification_config,
 )
+
+if TYPE_CHECKING:
+    from bioetl.composition.factories.pipeline import transformer_builder
+
+    configure_target_transformer = transformer_builder.configure_target_transformer
+    select_target_transformer = transformer_builder.select_target_transformer
 
 PIPELINE_COMPOSITE_TARGET = "composite_target"
 
@@ -141,54 +143,65 @@ def validate_target_runtime_dependency(
         raise ValueError("workflow target classification dependency identity changed")
 
 
-def select_target_transformer(
-    pipeline_name: str,
-    transformer_class: type[BaseTransformer],
-    yaml_config: PipelineYamlConfig,
-    contract_policy: ContractPolicyProtocol | None,
-    pandera_silver_schema: object | None,
-) -> tuple[
-    type[BaseTransformer],
-    PipelineYamlConfig,
-    ContractPolicyProtocol | None,
-    object | None,
-    TargetClassificationSchemaProfile | None,
-]:
-    """Select the configured ChEMBL target variant and leave other pipelines intact."""
-    if pipeline_name != "chembl_target":
-        return (
-            transformer_class,
-            yaml_config,
-            contract_policy,
-            pandera_silver_schema,
-            None,
-        )
-    target_profile = resolve_target_classification_profile(
-        yaml_config,
-        contract_policy
-        if isinstance(contract_policy, PipelineContractPolicy)
-        else None,
+def build_target_classification_session(
+    config: PipelineYamlConfig,
+    settings: Settings,
+    *,
+    joined_ec_sources: bool = False,
+    live_composite: tuple[str, str] | None = None,
+    composite_contract: str | None = None,
+    require_new_admission: bool = True,
+    reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
+) -> classification.TargetClassificationRunState | None:
+    profile = load_target_runtime_profile(
+        config, require_new_admission=require_new_admission
     )
-    # Physical projector selection is config-owned; computational pins are
-    # rechecked when the session loads the immutable profile.
-    versions = select_target_classification_versions(
-        target_profile.resolved_yaml_config, None
-    )
-    selected = transformer_class
-    if target_profile.config.enabled and (
-        target_profile.config.mode == "enrich"
-        or versions.standalone_physical
-        in {"3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0"}
-    ):
-        selected = TargetClassifiedTransformer.for_physical_contract(
-            versions.standalone_physical
+    if live_composite is not None:
+        validate_target_write_admission(
+            config,
+            profile,
+            composite=live_composite,
+            composite_contract=composite_contract,
         )
-    return (
-        selected,
-        target_profile.resolved_yaml_config,
-        target_profile.contract_policy,
-        target_profile.pandera_silver_schema,
-        target_profile,
+    if profile is None:
+        return None
+    mode = config.target_classification.mode
+    if mode not in ("shadow", "enrich"):
+        raise ValueError("enabled target classification requires shadow or enrich mode")
+    table_contract = config.target_classification.to_domain().contract_version
+    proof = None
+    if table_contract == "3.6.0":
+        root = target_classification_guard.isolated_target_v36_source_root()
+        proof = enzyme_sources.load_reviewed_enzyme_evidence(
+            root, snapshot=reviewed_enzyme_sources
+        )
+    classifier = iuphar.IupharTargetClassificationAdapter(
+        profile,
+        table_contract=table_contract,
+        joined_ec_sources=joined_ec_sources,
+        reviewed_enzyme_evidence=proof,
+    )
+    versions = {
+        "normalization_version": profile.normalization_version,
+        "rules_version": profile.rules_version,
+        "classification_schema_version": profile.classification_schema_version,
+        "matching_policy_version": profile.matching_policy_version,
+    }
+    store = iuphar.LocalTargetClassificationEvidenceStore(
+        Path(settings.data_dir) / "output/control/target_classification",
+        mode=mode,
+        snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
+        profile_sha256=classifier.profile_sha256,
+        **versions,
+    )
+    return classification.TargetClassificationRunState(
+        classifier=classifier,
+        evidence=store,
+        mode=mode,
+        occurrence_id_factory=lambda: create_runtime_occurrence_id(
+            "target_classification_attempt"
+        ),
+        **versions,
     )
 
 
@@ -229,13 +242,14 @@ def _resolve_composite_target_stage_config(
     )
     if historical and yaml_config.target_classification.mode == "off":
         gold_ver = getattr(config, "gold_contract_version", None)
-        if gold_ver in (
-            None,
+        if (gold_ver, yaml_config.target_classification.table_contract) == (
             "1.1.0",
-        ) and yaml_config.target_classification.table_contract in (None, "3.0.0"):
+            "3.0.0",
+        ):
             return None, True
         raise ValueError(
-            f"Composite target {gold_ver or '1.1.0'} cannot replay without a classification stage"
+            "Composite target cannot replay without a classification stage "
+            "unless historical Gold 1.1.0 and Target 3.0.0 are pinned explicitly"
         )
     return yaml_config, historical
 
@@ -247,7 +261,7 @@ def build_composite_target_classification_stage(
     dry_run: bool = False,
     replay_capture: CompositeTargetReplayRecorder | None = None,
     reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
-) -> CompositeTargetClassification | None:
+) -> target_classification_stage.CompositeTargetClassification | None:
     """Wire post-join classification only for an enabled composite target."""
     if getattr(config, "name", None) != "composite_target":
         return None
@@ -277,30 +291,13 @@ def build_composite_target_classification_stage(
     )
     if session is None:
         raise ValueError("composite_target requires a target classification session")
-    return CompositeTargetClassification(
+    return target_classification_stage.CompositeTargetClassification(
         session,
         table_contract=versions.composite_physical,
         replay_capture=replay_capture,
         gold_contract_version=gold_contract_version,
         target_ec_policy=getattr(config, "target_ec_policy", None),
     )
-
-
-def configure_target_transformer(
-    transformer: BaseTransformer,
-    yaml_config: PipelineYamlConfig,
-    target_profile: TargetClassificationSchemaProfile | None,
-    settings: Settings | None,
-) -> None:
-    """Bind the optional classification session after generic collaborators exist."""
-    if target_profile is not None and target_profile.config.enabled:
-        if not isinstance(transformer, TargetTransformer):
-            raise TypeError("target classification requires a TargetTransformer")
-        session = build_target_classification_session(
-            yaml_config, settings or get_settings()
-        )
-        if session is not None:
-            transformer.configure_target_classification(session)
 
 
 def bind_target_replay(
@@ -339,9 +336,12 @@ def bind_target_replay(
     return bind_target_classification_dependency(payload)
 
 
-def validate_replay_config(config: CompositeConfig, envelope: JsonDict) -> None:
-    """Reject foreign families and legacy envelopes with uncaptured dependencies."""
-    if config.name not in SUPPORTED_COMPOSITES or config.name != envelope["pipeline"]:
-        raise ValueError("assay_replay_config_not_supported")
-    if envelope["version"] == "assay-parent-replay-v1" and config.dependencies:
-        raise ValueError("assay_replay_config_not_supported")
+install_lazy_exports(
+    module_globals=globals(),
+    public_exports=dict.fromkeys(
+        ("configure_target_transformer", "select_target_transformer"),
+        "bioetl.composition.factories.pipeline.transformer_builder",
+    ),
+    module_name=__name__,
+    cache=True,
+)

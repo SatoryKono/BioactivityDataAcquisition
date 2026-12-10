@@ -180,7 +180,20 @@ class ExportService:
             ExportResult with output path, row count, and any error message.
         """
         options = options or ExportOptions()
-        table_path = self._get_table_path(table_name, layer)
+        base_path = self._get_layer_base_path(layer)
+        try:
+            table_path = self._resolve_table_path_for_base(
+                base_path=base_path,
+                table_name=table_name,
+                layer=layer,
+            )
+        except FileNotFoundError:
+            return self._create_missing_table_result(
+                table_name=table_name,
+                layer=layer,
+                options=options,
+                table_path=f"{base_path.as_posix()}/{table_name}",
+            )
 
         try:
             table_path_str = _as_posix_str(table_path)
@@ -271,6 +284,20 @@ class ExportService:
     def _get_table_path(self, table_name: str, layer: str) -> Path | str:
         """Get the table path through the catalog adapter."""
         base_path = self._get_layer_base_path(layer)
+        return self._resolve_table_path_for_base(
+            base_path=base_path,
+            table_name=table_name,
+            layer=layer,
+        )
+
+    def _resolve_table_path_for_base(
+        self,
+        *,
+        base_path: Path,
+        table_name: str,
+        layer: str,
+    ) -> Path | str:
+        """Resolve one table path under a validated medallion base path."""
         result = self.catalog.resolve_table_path(
             base_path=base_path.as_posix(),
             table_name=table_name,

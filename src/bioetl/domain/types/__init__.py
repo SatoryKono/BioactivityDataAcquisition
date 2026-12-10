@@ -11,6 +11,10 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from bioetl.domain.aggregates.events import DomainEvent as DomainEvent
+    from bioetl.domain.config.runtime import (
+        MAX_STEREO_RANDOM_SEED as MAX_STEREO_RANDOM_SEED,
+    )
+    from bioetl.domain.config.runtime import StereoEmbeddingMode as StereoEmbeddingMode
     from bioetl.domain.types.contract_rollout import (
         ContractRolloutPolicy as ContractRolloutPolicy,
     )
@@ -146,6 +150,7 @@ if TYPE_CHECKING:
 
 _EXPORT_GROUPS: dict[str, tuple[str, ...]] = {
     "bioetl.domain.aggregates.events": ("DomainEvent",),
+    "bioetl.domain.config.runtime": ("MAX_STEREO_RANDOM_SEED", "StereoEmbeddingMode"),
     "bioetl.domain.types.contract_rollout": (
         "ContractRolloutPolicy",
         "VersionedContractTarget",

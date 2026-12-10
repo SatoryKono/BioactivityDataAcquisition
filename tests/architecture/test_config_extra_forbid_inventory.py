@@ -76,12 +76,11 @@ def test_config_extra_forbid_inventory_counts_match_effective_policy() -> None:
     live = build_payload()
     counts = payload["counts"]
     assert counts == live["counts"]
-    # The IUPHAR opt-in config adds one strict model to the 105-model RF-002 census.
-    expected_total = 106
-    target_config = next(
-        row for row in live["models"] if row["name"] == "TargetClassificationYamlConfig"
-    )
-    assert target_config["effective_extra"] == "forbid"
+    # The IUPHAR and stereochemistry policies each add a strict model to RF-002.
+    expected_total = 107
+    policy_models = {row["name"]: row["effective_extra"] for row in live["models"]}
+    assert policy_models["TargetClassificationYamlConfig"] == "forbid"
+    assert policy_models["StereoPolicyOverrideSchema"] == "forbid"
     assert counts["basemodel_total"] == expected_total
     # RF-002: all previous effective-ignore identities migrated to forbid.
     assert counts["local_ignore"] == 0

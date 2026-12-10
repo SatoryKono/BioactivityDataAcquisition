@@ -46,7 +46,7 @@
       },
       {
         "block_path": "composite.merge.column_groups",
-        "fingerprint": "95c73d2be0f4",
+        "fingerprint": "cdf269d2a3ab",
         "governance": {
           "decision": "retain_shared_composite_policy",
           "linked_issue": "#5568",
@@ -67,7 +67,7 @@
             "surface_kind": "entity_config"
           }
         ],
-        "serialized_bytes": 3221,
+        "serialized_bytes": 3030,
         "surface_kind_counts": {
           "composite_config": 1,
           "entity_config": 1

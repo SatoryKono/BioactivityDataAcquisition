@@ -170,6 +170,7 @@ nav:
           - "Docs Publication Policy": 00-project/governance/06-doc-publication-policy.md
           - "Docs Navigation Policy": 00-project/governance/07-doc-nav-policy.md
           - "Debt Ownership Playbook": 00-project/governance/08-debt-ownership-playbook.md
+          - "Git Tag Policy": 00-project/governance/09-git-tag-policy.md
           - "Root Local Clutter Cleanup": 00-project/governance/root-local-clutter-cleanup.md
           - "Governance Sync Audit 2026-06-25": 00-project/governance/governance-sync-audit-2026-06-25.md
           - "Qodo Governance Mirror": 00-project/governance/qodo/README.md

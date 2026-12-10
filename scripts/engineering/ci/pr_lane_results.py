@@ -1988,6 +1988,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_security_aud007_ruff_table_ops_review.json",
             "configs/quality/external_resource_inventory_security_aud007_codex_p2_pair_review.json",
             "configs/quality/external_resource_inventory_pr14036_review.json",
+            "configs/quality/external_resource_inventory_pr14062_review.json",
+            "configs/quality/external_resource_inventory_pr13951_review.json",
+            "configs/quality/external_resource_inventory_pr13952_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
@@ -2806,6 +2809,17 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/epoch2208/b/benchmark.md",
         ),
         DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "docs/security/export-policy.md": (
+        "tests/integration/test_version_pinned_export.py",
+        "tests/unit/application/services/test_export_execution.py",
+        "tests/unit/application/services/test_export_manifests.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "reports/evidence/14018/coverage.md": (
+        "tests/unit/infrastructure/storage/test_target_migration_journal_io.py",
+        "tests/unit/infrastructure/storage/test_composite_target_pair_recovery.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "reports/test_failure_analysis.md": DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     "reports/12375_b_repeat_blocker.md": DOCUMENTATION_CLEANUP_INVENTORY_TESTS,

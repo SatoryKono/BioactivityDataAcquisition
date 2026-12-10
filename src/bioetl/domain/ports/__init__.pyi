@@ -77,6 +77,9 @@ from bioetl.domain.ports.control_plane import (
 from bioetl.domain.ports.data_normalization import (
     DataNormalizationPort as DataNormalizationPort,
 )
+from bioetl.domain.ports.data_normalization import (
+    StereochemistryPort as StereochemistryPort,
+)
 from bioetl.domain.ports.data_source import (
     DataSourceFactoryPort as DataSourceFactoryPort,
 )

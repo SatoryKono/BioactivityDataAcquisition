@@ -35,6 +35,10 @@ EXPECTED_LAZY_EXPORT_FACADES = {
     ),
     "src/bioetl/composition/bootstrap/__init__.py": "public_package_facade",
     "src/bioetl/composition/bootstrap/assembly/__init__.py": "public_package_facade",
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "compatibility_facade",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": (
+        "compatibility_facade"
+    ),
     "src/bioetl/composition/bootstrap/cli/__init__.py": "public_package_facade",
     "src/bioetl/composition/bootstrap/runtime/__init__.py": ("public_package_facade"),
     "src/bioetl/composition/bootstrap/runtime/composite.py": "compatibility_facade",

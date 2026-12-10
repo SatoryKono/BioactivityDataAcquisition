@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "a9e4735ee470194ae364c6bd93d14b9bffbe237d",
+  "source_ref": "bc910a5f2890fda1704283d6129e86eb814b05b9",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/_stereochemistry_input.py": "Parses, normalizes and validates in-memory molecules through RDKit. Structure and hydrogen handling acquire no network, filesystem, process or service resources.",
+    "src/bioetl/infrastructure/adapters/stereochemistry.py": "Lazily imports optional RDKit and compiles a constant substructure query. Enumeration and embedding use an in-process cache and do not change toolkit perception or acquire external resources."
+  }
+}

@@ -16,6 +16,8 @@ import pytest
 import yaml
 from deltalake import DeltaTable, write_deltalake
 
+from tests.helpers.synthetic_paths import symlink_for_test
+
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
 )
@@ -527,7 +529,7 @@ def test_migration_lock_refuses_symlink(bundle):
     paths, binding = bundle
     victim = paths.workspace / "lock-victim"
     victim.write_bytes(b"")
-    (paths.workspace / ".bioetl-target-migration.lock").symlink_to(victim)
+    symlink_for_test(paths.workspace / ".bioetl-target-migration.lock", victim)
     with pytest.raises((OSError, ValueError), match="lock|symbolic"):
         _prepare(paths, binding)
     assert victim.read_bytes() == b""
@@ -605,7 +607,7 @@ def test_rehearsal_refuses_linked_delta_data(bundle, monkeypatch):
     outside = paths.workspace / "outside.parquet"
     copyfile(source_file, outside)
     source_file.unlink()
-    source_file.symlink_to(outside)
+    symlink_for_test(source_file, outside)
     with pytest.raises(ValueError, match="external or missing data files"):
         _prepare(paths, binding)
     assert paths.composite_silver not in visited

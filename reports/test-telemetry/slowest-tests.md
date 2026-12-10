@@ -1,5 +1,8 @@
 # Slowest Tests
 
+These coverage and duration figures are historical evidence for the recorded test tree.
+Use the live coverage gate for current merge acceptance.
+
 Source commit: `854c924a1a7e278302a8784ad7636e2cf7e3cd50`
 Source run id: `local-issue-13483-local-coverage`
 Source event: `local_coverage_verify`

@@ -66,6 +66,7 @@ from bioetl.infrastructure.config.protein_class_target_type_loader import (
 from bioetl.infrastructure.storage import (
     target_composite_candidates as _composite_candidates,
 )
+from bioetl.infrastructure.storage.composite_replay_bundle import SUPPORTED_COMPOSITES
 from bioetl.infrastructure.storage.target_composite_candidates import (
     CompositeCandidateRequest,
 )
@@ -74,6 +75,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from bioetl.domain.composite import CompositeConfig
+    from bioetl.domain.types import JsonDict
     from bioetl.domain.ports import LoggerPort
 
 
@@ -217,3 +219,11 @@ async def build_composite_candidates(
         dependency_hashes=source_hashes(request.dependency_frames),
         occurrence_id=composite_classification_run_id,
     )
+
+
+def validate_replay_config(config: CompositeConfig, envelope: JsonDict) -> None:
+    """Reject foreign families and legacy envelopes with uncaptured dependencies."""
+    if config.name not in SUPPORTED_COMPOSITES or config.name != envelope["pipeline"]:
+        raise ValueError("assay_replay_config_not_supported")
+    if envelope["version"] == "assay-parent-replay-v1" and config.dependencies:
+        raise ValueError("assay_replay_config_not_supported")

@@ -22,7 +22,7 @@ Each governed export records:
 
 | Field | Purpose |
 | --- | --- |
-| `audit_ref` | Stable reference derived from table, layer, format, filters, role, requester, row count, output columns, and redaction profile. |
+| `audit_ref` | Stable reference derived from table, layer, format, filters, role, requester, row count, output columns, redaction profile, and the identity of the requested or observed Delta version. |
 | `requester` | Operator or service identity supplied by the caller. |
 | `role` | Bounded role: `viewer`, `investigator`, `exporter`, or `admin`. |
 | `filters_hash` | Stable hash of the filtered query input used for query/export parity evidence. |
@@ -31,6 +31,21 @@ Each governed export records:
 | `expires_at` | ISO-8601 expiry timestamp for download semantics when an HTTP/download surface exists. |
 | `redaction_profile` | `default` or `none`. `none` requires a privileged role. |
 | `redacted_columns` | Sensitive columns removed from the materialized export. |
+
+Confirmed `latest` reads add payload version 2 and `resolved_table_version` to
+the audit digest. Repeating the same snapshot produces the same reference.
+Explicit pins, including version 0, keep their existing digest format with
+`table_version`. Stored references and unversioned legacy digests remain valid.
+An unversioned reader exports data with diagnostic status
+`unversioned_legacy_reader`. It leaves the observed version and optional
+snapshot claims unset. An absent table produces a request result without any
+exported files or sidecars.
+
+The provenance manifest records the requested and observed versions separately.
+The optional schema version comes from metadata carried by the versioned read.
+For Target, a profile digest is included only when all exported source rows
+share one valid SHA-256 value. Empty inputs, missing values and disagreeing
+digests have explicit statuses.
 
 ## Access Rules
 

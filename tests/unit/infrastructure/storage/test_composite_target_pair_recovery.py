@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import asdict
 import json
-import os
 from pathlib import Path
 from typing import Any
 
@@ -107,92 +106,73 @@ def _seal(
     return seal_digest, silver_meta, gold_meta
 
 
-def test_fresh_root_partial_write_quarantines_silver_and_allows_retry(
+def test_fresh_root_partial_write_preserves_original_and_requires_new_root(
     tmp_path: Path,
 ) -> None:
-    silver = tmp_path / "silver"
-    gold = tmp_path / "gold"
+    original = tmp_path / "original"
+    silver = original / "silver"
+    gold = original / "gold"
     recovery_root = tmp_path / "recovery" / "run-1"
     store = _make_store(tmp_path)
-
-    seal_digest, silver_meta, _ = _seal(
+    _, silver_meta, _ = _seal(
         store, run_id="run-1", attempt_id="attempt-1", silver=silver, gold=gold
     )
     _write_delta(silver, "partial-v0", silver_meta)
     store.mark_run_incomplete(
         run_id="run-1", stage="publish", reason="gold failed", expected_row_ids=()
     )
+    original_files = {
+        path.relative_to(silver): path.read_bytes()
+        for path in silver.rglob("*")
+        if path.is_file()
+    }
 
+    for _ in range(2):
+        with pytest.raises(ValueError, match="retry from a new isolated root"):
+            recover_composite_target_pair(
+                silver_path=silver,
+                gold_path=gold,
+                silver_table=_SILVER_TABLE,
+                gold_table=_GOLD_TABLE,
+                evidence_store=store,
+                run_id="run-1",
+                attempt_id="attempt-1",
+                recovery_root=recovery_root,
+            )
     assert store.inspect_run(run_id="run-1").status == "recovery_required"
+    assert not recovery_root.exists()
+    assert not gold.exists()
+    assert {
+        path.relative_to(silver): path.read_bytes()
+        for path in silver.rglob("*")
+        if path.is_file()
+    } == original_files
     with pytest.raises(ValueError, match="complete Silver/Gold destination pair"):
         assert_composite_target_table_compatibility(
             silver_path=silver, gold_path=gold, gold_contract_version="1.7.0"
         )
 
-    result = recover_composite_target_pair(
-        silver_path=silver,
-        gold_path=gold,
-        silver_table=_SILVER_TABLE,
-        gold_table=_GOLD_TABLE,
-        evidence_store=store,
-        run_id="run-1",
-        attempt_id="attempt-1",
-        recovery_root=recovery_root,
-    )
-    assert result.status == "recovered"
-    assert result.strategy == "quarantine_initial_silver"
-    assert result.seal_digest == seal_digest
-    assert result.silver_version_before == 0
-    assert result.gold_version_before is None
-    assert result.silver_version_after is None
-    assert result.gold_version_after is None
-    assert not silver.exists()
-    assert result.backup_silver_path is not None
-    assert (result.backup_silver_path / "_delta_log").is_dir()
-    assert DeltaTable(str(result.backup_silver_path)).to_pyarrow_table()[
-        "target_id"
-    ].to_pylist() == ["partial-v0"]
-    assert json.loads(
-        (
-            tmp_path / "evidence" / "run-1" / "attempts" / "attempt-1" / "outcome.json"
-        ).read_text(encoding="utf-8")
-    ) == {"status": "abandoned"}
-
-    journal = json.loads(result.journal_path.read_text(encoding="utf-8"))
-    assert journal["artifact"] == PAIR_RECOVERY_ARTIFACT
-    assert journal["schema_version"] == PAIR_RECOVERY_SCHEMA_VERSION
-    assert journal["status"] == "recovered"
-    assert journal["guard_verified"] is True
-
-    # Idempotent repeat returns the same recovered result
-    repeat = recover_composite_target_pair(
-        silver_path=silver,
-        gold_path=gold,
-        silver_table=_SILVER_TABLE,
-        gold_table=_GOLD_TABLE,
-        evidence_store=store,
-        run_id="run-1",
-        attempt_id="attempt-1",
-        recovery_root=recovery_root,
-    )
-    assert repeat == result
-
-    # Guard admits a clean retry write
+    retry_root = tmp_path / "isolated-retry"
+    retry_silver = retry_root / "silver"
+    retry_gold = retry_root / "gold"
     assert_composite_target_table_compatibility(
-        silver_path=silver, gold_path=gold, gold_contract_version="1.7.0"
+        silver_path=retry_silver, gold_path=retry_gold, gold_contract_version="1.7.0"
     )
-    _, retry_silver, retry_gold = _seal(
-        store, run_id="run-2", attempt_id="attempt-1", silver=silver, gold=gold
+    _, retry_silver_meta, retry_gold_meta = _seal(
+        store,
+        run_id="run-2",
+        attempt_id="attempt-1",
+        silver=retry_silver,
+        gold=retry_gold,
     )
-    _write_delta(silver, "retry-ok", retry_silver)
-    _write_delta(gold, "retry-ok", retry_gold)
+    _write_delta(retry_silver, "retry-ok", retry_silver_meta)
+    _write_delta(retry_gold, "retry-ok", retry_gold_meta)
     store.commit_attempt(run_id="run-2", attempt_id="attempt-1")
-    assert DeltaTable(str(silver)).to_pyarrow_table()["target_id"].to_pylist() == [
-        "retry-ok"
-    ]
-    assert DeltaTable(str(gold)).to_pyarrow_table()["target_id"].to_pylist() == [
-        "retry-ok"
-    ]
+    for target in (retry_silver, retry_gold):
+        assert DeltaTable(str(target)).to_pyarrow_table()["target_id"].to_pylist() == [
+            "retry-ok"
+        ]
+    assert DeltaTable(str(silver)).version() == 0
 
 
 def test_overwrite_partial_write_restores_silver_and_allows_retry(
@@ -323,7 +303,7 @@ def _write_rolling_back_journal(
     (recovery_root / "journal.json").write_bytes(canonical_json_bytes(payload))
 
 
-def test_crash_resume_from_rolling_back_quarantine_completes_after_move(
+def test_historical_quarantine_journal_preserves_existing_diagnostic_copy(
     tmp_path: Path,
 ) -> None:
     silver = tmp_path / "silver"
@@ -354,28 +334,32 @@ def test_crash_resume_from_rolling_back_quarantine_completes_after_move(
     )
     silver.rename(backup)
 
-    resumed = recover_composite_target_pair(
-        silver_path=silver,
-        gold_path=gold,
-        silver_table=_SILVER_TABLE,
-        gold_table=_GOLD_TABLE,
-        evidence_store=store,
-        run_id="run-q",
-        attempt_id="attempt-1",
-        recovery_root=recovery_root,
-    )
-    assert resumed.status == "recovered"
-    assert resumed.strategy == "quarantine_initial_silver"
-    assert resumed.silver_version_after is None
-    assert json.loads(
-        (
-            tmp_path / "evidence" / "run-q" / "attempts" / "attempt-1" / "outcome.json"
-        ).read_text(encoding="utf-8")
-    ) == {"status": "abandoned"}
+    journal = recovery_root / "journal.json"
+    original_journal = journal.read_bytes()
+    with pytest.raises(ValueError, match="historical quarantine journal"):
+        recover_composite_target_pair(
+            silver_path=silver,
+            gold_path=gold,
+            silver_table=_SILVER_TABLE,
+            gold_table=_GOLD_TABLE,
+            evidence_store=store,
+            run_id="run-q",
+            attempt_id="attempt-1",
+            recovery_root=recovery_root,
+        )
+    assert journal.read_bytes() == original_journal
+    assert not silver.exists()
+    assert not gold.exists()
+    assert DeltaTable(str(backup)).to_pyarrow_table()["target_id"].to_pylist() == [
+        "orphaned"
+    ]
+    assert store.inspect_run(run_id="run-q").status == "recovery_required"
 
 
-def test_crash_resume_from_rolling_back_restore_completes_after_delta_restore(
+@pytest.mark.parametrize("gold_changed", [False, True])
+def test_interrupted_restore_revalidates_the_confirmed_pair(
     tmp_path: Path,
+    gold_changed: bool,
 ) -> None:
     silver = tmp_path / "silver"
     gold = tmp_path / "gold"
@@ -408,6 +392,29 @@ def test_crash_resume_from_rolling_back_restore_completes_after_delta_restore(
         gold_version_before=0,
         backup_silver_path=None,
     )
+    if gold_changed:
+        _, _, changed_gold = _seal(
+            store, run_id="run-3", attempt_id="attempt-1", silver=silver, gold=gold
+        )
+        _write_delta(gold, "different", changed_gold)
+        journal = recovery_root / "journal.json"
+        original_journal = journal.read_bytes()
+        with pytest.raises(ValueError, match="Gold changed before recovery restore"):
+            recover_composite_target_pair(
+                silver_path=silver,
+                gold_path=gold,
+                silver_table=_SILVER_TABLE,
+                gold_table=_GOLD_TABLE,
+                evidence_store=store,
+                run_id="run-2",
+                attempt_id="attempt-1",
+                recovery_root=recovery_root,
+            )
+        assert journal.read_bytes() == original_journal
+        assert DeltaTable(str(silver)).version() == 1
+        assert store.inspect_run(run_id="run-2").status == "recovery_required"
+        return
+
     # Simulate crash right after DeltaTable.restore succeeded
     DeltaTable(str(silver)).restore(
         0,
@@ -524,6 +531,43 @@ def test_fail_closed_guardrails_reject_invalid_recovery_requests(
         )
 
 
+def test_first_silver_version_with_foreign_gold_requires_manual_reconciliation(
+    tmp_path: Path,
+) -> None:
+    silver = tmp_path / "silver"
+    gold = tmp_path / "gold"
+    store = _make_store(tmp_path)
+    _, silver_meta, _ = _seal(
+        store, run_id="failed-run", attempt_id="a1", silver=silver, gold=gold
+    )
+    _write_delta(silver, "first-silver", silver_meta)
+    _write_delta(gold, "foreign-gold")
+    journal_root = tmp_path / "recovery"
+    before = {
+        table: (table / "_delta_log" / "00000000000000000000.json").read_bytes()
+        for table in (silver, gold)
+    }
+
+    with pytest.raises(ValueError, match="manual reconciliation required"):
+        recover_composite_target_pair(
+            silver_path=silver,
+            gold_path=gold,
+            silver_table=_SILVER_TABLE,
+            gold_table=_GOLD_TABLE,
+            evidence_store=store,
+            run_id="failed-run",
+            attempt_id="a1",
+            recovery_root=journal_root,
+        )
+
+    for table, original in before.items():
+        assert DeltaTable(str(table)).version() == 0
+        assert (
+            table / "_delta_log" / "00000000000000000000.json"
+        ).read_bytes() == original
+    assert not list(journal_root.rglob(PAIR_RECOVERY_ARTIFACT))
+
+
 def test_fail_closed_when_prior_silver_and_gold_digests_diverge(
     tmp_path: Path,
 ) -> None:
@@ -569,7 +613,7 @@ def test_fail_closed_multi_version_silver_without_gold_and_foreign_journal(
     _, s1, _ = _seal(store, run_id="run-1", attempt_id="a1", silver=silver, gold=gold)
     _write_delta(silver, "v1", s1)
 
-    with pytest.raises(ValueError, match="multi-version Silver"):
+    with pytest.raises(ValueError, match="retry from a new isolated root"):
         recover_composite_target_pair(
             silver_path=silver,
             gold_path=gold,
@@ -657,87 +701,6 @@ def test_abandon_uncommitted_attempt_refuses_committed_and_verified_runs(
             targets=targets,
             verify=lambda *a, **k: False,
         )
-
-
-def test_fresh_root_quarantine_refuses_cross_filesystem_before_mutating(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    silver = tmp_path / "silver"
-    gold = tmp_path / "gold"
-    recovery_root = tmp_path / "recovery" / "run-xfs"
-    store = _make_store(tmp_path)
-
-    _, silver_meta, _ = _seal(
-        store, run_id="run-xfs", attempt_id="attempt-1", silver=silver, gold=gold
-    )
-    _write_delta(silver, "partial-v0", silver_meta)
-    real_stat = Path.stat
-    recovery_root.mkdir(parents=True, exist_ok=True)
-    resolved_recovery_str = os.path.realpath(os.fspath(recovery_root))
-
-    def _fake_stat(self: Path, *args: object, **kwargs: object) -> object:
-        st = real_stat(self, *args, **kwargs)  # type: ignore[arg-type]
-        if os.path.realpath(os.fspath(self)) == resolved_recovery_str:
-            return os.stat_result((st.st_mode, st.st_ino, st.st_dev + 99, *st[3:]))
-        return st
-
-    monkeypatch.setattr(Path, "stat", _fake_stat)
-
-    with pytest.raises(ValueError, match="same filesystem"):
-        recover_composite_target_pair(
-            silver_path=silver,
-            gold_path=gold,
-            silver_table=_SILVER_TABLE,
-            gold_table=_GOLD_TABLE,
-            evidence_store=store,
-            run_id="run-xfs",
-            attempt_id="attempt-1",
-            recovery_root=recovery_root,
-        )
-
-    assert silver.exists()
-    assert not (recovery_root / "quarantined-silver").exists()
-    assert not (recovery_root / "journal.json").exists()
-
-
-def test_fresh_root_quarantine_refuses_exdev_rename_without_copy_fallback(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    import errno
-
-    silver = tmp_path / "silver"
-    gold = tmp_path / "gold"
-    recovery_root = tmp_path / "recovery" / "run-exdev"
-    store = _make_store(tmp_path)
-
-    _, silver_meta, _ = _seal(
-        store, run_id="run-exdev", attempt_id="attempt-1", silver=silver, gold=gold
-    )
-    _write_delta(silver, "partial-v0", silver_meta)
-    resolved_silver_str = os.path.realpath(os.fspath(silver))
-    real_rename = Path.rename
-
-    def _exdev_rename(self: Path, target: Path) -> Path:
-        if os.path.realpath(os.fspath(self)) == resolved_silver_str:
-            raise OSError(errno.EXDEV, "Invalid cross-device link")
-        return real_rename(self, target)
-
-    monkeypatch.setattr(Path, "rename", _exdev_rename)
-
-    with pytest.raises(ValueError, match="same filesystem"):
-        recover_composite_target_pair(
-            silver_path=silver,
-            gold_path=gold,
-            silver_table=_SILVER_TABLE,
-            gold_table=_GOLD_TABLE,
-            evidence_store=store,
-            run_id="run-exdev",
-            attempt_id="attempt-1",
-            recovery_root=recovery_root,
-        )
-
-    assert silver.exists()
-    assert not (recovery_root / "quarantined-silver").exists()
 
 
 def test_overwrite_recovery_refuses_when_gold_was_committed_then_vacuumed(
@@ -867,7 +830,7 @@ def test_overwrite_recovery_succeeds_when_gold_was_vacuumed_on_prior_baseline(
     ]
 
 
-def test_crash_resume_quarantine_refuses_when_silver_replaced_by_new_run(
+def test_historical_quarantine_journal_preserves_later_write(
     tmp_path: Path,
 ) -> None:
     silver = tmp_path / "silver"
@@ -893,26 +856,16 @@ def test_crash_resume_quarantine_refuses_when_silver_replaced_by_new_run(
         gold_version_before=None,
         backup_silver_path=stale_recovery / "quarantined-silver",
     )
-    # Operator completes recovery via a fresh recovery_root, then Run 2 starts
-    recover_composite_target_pair(
-        silver_path=silver,
-        gold_path=gold,
-        silver_table=_SILVER_TABLE,
-        gold_table=_GOLD_TABLE,
-        evidence_store=store,
-        run_id="run-1",
-        attempt_id="attempt-1",
-        recovery_root=real_recovery,
-    )
+    # Simulate the old command completing quarantine before Run 2.
+    real_recovery.mkdir()
+    silver.rename(real_recovery / "quarantined-silver")
     _, s2, g2 = _seal(
         store, run_id="run-2", attempt_id="attempt-1", silver=silver, gold=gold
     )
     _write_delta(silver, "published-v0", s2)
 
     # Even while Gold is still absent, stale journal MUST refuse foreign Silver
-    with pytest.raises(
-        ValueError, match="Silver changed before recovery quarantine could complete"
-    ):
+    with pytest.raises(ValueError, match="historical quarantine journal"):
         recover_composite_target_pair(
             silver_path=silver,
             gold_path=gold,
@@ -927,7 +880,7 @@ def test_crash_resume_quarantine_refuses_when_silver_replaced_by_new_run(
     # Once Gold is also published, stale journal MUST refuse to touch the pair
     _write_delta(gold, "published-v0", g2)
     store.commit_attempt(run_id="run-2", attempt_id="attempt-1")
-    with pytest.raises(ValueError, match="Gold destination exists"):
+    with pytest.raises(ValueError, match="historical quarantine journal"):
         recover_composite_target_pair(
             silver_path=silver,
             gold_path=gold,
@@ -1008,7 +961,7 @@ def test_recovery_reconciles_silver_csv_and_raw_sidecar_exports(
         raw_table = read_raw_table(csv_file.with_name(f"{csv_file.name}.raw"))
         assert raw_table["target_id"].to_pylist() == ["baseline"]
 
-    # Part B: fresh-root quarantine moves Silver CSV + .raw into recovery_root
+    # The first partial attempt retains diagnostic CSV and raw bytes.
     q_silver_root = tmp_path / "fresh" / "silver"
     q_silver = q_silver_root / "composite" / "target"
     q_gold = tmp_path / "fresh" / "gold" / "composite" / "target"
@@ -1028,22 +981,94 @@ def test_recovery_reconciles_silver_csv_and_raw_sidecar_exports(
         _v37_arrow_table("abandoned-fresh"), str(q_layer_csv)
     )
 
-    q_result = recover_composite_target_pair(
-        silver_path=q_silver,
-        gold_path=q_gold,
-        silver_table=_SILVER_TABLE,
-        gold_table=_GOLD_TABLE,
-        evidence_store=q_store,
-        run_id="run-q",
-        attempt_id="a1",
-        recovery_root=q_recovery,
+    exports = (
+        q_sibling_csv,
+        q_sibling_csv.with_name("target.csv.raw"),
+        q_layer_csv,
+        q_layer_csv.with_name("composite.target.csv.raw"),
     )
-    assert q_result.status == "recovered"
-    assert not q_sibling_csv.exists()
-    assert not q_sibling_csv.with_name("target.csv.raw").exists()
-    assert not q_layer_csv.exists()
-    assert not q_layer_csv.with_name("composite.target.csv.raw").exists()
-    assert (q_recovery / "quarantined-target.csv").exists()
-    assert (q_recovery / "quarantined-target.csv.raw").exists()
-    assert (q_recovery / "quarantined-composite.target.csv").exists()
-    assert (q_recovery / "quarantined-composite.target.csv.raw").exists()
+    prior_exports = {entry: entry.read_bytes() for entry in exports}
+    with pytest.raises(ValueError, match="retry from a new isolated root"):
+        recover_composite_target_pair(
+            silver_path=q_silver,
+            gold_path=q_gold,
+            silver_table=_SILVER_TABLE,
+            gold_table=_GOLD_TABLE,
+            evidence_store=q_store,
+            run_id="run-q",
+            attempt_id="a1",
+            recovery_root=q_recovery,
+        )
+    assert {entry: entry.read_bytes() for entry in exports} == prior_exports
+    assert not q_recovery.exists()
+
+
+def test_operator_recovery_uses_the_pinned_profile_and_report(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
+    from scripts.ops.__main__ import main
+
+    profile_path = Path(
+        "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"
+    )
+    digest = "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
+    profile = load_profile(profile_path, digest)
+    evidence = tmp_path / "evidence"
+    silver = tmp_path / "silver"
+    gold = tmp_path / "gold"
+    recovery = tmp_path / "recovery"
+    store = LocalTargetClassificationEvidenceStore(
+        evidence,
+        mode="enrich",
+        snapshot_manifest_sha256=profile.snapshot.snapshot_manifest_sha256,
+        profile_sha256=profile.profile_sha256,
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+    )
+    _, initial_silver, initial_gold = _seal(
+        store, run_id="initial", attempt_id="a1", silver=silver, gold=gold
+    )
+    _write_delta(silver, "previous", initial_silver)
+    _write_delta(gold, "previous", initial_gold)
+    store.commit_attempt(run_id="initial", attempt_id="a1")
+    _, failed_silver, _ = _seal(
+        store, run_id="failed", attempt_id="a1", silver=silver, gold=gold
+    )
+    _write_delta(silver, "interrupted", failed_silver)
+    args = [
+        "recover-composite-target-pair",
+        "--silver-path",
+        str(silver),
+        "--gold-path",
+        str(gold),
+        "--evidence-root",
+        str(evidence),
+        "--recovery-root",
+        str(recovery),
+        "--profile",
+        str(profile_path),
+        "--run-id",
+        "failed",
+        "--attempt-id",
+        "a1",
+        "--profile-sha256",
+    ]
+    assert main([*args, "0" * 64]) == 2
+    assert "IUPHAR artifact digest mismatch" in capsys.readouterr().err
+    assert DeltaTable(str(silver)).version() == 1
+    assert not recovery.exists()
+
+    assert main([*args, digest]) == 0
+    receipt = json.loads(capsys.readouterr().out)
+    assert receipt["status"] == "recovered"
+    assert receipt["silver_version_after"] == 2
+    assert receipt["gold_version_after"] == 0
+    assert Path(receipt["journal_path"]).is_file()
+    assert {
+        DeltaTable(str(table)).to_pyarrow_table()["target_id"][0].as_py()
+        for table in (silver, gold)
+    } == {"previous"}

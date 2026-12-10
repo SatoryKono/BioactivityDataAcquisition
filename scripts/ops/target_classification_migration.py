@@ -1334,9 +1334,65 @@ def _plan_profiles(
     return source, destination
 
 
+def _recover_composite_pair(argv: list[str]) -> int:
+    """Restore a sealed partial write after verifying its profile and destinations."""
+    from dataclasses import asdict
+
+    from bioetl.infrastructure.adapters.iuphar import (
+        LocalTargetClassificationEvidenceStore,
+    )
+    from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
+    from bioetl.infrastructure.storage.composite_target_pair_recovery import (
+        recover_composite_target_pair,
+    )
+
+    parser = argparse.ArgumentParser(
+        description="Restore an interrupted local Composite Target 1.7 pair"
+    )
+    parser.add_argument("--silver-path", type=Path, required=True)
+    parser.add_argument("--gold-path", type=Path, required=True)
+    parser.add_argument("--evidence-root", type=Path, required=True)
+    parser.add_argument("--recovery-root", type=Path, required=True)
+    parser.add_argument("--profile", type=Path, required=True)
+    parser.add_argument("--profile-sha256", required=True)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--attempt-id", required=True)
+    args = parser.parse_args(argv)
+    try:
+        profile = load_profile(
+            args.profile, args.profile_sha256, require_acceptance=True
+        )
+        store = LocalTargetClassificationEvidenceStore(
+            args.evidence_root,
+            mode="enrich",
+            snapshot_manifest_sha256=profile.snapshot.snapshot_manifest_sha256,
+            profile_sha256=profile.profile_sha256,
+            normalization_version=profile.normalization_version,
+            rules_version=profile.rules_version,
+            classification_schema_version=profile.classification_schema_version,
+            matching_policy_version=profile.matching_policy_version,
+        )
+        result = recover_composite_target_pair(
+            silver_path=args.silver_path,
+            gold_path=args.gold_path,
+            silver_table="composite/target",
+            gold_table="composite/target",
+            evidence_store=store,
+            run_id=args.run_id,
+            attempt_id=args.attempt_id,
+            recovery_root=args.recovery_root,
+        )
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(asdict(result), default=str, sort_keys=True))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Dispatch isolated qualification or an existing migration action."""
     args = sys.argv[1:] if argv is None else argv
+    if args[:1] == ["recover-composite-pair"]:
+        return _recover_composite_pair(args[1:])
     if args[:1] == ["qualify-subclasses"]:
         return _qualify_subclasses(args[1:])
     return _migration_main(args)
