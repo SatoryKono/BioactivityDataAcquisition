@@ -95,3 +95,42 @@ def test_refuses_an_attempt_outside_reports_local(
     outside.mkdir(parents=True)
     with pytest.raises(ValueError, match="dedicated reports/local occurrence"):
         runner._run_subclass_qualification("workflow", outside, date(2026, 12, 8))
+
+
+def test_v37_qualification_omits_limit_and_requires_gold_17(
+    attempt: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = attempt / "configs/entities/chembl/target.yaml"
+    target.write_text(
+        "pipeline:\n  target_classification:\n    mode: enrich\n"
+        '    table_contract: "3.7.0"\n',
+        encoding="utf-8",
+    )
+    composite = attempt / "configs/composites/target.yaml"
+    composite.write_text(
+        'composite:\n  gold_contract_version: "1.7.0"\n', encoding="utf-8"
+    )
+    seen: list[str] = []
+
+    def execute(*, args: list[str], standalone_mode: bool) -> int:
+        del standalone_mode
+        seen.extend(args)
+        assert "--limit" not in args
+        assert args[args.index("--cached-bronze-date") + 1] == "2026-12-08"
+        return 0
+
+    monkeypatch.setattr(cli, "main", execute)
+    assert (
+        runner.main(
+            [
+                "qualify-subclasses",
+                "composite",
+                "--attempt-root",
+                str(attempt),
+                "--bronze-date",
+                "2026-12-08",
+            ]
+        )
+        == 0
+    )
+    assert seen[:2] == ["run-composite", "--composite"]
