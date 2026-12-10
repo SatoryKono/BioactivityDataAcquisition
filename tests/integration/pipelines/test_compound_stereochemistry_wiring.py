@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
-from uuid import uuid4
+from uuid import UUID
 
 import pyarrow as pa
 import pytest
@@ -443,6 +443,7 @@ def _mock_observability_count(
         ),
     ],
 )
+@pytest.mark.parametrize("explicit_metrics", [False, True])
 async def test_compound_pipelines_classify_missing_vs_invalid_without_new_quarantine_reasons(
     monkeypatch: pytest.MonkeyPatch,
     provider: str,
@@ -450,6 +451,7 @@ async def test_compound_pipelines_classify_missing_vs_invalid_without_new_quaran
     pipeline_name: str,
     transformer_cls: str,
     records: list[BronzeRecord],
+    explicit_metrics: bool,
 ) -> None:
     """Both compound pipelines separate missing_structure vs invalid_smiles and never quarantine limits."""
     policy = StereoPolicy(enabled=True, policy_version="1.0.0")
@@ -479,7 +481,8 @@ async def test_compound_pipelines_classify_missing_vs_invalid_without_new_quaran
         domain_config=domain_cfg,
         pandera_silver_schema=None,
         tracer=None,
-        metrics=disabled_metrics,
+        metrics=disabled_metrics if explicit_metrics else None,
+        runtime_metrics=RecordingMetrics() if explicit_metrics else disabled_metrics,
     )
     assert disabled_transformer is not None
     assert [
@@ -501,7 +504,8 @@ async def test_compound_pipelines_classify_missing_vs_invalid_without_new_quaran
         domain_config=domain_cfg,
         pandera_silver_schema=None,
         tracer=None,
-        metrics=metrics,
+        metrics=metrics if explicit_metrics else None,
+        runtime_metrics=RecordingMetrics() if explicit_metrics else metrics,
     )
     assert active_transformer is not None
     telemetry = active_transformer.stereochemistry_telemetry
@@ -525,7 +529,11 @@ async def test_compound_pipelines_classify_missing_vs_invalid_without_new_quaran
     quarantine_manager.quarantine_filtered_records = AsyncMock(return_value=0)
 
     context = PipelineContext(
-        run_id=RunID(uuid4()),
+        run_id=RunID(
+            deterministic_run_uuid_from_callsite(
+                "compound-stereochemistry-batch-observability"
+            )
+        ),
         run_type=RunType.INCREMENTAL,
         logger=logger,
         started_at=datetime(2026, 12, 10, tzinfo=UTC),
@@ -554,7 +562,9 @@ async def test_compound_pipelines_classify_missing_vs_invalid_without_new_quaran
         },
     )
 
-    result = await batch_transformer.transform_batch(records, batch_id=BatchID(uuid4()))
+    result = await batch_transformer.transform_batch(
+        records, batch_id=BatchID(UUID(int=1))
+    )
     assert len(result.silver_records) == 4
     assert result.quarantined_count == 0
     quarantine_manager.quarantine_records.assert_not_awaited()

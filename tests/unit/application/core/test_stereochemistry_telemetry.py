@@ -1,7 +1,11 @@
 """Retry-window and runtime attachment regressions for STEREO-05."""
 
+from __future__ import annotations
+
 from unittest.mock import create_autospec
-from uuid import uuid4
+from uuid import UUID
+
+import pytest
 
 from bioetl.application.core.stereochemistry import (
     STEREOCHEMISTRY_BATCH_DURATION_METRIC,
@@ -14,6 +18,8 @@ from bioetl.domain.config.runtime import StereoPolicy
 from bioetl.domain.ports import LoggerPort, MetricsPort, StereochemistryPort
 from bioetl.domain.types import BatchID
 
+pytestmark = pytest.mark.unit
+
 
 def test_record_retry_keeps_last_status_and_duration() -> None:
     metrics = create_autospec(MetricsPort, instance=True)
@@ -23,7 +29,7 @@ def test_record_retry_keeps_last_status_and_duration() -> None:
     telemetry.stage_record(index=0, status="limit_exceeded", duration_seconds=3.0)
     telemetry.stage_record(index=0, status="computed", duration_seconds=0.25)
     telemetry.stage_record(index=1, status="achiral", duration_seconds=0.5)
-    batch_id = BatchID(uuid4())
+    batch_id = BatchID(UUID(int=1))
     telemetry.commit_batch(batch_id)
     telemetry.commit_batch(batch_id)
     assert metrics.increment_counter.call_count == 2
@@ -43,9 +49,9 @@ def test_record_retry_keeps_last_status_and_duration() -> None:
 def test_recent_batches_deduplicate_and_old_ids_expire() -> None:
     metrics = create_autospec(MetricsPort, instance=True)
     telemetry = StereochemistryBatchMetricsService(provider="pubchem", metrics=metrics)
-    telemetry.commit_batch(BatchID(uuid4()))
+    telemetry.commit_batch(BatchID(UUID(int=0)))
     metrics.increment_counter.assert_not_called()
-    batches = [BatchID(uuid4()) for _ in range(1025)]
+    batches = [BatchID(UUID(int=index)) for index in range(1, 1026)]
     for batch_id in batches:
         telemetry.stage_record(index=0, status="computed", duration_seconds=-1.0)
         telemetry.commit_batch(batch_id)
@@ -71,7 +77,7 @@ def test_late_runtime_attachment_preserves_bindings_and_policy() -> None:
         input_source=None,
     )
     telemetry.stage_record(index=0, status="computed", duration_seconds=0.1)
-    telemetry.commit_batch(BatchID(uuid4()))
+    telemetry.commit_batch(BatchID(UUID(int=1)))
     telemetry.attach_runtime(logger=logger, metrics=metrics)
     telemetry.attach_runtime(
         logger=create_autospec(LoggerPort, instance=True),
@@ -81,7 +87,7 @@ def test_late_runtime_attachment_preserves_bindings_and_policy() -> None:
     assert telemetry.logger is logger
     logger.info.assert_called_once()
     telemetry.stage_record(index=0, status="toolkit_unavailable", duration_seconds=0.1)
-    telemetry.commit_batch(BatchID(uuid4()))
+    telemetry.commit_batch(BatchID(UUID(int=2)))
     assert logger.warning.call_args.kwargs["policy_version"] == policy.policy_version
     record_stereochemistry_mode_state(
         provider="pubchem",
@@ -122,7 +128,7 @@ def test_disabled_service_does_not_call_adapter_or_stage_metrics() -> None:
         )
         == {}
     )
-    telemetry.commit_batch(BatchID(uuid4()))
+    telemetry.commit_batch(BatchID(UUID(int=1)))
     calculator.count_enantiomers.assert_not_called()
     metrics.increment_counter.assert_not_called()
     metrics.observe_histogram.assert_not_called()

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
-from uuid import uuid4
+from uuid import UUID
 
 import pytest
 
@@ -35,6 +35,8 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
     StereochemistryStatus,
 )
 from bioetl.domain.types import BatchID, RunID, RunType
+
+pytestmark = pytest.mark.unit
 
 
 @dataclass
@@ -172,7 +174,7 @@ def test_exact_status_accounting_warning_logs_and_null_semantics() -> None:
         )
         for idx, smiles in inputs
     ]
-    telemetry.commit_batch(BatchID(uuid4()))
+    telemetry.commit_batch(BatchID(UUID(int=1)))
 
     # Verify strict null semantics: zero != null; non-computable statuses carry null counts.
     assert rows[0]["enantiomer_pairs"] == 1
@@ -277,7 +279,7 @@ def test_distinct_signals_for_disabled_missing_rdkit_and_adapter_failure() -> No
     service_unavailable.record_fields(
         standardized="CCO", fallback=None, fallback_source="isomeric_smiles", index=0
     )
-    telemetry_unavailable.commit_batch(BatchID(uuid4()))
+    telemetry_unavailable.commit_batch(BatchID(UUID(int=1)))
     assert (
         metrics.counters[
             (
@@ -372,7 +374,7 @@ async def test_batch_retry_boundary_prevents_double_counting_and_avoids_quaranti
     quarantine_manager.quarantine_filtered_records = AsyncMock(return_value=0)
 
     context = PipelineContext(
-        run_id=RunID(uuid4()),
+        run_id=RunID(UUID(int=1)),
         run_type=RunType.INCREMENTAL,
         logger=logger,  # type: ignore[arg-type]
         started_at=datetime(2026, 12, 10, tzinfo=UTC),
@@ -420,7 +422,7 @@ async def test_batch_retry_boundary_prevents_double_counting_and_avoids_quaranti
         },
     )
 
-    batch_id = BatchID(uuid4())
+    batch_id = BatchID(UUID(int=1))
     record_count = 5 if chunked else 2
     limit_count = 2 if chunked else 1
     records = [

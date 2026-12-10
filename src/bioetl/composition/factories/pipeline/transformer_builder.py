@@ -141,6 +141,7 @@ class TransformerBuilder:
         pandera_silver_schema: object | None,
         tracer: TracingPort | None,
         metrics: MetricsPort | None,
+        runtime_metrics: MetricsPort | None = None,
         settings: Settings | None = None,
     ) -> BaseTransformer | None:
         """Build transformer instance or return ``None`` when class is absent."""
@@ -163,7 +164,9 @@ class TransformerBuilder:
             pandera_silver_schema,
         )
 
-        calculation = self._build_stereochemistry(metrics=metrics)
+        calculation = self._build_stereochemistry(
+            metrics=metrics if metrics is not None else runtime_metrics,
+        )
         authoritative_hash_policy = yaml_config.content_hash_policy
         hash_include = (
             set(authoritative_hash_policy.include_fields)
@@ -209,9 +212,7 @@ class TransformerBuilder:
         return transformer
 
     def _build_stereochemistry(
-        self,
-        *,
-        metrics: MetricsPort | None = None,
+        self, metrics: MetricsPort | None
     ) -> StereochemistryService | None:
         if self.pipeline_name not in {"chembl_molecule", "pubchem_compound"}:
             return None

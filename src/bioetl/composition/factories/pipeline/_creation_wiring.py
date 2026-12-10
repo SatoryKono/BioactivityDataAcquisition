@@ -119,6 +119,7 @@ def _build_pipeline_transformer(
     yaml_config: PipelineYamlConfig,
     domain_config: PipelineConfig,
     extract_entity_type: Callable[[str], str | None],
+    runtime_metrics: MetricsPort,
 ) -> BaseTransformer | None:
     """Build the runtime transformer while preserving the public factory seam."""
 
@@ -136,6 +137,7 @@ def _build_pipeline_transformer(
         pandera_silver_schema=inputs.pandera_silver_schema,
         tracer=request.tracer,
         metrics=request.metrics,
+        runtime_metrics=runtime_metrics,
         settings=request.settings,
     )
 
@@ -198,6 +200,7 @@ def _create_pipeline_with_services_impl(
         yaml_config=yaml_config,
         domain_config=domain_config,
         extract_entity_type=extract_entity_type,
+        runtime_metrics=services.metrics,
     )
 
     return inputs.pipeline_class.create(
