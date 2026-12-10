@@ -152,6 +152,7 @@ tracked_suite_inventory:
     - tests/integration/normalization/test_chembl_edge_observed_values.py
     - tests/integration/normalization/test_non_chembl_edge_observed_values.py
     - tests/integration/pipelines/test_chembl_target_fk_repair.py
+    - tests/integration/pipelines/test_compound_stereochemistry_wiring.py
     - tests/integration/pipelines/test_crossref_date_normalization.py
     - tests/integration/pipelines/test_pubmed_date_normalization.py
     - tests/integration/run_reports/test_chembl_extract_failure.py
@@ -387,6 +388,7 @@ tracked_suite_inventory:
     - tests/integration/infrastructure/storage/test_silver_writer_filesystem.py
     - tests/integration/infrastructure/storage/test_step4_gold_commit.py
     - tests/integration/infrastructure/storage/test_step4_ordered_merged.py
+    - tests/integration/infrastructure/storage/test_stereochemistry_delta_migration.py
     - tests/integration/infrastructure/storage/test_storage_factory_audit.py
     - tests/integration/infrastructure/storage/test_target_v33_physical.py
     interface_cli_surfaces:

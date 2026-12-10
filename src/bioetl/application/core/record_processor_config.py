@@ -20,6 +20,7 @@ from bioetl.domain.types import (
 
 if TYPE_CHECKING:
     from bioetl.domain.composite import DataSchemaConfig
+    from bioetl.domain.normalization.profiles import NormalizationProfile
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,6 +117,7 @@ class RecordProcessorConfig:
     content_hash_policy_by_version: ContentHashPolicyByVersion | None = None
     gold_schema_policy_by_version: GoldSchemaPolicyByVersion | None = None
     debug_export_config: DebugExportConfig | None = None
+    normalization_profile: NormalizationProfile | None = None
 
 
 __all__ = [

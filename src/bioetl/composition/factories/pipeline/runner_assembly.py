@@ -36,6 +36,9 @@ from bioetl.composition.factories.pipeline.runner_constructor import (
     RunnerAssemblyParts,
     create_pipeline_runner_from_payload as _create_pipeline_runner,
 )
+from bioetl.infrastructure.config.stereochemistry_profile import (
+    resolve_stereochemistry_schema,
+)
 from bioetl.composition.factories.services.factory import ServicesBuilder
 from bioetl.domain.medallion import LoadingStrategy
 from bioetl.infrastructure.time import SystemClock
@@ -133,6 +136,15 @@ def assemble_runner_impl(
         yaml_config = target_profile.resolved_yaml_config
         silver_schema = target_profile.silver_schema
         gold_schema = target_profile.gold_schema
+    if yaml_config is not None:
+        stereo_output = resolve_stereochemistry_schema(yaml_config, pipeline.runtime)
+        if stereo_output is not None:
+            if silver_schema is None:
+                raise ValueError(
+                    "The v1 stereochemistry output schema requires a base Silver schema"
+                )
+            silver_schema = stereo_output.silver(silver_schema)
+            gold_schema = stereo_output.gold
     assembly_context = _RunnerAssemblyContext(
         pipeline=pipeline,
         observability=observability,

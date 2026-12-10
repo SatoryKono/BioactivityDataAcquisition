@@ -12,16 +12,14 @@ from __future__ import annotations
 
 __all__ = ["PubChemCompoundTransformer"]
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, cast, override
 
 from bioetl.application.core.base_transformer import (
     BaseTransformer,
     FilteredOutError,
 )
-from bioetl.application.core.pre_silver_adapter_mixin import (
-    PreSilverAdapterMixin,
-)
 from bioetl.application.core.pre_silver_record import PreSilverRecord
+from bioetl.application.core.stereochemistry import StereochemistryRecordMixin
 from bioetl.application.pipelines.common.publication_transformer_context import (
     install_runtime_transformer_init,
 )
@@ -36,7 +34,7 @@ if TYPE_CHECKING:
     from bioetl.domain.types import BronzeRecord, SilverRecord
 
 
-class PubChemCompoundTransformer(PreSilverAdapterMixin, BaseTransformer):
+class PubChemCompoundTransformer(StereochemistryRecordMixin, BaseTransformer):
     """Transformer for PubChem compound records.
 
     Uses PubchemMolecule domain entity (canonical name) for validation
@@ -45,6 +43,22 @@ class PubChemCompoundTransformer(PreSilverAdapterMixin, BaseTransformer):
     """
 
     entity_class = PubchemMolecule
+
+    @override
+    def _enrich_normalized_business_data(
+        self, context: PipelineContext, index: int, business_data: JsonDict
+    ) -> JsonDict:
+        calculation = self._stereochemistry
+        if calculation is None:
+            return business_data
+        return {
+            **business_data,
+            **calculation.record_fields(
+                standardized=business_data.get("standardized_isomeric_smiles"),
+                fallback=business_data.get("isomeric_smiles"),
+                fallback_source="isomeric_smiles",
+            ),
+        }
 
     async def _transform_impl(
         self,

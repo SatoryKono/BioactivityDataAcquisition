@@ -14,6 +14,9 @@ from bioetl.application.core.wiring.runtime import (
 from bioetl.application.services.export_lineage.debug_export_service import (
     DebugExportConfig,
 )
+from bioetl.infrastructure.config.stereochemistry_profile import (
+    resolve_stereochemistry_normalization_profile,
+)
 from bioetl.composition.factories.services._builder_record_processor_support import (
     _RecordProcessorBuildRequest,
 )
@@ -106,6 +109,9 @@ def build_record_processor_config_and_validator(
         content_hash_policy_by_version=hash_policy_by_version,
         gold_schema_policy_by_version=gold_schema_policy_by_version,
         debug_export_config=_build_debug_export_config(pipeline),
+        normalization_profile=resolve_stereochemistry_normalization_profile(
+            pipeline.config, getattr(pipeline, "runtime", None)
+        ),
     )
     gold_validator = gold_validator_factory(
         cast("pdr.DataFrameSchema | None", active_gold_schema),
@@ -171,6 +177,9 @@ def create_record_processor_from_pipeline(
             content_hash_policy_by_version=hash_policy_by_version,
             gold_schema_policy_by_version=gold_schema_policy_by_version,
             debug_export_config=_build_debug_export_config(pipeline),
+            normalization_profile=resolve_stereochemistry_normalization_profile(
+                pipeline.config, getattr(pipeline, "runtime", None)
+            ),
             record_processor_config_cls=RecordProcessorConfig,
             table_config_cls=TableConfig,
             gold_validator_factory=ContractAwareGoldValidator,

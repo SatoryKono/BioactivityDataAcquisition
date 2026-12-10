@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2788`
-- Internal import edges (raw): `9603`
+- Scanned modules: `2792`
+- Internal import edges (raw): `9630`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -21,15 +21,15 @@ flowchart LR
     infrastructure[infrastructure]
     composition[composition]
     interfaces[interfaces]
-    application -->|1725 OK| application
-    application -->|1204 OK| domain
-    composition -->|272 OK| application
+    application -->|1729 OK| application
+    application -->|1206 OK| domain
+    composition -->|273 OK| application
     composition -->|705 OK| composition
-    composition -->|343 OK| domain
-    composition -->|393 OK| infrastructure
-    domain -->|1395 OK| domain
-    infrastructure -->|912 OK| domain
-    infrastructure -->|1884 OK| infrastructure
+    composition -->|344 OK| domain
+    composition -->|399 OK| infrastructure
+    domain -->|1401 OK| domain
+    infrastructure -->|917 OK| domain
+    infrastructure -->|1886 OK| infrastructure
     interfaces -->|88 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|105 OK| domain
@@ -40,15 +40,15 @@ flowchart LR
 
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
-| `application`    | `application`    |    1725 | allowed |
-| `application`    | `domain`         |    1204 | allowed |
-| `composition`    | `application`    |     272 | allowed |
+| `application`    | `application`    |    1729 | allowed |
+| `application`    | `domain`         |    1206 | allowed |
+| `composition`    | `application`    |     273 | allowed |
 | `composition`    | `composition`    |     705 | allowed |
-| `composition`    | `domain`         |     343 | allowed |
-| `composition`    | `infrastructure` |     393 | allowed |
-| `domain`         | `domain`         |    1395 | allowed |
-| `infrastructure` | `domain`         |     912 | allowed |
-| `infrastructure` | `infrastructure` |    1884 | allowed |
+| `composition`    | `domain`         |     344 | allowed |
+| `composition`    | `infrastructure` |     399 | allowed |
+| `domain`         | `domain`         |    1401 | allowed |
+| `infrastructure` | `domain`         |     917 | allowed |
+| `infrastructure` | `infrastructure` |    1886 | allowed |
 | `interfaces`     | `application`    |      88 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     105 | allowed |
@@ -69,16 +69,16 @@ flowchart LR
 | `application.services`         | `domain.ports`                 |      59 |
 | `application.pipelines`        | `domain.types`                 |      58 |
 | `application.composite`        | `domain.ports`                 |      56 |
-| `composition.factories`        | `application.core`             |      51 |
+| `composition.factories`        | `application.core`             |      52 |
 | `infrastructure.storage`       | `domain.value_objects`         |      44 |
 | `composition.bootstrap`        | `infrastructure.config`        |      43 |
 | `composition.bootstrap`        | `infrastructure.storage`       |      42 |
 | `composition.runtime_builders` | `domain.control_plane`         |      42 |
+| `composition.factories`        | `infrastructure.config`        |      40 |
 | `application.composite`        | `domain.exceptions`            |      39 |
 | `composition.factories`        | `domain.ports`                 |      37 |
 | `infrastructure.control_plane` | `domain.control_plane`         |      37 |
 | `composition.bootstrap`        | `domain.ports`                 |      36 |
-| `composition.factories`        | `infrastructure.config`        |      36 |
 | `infrastructure.storage`       | `domain.models`                |      36 |
 | `interfaces.cli`               | `application.services`         |      35 |
 | `interfaces.http`              | `domain.control_plane`         |      33 |
@@ -86,17 +86,17 @@ flowchart LR
 | `composition.bootstrap`        | `application.composite`        |      31 |
 | `composition.bootstrap`        | `infrastructure.control_plane` |      31 |
 | `infrastructure.storage`       | `domain.medallion`             |      31 |
+| `composition.factories`        | `infrastructure.adapters`      |      29 |
 | `infrastructure.adapters`      | `domain.exceptions`            |      29 |
-| `composition.factories`        | `infrastructure.adapters`      |      28 |
 | `infrastructure.config`        | `domain.types`                 |      27 |
 | `composition.runtime_builders` | `infrastructure.config`        |      26 |
 | `infrastructure.adapters`      | `domain.ports`                 |      26 |
 | `application.core`             | `domain.exceptions`            |      25 |
 | `application.services`         | `domain.exceptions`            |      25 |
 | `application.services`         | `domain.value_objects`         |      25 |
+| `composition.factories`        | `infrastructure.storage`       |      25 |
 | `interfaces.http`              | `application.services`         |      25 |
-| `composition.factories`        | `infrastructure.storage`       |      24 |
-| `application.core`             | `domain.normalization`         |      23 |
+| `application.core`             | `domain.normalization`         |      24 |
 | `application.pipelines`        | `domain.entities`              |      23 |
 | `interfaces.cli`               | `composition.runtime_builders` |      23 |
 | `application.services`         | `domain.normalization`         |      22 |

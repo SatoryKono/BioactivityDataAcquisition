@@ -7,7 +7,7 @@ Uses declarative field_specs DSL for mapping where applicable.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, ClassVar, cast
+from typing import TYPE_CHECKING, ClassVar, cast, override
 
 from bioetl.application.core.base_transformer.errors import TransformationError
 from bioetl.application.core.base_transformer_runtime import serialize_json_list
@@ -18,6 +18,7 @@ from bioetl.application.core.field_specs import (
     map_field_groups,
     simple_fields,
 )
+from bioetl.application.core.stereochemistry import StereochemistryRecordMixin
 from bioetl.application.pipelines.chembl.base_chembl_transformer import (
     BaseChemblTransformer,
 )
@@ -26,11 +27,13 @@ from bioetl.application.pipelines.chembl.provider_aliases import (
 )
 from bioetl.domain.entities import Molecule
 from bioetl.domain.exceptions.validation import ValidationError
+from bioetl.domain.normalization.json import deserialize_json_value
 from bioetl.domain.transformations import safe_float, safe_int
 from bioetl.domain.types import GoldRecord, JsonDict
 from bioetl.domain.value_objects import SMILES, InChIKey
 
 if TYPE_CHECKING:
+    from bioetl.domain.context import PipelineContext
     from bioetl.domain.types import BronzeRecord, PrimaryId
 
 __all__ = ["MoleculeTransformer"]
@@ -160,7 +163,7 @@ _MOLECULE_GROUPS: tuple[FieldGroup, ...] = (
 )
 
 
-class MoleculeTransformer(BaseChemblTransformer):
+class MoleculeTransformer(StereochemistryRecordMixin, BaseChemblTransformer):
     """Transforms ChEMBL bronze molecule records to silver."""
 
     entity_class = Molecule
@@ -168,6 +171,31 @@ class MoleculeTransformer(BaseChemblTransformer):
     _PROVIDER_ALIASES: ClassVar[Mapping[str, str]] = {
         "molecule_id": "molecule_chembl_id"
     }
+
+    @override
+    def _enrich_normalized_business_data(
+        self, context: PipelineContext, index: int, business_data: JsonDict
+    ) -> JsonDict:
+        calculation = self._stereochemistry
+        if calculation is None:
+            return business_data
+        encoded = business_data.get("molecule_structures")
+        structures = (
+            deserialize_json_value(encoded) if isinstance(encoded, str) else None
+        )
+        standardized = (
+            structures.get("standardized_isomeric_smiles")
+            if isinstance(structures, dict)
+            else None
+        )
+        return {
+            **business_data,
+            **calculation.record_fields(
+                standardized=standardized,
+                fallback=business_data.get("canonical_smiles"),
+                fallback_source="canonical_smiles",
+            ),
+        }
 
     def _resolve_primary_id(self, record: BronzeRecord) -> PrimaryId:
         """Map a missing molecule id to the catalog reason code."""

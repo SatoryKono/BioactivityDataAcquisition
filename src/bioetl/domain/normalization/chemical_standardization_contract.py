@@ -27,6 +27,22 @@ CHEMICAL_STANDARDIZATION_STATUSES: tuple[ChemicalStandardizationStatus, ...] = t
 )
 
 
+STEREOCHEMISTRY_COUNT_COLUMNS = (
+    "enantiomer_pairs",
+    "chiral_isomers",
+    "achiral_isomers",
+)
+STEREOCHEMISTRY_METADATA_COLUMNS = (
+    "stereochemistry_status",
+    "stereochemistry_policy_version",
+    "stereochemistry_input_source",
+)
+STEREOCHEMISTRY_COLUMNS = (
+    *STEREOCHEMISTRY_COUNT_COLUMNS,
+    *STEREOCHEMISTRY_METADATA_COLUMNS,
+)
+
+
 class StereochemistryStatus(StrEnum):
     """Outcome of an enabled stereochemistry request."""
 
@@ -124,6 +140,9 @@ class EnantiomerCountResult:
 __all__ = [
     "CHEMICAL_STANDARDIZATION_POLICY_VERSION",
     "CHEMICAL_STANDARDIZATION_STATUSES",
+    "STEREOCHEMISTRY_COLUMNS",
+    "STEREOCHEMISTRY_COUNT_COLUMNS",
+    "STEREOCHEMISTRY_METADATA_COLUMNS",
     "ChemicalStandardizationStatus",
     "EnantiomerCountResult",
     "StereochemistryStatus",
