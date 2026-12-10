@@ -2745,7 +2745,7 @@
     },
     "scripts/ops/target_v37_fresh_root.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain the V37 fresh-root implementation behind the existing python -m scripts.ops target-v37-fresh-root command.",
+      "next_step": "Retain as the Target V37 fresh-root matrix and cutover implementation behind the canonical python -m scripts.ops target-v37-fresh-root command.",
       "owner": "@bioetl-platform",
       "review_by": "2027-02-10"
     },

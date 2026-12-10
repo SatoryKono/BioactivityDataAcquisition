@@ -293,6 +293,14 @@ def test_shadow_compare_rejects_unmapped_runtime_guide() -> None:
     ("path", "expected"),
     [
         (
+            ".github/actions/setup-mermaid/action.yml",
+            [
+                "tests/architecture/test_diagram_regression_workflow.py",
+                "tests/architecture/test_github_actions_runtime_policy.py",
+                "tests/architecture/test_residual_osv_9853.py",
+            ],
+        ),
+        (
             ".github/actions/setup-mermaid/package.json",
             [
                 "tests/architecture/test_github_actions_runtime_policy.py",

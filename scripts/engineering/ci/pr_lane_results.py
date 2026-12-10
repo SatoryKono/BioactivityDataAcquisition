@@ -3426,6 +3426,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (GITHUB_ACTIONS_RUNTIME_POLICY_TEST, RESIDUAL_OSV_TEST),
     ),
+    ".github/actions/setup-mermaid/action.yml": (
+        "tests/architecture/test_diagram_regression_workflow.py",
+        GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
+        RESIDUAL_OSV_TEST,
+    ),
     ".github/workflows/labeler.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     ".github/workflows/pr-required.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     "configs/quality/github_governance_policy.json": (
