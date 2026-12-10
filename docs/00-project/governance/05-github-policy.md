@@ -193,7 +193,7 @@ check, and do **not** dismiss #1294 as a false green.
 | GHSA-2v37, 337j, wrjc, jjmj, 5c6j, qj8w, w5hq | Grafana npm | `grafana/plugins/*` | Plugin locks use Router 7.18.7 bridge, uuid 11.1.1 in scenes, nested glob 14.0.6 and cross-spawn 7.1.2; host acceptance remains unqualified | Optional monitoring (ADR-010); not BioETL runtime |
 | GHSA-fc5q-39xc-vjpf | `picomatch` | `grafana/plugins/*`, `.github/tooling/jscpd` | Remediated via local backport `4.0.8-bioetl.17` (`.github/tooling/picomatch-backport`: #194 + fail-closed ASCII-word repeated-extglob + compile-time nest bound + outer quantifier guard); **no** OSV-gate allowlist (#13180/#13181) | CI tooling / optional monitoring; not BioETL runtime |
 
-Expiry (mermaid/Grafana/#9853 family): **2026-12-15**. Owner: BioETL Team.
+Expiry (mermaid/Grafana/#9853 family): **2026-12-15**. Owner: BioETL Team. Verified 2026-12-10 for #14096 — residual still bounded, `pip-audit --strict` clean, overrides active.
 The bounded #13605 extension replaces the 2026-11-30 deadline: npm registry
 `extract-zip` latest is 2.0.1, while the local 2.0.2 carries a symlink patch;
 Mermaid CLI 10.6.1 remains pinned for golden diagrams. A full Mermaid migration
