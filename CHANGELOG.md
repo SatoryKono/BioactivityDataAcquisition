@@ -66,6 +66,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Breaking Changes
 
+- Added candidate Target contracts standalone `4.0.0` and Composite `2.0.0`
+  for the effective subclass projection `1.2.0`. The previous contracts
+  `3.7.0` and `1.7.0` retain projection `1.1.0`. Production cutover is pending
+  qualification and adoption under ADR-036, with no cutover date set.
+
+
 - **Main Integrity publish split (#13023):** the Main Integrity conclusion no
   longer waits on Environment `ghcr-publish`. `main-integrity.yml` calls
   `docker.yml` with `publish: false` and ends at `docker-complete`.

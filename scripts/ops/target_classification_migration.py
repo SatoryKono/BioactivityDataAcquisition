@@ -1131,15 +1131,15 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
         "target_classification"
     ]
     physical = target.get("table_contract")
-    gold_versions = {"3.6.0": "1.6.0", "3.7.0": "1.7.0"}
+    gold_versions = {"3.6.0": "1.6.0", "3.7.0": "1.7.0", "4.0.0": "2.0.0"}
     if target.get("mode") != "enrich" or physical not in gold_versions:
         raise ValueError(
-            "qualification requires an isolated enrich config with target 3.6.0 or 3.7.0"
+            "qualification requires an isolated enrich config with target 3.6.0, 3.7.0 or 4.0.0"
         )
     if kind == "composite":
         composite = yaml.safe_load((configs / _COMPOSITE).read_bytes())["composite"]
         expected_gold = gold_versions[physical]
-        inferred_gold = gold_versions["3.7.0"]
+        inferred_gold = gold_versions["3.7.0"] if physical == "3.6.0" else expected_gold
         if composite.get("gold_contract_version", inferred_gold) != expected_gold:
             raise ValueError(f"Composite qualification requires Gold {expected_gold}")
     if any(
@@ -1166,7 +1166,7 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
             "--no-health-server",
         ]
     )
-    if physical == "3.6.0":
+    if physical in {"3.6.0", "4.0.0"}:
         command += ["--limit", "1000"]
     command += [
         "--use-cached-bronze",
@@ -1186,7 +1186,16 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
     # Delay CLI imports until the isolated configuration is installed.
     from bioetl.interfaces.cli.main import cli
 
-    with isolated_target_v36_destinations(
+    from bioetl.infrastructure.storage.target_v40_qualification import (
+        isolated_target_v40_destinations,
+    )
+
+    qualification = (
+        isolated_target_v40_destinations
+        if physical == "4.0.0"
+        else isolated_target_v36_destinations
+    )
+    with qualification(
         workspace=REPO_ROOT,
         rehearsal_root=root,
         standalone=destinations["chembl"],

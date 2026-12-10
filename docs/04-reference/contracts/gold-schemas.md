@@ -1046,6 +1046,7 @@ JSON exports для Gold-схем хранятся в `docs/04-reference/contrac
 - `chembl_target_v3.5.json` — prepared, source-scoped catalytic groups and status.
 - `chembl_target_v3.6.json` — candidate EC-derived effective Enzyme subclass and projection version.
 - `chembl_target_v3.7.json` — versioned effective Enzyme and Transporter subclasses with one label per row in scope.
+- `chembl_target_v4.0.json` — candidate target subclass decisions from scoped EC groups and pinned IUPHAR families.
 - `chembl_tissue_v1.0.json`
 - `composite_activity_v1.0.json`
 - `composite_assay_v1.0.json`
@@ -1059,6 +1060,7 @@ JSON exports для Gold-схем хранятся в `docs/04-reference/contrac
 - `composite_target_v1.5.json` — prepared, source-scoped catalytic groups and status.
 - `composite_target_v1.6.json` — candidate effective Enzyme subclass, EC evidence, and projection version.
 - `composite_target_v1.7.json` — complete effective Enzyme and Transporter decisions on joined targets.
+- `composite_target_v2.0.json` — candidate joined-target counterpart of the standalone 4.0 contract.
 - `crossref_publication_v1.0.json`
 - `openalex_publication_v1.0.json`
 - `pubchem_compound_v1.0.json`

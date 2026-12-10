@@ -29,6 +29,9 @@ from bioetl.infrastructure.schemas.pipeline_config import (
 from bioetl.infrastructure.storage.target_classification_guard import (
     isolated_target_v36_source_root,
 )
+from bioetl.infrastructure.storage.target_v40_qualification import (
+    target_v40_qualification_active,
+)
 
 if TYPE_CHECKING:
     from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
@@ -333,6 +336,14 @@ def validate_target_write_admission(
     if table_contract == "3.6.0":
         # Its physical writer guard separately verifies the exact isolated pair.
         isolated_target_v36_source_root()
+        return
+    if table_contract == "4.0.0" and target_v40_qualification_active(
+        composite=composite is not None
+    ):
+        if profile.acceptance_sha256 is None:
+            raise ValueError(
+                "V4 qualification requires a verified IUPHAR profile receipt"
+            )
         return
     if composite is None:
         pipeline = "chembl_target"

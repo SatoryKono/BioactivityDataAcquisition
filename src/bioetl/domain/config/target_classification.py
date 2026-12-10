@@ -19,11 +19,11 @@ from typing import Literal
 
 TargetClassificationMode = Literal["off", "shadow", "enrich"]
 TargetTableContract = Literal[
-    "3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0"
+    "3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0", "4.0.0"
 ]
 _TARGET_CLASSIFICATION_MODES = frozenset({"off", "shadow", "enrich"})
 _TARGET_TABLE_CONTRACTS = frozenset(
-    {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0"}
+    {"3.0.0", "3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0", "4.0.0"}
 )
 
 # RF-001 baseline identity for the additive V31 column set and profile rules.
@@ -63,6 +63,7 @@ FIELD_LAYER_BY_NAME: dict[str, str] = {
     "ec_evidence": "catalytic",
     "enzyme_subclass_projection_version": "effective",
     "effective_subclass_projection_version": "effective",
+    "target_subclass_family_catalog_sha256": "effective",
 }
 
 
@@ -98,7 +99,7 @@ def resolve_physical_table_contract(mode: str, table_contract: str | None) -> st
         return _default_physical_table_contract(mode)
     if table_contract not in _TARGET_TABLE_CONTRACTS:
         raise ValueError(
-            "target table contract must be 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 3.5.0, 3.6.0 or 3.7.0"
+            "target table contract must be 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 3.5.0, 3.6.0, 3.7.0 or 4.0.0"
         )
     _reject_incompatible_table_contract(mode, table_contract)
     return table_contract
@@ -194,6 +195,7 @@ _TARGET_V32 = (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIEL
 _TARGET_V33 = (*_TARGET_V32, *TARGET_CLASSIFICATION_V33_FIELDS)
 _TARGET_V34 = (*_TARGET_V33, *TARGET_CLASSIFICATION_V34_FIELDS)
 TARGET_CLASSIFICATION_V37_FIELDS = ("effective_subclass_projection_version",)
+TARGET_CLASSIFICATION_V40_FIELDS = ("target_subclass_family_catalog_sha256",)
 
 _TARGET_V35 = (*_TARGET_V34, *TARGET_CLASSIFICATION_V35_FIELDS)
 _TARGET_FIELDS = {
@@ -205,6 +207,11 @@ _TARGET_FIELDS = {
     "3.5.0": _TARGET_V35,
     "3.6.0": (*_TARGET_V35, *TARGET_CLASSIFICATION_V36_FIELDS),
     "3.7.0": (*_TARGET_V35, *TARGET_CLASSIFICATION_V37_FIELDS),
+    "4.0.0": (
+        *_TARGET_V35,
+        *TARGET_CLASSIFICATION_V37_FIELDS,
+        *TARGET_CLASSIFICATION_V40_FIELDS,
+    ),
 }
 
 
@@ -272,6 +279,7 @@ __all__ = [
     "TARGET_CLASSIFICATION_V35_FIELDS",
     "TARGET_CLASSIFICATION_V36_FIELDS",
     "TARGET_CLASSIFICATION_V37_FIELDS",
+    "TARGET_CLASSIFICATION_V40_FIELDS",
     "TargetClassificationConfig",
     "TargetClassificationMode",
     "TargetTableContract",

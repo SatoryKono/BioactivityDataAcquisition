@@ -33,6 +33,12 @@ from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
     composite_classification_run_id,
 )
+from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_VERSION,
+)
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_VERSION,
+)
 from bioetl.domain.types.merged_transaction import (
     MergedTransactionIdentity as SealIdentity,
 )
@@ -51,8 +57,13 @@ class CompositeTargetClassification:
         gold_contract_version: str | None = None,
         target_ec_policy: str | None = None,
     ) -> None:
-        self._ec_axis = table_contract in {"3.5.0", "3.6.0", "3.7.0"}
-        self._effective_subclass = table_contract == "3.7.0"
+        self._ec_axis = table_contract in {"3.5.0", "3.6.0", "3.7.0", "4.0.0"}
+        self._effective_subclass = table_contract in {"3.7.0", "4.0.0"}
+        self._projection_version = (
+            EFFECTIVE_SUBCLASS_V4_VERSION
+            if table_contract == "4.0.0"
+            else EFFECTIVE_SUBCLASS_VERSION
+        )
         self._effective_enzyme = table_contract == "3.6.0"
         self._check_pair: Callable[[MergedTransactionTargets], None] | None = None
         self._target_ec_policy = (
@@ -129,6 +140,7 @@ class CompositeTargetClassification:
             validate_ec=self._ec_axis,
             validate_effective_enzyme=self._effective_enzyme,
             validate_effective_subclass=self._effective_subclass,
+            projection_version=self._projection_version,
         )
 
     def refresh_content_hash(self, df: pl.DataFrame) -> pl.DataFrame:

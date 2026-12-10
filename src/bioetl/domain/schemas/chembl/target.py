@@ -8,6 +8,9 @@ from __future__ import annotations
 import pandas as pd
 import pandera.pandas as pa
 
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_VERSION,
+)
 from bioetl.domain.schemas.base import ETLRecordSchema
 from bioetl.domain.schemas.chembl._target_classification_detail_fields import (
     build_target_classification_detail_model,
@@ -272,4 +275,12 @@ TargetSchemaV36 = build_target_enzyme_subclass_model(
 
 TargetSchemaV37 = build_target_effective_subclass_model(
     TargetSchemaV35, "TargetSchemaV37", __name__
+)
+
+
+TargetSchemaV40 = build_target_effective_subclass_model(
+    TargetSchemaV35,
+    "TargetSchemaV40",
+    __name__,
+    projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
 )

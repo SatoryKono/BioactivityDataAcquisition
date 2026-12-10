@@ -10,7 +10,17 @@ from bioetl.domain.normalization._reference_id_support import _parse_json_array
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
+    MULTIFUNCTIONAL_ENZYME_SUBCLASS,
     select_effective_enzyme_subclass,
+)
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
+    EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
+    EFFECTIVE_SUBCLASS_V4_VERSION,
+    V4Subclass,
+    ec_multifunctional,
+    family_subclass,
+    scoped_family_subclasses,
 )
 from bioetl.domain.normalization.target_subclass_decision import (
     NUCLEAR_RECEPTOR_SUBCLASS,
@@ -258,11 +268,34 @@ def _select_effective_subclass(
     return _Decision(NUCLEAR_RECEPTOR_SUBCLASS, "family", str(evidence["reason"]))
 
 
-def project_effective_subclass(row: Mapping[str, object]) -> dict[str, str | None]:
+def _new_subclass_decision(
+    row: Mapping[str, object], working: Mapping[str, object], base: _Decision
+) -> V4Subclass | None:
+    if row.get("effective_class") == "Enzyme":
+        # A scoped review can establish that two reported EC groups describe
+        # one transferred reaction. It can also identify a non-catalytic role.
+        if base.kind == "role":
+            return None
+        if base.reason == "reviewed_component_reactions":
+            if base.label == MULTIFUNCTIONAL_ENZYME_SUBCLASS:
+                return None
+        elif ec := ec_multifunctional(row, working):
+            return ec
+    if row.get("effective_class") in {"Enzyme", "Transporter"}:
+        return family_subclass(scoped_family_subclasses(row, working))
+    return None
+
+
+def project_effective_subclass(
+    row: Mapping[str, object], *, projection_version: str = EFFECTIVE_SUBCLASS_VERSION
+) -> dict[str, str | None]:
     """Keep provenance and the working decision alongside one effective label."""
-    output: dict[str, str | None] = {
-        EFFECTIVE_SUBCLASS_MARKER: EFFECTIVE_SUBCLASS_VERSION
-    }
+    output: dict[str, str | None] = {EFFECTIVE_SUBCLASS_MARKER: projection_version}
+    v4 = projection_version == EFFECTIVE_SUBCLASS_V4_VERSION
+    if v4:
+        output[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD] = EFFECTIVE_SUBCLASS_V4_POLICY_SHA256
+    elif projection_version != EFFECTIVE_SUBCLASS_VERSION:
+        raise ValueError("unsupported effective subclass projection")
     parent = row.get("effective_class")
     if not projects_effective_subclass(row):
         return output
@@ -276,9 +309,18 @@ def project_effective_subclass(row: Mapping[str, object]) -> dict[str, str | Non
         "component_role": decision.component_role,
         "subgroup": decision.subgroup,
     }
+    label = decision.label
+    subgroup = decision.subgroup
+    if v4 and (new := _new_subclass_decision(row, evidence, decision)):
+        label = new.label
+        subgroup = _transporter_subgroup(row.get("iuphar_family_paths"), label)
+        effective.update(
+            label=label, kind=new.kind, reason=new.reason, subgroup=subgroup
+        )
+        effective["subclass_evidence"] = new.evidence
     evidence["effective_subclass"] = effective
     output.update(
-        effective_subclasses=serialize_json_canonical([decision.label]),
+        effective_subclasses=serialize_json_canonical([label]),
         target_subclass_evidence=serialize_json_canonical(evidence),
     )
     if parent == "Transporter" and row.get("target_subclass_status") in (
@@ -286,15 +328,17 @@ def project_effective_subclass(row: Mapping[str, object]) -> dict[str, str | Non
         "local",
         "fallback",
     ):
-        output["target_subgroup"] = decision.subgroup
+        output["target_subgroup"] = subgroup
     return output
 
 
-def valid_effective_subclasses(row: Mapping[str, object]) -> bool:
+def valid_effective_subclasses(
+    row: Mapping[str, object], *, projection_version: str = EFFECTIVE_SUBCLASS_VERSION
+) -> bool:
     """Reproduce the projected decision before accepting a persisted row."""
     try:
         return valid_subclass_decision(row) and matches_effective_projection(
-            row, project_effective_subclass(row)
+            row, project_effective_subclass(row, projection_version=projection_version)
         )
     except (KeyError, ValueError, TypeError):
         return False

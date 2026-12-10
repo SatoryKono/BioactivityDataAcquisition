@@ -14,7 +14,11 @@ from bioetl.domain.normalization.target_classification_values import (
     project_effective_class,
 )
 from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_VERSION,
     project_effective_subclass,
+)
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_VERSION,
 )
 from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
@@ -94,16 +98,27 @@ class IupharTargetClassificationAdapter:
         # shadow overlays require a snapshot-bound V33 reference.
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
-        self._include_subclass = table_contract in {"3.4.0", "3.5.0", "3.6.0", "3.7.0"}
+        self._include_subclass = table_contract in {
+            "3.4.0",
+            "3.5.0",
+            "3.6.0",
+            "3.7.0",
+            "4.0.0",
+        }
         self._include_extended = self._include_subclass or table_contract == "3.3.0"
         self._include_detail = self._include_extended or table_contract == "3.2.0"
-        self._include_ec = table_contract in {"3.5.0", "3.6.0", "3.7.0"}
+        self._include_ec = table_contract in {"3.5.0", "3.6.0", "3.7.0", "4.0.0"}
         self._reviewed_enzyme_evidence = (
             reviewed_enzyme_evidence or verify_reviewed_enzyme_sources({})
             if table_contract == "3.6.0"
             else None
         )
-        self._include_effective_subclass = table_contract == "3.7.0"
+        self._include_effective_subclass = table_contract in {"3.7.0", "4.0.0"}
+        self._projection_version = (
+            EFFECTIVE_SUBCLASS_V4_VERSION
+            if table_contract == "4.0.0"
+            else EFFECTIVE_SUBCLASS_VERSION
+        )
         self._joined_ec_sources = joined_ec_sources
         # 3.0 retains the historical adapter projection used by shadow mode.
         self._expected_fields = frozenset(
@@ -173,7 +188,8 @@ class IupharTargetClassificationAdapter:
             if self._include_effective_subclass:
                 extra.update(
                     project_effective_subclass(
-                        {**item.business_data, **result.projection, **extra}
+                        {**item.business_data, **result.projection, **extra},
+                        projection_version=self._projection_version,
                     )
                 )
             results[item.input_row_id] = replace(
