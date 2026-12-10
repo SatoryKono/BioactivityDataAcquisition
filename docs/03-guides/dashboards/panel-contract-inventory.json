@@ -14,7 +14,7 @@
   "schema_version": 1,
   "source": "grafana/dashboards/*.json",
   "target_counts": {
-    "http": 13,
+    "http": 12,
     "loki": 0,
     "promql": 115,
     "tempo": 0,
@@ -3802,31 +3802,6 @@
       "panel_id": 9002,
       "panel_title": "Review Run Domains",
       "query": "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
-      "query_tokens": [
-        "/ops/observability/selected-run-status",
-        "pipeline",
-        "run_id",
-        "run_type",
-        "workflow",
-        "require_exact_run"
-      ],
-      "ref_id": "A",
-      "runbook_urls": [],
-      "thresholds": [],
-      "unit": "none"
-    },
-    {
-      "coverage_class": null,
-      "dashboard_uid": "bioetl-overview-v2",
-      "datasource_type": "yesoreyeram-infinity-datasource",
-      "documents_backend_down": true,
-      "documents_valid_empty": true,
-      "empty_state": "coverage_gap",
-      "formula": "",
-      "kind": "http",
-      "panel_id": 9460,
-      "panel_title": "Inspect Selected Run Stages",
-      "query": "/ops/observability/selected-run-status?pipeline=${pipeline:percentencode}&run_id=${run_id:percentencode}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
       "query_tokens": [
         "/ops/observability/selected-run-status",
         "pipeline",
