@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T02:38:51.516114+00:00",
+  "generated_at": "2026-12-10T03:08:14.622733+00:00",
   "summary": {
     "total_scripts": 799,
     "status_counts": {
@@ -29289,7 +29289,7 @@
         },
         {
           "path": "docs/04-reference/environment-variables.md",
-          "line": 245,
+          "line": 249,
           "source_group": "docs",
           "text": "| `BIOETL_RUNTIME_SOURCE_ID` | Opaque digest computed from the runtime root and mount roots and injected by `runtime_manager.py` | No |"
         },
