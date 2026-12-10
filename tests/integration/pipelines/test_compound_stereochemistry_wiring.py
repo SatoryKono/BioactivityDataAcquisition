@@ -3,16 +3,23 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
+from uuid import uuid4
 
 import pyarrow as pa
 import pytest
 
 from bioetl.application.composite.column_service import ColumnOrderService
+from bioetl.application.core.batch_metrics import BatchMetricsRecorderService
+from bioetl.application.core.batch_transformer import BatchTransformer
+from bioetl.application.core.record_processor_config import RecordProcessorConfig
 from bioetl.application.core.stereochemistry import (
+    STEREOCHEMISTRY_RECORDS_METRIC,
+    STEREOCHEMISTRY_STATE_EVENTS_METRIC,
     StereochemistryService,
     project_stereochemistry_silver_records,
 )
@@ -41,12 +48,13 @@ from bioetl.domain.config.runtime import (
 from bioetl.domain.context import PipelineContext
 from bioetl.domain.contracts.gold.chembl import ChEMBLMoleculeGoldSchema
 from bioetl.domain.contracts.gold.pubchem import PubChemCompoundGoldSchema
+from bioetl.domain.error_classifier import ErrorClassifier
 from bioetl.domain.normalization.chemical_standardization_contract import (
     STEREOCHEMISTRY_COLUMNS,
     EnantiomerCountResult,
     StereochemistryStatus,
 )
-from bioetl.domain.types import RunType
+from bioetl.domain.types import BatchID, RunID, RunType
 from bioetl.infrastructure.adapters import stereochemistry as rdkit_adapter
 from bioetl.infrastructure.config.domain_config_resolver import (
     resolve_domain_pipeline_config,
@@ -55,7 +63,9 @@ from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_from_root,
 )
 
+from tests.fakes.metrics_fake import RecordingMetrics
 from tests.helpers.deterministic_ids import deterministic_run_uuid_from_callsite
+from tests.helpers.protocol_stubs import RecordingLogger
 
 if TYPE_CHECKING:
     from bioetl.application.core.base_transformer import BaseTransformer
@@ -347,3 +357,233 @@ def test_profile_checks_pipeline_and_keeps_explicit_layer_selection(
     assert order.filter_by_layer_config(
         ("_run_id", "cid", *STEREOCHEMISTRY_COLUMNS), included
     ) == ["cid", *STEREOCHEMISTRY_COLUMNS]
+
+
+def _mock_observability_count(
+    _self: object, smiles: str, *, policy: StereoPolicy
+) -> EnantiomerCountResult:
+    if smiles == "C(C)(C)(C)(C)C":
+        return EnantiomerCountResult(
+            status=StereochemistryStatus.INVALID_SMILES,
+            policy_version=policy.policy_version,
+            warnings=("invalid_smiles",),
+        )
+    if smiles == "CC(O)C(O)CC":
+        return EnantiomerCountResult(
+            status=StereochemistryStatus.LIMIT_EXCEEDED,
+            policy_version=policy.policy_version,
+            warnings=("enumeration_upper_bound",),
+        )
+    return EnantiomerCountResult(
+        status=StereochemistryStatus.TOOLKIT_UNAVAILABLE,
+        policy_version=policy.policy_version,
+        warnings=("rdkit_unavailable",),
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("provider", "entity", "pipeline_name", "transformer_cls", "records"),
+    [
+        (
+            "chembl",
+            "molecule",
+            "chembl_molecule",
+            "chembl",
+            [
+                {
+                    "molecule_chembl_id": "CHEMBL1",
+                    "molecule_type": "Small molecule",
+                    "molecule_structures": {"standard_inchi": "InChI=1S/CH4/h1H4"},
+                },
+                {
+                    "molecule_chembl_id": "CHEMBL2",
+                    "molecule_type": "Small molecule",
+                    "molecule_structures": {"canonical_smiles": "C(C)(C)(C)(C)C"},
+                },
+                {
+                    "molecule_chembl_id": "CHEMBL3",
+                    "molecule_type": "Small molecule",
+                    "molecule_structures": {"canonical_smiles": "CC(O)C(O)CC"},
+                },
+                {
+                    "molecule_chembl_id": "CHEMBL4",
+                    "molecule_type": "Small molecule",
+                    "molecule_structures": {"canonical_smiles": "C[C@H](O)CC"},
+                },
+            ],
+        ),
+        (
+            "pubchem",
+            "compound",
+            "pubchem_compound",
+            "pubchem",
+            [
+                {
+                    "cid": "1001",
+                    "inchi": "InChI=1S/CH4/h1H4",
+                    "molecular_formula": "CH4",
+                },
+                {
+                    "cid": "1002",
+                    "isomeric_smiles": "C(C)(C)(C)(C)C",
+                    "canonical_smiles": "C(C)(C)(C)(C)C",
+                },
+                {
+                    "cid": "1003",
+                    "isomeric_smiles": "CC(O)C(O)CC",
+                    "canonical_smiles": "CC(O)C(O)CC",
+                },
+                {
+                    "cid": "1004",
+                    "isomeric_smiles": "C[C@H](O)CC",
+                    "canonical_smiles": "C[C@H](O)CC",
+                },
+            ],
+        ),
+    ],
+)
+async def test_compound_pipelines_classify_missing_vs_invalid_without_new_quarantine_reasons(
+    monkeypatch: pytest.MonkeyPatch,
+    provider: str,
+    entity: str,
+    pipeline_name: str,
+    transformer_cls: str,
+    records: list[BronzeRecord],
+) -> None:
+    """Both compound pipelines separate missing_structure vs invalid_smiles and never quarantine limits."""
+    policy = StereoPolicy(enabled=True, policy_version="1.0.0")
+
+    monkeypatch.setattr(
+        rdkit_adapter.RdkitStereochemistry,
+        "count_enantiomers",
+        _mock_observability_count,
+    )
+
+    configs_root = Path(__file__).resolve().parents[3] / "configs"
+    yaml_cfg = load_pipeline_config_from_root(pipeline_name, configs_root=configs_root)
+    domain_cfg = resolve_domain_pipeline_config(yaml_cfg, configs_root=configs_root)
+    cls = (
+        MoleculeTransformer
+        if transformer_cls == "chembl"
+        else PubChemCompoundTransformer
+    )
+
+    # Disabled pipeline emits state="disabled" and does not attach stereochemistry telemetry
+    disabled_metrics = RecordingMetrics()
+    disabled_transformer = TransformerBuilder(
+        provider, pipeline_name, lambda _: entity
+    ).build(
+        transformer_class=cls,
+        yaml_config=yaml_cfg,
+        domain_config=domain_cfg,
+        pandera_silver_schema=None,
+        tracer=None,
+        metrics=disabled_metrics,
+    )
+    assert disabled_transformer is not None
+    assert [
+        (call.labels, call.value)
+        for call in disabled_metrics.calls
+        if call.name == STEREOCHEMISTRY_STATE_EVENTS_METRIC
+    ] == [({"provider": provider, "state": "disabled"}, 1)]
+
+    # Enabled pipeline emits state="enabled", separates missing_structure vs invalid_smiles,
+    # and keeps limit_exceeded/toolkit_unavailable out of quarantine.
+    metrics = RecordingMetrics()
+    logger = RecordingLogger()
+    execution = StereoExecutionConfig(policy=policy, rdkit_version="test-rdkit")
+    active_transformer = TransformerBuilder(
+        provider, pipeline_name, lambda _: entity, stereochemistry=execution
+    ).build(
+        transformer_class=cls,
+        yaml_config=yaml_cfg,
+        domain_config=domain_cfg,
+        pandera_silver_schema=None,
+        tracer=None,
+        metrics=metrics,
+    )
+    assert active_transformer is not None
+    telemetry = active_transformer.stereochemistry_telemetry
+    assert telemetry is not None
+    telemetry.attach_runtime(logger=logger, metrics=metrics)
+
+    assert [
+        (call.labels, call.value)
+        for call in metrics.calls
+        if call.name == STEREOCHEMISTRY_STATE_EVENTS_METRIC
+    ] == [({"provider": provider, "state": "enabled"}, 1)]
+
+    batch_metrics = BatchMetricsRecorderService(
+        metrics,
+        pipeline_name,
+        "incremental",
+        stereochemistry_telemetry=telemetry,
+    )
+    quarantine_manager = MagicMock()
+    quarantine_manager.quarantine_records = AsyncMock(return_value=0)
+    quarantine_manager.quarantine_filtered_records = AsyncMock(return_value=0)
+
+    context = PipelineContext(
+        run_id=RunID(uuid4()),
+        run_type=RunType.INCREMENTAL,
+        logger=logger,
+        started_at=datetime(2026, 12, 10, tzinfo=UTC),
+    )
+    config = RecordProcessorConfig(
+        pipeline_name=pipeline_name,
+        provider=provider,
+        entity_type=entity,
+        silver_schema=None,
+        gold_schema=None,
+        dq_config=domain_cfg.dq,
+        normalization_enabled=False,
+    )
+    batch_transformer = BatchTransformer(
+        context=context,
+        config=config,
+        runtime={
+            "error_classifier": ErrorClassifier(),
+            "quarantine_manager": quarantine_manager,
+            "batch_metrics": batch_metrics,
+        },
+        callbacks={
+            "transform_callback": active_transformer.transform,
+            "gold_filter_callback": lambda _ctx, _rec: True,
+            "gold_transform_callback": lambda _ctx, rec: rec,
+        },
+    )
+
+    result = await batch_transformer.transform_batch(records, batch_id=BatchID(uuid4()))
+    assert len(result.silver_records) == 4
+    assert result.quarantined_count == 0
+    quarantine_manager.quarantine_records.assert_not_awaited()
+
+    statuses = [row["stereochemistry_status"] for row in result.silver_records]
+    assert statuses == [
+        "missing_structure",
+        "invalid_smiles",
+        "limit_exceeded",
+        "toolkit_unavailable",
+    ]
+    for row in result.silver_records:
+        assert row["enantiomer_pairs"] is None
+        assert row["chiral_isomers"] is None
+        assert row["achiral_isomers"] is None
+
+    assert [
+        (call.labels, call.value)
+        for call in metrics.calls
+        if call.name == STEREOCHEMISTRY_RECORDS_METRIC
+    ] == [({"provider": provider, "status": status}, 1) for status in sorted(statuses)]
+    assert [
+        (call.labels, call.value)
+        for call in metrics.calls
+        if call.name == STEREOCHEMISTRY_STATE_EVENTS_METRIC
+    ] == [
+        ({"provider": provider, "state": "enabled"}, 1),
+        ({"provider": provider, "state": "toolkit_unavailable"}, 1),
+    ]
+    assert "C(C)(C)(C)(C)C" not in repr(logger.events)
+    assert "CC(O)C(O)CC" not in repr(logger.events)
+    assert "C[C@H](O)CC" not in repr(logger.events)

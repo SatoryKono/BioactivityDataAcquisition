@@ -216,31 +216,23 @@ class TransformerBuilder:
         if self.pipeline_name not in {"chembl_molecule", "pubchem_compound"}:
             return None
         execution = self.stereochemistry
-        if execution is None or not execution.policy.enabled:
-            record_stereochemistry_mode_state(
-                provider=self.provider,
-                state="disabled",
-                metrics=metrics,
-                logger=None,
-            )
-            return None
-        telemetry = StereochemistryBatchMetricsService(
-            provider=self.provider,
-            metrics=metrics,
-            logger=None,
-            policy=execution.policy,
-        )
+        policy = execution.policy if execution is not None else None
+        if policy is not None and not policy.enabled:
+            policy = None
         record_stereochemistry_mode_state(
             provider=self.provider,
-            state="enabled",
+            state="enabled" if policy is not None else "disabled",
             metrics=metrics,
             logger=None,
-            policy=execution.policy,
         )
+        if policy is None:
+            return None
         return StereochemistryService(
-            execution.policy,
+            policy,
             RdkitStereochemistry(),
-            telemetry=telemetry,
+            telemetry=StereochemistryBatchMetricsService(
+                provider=self.provider, metrics=metrics, policy=policy
+            ),
         )
 
     def _load_contract_policy(

@@ -12,14 +12,13 @@ from bioetl.application.core.batch_metrics_accounting import (
     _FLOW_ACCOUNTING_STAGES,
     _record_batch_lifecycle_event,
     _record_error_event_metric,
+    _record_fetched_stage_metrics,
     _record_filtered_out_stage_metrics,
     _record_processed_stage_accounting,
     _record_stage_outcome_accounting,
     _record_terminal_exposure_metrics,
 )
 from bioetl.application.observability.pipeline_metrics import PipelineMetricsRecorder
-from bioetl.domain.run_reports.context import get_stage_accounting
-from bioetl.domain.run_reports.models import StageId
 from bioetl.domain.types import ErrorType
 
 if TYPE_CHECKING:
@@ -87,21 +86,9 @@ class BatchMetricsRecorderService:
 
     def track_records_fetched(self, count: int) -> None:
         """Record the bounded fetched-side record-flow projection."""
-        self._pipeline_metrics.record_record_flow(
-            run_type=self._run_type_label,
-            flow_stage="fetched",
-            count=count,
+        _record_fetched_stage_metrics(
+            self._pipeline_metrics, self._run_type_label, count
         )
-        self._pipeline_metrics.record_stage_records(
-            run_type=self._run_type_label,
-            stage="input",
-            outcome="fetched",
-            count=count,
-        )
-        accounting = get_stage_accounting()
-        if accounting is not None and count > 0:
-            accounting.record_in(StageId.EXTRACT.value, count)
-            accounting.mark_instrumented(StageId.EXTRACT.value)
 
     def track_batch_created(self, *, stage: str, count: int) -> None:
         """Record one successful batch-created lifecycle projection."""
