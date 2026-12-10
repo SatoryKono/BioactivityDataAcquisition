@@ -207,6 +207,34 @@ def test_cutover_switch_interrupt_and_rollback_without_manual_edits(
     assert payload["artifact"] == fresh.ARTIFACT
 
 
+def test_path_digest_stable_for_relative_and_absolute_roots(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    occurrence, legacy_config, legacy_data, candidate_config, candidate_data = _roots(
+        tmp_path
+    )
+    monkeypatch.chdir(tmp_path)
+    relative_legacy_config = Path("legacy") / "configs"
+    relative_legacy_data = Path("legacy") / "data"
+    relative_candidate_config = Path("candidate") / "configs"
+    relative_candidate_data = Path("candidate") / "data"
+    fresh.begin_cutover(
+        occurrence_root=occurrence,
+        release_id="release-relative",
+        legacy_config_root=relative_legacy_config,
+        legacy_data_root=relative_legacy_data,
+        candidate_config_root=relative_candidate_config,
+        candidate_data_root=relative_candidate_data,
+    )
+    fresh.mark_writers_stopped(occurrence)
+    fresh.switch_configuration(occurrence)
+    active = fresh.switch_tables(occurrence)
+    assert active["phase"] == "active"
+    binding = fresh.read_active_binding(occurrence)
+    assert Path(str(binding["config_root"])) == candidate_config.resolve()
+    assert Path(str(binding["data_root"])) == candidate_data.resolve()
+
+
 def test_switch_tables_refuses_candidate_drift_after_begin(tmp_path: Path) -> None:
     occurrence, legacy_config, legacy_data, candidate_config, candidate_data = _roots(
         tmp_path

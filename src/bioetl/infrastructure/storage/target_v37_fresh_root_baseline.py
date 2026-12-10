@@ -44,13 +44,15 @@ def destination_pairs(data_root: Path) -> tuple[DestinationPair, DestinationPair
 
 
 def _path_digest(path: Path) -> str:
-    if not path.exists():
+    """Hash file names relative to the table root so absolute/relative roots match."""
+    root = path.resolve()
+    if not root.exists():
         return sha256(b"").hexdigest()
     payload = b"\n".join(
         sorted(
-            relative.as_posix().encode()
-            for relative in path.rglob("*")
-            if relative.is_file()
+            child.relative_to(root).as_posix().encode()
+            for child in root.rglob("*")
+            if child.is_file()
         )
     )
     return sha256(payload).hexdigest()
@@ -75,19 +77,20 @@ def _read_marker(table: DeltaTable) -> str | None:
 
 def inspect_table(path: Path, *, owner: TableOwner, layer: LayerName) -> TableBaseline:
     """Read Delta identity for one destination without mutating it."""
+    resolved = path.resolve()
     baseline: TableBaseline = {
         "owner": owner,
         "layer": layer,
-        "path": str(path),
-        "exists": path.exists(),
+        "path": str(resolved),
+        "exists": resolved.exists(),
         "delta_version": None,
         "row_count": None,
         "marker": None,
-        "path_sha256": _path_digest(path),
+        "path_sha256": _path_digest(resolved),
     }
-    if not path.exists():
+    if not resolved.exists():
         return baseline
-    table = DeltaTable(str(path))
+    table = DeltaTable(str(resolved))
     baseline["delta_version"] = int(table.version())
     baseline["row_count"] = int(table.to_pyarrow_table().num_rows)
     baseline["marker"] = _read_marker(table)
@@ -103,6 +106,8 @@ def capture_baseline(
     """Capture a read-only baseline of the four Target destinations."""
     if not release_id.strip():
         raise ValueError("release_id is required")
+    config_root = config_root.resolve()
+    data_root = data_root.resolve()
     tables: list[TableBaseline] = []
     for pair in destination_pairs(data_root):
         tables.append(inspect_table(pair.silver, owner=pair.owner, layer="silver"))
@@ -112,8 +117,8 @@ def capture_baseline(
         "schema_version": SCHEMA_VERSION,
         "instruction_version": INSTRUCTION_VERSION,
         "release_id": release_id,
-        "config_root": str(config_root.resolve()),
-        "data_root": str(data_root.resolve()),
+        "config_root": str(config_root),
+        "data_root": str(data_root),
         "standalone_contract": STANDALONE_CONTRACT,
         "composite_gold_contract": COMPOSITE_GOLD_CONTRACT,
         "required_marker": REQUIRED_MARKER,
