@@ -25,6 +25,7 @@ from bioetl.domain.behavior.identity_service import EntityIdentityGenerator
 from bioetl.domain.normalization.chemical_standardization_contract import (
     STEREOCHEMISTRY_COLUMNS,
 )
+from bioetl.infrastructure.adapters.stereochemistry import RdkitStereochemistry
 from bioetl.infrastructure.config.contract_policy_loader import (
     load_pipeline_contract_policy,
 )
@@ -204,8 +205,6 @@ class TransformerBuilder:
             return None
         if self.pipeline_name not in {"chembl_molecule", "pubchem_compound"}:
             return None
-        from bioetl.infrastructure.adapters.stereochemistry import RdkitStereochemistry
-
         return StereochemistryCalculation(execution.policy, RdkitStereochemistry())
 
     def _load_contract_policy(
