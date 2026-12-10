@@ -123,7 +123,10 @@ def _sync_directory(path: Path) -> None:
     # Windows cannot open directory handles with os.open().
     if os.name != "posix":
         return
-    file_descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    directory_flag = getattr(os, "O_DIRECTORY", None)
+    if not isinstance(directory_flag, int):
+        raise AttributeError("POSIX directory synchronization requires O_DIRECTORY")
+    file_descriptor = os.open(path, os.O_RDONLY | directory_flag)
     try:
         _flush_file_descriptor(file_descriptor)
     finally:

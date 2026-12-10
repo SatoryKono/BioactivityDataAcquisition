@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "5947ddc0f39af332dff934e65488bff606862592",
+  "source_ref": "b9b676cfd73892c31ca8f0a14f542deaf29d978f",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": "Resolve the POSIX O_DIRECTORY flag explicitly for native Windows type checking. The existing non-POSIX return, directory-only open and fsync lifecycle are preserved."
+  },
+  "expression_updates": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": {
+      "os.open(path, os.O_RDONLY | os.O_DIRECTORY)": "os.open(path, os.O_RDONLY | directory_flag)"
+    }
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": {
+      "126": 129,
+      "174": 177
+    }
+  }
+}

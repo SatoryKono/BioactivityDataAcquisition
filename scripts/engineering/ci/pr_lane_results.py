@@ -2007,6 +2007,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13952_review.json",
             "configs/quality/external_resource_inventory_pr13953_review.json",
             "configs/quality/external_resource_inventory_pr13954_review.json",
+            "configs/quality/external_resource_inventory_pr13955_review.json",
             "configs/quality/external_resource_inventory_pr14060_review.json",
             "configs/quality/external_resource_inventory_issue14025_rehearsal_review.json",
             "configs/quality/external_resource_inventory_pr14091_review.json",
@@ -3450,6 +3451,21 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     ".github/workflows/labeler.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     ".github/workflows/pr-required.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
+    ".github/workflows/stereochemistry-matrix.yml": (
+        GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
+        "tests/architecture/test_stereochemistry_acceptance_workflow.py",
+    ),
+    "docs/05-operations/runbooks/stereochemistry-release.md": (
+        DOCUMENTATION_SYNC_TEST,
+        "tests/architecture/test_stereochemistry_acceptance_workflow.py",
+    ),
+    **dict.fromkeys(
+        (
+            "tests/benchmarks/fixtures/README.md",
+            "tests/benchmarks/fixtures/stereochemistry_benchmark_1000.json",
+        ),
+        ("tests/benchmarks/test_stereochemistry_benchmark.py",),
+    ),
     "configs/quality/github_governance_policy.json": (
         "tests/architecture/test_github_governance_review.py",
     ),
