@@ -1,5 +1,7 @@
 {
-  "catalog_ref": "162e1cc02bc0a665bc61845c614c122adfc4af52",
+  "schema_version": 1,
+  "catalog_ref": "5947ddc0f39af332dff934e65488bff606862592",
+  "source_ref": "a239cd6e21235ebf69b4754d86817af323f93dd6",
   "reference_moves": [
     {
       "fields": [
@@ -56,8 +58,6 @@
       "owner": "bioetl.infrastructure.storage.target_classification_table.open_target_table"
     }
   },
-  "schema_version": 1,
-  "source_ref": "d9c38e61b05b8dcdfabd83ff236301791e905440",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_contract.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
@@ -67,7 +67,8 @@
     "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
     "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
     "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Extend pair-admission checks to 4.0/2.0. Existing profile loading and storage ownership are preserved.",
-    "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Delegate scoped output-pair binding. Existing replay readers, storage, verification, and cleanup operations remain.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Delegate merger assembly to assay_replay_merge. Existing replay readers, storage, verification, and cleanup operations remain.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay_merge.py": "Assemble the offline assay replay merger through existing storage and merge builders. No new resource acquisition.",
     "src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
     "src/bioetl/composition/factories/pipeline/transformer_builder.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
     "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Elect target projection fields for the new classification contract. Existing processing services keep their ownership.",
