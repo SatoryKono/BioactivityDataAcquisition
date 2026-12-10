@@ -387,6 +387,7 @@ tracked_suite_inventory:
     - tests/integration/infrastructure/storage/test_silver_writer_filesystem.py
     - tests/integration/infrastructure/storage/test_step4_gold_commit.py
     - tests/integration/infrastructure/storage/test_step4_ordered_merged.py
+    - tests/integration/infrastructure/storage/test_stereochemistry_delta_migration.py
     - tests/integration/infrastructure/storage/test_storage_factory_audit.py
     - tests/integration/infrastructure/storage/test_target_v33_physical.py
     interface_cli_surfaces:
