@@ -112,6 +112,7 @@ services:
       - GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=bioetl-selectorshell-panel,bioetl-compactchrome-app
       - GF_USERS_ALLOW_SIGN_UP=false
       - GF_METRICS_ENABLED=true
+      - BIOETL_GRAFANA_DASHBOARD_MODEL_SOURCE_DIR=/etc/bioetl-grafana/dashboard-models
       - GF_LOG_LEVEL=info
       - GF_SERVER_ROOT_URL=http://localhost:3000
       - GF_SERVER_SERVE_FROM_SUB_PATH=false
@@ -171,9 +172,11 @@ services:
       # managed Ops HTTP identity, otherwise same-UID static notices.
       - ${BIOETL_GRAFANA_DASHBOARD_PROFILE_DIR:-./grafana/provisioning/dashboards}:/etc/bioetl-grafana/dashboard-providers/full:ro
       - ./grafana/provisioning/dashboards-prometheus-only:/etc/bioetl-grafana/dashboard-providers/prometheus-only:ro
-      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
-      - ./grafana/dashboards-prometheus-only:/var/lib/grafana/dashboards-prometheus-only:ro
-      - ./grafana/dashboards-adaptive:/var/lib/grafana/dashboards-adaptive:ro
+      # Bootstrap snapshots these inputs before Grafana starts. Provisioners
+      # read the snapshot in grafana-data, independent of later Git checkouts.
+      - ./grafana/dashboards:/etc/bioetl-grafana/dashboard-models/dashboards:ro
+      - ./grafana/dashboards-prometheus-only:/etc/bioetl-grafana/dashboard-models/dashboards-prometheus-only:ro
+      - ./grafana/dashboards-adaptive:/etc/bioetl-grafana/dashboard-models/dashboards-adaptive:ro
       - ./grafana/plugins/bioetl-selectorshell-panel/dist-adaptive:/var/lib/grafana/plugins/bioetl-selectorshell-panel:ro
       - ./grafana/plugins/bioetl-compactchrome-app:/var/lib/grafana/plugins/bioetl-compactchrome-app:ro
       - ./grafana/provisioning/plugins/bioetl-compactchrome.yaml:/etc/grafana/provisioning/plugins/bioetl-compactchrome.yaml:ro

@@ -5,8 +5,8 @@
 # Fallback contract (default):
 # - Grafana UI MUST start (exec /run.sh) even when Ops HTTP / identity / plugin
 #   steps fail. Those failures only defer trust datasources.
-# - Hard exit 1 only when BIOETL_GRAFANA_REQUIRE_OPS_HTTP=1 and Ops trust cannot
-#   be proven (audit/render fail-closed).
+# - Ops trust failures are fatal only when BIOETL_GRAFANA_REQUIRE_OPS_HTTP=1
+#   (audit/render fail-closed).
 # - Ops ready poll (soft default): 5×1s (~5s) — do NOT block Grafana for ~60s
 #   when bioetl is late (that caused restart thrash / "stack fell").
 # - Ops ready poll (REQUIRE_OPS_HTTP=1): 30×2s (~60s) unless overridden.
@@ -15,7 +15,8 @@
 #   the core datasource path.
 # - Dashboard UX is fail-closed: soft fallback provisions the same five UIDs
 #   from a static Prometheus-only notice profile. Full dashboards are selected
-#   only after Ops HTTP identity and the Infinity plugin are ready.
+#   only after Ops HTTP identity and the Infinity plugin are ready. An invalid
+#   model snapshot blocks startup before Grafana can read partial inputs.
 # - BIOETL_OPS_HTTP_URL is validated before any HTTP probe.
 # - A bounded late-identity watcher may request one restart after soft timeout.
 #   A persistent shared claim prevents repeated or competing recovery restarts.
@@ -28,6 +29,8 @@ CORE_DIR="${BIOETL_GRAFANA_DATASOURCE_CORE_DIR:-/etc/bioetl-grafana/datasources-
 DASHBOARD_PROVIDER_TARGET_DIR="${BIOETL_GRAFANA_DASHBOARD_PROVIDER_TARGET_DIR:-/etc/grafana/provisioning/dashboards}"
 DASHBOARD_PROVIDER_FULL_DIR="${BIOETL_GRAFANA_DASHBOARD_PROVIDER_FULL_DIR:-/etc/bioetl-grafana/dashboard-providers/full}"
 DASHBOARD_PROVIDER_FALLBACK_DIR="${BIOETL_GRAFANA_DASHBOARD_PROVIDER_FALLBACK_DIR:-/etc/bioetl-grafana/dashboard-providers/prometheus-only}"
+DASHBOARD_MODEL_SOURCE_DIR="${BIOETL_GRAFANA_DASHBOARD_MODEL_SOURCE_DIR:-}"
+DASHBOARD_MODEL_TARGET_DIR="${BIOETL_GRAFANA_DASHBOARD_MODEL_TARGET_DIR:-/var/lib/grafana}"
 STATUS_FILE="${BIOETL_GRAFANA_BOOTSTRAP_STATUS_FILE:-/var/lib/grafana/bioetl-bootstrap-status.json}"
 RUN_SCRIPT="${BIOETL_GRAFANA_RUN_SCRIPT:-/run.sh}"
 RENDERING_SERVER_URL="${GF_RENDERING_SERVER_URL:-}"
@@ -150,6 +153,29 @@ EOF
   mv -f "${status_tmp}" "${STATUS_FILE}" 2>/dev/null || log_warn "cannot replace ${STATUS_FILE}"
   log "bootstrap status written to ${STATUS_FILE} (ops_http=${OPS_HTTP_STATE})"
 }
+
+# Keep provisioning paths stable across restarts so Grafana can compare
+# checksums for the same provider and path. Copy before any provider starts.
+snapshot_dashboard_models() (
+  [ -n "${DASHBOARD_MODEL_SOURCE_DIR}" ] || exit 0
+  _staging="$(mktemp -d "${DASHBOARD_MODEL_TARGET_DIR}/.bioetl-models.XXXXXX")" || exit 1
+  trap 'rm -rf -- "${_staging}"' EXIT
+  for _name in dashboards dashboards-adaptive dashboards-prometheus-only; do
+    cp -R "${DASHBOARD_MODEL_SOURCE_DIR}/${_name}" "${_staging}/${_name}" || exit 1
+  done
+  for _name in dashboards dashboards-adaptive dashboards-prometheus-only; do
+    _destination="${DASHBOARD_MODEL_TARGET_DIR}/${_name}"
+    # Reject a detectable source change during capture before publishing files.
+    diff -qr "${DASHBOARD_MODEL_SOURCE_DIR}/${_name}" "${_staging}/${_name}" || exit 1
+    [ ! -L "${_destination}" ] && mkdir -p "${_destination}" || exit 1
+    for _model in "${_staging}/${_name}/"*.json; do
+      [ -f "${_model}" ] && [ ! -L "${_model}" ] || exit 1
+    done
+  done
+  for _name in dashboards dashboards-adaptive dashboards-prometheus-only; do
+    mv -f "${_staging}/${_name}/"*.json "${DASHBOARD_MODEL_TARGET_DIR}/${_name}/" || exit 1
+  done
+)
 
 provision_dashboard_profile() {
   _profile="$1"
@@ -555,6 +581,12 @@ fi
 # Select exactly one dashboard provider. The Prometheus-only profile contains
 # static notices under the same five stable UIDs and therefore never evaluates
 # an Ops HTTP panel while its datasource is intentionally absent.
+if ! snapshot_dashboard_models; then
+  DASHBOARD_PROFILE="${DASHBOARD_PROFILE_FAILED}"
+  note_error "dashboard model snapshot failed"
+  write_bootstrap_status
+  exit 1
+fi
 if [ "${OPS_HTTP_STATE}" = "ready" ]; then
   if ! provision_dashboard_profile "full"; then
     DASHBOARD_PROFILE="${DASHBOARD_PROFILE_FAILED}"
