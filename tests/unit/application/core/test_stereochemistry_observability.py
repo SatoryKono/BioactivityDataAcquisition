@@ -13,6 +13,7 @@ import pytest
 
 from bioetl.application.core.batch_metrics import BatchMetricsRecorderService
 from bioetl.application.core.batch_transformer import BatchTransformer
+from bioetl.application.core.batch_transformer_streaming import StreamingBatchProcessor
 from bioetl.application.core.record_processor_config import RecordProcessorConfig
 from bioetl.application.core.stereochemistry import StereochemistryService
 from bioetl.application.observability.stereochemistry_telemetry import (
@@ -510,6 +511,115 @@ async def test_batch_retry_boundary_prevents_double_counting_and_avoids_quaranti
         if item[0] == STEREOCHEMISTRY_BATCH_DURATION_METRIC
     ]
     assert len(duration_obs) == 1
+
+
+@pytest.mark.asyncio
+async def test_chunked_stream_counts_each_chunk_once() -> None:
+    """Chunked streaming must count every chunk once and aggregate chunk durations."""
+    policy = _enabled_policy()
+    metrics = _RecordingMetrics()
+    logger = _RecordingLogger()
+    telemetry = StereochemistryTelemetryRecorder(
+        provider="chembl",
+        metrics=metrics,  # type: ignore[arg-type]
+        logger=logger,  # type: ignore[arg-type]
+        policy=policy,
+    )
+    calc = _StubCalculator(
+        {
+            "CC(O)CC": EnantiomerCountResult(
+                status=StereochemistryStatus.COMPUTED,
+                policy_version=policy.policy_version,
+                enantiomer_pairs=1,
+                chiral_isomers=2,
+                achiral_isomers=0,
+            )
+        }
+    )
+    service = StereochemistryService(
+        policy=policy, calculator=calc, telemetry=telemetry
+    )
+    batch_metrics = BatchMetricsRecorderService(
+        metrics,  # type: ignore[arg-type]
+        "chembl_molecule",
+        "incremental",
+        stereochemistry_telemetry=telemetry,
+    )
+    quarantine_manager = MagicMock()
+    quarantine_manager.quarantine_records = AsyncMock(return_value=0)
+    quarantine_manager.quarantine_filtered_records = AsyncMock(return_value=0)
+
+    context = PipelineContext(
+        run_id=RunID(uuid4()),
+        run_type=RunType.INCREMENTAL,
+        logger=logger,  # type: ignore[arg-type]
+        started_at=datetime(2026, 12, 10, tzinfo=UTC),
+    )
+    config = RecordProcessorConfig(
+        pipeline_name="chembl_molecule",
+        provider="chembl",
+        entity_type="molecule",
+        silver_schema=None,
+        gold_schema=None,
+        dq_config=DQConfig(soft_fail_threshold=0.05, hard_fail_threshold=0.20),
+        normalization_enabled=False,
+    )
+
+    async def _transform_callback(
+        _ctx: PipelineContext, record: dict[str, Any], index: int
+    ) -> dict[str, Any]:
+        fields = service.record_fields(
+            standardized=record["smiles"],
+            fallback=None,
+            fallback_source="canonical_smiles",
+            index=index,
+        )
+        return {"entity_id": record["id"], **fields}
+
+    transformer = BatchTransformer(
+        context=context,
+        config=config,
+        runtime={
+            "error_classifier": ErrorClassifier(),
+            "quarantine_manager": quarantine_manager,
+            "batch_metrics": batch_metrics,
+        },
+        callbacks={
+            "transform_callback": _transform_callback,
+            "gold_filter_callback": lambda _ctx, _rec: True,
+            "gold_transform_callback": lambda _ctx, rec: rec,
+        },
+    )
+
+    processor = StreamingBatchProcessor(transformer=transformer)
+    records = [
+        {"id": "m1", "smiles": "CC(O)CC"},
+        {"id": "m2", "smiles": "CC(O)CC"},
+    ]
+    results = [
+        result
+        async for result in processor.process_in_chunks(
+            records, BatchID(uuid4()), chunk_size=1
+        )
+    ]
+
+    assert sum(len(result.silver_records) for result in results) == 2
+    assert (
+        metrics.counters[
+            (
+                STEREOCHEMISTRY_RECORDS_METRIC,
+                (("provider", "chembl"), ("status", "computed")),
+            )
+        ]
+        == 2
+    )
+    durations = [
+        item
+        for item in metrics.histograms
+        if item[0] == STEREOCHEMISTRY_BATCH_DURATION_METRIC
+    ]
+    assert len(durations) == 1
+    assert durations[0][1] > 0.0
 
 
 @pytest.mark.asyncio
