@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2782,
-    "total_internal_imports": 9569,
+    "total_internal_imports": 9571,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "2a64c297846903bffa35215577a65c4e1749bfab4ca96bcd254efa20d1bf5e2e"
+    "source_fingerprint": "598bff3edfe9083a7c26d4ba6a018259d8aa3f87e9b624766cf3115c75d12663"
   },
   "layer_edges": [
     {
@@ -30,19 +30,19 @@
     {
       "source": "composition",
       "target": "composition",
-      "imports": 703,
+      "imports": 705,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "domain",
-      "imports": 344,
+      "imports": 343,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 391,
+      "imports": 392,
       "allowed": true
     },
     {
@@ -147,12 +147,7 @@
     {
       "source": "composition.factories",
       "target": "application.core",
-      "imports": 50
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "infrastructure.config",
-      "imports": 44
+      "imports": 51
     },
     {
       "source": "infrastructure.storage",
@@ -160,24 +155,24 @@
       "imports": 44
     },
     {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.config",
+      "imports": 43
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.storage",
+      "imports": 42
+    },
+    {
       "source": "composition.runtime_builders",
       "target": "domain.control_plane",
       "imports": 42
     },
     {
-      "source": "composition.bootstrap",
-      "target": "infrastructure.storage",
-      "imports": 41
-    },
-    {
       "source": "application.composite",
       "target": "domain.exceptions",
       "imports": 39
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "domain.ports",
-      "imports": 37
     },
     {
       "source": "composition.factories",
@@ -190,14 +185,19 @@
       "imports": 37
     },
     {
-      "source": "infrastructure.storage",
-      "target": "domain.models",
+      "source": "composition.bootstrap",
+      "target": "domain.ports",
       "imports": 36
     },
     {
       "source": "composition.factories",
       "target": "infrastructure.config",
-      "imports": 35
+      "imports": 36
+    },
+    {
+      "source": "infrastructure.storage",
+      "target": "domain.models",
+      "imports": 36
     },
     {
       "source": "interfaces.cli",
@@ -216,6 +216,11 @@
     },
     {
       "source": "composition.bootstrap",
+      "target": "application.composite",
+      "imports": 31
+    },
+    {
+      "source": "composition.bootstrap",
       "target": "infrastructure.control_plane",
       "imports": 31
     },
@@ -223,11 +228,6 @@
       "source": "infrastructure.storage",
       "target": "domain.medallion",
       "imports": 31
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "application.composite",
-      "imports": 30
     },
     {
       "source": "infrastructure.adapters",

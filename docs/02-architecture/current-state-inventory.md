@@ -337,7 +337,7 @@ by storage technology. Current owner boundaries:
 
 ## Current source inventory binding
 
-- `source_tree_sha256=7531c8af3a5d18744cbef89fdbda2f9bc141c5dadcad81b6d4e245ecdb143ea7`
+- `source_tree_sha256=b0f0efe35f062fa7f1e2dc7d155c790a97be465bc15e3b089b5d66adb94ec338`
 - `source_module_count=2784`
 - Source modules: `2784`
 - `coverage_inventory_module_count=2784`
