@@ -72,7 +72,7 @@ jobs:
                 *) included+=("$module") ;;
               esac
             done
-            groups=$(python -m scripts.engineering.ci.architecture_pilot partition --weights scripts/engineering/ci/architecture_pilot_weights.json "${included[@]}")
+            groups=$(python -m scripts.engineering.ci.architecture_pilot partition "${included[@]}")
             case "$ROLE" in
               shard-0) index=0 ;;
               shard-1) index=1 ;;
@@ -134,25 +134,31 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Download evidence from this run and attempt
+      - name: Download baseline evidence from this run and attempt
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: architecture-pilot-${{ github.run_id }}-${{ github.run_attempt }}-*
-          path: pilot-evidence
+          name: architecture-pilot-${{ github.run_id }}-${{ github.run_attempt }}-baseline
+          path: pilot-evidence/baseline
+
+      - name: Download shard-0 evidence from this run and attempt
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: architecture-pilot-${{ github.run_id }}-${{ github.run_attempt }}-shard-0
+          path: pilot-evidence/shard-0
+
+      - name: Download shard-1 evidence from this run and attempt
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: architecture-pilot-${{ github.run_id }}-${{ github.run_attempt }}-shard-1
+          path: pilot-evidence/shard-1
 
       - name: Verify exact subjects and test coverage
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           tree=$(git rev-parse 'HEAD^{tree}')
-          prefix="pilot-evidence/architecture-pilot-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          receipts=("$prefix"-*/receipt.txt)
+          receipts=(pilot-evidence/*/receipt.txt)
           test "${#receipts[@]}" -eq 3
           for role in baseline shard-0 shard-1; do
-            printf '%s\n' "$role" "$GITHUB_SHA" "$tree" "$GITHUB_RUN_ID" \
-              "$GITHUB_RUN_ATTEMPT" | cmp - "$prefix-$role/receipt.txt"
+            printf '%s\n' "$role" "$GITHUB_SHA" "$tree" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | cmp - "pilot-evidence/$role/receipt.txt"
           done
-          python -m scripts.engineering.ci.architecture_pilot parity \
-            --parallel "$prefix-baseline/junit_parallel.xml" \
-            --serial "$prefix-baseline/junit_serial.xml" \
-            --split-serial "$prefix-shard-0/junit_serial.xml" \
-            "$prefix-shard-0/junit_parallel.xml" "$prefix-shard-1/junit_parallel.xml"
+          python -m scripts.engineering.ci.architecture_pilot parity

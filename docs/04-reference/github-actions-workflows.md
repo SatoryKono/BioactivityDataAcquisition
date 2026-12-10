@@ -30,7 +30,7 @@ CodeQL analysis on `main` is no more than seven days old.
 
 ## Purpose
 
-This page is the canonical published inventory of the **62** live GitHub Actions
+This page is the canonical published inventory of the **63** live GitHub Actions
 workflow files tracked under `.github/workflows/` on the default branch.
 The count is derived from those tracked `*.yml` files; it is not a separately
 maintained target and it is **not** equal to the GitHub Actions API
@@ -40,7 +40,7 @@ Live GET `2026-09-17`: API `total_count` is **79**.
 
 | Bucket | Count | Meaning |
 | --- | --- | --- |
-| Tracked `.github/workflows/*.yml` | 62 | Canonical inventory on `main`; this page |
+| Tracked `.github/workflows/*.yml` | 63 | Canonical inventory on `main`; this page |
 | GitHub-hosted `dynamic/**` | 10 | Dependabot, CodeQL default, agent reviewers; not PR gates |
 | GitHub-only orphan temp/codex IDs | 16 | Files left `main`; `disabled_manually` after #10265 |
 | GitHub-only residual deleted files | 3 | Former tracked workflows; `disabled_manually`; not gates |
@@ -114,6 +114,7 @@ retired; a current schedule owner and automatic execution are not established
 | `zizmor.yml` | `zizmor` | `workflow_call`, `workflow_dispatch` | `active` | `active` | High-confidence GitHub Actions YAML audit |
 | `semantic-governance.yml` | `Semantic Pipeline Governance` | `workflow_dispatch` | `disabled_manually` | `keep-disabled` | Semantic pipeline contract/policy governance |
 | `skills-consistency.yml` | `Skills Consistency` | `push`, `pull_request`, `workflow_dispatch` | `active` | `active` | Path-filtered local skill mirrors plus Codex–Junie runtime parity |
+| `architecture-timing-pilot.yml` | `Architecture timing pilot` | `workflow_dispatch` | Pending first registration | `active` | Evidence only: compare Architecture schedules on one exact main SHA; not a PR gate |
 | `stage0-cache-pair.yml` | `Stage 0 cache pair` | `push`, `workflow_dispatch` | `active` | `active` | Isolated mypy cache cold/warm measurement on Stage 0 evidence branches; measurement only, no production cache keys |
 | `stage0-evidence-capture.yml` | `Stage 0 evidence capture` | `push` | `active` | `active` | Captures historical GitHub Actions and CircleCI evidence on workflow-file changes to Stage 0 evidence branches |
 | `stage0-phase-profile.yml` | `Stage 0 phase profile` | `push`, `workflow_dispatch` | `active` | `active` | Measurement-only phase profiling on Stage 0 evidence branches |

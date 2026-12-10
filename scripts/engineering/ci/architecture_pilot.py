@@ -113,26 +113,27 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     part = sub.add_parser("partition")
-    part.add_argument("--weights", required=True, type=Path)
     part.add_argument("--count", type=int, default=2)
     part.add_argument("modules", nargs="+")
-    check = sub.add_parser("parity")
-    check.add_argument("--parallel", required=True, type=Path)
-    check.add_argument("--serial", required=True, type=Path)
-    check.add_argument("--split-serial", required=True, type=Path)
-    check.add_argument("shards", nargs="+", type=Path)
+    sub.add_parser("parity")
     args = parser.parse_args()
     if args.command == "partition":
-        weights = json.loads(args.weights.read_text(encoding="utf-8"))
+        weights_file = Path(__file__).with_name("architecture_pilot_weights.json")
+        weights = json.loads(weights_file.read_text(encoding="utf-8"))
         print(json.dumps(partition_modules(args.modules, weights, count=args.count)))
         return
-    parallel, serial = read_junit(args.parallel), read_junit(args.serial)
-    require_parity(
-        parallel,
-        serial,
-        [read_junit(path) for path in args.shards],
-        read_junit(args.split_serial),
+    root = Path.cwd() / "pilot-evidence"
+    files = (
+        root / "baseline" / "junit_parallel.xml",
+        root / "baseline" / "junit_serial.xml",
+        root / "shard-0" / "junit_parallel.xml",
+        root / "shard-1" / "junit_parallel.xml",
+        root / "shard-0" / "junit_serial.xml",
     )
+    if any(path.resolve(strict=True) != path for path in files):
+        raise ValueError("Architecture evidence must use fixed paths without redirects")
+    parallel, serial, first, second, split_serial = map(read_junit, files)
+    require_parity(parallel, serial, [first, second], split_serial)
     print(
         f"Exact Architecture parity: {len(parallel)} parallel + {len(serial)} serial cases"
     )

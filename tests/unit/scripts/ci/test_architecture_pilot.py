@@ -81,7 +81,19 @@ def test_workflow_is_manual_and_requires_all_exact_attempt_receipts() -> None:
     receipt_name = sample_steps["Upload Architecture evidence"]["with"]["name"]
     assert "github.run_id" in receipt_name and "github.run_attempt" in receipt_name
     verification = parity["steps"][-1]["run"]
-    assert 'cmp - "$prefix-$role/receipt.txt"' in verification
+    assert 'cmp - "pilot-evidence/$role/receipt.txt"' in verification
     assert "HEAD^{tree}" in verification
     assert 'test "${#receipts[@]}" -eq 3' in verification
     assert "architecture_pilot parity" in verification
+
+
+def test_parity_command_has_no_external_path_arguments(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from scripts.engineering.ci.architecture_pilot import main
+
+    monkeypatch.setattr(
+        "sys.argv", ["architecture_pilot", "parity", "--parallel", "../outside.xml"]
+    )
+    with pytest.raises(SystemExit, match="2"):
+        main()
