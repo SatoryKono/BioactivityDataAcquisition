@@ -18,7 +18,7 @@ from collections.abc import Iterator
 from datetime import datetime
 from typing import Any
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.application.services.dq.dq_report_assembly import (
     build_summary,

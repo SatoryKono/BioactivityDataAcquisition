@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-import orjson
+import meteorjson as orjson
 import yaml
 from deltalake import DeltaTable
 

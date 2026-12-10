@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
 
-import orjson
+import meteorjson as orjson
 import pyarrow as pa
 import yaml
 from deltalake import DeltaTable

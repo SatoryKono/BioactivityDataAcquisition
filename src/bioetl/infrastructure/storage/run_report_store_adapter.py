@@ -8,7 +8,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.infrastructure.storage.atomic import atomic_write_text
 from bioetl.infrastructure.storage.file_metadata_index import FileMetadataIndex

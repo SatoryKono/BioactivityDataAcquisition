@@ -7,7 +7,7 @@ import datetime
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Protocol, TypeVar, cast
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.domain.types import ContentHash, EntityID, GoldRecord
 

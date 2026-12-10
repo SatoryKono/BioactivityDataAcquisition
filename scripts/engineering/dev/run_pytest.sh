@@ -442,7 +442,7 @@ required = (
 if os.environ.get("BIOETL_REQUIRE_TEST_CAPABILITIES") == "1":
     required += (
         "opentelemetry.sdk",
-        "orjson",
+        "meteorjson",
         "polars",
         "radon",
         "vulture",

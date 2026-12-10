@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 
-import orjson
+import meteorjson as orjson
 import pyarrow as pa
 
 from bioetl.domain.types import JsonDict

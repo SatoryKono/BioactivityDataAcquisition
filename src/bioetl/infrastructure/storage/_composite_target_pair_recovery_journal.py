@@ -8,7 +8,7 @@ from itertools import combinations
 from pathlib import Path
 from typing import Literal
 
-import orjson
+import meteorjson as orjson
 from deltalake import DeltaTable
 from deltalake.exceptions import DeltaError
 

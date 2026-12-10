@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Protocol
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.domain.models.metadata import SourceMetadata
 from bioetl.domain.ports import AuditPort

@@ -7,7 +7,7 @@ from collections.abc import Awaitable, Callable, Sequence
 from datetime import datetime
 from typing import TYPE_CHECKING, Literal, cast
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.application.core._batch_writer_gold_support import (
     prepare_gold_records,

@@ -12,7 +12,7 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-import orjson
+import meteorjson as orjson
 import zstandard as zstd
 
 from bioetl.domain.types import JsonDict

@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from datetime import datetime, timedelta
 from typing import Any, cast
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.domain.ports import LoggerPort
 
