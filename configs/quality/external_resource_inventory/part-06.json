@@ -8959,7 +8959,9 @@
     {
       "identity": "iuphar.bioetl.infrastructure.storage.target_v37_fresh_root_baseline.file",
       "type": "file",
-      "creator": "_file_sha256",
+      "creator": [
+        "_file_sha256"
+      ],
       "owner": "Target V37 rehearsal baseline",
       "closer": "Context manager on Path.open releases the read-only stream before returning or raising.",
       "shutdown_contract": "Context manager on Path.open releases the read-only stream before returning or raising.",

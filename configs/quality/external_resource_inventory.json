@@ -12100,7 +12100,7 @@
     "catalog_ref": "9d3c74dec7cb8124a1670fa681d1a0125f93b504",
     "source_ref": "dffe7424c44cfbf250367eecde9e6bf7cd1f24fc",
     "baseline_source_ref": "9a49630d9fa6fcfcd69a66f6372a85c636754880",
-    "review_sha256": "6dec2ac2f90a62009fc169798bc912fd4e55f435adafad0c591d2b7f8e2a83c9",
+    "review_sha256": "3be31f93f6597df2d2ae04c8caea718538033ac18c8b4632fc5b351aa4d05d5f",
     "production_file_count": 2790,
     "definition_count": 288,
     "creation_site_count": 727,
@@ -12721,7 +12721,7 @@
     },
     {
       "file": "configs/quality/external_resource_inventory/part-06.json",
-      "sha256": "4ff5adde55b10fb127926d51bcd32656ea5b0591569676834397b65d580c6073",
+      "sha256": "d6010e42a774be61f8f9823605b2c0042666d91a9977f7f8bc5a1a15f3e1678f",
       "resource_count": 83
     }
   ]
