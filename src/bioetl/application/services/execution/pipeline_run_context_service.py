@@ -109,6 +109,7 @@ class PipelineRunContextService:
                 == "degraded_observable"
             ),
             tracing_enabled_override=options.enable_tracing,
+            stereo_overrides=options.stereo_overrides,
             debug_export_enabled=options.debug_export_enabled,
             debug_export_formats=tuple(options.debug_export_formats or ()),
             debug_export_dir=options.debug_export_dir,

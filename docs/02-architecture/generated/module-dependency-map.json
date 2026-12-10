@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2782,
-    "total_internal_imports": 9566,
+    "total_internal_imports": 9576,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "f61af6b015401617bf9c04b8d1fc2d785f8b9a7b74e1117ed14e8ffca971b1dd"
+    "source_fingerprint": "3c2fd15f51e203fa75cbd1e20b1ac6c2baab30a526aa5efb4eb0575965406c12"
   },
   "layer_edges": [
     {
@@ -18,7 +18,7 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1201,
+      "imports": 1203,
       "allowed": true
     },
     {
@@ -42,31 +42,31 @@
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 389,
+      "imports": 390,
       "allowed": true
     },
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1391,
+      "imports": 1392,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 905,
+      "imports": 907,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1870,
+      "imports": 1872,
       "allowed": true
     },
     {
       "source": "interfaces",
       "target": "application",
-      "imports": 87,
+      "imports": 88,
       "allowed": true
     },
     {
@@ -78,7 +78,7 @@
     {
       "source": "interfaces",
       "target": "domain",
-      "imports": 104,
+      "imports": 105,
       "allowed": true
     },
     {
@@ -202,7 +202,7 @@
     {
       "source": "interfaces.cli",
       "target": "application.services",
-      "imports": 34
+      "imports": 35
     },
     {
       "source": "interfaces.http",
@@ -245,6 +245,11 @@
       "imports": 27
     },
     {
+      "source": "composition.runtime_builders",
+      "target": "infrastructure.config",
+      "imports": 26
+    },
+    {
       "source": "infrastructure.adapters",
       "target": "domain.ports",
       "imports": 26
@@ -262,11 +267,6 @@
     {
       "source": "application.services",
       "target": "domain.value_objects",
-      "imports": 25
-    },
-    {
-      "source": "composition.runtime_builders",
-      "target": "infrastructure.config",
       "imports": 25
     },
     {
@@ -320,6 +320,11 @@
       "imports": 20
     },
     {
+      "source": "infrastructure.schemas",
+      "target": "domain.config",
+      "imports": 20
+    },
+    {
       "source": "application.composite",
       "target": "domain.types",
       "imports": 19
@@ -327,11 +332,6 @@
     {
       "source": "composition.bootstrap",
       "target": "infrastructure.observability",
-      "imports": 19
-    },
-    {
-      "source": "infrastructure.schemas",
-      "target": "domain.config",
       "imports": 19
     },
     {

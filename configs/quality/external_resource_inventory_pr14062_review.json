@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "2540569b09b7c6d3fae17ce5568f92b551a1d97d",
+  "source_ref": "0fd13463a6446bdb8c0a0c8aaaa1633e945916a3",
+  "source_reviews": {
+    "src/bioetl/application/services/execution/cli_run_orchestration_models.py": "Converts explicit CLI settings to immutable run intent and retains None for the default request.",
+    "src/bioetl/application/services/execution/cli_run_orchestration_service.py": "Propagates a typed launch field into RunOptions. No resource acquisition.",
+    "src/bioetl/application/services/execution/pipeline_run_context_service.py": "Copies the stereo override into the immutable run context. No resource acquisition.",
+    "src/bioetl/application/services/execution/pipeline_runner_models.py": "Adds an optional policy override field to RunOptions. No resource acquisition.",
+    "src/bioetl/composition/bootstrap/runtime/pipeline_context_builder.py": "Copies stereo override intent into the run context. Existing occurrence identity remains the owner.",
+    "src/bioetl/composition/runtime_builders/_effective_config_artifact_builder_support.py": "Adds stereo data to an existing runtime snapshot. The source candidate factory binding retains its call semantics and moves by five lines.",
+    "src/bioetl/composition/runtime_builders/_run_manifest_creation_support_helpers.py": "Serializes stereo configuration into the existing manifest snapshot. Manifest persistence is owned by its existing service.",
+    "src/bioetl/composition/runtime_builders/effective_config_artifact_builder.py": "Passes stereo policy to the runtime snapshot projector. The existing artifact save delegation and owning writer are untouched.",
+    "src/bioetl/composition/runtime_builders/inputs_resolution_orchestration.py": "Delegates stereo policy and RDKit version resolution to the existing public settings API.",
+    "src/bioetl/domain/config/runtime.py": "Defines the policy and immutable runtime metadata and projects it to a plain JSON mapping.",
+    "src/bioetl/domain/context_run.py": "Adds optional stereo launch intent to the existing run context. No resource acquisition.",
+    "src/bioetl/domain/types/__init__.py": "Keeps the two pure stereo values reachable through the established lazy domain types facade.",
+    "src/bioetl/infrastructure/config/_pipeline_settings.py": "Validates the optional typed policy through the existing nested pipeline Settings boundary.",
+    "src/bioetl/infrastructure/config/config_ci_contract.py": "Registers the supported stereochemistry section in the existing CI invariant for pipeline YAML keys.",
+    "src/bioetl/infrastructure/config/settings_api.py": "Public policy resolution merges typed overrides and lazily reads the native RDKit version at activation.",
+    "src/bioetl/infrastructure/schemas/pipeline_config.py": "Adds the optional strict policy schema to the resolved pipeline configuration.",
+    "src/bioetl/infrastructure/schemas/pipeline_config_common.py": "Validates stereo settings with bounded numeric fields and an enumerated mode. No resource acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_writer_arguments.py": "Recognizes the three added value-taking flags in the maintained process-argument parser. Process enumeration ownership remains in the existing guard.",
+    "src/bioetl/interfaces/cli/commands/domains/run/command_entrypoint.py": "Registers four Click options. Command parsing opens no new resource.",
+    "src/bioetl/interfaces/cli/commands/domains/run/command_policy.py": "Forwards a typed override into run orchestration. No resource acquisition.",
+    "src/bioetl/interfaces/cli/commands/run.py": "Extracts optional Click values and delegates conversion to typed launch intent to the application layer."
+  }
+}

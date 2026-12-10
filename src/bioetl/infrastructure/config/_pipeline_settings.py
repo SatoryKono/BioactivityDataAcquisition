@@ -15,6 +15,9 @@ from bioetl.domain.constants import (
 from bioetl.domain.control_plane.reproducibility_policy import (
     STRICT_PERSISTENCE_PROFILES,
 )
+from bioetl.infrastructure.schemas.pipeline_config_common import (
+    StereoPolicyOverrideSchema,
+)
 
 from ._retry_settings import (
     AtomicReplaceRetrySettings,
@@ -98,6 +101,7 @@ class PipelineSettings(BaseSettings):
     checkpoint_interval: int = Field(default=DEFAULT_CHECKPOINT_INTERVAL, ge=100)
     """Save checkpoint every N records."""
 
+    stereochemistry: StereoPolicyOverrideSchema | None = None
     strict_preflight: bool = Field(default=True)
     """Block startup on Medallion preflight violations; explicit False is advisory."""
 

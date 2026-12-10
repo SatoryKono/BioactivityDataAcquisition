@@ -156,6 +156,7 @@ class CliRunOrchestrationService:
             debug_export_formats=request.debug_export_formats,
             debug_export_dir=request.debug_export_dir,
             no_control_plane_archive=request.no_control_plane_archive,
+            stereo_overrides=request.stereo_overrides,
         )
 
     def prepare_execution_request(

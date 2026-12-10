@@ -31,6 +31,7 @@ from bioetl.infrastructure.config.config_root import resolve_configs_root
 
 if TYPE_CHECKING:
     from bioetl.domain.control_plane.effective_config_artifact import ConfigSourceRef
+    from bioetl.domain.config.runtime import StereoExecutionConfig
     from bioetl.domain.context import PipelineRunContext
     from bioetl.infrastructure.config.settings_api import Settings
 
@@ -38,6 +39,8 @@ if TYPE_CHECKING:
 def build_runtime_overrides_snapshot(
     ctx: PipelineRunContext,
     settings: Settings,
+    *,
+    stereo: StereoExecutionConfig | None = None,
 ) -> dict[str, object]:
     """Convert launch context options into runtime-override snapshot shape."""
     run_type_value, execution_context_value = resolve_run_context_values(ctx)
@@ -86,6 +89,8 @@ def build_runtime_overrides_snapshot(
             "silver_filter_compatibility_mode": silver_filter_compatibility_mode,
         }
     )
+    if stereo is not None:
+        runtime_fields["stereochemistry"] = stereo.to_payload()
     return {
         "cli": cli_overrides,
         "env": {

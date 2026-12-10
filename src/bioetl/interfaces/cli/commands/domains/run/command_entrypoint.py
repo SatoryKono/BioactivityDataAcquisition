@@ -7,6 +7,10 @@ from typing import Protocol
 
 import click
 
+from bioetl.domain.types import (
+    MAX_STEREO_RANDOM_SEED,
+    StereoEmbeddingMode,
+)
 from bioetl.interfaces.cli.commands.domains.shared.click_options import (
     with_debug_option,
     with_dry_run_option,
@@ -268,6 +272,30 @@ def _add_persistence_profile_options() -> CommandDecorator:
     return decorator
 
 
+def _add_stereochemistry_options(cmd: CommandCallback) -> CommandCallback:
+    """Add opt-in stereochemistry overrides without masking Settings or YAML."""
+    cmd = click.option(
+        "--stereo-enabled/--no-stereo-enabled",
+        default=None,
+        help="Enable or disable the stereochemistry policy for this run",
+    )(cmd)
+    cmd = click.option(
+        "--max-isomers-limit",
+        type=click.IntRange(min=1),
+        help="Maximum number of stereoisomers to enumerate",
+    )(cmd)
+    cmd = click.option(
+        "--try-embedding-mode",
+        type=click.Choice([mode.value for mode in StereoEmbeddingMode]),
+        help="When to attempt stereoisomer embedding",
+    )(cmd)
+    return click.option(
+        "--stereo-random-seed",
+        type=click.IntRange(min=0, max=MAX_STEREO_RANDOM_SEED),
+        help="Deterministic random seed for stereochemistry calculations",
+    )(cmd)
+
+
 def build_run_click_command(
     *,
     validate_pipeline_name: Callable[..., object],
@@ -293,6 +321,7 @@ def build_run_click_command(
     callback = _add_cache_options()(callback)
     callback = _add_replay_parentage_options()(callback)
     callback = _add_persistence_profile_options()(callback)
+    callback = _add_stereochemistry_options(callback)
 
     return click.command()(click.pass_context(callback))
 
