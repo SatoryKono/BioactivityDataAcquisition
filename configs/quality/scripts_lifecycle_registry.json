@@ -2041,6 +2041,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-09-30"
     },
+    "scripts/ops/_dry_create_v37_data.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep the synthetic Delta fixture generator private to the PowerShell dry rehearsal. It has no independent operator workflow.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
+    },
     "scripts/ops/_run_cr_arch_review_remaining.sh": {
       "decision": "shared_helper_module",
       "next_step": "Retain only as the bounded resume helper for the current CodeRabbit architecture-review campaign; remove it after the remaining-layer review is complete rather than treating it as a public active script.",
@@ -2550,6 +2556,12 @@
       "next_step": "Retain as a bounded manual CodeRabbit review launcher; keep it supporting unless promoted to a governed CI-only review workflow.",
       "owner": "@bioetl-platform",
       "review_by": "2026-09-30"
+    },
+    "scripts/ops/run_v37_dry_rehearsal.ps1": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain as an opt-in orchestration helper for synthetic qualification and regression tests. The governed cutover commands remain under python -m scripts.ops target-v37-fresh-root.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
     },
     "scripts/ops/runtime/docker/_rf017_finalize_observation.py": {
       "decision": "shared_helper_module",
