@@ -81,6 +81,8 @@ graph returns null counters with `legacy_dependent_stereo`. Modern perception
 can enumerate the dependent test structure below. The bounded 256-entry process
 cache keys on canonical isomeric SMILES, configuration signature, all effective
 policy fields, the RDKit runtime version, and the observed perception mode.
+Atom-map labels are removed before stereo perception and canonicalization so
+they do not affect symmetry, counts, or cache identity.
 
 `polycyclic` requests embedding when the connected graph has at least two
 independent cycles, measured as bonds minus atoms plus one. `always` requests

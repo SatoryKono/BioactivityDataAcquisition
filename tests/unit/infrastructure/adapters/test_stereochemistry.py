@@ -137,6 +137,32 @@ def test_reference_sets(
 
 
 @pytest.mark.parametrize(
+    ("unmapped", "mapped", "expected"),
+    [
+        (_TARTARIC, "O=C(O)[CH:1](O)[CH:2](O)C(=O)O", (1, 2, 1)),
+        (
+            "O=C(O)[C@H](O)C(O)C(=O)O",
+            "O=C(O)[C@H:1](O)[CH:2](O)C(=O)O",
+            (0, 1, 1),
+        ),
+    ],
+)
+def test_atom_maps_do_not_change_counts_or_cache_identity(
+    toolkit: adapter.Toolkit,
+    unmapped: str,
+    mapped: str,
+    expected: tuple[int, int, int],
+) -> None:
+    counter = adapter.RdkitStereochemistry()
+    reference = counter.count_enantiomers(unmapped, policy=_POLICY)
+    assert _counts(reference) == expected
+    before = adapter._count_cached.cache_info()
+
+    assert counter.count_enantiomers(mapped, policy=_POLICY) == reference
+    assert adapter._count_cached.cache_info().hits == before.hits + 1
+
+
+@pytest.mark.parametrize(
     ("smiles", "reason"),
     [
         ("C1CC(", "smiles_parse_failed"),

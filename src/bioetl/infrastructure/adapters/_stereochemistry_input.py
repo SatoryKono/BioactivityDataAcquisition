@@ -21,6 +21,8 @@ class _Atom(Protocol):
 
     def GetAtomicNum(self) -> int: ...
 
+    def SetAtomMapNum(self, atom_map: int) -> None: ...
+
     def InvertChirality(self) -> object: ...
 
 
@@ -88,6 +90,9 @@ def parse(kit: Toolkit, smiles: str) -> Molecule:
     molecule: Molecule | None = kit.chem.MolFromSmiles(smiles, params)
     if molecule is None or molecule.GetNumAtoms() == 0:
         raise RejectedCalculation("smiles_parse_failed")
+    # Atom maps are annotations and must not break molecular symmetry.
+    for atom in molecule.GetAtoms():
+        atom.SetAtomMapNum(0)
     kit.chem.SanitizeMol(molecule)
     kit.chem.SetBondStereoFromDirections(molecule)
     return molecule
