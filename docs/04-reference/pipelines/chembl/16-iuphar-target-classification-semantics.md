@@ -157,6 +157,44 @@ not evidence of their activation. Qualification, migration and activation
 require their own evidence; no thresholds, approvals or actual table contents
 are implied by this page.
 
+## Владельцы и поддержка проекций V34–V37
+
+Номера в таблице относятся к физическим контрактам ChEMBL Target и Composite
+Gold. Они выбирают поля и правила их формирования. Версия
+`classification_schema_version` внутри профиля имеет отдельный смысл.
+
+| ChEMBL / Composite Gold | Владелец проекции | Подтверждённые потребители и область поддержки |
+| --- | --- | --- |
+| 3.4.0 / 1.4.0 | `detail_projection.py` и `subclass_projection.py` в адаптере IUPHAR | Добавляет рабочий подкласс, подгруппу, статус и evidence. Standalone V31 → V34 поддержан для изолированной репетиции из закреплённых исторических YAML. Для Composite подтверждены версия полей и тестовые маршруты. Live-допуск отложен. |
+| 3.5.0 / 1.5.0 | Общая проекция подкласса и `ec_projection.py` | Подготовленный контракт независимой EC-аннотации. Тесты читают данные из standalone и Composite Delta и сверяют выгрузки. Активный конфиг записи выбирает V37. |
+| 3.6.0 / 1.6.0 | Общая EC-проекция и историческая ветка `effective_enzyme_projection.py` | Отдельная ветка квалификации с привязкой Silver/Gold и проверяемым evidence формы фермента. Контрольные тесты читают сохранённую проекцию. Запись другого контракта в эти пути требует физического отката. |
+| 3.7.0 / 1.7.0 | Общие detail, subclass и EC-проекции адаптера и правила `target_classification_values.py` и `target_effective_subclass.py` из domain | Текущий конфиг записи standalone и Composite. По [#14011][v37-qualification] подтверждены свежие таблицы, их exact replay и XLSX. Эксплуатационный cutover ведётся в [#14025][v37-cutover]. |
+
+Адаптер выбирает набор полей по контракту. В V36 исторический EC-выбор учитывает результат проверки evidence формы. В V37
+адаптер формирует доказательства семейства и EC, затем применяет доменные правила
+разделения родительского класса и окончательного подкласса. Это сохраняет
+отдельную трактовку пустого EC, конфликтов источников и неприменимых меток в
+данных каждого поколения. [Селектор и порядок проекций][projection-adapter].
+
+Граф этих пяти модулей ацикличен. Адаптер вызывает четыре проекции, а слой
+исторического выбора фермента обращается к общей EC-проекции. Детализация,
+подклассы и EC используются в действующем V37. Разделение реализации по историческим
+номерам добавило бы ещё один уровень маршрутизации. В #14017 зафиксирована
+существующая граница. Файлы, подписи вызовов и сериализация всех
+четырёх версий сохранены. [Версионные правила EC][projection-ec-routing].
+
+См. [обычный и исторический порядок работы с таблицами][projection-runbook],
+[закрепление V31 → V34][projection-v34] и [тест физических таблиц и
+выгрузок][projection-readback].
+
+[v37-qualification]: https://github.com/SatoryKono/BioactivityDataAcquisition/issues/14011
+[v37-cutover]: https://github.com/SatoryKono/BioactivityDataAcquisition/issues/14025
+[projection-adapter]: ../../../../src/bioetl/infrastructure/adapters/iuphar/adapter.py
+[projection-ec-routing]: ../../../../src/bioetl/infrastructure/adapters/iuphar/effective_enzyme_projection.py
+[projection-runbook]: ../../../05-operations/runbooks/iuphar-target-classification.md
+[projection-v34]: https://github.com/SatoryKono/BioactivityDataAcquisition/issues/14012
+[projection-readback]: ../../../../tests/integration/composite/test_target_ec_axis_readback.py
+
 ## Paths, missing markers, legacy Other
 
 - Canonical path direction is **root → leaf** (`root_to_leaf`).
@@ -179,7 +217,7 @@ are implied by this page.
 
 ## Versioning / profile change rules
 
-| Surface | Current baseline | Change rule |
+| Surface | RF-001 historical baseline | Change rule |
 | --- | --- | --- |
 | `rules_version` | `local-rules-2026.11.23` | New rules → new version; `plan-v1-r9` is the dictionary plan pin; `plan-v1-r8` stays on historical runs |
 | `normalization_version` | unset | Approving missing markers publishes a new version |
