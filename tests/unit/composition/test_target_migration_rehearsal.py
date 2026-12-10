@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import replace
 from pathlib import Path
 from shutil import copytree, ignore_patterns
@@ -12,6 +13,8 @@ import pyarrow as pa
 import pytest
 import yaml
 from deltalake import DeltaTable, PostCommitHookProperties, write_deltalake
+
+from tests.helpers.synthetic_paths import symlink_for_test
 
 from bioetl.composition.bootstrap.cli.metrics import (
     bind_target_deployment,
@@ -1209,7 +1212,7 @@ def test_rehearsal_lock_refuses_symlink(rehearsal):
     paths, occurrence, _, _, _, _, _ = rehearsal
     sentinel = paths.workspace / "outside-lock"
     sentinel.write_bytes(b"")
-    (occurrence / ".bioetl-target-migration.lock").symlink_to(sentinel)
+    symlink_for_test(occurrence / ".bioetl-target-migration.lock", sentinel)
     with pytest.raises((OSError, ValueError)):
         with _lock(occurrence):
             pytest.fail("migration acquired a redirected lock")
@@ -1224,7 +1227,7 @@ def test_rehearsal_journal_temp_symlink_cannot_write_outside(rehearsal):
     promote_target_migration(paths, deployment=binding)
     sentinel = paths.workspace / "outside-journal"
     sentinel.write_bytes(b"unchanged")
-    (paths.backup / "journal.tmp").symlink_to(sentinel)
+    symlink_for_test(paths.backup / "journal.tmp", sentinel)
     assert (
         rollback_target_migration(paths, deployment=binding)["phase"] == "rolled_back"
     )
@@ -1433,6 +1436,21 @@ def test_rehearsal_cannot_mutate_an_active_or_external_resource(rehearsal, field
 def test_old_copy_must_equal_canonical_config_bytes(rehearsal):
     paths, *_ = rehearsal
     paths.config.write_bytes(paths.config.read_bytes() + b"\n# drift\n")
+    with pytest.raises(ValueError, match="canonical bytes"):
+        _bind(rehearsal)
+
+
+def test_old_copy_rejects_equivalent_yaml_with_different_line_endings(rehearsal):
+    paths, *_ = rehearsal
+    original = paths.config.read_bytes()
+    lf_bytes = original.replace(b"\r\n", b"\n")
+    other_endings = (
+        lf_bytes if b"\r\n" in original else lf_bytes.replace(b"\n", b"\r\n")
+    )
+    assert other_endings != original
+    assert yaml.safe_load(other_endings) == yaml.safe_load(original)
+
+    paths.config.write_bytes(other_endings)
     with pytest.raises(ValueError, match="canonical bytes"):
         _bind(rehearsal)
 
@@ -1947,6 +1965,9 @@ def test_synthetic_v33_binding_refuses_profile_outside_occurrence(rehearsal):
         )
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="synthetic V33 requires POSIX renames"
+)
 def test_synthetic_v33_builds_standalone_candidates_without_runtime_admission(
     rehearsal,
 ):

@@ -531,6 +531,43 @@ def test_fail_closed_guardrails_reject_invalid_recovery_requests(
         )
 
 
+def test_first_silver_version_with_foreign_gold_requires_manual_reconciliation(
+    tmp_path: Path,
+) -> None:
+    silver = tmp_path / "silver"
+    gold = tmp_path / "gold"
+    store = _make_store(tmp_path)
+    _, silver_meta, _ = _seal(
+        store, run_id="failed-run", attempt_id="a1", silver=silver, gold=gold
+    )
+    _write_delta(silver, "first-silver", silver_meta)
+    _write_delta(gold, "foreign-gold")
+    journal_root = tmp_path / "recovery"
+    before = {
+        table: (table / "_delta_log" / "00000000000000000000.json").read_bytes()
+        for table in (silver, gold)
+    }
+
+    with pytest.raises(ValueError, match="manual reconciliation required"):
+        recover_composite_target_pair(
+            silver_path=silver,
+            gold_path=gold,
+            silver_table=_SILVER_TABLE,
+            gold_table=_GOLD_TABLE,
+            evidence_store=store,
+            run_id="failed-run",
+            attempt_id="a1",
+            recovery_root=journal_root,
+        )
+
+    for table, original in before.items():
+        assert DeltaTable(str(table)).version() == 0
+        assert (
+            table / "_delta_log" / "00000000000000000000.json"
+        ).read_bytes() == original
+    assert not list(journal_root.rglob(PAIR_RECOVERY_ARTIFACT))
+
+
 def test_fail_closed_when_prior_silver_and_gold_digests_diverge(
     tmp_path: Path,
 ) -> None:
