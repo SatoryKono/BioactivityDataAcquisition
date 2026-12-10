@@ -681,3 +681,23 @@ browser selection updated the control and URL. A separate scoped check returned
 the same selected run ID with saved evidence. The original audit did not capture
 a live query response for its N/A state. The recheck used the existing healthy
 containers and left the dashboard configuration intact.
+
+### Verify the Incident Workspace provider hint
+
+Open Dashboard controls and read Provider after the variables finish refreshing.
+In the stored model the initial value is unknown. For a comparison, use a fresh
+browser session and check the three states below.
+
+| Pipeline | Workflow | Expected Provider |
+| --- | --- | --- |
+| chembl_assay | All | chembl |
+| All | workflow_chembl_assay | chembl |
+| All | All | unknown |
+
+On 2026-12-10, the adaptive Incident Workspace v304 returned all three expected
+values through the Prometheus query and displayed them in Dashboard controls.
+A separate Prometheus check with different provider prefixes confirmed that the
+pipeline prefix takes precedence. Panel 6 (Inspect Provider Alerts) returned
+one series for chembl and an empty result for unknown. The provider hint
+describes the current telemetry scope. Use the saved report for historical
+run identity.
