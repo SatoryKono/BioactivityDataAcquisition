@@ -1,14 +1,20 @@
 {
   "schema_version": 1,
-  "catalog_ref": "45f05c9786bd645b89de25a796e2c209b7ed13ed",
-  "source_ref": "83ed5257b33971fdc5985b3607f78d30fed87d96",
+  "catalog_ref": "f21d34f08284287ed05681f4b532be3d38a0f438",
+  "source_ref": "232caec7401ec708fe87e367a89f2eccb3bdb137",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Ruff-format only: collapse keyed dict comprehension onto one line. DeltaTable and rglob acquisition sites unchanged.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Ruff-format only: collapse require_candidate_matches_qualified_baseline call onto one line. Relocate Path.read_bytes site 237→235; line 43 unchanged."
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Resolve table roots and hash rglob names relative to the table root so relative/absolute candidate-data-root digests match. Expression updates path.rglob→root.rglob and DeltaTable(str(path))→DeltaTable(str(resolved)); relocate 52→54 and 90→93."
+  },
+  "expression_updates": {
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": {
+      "path.rglob('*')": "root.rglob('*')",
+      "DeltaTable(str(path))": "DeltaTable(str(resolved))"
+    }
   },
   "line_updates": {
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": {
-      "237": 235
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": {
+      "52": 54,
+      "90": 93
     }
   },
   "new_resources": []
