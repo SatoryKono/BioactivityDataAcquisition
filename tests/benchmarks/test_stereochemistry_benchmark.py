@@ -1,0 +1,190 @@
+"""Corpus provenance and gate tests, not invented performance evidence.
+
+Synthetic Measurement values below exercise gate boundaries only. Real timing
+and RSS results come exclusively from the isolated measurement command.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from collections import Counter
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from bioetl.infrastructure.adapters import stereochemistry as adapter
+from tests.benchmarks.stereochemistry_measurement import (
+    FIXTURE,
+    PERFORMANCE_LIMITS,
+    ROOT,
+    SCENARIOS,
+    Measurement,
+    evaluate,
+    load_corpus,
+    main,
+    measure,
+)
+
+pytestmark = pytest.mark.repo_backed
+
+
+def test_pinned_public_corpus_provenance() -> None:
+    rows = load_corpus()
+    assert Counter(row["provider"] for row in rows) == {"chembl": 980, "pubchem": 20}
+    assert len({row["sample_id"] for row in rows}) == 1000
+    assert all(
+        set(row) == {"sample_id", "provider", "source_id", "smiles"} for row in rows
+    )
+    metadata = json.loads(FIXTURE.read_bytes())
+    assert len(metadata["sources"]) == 2
+    for source in metadata["sources"]:
+        assert source["url"].startswith("https://")
+        assert len(source["response_sha256"]) == 64
+        assert source["attribution"] and source["license"] and source["policy_url"]
+
+
+def test_disabled_mode_does_not_call_toolkit(monkeypatch: pytest.MonkeyPatch) -> None:
+    def forbidden() -> None:
+        raise AssertionError("Disabled calculation must not load RDKit")
+
+    monkeypatch.setattr(adapter, "_load_rdkit", forbidden)
+    result = measure("candidate_disabled", load_corpus())
+    assert result.status_counts == {"disabled": 1000}
+    assert result.count == 1000
+    assert result.cache_hits == result.cache_misses == 0
+
+
+def _passing_measurements() -> list[Measurement]:
+    rows: list[Measurement] = []
+    for name in SCENARIOS:
+        count = 200 if "200" in name else 1000
+        status_counts = (
+            {"computed": count} if name.startswith("enabled") else {"disabled": count}
+        )
+        rows.append(
+            Measurement(
+                scenario=name,
+                count=count,
+                p50_ms=0.001,
+                p95_ms=0.002,
+                total_seconds=1.0,
+                throughput_per_second=1000.0,
+                sampled_peak_rss_delta_mb=1.0,
+                rss_sample_interval_seconds=0.005,
+                limit_exceeded_share=0,
+                status_counts=status_counts,
+                cache_hits=0,
+                cache_misses=0,
+                rdkit_imported=name.startswith("enabled"),
+            )
+        )
+    return rows
+
+
+def test_gate_accepts_values_within_all_configured_limits() -> None:
+    assert evaluate(_passing_measurements()) == []
+    assert PERFORMANCE_LIMITS["limit_exceeded_share"] == 0.05
+    assert PERFORMANCE_LIMITS["cold_p95_ms"] == 25.0
+
+
+@pytest.mark.parametrize(
+    ("index", "field", "value", "failure"),
+    [
+        (1, "p50_ms", 0.002, "disabled_p50"),
+        (1, "p95_ms", 0.004, "disabled_p95"),
+        (1, "sampled_peak_rss_delta_mb", 12.0, "disabled_rss"),
+        (2, "p50_ms", 11.0, "cold_p50"),
+        (2, "p95_ms", 26.0, "cold_p95"),
+        (2, "throughput_per_second", 99.0, "cold_throughput"),
+        (3, "p50_ms", 6.0, "warm_p50"),
+        (3, "throughput_per_second", 199.0, "warm_throughput"),
+        (2, "sampled_peak_rss_delta_mb", 151.0, "enabled_cold:rss"),
+        (2, "limit_exceeded_share", 0.051, "enabled_cold:limits"),
+    ],
+)
+def test_gate_rejects_every_exceeded_budget(
+    index: int, field: str, value: float, failure: str
+) -> None:
+    rows = _passing_measurements()
+    rows[index] = replace(rows[index], **{field: value})
+    assert failure in evaluate(rows)
+
+
+def test_missing_toolkit_cannot_look_like_fast_success() -> None:
+    rows = _passing_measurements()
+    rows[2] = replace(rows[2], status_counts={"toolkit_unavailable": 1000})
+    assert "enabled_cold:toolkit_unavailable" in evaluate(rows)
+    assert "enabled_cold:no_successful_computation" in evaluate(rows)
+    assert "enabled_cold:disallowed_status" in evaluate(rows)
+
+
+def test_invalid_smiles_only_cannot_look_like_fast_success() -> None:
+    rows = _passing_measurements()
+    for index, row in enumerate(rows):
+        if row.scenario.startswith("enabled"):
+            rows[index] = replace(row, status_counts={"invalid_smiles": row.count})
+    failures = evaluate(rows)
+    assert "enabled_cold:no_successful_computation" in failures
+    assert "enabled_cold:disallowed_status" in failures
+    assert "enabled_warm_1000:no_successful_computation" in failures
+    assert "enabled_resident_warm_200:disallowed_status" in failures
+
+
+def test_enabled_gate_allows_bounded_limit_exceeded_with_success() -> None:
+    rows = _passing_measurements()
+    rows[2] = replace(
+        rows[2],
+        status_counts={"computed": 900, "achiral": 60, "limit_exceeded": 40},
+        limit_exceeded_share=0.04,
+    )
+    assert evaluate(rows) == []
+
+
+def test_disabled_import_gate_and_worker_output_contract() -> None:
+    rows = _passing_measurements()
+    rows[1] = replace(rows[1], rdkit_imported=True)
+    assert "disabled_no_rdkit_import" in evaluate(rows)
+    environment = dict(
+        os.environ, PYTHONPATH=str(ROOT / "src") + os.pathsep + str(ROOT)
+    )
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "tests.benchmarks.stereochemistry_measurement",
+            "--scenario",
+            "candidate_disabled",
+            "--approval-reference",
+            "synthetic-worker-contract-reference",
+        ],
+        cwd=ROOT,
+        env=environment,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    output = json.loads(result.stdout)
+    assert output["rdkit_imported"] is False
+    assert output["status_counts"] == {"disabled": 1000}
+    assert "processed=0 total=1000" in result.stderr
+    assert "candidate_disabled_completed processed=1000 total=1000" in result.stderr
+
+
+def test_acceptance_requires_a_recorded_approval(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["stereochemistry_measurement", "--output", str(tmp_path / "performance.json")],
+    )
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2
+    assert "--approval-reference" in capsys.readouterr().err
+    assert not list(tmp_path.iterdir())
