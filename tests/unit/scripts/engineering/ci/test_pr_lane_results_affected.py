@@ -121,6 +121,14 @@ def test_zed_changes_keep_integration_portability_in_both_impact_paths(
             "tests/fixtures/golden/observability/prometheus_metric_inventory.json",
             "tests/unit/infrastructure/observability/test_metrics_golden.py",
         ),
+        (
+            "tests/fixtures/golden/observability/prometheus_counter_registry.json",
+            "tests/unit/infrastructure/observability/test_metrics_golden.py",
+        ),
+        (
+            "tests/fixtures/golden/observability/prometheus_histogram_registry.json",
+            "tests/unit/infrastructure/observability/test_metrics_golden.py",
+        ),
     ],
 )
 def test_dashboard_audit_inputs_select_real_owners_in_both_modes(changed, owner):

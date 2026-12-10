@@ -763,9 +763,16 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         OBSERVABILITY_DOCS_DRIFT_TEST,
         "tests/unit/infrastructure/observability/test_prometheus_metric_registries.py",
     ),
-    "tests/fixtures/golden/observability/prometheus_metric_inventory.json": (
-        "tests/unit/infrastructure/observability/test_metrics_golden.py",
-        "tests/unit/infrastructure/observability/test_prometheus_metric_registries.py",
+    **dict.fromkeys(
+        (
+            "tests/fixtures/golden/observability/prometheus_counter_registry.json",
+            "tests/fixtures/golden/observability/prometheus_histogram_registry.json",
+            "tests/fixtures/golden/observability/prometheus_metric_inventory.json",
+        ),
+        (
+            "tests/unit/infrastructure/observability/test_metrics_golden.py",
+            "tests/unit/infrastructure/observability/test_prometheus_metric_registries.py",
+        ),
     ),
     ".gitattributes": (
         HOOK_RECEIPTS_TEST,
