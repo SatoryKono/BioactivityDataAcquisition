@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "e5d14ce96a1b9c40d806cafba114e9a3a827e134",
-  "source_ref": "3be48a7fb92c755e419d3724aea18d6a52f17e45",
+  "catalog_ref": "62ccd4789468d2f5d7eca35ac99d85941eebba84",
+  "source_ref": "9cada1d85b066e08adf5c2ad81f75c64fad35030",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/_stereochemistry_input.py": "Validates in-memory molecules using a precompiled RDKit substructure query and clears structural annotations. It acquires no network, filesystem, process or service resources.",
     "src/bioetl/infrastructure/adapters/stereochemistry.py": "Lazily imports optional RDKit and compiles a constant substructure query. Enumeration and embedding use an in-process cache and do not change toolkit perception or acquire external resources."
