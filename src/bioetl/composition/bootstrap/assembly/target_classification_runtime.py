@@ -26,7 +26,7 @@ from bioetl.composition.bootstrap.runtime.composite_merge_dependency_builder imp
     build_composite_candidates as build_composite_candidates,
     validate_replay_config as validate_replay_config,
 )
-from bioetl.composition.lazy_exports import install_cached_public_exports
+from bioetl.composition.lazy_exports import install_lazy_exports
 from bioetl.composition.occurrence_identity import create_runtime_occurrence_id
 from bioetl.composition.runtime_builders.config_access import (
     build_target_dependency_binding,
@@ -336,11 +336,12 @@ def bind_target_replay(
     return bind_target_classification_dependency(payload)
 
 
-install_cached_public_exports(
+install_lazy_exports(
     module_globals=globals(),
     public_exports=dict.fromkeys(
         ("configure_target_transformer", "select_target_transformer"),
         "bioetl.composition.factories.pipeline.transformer_builder",
     ),
     module_name=__name__,
+    cache=True,
 )
