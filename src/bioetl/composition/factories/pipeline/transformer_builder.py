@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from bioetl.application.core.stereochemistry import (
-    StereochemistryBatchTelemetry,
+    StereochemistryBatchMetricsService,
     StereochemistryRecordMixin,
     StereochemistryService,
     record_stereochemistry_mode_state,
@@ -224,7 +224,7 @@ class TransformerBuilder:
                 logger=None,
             )
             return None
-        telemetry = StereochemistryBatchTelemetry(
+        telemetry = StereochemistryBatchMetricsService(
             provider=self.provider,
             metrics=metrics,
             logger=None,

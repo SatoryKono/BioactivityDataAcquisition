@@ -88,7 +88,7 @@ def record_stereochemistry_mode_state(
 
 
 @dataclass(slots=True)
-class StereochemistryBatchTelemetry:
+class StereochemistryBatchMetricsService:
     """Retry-safe batch accumulator for bounded stereochemistry observability."""
 
     provider: str
@@ -222,6 +222,7 @@ class StereochemistryBatchTelemetry:
                 state="toolkit_unavailable",
                 metrics=self.metrics,
                 logger=self.logger,
+                policy=self.policy,
             )
         self._mark_committed(batch_id)
         self._pending_records.clear()
@@ -240,7 +241,7 @@ class StereochemistryService:
 
     policy: StereoPolicy
     calculator: StereochemistryPort
-    telemetry: StereochemistryBatchTelemetry | None = None
+    telemetry: StereochemistryBatchMetricsService | None = None
 
     def record_fields(
         self,
@@ -279,13 +280,12 @@ class StereochemistryService:
                 status=result.status.value,
                 duration_seconds=elapsed,
             )
-            if result.warnings:
-                self.telemetry.log_warnings(
-                    status=result.status.value,
-                    policy_version=result.policy_version,
-                    warnings=result.warnings,
-                    input_source=source,
-                )
+            self.telemetry.log_warnings(
+                status=result.status.value,
+                policy_version=result.policy_version,
+                warnings=result.warnings,
+                input_source=source,
+            )
         return {
             "enantiomer_pairs": result.enantiomer_pairs,
             "chiral_isomers": result.chiral_isomers,
@@ -325,7 +325,7 @@ class StereochemistryRecordMixin(PreSilverAdapterMixin):
     _stereochemistry: StereochemistryService | None = None
 
     @property
-    def stereochemistry_telemetry(self) -> StereochemistryBatchTelemetry | None:
+    def stereochemistry_telemetry(self) -> StereochemistryBatchMetricsService | None:
         """Expose optional run-scoped batch telemetry for composition DI."""
         service = self._stereochemistry
         return service.telemetry if service is not None else None
