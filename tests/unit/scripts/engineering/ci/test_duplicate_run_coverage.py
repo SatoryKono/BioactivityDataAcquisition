@@ -1034,13 +1034,35 @@ def _stub_decide(
     merge_sha: str | None = "m" * 40,
     head_sha: str = "a" * 40,
     observed: list[str] | None = None,
+    observed_runs: list[dict[str, Any]] | None = None,
+    observed_tree: str | None = "tree-shared",
     same_tree: bool = True,
 ) -> None:
     """Stub the API surface of one push lane decision."""
+    conclusions = list(observed) if observed is not None else ["success"]
+    if observed_runs is None and observed is not None and not observed:
+        runs: list[dict[str, Any]] | None = []
+    elif observed_runs is None and observed == ["unknown: HTTPError"]:
+        runs = None
+    elif observed_runs is None:
+        runs = [
+            {
+                "id": index + 1,
+                "conclusion": conclusion,
+                "head_sha": head_sha,
+            }
+            for index, conclusion in enumerate(conclusions)
+        ]
+    else:
+        runs = observed_runs
+
     monkeypatch.setattr(
-        "scripts.engineering.ci.duplicate_run_coverage"
-        ".observed_pull_request_conclusions",
-        lambda sha, workflow, **kwargs: list(observed or ["success"]),
+        "scripts.engineering.ci.duplicate_run_coverage.observed_pull_request_runs",
+        lambda sha, workflow, **kwargs: runs,
+    )
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.observed_run_tree",
+        lambda run_id, **kwargs: observed_tree,
     )
     monkeypatch.setattr(
         "scripts.engineering.ci.duplicate_run_coverage.open_pull_requests",
@@ -1298,6 +1320,86 @@ def test_decide_push_run_keeps_lane_when_the_pull_request_change_set_fails(
     )
 
     assert decision["decision"] == "unique"
+    assert decision["skip"] is False
+
+
+def test_decide_push_run_keeps_lane_without_an_observed_pull_request_run(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40)],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
+        observed=[],
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert "no observed pull request lane" in decision["reason"]
+    assert decision["skip"] is False
+
+
+def test_decide_push_run_keeps_lane_while_the_pull_request_lane_is_in_progress(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40)],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
+        observed=["in_progress"],
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert "did not produce a result" in decision["reason"]
+    assert decision["skip"] is False
+
+
+def test_decide_push_run_keeps_lane_when_observed_run_checked_a_different_tree(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40)],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
+        observed_tree="tree-stale-merge",
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert "checked out the push tree" in decision["reason"]
+    assert decision["skip"] is False
+
+
+def test_decide_push_run_keeps_lane_when_observed_checkout_tree_is_unreadable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40)],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
+        observed_tree=None,
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert "could not be read" in decision["reason"]
     assert decision["skip"] is False
 
 

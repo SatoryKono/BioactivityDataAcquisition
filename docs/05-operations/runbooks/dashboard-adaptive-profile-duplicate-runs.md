@@ -292,9 +292,12 @@ request lane for the same head commit was cancelled.
   rule, no other workflow and no required check changes.
 - The rule only removes a push lane when an open pull request carries the same
   head commit, the pull request lane would really run for that change set,
-  both lanes checked out the same tree and no observed pull request lane for
-  that head commit failed to produce a result. Every other push lane runs
-  exactly as before.
+  both lanes checked out the same tree, an observed pull request run for that
+  head actually checked out that same tree, and no observed pull request lane
+  for that head commit failed to produce a result. A current merge-ref that
+  only now matches the push tree is not enough: the guard keeps the push lane
+  until a finished PR run is proven to have checked that tree. Every other
+  push lane runs exactly as before.
 - The rule ships in report mode first: the guard job decides and publishes the
   decision, and no job is skipped. Suppression is enabled later through a
   repository variable, and reverting it is a single edit or a single revert
@@ -416,12 +419,11 @@ checkout.
   API problem is over.
 - A skip=true decision that turns out to be wrong is reverted by removing the
   repository variable and by re-running the lane with workflow_dispatch.
-- The decision is taken before the pull request lane of the same head commit
-  finishes. When the pull request lane is cancelled later, the push lane of
-  that head commit has already been skipped. The guard refuses to suppress a
-  push lane when it observes a cancelled pull request lane for the same head
-  commit, and the report mode is the default until the owner accepts that
-  residual risk.
+- The decision requires a finished observed pull request run whose checkout
+  tree equals the push tree. An in-progress, missing or unreadable PR run
+  keeps the push lane. When a finished PR run later turns out to have checked
+  a different merge tree than the current merge-ref, the guard also keeps the
+  push lane. Report mode remains the default until the owner enables enforce.
 - The registry under reports/quality/ is always regenerated from a fresh
   collection. It is never edited by hand.
 
