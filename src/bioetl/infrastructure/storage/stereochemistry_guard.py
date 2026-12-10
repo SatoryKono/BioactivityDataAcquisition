@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 import pyarrow as pa
-from deltalake import DeltaTable
 from deltalake.exceptions import TableNotFoundError
 
 from bioetl.domain.normalization.chemical_standardization_contract import (
     STEREOCHEMISTRY_COUNT_COLUMNS,
     STEREOCHEMISTRY_METADATA_COLUMNS,
 )
-from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
 from bioetl.infrastructure.storage.delta.table_ops import (
-    normalize_delta_filesystem_path,
+    get_delta_table_arrow_schema,
+    load_delta_table,
 )
 from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
     gold_arrow_field_types,
@@ -32,9 +31,8 @@ def assert_stereochemistry_table_migrated(
     table_path: str, *, gold_contract: object | None = None
 ) -> None:
     """Check the table version in place without writing files or evolving its schema."""
-    uri = normalize_delta_filesystem_path(table_path)
     try:
-        schema = delta_schema_to_pyarrow(DeltaTable(uri).schema())
+        schema = get_delta_table_arrow_schema(load_delta_table(table_path))
     except TableNotFoundError as exc:
         raise ValueError(
             f"Initialize the stereochemistry v1 table before running: {table_path}"
