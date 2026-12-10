@@ -18,10 +18,12 @@ from bioetl.application.core.batch_metrics import BatchMetricsRecorderService
 from bioetl.application.core.batch_transformer import BatchTransformer
 from bioetl.application.core.record_processor_config import RecordProcessorConfig
 from bioetl.application.core.stereochemistry import (
-    STEREOCHEMISTRY_RECORDS_METRIC,
-    STEREOCHEMISTRY_STATE_EVENTS_METRIC,
     StereochemistryService,
     project_stereochemistry_silver_records,
+)
+from bioetl.application.observability.stereochemistry_telemetry import (
+    STEREOCHEMISTRY_RECORDS_METRIC,
+    STEREOCHEMISTRY_STATE_EVENTS_METRIC,
 )
 from bioetl.application.pipelines.chembl.molecule_transformer import MoleculeTransformer
 from bioetl.application.pipelines.pubchem.transformer import PubChemCompoundTransformer

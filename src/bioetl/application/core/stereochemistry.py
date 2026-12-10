@@ -1,28 +1,15 @@
-"""Run-scoped stereochemistry calculation and telemetry for compound transformers."""
+"""Run-scoped stereochemistry calculation for compound transformers."""
 
 from __future__ import annotations
 
-import sys
 import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, override
 
 from bioetl.application.core.normalization_fallbacks import count_enantiomers_if_enabled
 from bioetl.application.core.pre_silver_adapter_mixin import PreSilverAdapterMixin
-from bioetl.application.core.stereochemistry_metrics import (
-    STEREOCHEMISTRY_BATCH_DURATION_METRIC as STEREOCHEMISTRY_BATCH_DURATION_METRIC,
-)
-from bioetl.application.core.stereochemistry_metrics import (
-    STEREOCHEMISTRY_RECORDS_METRIC as STEREOCHEMISTRY_RECORDS_METRIC,
-)
-from bioetl.application.core.stereochemistry_metrics import (
-    STEREOCHEMISTRY_STATE_EVENTS_METRIC as STEREOCHEMISTRY_STATE_EVENTS_METRIC,
-)
-from bioetl.application.core.stereochemistry_metrics import (
-    StereochemistryBatchMetricsService as StereochemistryBatchMetricsService,
-)
-from bioetl.application.core.stereochemistry_metrics import (
-    record_stereochemistry_mode_state as record_stereochemistry_mode_state,
+from bioetl.application.observability.stereochemistry_telemetry import (
+    StereochemistryTelemetryRecorder,
 )
 from bioetl.domain.normalization.chemical_standardization_contract import (
     STEREOCHEMISTRY_COLUMNS,
@@ -32,11 +19,19 @@ if TYPE_CHECKING:
     from bioetl.domain.composite import DataSchemaConfig
     from bioetl.domain.config.runtime import StereoPolicy
     from bioetl.domain.context import PipelineContext
-    from bioetl.domain.normalization.chemical_standardization_contract import (
-        EnantiomerCountResult,
-    )
     from bioetl.domain.ports import StereochemistryPort
     from bioetl.domain.types import ArrowSchema, GoldRecord, JsonDict
+
+# Calculator failures that no adapter classified into a StereochemistryStatus.
+# They are reported as adapter errors and re-raised, so a computation limit is
+# never confused with a broken stereochemistry adapter.
+_STEREOCHEMISTRY_ADAPTER_ERRORS = (
+    ArithmeticError,
+    LookupError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,7 +40,7 @@ class StereochemistryService:
 
     policy: StereoPolicy
     calculator: StereochemistryPort
-    telemetry: StereochemistryBatchMetricsService | None = None
+    telemetry: StereochemistryTelemetryRecorder | None = None
 
     def record_fields(
         self,
@@ -56,14 +51,20 @@ class StereochemistryService:
         index: int = 0,
     ) -> JsonDict:
         """Choose a structure and project its result to nullable output columns."""
-        if isinstance(standardized, str) and standardized.strip():
-            smiles, source = standardized, "standardized_isomeric_smiles"
-        elif isinstance(fallback, str) and fallback.strip():
-            smiles, source = fallback, fallback_source
-        else:
-            smiles, source = None, None
+        smiles, source = self._select_structure(standardized, fallback, fallback_source)
         started = time.perf_counter()
-        result = self._calculate(smiles, source)
+        try:
+            result = count_enantiomers_if_enabled(
+                smiles, policy=self.policy, calculator=self.calculator
+            )
+        except _STEREOCHEMISTRY_ADAPTER_ERRORS as exc:
+            if self.telemetry is not None:
+                self.telemetry.record_adapter_error(
+                    policy=self.policy,
+                    error_type=type(exc).__name__,
+                    input_source=source,
+                )
+            raise
         elapsed = time.perf_counter() - started
         if result is None:
             return {}
@@ -73,12 +74,13 @@ class StereochemistryService:
                 status=result.status.value,
                 duration_seconds=elapsed,
             )
-            self.telemetry.log_warnings(
-                status=result.status.value,
-                policy_version=result.policy_version,
-                warnings=result.warnings,
-                input_source=source,
-            )
+            if result.warnings:
+                self.telemetry.log_warnings(
+                    status=result.status.value,
+                    policy_version=result.policy_version,
+                    warnings=result.warnings,
+                    input_source=source,
+                )
         return {
             "enantiomer_pairs": result.enantiomer_pairs,
             "chiral_isomers": result.chiral_isomers,
@@ -88,26 +90,15 @@ class StereochemistryService:
             "stereochemistry_input_source": source,
         }
 
-    def _calculate(
-        self, smiles: str | None, source: str | None
-    ) -> EnantiomerCountResult | None:
-        completed = False
-        try:
-            result = count_enantiomers_if_enabled(
-                smiles, policy=self.policy, calculator=self.calculator
-            )
-            completed = True
-            return result
-        finally:
-            if not completed and self.telemetry is not None:
-                # Observe the escaping adapter exception without catching it.
-                error = sys.exception()
-                if isinstance(error, Exception):
-                    self.telemetry.record_adapter_error(
-                        policy=self.policy,
-                        error_type=type(error).__name__,
-                        input_source=source,
-                    )
+    @staticmethod
+    def _select_structure(
+        standardized: object, fallback: object, fallback_source: str
+    ) -> tuple[str | None, str | None]:
+        if isinstance(standardized, str) and standardized.strip():
+            return standardized, "standardized_isomeric_smiles"
+        if isinstance(fallback, str) and fallback.strip():
+            return fallback, fallback_source
+        return None, None
 
 
 def project_stereochemistry_silver_records(
@@ -139,7 +130,7 @@ class StereochemistryRecordMixin(PreSilverAdapterMixin):
     _stereochemistry: StereochemistryService | None = None
 
     @property
-    def stereochemistry_telemetry(self) -> StereochemistryBatchMetricsService | None:
+    def stereochemistry_telemetry(self) -> StereochemistryTelemetryRecorder | None:
         """Expose optional run-scoped batch telemetry for composition DI."""
         service = self._stereochemistry
         return service.telemetry if service is not None else None

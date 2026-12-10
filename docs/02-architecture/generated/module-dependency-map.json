@@ -1,18 +1,18 @@
 {
   "summary": {
-    "scanned_modules": 2797,
-    "total_internal_imports": 9643,
+    "scanned_modules": 2794,
+    "total_internal_imports": 9639,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "52eb770e1504c9588c5dcf6966448459294d1b21288ad9267c7231d4c9ef938d"
+    "source_fingerprint": "a87a2a1dad0ff919d2320d4c7c5375efdb333bd9bf4cda0c580e562efd8042ee"
   },
   "layer_edges": [
     {
       "source": "application",
       "target": "application",
-      "imports": 1735,
+      "imports": 1732,
       "allowed": true
     },
     {
@@ -24,7 +24,7 @@
     {
       "source": "composition",
       "target": "application",
-      "imports": 274,
+      "imports": 276,
       "allowed": true
     },
     {
@@ -36,7 +36,7 @@
     {
       "source": "composition",
       "target": "domain",
-      "imports": 344,
+      "imports": 345,
       "allowed": true
     },
     {
@@ -48,19 +48,19 @@
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1402,
+      "imports": 1401,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 919,
+      "imports": 917,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1890,
+      "imports": 1889,
       "allowed": true
     },
     {
@@ -107,7 +107,7 @@
     {
       "source": "application.core",
       "target": "domain.types",
-      "imports": 107
+      "imports": 108
     },
     {
       "source": "infrastructure.storage",
@@ -260,11 +260,6 @@
       "imports": 25
     },
     {
-      "source": "application.core",
-      "target": "domain.normalization",
-      "imports": 25
-    },
-    {
       "source": "application.services",
       "target": "domain.exceptions",
       "imports": 25
@@ -283,6 +278,11 @@
       "source": "interfaces.http",
       "target": "application.services",
       "imports": 25
+    },
+    {
+      "source": "application.core",
+      "target": "domain.normalization",
+      "imports": 24
     },
     {
       "source": "application.pipelines",
