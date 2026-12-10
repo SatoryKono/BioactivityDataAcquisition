@@ -690,7 +690,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "SELECTED RUN · Processing is the selected pipeline outcome. Parent workflow is the saved outcome of the containing workflow, with a link when its execution ID was recorded. Trust is the saved evidence verdict. The parent workflow can fail after this pipeline completes successfully. Verdict is the overall assessment. Reason explains the parent failure or other saved findings. INCOMPLETE means saved checks are missing. UNKNOWN indicates missing evidence; SELECT RUN needs an exact Run ID. SOURCE TIMEOUT, SOURCE QUEUE and SOURCE ERROR describe unavailable sources. Inspect Review Run Domains (panel 9002) for all reasons and query status. This saved verdict does not authorize replay. Reason shows the complete operator-facing explanation; Inspect Data retains the raw Reason details.",
+      "description": "SELECTED RUN · Processing is the selected pipeline outcome. Parent workflow is the saved outcome of the containing workflow, with a link when its execution ID was recorded. Trust is the saved evidence verdict. The parent workflow can fail after this pipeline completes successfully. Verdict is the overall assessment. Reason explains the parent failure or other saved findings. INCOMPLETE means saved checks are missing. UNKNOWN indicates missing evidence; SELECT RUN needs an exact Run ID. SOURCE TIMEOUT, SOURCE QUEUE and SOURCE ERROR describe unavailable sources. Inspect Review Run Domains (panel 9002) for all reasons and query status. This saved verdict does not authorize replay. Reason shows the complete operator-facing explanation; Inspect Data retains the raw Reason details. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
       "fieldConfig": {
         "defaults": {
           "noValue": "No result · inspect source panel 9002",
@@ -3077,9 +3077,6 @@
               }
             }
           ]
-        },
-        "reduceOptions": {
-          "fields": "/^check_result_display$/"
         }
       },
       "fieldConfig": {
@@ -3224,19 +3221,20 @@
           }
         },
         {
+          "id": "limit",
+          "options": {
+            "limitField": 1
+          }
+        },
+        {
           "id": "filterFieldsByName",
           "options": {
             "include": {
               "names": [
-                "check_result_display"
+                "check_result_display",
+                "provider_check_note"
               ]
             }
-          }
-        },
-        {
-          "id": "limit",
-          "options": {
-            "limitField": 1
           }
         }
       ],
@@ -3862,23 +3860,23 @@
                 },
                 "SELECT RUN": {
                   "text": "SELECT RUN",
-                  "color": "gray"
+                  "color": "text"
                 },
                 "NO RUNS": {
                   "text": "NO RUNS",
-                  "color": "gray"
+                  "color": "text"
                 },
                 "NO DATA": {
                   "text": "NO DATA",
-                  "color": "gray"
+                  "color": "text"
                 },
                 "NO RECORDS": {
                   "text": "NO RECORDS",
-                  "color": "gray"
+                  "color": "text"
                 },
                 "N/A": {
                   "text": "N/A",
-                  "color": "gray"
+                  "color": "text"
                 }
               }
             }
