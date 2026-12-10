@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "reports/local/gh-13953/coverage/stereochemistry.xml",
-  "additive_coverage_xml_sha256": "d2d41c400fd01a4708958a183898a10fef1f777b72ef2c931e9dd88cd5ef0af7",
-  "additive_measured_module_count": 4,
+  "additive_coverage_xml_path": "reports/local/gh-13954/coverage/stereo-metrics-only.xml",
+  "additive_coverage_xml_sha256": "9bd0de654655bd34f4f71d702166dafd85ac684e29a0407887d829f0470f931e",
+  "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -3497,6 +3497,16 @@
       "module": "bioetl.application.core.stereochemistry",
       "path": "src/bioetl/application/core/stereochemistry.py",
       "source_lines": 113
+    },
+    {
+      "coverage_percent": 99.02,
+      "coverage_status": "partially_covered",
+      "covered_lines": 101,
+      "executable_lines": 102,
+      "missing_lines": 1,
+      "module": "bioetl.application.core.stereochemistry_metrics",
+      "path": "src/bioetl/application/core/stereochemistry_metrics.py",
+      "source_lines": 249
     },
     {
       "coverage_percent": 100.0,
@@ -31441,6 +31451,16 @@
       "source_lines": 113
     },
     {
+      "coverage_percent": 99.02,
+      "coverage_status": "partially_covered",
+      "covered_lines": 101,
+      "executable_lines": 102,
+      "missing_lines": 1,
+      "module": "bioetl.application.core.stereochemistry_metrics",
+      "path": "src/bioetl/application/core/stereochemistry_metrics.py",
+      "source_lines": 249
+    },
+    {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
       "covered_lines": 2,
@@ -55893,7 +55913,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "e7fb5f5b8ec2928767a38fb5993b5ca3e57e8c910a67aba36ac6f555f43465e2",
+  "source_tree_sha256": "dfa5b9a4e2441be74defaf13f0ab0e0562bbe552279ebe5c0836852b78f5fd69",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -55902,16 +55922,16 @@
         "allowlisted_unmeasured_modules": [],
         "coverage_percent_avg": 99.87,
         "coverage_percent_min": 92.59,
-        "covered_line_percent": 99.81,
-        "covered_module_count": 208,
-        "measured_module_count": 208,
+        "covered_line_percent": 99.8,
+        "covered_module_count": 209,
+        "measured_module_count": 209,
         "measured_percent": 100.0,
-        "module_count": 208,
+        "module_count": 209,
         "status_counts": {
           "coverage_xml_missing": 0,
           "fully_covered": 201,
           "no_executable_lines": 0,
-          "partially_covered": 7,
+          "partially_covered": 8,
           "uncovered": 0,
           "unmeasured": 0
         },
@@ -56048,12 +56068,12 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2794,
+    "source_module_count": 2795,
     "status_counts": {
       "coverage_xml_missing": 0,
       "fully_covered": 2528,
       "no_executable_lines": 1,
-      "partially_covered": 265,
+      "partially_covered": 266,
       "uncovered": 0,
       "unmeasured": 0
     },

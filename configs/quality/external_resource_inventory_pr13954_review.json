@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "d6615701836f6105d4ac8e26b8bc7dfaddc4ab6a",
-  "source_ref": "a9cbb889d4292dee22af5e9f84b088df684a373b",
+  "catalog_ref": "91ea0f78cc8bacd7d5b0078747799aaed7caf17c",
+  "source_ref": "a48939415fc5c2af7faf331d6da254f3f859e36c",
   "source_reviews": {
     "src/bioetl/application/core/batch_metrics.py": "Delegates stereochemistry metric coordination and existing fetched-record accounting to application-core services. Existing MetricsPort remains the resource boundary.",
     "src/bioetl/application/core/batch_metrics_accounting.py": "Hosts the existing fetched record metric and ledger projections in one application-core helper. Reuses the current MetricsPort and stage-accounting context without new I/O.",
