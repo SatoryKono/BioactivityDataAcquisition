@@ -18,6 +18,7 @@ from bioetl.domain.ports import (
 )
 
 if TYPE_CHECKING:
+    from bioetl.application.core.stereochemistry import StereochemistryCalculation
     from bioetl.domain.entities import BaseEntity
 
 T = TypeVar("T", bound="BaseEntity")
@@ -38,6 +39,7 @@ class TransformerDependencyContext:
     data_normalizer: DataNormalizationPort
     contract_policy: ContractPolicyProtocol
     structural_policy: StructuralPolicyProtocol
+    stereochemistry: StereochemistryCalculation | None = None
 
 
 @runtime_checkable

@@ -1,0 +1,119 @@
+"""Select the explicit additive layout for migrated compound tables."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING
+
+import pyarrow as pa
+
+from bioetl.domain.contracts.gold.chembl import ChEMBLMoleculeStereoGoldSchema
+from bioetl.domain.contracts.gold.pubchem import PubChemCompoundStereoGoldSchema
+from bioetl.domain.normalization.chemical_standardization_contract import (
+    STEREOCHEMISTRY_COLUMNS,
+)
+from bioetl.domain.schemas.chembl.molecule import MoleculeStereoSchema
+from bioetl.domain.schemas.pubchem.compound import PubchemMoleculeStereoSchema
+from bioetl.infrastructure.storage.stereochemistry_guard import (
+    stereochemistry_arrow_fields,
+)
+
+if TYPE_CHECKING:
+    from bioetl.domain.composite import ColumnGroupConfig, LayerColumnConfig
+    from bioetl.domain.config import PipelineConfig, RuntimeConfig
+    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
+
+
+@dataclass(frozen=True, slots=True)
+class StereochemistryOutputSchema:
+    """Pandera contract pair for one compound pipeline's v1 layout."""
+
+    pandera_silver: type[object]
+    gold: type[object]
+
+    @staticmethod
+    def silver(base: pa.Schema) -> pa.Schema:
+        """Preserve the legacy columns and add physical nullable types."""
+        return pa.schema(
+            [*base, *stereochemistry_arrow_fields()], metadata=base.metadata
+        )
+
+
+_OUTPUT_SCHEMAS = {
+    "chembl_molecule": StereochemistryOutputSchema(
+        MoleculeStereoSchema, ChEMBLMoleculeStereoGoldSchema
+    ),
+    "pubchem_compound": StereochemistryOutputSchema(
+        PubchemMoleculeStereoSchema, PubChemCompoundStereoGoldSchema
+    ),
+}
+
+
+def resolve_stereochemistry_schema(
+    config: PipelineYamlConfig, runtime: RuntimeConfig
+) -> StereochemistryOutputSchema | None:
+    """Require explicit output activation before an enabled compound run writes."""
+    available = _OUTPUT_SCHEMAS.get(config.pipeline_name)
+    if config.stereochemistry_output_schema is None:
+        if (
+            available is not None
+            and runtime.stereochemistry is not None
+            and runtime.stereochemistry.policy.enabled
+        ):
+            raise ValueError(
+                "Stereochemistry requires the explicit v1 output schema. "
+                "Apply the Delta migration passport before enabling the calculation."
+            )
+        return None
+    if available is None:
+        raise ValueError(
+            "The v1 stereochemistry output schema supports only compound pipelines"
+        )
+    sink = config.sink.get("silver")
+    if sink is not None and sink.on_schema_mismatch != "error":
+        raise ValueError(
+            "The stereochemistry output schema requires Silver schema mismatch policy error"
+        )
+    return available
+
+
+def _append_columns(columns: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(dict.fromkeys((*columns, *STEREOCHEMISTRY_COLUMNS)))
+
+
+def _extend_groups(
+    groups: tuple[ColumnGroupConfig, ...],
+) -> tuple[ColumnGroupConfig, ...]:
+    return tuple(
+        replace(group, fields=_append_columns(group.fields))
+        if group.name == "business"
+        else group
+        for group in groups
+    )
+
+
+def _extend_layer(layer: LayerColumnConfig | None) -> LayerColumnConfig | None:
+    if layer is None:
+        return None
+    if layer.columns is not None:
+        return replace(layer, columns=_append_columns(layer.columns))
+    if layer.column_groups is not None:
+        return replace(layer, column_groups=_extend_groups(layer.column_groups))
+    return layer
+
+
+def extend_stereochemistry_projection(config: PipelineConfig) -> PipelineConfig:
+    """Keep layer order and expose the new columns only for the selected layout."""
+    schema = config.data_schema
+    if schema is not None:
+        schema = replace(
+            schema,
+            column_groups=_extend_groups(schema.column_groups),
+            silver=_extend_layer(schema.silver),
+            gold=_extend_layer(schema.gold),
+        )
+    return replace(
+        config,
+        column_groups=_extend_groups(config.column_groups),
+        data_schema=schema,
+    )

@@ -14,8 +14,9 @@ from bioetl.application.core._batch_writer_gold_support import (
     prepare_validated_gold_write,
     release_pending_gold_quarantine,
 )
-from bioetl.application.core.batch_processing_runtime import (
-    OPERATION_ERRORS as SHARED_OPERATION_ERRORS,
+from bioetl.application.core.batch_processing_runtime import OPERATION_ERRORS
+from bioetl.application.core.stereochemistry import (
+    project_stereochemistry_silver_records,
 )
 from bioetl.application.services.run_reports.observations import observe_gold_write
 from bioetl.domain.ports import SilverWriteRequest
@@ -38,8 +39,6 @@ if TYPE_CHECKING:
     )
     from bioetl.domain.value_objects.bronze_result import BronzeWriteResult
     from bioetl.domain.value_objects.silver_result import SilverWriteResult
-
-_WRITE_SPAN_ERRORS = SHARED_OPERATION_ERRORS
 
 
 class BatchWriterIOMixin:
@@ -68,9 +67,6 @@ class BatchWriterIOMixin:
     _project_schema_for_layer: Callable[
         [Literal["silver", "gold"], object, Sequence[str] | None],
         object,
-    ]
-    _apply_renames_to_records: Callable[
-        [list[GoldRecord], dict[str, str]], list[GoldRecord]
     ]
     _apply_layer_renames: Callable[
         [
@@ -112,7 +108,7 @@ class BatchWriterIOMixin:
             ]
             json_bytes_list.sort()
             record_bytes = (b + b"\n" for b in json_bytes_list)
-            bronze_result = await self._storage.write_bronze(
+            bronze_result: BronzeWriteResult = await self._storage.write_bronze(
                 records=record_bytes,
                 provider=self._provider,
                 entity=self._entity_type,
@@ -124,9 +120,8 @@ class BatchWriterIOMixin:
                 source_metadata=source_metadata,
             )
             self._end_span(span)
-            persisted_bronze_result: BronzeWriteResult = bronze_result
-            return persisted_bronze_result
-        except _WRITE_SPAN_ERRORS as error:
+            return bronze_result
+        except OPERATION_ERRORS as error:
             self._end_span(span, error)
             raise
         except BaseException:
@@ -161,7 +156,11 @@ class BatchWriterIOMixin:
             )
             request = SilverWriteRequest(
                 table_name=self._silver_table_name,
-                records=records,
+                records=project_stereochemistry_silver_records(
+                    records,
+                    cast("ArrowSchema | None", silver_schema),
+                    self._config.data_schema,
+                ),
                 primary_keys=list(self._table_config.primary_keys),
                 schema=cast("ArrowSchema", silver_schema),
                 mode=self._silver_mode,
@@ -179,11 +178,12 @@ class BatchWriterIOMixin:
                 source_batch_id=batch_id,
                 ingestion_ts=ingestion_ts,
             )
-            silver_result = await self._storage.write_silver(request)
+            silver_result: SilverWriteResult | None = await self._storage.write_silver(
+                request
+            )
             self._end_span(span)
-            persisted_silver_result: SilverWriteResult | None = silver_result
-            return persisted_silver_result
-        except _WRITE_SPAN_ERRORS as error:
+            return silver_result
+        except OPERATION_ERRORS as error:
             self._end_span(span, error)
             raise
         except BaseException:
@@ -232,7 +232,7 @@ class BatchWriterIOMixin:
             )
             self._end_span(span)
             return receipt
-        except _WRITE_SPAN_ERRORS as error:
+        except OPERATION_ERRORS as error:
             self._end_span(span, error)
             raise
         except BaseException:

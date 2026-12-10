@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 
@@ -12,12 +13,18 @@ from bioetl.application.core.preflight import (
     PreflightService,
 )
 from bioetl.application.core.preflight.medallion_validator import PreflightLayerConfig
+from bioetl.composition.factories.pipeline.stereochemistry_schema import (
+    resolve_stereochemistry_schema,
+)
 from bioetl.domain.medallion import WriteModePolicy
 from bioetl.domain.ports import HealthMonitorPort, LoggerPort
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.time import SystemClock
 from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
     validate_target_runtime_dependency,
+)
+from bioetl.infrastructure.storage.stereochemistry_guard import (
+    assert_stereochemistry_table_migrated,
 )
 from bioetl.infrastructure.storage.target_classification_guard import (
     assert_target_table_compatibility,
@@ -60,13 +67,48 @@ def build_preflight_service(
         layer_config=_build_preflight_layer_config(
             pipeline.services.storage, yaml_config
         ),
-        dependency_validator=(
-            partial(_validate_target_dependencies, pipeline, yaml_config)
-            if yaml_config is not None
-            and pipeline.config.pipeline_name == "chembl_target"
-            else None
-        ),
+        dependency_validator=_dependency_validator(pipeline, yaml_config),
     )
+
+
+def _dependency_validator(
+    pipeline: BasePipeline, config: PipelineYamlConfig | None
+) -> Callable[[], None] | None:
+    if config is None:
+        return None
+    if pipeline.config.pipeline_name == "chembl_target":
+        return partial(_validate_target_dependencies, pipeline, config)
+    if config.stereochemistry_output_schema is not None:
+        return partial(_validate_stereochemistry_dependencies, pipeline, config)
+    return None
+
+
+def _validate_stereochemistry_dependencies(
+    pipeline: BasePipeline, config: PipelineYamlConfig
+) -> None:
+    if pipeline.runtime.dry_run:
+        return
+    if pipeline.runtime.run_type.value in {"backfill", "rebuild"}:
+        raise ValueError(
+            "The stereochemistry v1 profile uses pre-migrated tables and requires an incremental run"
+        )
+    profile = resolve_stereochemistry_schema(config, pipeline.runtime)
+    if profile is None:
+        return
+    storage = pipeline.services.storage
+    for layer, name in (
+        ("silver", pipeline.config.effective_silver_table),
+        ("gold", pipeline.config.effective_gold_table),
+    ):
+        writer = getattr(storage, layer, None)
+        if not _resolves_table_path(writer):
+            raise TypeError(
+                f"Stereochemistry preflight requires an actual {layer} table path resolver"
+            )
+        assert_stereochemistry_table_migrated(
+            _table_path(writer, name),
+            gold_contract=profile.gold if layer == "gold" else None,
+        )
 
 
 def _validate_target_dependencies(

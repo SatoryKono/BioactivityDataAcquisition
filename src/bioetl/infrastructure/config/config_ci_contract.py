@@ -61,6 +61,7 @@ PIPELINE_ALLOWED_KEYS: Final[frozenset[str]] = frozenset(
         "source_profile",
         "page_size_override",
         "stereochemistry",
+        "stereochemistry_output_schema",
         "target_classification",
     }
 )

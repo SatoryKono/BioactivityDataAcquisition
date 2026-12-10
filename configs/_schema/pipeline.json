@@ -2096,6 +2096,20 @@
       ],
       "default": null
     },
+    "stereochemistry_output_schema": {
+      "anyOf": [
+        {
+          "const": "v1",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Use the v1 output schema after the explicit stereochemistry Delta migration.",
+      "title": "Stereochemistry Output Schema"
+    },
     "dq_config_file": {
       "anyOf": [
         {
