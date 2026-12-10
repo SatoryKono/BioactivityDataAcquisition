@@ -12,19 +12,21 @@ from bioetl.application.core.batch_metrics_accounting import (
     _FLOW_ACCOUNTING_STAGES,
     _record_batch_lifecycle_event,
     _record_error_event_metric,
+    _record_fetched_stage_metrics,
     _record_filtered_out_stage_metrics,
     _record_processed_stage_accounting,
     _record_stage_outcome_accounting,
     _record_terminal_exposure_metrics,
 )
 from bioetl.application.observability.pipeline_metrics import PipelineMetricsRecorder
-from bioetl.domain.run_reports.context import get_stage_accounting
-from bioetl.domain.run_reports.models import StageId
 from bioetl.domain.types import ErrorType
 
 if TYPE_CHECKING:
+    from bioetl.application.core.stereochemistry import (
+        StereochemistryBatchMetricsService,
+    )
     from bioetl.domain.ports import MetricsPort
-    from bioetl.domain.types import JsonDict
+    from bioetl.domain.types import BatchID, JsonDict
 
 
 class BatchMetricsRecorderService:
@@ -36,6 +38,7 @@ class BatchMetricsRecorderService:
         pipeline_label: str,
         run_type_label: str,
         pipeline_metrics: PipelineMetricsRecorder | None = None,
+        stereochemistry_telemetry: StereochemistryBatchMetricsService | None = None,
     ) -> None:
         """Initialize pipeline-scoped batch metrics helpers."""
         self._metrics = metrics
@@ -44,6 +47,7 @@ class BatchMetricsRecorderService:
         if pipeline_metrics is None:
             pipeline_metrics = PipelineMetricsRecorder(metrics, pipeline_label)
         self._pipeline_metrics = pipeline_metrics
+        self.stereochemistry_telemetry = stereochemistry_telemetry
         self._error_count = 0
         self._batch_error_count = 0
         self._bronze_records_observed = 0
@@ -60,9 +64,16 @@ class BatchMetricsRecorderService:
     def begin_batch(self) -> None:
         """Reset per-batch error accounting before transform/finalize."""
         self._batch_error_count = 0
+        if self.stereochemistry_telemetry is not None:
+            self.stereochemistry_telemetry.begin_batch()
         for error_type in ErrorType:
             if error_type.is_data_quality():
                 self.track_quarantined_records(error_type, 0)
+
+    def commit_stereochemistry_batch(self, batch_id: BatchID | None) -> None:
+        """Commit staged stereochemistry metrics once on batch finalization."""
+        if self.stereochemistry_telemetry is not None and batch_id is not None:
+            self.stereochemistry_telemetry.commit_batch(batch_id)
 
     def track_batch_size(self, stage: str, size: int) -> None:
         """Record a batch-size histogram sample for one processing stage."""
@@ -75,21 +86,9 @@ class BatchMetricsRecorderService:
 
     def track_records_fetched(self, count: int) -> None:
         """Record the bounded fetched-side record-flow projection."""
-        self._pipeline_metrics.record_record_flow(
-            run_type=self._run_type_label,
-            flow_stage="fetched",
-            count=count,
+        _record_fetched_stage_metrics(
+            self._pipeline_metrics, self._run_type_label, count
         )
-        self._pipeline_metrics.record_stage_records(
-            run_type=self._run_type_label,
-            stage="input",
-            outcome="fetched",
-            count=count,
-        )
-        accounting = get_stage_accounting()
-        if accounting is not None and count > 0:
-            accounting.record_in(StageId.EXTRACT.value, count)
-            accounting.mark_instrumented(StageId.EXTRACT.value)
 
     def track_batch_created(self, *, stage: str, count: int) -> None:
         """Record one successful batch-created lifecycle projection."""

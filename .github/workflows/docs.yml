@@ -62,6 +62,7 @@ jobs:
             tests/architecture/test_diagram_quality_budget_security.py \
             tests/architecture/test_diagram_quality_gates.py \
             tests/architecture/test_diagram_regression_workflow.py \
+            tests/architecture/test_diagram_mermaid_scope.py \
             tests/architecture/test_diagram_tooling_fail_closed.py \
             tests/architecture/test_run_diagram_checks_script.py \
             tests/architecture/test_validate_mermaid_syntax_script.py \
@@ -175,6 +176,9 @@ jobs:
     outputs:
       diagrams_changed: ${{ steps.filter.outputs.diagrams_changed }}
       render_sources_changed: ${{ steps.filter.outputs.render_sources_changed }}
+      syntax_scope: ${{ steps.filter.outputs.syntax_scope }}
+      base_sha: ${{ steps.filter.outputs.base_sha }}
+      tested_sha: ${{ steps.filter.outputs.tested_sha }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -189,17 +193,23 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          set -euo pipefail
           if [[ "${EVENT_NAME}" == "pull_request" ]]; then
             if [[ "${BASE_REF}" != "main" && "${BASE_REF}" != "develop" ]]; then
               echo "unsupported pull-request base ref" >&2
               exit 1
             fi
-            base="${BASE_SHA}"
+            [[ "${BASE_SHA}" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid docs base SHA" >&2; exit 1; }
             git fetch --no-tags --depth=1 origin "${BASE_SHA}"
+            base="${BASE_SHA}"
           else
-            base="HEAD~1"
+            base="$(git rev-parse --verify 'HEAD~1^{commit}')"
           fi
-          changed=$(git diff --name-only "$base" HEAD -- \
+          tested="$(git rev-parse --verify 'HEAD^{commit}')"
+          scope="$(python3 scripts/diagrams/mermaid_scope.py scope --base "$base" --tip "$tested")"
+          printf 'Mermaid syntax scope: %s (%s -> %s)\n' "$scope" "$base" "$tested"
+          printf 'syntax_scope=%s\nbase_sha=%s\ntested_sha=%s\n' "$scope" "$base" "$tested" >> "$GITHUB_OUTPUT"
+          changed=$(git diff --no-renames --name-only "$base" "$tested" -- \
             '*.mmd' '*.mermaid' \
             'docs/**/*.md' \
             'scripts/diagrams/**' \
@@ -208,7 +218,7 @@ jobs:
             'docs/02-architecture/diagrams/theme/**' \
             'docs/02-architecture/diagrams/tooling/**' \
             'docs/02-architecture/diagrams/manifests/**')
-          render_sources=$(git diff --name-only "$base" HEAD -- \
+          render_sources=$(git diff --no-renames --name-only "$base" "$tested" -- \
             '*.mmd' '*.mermaid' \
             'scripts/diagrams/**' \
             '.github/actions/setup-mermaid/**' \
@@ -221,7 +231,7 @@ jobs:
             echo "$changed"
           else
             echo "diagrams_changed=false" >> "$GITHUB_OUTPUT"
-            echo "No diagram-related files changed — mermaid jobs will be skipped."
+            echo "No diagram-related files changed for the legacy SVG drift gate."
           fi
           if [[ -n "$render_sources" ]]; then
             echo "render_sources_changed=true" >> "$GITHUB_OUTPUT"
@@ -278,7 +288,7 @@ jobs:
 
   validate-mermaid:
     needs: detect-diagram-changes
-    if: needs.detect-diagram-changes.outputs.diagrams_changed == 'true'
+    if: needs.detect-diagram-changes.outputs.syntax_scope != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -292,8 +302,15 @@ jobs:
         uses: ./.github/actions/setup-mermaid
 
       - name: Validate Mermaid diagrams (.mermaid + .mmd)
+        env:
+          BASE_SHA: ${{ needs.detect-diagram-changes.outputs.base_sha }}
+          TESTED_SHA: ${{ needs.detect-diagram-changes.outputs.tested_sha }}
         run: |
+          set -euo pipefail
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && "$TESTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
           bash scripts/diagrams/validate_mermaid_syntax.sh \
+            --change-range "$BASE_SHA" "$TESTED_SHA" \
             --include-embedded \
             --puppeteer /tmp/puppeteer-config.json
 
@@ -301,7 +318,8 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ needs.detect-diagram-changes.outputs.base_sha }}
+          TESTED_SHA: ${{ needs.detect-diagram-changes.outputs.tested_sha }}
         run: |
           set -euo pipefail
           # Source-only PRs lint existing changed destinations. Tooling changes
@@ -312,12 +330,11 @@ jobs:
               echo "unsupported pull-request base ref" >&2
               exit 1
             fi
-            git fetch --no-tags --depth=1 origin "${BASE_SHA}"
-            if git diff --quiet "${BASE_SHA}" HEAD -- \
+            if git diff --quiet "${BASE_SHA}" "${TESTED_SHA}" -- \
               scripts/diagrams .github/actions/setup-mermaid; then
               changed_targets="${RUNNER_TEMP}/changed-diagram-targets.txt"
-              git diff --diff-filter=ACMRTUXB --name-only \
-                "${BASE_SHA}" HEAD -- '*.mmd' '*.mermaid' \
+              git diff --no-renames --diff-filter=ACMRTUXB --name-only \
+                "${BASE_SHA}" "${TESTED_SHA}" -- '*.mmd' '*.mermaid' \
                 > "${changed_targets}"
               mapfile -t lint_targets < "${changed_targets}"
               if (( ${#lint_targets[@]} == 0 )); then
@@ -464,25 +481,32 @@ jobs:
       - name: Check for source-vs-rendered drift
         env:
           BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           REQUIRE_SVGO: "1"
         run: |
+          set -euo pipefail
           echo "Checking if diagram sources changed without updating rendered outputs..."
           if [[ "${BASE_REF}" != "main" && "${BASE_REF}" != "develop" ]]; then
             echo "unsupported pull-request base ref" >&2
             exit 1
           fi
-          base_ref="origin/${BASE_REF}"
-          git fetch --no-tags --depth=1 origin "${BASE_REF}"
+          if [[ ! "${BASE_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Missing or invalid pull-request base SHA."
+            exit 1
+          fi
+          git fetch --no-tags --depth=1 origin "${BASE_SHA}"
+          tested_sha="$(git rev-parse --verify HEAD^{commit})"
+          echo "SVG drift range: ${BASE_SHA} -> ${tested_sha}"
 
           changed_diagrams=$(
-            git diff --name-only "${base_ref}"...HEAD -- \
+            git diff --name-only --no-renames "${BASE_SHA}" "${tested_sha}" -- \
               ':(glob)docs/02-architecture/diagrams/architecture/*.mmd' \
               ':(glob)docs/02-architecture/diagrams/foundation/*.mmd' \
               ':(glob)docs/02-architecture/diagrams/class-diagrams/*.mmd' \
               ':(glob)docs/02-architecture/diagrams/views/*.mermaid' \
               ':(glob)docs/02-architecture/diagrams/providers/**/*.mmd' \
               ':(glob)docs/02-architecture/diagrams/sequence/*.mmd' \
-              ':(glob)docs/02-architecture/diagrams/state-machines/*.mmd' || true
+              ':(glob)docs/02-architecture/diagrams/state-machines/*.mmd'
           )
           if [ -z "$changed_diagrams" ]; then
             echo "No diagram source files changed — skipping drift check."
@@ -495,9 +519,9 @@ jobs:
           changed_rendered=$(
             # --no-renames: a deleted sibling SVG must remain visible when git
             # would otherwise pair it with a newly rendered diagram.
-            git diff --name-only --no-renames "${base_ref}"...HEAD -- \
+            git diff --name-only --no-renames "${BASE_SHA}" "${tested_sha}" -- \
               ':(glob)docs/**/svg/*.svg' \
-              ':(glob)docs/**/png/*.png' || true
+              ':(glob)docs/**/png/*.png'
           )
 
           missing=""
@@ -507,6 +531,13 @@ jobs:
             source_file="${source_path##*/}"
             stem="${source_file%.*}"
             expected_svg="${source_dir}/svg/${stem}.svg"
+            if [ ! -f "${source_path}" ]; then
+              if git ls-files --error-unmatch -- "${expected_svg}" >/dev/null 2>&1; then
+                echo "::error::Deleted diagram still has a tracked sibling SVG: ${expected_svg}"
+                exit 1
+              fi
+              continue
+            fi
             if ! grep -Fxq "$expected_svg" <<< "$changed_rendered"; then
               missing="${missing}${expected_svg}\n"
             fi
@@ -526,10 +557,10 @@ jobs:
             source_file="${source_path##*/}"
             stem="${source_file%.*}"
             expected_svg="${source_dir}/svg/${stem}.svg"
-            # A deleted source has no sibling to track. A source that still
-            # exists must already have a committed SVG: render.sh would
-            # otherwise recreate it untracked, and git diff ignores that.
-            if [ -f "${source_path}" ] && ! git ls-files --error-unmatch -- "${expected_svg}" >/dev/null 2>&1; then
+            # Deleted sources were validated above. Never render a deleted source.
+            [ -f "${source_path}" ] || continue
+            # render.sh could otherwise recreate the SVG untracked, hiding drift.
+            if ! git ls-files --error-unmatch -- "${expected_svg}" >/dev/null 2>&1; then
               echo "::error::Sibling ${expected_svg} is not committed."
               exit 1
             fi

@@ -653,3 +653,51 @@ settings and inspect the rendered panel before claiming browser parity.
 
 - Record timeline, commands executed, evidence reviewed, and follow-up owners.
 - Update related alerts, dashboards, or runbooks when operator gaps or ambiguous steps are discovered.
+
+Use the [2026-12-10 Grafana audit baseline](../../03-guides/grafana-dashboard-configuration.md#grafana-dashboard-audit-baseline-2026-12-10) for version, profile, and model comparisons.
+
+### Verify the Incident Workspace selector catalog
+
+Use the rendered dashboard and the response for its active profile when checking
+selector availability. The stored dashboard model seeds hidden snapshots with
+N/A and the badge with Catalog status pending. Read the live badge after variables
+refresh.
+
+1. Compare Ops HTTP with the authorized Grafana data-source proxy for workflow,
+   pipeline, run_type, and run_id. Use the same scope, response_shape=options,
+   allow_stale=1, and dashboard_snapshot=1 as the saved variable definitions.
+2. If the proxy returns HTTP 200, check the Infinity query response separately.
+   Verify the catalog state in the result, then open the Run ID selector and
+   confirm that choosing a run updates the control and var-run_id in the URL.
+3. Treat an Infinity deadline, a stale snapshot, and an empty scope as separate
+   observations. For a deadline, capture the live health status and the Grafana
+   query error before retrying. Wait for the visible selectors to load after the
+   services recover.
+
+On 2026-12-10, the adaptive Incident Workspace v304 returned FRESH after
+transient Infinity deadlines. The verified Infinity responses contained 23
+pipelines, four run types and 193 selectable run IDs plus the reset entry. A
+browser selection updated the control and URL. A separate scoped check returned
+the same selected run ID with saved evidence. The original audit did not capture
+a live query response for its N/A state. The recheck used the existing healthy
+containers and left the dashboard configuration intact.
+
+### Verify the Incident Workspace provider hint
+
+Open Dashboard controls and read Provider after the variables finish refreshing.
+In the stored model the initial value is unknown. For a comparison, use a fresh
+browser session and check the three states below.
+
+| Pipeline | Workflow | Expected Provider |
+| --- | --- | --- |
+| chembl_assay | All | chembl |
+| All | workflow_chembl_assay | chembl |
+| All | All | unknown |
+
+On 2026-12-10, the adaptive Incident Workspace v304 returned all three expected
+values through the Prometheus query and displayed them in Dashboard controls.
+A separate Prometheus check with different provider prefixes confirmed that the
+pipeline prefix takes precedence. Panel 6 (Inspect Provider Alerts) returned
+one series for chembl and an empty result for unknown. The provider hint
+describes the current telemetry scope. Use the saved report for historical
+run identity.

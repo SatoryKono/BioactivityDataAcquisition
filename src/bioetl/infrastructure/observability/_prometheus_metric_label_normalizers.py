@@ -35,6 +35,9 @@ from bioetl.infrastructure.observability._prometheus_metric_label_vocab import (
     _ALLOWED_STAGE_LABELS,
     _ALLOWED_STAGE_MODEL_OUTCOME_LABELS,
     _ALLOWED_STAGE_MODEL_STAGE_LABELS,
+    _ALLOWED_STEREOCHEMISTRY_PROVIDER_LABELS,
+    _ALLOWED_STEREOCHEMISTRY_STATE_LABELS,
+    _ALLOWED_STEREOCHEMISTRY_STATUS_LABELS,
     _ALLOWED_STRUCTURAL_ACTION_LABELS,
     _ALLOWED_STRUCTURAL_COMPARISON_LABELS,
     _ALLOWED_TERMINAL_STATUS_LABELS,
@@ -259,6 +262,30 @@ def normalize_observability_mode(mode: str) -> str:
 def normalize_dq_check_type(check_type: str) -> str:
     """Normalize DQ check type label to the configured bounded set."""
     return _normalize_bounded_label(check_type, _ALLOWED_DQ_CHECK_TYPE_LABELS)
+
+
+def normalize_stereochemistry_provider(provider: str) -> str:
+    """Normalize stereochemistry provider label to a bounded label set."""
+    return _normalize_bounded_label(
+        provider,
+        _ALLOWED_STEREOCHEMISTRY_PROVIDER_LABELS,
+    )
+
+
+def normalize_stereochemistry_status(status: str) -> str:
+    """Normalize stereochemistry status label to a bounded label set."""
+    return _normalize_bounded_label(
+        status,
+        _ALLOWED_STEREOCHEMISTRY_STATUS_LABELS,
+    )
+
+
+def normalize_stereochemistry_state(state: str) -> str:
+    """Normalize stereochemistry runtime state label to a bounded label set."""
+    return _normalize_bounded_label(
+        state,
+        _ALLOWED_STEREOCHEMISTRY_STATE_LABELS,
+    )
 
 
 def normalize_structural_action(action: str) -> str:

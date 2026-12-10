@@ -11,7 +11,7 @@ ______________________________________________________________________
 
 Complete catalog of all Prometheus metrics defined in BioETL observability system.
 
-**Runtime Metrics: 183** (excluding aliases; derived from
+**Runtime Metrics: 186** (excluding aliases; derived from
 `REGISTERED_PROMETHEUS_METRIC_NAMES`)
 **Governed Recording/Current-State Metrics: 41**
 
@@ -31,7 +31,7 @@ Canonical reconciliation command:
 - [Pipeline Memory Metrics](#pipeline-memory-metrics) - 4 metrics
 - [Pipeline Quality Metrics](#pipeline-quality-metrics) - 6 metrics
 - [Pipeline Replay Metrics](#pipeline-replay-metrics) - 4 metrics
-- [Pipeline Transform Metrics](#pipeline-transform-metrics) - 3 metrics
+- [Pipeline Transform Metrics](#pipeline-transform-metrics) - 6 metrics
 - [Pipeline Workflow Metrics](#pipeline-workflow-metrics) - 13 metrics
 - [Storage Metrics](#storage-metrics) - 39 metrics
 - [Governed Recording And Current-State Metrics](#governed-recording-and-current-state-metrics) - 41 metrics
@@ -274,6 +274,27 @@ Canonical reconciliation command:
 | `bioetl_transform_duration_seconds` | Histogram | provider, entity_type | Duration of data transformation in seconds |
 | `bioetl_transform_errors_total` | Counter | provider, entity_type, error_type | Total transformation errors |
 | `bioetl_filter_combinations_loaded_total` | Counter | pipeline, source_kind | Total filter combinations loaded from multi-filter source |
+| `bioetl_stereochemistry_records_total` | Counter | provider, status | Total compound records processed by stereochemistry calculation (bounded status: computed, achiral, limit_exceeded, invalid_smiles, missing_structure, toolkit_unavailable) |
+| `bioetl_stereochemistry_batch_duration_seconds` | Histogram | provider | Duration of stereochemistry calculation per finalized batch in seconds |
+| `bioetl_stereochemistry_state_events_total` | Counter | provider, state | Stereochemistry runtime mode and failure state transitions (disabled, enabled, toolkit_unavailable, adapter_error) |
+
+The record counter and duration histogram are emitted after transformation and
+batch DQ finalization. The histogram sums the stereochemistry calculation time
+for the observed records. A record retry replaces the pending outcome at its
+record index. Chunked transformation emits one sample after all chunks finish.
+An incomplete attempt discards pending observations. Repeated finalization of
+the same `batch_id` is deduplicated for the most recent 1,024 finalized batches
+within the current pipeline run.
+
+The state counter distinguishes disabled calculation (`disabled`), enabled
+calculation (`enabled`), missing RDKit (`toolkit_unavailable`), and adapter
+exceptions (`adapter_error`). Metric labels and stereochemistry log fields
+exclude input SMILES.
+
+`limit_exceeded` and `toolkit_unavailable` keep the result counts null and
+follow the existing DQ policy. An absent structure yields `missing_structure`
+and an unreadable structure yields `invalid_smiles`. The existing validation
+rules continue to determine whether a record goes to quarantine.
 
 ---
 
@@ -435,7 +456,7 @@ separate from actual `record:` outputs and direct runtime collector families.
 
 ## Summary
 
-- **Runtime Metrics**: 183 (excluding aliases; canonical registry-backed count)
+- **Runtime Metrics**: 186 (excluding aliases; canonical registry-backed count)
 - **Governed Recording/Current-State Metrics**: 41
 - **Total Categories**: 15
 - **Metric Types Distribution**:

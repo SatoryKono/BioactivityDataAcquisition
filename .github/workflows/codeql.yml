@@ -14,7 +14,7 @@ concurrency:
 jobs:
   analyze:
     name: Analyze Python and Actions
-    runs-on: ubuntu-latest # canary-verified: 2026-11-27, ubuntu-26.04; workflow_dispatch on main
+    runs-on: ubuntu-latest # canary-verified: 2026-12-10, ubuntu-26.04; workflow_dispatch on main; triage #14095 2026-12-10 S5332/py* dismissed verified
     timeout-minutes: 30
     permissions:
       contents: read

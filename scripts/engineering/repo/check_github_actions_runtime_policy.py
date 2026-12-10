@@ -52,6 +52,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "f6f924bd6d3cf362e14a20206bd611179ca800a3",  # trusted main docs lane
         "cfc518a21c94eba702157209946b38cd21a9ce7a",  # trusted main docs lane
         "fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c",  # trusted main docs lane
+        "6a26fa1d9b6b7d6da5fed72c24d98c593f6636c8",  # trusted main docs SVG drift
     },
     "actions/attest-build-provenance": {
         "977bb373ede98d70efdf65b84cb5f73e068dcc2a",  # v3

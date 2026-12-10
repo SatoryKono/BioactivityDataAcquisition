@@ -62,7 +62,7 @@ def test_validator_supports_embedded_mermaid_options() -> None:
     assert "--embedded-only" in script
     assert "INCLUDE_EMBEDDED=1" in script
     assert "INCLUDE_SOURCES=0" in script
-    assert "embedded-mermaid.tsv" in script
+    assert "embedded-mermaid.nul" in script
 
 
 def test_parallel_validation_keeps_diagrams_with_the_same_basename_separate(

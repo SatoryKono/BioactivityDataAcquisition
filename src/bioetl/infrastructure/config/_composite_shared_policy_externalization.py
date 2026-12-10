@@ -9,6 +9,7 @@ import yaml
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.config._composite_dq_externalization import (
     _deep_merge_dicts,
+    _external_config_path,
 )
 
 __all__ = ["merge_external_shared_policy"]
@@ -17,13 +18,14 @@ __all__ = ["merge_external_shared_policy"]
 def _load_external_shared_policy(
     policy_file: str,
     config_path: Path,
+    dependency_root: Path | None,
 ) -> JsonDict:
     """Load and validate shared composite policy payload.
 
     ``policy_file`` is relative to the composite YAML directory
     (``configs/composites/``), not ``configs/`` or ``configs/field_groups/``.
     """
-    policy_path = config_path.parent / policy_file
+    policy_path = _external_config_path(config_path, policy_file, dependency_root)
     if not policy_path.exists():
         raise FileNotFoundError(
             "Composite shared policy not found: "
@@ -41,6 +43,8 @@ def _load_external_shared_policy(
 def merge_external_shared_policy(
     raw: JsonDict,
     config_path: Path,
+    *,
+    dependency_root: Path | None = None,
 ) -> None:
     """Merge shared composite policy into the inline composite payload."""
     composite = raw.get("composite")
@@ -55,5 +59,7 @@ def merge_external_shared_policy(
     if not isinstance(policy_file, str) or not policy_file.strip():
         return
 
-    external_policy = _load_external_shared_policy(policy_file, config_path)
+    external_policy = _load_external_shared_policy(
+        policy_file, config_path, dependency_root
+    )
     raw["composite"] = _deep_merge_dicts(external_policy, composite)

@@ -763,9 +763,16 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         OBSERVABILITY_DOCS_DRIFT_TEST,
         "tests/unit/infrastructure/observability/test_prometheus_metric_registries.py",
     ),
-    "tests/fixtures/golden/observability/prometheus_metric_inventory.json": (
-        "tests/unit/infrastructure/observability/test_metrics_golden.py",
-        "tests/unit/infrastructure/observability/test_prometheus_metric_registries.py",
+    **dict.fromkeys(
+        (
+            "tests/fixtures/golden/observability/prometheus_counter_registry.json",
+            "tests/fixtures/golden/observability/prometheus_histogram_registry.json",
+            "tests/fixtures/golden/observability/prometheus_metric_inventory.json",
+        ),
+        (
+            "tests/unit/infrastructure/observability/test_metrics_golden.py",
+            "tests/unit/infrastructure/observability/test_prometheus_metric_registries.py",
+        ),
     ),
     ".gitattributes": (
         HOOK_RECEIPTS_TEST,
@@ -1305,6 +1312,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "data/iuphar_target_class/gold-qualification/trpa1/rehearsal/v3-baseline.json",
         ),
         ("tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py",),
+    ),
+    **dict.fromkeys(
+        (
+            "scripts/ops/_dry_create_v37_data.py",
+            "scripts/ops/run_v37_dry_rehearsal.ps1",
+        ),
+        ("tests/unit/scripts/ops/test_v37_dry_rehearsal.py",),
     ),
     "src/iuphar_target_class/http_provider.py": (
         "tests/unit/iuphar_target_class/test_http_provider.py",
@@ -1992,7 +2006,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13951_review.json",
             "configs/quality/external_resource_inventory_pr13952_review.json",
             "configs/quality/external_resource_inventory_pr13953_review.json",
+            "configs/quality/external_resource_inventory_pr13954_review.json",
             "configs/quality/external_resource_inventory_pr14060_review.json",
+            "configs/quality/external_resource_inventory_issue14025_rehearsal_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,

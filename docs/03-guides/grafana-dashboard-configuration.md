@@ -97,3 +97,54 @@ need separate evidence. The collector does not certify overall accessibility.
 
 - [metrics-monitoring.md](metrics-monitoring.md)
 - [monitoring-alerts tutorial](tutorials/monitoring-alerts-setup.md)
+
+## Grafana dashboard audit baseline 2026-12-10
+
+The baseline for issue #14117 was captured on Grafana 13.2.3 at 2026-12-10T12:04:57Z (UTC) against Git
+`904c349aaf5e0da73939276ec41224da2de117a5`. Two consecutive API reads returned
+identical dashboard objects and update timestamps for all eight UIDs.
+Panel counts include root and nested panels, including rows.
+
+| Dashboard UID | Version | Updated (UTC) | Updated by | Panels | Export bytes | Git comparison |
+| --- | ---: | --- | --- | ---: | ---: | --- |
+| bioetl-run-explorer-v1 | 229 | 2026-12-10T06:29:36Z | Anonymous | 3 | 47874 | Matches adaptive |
+| bioetl-control-plane-v1 | 247 | 2026-12-10T06:29:36Z | Anonymous | 13 | 81509 | Matches adaptive |
+| bioetl-overview-v2 | 369 | 2026-12-10T06:29:36Z | Anonymous | 14 | 94073 | Matches adaptive |
+| bioetl-dq-v2 | 255 | 2026-12-10T06:29:36Z | Anonymous | 10 | 61739 | Matches adaptive |
+| bioetl-incident-v1 | 304 | 2026-12-10T06:29:36Z | Anonymous | 103 | 288148 | Matches adaptive |
+| isFoa0z7k | 5 | 2026-12-09T15:32:18Z | admin | 13 | 19769 | Manual, no model in Git |
+| UDdpyzz7z | 4 | 2026-12-09T16:12:28Z | admin | 15 | 33086 | Manual, no model in Git |
+| rpfmFFz7z | 5 | 2026-12-09T18:51:34Z | admin | 13 | 13434 | Manual, no model in Git |
+
+The five provisioned models match their adaptive Git files after
+normalization. Compared with the standard profile, dashboards 1–4 differ in
+panels, and dashboard 5 differs in panels and templating. Manual dashboards
+6–8 have no corresponding Git projection at this revision.
+
+The complete Incident Workspace export is one 288,148-byte response
+containing 17 root panels and 86 nested panels. The legacy Prometheus export
+contains 13 panels, of which IDs 3, 6 and 7 have an UNSUPPORTED title.
+These counts apply to the captured exports and supersede the mixed-slice counts
+for this baseline.
+
+| Dashboard UID | Raw export SHA-256 | Normalized model SHA-256 | Adaptive Git file SHA-256 |
+| --- | --- | --- | --- |
+| bioetl-run-explorer-v1 | 5a0c6eb55e183e1e0b1b445b83457e9fd63ccbf0a60e772e5b330e4a216a8daf | 270de0479d57f303657776beffc5c04c4deafec45eeac63ab6aeaca8a67d76d5 | e963577a8c5657c26e7b54160389b5f522d6a6d9d634104ed0949e2e33b1ae57 |
+| bioetl-control-plane-v1 | c5929d7fa8f2a4c3202301a4e39ad423297d1e9cf4a19e9535cd632ebf2f549b | f099cc6a0e2e4bb98032846b32dd2316e787f3f13f0e853686d306715c8d3622 | 5a2a5f9842f9b9f7464dbe3cd478859ad68f6196687e87a91dea8de664bc390d |
+| bioetl-overview-v2 | fb49590f76e5addebab6ddd198f97dde19d1eb30b02448171bbeabad675434f4 | 5d4e32db273337e0e1093ce99fbc701cb8cbdedc922e814116c0fbbbb4c53b73 | 6957ef5c0a6bfaf5aaa5a529ac505904da7b84ef275efe5bbf3512d0d499aba6 |
+| bioetl-dq-v2 | 87674535f67567b423e39a0d850b0f9079c3b5010f2c8ae0680606e4cba2d14f | 80ccd906c7cfe6e2de30c1c6aa6b33c0e4967b460cfda30da10230e69bddde8c | 51d9c5c48445f93794cf88de2d1a4954cea6d58e496003188e83c2138a835386 |
+| bioetl-incident-v1 | 4126c90f3f99a203fe4a001bab9975bd85a0f0ef5126c68bff2c3c8bd29540b1 | 0f45cb0e971de7925eb4b264dec01a7a7017d8c12ecd49d0f2501ec10334d353 | 1037c646a7da99713608f25df127d108a6d607549016828051fdbeca696de218 |
+| isFoa0z7k | 4e1b65b2eed8e634553cde0a7844916b00905e053da31ddb8bbd2b3a6ea5c6d2 | a75f14b58fc5b800acb6ff32b9ba30ad103defb50eb95d6987b55f53bef275d2 | — |
+| UDdpyzz7z | 0c5b1d1d7c6812bba82b4e0750ee32f496a5f59418b2ea8d5915af5de434f4f4 | 662fdb2981fa26d0b33f66bc122074944cd0dbf83514de898792ad87e5e730ba | — |
+| rpfmFFz7z | 34734fb02b85a6de35ab5eb02781e157e3e33989262c42fed3f1008ff5cda0f0 | 8067460e1b98054aecf76af6c7a0be54b824fd470e199700bdbcbf73f1c206bb | — |
+
+Raw hashes cover exactly the API response bytes. The normalized hash covers
+the dashboard object with top-level id, version, iteration and gnetId removed.
+The current and options fields of query and datasource variables are excluded.
+The remaining object is serialized as compact UTF-8 JSON with sorted keys.
+The Git hash covers the file bytes at the recorded revision.
+
+Full exports and the relative-path manifest are retained in the audit
+worktree under reports/local/grafana-audit-14117/20261210T120457799793Z/.
+Use this baseline for subsequent version and model comparisons. Keep raw
+exports in the local evidence directory.
