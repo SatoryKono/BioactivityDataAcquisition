@@ -12,6 +12,7 @@ Lint:
 
 Check:
     checks               Run diagram validation profile runner
+    mermaid-scope        Select Mermaid validation inputs
     check-artifacts      Check diagram artifact manifest
     check-quality-gates  Check diagram quality gates
     check-visual-smoke   Visual smoke test for diagrams
@@ -67,6 +68,7 @@ COMMAND_SPECS = {
     "lint-budget": python_command("lint/enforce_diagram_quality_budget.py"),
     # Check
     "checks": shell_command("run_diagram_checks.sh"),
+    "mermaid-scope": module_command("scripts.diagrams.mermaid_scope"),
     "check-artifacts": python_command("check/check_diagram_artifacts.py"),
     "check-quality-gates": python_command("check/check_diagram_quality_gates.py"),
     "check-visual-smoke": python_command("check/check_diagram_visual_smoke.py"),
