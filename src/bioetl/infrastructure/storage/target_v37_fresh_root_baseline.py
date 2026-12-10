@@ -148,9 +148,7 @@ def require_candidate_matches_qualified_baseline(
     """Reject cutover when candidate tables drifted after begin-cutover."""
     if qualified["data_root"] != current["data_root"]:
         raise ValueError("candidate data root drifted after begin-cutover")
-    keyed = {
-        (table["owner"], table["layer"]): table for table in qualified["tables"]
-    }
+    keyed = {(table["owner"], table["layer"]): table for table in qualified["tables"]}
     if len(keyed) != 4:
         raise ValueError("qualified candidate baseline must cover four destinations")
     for table in current["tables"]:

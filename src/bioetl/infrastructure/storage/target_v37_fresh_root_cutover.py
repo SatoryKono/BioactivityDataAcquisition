@@ -165,9 +165,7 @@ def switch_tables(occurrence_root: Path) -> CutoverJournal:
         data_root=Path(journal["candidate_data_root"]),
     )
     require_candidate_ready(current)
-    require_candidate_matches_qualified_baseline(
-        journal["candidate_baseline"], current
-    )
+    require_candidate_matches_qualified_baseline(journal["candidate_baseline"], current)
     journal["phase"] = "switching_tables"
     journal["active_data_root"] = journal["candidate_data_root"]
     _write_json(_journal_path(occurrence_root), journal)
