@@ -78,7 +78,7 @@ def _dependency_validator(
         return None
     if pipeline.config.pipeline_name == "chembl_target":
         return partial(_validate_target_dependencies, pipeline, config)
-    if config.stereochemistry_output_schema is not None:
+    if config.stereochemistry_output_schema == "v1":
         return partial(_validate_stereochemistry_dependencies, pipeline, config)
     return None
 

@@ -65,7 +65,7 @@ def resolve_stereochemistry_schema(
 ) -> StereochemistryOutputSchema | None:
     """Require explicit output activation before an enabled compound run writes."""
     available = _OUTPUT_SCHEMAS.get(config.pipeline_name)
-    if config.stereochemistry_output_schema is None:
+    if config.stereochemistry_output_schema != "v1":
         if (
             available is not None
             and runtime.stereochemistry is not None
