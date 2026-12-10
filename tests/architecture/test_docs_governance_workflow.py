@@ -92,6 +92,14 @@ def test_docs_workflow_runs_lightweight_docs_governance_profile() -> None:
         'git diff --no-renames --name-only "$base" "$tested" --' in diagram_change_job
     )
     assert 'git fetch --no-tags --depth=1 origin "${BASE_SHA}"' in diagram_change_job
+    assert 'if [[ -z "$scope" ]]; then' in diagram_change_job
+    assert "python3 -m scripts.diagrams mermaid-scope scope" in diagram_change_job
+    assert 'case "$scope" in' in diagram_change_job
+    assert "none|affected|full" in diagram_change_job
+    assert 'echo "Invalid Mermaid syntax scope" >&2; exit 1' in diagram_change_job
+    assert diagram_change_job.index('case "$scope" in') < diagram_change_job.index(
+        "printf 'syntax_scope="
+    )
     assert "fetch-depth: 1" in mermaid_job
     assert (
         "BASE_SHA: ${{ needs.detect-diagram-changes.outputs.base_sha }}" in mermaid_job
