@@ -1306,6 +1306,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         ("tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py",),
     ),
+    **dict.fromkeys(
+        (
+            "scripts/ops/_dry_create_v37_data.py",
+            "scripts/ops/run_v37_dry_rehearsal.ps1",
+        ),
+        ("tests/unit/scripts/ops/test_v37_dry_rehearsal.py",),
+    ),
     "src/iuphar_target_class/http_provider.py": (
         "tests/unit/iuphar_target_class/test_http_provider.py",
     ),
