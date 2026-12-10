@@ -168,10 +168,17 @@ Not shipped on Replay Readiness (`bioetl-control-plane-v1`, title № 2), Incide
 Workspace (`bioetl-incident-v1`, title № 5), or Run Explorer: no panel, link, or
 drilldown consumes `${selected_run_id}` / `${selected_pipeline}`. Exact-run
 handoffs between primary boards carry only the visible shell (`workflow` /
-`pipeline` / `run_type` / `run_id`). Header navigation links from № 2 and № 5
-into Run Explorer intentionally reset that shell to All / All / All / `-`; other
-Run Explorer links on Incident Workspace still preserve the current visible
-scope. R1-12 / #14107 records the `selected_*` decision as «не требуется».
+`pipeline` / `run_type` / `run_id`). Run Explorer handoffs that do **not** keep
+that visible shell:
+
+- header navigation from № 2 and № 5 resets to All / All / All / `-`;
+- Inspect Ranked Suspects «Choose run» opens the catalog with
+  `var-workflow=$__all` / `var-run_type=$__all` and `pipeline` taken from the
+  signal row, not from the visible selectors.
+
+Explicit «Open Run Explorer» links under Inspect Selected Run Summary and
+Review Runtime Blockers still pass the current visible shell. R1-12 / #14107
+records the `selected_*` decision as «не требуется».
 
 Run Overview panel `9002` (shared SRS donor; `9460` reuses its stages frame)
 and Data Quality panels `9406` and `9403` request the visible `run_id`, using
