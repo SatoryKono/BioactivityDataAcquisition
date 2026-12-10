@@ -1,4 +1,4 @@
-"""EX-015 closing self-check passport for #13528 (п.311/п.312).
+"""EX-015 historical closeout passport for #13528 on 2026-12-04 (п.311/п.312).
 
 In-repo isolated four-table V33 rehearsal, Composite replay binder, recovery
 CLI, runbook alignment, version-pinned export controls, and the sealed
@@ -69,7 +69,7 @@ ISSUE_ACCEPTANCE_PASSPORT: Final[tuple[Disposition, ...]] = (
         " (final_profile_sealed=true; #13526 CLOSED);"
         " biological_accuracy_accepted=false / bounded_reference_cases_only"
         " self-qualified under п.312;"
-        " active target.yaml remains table_contract 3.1.0 / 2026.3.1;"
+        " the 2026-12-04 closeout used Target 3.1.0 / IUPHAR 2026.3.1;"
         " production V31->V33 fail-closed without isolated_rehearsal=True;"
         " live Delta versions are outside the isolated rehearsal scope —"
         " closed by self-qualification,"
@@ -144,7 +144,7 @@ LIVE_GATE_PASSPORT: Final[tuple[Disposition, ...]] = (
         "historical_profile_bytes_preserved",
         EXECUTED,
         "configs/reference/iuphar/2026.3.1/profile.json not modified;"
-        " configs/entities/chembl/target.yaml still pins 3.1.0 / 2026.3.1",
+        " the 2026-12-04 historical configuration used Target 3.1.0 / IUPHAR 2026.3.1",
     ),
     (
         "external_activation_receipt",
@@ -210,7 +210,32 @@ def test_production_v33_guard_and_isolated_path() -> None:
 def test_active_config_pins_v37_and_preserves_historical_profile() -> None:
     text = (ROOT / "configs/entities/chembl/target.yaml").read_text(encoding="utf-8")
     assert 'table_contract: "3.7.0"' in text
-    assert "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json" in text
+    active_profile = "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"
+    assert active_profile in text
+    active_digest = sha256((ROOT / active_profile).read_bytes()).hexdigest()
+    assert active_digest in text
+    admission = json.loads(
+        (ROOT / "configs/reference/iuphar/operational-admission.json").read_bytes()
+    )
+    assert admission["profile_sha256"] == active_digest
+    assert admission["table_contract"] == "3.7.0"
+    assert admission["composite_contract"] == "1.7.0"
+
+    receipt = json.loads(
+        (ROOT / "reports/evidence/14011/readback-receipt.json").read_bytes()
+    )
+    assert receipt["input"]["profile_sha256"] == active_digest
+    assert receipt["live_cutover"] == "NOT_RUN"
+    assert receipt["isolated_selection_rehearsal"][
+        "restored_previous_selection_bytes_and_four_readbacks"
+    ]
+    for target in ("chembl", "composite"):
+        for layer in ("silver", "gold"):
+            table = receipt["fresh_tables"][target][layer]
+            assert table["version"] == 0
+            assert table["storage_marker"] == ["1.1.0"]
+            assert table["xlsx"]["matches_all_exported_values"]
+
     historical = ROOT / "configs/reference/iuphar/2026.3.1/profile.json"
     assert sha256(historical.read_bytes()).hexdigest() == (
         "b02152d8cce606caa43915f9039c2275b99a098861e52acf47643a128640dd15"
