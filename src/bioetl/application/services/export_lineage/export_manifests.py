@@ -25,6 +25,10 @@ from bioetl.application.services.export_lineage.export_manifest_identity import 
 from bioetl.application.services.export_lineage.export_manifest_identity import (
     resolve_generated_at as _resolve_generated_at,
 )
+from bioetl.application.services.export_lineage.export_models import (
+    ExportSnapshotInfo,
+    extract_snapshot_provenance,
+)
 from bioetl.domain.ports import ExportFileFingerprint
 
 if TYPE_CHECKING:
@@ -33,6 +37,7 @@ if TYPE_CHECKING:
     from bioetl.domain.ports import ClockPort, ExportWriterPort
 
 __all__ = [
+    "ExportManifestAccessInfo",
     "ExportSidecarPayloads",
     "build_export_checksum_manifest",
     "build_export_sidecar_payloads",
@@ -40,6 +45,17 @@ __all__ = [
 ]
 
 MANIFEST_SCHEMA_VERSION = "1.0.0"
+
+
+_ExportAccess = tuple[str | None, str, str | None, str | None, str, str | None]
+
+
+@dataclass(frozen=True, slots=True)
+class ExportManifestAccessInfo:
+    """Governance fields and their confirmed snapshot for sidecar publication."""
+
+    governance: _ExportAccess
+    snapshot: ExportSnapshotInfo
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +91,7 @@ def build_export_sidecar_payloads(
     ),
     redacted_columns: tuple[str, ...] = (),
     strict: bool = False,
+    snapshot_provenance: ExportSnapshotInfo | None = None,
 ) -> ExportSidecarPayloads:
     """Build deterministic provenance and licensing payloads for one export.
 
@@ -130,6 +147,7 @@ def build_export_sidecar_payloads(
                 audit_ref,
             ),
             redacted_columns=redacted_columns,
+            snapshot_provenance=snapshot_provenance,
         ),
         licensing_manifest=_build_export_licensing_manifest(
             providers=providers,
@@ -151,6 +169,7 @@ def _build_export_provenance_manifest(
     run_ids: tuple[str, ...],
     access: tuple[str | None, str, str | None, str | None, str, str | None],
     redacted_columns: tuple[str, ...],
+    snapshot_provenance: ExportSnapshotInfo | None = None,
 ) -> dict[str, object]:
     """Build the deterministic export provenance sidecar payload.
 
@@ -172,6 +191,7 @@ def _build_export_provenance_manifest(
         redaction_profile,
         audit_ref,
     ) = access
+    effective_snapshot = snapshot_provenance or ExportSnapshotInfo()
     return {
         "schema_version": MANIFEST_SCHEMA_VERSION,
         "manifest_type": "bioetl.dataset_snapshot.provenance",
@@ -185,6 +205,13 @@ def _build_export_provenance_manifest(
         "row_count": row_count,
         "columns": list(columns),
         "run_ids": list(run_ids),
+        "requested_table_version": effective_snapshot.requested_table_version,
+        "table_version": effective_snapshot.table_version,
+        "table_version_status": effective_snapshot.table_version_status,
+        "target_class_profile_sha256": effective_snapshot.target_class_profile_sha256,
+        "target_class_profile_sha256_status": (
+            effective_snapshot.target_class_profile_sha256_status
+        ),
         "export_governance": {
             "audit_ref": audit_ref,
             "requester": requester,
@@ -201,7 +228,7 @@ def _build_export_provenance_manifest(
         "exported_files": [exported_data_file],
         "schema_contract": {
             "contract_ref": f"{layer}:{table_name}",
-            "schema_version": "not_collected",
+            "schema_version": effective_snapshot.schema_version,
             "field_count": len(columns),
         },
         "transformation_policies": {
@@ -288,7 +315,7 @@ def write_export_sidecar_manifests(
     timestamp_opts: tuple[str | None, bool, ClockPort | None] = (None, False, None),
     run_ids: tuple[str, ...] = (),
     code_revision: str | None = None,
-    access: tuple[str | None, str, str | None, str | None, str, str | None] = (
+    access: _ExportAccess | ExportManifestAccessInfo = (
         None,
         "viewer",
         None,
@@ -304,16 +331,22 @@ def write_export_sidecar_manifests(
     Packed groups under Sonar S107:
     - ``timestamp_opts``: ``(generated_at, allow_nondeterministic, clock)``
     - ``access``: ``(requester, role, filters_hash, expires_at,
-      redaction_profile, audit_ref)``
+      redaction_profile, audit_ref)`` or those fields with a confirmed snapshot.
     """
     output_path_str = output_path if isinstance(output_path, str) else str(output_path)
     data_fingerprint = writer.fingerprint_file(path=output_path_str)
+    if isinstance(access, ExportManifestAccessInfo):
+        resolved_provenance = access.snapshot
+        access = access.governance
+    else:
+        resolved_provenance = extract_snapshot_provenance(table)
+    source_columns = [field.name for field in table.schema]
     sidecars = build_export_sidecar_payloads(
         table_name=table_name,
         layer=layer,
         export_format=export_format,
         row_count=row_count,
-        columns=tuple(field.name for field in table.schema),
+        columns=tuple(source_columns),
         data_fingerprint=data_fingerprint,
         timestamp_opts=timestamp_opts,
         run_ids=run_ids,
@@ -321,15 +354,9 @@ def write_export_sidecar_manifests(
         access=access,
         redacted_columns=redacted_columns,
         strict=strict,
+        snapshot_provenance=resolved_provenance,
     )
-    metadata = getattr(table.schema, "metadata", None) or {}
-    version = metadata.get(b"bioetl.table_version")
-    sidecars.provenance_manifest["table_version"] = (
-        int(version) if isinstance(version, bytes) and version.isdigit() else None
-    )
-    sidecars.provenance_manifest["source_columns"] = [
-        field.name for field in table.schema
-    ]
+    sidecars.provenance_manifest["source_columns"] = source_columns
     output_path_obj = (
         output_path if isinstance(output_path, Path) else Path(output_path)
     )

@@ -38,7 +38,10 @@ import pyarrow as pa
 import pytest
 
 import bioetl.application.services.export_lineage.export_execution as export_execution
-from bioetl.application.services.export_lineage.export_models import ExportOptions
+from bioetl.application.services.export_lineage.export_models import (
+    ExportOptions,
+    ExportSnapshotInfo,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -102,6 +105,93 @@ def test_build_audit_ref_is_stable_and_includes_governance_material() -> None:
     assert first.startswith("export-audit:")
     assert len(first.removeprefix("export-audit:")) == 24
     assert "table_version" not in payload
+    assert "resolved_table_version" not in payload
+    assert "audit_ref_payload_version" not in payload
+
+
+def test_build_audit_ref_separates_latest_resolved_versions_and_explicit_pins() -> None:
+    common = {
+        "table_name": "chembl.target",
+        "layer": "silver",
+        "row_count": 1,
+        "output_columns": ("target_id",),
+        "redacted_columns": (),
+    }
+    latest_options = ExportOptions()
+    pinned_v0_options = ExportOptions(table_version=0)
+    pinned_v1_options = ExportOptions(table_version=1)
+
+    latest_v0_payload = export_execution.build_audit_ref_payload(
+        **common,
+        options=latest_options,
+        resolved_table_version=0,
+    )
+    latest_v1_payload = export_execution.build_audit_ref_payload(
+        **common,
+        options=latest_options,
+        resolved_table_version=1,
+    )
+    pinned_v0_payload = export_execution.build_audit_ref_payload(
+        **common,
+        options=pinned_v0_options,
+        resolved_table_version=0,
+    )
+
+    assert latest_v0_payload["audit_ref_payload_version"] == 2
+    assert latest_v1_payload["audit_ref_payload_version"] == 2
+    assert "audit_ref_payload_version" not in pinned_v0_payload
+    assert latest_v0_payload["resolved_table_version"] == 0
+    assert "table_version" not in latest_v0_payload
+    assert latest_v1_payload["resolved_table_version"] == 1
+    assert pinned_v0_payload["table_version"] == 0
+    assert "resolved_table_version" not in pinned_v0_payload
+
+    latest_v0 = export_execution.build_audit_ref(
+        **common,
+        options=latest_options,
+        resolved_table_version=0,
+    )
+    latest_v0_repeat = export_execution.build_audit_ref(
+        **common,
+        options=latest_options,
+        resolved_table_version=0,
+    )
+    latest_v1 = export_execution.build_audit_ref(
+        **common,
+        options=latest_options,
+        resolved_table_version=1,
+    )
+    pinned_v0 = export_execution.build_audit_ref(
+        **common,
+        options=pinned_v0_options,
+        resolved_table_version=0,
+    )
+    pinned_v1 = export_execution.build_audit_ref(
+        **common,
+        options=pinned_v1_options,
+        resolved_table_version=1,
+    )
+    legacy_unversioned = export_execution.build_audit_ref(
+        **common,
+        options=latest_options,
+        resolved_table_version=None,
+    )
+
+    assert latest_v0 == latest_v0_repeat
+    assert len({latest_v0, latest_v1, pinned_v0, pinned_v1, legacy_unversioned}) == 5
+
+    with pytest.raises(ValueError, match="does not match requested table_version"):
+        export_execution.build_audit_ref_payload(
+            **common,
+            options=pinned_v0_options,
+            resolved_table_version=1,
+        )
+    with pytest.raises(ValueError, match="must be non-negative"):
+        export_execution.build_audit_ref_payload(
+            **common,
+            options=latest_options,
+            resolved_table_version=-1,
+        )
 
 
 def test_apply_redaction_policy_removes_sensitive_columns_for_viewer() -> None:
@@ -170,6 +260,44 @@ def test_create_results_preserve_control_plane_export_metadata() -> None:
     assert missing.audit_ref is not None
     assert failed.error == "boom"
     assert failed.audit_ref is not None
+
+
+def test_missing_and_failed_results_never_claim_read_snapshot_version() -> None:
+    latest_missing = export_execution.create_missing_table_result(
+        table_name="chembl.target",
+        layer="silver",
+        options=ExportOptions(),
+        table_path=Path("silver/chembl/target"),
+    )
+    pinned_missing = export_execution.create_missing_table_result(
+        table_name="chembl.target",
+        layer="silver",
+        options=ExportOptions(table_version=0),
+        table_path=Path("silver/chembl/target"),
+    )
+    latest_v0_read_ref = export_execution.build_audit_ref(
+        table_name="chembl.target",
+        layer="silver",
+        options=ExportOptions(),
+        row_count=0,
+        output_columns=(),
+        redacted_columns=(),
+        resolved_table_version=0,
+    )
+    pinned_failed = export_execution.create_failed_result(
+        table_name="chembl.target",
+        layer="silver",
+        options=ExportOptions(table_version=0),
+        error="storage unavailable",
+    )
+
+    assert latest_missing.output_path is None
+    assert latest_missing.manifest_paths == ()
+    assert pinned_missing.output_path is None
+    assert pinned_missing.manifest_paths == ()
+    assert latest_missing.audit_ref != pinned_missing.audit_ref
+    assert latest_missing.audit_ref != latest_v0_read_ref
+    assert pinned_missing.audit_ref == pinned_failed.audit_ref
 
 
 def test_get_layer_base_path_accepts_only_medallion_export_layers() -> None:
@@ -299,6 +427,113 @@ async def test_export_existing_table_redacts_writes_and_logs_manifest_paths(
     assert result.redacted_columns == ("raw_payload",)
     assert result.audit_ref is not None
     assert logger.info.call_count == 2
+    assert logger.info.call_args.kwargs["table_version"] is None
+    assert logger.info.call_args.kwargs["requested_table_version"] is None
+
+
+async def test_export_latest_binds_confirmed_snapshot_once_across_result_log_and_manifest(
+    tmp_path: Path,
+) -> None:
+    profile_hash = "a" * 64
+    table = pa.table(
+        {
+            "target_id": ["CHEMBL1"],
+            "target_class_profile_sha256": [profile_hash],
+            "raw_payload": ["secret"],
+        }
+    ).replace_schema_metadata(
+        {
+            b"bioetl.table_version": b"4",
+            b"bioetl.schema_version": b"3.7.0",
+        }
+    )
+    reader = SimpleNamespace(read_table=AsyncMock(return_value=table))
+    writer = MagicMock()
+    writer.write_export.return_value = tmp_path / "gold_chembl_target.csv"
+    logger = MagicMock()
+    manifest_calls: list[dict[str, object]] = []
+
+    def capture_manifests(**kwargs: object) -> tuple[Path, ...]:
+        manifest_calls.append(kwargs)
+        return (tmp_path / "gold_chembl_target.provenance-manifest.json",)
+
+    options = ExportOptions(
+        format="csv",
+        include_manifests=True,
+        role="viewer",
+        manifest_generated_at="2026-06-30T00:00:00Z",
+    )
+    result = await export_execution.export_existing_table(
+        reader=reader,
+        writer=writer,
+        logger=logger,
+        export_path=tmp_path,
+        table_name="chembl.target",
+        layer="gold",
+        options=options,
+        table_path=tmp_path / "target",
+        _manifest_writer=capture_manifests,
+    )
+
+    expected_ref = export_execution.build_audit_ref(
+        table_name="chembl.target",
+        layer="gold",
+        options=options,
+        row_count=1,
+        output_columns=("target_id", "target_class_profile_sha256"),
+        redacted_columns=("raw_payload",),
+        resolved_table_version=4,
+    )
+    assert result.audit_ref == expected_ref
+    assert logger.info.call_args.kwargs["audit_ref"] == expected_ref
+    assert logger.info.call_args.kwargs["table_version"] == 4
+    assert logger.info.call_args.kwargs["requested_table_version"] is None
+    assert len(manifest_calls) == 1
+    access_info = manifest_calls[0]["access"]
+    assert isinstance(access_info, export_execution.ExportManifestAccessInfo)
+    assert access_info.governance[-1] == expected_ref
+    assert access_info.snapshot == ExportSnapshotInfo(
+        requested_table_version=None,
+        table_version=4,
+        table_version_status="verified",
+        schema_version="3.7.0",
+        target_class_profile_sha256=profile_hash,
+        target_class_profile_sha256_status="verified",
+    )
+
+
+@pytest.mark.parametrize(
+    "bad_version",
+    [b"", b"latest", b"-1", b"01"],
+)
+async def test_export_latest_refuses_malformed_table_version_metadata_before_writing(
+    tmp_path: Path,
+    bad_version: bytes,
+) -> None:
+    table = pa.table({"id": [1]}).replace_schema_metadata(
+        {b"bioetl.table_version": bad_version}
+    )
+    reader = SimpleNamespace(read_table=AsyncMock(return_value=table))
+    writer = MagicMock()
+    manifest_writer = MagicMock()
+    logger = MagicMock()
+
+    with pytest.raises(ValueError, match="bioetl.table_version metadata"):
+        await export_execution.export_existing_table(
+            reader=reader,
+            writer=writer,
+            logger=logger,
+            export_path=tmp_path,
+            table_name="activity",
+            layer="gold",
+            options=ExportOptions(),
+            table_path=tmp_path / "activity",
+            _manifest_writer=manifest_writer,
+        )
+
+    writer.write_export.assert_not_called()
+    manifest_writer.assert_not_called()
+    assert logger.info.call_count == 1
 
 
 @pytest.mark.parametrize("metadata", [{}, {b"bioetl.table_version": b"1"}])
