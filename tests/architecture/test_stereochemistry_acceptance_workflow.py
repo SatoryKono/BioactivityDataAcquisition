@@ -1,0 +1,66 @@
+"""Contracts for the standalone stereochemistry acceptance matrix."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+import yaml
+
+pytestmark = pytest.mark.architecture
+_ROOT = Path(__file__).resolve().parents[2]
+_WORKFLOW = _ROOT / ".github/workflows/stereochemistry-matrix.yml"
+
+
+def test_matrix_covers_base_and_both_chemistry_runners() -> None:
+    workflow = yaml.safe_load(_WORKFLOW.read_text(encoding="utf-8"))
+    job = workflow["jobs"]["stereochemistry"]
+    legs = job["strategy"]["matrix"]["include"]
+    assert [(leg["name"], leg["os"], leg["expect_rdkit"]) for leg in legs] == [
+        ("base-no-rdkit", "ubuntu-latest", "false"),
+        ("chemistry-linux", "ubuntu-latest", "true"),
+        ("chemistry-windows", "windows-latest", "true"),
+    ]
+    assert "chemistry" not in legs[0]["extras"].split()
+    assert all("chemistry" in leg["extras"].split() for leg in legs[1:])
+    assert legs[1]["coverage"] == legs[2]["coverage"]
+    for leg in legs:
+        assert all((_ROOT / path).is_file() for path in leg["coverage"].split())
+    assert (
+        "src/bioetl/application/core/stereochemistry_metrics.py"
+        in legs[0]["coverage"].split()
+    )
+    assert (
+        "src/bioetl/infrastructure/adapters/stereochemistry.py"
+        in legs[1]["coverage"].split()
+    )
+
+
+def test_matrix_checks_actual_delta_rollback_and_requires_benchmark_approval() -> None:
+    workflow = yaml.safe_load(_WORKFLOW.read_text(encoding="utf-8"))
+    paths = workflow["env"]["STEREO_TESTS"].split()
+    assert {
+        "tests/integration/infrastructure/storage/test_stereochemistry_delta_migration.py",
+        "tests/integration/pipelines/test_compound_stereochemistry_wiring.py",
+        "tests/unit/infrastructure/adapters/test_stereochemistry_properties.py",
+    }.issubset(paths)
+    assert all((_ROOT / path).is_file() for path in paths)
+    steps = workflow["jobs"]["stereochemistry"]["steps"]
+    commands = "\\n".join(step.get("run", "") for step in steps)
+    for required in (
+        "ruff check src tests scripts",
+        "mypy src/bioetl",
+        "lint-imports",
+        "--cov=src/bioetl",
+        "--cov-branch",
+        "--fail-under=85",
+        "--import-mode=importlib",
+    ):
+        assert required in commands
+    assert not any(step.get("continue-on-error", False) for step in steps)
+    benchmark = next(
+        step for step in steps if step["name"] == "Explicit performance gate"
+    )
+    assert "workflow_dispatch" in benchmark["if"]
+    assert "inputs.run_benchmark" in benchmark["if"]
+    assert '--approval-reference "$APPROVAL_REFERENCE"' in benchmark["run"]

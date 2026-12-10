@@ -30,7 +30,7 @@ CodeQL analysis on `main` is no more than seven days old.
 
 ## Purpose
 
-This page is the canonical published inventory of the **61** live GitHub Actions
+This page is the canonical published inventory of the **62** live GitHub Actions
 workflow files tracked under `.github/workflows/` on the default branch.
 The count is derived from those tracked `*.yml` files; it is not a separately
 maintained target and it is **not** equal to the GitHub Actions API
@@ -40,7 +40,7 @@ Live GET `2026-09-17`: API `total_count` is **79**.
 
 | Bucket | Count | Meaning |
 | --- | --- | --- |
-| Tracked `.github/workflows/*.yml` | 61 | Canonical inventory on `main`; this page |
+| Tracked `.github/workflows/*.yml` | 62 | Canonical inventory on `main`; this page |
 | GitHub-hosted `dynamic/**` | 10 | Dependabot, CodeQL default, agent reviewers; not PR gates |
 | GitHub-only orphan temp/codex IDs | 16 | Files left `main`; `disabled_manually` after #10265 |
 | GitHub-only residual deleted files | 3 | Former tracked workflows; `disabled_manually`; not gates |
@@ -117,6 +117,7 @@ retired; a current schedule owner and automatic execution are not established
 | `stage0-cache-pair.yml` | `Stage 0 cache pair` | `push`, `workflow_dispatch` | `active` | `active` | Isolated mypy cache cold/warm measurement on Stage 0 evidence branches; measurement only, no production cache keys |
 | `stage0-evidence-capture.yml` | `Stage 0 evidence capture` | `push` | `active` | `active` | Captures historical GitHub Actions and CircleCI evidence on workflow-file changes to Stage 0 evidence branches |
 | `stage0-phase-profile.yml` | `Stage 0 phase profile` | `push`, `workflow_dispatch` | `active` | `active` | Measurement-only phase profiling on Stage 0 evidence branches |
+| `stereochemistry-matrix.yml` | `Stereochemistry Matrix` | `pull_request`, `workflow_dispatch` | Pending default-branch registration | `active` | Base and chemistry platform acceptance, physical Delta rollback, and an approval-gated performance benchmark |
 | `tests.yml` | `Tests` | `workflow_call` | `active` | `active` | Main test matrix, DQ gates, coverage, telemetry, control-plane E2E |
 | `type-checking-cold.yml` | `Type Checking (Strict Cold Control)` | `schedule`, `workflow_dispatch` | `active` | `active` | Strict mypy cold control without cache |
 | `type-checking.yml` | `Type Checking (Strict)` | `workflow_call`, `push`, `workflow_dispatch` | `active` | `active` | Strict mypy lane; push to `main` saves the incremental cache |
