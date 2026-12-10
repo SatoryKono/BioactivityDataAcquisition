@@ -1,8 +1,9 @@
 {
   "schema_version": 1,
   "catalog_ref": "20db7649e006124ae0a2abc0743ed935525ab788",
-  "source_ref": "68b895d475ccfb4e280c61d7e2db05e899d88563",
+  "source_ref": "bd6673ec75f68f9712777eaaa24fc6e8d764b56d",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/stereochemistry.py": "Adds optional lazy RDKit imports and bounded in-process memoization. It performs in-memory calculations without acquiring external resources or mutating toolkit perception."
+    "src/bioetl/infrastructure/adapters/_stereochemistry_input.py": "Parses and validates in-memory molecule objects through the supplied RDKit modules. It makes no network, filesystem, process or service acquisitions.",
+    "src/bioetl/infrastructure/adapters/stereochemistry.py": "Lazily imports optional RDKit and uses a bounded in-process cache. Enumeration and embedding operate on in-memory molecules without changing toolkit perception or acquiring external resources."
   }
 }

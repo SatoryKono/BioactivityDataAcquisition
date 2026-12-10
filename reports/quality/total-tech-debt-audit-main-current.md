@@ -10,7 +10,7 @@ Audited branch: main
 
 Audited commit SHA: `9c4625cfc2587f014e066feed5c84093640c9914`
 
-Evidence surface SHA-256: `12f435745d4c8936561199690b037985a4dac29ea88eb202a0f0c3c40526a8d4`
+Evidence surface SHA-256: `5f4041706cbbb83ce12abd2c3e75d0476d3de8f1e7d60dac9c37b0c0d7ea4243`
 
 ## Current evidence summary
 
@@ -42,11 +42,11 @@ Debt-governance snapshot caveat (partial): **1** gate(s) not evaluated without `
 
 Architecture quality integral score: **10.0** (`excellent`)
 
-source_module_count: **2785**
+source_module_count: **2786**
 
 fully_covered: **2524**
 
-partially_covered: **260**
+partially_covered: **261**
 
 no_executable_lines: **1**
 
@@ -56,7 +56,7 @@ unmeasured: **0**
 
 coverage_xml_missing: **0**
 
-= 2785 == source_module_count
+= 2786 == source_module_count
 
 Contract coverage matrix schema: **contract-coverage-matrix-v3**
 
@@ -74,7 +74,7 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
 {
   "audit_id": "total-tech-debt-main-2026-08-20-r1",
   "audited_commit_sha": "9c4625cfc2587f014e066feed5c84093640c9914",
-  "evidence_surface_sha256": "12f435745d4c8936561199690b037985a4dac29ea88eb202a0f0c3c40526a8d4",
+  "evidence_surface_sha256": "5f4041706cbbb83ce12abd2c3e75d0476d3de8f1e7d60dac9c37b0c0d7ea4243",
   "metrics": {
     "architecture_integral_score": 10.0,
     "architecture_interpretation": "excellent",
@@ -93,8 +93,8 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
     "fully_covered_module_count": 2524,
     "layer_violation_count": 0,
     "no_executable_lines_module_count": 1,
-    "partially_covered_module_count": 260,
-    "source_module_count": 2785,
+    "partially_covered_module_count": 261,
+    "source_module_count": 2786,
     "sunset_compat_count": 0,
     "transition_compat_count": 0,
     "twin_pair_count": 0,
