@@ -392,6 +392,27 @@
     "family": "http_adapters",
     "type": "histogram"
   },
+  "bioetl_stereochemistry_batch_duration_seconds": {
+    "buckets": [
+      0.001,
+      0.005,
+      0.01,
+      0.025,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      1.0,
+      2.5,
+      5.0,
+      10.0,
+      30.0,
+      Infinity
+    ],
+    "description": "Duration of stereochemistry calculation per finalized batch in seconds",
+    "family": "pipeline_runtime",
+    "type": "histogram"
+  },
   "bioetl_transform_duration_seconds": {
     "buckets": [
       0.1,

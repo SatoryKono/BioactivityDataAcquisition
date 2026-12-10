@@ -19,6 +19,9 @@ from bioetl.infrastructure.observability._prometheus_metric_label_normalizers im
     normalize_silver_filter_field,
     normalize_silver_filter_reason_code,
     normalize_silver_filter_rule_type,
+    normalize_stereochemistry_provider,
+    normalize_stereochemistry_state,
+    normalize_stereochemistry_status,
     normalize_structural_action,
     normalize_structural_comparison,
     normalize_terminal_status,
@@ -36,6 +39,7 @@ def normalize_policy_metric_labels(
         _normalize_quarantine_metric_labels,
         _normalize_dq_metric_labels,
         _normalize_silver_filter_metric_labels,
+        _normalize_stereochemistry_metric_labels,
         _normalize_structural_metric_labels,
     ):
         normalized = normalizer(name, labels)
@@ -123,6 +127,38 @@ def _normalize_silver_filter_metric_labels(
         ),
         "field": normalize_silver_filter_field(_optional_string_label(labels, "field")),
     }
+
+
+def _normalize_stereochemistry_metric_labels(
+    name: str,
+    labels: MetricLabels,
+) -> MetricLabels | None:
+    if name == "bioetl_stereochemistry_records_total":
+        return {
+            **labels,
+            "provider": normalize_stereochemistry_provider(
+                str(labels.get("provider", "other"))
+            ),
+            "status": normalize_stereochemistry_status(
+                str(labels.get("status", "other"))
+            ),
+        }
+    if name == "bioetl_stereochemistry_batch_duration_seconds":
+        return {
+            **labels,
+            "provider": normalize_stereochemistry_provider(
+                str(labels.get("provider", "other"))
+            ),
+        }
+    if name == "bioetl_stereochemistry_state_events_total":
+        return {
+            **labels,
+            "provider": normalize_stereochemistry_provider(
+                str(labels.get("provider", "other"))
+            ),
+            "state": normalize_stereochemistry_state(str(labels.get("state", "other"))),
+        }
+    return None
 
 
 def _normalize_structural_metric_labels(

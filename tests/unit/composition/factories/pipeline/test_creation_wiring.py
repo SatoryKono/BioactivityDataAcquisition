@@ -134,6 +134,10 @@ class TestCreateSilverValidator:
 class TestCreatePipelineWithServicesImpl:
     """Tests for _create_pipeline_with_services_impl."""
 
+    @pytest.mark.parametrize(
+        ("pipeline_name", "explicit_metrics"),
+        [("chembl_molecule", False), ("chembl_molecule", True)],
+    )
     @patch(
         "bioetl.composition.factories.pipeline._creation_wiring._create_silver_validator"
     )
@@ -152,6 +156,8 @@ class TestCreatePipelineWithServicesImpl:
         mock_resolve_domain_pipeline_config: MagicMock,
         mock_transformer_builder: MagicMock,
         mock_silver_validator: MagicMock,
+        pipeline_name: str,
+        explicit_metrics: bool,
     ) -> None:
         """_create_pipeline_with_services_impl wires all components and returns pipeline."""
         from bioetl.composition.factories.pipeline._creation_wiring import (
@@ -181,8 +187,9 @@ class TestCreatePipelineWithServicesImpl:
         deps.load_pipeline_config.return_value = MagicMock()
 
         settings = SimpleNamespace(pipeline=SimpleNamespace(relaxed_dq=False))
+        requested_metrics = MagicMock() if explicit_metrics else None
         inputs = _PipelineCreationInputs(
-            pipeline_name="test",
+            pipeline_name=pipeline_name,
             pipeline_class=pipeline_cls,
             provider="chembl",
             create_data_source_fn=MagicMock(),
@@ -194,6 +201,7 @@ class TestCreatePipelineWithServicesImpl:
                 settings=settings,
                 logger=MagicMock(),
                 audit=MagicMock(),
+                metrics=requested_metrics,
             ),
         )
 
@@ -208,6 +216,12 @@ class TestCreatePipelineWithServicesImpl:
 
         assert result is expected_pipeline
         pipeline_cls.create.assert_called_once()
+        transformer_kwargs = builder_instance.build.call_args.kwargs
+        assert transformer_kwargs["metrics"] is requested_metrics
+        assert (
+            transformer_kwargs["runtime_metrics"]
+            is build_services_fn.return_value.metrics
+        )
 
     @patch(
         "bioetl.composition.factories.pipeline._creation_wiring._create_silver_validator"

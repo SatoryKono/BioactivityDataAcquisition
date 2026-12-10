@@ -111,6 +111,27 @@ def _record_filtered_out_stage_metrics(
     # discarded records.
 
 
+def _record_fetched_stage_metrics(
+    pipeline_metrics: PipelineMetricsRecorder,
+    run_type: str,
+    count: int,
+) -> None:
+    """Project fetched records into flow, stage metrics and extraction accounting."""
+    pipeline_metrics.record_record_flow(
+        run_type=run_type, flow_stage="fetched", count=count
+    )
+    pipeline_metrics.record_stage_records(
+        run_type=run_type,
+        stage="input",
+        outcome="fetched",
+        count=count,
+    )
+    accounting = get_stage_accounting()
+    if accounting is not None and count > 0:
+        accounting.record_in(StageId.EXTRACT.value, count)
+        accounting.mark_instrumented(StageId.EXTRACT.value)
+
+
 def _record_processed_stage_accounting(stage: str, count: int) -> None:
     """Update stage-accounting projections for processed-record counters."""
     accounting = get_stage_accounting()
