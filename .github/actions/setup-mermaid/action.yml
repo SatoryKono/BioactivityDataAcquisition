@@ -62,7 +62,48 @@ runs:
         echo "PUPPETEER_EXECUTABLE_PATH=${PUPPETEER_EXECUTABLE}" >> "$GITHUB_ENV"
         if [ "$INSTALL_LIBRSVG" = "true" ]; then
           # svgo is already present via the locked package.json dependencies.
-          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
+          # Do not use the runner's own apt sources for this install. Hosted
+          # ubuntu-26.04 image 20261207.23.1 can boot on AWS with an empty
+          # /etc/apt/sources.list.d/ubuntu.sources (actions/runner-images#15501),
+          # which leaves apt reading only packages.microsoft.com and fails with
+          # "Package 'librsvg2-bin' has no installation candidate". Generate a
+          # signed Ubuntu source list and install through an isolated apt
+          # config so the step no longer depends on the runner apt state.
+          . /etc/os-release
+          SOURCES_FILE="${RUNNER_TEMP}/setup-mermaid-ubuntu.sources"
+          APT_CONF="${RUNNER_TEMP}/setup-mermaid-apt.conf"
+          cat > "${SOURCES_FILE}" <<EOF
+          Types: deb
+          URIs: http://archive.ubuntu.com/ubuntu/
+          Suites: ${VERSION_CODENAME} ${VERSION_CODENAME}-updates ${VERSION_CODENAME}-backports
+          Components: main universe restricted multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+          Types: deb
+          URIs: http://security.ubuntu.com/ubuntu/
+          Suites: ${VERSION_CODENAME}-security
+          Components: main universe restricted multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          EOF
+          # Strip leading indentation from the heredoc so apt sees valid deb822.
+          sed -i 's/^[[:space:]]*//' "${SOURCES_FILE}"
+          cat > "${APT_CONF}" <<EOF
+          Dir::Etc::sourcelist "${SOURCES_FILE}";
+          Dir::Etc::sourceparts "-";
+          APT::Install-Recommends "false";
+          EOF
+          sed -i 's/^[[:space:]]*//' "${APT_CONF}"
+          sudo apt-get -c "${APT_CONF}" \
+            -o Acquire::Retries=3 \
+            -o Acquire::http::Timeout=15 \
+            -o Acquire::https::Timeout=15 \
+            update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get -c "${APT_CONF}" \
+            -o Acquire::Retries=3 \
+            -o Acquire::http::Timeout=15 \
+            -o Acquire::https::Timeout=15 \
+            install -y -qq librsvg2-bin
+          command -v rsvg-convert >/dev/null
         fi
         echo "${TOOL_DIR}/node_modules/.bin" >> "$GITHUB_PATH"
 

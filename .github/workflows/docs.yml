@@ -485,7 +485,12 @@ jobs:
       - name: Setup Mermaid CLI
         uses: ./.github/actions/setup-mermaid
         with:
-          install-librsvg: "true"
+          # Drift re-renders with --svg-only; rsvg-convert/PNG is unused.
+          # Keep this job independent of apt so empty ubuntu.sources on
+          # ubuntu-26.04 AWS runners (actions/runner-images#15501) cannot
+          # fail setup before the byte-compare runs. svgo still comes from
+          # the action's locked node_modules/.bin.
+          install-librsvg: "false"
 
       - name: Check for source-vs-rendered drift
         env:
