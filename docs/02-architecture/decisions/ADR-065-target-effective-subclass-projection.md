@@ -1,5 +1,5 @@
 Version: 1.0.0
-Status: Proposed
+Status: Accepted
 Class: internal-published
 Owner: BioETL Team
 

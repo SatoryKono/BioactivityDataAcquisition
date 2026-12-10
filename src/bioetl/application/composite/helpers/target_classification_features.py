@@ -11,6 +11,9 @@ import polars as pl
 from bioetl.application.composite.helpers.target_classification_bundle import (
     feature_bundle,
 )
+from bioetl.application.composite.helpers.target_classification_contract import (
+    composite_classification_fields as composite_classification_fields,
+)
 from bioetl.application.composite.helpers.target_classification_values import (
     text_value,
 )
@@ -27,14 +30,12 @@ from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
-    TARGET_CLASSIFICATION_V33_FIELDS,
     TARGET_CLASSIFICATION_V34_FIELDS,
     TARGET_CLASSIFICATION_V35_FIELDS,
     TARGET_CLASSIFICATION_V36_FIELDS,
     TARGET_CLASSIFICATION_V37_FIELDS,
     TARGET_CLASSIFICATION_V40_FIELDS,
     composite_classification_row_id,
-    target_classification_fields_for_version,
 )
 from bioetl.domain.composite.target_classification_hash import (
     SOURCE_HASH_FIELD,
@@ -49,39 +50,6 @@ METADATA_FIELDS: Final = (
     "target_classification_absent_features",
 )
 FRAME_FIELDS: Final = (*TARGET_CLASSIFICATION_FIELDS, *METADATA_FIELDS)
-
-
-def composite_classification_fields(
-    table_contract: str, gold_contract_version: str | None
-) -> tuple[str, ...]:
-    """Resolve the versioned set accepted at the post-join/write boundary."""
-    try:
-        selected_fields = target_classification_fields_for_version(table_contract)
-    except ValueError as exc:
-        raise ValueError(
-            f"unknown target classification contract: {table_contract}"
-        ) from exc
-    if gold_contract_version == "1.4.0" and table_contract != "3.4.0":
-        raise ValueError(
-            "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
-        )
-    for gold_version, target_version in (
-        ("2.0.0", "4.0.0"),
-        ("1.7.0", "3.7.0"),
-        ("1.6.0", "3.6.0"),
-    ):
-        if (gold_contract_version == gold_version) != (
-            table_contract == target_version
-        ):
-            raise ValueError(
-                f"Composite Gold {gold_version} and target contract {target_version} must be paired"
-            )
-    if gold_contract_version == "1.5.0" and table_contract != "3.5.0":
-        raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
-    if gold_contract_version == "1.3.0" and table_contract == "3.2.0":
-        # V32 computes no scoped scalars. Seal explicit nulls for Gold.
-        selected_fields = (*selected_fields, *TARGET_CLASSIFICATION_V33_FIELDS)
-    return selected_fields
 
 
 def schema_column_names(schema: object) -> frozenset[str] | None:

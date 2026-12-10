@@ -170,8 +170,6 @@ def build_target_effective_subclass_model(
         )
 
     descriptions = {EFFECTIVE_SUBCLASS_MARKER: Series[str]}
-    if version == EFFECTIVE_SUBCLASS_V4_VERSION:
-        descriptions[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD] = Series[str]
     namespace: dict[str, object] = {
         "__annotations__": descriptions,
         "__module__": module,
@@ -184,6 +182,7 @@ def build_target_effective_subclass_model(
         ),
     }
     if version == EFFECTIVE_SUBCLASS_V4_VERSION:
+        descriptions[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD] = Series[str]
         namespace[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD] = pa.Field(
             nullable=False,
             isin=[EFFECTIVE_SUBCLASS_V4_POLICY_SHA256],

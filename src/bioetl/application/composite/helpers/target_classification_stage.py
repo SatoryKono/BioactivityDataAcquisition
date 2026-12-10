@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Callable, Mapping
 from datetime import datetime
 
 import polars as pl
@@ -25,6 +25,9 @@ from bioetl.application.composite.helpers.target_classification_replay import (
 )
 from bioetl.application.composite.helpers.target_classification_values import (
     source_hashes,
+)
+from bioetl.application.composite.helpers.target_classification_write import (
+    commit_joined_classification,
 )
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
@@ -219,31 +222,6 @@ def apply_joined_classification(
         started_at=started_at,
         dependency_frames=dependency_frames,
     )
-
-
-async def commit_joined_classification(
-    stage: CompositeTargetClassification | None,
-    run_id: str,
-    write: Callable[[], Awaitable[None]],
-    *,
-    targets: MergedTransactionTargets | None,
-    on_seal: Callable[[SealIdentity | None], None] | None = None,
-) -> None:
-    """Preserve sealed evidence on an ambiguous write failure."""
-    if stage is not None:
-        if targets is None:
-            raise ValueError("classified merge requires physical output targets")
-        identity = stage.seal(run_id, targets)
-        if on_seal is not None:
-            on_seal(identity)
-    try:
-        await write()
-    except BaseException as error:
-        if stage is not None:
-            stage.record_write_failure(run_id, error)
-        raise
-    if stage is not None:
-        stage.commit(run_id)
 
 
 def _has_targets(df: pl.DataFrame) -> bool:
