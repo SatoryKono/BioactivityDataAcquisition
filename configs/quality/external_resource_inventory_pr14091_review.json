@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_ref": "0d9f9e029d23c9e47917696363dfcf35839f9c46",
+  "catalog_ref": "0a836e00b874a4271a65248300d053241ecf2d51",
   "source_ref": "54e266ed2ee3d44e781a0b25677a312924720d38",
   "source_reviews": {
     "src/bioetl/application/core/batch_metrics.py": "Routes the recorder through the quarantine projection mixin and exposes the optional stereochemistry recorder. Reuses the existing metrics and pipeline-metric ports; no new resource, exporter or endpoint.",
