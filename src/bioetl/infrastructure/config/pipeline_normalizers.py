@@ -227,9 +227,7 @@ def _validate_schema_config(
         data_schema.get("column_groups") or [], schema_source
     )
 
-    if "system" not in group_names or not any(
-        is_business_column_group(name) for name in group_names
-    ):
+    if "system" not in group_names or not _has_business_group(group_names):
         raise ValueError(
             f"schema '{schema_source}' must contain system and business groups"
         )
