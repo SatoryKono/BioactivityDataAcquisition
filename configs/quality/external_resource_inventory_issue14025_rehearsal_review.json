@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "9d3c74dec7cb8124a1670fa681d1a0125f93b504",
+  "source_ref": "dffe7424c44cfbf250367eecde9e6bf7cd1f24fc",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Retain read-only Delta inspection and table pathname enumeration. Record schema and table identity and hash configuration/profile bytes through a scoped read-only stream.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Retain bounded journal and active binding reads. Stage config without publishing and switch both roots together after baseline comparison. Recheck rollback destinations.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Version the new baseline and retain the historical journal fields for rollback."
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": {
+      "54": 60,
+      "93": 101
+    },
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": {
+      "43": 45,
+      "235": 252
+    }
+  },
+  "additional_sites": {
+    "iuphar.bioetl.infrastructure.storage.target_v37_fresh_root_baseline.directory-enumeration": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py",
+          "scope": "_config_digest",
+          "call": "root.rglob"
+        },
+        "shutdown": "sorted consumes the directory iterator before files are read; no iterator is returned."
+      }
+    ]
+  },
+  "new_resources": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_v37_fresh_root_baseline.file",
+      "type": "file",
+      "creator": "_file_sha256",
+      "owner": "Target V37 rehearsal baseline",
+      "closer": "Context manager on Path.open releases the read-only stream before returning or raising.",
+      "shutdown_contract": "Context manager on Path.open releases the read-only stream before returning or raising.",
+      "production_entrypoint": "opt-in Target V37 fresh-root rehearsal CLI",
+      "call_path": [
+        "capture_baseline -> _config_digest or _candidate_profile -> _file_sha256 -> Path.open"
+      ],
+      "lifetime": "owner/operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "scenarios": {
+        "normal": {
+          "applicability": "successful synchronous read",
+          "expected": "Internal stream closes after reading.",
+          "observation": "Observe stream closure after return.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "read fails",
+          "expected": "Internal stream closes if opened; exception propagates.",
+          "observation": "Inject read failure and observe closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "outer cancellation",
+          "expected": "Cancellation does not imply interruption of a synchronous read.",
+          "observation": "Observe read completion and closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "caller retries",
+          "expected": "Each read owns its transient stream.",
+          "observation": "Observe handles across attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "outer deadline",
+          "expected": "A deadline does not prove the synchronous read stopped.",
+          "observation": "Observe completion after deadline.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py",
+          "scope": "_file_sha256",
+          "call": "path.open"
+        }
+      ]
+    }
+  ]
+}

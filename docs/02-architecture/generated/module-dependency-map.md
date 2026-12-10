@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2788`
-- Internal import edges (raw): `9600`
+- Internal import edges (raw): `9603`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -29,7 +29,7 @@ flowchart LR
     composition -->|393 OK| infrastructure
     domain -->|1395 OK| domain
     infrastructure -->|912 OK| domain
-    infrastructure -->|1881 OK| infrastructure
+    infrastructure -->|1884 OK| infrastructure
     interfaces -->|88 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|105 OK| domain
@@ -48,7 +48,7 @@ flowchart LR
 | `composition`    | `infrastructure` |     393 | allowed |
 | `domain`         | `domain`         |    1395 | allowed |
 | `infrastructure` | `domain`         |     912 | allowed |
-| `infrastructure` | `infrastructure` |    1881 | allowed |
+| `infrastructure` | `infrastructure` |    1884 | allowed |
 | `interfaces`     | `application`    |      88 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     105 | allowed |
