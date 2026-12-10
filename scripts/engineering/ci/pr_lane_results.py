@@ -3449,6 +3449,21 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     ".github/workflows/labeler.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     ".github/workflows/pr-required.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
+    ".github/workflows/stereochemistry-matrix.yml": (
+        GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
+        "tests/architecture/test_stereochemistry_acceptance_workflow.py",
+    ),
+    "docs/05-operations/runbooks/stereochemistry-release.md": (
+        DOCUMENTATION_SYNC_TEST,
+        "tests/architecture/test_stereochemistry_acceptance_workflow.py",
+    ),
+    **dict.fromkeys(
+        (
+            "tests/benchmarks/fixtures/README.md",
+            "tests/benchmarks/fixtures/stereochemistry_benchmark_1000.json",
+        ),
+        ("tests/benchmarks/test_stereochemistry_benchmark.py",),
+    ),
     "configs/quality/github_governance_policy.json": (
         "tests/architecture/test_github_governance_review.py",
     ),

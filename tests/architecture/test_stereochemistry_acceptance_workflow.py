@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from scripts.engineering.ci.pr_lane_results import build_shadow_compare
+
 pytestmark = pytest.mark.architecture
 _ROOT = Path(__file__).resolve().parents[2]
 _WORKFLOW = _ROOT / ".github/workflows/stereochemistry-matrix.yml"
@@ -64,3 +66,18 @@ def test_matrix_checks_actual_delta_rollback_and_requires_benchmark_approval() -
     assert "workflow_dispatch" in benchmark["if"]
     assert "inputs.run_benchmark" in benchmark["if"]
     assert '--approval-reference "$APPROVAL_REFERENCE"' in benchmark["run"]
+
+
+def test_stereochemistry_inputs_select_their_contracts() -> None:
+    paths = [
+        ".github/workflows/stereochemistry-matrix.yml",
+        "docs/05-operations/runbooks/stereochemistry-release.md",
+        "tests/benchmarks/fixtures/README.md",
+        "tests/benchmarks/fixtures/stereochemistry_benchmark_1000.json",
+    ]
+    result = build_shadow_compare(paths, repo_root=_ROOT)
+    assert result["covers_full_suite"] is False
+    assert {
+        "tests/architecture/test_stereochemistry_acceptance_workflow.py",
+        "tests/benchmarks/test_stereochemistry_benchmark.py",
+    }.issubset(result["selected"])

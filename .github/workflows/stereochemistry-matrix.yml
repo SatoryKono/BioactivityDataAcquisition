@@ -52,6 +52,7 @@ env:
     tests/integration/infrastructure/storage/test_stereochemistry_delta_migration.py
     tests/benchmarks/test_stereochemistry_benchmark.py
     tests/contract/schemas/test_pubchem_shard_validation.py
+    tests/architecture/test_stereochemistry_acceptance_workflow.py
 
 jobs:
   stereochemistry:
