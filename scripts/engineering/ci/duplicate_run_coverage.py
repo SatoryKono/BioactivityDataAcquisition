@@ -53,8 +53,24 @@ PR_NO_RESULT = frozenset(
     {"action_required", "cancelled", "skipped", "stale", "timed_out"}
 )
 PR_USABLE_RESULT = frozenset({"success", "failure", "neutral"})
+# Names the push guard can suppress; both geometry matrix profiles included.
+REQUIRED_SKIP_JOB_NAMES = frozenset(
+    {
+        "Adaptive table source and bundle",
+        "Adaptive profile + scenes parity",
+        "Dashboard geometry (canonical)",
+        "Dashboard geometry (adaptive)",
+    }
+)
 MAX_RETRY_WAIT_SECONDS = 900.0
 RATE_LIMIT_STATUS = frozenset({429})
+_API_READ_ERRORS = (
+    OSError,
+    ValueError,
+    KeyError,
+    urllib.error.HTTPError,
+    http.client.HTTPException,
+)
 
 
 class _SameOriginAuthRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -895,6 +911,17 @@ def observed_pull_request_conclusions(
     return [str(run["conclusion"]) for run in runs]
 
 
+def _missing_successful_heavy_jobs(jobs: list[dict[str, Any]]) -> list[str]:
+    """Return suppressed heavy job names that did not succeed in this run."""
+    succeeded = {
+        name
+        for job in jobs
+        if isinstance((name := job.get("name")), str)
+        and job.get("conclusion") == "success"
+    }
+    return sorted(REQUIRED_SKIP_JOB_NAMES - succeeded)
+
+
 def observed_run_tree(
     run_id: int,
     *,
@@ -904,13 +931,7 @@ def observed_run_tree(
     """Return the tree a workflow run really checked out, or None if unknown."""
     try:
         jobs = run_jobs(run_id, repository=repository)
-    except (
-        OSError,
-        ValueError,
-        KeyError,
-        urllib.error.HTTPError,
-        http.client.HTTPException,
-    ):
+    except _API_READ_ERRORS:
         return None
     for job in jobs:
         job_id = job.get("id")
@@ -923,26 +944,17 @@ def observed_run_tree(
                 repository=repository,
                 strict=True,
             )
-        except (
-            OSError,
-            ValueError,
-            KeyError,
-            urllib.error.HTTPError,
-            http.client.HTTPException,
-        ):
+        except _API_READ_ERRORS:
             continue
         checkout_sha = checkout.get("checkout_sha")
-        if isinstance(checkout_sha, str) and checkout_sha:
-            try:
-                return commit_tree(checkout_sha, repository=repository)
-            except (
-                OSError,
-                ValueError,
-                KeyError,
-                urllib.error.HTTPError,
-                http.client.HTTPException,
-            ):
-                return None
+        if not isinstance(checkout_sha, str) or not checkout_sha:
+            continue
+        try:
+            tree = commit_tree(checkout_sha, repository=repository)
+        except _API_READ_ERRORS:
+            continue
+        if isinstance(tree, str) and tree:
+            return tree
     return None
 
 
@@ -955,23 +967,39 @@ def _observed_runs_cover_tree(
 ) -> str | None:
     """Explain why the observed PR runs do not cover the push tree.
 
-    Returns None when every listed run has a readable checkout tree and at
-    least one of those trees equals the push lane. An unreadable tree among
-    the listed runs keeps the push lane: incomplete evidence is not enough.
+    Returns None when every listed success run has a readable checkout tree
+    and at least one of those runs both matches the push tree and succeeded
+    for every suppressed heavy job (including both geometry matrix profiles).
+    An unreadable tree among the listed runs keeps the push lane.
     """
     matched = False
+    job_gap: list[str] | None = None
     for run in observed_runs:
-        tree = observed_run_tree(
-            int(run["id"]), expected_sha=head_sha, repository=repository
-        )
+        run_id = int(run["id"])
+        try:
+            jobs = run_jobs(run_id, repository=repository)
+        except _API_READ_ERRORS:
+            return (
+                "the checkout tree of the observed pull request lane could not be read"
+            )
+        missing = _missing_successful_heavy_jobs(jobs)
+        tree = observed_run_tree(run_id, expected_sha=head_sha, repository=repository)
         if tree is None:
             return (
                 "the checkout tree of the observed pull request lane could not be read"
             )
+        if missing:
+            job_gap = missing
+            continue
         if tree == head_tree:
             matched = True
     if matched:
         return None
+    if job_gap is not None:
+        return (
+            "no observed pull request lane succeeded for every suppressed "
+            f"heavy job: {', '.join(job_gap)}"
+        )
     return "no observed pull request lane checked out the push tree"
 
 

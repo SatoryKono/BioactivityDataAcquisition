@@ -1,6 +1,6 @@
 ______________________________________________________________________
 
-Version: 1.2.0
+Version: 1.2.1
 Status: active
 Class: published
 Owner: BioETL Team
@@ -39,8 +39,8 @@ ______________________________________________________________________
 - Suppressing a lane that is not proven equivalent removes a check that nobody
   else runs. Every doubt keeps the push lane.
 - With the Go rule in report mode the push lane still runs; the owner turns on
-  enforce only after accepting the residual race documented under
-  Rollback/Recovery.
+  enforce only after accepting the residual checkout-log evidence limit
+  documented under Post-incident.
 
 ## Preconditions
 
@@ -293,13 +293,14 @@ request lane for the same head commit was cancelled.
 - The rule only removes a push lane when an open pull request carries the same
   head commit, the pull request lane would really run for that change set,
   both lanes checked out the same tree, at least one observed pull request
-  run for that head finished with success and checked out that same tree, and
-  no observed pull request lane for that head commit is cancelled, in
-  progress or otherwise incomplete. A current merge-ref that only now matches
-  the push tree is not enough. A PR run that finished with failure or
-  neutral also keeps the push lane, so a partial job failure inside the PR
-  cannot suppress the push checks. Every other push lane runs exactly as
-  before.
+  run for that head finished with success, checked out that same tree, and
+  succeeded for every suppressed heavy job (adaptive-plugin-build,
+  adaptive-profile-gate, and both dashboard-geometry matrix profiles), and no
+  observed pull request lane for that head commit is cancelled, in progress or
+  otherwise incomplete. A current merge-ref that only now matches the push
+  tree is not enough. A PR run that finished with failure or neutral also
+  keeps the push lane, so a partial job failure inside the PR cannot suppress
+  the push checks. Every other push lane runs exactly as before.
 - The rule ships in report mode first: the guard job decides and publishes the
   decision, and no job is skipped. Suppression is enabled later through a
   repository variable, and reverting it is a single edit or a single revert
@@ -308,8 +309,9 @@ request lane for the same head commit was cancelled.
   minutes across 136 pairs (328.4 minutes when both lanes succeeded), with
   31.3 extra critical-path minutes removed. Unique coverage stays for the
   cases the rule keeps: push-only lanes, fork PRs, cancelled or in-progress
-  PR lanes, failed or neutral PR lanes, different trees, unreadable observed
-  checkout trees and non-triggering PR change sets.
+  PR lanes, failed or neutral PR lanes, PR runs that did not succeed every
+  suppressed heavy job, different trees, unreadable observed checkout trees
+  and non-triggering PR change sets.
 
 ## The minimal rule
 
@@ -423,19 +425,23 @@ checkout.
 - A skip=true decision that turns out to be wrong is reverted by removing the
   repository variable and by re-running the lane with workflow_dispatch.
 - The decision requires at least one successful observed pull request run
-  whose checkout tree equals the push tree. Every successful observed run for
-  that head must have a readable checkout tree; if any of them is unreadable,
-  the push lane stays. An in-progress, missing, failed, neutral or cancelled
-  PR run also keeps the push lane. When a finished PR run later turns out to
-  have checked a different merge tree than the current merge-ref, the guard
-  keeps the push lane. Report mode remains the default until the owner enables
-  enforce.
+  whose checkout tree equals the push tree and whose suppressed heavy jobs
+  all succeeded. Every successful observed run for that head must have a
+  readable checkout tree; if any of them is unreadable, `_observed_runs_cover_tree`
+  keeps the push lane even when another run already matches. An in-progress,
+  missing, failed, neutral or cancelled PR run also keeps the push lane. The
+  decide path accepts only checkout-command evidence from job logs (not a bare
+  fetch line). Residual: proof still comes from job logs rather than a
+  dedicated Actions checkout attestation API — leave report mode until the
+  owner accepts that residual. When a finished PR run later turns out to have
+  checked a different merge tree than the current merge-ref, the guard keeps
+  the push lane.
 - The registry under reports/quality/ is always regenerated from a fresh
   collection. It is never edited by hand.
 
 ## Compliance
 
-- Owner: BioETL Team. Status: active. Version: 1.2.0. Last verified:
+- Owner: BioETL Team. Status: active. Version: 1.2.1. Last verified:
   2026-12-10.
 - Runtime profile: Local-Only single-instance (ADR-010), local filesystem
   storage, MemoryLock. The change adds no Docker, Redis or external

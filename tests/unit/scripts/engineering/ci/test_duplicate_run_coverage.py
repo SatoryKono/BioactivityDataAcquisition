@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from scripts.engineering.ci.duplicate_run_coverage import (
+    REQUIRED_SKIP_JOB_NAMES,
     _comparison_key,
     _github_output_lines,
     _is_rate_limited,
@@ -1027,6 +1028,31 @@ def test_is_rate_limited_treats_a_plain_forbidden_as_a_denial() -> None:
     assert _is_rate_limited(limited) is True
 
 
+def _successful_heavy_jobs() -> list[dict[str, Any]]:
+    return [
+        {
+            "id": index + 1,
+            "name": name,
+            "conclusion": "success",
+            "started_at": "2026-12-01T10:00:00Z",
+            "completed_at": "2026-12-01T10:01:00Z",
+            "steps": 3,
+        }
+        for index, name in enumerate(sorted(REQUIRED_SKIP_JOB_NAMES))
+    ]
+
+
+def _stub_heavy_jobs(
+    monkeypatch: pytest.MonkeyPatch,
+    jobs: list[dict[str, Any]] | None = None,
+) -> None:
+    payload = list(jobs) if jobs is not None else _successful_heavy_jobs()
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.run_jobs",
+        lambda run_id, **kwargs: payload,
+    )
+
+
 def _stub_decide(
     monkeypatch: pytest.MonkeyPatch,
     *,
@@ -1039,6 +1065,7 @@ def _stub_decide(
     observed_runs: list[dict[str, Any]] | None = None,
     observed_tree: str | None = "tree-shared",
     same_tree: bool = True,
+    jobs: list[dict[str, Any]] | None = None,
 ) -> None:
     """Stub the API surface of one push lane decision."""
     conclusions = list(observed) if observed is not None else ["success"]
@@ -1066,6 +1093,7 @@ def _stub_decide(
         "scripts.engineering.ci.duplicate_run_coverage.observed_run_tree",
         lambda run_id, **kwargs: observed_tree,
     )
+    _stub_heavy_jobs(monkeypatch, jobs)
     monkeypatch.setattr(
         "scripts.engineering.ci.duplicate_run_coverage.open_pull_requests",
         lambda head_sha, **kwargs: pulls,
@@ -1486,6 +1514,7 @@ def test_observed_run_tree_returns_none_when_commit_tree_fails(
 def test_observed_runs_cover_tree_keeps_lane_when_any_tree_is_unreadable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    _stub_heavy_jobs(monkeypatch)
     monkeypatch.setattr(
         "scripts.engineering.ci.duplicate_run_coverage.observed_run_tree",
         lambda run_id, **kwargs: None if run_id == 1 else "tree-shared",
@@ -1508,6 +1537,7 @@ def test_observed_runs_cover_tree_keeps_lane_when_any_tree_is_unreadable(
 def test_observed_runs_cover_tree_requires_a_matching_readable_tree(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    _stub_heavy_jobs(monkeypatch)
     monkeypatch.setattr(
         "scripts.engineering.ci.duplicate_run_coverage.observed_run_tree",
         lambda run_id, **kwargs: "tree-other",
@@ -1531,6 +1561,50 @@ def test_observed_runs_cover_tree_requires_a_matching_readable_tree(
         )
         is None
     )
+
+
+def test_decide_push_run_keeps_lane_when_a_heavy_job_did_not_succeed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    jobs = _successful_heavy_jobs()
+    jobs[-1]["conclusion"] = "failure"
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40)],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
+        jobs=jobs,
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert "every suppressed heavy job" in decision["reason"]
+    assert decision["skip"] is False
+
+
+def test_observed_runs_cover_tree_requires_every_heavy_job(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    jobs = _successful_heavy_jobs()
+    jobs[0]["conclusion"] = "failure"
+    _stub_heavy_jobs(monkeypatch, jobs)
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.observed_run_tree",
+        lambda run_id, **kwargs: "tree-shared",
+    )
+
+    blocker = _observed_runs_cover_tree(
+        [{"id": 1, "conclusion": "success"}],
+        "a" * 40,
+        "tree-shared",
+        repository=REPOSITORY,
+    )
+
+    assert blocker is not None
+    assert "every suppressed heavy job" in blocker
 
 
 def test_github_output_lines_render_decision_outputs() -> None:
