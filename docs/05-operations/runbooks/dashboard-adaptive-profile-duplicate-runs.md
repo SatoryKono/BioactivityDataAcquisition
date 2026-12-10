@@ -1,6 +1,6 @@
 ______________________________________________________________________
 
-Version: 1.2.2
+Version: 1.2.3
 Status: active
 Class: published
 Owner: BioETL Team
@@ -433,17 +433,25 @@ checkout.
   missing, failed, neutral or cancelled PR run also keeps the push lane, even
   when another observed run for the same head already succeeded. The decide
   path accepts only checkout-command evidence from job logs (not a bare fetch
-  line). Residual: proof still comes from job logs rather than a dedicated
-  Actions checkout attestation API — leave report mode until the owner accepts
-  that residual. When a finished PR run later turns out to have checked a
-  different merge tree than the current merge-ref, the guard keeps the push
-  lane.
+  line). When a finished PR run later turns out to have checked a different
+  merge tree than the current merge-ref, the guard keeps the push lane.
+- Known residuals before `DASHBOARD_ADAPTIVE_DEDUP_MODE=enforce` (default
+  remains `report`):
+  - **Addressed on tip:** per-job coverage for every suppressed heavy job,
+    including both `dashboard-geometry` matrix profiles
+    (`REQUIRED_SKIP_JOB_NAMES`); success-only + mixed failure/neutral keep
+    the push lane; fail-closed unreadable trees; `commit_tree` errors;
+    strict checkout-command parsing (no fetch-only fallback on decide).
+  - **Deferred residual:** even with `strict=True`, checkout identity still
+    comes from job logs, not a dedicated Actions checkout attestation API.
+    That residual is accepted only when the owner explicitly enables
+    enforce; until then report mode must stay on.
 - The registry under reports/quality/ is always regenerated from a fresh
   collection. It is never edited by hand.
 
 ## Compliance
 
-- Owner: BioETL Team. Status: active. Version: 1.2.2. Last verified:
+- Owner: BioETL Team. Status: active. Version: 1.2.3. Last verified:
   2026-12-10.
 - Runtime profile: Local-Only single-instance (ADR-010), local filesystem
   storage, MemoryLock. The change adds no Docker, Redis or external
