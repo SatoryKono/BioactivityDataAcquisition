@@ -69,10 +69,15 @@ def test_concurrent_rehearsals_keep_independent_delta_tables(tmp_path: Path) -> 
         assert matrix["matrix"]
         switched = json.loads((occurrence / "tables.json").read_bytes())
         assert switched["phase"] == "active"
+        baseline = json.loads((occurrence / "candidate-baseline.json").read_bytes())
+        assert switched["candidate_baseline"] == baseline
+        assert len(baseline["tables"]) == 4
         rollback = json.loads((occurrence / "rollback.json").read_bytes())
         assert rollback["phase"] == "rolled_back"
         binding = json.loads((occurrence / "active-deployment.json").read_bytes())
+        assert Path(binding["config_root"]) == occurrence / "dry-data/legacy/configs"
         assert Path(binding["data_root"]) == occurrence / "dry-data/legacy/data"
+        assert Path(baseline["config_root"]) == occurrence / "dry-data/candidate/configs"
         candidate_root = Path(switched["candidate_data_root"])
         assert candidate_root == occurrence / "dry-data/candidate/data"
         table = DeltaTable(str(candidate_root / "output/gold/chembl/target"))

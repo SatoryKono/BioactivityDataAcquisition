@@ -23,13 +23,18 @@ Get-Content -LiteralPath $matrix
 & $PythonExecutable "$PSScriptRoot/_dry_create_v37_data.py" $dryRoot
 if ($LASTEXITCODE -ne 0) { throw "Dry data generation failed ($LASTEXITCODE)" }
 
-$legacyCfg = Join-Path $repoRoot "configs"
+$sourceCfg = Join-Path $repoRoot "configs"
+$legacyCfg = Join-Path $dryRoot "legacy/configs"
 $candidateCfg = Join-Path $dryRoot "candidate/configs"
-Copy-Item -LiteralPath $legacyCfg -Destination $candidateCfg -Recurse
+Copy-Item -LiteralPath $sourceCfg -Destination $candidateCfg -Recurse
+Copy-Item -LiteralPath $candidateCfg -Destination $legacyCfg -Recurse
 $legacyData = Join-Path $dryRoot "legacy/data"
 $candidateData = Join-Path $dryRoot "candidate/data"
 
-Invoke-CutoverCli begin-cutover --occurrence-root $occ --release-id v37-dry-1 --legacy-config-root $legacyCfg --legacy-data-root $legacyData --candidate-config-root $candidateCfg --candidate-data-root $candidateData --output "$occ/begin.json"
+$release = "v37-dry-1"
+$baseline = Join-Path $occ "candidate-baseline.json"
+Invoke-CutoverCli baseline --candidate --release-id $release --config-root $candidateCfg --data-root $candidateData --output $baseline
+Invoke-CutoverCli begin-cutover --occurrence-root $occ --release-id $release --legacy-config-root $legacyCfg --legacy-data-root $legacyData --candidate-config-root $candidateCfg --candidate-data-root $candidateData --candidate-baseline $baseline --output "$occ/begin.json"
 Invoke-CutoverCli stop-writers --occurrence-root $occ --output "$occ/stop.json"
 Invoke-CutoverCli switch-config --occurrence-root $occ --output "$occ/cfg.json"
 Invoke-CutoverCli switch-tables --occurrence-root $occ --output "$occ/tables.json"
