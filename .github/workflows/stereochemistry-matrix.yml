@@ -69,7 +69,7 @@ jobs:
             expect_rdkit: "false"
             coverage: >-
               src/bioetl/application/core/stereochemistry.py
-              src/bioetl/application/core/stereochemistry_metrics.py
+              src/bioetl/application/observability/stereochemistry_telemetry.py
               src/bioetl/domain/normalization/chemical_standardization_contract.py
           - name: chemistry-linux
             os: ubuntu-latest
@@ -77,7 +77,7 @@ jobs:
             expect_rdkit: "true"
             coverage: >-
               src/bioetl/application/core/stereochemistry.py
-              src/bioetl/application/core/stereochemistry_metrics.py
+              src/bioetl/application/observability/stereochemistry_telemetry.py
               src/bioetl/domain/normalization/chemical_standardization_contract.py
               src/bioetl/domain/contracts/compound_stereochemistry.py
               src/bioetl/domain/schemas/pubchem/_stereo.py
@@ -91,7 +91,7 @@ jobs:
             expect_rdkit: "true"
             coverage: >-
               src/bioetl/application/core/stereochemistry.py
-              src/bioetl/application/core/stereochemistry_metrics.py
+              src/bioetl/application/observability/stereochemistry_telemetry.py
               src/bioetl/domain/normalization/chemical_standardization_contract.py
               src/bioetl/domain/contracts/compound_stereochemistry.py
               src/bioetl/domain/schemas/pubchem/_stereo.py

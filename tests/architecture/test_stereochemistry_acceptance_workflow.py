@@ -29,7 +29,7 @@ def test_matrix_covers_base_and_both_chemistry_runners() -> None:
     for leg in legs:
         assert all((_ROOT / path).is_file() for path in leg["coverage"].split())
     assert (
-        "src/bioetl/application/core/stereochemistry_metrics.py"
+        "src/bioetl/application/observability/stereochemistry_telemetry.py"
         in legs[0]["coverage"].split()
     )
     assert (
