@@ -19,5 +19,5 @@
   },
   "title": "Inspect Recent Runs (last 20)",
   "url": "/ops/observability/pipeline-run-reports?pipeline=chembl_assay&limit=20&run_id=-&view=recent&workflow=chembl_baseline&run_type=backfill&lookup_run_id=",
-  "url_template": "/ops/observability/pipeline-run-reports?pipeline=${pipeline}&limit=20&run_id=${run_id}&view=recent&workflow=${workflow}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}"
+  "url_template": "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}&limit=20&run_id=${run_id:percentencode}&view=recent&workflow=${workflow:percentencode}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}"
 }

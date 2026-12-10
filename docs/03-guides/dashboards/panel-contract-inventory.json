@@ -3906,7 +3906,7 @@
       "kind": "http",
       "panel_id": 3010,
       "panel_title": "Inspect Recent Runs (last 20)",
-      "query": "/ops/observability/pipeline-run-reports?pipeline=${pipeline}&limit=20&run_id=${run_id}&view=recent&workflow=${workflow}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}",
+      "query": "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}&limit=20&run_id=${run_id:percentencode}&view=recent&workflow=${workflow:percentencode}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}",
       "query_tokens": [
         "/ops/observability/pipeline-run-reports",
         "pipeline",
