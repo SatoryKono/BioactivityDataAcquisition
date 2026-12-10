@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pyarrow as pa
 import pytest
-from deltalake import write_deltalake
+from deltalake import DeltaTable, write_deltalake
 
 from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
@@ -17,8 +18,12 @@ from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_VERSION,
 )
 from bioetl.infrastructure.storage import target_v37_fresh_root as fresh
+from bioetl.infrastructure.storage import target_v37_fresh_root_baseline as baseline_io
 
 pytestmark = pytest.mark.unit
+
+_CONFIGS = Path(__file__).resolve().parents[4] / "configs"
+_PROFILE = Path("reference/iuphar/2026.3.1/profile-gold-family-v3.1.json")
 
 _V36_FIELDS = tuple(sorted(target_classification_fields_for_version("3.6.0")))
 _V37_FIELDS = tuple(sorted(target_classification_fields_for_version("3.7.0")))
@@ -50,8 +55,19 @@ def _roots(tmp_path: Path) -> tuple[Path, Path, Path, Path, Path]:
     legacy_data = tmp_path / "legacy" / "data"
     candidate_config = tmp_path / "candidate" / "configs"
     candidate_data = tmp_path / "candidate" / "data"
-    for path in (legacy_config, candidate_config):
-        path.mkdir(parents=True)
+    legacy_config.mkdir(parents=True)
+    shutil.copytree(_CONFIGS / "base", candidate_config / "base")
+    for relative in (
+        Path("entities/chembl/target.yaml"),
+        Path("providers/chembl.yaml"),
+        Path("composites/target.yaml"),
+        Path("composites/field_groups/shared_policy.yaml"),
+        Path("quality/entities/composite/target.yaml"),
+        _PROFILE,
+    ):
+        destination = candidate_config / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(_CONFIGS / relative, destination)
     for owner in ("chembl", "composite"):
         _write_pair(
             legacy_data,
@@ -137,6 +153,12 @@ def test_interrupt_requires_matching_phase(tmp_path: Path) -> None:
         legacy_data_root=legacy_data,
         candidate_config_root=candidate_config,
         candidate_data_root=candidate_data,
+        qualified_candidate=fresh.capture_baseline(
+            release_id="release-interrupt",
+            config_root=candidate_config,
+            data_root=candidate_data,
+            candidate=True,
+        ),
     )
     fresh.mark_writers_stopped(occurrence)
     fresh.switch_configuration(occurrence)
@@ -159,6 +181,12 @@ def test_cutover_switch_interrupt_and_rollback_without_manual_edits(
         legacy_data_root=legacy_data,
         candidate_config_root=candidate_config,
         candidate_data_root=candidate_data,
+        qualified_candidate=fresh.capture_baseline(
+            release_id="release-1",
+            config_root=candidate_config,
+            data_root=candidate_data,
+            candidate=True,
+        ),
     )
     assert journal["phase"] == "baseline"
     assert journal["instruction_version"] == fresh.INSTRUCTION_VERSION
@@ -170,7 +198,7 @@ def test_cutover_switch_interrupt_and_rollback_without_manual_edits(
     interrupted = fresh.interrupt_cutover(occurrence, after="switching_config")
     assert interrupted["interrupted_after"] == "switching_config"
     active = fresh.read_active_binding(occurrence)
-    assert Path(str(active["config_root"])) == candidate_config.resolve()
+    assert Path(str(active["config_root"])) == legacy_config.resolve()
     assert Path(str(active["data_root"])) == legacy_data.resolve()
 
     rolled = fresh.rollback_cutover(occurrence)
@@ -189,6 +217,12 @@ def test_cutover_switch_interrupt_and_rollback_without_manual_edits(
         legacy_data_root=legacy_data,
         candidate_config_root=candidate_config,
         candidate_data_root=candidate_data,
+        qualified_candidate=fresh.capture_baseline(
+            release_id="release-2",
+            config_root=candidate_config,
+            data_root=candidate_data,
+            candidate=True,
+        ),
     )
     fresh.mark_writers_stopped(second)
     fresh.switch_configuration(second)
@@ -225,6 +259,12 @@ def test_path_digest_stable_for_relative_and_absolute_roots(
         legacy_data_root=relative_legacy_data,
         candidate_config_root=relative_candidate_config,
         candidate_data_root=relative_candidate_data,
+        qualified_candidate=fresh.capture_baseline(
+            release_id="release-relative",
+            config_root=candidate_config,
+            data_root=candidate_data,
+            candidate=True,
+        ),
     )
     fresh.mark_writers_stopped(occurrence)
     fresh.switch_configuration(occurrence)
@@ -246,6 +286,12 @@ def test_switch_tables_refuses_candidate_drift_after_begin(tmp_path: Path) -> No
         legacy_data_root=legacy_data,
         candidate_config_root=candidate_config,
         candidate_data_root=candidate_data,
+        qualified_candidate=fresh.capture_baseline(
+            release_id="release-drift",
+            config_root=candidate_config,
+            data_root=candidate_data,
+            candidate=True,
+        ),
     )
     # Mutate Composite Silver/Gold after qualification with legacy marker 1.0.0.
     _write_pair(
@@ -281,6 +327,12 @@ def test_switch_tables_retries_from_switching_tables_phase(tmp_path: Path) -> No
         legacy_data_root=legacy_data,
         candidate_config_root=candidate_config,
         candidate_data_root=candidate_data,
+        qualified_candidate=fresh.capture_baseline(
+            release_id="release-retry",
+            config_root=candidate_config,
+            data_root=candidate_data,
+            candidate=True,
+        ),
     )
     fresh.mark_writers_stopped(occurrence)
     fresh.switch_configuration(occurrence)
@@ -293,7 +345,7 @@ def test_switch_tables_retries_from_switching_tables_phase(tmp_path: Path) -> No
         json.dumps(journal, ensure_ascii=False, indent=2, sort_keys=True),
         encoding="utf-8",
     )
-    # Simulate an interrupted publish that still points at the legacy data root.
+    # Simulate an interrupted publish that still points at both legacy roots.
     (occurrence / "active-deployment.json").write_text(
         json.dumps(
             {
@@ -301,7 +353,7 @@ def test_switch_tables_retries_from_switching_tables_phase(tmp_path: Path) -> No
                 "schema_version": fresh.SCHEMA_VERSION,
                 "instruction_version": fresh.INSTRUCTION_VERSION,
                 "release_id": "release-retry",
-                "config_root": str(candidate_config.resolve()),
+                "config_root": str(legacy_config.resolve()),
                 "data_root": str(legacy_data.resolve()),
             },
             ensure_ascii=False,
@@ -314,3 +366,288 @@ def test_switch_tables_retries_from_switching_tables_phase(tmp_path: Path) -> No
     assert resumed["phase"] == "active"
     binding = fresh.read_active_binding(occurrence)
     assert Path(str(binding["data_root"])) == candidate_data.resolve()
+
+
+def _open_test_rehearsal(
+    roots: tuple[Path, Path, Path, Path, Path],
+) -> None:
+    occurrence, legacy_config, legacy_data, candidate_config, candidate_data = roots
+    fresh.begin_cutover(
+        occurrence_root=occurrence,
+        release_id="test-pins",
+        legacy_config_root=legacy_config,
+        legacy_data_root=legacy_data,
+        candidate_config_root=candidate_config,
+        candidate_data_root=candidate_data,
+        qualified_candidate=fresh.capture_baseline(
+            release_id="test-pins",
+            config_root=candidate_config,
+            data_root=candidate_data,
+            candidate=True,
+        ),
+    )
+
+
+def test_stop_pins_writes_committed_since_begin_for_rollback(tmp_path: Path) -> None:
+    roots = _roots(tmp_path)
+    occurrence, legacy_config, legacy_data, _, _ = roots
+    _open_test_rehearsal(roots)
+    _write_pair(
+        legacy_data, "chembl", fields=_V36_FIELDS, marker=None, tag="last-legacy-write"
+    )
+
+    frozen = fresh.mark_writers_stopped(occurrence)["legacy_baseline"]
+    assert {table["delta_version"] for table in frozen["tables"]} == {0, 1}
+
+    fresh.switch_configuration(occurrence)
+    assert fresh.switch_tables(occurrence)["phase"] == "active"
+    assert fresh.rollback_cutover(occurrence)["phase"] == "rolled_back"
+    binding = fresh.read_active_binding(occurrence)
+    assert Path(str(binding["config_root"])) == legacy_config.resolve()
+    assert Path(str(binding["data_root"])) == legacy_data.resolve()
+
+
+def test_legacy_drift_after_stop_cannot_be_repinned_or_published(
+    tmp_path: Path,
+) -> None:
+    roots = _roots(tmp_path)
+    occurrence, _, legacy_data, _, _ = roots
+    _open_test_rehearsal(roots)
+    stopped = fresh.mark_writers_stopped(occurrence)
+    previous_binding = fresh.read_active_binding(occurrence)
+    _write_pair(
+        legacy_data, "chembl", fields=_V36_FIELDS, marker=None, tag="unexpected-write"
+    )
+
+    assert fresh.mark_writers_stopped(occurrence) == stopped
+    fresh.switch_configuration(occurrence)
+    with pytest.raises(ValueError, match="differ from the rollback baseline"):
+        fresh.switch_tables(occurrence)
+    assert fresh.read_active_binding(occurrence) == previous_binding
+
+
+def test_begin_refuses_aliased_data_roots_before_writing(tmp_path: Path) -> None:
+    occurrence, legacy_config, _, candidate_config, candidate_data = _roots(tmp_path)
+    with pytest.raises(ValueError, match="roots must be disjoint"):
+        fresh.begin_cutover(
+            occurrence_root=occurrence,
+            release_id="alias",
+            legacy_config_root=legacy_config,
+            legacy_data_root=candidate_data / "output" / "..",
+            candidate_config_root=candidate_config,
+            candidate_data_root=candidate_data,
+            qualified_candidate={},
+        )
+    assert not occurrence.exists()
+
+
+@pytest.mark.parametrize("side", ["legacy", "candidate"])
+def test_begin_refuses_occurrence_inside_configuration(
+    tmp_path: Path, side: str
+) -> None:
+    _, legacy_config, legacy_data, candidate_config, candidate_data = _roots(tmp_path)
+    config_root = legacy_config if side == "legacy" else candidate_config
+    occurrence = config_root / "rehearsal"
+    with pytest.raises(ValueError, match="occurrence must be outside"):
+        fresh.begin_cutover(
+            occurrence_root=occurrence,
+            release_id="nested-occurrence",
+            legacy_config_root=legacy_config,
+            legacy_data_root=legacy_data,
+            candidate_config_root=candidate_config,
+            candidate_data_root=candidate_data,
+            qualified_candidate={},
+        )
+    assert not occurrence.exists()
+
+
+@pytest.mark.parametrize(
+    ("reference", "source_relative_path"),
+    [
+        (
+            "../quality/entities/composite/target.yaml",
+            "quality/entities/composite/target.yaml",
+        ),
+        (
+            "field_groups/shared_policy.yaml",
+            "composites/field_groups/shared_policy.yaml",
+        ),
+    ],
+)
+def test_candidate_baseline_refuses_external_composite_config(
+    tmp_path: Path, reference: str, source_relative_path: str
+) -> None:
+    _, _, _, candidate_config, candidate_data = _roots(tmp_path)
+    outside = candidate_config.parent / "outside.yaml"
+    shutil.copyfile(candidate_config / source_relative_path, outside)
+    composite_yaml = candidate_config / "composites/target.yaml"
+    raw = composite_yaml.read_text(encoding="utf-8")
+    assert reference in raw
+    composite_yaml.write_text(
+        raw.replace(reference, "../../outside.yaml"), encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError, match="external config dependency must be inside"):
+        fresh.capture_baseline(
+            release_id="external-dependency",
+            config_root=candidate_config,
+            data_root=candidate_data,
+            candidate=True,
+        )
+
+
+@pytest.mark.parametrize("drift", ["configuration", "delta_id", "dq"])
+def test_switch_keeps_both_legacy_pointers_on_drift(tmp_path: Path, drift: str) -> None:
+    roots = _roots(tmp_path)
+    occurrence, legacy_config, legacy_data, candidate_config, candidate_data = roots
+    _open_test_rehearsal(roots)
+    fresh.mark_writers_stopped(occurrence)
+    fresh.switch_configuration(occurrence)
+    if drift == "configuration":
+        (candidate_config / "extra.yaml").write_text("changed: true", encoding="utf-8")
+    elif drift == "dq":
+        dq_config = candidate_config / "quality/entities/composite/target.yaml"
+        original = dq_config.read_text(encoding="utf-8")
+        assert "soft_fail_threshold: 0.1" in original
+        dq_config.write_text(
+            original.replace("soft_fail_threshold: 0.1", "soft_fail_threshold: 0.2"),
+            encoding="utf-8",
+        )
+    else:
+        path = candidate_data / "output/silver/chembl/target/_delta_log"
+        transaction = path / "00000000000000000000.json"
+        actions = [
+            json.loads(line)
+            for line in transaction.read_text(encoding="utf-8").splitlines()
+        ]
+        metadata = next(
+            action["metaData"] for action in actions if "metaData" in action
+        )
+        metadata["id"] = "eba05a9f-5c24-4860-93e1-b09549713c30"
+        transaction.write_text(
+            "\n".join(json.dumps(action) for action in actions) + "\n", encoding="utf-8"
+        )
+    with pytest.raises(ValueError, match="differ from the qualified baseline"):
+        fresh.switch_tables(occurrence)
+    active = fresh.read_active_binding(occurrence)
+    assert Path(str(active["config_root"])) == legacy_config.resolve()
+    assert Path(str(active["data_root"])) == legacy_data.resolve()
+
+
+def test_begin_requires_the_previously_qualified_baseline(tmp_path: Path) -> None:
+    occurrence, legacy_config, legacy_data, candidate_config, candidate_data = _roots(
+        tmp_path
+    )
+    with pytest.raises(ValueError, match="differ from the qualified baseline"):
+        fresh.begin_cutover(
+            occurrence_root=occurrence,
+            release_id="different-release",
+            legacy_config_root=legacy_config,
+            legacy_data_root=legacy_data,
+            candidate_config_root=candidate_config,
+            candidate_data_root=candidate_data,
+            qualified_candidate=fresh.capture_baseline(
+                release_id="qualified",
+                config_root=candidate_config,
+                data_root=candidate_data,
+                candidate=True,
+            ),
+        )
+    assert not occurrence.exists()
+
+
+def test_rollback_refuses_changed_legacy_config(tmp_path: Path) -> None:
+    roots = _roots(tmp_path)
+    occurrence, legacy_config, _, candidate_config, _ = roots
+    _open_test_rehearsal(roots)
+    fresh.mark_writers_stopped(occurrence)
+    fresh.switch_configuration(occurrence)
+    fresh.switch_tables(occurrence)
+    (legacy_config / "changed.yaml").write_text("changed: true", encoding="utf-8")
+    with pytest.raises(ValueError, match="differ from the rollback baseline"):
+        fresh.rollback_cutover(occurrence)
+    active = fresh.read_active_binding(occurrence)
+    assert Path(str(active["config_root"])) == candidate_config.resolve()
+
+
+@pytest.mark.parametrize(
+    ("phase", "finish_write", "snapshot_matches"),
+    [
+        ("switching_config", False, True),
+        ("switching_config", True, True),
+        ("active", True, True),
+        ("active", True, False),
+    ],
+)
+def test_historical_journal_only_supports_rollback(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    phase: str,
+    finish_write: bool,
+    snapshot_matches: bool,
+) -> None:
+    roots = _roots(tmp_path)
+    occurrence, legacy_config, legacy_data, candidate_config, candidate_data = roots
+    _open_test_rehearsal(roots)
+    if finish_write:
+        _write_pair(
+            legacy_data,
+            "chembl",
+            fields=_V36_FIELDS,
+            marker=None,
+            tag="last-legacy-write",
+        )
+
+    path = occurrence / "cutover-journal.json"
+    journal = json.loads(path.read_bytes())
+    active_data = candidate_data if phase == "active" else legacy_data
+    journal.update(
+        schema_version=1,
+        phase=phase,
+        writers_stopped=True,
+        active_config_root=str(candidate_config.resolve()),
+        active_data_root=str(active_data.resolve()),
+    )
+    for name in ("legacy_baseline", "candidate_baseline"):
+        baseline = journal[name]
+        baseline["schema_version"] = 1
+        baseline.pop("config_sha256")
+        baseline.pop("profile_sha256", None)
+        for table in baseline["tables"]:
+            table.pop("delta_table_id")
+            table.pop("delta_schema_sha256")
+    if not snapshot_matches:
+        journal["legacy_baseline"]["tables"][0]["row_count"] = 99
+    path.write_text(json.dumps(journal), encoding="utf-8")
+    binding = fresh.read_active_binding(occurrence)
+    binding.update(
+        schema_version=1,
+        config_root=journal["active_config_root"],
+        data_root=journal["active_data_root"],
+    )
+    (occurrence / "active-deployment.json").write_text(
+        json.dumps(binding), encoding="utf-8"
+    )
+    if phase == "switching_config":
+        with pytest.raises(ValueError, match="start a new rehearsal"):
+            fresh.switch_tables(occurrence)
+
+    def forbid_config_scan(_config_root: Path) -> str:
+        pytest.fail("V1 rollback attempted to inspect the configuration tree")
+
+    monkeypatch.setattr(baseline_io, "_config_digest", forbid_config_scan)
+    if not snapshot_matches:
+        with pytest.raises(ValueError, match="differ from the rollback baseline"):
+            fresh.rollback_cutover(occurrence)
+        assert fresh.read_active_binding(occurrence) == binding
+        return
+
+    assert fresh.rollback_cutover(occurrence)["phase"] == "rolled_back"
+    restored = fresh.read_active_binding(occurrence)
+    assert Path(str(restored["config_root"])) == legacy_config.resolve()
+    assert Path(str(restored["data_root"])) == legacy_data.resolve()
+    table = DeltaTable(str(fresh.destination_pairs(legacy_data)[0].gold))
+    assert table.version() == int(finish_write)
+    assert table.to_pyarrow_table(columns=["target_id"]).column(
+        "target_id"
+    ).to_pylist() == ["last-legacy-write" if finish_write else "legacy-chembl"]
