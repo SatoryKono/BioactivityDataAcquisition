@@ -846,20 +846,7 @@
     }
   },
   "assertless_total_candidates": 72,
-  "budget_violations": [
-    {
-      "actual": 6,
-      "budget": "markerless_test_functions_max",
-      "expected_max": 0,
-      "metric": "markerless_test_functions"
-    },
-    {
-      "actual": 12,
-      "budget": "uuid4_call_sites_max",
-      "expected_max": 0,
-      "metric": "uuid4_call_sites"
-    }
-  ],
+  "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
   "compatibility_test_files": 0,
@@ -1033,15 +1020,8 @@
     ]
   },
   "intentional_no_exception_contract": 70,
-  "markerless_examples": [
-    "tests/unit/application/core/test_stereochemistry_observability.py:101",
-    "tests/unit/application/core/test_stereochemistry_observability.py:232",
-    "tests/unit/application/core/test_stereochemistry_telemetry.py:18",
-    "tests/unit/application/core/test_stereochemistry_telemetry.py:43",
-    "tests/unit/application/core/test_stereochemistry_telemetry.py:62",
-    "tests/unit/application/core/test_stereochemistry_telemetry.py:108"
-  ],
-  "markerless_test_functions": 6,
+  "markerless_examples": [],
+  "markerless_test_functions": 0,
   "parse_errors": [],
   "refined_assertless_tests": 0,
   "repo_backed_unit_inventory": {
@@ -1801,15 +1781,8 @@
         ".yml"
       ]
     },
-    "markerless_examples": [
-      "tests/unit/application/core/test_stereochemistry_observability.py:101",
-      "tests/unit/application/core/test_stereochemistry_observability.py:232",
-      "tests/unit/application/core/test_stereochemistry_telemetry.py:18",
-      "tests/unit/application/core/test_stereochemistry_telemetry.py:43",
-      "tests/unit/application/core/test_stereochemistry_telemetry.py:62",
-      "tests/unit/application/core/test_stereochemistry_telemetry.py:108"
-    ],
-    "markerless_test_functions": 6,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "parse_errors": [],
     "refined_assertless_tests": 0,
     "repo_backed_unit_inventory": {
@@ -1874,10 +1847,10 @@
     "total_test_files": 3576,
     "total_test_functions": 36439,
     "unreviewed_assertion_bypass_count": 0,
-    "uuid4_call_sites": 12
+    "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "3712490263e2f677d8372ab6b6dc9fc8be067607c9c0260dce195147b39e2a5e",
+  "source_tree_sha256": "4ee892f08188f09a6b6b355052dbf03a2f21d1116ccbd0a3381c53e67088b5b6",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
@@ -1886,18 +1859,11 @@
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
     "intentional_no_exception_contract": 70,
-    "markerless_examples": [
-      "tests/unit/application/core/test_stereochemistry_observability.py:101",
-      "tests/unit/application/core/test_stereochemistry_observability.py:232",
-      "tests/unit/application/core/test_stereochemistry_telemetry.py:18",
-      "tests/unit/application/core/test_stereochemistry_telemetry.py:43",
-      "tests/unit/application/core/test_stereochemistry_telemetry.py:62",
-      "tests/unit/application/core/test_stereochemistry_telemetry.py:108"
-    ],
-    "markerless_test_functions": 6,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "refined_assertless_tests": 0,
     "unreviewed_assertion_bypass_count": 0,
-    "uuid4_call_sites": 12
+    "uuid4_call_sites": 0
   },
   "test_file_inventory": {
     "pytest_python_files": [
@@ -1949,5 +1915,5 @@
   "total_test_files": 3576,
   "total_test_functions": 36439,
   "unreviewed_assertion_bypass_count": 0,
-  "uuid4_call_sites": 12
+  "uuid4_call_sites": 0
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "91ea0f78cc8bacd7d5b0078747799aaed7caf17c",
-  "source_ref": "a48939415fc5c2af7faf331d6da254f3f859e36c",
+  "source_ref": "b0ccc2345442910913984e0a861af0b5d3334134",
   "source_reviews": {
     "src/bioetl/application/core/batch_metrics.py": "Delegates stereochemistry metric coordination and existing fetched-record accounting to application-core services. Existing MetricsPort remains the resource boundary.",
     "src/bioetl/application/core/batch_metrics_accounting.py": "Hosts the existing fetched record metric and ledger projections in one application-core helper. Reuses the current MetricsPort and stage-accounting context without new I/O.",
@@ -12,7 +12,8 @@
     "src/bioetl/application/core/stereochemistry_metrics.py": "Stages bounded counts and timings across a successful transform, including chunked streaming, and uses existing logger and metrics ports. No new resource or endpoint.",
     "src/bioetl/application/pipelines/chembl/molecule_transformer.py": "Passes the existing record index to optional stereochemistry calculation. No resource or provider change.",
     "src/bioetl/application/pipelines/pubchem/transformer.py": "Passes the existing record index to optional stereochemistry calculation. No resource or provider change.",
-    "src/bioetl/composition/factories/pipeline/transformer_builder.py": "Injects the existing metrics port into run-scoped stereochemistry telemetry. RDKit remains owned by the existing adapter.",
+    "src/bioetl/composition/factories/pipeline/_creation_wiring.py": "Passes the already-created pipeline service metrics port as a fallback for stereochemistry. No new resource acquisition, exporter or transport.",
+    "src/bioetl/composition/factories/pipeline/transformer_builder.py": "Publishes the initial stereochemistry state through the explicit metrics port or the existing pipeline service port. RDKit remains owned by the existing adapter.",
     "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Binds the existing logger and metrics ports to batch telemetry. Storage and quarantine resource bindings are unchanged.",
     "src/bioetl/infrastructure/observability/_metrics_defs_pipeline.py": "Re-exports three existing-process collector definitions. No resource acquisition.",
     "src/bioetl/infrastructure/observability/_metrics_defs_pipeline_transform.py": "Declares two counters and one histogram using the existing in-process Prometheus collector registry. No new exporter or endpoint.",
