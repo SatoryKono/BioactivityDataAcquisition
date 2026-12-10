@@ -66,3 +66,16 @@ def test_target_contract_docs_keep_explicit_owners(path: str, owners: set[str]) 
         "tests/integration/config/test_contract_registry_active_surface_coverage.py",
         *owners,
     } <= set(report["selected"])
+
+
+def test_target_recovery_coverage_report_selects_owned_tests() -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        ["reports/evidence/14018/coverage.md"], repo_root=root
+    )
+    assert report["covers_full_suite"] is False
+    assert {
+        "tests/architecture/test_documentation_cleanup_inventory.py",
+        "tests/unit/infrastructure/storage/test_target_migration_journal_io.py",
+        "tests/unit/infrastructure/storage/test_composite_target_pair_recovery.py",
+    } <= set(report["selected"])
