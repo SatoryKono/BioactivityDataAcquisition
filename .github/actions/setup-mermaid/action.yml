@@ -84,14 +84,14 @@ runs:
           Suites: ${VERSION_CODENAME}-security
           Components: main universe restricted multiverse
           Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
-          EOF
+        EOF
           # Strip leading indentation from the heredoc so apt sees valid deb822.
           sed -i 's/^[[:space:]]*//' "${SOURCES_FILE}"
           cat > "${APT_CONF}" <<EOF
           Dir::Etc::sourcelist "${SOURCES_FILE}";
           Dir::Etc::sourceparts "-";
           APT::Install-Recommends "false";
-          EOF
+        EOF
           sed -i 's/^[[:space:]]*//' "${APT_CONF}"
           sudo apt-get -c "${APT_CONF}" \
             -o Acquire::Retries=3 \
