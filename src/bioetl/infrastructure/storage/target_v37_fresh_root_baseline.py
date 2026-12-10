@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
-from hashlib import sha256
+from collections.abc import Mapping
+from hashlib import file_digest, sha256
 from pathlib import Path
 
 from deltalake import DeltaTable
 
 from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_MARKER,
+)
+from bioetl.infrastructure.config.composite_config_api import load_composite_config
+from bioetl.infrastructure.config.config_root import resolve_repo_relative_path
+from bioetl.infrastructure.config.pipeline_config_api import (
+    load_pipeline_config_uncached,
 )
 from bioetl.infrastructure.storage.target_v37_fresh_root_types import (
     ARTIFACT,
@@ -84,6 +90,8 @@ def inspect_table(path: Path, *, owner: TableOwner, layer: LayerName) -> TableBa
         "path": str(resolved),
         "exists": resolved.exists(),
         "delta_version": None,
+        "delta_table_id": None,
+        "delta_schema_sha256": None,
         "row_count": None,
         "marker": None,
         "path_sha256": _path_digest(resolved),
@@ -92,9 +100,59 @@ def inspect_table(path: Path, *, owner: TableOwner, layer: LayerName) -> TableBa
         return baseline
     table = DeltaTable(str(resolved))
     baseline["delta_version"] = int(table.version())
-    baseline["row_count"] = int(table.to_pyarrow_table().num_rows)
+    baseline["delta_table_id"] = str(table.metadata().id)
+    baseline["delta_schema_sha256"] = sha256(
+        table.schema().to_json().encode()
+    ).hexdigest()
+    baseline["row_count"] = table.to_pyarrow_dataset().count_rows()
     baseline["marker"] = _read_marker(table)
     return baseline
+
+
+def _file_sha256(path: Path) -> bytes:
+    with path.open("rb") as source:
+        return file_digest(source, "sha256").digest()
+
+
+def _config_digest(root: Path) -> str:
+    if not root.is_dir():
+        raise ValueError(f"configuration root is missing: {root}")
+    digest = sha256()
+    for path in sorted(root.rglob("*")):
+        if path.name.startswith(".env"):
+            continue
+        if path.is_symlink() or path.is_junction():
+            raise ValueError(f"configuration baseline cannot use linked paths: {path}")
+        if path.is_file():
+            digest.update(path.relative_to(root).as_posix().encode() + b"\x00")
+            digest.update(_file_sha256(path))
+    return digest.hexdigest()
+
+
+def _candidate_profile(config_root: Path) -> str:
+    classification = load_pipeline_config_uncached(
+        "chembl_target", configs_root=config_root
+    ).target_classification
+    composite = load_composite_config("target", configs_root=config_root)
+    if (
+        classification.mode != "enrich"
+        or classification.table_contract != STANDALONE_CONTRACT
+        or composite.gold_contract_version != COMPOSITE_GOLD_CONTRACT
+    ):
+        raise ValueError(
+            "candidate configuration must select enrich and contracts 3.7.0 / 1.7.0"
+        )
+    profile = resolve_repo_relative_path(
+        classification.snapshot_manifest or "", dependency_root=config_root.parent
+    )
+    if not profile.is_relative_to(config_root) or not profile.is_file():
+        raise ValueError(
+            "candidate IUPHAR profile must be inside its configuration root"
+        )
+    digest = _file_sha256(profile).hex()
+    if digest != classification.snapshot_manifest_sha256:
+        raise ValueError("candidate IUPHAR profile digest does not match configuration")
+    return digest
 
 
 def capture_baseline(
@@ -102,29 +160,36 @@ def capture_baseline(
     release_id: str,
     config_root: Path,
     data_root: Path,
+    candidate: bool = False,
 ) -> FreshRootBaseline:
     """Capture a read-only baseline of the four Target destinations."""
     if not release_id.strip():
         raise ValueError("release_id is required")
     config_root = config_root.resolve()
     data_root = data_root.resolve()
+    config_sha256 = _config_digest(config_root)
+    profile_sha256 = _candidate_profile(config_root) if candidate else None
     tables: list[TableBaseline] = []
     for pair in destination_pairs(data_root):
         tables.append(inspect_table(pair.silver, owner=pair.owner, layer="silver"))
         tables.append(inspect_table(pair.gold, owner=pair.owner, layer="gold"))
-    return {
+    baseline: FreshRootBaseline = {
         "artifact": ARTIFACT,
         "schema_version": SCHEMA_VERSION,
         "instruction_version": INSTRUCTION_VERSION,
         "release_id": release_id,
         "config_root": str(config_root),
         "data_root": str(data_root),
-        "standalone_contract": STANDALONE_CONTRACT,
-        "composite_gold_contract": COMPOSITE_GOLD_CONTRACT,
+        "standalone_contract": STANDALONE_CONTRACT if candidate else None,
+        "composite_gold_contract": COMPOSITE_GOLD_CONTRACT if candidate else None,
+        "config_sha256": config_sha256,
         "required_marker": REQUIRED_MARKER,
         "legacy_marker": LEGACY_MARKER,
         "tables": tables,
     }
+    if profile_sha256 is not None:
+        baseline["profile_sha256"] = profile_sha256
+    return baseline
 
 
 def require_candidate_ready(baseline: FreshRootBaseline) -> None:
@@ -134,8 +199,12 @@ def require_candidate_ready(baseline: FreshRootBaseline) -> None:
     for table in baseline["tables"]:
         if not table["exists"]:
             raise ValueError(f"candidate table missing: {table['path']}")
-        if table["delta_version"] is None or table["delta_version"] < 0:
-            raise ValueError(f"candidate Delta version missing: {table['path']}")
+        if (
+            not table.get("delta_table_id")
+            or table["delta_version"] is None
+            or table["delta_version"] < 0
+        ):
+            raise ValueError(f"candidate Delta identity missing: {table['path']}")
         if table["marker"] != REQUIRED_MARKER:
             raise ValueError(
                 "candidate requires "
@@ -147,36 +216,14 @@ def require_candidate_ready(baseline: FreshRootBaseline) -> None:
 
 
 def require_candidate_matches_qualified_baseline(
-    qualified: FreshRootBaseline,
+    qualified: Mapping[str, object],
     current: FreshRootBaseline,
 ) -> None:
-    """Reject cutover when candidate tables drifted after begin-cutover."""
-    if qualified["data_root"] != current["data_root"]:
-        raise ValueError("candidate data root drifted after begin-cutover")
-    keyed = {(table["owner"], table["layer"]): table for table in qualified["tables"]}
-    if len(keyed) != 4:
-        raise ValueError("qualified candidate baseline must cover four destinations")
-    for table in current["tables"]:
-        expected = keyed.get((table["owner"], table["layer"]))
-        if expected is None:
-            raise ValueError(
-                "candidate destination missing from qualified baseline: "
-                f"{table['owner']}/{table['layer']}"
-            )
-        if (
-            table["delta_version"] != expected["delta_version"]
-            or table["marker"] != expected["marker"]
-            or table["row_count"] != expected["row_count"]
-            or table["path_sha256"] != expected["path_sha256"]
-        ):
-            raise ValueError(
-                "candidate tables changed after begin-cutover; "
-                f"refusing publish for {table['owner']}/{table['layer']} "
-                f"(qualified delta={expected['delta_version']!r} "
-                f"marker={expected['marker']!r}; "
-                f"current delta={table['delta_version']!r} "
-                f"marker={table['marker']!r})"
-            )
+    """Bind candidate publication to the separately captured qualification."""
+    if current != qualified:
+        raise ValueError(
+            "candidate configuration or tables differ from the qualified baseline"
+        )
 
 
 def require_legacy_rollback_ready(baseline: FreshRootBaseline) -> None:
@@ -191,11 +238,33 @@ def require_legacy_rollback_ready(baseline: FreshRootBaseline) -> None:
         )
 
 
-__all__ = [
-    "capture_baseline",
-    "destination_pairs",
-    "inspect_table",
-    "require_candidate_matches_qualified_baseline",
-    "require_candidate_ready",
-    "require_legacy_rollback_ready",
-]
+def require_disjoint_destinations(
+    legacy: FreshRootBaseline, candidate: FreshRootBaseline
+) -> None:
+    """Require independent physical destinations, including Delta identities."""
+    tables = legacy["tables"] + candidate["tables"]
+    if (
+        len({table["path"] for table in tables}) != 8
+        or len({table["delta_table_id"] for table in tables}) != 8
+    ):
+        raise ValueError(
+            "legacy and candidate must use eight distinct Delta destinations"
+        )
+
+
+def require_rollback_matches_baseline(
+    expected: FreshRootBaseline, current: FreshRootBaseline
+) -> None:
+    require_legacy_rollback_ready(current)
+    if expected["schema_version"] == 1:
+        # Historical journals did not record configuration byte or Delta ID pins.
+        current_tables = current["tables"]
+        if len(expected["tables"]) != len(current_tables) or any(
+            any(actual.get(key) != value for key, value in before.items())
+            for actual, before in zip(current_tables, expected["tables"], strict=True)
+        ):
+            raise ValueError("legacy Delta tables differ from the rollback baseline")
+    elif current != expected:
+        raise ValueError(
+            "legacy configuration or tables differ from the rollback baseline"
+        )

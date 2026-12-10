@@ -13,7 +13,9 @@ from bioetl.infrastructure.storage.target_v37_fresh_root_baseline import (
     capture_baseline,
     require_candidate_matches_qualified_baseline,
     require_candidate_ready,
+    require_disjoint_destinations,
     require_legacy_rollback_ready,
+    require_rollback_matches_baseline,
 )
 from bioetl.infrastructure.storage.target_v37_fresh_root_types import (
     ARTIFACT,
@@ -44,7 +46,7 @@ def _read_journal(occurrence_root: Path) -> CutoverJournal:
     if (
         not isinstance(document, dict)
         or document.get("artifact") != ARTIFACT
-        or document.get("schema_version") != SCHEMA_VERSION
+        or document.get("schema_version") not in (1, SCHEMA_VERSION)
     ):
         raise ValueError("cutover journal artifact mismatch")
     return cast(CutoverJournal, document)
@@ -74,9 +76,19 @@ def begin_cutover(
     legacy_data_root: Path,
     candidate_config_root: Path,
     candidate_data_root: Path,
+    qualified_candidate: Mapping[str, object],
 ) -> CutoverJournal:
     """Start a journalled fresh-root cutover rehearsal under one occurrence."""
-    occurrence_root.mkdir(parents=True, exist_ok=True)
+    for left, right in (
+        (legacy_config_root, candidate_config_root),
+        (legacy_data_root, candidate_data_root),
+    ):
+        if left.resolve().is_relative_to(
+            right.resolve()
+        ) or right.resolve().is_relative_to(left.resolve()):
+            raise ValueError(
+                "legacy and candidate configuration and data roots must be disjoint"
+            )
     if _journal_path(occurrence_root).exists():
         raise ValueError("cutover occurrence already has a journal")
     legacy = capture_baseline(
@@ -88,9 +100,13 @@ def begin_cutover(
         release_id=release_id,
         config_root=candidate_config_root,
         data_root=candidate_data_root,
+        candidate=True,
     )
     require_legacy_rollback_ready(legacy)
     require_candidate_ready(candidate)
+    require_disjoint_destinations(legacy, candidate)
+    require_candidate_matches_qualified_baseline(qualified_candidate, candidate)
+    occurrence_root.mkdir(parents=True, exist_ok=True)
     journal: CutoverJournal = {
         "artifact": ARTIFACT,
         "schema_version": SCHEMA_VERSION,
@@ -130,43 +146,36 @@ def mark_writers_stopped(occurrence_root: Path) -> CutoverJournal:
 
 
 def switch_configuration(occurrence_root: Path) -> CutoverJournal:
-    """Switch the active config root to the candidate after writers stop."""
+    """Stage the configuration switch in the rehearsal journal."""
     journal = _read_journal(occurrence_root)
     if not journal["writers_stopped"]:
         raise ValueError("stop writers before switching configuration")
     if journal["phase"] not in {"writers_stopped", "switching_config"}:
         raise ValueError("configuration switch is out of order")
+    if journal["schema_version"] != SCHEMA_VERSION:
+        raise ValueError("start a new rehearsal with a qualified candidate baseline")
     journal["phase"] = "switching_config"
-    journal["active_config_root"] = journal["candidate_config_root"]
     _write_json(_journal_path(occurrence_root), journal)
-    _publish_active(
-        occurrence_root,
-        config_root=Path(journal["active_config_root"]),
-        data_root=Path(journal["active_data_root"]),
-        release_id=journal["release_id"],
-    )
     return journal
 
 
 def switch_tables(occurrence_root: Path) -> CutoverJournal:
-    """Switch both Silver/Gold pairs by publishing the candidate data root.
-
-    Keep ``switching_tables`` until ``active-deployment.json`` is published so an
-    interrupted process can retry the same command without manual edits. Re-read
-    the candidate tables before publish and refuse drift from the qualified
-    baseline captured at ``begin-cutover``.
-    """
+    """Publish both candidate roots together after verification, including on retry."""
     journal = _read_journal(occurrence_root)
     if journal["phase"] not in {"switching_config", "switching_tables"}:
         raise ValueError("table switch requires the configuration switch first")
+    if journal["schema_version"] != SCHEMA_VERSION:
+        raise ValueError("start a new rehearsal with a qualified candidate baseline")
     current = capture_baseline(
         release_id=journal["release_id"],
         config_root=Path(journal["candidate_config_root"]),
         data_root=Path(journal["candidate_data_root"]),
+        candidate=True,
     )
     require_candidate_ready(current)
     require_candidate_matches_qualified_baseline(journal["candidate_baseline"], current)
     journal["phase"] = "switching_tables"
+    journal["active_config_root"] = journal["candidate_config_root"]
     journal["active_data_root"] = journal["candidate_data_root"]
     _write_json(_journal_path(occurrence_root), journal)
     journal = _read_journal(occurrence_root)
@@ -205,6 +214,14 @@ def rollback_cutover(occurrence_root: Path) -> CutoverJournal:
         raise ValueError("stop writers before rollback")
     if journal["phase"] == "rolled_back":
         return journal
+    require_rollback_matches_baseline(
+        journal["legacy_baseline"],
+        capture_baseline(
+            release_id=journal["release_id"],
+            config_root=Path(journal["legacy_config_root"]),
+            data_root=Path(journal["legacy_data_root"]),
+        ),
+    )
     journal["phase"] = "rolling_back"
     journal["active_config_root"] = journal["legacy_config_root"]
     journal["active_data_root"] = journal["legacy_data_root"]
@@ -236,14 +253,3 @@ def read_active_binding(occurrence_root: Path) -> dict[str, object]:
     if not isinstance(document, dict):
         raise ValueError("active deployment binding must be an object")
     return cast(dict[str, object], document)
-
-
-__all__ = [
-    "begin_cutover",
-    "interrupt_cutover",
-    "mark_writers_stopped",
-    "read_active_binding",
-    "rollback_cutover",
-    "switch_configuration",
-    "switch_tables",
-]
