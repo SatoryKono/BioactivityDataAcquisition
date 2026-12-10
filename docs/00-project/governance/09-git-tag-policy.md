@@ -1,6 +1,6 @@
 ______________________________________________________________________
 
-Version: 1.0.0
+Version: 1.0.1
 Status: active
 Class: published
 Owner: BioETL Team
@@ -8,7 +8,7 @@ Reviewers:
 
 - BioETL Team
 
-Last verified: '2026-12-09'
+Last verified: '2026-12-10'
 
 ______________________________________________________________________
 
@@ -69,16 +69,16 @@ Live GET 2026-12-09:
 1. Preflight: confirm no existing `v*` tags need rewrite; confirm admin rights
    for ruleset update; record current GET payload.
 1. PUT `enforcement: active` on ruleset `26429996` only.
-1. Verify GET shows `active`, then prove **server-side** enforcement (a local
-   `git push --dry-run` does **not** send updates and cannot exercise the
-   ruleset). Use one of:
-   - GitHub Rulesets “evaluate” / ruleset insights for a simulated delete or
-     non-fast-forward update of `refs/tags/v*`; or
-   - a separately approved disposable probe tag in a non-production fork or
-     throwaway repo that mirrors the same ruleset, where a real
-     `git push origin :refs/tags/<probe>` is rejected by the active rule.
-   Do not create probe tags on the production remote without that throwaway
-   plan and owner approval.
+1. Verify GET shows `active`, then prove **server-side** enforcement on this
+   production repository (a local `git push --dry-run` does **not** send
+   updates and cannot exercise the ruleset). Prefer GitHub Rulesets
+   “evaluate” / ruleset insights for a simulated delete or non-fast-forward
+   update of `refs/tags/v*` against ruleset `26429996`. A disposable probe in
+   a fork or throwaway repo that only mirrors the rule is rehearsal evidence
+   only: it does **not** prove production enforcement and MUST be recorded as
+   incomplete until production-side evaluation (or an owner-approved
+   disposable probe on this remote) succeeds. Do not create probe tags on the
+   production remote without that throwaway plan and owner approval.
 1. Rollback: PUT `enforcement: disabled` with the preflight payload; re-GET.
 
 Do not combine ruleset activation with archive cleanup or Release enablement.
@@ -130,17 +130,24 @@ Before any archival cleanup proposal:
 #14051 verified restore: 366/366 match — see
 [`restore-test-journal.json`](../../../reports/governance/issue-14051/restore-test-journal.json).
 
-Durable storage of the multi-gigabyte bundle is an operator responsibility
-outside the Git tree; the published checksum is the integrity gate. Cursor
-artifact mounts on 2026-12-09 rejected large binary close (`Invalid argument`
-on fsync); that is a storage-placement constraint, not a substitute for the
-object backup.
+A path under `/tmp` (or any ephemeral agent disk) is **verification evidence
+only**, not durable backup. Cursor artifact mounts on 2026-12-09 rejected large
+binary close (`Invalid argument` on fsync); that is a storage-placement
+constraint. The published checksum is the integrity gate **after** the bundle
+is copied to durable off-tree storage owned by the repository operator.
 
 ## 6. Cleanup authorization gate
 
 Archive cleanup **MAY** be proposed only when **all** hold:
 
-1. Object backup exists and restore journal is `PASS` for every candidate.
+1. Object backup was copied to **durable** off-tree storage (not `/tmp`),
+   SHA-256 was re-checked there, and the restore journal is `PASS` for every
+   candidate against that durable copy.
+1. Immediately before each delete, re-read the live production tag object SHA
+   (and peeled SHA) and require an exact match to the restore-journal entry;
+   abort that tag (and preferably the whole wave) on mismatch. Keep the
+   check→delete interval short and under exclusive operator control so the
+   ref cannot move between them.
 1. Consumer scan covers CI workflows, docs, packages, issues/PRs, and known
    external integrations; result is `no known consumers` **or** consumers were
    migrated.

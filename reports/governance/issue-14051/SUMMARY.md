@@ -49,11 +49,11 @@
 ## Object backup note
 
 The tags bundle is ~1.8 GiB (`git bundle create … --tags`). It was built and
-verified under `/tmp/issue-14051-tag-backup/tags-backup.bundle`. Copy into the
-Cursor artifacts mount failed with `fsync … Invalid argument`; the integrity
-contract is the published SHA-256, and operators MUST place the bundle in
-durable off-tree storage before any cleanup change. A SHA list alone is not a
-backup.
+verified under `/tmp/issue-14051-tag-backup/tags-backup.bundle` (ephemeral).
+Copy into the Cursor artifacts mount failed with `fsync … Invalid argument`.
+`/tmp` does **not** satisfy the cleanup gate: operators MUST copy the bundle
+to durable off-tree storage, re-check SHA-256 there, then treat that path as
+the backup. A SHA list alone is not a backup. See `backup/README.md`.
 
 ## Restore proof (samples)
 

@@ -6,7 +6,7 @@ change.
 | Class | Count | Decision | Cleanup now? | Notes |
 | --- | --- | --- | --- | --- |
 | `release` (`v*`) | 0 | namespace reserved | n/a | First release out of scope; ruleset 26429996 stays `disabled` |
-| `evidence` | 48 | retain | no | 28 `issue-12474-*` + grafana host pin have CI consumers; others retain (unknown ≠ delete) |
+| `evidence` | 48 | retain | no | 27 `evidence/issue-12474-*` + 1 grafana host pin have CI consumers (28); plus `audit/coderabbit-20260806` → **29** known consumers total; remaining evidence tags retain (unknown ≠ delete) |
 | `qualify` | 15 | retain | no | Qualification pins; no deletion without consumer migration |
 | `audit` | 1 | retain | no | `audit/coderabbit-20260806` referenced by playbooks |
 | `archive` | 277 | retain_pending_cleanup_gate | no | Marked `cleanup_candidate` only; requires object backup (done) **and** a separate authorized cleanup issue |
