@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2784,
-    "total_internal_imports": 9578,
+    "scanned_modules": 2782,
+    "total_internal_imports": 9576,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "9e5061c5f5f6a6b0eb67e219be77365f1efd092a2d5ec10044b9be3f8d409da1"
+    "source_fingerprint": "3c2fd15f51e203fa75cbd1e20b1ac6c2baab30a526aa5efb4eb0575965406c12"
   },
   "layer_edges": [
     {
@@ -18,7 +18,7 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1204,
+      "imports": 1203,
       "allowed": true
     },
     {
@@ -48,7 +48,7 @@
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1393,
+      "imports": 1392,
       "allowed": true
     },
     {
@@ -117,7 +117,7 @@
     {
       "source": "application.services",
       "target": "domain.types",
-      "imports": 91
+      "imports": 90
     },
     {
       "source": "infrastructure.storage",
@@ -320,6 +320,11 @@
       "imports": 20
     },
     {
+      "source": "infrastructure.schemas",
+      "target": "domain.config",
+      "imports": 20
+    },
+    {
       "source": "application.composite",
       "target": "domain.types",
       "imports": 19
@@ -327,11 +332,6 @@
     {
       "source": "composition.bootstrap",
       "target": "infrastructure.observability",
-      "imports": 19
-    },
-    {
-      "source": "infrastructure.schemas",
-      "target": "domain.config",
       "imports": 19
     },
     {

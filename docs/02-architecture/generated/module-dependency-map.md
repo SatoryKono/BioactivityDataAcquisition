@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2784`
-- Internal import edges (raw): `9578`
+- Scanned modules: `2782`
+- Internal import edges (raw): `9576`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -22,12 +22,12 @@ flowchart LR
     composition[composition]
     interfaces[interfaces]
     application -->|1724 OK| application
-    application -->|1204 OK| domain
+    application -->|1203 OK| domain
     composition -->|272 OK| application
     composition -->|702 OK| composition
     composition -->|344 OK| domain
     composition -->|390 OK| infrastructure
-    domain -->|1393 OK| domain
+    domain -->|1392 OK| domain
     infrastructure -->|907 OK| domain
     infrastructure -->|1872 OK| infrastructure
     interfaces -->|88 OK| application
@@ -41,12 +41,12 @@ flowchart LR
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1724 | allowed |
-| `application`    | `domain`         |    1204 | allowed |
+| `application`    | `domain`         |    1203 | allowed |
 | `composition`    | `application`    |     272 | allowed |
 | `composition`    | `composition`    |     702 | allowed |
 | `composition`    | `domain`         |     344 | allowed |
 | `composition`    | `infrastructure` |     390 | allowed |
-| `domain`         | `domain`         |    1393 | allowed |
+| `domain`         | `domain`         |    1392 | allowed |
 | `infrastructure` | `domain`         |     907 | allowed |
 | `infrastructure` | `infrastructure` |    1872 | allowed |
 | `interfaces`     | `application`    |      88 | allowed |
@@ -63,7 +63,7 @@ flowchart LR
 | `application.composite`        | `domain.composite`             |     127 |
 | `application.core`             | `domain.types`                 |     107 |
 | `infrastructure.storage`       | `domain.types`                 |      97 |
-| `application.services`         | `domain.types`                 |      91 |
+| `application.services`         | `domain.types`                 |      90 |
 | `infrastructure.storage`       | `domain.ports`                 |      71 |
 | `composition.bootstrap`        | `application.services`         |      65 |
 | `application.services`         | `domain.ports`                 |      59 |
@@ -104,9 +104,9 @@ flowchart LR
 | `composition.factories`        | `application.services`         |      21 |
 | `composition.factories`        | `domain.types`                 |      21 |
 | `composition.runtime_builders` | `application.services`         |      20 |
+| `infrastructure.schemas`       | `domain.config`                |      20 |
 | `application.composite`        | `domain.types`                 |      19 |
 | `composition.bootstrap`        | `infrastructure.observability` |      19 |
-| `infrastructure.schemas`       | `domain.config`                |      19 |
 | `application.services`         | `domain.run_reports`           |      18 |
 | `infrastructure.storage`       | `domain.exceptions`            |      18 |
 | `application.observability`    | `domain.control_plane`         |      17 |
