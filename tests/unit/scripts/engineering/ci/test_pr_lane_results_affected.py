@@ -1292,7 +1292,8 @@ def test_record_steps_uses_bounded_outcomes_instead_of_all_step_outputs() -> Non
         audited = (
             {"zizmor", "dependency-review"} if owner == "fast-governance" else set()
         )
-        assert serialized == required | audited
+        pilot_aliases = {"gitleaks-pilot"} if owner == "class-lane" else set()
+        assert serialized == required | audited | pilot_aliases
 
 
 def test_assert_steps_malformed_outcomes() -> None:
