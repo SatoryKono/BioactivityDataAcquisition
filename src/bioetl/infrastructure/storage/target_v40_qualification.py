@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from itertools import combinations
 from pathlib import Path
 
 from bioetl.infrastructure.storage.target_deployment_binding import (
@@ -19,6 +20,7 @@ class _Qualification:
     root: Path
     standalone: tuple[Path, Path]
     composite: tuple[Path, Path] | None
+    replay_composite: tuple[Path, Path] | None = None
 
 
 _binding: ContextVar[_Qualification | None] = ContextVar(
@@ -27,9 +29,16 @@ _binding: ContextVar[_Qualification | None] = ContextVar(
 
 
 def _verify_paths(binding: _Qualification) -> None:
-    destinations = (*binding.standalone, *(binding.composite or ()))
-    if len(set(destinations)) != len(destinations):
-        raise ValueError("V4 qualification requires distinct target destinations")
+    destinations = (
+        *binding.standalone,
+        *(binding.composite or ()),
+        *(binding.replay_composite or ()),
+    )
+    if any(
+        a.is_relative_to(b) or b.is_relative_to(a)
+        for a, b in combinations(destinations, 2)
+    ):
+        raise ValueError("V4 qualification requires disjoint target destinations")
     if any(
         part.is_symlink() or part.is_junction()
         for path in destinations
@@ -61,6 +70,31 @@ def isolated_target_v40_destinations(
         _binding.reset(token)
 
 
+@contextmanager
+def isolated_target_v40_replay_destinations(
+    silver_path: Path, gold_path: Path, *, destination: Path
+) -> Iterator[None]:
+    """Rebind only the verified replay outputs inside a local V4 occurrence."""
+    binding = _binding.get()
+    if binding is None:
+        yield
+        return
+    if binding.composite is None or binding.replay_composite is not None:
+        raise ValueError("V4 replay requires a parent Composite qualification pair")
+    replay = (silver_path, gold_path)
+    for layer, path in zip(("silver", "gold"), replay, strict=True):
+        layer_root = destination / "output" / layer
+        if path == layer_root or not path.is_relative_to(layer_root):
+            raise ValueError("V4 replay writer must stay under its output layer")
+    replacement = replace(binding, replay_composite=replay)
+    _verify_paths(replacement)
+    token = _binding.set(replacement)
+    try:
+        yield
+    finally:
+        _binding.reset(token)
+
+
 def target_v40_qualification_active(*, composite: bool) -> bool:
     """Check if this writer has an admitted local qualification pair."""
     binding = _binding.get()
@@ -80,7 +114,11 @@ def assert_target_v40_qualification_pair(
     if binding is None:
         return
     _verify_paths(binding)
-    expected = binding.composite if composite else binding.standalone
+    expected = (
+        (binding.replay_composite or binding.composite)
+        if composite
+        else binding.standalone
+    )
     if paths != expected:
         raise ValueError(
             "V4 qualification writer destinations differ from the bound pair"

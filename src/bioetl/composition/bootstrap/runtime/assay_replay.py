@@ -74,6 +74,9 @@ from bioetl.infrastructure.storage.delta_reader import DeltaReader
 from bioetl.infrastructure.storage.target_classification_guard import (
     isolated_target_v36_replay_destinations,
 )
+from bioetl.infrastructure.storage.target_v40_qualification import (
+    isolated_target_v40_replay_destinations,
+)
 from bioetl.infrastructure.time import SystemClock
 
 if TYPE_CHECKING:
@@ -83,26 +86,36 @@ if TYPE_CHECKING:
 _FIELD_GROUPS = "field-groups.json"
 
 
-def _bind_v36_replay(
+def _bind_target_replay_destinations(
     scope: ExitStack,
     root: Path,
     destination: Path,
     config: CompositeConfig,
     objects: JsonDict,
 ) -> None:
-    if config.gold_contract_version != "1.6.0":
+    version = config.gold_contract_version
+    if version not in {"1.6.0", "2.0.0"}:
+        return
+    output = destination / "output"
+    silver = (
+        output / "silver" / output_table_name(config.merge.output_silver_path, "silver")
+    )
+    gold = output / "gold" / output_table_name(config.merge.output_gold_path, "gold")
+    if version == "2.0.0":
+        scope.enter_context(
+            isolated_target_v40_replay_destinations(
+                silver, gold, destination=destination
+            )
+        )
         return
     sources = root / "reviewed-enzyme-sources"
     for name in REVIEWED_ENZYME_SOURCE_FILES:
         if (sources / name).is_file() != (f"reviewed-enzyme-sources/{name}" in objects):
             raise ValueError("reviewed enzyme replay source is missing or unbound")
-    output = destination / "output"
     scope.enter_context(
         isolated_target_v36_replay_destinations(
-            output
-            / "silver"
-            / output_table_name(config.merge.output_silver_path, "silver"),
-            output / "gold" / output_table_name(config.merge.output_gold_path, "gold"),
+            silver,
+            gold,
             destination=destination,
             reviewed_source_root=sources,
         )
@@ -169,7 +182,7 @@ async def replay_assay(
         ):
             config = CompositeConfig.from_dict(verified_json("config.json"))
             validate_replay_config(config, envelope)
-            _bind_v36_replay(scope, root, destination, config, objects)
+            _bind_target_replay_destinations(scope, root, destination, config, objects)
             reader = CompositeReplayInputReader(
                 root / "inputs", envelope_sha256=envelope["input_snapshot_fingerprint"]
             )
