@@ -109,6 +109,32 @@ def _retry_delay(error: urllib.error.HTTPError, attempt: int) -> float:
     return min(60.0 * (attempt + 1), MAX_RETRY_WAIT_SECONDS)
 
 
+def _request_retry_delay(
+    error: OSError | http.client.HTTPException, path: str, attempt: int, waited: float
+) -> float | None:
+    """Return a retry delay within the shared request budget."""
+    if isinstance(error, urllib.error.HTTPError):
+        if not _is_rate_limited(error):
+            return None
+        delay = _retry_delay(error, attempt)
+        label = str(error.code)
+    else:
+        delay = min(5.0 * (attempt + 1), 60.0)
+        label = str(error)
+    if waited + delay > MAX_RETRY_WAIT_SECONDS:
+        if isinstance(error, urllib.error.HTTPError):
+            print(
+                f"[retry] {label} on {path}; retry budget exhausted",
+                file=sys.stderr,
+                flush=True,
+            )
+        return None
+    print(
+        f"[retry] {label} on {path}; sleeping {delay:.0f}s", file=sys.stderr, flush=True
+    )
+    return delay
+
+
 def _request(
     path: str,
     *,
@@ -133,37 +159,13 @@ def _request(
         try:
             with opener.open(request, timeout=90) as response:
                 payload = response.read()
-        except urllib.error.HTTPError as error:
-            if not _is_rate_limited(error) or attempt == attempts - 1:
-                raise
-            delay = _retry_delay(error, attempt)
-            if waited + delay > MAX_RETRY_WAIT_SECONDS:
-                print(
-                    f"[retry] {error.code} on {path}; retry budget exhausted",
-                    file=sys.stderr,
-                    flush=True,
-                )
-                raise
-            waited += delay
-            print(
-                f"[retry] {error.code} on {path}; sleeping {delay:.0f}s",
-                file=sys.stderr,
-                flush=True,
-            )
-            time.sleep(delay)
-            continue
-        except (http.client.HTTPException, TimeoutError, OSError) as error:
+        except (OSError, http.client.HTTPException) as error:
             if attempt == attempts - 1:
                 raise
-            delay = min(5.0 * (attempt + 1), 60.0)
-            if waited + delay > MAX_RETRY_WAIT_SECONDS:
+            delay = _request_retry_delay(error, path, attempt, waited)
+            if delay is None:
                 raise
             waited += delay
-            print(
-                f"[retry] {error} on {path}; sleeping {delay:.0f}s",
-                file=sys.stderr,
-                flush=True,
-            )
             time.sleep(delay)
             continue
         if raw:
@@ -230,9 +232,8 @@ def run_jobs(run_id: int, *, repository: str = REPOSITORY) -> list[dict[str, Any
     ]
 
 
-def _checkout_sha_from_log(text: str, expected_sha: str | None) -> str | None:
-    """Return the commit a checkout step really produced."""
-    lines = text.splitlines()
+def _checkout_candidates(lines: list[str]) -> list[str]:
+    """Collect SHA tokens printed immediately after a checkout command."""
     candidates: list[str] = []
     for index, line in enumerate(lines):
         if CHECKOUT_COMMAND not in line:
@@ -242,18 +243,22 @@ def _checkout_sha_from_log(text: str, expected_sha: str | None) -> str | None:
             if FULL_SHA_RE.match(token):
                 candidates.append(token)
                 break
-    if expected_sha:
-        for candidate in candidates:
-            if candidate.startswith(expected_sha):
-                return expected_sha
+    return candidates
+
+
+def _checkout_sha_from_log(text: str, expected_sha: str | None) -> str | None:
+    """Return the commit a checkout step really produced."""
+    candidates = _checkout_candidates(text.splitlines())
+    if expected_sha and any(
+        candidate.startswith(expected_sha) for candidate in candidates
+    ):
+        return expected_sha
     if candidates:
         return candidates[0]
-    head = CHECKOUT_RE.search(text)
-    if head:
-        return head.group(1)
-    fetched = FETCH_RE.search(text)
-    if fetched:
-        return fetched.group(1)
+    for pattern in (CHECKOUT_RE, FETCH_RE):
+        match = pattern.search(text)
+        if match:
+            return match.group(1)
     return None
 
 
@@ -601,6 +606,44 @@ def _lane_verdict(
     return "equivalent_inputs", "unique", "lane_diff_outside_filters"
 
 
+def _diff_fields(
+    prefix: str,
+    status: str,
+    files: list[dict[str, str | None]] | None,
+    error: str | None,
+    filters: list[str],
+) -> dict[str, Any]:
+    """Render the file evidence common to lane and pull-request comparisons."""
+    if files is not None and len(files) >= COMPARE_FILE_LIMIT:
+        status = "truncated"
+    changes = files or []
+    return {
+        f"{prefix}_changed_files": _changed_paths(changes),
+        f"{prefix}_renamed_files": _renamed_paths(changes),
+        f"{prefix}_relevant_files": _relevant_paths(changes, filters),
+        f"{prefix}_diff_status": status,
+        f"{prefix}_diff_error": error,
+    }
+
+
+def _lane_difference(
+    push_sha: str | None,
+    pr_sha: str | None,
+    identical: bool,
+    filters: list[str],
+    repository: str,
+) -> tuple[str, list[dict[str, str | None]] | None, str | None]:
+    """Read the effective tree difference when both lane identities are known."""
+    if not filters:
+        return "skipped_no_filters", None, None
+    if not push_sha or not pr_sha:
+        return "skipped_no_checkout", None, None
+    if identical:
+        return "identical_tree", None, None
+    files, error = _changed_files_or_error(push_sha, pr_sha, repository=repository)
+    return ("compared" if files is not None else "unavailable"), files, error
+
+
 def _compare_pair(
     push: dict[str, Any],
     pr: dict[str, Any],
@@ -609,69 +652,31 @@ def _compare_pair(
     repository: str = REPOSITORY,
 ) -> dict[str, Any]:
     """Compare the two lanes of one candidate pair."""
-    entry: dict[str, Any] = {
-        "schema_version": COMPARISON_SCHEMA_VERSION,
-        "lane_changed_files": [],
-        "lane_renamed_files": [],
-        "lane_relevant_files": [],
-        "lane_diff_status": "compared",
-        "lane_diff_error": None,
-        "pr_changed_files": [],
-        "pr_renamed_files": [],
-        "pr_relevant_files": [],
-        "pr_diff_status": "no_base",
-        "pr_diff_error": None,
-        "rule_decision": "unique",
-        "rule_basis": "no_path_filters",
-        "path_filters": filters,
-    }
-    push_sha = push.get("checkout_sha")
-    pr_sha = pr.get("checkout_sha")
     push_tree = push.get("tree")
-    pr_tree = pr.get("tree")
-    identical = bool(push_tree) and push_tree == pr_tree
-    files: list[dict[str, str | None]] | None = None
-    error: str | None = None
-    if not filters:
-        entry["lane_diff_status"] = "skipped_no_filters"
-    elif not push_sha or not pr_sha:
-        entry["lane_diff_status"] = "skipped_no_checkout"
-    elif identical:
-        entry["lane_diff_status"] = "identical_tree"
-    else:
-        files, error = _changed_files_or_error(push_sha, pr_sha, repository=repository)
-        if files is None:
-            entry["lane_diff_status"] = "unavailable"
-            entry["lane_diff_error"] = error
-        else:
-            entry["lane_changed_files"] = _changed_paths(files)
-            entry["lane_renamed_files"] = _renamed_paths(files)
-            entry["lane_relevant_files"] = _relevant_paths(files, filters)
-            if len(files) >= COMPARE_FILE_LIMIT:
-                entry["lane_diff_status"] = "truncated"
+    identical = bool(push_tree) and push_tree == pr.get("tree")
+    status, files, error = _lane_difference(
+        push.get("checkout_sha"), pr.get("checkout_sha"), identical, filters, repository
+    )
     verdict, decision, basis = _lane_verdict(
         filters=filters, identical=identical, files=files
     )
-    entry["verdict"] = verdict
-    entry["rule_decision"] = decision
-    entry["rule_basis"] = basis
-    rule_base = pr.get("merge_base")
-    rule_head = pr.get("head_sha")
+    rule_base, rule_head = pr.get("merge_base"), pr.get("head_sha")
     if filters and rule_base and rule_head:
         pr_files, pr_error = _changed_files_or_error(
             rule_base, rule_head, repository=repository
         )
-        if pr_files is None:
-            entry["pr_diff_status"] = "unavailable"
-            entry["pr_diff_error"] = pr_error
-        else:
-            entry["pr_changed_files"] = _changed_paths(pr_files)
-            entry["pr_renamed_files"] = _renamed_paths(pr_files)
-            entry["pr_relevant_files"] = _relevant_paths(pr_files, filters)
-            entry["pr_diff_status"] = (
-                "truncated" if len(pr_files) >= COMPARE_FILE_LIMIT else "compared"
-            )
-    return entry
+        pr_status = "compared" if pr_files is not None else "unavailable"
+    else:
+        pr_status, pr_files, pr_error = "no_base", None, None
+    return {
+        "schema_version": COMPARISON_SCHEMA_VERSION,
+        **_diff_fields("lane", status, files, error, filters),
+        **_diff_fields("pr", pr_status, pr_files, pr_error, filters),
+        "rule_decision": decision,
+        "rule_basis": basis,
+        "path_filters": filters,
+        "verdict": verdict,
+    }
 
 
 def _comparison_failed(entry: dict[str, Any]) -> bool:
@@ -869,6 +874,91 @@ def _decision(
     }
 
 
+def _pull_change_set_blocker(
+    number: int,
+    pull: dict[str, Any],
+    head_sha: str,
+    merge_sha: str,
+    workflow: str,
+    filters: list[str],
+    repository: str,
+) -> str | None:
+    """Explain why the PR change set cannot cover the push lane."""
+    pr_filters = _path_filters_at(merge_sha, workflow, repository=repository)
+    if not pr_filters:
+        return (
+            f"pull request {number} consumes no path filter; its lane is not comparable"
+        )
+    if sorted(pr_filters) != sorted(filters):
+        return (
+            f"pull request {number} consumes different path filters than the push lane"
+        )
+    base_sha = _pull_base_sha(pull)
+    if not base_sha:
+        return f"pull request {number} has no readable base commit"
+    pr_files, pr_error = _changed_files_or_error(
+        base_sha, head_sha, repository=repository
+    )
+    if pr_files is None:
+        return f"the change set of pull request {number} could not be read: {pr_error}"
+    if len(pr_files) >= COMPARE_FILE_LIMIT:
+        return f"the change set of pull request {number} is truncated"
+    if not _relevant_paths(pr_files, pr_filters):
+        return (
+            f"pull request {number} would not trigger the workflow for this change set"
+        )
+    return None
+
+
+def _pull_duplicate_or_blocker(
+    pull: dict[str, Any],
+    number: int,
+    head_sha: str,
+    head_tree: str,
+    workflow: str,
+    filters: list[str],
+    repository: str,
+    mode: str,
+) -> dict[str, Any] | str:
+    """Return a verified duplicate or the reason to consider another PR."""
+    head_repo = _pull_head_repository(pull)
+    if head_repo and head_repo != repository:
+        return f"pull request {number} runs in the fork {head_repo}; its lane is not comparable"
+    merge_sha = _pull_merge_ref_sha(number, repository=repository)
+    if not merge_sha:
+        return f"pull request {number} has no test merge commit"
+    merge_tree = commit_tree(merge_sha, repository=repository)
+    if not merge_tree:
+        return f"pull request {number} has no readable merge tree"
+    observed = observed_pull_request_conclusions(
+        head_sha, workflow, repository=repository
+    )
+    if any(_pr_result_unavailable(item) for item in observed):
+        return (
+            "a pull request lane for this head commit did not produce a result: "
+            f"{', '.join(observed)}"
+        )
+    blocker = _pull_change_set_blocker(
+        number, pull, head_sha, merge_sha, workflow, filters, repository
+    )
+    if blocker:
+        return blocker
+    if head_tree != merge_tree:
+        return f"pull request {number} checks out a different tree than the push lane"
+    return _decision(
+        head_sha,
+        decision="duplicate",
+        reason="no consumed file differs between the lanes",
+        mode=mode,
+        path_filters=filters,
+        duplicate_pr=number,
+        duplicate_pr_head_repo=head_repo,
+        merge_sha=merge_sha,
+        head_tree=head_tree,
+        merge_tree=merge_tree,
+    )
+
+
 def decide_push_run(
     head_sha: str,
     workflow: str,
@@ -876,13 +966,7 @@ def decide_push_run(
     mode: str = "report",
     repository: str = REPOSITORY,
 ) -> dict[str, Any]:
-    """Decide whether one push lane duplicates an open pull request lane.
-
-    The decision is only duplicate when an open pull request carries the
-    same head commit, the pull request lane would really run for this change
-    set, and no file consumed by the workflow differs between the two lanes.
-    Any doubt keeps the push lane.
-    """
+    """Keep the push lane unless an open PR provides comparable coverage."""
     filters = _path_filters_at(head_sha, workflow, repository=repository)
     if not filters:
         return _decision(
@@ -916,79 +1000,12 @@ def decide_push_run(
         number = pull.get("number")
         if not isinstance(number, int):
             continue
-        head_repo = _pull_head_repository(pull)
-        if head_repo and head_repo != repository:
-            blockers.append(
-                f"pull request {number} runs in the fork {head_repo}; its lane is not comparable"
-            )
-            continue
-        merge_sha = _pull_merge_ref_sha(number, repository=repository)
-        if not merge_sha:
-            blockers.append(f"pull request {number} has no test merge commit")
-            continue
-        merge_tree = commit_tree(merge_sha, repository=repository)
-        if not merge_tree:
-            blockers.append(f"pull request {number} has no readable merge tree")
-            continue
-        observed = observed_pull_request_conclusions(
-            head_sha, workflow, repository=repository
+        result = _pull_duplicate_or_blocker(
+            pull, number, head_sha, head_tree, workflow, filters, repository, mode
         )
-        if any(_pr_result_unavailable(item) for item in observed):
-            blockers.append(
-                f"a pull request lane for this head commit did not produce a result: "
-                f"{', '.join(observed) or 'no pull request lane observed'}"
-            )
-            continue
-        pr_filters = _path_filters_at(merge_sha, workflow, repository=repository)
-        if not pr_filters:
-            blockers.append(
-                f"pull request {number} consumes no path filter; its lane is not comparable"
-            )
-            continue
-        if sorted(pr_filters) != sorted(filters):
-            blockers.append(
-                f"pull request {number} consumes different path filters than the push lane"
-            )
-            continue
-        base_sha = _pull_base_sha(pull)
-        if not base_sha:
-            blockers.append(f"pull request {number} has no readable base commit")
-            continue
-        pr_files, pr_error = _changed_files_or_error(
-            base_sha, head_sha, repository=repository
-        )
-        if pr_files is None:
-            blockers.append(
-                f"the change set of pull request {number} could not be read: {pr_error}"
-            )
-            continue
-        if len(pr_files) >= COMPARE_FILE_LIMIT:
-            blockers.append(f"the change set of pull request {number} is truncated")
-            continue
-        if not _relevant_paths(pr_files, pr_filters):
-            blockers.append(
-                f"pull request {number} would not trigger the workflow for this change set"
-            )
-            continue
-        if head_tree != merge_tree:
-            blockers.append(
-                f"pull request {number} checks out a different tree than the push lane"
-            )
-            continue
-        return _decision(
-            head_sha,
-            decision="duplicate",
-            reason="no consumed file differs between the lanes",
-            mode=mode,
-            path_filters=filters,
-            duplicate_pr=number,
-            duplicate_pr_head_repo=head_repo,
-            merge_sha=merge_sha,
-            head_tree=head_tree,
-            merge_tree=merge_tree,
-            changed_files=[],
-            relevant_files=[],
-        )
+        if isinstance(result, dict):
+            return result
+        blockers.append(result)
     return _decision(
         head_sha,
         decision="unique",
@@ -1708,8 +1725,7 @@ def _committed_artifact(path: Path, *, root: Path) -> tuple[str | None, str]:
     return None, "working tree"
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Collect, analyze and publish the dedup registry."""
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", default=REPOSITORY)
     parser.add_argument("--workflow", default=WORKFLOW)
@@ -1729,28 +1745,77 @@ def main(argv: list[str] | None = None) -> int:
         "--decide-mode", choices=("report", "enforce"), default="report"
     )
     parser.add_argument("--github-output", type=Path)
-    args = parser.parse_args(argv)
+    return parser.parse_args(argv)
 
-    if args.decide_head_sha:
-        try:
-            github_output = (
-                _github_output_file(args.github_output) if args.github_output else None
-            )
-        except ValueError as error:
-            print(f"[FAIL] {error}", file=sys.stderr, flush=True)
-            return 2
-        decision = decide_push_run(
-            args.decide_head_sha,
-            args.workflow,
-            mode=args.decide_mode,
-            repository=args.repository,
+
+def _run_decision(args: argparse.Namespace) -> int:
+    try:
+        github_output = (
+            _github_output_file(args.github_output) if args.github_output else None
         )
-        print(json.dumps(decision, indent=2))
-        if github_output is not None:
-            with github_output.open("a", encoding="utf-8", newline="\n") as stream:
-                stream.write(_github_output_lines(decision))
-        return 0
+    except ValueError as error:
+        print(f"[FAIL] {error}", file=sys.stderr, flush=True)
+        return 2
+    decision = decide_push_run(
+        args.decide_head_sha,
+        args.workflow,
+        mode=args.decide_mode,
+        repository=args.repository,
+    )
+    print(json.dumps(decision, indent=2))
+    if github_output is not None:
+        with github_output.open("a", encoding="utf-8", newline="\n") as stream:
+            stream.write(_github_output_lines(decision))
+    return 0
 
+
+def _read_or_collect_snapshot(
+    args: argparse.Namespace, snapshot_in: Path | None, cache_dir: Path | None
+) -> dict[str, Any]:
+    if snapshot_in is None:
+        return collect_snapshot(
+            args.workflow,
+            created_from=args.created_from,
+            created_to=args.created_to,
+            repository=args.repository,
+            limit=args.limit,
+            cache_dir=cache_dir,
+        )
+    snapshot: dict[str, Any] = json.loads(snapshot_in.read_text(encoding="utf-8"))
+    if args.extend_snapshot:
+        return extend_snapshot_runs(
+            snapshot,
+            args.workflow,
+            created_from=args.created_from,
+            created_to=args.created_to,
+            repository=args.repository,
+            cache_dir=cache_dir,
+        )
+    if args.refresh_comparisons:
+        return refresh_snapshot_comparisons(
+            snapshot, repository=args.repository, cache_dir=cache_dir
+        )
+    return snapshot
+
+
+def _check_registry(root: Path, artifacts: tuple[tuple[Path, str], ...]) -> int:
+    ok = True
+    for target, expected in artifacts:
+        committed, source = _committed_artifact(target, root=root)
+        if committed is None:
+            try:
+                committed = target.read_text(encoding="utf-8")
+            except OSError:
+                committed = None
+        if committed != expected:
+            print(f"[FAIL] {target} ({source}) is not synchronized")
+            ok = False
+        else:
+            print(f"[OK] {target} ({source}) is synchronized")
+    return 0 if ok else 1
+
+
+def _run_registry(args: argparse.Namespace) -> int:
     root = _repository_root()
     try:
         json_out = _validated_path(
@@ -1780,54 +1845,24 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[FAIL] {error}", file=sys.stderr, flush=True)
         return 2
 
-    if snapshot_in is not None:
-        snapshot = json.loads(snapshot_in.read_text(encoding="utf-8"))
-        if args.extend_snapshot:
-            snapshot = extend_snapshot_runs(
-                snapshot,
-                args.workflow,
-                created_from=args.created_from,
-                created_to=args.created_to,
-                repository=args.repository,
-                cache_dir=cache_dir,
-            )
-        elif args.refresh_comparisons:
-            snapshot = refresh_snapshot_comparisons(
-                snapshot, repository=args.repository, cache_dir=cache_dir
-            )
-    else:
-        snapshot = collect_snapshot(
-            args.workflow,
-            created_from=args.created_from,
-            created_to=args.created_to,
-            repository=args.repository,
-            limit=args.limit,
-            cache_dir=cache_dir,
-        )
+    snapshot = _read_or_collect_snapshot(args, snapshot_in, cache_dir)
     if snapshot_out is not None:
         _write(snapshot_out, json.dumps(snapshot, indent=2) + "\n")
     registry = analyze(snapshot)
     payload = json.dumps(registry, indent=2) + "\n"
     markdown = render_markdown(registry)
     if args.check:
-        ok = True
-        for target, expected in ((json_out, payload), (md_out, markdown)):
-            committed, source = _committed_artifact(target, root=root)
-            if committed is None:
-                try:
-                    committed = target.read_text(encoding="utf-8")
-                except OSError:
-                    committed = None
-            if committed != expected:
-                print(f"[FAIL] {target} ({source}) is not synchronized")
-                ok = False
-            else:
-                print(f"[OK] {target} ({source}) is synchronized")
-        return 0 if ok else 1
+        return _check_registry(root, ((json_out, payload), (md_out, markdown)))
     _write(json_out, payload)
     _write(md_out, markdown)
     print(f"[OK] wrote {json_out} and {md_out}")
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Collect, analyze and publish the dedup registry."""
+    args = _parse_args(argv)
+    return _run_decision(args) if args.decide_head_sha else _run_registry(args)
 
 
 if __name__ == "__main__":
