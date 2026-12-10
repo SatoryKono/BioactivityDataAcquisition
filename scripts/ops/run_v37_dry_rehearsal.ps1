@@ -1,7 +1,8 @@
 # Dry rehearsal for Target V37 fresh-root #14025 — run outside sandbox (your own PS with .venv-win active)
 $ErrorActionPreference="Stop"
-Set-Location "D:\github\BioactivityDataAcquisition"
-$env:PYTHONPATH="D:\github\BioactivityDataAcquisition;$env:PYTHONPATH"
+$repoRoot = (Resolve-Path "$PSScriptRoot/../..").Path
+Set-Location $repoRoot
+$env:PYTHONPATH="$repoRoot;$env:PYTHONPATH"
 $occ="reports/local/v37-cutover-dry-$(Get-Date -Format yyyyMMdd-HHmmss)-$([Guid]::NewGuid().ToString().Substring(0,8))"
 Write-Host "=== matrix ==="
 python -m scripts.ops target-v37-fresh-root matrix --output matrix.json
