@@ -24,4 +24,4 @@ pins:
   - path: "SatoryKono/BioactivityDataAcquisition/.github/workflows/docker.yml"
     sha: "fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c"
   - path: "SatoryKono/BioactivityDataAcquisition/.github/workflows/docs.yml"
-    sha: "6a26fa1d9b6b7d6da5fed72c24d98c593f6636c8"
+    sha: "d7a408e10ffb71351c5cc65c84fdfe2089d620c8"
