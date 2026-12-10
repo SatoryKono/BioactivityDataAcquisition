@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from contextlib import ExitStack
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, cast
+from typing import TYPE_CHECKING, Literal
 from uuid import UUID
 
 from bioetl.application.composite.helpers.replay_context import (
     output_table_name,
     required_replay_tables,
-    restore_field_groups,
     restore_merge_request,
 )
 from bioetl.application.composite.helpers.target_classification_replay import (
@@ -19,11 +17,6 @@ from bioetl.application.composite.helpers.target_classification_replay import (
     capture_scope,
     validate_capture_envelope,
 )
-from bioetl.application.composite.runtime_wiring_api import (
-    JOIN_KEY_NORMALIZATION_POLICIES,
-    EnrichmentCrossValidator,
-)
-from bioetl.application.ports.storage import CompositeMergeStorageProtocol
 from bioetl.application.services.run_reports.observations import (
     bind_run_observations,
     reset_run_observations,
@@ -37,11 +30,7 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
     bind_target_replay,
     validate_replay_config,
 )
-from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
-    SYSTEM_COLUMNS_TO_DROP,
-    CompositeTargetClassificationContext,
-    build_composite_merge_service,
-)
+from bioetl.composition.bootstrap.runtime.assay_replay_merge import build_replay_merger
 from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.mapping.protein_class_target_type import (
     scoped_protein_class_target_type_mapping as mapping_scope,
@@ -50,9 +39,6 @@ from bioetl.domain.ports import LoggerPort
 from bioetl.domain.ports.noop import NoOpMetrics, NoOpTracing
 from bioetl.domain.types import JsonDict, RunID, RunType
 from bioetl.domain.value_objects.run_context import RunContext
-from bioetl.infrastructure.config.composite_config_api import (
-    resolve_composite_gold_schema,
-)
 from bioetl.infrastructure.config.settings_api import Settings
 import bioetl.infrastructure.config.protein_class_target_type_loader as mapping
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
@@ -73,13 +59,10 @@ from bioetl.infrastructure.storage.composite_target_replay_destinations import (
     bind_target_replay_destinations,
 )
 from bioetl.infrastructure.storage.delta_reader import DeltaReader
-from bioetl.infrastructure.time import SystemClock
 
 if TYPE_CHECKING:
     from bioetl.application.composite.merger_orchestration import MergeExecutionRequest
     from bioetl.composition.factories.storage import StorageBundle
-
-_FIELD_GROUPS = "field-groups.json"
 
 
 def bootstrap_replay_storage(
@@ -103,43 +86,6 @@ def bootstrap_replay_storage(
         metrics=NoOpMetrics(),
         tracing=NoOpTracing(),
         settings=settings,
-    )
-
-
-def _build_replay_merger(
-    *,
-    config: CompositeConfig,
-    storage: StorageBundle,
-    reader: CompositeReplayInputReader,
-    settings: Settings,
-    objects: dict[str, str],
-    verified_json: Callable[[str], JsonDict],
-    logger: LoggerPort,
-    classification_capture: CompositeTargetReplayRecorder | None,
-):
-    """Assemble the production merge service for an offline assay replay."""
-    return build_composite_merge_service(
-        config=config,
-        storage=cast(CompositeMergeStorageProtocol, storage),
-        resolve_gold_schema=resolve_composite_gold_schema,
-        delta_reader=reader,
-        classification=CompositeTargetClassificationContext(
-            settings=settings, capture=classification_capture
-        ),
-        field_group_registry=(
-            restore_field_groups(verified_json(_FIELD_GROUPS))
-            if _FIELD_GROUPS in objects
-            else None
-        ),
-        cross_validator=(
-            EnrichmentCrossValidator(config=config.cross_validation, logger=logger)
-            if config.cross_validation.enabled
-            else None
-        ),
-        logger=logger,
-        system_columns_to_drop=SYSTEM_COLUMNS_TO_DROP,
-        normalization_policies=JOIN_KEY_NORMALIZATION_POLICIES,
-        clock=SystemClock(),
     )
 
 
@@ -210,7 +156,7 @@ async def replay_assay(
             target_token = None
             try:
                 target_token = bind_target_replay(root, envelope)
-                merger = _build_replay_merger(
+                merger = build_replay_merger(
                     config=config,
                     storage=storage,
                     reader=reader,

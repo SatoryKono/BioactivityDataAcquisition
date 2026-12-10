@@ -1644,7 +1644,7 @@
       ],
       "duplication_clusters": 0,
       "files": 49,
-      "total_loc": 6950,
+      "total_loc": 6907,
       "files_ge_250_loc": 0,
       "helper_function_ratio": 0.295,
       "max_internal_fan_in": 2,
@@ -1655,8 +1655,8 @@
       },
       "internal_fan_in_census": {
         "distribution": {
-          "0": 6,
-          "1": 27,
+          "0": 7,
+          "1": 26,
           "2": 16
         },
         "modules": [
@@ -1822,10 +1822,8 @@
           },
           {
             "module": "bioetl.composition.bootstrap.runtime.composite_merge_service_builder",
-            "fan_in": 1,
-            "runtime_importers": [
-              "bioetl.composition.bootstrap.runtime.assay_replay"
-            ]
+            "fan_in": 0,
+            "runtime_importers": []
           },
           {
             "module": "bioetl.composition.bootstrap.runtime.composite_runtime_management_builder",
