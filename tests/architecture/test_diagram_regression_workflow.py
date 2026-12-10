@@ -141,17 +141,24 @@ def test_docs_workflow_runs_doc_integrity_guardrails() -> None:
     assert "--report-json docs/reports/docs-link-check-report.json" not in workflow
 
 
-def test_docs_workflow_diagram_drift_uses_pr_base_ref() -> None:
+def test_docs_workflow_diagram_drift_uses_pinned_pr_base_and_fails_closed() -> None:
     workflow = Path(".github/workflows/docs.yml").read_text(encoding="utf-8")
-
-    assert "BASE_REF: ${{ github.base_ref }}" in workflow
-    assert 'base_ref="origin/${BASE_REF}"' in workflow
-    assert '[[ "${BASE_REF}" != "main" && "${BASE_REF}" != "develop" ]]' in workflow
-    assert "origin/${{ github.base_ref }}" not in workflow
-    assert 'git diff --name-only "${base_ref}"...HEAD' in workflow
     drift_block = workflow.split("check-diagram-drift:", maxsplit=1)[1]
-    assert 'git diff --name-only --no-renames "${base_ref}"...HEAD' in drift_block
-    assert "origin/main...HEAD" not in drift_block
+
+    assert "BASE_SHA: ${{ github.event.pull_request.base.sha }}" in drift_block
+    assert '[[ "${BASE_REF}" != "main" && "${BASE_REF}" != "develop" ]]' in drift_block
+    assert 'git fetch --no-tags --depth=1 origin "${BASE_SHA}"' in drift_block
+    assert 'tested_sha="$(git rev-parse --verify HEAD^{commit})"' in drift_block
+    assert (
+        drift_block.count(
+            'git diff --name-only --no-renames "${BASE_SHA}" "${tested_sha}"'
+        )
+        == 2
+    )
+    assert "set -euo pipefail" in drift_block
+    assert "|| true" not in drift_block
+    assert "origin/" not in drift_block
+    assert "Deleted diagram still has a tracked sibling SVG" in drift_block
     assert "docs/02-architecture/diagrams/providers/**/*.mmd" in drift_block
     assert "docs/02-architecture/diagrams/sequence/*.mmd" in drift_block
     assert "docs/02-architecture/diagrams/state-machines/*.mmd" in drift_block
