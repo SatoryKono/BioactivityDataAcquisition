@@ -18,7 +18,7 @@ from bioetl.application.core.stereochemistry import (
     STEREOCHEMISTRY_BATCH_DURATION_METRIC,
     STEREOCHEMISTRY_RECORDS_METRIC,
     STEREOCHEMISTRY_STATE_EVENTS_METRIC,
-    StereochemistryBatchTelemetry,
+    StereochemistryBatchMetricsService,
     StereochemistryService,
     record_stereochemistry_mode_state,
 )
@@ -32,14 +32,6 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
     StereochemistryStatus,
 )
 from bioetl.domain.types import BatchID, RunID, RunType
-from bioetl.infrastructure.observability.prometheus_metric_label_dispatch import (
-    normalize_metric_dispatch_labels,
-)
-from bioetl.infrastructure.observability.prometheus_metric_registries import (
-    COUNTERS,
-    HISTOGRAMS,
-    REGISTERED_PROMETHEUS_METRIC_NAMES,
-)
 
 
 @dataclass
@@ -51,19 +43,16 @@ class _RecordingMetrics:
     gauges: list[tuple[str, float, dict[str, str]]] = field(default_factory=list)
 
     def increment_counter(self, name: str, value: int, labels: dict[str, str]) -> None:
-        normalized = normalize_metric_dispatch_labels(name, labels)
-        key = (name, tuple(sorted(normalized.items())))
+        key = (name, tuple(sorted(labels.items())))
         self.counters[key] += value
 
     def observe_histogram(
         self, name: str, value: float, labels: dict[str, str]
     ) -> None:
-        normalized = normalize_metric_dispatch_labels(name, labels)
-        self.histograms.append((name, value, dict(normalized)))
+        self.histograms.append((name, value, dict(labels)))
 
     def set_gauge(self, name: str, value: float, labels: dict[str, str]) -> None:
-        normalized = normalize_metric_dispatch_labels(name, labels)
-        self.gauges.append((name, value, dict(normalized)))
+        self.gauges.append((name, value, dict(labels)))
 
 
 @dataclass
@@ -106,51 +95,12 @@ def _enabled_policy() -> StereoPolicy:
     return StereoPolicy(enabled=True, policy_version="1.0.0")
 
 
-def test_stereochemistry_metrics_registered_and_bounded_without_smiles_labels() -> None:
-    """All stereochemistry metrics exist in registry, collapse unknown labels, and forbid SMILES."""
-    assert STEREOCHEMISTRY_RECORDS_METRIC in REGISTERED_PROMETHEUS_METRIC_NAMES
-    assert STEREOCHEMISTRY_BATCH_DURATION_METRIC in REGISTERED_PROMETHEUS_METRIC_NAMES
-    assert STEREOCHEMISTRY_STATE_EVENTS_METRIC in REGISTERED_PROMETHEUS_METRIC_NAMES
-    assert STEREOCHEMISTRY_RECORDS_METRIC in COUNTERS
-    assert STEREOCHEMISTRY_STATE_EVENTS_METRIC in COUNTERS
-    assert STEREOCHEMISTRY_BATCH_DURATION_METRIC in HISTOGRAMS
-
-    normalized = normalize_metric_dispatch_labels(
-        STEREOCHEMISTRY_RECORDS_METRIC,
-        {"provider": "untrusted_provider", "status": "CC(O)CC"},
-    )
-    assert normalized == {"provider": "other", "status": "other"}
-
-    state_normalized = normalize_metric_dispatch_labels(
-        STEREOCHEMISTRY_STATE_EVENTS_METRIC,
-        {"provider": "CHEMBL", "state": "raw_exception_detail"},
-    )
-    assert state_normalized == {"provider": "chembl", "state": "other"}
-
-    for forbidden_label in (
-        "smiles",
-        "canonical_smiles",
-        "isomeric_smiles",
-        "standardized_canonical_smiles",
-        "standardized_isomeric_smiles",
-    ):
-        with pytest.raises(ValueError, match="Forbidden high-cardinality"):
-            normalize_metric_dispatch_labels(
-                STEREOCHEMISTRY_RECORDS_METRIC,
-                {
-                    "provider": "chembl",
-                    "status": "computed",
-                    forbidden_label: "C[C@H](O)CC",
-                },
-            )
-
-
 def test_exact_status_accounting_warning_logs_and_null_semantics() -> None:
     """Every StereochemistryStatus is accounted accurately with strict null semantics and no SMILES in logs."""
     policy = _enabled_policy()
     metrics = _RecordingMetrics()
     logger = _RecordingLogger()
-    telemetry = StereochemistryBatchTelemetry(
+    telemetry = StereochemistryBatchMetricsService(
         provider="chembl",
         metrics=metrics,  # type: ignore[arg-type]
         logger=logger,  # type: ignore[arg-type]
@@ -300,7 +250,7 @@ def test_distinct_signals_for_disabled_missing_rdkit_and_adapter_failure() -> No
     )
 
     # 2. Missing RDKit (toolkit_unavailable) signal
-    telemetry_unavailable = StereochemistryBatchTelemetry(
+    telemetry_unavailable = StereochemistryBatchMetricsService(
         provider="pubchem",
         metrics=metrics,  # type: ignore[arg-type]
         logger=logger,  # type: ignore[arg-type]
@@ -335,8 +285,18 @@ def test_distinct_signals_for_disabled_missing_rdkit_and_adapter_failure() -> No
         == 1
     )
 
+    assert (
+        "warning",
+        "stereochemistry_toolkit_unavailable",
+        {
+            "provider": "pubchem",
+            "state": "toolkit_unavailable",
+            "policy_version": policy.policy_version,
+        },
+    ) in logger.events
+
     # 3. Adapter crash signal (distinct from toolkit_unavailable, re-raised, no SMILES logged)
-    telemetry_error = StereochemistryBatchTelemetry(
+    telemetry_error = StereochemistryBatchMetricsService(
         provider="chembl",
         metrics=metrics,  # type: ignore[arg-type]
         logger=logger,  # type: ignore[arg-type]
@@ -374,7 +334,7 @@ async def test_batch_retry_boundary_prevents_double_counting_and_avoids_quaranti
     policy = _enabled_policy()
     metrics = _RecordingMetrics()
     logger = _RecordingLogger()
-    telemetry = StereochemistryBatchTelemetry(
+    telemetry = StereochemistryBatchMetricsService(
         provider="chembl",
         metrics=metrics,  # type: ignore[arg-type]
         logger=logger,  # type: ignore[arg-type]

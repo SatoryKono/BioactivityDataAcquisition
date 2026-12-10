@@ -278,13 +278,21 @@ Canonical reconciliation command:
 | `bioetl_stereochemistry_batch_duration_seconds` | Histogram | provider | Duration of stereochemistry calculation per finalized batch in seconds |
 | `bioetl_stereochemistry_state_events_total` | Counter | provider, state | Stereochemistry runtime mode and failure state transitions (disabled, enabled, toolkit_unavailable, adapter_error) |
 
-**Stereochemistry telemetry contract:** `bioetl_stereochemistry_records_total` and
-`bioetl_stereochemistry_batch_duration_seconds` are committed once per finalized
-batch (`batch_id` retry boundary) to avoid double counting across record or batch
-retries. `bioetl_stereochemistry_state_events_total` distinguishes disabled pipelines
-(`state="disabled"`), active execution (`state="enabled"`), missing optional RDKit
-(`state="toolkit_unavailable"`), and adapter exceptions (`state="adapter_error"`).
-SMILES strings are forbidden as Prometheus label names and excluded from log fields.
+The record counter and duration histogram are emitted after transformation and
+batch DQ finalization. The histogram sums the stereochemistry calculation time
+for the observed records. A record retry replaces the pending outcome at its
+record index. Repeated finalization of the same `batch_id` is deduplicated for
+the most recent 1,024 finalized batches within the current pipeline run.
+
+The state counter distinguishes disabled calculation (`disabled`), enabled
+calculation (`enabled`), missing RDKit (`toolkit_unavailable`), and adapter
+exceptions (`adapter_error`). Metric labels and stereochemistry log fields
+exclude input SMILES.
+
+`limit_exceeded` and `toolkit_unavailable` keep the result counts null and
+follow the existing DQ policy. An absent structure yields `missing_structure`
+and an unreadable structure yields `invalid_smiles`. The existing validation
+rules continue to determine whether a record goes to quarantine.
 
 ---
 

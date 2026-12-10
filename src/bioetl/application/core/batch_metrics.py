@@ -23,7 +23,9 @@ from bioetl.domain.run_reports.models import StageId
 from bioetl.domain.types import ErrorType
 
 if TYPE_CHECKING:
-    from bioetl.application.core.stereochemistry import StereochemistryBatchTelemetry
+    from bioetl.application.core.stereochemistry import (
+        StereochemistryBatchMetricsService,
+    )
     from bioetl.domain.ports import MetricsPort
     from bioetl.domain.types import BatchID, JsonDict
 
@@ -37,7 +39,7 @@ class BatchMetricsRecorderService:
         pipeline_label: str,
         run_type_label: str,
         pipeline_metrics: PipelineMetricsRecorder | None = None,
-        stereochemistry_telemetry: StereochemistryBatchTelemetry | None = None,
+        stereochemistry_telemetry: StereochemistryBatchMetricsService | None = None,
     ) -> None:
         """Initialize pipeline-scoped batch metrics helpers."""
         self._metrics = metrics
