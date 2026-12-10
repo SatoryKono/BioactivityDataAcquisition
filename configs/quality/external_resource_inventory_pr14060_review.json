@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "6e65c939c6eb56597949d1d04150972e0fe96712",
-  "source_ref": "6e65c939c6eb56597949d1d04150972e0fe96712",
+  "catalog_ref": "25a32a1adf7bc7dd255f24e5bb58728cf3997832",
+  "source_ref": "25a32a1adf7bc7dd255f24e5bb58728cf3997832",
   "source_reviews": {
     "src/bioetl/infrastructure/storage/target_v37_fresh_root.py": "Public facade for Target V37 fresh-root qualification. Re-exports matrix, baseline and cutover helpers without acquiring external resources.",
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Typed contracts, V30…V37 matrix and Phase 0 decisions for fresh-root qualification. No resource acquisition.",
