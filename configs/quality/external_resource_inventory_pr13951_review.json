@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "catalog_ref": "00fadcb9750f32ac603be16c85f4e3e7cbab32f9",
-  "source_ref": "7c2505d337d70b893f5d747200fa0d9c3a1174ed",
+  "catalog_ref": "cc136b5c1a3d436f71263103eb6680e553e93245",
+  "source_ref": "615a1ed3dfe7132c0f55ce89b376c0e111b57169",
   "source_reviews": {
     "src/bioetl/application/core/normalization_fallbacks.py": "Routes an enabled request through the injected pure protocol and distinguishes disabled and missing inputs. Existing normalization calls retain their semantics.",
     "src/bioetl/domain/normalization/chemical_standardization_contract.py": "Adds immutable result validation and serialization with no external toolkit access or other resource acquisition.",
     "src/bioetl/domain/ports/__init__.py": "Registers the type with the existing lazy domain-port facade. The import targets only pure in-repository definitions.",
-    "src/bioetl/domain/ports/data_normalization.py": "Publishes the typed computational contract and no-op without acquisition, logging, or I/O.",
-    "src/bioetl/domain/ports/noop/__init__.py": "Re-exports the pure no-op through the existing no-op package surface."
+    "src/bioetl/domain/ports/data_normalization.py": "Documents and publishes the typed computation protocol. It acquires no resources and performs no I/O.",
+    "src/bioetl/domain/ports/noop/__init__.py": "Adds a pure no-op calculation reporting missing toolkit and null counters through the existing no-op package."
   }
 }

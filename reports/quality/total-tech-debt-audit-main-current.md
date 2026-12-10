@@ -10,7 +10,7 @@ Audited branch: main
 
 Audited commit SHA: `9c4625cfc2587f014e066feed5c84093640c9914`
 
-Evidence surface SHA-256: `e2ae5242d7a4b48a76dc9cadeb360daaeb09d8bb0e19c0f9fec304f01a0968f8`
+Evidence surface SHA-256: `bef81e32e90e4d4695661bb3e5ce1129d48a58c0c9b28106d588ae26def6402f`
 
 ## Current evidence summary
 
@@ -74,7 +74,7 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
 {
   "audit_id": "total-tech-debt-main-2026-08-20-r1",
   "audited_commit_sha": "9c4625cfc2587f014e066feed5c84093640c9914",
-  "evidence_surface_sha256": "e2ae5242d7a4b48a76dc9cadeb360daaeb09d8bb0e19c0f9fec304f01a0968f8",
+  "evidence_surface_sha256": "bef81e32e90e4d4695661bb3e5ce1129d48a58c0c9b28106d588ae26def6402f",
   "metrics": {
     "architecture_integral_score": 10.0,
     "architecture_interpretation": "excellent",

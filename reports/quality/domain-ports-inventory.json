@@ -135,13 +135,13 @@
       "runtime_checkable": true
     },
     {
-      "line": 40,
+      "line": 38,
       "name": "DataNormalizationPort",
       "path": "src/bioetl/domain/ports/data_normalization.py",
       "runtime_checkable": true
     },
     {
-      "line": 282,
+      "line": 280,
       "name": "StereochemistryPort",
       "path": "src/bioetl/domain/ports/data_normalization.py",
       "runtime_checkable": true
