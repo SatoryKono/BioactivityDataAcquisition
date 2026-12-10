@@ -228,7 +228,9 @@ def test_retry_timing_keeps_run_attempt_and_cancelled_steps_separate() -> None:
     rows = _apply_exact_evidence(
         FakeClient(), REPO, [original, retry], [cancelled, final]
     )
-    assert rows[0]["first_observed_eligible_attempt"] == 1
+    assert cancelled["exact_evidence"]["both_required_checks_at"] is not None
+    assert cancelled["exact_evidence"]["attempt_to_both_required_seconds"] is None
+    assert rows[0]["first_observed_eligible_attempt"] == 2
     assert rows[0]["first_attempt_to_both_required_seconds"] == 675
     assert final["exact_evidence"]["attempt_to_both_required_seconds"] == 328
     assert (

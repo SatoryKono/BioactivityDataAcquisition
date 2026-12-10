@@ -577,7 +577,13 @@ def _apply_exact_evidence(
         )
         summary["exact_evidence"] = evidence
         opened = _parse_timestamp(raw.get("created_at"))
-        checked = _parse_timestamp(evidence["both_required_checks_at"])
+        # Retain both observed checks as evidence, but do not let cancelled
+        # attempts qualify as the release-contour timing sample.
+        checked = (
+            _parse_timestamp(evidence["both_required_checks_at"])
+            if raw.get("conclusion") != "cancelled"
+            else None
+        )
         evidence["run_to_both_required_seconds"] = _elapsed_seconds(opened, checked)
         evidence["attempt_to_both_required_seconds"] = _elapsed_seconds(
             _parse_timestamp(raw.get("run_started_at")), checked
@@ -590,7 +596,7 @@ def _apply_exact_evidence(
         ready = [
             row
             for row in attempts
-            if row["exact_evidence"]["both_required_checks_at"] is not None
+            if row["exact_evidence"]["run_to_both_required_seconds"] is not None
         ]
         first_ready = min(
             ready,
@@ -638,6 +644,7 @@ def _pr_timelines(runs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
         eligible = [
             stamp
             for row in rows
+            if row["exact_evidence"]["run_to_both_required_seconds"] is not None
             if (
                 stamp := _parse_timestamp(
                     row["exact_evidence"]["both_required_checks_at"]
@@ -839,6 +846,7 @@ def render_markdown(report: dict[str, Any]) -> str:
                 "Run and PR timelines describe the selected sample; "
                 "earlier attempts outside it are not inferred.",
                 "Both-check timing is not a merge decision.",
+                "Cancelled attempts retain observed check results but do not enter timing samples.",
                 "P90 is omitted for samples smaller than ten.",
                 "",
                 "| Run / attempt | Base | Head | Tested tree | Full-tree status | Both checks |",
