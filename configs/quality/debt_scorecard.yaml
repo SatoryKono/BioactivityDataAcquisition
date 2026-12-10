@@ -469,10 +469,10 @@ hotspot_family_ratchets:
       max_internal_fan_in: 7
     metrics:
       duplication_clusters: 0
-      files: 207
-      total_loc: 26176
+      files: 209
+      total_loc: 26431
       files_ge_250_loc: 0
-      helper_function_ratio: 0.379
+      helper_function_ratio: 0.378
       max_internal_fan_in: 5
       max_internal_fan_in_module: bioetl.application.core.record_processor_config
     trend:
@@ -525,7 +525,7 @@ hotspot_family_ratchets:
     metrics:
       duplication_clusters: 0
       files: 32
-      total_loc: 3921
+      total_loc: 3970
       files_ge_250_loc: 0
       helper_function_ratio: 0.3
       max_internal_fan_in: 2

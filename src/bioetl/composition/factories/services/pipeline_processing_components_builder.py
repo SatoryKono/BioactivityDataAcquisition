@@ -8,9 +8,6 @@ from dataclasses import is_dataclass, replace
 from typing import TYPE_CHECKING, cast
 
 from bioetl.application.composite.column_service import ColumnOrderService
-from bioetl.application.core.stereochemistry_metrics import (
-    StereochemistryBatchMetricsService,
-)
 from bioetl.application.core.wiring.runtime import (
     BatchMetricsRecorderService,
     BatchProcessingComponents,
@@ -24,6 +21,9 @@ from bioetl.application.core.wiring.runtime import (
     RecordNormalizationProcessor,
     RecordProcessorConfig,
     TransformCallback,
+)
+from bioetl.application.observability.stereochemistry_telemetry import (
+    StereochemistryTelemetryRecorder,
 )
 from bioetl.application.services.export_lineage.debug_export_service import (
     DebugExportConfig,
@@ -89,8 +89,11 @@ def create_batch_processing_components(
     lock_validator: Callable[[], Awaitable[bool]] | None = None,
 ) -> BatchProcessingComponents:
     """Create batch metrics, transformer, and writer via composition DI."""
-    stereochemistry_telemetry = _attach_stereochemistry_metrics(
-        transform_callback, config, context, services
+    stereochemistry_telemetry = _attach_stereochemistry_telemetry(
+        services=services,
+        context=context,
+        config=config,
+        transform_callback=transform_callback,
     )
     batch_metrics = BatchMetricsRecorderService(
         services.metrics,
@@ -166,23 +169,30 @@ def create_batch_processing_components(
     )
 
 
-def _attach_stereochemistry_metrics(
-    transform_callback: TransformCallback,
-    config: RecordProcessorConfig,
-    context: PipelineContext,
+def _attach_stereochemistry_telemetry(
+    *,
     services: PipelineService,
-) -> StereochemistryBatchMetricsService | None:
-    if config.pipeline_name not in {"chembl_molecule", "pubchem_compound"}:
-        return None
-    telemetry = getattr(
-        getattr(transform_callback, "__self__", None), "stereochemistry_telemetry", None
+    context: PipelineContext,
+    config: RecordProcessorConfig,
+    transform_callback: TransformCallback,
+) -> StereochemistryTelemetryRecorder | None:
+    stereochemistry_telemetry = getattr(
+        getattr(transform_callback, "__self__", None),
+        "stereochemistry_telemetry",
+        None,
     )
-    if isinstance(telemetry, StereochemistryBatchMetricsService):
-        telemetry.attach_runtime(logger=context.logger, metrics=services.metrics)
-        return telemetry
-    context.logger.debug(
-        "stereochemistry_policy_disabled", provider=config.provider, state="disabled"
-    )
+    if isinstance(stereochemistry_telemetry, StereochemistryTelemetryRecorder):
+        stereochemistry_telemetry.attach_runtime(
+            logger=context.logger,
+            metrics=services.metrics,
+        )
+        return stereochemistry_telemetry
+    if config.pipeline_name in {"chembl_molecule", "pubchem_compound"}:
+        context.logger.debug(
+            "stereochemistry_policy_disabled",
+            provider=config.provider,
+            state="disabled",
+        )
     return None
 
 
