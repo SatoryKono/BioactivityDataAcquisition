@@ -57,7 +57,10 @@ _EXPORT_GROUPS: dict[str, tuple[str, ...]] = {
         "TransformCallback",
     ),
     "bioetl.domain.ports.source_config": ("PaginationConfigLike", "SourceConfigLike"),
-    "bioetl.domain.ports.data_normalization": ("DataNormalizationPort",),
+    "bioetl.domain.ports.data_normalization": (
+        "DataNormalizationPort",
+        "StereochemistryPort",
+    ),
     "bioetl.domain.ports.data_source": (
         "DataSourceFactoryPort",
         "DataSourcePort",
