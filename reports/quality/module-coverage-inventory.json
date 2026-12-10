@@ -1,6 +1,6 @@
 {
   "additive_coverage_xml_path": "reports/local/gh-13953/coverage/stereochemistry.xml",
-  "additive_coverage_xml_sha256": "69ca6b79091af9ec40000d186dafaa3ae55e526c5098301c8b6add438bfefe0a",
+  "additive_coverage_xml_sha256": "421c9007eed2d89cf549cc022280582861d27cc9da97b9bda3a35502a821d866",
   "additive_measured_module_count": 4,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
@@ -9959,14 +9959,14 @@
       "source_lines": 97
     },
     {
-      "coverage_percent": 95.74,
+      "coverage_percent": 93.22,
       "coverage_status": "partially_covered",
-      "covered_lines": 45,
-      "executable_lines": 47,
-      "missing_lines": 2,
+      "covered_lines": 55,
+      "executable_lines": 59,
+      "missing_lines": 4,
       "module": "bioetl.composition.factories.pipeline.stereochemistry_schema",
       "path": "src/bioetl/composition/factories/pipeline/stereochemistry_schema.py",
-      "source_lines": 119
+      "source_lines": 144
     },
     {
       "coverage_percent": 100.0,
@@ -37861,14 +37861,14 @@
       "source_lines": 97
     },
     {
-      "coverage_percent": 95.74,
+      "coverage_percent": 93.22,
       "coverage_status": "partially_covered",
-      "covered_lines": 45,
-      "executable_lines": 47,
-      "missing_lines": 2,
+      "covered_lines": 55,
+      "executable_lines": 59,
+      "missing_lines": 4,
       "module": "bioetl.composition.factories.pipeline.stereochemistry_schema",
       "path": "src/bioetl/composition/factories/pipeline/stereochemistry_schema.py",
-      "source_lines": 119
+      "source_lines": 144
     },
     {
       "coverage_percent": 100.0,
@@ -55813,7 +55813,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "26d7b39154abc5e4b799cedd24abe7981dfb792b7070bdce5a63176526d3c770",
+  "source_tree_sha256": "783bc78004ba89c5c16d14581ff8456f4706ae12c8fabcde2f9521dba33d5aaf",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -55910,9 +55910,9 @@
       "composition_factories_pipeline": {
         "allowlisted_unmeasured_module_count": 0,
         "allowlisted_unmeasured_modules": [],
-        "coverage_percent_avg": 99.87,
-        "coverage_percent_min": 95.74,
-        "covered_line_percent": 99.81,
+        "coverage_percent_avg": 99.79,
+        "coverage_percent_min": 93.22,
+        "covered_line_percent": 99.62,
         "covered_module_count": 33,
         "measured_module_count": 33,
         "measured_percent": 100.0,
