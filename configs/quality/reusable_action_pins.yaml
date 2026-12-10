@@ -5,6 +5,8 @@ pins:
     sha: "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
   - path: "actions/upload-artifact"
     sha: "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+  - path: "actions/download-artifact"
+    sha: "9000827ccba6bdab643e8b6fd33ac0654aef8333"
   - path: "wagoid/commitlint-github-action"
     sha: "b948419dd99f3fd78a6548d48f94e3df7f6bf3ed"
   - path: "zizmorcore/zizmor-action"

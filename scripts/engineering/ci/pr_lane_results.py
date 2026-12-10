@@ -3885,6 +3885,10 @@ OWNER_STEPS: dict[str, dict[str, tuple[str, ...]]] = {
 }
 
 
+_CLASS_SECURITY_GATES = frozenset({"security", "duplication"})
+_CLASS_SHARDS = ("combined", "core", "security-duplication")
+
+
 def _normalize_job_result(raw: str) -> str:
     """Map a job conclusion to success, skipped, or failure."""
     value = raw.strip().lower()
@@ -3938,13 +3942,28 @@ def assert_step_outcomes(
     outcomes: dict[str, str],
     *,
     owner: str,
+    class_shard: str = "combined",
 ) -> list[str]:
-    """Return failures when a required gate's step did not succeed."""
+    """Check required steps and reject execution outside a Class pilot shard."""
     steps_for_owner = OWNER_STEPS.get(owner)
     if steps_for_owner is None:
         raise ValueError(f"unknown owner {owner!r}")
+    if class_shard not in _CLASS_SHARDS or (
+        class_shard != "combined" and owner != CLASS_LANE
+    ):
+        raise ValueError(f"invalid Class shard {class_shard!r} for {owner!r}")
     failures: list[str] = []
     for gate_id, step_names in steps_for_owner.items():
+        if class_shard != "combined" and (
+            (gate_id in _CLASS_SECURITY_GATES)
+            != (class_shard == "security-duplication")
+        ):
+            failures.extend(
+                f"unexpected:{step}={outcomes[step]}"
+                for step in step_names
+                if outcomes.get(step) not in {None, "", SKIPPED}
+            )
+            continue
         raw_decision = decisions.get(gate_id)
         if not isinstance(raw_decision, dict):
             continue
@@ -4452,6 +4471,7 @@ def _assert_command(args: argparse.Namespace) -> int:
         _decision_map(matrix),
         {str(key): str(value) for key, value in outcomes.items()},
         owner=args.owner,
+        class_shard=args.class_shard,
     )
     if failures:
         for failure in failures:
@@ -4847,6 +4867,9 @@ def build_parser() -> argparse.ArgumentParser:
     assert_steps.add_argument("--outcomes", required=True)
     assert_steps.add_argument("--outcomes-env", action="store_true")
     assert_steps.add_argument("--owner", required=True, choices=sorted(OWNER_STEPS))
+    assert_steps.add_argument(
+        "--class-shard", choices=_CLASS_SHARDS, default="combined"
+    )
     assert_steps.set_defaults(handler=_assert_command)
 
     affected = subparsers.add_parser("affected-tests")
