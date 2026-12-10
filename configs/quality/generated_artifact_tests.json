@@ -2820,6 +2820,15 @@
         "reports/quality/module-coverage-inventory.json"
       ],
       "reason": "Reads committed generated evidence directly or through a helper/fixture, or checks generator output against committed bytes."
+    },
+    {
+      "node": "tests/unit/scripts/engineering/ci/test_duplicate_run_coverage.py::test_committed_registry_matches_the_committed_snapshot",
+      "artifacts": [
+        "reports/quality/dashboard-adaptive-profile-run-snapshot.json",
+        "reports/quality/dashboard-adaptive-profile-duplicate-runs.json",
+        "reports/quality/dashboard-adaptive-profile-duplicate-runs.md"
+      ],
+      "reason": "Checks the committed duplicate run registry against the committed snapshot and its rendered mirror."
     }
   ],
   "validators": [
