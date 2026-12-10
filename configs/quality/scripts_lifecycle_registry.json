@@ -1051,6 +1051,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-12-31"
     },
+    "scripts/engineering/ci/pr_gate_timing_evidence.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain as the read-only GitHub evidence collector imported by the governed report_pr_gate_timing command and its regression tests.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-31"
+    },
     "scripts/engineering/ci/report_pr_gate_timing.py": {
       "decision": "shared_helper_module",
       "next_step": "Keep the documented pr-gate-timing route. Five fixture-backed tests covered wall duration, timing paths, pagination and sample completeness.",
