@@ -119,6 +119,7 @@ COMMAND_SPECS.update(
         "qualify-target-subclasses": module_command(
             _TARGET_CLASSIFICATION_MIGRATION_MODULE, "qualify-subclasses"
         ),
+        "target-v37-fresh-root": module_command("scripts.ops.target_v37_fresh_root"),
         "target-classification-migration": module_command(
             _TARGET_CLASSIFICATION_MIGRATION_MODULE
         ),

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "91d996740e34c70f3963a8e793e54ea1bc5fc553",
+  "source_ref": "668b8139a5f17c406974bbcf158e2c17694849ca",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Resolve table roots and hash rglob names relative to the table root so relative/absolute candidate-data-root digests match. Expression updates path.rglob→root.rglob and DeltaTable(str(path))→DeltaTable(str(resolved)); relocate 52→54 and 90→93."
+  },
+  "expression_updates": {
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": {
+      "path.rglob('*')": "root.rglob('*')",
+      "DeltaTable(str(path))": "DeltaTable(str(resolved))"
+    }
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": {
+      "52": 54,
+      "90": 93
+    }
+  },
+  "new_resources": []
+}
