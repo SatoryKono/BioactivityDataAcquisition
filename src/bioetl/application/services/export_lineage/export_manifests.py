@@ -37,6 +37,7 @@ if TYPE_CHECKING:
     from bioetl.domain.ports import ClockPort, ExportWriterPort
 
 __all__ = [
+    "ExportManifestAccessInfo",
     "ExportSidecarPayloads",
     "build_export_checksum_manifest",
     "build_export_sidecar_payloads",
@@ -44,6 +45,17 @@ __all__ = [
 ]
 
 MANIFEST_SCHEMA_VERSION = "1.0.0"
+
+
+_ExportAccess = tuple[str | None, str, str | None, str | None, str, str | None]
+
+
+@dataclass(frozen=True, slots=True)
+class ExportManifestAccessInfo:
+    """Governance fields and their confirmed snapshot for sidecar publication."""
+
+    governance: _ExportAccess
+    snapshot: ExportSnapshotInfo
 
 
 @dataclass(frozen=True, slots=True)
@@ -303,7 +315,7 @@ def write_export_sidecar_manifests(
     timestamp_opts: tuple[str | None, bool, ClockPort | None] = (None, False, None),
     run_ids: tuple[str, ...] = (),
     code_revision: str | None = None,
-    access: tuple[str | None, str, str | None, str | None, str, str | None] = (
+    access: _ExportAccess | ExportManifestAccessInfo = (
         None,
         "viewer",
         None,
@@ -313,22 +325,21 @@ def write_export_sidecar_manifests(
     ),
     redacted_columns: tuple[str, ...] = (),
     strict: bool = False,
-    snapshot_provenance: ExportSnapshotInfo | None = None,
 ) -> tuple[Path, ...]:
     """Write deterministic provenance, licensing, and checksum manifests.
 
     Packed groups under Sonar S107:
     - ``timestamp_opts``: ``(generated_at, allow_nondeterministic, clock)``
     - ``access``: ``(requester, role, filters_hash, expires_at,
-      redaction_profile, audit_ref)``
+      redaction_profile, audit_ref)`` or those fields with a confirmed snapshot.
     """
     output_path_str = output_path if isinstance(output_path, str) else str(output_path)
     data_fingerprint = writer.fingerprint_file(path=output_path_str)
-    resolved_provenance = (
-        snapshot_provenance
-        if snapshot_provenance is not None
-        else extract_snapshot_provenance(table, requested_version=None)
-    )
+    if isinstance(access, ExportManifestAccessInfo):
+        resolved_provenance = access.snapshot
+        access = access.governance
+    else:
+        resolved_provenance = extract_snapshot_provenance(table)
     source_columns = [field.name for field in table.schema]
     sidecars = build_export_sidecar_payloads(
         table_name=table_name,

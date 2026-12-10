@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from bioetl.application.services.export_lineage.export_manifests import (
+    ExportManifestAccessInfo,
     write_export_sidecar_manifests,
 )
 from bioetl.application.services.export_lineage.export_models import (
@@ -188,6 +189,14 @@ def write_export_manifests_if_enabled(
     if not options.include_manifests:
         return ()
     manifest_writer = _manifest_writer or write_export_sidecar_manifests
+    governance = (
+        options.requester,
+        options.role,
+        options.filters_hash,
+        options.expires_at,
+        options.redaction_profile,
+        audit_ref,
+    )
     return manifest_writer(
         writer=writer,
         table=cast(Any, table),  # Any: export port accepts Arrow/table duck-type
@@ -204,16 +213,12 @@ def write_export_manifests_if_enabled(
         run_ids=options.run_ids,
         code_revision=options.code_revision,
         access=(
-            options.requester,
-            options.role,
-            options.filters_hash,
-            options.expires_at,
-            options.redaction_profile,
-            audit_ref,
+            ExportManifestAccessInfo(governance, snapshot_provenance)
+            if snapshot_provenance is not None
+            else governance
         ),
         redacted_columns=redacted_columns,
         strict=options.manifest_strict,
-        snapshot_provenance=snapshot_provenance,
     )
 
 
