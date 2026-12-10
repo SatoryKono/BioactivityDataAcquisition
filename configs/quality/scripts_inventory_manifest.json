@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T03:27:14.465249+00:00",
+  "generated_at": "2026-12-10T03:46:53.656830+00:00",
   "summary": {
     "total_scripts": 799,
     "status_counts": {
@@ -30700,7 +30700,7 @@
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1749,
+          "line": 1851,
           "source_group": "docs",
           "text": "running the [recovery command](../../../scripts/ops/target_classification_migration.py)"
         },
