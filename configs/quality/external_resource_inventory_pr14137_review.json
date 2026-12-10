@@ -57,7 +57,7 @@
     }
   },
   "schema_version": 1,
-  "source_ref": "579e91941fca6df14ecfed601d1f88c2196c4cba",
+  "source_ref": "d9c38e61b05b8dcdfabd83ff236301791e905440",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_contract.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
@@ -68,7 +68,6 @@
     "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
     "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Extend pair-admission checks to 4.0/2.0. Existing profile loading and storage ownership are preserved.",
     "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Delegate scoped output-pair binding. Existing replay readers, storage, verification, and cleanup operations remain.",
-    "src/bioetl/composition/bootstrap/runtime/assay_replay_target_destinations.py": "Bind only the verified local replay output paths and perform a V36 file-existence check. No new acquisitions.",
     "src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
     "src/bioetl/composition/factories/pipeline/transformer_builder.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
     "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Elect target projection fields for the new classification contract. Existing processing services keep their ownership.",
@@ -93,6 +92,7 @@
     "src/bioetl/infrastructure/config/pipeline_config_api.py": "Validate the new contract through the existing config loader. File acquisition stays with the current resolver.",
     "src/bioetl/infrastructure/config/target_classification_profile.py": "Select the existing schema and provider mapping by target contract. No new loaders or acquired resources.",
     "src/bioetl/infrastructure/schemas/silver_chembl_target_classification.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
+    "src/bioetl/infrastructure/storage/composite_target_replay_destinations.py": "Storage binds the captured physical output pair and checks V36 evidence file presence without opening new resources.",
     "src/bioetl/infrastructure/storage/target_classification_guard.py": "Validate V4 field/version signatures. Move existing Delta construction and directory enumeration to the dedicated table reader.",
     "src/bioetl/infrastructure/storage/target_classification_table.py": "Take over the existing local Delta schema reader and directory enumeration without adding external resource acquisition.",
     "src/bioetl/infrastructure/storage/target_contract_transition.py": "Check and bind physical target destinations. Existing resource lifetimes and cleanup are preserved.",
