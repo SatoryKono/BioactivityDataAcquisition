@@ -19,6 +19,9 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 import yaml
 
+from scripts.ops.observability.grafana.dashboard_context_links import (
+    RUN_EXPLORER_RESET_URL,
+)
 from tests.integration._grafana_test_support import get_dashboard_panels, load_dashboard
 
 pytestmark = pytest.mark.integration
@@ -27,12 +30,73 @@ _CATALOG_PATH = Path(
     "docs/03-guides/dashboards/contracts/run-explorer-http-catalog.yaml"
 )
 _FORBIDDEN_NOVALUE_VARS = ("$pipeline", "$workflow", "$run_id", "$run_type")
+_PANEL_3010_ENCODED_URL = (
+    "/ops/observability/pipeline-run-reports?pipeline=${pipeline:percentencode}"
+    "&limit=20&run_id=${run_id:percentencode}&view=recent"
+    "&workflow=${workflow:percentencode}&run_type=${run_type:csv}"
+    "&lookup_run_id=${lookup_run_id:percentencode}"
+)
+_BARE_VAR_RE = re.compile(
+    r"\$\{(?!__)([A-Za-z_][A-Za-z0-9_]*)(?::(?!percentencode|csv|raw)\w*)?\}"
+)
+_RAW_PASSPORT_MARKERS = (
+    "pipeline_passport_path:raw",
+    "workflow_passport_path:raw",
+    "report_url:raw",
+)
 
 
 def _load_catalog() -> dict[str, object]:
     payload = yaml.safe_load(_CATALOG_PATH.read_text(encoding="utf-8"))
     assert isinstance(payload, dict)
     return payload
+
+
+def test_panel_3010_browse_reset_stays_catalog_reset() -> None:
+    dashboard = load_dashboard(Path("grafana/dashboards/bioetl-run-explorer-v1.json"))
+    panel = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 3010)
+    browse = next(
+        link for link in panel["links"] if link["title"] == "Browse all pipelines"
+    )
+    assert browse["url"] == RUN_EXPLORER_RESET_URL
+    assert browse["includeVars"] is False
+    values = parse_qs(urlparse(browse["url"]).query, keep_blank_values=True)
+    assert values["var-workflow"] == [".*"]
+    assert values["var-pipeline"] == [".*"]
+    assert values["var-run_type"] == [".*"]
+    assert values["var-run_id"] == ["-"]
+    assert values["var-lookup_run_id"] == [""]
+
+
+def test_panel_3010_variable_params_use_percentencode_or_csv() -> None:
+    dashboard = load_dashboard(Path("grafana/dashboards/bioetl-run-explorer-v1.json"))
+    panel = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 3010)
+    target = next(t for t in panel["targets"] if isinstance(t.get("url"), str))
+    assert target["url"] == _PANEL_3010_ENCODED_URL
+
+    urls: list[str] = [str(target["url"])]
+    for link in panel.get("links") or []:
+        if isinstance(link, dict) and isinstance(link.get("url"), str):
+            urls.append(str(link["url"]))
+    for override in panel.get("fieldConfig", {}).get("overrides") or []:
+        for prop in override.get("properties") or []:
+            if prop.get("id") != "links":
+                continue
+            for link in prop.get("value") or []:
+                if isinstance(link, dict) and isinstance(link.get("url"), str):
+                    urls.append(str(link["url"]))
+
+    for url in urls:
+        if url.startswith("https://github.com/") or any(
+            marker in url for marker in _RAW_PASSPORT_MARKERS
+        ):
+            continue
+        if url == RUN_EXPLORER_RESET_URL:
+            continue
+        bare = _BARE_VAR_RE.findall(url)
+        assert not bare, f"unencoded Grafana vars in {url}: {bare}"
+        if "${" in url and not url.startswith("/ops/"):
+            assert ":percentencode" in url or ":queryparam" in url
 
 
 def test_recent_report_link_preserves_row_url_through_transforms() -> None:
