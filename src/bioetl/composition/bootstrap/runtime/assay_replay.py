@@ -68,7 +68,7 @@ from bioetl.infrastructure.storage.composite_replay_evidence import (
 from bioetl.infrastructure.storage.composite_replay_inputs import (
     CompositeReplayInputReader,
 )
-from bioetl.composition.bootstrap.runtime.assay_replay_target_destinations import (
+from bioetl.infrastructure.storage.composite_target_replay_destinations import (
     bind_target_replay_destinations,
 )
 from bioetl.infrastructure.storage.delta_reader import DeltaReader
@@ -141,7 +141,17 @@ async def replay_assay(
         ):
             config = CompositeConfig.from_dict(verified_json("config.json"))
             validate_replay_config(config, envelope)
-            bind_target_replay_destinations(scope, root, destination, config, objects)
+            bind_target_replay_destinations(
+                scope,
+                root,
+                destination,
+                config.gold_contract_version,
+                (
+                    destination / "output" / "silver" / _output_name(config, "silver"),
+                    destination / "output" / "gold" / _output_name(config, "gold"),
+                ),
+                objects,
+            )
             reader = CompositeReplayInputReader(
                 root / "inputs", envelope_sha256=envelope["input_snapshot_fingerprint"]
             )
@@ -201,6 +211,10 @@ async def replay_assay(
                     reset_run_observations(observation_token)
 
 
+def _output_name(config: CompositeConfig, layer: Literal["silver", "gold"]) -> str:
+    return output_table_name(getattr(config.merge, f"output_{layer}_path"), layer)
+
+
 async def _verify_replayed_pair(
     root: Path,
     destination: Path,
@@ -213,7 +227,7 @@ async def _verify_replayed_pair(
     layers: tuple[Literal["silver", "gold"], ...] = ("silver", "gold")
     paths: dict[str, Path] = {
         layer: storage.get_table_path(
-            output_table_name(getattr(config.merge, f"output_{layer}_path"), layer),
+            _output_name(config, layer),
             layer=layer,
         )
         for layer in layers

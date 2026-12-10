@@ -7,8 +7,8 @@
 - warn_count: 0
 - fail_count: 1
 - release_gate_status: `failing`
-- architecture_quality_scorecard_integral_score: `9.47`
-- architecture_quality_scorecard_interpretation: `good_targeted_improvements`
+- architecture_quality_scorecard_integral_score: `10.0`
+- architecture_quality_scorecard_interpretation: `excellent`
 
 | gate | status | metric | current | limit | source |
 | --- | --- | --- | ---: | ---: | --- |
@@ -17,8 +17,8 @@
 | `debt_budget_growth_policy` | `pass` | `budget_growth_allowed` | `False` | `False` | `configs/quality/debt_scorecard.yaml` |
 | `flaky_test_review_input_preflight` | `pass` | `required_json_input` | `available_valid_object` | `available_valid_object` | `reports/quality/flaky-test-burndown-review.json` |
 | `debt_scorecard_budget_no_growth` | `pass` | `budget_increase_count` | `not_evaluated_without_changed_from_ref` | `0` | `configs/quality/debt_scorecard.yaml` |
-| `module_coverage_source_tree_hash_current` | `pass` | `source_tree_sha256` | `f10c41d1608dead0ee738614aeab4fb7a856e6dc87b1b1874d9548e6b80255ee` | `f10c41d1608dead0ee738614aeab4fb7a856e6dc87b1b1874d9548e6b80255ee` | `reports/quality/module-coverage-inventory.json` |
-| `module_coverage_scorecard_coherence` | `pass` | `module_coverage_scorecard_alignment` | `{'source_module_count': 2795, 'unmeasured_module_count': 0, 'uncovered_module_count': 0, 'source_tree_sha256': 'f10c41d1608dead0ee738614aeab4fb7a856e6dc87b1b1874d9548e6b80255ee'}` | `{'source_module_count': 2795, 'unmeasured_module_count': 0, 'uncovered_module_count': 0, 'source_tree_sha256': 'f10c41d1608dead0ee738614aeab4fb7a856e6dc87b1b1874d9548e6b80255ee'}` | `reports/quality/module-coverage-inventory.json + reports/quality/architecture-quality-scorecard.json` |
+| `module_coverage_source_tree_hash_current` | `pass` | `source_tree_sha256` | `169294bd1faabbc01c90d3871dfca83a886d4c23660ab94cb399eea2c9bf3783` | `169294bd1faabbc01c90d3871dfca83a886d4c23660ab94cb399eea2c9bf3783` | `reports/quality/module-coverage-inventory.json` |
+| `module_coverage_scorecard_coherence` | `pass` | `module_coverage_scorecard_alignment` | `{'source_module_count': 2795, 'unmeasured_module_count': 0, 'uncovered_module_count': 0, 'source_tree_sha256': '169294bd1faabbc01c90d3871dfca83a886d4c23660ab94cb399eea2c9bf3783'}` | `{'source_module_count': 2795, 'unmeasured_module_count': 0, 'uncovered_module_count': 0, 'source_tree_sha256': '169294bd1faabbc01c90d3871dfca83a886d4c23660ab94cb399eea2c9bf3783'}` | `reports/quality/module-coverage-inventory.json + reports/quality/architecture-quality-scorecard.json` |
 | `module_coverage_unmeasured_modules` | `pass` | `unmeasured_module_count` | `0` | `0` | `configs/quality/module_coverage_gates.yaml#aggregate_residual_ratchets` |
 | `module_coverage_uncovered_modules` | `pass` | `uncovered_module_count` | `0` | `0` | `configs/quality/module_coverage_gates.yaml#aggregate_residual_ratchets` |
 | `hotspot_family_baseline_budget_warnings` | `pass` | `budget_warnings` | `0` | `0` | `reports/quality/hotspot-family-baseline.json` |
@@ -53,7 +53,7 @@
 | `observability_runtime_cardinality_review_required` | `pass` | `runtime_cardinality_review_required` | `0` | `0` | `reports/observability/runtime_cardinality_inventory.json` |
 | `observability_runtime_cardinality_threshold_violations` | `pass` | `runtime_cardinality_threshold_violations` | `0` | `0` | `reports/observability/runtime_cardinality_inventory.json` |
 | `observability_release_review_status` | `pass` | `status` | `passed` | `passed` | `reports/observability/runtime_cardinality_review.json` |
-| `observability_release_review_freshness` | `pass` | `generated_at_age_days` | `11` | `21` | `reports/observability/runtime_cardinality_review.json` |
+| `observability_release_review_freshness` | `pass` | `generated_at_age_days` | `12` | `21` | `reports/observability/runtime_cardinality_review.json` |
 | `observability_touched_metric_inventory_freshness` | `pass` | `changed_metric_surface_count` | `0` | `0` | `reports/observability/runtime_cardinality_inventory.json` |
 | `observability_touched_metric_review_freshness` | `pass` | `changed_metric_surface_count` | `0` | `0` | `reports/observability/runtime_cardinality_review.json` |
 | `adr_enforcement_blocking_gaps` | `pass` | `blocking_gap_count` | `0` | `0` | `reports/quality/adr-enforcement-matrix.json` |
