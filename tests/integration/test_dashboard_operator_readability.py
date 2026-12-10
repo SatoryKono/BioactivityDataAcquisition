@@ -62,7 +62,8 @@ def test_overview_stages_and_quality_are_outside_saved_evidence() -> None:
     provider, stages, quality = (panels[i] for i in (9480, 9460, 9482))
     assert stages["gridPos"]["y"] == provider["gridPos"]["y"] + provider["gridPos"]["h"]
     assert quality["gridPos"] == {**stages["gridPos"], "x": 15, "w": 9}
-    assert stages["datasource"].get("uid") == "bioetl-ops-http"
+    assert stages["datasource"].get("uid") == "-- Dashboard --"
+    assert stages["targets"][0].get("panelId") == 9002
     assert 9450 not in panels
     assert 9452 not in {p["id"] for p in get_dashboard_panels(dashboard)}
     assert (
@@ -606,9 +607,9 @@ def test_dq_9460_stage_columns_stable() -> None:
 
 
 def test_9460_removal_columns_use_per_stage_removals() -> None:
-    """#11745-follow: removal columns pivot saved funnel removals per stage."""
-    # Phase 2.5 / §2.4: Incident 9460 is a handoff to DQ; DQ folds removals into
-    # the SRS donor; Overview keeps one merged PRR target joined to donor stages.
+    """#11745-follow / #14115: removal columns pivot saved funnel removals per stage."""
+    # Phase 2.5 / §2.4: Incident 9460 is a handoff to DQ; DQ and Overview fold
+    # removals into the SRS donor and reuse it via Dashboard datasource.
     incident = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
     incident_9460 = next(
         item for item in get_dashboard_panels(incident) if item.get("id") == 9460
@@ -680,7 +681,13 @@ def test_9460_removal_columns_use_per_stage_removals() -> None:
     )
     targets = ov_panel["targets"]
     assert [target["refId"] for target in targets] == ["A"]
-    removal_target = targets[0]
+    assert targets[0].get("panelId") == 9002
+    assert (targets[0].get("datasource") or {}).get("uid") == "-- Dashboard --"
+    assert (ov_panel.get("datasource") or {}).get("uid") == "-- Dashboard --"
+    ov_donor = next(
+        item for item in get_dashboard_panels(overview) if item.get("id") == 9002
+    )
+    removal_target = ov_donor["targets"][0]
     assert removal_target["url"].startswith("/ops/observability/selected-run-status?")
     assert "quality_evidence.funnel" in removal_target["root_selector"]
     assert removal_target["parser"] == "backend"
@@ -688,6 +695,7 @@ def test_9460_removal_columns_use_per_stage_removals() -> None:
     assert "removals[outcome=" in removal_target["root_selector"]
     assert "$s.tracking = 'full' ? 0" in removal_target["root_selector"]
     transforms = ov_panel["transformations"]
+    assert transforms[0]["id"] == "filterByValue"
     assert not any(t["id"] == "joinByField" for t in transforms)
     assert "records_in" in removal_target["root_selector"]
     assert (
