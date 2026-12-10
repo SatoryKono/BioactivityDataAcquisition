@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "9d3c74dec7cb8124a1670fa681d1a0125f93b504",
-  "source_ref": "72f193677998042c1b137e2a42d098b529c66447",
+  "catalog_ref": "7471850581a04a4374c40784ed75e1b053df64b6",
+  "source_ref": "54fab6596995c753f5bd3a19505cf3fa64ed4700",
   "source_reviews": {
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Retain read-only Delta inspection and table pathname enumeration. Record schema and table identity and hash configuration/profile bytes through a scoped read-only stream.",
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Retain bounded journal and active binding reads. Stage config without publishing and switch both roots together after baseline comparison. Recheck rollback destinations. Capture the final rollback tuple after writer stop, retain it across retries, and recheck before publication.",
