@@ -358,7 +358,9 @@ def test_overview_queries_are_backed_by_expected_records_and_metrics() -> None:
         "selected-run-status?pipeline=${pipeline}&run_id=${run_id}" in all_expressions
     )
     # #14115: stages (9460) reuse donor 9002; no second percentencoded SRS URL.
-    assert "selected-run-status?pipeline=${pipeline:percentencode}" not in all_expressions
+    assert (
+        "selected-run-status?pipeline=${pipeline:percentencode}" not in all_expressions
+    )
     assert all_expressions.count("selected-run-status?") == 1
 
 
