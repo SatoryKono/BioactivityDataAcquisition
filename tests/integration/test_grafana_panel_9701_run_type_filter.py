@@ -60,3 +60,34 @@ def test_panel_9701_run_type_is_single_select_with_all(incident: dict) -> None:
     assert variable["multi"] is False
     assert variable["current"]["text"] == "All"
     assert variable["current"]["value"] == "$__all"
+
+
+def test_panel_9701_copy_matches_controls_menu_variable_placement(
+    incident: dict,
+) -> None:
+    panel = next(
+        panel for panel in get_dashboard_panels(incident) if panel["id"] == 9701
+    )
+    descriptions = [panel["description"]]
+    current = (panel.get("options") or {}).get("bioetlCurrentPresentation") or {}
+    if current.get("description"):
+        descriptions.append(current["description"])
+    if panel["type"] == "bioetl-selectorshell-panel":
+        nested = ((panel.get("options") or {}).get("currentView") or {}).get(
+            "description"
+        )
+        if nested:
+            descriptions.append(nested)
+
+    variables = {
+        variable["name"]: variable for variable in incident["templating"]["list"]
+    }
+    assert variables["workflow"].get("hide", 0) == 0
+    assert variables["pipeline"]["hide"] == 3
+    assert variables["run_type"]["hide"] == 3
+
+    for description in descriptions:
+        lowered = description.lower()
+        assert "dashboard controls" in lowered
+        assert "top row" not in lowered
+        assert "independent of selected run" in lowered

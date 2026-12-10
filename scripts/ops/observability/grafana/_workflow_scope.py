@@ -76,7 +76,9 @@ def _evidence_row(payload: dict, source: dict) -> None:
         gridPos={"x": 0, "y": y + 1, "w": 24, "h": 9},
     )
     evidence["description"] = (
-        "CURRENT · Workflow/pipeline/run-type scope, independent of Selected Run. "
+        "CURRENT · Same Workflow/Pipeline/Run Type filters as Workflow above the "
+        "dashboard and Pipeline/Run Type in the Dashboard controls; independent of "
+        "Selected Run. "
         "Published at is the gateway publication clock, not the Prometheus evaluation clock. "
         "Retained publications do not expire after 15 minutes. "
         "Reason unavailable means no diagnostic cause is exposed by this metric."
