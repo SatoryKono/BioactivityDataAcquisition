@@ -174,21 +174,24 @@ def test_batch_tracing_none_result_spans_are_noops() -> None:
     )
 
 
-def test_fetched_metrics_update_bound_stage_accounting(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    accounting = MagicMock()
-    monkeypatch.setattr(
-        "bioetl.application.core.batch_metrics.get_stage_accounting",
-        lambda: accounting,
+def test_fetched_metrics_update_bound_stage_accounting() -> None:
+    from bioetl.domain.run_reports.context import (
+        bind_stage_accounting,
+        reset_stage_accounting,
     )
+
+    accounting = MagicMock()
     recorder = BatchMetricsRecorderService(
         metrics=None,
         pipeline_label="chembl_activity",
         run_type_label="incremental",
     )
 
-    recorder.track_records_fetched(3)
+    token = bind_stage_accounting(accounting)
+    try:
+        recorder.track_records_fetched(3)
+    finally:
+        reset_stage_accounting(token)
 
     accounting.record_in.assert_called_once_with("extract", 3)
     accounting.mark_instrumented.assert_called_once_with("extract")
