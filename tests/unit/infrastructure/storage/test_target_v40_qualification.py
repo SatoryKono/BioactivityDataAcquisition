@@ -5,6 +5,7 @@ import pytest
 from bioetl.infrastructure.storage.target_v40_qualification import (
     assert_target_v40_qualification_pair,
     isolated_target_v40_destinations,
+    isolated_target_v40_replay_destinations,
     target_v40_qualification_active,
 )
 
@@ -42,3 +43,35 @@ def test_v4_qualification_refuses_outside_root(tmp_path):
         ),
     ):
         pytest.fail("an invalid qualification pair was admitted")
+
+
+def test_v4_replay_is_bound_only_inside_parent_qualification(tmp_path):
+    root = tmp_path / "reports/local/v4"
+    root.mkdir(parents=True)
+    standalone = (root / "silver/chembl/target", root / "gold/chembl/target")
+    composite = (root / "silver/composite/target", root / "gold/composite/target")
+    destination = root / "replay"
+    replay = (destination / "output/silver/target", destination / "output/gold/target")
+    with isolated_target_v40_destinations(
+        workspace=tmp_path,
+        rehearsal_root=root,
+        standalone=standalone,
+        composite=composite,
+    ):
+        assert_target_v40_qualification_pair(composite, composite=True)
+        with isolated_target_v40_replay_destinations(*replay, destination=destination):
+            assert_target_v40_qualification_pair(replay, composite=True)
+            assert_target_v40_qualification_pair(standalone, composite=False)
+            with pytest.raises(ValueError, match="bound pair"):
+                assert_target_v40_qualification_pair(composite, composite=True)
+        assert_target_v40_qualification_pair(composite, composite=True)
+        with pytest.raises(ValueError, match="inside the rehearsal root"):
+            escaped = tmp_path / "escape"
+            isolated = (
+                escaped / "output/silver/target",
+                escaped / "output/gold/target",
+            )
+            with isolated_target_v40_replay_destinations(
+                *isolated, destination=escaped
+            ):
+                pytest.fail("an outside replay pair was admitted")
