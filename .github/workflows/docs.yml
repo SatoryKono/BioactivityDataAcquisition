@@ -464,25 +464,32 @@ jobs:
       - name: Check for source-vs-rendered drift
         env:
           BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           REQUIRE_SVGO: "1"
         run: |
+          set -euo pipefail
           echo "Checking if diagram sources changed without updating rendered outputs..."
           if [[ "${BASE_REF}" != "main" && "${BASE_REF}" != "develop" ]]; then
             echo "unsupported pull-request base ref" >&2
             exit 1
           fi
-          base_ref="origin/${BASE_REF}"
-          git fetch --no-tags --depth=1 origin "${BASE_REF}"
+          if [[ ! "${BASE_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Missing or invalid pull-request base SHA."
+            exit 1
+          fi
+          git fetch --no-tags --depth=1 origin "${BASE_SHA}"
+          tested_sha="$(git rev-parse --verify HEAD^{commit})"
+          echo "SVG drift range: ${BASE_SHA} -> ${tested_sha}"
 
           changed_diagrams=$(
-            git diff --name-only "${base_ref}"...HEAD -- \
+            git diff --name-only --no-renames "${BASE_SHA}" "${tested_sha}" -- \
               ':(glob)docs/02-architecture/diagrams/architecture/*.mmd' \
               ':(glob)docs/02-architecture/diagrams/foundation/*.mmd' \
               ':(glob)docs/02-architecture/diagrams/class-diagrams/*.mmd' \
               ':(glob)docs/02-architecture/diagrams/views/*.mermaid' \
               ':(glob)docs/02-architecture/diagrams/providers/**/*.mmd' \
               ':(glob)docs/02-architecture/diagrams/sequence/*.mmd' \
-              ':(glob)docs/02-architecture/diagrams/state-machines/*.mmd' || true
+              ':(glob)docs/02-architecture/diagrams/state-machines/*.mmd'
           )
           if [ -z "$changed_diagrams" ]; then
             echo "No diagram source files changed — skipping drift check."
@@ -495,9 +502,9 @@ jobs:
           changed_rendered=$(
             # --no-renames: a deleted sibling SVG must remain visible when git
             # would otherwise pair it with a newly rendered diagram.
-            git diff --name-only --no-renames "${base_ref}"...HEAD -- \
+            git diff --name-only --no-renames "${BASE_SHA}" "${tested_sha}" -- \
               ':(glob)docs/**/svg/*.svg' \
-              ':(glob)docs/**/png/*.png' || true
+              ':(glob)docs/**/png/*.png'
           )
 
           missing=""
@@ -507,6 +514,13 @@ jobs:
             source_file="${source_path##*/}"
             stem="${source_file%.*}"
             expected_svg="${source_dir}/svg/${stem}.svg"
+            if [ ! -f "${source_path}" ]; then
+              if git ls-files --error-unmatch -- "${expected_svg}" >/dev/null 2>&1; then
+                echo "::error::Deleted diagram still has a tracked sibling SVG: ${expected_svg}"
+                exit 1
+              fi
+              continue
+            fi
             if ! grep -Fxq "$expected_svg" <<< "$changed_rendered"; then
               missing="${missing}${expected_svg}\n"
             fi
@@ -526,10 +540,10 @@ jobs:
             source_file="${source_path##*/}"
             stem="${source_file%.*}"
             expected_svg="${source_dir}/svg/${stem}.svg"
-            # A deleted source has no sibling to track. A source that still
-            # exists must already have a committed SVG: render.sh would
-            # otherwise recreate it untracked, and git diff ignores that.
-            if [ -f "${source_path}" ] && ! git ls-files --error-unmatch -- "${expected_svg}" >/dev/null 2>&1; then
+            # Deleted sources were validated above. Never render a deleted source.
+            [ -f "${source_path}" ] || continue
+            # render.sh could otherwise recreate the SVG untracked, hiding drift.
+            if ! git ls-files --error-unmatch -- "${expected_svg}" >/dev/null 2>&1; then
               echo "::error::Sibling ${expected_svg} is not committed."
               exit 1
             fi
