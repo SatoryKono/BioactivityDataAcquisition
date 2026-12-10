@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T16:30:25.066414+00:00",
+  "generated_at": "2026-12-10T16:44:45.682051+00:00",
   "summary": {
     "total_scripts": 804,
     "status_counts": {
@@ -23446,7 +23446,7 @@
         },
         {
           "path": "scripts/engineering/repo/check_github_actions_runtime_policy.py",
-          "line": 222,
+          "line": 223,
           "source_group": "scripts",
           "text": "vs this list is reviewed by `github_settings_review.py`, not here."
         },
