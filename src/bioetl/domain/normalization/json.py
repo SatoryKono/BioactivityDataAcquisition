@@ -23,7 +23,7 @@ else:
     JsonDict = dict[str, object]
 
 try:
-    import orjson
+    import meteorjson as orjson
 
     _orjson_available = True
 except ImportError:
@@ -80,7 +80,7 @@ def _serialize_with_orjson(
 ) -> str:
     """Serialize using orjson with optional ASCII escaping."""
     if orjson is None:
-        raise ImportError("domain-orjson-v1 requires the locked orjson dependency")
+        raise ImportError("domain-orjson-v1 requires the locked meteorjson dependency")
     result = orjson.dumps(data, option=_get_orjson_options(sort_keys)).decode("utf-8")
     return (
         _escape_non_ascii(result) if ensure_ascii and _has_non_ascii(result) else result
@@ -231,7 +231,7 @@ def serialize_json_canonical(
 def _serialize_historical_orjson_port(data: JsonDict | Sequence[object]) -> str:
     """Replay the former port codec, including its non-JSON input admission."""
     if orjson is None:
-        raise ImportError("port-orjson-v1 requires the locked orjson dependency")
+        raise ImportError("port-orjson-v1 requires the locked meteorjson dependency")
     encoded = orjson.dumps(data, option=orjson.OPT_SORT_KEYS)
     normalized = cast(JsonDict, json.loads(encoded))
     return _serialize_with_stdlib(normalized, sort_keys=True, ensure_ascii=True)

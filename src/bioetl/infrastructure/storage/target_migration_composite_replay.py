@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
-import orjson
+import meteorjson as orjson
 
 _ERR_FEATURE_ORIGINS = "composite classifier feature origins are incomplete"
 _ERR_COMPLETENESS = "composite classifier completeness metadata differs"

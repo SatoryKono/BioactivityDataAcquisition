@@ -7,7 +7,7 @@ import inspect
 from collections.abc import Awaitable, Callable, Sequence
 from typing import TYPE_CHECKING, Protocol, TypeGuard
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.domain.behavior.dq_metrics_calculator import (
     DQMetricsCalculator,

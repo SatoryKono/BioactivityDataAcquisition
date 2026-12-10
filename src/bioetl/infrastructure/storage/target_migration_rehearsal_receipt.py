@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from typing import cast
 
-import orjson
+import meteorjson as orjson
 from deltalake import DeltaTable
 
 from bioetl.infrastructure.storage.target_classification_migration import _lock

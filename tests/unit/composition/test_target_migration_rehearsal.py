@@ -7,7 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 from shutil import copytree, ignore_patterns
 
-import orjson
+import meteorjson as orjson
 import pyarrow as pa
 import pytest
 import yaml

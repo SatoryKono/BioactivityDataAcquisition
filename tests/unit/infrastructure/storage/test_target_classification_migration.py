@@ -890,7 +890,7 @@ def test_target_id_pin_uses_the_windows_safe_delta_reader(monkeypatch):
 
 
 def test_schema_v1_journal_promotes_and_reports_without_v2_fields(paths):
-    import orjson
+    import meteorjson as orjson
 
     migration.prepare_target_migration(paths, legacy_include_fields=("target_id",))
     journal = orjson.loads((paths.backup / "journal.json").read_bytes())
