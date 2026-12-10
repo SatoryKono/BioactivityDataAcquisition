@@ -14,6 +14,7 @@ from bioetl.infrastructure.storage.target_v37_fresh_root_baseline import (
     require_candidate_matches_qualified_baseline,
     require_candidate_ready,
     require_disjoint_destinations,
+    require_historical_rollback_matches_baseline,
     require_legacy_rollback_ready,
     require_rollback_matches_baseline,
 )
@@ -90,6 +91,12 @@ def begin_cutover(
             raise ValueError(
                 "legacy and candidate configuration and data roots must be disjoint"
             )
+    occurrence_root = occurrence_root.resolve()
+    if any(
+        occurrence_root.is_relative_to(root.resolve())
+        for root in (legacy_config_root, candidate_config_root)
+    ):
+        raise ValueError("cutover occurrence must be outside both configuration roots")
     if _journal_path(occurrence_root).exists():
         raise ValueError("cutover occurrence already has a journal")
     legacy = capture_baseline(
@@ -114,7 +121,7 @@ def begin_cutover(
         "instruction_version": INSTRUCTION_VERSION,
         "phase": "baseline",
         "release_id": release_id,
-        "occurrence_root": str(occurrence_root.resolve()),
+        "occurrence_root": str(occurrence_root),
         "legacy_config_root": str(legacy_config_root.resolve()),
         "legacy_data_root": str(legacy_data_root.resolve()),
         "candidate_config_root": str(candidate_config_root.resolve()),
@@ -233,9 +240,14 @@ def rollback_cutover(occurrence_root: Path) -> CutoverJournal:
         raise ValueError("stop writers before rollback")
     if journal["phase"] == "rolled_back":
         return journal
-    require_rollback_matches_baseline(
-        journal["legacy_baseline"], _capture_legacy_baseline(journal)
-    )
+    if journal["schema_version"] == 1:
+        require_historical_rollback_matches_baseline(
+            journal["legacy_baseline"], data_root=Path(journal["legacy_data_root"])
+        )
+    else:
+        require_rollback_matches_baseline(
+            journal["legacy_baseline"], _capture_legacy_baseline(journal)
+        )
     journal["phase"] = "rolling_back"
     journal["active_config_root"] = journal["legacy_config_root"]
     journal["active_data_root"] = journal["legacy_data_root"]

@@ -18,6 +18,7 @@ from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_VERSION,
 )
 from bioetl.infrastructure.storage import target_v37_fresh_root as fresh
+from bioetl.infrastructure.storage import target_v37_fresh_root_baseline as baseline_io
 
 pytestmark = pytest.mark.unit
 
@@ -440,7 +441,62 @@ def test_begin_refuses_aliased_data_roots_before_writing(tmp_path: Path) -> None
     assert not occurrence.exists()
 
 
-@pytest.mark.parametrize("drift", ["configuration", "delta_id"])
+@pytest.mark.parametrize("side", ["legacy", "candidate"])
+def test_begin_refuses_occurrence_inside_configuration(
+    tmp_path: Path, side: str
+) -> None:
+    _, legacy_config, legacy_data, candidate_config, candidate_data = _roots(tmp_path)
+    config_root = legacy_config if side == "legacy" else candidate_config
+    occurrence = config_root / "rehearsal"
+    with pytest.raises(ValueError, match="occurrence must be outside"):
+        fresh.begin_cutover(
+            occurrence_root=occurrence,
+            release_id="nested-occurrence",
+            legacy_config_root=legacy_config,
+            legacy_data_root=legacy_data,
+            candidate_config_root=candidate_config,
+            candidate_data_root=candidate_data,
+            qualified_candidate={},
+        )
+    assert not occurrence.exists()
+
+
+@pytest.mark.parametrize(
+    ("reference", "source_relative_path"),
+    [
+        (
+            "../quality/entities/composite/target.yaml",
+            "quality/entities/composite/target.yaml",
+        ),
+        (
+            "field_groups/shared_policy.yaml",
+            "composites/field_groups/shared_policy.yaml",
+        ),
+    ],
+)
+def test_candidate_baseline_refuses_external_composite_config(
+    tmp_path: Path, reference: str, source_relative_path: str
+) -> None:
+    _, _, _, candidate_config, candidate_data = _roots(tmp_path)
+    outside = candidate_config.parent / "outside.yaml"
+    shutil.copyfile(candidate_config / source_relative_path, outside)
+    composite_yaml = candidate_config / "composites/target.yaml"
+    raw = composite_yaml.read_text(encoding="utf-8")
+    assert reference in raw
+    composite_yaml.write_text(
+        raw.replace(reference, "../../outside.yaml"), encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError, match="external config dependency must be inside"):
+        fresh.capture_baseline(
+            release_id="external-dependency",
+            config_root=candidate_config,
+            data_root=candidate_data,
+            candidate=True,
+        )
+
+
+@pytest.mark.parametrize("drift", ["configuration", "delta_id", "dq"])
 def test_switch_keeps_both_legacy_pointers_on_drift(tmp_path: Path, drift: str) -> None:
     roots = _roots(tmp_path)
     occurrence, legacy_config, legacy_data, candidate_config, candidate_data = roots
@@ -449,6 +505,14 @@ def test_switch_keeps_both_legacy_pointers_on_drift(tmp_path: Path, drift: str) 
     fresh.switch_configuration(occurrence)
     if drift == "configuration":
         (candidate_config / "extra.yaml").write_text("changed: true", encoding="utf-8")
+    elif drift == "dq":
+        dq_config = candidate_config / "quality/entities/composite/target.yaml"
+        original = dq_config.read_text(encoding="utf-8")
+        assert "soft_fail_threshold: 0.1" in original
+        dq_config.write_text(
+            original.replace("soft_fail_threshold: 0.1", "soft_fail_threshold: 0.2"),
+            encoding="utf-8",
+        )
     else:
         path = candidate_data / "output/silver/chembl/target/_delta_log"
         transaction = path / "00000000000000000000.json"
@@ -506,7 +570,9 @@ def test_rollback_refuses_changed_legacy_config(tmp_path: Path) -> None:
     assert Path(str(active["config_root"])) == candidate_config.resolve()
 
 
-def test_historical_journal_only_supports_rollback(tmp_path: Path) -> None:
+def test_historical_journal_only_supports_rollback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     roots = _roots(tmp_path)
     occurrence, legacy_config, legacy_data, _, _ = roots
     _open_test_rehearsal(roots)
@@ -526,6 +592,11 @@ def test_historical_journal_only_supports_rollback(tmp_path: Path) -> None:
     path.write_text(json.dumps(journal), encoding="utf-8")
     with pytest.raises(ValueError, match="start a new rehearsal"):
         fresh.switch_tables(occurrence)
+
+    def forbid_config_scan(_config_root: Path) -> str:
+        pytest.fail("V1 rollback attempted to inspect the configuration tree")
+
+    monkeypatch.setattr(baseline_io, "_config_digest", forbid_config_scan)
     assert fresh.rollback_cutover(occurrence)["phase"] == "rolled_back"
     binding = fresh.read_active_binding(occurrence)
     assert Path(str(binding["config_root"])) == legacy_config.resolve()

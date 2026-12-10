@@ -1788,8 +1788,10 @@ combined candidate with `baseline --candidate` under the same release ID.
 Compare its Delta IDs and versions with the qualification readback, and retain
 the resulting JSON outside both config and data roots. The candidate check
 resolves the effective contracts and verifies the configured IUPHAR profile
-digest. Keep four independent legacy tables and the corresponding config
-available for rollback.
+digest. The Composite DQ and shared-policy files must resolve to files within
+the hashed candidate config root. Keep four independent legacy tables and the
+corresponding config available for rollback. Place the occurrence directory
+outside both configuration roots.
 
 Versioned cutover rehearsal under one occurrence (writers stopped, config
 switch, both table pairs, interrupt, rollback without manual edits):
@@ -1822,7 +1824,8 @@ both roots together in the rehearsal's `active-deployment.json`. Repeat
 `switch-tables` after an interruption in `switching_tables`. Compare the XLSX
 to the active candidate Delta versions. Rollback rechecks the saved legacy
 baseline before restoring both bindings. A version-1 journal can still
-roll back using its recorded fields. Start from a new baseline for a forward
+roll back using its recorded table fields without hashing the configuration
+tree. Start from a new baseline for a forward
 switch. Real readers and writers, deployment pointers and operator Go are
 verified separately in #14025.
 

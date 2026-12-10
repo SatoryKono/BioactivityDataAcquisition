@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from os.path import normpath
 from pathlib import Path
 
 import yaml
@@ -27,12 +28,36 @@ def _deep_merge_dicts(
     return merged
 
 
+def _external_config_path(
+    config_path: Path, name: str, dependency_root: Path | None
+) -> Path:
+    """Resolve only digest-covered dependencies when qualifying a config tree."""
+    path = config_path.parent / name
+    if dependency_root is None:
+        return path
+    resolved = path.resolve()
+    if (
+        not resolved.is_relative_to(dependency_root)
+        or resolved == dependency_root
+        or resolved != Path(normpath(path))
+        or any(
+            part.startswith(".env")
+            for part in resolved.relative_to(dependency_root).parts
+        )
+    ):
+        raise ValueError(
+            f"external config dependency must be inside the hashed tree: {path}"
+        )
+    return resolved
+
+
 def _load_external_dq_payload(
     dq_config_file: str,
     config_path: Path,
+    dependency_root: Path | None,
 ) -> JsonDict:  # Any: YAML config has heterogeneous values
     """Load and validate external DQ config, returning the dq_overrides payload."""
-    dq_path = config_path.parent / dq_config_file
+    dq_path = _external_config_path(config_path, dq_config_file, dependency_root)
     if not dq_path.exists():
         raise FileNotFoundError(
             f"Composite DQ config not found: {dq_path} (referenced from {config_path})"
@@ -55,6 +80,8 @@ def _load_external_dq_payload(
 def merge_external_dq_overrides(
     raw: JsonDict,  # Any: YAML config has heterogeneous values
     config_path: Path,
+    *,
+    dependency_root: Path | None = None,
 ) -> None:
     """Merge external composite DQ config into inline dq_overrides."""
     composite = raw.get("composite")
@@ -69,7 +96,9 @@ def merge_external_dq_overrides(
     if not isinstance(dq_config_file, str) or not dq_config_file.strip():
         return
 
-    external_dq = _load_external_dq_payload(dq_config_file, config_path)
+    external_dq = _load_external_dq_payload(
+        dq_config_file, config_path, dependency_root
+    )
     inline_dq = {
         key: value for key, value in dq_overrides.items() if key != "dq_config_file"
     }
