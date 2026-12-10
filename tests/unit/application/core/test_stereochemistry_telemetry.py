@@ -49,6 +49,39 @@ def test_record_retry_keeps_last_status_and_duration() -> None:
     )
 
 
+def test_collect_batch_keeps_chunk_observations_until_outer_scope() -> None:
+    """Shared batch_id chunk finalizations must accumulate, then flush once."""
+    metrics = create_autospec(MetricsPort, instance=True)
+    telemetry = StereochemistryTelemetryRecorder(provider="chembl", metrics=metrics)
+    batch_id = BatchID(uuid4())
+    with telemetry.collect_batch(batch_id):
+        telemetry.begin_batch()
+        telemetry.stage_record(index=0, status="limit_exceeded", duration_seconds=0.4)
+        telemetry.commit_batch(batch_id)
+        telemetry.begin_batch()
+        telemetry.stage_record(
+            index=1, status="toolkit_unavailable", duration_seconds=0.6
+        )
+        telemetry.commit_batch(batch_id)
+        metrics.increment_counter.assert_not_called()
+        metrics.observe_histogram.assert_not_called()
+    metrics.increment_counter.assert_any_call(
+        STEREOCHEMISTRY_RECORDS_METRIC,
+        1,
+        {"provider": "chembl", "status": "limit_exceeded"},
+    )
+    metrics.increment_counter.assert_any_call(
+        STEREOCHEMISTRY_RECORDS_METRIC,
+        1,
+        {"provider": "chembl", "status": "toolkit_unavailable"},
+    )
+    metrics.observe_histogram.assert_called_once_with(
+        STEREOCHEMISTRY_BATCH_DURATION_METRIC,
+        1.0,
+        {"provider": "chembl"},
+    )
+
+
 def test_recent_batches_deduplicate_and_old_ids_expire() -> None:
     metrics = create_autospec(MetricsPort, instance=True)
     telemetry = StereochemistryTelemetryRecorder(provider="pubchem", metrics=metrics)
