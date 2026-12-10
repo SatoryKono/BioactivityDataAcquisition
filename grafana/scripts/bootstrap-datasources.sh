@@ -177,6 +177,8 @@ validate_dashboard_model_paths() (
               ;;
           esac
           ;;
+        *)
+          ;;
       esac
       log_err "dashboard provider ${_provider##*/} has an unavailable model path: ${_path}"
       exit 1
