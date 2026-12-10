@@ -1027,12 +1027,11 @@
   "repo_backed_unit_inventory": {
     "decision": "dedicated_repo_backed_unit_lane_not_zero_inventory",
     "lane": "repo-backed-unit",
-    "marked_test_files": 87,
+    "marked_test_files": 88,
     "marker": "pytest.mark.repo_backed",
     "subtree": "tests/unit/repo_backed/",
     "test_files": 89,
     "unmarked_test_files": [
-      "tests/unit/repo_backed/application/pipelines/test_compound_stereochemistry.py",
       "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py"
     ]
   },
@@ -1789,12 +1788,11 @@
     "repo_backed_unit_inventory": {
       "decision": "dedicated_repo_backed_unit_lane_not_zero_inventory",
       "lane": "repo-backed-unit",
-      "marked_test_files": 87,
+      "marked_test_files": 88,
       "marker": "pytest.mark.repo_backed",
       "subtree": "tests/unit/repo_backed/",
       "test_files": 89,
       "unmarked_test_files": [
-        "tests/unit/repo_backed/application/pipelines/test_compound_stereochemistry.py",
         "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py"
       ]
     },
@@ -1804,8 +1802,8 @@
         "test_*.py"
       ],
       "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-      "test_glob_file_count": 3569,
-      "test_python_file_count": 3829,
+      "test_glob_file_count": 3570,
+      "test_python_file_count": 3830,
       "top_level_directories": [
         "tests/architecture/",
         "tests/benchmarks/",
@@ -1846,13 +1844,13 @@
       "top_level_directory_count_including_pycache": 16
     },
     "top_duplicate_test_names": [],
-    "total_test_files": 3569,
-    "total_test_functions": 36353,
+    "total_test_files": 3570,
+    "total_test_functions": 36354,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "52cd2087a88f95751dbd8b7bb4b7d3c7a5b6ac8e7edbfda3574a610118c6ba64",
+  "source_tree_sha256": "21d875bb2c03cebb2cf67b321fe0e13594b9e358658fb9cb672238e55ad8b5ff",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
@@ -1872,8 +1870,8 @@
       "test_*.py"
     ],
     "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-    "test_glob_file_count": 3569,
-    "test_python_file_count": 3829,
+    "test_glob_file_count": 3570,
+    "test_python_file_count": 3830,
     "top_level_directories": [
       "tests/architecture/",
       "tests/benchmarks/",
@@ -1914,8 +1912,8 @@
     "top_level_directory_count_including_pycache": 16
   },
   "top_duplicate_test_names": [],
-  "total_test_files": 3569,
-  "total_test_functions": 36353,
+  "total_test_files": 3570,
+  "total_test_functions": 36354,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }

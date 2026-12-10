@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "857d0c74ee380d20d8d22585433c0fddfc894dde",
-  "source_ref": "3e29b252f246df8bf6247dd1b6130fb941079180",
+  "source_ref": "f05743d7163b4a658751fbbc16a6532076f62c8d",
   "source_reviews": {
     "src/bioetl/application/core/batch_writer_io_mixin.py": "Projects declared columns for the explicit layout before the existing Silver write request. Current storage, accounting and error paths are preserved.",
     "src/bioetl/application/core/record_processor_config.py": "Carries the optional normalization profile from composition to the staged processor. No resource access.",
@@ -10,6 +10,7 @@
     "src/bioetl/application/pipelines/pubchem/transformer.py": "Reads the existing normalized or input-provided isomeric structure and calls the injected port without trusting provider counters.",
     "src/bioetl/composition/factories/pipeline/_creation_wiring.py": "Passes existing runtime configuration to DI and selects the explicit compound schema and projection. Existing configuration and service acquisitions are unchanged.",
     "src/bioetl/composition/factories/pipeline/runner_assembly.py": "Selects explicit in-memory Arrow and Pandera contracts before the existing runner factory completes.",
+    "src/bioetl/infrastructure/config/pipeline_normalizers.py": "Shares the existing system and DQ name rule with the opt-in output projection. Existing YAML validation and inputs are preserved.",
     "src/bioetl/infrastructure/config/stereochemistry_profile.py": "Selects the four related contracts and builds pure Arrow descriptors. Attaches pure rules for derived fields to an opt-in copy of the existing normalization profile. No new acquisition.",
     "src/bioetl/composition/factories/pipeline/transformer_builder.py": "Instantiates the in-process adapter only for an enabled compound run and adds only its output fields to the hash policy for that run. Native RDKit imports remain lazy inside the adapter.",
     "src/bioetl/composition/factories/services/_builder_record_processor_support.py": "Passes the typed optional normalization profile through the existing processor factory. Existing service, storage and validator ownership is unchanged.",
