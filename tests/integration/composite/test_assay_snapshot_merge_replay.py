@@ -106,6 +106,44 @@ def _activate_target_classifier(
     return load_with_classifier("chembl_target")
 
 
+def _pin_synthetic_admission(root, monkeypatch, classifier_config, composite_config):
+    """Bind the isolated source and destinations through the real admission check."""
+    from bioetl.application.composite.runtime_wiring_api import MergeService
+    from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
+        load_target_runtime_profile,
+    )
+    from bioetl.composition.runtime_builders import config_access
+    from tests.helpers.iuphar_snapshot import write_fixture_json
+
+    profile = load_target_runtime_profile(classifier_config)
+    assert profile is not None and profile.acceptance_sha256 is not None
+    configs_root = root / "configs"
+    admission = configs_root / "reference/iuphar/operational-admission.json"
+    admission.parent.mkdir(parents=True)
+    merge = composite_config.merge
+    write_fixture_json(
+        admission,
+        {
+            "artifact": "bioetl_iuphar_operational_admission",
+            "schema_version": 1,
+            "authority": "issue-14009",
+            "valid_until": "EX-014/EX-015 activation",
+            "profile_sha256": profile.profile_sha256,
+            "acceptance_sha256": profile.acceptance_sha256,
+            "snapshot_manifest_sha256": profile.snapshot.snapshot_manifest_sha256,
+            "table_contract": classifier_config.target_classification.to_domain().contract_version,
+            "composite_contract": composite_config.gold_contract_version,
+            "destinations": {
+                "composite_target": [
+                    MergeService._path_to_table_name(merge.output_silver_path),
+                    MergeService._path_to_table_name(merge.output_gold_path),
+                ],
+            },
+        },
+    )
+    monkeypatch.setattr(config_access, "resolve_configs_root", lambda: configs_root)
+
+
 async def _assert_mapping_after_failed_replays(
     root, digest, tmp_path, monkeypatch, default_mapping
 ):
@@ -180,9 +218,15 @@ async def _replay_family(
     classifier_root = tmp_path / "original-classifier"
     classify_target = family == "target" and not (relative_capture or relative_replay)
     if classify_target:
+        if gold_version is None:
+            # The synthetic classifier uses the baseline contract. Other paths
+            # below retain the active Target and Composite contract pair.
+            config = replace(config, gold_contract_version="1.1.0")
         classifier_config = _activate_target_classifier(
             classifier_root, monkeypatch, mode=mode, table_contract=table_contract
         )
+        if mode == "enrich":
+            _pin_synthetic_admission(tmp_path, monkeypatch, classifier_config, config)
     if family == "target":
         from bioetl.application.services.target_runtime.scope import (
             bind_target_classification_dependency,
@@ -1309,6 +1353,7 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         "snapshot_manifest_sha256": profile_sha256,
     }
     classifier_config = type(classifier_config).model_validate(payload)
+    _pin_synthetic_admission(tmp_path, monkeypatch, classifier_config, config)
     token = bind_target_classification_dependency(
         {"target_config": classifier_config.model_dump(mode="json")}
     )

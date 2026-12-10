@@ -430,3 +430,64 @@ def test_real_v31_config_four_table_promotion_and_rollback_stay_isolated(
     with pytest.raises(ValueError, match="digest mismatch"):
         with read_synthetic_v33_old_profile(paths, deployment=binding):
             pytest.fail("a changed copied closure must not be readable")
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="synthetic V33 requires POSIX renames"
+)
+def test_synthetic_v33_builds_standalone_candidates_without_runtime_admission(
+    rehearsal,
+):
+    from deltalake import DeltaTable
+
+    from bioetl.infrastructure.adapters.iuphar import load_profile
+    from bioetl.infrastructure.storage.target_classification_migration import (
+        prepare_target_migration,
+        promote_target_migration,
+    )
+    from tests.unit.composition.test_target_migration_rehearsal import (
+        _bind as bind_existing_rehearsal,
+    )
+    from tests.unit.composition.test_target_migration_rehearsal import (
+        _build_rehearsal_candidates,
+    )
+
+    paths, occurrence, copied, active, settings, fields, _ = rehearsal
+    initial = bind_existing_rehearsal(rehearsal)
+    _build_rehearsal_candidates(paths, fields, initial)
+    prepare_target_migration(paths, legacy_include_fields=fields, deployment=initial)
+    promote_target_migration(paths, deployment=initial)
+    (active / "entities/chembl/target.yaml").write_bytes(paths.config.read_bytes())
+
+    root, document = _synthetic_shadow_profile(occurrence / "v33-profile")
+    profile = root / "p0.json"
+    digest = write_fixture_json(profile, document)
+    deployment = yaml.safe_load(paths.config.read_bytes())
+    deployment["pipeline"]["target_classification"] = {
+        "mode": "enrich",
+        "table_contract": "3.3.0",
+        "snapshot_manifest": profile.relative_to(paths.workspace).as_posix(),
+        "snapshot_manifest_sha256": digest,
+    }
+    paths.candidate_config.write_text(yaml.safe_dump(deployment), encoding="utf-8")
+    paths = replace(paths, backup=occurrence / "v33-backup")
+    binding = bind_target_synthetic_v33_rehearsal(
+        paths,
+        rehearsal_root=occurrence,
+        configs_root=copied,
+        settings=settings,
+        active_configs_root=active,
+    )
+    built = _build_rehearsal_candidates(paths, fields, binding, source_profile="V31")
+    assert built["status"] == "complete"
+    assert built["validation"]["qualification"] == "synthetic_not_admitted"
+    assert (
+        DeltaTable(paths.candidate_silver).version()
+        == DeltaTable(paths.silver).version() + 1
+    )
+    assert (
+        DeltaTable(paths.candidate_gold).version()
+        == DeltaTable(paths.gold).version() + 1
+    )
+    with pytest.raises(ValueError, match="requires executed.*acceptance"):
+        load_profile(profile, digest, require_acceptance=True)

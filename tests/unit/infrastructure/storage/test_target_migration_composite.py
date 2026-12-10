@@ -17,6 +17,8 @@ import pyarrow.parquet as pq
 import pytest
 from deltalake import DeltaTable, write_deltalake
 
+from tests.helpers.synthetic_paths import symlink_for_test
+
 from bioetl.application.composite.helpers.target_classification_stage import (
     CompositeTargetClassification,
 )
@@ -238,7 +240,7 @@ def test_valid_real_delta_snapshots(
         "content_hash",
         "_target_classification_source_hash",
         "_is_current",
-    } & set(gold.schema().to_arrow().names)
+    } & {field.name for field in gold.schema().fields}
     result = scenario.validate()
     assert result["silver"] == {"rows": 3, "hashes_verified": True}
     assert result["gold"] == {"rows": 2 if gold_subset else 3, "hashes_verified": False}
@@ -541,7 +543,7 @@ def test_rejects_symlinked_data_files_in_every_table(tmp_path: Path, name: str) 
     active = Path(DeltaTable(table).file_uris()[0].removeprefix("file://"))
     original = active.with_name("original-physical.parquet")
     active.rename(original)
-    active.symlink_to(original.name)
+    symlink_for_test(active, original.name)
     with pytest.raises(ValueError, match="symlink|linked"):
         scenario.validate()
 
