@@ -77,7 +77,9 @@ def test_concurrent_rehearsals_keep_independent_delta_tables(tmp_path: Path) -> 
         binding = json.loads((occurrence / "active-deployment.json").read_bytes())
         assert Path(binding["config_root"]) == occurrence / "dry-data/legacy/configs"
         assert Path(binding["data_root"]) == occurrence / "dry-data/legacy/data"
-        assert Path(baseline["config_root"]) == occurrence / "dry-data/candidate/configs"
+        assert (
+            Path(baseline["config_root"]) == occurrence / "dry-data/candidate/configs"
+        )
         candidate_root = Path(switched["candidate_data_root"])
         assert candidate_root == occurrence / "dry-data/candidate/data"
         table = DeltaTable(str(candidate_root / "output/gold/chembl/target"))

@@ -1850,7 +1850,7 @@
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "4c6426d2226d66e01e629da0cb27c9973c986ee7f49000d92f3859f50454d3b2",
+  "source_tree_sha256": "02ebe8a581d462c8aed6e128ad83fe0f101463c21e8d598917be52a968627df4",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
