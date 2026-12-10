@@ -164,11 +164,11 @@ resolved from `/ops/control-plane/selector-context`:
 - `selected_run_id`
 - `selected_pipeline`
 
-Run Overview panels `9002` and `9460` and Data Quality panels `9406` and
-`9403` request the visible `run_id`, using the resolved `selected_pipeline`
-to locate the chosen run. The status source returns `SELECT RUN` when the
-visible selector has no exact ID. The hidden selectors remain available to
-detail and artifact links.
+Run Overview panel `9002` (shared SRS donor; `9460` reuses its stages frame)
+and Data Quality panels `9406` and `9403` request the visible `run_id`, using
+the resolved `selected_pipeline` to locate the chosen run. The status source
+returns `SELECT RUN` when the visible selector has no exact ID. The hidden
+selectors remain available to detail and artifact links.
 
 Future reserved:
 
