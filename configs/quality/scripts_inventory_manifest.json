@@ -1,17 +1,17 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T15:39:03.461001+00:00",
+  "generated_at": "2026-12-10T15:46:24.445500+00:00",
   "summary": {
     "total_scripts": 804,
     "status_counts": {
-      "active": 336,
-      "supporting": 466,
+      "active": 335,
+      "supporting": 467,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
       "agents": 13,
       "build": 18,
-      "ci": 78,
+      "ci": 77,
       "docs": 314,
       "other": 22,
       "scripts": 695,
@@ -7573,7 +7573,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 78,
+      "reference_count": 79,
       "references": [
         {
           "path": ".github/workflows/diagram-nightly.yml",
@@ -7586,6 +7586,12 @@
           "line": 35,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.diagrams generate-dataflows \\"
+        },
+        {
+          "path": ".github/workflows/docs.yml",
+          "line": 209,
+          "source_group": "ci",
+          "text": "scope=\"$(python3 -m scripts.diagrams mermaid-scope scope --base \"$base\" --tip \"$tested\")\""
         },
         {
           "path": ".pre-commit-config.yaml",
@@ -7616,12 +7622,6 @@
           "line": 97,
           "source_group": "docs",
           "text": "uv run python -m scripts.diagrams lint"
-        },
-        {
-          "path": "docs/00-project/ai/memory/gh-issues-documentation-update.md",
-          "line": 599,
-          "source_group": "docs",
-          "text": "- [ ] Diagrams are linted with `python -m scripts.diagrams lint`"
         }
       ]
     },
@@ -7658,7 +7658,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 75,
+          "line": 77,
           "source_group": "scripts",
           "text": "\"check/check_class_method_render_integrity.py\""
         },
@@ -7876,7 +7876,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 77,
+          "line": 79,
           "source_group": "scripts",
           "text": "\"check-pdf-bounds\": python_command(\"check/check_pdf_image_bounds.py\"),"
         },
@@ -7960,7 +7960,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 78,
+          "line": 80,
           "source_group": "scripts",
           "text": "\"check-padding\": python_command(\"check/report_diagram_padding.py\"),"
         }
@@ -8115,7 +8115,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 84,
+          "line": 86,
           "source_group": "scripts",
           "text": "\"fix-svg-text\": python_command(\"fix/add_svg_text_fallback.py\"),"
         }
@@ -8154,7 +8154,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 80,
+          "line": 82,
           "source_group": "scripts",
           "text": "\"apply-elk\": python_command(\"fix/apply_elk_layout.py\"),"
         },
@@ -8193,7 +8193,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 81,
+          "line": 83,
           "source_group": "scripts",
           "text": "\"convert-provider-diagrams\": python_command(\"fix/convert_provider_diagrams.py\"),"
         },
@@ -8250,7 +8250,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 82,
+          "line": 84,
           "source_group": "scripts",
           "text": "\"differentiate-linkstyle\": python_command(\"fix/differentiate_linkstyle.py\"),"
         },
@@ -8295,7 +8295,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 83,
+          "line": 85,
           "source_group": "scripts",
           "text": "\"fix-operators\": python_command(\"fix/fix_mermaid_operators.py\"),"
         },
@@ -8358,7 +8358,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 85,
+          "line": 87,
           "source_group": "scripts",
           "text": "\"fix-svg-styles\": python_command(\"fix/fix_svg_styles.py\"),"
         }
@@ -8385,7 +8385,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 87,
+          "line": 89,
           "source_group": "scripts",
           "text": "\"harmonize-link-styles\": python_command(\"fix/harmonize_link_styles.py\"),"
         },
@@ -8481,7 +8481,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 86,
+          "line": 88,
           "source_group": "scripts",
           "text": "\"fix-foreign-object\": python_command(\"fix/strip_svg_foreign_object.py\"),"
         },
@@ -8550,7 +8550,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 89,
+          "line": 91,
           "source_group": "scripts",
           "text": "\"fix-sizes\": python_command(\"fix/uniform_diagram_sizes.py\"),"
         },
@@ -8589,7 +8589,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 67,
+          "line": 68,
           "source_group": "scripts",
           "text": "\"lint-budget\": python_command(\"lint/enforce_diagram_quality_budget.py\"),"
         },
@@ -8687,7 +8687,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 66,
+          "line": 67,
           "source_group": "scripts",
           "text": "\"lint-summarize\": python_command(\"lint/summarize_diagram_lint.py\"),"
         }
@@ -8696,33 +8696,15 @@
     {
       "path": "scripts/diagrams/mermaid_scope.py",
       "type": "py",
-      "status": "active",
+      "status": "supporting",
       "agent_usage": [],
-      "reference_count": 5,
+      "reference_count": 2,
       "references": [
         {
-          "path": ".github/workflows/docs.yml",
-          "line": 209,
-          "source_group": "ci",
-          "text": "scope=\"$(python3 scripts/diagrams/mermaid_scope.py scope --base \"$base\" --tip \"$tested\")\""
-        },
-        {
-          "path": "scripts/diagrams/validate_mermaid_syntax.sh",
-          "line": 425,
+          "path": "scripts/diagrams/__main__.py",
+          "line": 71,
           "source_group": "scripts",
-          "text": "syntax_mode=\"$(\"$PYTHON_BIN\" \"$REPO_ROOT/scripts/diagrams/mermaid_scope.py\" scope \"${scoped_args[@]}\")\""
-        },
-        {
-          "path": "scripts/diagrams/validate_mermaid_syntax.sh",
-          "line": 436,
-          "source_group": "scripts",
-          "text": "\"$PYTHON_BIN\" \"$REPO_ROOT/scripts/diagrams/mermaid_scope.py\" sources \\"
-        },
-        {
-          "path": "scripts/diagrams/validate_mermaid_syntax.sh",
-          "line": 459,
-          "source_group": "scripts",
-          "text": "\"$PYTHON_BIN\" \"$REPO_ROOT/scripts/diagrams/mermaid_scope.py\" embedded \\"
+          "text": "\"mermaid-scope\": module_command(\"scripts.diagrams.mermaid_scope\"),"
         },
         {
           "path": "tests/architecture/test_diagram_mermaid_scope.py",
@@ -8730,7 +8712,11 @@
           "source_group": "tests",
           "text": "from scripts.diagrams.mermaid_scope import _mode, _emit_embedded, embedded_blocks"
         }
-      ]
+      ],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-31",
+      "next_step": "Retain as the Git-bound diagram input selector and Mermaid extractor shared by the Docs workflow and shell validator through the canonical scripts.diagrams router."
     },
     {
       "path": "scripts/diagrams/mmdc_wrapper.sh",
@@ -8855,7 +8841,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 90,
+          "line": 92,
           "source_group": "scripts",
           "text": "\"fix-pagebreaks\": python_command(\"render/fix_pagebreaks_in_bundles.py\"),"
         },
@@ -8963,7 +8949,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 104,
+          "line": 106,
           "source_group": "scripts",
           "text": "\"render-desc-indexes\": python_command(\"render/generate_description_indexes.py\"),"
         },
@@ -9059,7 +9045,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 93,
+          "line": 95,
           "source_group": "scripts",
           "text": "\"scripts.diagrams.render.generate_pipeline_dataflows\""
         },
@@ -9110,7 +9096,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 100,
+          "line": 102,
           "source_group": "scripts",
           "text": "\"render-docx\": python_command(\"render/generate_with_descriptions_docx.py\"),"
         },
@@ -9155,7 +9141,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 99,
+          "line": 101,
           "source_group": "scripts",
           "text": "\"render-pdf-desc\": python_command(\"render/generate_with_descriptions_pdf.py\"),"
         },
@@ -9337,7 +9323,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 95,
+          "line": 97,
           "source_group": "scripts",
           "text": "\"docs-agent\": shell_command(\"run_diagram_docs_agent.sh\"),"
         }
@@ -9382,7 +9368,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 106,
+          "line": 108,
           "source_group": "scripts",
           "text": "\"nightly\": python_command(\"run_diagram_nightly_suite.py\"),"
         },
@@ -12991,7 +12977,7 @@
         },
         {
           "path": "scripts/diagrams/__main__.py",
-          "line": 56,
+          "line": 57,
           "source_group": "scripts",
           "text": "from scripts.engineering.common.cli_dispatch import ("
         },

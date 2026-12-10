@@ -168,7 +168,7 @@ def _emit_embedded(
             stream.write(label + b"\0" + body.encode("utf-8") + b"\0")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """Expose classification and the shared extractor to the Docs workflow."""
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -178,7 +178,7 @@ def main() -> int:
         cmd.add_argument("--tip")
         if command == "embedded":
             cmd.add_argument("docs_root", type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if bool(args.base) != bool(args.tip) or (
         args.command != "embedded" and not args.base
     ):
@@ -203,7 +203,3 @@ def main() -> int:
         )
         _emit_embedded(documents, sys.stdout.buffer)
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
