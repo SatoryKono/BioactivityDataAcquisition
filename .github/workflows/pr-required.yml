@@ -45,6 +45,10 @@ on:
         required: false
         default: "off"
         options: ["off", combined, split]
+      class-pilot-pr:
+        description: "Open same-repository PR number for the Class pilot's exact Gitleaks range"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -899,7 +903,9 @@ jobs:
 
       - name: Run Gitleaks
         id: gitleaks
-        if: matrix.shard != 'core' && needs['classify-changes'].outputs['security'] == 'required'
+        if: >-
+          matrix.shard != 'core' && needs['classify-changes'].outputs['security'] == 'required' &&
+          (github.event_name != 'workflow_dispatch' || !contains(fromJSON('["combined", "split"]'), inputs.class-lane-pilot))
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -907,6 +913,56 @@ jobs:
           # The job summary uses the scan report without requesting PR write permission.
           GITLEAKS_ENABLE_COMMENTS: "false"
           GITLEAKS_ENABLE_SUMMARY: "true"
+
+      - name: Run Gitleaks on exact pilot PR range
+        id: gitleaks-pilot
+        if: >-
+          github.event_name == 'workflow_dispatch' && contains(fromJSON('["combined", "split"]'), inputs.class-lane-pilot) &&
+          matrix.shard != 'core' && needs['classify-changes'].outputs['security'] == 'required'
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PILOT_PR: ${{ inputs.class-pilot-pr }}
+          TESTED_BASE: ${{ needs.classify-changes.outputs.base_sha }}
+          TESTED_HEAD: ${{ needs.classify-changes.outputs.head_sha }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+        run: |
+          set -euo pipefail
+          [[ "$PILOT_PR" =~ ^[1-9][0-9]{0,8}$ ]]
+          [[ "$TESTED_BASE" =~ ^[0-9a-f]{40}$ && "$TESTED_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$TESTED_HEAD"
+          pr_endpoint="repos/$GITHUB_REPOSITORY/pulls/$PILOT_PR"
+          validate_pr() {
+            gh api "$pr_endpoint" | jq -e \
+              --arg repo "$GITHUB_REPOSITORY" --arg base "$TESTED_BASE" --arg head "$TESTED_HEAD" \
+              '.state == "open" and .base.ref == "main" and .base.repo.full_name == $repo
+               and .head.repo.full_name == $repo and .base.sha == $base and .head.sha == $head' >/dev/null
+          }
+          validate_pr
+          # Match the pinned action's first page, and reject any truncated range.
+          commits="$(gh api "$pr_endpoint/commits")"
+          validate_pr
+          jq -e 'type == "array" and length > 0 and length < 30' <<< "$commits" >/dev/null
+          first="$(jq -er '.[0].sha | select(test("^[0-9a-f]{40}$"))' <<< "$commits")"
+          last="$(jq -er '.[-1].sha | select(test("^[0-9a-f]{40}$"))' <<< "$commits")"
+          test "$last" = "$TESTED_HEAD"
+          git merge-base --is-ancestor "$first" "$last"
+          git rev-parse --verify "$first^" >/dev/null
+          test -n "$(git rev-list --max-count=1 --no-merges --first-parent "$first^..$last")"
+          printf 'Class pilot Gitleaks PR %s base=%s range=%s^..%s\n' "$PILOT_PR" "$TESTED_BASE" "$first" "$last"
+
+          unset GH_TOKEN
+          # This is v8.24.3, the default embedded in the pinned v3.0.0 action above.
+          archive=gitleaks_8.24.3_linux_x64.tar.gz
+          binary_dir="$(mktemp -d "$RUNNER_TEMP/class-pilot-gitleaks.XXXXXXXX")"
+          curl -fsSL --retry 2 --max-time 120 \
+            "https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/$archive" -o "$binary_dir/$archive"
+          printf '%s  %s\n' '9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c' \
+            "$binary_dir/$archive" | sha256sum --check --status
+          tar -xzf "$binary_dir/$archive" -C "$binary_dir" gitleaks
+          "$binary_dir/gitleaks" detect --redact -v --exit-code=2 --report-format=sarif \
+            --report-path="$binary_dir/results.sarif" --log-level=debug \
+            "--log-opts=--no-merges --first-parent $first^..$last"
 
       - name: Run OSV-Scanner
         id: osv-scan
@@ -1022,7 +1078,7 @@ jobs:
               "detect-secrets": "${{ steps.detect-secrets.outcome }}",
               "pip-audit": "${{ steps.pip-audit.outcome }}",
               "bandit": "${{ steps.bandit.outcome }}",
-              "gitleaks": "${{ steps.gitleaks.outcome }}",
+              "gitleaks": "${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["combined", "split"]'), inputs.class-lane-pilot) && steps.gitleaks-pilot.outcome || steps.gitleaks.outcome }}",
               "osv-gate": "${{ steps.osv-gate.outcome }}",
               "schema-artifacts": "${{ steps.schema-artifacts.outcome }}",
               "schema-parity": "${{ steps.schema-parity.outcome }}",

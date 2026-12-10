@@ -492,6 +492,40 @@ def test_gitleaks_root_configs_are_security_paths() -> None:
     assert ".gitleaksignore" in include
 
 
+def test_class_pilot_gitleaks_keeps_the_pr_and_off_paths() -> None:
+    workflow = _load_yaml(COORDINATOR)
+    lane = workflow["jobs"]["class-lane"]
+    steps = {step["id"]: step for step in lane["steps"] if "id" in step}
+    native = steps["gitleaks"]
+    pilot = steps["gitleaks-pilot"]
+    assert native["uses"].startswith("gitleaks/gitleaks-action@e0c47f4f")
+    assert "github.event_name != 'workflow_dispatch' || !contains(" in native["if"]
+    assert "github.event_name == 'workflow_dispatch' && contains(" in pilot["if"]
+    assert (
+        '["combined", "split"]' in pilot["if"]
+        and '["combined", "split"]' in native["if"]
+    )
+    for step in (native, pilot):
+        assert "matrix.shard != 'core'" in step["if"]
+        assert "outputs['security'] == 'required'" in step["if"]
+        assert step["env"]["GITLEAKS_CONFIG"] == ".gitleaks.toml"
+    assert pilot["timeout-minutes"] == 12
+    script = pilot["run"]
+    assert script.index("validate_pr\n") < script.index("curl -fsSL")
+    assert ".base.sha == $base and .head.sha == $head" in script
+    assert "length > 0 and length < 30" in script
+    assert 'test "$last" = "$TESTED_HEAD"' in script
+    assert "sha256sum --check --status" in script
+    assert "detect --redact -v --exit-code=2" in script
+    assert "--log-opts=--no-merges --first-parent $first^..$last" in script
+    outcomes = next(
+        step
+        for step in lane["steps"]
+        if step["name"] == "Record required step outcomes"
+    )
+    assert "steps.gitleaks-pilot.outcome || steps.gitleaks.outcome" in outcomes["run"]
+
+
 def test_class_pilot_is_dispatch_only_and_does_not_supply_pr_context() -> None:
     workflow = _load_yaml(COORDINATOR)
     jobs = workflow["jobs"]
