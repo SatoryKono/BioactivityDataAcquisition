@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T11:27:19.260003+00:00",
+  "generated_at": "2026-12-10T11:31:16.231906+00:00",
   "summary": {
     "total_scripts": 803,
     "status_counts": {
@@ -16,7 +16,7 @@
       "other": 22,
       "scripts": 694,
       "skills": 13,
-      "tests": 614
+      "tests": 616
     }
   },
   "scripts": [
@@ -12020,7 +12020,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 50,
+      "reference_count": 51,
       "references": [
         {
           "path": ".github/workflows/pr-required.yml",
@@ -24373,7 +24373,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 2,
+      "reference_count": 3,
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
@@ -24386,6 +24386,12 @@
           "line": 23,
           "source_group": "scripts",
           "text": "& $PythonExecutable \"$PSScriptRoot/_dry_create_v37_data.py\" $dryRoot"
+        },
+        {
+          "path": "tests/unit/scripts/ops/test_v37_dry_rehearsal.py",
+          "line": 24,
+          "source_group": "tests",
+          "text": "\"scripts/ops/_dry_create_v37_data.py\","
         }
       ]
     },
@@ -28844,12 +28850,24 @@
       "type": "ps1",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 1,
+      "reference_count": 3,
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
           "line": 1312,
           "source_group": "scripts",
+          "text": "\"scripts/ops/run_v37_dry_rehearsal.ps1\","
+        },
+        {
+          "path": "tests/unit/scripts/ops/test_v37_dry_rehearsal.py",
+          "line": 18,
+          "source_group": "tests",
+          "text": "_SCRIPT = _ROOT / \"scripts/ops/run_v37_dry_rehearsal.ps1\""
+        },
+        {
+          "path": "tests/unit/scripts/ops/test_v37_dry_rehearsal.py",
+          "line": 23,
+          "source_group": "tests",
           "text": "\"scripts/ops/run_v37_dry_rehearsal.ps1\","
         }
       ]
