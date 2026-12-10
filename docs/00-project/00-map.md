@@ -129,7 +129,8 @@ docs/
 │       ├── 03-file-policy.md
 │       ├── 04-extending-bioetl.md
 │       ├── 05-github-policy.md  # CI/CD, branch protection, reviews
-│       └── 06-doc-publication-policy.md  # Documentation publication policy
+│       ├── 06-doc-publication-policy.md  # Documentation publication policy
+│       └── 09-git-tag-policy.md  # Release vs archive/evidence tags (#14051)
 │
 ├── 01-requirements/             # Requirements
 │   └── REQUIREMENTS.md          # Testable requirements catalog
@@ -415,6 +416,7 @@ ______________________________________________________________________
 | Topic         | Document                                                                                                      | RULES.md |
 | ------------- | ------------------------------------------------------------------------------------------------------------- | -------- |
 | GitHub Policy | [05-github-policy.md](governance/05-github-policy.md)                                                         | §4, §5   |
+| Git Tag Policy | [09-git-tag-policy.md](governance/09-git-tag-policy.md)                                                      | §4, §5   |
 | Workflow Inventory | [github-actions-workflows.md](../04-reference/github-actions-workflows.md)                              | §7       |
 | Contributing  | [CONTRIBUTING.md](https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/.github/CONTRIBUTING.md) | —        |
 | Security      | [SECURITY.md](https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/.github/SECURITY.md)         | §5.4     |

@@ -1,6 +1,6 @@
 ______________________________________________________________________
 
-Version: 1.2.20
+Version: 1.2.21
 Status: active
 Class: published
 Owner: BioETL Team
@@ -8,7 +8,7 @@ Reviewers:
 
 - BioETL Team
 
-Last verified: '2026-11-17'
+Last verified: '2026-12-09'
 
 ______________________________________________________________________
 
@@ -753,6 +753,16 @@ Common scopes: `chembl`, `pubchem`, `uniprot`, `pubmed`, `crossref`, `openalex`,
 ______________________________________________________________________
 
 ## 8. Release Process
+
+### Git tags (release vs archive)
+
+Canonical tag classes, retention, rewrite bans, object-backup requirements, and
+the separate activation path for ruleset `release-tags-v-protection`
+(26429996, currently `disabled`) are defined in
+[09-git-tag-policy.md](09-git-tag-policy.md). Inventory and restore evidence for
+#14051 live under `reports/governance/issue-14051/`. This section does not
+authorize enabling Releases, creating the first `v*` tag, or deleting
+`archive/*` links.
 
 ### Workflow: `release.yml`
 
