@@ -2743,6 +2743,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2027-02-10"
     },
+    "scripts/ops/target_v37_fresh_root.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain the V37 fresh-root implementation behind the existing python -m scripts.ops target-v37-fresh-root command.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
+    },
     "scripts/schema/generation/generate_pipeline_schema.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain as the pipeline schema generator helper routed via the schema command surface; keep it supporting unless it becomes a documented public schema generation entrypoint.",
