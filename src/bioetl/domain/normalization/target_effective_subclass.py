@@ -281,7 +281,10 @@ def _new_subclass_decision(
                 return None
         elif ec := ec_multifunctional(row, working):
             return ec
-    if row.get("effective_class") in {"Enzyme", "Transporter"}:
+    if row.get("effective_class") in {"Enzyme", "Transporter"} and (
+        _row_accessions(row) == [working.get("accession")]
+        and _row_component_id(row) == working.get("component_id")
+    ):
         return family_subclass(scoped_family_subclasses(row, working))
     return None
 
