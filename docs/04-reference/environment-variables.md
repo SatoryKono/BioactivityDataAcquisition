@@ -81,8 +81,8 @@ graph returns null counters with `legacy_dependent_stereo`. Modern perception
 can enumerate the dependent test structure below. The bounded 256-entry process
 cache keys on canonical isomeric SMILES, configuration signature, all effective
 policy fields, the RDKit runtime version, and the observed perception mode.
-Atom-map labels are removed before stereo perception and canonicalization so
-they do not affect symmetry, counts, or cache identity.
+Canonicalization removes atom-map labels and collapses removable nonisotopic
+hydrogens while preserving stereo assignments, isotopic H and hydrides.
 Allenes and other potentially stereogenic cumulenes return null counters with
 `unsupported_stereochemistry` when adjacent double bonds have endpoints that
 are both outside the terminal neutral oxo case. The guard leaves ordinary E/Z

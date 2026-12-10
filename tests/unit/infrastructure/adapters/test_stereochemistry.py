@@ -166,6 +166,41 @@ def test_atom_maps_do_not_change_counts_or_cache_identity(
 
 
 @pytest.mark.parametrize(
+    ("implicit", "explicit", "expected"),
+    [
+        (_TARTARIC, "O=C(O)C([H])(O)C(O)C(=O)O", (1, 2, 1)),
+        ("CC[C@@H](C)O", "CC[C@]([H])(O)C", (0, 1, 0)),
+        ("C/C=C\\C", "[H]/C(C)=C/C", (0, 0, 1)),
+    ],
+)
+def test_removable_hydrogen_preserves_counts_and_cache_identity(
+    toolkit: adapter.Toolkit,
+    implicit: str,
+    explicit: str,
+    expected: tuple[int, int, int],
+) -> None:
+    calculator = adapter.RdkitStereochemistry()
+    reference = calculator.count_enantiomers(implicit, policy=_POLICY)
+    assert _counts(reference) == expected
+    before = adapter._count_cached.cache_info()
+
+    assert calculator.count_enantiomers(explicit, policy=_POLICY) == reference
+    assert adapter._count_cached.cache_info().hits == before.hits + 1
+
+
+def test_isotopic_hydrogen_keeps_distinct_stereochemistry(
+    toolkit: adapter.Toolkit,
+) -> None:
+    calculator = adapter.RdkitStereochemistry()
+    assert _counts(calculator.count_enantiomers(_TARTARIC, policy=_POLICY)) == (1, 2, 1)
+    before = adapter._count_cached.cache_info()
+
+    result = calculator.count_enantiomers("O=C(O)C([2H])(O)C(O)C(=O)O", policy=_POLICY)
+    assert _counts(result) == (2, 4, 0)
+    assert adapter._count_cached.cache_info().misses == before.misses + 1
+
+
+@pytest.mark.parametrize(
     ("smiles", "reason"),
     [
         ("C1CC(", "smiles_parse_failed"),
@@ -177,6 +212,7 @@ def test_atom_maps_do_not_change_counts_or_cache_identity(
         ("CC=C=C=CC", "unsupported_stereochemistry"),
         ("CN=C=NC", "unsupported_stereochemistry"),
         ("C[C@H](C)C", "ambiguous_stereochemistry"),
+        ("C[C@]([H])(C)C", "ambiguous_stereochemistry"),
         ("*CCO", "unsupported_query_structure"),
     ],
 )

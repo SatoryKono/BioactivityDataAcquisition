@@ -103,7 +103,14 @@ def parse(kit: Toolkit, smiles: str) -> Molecule:
         atom.SetAtomMapNum(0)
     kit.chem.SanitizeMol(molecule)
     kit.chem.SetBondStereoFromDirections(molecule)
-    return molecule
+    if not any(atom.GetAtomicNum() == 1 for atom in molecule.GetAtoms()):
+        return molecule
+
+    hydrogen = kit.chem.RemoveHsParameters()
+    hydrogen.removeIsotopes = False
+    hydrogen.removeHydrides = False
+    normalized: Molecule = kit.chem.RemoveHs(molecule, hydrogen, sanitize=True)
+    return normalized
 
 
 def isomeric_key(kit: Toolkit, molecule: Molecule) -> str:
