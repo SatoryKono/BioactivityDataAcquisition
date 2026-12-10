@@ -203,3 +203,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         _emit_embedded(documents, sys.stdout.buffer)
     return 0
+
+
+# The trusted 6b0bfeba7d9 Docs workflow invokes this file directly.
+if __name__ == "__main__":
+    raise SystemExit(main())

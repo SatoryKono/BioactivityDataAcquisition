@@ -681,7 +681,7 @@
     },
     "scripts/diagrams/mermaid_scope.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the Git-bound diagram input selector and Mermaid extractor shared by the Docs workflow and shell validator through the canonical scripts.diagrams router.",
+      "next_step": "Retain as the Git-bound diagram input selector and Mermaid extractor shared by the Docs workflow and shell validator through the canonical scripts.diagrams router. Preserve direct invocation for the already trusted Docs workflow during the pin rollout.",
       "owner": "@bioetl-platform",
       "review_by": "2026-12-31"
     },

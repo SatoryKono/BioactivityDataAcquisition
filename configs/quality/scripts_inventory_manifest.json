@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T15:46:24.445500+00:00",
+  "generated_at": "2026-12-10T15:59:07.171887+00:00",
   "summary": {
     "total_scripts": 804,
     "status_counts": {
@@ -8716,7 +8716,7 @@
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
       "review_by": "2026-12-31",
-      "next_step": "Retain as the Git-bound diagram input selector and Mermaid extractor shared by the Docs workflow and shell validator through the canonical scripts.diagrams router."
+      "next_step": "Retain as the Git-bound diagram input selector and Mermaid extractor shared by the Docs workflow and shell validator through the canonical scripts.diagrams router. Preserve direct invocation for the already trusted Docs workflow during the pin rollout."
     },
     {
       "path": "scripts/diagrams/mmdc_wrapper.sh",
@@ -23440,7 +23440,7 @@
         },
         {
           "path": "scripts/engineering/repo/check_github_actions_runtime_policy.py",
-          "line": 221,
+          "line": 222,
           "source_group": "scripts",
           "text": "vs this list is reviewed by `github_settings_review.py`, not here."
         },
