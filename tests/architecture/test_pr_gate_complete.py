@@ -490,3 +490,4 @@ def test_gitleaks_root_configs_are_security_paths() -> None:
     include = security["paths"]["include"]
     assert ".gitleaks.toml" in include
     assert ".gitleaksignore" in include
+    assert ".secrets.baseline" in include
