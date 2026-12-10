@@ -1985,6 +1985,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_security_aud007_codex_p2_pair_review.json",
             "configs/quality/external_resource_inventory_pr14036_review.json",
             "configs/quality/external_resource_inventory_pr14062_review.json",
+            "configs/quality/external_resource_inventory_pr13951_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
