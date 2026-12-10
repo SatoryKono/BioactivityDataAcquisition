@@ -264,13 +264,34 @@ def _checkout_sha_from_log(text: str, expected_sha: str | None) -> str | None:
 
 
 def checkout_from_log(
-    job_id: int, *, expected_sha: str | None = None, repository: str = REPOSITORY
+    job_id: int,
+    *,
+    expected_sha: str | None = None,
+    repository: str = REPOSITORY,
+    strict: bool = False,
 ) -> dict[str, Any]:
-    """Read the commit a job really checked out from the checkout step log."""
+    """Read the commit a job really checked out from the checkout step log.
+
+    When strict is True, only accept SHAs printed immediately after the
+    checkout command. Fetch/reset lines elsewhere in the job log are ignored
+    so a decide path cannot treat arbitrary output as proof of checkout.
+    """
     text = _request(f"actions/jobs/{job_id}/logs", raw=True, repository=repository)
     merge = MERGE_RE.search(text)
+    if strict:
+        candidates = _checkout_candidates(text.splitlines())
+        checkout_sha: str | None = None
+        if expected_sha and any(
+            candidate.startswith(expected_sha) or expected_sha.startswith(candidate)
+            for candidate in candidates
+        ):
+            checkout_sha = expected_sha
+        elif candidates:
+            checkout_sha = candidates[0]
+    else:
+        checkout_sha = _checkout_sha_from_log(text, expected_sha)
     return {
-        "checkout_sha": _checkout_sha_from_log(text, expected_sha),
+        "checkout_sha": checkout_sha,
         "merge_head": merge.group(1) if merge else None,
         "merge_base": merge.group(2) if merge else None,
     }
@@ -897,7 +918,10 @@ def observed_run_tree(
             continue
         try:
             checkout = checkout_from_log(
-                job_id, expected_sha=expected_sha, repository=repository
+                job_id,
+                expected_sha=expected_sha,
+                repository=repository,
+                strict=True,
             )
         except (
             OSError,
@@ -909,7 +933,16 @@ def observed_run_tree(
             continue
         checkout_sha = checkout.get("checkout_sha")
         if isinstance(checkout_sha, str) and checkout_sha:
-            return commit_tree(checkout_sha, repository=repository)
+            try:
+                return commit_tree(checkout_sha, repository=repository)
+            except (
+                OSError,
+                ValueError,
+                KeyError,
+                urllib.error.HTTPError,
+                http.client.HTTPException,
+            ):
+                return None
     return None
 
 
@@ -922,21 +955,23 @@ def _observed_runs_cover_tree(
 ) -> str | None:
     """Explain why the observed PR runs do not cover the push tree.
 
-    Returns None when at least one usable observed run checked out the same
-    tree as the push lane.
+    Returns None when every listed run has a readable checkout tree and at
+    least one of those trees equals the push lane. An unreadable tree among
+    the listed runs keeps the push lane: incomplete evidence is not enough.
     """
-    unreadable = False
+    matched = False
     for run in observed_runs:
         tree = observed_run_tree(
             int(run["id"]), expected_sha=head_sha, repository=repository
         )
         if tree is None:
-            unreadable = True
-            continue
+            return (
+                "the checkout tree of the observed pull request lane could not be read"
+            )
         if tree == head_tree:
-            return None
-    if unreadable:
-        return "the checkout tree of the observed pull request lane could not be read"
+            matched = True
+    if matched:
+        return None
     return "no observed pull request lane checked out the push tree"
 
 
@@ -1042,6 +1077,12 @@ def _pull_duplicate_or_blocker(
             "a pull request lane for this head commit did not produce a result: "
             f"{', '.join(observed)}"
         )
+    successful = [run for run in observed_runs if run["conclusion"] == "success"]
+    if not successful:
+        return (
+            "no successful observed pull request lane for this head commit: "
+            f"{', '.join(observed)}"
+        )
     blocker = _pull_change_set_blocker(
         number, pull, head_sha, merge_sha, workflow, filters, repository
     )
@@ -1050,7 +1091,7 @@ def _pull_duplicate_or_blocker(
     if head_tree != merge_tree:
         return f"pull request {number} checks out a different tree than the push lane"
     coverage_blocker = _observed_runs_cover_tree(
-        observed_runs, head_sha, head_tree, repository=repository
+        successful, head_sha, head_tree, repository=repository
     )
     if coverage_blocker:
         return coverage_blocker

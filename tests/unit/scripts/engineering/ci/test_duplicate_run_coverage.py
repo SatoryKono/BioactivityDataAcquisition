@@ -14,6 +14,7 @@ from scripts.engineering.ci.duplicate_run_coverage import (
     _comparison_key,
     _github_output_lines,
     _is_rate_limited,
+    _observed_runs_cover_tree,
     _retry_delay,
     _validated_path,
     _workflow_paths,
@@ -22,6 +23,7 @@ from scripts.engineering.ci.duplicate_run_coverage import (
     decide_push_run,
     main,
     minutes,
+    observed_run_tree,
     path_matches,
     refresh_snapshot_comparisons,
     render_markdown,
@@ -1401,6 +1403,134 @@ def test_decide_push_run_keeps_lane_when_observed_checkout_tree_is_unreadable(
     assert decision["decision"] == "unique"
     assert "could not be read" in decision["reason"]
     assert decision["skip"] is False
+
+
+def test_decide_push_run_keeps_lane_when_the_pull_request_run_failed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40)],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
+        observed=["failure"],
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert "no successful observed pull request lane" in decision["reason"]
+    assert decision["skip"] is False
+
+
+def test_observed_run_tree_reads_strict_checkout_and_commit_tree(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.run_jobs",
+        lambda run_id, **kwargs: [{"id": 11}, {"id": 12}],
+    )
+
+    def _checkout(
+        job_id: int, *, expected_sha: str | None = None, strict: bool = False, **kwargs
+    ) -> dict[str, str | None]:
+        assert strict is True
+        assert expected_sha == "a" * 40
+        if job_id == 11:
+            return {"checkout_sha": None, "merge_head": None, "merge_base": None}
+        return {"checkout_sha": "c" * 40, "merge_head": None, "merge_base": None}
+
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.checkout_from_log",
+        _checkout,
+    )
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.commit_tree",
+        lambda sha, **kwargs: "tree-shared" if sha == "c" * 40 else None,
+    )
+
+    assert observed_run_tree(7, expected_sha="a" * 40) == "tree-shared"
+
+
+def test_observed_run_tree_returns_none_when_commit_tree_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.run_jobs",
+        lambda run_id, **kwargs: [{"id": 11}],
+    )
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.checkout_from_log",
+        lambda job_id, **kwargs: {
+            "checkout_sha": "c" * 40,
+            "merge_head": None,
+            "merge_base": None,
+        },
+    )
+
+    def _commit_tree(sha: str, **kwargs: object) -> str:
+        raise urllib.error.HTTPError(
+            "https://api.github.com/repos", 500, "boom", {}, None
+        )
+
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.commit_tree",
+        _commit_tree,
+    )
+
+    assert observed_run_tree(7, expected_sha="a" * 40) is None
+
+
+def test_observed_runs_cover_tree_keeps_lane_when_any_tree_is_unreadable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.observed_run_tree",
+        lambda run_id, **kwargs: None if run_id == 1 else "tree-shared",
+    )
+
+    blocker = _observed_runs_cover_tree(
+        [
+            {"id": 1, "conclusion": "success"},
+            {"id": 2, "conclusion": "success"},
+        ],
+        "a" * 40,
+        "tree-shared",
+        repository=REPOSITORY,
+    )
+
+    assert blocker is not None
+    assert "could not be read" in blocker
+
+
+def test_observed_runs_cover_tree_requires_a_matching_readable_tree(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.observed_run_tree",
+        lambda run_id, **kwargs: "tree-other",
+    )
+
+    blocker = _observed_runs_cover_tree(
+        [{"id": 1, "conclusion": "success"}],
+        "a" * 40,
+        "tree-shared",
+        repository=REPOSITORY,
+    )
+
+    assert blocker is not None
+    assert "checked out the push tree" in blocker
+    assert (
+        _observed_runs_cover_tree(
+            [{"id": 1, "conclusion": "success"}],
+            "a" * 40,
+            "tree-other",
+            repository=REPOSITORY,
+        )
+        is None
+    )
 
 
 def test_github_output_lines_render_decision_outputs() -> None:
