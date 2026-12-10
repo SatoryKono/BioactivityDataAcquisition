@@ -1,0 +1,142 @@
+"""Build duration-balanced Architecture pilot groups and check exact JUnit parity."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+
+_ARCHITECTURE = "tests/architecture/"
+_JUNIT_STATUS = frozenset({"failure", "error", "skipped"})
+Case = tuple[str, str]
+Report = dict[Case, str]
+
+
+def _architecture_path(path: str) -> bool:
+    parts = path.split("/")
+    return (
+        path.startswith(_ARCHITECTURE)
+        and all(part and part not in {".", ".."} for part in parts)
+        and "\\" not in path
+        and Path(path).name.startswith("test_")
+        and path.endswith(".py")
+    )
+
+
+def partition_modules(
+    paths: list[str], weights: dict[str, float], *, count: int = 2
+) -> list[list[str]]:
+    """Assign every module once, preserving modules and defaulting unseen costs."""
+    if count not in {2, 3} or len(paths) < count:
+        raise ValueError("Architecture pilot requires two or three nonempty groups")
+    if len(set(paths)) != len(paths) or not all(map(_architecture_path, paths)):
+        raise ValueError("Expected unique Architecture test paths")
+    if any(not math.isfinite(weight) or weight <= 0 for weight in weights.values()):
+        raise ValueError("Weights must be finite and positive")
+    groups: list[list[str]] = [[] for _ in range(count)]
+    totals = [0.0] * count
+    ranked = sorted(paths, key=lambda path: (-weights.get(path, 1.0), path))
+    for path in ranked:
+        index = min(range(count), key=lambda i: (totals[i], i))
+        groups[index].append(path)
+        totals[index] += weights.get(path, 1.0)
+    return [sorted(group) for group in groups]
+
+
+def read_junit(path: Path) -> Report:
+    """Read outcomes only; fail if the evidence is incomplete or ambiguous."""
+    root = ET.fromstring(path.read_bytes())
+    suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+    if root.tag not in {"testsuite", "testsuites"} or not suites:
+        raise ValueError(f"No JUnit test suites: {path}")
+    report: Report = {}
+    for suite in suites:
+        cases = suite.findall("testcase")
+        counts: Counter[str] = Counter()
+        for case in cases:
+            key = (case.get("classname", ""), case.get("name", ""))
+            if not all(key) or key in report:
+                raise ValueError(f"Missing or duplicate case in {path}: {key}")
+            outcomes = [child.tag for child in case if child.tag in _JUNIT_STATUS]
+            if len(outcomes) > 1:
+                raise ValueError(f"Ambiguous case in {path}: {key}")
+            outcome = outcomes[0] if outcomes else "passed"
+            counts[outcome] += 1
+            report[key] = outcome
+        if any(
+            suite.get(field) != str(value)
+            for field, value in {
+                "tests": len(cases),
+                "skipped": counts["skipped"],
+                "errors": counts["error"],
+                "failures": counts["failure"],
+            }.items()
+        ):
+            raise ValueError(f"JUnit totals do not match case evidence: {path}")
+    if not report or {"failure", "error"} & set(report.values()):
+        raise ValueError(f"JUnit report empty or unsuccessful: {path}")
+    return report
+
+
+def require_parity(
+    parallel: Report, serial: Report, shard_reports: list[Report], split_serial: Report
+) -> None:
+    """Reject missing or repeated cases, outcome drift, and moved serial tests."""
+    if len(shard_reports) not in {2, 3} or any(not report for report in shard_reports):
+        raise ValueError("Expected all two or three nonempty Architecture groups")
+    if parallel.keys() & serial.keys() or serial != split_serial or not serial:
+        raise ValueError("Architecture serial evidence is missing, moved or different")
+    observed: Report = {}
+    for shard in shard_reports:
+        if duplicates := observed.keys() & shard.keys():
+            raise ValueError(f"Duplicate shard evidence: {sorted(duplicates)[:3]}")
+        observed.update(shard)
+    if parallel != observed:
+        missing = parallel.keys() - observed.keys()
+        extra = observed.keys() - parallel.keys()
+        changed = {
+            key
+            for key in observed.keys() & parallel.keys()
+            if observed[key] != parallel[key]
+        }
+        raise ValueError(
+            f"Architecture parity failed: missing={len(missing)}, "
+            f"extra={len(extra)}, changed={len(changed)}"
+        )
+
+
+def main() -> None:
+    """Expose narrowly scoped commands for the manual experiment."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    part = sub.add_parser("partition")
+    part.add_argument("--weights", required=True, type=Path)
+    part.add_argument("--count", type=int, default=2)
+    part.add_argument("modules", nargs="+")
+    check = sub.add_parser("parity")
+    check.add_argument("--parallel", required=True, type=Path)
+    check.add_argument("--serial", required=True, type=Path)
+    check.add_argument("--split-serial", required=True, type=Path)
+    check.add_argument("shards", nargs="+", type=Path)
+    args = parser.parse_args()
+    if args.command == "partition":
+        weights = json.loads(args.weights.read_text(encoding="utf-8"))
+        print(json.dumps(partition_modules(args.modules, weights, count=args.count)))
+        return
+    parallel, serial = read_junit(args.parallel), read_junit(args.serial)
+    require_parity(
+        parallel,
+        serial,
+        [read_junit(path) for path in args.shards],
+        read_junit(args.split_serial),
+    )
+    print(
+        f"Exact Architecture parity: {len(parallel)} parallel + {len(serial)} serial cases"
+    )
+
+
+if __name__ == "__main__":
+    main()
