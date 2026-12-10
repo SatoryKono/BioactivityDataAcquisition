@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "catalog_ref": "7471850581a04a4374c40784ed75e1b053df64b6",
-  "source_ref": "9d20a0b2b7d2bb640aa14297aed1b21c82d80e88",
+  "source_ref": "67f9fc07b5a2f9b0ef2d4a3ca0b68afce0735248",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Keep read-only Delta inspection and the existing configuration digest traversal. Constrain loaded Composite dependencies to the hashed candidate tree. For a version-1 rollback read only the recorded table properties.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Keep read-only Delta inspection and the existing configuration digest traversal. Constrain loaded Composite dependencies to the hashed candidate tree. For a version-1 rollback read only the recorded table properties. If the table has advanced, open the recorded version in Delta history, verify v1 observations and keep the live Delta version untouched.",
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Keep the existing scoped journal reads and atomic writes. Require the occurrence outside both config roots, preserve the frozen rollback tuple for the current journal, and verify recorded table properties for an older journal.",
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Version the new baseline and retain the historical journal fields for rollback.",
     "src/bioetl/infrastructure/config/_composite_dq_externalization.py": "Confine candidate DQ paths to the hashed tree before the existing managed YAML read. Keep other Composite callers on the existing resolution policy.",
@@ -28,6 +28,16 @@
           "call": "root.rglob"
         },
         "shutdown": "sorted consumes the directory iterator before files are read; no iterator is returned."
+      }
+    ],
+    "iuphar.bioetl.infrastructure.storage.target_v37_fresh_root_baseline.delta": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py",
+          "scope": "_matches_historical_table",
+          "call": "DeltaTable"
+        },
+        "shutdown": "The local read-only Delta handle is used synchronously, repositioned in memory, and released when validation returns or raises; no handle escapes."
       }
     ]
   },

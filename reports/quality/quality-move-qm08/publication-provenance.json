@@ -5269,7 +5269,8 @@
         "dffe7424c44cfbf250367eecde9e6bf7cd1f24fc",
         "72f193677998042c1b137e2a42d098b529c66447",
         "54fab6596995c753f5bd3a19505cf3fa64ed4700",
-        "9d20a0b2b7d2bb640aa14297aed1b21c82d80e88"
+        "9d20a0b2b7d2bb640aa14297aed1b21c82d80e88",
+        "67f9fc07b5a2f9b0ef2d4a3ca0b68afce0735248"
       ],
       "schema_version": 1,
       "trust_statement": "Reviewed source commits are pinned. Publication remains pending until the live GitHub mapping and Git trees are verified.",
