@@ -164,6 +164,12 @@ resolved from `/ops/control-plane/selector-context`:
 - `selected_run_id`
 - `selected_pipeline`
 
+Not shipped on Replay Readiness (`bioetl-control-plane-v1`, title № 2), Incident
+Workspace (`bioetl-incident-v1`, title № 5), or Run Explorer: no panel, link, or
+drilldown consumes `${selected_run_id}` / `${selected_pipeline}`, and cross-board
+handoffs preserve only the visible shell (`workflow` / `pipeline` / `run_type` /
+`run_id`). R1-12 / #14107 records that decision as «не требуется».
+
 Run Overview panel `9002` (shared SRS donor; `9460` reuses its stages frame)
 and Data Quality panels `9406` and `9403` request the visible `run_id`, using
 the resolved `selected_pipeline` to locate the chosen run. The status source
@@ -279,8 +285,9 @@ embed the unsigned panel by default; local Grafana must allow the plugin id.
 ## Future execution selector model
 
 `selected_run_id` and `selected_pipeline` are shipped hidden variables on
-Run Overview and Data Quality. See the hidden-context section above and
-`docs/03-guides/dashboards/variables-guide.md`.
+Run Overview and Data Quality only. Replay Readiness and Incident Workspace
+intentionally omit them (R1-12 / #14107). See the hidden-context section above
+and `docs/03-guides/dashboards/variables-guide.md`.
 
 After the shipped resolver is paired with an execution-aware selector shell,
 eligible dashboards may adopt:
