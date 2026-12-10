@@ -7,18 +7,18 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4270 |
-| Tracked doc-like files | 4270 |
+| Doc-like files | 4274 |
+| Tracked doc-like files | 4274 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
-| Generated routes | 76 |
+| Generated routes | 77 |
 
 ## Tracking State
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4270 |
+| tracked | 4274 |
 
 ## Lifecycle Counts
 
@@ -39,7 +39,7 @@
 | published_skill_reference_redirect | 26 |
 | reports_workspace_entrypoint | 1 |
 | supporting_context | 1 |
-| working_report | 415 |
+| working_report | 418 |
 
 ## GitHub Issue Drafts And Packs
 
@@ -52,20 +52,20 @@
 
 | Status | Count |
 | --- | --- |
-| Active | 800 |
+| Active | 801 |
 | Archived | 1554 |
 | Canonical | 78 |
-| Generated | 1073 |
+| Generated | 1076 |
 | Working | 765 |
 
 ## Surface Families
 
 | Surface | Count |
 | --- | --- |
-| active | 800 |
+| active | 801 |
 | archive | 1554 |
 | canonical | 78 |
-| generated | 1073 |
+| generated | 1076 |
 | working | 765 |
 
 ## Recommended Actions
@@ -73,8 +73,8 @@
 | Action | Count |
 | --- | --- |
 | archive-after-migration | 465 |
-| generate-automatically | 1073 |
-| keep | 2732 |
+| generate-automatically | 1076 |
+| keep | 2733 |
 
 ## Cleanup Candidates
 
@@ -334,6 +334,7 @@
 | contract-registry-dq-diagnostics-quality-report | `scripts/engineering/ci/validate_registry_dq_refs.py` | working_output |
 | contract-schema-classifier-diagnostics-quality-report | `scripts/engineering/ci/validate_schema_classifier_gate.py` | working_output |
 | contract-tests-junit-report | `.github/workflows/contract-tests.yml` | ignored_ci_output |
+| dashboard-adaptive-profile-duplicate-run-registry | `scripts/engineering/ci/duplicate_run_coverage.py` | tracked_quality_baseline |
 | dashboard-dux7-live-residual-protocol-archived | `historical DUX audit protocol (archived, issue` | tracked_curated_generated_doc |
 | dashboard-navigation-contract-generated-doc | `scripts/ops/observability/grafana/render_nav_bus.py` | tracked_curated_generated_doc |
 | dashboard-panel-title-inventory-generated-doc | `scripts/engineering/qa/report_panel_title_inventory.py` | tracked_curated_generated_doc |

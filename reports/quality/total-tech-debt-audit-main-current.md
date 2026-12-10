@@ -10,7 +10,13 @@ Audited branch: main
 
 Audited commit SHA: `9c4625cfc2587f014e066feed5c84093640c9914`
 
+<<<<<<< HEAD
+Evidence surface SHA-256: `02f6f0d64894edea689ceab6756df6cfc02b764230a9812a28a8d1bc44f65a47`
+||||||| 2ed3d55d66f
+Evidence surface SHA-256: `1df4545cdcb9e326d3294b6c78bb84f4fb3e307abf2640872fe67dcc7904065b`
+=======
 Evidence surface SHA-256: `9f0dd01287cdcfe39797732a419ab1e6c72f180f377ba77643340fa89fb0687b`
+>>>>>>> origin/main
 
 ## Current evidence summary
 
@@ -36,7 +42,7 @@ reported separately in the issue closeout evidence.
 
 <!-- current-audit-headlines:start -->
 
-Debt-governance gates: **47 pass / 0 fail**
+Debt-governance gates: **46 pass / 1 fail**
 
 Debt-governance snapshot caveat (partial): **1** gate(s) not evaluated without `--changed-from-ref` (`debt_scorecard_budget_no_growth`)
 
@@ -74,7 +80,7 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
 {
   "audit_id": "total-tech-debt-main-2026-08-20-r1",
   "audited_commit_sha": "9c4625cfc2587f014e066feed5c84093640c9914",
-  "evidence_surface_sha256": "9f0dd01287cdcfe39797732a419ab1e6c72f180f377ba77643340fa89fb0687b",
+  "evidence_surface_sha256": "02f6f0d64894edea689ceab6756df6cfc02b764230a9812a28a8d1bc44f65a47",
   "metrics": {
     "architecture_integral_score": 10.0,
     "architecture_interpretation": "excellent",
@@ -82,8 +88,8 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
     "contract_coverage_schema": "contract-coverage-matrix-v3",
     "coverage_xml_missing_module_count": 0,
     "debt_gate_count": 47,
-    "debt_gate_fail_count": 0,
-    "debt_gate_pass_count": 47,
+    "debt_gate_fail_count": 1,
+    "debt_gate_pass_count": 46,
     "debt_gate_unevaluated_count": 1,
     "debt_gate_unevaluated_names": [
       "debt_scorecard_budget_no_growth"
