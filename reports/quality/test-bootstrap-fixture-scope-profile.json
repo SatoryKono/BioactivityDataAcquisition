@@ -1001,8 +1001,8 @@
   ],
   "current_source_binding": {
     "kind": "source_topology_only",
-    "source_tree_sha256": "8caa07d091df2bb02181c977934cf5d825d27cfe68bc6bbc316ac5f3f5f5d41e",
-    "test_governance_source_tree_sha256": "fcdbd56c5ba2af849c731fcfed2858c4a6c1c93c1d4782cc85284fdbc5ba4628",
+    "source_tree_sha256": "697e92a36bd591aa83cfa44aef948ca6494b558a03a69a2f3a243b6b2f8118e6",
+    "test_governance_source_tree_sha256": "0af193c356f3b6847054115a6049f664c5f1b44dc89ba20adad155ca732e1143",
     "test_file_count": 50,
     "test_files": [
       "tests/unit/composition/bootstrap/cli/test_config.py",
