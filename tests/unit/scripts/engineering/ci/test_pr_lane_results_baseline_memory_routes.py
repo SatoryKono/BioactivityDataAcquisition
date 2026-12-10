@@ -86,13 +86,20 @@ def test_expanded_graph_generator_selects_its_generator_and_importer_tests() -> 
     }
 
 
-def test_baseline_resource_review_executes_both_qualification_checks() -> None:
+@pytest.mark.parametrize(
+    "path",
+    [
+        RESOURCE_REVIEW,
+        "configs/quality/external_resource_inventory_issue14025_rehearsal_review.json",
+    ],
+)
+def test_baseline_resource_review_executes_both_qualification_checks(path: str) -> None:
     expected = {
         "tests/architecture/test_external_resource_inventory_catalog.py",
         "tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py",
     }
-    assert set(affected_pytest_targets([RESOURCE_REVIEW], repo_root=ROOT)) == expected
-    shadow = build_shadow_compare([RESOURCE_REVIEW], repo_root=ROOT)
+    assert set(affected_pytest_targets([path], repo_root=ROOT)) == expected
+    shadow = build_shadow_compare([path], repo_root=ROOT)
     assert set(shadow["selected"]) == expected
     assert shadow["activation"] == "not_applied"
     assert shadow["covers_full_suite"] is False

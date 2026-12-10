@@ -1743,7 +1743,7 @@ destinations together.
 
 ### V37 fresh-root matrix and cutover rehearsal (audit v8 / #14011)
 
-Instruction version `1.0.0`. This section fixes Phase 0 п.1 for the V30…V37
+Instruction version `1.1.0`. This section fixes Phase 0 п.1 for the V30…V37
 matrix and the fresh-root cutover rehearsal used before operational admission
 in #14025. Phase 0 п.6 recovery routes for Composite 1.7 remain owned by
 #14024; rehearse them with that recovery journal, not by editing paths by hand.
@@ -1768,8 +1768,8 @@ python -m scripts.ops target-v37-fresh-root matrix
 ```
 
 Capture a read-only baseline of the four current destinations (standalone and
-Composite Silver/Gold), including Delta version and
-`effective_subclass_projection_version`:
+Composite Silver/Gold), including configuration digest, Delta ID and version,
+and `effective_subclass_projection_version`:
 
 ```bash
 python -m scripts.ops target-v37-fresh-root baseline \
@@ -1783,11 +1783,15 @@ Build and verify the candidate pairs with `qualify-target-subclasses` in fresh
 `reports/local` roots (separate attempt roots for standalone and Composite).
 Assemble one candidate data root that contains both qualified Silver/Gold pairs
 under `output/{silver,gold}/{chembl,composite}/target`, with a matching
-candidate config root whose contracts are `3.7.0` / `1.7.0`. Capture that
-combined candidate baseline the same way and confirm its Delta versions are the
-qualified ones (including `0`). Reject any candidate whose marker is still
-`1.0.0`. Keep the legacy root untouched with all four destinations present for
-coordinated rollback.
+candidate config root whose contracts are `3.7.0` / `1.7.0`. Capture the
+combined candidate with `baseline --candidate` under the same release ID.
+Compare its Delta IDs and versions with the qualification readback, and retain
+the resulting JSON outside both config and data roots. The candidate check
+resolves the effective contracts and verifies the configured IUPHAR profile
+digest. The Composite DQ and shared-policy files must resolve to files within
+the hashed candidate config root. Keep four independent legacy tables and the
+corresponding config available for rollback. Place the occurrence directory
+outside both configuration roots.
 
 Versioned cutover rehearsal under one occurrence (writers stopped, config
 switch, both table pairs, interrupt, rollback without manual edits):
@@ -1799,7 +1803,8 @@ python -m scripts.ops target-v37-fresh-root begin-cutover \
   --legacy-config-root /absolute/legacy/configs \
   --legacy-data-root /absolute/legacy/data \
   --candidate-config-root /absolute/candidate/configs \
-  --candidate-data-root /absolute/candidate/data
+  --candidate-data-root /absolute/candidate/data \
+  --candidate-baseline /absolute/checkout/reports/local/v37-baseline/candidate.json
 python -m scripts.ops target-v37-fresh-root stop-writers --occurrence-root /absolute/checkout/reports/local/v37-cutover
 python -m scripts.ops target-v37-fresh-root switch-config --occurrence-root /absolute/checkout/reports/local/v37-cutover
 python -m scripts.ops target-v37-fresh-root interrupt --occurrence-root /absolute/checkout/reports/local/v37-cutover --after switching_config
@@ -1808,13 +1813,23 @@ python -m scripts.ops target-v37-fresh-root rollback --occurrence-root /absolute
 
 After a clean rollback drill, start a **new** occurrence with `begin-cutover`
 (a journal in `rolled_back` cannot resume `stop-writers` in the same root).
-Then run `stop-writers`, `switch-config` and `switch-tables`, and re-read XLSX
-against the active candidate Delta version. If `switch-tables` is interrupted
-while the journal still says `switching_tables`, repeat the same command; it
-republishes the candidate binding and then advances to `active`. The published
-`active-deployment.json` must restore the legacy roots after rollback and the
-candidate roots after a completed switch. This rehearsal is not permission to
-run the live cutover in #14025.
+Stop the writers separately, then record the result with `stop-writers`. The
+first successful call captures the final legacy rollback baseline, including
+transactions committed after the rehearsal began. Repeating `stop-writers`
+preserves that baseline. Publication checks it again and refuses to switch if
+the legacy configuration or tables changed after the recorded stop.
+`switch-config` stages the change in the journal. `switch-tables` compares
+the config and Delta identities to the saved candidate baseline, then publishes
+both roots together in the rehearsal's `active-deployment.json`. Repeat
+`switch-tables` after an interruption in `switching_tables`. Compare the XLSX
+to the active candidate Delta versions. Rollback rechecks the saved legacy
+baseline before restoring both bindings. For a version-1 journal, rollback
+checks the four recorded Delta snapshots without hashing the configuration
+tree. Keep those versions and their files available in Delta history. The
+restored binding opens the latest legacy tables and preserves writes committed
+since the rehearsal began. Start from a new baseline for a forward
+switch. Real readers and writers, deployment pointers and operator Go are
+verified separately in #14025.
 
 
 ### Паспорт квалификации V37 и решение о переключении

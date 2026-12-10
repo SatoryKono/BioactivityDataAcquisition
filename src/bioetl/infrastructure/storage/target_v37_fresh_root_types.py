@@ -14,8 +14,8 @@ from bioetl.infrastructure.storage.target_classification_migration_state import 
 )
 
 ARTIFACT: Final = "bioetl_target_v37_fresh_root_cutover_v1"
-SCHEMA_VERSION: Final = 1
-INSTRUCTION_VERSION: Final = "1.0.0"
+SCHEMA_VERSION: Final = 2
+INSTRUCTION_VERSION: Final = "1.1.0"
 LEGACY_MARKER: Final = "1.0.0"
 REQUIRED_MARKER: Final = EFFECTIVE_SUBCLASS_VERSION
 STANDALONE_CONTRACT: Final = "3.7.0"
@@ -55,6 +55,8 @@ class TableBaseline(TypedDict):
     path: str
     exists: bool
     delta_version: int | None
+    delta_table_id: NotRequired[str | None]
+    delta_schema_sha256: NotRequired[str | None]
     row_count: int | None
     marker: str | None
     path_sha256: str
@@ -67,8 +69,10 @@ class FreshRootBaseline(TypedDict):
     release_id: str
     config_root: str
     data_root: str
-    standalone_contract: str
-    composite_gold_contract: str
+    standalone_contract: str | None
+    composite_gold_contract: str | None
+    config_sha256: NotRequired[str]
+    profile_sha256: NotRequired[str]
     required_marker: str
     legacy_marker: str
     tables: list[TableBaseline]

@@ -58,12 +58,16 @@ def _cmd_baseline(args: argparse.Namespace) -> int:
         release_id=args.release_id,
         config_root=args.config_root,
         data_root=args.data_root,
+        candidate=args.candidate,
     )
     _dump(args.output, baseline)
     return 0
 
 
 def _cmd_begin(args: argparse.Namespace) -> int:
+    qualified = json.loads(args.candidate_baseline.read_bytes())
+    if not isinstance(qualified, dict):
+        raise ValueError("qualified candidate baseline must be a JSON object")
     journal = begin_cutover(
         occurrence_root=args.occurrence_root,
         release_id=args.release_id,
@@ -71,6 +75,7 @@ def _cmd_begin(args: argparse.Namespace) -> int:
         legacy_data_root=args.legacy_data_root,
         candidate_config_root=args.candidate_config_root,
         candidate_data_root=args.candidate_data_root,
+        qualified_candidate=qualified,
     )
     _dump(args.output, journal)
     return 0
@@ -125,6 +130,11 @@ def build_parser() -> argparse.ArgumentParser:
     baseline.add_argument("--release-id", required=True)
     baseline.add_argument("--config-root", type=Path, required=True)
     baseline.add_argument("--data-root", type=Path, required=True)
+    baseline.add_argument(
+        "--candidate",
+        action="store_true",
+        help="Validate the V37 candidate configuration and profile",
+    )
     baseline.add_argument("--output", type=Path)
     baseline.set_defaults(func=_cmd_baseline)
 
@@ -137,13 +147,26 @@ def build_parser() -> argparse.ArgumentParser:
     begin.add_argument("--legacy-data-root", type=Path, required=True)
     begin.add_argument("--candidate-config-root", type=Path, required=True)
     begin.add_argument("--candidate-data-root", type=Path, required=True)
+    begin.add_argument("--candidate-baseline", type=Path, required=True)
     begin.add_argument("--output", type=Path)
     begin.set_defaults(func=_cmd_begin)
 
     for name, func, help_text in (
-        ("stop-writers", _cmd_stop_writers, "Mark Target writers stopped"),
-        ("switch-config", _cmd_switch_config, "Switch the active config root"),
-        ("switch-tables", _cmd_switch_tables, "Switch both Target table pairs"),
+        (
+            "stop-writers",
+            _cmd_stop_writers,
+            "Record that the operator has stopped Target writers",
+        ),
+        (
+            "switch-config",
+            _cmd_switch_config,
+            "Stage the candidate config root without publishing it",
+        ),
+        (
+            "switch-tables",
+            _cmd_switch_tables,
+            "Publish the verified candidate config and data roots together",
+        ),
         ("rollback", _cmd_rollback, "Restore legacy config and data roots"),
         ("active", _cmd_active, "Show the published active deployment binding"),
     ):
