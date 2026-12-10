@@ -387,6 +387,44 @@ def _open_test_rehearsal(
     )
 
 
+def test_stop_pins_writes_committed_since_begin_for_rollback(tmp_path: Path) -> None:
+    roots = _roots(tmp_path)
+    occurrence, legacy_config, legacy_data, _, _ = roots
+    _open_test_rehearsal(roots)
+    _write_pair(
+        legacy_data, "chembl", fields=_V36_FIELDS, marker=None, tag="last-legacy-write"
+    )
+
+    frozen = fresh.mark_writers_stopped(occurrence)["legacy_baseline"]
+    assert {table["delta_version"] for table in frozen["tables"]} == {0, 1}
+
+    fresh.switch_configuration(occurrence)
+    assert fresh.switch_tables(occurrence)["phase"] == "active"
+    assert fresh.rollback_cutover(occurrence)["phase"] == "rolled_back"
+    binding = fresh.read_active_binding(occurrence)
+    assert Path(str(binding["config_root"])) == legacy_config.resolve()
+    assert Path(str(binding["data_root"])) == legacy_data.resolve()
+
+
+def test_legacy_drift_after_stop_cannot_be_repinned_or_published(
+    tmp_path: Path,
+) -> None:
+    roots = _roots(tmp_path)
+    occurrence, _, legacy_data, _, _ = roots
+    _open_test_rehearsal(roots)
+    stopped = fresh.mark_writers_stopped(occurrence)
+    previous_binding = fresh.read_active_binding(occurrence)
+    _write_pair(
+        legacy_data, "chembl", fields=_V36_FIELDS, marker=None, tag="unexpected-write"
+    )
+
+    assert fresh.mark_writers_stopped(occurrence) == stopped
+    fresh.switch_configuration(occurrence)
+    with pytest.raises(ValueError, match="differ from the rollback baseline"):
+        fresh.switch_tables(occurrence)
+    assert fresh.read_active_binding(occurrence) == previous_binding
+
+
 def test_begin_refuses_aliased_data_roots_before_writing(tmp_path: Path) -> None:
     occurrence, legacy_config, _, candidate_config, candidate_data = _roots(tmp_path)
     with pytest.raises(ValueError, match="roots must be disjoint"):

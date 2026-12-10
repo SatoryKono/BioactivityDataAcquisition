@@ -23,6 +23,7 @@ from bioetl.infrastructure.storage.target_v37_fresh_root_types import (
     SCHEMA_VERSION,
     CutoverJournal,
     CutoverPhase,
+    FreshRootBaseline,
 )
 
 
@@ -134,11 +135,26 @@ def begin_cutover(
     return journal
 
 
+def _capture_legacy_baseline(journal: CutoverJournal) -> FreshRootBaseline:
+    return capture_baseline(
+        release_id=journal["release_id"],
+        config_root=Path(journal["legacy_config_root"]),
+        data_root=Path(journal["legacy_data_root"]),
+    )
+
+
 def mark_writers_stopped(occurrence_root: Path) -> CutoverJournal:
-    """Record that Target writers are stopped before pointer changes."""
+    """Record writer quiescence and pin the rollback baseline on first stop."""
     journal = _read_journal(occurrence_root)
-    if journal["phase"] not in {"baseline", "writers_stopped"}:
+    if journal["phase"] == "writers_stopped":
+        return journal
+    if journal["phase"] != "baseline":
         raise ValueError("writers_stopped applies only before pointer switches")
+    if journal["schema_version"] == SCHEMA_VERSION:
+        legacy = _capture_legacy_baseline(journal)
+        require_legacy_rollback_ready(legacy)
+        require_disjoint_destinations(legacy, journal["candidate_baseline"])
+        journal["legacy_baseline"] = legacy
     journal["writers_stopped"] = True
     journal["phase"] = "writers_stopped"
     _write_json(_journal_path(occurrence_root), journal)
@@ -174,6 +190,9 @@ def switch_tables(occurrence_root: Path) -> CutoverJournal:
     )
     require_candidate_ready(current)
     require_candidate_matches_qualified_baseline(journal["candidate_baseline"], current)
+    require_rollback_matches_baseline(
+        journal["legacy_baseline"], _capture_legacy_baseline(journal)
+    )
     journal["phase"] = "switching_tables"
     journal["active_config_root"] = journal["candidate_config_root"]
     journal["active_data_root"] = journal["candidate_data_root"]
@@ -215,12 +234,7 @@ def rollback_cutover(occurrence_root: Path) -> CutoverJournal:
     if journal["phase"] == "rolled_back":
         return journal
     require_rollback_matches_baseline(
-        journal["legacy_baseline"],
-        capture_baseline(
-            release_id=journal["release_id"],
-            config_root=Path(journal["legacy_config_root"]),
-            data_root=Path(journal["legacy_data_root"]),
-        ),
+        journal["legacy_baseline"], _capture_legacy_baseline(journal)
     )
     journal["phase"] = "rolling_back"
     journal["active_config_root"] = journal["legacy_config_root"]

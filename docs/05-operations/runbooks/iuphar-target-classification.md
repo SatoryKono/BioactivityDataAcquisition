@@ -1811,7 +1811,11 @@ python -m scripts.ops target-v37-fresh-root rollback --occurrence-root /absolute
 
 After a clean rollback drill, start a **new** occurrence with `begin-cutover`
 (a journal in `rolled_back` cannot resume `stop-writers` in the same root).
-Stop the writers separately and record the result with `stop-writers`.
+Stop the writers separately, then record the result with `stop-writers`. The
+first successful call captures the final legacy rollback baseline, including
+transactions committed after the rehearsal began. Repeating `stop-writers`
+preserves that baseline. Publication checks it again and refuses to switch if
+the legacy configuration or tables changed after the recorded stop.
 `switch-config` stages the change in the journal. `switch-tables` compares
 the config and Delta identities to the saved candidate baseline, then publishes
 both roots together in the rehearsal's `active-deployment.json`. Repeat
