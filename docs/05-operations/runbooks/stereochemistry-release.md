@@ -62,7 +62,8 @@ are version-controlled. This 980 ChEMBL / 20 PubChem convenience sample is not a
 representative population. No post-measurement filtering is permitted.
 
 Baseline is the same frozen runtime, disabled in a fresh process, not comparison
-to an unverified main checkout. STEREO-06 changes no runtime code. Every scenario
+to an unverified main checkout. The platform check preserves the existing directory
+sync behavior. Every benchmark scenario
 runs separately with one policy and RDKit 2026.9.3. Full-corpus warm includes all
 1000 structures and exposes LRU-256 eviction; resident-200 is diagnostic only.
 RSS is a 5 ms sampled peak, not an exact high-water measurement. A single local

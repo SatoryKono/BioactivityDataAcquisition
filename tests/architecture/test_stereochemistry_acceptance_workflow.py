@@ -48,6 +48,10 @@ def test_matrix_checks_actual_delta_rollback_and_requires_benchmark_approval() -
     }.issubset(paths)
     assert all((_ROOT / path).is_file() for path in paths)
     steps = workflow["jobs"]["stereochemistry"]["steps"]
+    assert steps[0]["if"] == "runner.os == 'Windows'"
+    assert steps[0]["run"] == "git config --global core.longpaths true"
+    assert steps[1]["name"] == "Checkout"
+    assert "github.event.pull_request.head.sha" in steps[1]["with"]["ref"]
     commands = "\\n".join(step.get("run", "") for step in steps)
     for required in (
         "ruff check src tests scripts",

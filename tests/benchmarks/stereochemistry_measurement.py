@@ -291,7 +291,7 @@ def main() -> int:
         "schema_version": 1,
         "source_sha": _git("rev-parse", "HEAD"),
         "tracked_changes": tracked_changes,
-        "baseline_definition": "Same frozen runtime, enabled=false in a separate process; not a main-vs-feature comparison. STEREO-06 modifies no runtime code.",
+        "baseline_definition": "The baseline runs with enabled=false in a separate process. Every scenario uses the same candidate runtime and frozen configuration apart from opt-in.",
         "dataset_sha256": CORPUS_SHA256,
         "dataset_file_sha256": hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
         "rdkit_version": rdkit_version,
