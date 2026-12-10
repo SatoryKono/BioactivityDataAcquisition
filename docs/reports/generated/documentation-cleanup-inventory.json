@@ -105962,6 +105962,34 @@
       "diagram_kind": null,
       "duplicate_group": null,
       "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "active_quality_baseline",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "reports/observability/grafana/round-2-14072-baseline-20261210.md",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
       "extension": ".json",
       "freshness": "review-required",
       "generated_route": null,
@@ -120534,7 +120562,7 @@
   "summary": {
     "by_lifecycle": {
       "active_backlog": 1,
-      "active_quality_baseline": 132,
+      "active_quality_baseline": 133,
       "closeout_evidence": 168,
       "docs_reports_curated_entrypoint": 2,
       "docs_reports_curated_or_historical_report": 48,
@@ -120553,7 +120581,7 @@
     "by_recommended_action": {
       "archive-after-migration": 465,
       "generate-automatically": 1076,
-      "keep": 2733
+      "keep": 2734
     },
     "by_section": {
       ".github": 6,
@@ -120578,7 +120606,7 @@
       "filters": 4,
       "mkdocs.yml": 1,
       "plans": 3,
-      "reports": 812,
+      "reports": 813,
       "security": 2
     },
     "by_status": {
@@ -120586,17 +120614,17 @@
       "Archived": 1554,
       "Canonical": 78,
       "Generated": 1076,
-      "Working": 765
+      "Working": 766
     },
     "by_surface_family": {
       "active": 801,
       "archive": 1554,
       "canonical": 78,
       "generated": 1076,
-      "working": 765
+      "working": 766
     },
     "by_tracking_state": {
-      "tracked": 4274
+      "tracked": 4275
     },
     "docs_reports_local_count": 87,
     "duplicate_group_count": 80,
@@ -120609,8 +120637,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4274,
+    "total_doc_like": 4275,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4274
+    "total_doc_like_tracked": 4275
   }
 }
