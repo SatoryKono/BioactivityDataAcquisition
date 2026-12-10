@@ -17,6 +17,7 @@ from bioetl.composition.bootstrap.assembly.storage import (
     build_target_classification_session,
     load_target_runtime_profile,
 )
+from bioetl.composition.bootstrap.assembly import target_classification_runtime
 from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
     validate_target_runtime_dependency,
 )
@@ -112,6 +113,13 @@ def test_explicit_v33_contract_selects_schema_and_normalization_identity():
         identity.profile_name,
         identity.profile_version,
         identity.profile_hash,
+    )
+
+
+def test_storage_keeps_the_target_classification_session_entrypoint():
+    assert (
+        build_target_classification_session
+        is target_classification_runtime.build_target_classification_session
     )
 
 

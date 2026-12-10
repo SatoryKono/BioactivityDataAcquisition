@@ -498,9 +498,9 @@ hotspot_family_ratchets:
     metrics:
       duplication_clusters: 0
       files: 49
-      total_loc: 6940
+      total_loc: 6950
       files_ge_250_loc: 0
-      helper_function_ratio: 0.296
+      helper_function_ratio: 0.295
       max_internal_fan_in: 2
       max_internal_fan_in_module: bioetl.composition.bootstrap.runtime.tracing_bootstrap
     trend:
@@ -525,9 +525,9 @@ hotspot_family_ratchets:
     metrics:
       duplication_clusters: 0
       files: 32
-      total_loc: 3840
+      total_loc: 3921
       files_ge_250_loc: 0
-      helper_function_ratio: 0.306
+      helper_function_ratio: 0.3
       max_internal_fan_in: 2
       max_internal_fan_in_module: bioetl.composition.factories.pipeline.runner_constructor
     trend:
