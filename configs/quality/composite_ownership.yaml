@@ -109,11 +109,13 @@ areas:
       - src/bioetl/application/composite/helpers/merger_orchestration_types.py
       - src/bioetl/application/composite/helpers/merger_post_join_persist.py
       - src/bioetl/application/composite/helpers/target_classification_bundle.py
+      - src/bioetl/application/composite/helpers/target_classification_contract.py
       - src/bioetl/application/composite/helpers/target_classification_decisions.py
       - src/bioetl/application/composite/helpers/target_classification_features.py
       - src/bioetl/application/composite/helpers/target_classification_replay.py
       - src/bioetl/application/composite/helpers/target_classification_stage.py
       - src/bioetl/application/composite/helpers/target_classification_values.py
+      - src/bioetl/application/composite/helpers/target_classification_write.py
       - src/bioetl/application/composite/helpers/target_ec_sources.py
       - src/bioetl/application/composite/helpers/target_gene_origins.py
   - name: coordinator

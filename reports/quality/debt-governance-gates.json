@@ -46,8 +46,8 @@
       "status": "pass"
     },
     {
-      "current": "169294bd1faabbc01c90d3871dfca83a886d4c23660ab94cb399eea2c9bf3783",
-      "limit": "169294bd1faabbc01c90d3871dfca83a886d4c23660ab94cb399eea2c9bf3783",
+      "current": "927975b9df0c7184f0a08289dae97c30229597c43a06590bb20c8e5961c8efc4",
+      "limit": "927975b9df0c7184f0a08289dae97c30229597c43a06590bb20c8e5961c8efc4",
       "metric": "source_tree_sha256",
       "name": "module_coverage_source_tree_hash_current",
       "remediation": "Regenerate module coverage inventory before release gate closeout.",
@@ -57,13 +57,13 @@
     {
       "current": {
         "source_module_count": 2795,
-        "source_tree_sha256": "169294bd1faabbc01c90d3871dfca83a886d4c23660ab94cb399eea2c9bf3783",
+        "source_tree_sha256": "927975b9df0c7184f0a08289dae97c30229597c43a06590bb20c8e5961c8efc4",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
       "limit": {
         "source_module_count": 2795,
-        "source_tree_sha256": "169294bd1faabbc01c90d3871dfca83a886d4c23660ab94cb399eea2c9bf3783",
+        "source_tree_sha256": "927975b9df0c7184f0a08289dae97c30229597c43a06590bb20c8e5961c8efc4",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
@@ -438,14 +438,15 @@
     {
       "current": {
         "artifacts": [
-          "hotspot_family_baseline"
+          "hotspot_family_baseline",
+          "remote_main_baseline"
         ],
-        "count": 1
+        "count": 2
       },
       "limit": 0,
       "metric": "stale_artifact_count",
       "name": "generated_artifact_drift",
-      "remediation": "Regenerate stale quality artifacts with their canonical QA commands: hotspot_family_baseline",
+      "remediation": "Regenerate stale quality artifacts with their canonical QA commands: hotspot_family_baseline, remote_main_baseline",
       "source_artifact": "reports/quality/*.json",
       "status": "fail"
     }
@@ -479,7 +480,7 @@
     "dq_contract_registry_diagnostics": false,
     "hotspot_family_baseline": true,
     "module_coverage_inventory": false,
-    "remote_main_baseline": false
+    "remote_main_baseline": true
   },
   "status_counts": {
     "fail": 1,

@@ -141,17 +141,7 @@ async def replay_assay(
         ):
             config = CompositeConfig.from_dict(verified_json("config.json"))
             validate_replay_config(config, envelope)
-            bind_target_replay_destinations(
-                scope,
-                root,
-                destination,
-                config.gold_contract_version,
-                (
-                    destination / "output" / "silver" / _output_name(config, "silver"),
-                    destination / "output" / "gold" / _output_name(config, "gold"),
-                ),
-                objects,
-            )
+            _bind_target_pair(scope, root, destination, config, objects)
             reader = CompositeReplayInputReader(
                 root / "inputs", envelope_sha256=envelope["input_snapshot_fingerprint"]
             )
@@ -213,6 +203,23 @@ async def replay_assay(
 
 def _output_name(config: CompositeConfig, layer: Literal["silver", "gold"]) -> str:
     return output_table_name(getattr(config.merge, f"output_{layer}_path"), layer)
+
+
+def _bind_target_pair(
+    scope: ExitStack,
+    root: Path,
+    destination: Path,
+    config: CompositeConfig,
+    objects: JsonDict,
+) -> None:
+    output = destination / "output"
+    targets = (
+        output / "silver" / _output_name(config, "silver"),
+        output / "gold" / _output_name(config, "gold"),
+    )
+    bind_target_replay_destinations(
+        scope, root, destination, config.gold_contract_version, targets, objects
+    )
 
 
 async def _verify_replayed_pair(
