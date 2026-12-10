@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2793`
-- Internal import edges (raw): `9639`
+- Scanned modules: `2803`
+- Internal import edges (raw): `9676`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -21,15 +21,15 @@ flowchart LR
     infrastructure[infrastructure]
     composition[composition]
     interfaces[interfaces]
-    application -->|1735 OK| application
-    application -->|1205 OK| domain
+    application -->|1737 OK| application
+    application -->|1210 OK| domain
     composition -->|274 OK| application
     composition -->|705 OK| composition
     composition -->|344 OK| domain
     composition -->|399 OK| infrastructure
-    domain -->|1401 OK| domain
-    infrastructure -->|917 OK| domain
-    infrastructure -->|1889 OK| infrastructure
+    domain -->|1415 OK| domain
+    infrastructure -->|924 OK| domain
+    infrastructure -->|1898 OK| infrastructure
     interfaces -->|88 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|105 OK| domain
@@ -40,15 +40,15 @@ flowchart LR
 
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
-| `application`    | `application`    |    1735 | allowed |
-| `application`    | `domain`         |    1205 | allowed |
+| `application`    | `application`    |    1737 | allowed |
+| `application`    | `domain`         |    1210 | allowed |
 | `composition`    | `application`    |     274 | allowed |
 | `composition`    | `composition`    |     705 | allowed |
 | `composition`    | `domain`         |     344 | allowed |
 | `composition`    | `infrastructure` |     399 | allowed |
-| `domain`         | `domain`         |    1401 | allowed |
-| `infrastructure` | `domain`         |     917 | allowed |
-| `infrastructure` | `infrastructure` |    1889 | allowed |
+| `domain`         | `domain`         |    1415 | allowed |
+| `infrastructure` | `domain`         |     924 | allowed |
+| `infrastructure` | `infrastructure` |    1898 | allowed |
 | `interfaces`     | `application`    |      88 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     105 | allowed |
@@ -60,9 +60,9 @@ flowchart LR
 | ------------------------------ | ------------------------------ | ------: |
 | `application.services`         | `domain.control_plane`         |     160 |
 | `infrastructure.adapters`      | `domain.types`                 |     132 |
-| `application.composite`        | `domain.composite`             |     127 |
+| `application.composite`        | `domain.composite`             |     128 |
 | `application.core`             | `domain.types`                 |     107 |
-| `infrastructure.storage`       | `domain.types`                 |      97 |
+| `infrastructure.storage`       | `domain.types`                 |      98 |
 | `application.services`         | `domain.types`                 |      90 |
 | `infrastructure.storage`       | `domain.ports`                 |      71 |
 | `composition.bootstrap`        | `application.services`         |      66 |
@@ -101,18 +101,18 @@ flowchart LR
 | `interfaces.cli`               | `composition.runtime_builders` |      23 |
 | `application.services`         | `domain.normalization`         |      22 |
 | `composition.factories`        | `domain.schemas`               |      22 |
+| `application.composite`        | `domain.types`                 |      21 |
 | `composition.factories`        | `application.services`         |      21 |
 | `composition.factories`        | `domain.types`                 |      21 |
+| `infrastructure.storage`       | `domain.normalization`         |      21 |
 | `composition.runtime_builders` | `application.services`         |      20 |
 | `infrastructure.schemas`       | `domain.config`                |      20 |
-| `application.composite`        | `domain.types`                 |      19 |
 | `composition.bootstrap`        | `infrastructure.observability` |      19 |
-| `infrastructure.storage`       | `domain.normalization`         |      19 |
+| `application.composite`        | `domain.normalization`         |      18 |
 | `application.services`         | `domain.run_reports`           |      18 |
 | `infrastructure.storage`       | `domain.exceptions`            |      18 |
 | `application.observability`    | `domain.control_plane`         |      17 |
 | `application.pipelines`        | `domain.value_objects`         |      17 |
-| `application.services`         | `domain.lineage`               |      17 |
 
 ## Policy Violations
 
