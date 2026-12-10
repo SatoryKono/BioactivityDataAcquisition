@@ -16,6 +16,8 @@ MMDC_BIN="${MMDC_BIN:-$REPO_ROOT/scripts/diagrams/mmdc_wrapper.sh}"
 INCLUDE_SOURCES=1
 INCLUDE_EMBEDDED=0
 VALIDATION_JOBS=1
+CHANGE_BASE=""
+CHANGE_TIP=""
 
 usage() {
   cat <<EOF
@@ -31,6 +33,7 @@ Options:
   --scope MODE        Validation scope: all|canonical (default: all)
   --include-embedded  Also validate fenced Mermaid blocks with diagram declarations
   --embedded-only     Validate fenced Mermaid blocks only
+  --change-range BASE TIP  Restrict validation to inputs changed between two full SHAs
   --jobs N            Validate up to 4 diagrams at a time (default: 1)
   --puppeteer FILE    Puppeteer config JSON path
   -h, --help          Show this help
@@ -166,6 +169,12 @@ while [[ $# -gt 0 ]]; do
       INCLUDE_SOURCES=0
       INCLUDE_EMBEDDED=1
       shift
+      ;;
+    --change-range)
+      [[ $# -ge 3 ]] || { echo "Missing base and tip for $1" >&2; exit 2; }
+      CHANGE_BASE="$2"
+      CHANGE_TIP="$3"
+      shift 3
       ;;
     --jobs)
       [[ $# -ge 2 && "$2" =~ ^[1-4]$ ]] || {
@@ -403,7 +412,34 @@ queue_validation() {
   fi
 }
 
-if [[ "$INCLUDE_SOURCES" -eq 1 ]]; then
+scoped_args=()
+syntax_mode="full"
+if [[ -n "$CHANGE_BASE" ]]; then
+  if [[ -z "$PYTHON_BIN" || "$DOCS_ROOT" != "$REPO_ROOT/docs" ]]; then
+    echo "Git-scoped validation requires Python and the default docs root" >&2
+    exit 2
+  fi
+  actual_tip="$(git -C "$REPO_ROOT" rev-parse --verify 'HEAD^{commit}')"
+  [[ "$actual_tip" == "$CHANGE_TIP" ]] || { echo "Mermaid checkout does not match detected tip" >&2; exit 2; }
+  scoped_args=(--base "$CHANGE_BASE" --tip "$CHANGE_TIP")
+  syntax_mode="$("$PYTHON_BIN" "$REPO_ROOT/scripts/diagrams/mermaid_scope.py" scope "${scoped_args[@]}")"
+  printf 'Mermaid syntax scope: %s (%s -> %s)\n' "$syntax_mode" "$CHANGE_BASE" "$CHANGE_TIP"
+  case "$syntax_mode" in
+    none) exit 0 ;;
+    affected|full) ;;
+    *) echo "Unexpected Mermaid syntax scope" >&2; exit 2 ;;
+  esac
+fi
+
+if [[ "$INCLUDE_SOURCES" -eq 1 && "$syntax_mode" == affected ]]; then
+  source_manifest="$TMP_DIR/sources.nul"
+  "$PYTHON_BIN" "$REPO_ROOT/scripts/diagrams/mermaid_scope.py" sources \
+    "${scoped_args[@]}" > "$source_manifest"
+  while IFS= read -r -d '' file; do
+    queue_validation "$file" "$file"
+  done < "$source_manifest"
+  finish_validation_batch
+elif [[ "$INCLUDE_SOURCES" -eq 1 ]]; then
   while IFS= read -r -d '' file; do
     queue_validation "$file" "$file"
   done < <(find "$DOCS_ROOT" -type f \( -name "*.mermaid" -o -name "*.mmd" \) \
@@ -418,74 +454,20 @@ if [[ "$INCLUDE_EMBEDDED" -eq 1 ]]; then
   fi
 
   embedded_dir="$TMP_DIR/embedded-mermaid"
-  embedded_manifest="$TMP_DIR/embedded-mermaid.tsv"
+  embedded_manifest="$TMP_DIR/embedded-mermaid.nul"
   mkdir -p "$embedded_dir"
-  "$PYTHON_BIN" - <<'PY' "$DOCS_ROOT" "$embedded_dir" "$embedded_manifest"
-from __future__ import annotations
+  "$PYTHON_BIN" "$REPO_ROOT/scripts/diagrams/mermaid_scope.py" embedded \
+    "${scoped_args[@]}" "$DOCS_ROOT" > "$embedded_manifest"
 
-import hashlib
-import os
-import re
-import sys
-from pathlib import Path
-
-docs_root = Path(sys.argv[1])
-out_dir = Path(sys.argv[2])
-manifest = Path(sys.argv[3])
-
-fence_re = re.compile(r"^```\s*mermaid\s*$", re.IGNORECASE)
-decl_re = re.compile(
-    r"^\s*(flowchart|graph|stateDiagram|classDiagram|sequenceDiagram|erDiagram|mindmap|gantt|pie|xychart|C4Context|C4Container|C4Component|C4Dynamic)\b",
-    re.IGNORECASE,
-)
-
-rows: list[str] = []
-skipped_dirs = {"99-archive", "reports", "site"}
-for dirpath, dirnames, filenames in os.walk(docs_root):
-    dirnames[:] = [item for item in dirnames if item not in skipped_dirs]
-    for filename in sorted(filenames):
-        if not filename.endswith(".md"):
-            continue
-        md_path = Path(dirpath) / filename
-        try:
-            lines = md_path.read_text(encoding="utf-8").splitlines()
-        except OSError:
-            continue
-
-        in_block = False
-        block: list[str] = []
-        start_line = 0
-        for line_no, line in enumerate(lines, start=1):
-            if not in_block:
-                if fence_re.match(line.strip()):
-                    in_block = True
-                    block = []
-                    start_line = line_no
-                continue
-
-            if line.strip().startswith("```"):
-                block_text = "\n".join(block).strip()
-                if block_text and any(decl_re.match(item) for item in block):
-                    digest = hashlib.sha1(
-                        f"{md_path.as_posix()}:{start_line}".encode("utf-8")
-                    ).hexdigest()[:12]
-                    out_path = out_dir / f"embedded-{len(rows) + 1:04d}-{digest}.mmd"
-                    out_path.write_text(block_text + "\n", encoding="utf-8")
-                    rows.append(f"{out_path.as_posix()}\t{md_path.as_posix()}:{start_line}")
-                in_block = False
-                block = []
-                continue
-
-            block.append(line)
-
-manifest.write_text("\n".join(rows) + ("\n" if rows else ""), encoding="utf-8")
-print(f"Extracted {len(rows)} embedded Mermaid diagram block(s) for syntax validation.")
-PY
-
-  while IFS=$'\t' read -r file label; do
-    [[ -z "$file" ]] && continue
+  embedded_count=0
+  while IFS= read -r -d '' label; do
+    IFS= read -r -d '' body || { echo "Incomplete embedded Mermaid manifest" >&2; exit 2; }
+    embedded_count=$((embedded_count + 1))
+    file="$embedded_dir/embedded-$embedded_count.mmd"
+    printf '%s\n' "$body" > "$file"
     queue_validation "$file" "$label"
   done < "$embedded_manifest"
+  printf 'Extracted %s embedded Mermaid diagram block(s) for syntax validation.\n' "$embedded_count"
   finish_validation_batch
 fi
 
