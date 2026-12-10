@@ -42,7 +42,7 @@ from bioetl.application.services.export_lineage.export_manifests import (
     write_export_sidecar_manifests,
 )
 from bioetl.application.services.export_lineage.export_models import (
-    SnapshotProvenance,
+    ExportSnapshotInfo,
     extract_snapshot_provenance,
 )
 from bioetl.domain.ports import ExportFileFingerprint
@@ -277,7 +277,7 @@ def test_extract_snapshot_provenance_distinguishes_verified_absent_and_ambiguous
     ordinary = pa.table({"activity_id": [1, 2]}).replace_schema_metadata(
         {b"bioetl.table_version": b"0"}
     )
-    assert extract_snapshot_provenance(ordinary) == SnapshotProvenance(
+    assert extract_snapshot_provenance(ordinary) == ExportSnapshotInfo(
         requested_table_version=None,
         table_version=0,
         table_version_status="verified",
@@ -298,7 +298,7 @@ def test_extract_snapshot_provenance_distinguishes_verified_absent_and_ambiguous
         }
     )
     assert extract_snapshot_provenance(verified, requested_version=5) == (
-        SnapshotProvenance(
+        ExportSnapshotInfo(
             requested_table_version=5,
             table_version=5,
             table_version_status="verified",
@@ -358,7 +358,7 @@ def test_extract_snapshot_provenance_distinguishes_verified_absent_and_ambiguous
     )
 
     legacy = verified.replace_schema_metadata({b"bioetl.schema_version": b"3.7.0"})
-    assert extract_snapshot_provenance(legacy) == SnapshotProvenance()
+    assert extract_snapshot_provenance(legacy) == ExportSnapshotInfo()
 
     blank_schema = pa.table({"id": [1]}).replace_schema_metadata(
         {b"bioetl.table_version": b"1", b"bioetl.schema_version": b"   "}

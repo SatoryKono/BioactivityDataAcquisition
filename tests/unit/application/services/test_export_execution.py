@@ -40,7 +40,7 @@ import pytest
 import bioetl.application.services.export_lineage.export_execution as export_execution
 from bioetl.application.services.export_lineage.export_models import (
     ExportOptions,
-    SnapshotProvenance,
+    ExportSnapshotInfo,
 )
 
 pytestmark = pytest.mark.unit
@@ -490,7 +490,7 @@ async def test_export_latest_binds_confirmed_snapshot_once_across_result_log_and
     assert logger.info.call_args.kwargs["requested_table_version"] is None
     assert len(manifest_calls) == 1
     assert manifest_calls[0]["access"][-1] == expected_ref
-    assert manifest_calls[0]["snapshot_provenance"] == SnapshotProvenance(
+    assert manifest_calls[0]["snapshot_provenance"] == ExportSnapshotInfo(
         requested_table_version=None,
         table_version=4,
         table_version_status="verified",

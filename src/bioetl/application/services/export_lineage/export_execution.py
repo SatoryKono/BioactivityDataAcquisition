@@ -12,7 +12,7 @@ from bioetl.application.services.export_lineage.export_manifests import (
 from bioetl.application.services.export_lineage.export_models import (
     ExportOptions,
     ExportResult,
-    SnapshotProvenance,
+    ExportSnapshotInfo,
     _SelectableTable,
     build_audit_ref,
     build_audit_ref_payload,
@@ -107,7 +107,7 @@ def _materialize_governed_export(
     options: ExportOptions,
     export_table: _SelectableTable,
     redacted_columns: tuple[str, ...],
-    snapshot_provenance: SnapshotProvenance,
+    snapshot_provenance: ExportSnapshotInfo,
     _manifest_writer: Callable[..., tuple[Path, ...]] | None = None,
 ) -> ExportResult:
     """Write export artifact, sidecars, completion log, and ExportResult."""
@@ -182,7 +182,7 @@ def write_export_manifests_if_enabled(
     row_count: int,
     audit_ref: str,
     redacted_columns: tuple[str, ...],
-    snapshot_provenance: SnapshotProvenance | None = None,
+    snapshot_provenance: ExportSnapshotInfo | None = None,
     _manifest_writer: Callable[..., tuple[Path, ...]] | None = None,
 ) -> tuple[Path, ...]:
     if not options.include_manifests:

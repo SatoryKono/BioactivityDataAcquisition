@@ -113,7 +113,7 @@ class ExportOptions:
 
 
 @dataclass(frozen=True, slots=True)
-class SnapshotProvenance:
+class ExportSnapshotInfo:
     """Confirmed snapshot metadata extracted once from a read export table."""
 
     requested_table_version: int | None = None
@@ -338,17 +338,17 @@ def extract_snapshot_provenance(
     table: object,
     *,
     requested_version: int | None = None,
-) -> SnapshotProvenance:
+) -> ExportSnapshotInfo:
     """Extract confirmed version and snapshot-bound optional fields once."""
     metadata = _read_schema_metadata(table)
     table_version = _confirmed_table_version(
         metadata, requested_version=requested_version
     )
     if table_version is None:
-        return SnapshotProvenance()
+        return ExportSnapshotInfo()
     schema_version = _extract_snapshot_schema_version(metadata)
     profile_sha256, profile_status = _extract_snapshot_profile_sha256(table)
-    return SnapshotProvenance(
+    return ExportSnapshotInfo(
         requested_table_version=requested_version,
         table_version=table_version,
         table_version_status="verified",
@@ -365,7 +365,7 @@ __all__ = [
     "ExportRedactionProfile",
     "ExportResult",
     "ExportRole",
-    "SnapshotProvenance",
+    "ExportSnapshotInfo",
     "TableInfo",
     "TablePreview",
     "TableVersionProvenanceStatus",

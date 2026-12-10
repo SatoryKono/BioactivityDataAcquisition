@@ -26,7 +26,7 @@ from bioetl.application.services.export_lineage.export_manifest_identity import 
     resolve_generated_at as _resolve_generated_at,
 )
 from bioetl.application.services.export_lineage.export_models import (
-    SnapshotProvenance,
+    ExportSnapshotInfo,
     extract_snapshot_provenance,
 )
 from bioetl.domain.ports import ExportFileFingerprint
@@ -79,7 +79,7 @@ def build_export_sidecar_payloads(
     ),
     redacted_columns: tuple[str, ...] = (),
     strict: bool = False,
-    snapshot_provenance: SnapshotProvenance | None = None,
+    snapshot_provenance: ExportSnapshotInfo | None = None,
 ) -> ExportSidecarPayloads:
     """Build deterministic provenance and licensing payloads for one export.
 
@@ -157,7 +157,7 @@ def _build_export_provenance_manifest(
     run_ids: tuple[str, ...],
     access: tuple[str | None, str, str | None, str | None, str, str | None],
     redacted_columns: tuple[str, ...],
-    snapshot_provenance: SnapshotProvenance | None = None,
+    snapshot_provenance: ExportSnapshotInfo | None = None,
 ) -> dict[str, object]:
     """Build the deterministic export provenance sidecar payload.
 
@@ -179,7 +179,7 @@ def _build_export_provenance_manifest(
         redaction_profile,
         audit_ref,
     ) = access
-    effective_snapshot = snapshot_provenance or SnapshotProvenance()
+    effective_snapshot = snapshot_provenance or ExportSnapshotInfo()
     return {
         "schema_version": MANIFEST_SCHEMA_VERSION,
         "manifest_type": "bioetl.dataset_snapshot.provenance",
@@ -313,7 +313,7 @@ def write_export_sidecar_manifests(
     ),
     redacted_columns: tuple[str, ...] = (),
     strict: bool = False,
-    snapshot_provenance: SnapshotProvenance | None = None,
+    snapshot_provenance: ExportSnapshotInfo | None = None,
 ) -> tuple[Path, ...]:
     """Write deterministic provenance, licensing, and checksum manifests.
 
