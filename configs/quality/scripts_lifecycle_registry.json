@@ -679,6 +679,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-12-31"
     },
+    "scripts/diagrams/mermaid_scope.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain as the Git-bound diagram input selector and Mermaid extractor shared by the Docs workflow and shell validator through the canonical scripts.diagrams router. Preserve direct invocation for the already trusted Docs workflow during the pin rollout.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-31"
+    },
     "scripts/diagrams/render/pipeline_dataflow_ir.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain as the IR builder for generated pipeline dataflow diagrams; keep it supporting unless promoted to a standalone scripts.diagrams command surface. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/diagrams/render/generate_pipeline_dataflows.py:13; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18.",

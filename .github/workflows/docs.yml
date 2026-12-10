@@ -206,7 +206,7 @@ jobs:
             base="$(git rev-parse --verify 'HEAD~1^{commit}')"
           fi
           tested="$(git rev-parse --verify 'HEAD^{commit}')"
-          scope="$(python3 scripts/diagrams/mermaid_scope.py scope --base "$base" --tip "$tested")"
+          scope="$(python3 -m scripts.diagrams mermaid-scope scope --base "$base" --tip "$tested")"
           printf 'Mermaid syntax scope: %s (%s -> %s)\n' "$scope" "$base" "$tested"
           printf 'syntax_scope=%s\nbase_sha=%s\ntested_sha=%s\n' "$scope" "$base" "$tested" >> "$GITHUB_OUTPUT"
           changed=$(git diff --no-renames --name-only "$base" "$tested" -- \
