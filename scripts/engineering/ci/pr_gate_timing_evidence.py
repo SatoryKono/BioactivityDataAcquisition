@@ -14,7 +14,7 @@ import yaml
 from scripts.engineering.repo.github_settings_review import GitHubReviewError
 
 _SHA = re.compile(r"[0-9a-f]{40}")
-_CHECKOUT = re.compile(r"checkout --progress --force ([0-9a-f]{40})\s*$", re.M)
+_CHECKOUT_FORCE = re.compile(r"checkout --progress --force ([0-9a-f]{40})\s*$", re.M)
 _PARTIAL_CONTEXT = "bioetl/no-partial-tree"
 _TREE_JOBS = ("Class lane", "Architecture tests", "Docs lane / detect-diagram-changes")
 ParseTime = Callable[[object], datetime | None]
@@ -65,6 +65,26 @@ def _env_sha(log: str, name: str) -> str | None:
     return next(iter(values)) if len(values) == 1 else None
 
 
+def _checkout_shas(log: str) -> set[str]:
+    """Collect checkout SHAs from force-SHA and pull-request-ref checkouts.
+
+    ``actions/checkout`` on a PR merge ref logs
+    ``checkout --progress --force refs/remotes/pull/<n>/merge`` without a
+    bare SHA; the following ``git log -1 --format=%H`` line carries the tip.
+    """
+    found = set(_CHECKOUT_FORCE.findall(log))
+    lines = log.splitlines()
+    for index, line in enumerate(lines):
+        if "git log -1 --format=%H" not in line:
+            continue
+        for follow in lines[index + 1 : index + 4]:
+            token = follow.strip().rsplit(" ", 1)[-1]
+            if _SHA.fullmatch(token):
+                found.add(token)
+                break
+    return found
+
+
 def _exact_ref(
     client: EvidenceClient,
     repository: str,
@@ -91,7 +111,7 @@ def _exact_ref(
     candidates: dict[str, list[int]] = {}
     for name in _TREE_JOBS:
         job = _job(jobs, name)
-        for sha in set(_CHECKOUT.findall(_logs(client, repository, job))) - {
+        for sha in _checkout_shas(_logs(client, repository, job)) - {
             base,
             head,
         }:

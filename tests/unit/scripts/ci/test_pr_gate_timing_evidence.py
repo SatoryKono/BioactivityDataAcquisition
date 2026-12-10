@@ -192,6 +192,35 @@ def test_advisory_workflow_failure_keeps_both_required_checks_at() -> None:
 
 
 @pytest.mark.unit
+def test_docs_lane_pull_request_ref_checkout_yields_tested_tree() -> None:
+    # When Class/Architecture lanes are skipped, docs checkout uses the PR
+    # merge ref; the SHA arrives from git log -1 --format=%H, not --force.
+    client = FakeClient()
+    client.logs.pop(2, None)
+    client.logs[4] = (
+        "2026-12-10T16:45:34Z [command]/usr/bin/git checkout --progress "
+        "--force refs/remotes/pull/14139/merge\n"
+        "2026-12-10T16:45:35Z [command]/usr/bin/git log -1 --format=%H\n"
+        f"2026-12-10T16:45:35Z {TESTED}\n"
+    )
+    jobs = [
+        {"id": 1, "name": "Classify changes (decision matrix)"},
+        {"id": 4, "name": "Docs lane / detect-diagram-changes"},
+        {
+            "id": 3,
+            "name": "pr-gate-complete",
+            "conclusion": "success",
+            "completed_at": GATE_DONE,
+        },
+    ]
+    result = observe_exact_evidence(client, REPO, _run(), jobs, _parse)
+    assert result["tested_commit_sha"] == TESTED
+    assert result["tested_tree_sha"] == TREE
+    assert result["tree_job_ids"] == [4]
+    assert result["both_required_checks_at"] == "2026-12-10T16:55:28+00:00"
+
+
+@pytest.mark.unit
 def test_late_status_requires_guard_started_before_gate() -> None:
     client = FakeClient()
     client.created_at = "2026-12-10T16:56:28Z"
