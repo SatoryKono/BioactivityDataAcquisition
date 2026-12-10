@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T15:59:07.171887+00:00",
+  "generated_at": "2026-12-10T16:27:44.120736+00:00",
   "summary": {
     "total_scripts": 804,
     "status_counts": {
@@ -11,7 +11,7 @@
     "reference_group_coverage": {
       "agents": 13,
       "build": 18,
-      "ci": 77,
+      "ci": 78,
       "docs": 314,
       "other": 22,
       "scripts": 695,
@@ -7573,7 +7573,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 79,
+      "reference_count": 80,
       "references": [
         {
           "path": ".github/workflows/diagram-nightly.yml",
@@ -7589,7 +7589,7 @@
         },
         {
           "path": ".github/workflows/docs.yml",
-          "line": 209,
+          "line": 213,
           "source_group": "ci",
           "text": "scope=\"$(python3 -m scripts.diagrams mermaid-scope scope --base \"$base\" --tip \"$tested\")\""
         },
@@ -7697,13 +7697,13 @@
         },
         {
           "path": ".github/workflows/docs.yml",
-          "line": 272,
+          "line": 281,
           "source_group": "ci",
           "text": "python3 scripts/diagrams/check/check_diagram_artifacts.py \\"
         },
         {
           "path": ".github/workflows/docs.yml",
-          "line": 400,
+          "line": 409,
           "source_group": "ci",
           "text": "python3 scripts/diagrams/check/check_diagram_artifacts.py \\"
         },
@@ -7754,7 +7754,7 @@
         },
         {
           "path": ".github/workflows/docs.yml",
-          "line": 422,
+          "line": 431,
           "source_group": "ci",
           "text": "python3 scripts/diagrams/check/check_diagram_quality_gates.py \\"
         },
@@ -7831,7 +7831,7 @@
         },
         {
           "path": ".github/workflows/docs.yml",
-          "line": 411,
+          "line": 420,
           "source_group": "ci",
           "text": "python3 scripts/diagrams/check/check_diagram_visual_smoke.py \\"
         },
@@ -7909,13 +7909,13 @@
         },
         {
           "path": ".github/workflows/docs.yml",
-          "line": 275,
+          "line": 284,
           "source_group": "ci",
           "text": "python3 scripts/diagrams/check/check_svg_text_visibility.py \\"
         },
         {
           "path": ".github/workflows/docs.yml",
-          "line": 405,
+          "line": 414,
           "source_group": "ci",
           "text": "python3 scripts/diagrams/check/check_svg_text_visibility.py \\"
         },
@@ -8373,7 +8373,7 @@
       "references": [
         {
           "path": ".github/workflows/docs.yml",
-          "line": 417,
+          "line": 426,
           "source_group": "ci",
           "text": "python3 scripts/diagrams/fix/harmonize_link_styles.py --dry-run --fail-on-errors"
         },
@@ -8630,7 +8630,7 @@
         },
         {
           "path": ".github/workflows/docs.yml",
-          "line": 355,
+          "line": 364,
           "source_group": "ci",
           "text": "python3 scripts/diagrams/lint/lint_diagrams.py \"${lint_targets[@]}\" --json > /tmp/diagram-lint.json"
         },
@@ -8675,7 +8675,7 @@
       "references": [
         {
           "path": ".github/workflows/docs.yml",
-          "line": 358,
+          "line": 367,
           "source_group": "ci",
           "text": "python3 scripts/diagrams/lint/summarize_diagram_lint.py /tmp/diagram-lint.json"
         },
@@ -8698,8 +8698,14 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 2,
+      "reference_count": 3,
       "references": [
+        {
+          "path": ".github/workflows/docs.yml",
+          "line": 209,
+          "source_group": "ci",
+          "text": "scope=\"$(python3 scripts/diagrams/mermaid_scope.py scope --base \"$base\" --tip \"$tested\")\""
+        },
         {
           "path": "scripts/diagrams/__main__.py",
           "line": 71,
@@ -9024,7 +9030,7 @@
         },
         {
           "path": "tests/architecture/test_docs_governance_workflow.py",
-          "line": 107,
+          "line": 115,
           "source_group": "tests",
           "text": "assert \"generate_package_family_class_diagrams.py --check\" not in workflow"
         }
@@ -9454,7 +9460,7 @@
         },
         {
           "path": ".github/workflows/docs.yml",
-          "line": 312,
+          "line": 321,
           "source_group": "ci",
           "text": "bash scripts/diagrams/validate_mermaid_syntax.sh \\"
         },
@@ -16433,7 +16439,7 @@
         },
         {
           "path": "tests/architecture/test_docs_governance_workflow.py",
-          "line": 139,
+          "line": 147,
           "source_group": "tests",
           "text": "\"scripts/engineering/qa/check_xwalk_missing_backlog.py\","
         },
