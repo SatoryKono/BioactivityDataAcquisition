@@ -10,13 +10,7 @@ Audited branch: main
 
 Audited commit SHA: `9c4625cfc2587f014e066feed5c84093640c9914`
 
-<<<<<<< HEAD
-Evidence surface SHA-256: `9c6fa7d944ef348a5dce27efa355c91aba90fdd0a872efa4bf3ed4fdbd47e272`
-||||||| 2ed3d55d66f
-Evidence surface SHA-256: `1df4545cdcb9e326d3294b6c78bb84f4fb3e307abf2640872fe67dcc7904065b`
-=======
-Evidence surface SHA-256: `9f0dd01287cdcfe39797732a419ab1e6c72f180f377ba77643340fa89fb0687b`
->>>>>>> origin/main
+Evidence surface SHA-256: `f5fa90c6bab7af85298be28f06e25dd3d2b063646235a51c2b74fb22f489c018`
 
 ## Current evidence summary
 
@@ -48,11 +42,11 @@ Debt-governance snapshot caveat (partial): **1** gate(s) not evaluated without `
 
 Architecture quality integral score: **10.0** (`excellent`)
 
-source_module_count: **2790**
+source_module_count: **2794**
 
-fully_covered: **2525**
+fully_covered: **2528**
 
-partially_covered: **264**
+partially_covered: **265**
 
 no_executable_lines: **1**
 
@@ -62,7 +56,7 @@ unmeasured: **0**
 
 coverage_xml_missing: **0**
 
-= 2790 == source_module_count
+= 2794 == source_module_count
 
 Contract coverage matrix schema: **contract-coverage-matrix-v3**
 
@@ -80,7 +74,7 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
 {
   "audit_id": "total-tech-debt-main-2026-08-20-r1",
   "audited_commit_sha": "9c4625cfc2587f014e066feed5c84093640c9914",
-  "evidence_surface_sha256": "9c6fa7d944ef348a5dce27efa355c91aba90fdd0a872efa4bf3ed4fdbd47e272",
+  "evidence_surface_sha256": "f5fa90c6bab7af85298be28f06e25dd3d2b063646235a51c2b74fb22f489c018",
   "metrics": {
     "architecture_integral_score": 10.0,
     "architecture_interpretation": "excellent",
@@ -96,11 +90,11 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
     ],
     "debt_gate_warn_count": 0,
     "expired_compat_count": 0,
-    "fully_covered_module_count": 2525,
+    "fully_covered_module_count": 2528,
     "layer_violation_count": 0,
     "no_executable_lines_module_count": 1,
-    "partially_covered_module_count": 264,
-    "source_module_count": 2790,
+    "partially_covered_module_count": 265,
+    "source_module_count": 2794,
     "sunset_compat_count": 0,
     "transition_compat_count": 0,
     "twin_pair_count": 0,

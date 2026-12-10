@@ -337,13 +337,13 @@ by storage technology. Current owner boundaries:
 
 ## Current source inventory binding
 
-- `source_tree_sha256=df46167d219d7163585f05665bff81bb1c94e016a5d23330ed639c6923e62759`
-- `source_module_count=2784`
-- Source modules: `2784`
-- `coverage_inventory_module_count=2784`
-- Accepted coverage inventory: `2784` modules
-- Accepted inventory: `2524` fully covered
-- Accepted inventory: `259` partially covered
+- `source_tree_sha256=17cf7b7754efb26d0f1bed2a92aed25c1717a397a8d810ee2e3e03eb44f225a3`
+- `source_module_count=2794`
+- Source modules: `2794`
+- `coverage_inventory_module_count=2794`
+- Accepted coverage inventory: `2794` modules
+- Accepted inventory: `2528` fully covered
+- Accepted inventory: `265` partially covered
 - Test inventory: `assertless_total_candidates=72`
 
 Derived by scripts/engineering/qa/report_topology_source_binding.py from

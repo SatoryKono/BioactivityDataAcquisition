@@ -7,6 +7,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from bioetl.application.core.stereochemistry import (
+    StereochemistryRecordMixin,
+    StereochemistryService,
+)
 from bioetl.application.core.wiring.registry import (
     TargetClassifiedTransformer,
     TargetTransformer,
@@ -21,6 +25,10 @@ from bioetl.composition.factories.transformer_dependencies import (
 )
 from bioetl.composition.runtime_builders.config_access import get_settings
 from bioetl.domain.behavior.identity_service import EntityIdentityGenerator
+from bioetl.domain.normalization.chemical_standardization_contract import (
+    STEREOCHEMISTRY_COLUMNS,
+)
+from bioetl.infrastructure.adapters.stereochemistry import RdkitStereochemistry
 from bioetl.infrastructure.config.contract_policy_loader import (
     load_pipeline_contract_policy,
 )
@@ -37,6 +45,7 @@ from bioetl.infrastructure.schemas.pipeline_contract_policy import (
 if TYPE_CHECKING:
     from bioetl.application.core.wiring.transformer import BaseTransformer
     from bioetl.domain.config import PipelineConfig
+    from bioetl.domain.config.runtime import StereoExecutionConfig
     from bioetl.domain.ports import ContractPolicyProtocol, MetricsPort, TracingPort
     from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
     from bioetl.infrastructure.config.settings_api import Settings
@@ -119,6 +128,7 @@ class TransformerBuilder:
         [str, str],
         ContractPolicyProtocol,
     ] = load_pipeline_contract_policy
+    stereochemistry: StereoExecutionConfig | None = None
 
     def build(
         self,
@@ -151,13 +161,17 @@ class TransformerBuilder:
             pandera_silver_schema,
         )
 
+        calculation = self._build_stereochemistry()
         authoritative_hash_policy = yaml_config.content_hash_policy
+        hash_include = (
+            set(authoritative_hash_policy.include_fields)
+            if authoritative_hash_policy is not None
+            else (set(yaml_config.content_hash.include) or None)
+        )
+        if calculation is not None and hash_include is not None:
+            hash_include.update(STEREOCHEMISTRY_COLUMNS)
         identity_service = EntityIdentityGenerator(
-            content_hash_include_fields=(
-                set(authoritative_hash_policy.include_fields)
-                if authoritative_hash_policy is not None
-                else (set(yaml_config.content_hash.include) or None)
-            ),
+            content_hash_include_fields=hash_include,
             content_hash_exclude_fields=(
                 set(authoritative_hash_policy.exclude_fields)
                 if authoritative_hash_policy is not None
@@ -183,8 +197,22 @@ class TransformerBuilder:
             dependencies=dependencies,
             **publication_vocabulary_kwargs(transformer_class),
         )
+        if calculation is not None:
+            if not isinstance(transformer, StereochemistryRecordMixin):
+                raise TypeError(
+                    "Enabled compound stereochemistry requires its transformer mixin"
+                )
+            transformer.configure_stereochemistry(calculation)
         configure_target_transformer(transformer, yaml_config, target_profile, settings)
         return transformer
+
+    def _build_stereochemistry(self) -> StereochemistryService | None:
+        execution = self.stereochemistry
+        if execution is None or not execution.policy.enabled:
+            return None
+        if self.pipeline_name not in {"chembl_molecule", "pubchem_compound"}:
+            return None
+        return StereochemistryService(execution.policy, RdkitStereochemistry())
 
     def _load_contract_policy(
         self, entity_type: str | None

@@ -10,7 +10,7 @@ from bioetl.infrastructure.config.target_classification_profile import (
 )
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import cast
 
@@ -29,6 +29,10 @@ from bioetl.composition.factories.pipeline._creation_metadata import (
 )
 from bioetl.composition.factories.pipeline.control_plane_artifacts import (
     ControlPlaneArtifacts,
+)
+from bioetl.infrastructure.config.stereochemistry_profile import (
+    extend_stereochemistry_projection,
+    resolve_stereochemistry_schema,
 )
 from bioetl.composition.factories.pipeline.transformer_builder import (
     TransformerBuilder,
@@ -124,6 +128,7 @@ def _build_pipeline_transformer(
         pipeline_name=inputs.pipeline_name,
         entity_type_extractor=extract_entity_type,
         contract_policy_loader=load_pipeline_contract_policy,
+        stereochemistry=request.runtime.stereochemistry,
     ).build(
         transformer_class=inputs.transformer_class,
         yaml_config=yaml_config,
@@ -148,6 +153,7 @@ def _create_pipeline_with_services_impl(
         inputs=inputs,
         deps=deps,
     )
+    stereo_output = resolve_stereochemistry_schema(yaml_config, request.runtime)
     metadata_coordinator = _build_metadata_coordinator(
         inputs=inputs,
         yaml_config=yaml_config,
@@ -161,6 +167,10 @@ def _create_pipeline_with_services_impl(
         domain_mapper=cast("DomainConfigMapperPort", deps.yaml_config_to_domain),
     )
     pandera_silver_schema = inputs.pandera_silver_schema
+    if stereo_output is not None:
+        domain_config = extend_stereochemistry_projection(domain_config)
+        pandera_silver_schema = stereo_output.pandera_silver
+        inputs = replace(inputs, pandera_silver_schema=pandera_silver_schema)
     if inputs.pipeline_name == "chembl_target":
         pandera_silver_schema = resolve_target_classification_profile(
             yaml_config

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "9d3c74dec7cb8124a1670fa681d1a0125f93b504",
+  "source_ref": "a766377458e4dcaecb88d0956e4b0e4de39e06b5",
+  "source_reviews": {
+    "src/bioetl/application/core/batch_writer_io_mixin.py": "Projects declared columns for the explicit layout before the existing Silver write request. Current storage, accounting and error paths are preserved.",
+    "src/bioetl/application/core/record_processor_config.py": "Carries the optional normalization profile from composition to the staged processor. No resource access.",
+    "src/bioetl/application/core/stereochemistry.py": "Selects the input string and projects typed results from the injected calculation port. Silver projection is in memory and retains undeclared fields for strict drift detection.",
+    "src/bioetl/application/pipelines/chembl/molecule_transformer.py": "Reads standardized or canonical structure from existing normalized input and enriches the output through the injected stereochemistry port.",
+    "src/bioetl/application/pipelines/pubchem/transformer.py": "Reads the existing normalized or input-provided isomeric structure and calls the injected port without trusting provider counters.",
+    "src/bioetl/composition/factories/pipeline/_creation_wiring.py": "Passes existing runtime configuration to DI and selects the explicit compound schema and projection. Existing configuration and service acquisitions are unchanged.",
+    "src/bioetl/composition/factories/pipeline/runner_assembly.py": "Selects explicit in-memory Arrow and Pandera contracts before the existing runner factory completes.",
+    "src/bioetl/infrastructure/config/pipeline_normalizers.py": "Shares the existing system and DQ name rule with the opt-in output projection. Existing YAML validation and inputs are preserved.",
+    "src/bioetl/infrastructure/config/stereochemistry_profile.py": "Selects the four related contracts and builds pure Arrow descriptors. Attaches pure rules for derived fields to an opt-in copy of the existing normalization profile. No new acquisition.",
+    "src/bioetl/composition/factories/pipeline/transformer_builder.py": "Instantiates the in-process adapter only for an enabled compound run and adds only its output fields to the hash policy for that run. Native RDKit imports remain lazy inside the adapter.",
+    "src/bioetl/composition/factories/services/_builder_record_processor_support.py": "Passes the typed optional normalization profile through the existing processor factory. Existing service, storage and validator ownership is unchanged.",
+    "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Selects the supplied normalization profile before constructing the existing staged normalizer. Existing debug export and storage resources retain their original ownership.",
+    "src/bioetl/composition/factories/services/pipeline_record_processor_builder.py": "Resolves the opt-in normalization profile from pipeline runtime state and passes it into both existing composition paths. No new acquisition.",
+    "src/bioetl/composition/factories/services/preflight.py": "Binds the opt-in read-only table schema guard to the existing writer paths. No new configured storage endpoint. Mutation through the guard is prohibited.",
+    "src/bioetl/domain/contracts/compound_stereochemistry.py": "Defines the four additive Silver and Gold contract types from the existing molecule schemas and mixin. No resource access.",
+    "src/bioetl/domain/normalization/chemical_standardization_contract.py": "Declares shared field-name constants for the additive schema. No resource access.",
+    "src/bioetl/domain/schemas/common/molecule_base.py": "Defines the reusable optional Pandera fields using the existing molecule schema imports and library ownership. No resource access.",
+    "src/bioetl/infrastructure/config/config_ci_contract.py": "Recognizes the explicit schema key through the existing configuration shape classifier.",
+    "src/bioetl/infrastructure/schemas/pipeline_config.py": "Declares an optional schema selector and omits it from serialization when unset. No independent resource acquisition.",
+    "src/bioetl/infrastructure/storage/stereochemistry_guard.py": "Reads Delta transaction-log metadata through the existing qualified Delta load and schema-conversion operations at the effective Silver and Gold writer paths. No new acquisition site or table mutation."
+  }
+}

@@ -17,8 +17,8 @@
         "src/bioetl/application/core/"
       ],
       "duplication_clusters": 0,
-      "files": 207,
-      "total_loc": 26176,
+      "files": 208,
+      "total_loc": 26291,
       "files_ge_250_loc": 0,
       "helper_function_ratio": 0.379,
       "max_internal_fan_in": 5,
@@ -29,9 +29,9 @@
       },
       "internal_fan_in_census": {
         "distribution": {
-          "0": 19,
-          "1": 105,
-          "2": 45,
+          "0": 18,
+          "1": 106,
+          "2": 46,
           "3": 17,
           "4": 13,
           "5": 8
@@ -1100,9 +1100,10 @@
           },
           {
             "module": "bioetl.application.core.normalization_fallbacks",
-            "fan_in": 1,
+            "fan_in": 2,
             "runtime_importers": [
-              "bioetl.application.core._record_normalization_mapping"
+              "bioetl.application.core._record_normalization_mapping",
+              "bioetl.application.core.stereochemistry"
             ]
           },
           {
@@ -1264,8 +1265,10 @@
           },
           {
             "module": "bioetl.application.core.pre_silver_adapter_mixin",
-            "fan_in": 0,
-            "runtime_importers": []
+            "fan_in": 1,
+            "runtime_importers": [
+              "bioetl.application.core.stereochemistry"
+            ]
           },
           {
             "module": "bioetl.application.core.pre_silver_finalization_flow",
@@ -1466,6 +1469,13 @@
             "fan_in": 1,
             "runtime_importers": [
               "bioetl.application.core.runner_flow"
+            ]
+          },
+          {
+            "module": "bioetl.application.core.stereochemistry",
+            "fan_in": 1,
+            "runtime_importers": [
+              "bioetl.application.core.batch_writer_io_mixin"
             ]
           },
           {
@@ -2027,9 +2037,9 @@
       ],
       "duplication_clusters": 0,
       "files": 32,
-      "total_loc": 3921,
+      "total_loc": 3971,
       "files_ge_250_loc": 0,
-      "helper_function_ratio": 0.3,
+      "helper_function_ratio": 0.307,
       "max_internal_fan_in": 2,
       "max_internal_fan_in_module": "bioetl.composition.factories.pipeline.runner_constructor",
       "bounded_growth_budgets": {

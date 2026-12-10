@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from bioetl.domain.config import DQConfig
     from bioetl.domain.context import PipelineContext
     from bioetl.domain.medallion import GoldWriteMode, SilverWriteMode
+    from bioetl.domain.normalization.profiles import NormalizationProfile
     from bioetl.domain.ports import (
         GoldValidatorPort,
         TracingPort,
@@ -84,6 +85,7 @@ class _RecordProcessorBuildRequest:
     record_processor_cls: type[RecordProcessor]
     partition_cols: tuple[str, ...] = ()
     debug_export_config: DebugExportConfig | None = None
+    normalization_profile: NormalizationProfile | None = None
 
 
 def create_record_processor_impl(
@@ -122,6 +124,7 @@ def create_record_processor_impl(
         content_hash_policy_by_version=request.content_hash_policy_by_version,
         gold_schema_policy_by_version=request.gold_schema_policy_by_version,
         debug_export_config=request.debug_export_config,
+        normalization_profile=request.normalization_profile,
     )
     components = request.create_batch_processing_components_fn(
         services=request.services,
