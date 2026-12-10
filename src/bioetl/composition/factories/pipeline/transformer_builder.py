@@ -85,7 +85,7 @@ def select_target_transformer(
     if target_profile.config.enabled and (
         target_profile.config.mode == "enrich"
         or versions.standalone_physical
-        in {"3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0"}
+        in {"3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0", "4.0.0"}
     ):
         selected = TargetClassifiedTransformer.for_physical_contract(
             versions.standalone_physical

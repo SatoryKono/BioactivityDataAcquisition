@@ -19,6 +19,9 @@ from bioetl.domain.normalization.profiles.profile_normalizers import (
 from bioetl.domain.normalization.target_classification_values import (
     canonical_persisted_text,
 )
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
+)
 from bioetl.domain.schemas.chembl.target import (
     TargetSchemaV31,
     TargetSchemaV32,
@@ -27,6 +30,7 @@ from bioetl.domain.schemas.chembl.target import (
     TargetSchemaV35,
     TargetSchemaV36,
     TargetSchemaV37,
+    TargetSchemaV40,
 )
 
 __all__ = [
@@ -37,6 +41,7 @@ __all__ = [
     "target_v35_normalization_profile",
     "target_v36_normalization_profile",
     "target_v37_normalization_profile",
+    "target_v40_normalization_profile",
 ]
 
 
@@ -246,4 +251,28 @@ def target_v37_normalization_profile() -> NormalizationProfile:
         description=profile.description,
     )
     result.assert_covers_schema(tuple(TargetSchemaV37.to_schema().columns))
+    return result
+
+
+def target_v40_normalization_profile() -> NormalizationProfile:
+    """Include the pinned family catalog alongside the projection marker."""
+    profile = target_v37_normalization_profile()
+    field = EFFECTIVE_SUBCLASS_V4_POLICY_FIELD
+    rules = {
+        **profile.field_rules,
+        field: FieldRule(
+            field_name=field,
+            normalizer=normalize_profile_passthrough,
+            include_in_hash=True,
+        ),
+    }
+    result = NormalizationProfile(
+        profile_name=profile.profile_name,
+        field_rules=rules,
+        profile_version=profile.profile_version,
+        meta_fields=profile.meta_fields,
+        field_aliases=profile.field_aliases,
+        description=profile.description,
+    )
+    result.assert_covers_schema(tuple(TargetSchemaV40.to_schema().columns))
     return result

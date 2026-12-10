@@ -18,6 +18,7 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_V35_FIELDS,
     TARGET_CLASSIFICATION_V36_FIELDS,
     TARGET_CLASSIFICATION_V37_FIELDS,
+    TARGET_CLASSIFICATION_V40_FIELDS,
     resolve_physical_table_contract,
 )
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
@@ -27,14 +28,22 @@ from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_MARKER,
     EFFECTIVE_SUBCLASS_VERSION,
 )
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
+    EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
+    EFFECTIVE_SUBCLASS_V4_VERSION,
+)
 from bioetl.infrastructure.storage.target_contract_transition import (
     assert_existing_composite_target_schema,
 )
 from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_rehearsal_paths,
 )
+from bioetl.infrastructure.storage.target_v40_qualification import (
+    assert_target_v40_qualification_pair,
+)
 
-_StoredProfile = Literal["V30", "V31", "V32", "V33", "V34", "V35", "V36", "V37"]
+_StoredProfile = Literal["V30", "V31", "V32", "V33", "V34", "V35", "V36", "V37", "V40"]
 _TargetProfile = Literal["empty"] | _StoredProfile
 
 TARGET_CLASSIFICATION_V32_FIELDS = TARGET_CLASSIFICATION_DETAIL_FIELDS
@@ -47,6 +56,7 @@ _PROFILE_CONTRACT_VERSIONS = {
     "V35": "3.5.0",
     "V36": "3.6.0",
     "V37": "3.7.0",
+    "V40": "4.0.0",
 }
 _INCOMPLETE_CLASSIFICATION = (
     "incomplete target classification schema; recovery required"
@@ -203,6 +213,12 @@ def classification_profile_name(fields: frozenset[str]) -> _StoredProfile:
             if not fields.issuperset(required):
                 raise ValueError(_INCOMPLETE_CLASSIFICATION)
             profile = version
+    if not fields.isdisjoint(TARGET_CLASSIFICATION_V40_FIELDS):
+        if profile != "V35" or not fields.issuperset(
+            (*TARGET_CLASSIFICATION_V37_FIELDS, *TARGET_CLASSIFICATION_V40_FIELDS)
+        ):
+            raise ValueError(_INCOMPLETE_CLASSIFICATION)
+        return "V40"
     if not fields.isdisjoint(TARGET_CLASSIFICATION_V37_FIELDS):
         if profile != "V35" or not fields.issuperset(TARGET_CLASSIFICATION_V37_FIELDS):
             raise ValueError(_INCOMPLETE_CLASSIFICATION)
@@ -230,6 +246,8 @@ def get_target_table_profile(*, silver_path: Path, gold_path: Path) -> _TargetPr
             table.validate_projection_version()
         if profile == "V37":
             table.validate_effective_projection_version()
+        if profile == "V40":
+            table.validate_v40_projection()
         profiles.add(profile)
     if len(profiles) > 1:
         if profiles == {"V30", "V31"}:
@@ -256,6 +274,8 @@ def assert_target_table_compatibility(
     paths = (silver_path, gold_path)
     if contract == "3.6.0":
         _assert_isolated_v36_pair(paths)
+    if contract == "4.0.0":
+        assert_target_v40_qualification_pair(paths, composite=False)
     for path in paths:
         table = _open_target_table(path)
         if table is not None:
@@ -264,6 +284,8 @@ def assert_target_table_compatibility(
                 table.validate_projection_version()
             if contract == "3.7.0":
                 table.validate_effective_projection_version()
+            if contract == "4.0.0":
+                table.validate_v40_projection()
 
 
 def assert_composite_target_table_compatibility(
@@ -272,7 +294,9 @@ def assert_composite_target_table_compatibility(
     """Validate both real merged outputs before a target pair can be written."""
     if gold_contract_version == "1.6.0":
         _assert_isolated_v36_pair((silver_path, gold_path), composite=True)
-    validate_unlogged_paths = gold_contract_version in {"1.6.0", "1.7.0"}
+    if gold_contract_version == "2.0.0":
+        assert_target_v40_qualification_pair((silver_path, gold_path), composite=True)
+    validate_unlogged_paths = gold_contract_version in {"1.6.0", "1.7.0", "2.0.0"}
     existing_layers: list[str] = []
     for layer, path in (("Silver", silver_path), ("Gold", gold_path)):
         if not validate_unlogged_paths and not (path / "_delta_log").is_dir():
@@ -288,9 +312,9 @@ def assert_composite_target_table_compatibility(
         except ValueError as error:
             error.add_note(f"Composite target {layer} destination: {path}")
             raise
-    if gold_contract_version == "1.7.0" and len(existing_layers) == 1:
+    if gold_contract_version in {"1.7.0", "2.0.0"} and len(existing_layers) == 1:
         raise ValueError(
-            "Composite target 1.7.0 requires a complete Silver/Gold destination pair; "
+            f"Composite target {gold_contract_version} requires a complete Silver/Gold destination pair; "
             f"only {existing_layers[0]} exists"
         )
 
@@ -300,9 +324,12 @@ class _OpenedTargetTable:
     fields: frozenset[str]
     validate_projection_version: Callable[[], None]
     validate_effective_projection_version: Callable[[], None]
+    validate_v40_projection: Callable[[], None]
 
     def validate_composite_projection_version(self, contract: str) -> None:
-        if contract == "1.7.0":
+        if contract == "2.0.0":
+            self.validate_v40_projection()
+        elif contract == "1.7.0":
             self.validate_effective_projection_version()
         elif contract == "1.6.0":
             self.validate_projection_version()
@@ -340,6 +367,14 @@ def _open_target_table(path: Path) -> _OpenedTargetTable | None:
                 f"{profile} target table contains an unknown projection version"
             )
 
+    def validate_v40() -> None:
+        validate_marker(EFFECTIVE_SUBCLASS_MARKER, EFFECTIVE_SUBCLASS_V4_VERSION, "V40")
+        validate_marker(
+            EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
+            EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
+            "V40",
+        )
+
     fields = frozenset(field.name for field in table.schema().fields)
     return _OpenedTargetTable(
         fields,
@@ -347,6 +382,7 @@ def _open_target_table(path: Path) -> _OpenedTargetTable | None:
         lambda: validate_marker(
             EFFECTIVE_SUBCLASS_MARKER, EFFECTIVE_SUBCLASS_VERSION, "V37"
         ),
+        validate_v40,
     )
 
 
@@ -384,6 +420,7 @@ def _assert_scoped_contract(profile: str, table_contract: str) -> None:
         "3.5.0": "V35",
         "3.6.0": "V36",
         "3.7.0": "V37",
+        "4.0.0": "V40",
     }.get(table_contract)
     if expected is not None and profile != expected:
         raise ValueError(
@@ -393,7 +430,7 @@ def _assert_scoped_contract(profile: str, table_contract: str) -> None:
 
 
 def _assert_destructive_profile(profile: str, destructive: bool) -> None:
-    if destructive and profile in {"V31", "V32", "V33", "V34", "V35", "V36", "V37"}:
+    if destructive and profile != "V30":
         raise ValueError(
             f"{profile} target requires staged complete-cohort migration before destructive writes"
         )
@@ -404,9 +441,12 @@ def _assert_target_schema_compatibility(
 ) -> None:
     """Require one coherent contract and preserve existing enriched tables."""
     profile = classification_profile_name(fields)
-    if profile == "V37" and table_contract != "3.7.0":
+    if (
+        profile in {"V37", "V40"}
+        and table_contract != _PROFILE_CONTRACT_VERSIONS[profile]
+    ):
         raise ValueError(
-            f"V37 target requires physical rollback before writing contract {table_contract}"
+            f"{profile} target requires physical rollback before writing contract {table_contract}"
         )
     if profile == "V36" and table_contract != "3.6.0":
         raise ValueError(

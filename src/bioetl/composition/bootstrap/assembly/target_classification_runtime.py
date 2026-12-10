@@ -206,7 +206,7 @@ def build_target_classification_session(
 
 
 def _validate_composite_gold_version(gold: str | None, physical: str) -> None:
-    for g_ver, p_ver in (("1.7.0", "3.7.0"), ("1.6.0", "3.6.0")):
+    for g_ver, p_ver in (("2.0.0", "4.0.0"), ("1.7.0", "3.7.0"), ("1.6.0", "3.6.0")):
         if (gold == g_ver) != (physical == p_ver):
             raise ValueError(
                 f"Composite Gold {g_ver} and target contract {p_ver} must be paired"
@@ -278,7 +278,8 @@ def build_composite_target_classification_stage(
     session = build_target_classification_session(
         yaml_config,
         runtime_settings,
-        joined_ec_sources=versions.composite_physical in {"3.5.0", "3.6.0", "3.7.0"},
+        joined_ec_sources=versions.composite_physical
+        in {"3.5.0", "3.6.0", "3.7.0", "4.0.0"},
         reviewed_enzyme_sources=reviewed_enzyme_sources,
         live_composite=None
         if historical or dry_run

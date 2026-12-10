@@ -82,6 +82,13 @@ class TargetV37(TargetV35):
     effective_subclass_projection_version: str | None = None
 
 
+@dataclass(frozen=True, kw_only=True)
+class TargetV40(TargetV37):
+    """Bind the effective subclass to its pinned family catalog."""
+
+    target_subclass_family_catalog_sha256: str | None = None
+
+
 __all__ = [
     "TargetV31",
     "TargetV32",
@@ -90,4 +97,5 @@ __all__ = [
     "TargetV35",
     "TargetV36",
     "TargetV37",
+    "TargetV40",
 ]

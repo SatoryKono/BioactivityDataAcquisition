@@ -186,6 +186,7 @@ def validate_adapter_compatibility(
         "3.5.0",
         "3.6.0",
         "3.7.0",
+        "4.0.0",
     }:
         raise ValueError("unknown or unsupported target table contract")
     if profile.extended_reference is not None and table_contract not in {
@@ -194,6 +195,7 @@ def validate_adapter_compatibility(
         "3.5.0",
         "3.6.0",
         "3.7.0",
+        "4.0.0",
     }:
         raise ValueError("extended reference requires the V33 table contract")
     if (
@@ -210,7 +212,7 @@ def validate_adapter_compatibility(
     )
     if versions == EXTENDED_PROFILE_VERSIONS:
         if (
-            table_contract not in {"3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0"}
+            table_contract not in {"3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0", "4.0.0"}
             or profile.extended_reference is None
         ):
             raise ValueError("unsupported IUPHAR computational profile tuple")
