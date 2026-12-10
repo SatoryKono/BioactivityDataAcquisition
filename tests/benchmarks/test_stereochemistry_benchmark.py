@@ -62,10 +62,9 @@ def _passing_measurements() -> list[Measurement]:
     rows: list[Measurement] = []
     for name in SCENARIOS:
         count = 200 if "200" in name else 1000
-        if name.startswith("enabled"):
-            status_counts = {"computed": count}
-        else:
-            status_counts = {"disabled": count}
+        status_counts = (
+            {"computed": count} if name.startswith("enabled") else {"disabled": count}
+        )
         rows.append(
             Measurement(
                 scenario=name,
@@ -127,9 +126,7 @@ def test_invalid_smiles_only_cannot_look_like_fast_success() -> None:
     rows = _passing_measurements()
     for index, row in enumerate(rows):
         if row.scenario.startswith("enabled"):
-            rows[index] = replace(
-                row, status_counts={"invalid_smiles": row.count}
-            )
+            rows[index] = replace(row, status_counts={"invalid_smiles": row.count})
     failures = evaluate(rows)
     assert "enabled_cold:no_successful_computation" in failures
     assert "enabled_cold:disallowed_status" in failures
