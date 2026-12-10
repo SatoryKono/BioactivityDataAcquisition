@@ -6,7 +6,8 @@ Rewrites the five provisioned dashboard JSON files in place:
 - Overview donor 9002 becomes a multi-section selected-run-status payload
   (presentation enrichment stays in Infinity JSONata; Grafana transforms cannot
   express that JSONata). Consumers use ``-- Dashboard --`` and filter
-  ``_bioetl_frame``.
+  ``_bioetl_frame``. Overview 9460 reuses the donor stages frame (funnel
+  removals + percentages) instead of a second Infinity selected-run-status hit.
 - Overview, DQ, Incident and Control Plane donors use the backend parser. UQL leaves the HTTP body in
   ``meta.custom.data`` with zero fields, so Dashboard datasource children
   (stages, domains, duration) see an empty frame.
@@ -360,7 +361,33 @@ _OV_PROVIDER = (
     f", '{FRAME}': 'provider'}}]) )}}))"
 )
 
-_OV_STAGES = _tag_rows("stage_diagnostics", "stages")
+# Fold funnel removal counters into the shared SRS donor so Overview 9460 can
+# reuse panel 9002 via Dashboard datasource (R1-20 / #14115). A separate
+# Infinity target previously joined the same endpoint only for these fields.
+_MERGED_PRR = (
+    "($r := function($s,$o){$exists($s.removals[outcome=$o]) ? "
+    "$sum($s.removals[outcome=$o].count) : ($s.tracking = 'full' ? 0 : null)}; "
+    "$ratio := function($s,$n){$s.tracking='full' and $type($s.records_in)='number' "
+    "and $type($n)='number' ? ($s.records_in>0 and $n>=0 and $n<=$s.records_in ? "
+    "100*$n/$s.records_in : null) : null}; "
+    # Preserve project_stage_diagnostics() states (UNFINISHED/INCOMPLETE); join
+    # funnel only for removal counters and percentages.
+    "$funnel := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; "
+    "$diags := $exists(stage_diagnostics) ? stage_diagnostics : []; "
+    "$map($diags, function($d){($s := $funnel[stage_id=$d.stage_id][0]; "
+    "$excluded := $exists($s) and $s.tracking='full' and $type($s.removals)='array' "
+    "? $sum($append([0], $s.removals[outcome='excluded_by_contract'].count)) : null; "
+    "$merge([$d, {"
+    "'_bioetl_frame':'stages', "
+    "'quarantined': $exists($s) ? $r($s,'quarantined') : null, "
+    "'excluded': $exists($s) ? $r($s,'excluded_by_contract') : null, "
+    "'deduplicated': $exists($s) ? $r($s,'deduplicated') : null, "
+    "'filtered_out': $exists($s) ? $r($s,'filtered_out') : null, "
+    "'excluded_pct': $exists($s) ? $ratio($s,$excluded) : null, "
+    "'saved_pct': $exists($s) ? $ratio($s,$s.records_out) : null"
+    "}]))}))"
+)
+_OV_STAGES = _MERGED_PRR
 # A missing or empty reconciliation array must not throw (that blanks the whole
 # donor) and must not render as a silent empty table.
 _OV_RECON = (
@@ -526,30 +553,6 @@ _OV_DONOR = _normalized_donor(
     _OV_EXCL,
     selection_context=True,
     extra_fields=("run_parent_workflow", "run_parent_reason"),
-)
-
-_MERGED_PRR = (
-    "($r := function($s,$o){$exists($s.removals[outcome=$o]) ? "
-    "$sum($s.removals[outcome=$o].count) : ($s.tracking = 'full' ? 0 : null)}; "
-    "$ratio := function($s,$n){$s.tracking='full' and $type($s.records_in)='number' "
-    "and $type($n)='number' ? ($s.records_in>0 and $n>=0 and $n<=$s.records_in ? "
-    "100*$n/$s.records_in : null) : null}; "
-    # Preserve project_stage_diagnostics() states (UNFINISHED/INCOMPLETE); join
-    # funnel only for removal counters and percentages.
-    "$funnel := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; "
-    "$diags := $exists(stage_diagnostics) ? stage_diagnostics : []; "
-    "$map($diags, function($d){($s := $funnel[stage_id=$d.stage_id][0]; "
-    "$excluded := $exists($s) and $s.tracking='full' and $type($s.removals)='array' "
-    "? $sum($append([0], $s.removals[outcome='excluded_by_contract'].count)) : null; "
-    "$merge([$d, {"
-    "'_bioetl_frame':'stages', "
-    "'quarantined': $exists($s) ? $r($s,'quarantined') : null, "
-    "'excluded': $exists($s) ? $r($s,'excluded_by_contract') : null, "
-    "'deduplicated': $exists($s) ? $r($s,'deduplicated') : null, "
-    "'filtered_out': $exists($s) ? $r($s,'filtered_out') : null, "
-    "'excluded_pct': $exists($s) ? $ratio($s,$excluded) : null, "
-    "'saved_pct': $exists($s) ? $ratio($s,$s.records_out) : null"
-    "}]))}))"
 )
 
 # --- DQ donor -------------------------------------------------------------
@@ -1299,29 +1302,16 @@ def apply_overview(data: dict[str, Any]) -> None:
     _stamp_overview_empty_reasons(data)
 
     stages = _by_id(data, 9460)
-    # Materialize complete saved stage rows once; mixed-frame joins dropped them.
-    stages["datasource"] = dict(OPS)
-    prr_url = (
-        "/ops/observability/selected-run-status"
-        "?pipeline=${pipeline:percentencode}"
-        "&run_id=${run_id:percentencode}"
-        "&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
+    # Reuse donor 9002 stages frame (includes funnel removals + pct). A second
+    # Infinity hit on selected-run-status is redundant once the donor emits them.
+    stages["datasource"] = dict(DASH_DS)
+    stages["targets"] = [_dash_target(9002)]
+    stages.setdefault("fieldConfig", {}).setdefault("defaults", {})["noValue"] = (
+        "UNKNOWN"
     )
-    stages["targets"] = [
-        {
-            "refId": "A",
-            "type": "json",
-            "source": "url",
-            "parser": "backend",
-            "format": "table",
-            "root_selector": _MERGED_PRR,
-            "url": prr_url,
-            "url_options": {"method": "GET", "data": ""},
-            "datasource": dict(OPS),
-        },
-    ]
-    # Align with DQ 9460: drop extract exclude; keep canon fields (+ pct extras).
+    # Align with DQ 9460: keep canon fields (+ Overview pct extras).
     stages["transformations"] = [
+        _filter_frame("stages"),
         {"id": "limit", "options": {"limitField": 12}},
         {
             "id": "filterFieldsByName",

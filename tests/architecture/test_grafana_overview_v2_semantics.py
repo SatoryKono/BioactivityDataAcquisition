@@ -51,10 +51,14 @@ def test_overview_v2_semantics_contract():
         assert targets and targets[0].get("panelId") == 9002
         assert (targets[0].get("datasource") or {}).get("uid") == "-- Dashboard --"
     stages = by_id[9460].get("targets", [])
-    assert len(stages) == 1 and stages[0]["parser"] == "backend"
-    assert "selected-run-status?pipeline=${pipeline:percentencode}" in stages[0]["url"]
-    assert "stage_diagnostics" in stages[0]["root_selector"]
-    assert "quality_evidence.funnel" in stages[0]["root_selector"]
+    assert len(stages) == 1
+    assert stages[0].get("panelId") == 9002
+    assert (stages[0].get("datasource") or {}).get("uid") == "-- Dashboard --"
+    assert (by_id[9460].get("datasource") or {}).get("uid") == "-- Dashboard --"
+    donor_selector = by_id[9002]["targets"][0]["root_selector"]
+    assert "stage_diagnostics" in donor_selector
+    assert "quality_evidence.funnel" in donor_selector
+    assert "excluded_pct" in donor_selector
 
     nav_links = list(d.get("links", []))
     links_blob = ""

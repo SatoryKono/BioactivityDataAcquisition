@@ -27,8 +27,8 @@ from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import (
 pytestmark = pytest.mark.repo_backed
 
 
-def test_prr_only_stage_fields_are_not_emitted_by_shared_donor() -> None:
-    """Avoid null duplicates when the Overview panel joins its PRR target."""
+def test_overview_donor_emits_merged_stage_removal_fields() -> None:
+    """#14115: Overview stages reuse donor 9002; PRR fields live in that frame."""
     prr_fields = (
         "quarantined",
         "excluded",
@@ -38,8 +38,11 @@ def test_prr_only_stage_fields_are_not_emitted_by_shared_donor() -> None:
         "saved_pct",
     )
     for field in prr_fields:
+        # Keep base schema free of sparse PRR nulls; stage rows carry values.
         assert f"'{field}': null" not in _DONOR_SCHEMA
         assert f"'{field}'" in _MERGED_PRR
+        assert f"'{field}'" in _OV_DONOR
+    assert _MERGED_PRR in _OV_DONOR
 
 
 def test_phase2_linter_passes_on_provisioned_dashboards() -> None:
