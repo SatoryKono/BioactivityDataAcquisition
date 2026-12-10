@@ -30,7 +30,7 @@ ______________________________________________________________________
 
 | Branch           | Purpose                         | Protection                                             |
 | ---------------- | ------------------------------- | ------------------------------------------------------ |
-| `main`           | Production-ready code           | Read-only GET 2026-10-16: rulesets that include `refs/heads/main` (13643213, 15730586) are `enforcement: disabled` and still store `ci/circleci:*` contexts. That is not active CircleCI protection and not GitHub Actions ruleset enforcement. Classic branch protection: HTTP 404. See §3. |
+| `main` | Production-ready code | Ruleset `13643213` active; PR, resolved review threads and up-to-date GitHub Actions checks `pr-gate-complete` and `bioetl/no-partial-tree` are required (2026-12-10 readback). The 2026-10-16 disabled ruleset snapshot is historical; see §3. |
 | `develop`        | Integration branch (optional)   | Commit lint enforced                                   |
 | Feature branches | `feat/*`, `fix/*`, `refactor/*` | None                                                   |
 
