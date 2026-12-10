@@ -12,6 +12,9 @@ from bioetl.application.core.wiring.registry import (
     TargetTransformer,
 )
 from bioetl.application.core.wiring.transformer import build_structural_policy
+from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
+    build_target_classification_session,
+)
 from bioetl.composition.factories.transformer_dependencies import (
     build_transformer_dependencies,
     publication_vocabulary_kwargs,
@@ -100,10 +103,6 @@ def configure_target_transformer(
     if target_profile is not None and target_profile.config.enabled:
         if not isinstance(transformer, TargetTransformer):
             raise TypeError("target classification requires a TargetTransformer")
-        from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
-            build_target_classification_session,
-        )
-
         session = build_target_classification_session(
             yaml_config, settings or get_settings()
         )
