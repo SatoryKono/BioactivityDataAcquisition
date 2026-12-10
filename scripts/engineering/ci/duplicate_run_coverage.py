@@ -52,8 +52,25 @@ COMPARISON_SCHEMA_VERSION = 4
 PR_NO_RESULT = frozenset(
     {"action_required", "cancelled", "skipped", "stale", "timed_out"}
 )
+PR_USABLE_RESULT = frozenset({"success", "failure", "neutral"})
+# Names the push guard can suppress; both geometry matrix profiles included.
+REQUIRED_SKIP_JOB_NAMES = frozenset(
+    {
+        "Adaptive table source and bundle",
+        "Adaptive profile + scenes parity",
+        "Dashboard geometry (canonical)",
+        "Dashboard geometry (adaptive)",
+    }
+)
 MAX_RETRY_WAIT_SECONDS = 900.0
 RATE_LIMIT_STATUS = frozenset({429})
+_API_READ_ERRORS = (
+    OSError,
+    ValueError,
+    KeyError,
+    urllib.error.HTTPError,
+    http.client.HTTPException,
+)
 
 
 class _SameOriginAuthRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -263,13 +280,34 @@ def _checkout_sha_from_log(text: str, expected_sha: str | None) -> str | None:
 
 
 def checkout_from_log(
-    job_id: int, *, expected_sha: str | None = None, repository: str = REPOSITORY
+    job_id: int,
+    *,
+    expected_sha: str | None = None,
+    repository: str = REPOSITORY,
+    strict: bool = False,
 ) -> dict[str, Any]:
-    """Read the commit a job really checked out from the checkout step log."""
+    """Read the commit a job really checked out from the checkout step log.
+
+    When strict is True, only accept SHAs printed immediately after the
+    checkout command. Fetch/reset lines elsewhere in the job log are ignored
+    so a decide path cannot treat arbitrary output as proof of checkout.
+    """
     text = _request(f"actions/jobs/{job_id}/logs", raw=True, repository=repository)
     merge = MERGE_RE.search(text)
+    if strict:
+        candidates = _checkout_candidates(text.splitlines())
+        checkout_sha: str | None = None
+        if expected_sha and any(
+            candidate.startswith(expected_sha) or expected_sha.startswith(candidate)
+            for candidate in candidates
+        ):
+            checkout_sha = expected_sha
+        elif candidates:
+            checkout_sha = candidates[0]
+    else:
+        checkout_sha = _checkout_sha_from_log(text, expected_sha)
     return {
-        "checkout_sha": _checkout_sha_from_log(text, expected_sha),
+        "checkout_sha": checkout_sha,
         "merge_head": merge.group(1) if merge else None,
         "merge_base": merge.group(2) if merge else None,
     }
@@ -808,16 +846,23 @@ def _pull_merge_ref_sha(number: int, *, repository: str = REPOSITORY) -> str | N
 
 
 def _pr_result_unavailable(conclusion: str) -> bool:
-    return conclusion.startswith("unknown") or conclusion in PR_NO_RESULT
+    """Return True when a PR lane did not leave a usable terminal result.
+
+    Non-terminal statuses such as in_progress keep the push lane: the PR
+    lane has not finished checking anything yet.
+    """
+    if conclusion.startswith("unknown") or conclusion in PR_NO_RESULT:
+        return True
+    return conclusion not in PR_USABLE_RESULT
 
 
-def observed_pull_request_conclusions(
+def observed_pull_request_runs(
     head_sha: str, workflow: str, *, repository: str = REPOSITORY
-) -> list[str]:
-    """Return the conclusions of the pull request lanes seen for one head commit.
+) -> list[dict[str, Any]] | None:
+    """Return the pull request runs seen for one head commit.
 
-    An unreadable answer is reported as unknown: the caller keeps the push
-    lane when the pull request lane did not produce a result.
+    None means the Actions API could not be read: the caller keeps the push
+    lane. An empty list means no PR lane has started for that head yet.
     """
     query = urllib.parse.urlencode(
         {"event": "pull_request", "head_sha": head_sha, "per_page": 100}
@@ -833,12 +878,129 @@ def observed_pull_request_conclusions(
         KeyError,
         urllib.error.HTTPError,
         http.client.HTTPException,
-    ) as error:
-        return [f"unknown: {type(error).__name__}"]
-    return [
-        str(run.get("conclusion") or run.get("status") or "unknown")
-        for run in payload.get("workflow_runs", [])
-    ]
+    ):
+        return None
+    runs: list[dict[str, Any]] = []
+    for run in payload.get("workflow_runs", []):
+        run_id = run.get("id")
+        if not isinstance(run_id, int):
+            continue
+        runs.append(
+            {
+                "id": run_id,
+                "conclusion": str(
+                    run.get("conclusion") or run.get("status") or "unknown"
+                ),
+                "head_sha": run.get("head_sha"),
+            }
+        )
+    return runs
+
+
+def observed_pull_request_conclusions(
+    head_sha: str, workflow: str, *, repository: str = REPOSITORY
+) -> list[str]:
+    """Return the conclusions of the pull request lanes seen for one head commit.
+
+    An unreadable answer is reported as unknown: the caller keeps the push
+    lane when the pull request lane did not produce a result.
+    """
+    runs = observed_pull_request_runs(head_sha, workflow, repository=repository)
+    if runs is None:
+        return ["unknown: HTTPError"]
+    return [str(run["conclusion"]) for run in runs]
+
+
+def _missing_successful_heavy_jobs(jobs: list[dict[str, Any]]) -> list[str]:
+    """Return suppressed heavy job names that did not succeed in this run."""
+    succeeded = {
+        name
+        for job in jobs
+        if isinstance((name := job.get("name")), str)
+        and job.get("conclusion") == "success"
+    }
+    return sorted(REQUIRED_SKIP_JOB_NAMES - succeeded)
+
+
+def observed_run_tree(
+    run_id: int,
+    *,
+    expected_sha: str | None = None,
+    repository: str = REPOSITORY,
+) -> str | None:
+    """Return the tree a workflow run really checked out, or None if unknown."""
+    try:
+        jobs = run_jobs(run_id, repository=repository)
+    except _API_READ_ERRORS:
+        return None
+    for job in jobs:
+        job_id = job.get("id")
+        if not isinstance(job_id, int):
+            continue
+        try:
+            checkout = checkout_from_log(
+                job_id,
+                expected_sha=expected_sha,
+                repository=repository,
+                strict=True,
+            )
+        except _API_READ_ERRORS:
+            continue
+        checkout_sha = checkout.get("checkout_sha")
+        if not isinstance(checkout_sha, str) or not checkout_sha:
+            continue
+        try:
+            tree = commit_tree(checkout_sha, repository=repository)
+        except _API_READ_ERRORS:
+            continue
+        if isinstance(tree, str) and tree:
+            return tree
+    return None
+
+
+def _observed_runs_cover_tree(
+    observed_runs: list[dict[str, Any]],
+    head_sha: str,
+    head_tree: str,
+    *,
+    repository: str,
+) -> str | None:
+    """Explain why the observed PR runs do not cover the push tree.
+
+    Returns None when every listed success run has a readable checkout tree
+    and at least one of those runs both matches the push tree and succeeded
+    for every suppressed heavy job (including both geometry matrix profiles).
+    An unreadable tree among the listed runs keeps the push lane.
+    """
+    matched = False
+    job_gap: list[str] | None = None
+    for run in observed_runs:
+        run_id = int(run["id"])
+        try:
+            jobs = run_jobs(run_id, repository=repository)
+        except _API_READ_ERRORS:
+            return (
+                "the checkout tree of the observed pull request lane could not be read"
+            )
+        missing = _missing_successful_heavy_jobs(jobs)
+        tree = observed_run_tree(run_id, expected_sha=head_sha, repository=repository)
+        if tree is None:
+            return (
+                "the checkout tree of the observed pull request lane could not be read"
+            )
+        if missing:
+            job_gap = missing
+            continue
+        if tree == head_tree:
+            matched = True
+    if matched:
+        return None
+    if job_gap is not None:
+        return (
+            "no observed pull request lane succeeded for every suppressed "
+            f"heavy job: {', '.join(job_gap)}"
+        )
+    return "no observed pull request lane checked out the push tree"
 
 
 def _decision(
@@ -930,12 +1092,31 @@ def _pull_duplicate_or_blocker(
     merge_tree = commit_tree(merge_sha, repository=repository)
     if not merge_tree:
         return f"pull request {number} has no readable merge tree"
-    observed = observed_pull_request_conclusions(
+    observed_runs = observed_pull_request_runs(
         head_sha, workflow, repository=repository
     )
+    if observed_runs is None:
+        return "the pull request lanes for this head commit could not be read"
+    if not observed_runs:
+        return "no observed pull request lane for this head commit"
+    observed = [str(run["conclusion"]) for run in observed_runs]
     if any(_pr_result_unavailable(item) for item in observed):
         return (
             "a pull request lane for this head commit did not produce a result: "
+            f"{', '.join(observed)}"
+        )
+    # A later failure/neutral for the same head keeps the push lane even when
+    # an earlier success already covers the tree: incomplete coverage must not
+    # be hidden by filtering to success-only candidates.
+    if any(item in {"failure", "neutral"} for item in observed):
+        return (
+            "a pull request lane for this head commit finished without success: "
+            f"{', '.join(observed)}"
+        )
+    successful = [run for run in observed_runs if run["conclusion"] == "success"]
+    if not successful:
+        return (
+            "no successful observed pull request lane for this head commit: "
             f"{', '.join(observed)}"
         )
     blocker = _pull_change_set_blocker(
@@ -945,6 +1126,11 @@ def _pull_duplicate_or_blocker(
         return blocker
     if head_tree != merge_tree:
         return f"pull request {number} checks out a different tree than the push lane"
+    coverage_blocker = _observed_runs_cover_tree(
+        successful, head_sha, head_tree, repository=repository
+    )
+    if coverage_blocker:
+        return coverage_blocker
     return _decision(
         head_sha,
         decision="duplicate",
