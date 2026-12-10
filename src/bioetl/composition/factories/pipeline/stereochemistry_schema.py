@@ -12,6 +12,10 @@ from bioetl.domain.contracts.gold.pubchem import PubChemCompoundStereoGoldSchema
 from bioetl.domain.normalization.chemical_standardization_contract import (
     STEREOCHEMISTRY_COLUMNS,
 )
+from bioetl.domain.normalization.profiles import (
+    FieldRule,
+    resolve_normalization_profile,
+)
 from bioetl.domain.schemas.chembl.molecule import MoleculeStereoSchema
 from bioetl.domain.schemas.pubchem.compound import PubchemMoleculeStereoSchema
 from bioetl.infrastructure.storage.stereochemistry_guard import (
@@ -21,6 +25,7 @@ from bioetl.infrastructure.storage.stereochemistry_guard import (
 if TYPE_CHECKING:
     from bioetl.domain.composite import ColumnGroupConfig, LayerColumnConfig
     from bioetl.domain.config import PipelineConfig, RuntimeConfig
+    from bioetl.domain.normalization.profiles import NormalizationProfile
     from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 
 
@@ -75,6 +80,26 @@ def resolve_stereochemistry_schema(
             "The stereochemistry output schema requires Silver schema mismatch policy error"
         )
     return available
+
+
+def resolve_stereochemistry_normalization_profile(
+    config: PipelineConfig, runtime: RuntimeConfig | None
+) -> NormalizationProfile | None:
+    """Admit the six derived fields only when the compound calculation is enabled."""
+    if config.pipeline_name not in _OUTPUT_SCHEMAS or runtime is None:
+        return None
+    execution = runtime.stereochemistry
+    if execution is None or not execution.policy.enabled:
+        return None
+    base = resolve_normalization_profile(config.provider, config.entity_type)
+    if base is None:
+        raise ValueError(
+            "The compound stereochemistry profile requires base normalization"
+        )
+    derived_rules = {
+        name: FieldRule(field_name=name) for name in STEREOCHEMISTRY_COLUMNS
+    }
+    return replace(base, field_rules={**base.field_rules, **derived_rules})
 
 
 def _append_columns(columns: tuple[str, ...]) -> tuple[str, ...]:

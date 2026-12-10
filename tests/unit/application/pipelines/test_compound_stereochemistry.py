@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import TYPE_CHECKING
+from unittest.mock import MagicMock
 
 import pyarrow as pa
 import pytest
@@ -15,11 +17,16 @@ from bioetl.application.core.stereochemistry import (
 )
 from bioetl.application.pipelines.chembl.molecule_transformer import MoleculeTransformer
 from bioetl.application.pipelines.pubchem.transformer import PubChemCompoundTransformer
+from bioetl.composition.bootstrap_contexts import PipelineCallbacksContext
 from bioetl.composition.factories.pipeline.stereochemistry_schema import (
     extend_stereochemistry_projection,
     resolve_stereochemistry_schema,
 )
 from bioetl.composition.factories.pipeline.transformer_builder import TransformerBuilder
+from bioetl.composition.factories.services.builder import ServicesBuilder
+from bioetl.composition.factories.services.pipeline_builder import (
+    create_record_processor_from_pipeline,
+)
 from bioetl.domain.composite import (
     ColumnGroupConfig,
     DataSchemaConfig,
@@ -30,6 +37,8 @@ from bioetl.domain.config.runtime import (
     StereoExecutionConfig,
     StereoPolicy,
 )
+from bioetl.domain.contracts.gold.chembl import ChEMBLMoleculeGoldSchema
+from bioetl.domain.contracts.gold.pubchem import PubChemCompoundGoldSchema
 from bioetl.domain.normalization.chemical_standardization_contract import (
     STEREOCHEMISTRY_COLUMNS,
     EnantiomerCountResult,
@@ -153,6 +162,38 @@ async def test_opt_in_uses_injected_adapter_and_extends_only_enabled_hash(
     assert new_row["achiral_isomers"] == 1
     assert new_row["stereochemistry_input_source"] == source
     assert new_row["stereochemistry_policy_version"] == execution.policy.policy_version
+
+    gold_schema = (
+        ChEMBLMoleculeGoldSchema if provider == "chembl" else PubChemCompoundGoldSchema
+    ).to_schema()
+    for selected, stereo, expected in (
+        (old, None, old_row),
+        (active, execution, new_row),
+    ):
+        runtime = RuntimeConfig(run_type=RunType.INCREMENTAL, stereochemistry=stereo)
+        pipeline = SimpleNamespace(
+            config=domain,
+            context=mock_context,
+            runtime=runtime,
+            services=MagicMock(),
+            transformer=selected,
+        )
+        processor = create_record_processor_from_pipeline(
+            pipeline=pipeline,
+            silver_schema=None,
+            gold_schema=gold_schema,
+            callbacks=PipelineCallbacksContext(
+                transform=selected.transform_pre_silver,
+                gold_filter=MagicMock(),
+                gold_transform=MagicMock(),
+            ),
+            create_record_processor_fn=ServicesBuilder.create_record_processor,
+        )
+        normalizer = processor._transformer._normalization_processor
+        assert normalizer is not None
+        payload = await selected.transform_pre_silver(mock_context, record, index=0)
+        assert payload is not None
+        assert normalizer.finalize_pre_silver(payload, mock_context, 0) == expected
 
 
 def test_schema_selection_requires_migration_profile_and_strict_drift_policy() -> None:

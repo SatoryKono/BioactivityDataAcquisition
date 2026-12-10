@@ -103,7 +103,8 @@ def create_batch_processing_components(
         RecordNormalizationProcessor(
             provider=config.provider,
             entity_type=config.entity_type,
-            profile=_target_normalization_profile(config),
+            profile=config.normalization_profile
+            or _target_normalization_profile(config),
             rule_set=config.normalization_rule_set,
             allow_compatibility_fallback=config.allow_compatibility_fallback,
             content_hash_include_fields=config.content_hash_include_fields,
