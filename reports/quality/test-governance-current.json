@@ -846,14 +846,7 @@
     }
   },
   "assertless_total_candidates": 72,
-  "budget_violations": [
-    {
-      "actual": 9,
-      "budget": "markerless_test_functions_max",
-      "expected_max": 0,
-      "metric": "markerless_test_functions"
-    }
-  ],
+  "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
   "compatibility_test_files": 0,
@@ -1027,18 +1020,8 @@
     ]
   },
   "intentional_no_exception_contract": 70,
-  "markerless_examples": [
-    "tests/architecture/test_diagram_mermaid_scope.py:44",
-    "tests/architecture/test_diagram_mermaid_scope.py:51",
-    "tests/architecture/test_diagram_mermaid_scope.py:68",
-    "tests/architecture/test_diagram_mermaid_scope.py:77",
-    "tests/architecture/test_diagram_mermaid_scope.py:98",
-    "tests/architecture/test_diagram_mermaid_scope.py:106",
-    "tests/architecture/test_diagram_mermaid_scope.py:110",
-    "tests/architecture/test_diagram_mermaid_scope.py:122",
-    "tests/architecture/test_diagram_mermaid_scope.py:127"
-  ],
-  "markerless_test_functions": 9,
+  "markerless_examples": [],
+  "markerless_test_functions": 0,
   "parse_errors": [],
   "refined_assertless_tests": 0,
   "repo_backed_unit_inventory": {
@@ -1798,18 +1781,8 @@
         ".yml"
       ]
     },
-    "markerless_examples": [
-      "tests/architecture/test_diagram_mermaid_scope.py:44",
-      "tests/architecture/test_diagram_mermaid_scope.py:51",
-      "tests/architecture/test_diagram_mermaid_scope.py:68",
-      "tests/architecture/test_diagram_mermaid_scope.py:77",
-      "tests/architecture/test_diagram_mermaid_scope.py:98",
-      "tests/architecture/test_diagram_mermaid_scope.py:106",
-      "tests/architecture/test_diagram_mermaid_scope.py:110",
-      "tests/architecture/test_diagram_mermaid_scope.py:122",
-      "tests/architecture/test_diagram_mermaid_scope.py:127"
-    ],
-    "markerless_test_functions": 9,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "parse_errors": [],
     "refined_assertless_tests": 0,
     "repo_backed_unit_inventory": {
@@ -1877,7 +1850,7 @@
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "78f4e874d539bc02016d564d65c8a38c5d72ccd6b388cdd8c778649576735da0",
+  "source_tree_sha256": "7d5a2720b589e7595d4b2d0214096bd8e9952a8d06c355d36a9ea6d3511b0803",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
@@ -1886,18 +1859,8 @@
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
     "intentional_no_exception_contract": 70,
-    "markerless_examples": [
-      "tests/architecture/test_diagram_mermaid_scope.py:44",
-      "tests/architecture/test_diagram_mermaid_scope.py:51",
-      "tests/architecture/test_diagram_mermaid_scope.py:68",
-      "tests/architecture/test_diagram_mermaid_scope.py:77",
-      "tests/architecture/test_diagram_mermaid_scope.py:98",
-      "tests/architecture/test_diagram_mermaid_scope.py:106",
-      "tests/architecture/test_diagram_mermaid_scope.py:110",
-      "tests/architecture/test_diagram_mermaid_scope.py:122",
-      "tests/architecture/test_diagram_mermaid_scope.py:127"
-    ],
-    "markerless_test_functions": 9,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "refined_assertless_tests": 0,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0

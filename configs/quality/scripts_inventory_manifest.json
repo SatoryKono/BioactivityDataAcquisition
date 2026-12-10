@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T15:48:55.871098+00:00",
+  "generated_at": "2026-12-10T15:57:07.066698+00:00",
   "summary": {
     "total_scripts": 804,
     "status_counts": {
@@ -6753,7 +6753,7 @@
         },
         {
           "path": "tests/architecture/test_diagram_mermaid_scope.py",
-          "line": 87,
+          "line": 89,
           "source_group": "tests",
           "text": "\"scripts/diagrams/render.py\","
         },

@@ -10,6 +10,8 @@ import pytest
 
 from scripts.diagrams.mermaid_scope import _mode, _emit_embedded, embedded_blocks
 
+pytestmark = pytest.mark.architecture
+
 _FENCE = chr(96) * 3
 
 

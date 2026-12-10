@@ -1002,7 +1002,7 @@
   "current_source_binding": {
     "kind": "source_topology_only",
     "source_tree_sha256": "1a99e9443e7316710f5c66017008a885f8858ddd64f3277660e9151cf0875573",
-    "test_governance_source_tree_sha256": "78f4e874d539bc02016d564d65c8a38c5d72ccd6b388cdd8c778649576735da0",
+    "test_governance_source_tree_sha256": "7d5a2720b589e7595d4b2d0214096bd8e9952a8d06c355d36a9ea6d3511b0803",
     "test_file_count": 50,
     "test_files": [
       "tests/unit/composition/bootstrap/cli/test_config.py",
