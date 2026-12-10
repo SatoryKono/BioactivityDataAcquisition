@@ -10,14 +10,16 @@ from importlib import import_module
 from types import ModuleType
 from typing import TYPE_CHECKING, Protocol
 
-from bioetl.domain.config.runtime import StereoEmbeddingMode, StereoPolicy
 from bioetl.domain.normalization.chemical_standardization_contract import (
     EnantiomerCountResult,
     StereochemistryStatus,
 )
+from bioetl.domain.types import StereoEmbeddingMode
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
+
+    from bioetl.domain.config.runtime import StereoPolicy
 
 __all__ = ["RdkitStereochemistry"]
 

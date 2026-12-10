@@ -102,7 +102,7 @@ of achiral members. Meso members contribute to A.
 | Tartaric acid | `O=C(O)C(O)C(O)C(=O)O` | 1, 2, 1 |
 | Tartaric acid with one center specified | `O=C(O)[C@H](O)C(O)C(=O)O` | 0, 1, 1 |
 | Selected pseudoasymmetric center | `CC[C@H](C)[C@H](O)[C@H](C)CC` | 0, 0, 1 |
-| Unspecified dependent centers | `CCC(C)C(O)C(C)CC` | 2, 4, 2 with modern perception; `legacy_dependent_stereo` in legacy mode |
+| Unspecified dependent centers | `CCC(C)C(O)C(C)CC` | 2, 4, 2 with modern perception. Legacy mode returns `legacy_dependent_stereo`. |
 | Selected (R)-2-butanol | `CC[C@@H](C)O` | 0, 1, 0 |
 | Camphor graph with configurations unspecified | `CC12CCC(CC1=O)C2(C)C` | 1, 2, 0 |
 | Selected D-camphor | `C[C@@]12CC[C@@H](C1(C)C)CC2=O` | 0, 1, 0 |
