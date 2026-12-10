@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T12:03:21.922661+00:00",
+  "generated_at": "2026-12-10T14:18:54.166310+00:00",
   "summary": {
     "total_scripts": 803,
     "status_counts": {
@@ -8789,7 +8789,7 @@
         },
         {
           "path": "tests/architecture/test_diagram_regression_workflow.py",
-          "line": 261,
+          "line": 268,
           "source_group": "tests",
           "text": "wrapper = Path(\"scripts/diagrams/render.ps1\")"
         }
@@ -23409,7 +23409,7 @@
         },
         {
           "path": "scripts/engineering/repo/check_github_actions_runtime_policy.py",
-          "line": 220,
+          "line": 221,
           "source_group": "scripts",
           "text": "vs this list is reviewed by `github_settings_review.py`, not here."
         },
