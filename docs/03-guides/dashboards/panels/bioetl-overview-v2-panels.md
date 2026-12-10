@@ -103,7 +103,10 @@ successful remote probe.
 
 ## Inspect Selected Run Stages
 
-Table `9460` combines HTTP stage diagnostics with saved pipeline-run accounting.
+Table `9460` reuses Review Run Domains (`9002`) through the Dashboard datasource
+and filters the shared `stages` frame. The donor JSONata joins HTTP stage
+diagnostics with saved pipeline-run accounting (funnel removals and percentages)
+so Overview does not issue a second Infinity `selected-run-status` request.
 Quarantined, excluded, deduplicated, and filtered outcomes remain distinct;
 percentages require a valid stage denominator.
 An unexplained stage balance remains FAILING even when execution succeeded.

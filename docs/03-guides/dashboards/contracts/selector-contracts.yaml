@@ -613,7 +613,8 @@ default_selection_policy:
     overview_landing: fleet_all
     run_explorer_landing: fleet_all_recent_launches
     explicit_selected_run_status:
-      bioetl-overview-v2: [9002, 9460]
+      # Overview 9460 reuses donor 9002 via Dashboard datasource (#14115 / R1-20).
+      bioetl-overview-v2: [9002]
       bioetl-dq-v2: [9406]
     explicit_processed_records_balance:
       bioetl-dq-v2: [9403]
