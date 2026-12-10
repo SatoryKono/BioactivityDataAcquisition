@@ -23,6 +23,7 @@ from bioetl.infrastructure.schemas.composite_config import ColumnGroupSchema
 from bioetl.infrastructure.schemas.pipeline_config_common import (
     CircuitBreakerYamlConfig,
     FieldPolicyConfigSchema,
+    StereoPolicyOverrideSchema,
 )
 from bioetl.infrastructure.schemas.pipeline_config_common_schemas import (
     AuthoritativeContentHashPolicyConfig,
@@ -122,6 +123,7 @@ class PipelineYamlConfig(BaseModel):
         "Source config defines pagination strategy and defaults.",
     )
     checkpoint_interval: int = Field(default=DEFAULT_CHECKPOINT_INTERVAL, ge=100)
+    stereochemistry: StereoPolicyOverrideSchema | None = None
     dq_config_file: str | None = Field(
         default=None,
         description="Path to DQ config file relative to pipeline config. "

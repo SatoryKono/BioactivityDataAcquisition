@@ -1039,6 +1039,24 @@ class TestNoUnknownKeys:
         errors = invariant_script.check_inv_005(verbose=False)
         assert errors == []
 
+    def test_stereochemistry_pipeline_section_is_allowed(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        entity_path = tmp_path / "chembl_molecule.yaml"
+        entity_path.write_text(
+            yaml.safe_dump(
+                {
+                    "pipeline": {
+                        "stereochemistry": {"enabled": True, "max_isomers_limit": 32}
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(invariant_script, "_entity_configs", lambda: [entity_path])
+        assert invariant_script.check_inv_005(verbose=False) == []
+
     def test_contract_allowed_keys_match_policy_fields(self) -> None:
         assert CONTRACT_ALLOWED_KEYS == set(PipelineContractPolicy.model_fields)
 

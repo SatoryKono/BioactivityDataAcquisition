@@ -21,7 +21,7 @@
       "run_ledger": true,
       "run_manifest": true
     },
-    "effective_config_hash": "sha256:27e4cdfec04ab271c3e376868c511f9ec43d046ac89b905dea28a93b6fd39e42",
+    "effective_config_hash": "sha256:5ed108be179788b4f790a6b0b2c8c42a02a86c20f9cc7b358d841b31fc5157c8",
     "projection_profiles": [
       "batch",
       "http"
@@ -562,7 +562,7 @@
   "provenance": {
     "projector_version": "1.1.0",
     "semantic_content_hash": "sha256:0cd2eb69e5009fa4992ecdb6e6187ed5ca4f511af692b3ebf603b8580e21ffb9",
-    "source_revision": "sha256:0809c36d8d866ea025dd5b94baaa7394879f5aa755ba03fa23c7b42756b67441"
+    "source_revision": "sha256:7ec0503133211424e71ff6cc3af200f92d973bdf8df0022ef11dfaeaae6fec03"
   },
   "silver": {
     "column_projection": {

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from bioetl.domain.config import (
     ConditionalValidation as DomainConditionalValidation,
@@ -22,6 +22,10 @@ from bioetl.domain.config import (
 from bioetl.domain.config import (
     FieldValidation as DomainFieldValidation,
 )
+from bioetl.domain.config.runtime import (
+    MAX_STEREO_RANDOM_SEED,
+    StereoEmbeddingMode,
+)
 from bioetl.domain.resilience import CircuitBreakerConfig as DomainCircuitBreakerConfig
 
 __all__ = [
@@ -33,6 +37,7 @@ __all__ = [
     "DQYamlConfig",
     "FieldPolicyConfigSchema",
     "FieldValidationConfig",
+    "StereoPolicyOverrideSchema",
 ]
 
 type DQAllowedScalar = str | int | float | bool
@@ -385,3 +390,22 @@ class FieldPolicyConfigSchema(BaseModel):
                 f"got: {overlap_values}"
             )
         return self
+
+
+class StereoPolicyOverrideSchema(BaseModel):
+    """Validate optional overrides independently of precedence."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    enabled: bool | None = None
+    max_isomers_limit: int | None = Field(default=None, ge=1)
+    try_embedding_mode: StereoEmbeddingMode | None = None
+    random_seed: int | None = Field(default=None, ge=0, le=MAX_STEREO_RANDOM_SEED)
+
+    @field_validator("max_isomers_limit", "random_seed", mode="before")
+    @classmethod
+    def validate_integer_override(cls, value: object) -> object:
+        """Reject YAML booleans and floats while allowing integer ENV strings."""
+        if isinstance(value, (bool, float)):
+            raise ValueError("Expected an integer")
+        return value

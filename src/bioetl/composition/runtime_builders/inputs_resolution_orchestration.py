@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from typing import TYPE_CHECKING, Literal
 
 from bioetl.composition.observability import ObservabilityBundle
@@ -21,6 +22,9 @@ from bioetl.composition.runtime_builders.inputs_runtime_helpers import (
 )
 from bioetl.domain.config import RuntimeConfig
 from bioetl.domain.filtering import InputFilterConfig
+from bioetl.infrastructure.config.settings_api import (
+    resolve_stereo_execution_config,
+)
 
 if TYPE_CHECKING:
     from bioetl.composition.runtime_builders.inputs_runtime_models import (
@@ -74,12 +78,19 @@ def resolve_runner_runtime_config(
         observability=observability,
         default_health_check_mode=default_health_check_mode,
     )
-    return _build_runtime_config(
+    runtime = _build_runtime_config(
         assemble_runtime_config_fn=assemble_runtime_config_fn,
         ctx=ctx,
         vacuum=vacuum,
         runtime_projection=runtime_projection,
     )
+    stereo = resolve_stereo_execution_config(
+        distribution="rdkit",
+        cli=getattr(ctx, "stereo_overrides", None),
+        settings=getattr(settings.pipeline, "stereochemistry", None),
+        yaml_config=getattr(yaml_config, "stereochemistry", None),
+    )
+    return replace(runtime, stereochemistry=stereo) if stereo is not None else runtime
 
 
 def resolve_runner_filter_config(

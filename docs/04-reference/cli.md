@@ -237,6 +237,10 @@ bioetl run --pipeline <NAME> [OPTIONS]
 | `--resume-run-id`                        | str    | None          | Возобновить ordinary pipeline из checkpoint конкретного `run_id` вместо mutable latest pointer |
 | `--resume-manifest-id`                   | str    | None          | Возобновить ordinary pipeline из checkpoint конкретного `manifest_id` вместо mutable latest pointer |
 | `--start-offset`                         | int    | None          | Начать incremental run с указанного offset                                                |
+| `--stereo-enabled / --no-stereo-enabled` | flag | None | Включить или выключить политику стереохимии для этого запуска |
+| `--max-isomers-limit` | int | None | Максимум перечисляемых стереоизомеров. Значение политики по умолчанию `1024` |
+| `--try-embedding-mode` | choice | None | Режим построения конформеров `never`, `polycyclic` или `always` |
+| `--stereo-random-seed` | int | None | Воспроизводимый seed. Значение политики по умолчанию `42` |
 | `--dry-run`                              | flag   | False         | Предпросмотр без записи данных                                                            |
 | `--yes`, `-y`                            | flag   | False         | Пропустить подтверждение для rebuild/backfill                                             |
 | `--input-csv`                            | path   | None          | Путь к CSV с ID для фильтрации                                                            |
