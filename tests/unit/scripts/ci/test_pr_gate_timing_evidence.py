@@ -136,7 +136,7 @@ def test_exact_evidence_requires_tree_and_two_independent_checks() -> None:
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    "breakage", ["parent", "status", "retry", "guard_base", "old", "cancel"]
+    "breakage", ["parent", "status", "retry", "guard_base", "incomplete"]
 )
 def test_incomplete_or_conflicting_evidence_never_produces_timing(
     breakage: str,
@@ -150,10 +150,9 @@ def test_incomplete_or_conflicting_evidence_never_produces_timing(
         client.guard_attempt = 2
     elif breakage == "guard_base":
         client.logs[5] = client.logs[5].replace(BASE, TREE)
-    elif breakage == "old":
-        client.created_at = "2026-12-09T16:45:31Z"
     else:
-        run["conclusion"] = "cancelled"
+        run["status"] = "in_progress"
+        run["conclusion"] = None
     result = observe_exact_evidence(client, REPO, run, _jobs(), _parse)
     assert result["both_required_checks_at"] is None
 
@@ -164,6 +163,32 @@ def test_full_tree_guard_run_id_must_be_ascii() -> None:
     client.guard_run_id = "1\u0661"
     evidence = observe_exact_evidence(client, REPO, _run(), _jobs(), _parse)
     assert evidence["both_required_checks_at"] is None
+
+
+@pytest.mark.unit
+def test_pull_request_target_guard_head_sha_may_be_base() -> None:
+    # Fixture already publishes the guard run with head_sha=BASE.
+    result = observe_exact_evidence(FakeClient(), REPO, _run(), _jobs(), _parse)
+    assert result["required_checks"]["bioetl/no-partial-tree"]["id"] == 17
+    assert result["both_required_checks_at"] == "2026-12-10T16:55:28+00:00"
+
+
+@pytest.mark.unit
+def test_guard_status_before_pr_workflow_created_at_still_counts() -> None:
+    client = FakeClient()
+    client.guard_created = "2026-12-10T16:44:05Z"
+    client.created_at = "2026-12-10T16:44:07Z"
+    result = observe_exact_evidence(client, REPO, _run(), _jobs(), _parse)
+    assert result["required_checks"]["bioetl/no-partial-tree"]["id"] == 17
+    assert result["both_required_checks_at"] == "2026-12-10T16:55:28+00:00"
+
+
+@pytest.mark.unit
+def test_advisory_workflow_failure_keeps_both_required_checks_at() -> None:
+    run = _run()
+    run["conclusion"] = "failure"
+    result = observe_exact_evidence(FakeClient(), REPO, run, _jobs(), _parse)
+    assert result["both_required_checks_at"] == "2026-12-10T16:55:28+00:00"
 
 
 @pytest.mark.unit
@@ -203,7 +228,7 @@ def test_retry_timing_keeps_run_attempt_and_cancelled_steps_separate() -> None:
     rows = _apply_exact_evidence(
         FakeClient(), REPO, [original, retry], [cancelled, final]
     )
-    assert rows[0]["first_observed_eligible_attempt"] == 2
+    assert rows[0]["first_observed_eligible_attempt"] == 1
     assert rows[0]["first_attempt_to_both_required_seconds"] == 675
     assert final["exact_evidence"]["attempt_to_both_required_seconds"] == 328
     assert (

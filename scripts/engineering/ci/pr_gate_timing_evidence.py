@@ -268,11 +268,13 @@ def _checks(
     history = _partial_statuses(client, repository, ref["head_sha"], parse_time)
     if history is None:
         return checks, None
+    # Keep statuses published before pr-required.yml created_at: an independent
+    # pull_request_target guard often finishes first. Candidate binding stays in
+    # BASE_SHA/TIP_SHA log checks inside _status_matches.
     dated = [
         (timestamp, row)
         for row in history
         if (timestamp := parse_time(row.get("created_at"))) is not None
-        and timestamp >= created
     ]
     before = sorted(
         (item for item in dated if item[0] <= gate_done),
@@ -350,12 +352,14 @@ def observe_exact_evidence(
         graph = _dependencies(client, repository, path, commit)
     checks, check_time = _checks(client, repository, run, jobs, ref, parse_time)
     gate = _mapping(checks["pr-gate-complete"])
+    # both_required_checks_at follows the two required checks only. Advisory
+    # jobs such as pr-gate-evidence can fail the whole workflow after a
+    # successful aggregator without changing that timing.
     eligible = (
         check_time
         if ref["tested_tree_sha"]
         and gate.get("conclusion") == "success"
         and run.get("status") == "completed"
-        and run.get("conclusion") == "success"
         else None
     )
     return {
