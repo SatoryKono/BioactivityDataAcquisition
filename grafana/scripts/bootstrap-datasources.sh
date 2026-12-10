@@ -154,12 +154,45 @@ EOF
   log "bootstrap status written to ${STATUS_FILE} (ops_http=${OPS_HTTP_STATE})"
 }
 
+# Managed provider files declare individual JSON models under the data path.
+validate_dashboard_model_paths() (
+  _snapshot="$1"
+  shift
+  _found=0
+  for _provider in "$@"; do
+    [ -f "${_provider}" ] || continue
+    _found=1
+    _paths="$(awk '$1 == "path:" {path = $2; gsub(/^["\047]|["\047]$/, "", path); print path}' "${_provider}")" || exit 1
+    [ -n "${_paths}" ] || exit 1
+    while IFS= read -r _path; do
+      _relative="${_path#/var/lib/grafana/}"
+      case "${_path}" in
+        /var/lib/grafana/dashboards/*.json|/var/lib/grafana/dashboards-adaptive/*.json|/var/lib/grafana/dashboards-prometheus-only/*.json)
+          case "${_relative#*/}" in
+            */*) ;;
+            *)
+              if [ -f "${_snapshot}/${_relative}" ] && [ ! -L "${_snapshot}/${_relative}" ]; then
+                continue
+              fi
+              ;;
+          esac
+          ;;
+      esac
+      log_err "dashboard provider ${_provider##*/} has an unavailable model path: ${_path}"
+      exit 1
+    done <<EOF
+${_paths}
+EOF
+  done
+  [ "${_found}" -eq 1 ]
+)
+
 # Keep provisioning paths stable across restarts so Grafana can compare
 # checksums for the same provider and path. Copy before any provider starts.
 snapshot_dashboard_models() (
-  [ -n "${DASHBOARD_MODEL_SOURCE_DIR}" ] || exit 0
-  _staging="$(mktemp -d "${DASHBOARD_MODEL_TARGET_DIR}/.bioetl-models.XXXXXX")" || exit 1
-  trap 'rm -rf -- "${_staging}"' EXIT
+  _staging="$1"
+  cp -R "${DASHBOARD_PROVIDER_FULL_DIR}" "${_staging}/provider-full" || exit 1
+  cp -R "${DASHBOARD_PROVIDER_FALLBACK_DIR}" "${_staging}/provider-fallback" || exit 1
   for _name in dashboards dashboards-adaptive dashboards-prometheus-only; do
     cp -R "${DASHBOARD_MODEL_SOURCE_DIR}/${_name}" "${_staging}/${_name}" || exit 1
   done
@@ -167,13 +200,35 @@ snapshot_dashboard_models() (
     _destination="${DASHBOARD_MODEL_TARGET_DIR}/${_name}"
     # Reject a detectable source change during capture before publishing files.
     diff -qr "${DASHBOARD_MODEL_SOURCE_DIR}/${_name}" "${_staging}/${_name}" || exit 1
-    [ ! -L "${_destination}" ] && mkdir -p "${_destination}" || exit 1
+    [ ! -L "${_destination}" ] || exit 1
+    [ ! -e "${_destination}" ] || [ -d "${_destination}" ] || exit 1
     for _model in "${_staging}/${_name}/"*.json; do
       [ -f "${_model}" ] && [ ! -L "${_model}" ] || exit 1
     done
   done
+  diff -qr "${DASHBOARD_PROVIDER_FULL_DIR}" "${_staging}/provider-full" || exit 1
+  diff -qr "${DASHBOARD_PROVIDER_FALLBACK_DIR}" "${_staging}/provider-fallback" || exit 1
+  for _provider_dir in "${_staging}/provider-full" "${_staging}/provider-fallback"; do
+    validate_dashboard_model_paths "${_staging}" "${_provider_dir}/"*.yml "${_provider_dir}/"*.yaml || exit 1
+  done
   for _name in dashboards dashboards-adaptive dashboards-prometheus-only; do
-    mv -f "${_staging}/${_name}/"*.json "${DASHBOARD_MODEL_TARGET_DIR}/${_name}/" || exit 1
+    _destination="${DASHBOARD_MODEL_TARGET_DIR}/${_name}"
+    _previous="${_staging}.previous-${_name}"
+    # Old bind mount placeholders may be root-owned. A rename within the
+    # same writable parent leaves their parent directory entry unchanged.
+    if [ -d "${_destination}" ]; then
+      [ ! -e "${_previous}" ] && [ ! -L "${_previous}" ] || exit 1
+      mv -T -- "${_destination}" "${_previous}" || exit 1
+    fi
+    if ! mv -T -- "${_staging}/${_name}" "${_destination}"; then
+      if [ -d "${_previous}" ] && ! mv -T -- "${_previous}" "${_destination}"; then
+        log_err "could not restore dashboard snapshot from ${_previous}"
+      fi
+      exit 1
+    fi
+    if [ -d "${_previous}" ]; then
+      rm -rf -- "${_previous}" || log_warn "could not remove retired dashboard directory ${_previous}"
+    fi
   done
 )
 
@@ -581,11 +636,26 @@ fi
 # Select exactly one dashboard provider. The Prometheus-only profile contains
 # static notices under the same five stable UIDs and therefore never evaluates
 # an Ops HTTP panel while its datasource is intentionally absent.
-if ! snapshot_dashboard_models; then
-  DASHBOARD_PROFILE="${DASHBOARD_PROFILE_FAILED}"
-  note_error "dashboard model snapshot failed"
-  write_bootstrap_status
-  exit 1
+DASHBOARD_STAGING=""
+if [ -n "${DASHBOARD_MODEL_SOURCE_DIR}" ]; then
+  DASHBOARD_STAGING="$(mktemp -d "${DASHBOARD_MODEL_TARGET_DIR}/.bioetl-models.XXXXXX")" || DASHBOARD_STAGING=""
+  _snapshot_result=1
+  if [ -n "${DASHBOARD_STAGING}" ]; then
+    snapshot_dashboard_models "${DASHBOARD_STAGING}"
+    _snapshot_result=$?
+  fi
+  if [ "${_snapshot_result}" -ne 0 ]; then
+    if [ -n "${DASHBOARD_STAGING}" ]; then
+      rm -rf -- "${DASHBOARD_STAGING}" || log_warn "could not remove dashboard staging directory ${DASHBOARD_STAGING}"
+    fi
+    DASHBOARD_PROFILE="${DASHBOARD_PROFILE_FAILED}"
+    note_error "dashboard model snapshot failed"
+    write_bootstrap_status
+    exit 1
+  fi
+  trap 'rm -rf -- "${DASHBOARD_STAGING}" || log_warn "could not remove dashboard staging directory ${DASHBOARD_STAGING}"' EXIT
+  DASHBOARD_PROVIDER_FULL_DIR="${DASHBOARD_STAGING}/provider-full"
+  DASHBOARD_PROVIDER_FALLBACK_DIR="${DASHBOARD_STAGING}/provider-fallback"
 fi
 if [ "${OPS_HTTP_STATE}" = "ready" ]; then
   if ! provision_dashboard_profile "full"; then
@@ -604,6 +674,11 @@ else
   if ! provision_dashboard_profile "prometheus_only"; then
     DASHBOARD_PROFILE="${DASHBOARD_PROFILE_FAILED}"
   fi
+fi
+
+if [ -n "${DASHBOARD_STAGING}" ]; then
+  rm -rf -- "${DASHBOARD_STAGING}" || log_warn "could not remove dashboard staging directory ${DASHBOARD_STAGING}"
+  trap - EXIT
 fi
 
 log "Ops HTTP URL=${BIOETL_OPS_HTTP_URL}"  # NOSONAR - docker-internal URL echo

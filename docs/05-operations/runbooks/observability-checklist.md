@@ -729,7 +729,10 @@ write events for the six paired version transitions above.
 
 Monitoring Compose mounts dashboard JSON as bootstrap input. Bootstrap copies
 the inputs into Grafana's data volume before selecting a provider, preserving
-its file paths and dashboard UIDs. The running provider reads those local copies.
+its file paths and dashboard UIDs. It verifies the input file paths declared by
+both provider profiles before replacing the old model directories as complete
+sets. If a declared model is missing, restore the matching Git files before
+retrying startup. The running provider reads those local copies.
 To publish a Git dashboard change, use the normal monitoring deployment from a
 clean checkout at the selected revision. Recreate Grafana on first deployment of
 the new mount layout. With that layout already installed, restart Grafana to

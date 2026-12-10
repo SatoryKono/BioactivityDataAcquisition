@@ -586,10 +586,14 @@ def _run_bootstrap_profile(
         "apiVersion: 1\ndatasources: []\n", encoding="utf-8"
     )
     (provider_full / "bioetl.yaml").write_text(
-        "apiVersion: 1\nprofile: full\n", encoding="utf-8"
+        "apiVersion: 1\nprofile: full\n"
+        "options:\n  path: /var/lib/grafana/dashboards-adaptive/bioetl-test.json\n",
+        encoding="utf-8",
     )
     (provider_fallback / "bioetl.yaml").write_text(
-        "apiVersion: 1\nprofile: prometheus_only\n", encoding="utf-8"
+        "apiVersion: 1\nprofile: prometheus_only\n"
+        "options:\n  path: /var/lib/grafana/dashboards-prometheus-only/bioetl-test.json\n",
+        encoding="utf-8",
     )
 
     model_source = tmp_path / "dashboard-models"
@@ -598,6 +602,10 @@ def _run_bootstrap_profile(
     for profile in ("dashboards", "dashboards-adaptive", "dashboards-prometheus-only"):
         profile_dir = model_source / profile
         profile_dir.mkdir(parents=True)
+        old_snapshot = model_target / profile
+        old_snapshot.mkdir()
+        (old_snapshot / "retired.json").write_text("{}", encoding="utf-8")
+        (profile_dir / "unreferenced.json").write_text("{}", encoding="utf-8")
         (profile_dir / "bioetl-test.json").write_text(
             json.dumps({"uid": "bioetl-test", "title": profile}),
             encoding="utf-8",
@@ -682,6 +690,7 @@ def test_bootstrap_selects_static_dashboard_profile_when_ops_http_is_deferred(
     source = tmp_path / "dashboard-models" / relative
     published = tmp_path / "grafana-data" / relative
     assert published.read_bytes() == source.read_bytes()
+    assert not (published.parent / "retired.json").exists()
     source.write_text('{"uid":"bioetl-test","title":"checkout changed"}', encoding="utf-8")
     assert json.loads(published.read_text(encoding="utf-8"))["title"] == (
         "dashboards-prometheus-only"
@@ -719,9 +728,11 @@ def test_bootstrap_refuses_to_start_with_an_incomplete_model_snapshot(
         missing_dashboard_model=True,
     )
     assert result.returncode == 1
+    assert "has an unavailable model path" in result.stderr
     assert "dashboard model snapshot failed" in result.stderr
     assert not provider_target.exists()
-    assert not list((tmp_path / "grafana-data").glob("*/*.json"))
+    root = tmp_path / "grafana-data"
+    assert sorted(file.name for file in root.glob("*/*.json")) == ["retired.json"] * 3
     assert json.loads(status_file.read_text(encoding="utf-8"))["dashboard_profile"] == (
         "failed"
     )
