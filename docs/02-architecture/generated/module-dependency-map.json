@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2784,
-    "total_internal_imports": 9590,
+    "scanned_modules": 2788,
+    "total_internal_imports": 9600,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "332a1a686692c3944522df61e3599150850a38d868626e676b88d5b9a4069e7e"
+    "source_fingerprint": "abeb86c7dd1d8ec3b748f3d31d6056b1b061b702bd8ae626b36e07aa87f80a1a"
   },
   "layer_edges": [
     {
@@ -54,13 +54,13 @@
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 910,
+      "imports": 912,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1873,
+      "imports": 1881,
       "allowed": true
     },
     {
@@ -335,6 +335,11 @@
       "imports": 19
     },
     {
+      "source": "infrastructure.storage",
+      "target": "domain.normalization",
+      "imports": 19
+    },
+    {
       "source": "application.services",
       "target": "domain.run_reports",
       "imports": 18
@@ -357,11 +362,6 @@
     {
       "source": "application.services",
       "target": "domain.lineage",
-      "imports": 17
-    },
-    {
-      "source": "application.services",
-      "target": "domain.workflow",
       "imports": 17
     }
   ],
