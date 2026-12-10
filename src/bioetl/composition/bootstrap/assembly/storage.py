@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from bioetl.application.services.lineage.metadata_coordinator import MetadataCoordinator
 from bioetl.composition.factories.storage import StorageBundle
-from bioetl.composition.occurrence_identity import create_runtime_occurrence_id
+from bioetl.composition.lazy_exports import install_lazy_exports
 from bioetl.composition.factories.storage.resilience import (
     create_silver_atomic_retry_policy,
     create_silver_merge_resilience_policy,
@@ -28,14 +28,7 @@ from bioetl.infrastructure.storage.silver.runtime_helpers import (
     build_silver_writer_runtime_services,
 )
 from bioetl.infrastructure.storage.silver_writer import SilverWriter
-from bioetl.infrastructure.storage.target_classification_guard import (
-    isolated_target_v36_source_root,
-)
-from bioetl.infrastructure.adapters.iuphar.reviewed_enzyme_sources import (
-    load_reviewed_enzyme_evidence,
-)
 from bioetl.application.services.target_runtime.classification import (
-    TargetClassificationRunState,
     equivalent_target_binding,
 )
 from bioetl.application.services.target_runtime.scope import (
@@ -60,9 +53,7 @@ from bioetl.composition.runtime_builders.input_snapshot_resolution import (
 )
 from bioetl.domain.filtering.silver_config import FORBIDDEN_SILVER_SEMANTIC_FILTER_KEYS
 from bioetl.infrastructure.adapters.iuphar import (
-    IupharTargetClassificationAdapter,
     LoadedIupharProfile,
-    LocalTargetClassificationEvidenceStore,
     load_profile,
 )
 from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
@@ -72,6 +63,9 @@ from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.workflow_config import WorkflowConfig
 
 if TYPE_CHECKING:
+    from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
+        build_target_classification_session as build_target_classification_session,
+    )
     from bioetl.domain.ports import LoggerPort, MetricsPort, TracingPort
     from bioetl.domain.value_objects.run_context import RunContext
 
@@ -249,66 +243,6 @@ def load_target_runtime_profile(
     return profile
 
 
-def build_target_classification_session(
-    config: PipelineYamlConfig,
-    settings: Settings,
-    *,
-    joined_ec_sources: bool = False,
-    live_composite: tuple[str, str] | None = None,
-    composite_contract: str | None = None,
-    require_new_admission: bool = True,
-    reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
-) -> TargetClassificationRunState | None:
-    profile = load_target_runtime_profile(
-        config, require_new_admission=require_new_admission
-    )
-    if live_composite is not None:
-        validate_target_write_admission(
-            config,
-            profile,
-            composite=live_composite,
-            composite_contract=composite_contract,
-        )
-    if profile is None:
-        return None
-    mode = config.target_classification.mode
-    if mode not in ("shadow", "enrich"):
-        raise ValueError("enabled target classification requires shadow or enrich mode")
-    table_contract = config.target_classification.to_domain().contract_version
-    proof = None
-    if table_contract == "3.6.0":
-        root = isolated_target_v36_source_root()
-        proof = load_reviewed_enzyme_evidence(root, snapshot=reviewed_enzyme_sources)
-    classifier = IupharTargetClassificationAdapter(
-        profile,
-        table_contract=table_contract,
-        joined_ec_sources=joined_ec_sources,
-        reviewed_enzyme_evidence=proof,
-    )
-    versions = {
-        "normalization_version": profile.normalization_version,
-        "rules_version": profile.rules_version,
-        "classification_schema_version": profile.classification_schema_version,
-        "matching_policy_version": profile.matching_policy_version,
-    }
-    store = LocalTargetClassificationEvidenceStore(
-        Path(settings.data_dir) / "output/control/target_classification",
-        mode=mode,
-        snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
-        profile_sha256=classifier.profile_sha256,
-        **versions,
-    )
-    return TargetClassificationRunState(
-        classifier=classifier,
-        evidence=store,
-        mode=mode,
-        occurrence_id_factory=lambda: create_runtime_occurrence_id(
-            "target_classification_attempt"
-        ),
-        **versions,
-    )
-
-
 def preflight_workflow_target_dependencies(
     config: WorkflowConfig,
     launch_context: dict[str, object],
@@ -348,3 +282,17 @@ def preflight_workflow_target_dependencies(
             raise ValueError("stored target classification dependency identity changed")
         return {TARGET_CLASSIFICATION_DEPENDENCY_KEY: dict(stored)}
     return {TARGET_CLASSIFICATION_DEPENDENCY_KEY: binding}
+
+
+install_lazy_exports(
+    module_globals=globals(),
+    public_exports={
+        "build_target_classification_session": (
+            "bioetl.composition.bootstrap.assembly.target_classification_runtime",
+            "build_target_classification_session",
+        ),
+    },
+    module_name=__name__,
+    explicit_exports=__all__,
+    cache=True,
+)
