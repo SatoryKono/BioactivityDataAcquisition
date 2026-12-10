@@ -68,8 +68,82 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Issue #14049 Go rule: decide whether this push lane repeats an open PR
+  # lane that already covers the same tree. Default mode is report: the
+  # guard publishes the decision and never skips a job. Suppression needs
+  # the repository variable DASHBOARD_ADAPTIVE_DEDUP_MODE=enforce.
+  duplicate-run-guard:
+    name: Duplicate run guard
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      decision: ${{ steps.decide.outputs.decision }}
+      skip: ${{ steps.decide.outputs.skip }}
+      duplicate_pr: ${{ steps.decide.outputs.duplicate_pr }}
+      reason: ${{ steps.decide.outputs.reason }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python + uv
+        uses: ./.github/actions/setup-python-uv
+        with:
+          python-version: "3.13"
+
+      - name: Decide whether the push lane is a duplicate
+        id: decide
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DASHBOARD_ADAPTIVE_DEDUP_MODE: ${{ vars.DASHBOARD_ADAPTIVE_DEDUP_MODE }}
+        run: |
+          set -euo pipefail
+          mode="${DASHBOARD_ADAPTIVE_DEDUP_MODE:-report}"
+          case "$mode" in
+            report|enforce) ;;
+            *)
+              echo "Unknown DASHBOARD_ADAPTIVE_DEDUP_MODE='$mode'; falling back to report" >&2
+              mode=report
+              ;;
+          esac
+          printf 'mode=%s\n' "$mode" >> "$GITHUB_OUTPUT"
+          uv run --frozen --no-build python \
+            scripts/engineering/ci/duplicate_run_coverage.py \
+            --decide-head-sha "${{ github.sha }}" \
+            --decide-mode "$mode" \
+            --repository "${{ github.repository }}" \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Publish the decision
+        if: ${{ always() && !cancelled() && steps.decide.outcome == 'success' }}
+        env:
+          MODE: ${{ steps.decide.outputs.mode }}
+          DECISION: ${{ steps.decide.outputs.decision }}
+          SKIP: ${{ steps.decide.outputs.skip }}
+          DUPLICATE_PR: ${{ steps.decide.outputs.duplicate_pr }}
+          REASON: ${{ steps.decide.outputs.reason }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## Duplicate run guard"
+            echo
+            echo "- mode: \`${MODE:-report}\`"
+            echo "- decision: \`${DECISION:-}\`"
+            echo "- skip: \`${SKIP:-false}\`"
+            echo "- duplicate_pr: \`${DUPLICATE_PR:-}\`"
+            echo "- reason: ${REASON:-}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   adaptive-plugin-build:
     name: Adaptive table source and bundle
+    needs: [duplicate-run-guard]
+    if: ${{ always() && !cancelled() && needs.duplicate-run-guard.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -109,6 +183,8 @@ jobs:
 
   adaptive-profile-gate:
     name: Adaptive profile + scenes parity
+    needs: [duplicate-run-guard]
+    if: ${{ always() && !cancelled() && needs.duplicate-run-guard.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -210,6 +286,8 @@ jobs:
 
   dashboard-geometry:
     name: Dashboard geometry (${{ matrix.profile }})
+    needs: [duplicate-run-guard]
+    if: ${{ always() && !cancelled() && needs.duplicate-run-guard.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
