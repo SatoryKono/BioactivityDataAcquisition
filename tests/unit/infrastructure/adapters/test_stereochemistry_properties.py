@@ -24,6 +24,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+import bioetl
 from bioetl.domain.config.runtime import StereoPolicy
 from bioetl.domain.normalization.chemical_standardization_contract import (
     EnantiomerCountResult,
@@ -237,10 +238,10 @@ def test_property_atom_order_permutation_and_repeat_invariance(
 
 def test_cross_process_adr014_determinism_under_distinct_hash_seeds(
     rdkit_version: str,
+    tmp_path: Path,
 ) -> None:
     """Separate processes with different PYTHONHASHSEED values yield identical ADR-014 outputs."""
-    repo_root = Path(__file__).resolve().parents[4]
-    src_path = str(repo_root / "src")
+    src_path = str(Path(next(iter(bioetl.__path__))).resolve().parent)
     smiles_list = [smiles for smiles, _, _ in _ALL_REFERENCE_CASES]
 
     worker_code = """
@@ -272,7 +273,7 @@ print(json.dumps(out, sort_keys=True))
         )
         completed = subprocess.run(
             [sys.executable, "-c", worker_code, json.dumps(smiles_list)],
-            cwd=str(repo_root),
+            cwd=tmp_path,
             env=env,
             capture_output=True,
             text=True,
