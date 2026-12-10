@@ -1,20 +1,22 @@
 {
   "schema_version": 1,
   "catalog_ref": "7471850581a04a4374c40784ed75e1b053df64b6",
-  "source_ref": "54fab6596995c753f5bd3a19505cf3fa64ed4700",
+  "source_ref": "9d20a0b2b7d2bb640aa14297aed1b21c82d80e88",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Retain read-only Delta inspection and table pathname enumeration. Record schema and table identity and hash configuration/profile bytes through a scoped read-only stream.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Retain bounded journal and active binding reads. Stage config without publishing and switch both roots together after baseline comparison. Recheck rollback destinations. Capture the final rollback tuple after writer stop, retain it across retries, and recheck before publication.",
-    "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Version the new baseline and retain the historical journal fields for rollback."
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": "Keep read-only Delta inspection and the existing configuration digest traversal. Constrain loaded Composite dependencies to the hashed candidate tree. For a version-1 rollback read only the recorded table properties.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Keep the existing scoped journal reads and atomic writes. Require the occurrence outside both config roots, preserve the frozen rollback tuple for the current journal, and verify recorded table properties for an older journal.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_types.py": "Version the new baseline and retain the historical journal fields for rollback.",
+    "src/bioetl/infrastructure/config/_composite_dq_externalization.py": "Confine candidate DQ paths to the hashed tree before the existing managed YAML read. Keep other Composite callers on the existing resolution policy.",
+    "src/bioetl/infrastructure/config/_composite_shared_policy_externalization.py": "Apply the same candidate path check before the existing shared-policy file read. Preserve the context manager and existing merge order."
   },
   "line_updates": {
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_baseline.py": {
-      "54": 60,
-      "93": 101
+      "54": 65,
+      "93": 112
     },
     "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": {
-      "43": 46,
-      "235": 266
+      "43": 47,
+      "235": 278
     }
   },
   "additional_sites": {
@@ -85,5 +87,13 @@
         }
       ]
     }
-  ]
+  ],
+  "segment_updates": {
+    "src/bioetl/infrastructure/config/_composite_dq_externalization.py": {
+      "external_dq = _load_external_dq_payload(dq_config_file, config_path)": "external_dq = _load_external_dq_payload("
+    },
+    "src/bioetl/infrastructure/config/_composite_shared_policy_externalization.py": {
+      "external_policy = _load_external_shared_policy(policy_file, config_path)": "external_policy = _load_external_shared_policy("
+    }
+  }
 }
