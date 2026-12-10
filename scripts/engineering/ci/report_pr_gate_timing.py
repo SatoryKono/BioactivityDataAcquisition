@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 from urllib.parse import quote, urlencode
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -29,6 +29,10 @@ from scripts.engineering.ci.actions_timing_common import (
     job_timing,
     jobs_for_run,
     run_context_fields,
+)
+from scripts.engineering.ci.pr_gate_timing_evidence import (
+    EvidenceClient,
+    observe_exact_evidence,
 )
 from scripts.engineering.common.repo_paths import (
     ensure_path_within_root,
@@ -67,6 +71,7 @@ class ReportRequest:
     docker_budget_seconds: int
     codeql_budget_seconds: int
     generated_at: datetime | None = None
+    exact_evidence: bool = False
 
 
 class JsonGitHubClient(Protocol):
@@ -160,6 +165,11 @@ def _parser() -> argparse.ArgumentParser:
         help="CodeQL owner budget in seconds.",
     )
     parser.add_argument(
+        "--exact-evidence",
+        action="store_true",
+        help="Read exact job logs, Git trees and required status history (read-only).",
+    )
+    parser.add_argument(
         "--json-out",
         help="Write JSON evidence to this path. Defaults to stdout.",
     )
@@ -203,10 +213,11 @@ def _nearest_rank(values: Sequence[int], percentile: int) -> int | None:
 def _stats(values: Sequence[int | None]) -> dict[str, int | None]:
     clean = sorted(value for value in values if value is not None)
     if not clean:
-        return {"n": 0, "p50": None, "p95": None, "max": None}
+        return {"n": 0, "p50": None, "p90": None, "p95": None, "max": None}
     return {
         "n": len(clean),
         "p50": _nearest_rank(clean, 50),
+        "p90": _nearest_rank(clean, 90) if len(clean) >= 10 else None,
         "p95": _nearest_rank(clean, 95),
         "max": clean[-1],
     }
@@ -251,6 +262,22 @@ def _workflow_runs_endpoint(
     )
 
 
+def _cancelled_steps(job: dict[str, Any]) -> list[dict[str, Any]]:
+    """Keep observed step spans; a cancelled workflow need not cancel every job."""
+    return [
+        {
+            "number": step.get("number"),
+            "name": step.get("name"),
+            "elapsed_seconds": _elapsed_seconds(
+                _parse_timestamp(step.get("started_at")),
+                _parse_timestamp(step.get("completed_at")),
+            ),
+        }
+        for step in (job.get("steps") or [])
+        if isinstance(step, dict) and step.get("conclusion") == "cancelled"
+    ]
+
+
 def _job_record(job: dict[str, Any]) -> dict[str, Any]:
     created_at = _parse_timestamp(job.get("created_at"))
     started_at = _parse_timestamp(job.get("started_at"))
@@ -273,6 +300,7 @@ def _job_record(job: dict[str, Any]) -> dict[str, Any]:
         "runner_name": job.get("runner_name"),
         "runner_group_name": job.get("runner_group_name"),
         "runner_observed": runner_observed,
+        "cancelled_steps": _cancelled_steps(job),
         "html_url": job.get("html_url"),
     }
 
@@ -328,6 +356,7 @@ def _summarize_run(
 ) -> dict[str, Any]:
     run_created_at = _parse_timestamp(run.get("created_at"))
     run_updated_at = _parse_timestamp(run.get("updated_at"))
+    attempt_started_at = _parse_timestamp(run.get("run_started_at"))
     job_records = [_job_record(job) for job in jobs]
     pr_gate = _find_job(job_records, PR_GATE_JOB)
     classify = _find_job(job_records, CLASSIFY_JOB)
@@ -355,6 +384,15 @@ def _summarize_run(
         **run_context_fields(run),
         "created_at": _iso(run_created_at),
         "updated_at": _iso(run_updated_at),
+        "attempt_started_at": _iso(attempt_started_at),
+        "attempt_to_gate_seconds": _elapsed_seconds(
+            attempt_started_at, pr_gate_completed
+        )
+        if pr_gate and pr_gate.get("conclusion") == "success"
+        else None,
+        "cancellation_cause": "unknown"
+        if run.get("conclusion") == "cancelled"
+        else None,
         "html_url": run.get("html_url"),
         "pr_gate_wall_seconds": _elapsed_seconds(run_created_at, pr_gate_completed)
         if run.get("status") == "completed"
@@ -513,6 +551,116 @@ def _acceptance(
     }
 
 
+def _apply_exact_evidence(
+    client: EvidenceClient,
+    repository: str,
+    source_runs: Sequence[dict[str, Any]],
+    summarized_runs: Sequence[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    rows_by_run: dict[int, list[dict[str, Any]]] = {}
+    attempt_starts = {
+        (run["id"], run["run_attempt"]): run.get("run_started_at")
+        for run in source_runs
+    }
+    for raw, summary in zip(source_runs, summarized_runs, strict=True):
+        evidence = observe_exact_evidence(
+            client,
+            repository,
+            {
+                **raw,
+                "next_attempt_at": attempt_starts.get(
+                    (raw["id"], raw["run_attempt"] + 1)
+                ),
+            },
+            summary["jobs"],
+            _parse_timestamp,
+        )
+        summary["exact_evidence"] = evidence
+        opened = _parse_timestamp(raw.get("created_at"))
+        checked = _parse_timestamp(evidence["both_required_checks_at"])
+        evidence["run_to_both_required_seconds"] = _elapsed_seconds(opened, checked)
+        evidence["attempt_to_both_required_seconds"] = _elapsed_seconds(
+            _parse_timestamp(raw.get("run_started_at")), checked
+        )
+        rows_by_run.setdefault(summary["id"], []).append(summary)
+
+    timelines = []
+    for run_id, attempts in sorted(rows_by_run.items()):
+        first = next((row for row in attempts if row["run_attempt"] == 1), None)
+        ready = [
+            row
+            for row in attempts
+            if row["exact_evidence"]["both_required_checks_at"] is not None
+        ]
+        first_ready = min(
+            ready,
+            key=lambda row: (
+                _parse_timestamp(row["exact_evidence"]["both_required_checks_at"])
+                or datetime.max.replace(tzinfo=UTC)
+            ),
+            default=None,
+        )
+        first_at = _parse_timestamp(first["attempt_started_at"]) if first else None
+        ready_at = (
+            _parse_timestamp(first_ready["exact_evidence"]["both_required_checks_at"])
+            if first_ready
+            else None
+        )
+        timelines.append(
+            {
+                "run_id": run_id,
+                "first_attempt_started_at": _iso(first_at),
+                "first_observed_eligible_attempt": first_ready["run_attempt"]
+                if first_ready
+                else None,
+                "first_attempt_to_both_required_seconds": _elapsed_seconds(
+                    first_at, ready_at
+                ),
+            }
+        )
+    return timelines
+
+
+def _pr_timelines(runs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    grouped: dict[int, list[dict[str, Any]]] = {}
+    for row in runs:
+        number = row["exact_evidence"]["pull_request_number"]
+        if number is not None:
+            grouped.setdefault(number, []).append(row)
+    timelines = []
+    for number, rows in sorted(grouped.items()):
+        starts = [
+            stamp
+            for row in rows
+            if row["run_attempt"] == 1
+            if (stamp := _parse_timestamp(row["attempt_started_at"])) is not None
+        ]
+        eligible = [
+            stamp
+            for row in rows
+            if (
+                stamp := _parse_timestamp(
+                    row["exact_evidence"]["both_required_checks_at"]
+                )
+            )
+            is not None
+        ]
+        first = min(starts, default=None)
+        ready = min(eligible, default=None)
+        timelines.append(
+            {
+                "pull_request_number": number,
+                "observed_run_count": len({row["id"] for row in rows}),
+                "first_observed_attempt_started_at": _iso(first),
+                "first_observed_both_required_at": _iso(ready),
+                "first_observed_attempt_to_both_required_seconds": _elapsed_seconds(
+                    first, ready
+                ),
+            }
+        )
+    return timelines
+
+
 def build_report(client: JsonGitHubClient, request: ReportRequest) -> dict[str, Any]:
     resolved_repository = _repository_name(client, request.repository)
     collected_runs = collect_selected_runs(
@@ -564,8 +712,32 @@ def build_report(client: JsonGitHubClient, request: ReportRequest) -> dict[str, 
             [run.get("peak_runner_jobs") for run in summarized_runs]
         ),
     }
+    exact_timelines: list[dict[str, Any]] = []
+    if request.exact_evidence:
+        if not hasattr(client, "run"):
+            raise GitHubReviewError("exact evidence requires a read-only log client")
+        exact_timelines = _apply_exact_evidence(
+            cast("EvidenceClient", client),
+            resolved_repository,
+            collected_runs,
+            summarized_runs,
+        )
+        metrics["attempt_to_both_required_seconds"] = _stats(
+            [
+                row["exact_evidence"]["attempt_to_both_required_seconds"]
+                for row in summarized_runs
+            ]
+        )
+        metrics["first_attempt_to_both_required_seconds"] = _stats(
+            [row["first_attempt_to_both_required_seconds"] for row in exact_timelines]
+        )
     return {
         "schema_version": SCHEMA_VERSION,
+        "exact_evidence_enabled": request.exact_evidence,
+        "exact_run_timelines": exact_timelines,
+        "exact_pr_timelines": _pr_timelines(summarized_runs)
+        if request.exact_evidence
+        else [],
         "generated_at": _iso(request.generated_at or datetime.now(UTC)),
         "repository": resolved_repository,
         "workflow": request.workflow,
@@ -612,14 +784,14 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
         "## Summary metrics",
         "",
-        "| Metric | n | p50 seconds | p95 seconds | max seconds |",
-        "| --- | ---: | ---: | ---: | ---: |",
+        "| Metric | n | p50 seconds | p90 seconds | p95 seconds | max seconds |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     for name, values in report["metrics"].items():
         lines.append(
             "| "
             f"`{name}` | {_fmt(values['n'])} | {_fmt(values['p50'])} | "
-            f"{_fmt(values['p95'])} | {_fmt(values['max'])} |"
+            f"{_fmt(values.get('p90'))} | {_fmt(values['p95'])} | {_fmt(values['max'])} |"
         )
 
     lines.extend(
@@ -658,6 +830,29 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"{_fmt(run.get('quality_metrics_gate_execution_seconds'))} | "
             f"{_fmt(run.get('neo4j_memory_live_audit_execution_seconds'))} |"
         )
+    if report.get("exact_evidence_enabled"):
+        lines.extend(
+            [
+                "",
+                "## Exact evidence (read-only)",
+                "",
+                "Run and PR timelines describe the selected sample; "
+                "earlier attempts outside it are not inferred.",
+                "Both-check timing is not a merge decision.",
+                "P90 is omitted for samples smaller than ten.",
+                "",
+                "| Run / attempt | Base | Head | Tested tree | Full-tree status | Both checks |",
+                "| --- | --- | --- | --- | --- | --- |",
+            ]
+        )
+        for run in report["runs"]:
+            evidence = run["exact_evidence"]
+            partial = evidence["required_checks"]["bioetl/no-partial-tree"] or {}
+            lines.append(
+                f"| {run['id']}/{run['run_attempt']} | {_fmt(evidence['base_sha'])} | "
+                f"{_fmt(evidence['head_sha'])} | {_fmt(evidence['tested_tree_sha'])} | "
+                f"{_fmt(partial.get('state'))} | {_fmt(evidence['both_required_checks_at'])} |"
+            )
     return "\n".join(lines) + "\n"
 
 
@@ -690,6 +885,7 @@ def main(argv: list[str] | None = None) -> int:
                 limit=args.limit,
                 run_ids=args.run_ids,
                 include_incomplete=args.include_incomplete,
+                exact_evidence=args.exact_evidence,
                 wall_budget_seconds=args.wall_budget_seconds,
                 queue_budget_seconds=args.queue_budget_seconds,
                 tests_budget_seconds=args.tests_budget_seconds,
