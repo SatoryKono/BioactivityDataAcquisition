@@ -1,4 +1,4 @@
-"""Run-scoped metrics and diagnostic events for compound stereochemistry."""
+"""Bounded stereochemistry telemetry for compound transformers."""
 
 from __future__ import annotations
 
@@ -7,17 +7,12 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
-from bioetl.domain.normalization.chemical_standardization_contract import (
-    StereochemistryStatus,
-)
-
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
     from bioetl.domain.config.runtime import StereoPolicy
     from bioetl.domain.ports import LoggerPort, MetricsPort
     from bioetl.domain.types import BatchID
-
 
 StereochemistryModeState = Literal[
     "disabled",
@@ -26,6 +21,7 @@ StereochemistryModeState = Literal[
     "adapter_error",
 ]
 
+TOOLKIT_UNAVAILABLE_STATUS = "toolkit_unavailable"
 STEREOCHEMISTRY_RECORDS_METRIC = "bioetl_stereochemistry_records_total"
 STEREOCHEMISTRY_BATCH_DURATION_METRIC = "bioetl_stereochemistry_batch_duration_seconds"
 STEREOCHEMISTRY_STATE_EVENTS_METRIC = "bioetl_stereochemistry_state_events_total"
@@ -68,7 +64,7 @@ def record_stereochemistry_mode_state(
             random_seed=policy.random_seed,
         )
         return
-    if state == "toolkit_unavailable":
+    if state == TOOLKIT_UNAVAILABLE_STATUS:
         logger.warning(
             "stereochemistry_toolkit_unavailable",
             provider=provider,
@@ -86,7 +82,7 @@ def record_stereochemistry_mode_state(
 
 
 @dataclass(slots=True)
-class StereochemistryBatchMetricsService:
+class StereochemistryTelemetryRecorder:
     """Retry-safe batch accumulator for bounded stereochemistry observability."""
 
     provider: str
@@ -111,16 +107,21 @@ class StereochemistryBatchMetricsService:
             self.metrics = metrics
         if self.logger is None and logger is not None:
             self.logger = logger
-        if self._policy_logged or self.logger is None or self.policy is None:
-            return
-        self._policy_logged = True
-        record_stereochemistry_mode_state(
-            provider=self.provider,
-            state="enabled",
-            metrics=None,
-            logger=self.logger,
-            policy=self.policy,
-        )
+        if (
+            self.logger is not None
+            and self.policy is not None
+            and not self._policy_logged
+        ):
+            self._policy_logged = True
+            self.logger.info(
+                "stereochemistry_policy_active",
+                provider=self.provider,
+                state="enabled",
+                policy_version=self.policy.policy_version,
+                max_isomers_limit=self.policy.max_isomers_limit,
+                try_embedding_mode=self.policy.try_embedding_mode.value,
+                random_seed=self.policy.random_seed,
+            )
 
     def begin_batch(self) -> None:
         """Reset staged observations when a new batch attempt starts."""
@@ -201,7 +202,7 @@ class StereochemistryBatchMetricsService:
             )
 
     def commit_batch(self, batch_id: BatchID) -> None:
-        """Flush staged observations when the whole batch is finalized."""
+        """Flush staged batch metrics once per committed batch_id (retry boundary)."""
         if self._collecting_batch:
             return
         if batch_id in self._committed_batches:
@@ -227,7 +228,7 @@ class StereochemistryBatchMetricsService:
                 {"provider": self.provider},
             )
         if (
-            StereochemistryStatus.TOOLKIT_UNAVAILABLE.value in status_counts
+            TOOLKIT_UNAVAILABLE_STATUS in status_counts
             and not self._toolkit_unavailable_emitted
         ):
             self._toolkit_unavailable_emitted = True
@@ -247,3 +248,13 @@ class StereochemistryBatchMetricsService:
             self._committed_batches.discard(evicted)
         self._committed_order.append(batch_id)
         self._committed_batches.add(batch_id)
+
+
+__all__ = [
+    "STEREOCHEMISTRY_BATCH_DURATION_METRIC",
+    "STEREOCHEMISTRY_RECORDS_METRIC",
+    "STEREOCHEMISTRY_STATE_EVENTS_METRIC",
+    "StereochemistryModeState",
+    "StereochemistryTelemetryRecorder",
+    "record_stereochemistry_mode_state",
+]

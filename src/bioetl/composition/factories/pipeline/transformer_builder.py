@@ -7,12 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from bioetl.application.core.stereochemistry import (
-    StereochemistryBatchMetricsService,
-    StereochemistryRecordMixin,
-    StereochemistryService,
-    record_stereochemistry_mode_state,
-)
+from bioetl.application.core.stereochemistry import StereochemistryRecordMixin
 from bioetl.application.core.wiring.registry import (
     TargetClassifiedTransformer,
     TargetTransformer,
@@ -22,6 +17,7 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
     build_target_classification_session,
 )
 from bioetl.composition.factories.transformer_dependencies import (
+    build_stereochemistry_service,
     build_transformer_dependencies,
     publication_vocabulary_kwargs,
 )
@@ -30,7 +26,6 @@ from bioetl.domain.behavior.identity_service import EntityIdentityGenerator
 from bioetl.domain.normalization.chemical_standardization_contract import (
     STEREOCHEMISTRY_COLUMNS,
 )
-from bioetl.infrastructure.adapters.stereochemistry import RdkitStereochemistry
 from bioetl.infrastructure.config.contract_policy_loader import (
     load_pipeline_contract_policy,
 )
@@ -164,7 +159,10 @@ class TransformerBuilder:
             pandera_silver_schema,
         )
 
-        calculation = self._build_stereochemistry(
+        calculation = build_stereochemistry_service(
+            provider=self.provider,
+            pipeline_name=self.pipeline_name,
+            execution=self.stereochemistry,
             metrics=metrics if metrics is not None else runtime_metrics,
         )
         authoritative_hash_policy = yaml_config.content_hash_policy
@@ -210,31 +208,6 @@ class TransformerBuilder:
             transformer.configure_stereochemistry(calculation)
         configure_target_transformer(transformer, yaml_config, target_profile, settings)
         return transformer
-
-    def _build_stereochemistry(
-        self, metrics: MetricsPort | None
-    ) -> StereochemistryService | None:
-        if self.pipeline_name not in {"chembl_molecule", "pubchem_compound"}:
-            return None
-        execution = self.stereochemistry
-        policy = execution.policy if execution is not None else None
-        if policy is not None and not policy.enabled:
-            policy = None
-        record_stereochemistry_mode_state(
-            provider=self.provider,
-            state="enabled" if policy is not None else "disabled",
-            metrics=metrics,
-            logger=None,
-        )
-        if policy is None:
-            return None
-        return StereochemistryService(
-            policy,
-            RdkitStereochemistry(),
-            telemetry=StereochemistryBatchMetricsService(
-                provider=self.provider, metrics=metrics, policy=policy
-            ),
-        )
 
     def _load_contract_policy(
         self, entity_type: str | None

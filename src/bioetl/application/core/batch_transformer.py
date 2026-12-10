@@ -21,9 +21,6 @@ from bioetl.application.core._batch_transformer_support import (
 from bioetl.application.core.record_normalization_processor import (
     RecordNormalizationProcessor,
 )
-from bioetl.application.core.stereochemistry_metrics import (
-    StereochemistryBatchMetricsService,
-)
 from bioetl.application.core.transformer_runtime.attempts import (
     transform_record_attempt,
 )
@@ -47,6 +44,9 @@ from bioetl.application.core.transformer_runtime.state import (
 )
 from bioetl.application.core.transformer_runtime.streaming import (
     StreamingBatchProcessor,
+)
+from bioetl.application.observability.stereochemistry_telemetry import (
+    StereochemistryTelemetryRecorder,
 )
 from bioetl.domain.types import BronzeRecord
 
@@ -193,7 +193,7 @@ class BatchTransformer:
     ) -> AbstractContextManager[None]:
         """Defer stereochemistry observations until a chunked transform is complete."""
         telemetry = getattr(self._batch_metrics, "stereochemistry_telemetry", None)
-        if isinstance(telemetry, StereochemistryBatchMetricsService):
+        if isinstance(telemetry, StereochemistryTelemetryRecorder):
             return telemetry.collect_batch(batch_id)
         return nullcontext()
 

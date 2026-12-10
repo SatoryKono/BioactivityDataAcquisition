@@ -6,11 +6,16 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from bioetl.application.core.stereochemistry import StereochemistryService
 from bioetl.application.core.wiring.transformer import (
     DefaultContractPolicy,
     NoOpStructuralPolicy,
     StructuralPolicyProtocol,
     TransformerDependencyContext,
+)
+from bioetl.application.observability.stereochemistry_telemetry import (
+    StereochemistryTelemetryRecorder,
+    record_stereochemistry_mode_state,
 )
 from bioetl.composition.observability_resolution import (
     resolve_metrics_port,
@@ -22,6 +27,7 @@ from bioetl.composition.runtime_builders.config_access import (
     resolve_configs_root,
 )
 from bioetl.domain.behavior import DefaultDataNormalizer, EntityIdentityGenerator
+from bioetl.domain.config.runtime import StereoExecutionConfig
 from bioetl.domain.ports import (
     ContractPolicyProtocol,
     DataNormalizationPort,
@@ -31,6 +37,7 @@ from bioetl.domain.ports import (
 )
 from bioetl.domain.ports.noop import NoOpPiiHasher
 import bioetl.infrastructure.config.publication_controlled_vocabulary_loader as publication_vocabulary_loader
+from bioetl.infrastructure.adapters.stereochemistry import RdkitStereochemistry
 from bioetl.infrastructure.security.pii_hasher import Sha256PiiHasher
 
 if TYPE_CHECKING:
@@ -38,7 +45,11 @@ if TYPE_CHECKING:
         PublicationControlledVocabularyRegistry,
     )
 
+COMPOUND_STEREOCHEMISTRY_PIPELINES = frozenset({"chembl_molecule", "pubchem_compound"})
+
 __all__ = [
+    "COMPOUND_STEREOCHEMISTRY_PIPELINES",
+    "build_stereochemistry_service",
     "build_transformer_dependencies",
     "load_publication_controlled_vocabulary",
     "publication_vocabulary_kwargs",
@@ -136,3 +147,41 @@ def publication_vocabulary_kwargs(transformer_class: type[object]) -> dict[str, 
             str(configs_root)
         ),
     }
+
+
+def build_stereochemistry_service(
+    *,
+    provider: str,
+    pipeline_name: str,
+    execution: StereoExecutionConfig | None,
+    metrics: MetricsPort | None,
+) -> StereochemistryService | None:
+    """Build the stereochemistry service for a compound pipeline when it is enabled."""
+    if pipeline_name not in COMPOUND_STEREOCHEMISTRY_PIPELINES:
+        return None
+    if execution is None or not execution.policy.enabled:
+        record_stereochemistry_mode_state(
+            provider=provider,
+            state="disabled",
+            metrics=metrics,
+            logger=None,
+        )
+        return None
+    telemetry = StereochemistryTelemetryRecorder(
+        provider=provider,
+        metrics=metrics,
+        logger=None,
+        policy=execution.policy,
+    )
+    record_stereochemistry_mode_state(
+        provider=provider,
+        state="enabled",
+        metrics=metrics,
+        logger=None,
+        policy=execution.policy,
+    )
+    return StereochemistryService(
+        execution.policy,
+        RdkitStereochemistry(),
+        telemetry=telemetry,
+    )
