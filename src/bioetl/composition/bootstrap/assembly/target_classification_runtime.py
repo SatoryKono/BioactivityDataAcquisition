@@ -278,9 +278,8 @@ def build_composite_target_classification_stage(
         resolve_active_config=lambda: resolve_target_runtime_config(
             load_pipeline_config("chembl_target")
         ),
-        resolve_pinned_config=lambda pinned: resolve_target_classification_profile(
-            hydrate_target_runtime_config(pinned)
-        ).resolved_yaml_config,
+        hydrate_config=hydrate_target_runtime_config,
+        resolve_profile=resolve_target_classification_profile,
         build_session=build_target_classification_session,
         settings=settings,
         dry_run=dry_run,

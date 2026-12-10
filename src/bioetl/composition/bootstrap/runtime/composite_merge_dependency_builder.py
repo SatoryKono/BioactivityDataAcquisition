@@ -43,7 +43,10 @@ from bioetl.composition.bootstrap.runtime.composite_merge_dependencies_bundle im
     MergeDependenciesBundle,
 )
 from bioetl.composition.factories.services.polars_join_adapter import PolarsJoinBridge
-from bioetl.composition.runtime_builders.config_access import get_settings, resolve_configs_root
+from bioetl.composition.runtime_builders.config_access import (
+    get_settings,
+    resolve_configs_root,
+)
 from bioetl.domain.composite.enriched_target_features import (
     composite_classification_run_id,
 )
@@ -82,6 +85,9 @@ if TYPE_CHECKING:
     )
     from bioetl.domain.composite import CompositeConfig
     from bioetl.infrastructure.config.settings_api import Settings
+    from bioetl.infrastructure.config.target_classification_profile import (
+        TargetClassificationSchemaProfile,
+    )
     from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
     from bioetl.domain.ports import LoggerPort
 
@@ -249,7 +255,8 @@ def _resolve_composite_target_stage_config(
     binding: Mapping[str, object] | None,
     *,
     resolve_active_config: Callable[[], PipelineYamlConfig],
-    resolve_pinned_config: Callable[[Mapping[str, object]], PipelineYamlConfig],
+    hydrate_config: Callable[[Mapping[str, object]], PipelineYamlConfig],
+    resolve_profile: Callable[[PipelineYamlConfig], TargetClassificationSchemaProfile],
 ) -> tuple[PipelineYamlConfig | None, bool]:
     replay_mode = binding.get("replay_mode") if isinstance(binding, Mapping) else None
     if replay_mode not in (None, "historical"):
@@ -261,7 +268,7 @@ def _resolve_composite_target_stage_config(
             "historical composite target replay requires a pinned target_config"
         )
     yaml_config = (
-        resolve_pinned_config(pinned)
+        resolve_profile(hydrate_config(pinned)).resolved_yaml_config
         if isinstance(pinned, Mapping)
         else resolve_active_config()
     )
@@ -284,7 +291,8 @@ def assemble_composite_target_classification_stage(
     *,
     dependency: Mapping[str, object] | None,
     resolve_active_config: Callable[[], PipelineYamlConfig],
-    resolve_pinned_config: Callable[[Mapping[str, object]], PipelineYamlConfig],
+    hydrate_config: Callable[[Mapping[str, object]], PipelineYamlConfig],
+    resolve_profile: Callable[[PipelineYamlConfig], TargetClassificationSchemaProfile],
     build_session: Callable[..., TargetClassificationRunState | None],
     settings: Settings | None = None,
     dry_run: bool = False,
@@ -296,7 +304,8 @@ def assemble_composite_target_classification_stage(
         config,
         dependency,
         resolve_active_config=resolve_active_config,
-        resolve_pinned_config=resolve_pinned_config,
+        hydrate_config=hydrate_config,
+        resolve_profile=resolve_profile,
     )
     if yaml_config is None:
         return None
