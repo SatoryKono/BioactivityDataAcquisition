@@ -1449,7 +1449,29 @@ def test_decide_push_run_keeps_lane_when_the_pull_request_run_failed(
     )
 
     assert decision["decision"] == "unique"
-    assert "no successful observed pull request lane" in decision["reason"]
+    assert "finished without success" in decision["reason"]
+    assert decision["skip"] is False
+
+
+@pytest.mark.parametrize("mixed", [["success", "failure"], ["success", "neutral"]])
+def test_decide_push_run_keeps_lane_when_observed_runs_mix_success_and_non_success(
+    monkeypatch: pytest.MonkeyPatch,
+    mixed: list[str],
+) -> None:
+    _stub_decide(
+        monkeypatch,
+        pulls=[_pull(14049, "a" * 40, "b" * 40)],
+        pr_files=[_consumed_file()],
+        lane_files=[_file("docs/05-operations/readme.md")],
+        observed=mixed,
+    )
+
+    decision = decide_push_run(
+        "a" * 40, WORKFLOW, mode="enforce", repository=REPOSITORY
+    )
+
+    assert decision["decision"] == "unique"
+    assert "finished without success" in decision["reason"]
     assert decision["skip"] is False
 
 

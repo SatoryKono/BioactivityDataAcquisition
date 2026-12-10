@@ -1105,6 +1105,14 @@ def _pull_duplicate_or_blocker(
             "a pull request lane for this head commit did not produce a result: "
             f"{', '.join(observed)}"
         )
+    # A later failure/neutral for the same head keeps the push lane even when
+    # an earlier success already covers the tree: incomplete coverage must not
+    # be hidden by filtering to success-only candidates.
+    if any(item in {"failure", "neutral"} for item in observed):
+        return (
+            "a pull request lane for this head commit finished without success: "
+            f"{', '.join(observed)}"
+        )
     successful = [run for run in observed_runs if run["conclusion"] == "success"]
     if not successful:
         return (

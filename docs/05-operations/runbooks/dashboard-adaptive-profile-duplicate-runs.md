@@ -1,6 +1,6 @@
 ______________________________________________________________________
 
-Version: 1.2.1
+Version: 1.2.2
 Status: active
 Class: published
 Owner: BioETL Team
@@ -299,8 +299,9 @@ request lane for the same head commit was cancelled.
   observed pull request lane for that head commit is cancelled, in progress or
   otherwise incomplete. A current merge-ref that only now matches the push
   tree is not enough. A PR run that finished with failure or neutral also
-  keeps the push lane, so a partial job failure inside the PR cannot suppress
-  the push checks. Every other push lane runs exactly as before.
+  keeps the push lane — including when another observed run for the same head
+  already succeeded — so a later or partial PR failure cannot suppress the
+  push checks. Every other push lane runs exactly as before.
 - The rule ships in report mode first: the guard job decides and publishes the
   decision, and no job is skipped. Suppression is enabled later through a
   repository variable, and reverting it is a single edit or a single revert
@@ -429,19 +430,20 @@ checkout.
   all succeeded. Every successful observed run for that head must have a
   readable checkout tree; if any of them is unreadable, `_observed_runs_cover_tree`
   keeps the push lane even when another run already matches. An in-progress,
-  missing, failed, neutral or cancelled PR run also keeps the push lane. The
-  decide path accepts only checkout-command evidence from job logs (not a bare
-  fetch line). Residual: proof still comes from job logs rather than a
-  dedicated Actions checkout attestation API — leave report mode until the
-  owner accepts that residual. When a finished PR run later turns out to have
-  checked a different merge tree than the current merge-ref, the guard keeps
-  the push lane.
+  missing, failed, neutral or cancelled PR run also keeps the push lane, even
+  when another observed run for the same head already succeeded. The decide
+  path accepts only checkout-command evidence from job logs (not a bare fetch
+  line). Residual: proof still comes from job logs rather than a dedicated
+  Actions checkout attestation API — leave report mode until the owner accepts
+  that residual. When a finished PR run later turns out to have checked a
+  different merge tree than the current merge-ref, the guard keeps the push
+  lane.
 - The registry under reports/quality/ is always regenerated from a fresh
   collection. It is never edited by hand.
 
 ## Compliance
 
-- Owner: BioETL Team. Status: active. Version: 1.2.1. Last verified:
+- Owner: BioETL Team. Status: active. Version: 1.2.2. Last verified:
   2026-12-10.
 - Runtime profile: Local-Only single-instance (ADR-010), local filesystem
   storage, MemoryLock. The change adds no Docker, Redis or external
