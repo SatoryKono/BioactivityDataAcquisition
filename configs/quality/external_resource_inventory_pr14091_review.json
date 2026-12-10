@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "6b0bfeba7d9a50c503539ddc637a60f3a33fe02f",
+  "source_ref": "84d3d3ebd1fc7319dd86c7ba02098f56d7da09c2",
+  "source_reviews": {
+    "src/bioetl/application/core/batch_metrics.py": "Routes the recorder through the quarantine projection mixin and exposes the optional stereochemistry recorder. Reuses the existing metrics and pipeline-metric ports; no new resource, exporter or endpoint.",
+    "src/bioetl/application/core/batch_metrics_quarantine.py": "Adds quarantine and silver-filter metric projections over the existing support helpers. No new resource acquisition.",
+    "src/bioetl/application/core/batch_transformer.py": "Defers stereochemistry observations to the batch collection scope of the telemetry recorder. No resource acquisition.",
+    "src/bioetl/application/core/stereochemistry.py": "Keeps the stereochemistry service and record mixin while the telemetry recorder moves to the observability package. Reuses the existing logger and metrics ports; no new resource.",
+    "src/bioetl/application/core/stereochemistry_metrics.py": "Removed: the bounded telemetry recorder now lives in the observability package, so this module keeps no external resource.",
+    "src/bioetl/application/observability/stereochemistry_telemetry.py": "Adds the bounded stereochemistry telemetry recorder over the existing logger and metrics ports. No new resource, exporter or endpoint.",
+    "src/bioetl/composition/factories/pipeline/transformer_builder.py": "Builds the stereochemistry service from the canonical composition module and keeps the runtime metrics fallback. RDKit remains owned by the existing adapter.",
+    "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Binds the existing logger and metrics ports to the run-scoped telemetry recorder. Storage and quarantine resource bindings are unchanged.",
+    "src/bioetl/composition/factories/transformer_dependencies.py": "Hosts the stereochemistry service builder in the existing composition module. No resource acquisition."
+  }
+}

@@ -28,13 +28,13 @@
       "status": "pass"
     },
     {
-      "current": "invalid_json",
+      "current": "available_valid_object",
       "limit": "available_valid_object",
       "metric": "required_json_input",
       "name": "flaky_test_review_input_preflight",
-      "remediation": "Run the canonical producer for this input and publish the generated artifact before rerunning debt-governance gates.",
+      "remediation": "No action required.",
       "source_artifact": "reports/quality/flaky-test-burndown-review.json",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "current": "not_evaluated_without_changed_from_ref",
@@ -46,8 +46,8 @@
       "status": "pass"
     },
     {
-      "current": "d7c046010010d17c2ef23fbe512b5135e78dd2ae578a8f16813aeb6643a61cd9",
-      "limit": "d7c046010010d17c2ef23fbe512b5135e78dd2ae578a8f16813aeb6643a61cd9",
+      "current": "78b1cfb7f5cd57607831b0541bd77e1a61a5cc736caa98bfc8d3dc8fa500951e",
+      "limit": "78b1cfb7f5cd57607831b0541bd77e1a61a5cc736caa98bfc8d3dc8fa500951e",
       "metric": "source_tree_sha256",
       "name": "module_coverage_source_tree_hash_current",
       "remediation": "Regenerate module coverage inventory before release gate closeout.",
@@ -56,14 +56,14 @@
     },
     {
       "current": {
-        "source_module_count": 2786,
-        "source_tree_sha256": "d7c046010010d17c2ef23fbe512b5135e78dd2ae578a8f16813aeb6643a61cd9",
+        "source_module_count": 2794,
+        "source_tree_sha256": "78b1cfb7f5cd57607831b0541bd77e1a61a5cc736caa98bfc8d3dc8fa500951e",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
       "limit": {
-        "source_module_count": 2786,
-        "source_tree_sha256": "d7c046010010d17c2ef23fbe512b5135e78dd2ae578a8f16813aeb6643a61cd9",
+        "source_module_count": 2794,
+        "source_tree_sha256": "78b1cfb7f5cd57607831b0541bd77e1a61a5cc736caa98bfc8d3dc8fa500951e",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
@@ -427,7 +427,7 @@
       "status": "pass"
     },
     {
-      "current": "d91886bf11fa4f0047fd3752b7605c30530887e5330a3bef376401ac9f220f72",
+      "current": "2cca776f9d3e96937ea29bc820cc39b891a929c907431ff1f6fd9d5ec32b1bd2",
       "limit": "clean remote-main artifact blobs",
       "metric": "baseline_artifact_fingerprint",
       "name": "remote_main_architecture_debt_baseline",
@@ -480,20 +480,18 @@
     "remote_main_baseline": false
   },
   "status_counts": {
-    "fail": 1,
-    "pass": 46,
+    "fail": 0,
+    "pass": 47,
     "warn": 0
   },
   "summary": {
     "architecture_quality_scorecard_integral_score": 10.0,
     "architecture_quality_scorecard_interpretation": "excellent",
-    "fail_count": 1,
-    "failing_gates": [
-      "flaky_test_review_input_preflight"
-    ],
+    "fail_count": 0,
+    "failing_gates": [],
     "gate_count": 47,
-    "pass_count": 46,
-    "release_gate_status": "failing",
+    "pass_count": 47,
+    "release_gate_status": "passing",
     "warn_count": 0,
     "warning_gates": []
   }
