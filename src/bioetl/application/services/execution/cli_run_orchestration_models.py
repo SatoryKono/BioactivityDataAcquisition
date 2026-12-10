@@ -5,8 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from bioetl.application.services.execution.pipeline_runner_models import RunOptions
-from bioetl.domain.config.runtime import StereoPolicyOverrides
-from bioetl.domain.types.stereochemistry import StereoEmbeddingMode
+from bioetl.domain.config.runtime import StereoEmbeddingMode, StereoPolicyOverrides
 
 __all__ = [
     "CliRunOptionsInput",

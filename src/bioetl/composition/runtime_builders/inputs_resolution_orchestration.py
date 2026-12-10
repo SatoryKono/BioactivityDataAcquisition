@@ -22,7 +22,7 @@ from bioetl.composition.runtime_builders.inputs_runtime_helpers import (
 )
 from bioetl.domain.config import RuntimeConfig
 from bioetl.domain.filtering import InputFilterConfig
-from bioetl.infrastructure.config.stereochemistry_config_api import (
+from bioetl.infrastructure.config.settings_api import (
     resolve_stereo_execution_config,
 )
 

@@ -7,7 +7,7 @@ from typing import Protocol
 
 import click
 
-from bioetl.domain.types.stereochemistry import (
+from bioetl.domain.types import (
     MAX_STEREO_RANDOM_SEED,
     StereoEmbeddingMode,
 )
