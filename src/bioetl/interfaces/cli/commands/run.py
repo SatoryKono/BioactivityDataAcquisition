@@ -14,6 +14,9 @@ from uuid import UUID
 
 import click
 
+from bioetl.application.services.execution.cli_run_orchestration_models import (
+    build_cli_stereo_overrides,
+)
 from bioetl.interfaces.cli.commands._typed_option_values import (
     option_or_default,
     optional_option,
@@ -268,6 +271,12 @@ def _build_run_command_input_from_options(
         default_port=DEFAULT_HEALTH_SERVER_PORT,
     )
     return RunCommandInput(
+        stereo_overrides=build_cli_stereo_overrides(
+            enabled=optional_option(options, "stereo_enabled", bool),
+            max_isomers_limit=optional_option(options, "max_isomers_limit", int),
+            try_embedding_mode=optional_option(options, "try_embedding_mode", str),
+            random_seed=optional_option(options, "stereo_random_seed", int),
+        ),
         pipeline=require_option(options, "pipeline", str),
         run_type=require_option(options, "run_type", str),
         resume=require_option(options, "resume", bool),

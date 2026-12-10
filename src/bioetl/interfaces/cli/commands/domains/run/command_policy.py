@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from bioetl.application.services.execution.cli_run_orchestration_service import (
         CliRunOrchestrationService,
     )
+    from bioetl.domain.config.runtime import StereoPolicyOverrides
 
 __all__ = [
     "RunCommandInput",
@@ -114,6 +115,7 @@ class RunCommandInput:
     debug_export_enabled: bool = False
     debug_export_formats: tuple[str, ...] = ()
     debug_export_dir: str | None = None
+    stereo_overrides: StereoPolicyOverrides | None = None
 
 
 def prepare_run_request(
@@ -163,6 +165,7 @@ def prepare_run_request(
                     command_input.required_persistence_profile
                 ),
                 no_control_plane_archive=command_input.no_control_plane_archive,
+                stereo_overrides=command_input.stereo_overrides,
             ),
             health_server=command_input.health_server,
             health_port=command_input.health_port,

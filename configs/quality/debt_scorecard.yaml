@@ -470,9 +470,9 @@ hotspot_family_ratchets:
     metrics:
       duplication_clusters: 0
       files: 207
-      total_loc: 26147
+      total_loc: 26176
       files_ge_250_loc: 0
-      helper_function_ratio: 0.38
+      helper_function_ratio: 0.379
       max_internal_fan_in: 5
       max_internal_fan_in_module: bioetl.application.core.record_processor_config
     trend:
@@ -498,9 +498,9 @@ hotspot_family_ratchets:
     metrics:
       duplication_clusters: 0
       files: 49
-      total_loc: 6936
+      total_loc: 6950
       files_ge_250_loc: 0
-      helper_function_ratio: 0.296
+      helper_function_ratio: 0.295
       max_internal_fan_in: 2
       max_internal_fan_in_module: bioetl.composition.bootstrap.runtime.tracing_bootstrap
     trend:
@@ -525,9 +525,9 @@ hotspot_family_ratchets:
     metrics:
       duplication_clusters: 0
       files: 32
-      total_loc: 3840
+      total_loc: 3921
       files_ge_250_loc: 0
-      helper_function_ratio: 0.306
+      helper_function_ratio: 0.3
       max_internal_fan_in: 2
       max_internal_fan_in_module: bioetl.composition.factories.pipeline.runner_constructor
     trend:
@@ -581,9 +581,9 @@ hotspot_family_ratchets:
     metrics:
       duplication_clusters: 0
       files: 55
-      total_loc: 6756
+      total_loc: 6829
       files_ge_250_loc: 0
-      helper_function_ratio: 0.281
+      helper_function_ratio: 0.279
       max_internal_fan_in: 2
       max_internal_fan_in_module: bioetl.composition.runtime_builders.runner_inputs
     trend:
@@ -708,12 +708,12 @@ oversized_source_module_inventory:
   - issue: '#4679'
     source: src/bioetl/domain/ports/__init__.py
     extracted_surface: src/bioetl/domain/ports/__init__.pyi
-    source_lines_after_split: 221
-    extracted_surface_lines: 442
+    source_lines_after_split: 224
+    extracted_surface_lines: 445
     rationale: Runtime lazy export resolution remains in the Python module while static re-export type
       declarations live in the adjacent stub, preserving the public API and reducing the governed source
       module from 579 to 218 lines after adding typed facade exports for RF-002 evidence-location ports;
-      the tracked value follows the current source/stub sizes after exporting TargetClassificationInput.
+      the tracked values follow the current source/stub sizes after exporting StereochemistryPort.
   - issue: '#6478'
     source: src/bioetl/application/services/lineage/metadata_lineage_node_assembly.py
     extracted_surface: src/bioetl/application/services/lineage/metadata_lineage_node_assembly.py

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -458,6 +459,9 @@ def test_publish_rejects_selected_symlink_outside_repo(
         publish_stage0(repo, survey_path, repo / "out")
 
 
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="confined hashing requires Linux procfs"
+)
 def test_confined_hash_checks_opened_file(tmp_path: Path) -> None:
     root = tmp_path / "root"
     root.mkdir()
@@ -467,6 +471,9 @@ def test_confined_hash_checks_opened_file(tmp_path: Path) -> None:
         sha256_file(outside, root=root)
 
 
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="confined hashing requires Linux procfs"
+)
 def test_confined_hash_reads_opened_file_after_path_replacement(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -492,6 +499,9 @@ def test_confined_hash_reads_opened_file_after_path_replacement(
     assert sha256_file(source, root=tmp_path) == hashlib.sha256(b"original").hexdigest()
 
 
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="confined hashing requires Linux procfs"
+)
 def test_confined_hash_uses_pinned_root_after_replacement(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -520,6 +530,9 @@ def test_confined_hash_uses_pinned_root_after_replacement(
     )
 
 
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="confined hashing requires Linux procfs"
+)
 def test_confined_hash_fails_closed_without_descriptor_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

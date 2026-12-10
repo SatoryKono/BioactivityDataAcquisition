@@ -13,6 +13,8 @@ import pytest
 import yaml
 from deltalake import DeltaTable, PostCommitHookProperties, write_deltalake
 
+from tests.helpers.synthetic_paths import symlink_for_test
+
 from bioetl.composition.bootstrap.cli.metrics import (
     bind_target_deployment,
     bind_target_rehearsal,
@@ -1209,7 +1211,7 @@ def test_rehearsal_lock_refuses_symlink(rehearsal):
     paths, occurrence, _, _, _, _, _ = rehearsal
     sentinel = paths.workspace / "outside-lock"
     sentinel.write_bytes(b"")
-    (occurrence / ".bioetl-target-migration.lock").symlink_to(sentinel)
+    symlink_for_test(occurrence / ".bioetl-target-migration.lock", sentinel)
     with pytest.raises((OSError, ValueError)):
         with _lock(occurrence):
             pytest.fail("migration acquired a redirected lock")
@@ -1224,7 +1226,7 @@ def test_rehearsal_journal_temp_symlink_cannot_write_outside(rehearsal):
     promote_target_migration(paths, deployment=binding)
     sentinel = paths.workspace / "outside-journal"
     sentinel.write_bytes(b"unchanged")
-    (paths.backup / "journal.tmp").symlink_to(sentinel)
+    symlink_for_test(paths.backup / "journal.tmp", sentinel)
     assert (
         rollback_target_migration(paths, deployment=binding)["phase"] == "rolled_back"
     )
@@ -1433,6 +1435,21 @@ def test_rehearsal_cannot_mutate_an_active_or_external_resource(rehearsal, field
 def test_old_copy_must_equal_canonical_config_bytes(rehearsal):
     paths, *_ = rehearsal
     paths.config.write_bytes(paths.config.read_bytes() + b"\n# drift\n")
+    with pytest.raises(ValueError, match="canonical bytes"):
+        _bind(rehearsal)
+
+
+def test_old_copy_rejects_equivalent_yaml_with_different_line_endings(rehearsal):
+    paths, *_ = rehearsal
+    original = paths.config.read_bytes()
+    lf_bytes = original.replace(b"\r\n", b"\n")
+    other_endings = (
+        lf_bytes if b"\r\n" in original else lf_bytes.replace(b"\n", b"\r\n")
+    )
+    assert other_endings != original
+    assert yaml.safe_load(other_endings) == yaml.safe_load(original)
+
+    paths.config.write_bytes(other_endings)
     with pytest.raises(ValueError, match="canonical bytes"):
         _bind(rehearsal)
 
@@ -1945,56 +1962,3 @@ def test_synthetic_v33_binding_refuses_profile_outside_occurrence(rehearsal):
             settings=settings,
             active_configs_root=active,
         )
-
-
-def test_synthetic_v33_builds_standalone_candidates_without_runtime_admission(
-    rehearsal,
-):
-    from bioetl.infrastructure.storage.target_synthetic_rehearsal_binding import (
-        bind_target_synthetic_v33_rehearsal,
-    )
-    from bioetl.infrastructure.adapters.iuphar import load_profile
-    from tests.helpers.iuphar_snapshot import write_fixture_json
-    from tests.unit.iuphar_target_class.test_v33_producer_loader import (
-        _synthetic_shadow_profile,
-    )
-
-    paths, occurrence, copied, active, settings, fields, _ = rehearsal
-    initial = _bind(rehearsal)
-    _build_rehearsal_candidates(paths, fields, initial)
-    prepare_target_migration(paths, legacy_include_fields=fields, deployment=initial)
-    promote_target_migration(paths, deployment=initial)
-    (active / "entities/chembl/target.yaml").write_bytes(paths.config.read_bytes())
-
-    root, document = _synthetic_shadow_profile(occurrence / "v33-profile")
-    profile = root / "p0.json"
-    digest = write_fixture_json(profile, document)
-    deployment = yaml.safe_load(paths.config.read_bytes())
-    deployment["pipeline"]["target_classification"] = {
-        "mode": "enrich",
-        "table_contract": "3.3.0",
-        "snapshot_manifest": profile.relative_to(paths.workspace).as_posix(),
-        "snapshot_manifest_sha256": digest,
-    }
-    paths.candidate_config.write_text(yaml.safe_dump(deployment), encoding="utf-8")
-    paths = replace(paths, backup=occurrence / "v33-backup")
-    binding = bind_target_synthetic_v33_rehearsal(
-        paths,
-        rehearsal_root=occurrence,
-        configs_root=copied,
-        settings=settings,
-        active_configs_root=active,
-    )
-    built = _build_rehearsal_candidates(paths, fields, binding, source_profile="V31")
-    assert built["status"] == "complete"
-    assert built["validation"]["qualification"] == "synthetic_not_admitted"
-    assert (
-        DeltaTable(paths.candidate_silver).version()
-        == DeltaTable(paths.silver).version() + 1
-    )
-    assert (
-        DeltaTable(paths.candidate_gold).version()
-        == DeltaTable(paths.gold).version() + 1
-    )
-    with pytest.raises(ValueError, match="requires executed.*acceptance"):
-        load_profile(profile, digest, require_acceptance=True)

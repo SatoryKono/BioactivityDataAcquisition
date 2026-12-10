@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import cast
 
+from bioetl.domain.config.runtime import StereoPolicyOverrides
 from bioetl.domain.context_cached_bronze import CachedBronzeContext
 from bioetl.domain.context_correlation import _normalize_correlation_value
 from bioetl.domain.context_filtering import InputFilterContext, VacuumSettings
@@ -129,6 +130,7 @@ class PipelineRunContext:
     workflow_name: str | None = None
     workflow_step_id: str | None = None
     execution_context: ExecutionContext = ExecutionContext.ISOLATED
+    stereo_overrides: StereoPolicyOverrides | None = None
 
     @classmethod
     def create(cls, **kwargs: object) -> PipelineRunContext:

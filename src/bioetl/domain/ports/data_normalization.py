@@ -1,4 +1,4 @@
-"""Data normalization port interfaces (Protocols).
+"""Ports for data normalization and molecular structure analysis.
 
 Defines contracts for text and data normalization operations:
 - DOI normalization
@@ -18,13 +18,19 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
+from bioetl.domain.normalization.chemical_standardization_contract import (
+    EnantiomerCountResult,
+)
 from bioetl.domain.types import JsonDict
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from bioetl.domain.config.runtime import StereoPolicy
+
 __all__ = [
     "DataNormalizationPort",
+    "StereochemistryPort",
 ]
 
 
@@ -266,5 +272,23 @@ class DataNormalizationPort(Protocol):
 
         Returns:
             Deduplicated list of affiliation strings extracted from authors.
+        """
+        ...
+
+
+@runtime_checkable
+class StereochemistryPort(Protocol):
+    """Count stereoisomers for an enabled policy and a nonempty structure."""
+
+    def count_enantiomers(
+        self, smiles: str, /, *, policy: StereoPolicy
+    ) -> EnantiomerCountResult:
+        """Count the admissible set for the selected policy.
+
+        Args:
+            smiles: Nonempty structure passed to the calculation.
+            policy: Enabled policy with its limits and version.
+        Returns:
+            Counts for the complete set or an outcome with null counts.
         """
         ...
