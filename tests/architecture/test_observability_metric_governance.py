@@ -252,8 +252,8 @@ def test_typed_observability_inventory_is_bidirectional_and_source_specific() ->
 
     http_targets = report["http_targets"]
     assert (
-        len(http_targets) == 13
-    )  # Five dashboards; Phase 2.5 shared-donor panels reuse Infinity frames.
+        len(http_targets) == 12
+    )  # Five dashboards; Phase 2.5 / #14115 shared-donor panels reuse Infinity frames.
     assert any(
         target["dashboard_uid"] == "bioetl-control-plane-v1"
         and target["panel_id"] == 9418
@@ -266,7 +266,7 @@ def test_typed_observability_inventory_is_bidirectional_and_source_specific() ->
     assert report["typed_target_counts"] == {
         # The Overview age card derives its threshold and clock from one result.
         "promql": 115,
-        "http": 13,
+        "http": 12,
         "loki": 0,
         "tempo": 0,
         "unknown": 0,
