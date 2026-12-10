@@ -78,58 +78,74 @@ def _standalone(path: PurePosixPath) -> bool:
     )
 
 
-def _mode(
-    root: Path, base: str, tip: str
-) -> tuple[Mode, list[Path], dict[Path, Blocks]]:
-    base, tip = _revision(root, base), _revision(root, tip)
+def _changed_paths(root: Path, base: str, tip: str) -> Iterator[tuple[str, str]]:
     diff = _git(root, "diff", "--no-renames", "--name-status", "-z", base, tip, "--")
     tokens = diff.split(b"\0")
     if tokens.pop() != b"" or len(tokens) % 2:
         raise ValueError("Incomplete Git diff while selecting Mermaid inputs")
+    for status, name in zip(tokens[::2], tokens[1::2], strict=True):
+        yield status.decode("ascii"), os.fsdecode(name)
+
+
+def _needs_full(status: str, name: str) -> bool:
+    shared_files = {
+        "mkdocs.yml",
+        ".github/workflows/docs.yml",
+        ".gitattributes",
+        ".gitmodules",
+    }
+    return (
+        status not in {"A", "M", "D"}
+        or name.startswith(_SHARED)
+        or name in shared_files
+        or re.fullmatch(r"tests/architecture/test_diagram[^/]*\.py", name) is not None
+    )
+
+
+def _regular_blob(root: Path, tip: str, name: str) -> bool:
+    entry = _git(root, "ls-tree", "-z", tip, "--", f":(literal){name}")
+    return entry.startswith((b"100644 blob ", b"100755 blob "))
+
+
+def _changed_blocks(root: Path, base: str, tip: str, name: str, status: str) -> Blocks:
+    source = _git(root, "show", f"{tip}:{name}").decode("utf-8")
+    prior = (
+        _git(root, "show", f"{base}:{name}").decode("utf-8") if status == "M" else ""
+    )
+    unchanged = Counter(body for _, body in embedded_blocks(prior))
+    changed: Blocks = []
+    for line, body in embedded_blocks(source):
+        if unchanged[body]:
+            unchanged[body] -= 1
+        else:
+            changed.append((line, body))
+    return changed
+
+
+def _mode(
+    root: Path, base: str, tip: str
+) -> tuple[Mode, list[Path], dict[Path, Blocks]]:
+    base, tip = _revision(root, base), _revision(root, tip)
     sources: list[Path] = []
     markdown: dict[Path, Blocks] = {}
-    for status_raw, name_raw in zip(tokens[::2], tokens[1::2], strict=True):
-        status, name = status_raw.decode("ascii"), os.fsdecode(name_raw)
-        path = PurePosixPath(name)
-        if (
-            name.startswith(_SHARED)
-            or name
-            in {
-                "mkdocs.yml",
-                ".github/workflows/docs.yml",
-                ".gitattributes",
-                ".gitmodules",
-            }
-            or re.fullmatch(r"tests/architecture/test_diagram[^/]*\.py", name)
-            or status not in {"A", "M", "D"}
-        ):
+    for status, name in _changed_paths(root, base, tip):
+        if _needs_full(status, name):
             return "full", [], {}
         if status == "D":
             continue  # Source deletions are checked independently by SVG drift.
-        if not (_standalone(path) or _markdown(path)):
+        path = PurePosixPath(name)
+        standalone, embedded = _standalone(path), _markdown(path)
+        if not any((standalone, embedded)):
             continue
-        entry = _git(root, "ls-tree", "-z", tip, "--", f":(literal){name}")
-        if not entry.startswith((b"100644 blob ", b"100755 blob ")):
+        if not _regular_blob(root, tip, name):
             return "full", [], {}
-        if _standalone(path):
+        if standalone:
             sources.append(root / name)
-        else:
-            source = _git(root, "show", f"{tip}:{name}").decode("utf-8")
-            prior = (
-                _git(root, "show", f"{base}:{name}").decode("utf-8")
-                if status == "M"
-                else ""
-            )
-            unchanged = Counter(body for _, body in embedded_blocks(prior))
-            changed: Blocks = []
-            for line, body in embedded_blocks(source):
-                if unchanged[body]:
-                    unchanged[body] -= 1
-                else:
-                    changed.append((line, body))
-            if changed:
-                markdown[root / name] = changed
-    return ("affected" if sources or markdown else "none"), sources, markdown
+            continue
+        changed = _changed_blocks(root, base, tip, name, status)
+        if changed:
+            markdown[root / name] = changed
+    return ("affected" if any((sources, markdown)) else "none"), sources, markdown
 
 
 def _markdown_paths(root: Path) -> Iterator[Path]:
