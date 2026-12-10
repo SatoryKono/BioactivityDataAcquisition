@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T17:27:05.663718+00:00",
+  "generated_at": "2026-12-10T17:39:05.737800+00:00",
   "summary": {
     "total_scripts": 804,
     "status_counts": {
@@ -11,7 +11,7 @@
     "reference_group_coverage": {
       "agents": 13,
       "build": 18,
-      "ci": 78,
+      "ci": 79,
       "docs": 314,
       "other": 22,
       "scripts": 695,
@@ -6765,13 +6765,13 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_duplicate_run_coverage.py",
-          "line": 803,
+          "line": 806,
           "source_group": "tests",
           "text": "patterns = [\"grafana/dashboards/**\", \"scripts/ops/grafana/render.py\"]"
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_duplicate_run_coverage.py",
-          "line": 806,
+          "line": 809,
           "source_group": "tests",
           "text": "assert path_matches(\"scripts/ops/grafana/render.py\", patterns)"
         }
@@ -11620,35 +11620,29 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 8,
+      "reference_count": 10,
       "references": [
         {
+          "path": ".github/workflows/dashboard-adaptive-profile.yml",
+          "line": 117,
+          "source_group": "ci",
+          "text": "scripts/engineering/ci/duplicate_run_coverage.py \\"
+        },
+        {
           "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
-          "line": 63,
+          "line": 69,
           "source_group": "docs",
           "text": "The collector is scripts/engineering/ci/duplicate_run_coverage.py. It walks"
         },
         {
           "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
-          "line": 303,
+          "line": 322,
           "source_group": "docs",
           "text": "scripts/engineering/ci/duplicate_run_coverage.py --decide-head-sha;"
         },
         {
           "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
-          "line": 320,
-          "source_group": "docs",
-          "text": "python scripts/engineering/ci/duplicate_run_coverage.py \\"
-        },
-        {
-          "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
-          "line": 333,
-          "source_group": "docs",
-          "text": "python scripts/engineering/ci/duplicate_run_coverage.py \\"
-        },
-        {
-          "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
-          "line": 340,
+          "line": 341,
           "source_group": "docs",
           "text": "python scripts/engineering/ci/duplicate_run_coverage.py \\"
         },
@@ -11660,15 +11654,21 @@
         },
         {
           "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
-          "line": 362,
+          "line": 361,
           "source_group": "docs",
           "text": "python scripts/engineering/ci/duplicate_run_coverage.py \\"
         },
         {
-          "path": "tests/unit/scripts/engineering/ci/test_duplicate_run_coverage.py",
-          "line": 13,
-          "source_group": "tests",
-          "text": "from scripts.engineering.ci.duplicate_run_coverage import ("
+          "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
+          "line": 375,
+          "source_group": "docs",
+          "text": "python scripts/engineering/ci/duplicate_run_coverage.py \\"
+        },
+        {
+          "path": "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
+          "line": 383,
+          "source_group": "docs",
+          "text": "python scripts/engineering/ci/duplicate_run_coverage.py \\"
         }
       ],
       "owner": "@bioetl-platform",
@@ -15379,19 +15379,19 @@
         },
         {
           "path": ".github/workflows/dashboard-adaptive-profile.yml",
-          "line": 147,
+          "line": 223,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.qa \\"
         },
         {
           "path": ".github/workflows/dashboard-adaptive-profile.yml",
-          "line": 152,
+          "line": 228,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.qa \\"
         },
         {
           "path": ".github/workflows/dashboard-adaptive-profile.yml",
-          "line": 157,
+          "line": 233,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.qa \\"
         },
