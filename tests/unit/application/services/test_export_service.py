@@ -485,3 +485,39 @@ class TestExportService:
         assert "cannot export raw sensitive fields" in str(result.error)
         assert result.audit_ref is not None
         mock_writer.write_export.assert_not_called()
+
+    async def test_export_returns_missing_table_result_when_catalog_raises_not_found(
+        self,
+    ) -> None:
+        """Catalog FileNotFoundError converts cleanly into missing-table ExportResult."""
+        mock_reader = AsyncMock()
+        mock_catalog = MagicMock()
+        mock_writer = MagicMock()
+        mock_logger = MagicMock()
+        mock_catalog.resolve_table_path.side_effect = FileNotFoundError(
+            "Table 'chembl.missing' not found"
+        )
+        service = ExportService(
+            reader=mock_reader,
+            catalog=mock_catalog,
+            writer=mock_writer,
+            logger=mock_logger,
+            silver_path=Path("data/silver"),
+            gold_path=Path("data/gold"),
+        )
+
+        latest_result = await service.export("chembl.missing", layer="silver")
+        pinned_result = await service.export(
+            "chembl.missing",
+            layer="silver",
+            options=ExportOptions(table_version=0),
+        )
+
+        assert latest_result.success is False
+        assert latest_result.output_path is None
+        assert latest_result.manifest_paths == ()
+        assert "Table not found" in str(latest_result.error)
+        assert pinned_result.success is False
+        assert latest_result.audit_ref != pinned_result.audit_ref
+        mock_reader.table_exists.assert_not_called()
+        mock_writer.write_export.assert_not_called()

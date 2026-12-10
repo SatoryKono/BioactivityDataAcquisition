@@ -2806,6 +2806,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
+    "docs/security/export-policy.md": (
+        "tests/integration/test_version_pinned_export.py",
+        "tests/unit/application/services/test_export_execution.py",
+        "tests/unit/application/services/test_export_manifests.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
     "reports/evidence/14018/coverage.md": (
         "tests/unit/infrastructure/storage/test_target_migration_journal_io.py",
         "tests/unit/infrastructure/storage/test_composite_target_pair_recovery.py",
