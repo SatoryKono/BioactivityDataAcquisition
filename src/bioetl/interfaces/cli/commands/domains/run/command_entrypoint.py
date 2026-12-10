@@ -7,7 +7,7 @@ from typing import Protocol
 
 import click
 
-from bioetl.domain.types.enums import (
+from bioetl.domain.config.runtime import (
     MAX_STEREO_RANDOM_SEED,
     StereoEmbeddingMode,
 )

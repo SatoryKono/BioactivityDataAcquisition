@@ -7,17 +7,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from enum import StrEnum
 from typing import Literal, TypedDict
 
 from bioetl.domain.types import JsonDict, RunType
-from bioetl.domain.types.enums import StereoEmbeddingMode
 
 __all__ = [
     "CANONICAL_SILVER_FILTER_COMPATIBILITY_MODE",
     "LEGACY_SILVER_FILTER_COMPATIBILITY_MODE",
+    "MAX_STEREO_RANDOM_SEED",
     "SILVER_FILTER_COMPATIBILITY_MODES",
     "RuntimeConfig",
     "SilverFilterCompatibilityMode",
+    "StereoEmbeddingMode",
     "StereoExecutionConfig",
     "StereoPolicy",
     "StereoPolicyOverrides",
@@ -43,6 +45,15 @@ SILVER_FILTER_COMPATIBILITY_MODES: frozenset[SilverFilterCompatibilityMode] = fr
 
 
 STEREO_POLICY_VERSION = "1.0.0"
+MAX_STEREO_RANDOM_SEED = 2**31 - 1
+
+
+class StereoEmbeddingMode(StrEnum):
+    """When a stereochemistry calculation may attempt embedding."""
+
+    NEVER = "never"
+    POLYCYCLIC = "polycyclic"
+    ALWAYS = "always"
 
 
 @dataclass(frozen=True, slots=True)
