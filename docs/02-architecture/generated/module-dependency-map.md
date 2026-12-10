@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2782`
-- Internal import edges (raw): `9576`
+- Internal import edges (raw): `9580`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -22,12 +22,12 @@ flowchart LR
     composition[composition]
     interfaces[interfaces]
     application -->|1724 OK| application
-    application -->|1203 OK| domain
+    application -->|1204 OK| domain
     composition -->|272 OK| application
     composition -->|702 OK| composition
     composition -->|344 OK| domain
     composition -->|390 OK| infrastructure
-    domain -->|1392 OK| domain
+    domain -->|1395 OK| domain
     infrastructure -->|907 OK| domain
     infrastructure -->|1872 OK| infrastructure
     interfaces -->|88 OK| application
@@ -41,12 +41,12 @@ flowchart LR
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1724 | allowed |
-| `application`    | `domain`         |    1203 | allowed |
+| `application`    | `domain`         |    1204 | allowed |
 | `composition`    | `application`    |     272 | allowed |
 | `composition`    | `composition`    |     702 | allowed |
 | `composition`    | `domain`         |     344 | allowed |
 | `composition`    | `infrastructure` |     390 | allowed |
-| `domain`         | `domain`         |    1392 | allowed |
+| `domain`         | `domain`         |    1395 | allowed |
 | `infrastructure` | `domain`         |     907 | allowed |
 | `infrastructure` | `infrastructure` |    1872 | allowed |
 | `interfaces`     | `application`    |      88 | allowed |
@@ -96,9 +96,9 @@ flowchart LR
 | `application.services`         | `domain.value_objects`         |      25 |
 | `interfaces.http`              | `application.services`         |      25 |
 | `composition.factories`        | `infrastructure.storage`       |      24 |
+| `application.core`             | `domain.normalization`         |      23 |
 | `application.pipelines`        | `domain.entities`              |      23 |
 | `interfaces.cli`               | `composition.runtime_builders` |      23 |
-| `application.core`             | `domain.normalization`         |      22 |
 | `application.services`         | `domain.normalization`         |      22 |
 | `composition.factories`        | `domain.schemas`               |      22 |
 | `composition.factories`        | `application.services`         |      21 |

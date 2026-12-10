@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2782,
-    "total_internal_imports": 9576,
+    "total_internal_imports": 9580,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "3c2fd15f51e203fa75cbd1e20b1ac6c2baab30a526aa5efb4eb0575965406c12"
+    "source_fingerprint": "3a9f4168b9f2754d1467a9d0592ba155433ee46024eec38c53a76c6096ea408f"
   },
   "layer_edges": [
     {
@@ -18,7 +18,7 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1203,
+      "imports": 1204,
       "allowed": true
     },
     {
@@ -48,7 +48,7 @@
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1392,
+      "imports": 1395,
       "allowed": true
     },
     {
@@ -280,6 +280,11 @@
       "imports": 24
     },
     {
+      "source": "application.core",
+      "target": "domain.normalization",
+      "imports": 23
+    },
+    {
       "source": "application.pipelines",
       "target": "domain.entities",
       "imports": 23
@@ -288,11 +293,6 @@
       "source": "interfaces.cli",
       "target": "composition.runtime_builders",
       "imports": 23
-    },
-    {
-      "source": "application.core",
-      "target": "domain.normalization",
-      "imports": 22
     },
     {
       "source": "application.services",
