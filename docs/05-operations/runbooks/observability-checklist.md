@@ -653,3 +653,5 @@ settings and inspect the rendered panel before claiming browser parity.
 
 - Record timeline, commands executed, evidence reviewed, and follow-up owners.
 - Update related alerts, dashboards, or runbooks when operator gaps or ambiguous steps are discovered.
+
+Use the [2026-12-10 Grafana audit baseline](../../03-guides/grafana-dashboard-configuration.md#grafana-dashboard-audit-baseline-2026-12-10) for version, profile, and model comparisons.
