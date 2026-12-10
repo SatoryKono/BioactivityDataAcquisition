@@ -321,6 +321,7 @@
         "docs/05-operations/runbooks/bounded-pipeline-smoke.md",
         "docs/05-operations/runbooks/checkpoint-debugging.md",
         "docs/05-operations/runbooks/codex-wsl-docker-sandbox-troubleshooting.md",
+        "docs/05-operations/runbooks/dashboard-adaptive-profile-duplicate-runs.md",
         "docs/05-operations/runbooks/data-recovery.md",
         "docs/05-operations/runbooks/docker-compose-project-migration.md",
         "docs/05-operations/runbooks/docker-image-resource-promotion.md",
@@ -1318,7 +1319,8 @@
       "decision_date": "2026-02-18",
       "decision_path": "docs/02-architecture/decisions/ADR-036-gold-contract-versioning-policy.md",
       "enforcement_owner_paths": [
-        "scripts/engineering/repo/split_testing_roadmap_issue.py"
+        "scripts/engineering/repo/split_testing_roadmap_issue.py",
+        "tests/contract/test_target_effective_subclass.py"
       ],
       "gap_reasons": [],
       "implementation_owner_paths": [
@@ -1376,7 +1378,8 @@
         "docs/04-reference/providers/semanticscholar/publication.md",
         "docs/04-reference/providers/uniprot/idmapping.md",
         "docs/04-reference/providers/uniprot/protein.md",
-        "scripts/engineering/repo/split_testing_roadmap_issue.py"
+        "scripts/engineering/repo/split_testing_roadmap_issue.py",
+        "tests/contract/test_target_effective_subclass.py"
       ],
       "manual_exception": null,
       "owner": "BioETL Team",
@@ -2064,6 +2067,7 @@
         "docs/00-project/00-map.md",
         "docs/00-project/RULES.md",
         "docs/00-project/governance/documentation-update-plan.md",
+        "docs/01-requirements/REQUIREMENTS.md",
         "docs/03-guides/cheatsheets/adr-matrix.md",
         "docs/04-reference/passports/index.md",
         "scripts/docs/passports/projector.py",
@@ -2088,6 +2092,7 @@
       "implementation_owner_paths": [
         "docs/00-project/00-map.md",
         "docs/00-project/RULES.md",
+        "docs/01-requirements/REQUIREMENTS.md",
         "docs/03-guides/cheatsheets/adr-matrix.md",
         "docs/04-reference/passports/index.md",
         "docs/04-reference/passports/manual/workflows/chembl_baseline.yaml",
@@ -2169,6 +2174,7 @@
       "gap_reasons": [],
       "implementation_owner_paths": [
         "docs/00-project/RULES.md",
+        "docs/01-requirements/REQUIREMENTS.md",
         "docs/03-guides/cheatsheets/adr-matrix.md",
         "src/bioetl/application/README.md",
         "src/bioetl/application/ports/__init__.py",
@@ -2208,6 +2214,7 @@
       "gap_reasons": [],
       "implementation_owner_paths": [
         "docs/00-project/RULES.md",
+        "docs/01-requirements/REQUIREMENTS.md",
         "docs/03-guides/cheatsheets/adr-matrix.md",
         "src/bioetl/domain/aggregates/batch.py",
         "tests/architecture/test_adr_registry_governance_sync.py",
@@ -2235,6 +2242,7 @@
         "docs/00-project/RULES.md",
         "docs/00-project/ai/prompts/README.md",
         "docs/00-project/ai/prompts/domains.yaml",
+        "docs/01-requirements/REQUIREMENTS.md",
         "docs/03-guides/cheatsheets/adr-matrix.md",
         "tests/architecture/test_adr_registry_governance_sync.py"
       ],
@@ -2254,6 +2262,7 @@
       "gap_reasons": [],
       "implementation_owner_paths": [
         "docs/00-project/RULES.md",
+        "docs/01-requirements/REQUIREMENTS.md",
         "docs/03-guides/cheatsheets/adr-matrix.md",
         "docs/04-reference/selected-run-status.md",
         "tests/architecture/test_adr_registry_governance_sync.py"
@@ -2277,7 +2286,9 @@
       "implementation_owner_paths": [
         "docs/00-project/RULES.md",
         "docs/00-project/governance/documentation-update-plan.md",
+        "docs/01-requirements/REQUIREMENTS.md",
         "docs/03-guides/cheatsheets/adr-matrix.md",
+        "docs/03-guides/cheatsheets/cli-commands.md",
         "docs/04-reference/cli.md",
         "src/bioetl/composition/bootstrap/runtime/assay_replay.py",
         "tests/architecture/test_adr_registry_governance_sync.py",
@@ -2300,6 +2311,7 @@
       "gap_reasons": [],
       "implementation_owner_paths": [
         "docs/00-project/RULES.md",
+        "docs/01-requirements/REQUIREMENTS.md",
         "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py"
       ],
       "manual_exception": null,

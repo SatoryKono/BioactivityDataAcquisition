@@ -46,7 +46,7 @@
       },
       {
         "block_path": "composite.merge.column_groups",
-        "fingerprint": "95c73d2be0f4",
+        "fingerprint": "cdf269d2a3ab",
         "governance": {
           "decision": "retain_shared_composite_policy",
           "linked_issue": "#5568",
@@ -67,7 +67,7 @@
             "surface_kind": "entity_config"
           }
         ],
-        "serialized_bytes": 3221,
+        "serialized_bytes": 3030,
         "surface_kind_counts": {
           "composite_config": 1,
           "entity_config": 1
@@ -586,7 +586,7 @@
         ".yml",
         ".json"
       ],
-      "files_scanned": 403,
+      "files_scanned": 405,
       "ignored_by_jscpd_patterns": [
         "**/configs/**",
         "**/*.yaml",
@@ -637,5 +637,5 @@
     "composite_runtime family is at zero inconsistent keys as of Stream B plateau.",
     "Residual entity drift is limited to intentional entity-specific filters, metadata policy blocks, schema field-alias surfaces, and pipeline overrides."
   ],
-  "snapshot_date": "2026-12-08"
+  "snapshot_date": "2026-12-10"
 }

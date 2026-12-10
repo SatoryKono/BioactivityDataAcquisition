@@ -937,6 +937,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-12-15"
     },
+    "scripts/engineering/ci/duplicate_run_coverage.py": {
+      "decision": "legacy_manual_utility",
+      "next_step": "Retain as the reviewed manual diagnostic that measures duplicate push and pull_request runs of one path-filtered workflow for issue #14049. It only reads the Actions API and writes evidence under reports/quality; it never changes trigger conditions. Keep it supporting so active_script_count_max does not grow, and retire it once the deduplication rule it justifies has landed and been measured.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-01-15"
+    },
     "scripts/engineering/ci/evaluate_mypy.py": {
       "decision": "temporary_diagnostic",
       "next_step": "Keep only for the Stage 0 evidence pair documented in the closure report. A substituted cold/warm execution verified the isolated cache lifecycle and common diagnostics digest; remote restore was not measured.",
