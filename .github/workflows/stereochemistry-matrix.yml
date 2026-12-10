@@ -1,0 +1,159 @@
+name: Stereochemistry Matrix
+
+"on":
+  pull_request:
+    paths:
+      - "src/bioetl/application/core/*stereo*.py"
+      - "src/bioetl/application/core/batch_*.py"
+      - "src/bioetl/application/pipelines/chembl/**"
+      - "src/bioetl/application/pipelines/pubchem/**"
+      - "src/bioetl/domain/**/*stereo*.py"
+      - "src/bioetl/domain/normalization/chemical_standardization_contract.py"
+      - "src/bioetl/composition/factories/pipeline/_creation_wiring.py"
+      - "src/bioetl/composition/factories/pipeline/transformer_builder.py"
+      - "src/bioetl/domain/config/**"
+      - "src/bioetl/infrastructure/**/*stereo*.py"
+      - "tests/**/*stereochemistry*.py"
+      - "tests/contract/schemas/test_pubchem_shard_validation.py"
+      - "tests/benchmarks/fixtures/**"
+      - ".github/workflows/stereochemistry-matrix.yml"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+    inputs:
+      run_benchmark:
+        description: Run the approved performance gate (No-Go fails the step)
+        type: boolean
+        default: false
+      approval_reference:
+        description: Reference to the maintainer approval of the performance limits
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUNBUFFERED: "1"
+  STEREO_TESTS: >-
+    tests/unit/application/core/test_stereochemistry_observability.py
+    tests/unit/application/core/test_stereochemistry_telemetry.py
+    tests/unit/domain/contracts/test_compound_stereochemistry.py
+    tests/integration/pipelines/test_compound_stereochemistry_wiring.py
+    tests/unit/infrastructure/adapters/test_stereochemistry.py
+    tests/unit/infrastructure/adapters/test_stereochemistry_properties.py
+    tests/unit/domain/normalization/test_stereochemistry_contract.py
+    tests/unit/composition/runtime_builders/test_stereochemistry_policy.py
+    tests/integration/infrastructure/storage/test_stereochemistry_delta_migration.py
+    tests/benchmarks/test_stereochemistry_benchmark.py
+    tests/contract/schemas/test_pubchem_shard_validation.py
+    tests/architecture/test_stereochemistry_acceptance_workflow.py
+
+jobs:
+  stereochemistry:
+    name: stereochemistry (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: base-no-rdkit
+            os: ubuntu-latest
+            extras: "dev tracing"
+            expect_rdkit: "false"
+            coverage: >-
+              src/bioetl/application/core/stereochemistry.py
+              src/bioetl/application/observability/stereochemistry_telemetry.py
+              src/bioetl/domain/normalization/chemical_standardization_contract.py
+          - name: chemistry-linux
+            os: ubuntu-latest
+            extras: "dev tracing chemistry"
+            expect_rdkit: "true"
+            coverage: >-
+              src/bioetl/application/core/stereochemistry.py
+              src/bioetl/application/observability/stereochemistry_telemetry.py
+              src/bioetl/domain/normalization/chemical_standardization_contract.py
+              src/bioetl/domain/contracts/compound_stereochemistry.py
+              src/bioetl/domain/schemas/pubchem/_stereo.py
+              src/bioetl/infrastructure/adapters/stereochemistry.py
+              src/bioetl/infrastructure/adapters/_stereochemistry_input.py
+              src/bioetl/infrastructure/config/stereochemistry_profile.py
+              src/bioetl/infrastructure/storage/stereochemistry_guard.py
+          - name: chemistry-windows
+            os: windows-latest
+            extras: "dev tracing chemistry"
+            expect_rdkit: "true"
+            coverage: >-
+              src/bioetl/application/core/stereochemistry.py
+              src/bioetl/application/observability/stereochemistry_telemetry.py
+              src/bioetl/domain/normalization/chemical_standardization_contract.py
+              src/bioetl/domain/contracts/compound_stereochemistry.py
+              src/bioetl/domain/schemas/pubchem/_stereo.py
+              src/bioetl/infrastructure/adapters/stereochemistry.py
+              src/bioetl/infrastructure/adapters/_stereochemistry_input.py
+              src/bioetl/infrastructure/config/stereochemistry_profile.py
+              src/bioetl/infrastructure/storage/stereochemistry_guard.py
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Enable long paths for Windows checkouts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.longpaths true
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Setup Python and locked dependencies
+        uses: ./.github/actions/setup-python-uv
+        with:
+          python-version: "3.13"
+          uv-extras: ${{ matrix.extras }}
+      - name: Verify toolkit leg
+        env:
+          EXPECT_RDKIT: ${{ matrix.expect_rdkit }}
+        run: |
+          uv run --frozen --no-build python -c "import importlib.util, os; assert (importlib.util.find_spec('rdkit') is not None) == (os.environ['EXPECT_RDKIT'] == 'true')"
+      - name: Canonical Ruff
+        if: ${{ !cancelled() }}
+        run: uv run --frozen --no-build ruff check src tests scripts
+      - name: Canonical mypy
+        if: ${{ !cancelled() }}
+        run: uv run --frozen --no-build mypy src/bioetl
+      - name: Import-linter
+        if: ${{ !cancelled() }}
+        run: uv run --frozen --no-build lint-imports
+      - name: Contract, property and physical Delta rollback tests
+        if: ${{ !cancelled() }}
+        env:
+          COVERAGE_PATHS: ${{ matrix.coverage }}
+        run: |
+          set -euo pipefail
+          mkdir -p reports/stereochemistry
+          uv run --frozen --no-build pytest $STEREO_TESTS -o addopts= --import-mode=importlib -q \
+            --cov=src/bioetl --cov-branch --cov-report=xml:reports/stereochemistry/coverage.xml \
+            --cov-report= --junitxml=reports/stereochemistry/junit.xml
+          uv run --frozen --no-build coverage report \
+            --include="${COVERAGE_PATHS// /,}" --show-missing --fail-under=85
+      - name: Explicit performance gate
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.run_benchmark && matrix.expect_rdkit == 'true' }}
+        env:
+          APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+        run: |
+          uv run --frozen --no-build python -m tests.benchmarks.stereochemistry_measurement \
+            --approval-reference "$APPROVAL_REFERENCE" --output reports/stereochemistry/performance.json
+      - name: Upload test and performance evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() && !cancelled() }}
+        with:
+          name: stereochemistry-${{ matrix.name }}
+          path: reports/stereochemistry/
+          retention-days: 7

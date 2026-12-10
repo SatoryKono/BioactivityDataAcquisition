@@ -1,0 +1,6059 @@
+{
+  "schema_version": "1.1",
+  "description": "Permitted public structure-only convenience sample; no patient/person/bioactivity data. Public source IDs retained for attribution; not claimed to be anonymized.",
+  "dataset_sha256": "9fb0ef91171f13a7d0f5b5d2b6dbd9301c1baf9831ac22a04840a6cfbbe0e433",
+  "retrieved_at": "2026-12-10T11:31:17.897630+00:00",
+  "selection": "PubChem CIDs 1-20, then first 980 nonempty distinct ChEMBL canonical SMILES in lexicographic molecule_chembl_id order from page 0; cross-provider literal duplicates excluded. No filtering by benchmark outcome.",
+  "counts": {
+    "total": 1000,
+    "chembl": 980,
+    "pubchem": 20
+  },
+  "sources": [
+    {
+      "provider": "chembl",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/molecule.json?limit=1000&offset=0&order_by=molecule_chembl_id&only=molecule_chembl_id,molecule_structures&format=json",
+      "response_sha256": "bde580f87edcff0106bdec5b5d3ec1b0314bf3db6969c183eb88729d00970ef0",
+      "license": "CC-BY-SA-3.0",
+      "attribution": "ChEMBL team, EMBL-EBI",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "policy_url": "https://chembl.gitbook.io/chembl-interface-documentation/frequently-asked-questions/general-questions",
+      "release_note": "Live status endpoint returned HTTP 500; no release number asserted. Vendored row literals and content digest define the frozen sample."
+    },
+    {
+      "provider": "pubchem",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20/property/IsomericSMILES/JSON",
+      "response_sha256": "cb8c0c7d1c056c62c11d04ba30fc40665db3fb7d8646be8c67f5a12ef10e4c70",
+      "license": "PubChem computed structure properties; no third-party annotations, CAS numbers or bioactivity data redistributed",
+      "attribution": "PubChem, NCBI, U.S. National Library of Medicine",
+      "policy_url": "https://pubchem.ncbi.nlm.nih.gov/docs/about"
+    }
+  ],
+  "records": [
+    {
+      "sample_id": "chembl_0001",
+      "provider": "chembl",
+      "source_id": "CHEMBL1",
+      "smiles": "COc1ccc2c(c1)OC[C@H]1[C@@H]2C2=C(OC1(C)C)C1=C(C(=O)C2=O)[C@H]2c3ccc(OC)cc3OC[C@H]2C(C)(C)O1"
+    },
+    {
+      "sample_id": "chembl_0002",
+      "provider": "chembl",
+      "source_id": "CHEMBL10",
+      "smiles": "C[S+]([O-])c1ccc(-c2nc(-c3ccc(F)cc3)c(-c3ccncc3)[nH]2)cc1"
+    },
+    {
+      "sample_id": "chembl_0003",
+      "provider": "chembl",
+      "source_id": "CHEMBL100",
+      "smiles": "CC1(C)Oc2ccc(C#N)cc2[C@@H](N2CCCC2=O)[C@@H]1O"
+    },
+    {
+      "sample_id": "chembl_0004",
+      "provider": "chembl",
+      "source_id": "CHEMBL1000",
+      "smiles": "O=C(O)COCCN1CCN(C(c2ccccc2)c2ccc(Cl)cc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0005",
+      "provider": "chembl",
+      "source_id": "CHEMBL10000",
+      "smiles": "O=c1oc(Nc2ccc(I)cc2)nc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0006",
+      "provider": "chembl",
+      "source_id": "CHEMBL100001",
+      "smiles": "N[C@@H](Cc1c[nH]cn1)C(=O)N[C@@H](Cc1c[nH]cn1)C(=O)N[C@@H](Cc1c[nH]cn1)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0007",
+      "provider": "chembl",
+      "source_id": "CHEMBL100003",
+      "smiles": "CCCC1C(C(=O)OCC)=C(C)N=C(C)/C1=C(\\O)OC"
+    },
+    {
+      "sample_id": "chembl_0008",
+      "provider": "chembl",
+      "source_id": "CHEMBL100004",
+      "smiles": "CCO/C(O)=C1/C(C)=NC(C)=C(C(=O)OCCSc2ccccc2)C1C"
+    },
+    {
+      "sample_id": "chembl_0009",
+      "provider": "chembl",
+      "source_id": "CHEMBL100005",
+      "smiles": "COC(=O)C(Cc1ccc2c(c1)OCO2)c1c2ccccc2nc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0010",
+      "provider": "chembl",
+      "source_id": "CHEMBL100006",
+      "smiles": "COc1cc(C)c(OC)c(CC(C)N)c1"
+    },
+    {
+      "sample_id": "chembl_0011",
+      "provider": "chembl",
+      "source_id": "CHEMBL100007",
+      "smiles": "CNC(Cc1cc(Br)ccc1N)c1sccc1C"
+    },
+    {
+      "sample_id": "chembl_0012",
+      "provider": "chembl",
+      "source_id": "CHEMBL100008",
+      "smiles": "CN(C)C(=O)Cn1c(-c2ccc(Br)cc2)nc2cccnc21"
+    },
+    {
+      "sample_id": "chembl_0013",
+      "provider": "chembl",
+      "source_id": "CHEMBL100009",
+      "smiles": "CC1=NS(=O)(=O)c2ncccc2N1"
+    },
+    {
+      "sample_id": "chembl_0014",
+      "provider": "chembl",
+      "source_id": "CHEMBL10001",
+      "smiles": "COP(=O)(Nc1ccc(Nc2c3ccccc3nc3cc([N+](=O)[O-])ccc23)cc1)OC"
+    },
+    {
+      "sample_id": "chembl_0015",
+      "provider": "chembl",
+      "source_id": "CHEMBL100010",
+      "smiles": "COC(=O)C1=C(c2ccccc2)CC2CCC1C2"
+    },
+    {
+      "sample_id": "chembl_0016",
+      "provider": "chembl",
+      "source_id": "CHEMBL100011",
+      "smiles": "COc1cccc(-n2c(=O)n(Cc3ccccc3)c(=O)c3[nH]cnc32)c1"
+    },
+    {
+      "sample_id": "chembl_0017",
+      "provider": "chembl",
+      "source_id": "CHEMBL100012",
+      "smiles": "CC(C)(C)c1cnc(CSc2cnc(Nc3cccnc3)s2)o1"
+    },
+    {
+      "sample_id": "chembl_0018",
+      "provider": "chembl",
+      "source_id": "CHEMBL100013",
+      "smiles": "Nc1nccc2ccc(C(=O)N3Cc4ccccc4C[C@H]3C(=O)Nc3ccc(-c4ccccc4S(N)(=O)=O)cc3)cc12"
+    },
+    {
+      "sample_id": "chembl_0019",
+      "provider": "chembl",
+      "source_id": "CHEMBL100014",
+      "smiles": "CCCC(=O)OCOC(=O)C(C)(C)C"
+    },
+    {
+      "sample_id": "chembl_0020",
+      "provider": "chembl",
+      "source_id": "CHEMBL100016",
+      "smiles": "Oc1cccc(/C=C/c2cccc(O)c2)c1"
+    },
+    {
+      "sample_id": "chembl_0021",
+      "provider": "chembl",
+      "source_id": "CHEMBL100017",
+      "smiles": "CC(C)N1CC(=O)C(NC(=O)[C@H](Cc2ccccc2)NC(=O)OCc2ccccc2)CC1=O"
+    },
+    {
+      "sample_id": "chembl_0022",
+      "provider": "chembl",
+      "source_id": "CHEMBL100018",
+      "smiles": "CCCNC1=Nc2ccccc2[C@@H]2c3cccc(NC)c3C(C)C[C@]12C"
+    },
+    {
+      "sample_id": "chembl_0023",
+      "provider": "chembl",
+      "source_id": "CHEMBL100019",
+      "smiles": "CC1C[C@]2(C)C(NCCCN)=Nc3ccccc3[C@@H]2N(C)c2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0024",
+      "provider": "chembl",
+      "source_id": "CHEMBL10002",
+      "smiles": "[3H]C1CC(C(=O)O)N(C(=O)CCC(=O)C(Cc2ccccc2)NC(=O)C(CCCCN)NC(=O)C2CCC2)C1"
+    },
+    {
+      "sample_id": "chembl_0025",
+      "provider": "chembl",
+      "source_id": "CHEMBL100020",
+      "smiles": "O=C(NC(=S)NCCC1CCN(Cc2ccccc2)CC1)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0026",
+      "provider": "chembl",
+      "source_id": "CHEMBL100022",
+      "smiles": "CC(C)=CCC/C(C)=C/CC/C(C)=C/CONC(=O)COP(=O)([O-])[O-].[Na+].[Na+]"
+    },
+    {
+      "sample_id": "chembl_0027",
+      "provider": "chembl",
+      "source_id": "CHEMBL100024",
+      "smiles": "CN(CCCCNCCCN)C(=O)CC(=O)NCCCCCCN=C(N)N"
+    },
+    {
+      "sample_id": "chembl_0028",
+      "provider": "chembl",
+      "source_id": "CHEMBL100026",
+      "smiles": "CO[C@@H]1[C@@H](OC(=O)c2ccc(C)[nH]2)[C@@H](O)[C@H](Oc2ccc3c(CC(=O)O)cc(=O)oc3c2C)O[C@H]1C"
+    },
+    {
+      "sample_id": "chembl_0029",
+      "provider": "chembl",
+      "source_id": "CHEMBL100027",
+      "smiles": "CC(=O)Nc1ccc(Sc2ccc([C@H]3CC[C@H]4CCCCN43)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0030",
+      "provider": "chembl",
+      "source_id": "CHEMBL100028",
+      "smiles": "COc1cccc([C@H]2CC[C@H]3CCCCN32)c1"
+    },
+    {
+      "sample_id": "chembl_0031",
+      "provider": "chembl",
+      "source_id": "CHEMBL100029",
+      "smiles": "O=C(Cc1c(-c2ccccc2)[nH]c2ccccc12)N1CCCCC1"
+    },
+    {
+      "sample_id": "chembl_0032",
+      "provider": "chembl",
+      "source_id": "CHEMBL10003",
+      "smiles": "O=c1oc(NCCc2ccccc2I)nc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0033",
+      "provider": "chembl",
+      "source_id": "CHEMBL100030",
+      "smiles": "COc1ccc2nc3c(cc2c1)nc(O)n3C"
+    },
+    {
+      "sample_id": "chembl_0034",
+      "provider": "chembl",
+      "source_id": "CHEMBL100031",
+      "smiles": "Nc1nc(N)c2nc(CN3CCN(c4ccccc4)CC3)nnc2n1"
+    },
+    {
+      "sample_id": "chembl_0035",
+      "provider": "chembl",
+      "source_id": "CHEMBL100032",
+      "smiles": "O=c1c2c(ncn2CCc2ccccc2)c2cccnc2n1-c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0036",
+      "provider": "chembl",
+      "source_id": "CHEMBL100033",
+      "smiles": "CO[C@@H](Cc1ccccc1)[C@@H](C)/C=C(C)/C=C/[C@H](NC(C)=O)[C@H](C)C(=O)N1C[C@H](C(=O)O)C[C@H]1C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0037",
+      "provider": "chembl",
+      "source_id": "CHEMBL100034",
+      "smiles": "CCCCNC(=O)N(CC(C)C)C[C@@H](O)[C@H](Cc1ccccc1)NC(=O)[C@H](CC(N)=O)NC(=O)c1ccc2ccccc2n1"
+    },
+    {
+      "sample_id": "chembl_0038",
+      "provider": "chembl",
+      "source_id": "CHEMBL100035",
+      "smiles": "C/C(=C\\c1ccc(NS(=O)(=O)c2ccccc2)cc1)C(=O)NO"
+    },
+    {
+      "sample_id": "chembl_0039",
+      "provider": "chembl",
+      "source_id": "CHEMBL100037",
+      "smiles": "Cc1nc(NCc2cccnc2)c(C#N)c(=O)n1CC(=O)O"
+    },
+    {
+      "sample_id": "chembl_0040",
+      "provider": "chembl",
+      "source_id": "CHEMBL100038",
+      "smiles": "Cc1ccccc1S(=O)(=O)NC(=O)N1CCC(C(=O)NCCC(=O)NC(Cc2c[nH]cn2)C(=O)O)CC1"
+    },
+    {
+      "sample_id": "chembl_0041",
+      "provider": "chembl",
+      "source_id": "CHEMBL100039",
+      "smiles": "CC(C)CCN(C[C@@H](O)[C@H](Cc1ccccc1)NC(=O)[C@H](CC(N)=O)NC(=O)OCc1ccccc1)C(=O)NC(C)(C)C"
+    },
+    {
+      "sample_id": "chembl_0042",
+      "provider": "chembl",
+      "source_id": "CHEMBL10004",
+      "smiles": "O=C(Nc1ccc(OCCCCCCCn2cnnn2)cc1)c1c(O)nc2ccc(-c3cc4ccccc4s3)cc2c1O"
+    },
+    {
+      "sample_id": "chembl_0043",
+      "provider": "chembl",
+      "source_id": "CHEMBL100040",
+      "smiles": "CC(C)(C)NC(=O)[C@@H]1C[C@@H]2SCC[C@@H]2CN1C[C@@H](O)[C@H](Cc1ccccc1)NC(=O)[C@@H](CS(=O)(=O)c1ccc(F)cc1)NC(=O)C(F)(F)F"
+    },
+    {
+      "sample_id": "chembl_0044",
+      "provider": "chembl",
+      "source_id": "CHEMBL100041",
+      "smiles": "NCCCC(P(=O)(O)O)P(=O)(O)O"
+    },
+    {
+      "sample_id": "chembl_0045",
+      "provider": "chembl",
+      "source_id": "CHEMBL100042",
+      "smiles": "CO/C(CO[C@H]1O[C@H](C)[C@@H](OC)[C@H](OC)[C@@H]1O)=C1\\O[C@@H](Oc2ccc(/C=C(\\C)C(=O)NC3C(O)[C@H](n4cnc5c(N(C)C)ncnc54)O[C@@H]3CO)cc2)[C@@H](O)[C@@H]1O"
+    },
+    {
+      "sample_id": "chembl_0046",
+      "provider": "chembl",
+      "source_id": "CHEMBL100043",
+      "smiles": "CC(C)c1ccccc1Sc1ccc(/C=C/C(=O)N2CCC(S(=O)(=O)O)CC2)cc1[N+](=O)[O-]"
+    },
+    {
+      "sample_id": "chembl_0047",
+      "provider": "chembl",
+      "source_id": "CHEMBL100044",
+      "smiles": "C[C@H](S)C(=O)NC1CCc2cccc3c2N(C1=O)[C@H](C(=O)O)C3"
+    },
+    {
+      "sample_id": "chembl_0048",
+      "provider": "chembl",
+      "source_id": "CHEMBL100045",
+      "smiles": "CCC1=C(C(N)=O)C(c2ccc([N+](=O)[O-])cc2)C(C(=O)NCCCN2CCC(c3ccccc3)(c3ccccc3)CC2)=C(COC)N1"
+    },
+    {
+      "sample_id": "chembl_0049",
+      "provider": "chembl",
+      "source_id": "CHEMBL100046",
+      "smiles": "CN(CCCCNCCCN)C(=O)OCC(=O)NCCCCCCN=C(N)N"
+    },
+    {
+      "sample_id": "chembl_0050",
+      "provider": "chembl",
+      "source_id": "CHEMBL100048",
+      "smiles": "CC(C)(C)NC(=O)[C@@H]1C[C@@H]2SCC[C@@H]2CN1C[C@@H](O)[C@H](CSc1ccccc1)NC(=O)O[C@H]1CCS(=O)(=O)C1"
+    },
+    {
+      "sample_id": "chembl_0051",
+      "provider": "chembl",
+      "source_id": "CHEMBL100049",
+      "smiles": "Cc1cnc(NCC(F)(F)c2ccccc2)c(=O)n1CC(=O)NCc1ccc2c(N)noc2c1"
+    },
+    {
+      "sample_id": "chembl_0052",
+      "provider": "chembl",
+      "source_id": "CHEMBL10005",
+      "smiles": "CC(C)(C)c1ccc(C2=Cc3ccc(N(Cc4ccccc4)Cc4ccccc4)cc3C3=NCCCN23)cc1"
+    },
+    {
+      "sample_id": "chembl_0053",
+      "provider": "chembl",
+      "source_id": "CHEMBL100050",
+      "smiles": "CN1/C(=C(C#N)\\C(C#N)=C2\\Sc3ccccc3N2C)Sc2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0054",
+      "provider": "chembl",
+      "source_id": "CHEMBL100051",
+      "smiles": "Oc1nc2ccccc2c2cc(-c3nnco3)nn12"
+    },
+    {
+      "sample_id": "chembl_0055",
+      "provider": "chembl",
+      "source_id": "CHEMBL100052",
+      "smiles": "O=C1c2ccccc2CC12CCN(CCc1cccc3ccccc13)CC2"
+    },
+    {
+      "sample_id": "chembl_0056",
+      "provider": "chembl",
+      "source_id": "CHEMBL100054",
+      "smiles": "CCOC(=O)c1cc(NC(=S)OC(C)C)ccc1Cl"
+    },
+    {
+      "sample_id": "chembl_0057",
+      "provider": "chembl",
+      "source_id": "CHEMBL100055",
+      "smiles": "O=C(CCCSC[C@H](NC(=O)c1ccc(F)cc1)C(=O)NCc1ccccc1)NO"
+    },
+    {
+      "sample_id": "chembl_0058",
+      "provider": "chembl",
+      "source_id": "CHEMBL100056",
+      "smiles": "CCN1c2ncc(CCc3cccc(N)c3)cc2C(=O)N(C)c2ccc(Cl)nc21"
+    },
+    {
+      "sample_id": "chembl_0059",
+      "provider": "chembl",
+      "source_id": "CHEMBL100057",
+      "smiles": "O=C(NCc1cc(F)ccc1F)Nc1ccc(S(=O)(=O)N2CCC(CNC[C@H](O)COc3ccc(O)cc3)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0060",
+      "provider": "chembl",
+      "source_id": "CHEMBL100058",
+      "smiles": "O=C(CCCSC[C@H](NC(=O)CCc1ccccn1)C(=O)NCc1ccccc1)NO"
+    },
+    {
+      "sample_id": "chembl_0061",
+      "provider": "chembl",
+      "source_id": "CHEMBL100059",
+      "smiles": "C/C(=C(\\F)C(=O)Nc1ccc(-c2ccccc2S(N)(=O)=O)cc1)c1cccc(C(=N)NNc2ccccc2)c1"
+    },
+    {
+      "sample_id": "chembl_0062",
+      "provider": "chembl",
+      "source_id": "CHEMBL10006",
+      "smiles": "COc1ccc2c3c1OC1[C@H]4OC[C@@]4(CCCCc4ccccc4)CC4C(C2)N(C)CCC341"
+    },
+    {
+      "sample_id": "chembl_0063",
+      "provider": "chembl",
+      "source_id": "CHEMBL100060",
+      "smiles": "C/C=C/C(=O)N[C@@H](CSCCCC(=O)NO)C(=O)NCc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0064",
+      "provider": "chembl",
+      "source_id": "CHEMBL100063",
+      "smiles": "CCCCCCCC[C@H](N[C@@H](CC)C(=O)N1C(=O)N(C)C[C@H]1C(=O)O)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0065",
+      "provider": "chembl",
+      "source_id": "CHEMBL100064",
+      "smiles": "O=C(CCN1CCN2Cc3ccccc3CC2C1)Nc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0066",
+      "provider": "chembl",
+      "source_id": "CHEMBL100065",
+      "smiles": "Cc1ccc2[nH]c3c(c2c1)C(C)C(NC(=O)Nc1c(C(C)C)cccc1C(C)C)(C(=O)NCC1(c2ccccn2)CCCCC1)CC3"
+    },
+    {
+      "sample_id": "chembl_0067",
+      "provider": "chembl",
+      "source_id": "CHEMBL100066",
+      "smiles": "CN1C2CCC1CC(n1nnc3cc([N+](=O)[O-])c(Cl)cc3c1=O)C2"
+    },
+    {
+      "sample_id": "chembl_0068",
+      "provider": "chembl",
+      "source_id": "CHEMBL100067",
+      "smiles": "N=C(N)c1cccc(C(=O)N2Cc3ccc(O)cc3C[C@@H]2C(=O)Nc2ccc(-c3ccccc3S(N)(=O)=O)cc2)c1"
+    },
+    {
+      "sample_id": "chembl_0069",
+      "provider": "chembl",
+      "source_id": "CHEMBL100068",
+      "smiles": "COC(=O)CNC(=O)C(NC(=O)c1ccc(/C=C/C(=O)O)cc1)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0070",
+      "provider": "chembl",
+      "source_id": "CHEMBL100069",
+      "smiles": "COc1ccc(C(=O)Nc2ccc(C(=O)N3CCC4(C=CCCC4)Cc4ccccc43)cc2)cc1OC"
+    },
+    {
+      "sample_id": "chembl_0071",
+      "provider": "chembl",
+      "source_id": "CHEMBL10007",
+      "smiles": "CCCC(=O)NCCc1c2n(c3ccc(OCC)cc13)CCCc1ccccc1-2"
+    },
+    {
+      "sample_id": "chembl_0072",
+      "provider": "chembl",
+      "source_id": "CHEMBL100071",
+      "smiles": "CCOC(=O)C1=C(c2ccccc2)N=C(C)/C(=C(\\O)OCC)C1C"
+    },
+    {
+      "sample_id": "chembl_0073",
+      "provider": "chembl",
+      "source_id": "CHEMBL100072",
+      "smiles": "O=S(=O)(O)c1ccc2c(C(=CC3CCCCCCCCC3)c3cccc4cc(S(=O)(=O)O)ccc34)cccc2c1"
+    },
+    {
+      "sample_id": "chembl_0074",
+      "provider": "chembl",
+      "source_id": "CHEMBL100073",
+      "smiles": "Nc1cc2nnn(C3CN4CCC3CC4)c(=O)c2cc1Cl"
+    },
+    {
+      "sample_id": "chembl_0075",
+      "provider": "chembl",
+      "source_id": "CHEMBL100074",
+      "smiles": "COc1cc(C(C)=O)ccc1OCCCN1CCC(C(C#N)(c2ccc(F)cc2)c2ccc(F)cc2)C1"
+    },
+    {
+      "sample_id": "chembl_0076",
+      "provider": "chembl",
+      "source_id": "CHEMBL100075",
+      "smiles": "CC(C)c1cc(-c2ccccc2)cc(C(C)C)[n+]1CC(=O)OCCOc1ccc2nc(S(N)(=O)=O)sc2c1.[O-][Cl+3]([O-])([O-])[O-]"
+    },
+    {
+      "sample_id": "chembl_0077",
+      "provider": "chembl",
+      "source_id": "CHEMBL100076",
+      "smiles": "COc1cc(Nc2c(C#N)cnc3cc(-c4ccccc4CN4CCOCC4)ccc23)c(Cl)cc1Cl"
+    },
+    {
+      "sample_id": "chembl_0078",
+      "provider": "chembl",
+      "source_id": "CHEMBL100077",
+      "smiles": "CC(C)CC(NC(=O)CNC(=O)[C@]1(c2ccccc2)CC1CN1CC[C@@]2(C)c3cc(O)ccc3CC1C2C)C(=O)NCCCCCN"
+    },
+    {
+      "sample_id": "chembl_0079",
+      "provider": "chembl",
+      "source_id": "CHEMBL100079",
+      "smiles": "CCC(CO)Nc1nc(NCc2ccccc2)c2nc(Cl)n(C(C)C)c2n1"
+    },
+    {
+      "sample_id": "chembl_0080",
+      "provider": "chembl",
+      "source_id": "CHEMBL10008",
+      "smiles": "CC(C)(C)C(=O)Oc1ccccc1C(=O)OCc1cc(=O)c(OC(=O)C(C)(C)C)co1"
+    },
+    {
+      "sample_id": "chembl_0081",
+      "provider": "chembl",
+      "source_id": "CHEMBL100080",
+      "smiles": "CCCCCC/N=C(\\S)n1ncnc1N"
+    },
+    {
+      "sample_id": "chembl_0082",
+      "provider": "chembl",
+      "source_id": "CHEMBL100081",
+      "smiles": "COc1ccc(S(=O)(=O)N(Cc2ccc(OCCN3CCCCC3)cc2)c2c(C)cccc2C(=O)NO)cc1"
+    },
+    {
+      "sample_id": "chembl_0083",
+      "provider": "chembl",
+      "source_id": "CHEMBL100082",
+      "smiles": "O=C([O-])c1ccc2ccc(/C=C/c3ccc(O)c(O)c3)nc2c1O.[Na+]"
+    },
+    {
+      "sample_id": "chembl_0084",
+      "provider": "chembl",
+      "source_id": "CHEMBL100083",
+      "smiles": "CN(NS(C)(=O)=O)S(=O)(=O)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0085",
+      "provider": "chembl",
+      "source_id": "CHEMBL100084",
+      "smiles": "Cn1cc(C2=C(c3c4n(c5ccccc35)CCNC4)C(=O)NC2=O)c2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0086",
+      "provider": "chembl",
+      "source_id": "CHEMBL100085",
+      "smiles": "CCCC(=O)OCOC(=O)C1=CCNCC1.O=C(O)/C=C/C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0087",
+      "provider": "chembl",
+      "source_id": "CHEMBL100086",
+      "smiles": "COc1cccc(CN2CCN(C3CCC(O)(c4ccc5c(c4)OCO5)CC3)CC2)c1"
+    },
+    {
+      "sample_id": "chembl_0088",
+      "provider": "chembl",
+      "source_id": "CHEMBL100087",
+      "smiles": "CN(C)C(=S)C1(c2ccccn2)CCCS1"
+    },
+    {
+      "sample_id": "chembl_0089",
+      "provider": "chembl",
+      "source_id": "CHEMBL100088",
+      "smiles": "CC(C)n1c(=O)n(C(=O)NCCN2CCN(C)CC2)c2cc(F)ccc21"
+    },
+    {
+      "sample_id": "chembl_0090",
+      "provider": "chembl",
+      "source_id": "CHEMBL100089",
+      "smiles": "CC(C)(C)NC(=O)[C@@H]1C[C@@H]2CCCC[C@@H]2CN1C[C@@H](O)[C@H](Cc1ccccc1)NC(=O)[C@@H](CS(=O)(=O)c1ccc2ccccc2c1)NS(C)(=O)=O"
+    },
+    {
+      "sample_id": "chembl_0091",
+      "provider": "chembl",
+      "source_id": "CHEMBL10009",
+      "smiles": "CCCC(=O)NCCc1c2n(c3ccc(OC)cc13)Cc1ccccc1-2"
+    },
+    {
+      "sample_id": "chembl_0092",
+      "provider": "chembl",
+      "source_id": "CHEMBL100090",
+      "smiles": "S=C(N1CCOCC1)C1(c2ccccn2)CCCS1"
+    },
+    {
+      "sample_id": "chembl_0093",
+      "provider": "chembl",
+      "source_id": "CHEMBL100091",
+      "smiles": "CCCCOCCOC(=O)Cc1c(C)n(C(=O)c2ccc(Cl)cc2)c2ccc(OC)cc12"
+    },
+    {
+      "sample_id": "chembl_0094",
+      "provider": "chembl",
+      "source_id": "CHEMBL100092",
+      "smiles": "CCCCCCOC(=O)Cc1c(C)n(C(=O)c2ccc(Cl)cc2)c2ccc(OC)cc12"
+    },
+    {
+      "sample_id": "chembl_0095",
+      "provider": "chembl",
+      "source_id": "CHEMBL100094",
+      "smiles": "O=[N+]([O-])c1cc(-[n+]2cc([O-])on2)ccc1Cl"
+    },
+    {
+      "sample_id": "chembl_0096",
+      "provider": "chembl",
+      "source_id": "CHEMBL100095",
+      "smiles": "COCC(=O)[C@H](CCc1ccccc1)NC(=O)[C@H](CC(C)C)NC(=O)OCc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0097",
+      "provider": "chembl",
+      "source_id": "CHEMBL100096",
+      "smiles": "C=C1CC(COc2cc(C(=O)O)n(C)n2)(c2ccc(Cl)cc2)OC1=O"
+    },
+    {
+      "sample_id": "chembl_0098",
+      "provider": "chembl",
+      "source_id": "CHEMBL100097",
+      "smiles": "CCCCCCCCCCCCCCCC(=O)N[C@@H](Cc1ccc(O)cc1)C(=O)N[C@@H](CCC(=O)O)C(=O)N[C@@H](CC(C)C)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0099",
+      "provider": "chembl",
+      "source_id": "CHEMBL100098",
+      "smiles": "O=C(/C=C/C#Cc1cccc(NS(=O)(=O)c2ccc([N+](=O)[O-])cc2)c1)NO"
+    },
+    {
+      "sample_id": "chembl_0100",
+      "provider": "chembl",
+      "source_id": "CHEMBL100099",
+      "smiles": "COc1cc2c(cc1OC)[C@@H](Nc1ccc(C#N)cc1)[C@H]1COC(=O)[C@@H]1[C@@H]2c1cc(OC)c(O)c(OC)c1"
+    },
+    {
+      "sample_id": "chembl_0101",
+      "provider": "chembl",
+      "source_id": "CHEMBL1001",
+      "smiles": "CCC(=O)N(c1ccccc1)C1(C(=O)OC)CCN(CCC(=O)O)CC1"
+    },
+    {
+      "sample_id": "chembl_0102",
+      "provider": "chembl",
+      "source_id": "CHEMBL10010",
+      "smiles": "CC(C)(C)c1ccc(C2=Cc3ccc(NC(=O)Cc4ccccn4)cc3C3=NCCCN23)cc1"
+    },
+    {
+      "sample_id": "chembl_0103",
+      "provider": "chembl",
+      "source_id": "CHEMBL100100",
+      "smiles": "CN(C)c1cccc2c(S(=O)(=O)N(C)C[C@H](C(=O)NO)[C@@H](CC3CCCC3)C(=O)N3CCCCC3)cccc12"
+    },
+    {
+      "sample_id": "chembl_0104",
+      "provider": "chembl",
+      "source_id": "CHEMBL100101",
+      "smiles": "Oc1nc2ccc(Cl)cc2c2nc(-c3ccoc3)nn12"
+    },
+    {
+      "sample_id": "chembl_0105",
+      "provider": "chembl",
+      "source_id": "CHEMBL100102",
+      "smiles": "NCCCCCCNC1=C(c2cc3ccccc3[nH]2)C(=O)NC1=O"
+    },
+    {
+      "sample_id": "chembl_0106",
+      "provider": "chembl",
+      "source_id": "CHEMBL100103",
+      "smiles": "CCCN(CCC)C(=O)Cc1c(-c2ccc(C)cc2)[nH]c2ccc(C)cc12"
+    },
+    {
+      "sample_id": "chembl_0107",
+      "provider": "chembl",
+      "source_id": "CHEMBL100104",
+      "smiles": "CCC(=O)NCCc1cc2c(OC)cccc2n1-c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0108",
+      "provider": "chembl",
+      "source_id": "CHEMBL100105",
+      "smiles": "Cc1ccc(/C=C2\\CN(C)Cc3c2nc(O)c(C#N)c3-c2ccc(C)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0109",
+      "provider": "chembl",
+      "source_id": "CHEMBL100106",
+      "smiles": "Cc1ccc(/C=C2\\CN(C)C/C(=C\\c3ccc(C)cc3)C2O)cc1"
+    },
+    {
+      "sample_id": "chembl_0110",
+      "provider": "chembl",
+      "source_id": "CHEMBL100107",
+      "smiles": "CSc1nc(CC(C)(C)C)nc(OCC(=O)O)c1C#N"
+    },
+    {
+      "sample_id": "chembl_0111",
+      "provider": "chembl",
+      "source_id": "CHEMBL100108",
+      "smiles": "CSc1nc(C(C)C)nc(OCC(=O)O)c1C#N"
+    },
+    {
+      "sample_id": "chembl_0112",
+      "provider": "chembl",
+      "source_id": "CHEMBL100109",
+      "smiles": "CC(=O)N[C@H](Cc1ccccc1)C(=O)N1CCC[C@H]1C(=O)N[C@@H](CCCCN)B(O)O"
+    },
+    {
+      "sample_id": "chembl_0113",
+      "provider": "chembl",
+      "source_id": "CHEMBL100110",
+      "smiles": "O=C(CCC(=O)N1CCCCC1)Nc1cc2c3ccccc3ccc2c2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0114",
+      "provider": "chembl",
+      "source_id": "CHEMBL100111",
+      "smiles": "COC(C)C(=O)N(c1ccccc1)C1CCN(CCc2ccccc2)CC1C"
+    },
+    {
+      "sample_id": "chembl_0115",
+      "provider": "chembl",
+      "source_id": "CHEMBL100112",
+      "smiles": "COc1ccc2c(c1)C(=O)CC(=O)N2"
+    },
+    {
+      "sample_id": "chembl_0116",
+      "provider": "chembl",
+      "source_id": "CHEMBL100113",
+      "smiles": "Nc1nc(O)c2c(n1)NCCN2/C(S)=N/c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0117",
+      "provider": "chembl",
+      "source_id": "CHEMBL100114",
+      "smiles": "COc1ccc(OCC(=O)N[C@@H](CC(C)C)C(=O)N[C@H]2CC(=O)OC2O)c2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0118",
+      "provider": "chembl",
+      "source_id": "CHEMBL100115",
+      "smiles": "CCC(CC)C(=O)N[C@H](C(=O)N[C@@H](CC(=O)N1CCCC1)C(=O)N[C@@H](CC(=O)O)C(=O)N[C@@H](CC(C)C)C(=O)O)C(C)(C)C"
+    },
+    {
+      "sample_id": "chembl_0119",
+      "provider": "chembl",
+      "source_id": "CHEMBL100116",
+      "smiles": "CC(C)=CCN1CCC2(C)c3cc(O)ccc3CC1C2C"
+    },
+    {
+      "sample_id": "chembl_0120",
+      "provider": "chembl",
+      "source_id": "CHEMBL100117",
+      "smiles": "CCC(CC)C(=O)N[C@H](C(=O)N[C@@H](CC(N)=O)C(=O)N[C@@H](CC(=O)O)C(=O)N[C@@H](CC(C)C)C(=O)O)C(C)(C)C"
+    },
+    {
+      "sample_id": "chembl_0121",
+      "provider": "chembl",
+      "source_id": "CHEMBL100118",
+      "smiles": "CSC(=N/C=C1/C(=O)N(C)c2ccccc21)SC"
+    },
+    {
+      "sample_id": "chembl_0122",
+      "provider": "chembl",
+      "source_id": "CHEMBL100119",
+      "smiles": "CCCC(=O)N(CCC(=O)c1c(CC)nc(CCC)n1Cc1ccc(-c2ccccc2S(=O)(=O)NC(=O)OCCC(C)C)cc1F)c1cccnc1"
+    },
+    {
+      "sample_id": "chembl_0123",
+      "provider": "chembl",
+      "source_id": "CHEMBL10012",
+      "smiles": "O=P(O)(O)CN[C@@H](Cc1c[nH]c2ccccc12)c1nnn[nH]1"
+    },
+    {
+      "sample_id": "chembl_0124",
+      "provider": "chembl",
+      "source_id": "CHEMBL100120",
+      "smiles": "NC(=O)C(c1ccc2c(c1)OCO2)c1c2ccccc2nc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0125",
+      "provider": "chembl",
+      "source_id": "CHEMBL100121",
+      "smiles": "CCOC(=O)CCN1CCN(c2cc(-c3ccccc3)nc3nc(C)ccc23)CC1"
+    },
+    {
+      "sample_id": "chembl_0126",
+      "provider": "chembl",
+      "source_id": "CHEMBL100122",
+      "smiles": "O=C(O)[C@H](Cc1ccccc1)[C@H]1CN1"
+    },
+    {
+      "sample_id": "chembl_0127",
+      "provider": "chembl",
+      "source_id": "CHEMBL100123",
+      "smiles": "O=C(O)C(Cc1ccccc1)C1CC1"
+    },
+    {
+      "sample_id": "chembl_0128",
+      "provider": "chembl",
+      "source_id": "CHEMBL100124",
+      "smiles": "O=C(NCCCc1cccs1)Nc1ccc(S(=O)(=O)N2CCC(CNC[C@H](O)COc3ccc(O)cc3)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0129",
+      "provider": "chembl",
+      "source_id": "CHEMBL100125",
+      "smiles": "O=C(NCCN1CCC(Cc2ccccc2)CC1)c1ccccc1Br"
+    },
+    {
+      "sample_id": "chembl_0130",
+      "provider": "chembl",
+      "source_id": "CHEMBL100127",
+      "smiles": "CC(C)c1cc(C(C)(C)C)cc(-c2ccc(F)cc2)c1OCC1C[C@@H](O)CC(=O)O1"
+    },
+    {
+      "sample_id": "chembl_0131",
+      "provider": "chembl",
+      "source_id": "CHEMBL100128",
+      "smiles": "CCCN(CCC)[C@@H]1Cc2cc(O)ccc2C[C@H]1C"
+    },
+    {
+      "sample_id": "chembl_0132",
+      "provider": "chembl",
+      "source_id": "CHEMBL100129",
+      "smiles": "O=[N+]([O-])c1c[nH]cc1-c1cccc(Cl)c1Cl"
+    },
+    {
+      "sample_id": "chembl_0133",
+      "provider": "chembl",
+      "source_id": "CHEMBL10013",
+      "smiles": "CCSc1ccnc(C[S+]([O-])c2nc3ccccc3n2C(C)OC(C)=O)c1C"
+    },
+    {
+      "sample_id": "chembl_0134",
+      "provider": "chembl",
+      "source_id": "CHEMBL100131",
+      "smiles": "Cc1cc(C)c2oc(-c3ccc(-c4ccc(C(=O)O)cc4)[nH]3)cc2c1"
+    },
+    {
+      "sample_id": "chembl_0135",
+      "provider": "chembl",
+      "source_id": "CHEMBL100132",
+      "smiles": "CC(=O)NCc1ccc(-c2csc(NC(=N)NCCc3ccccc3)n2)o1"
+    },
+    {
+      "sample_id": "chembl_0136",
+      "provider": "chembl",
+      "source_id": "CHEMBL100133",
+      "smiles": "COc1ccccc1CC/N=C(\\N)Nc1nc(-c2cc(CNC(C)=O)c(C)o2)cs1"
+    },
+    {
+      "sample_id": "chembl_0137",
+      "provider": "chembl",
+      "source_id": "CHEMBL100134",
+      "smiles": "CCN(CC)CC#CCN(c1c(C)cc(Br)cc1C(=O)NO)S(=O)(=O)c1ccc(OC)cc1"
+    },
+    {
+      "sample_id": "chembl_0138",
+      "provider": "chembl",
+      "source_id": "CHEMBL100135",
+      "smiles": "O=C1C[C@H](O)CC(COc2c(Cl)cc(Cl)cc2C(c2ccc(F)cc2)c2ccc(F)cc2)O1"
+    },
+    {
+      "sample_id": "chembl_0139",
+      "provider": "chembl",
+      "source_id": "CHEMBL100136",
+      "smiles": "CCN1c2ncc(CCc3ccnc(C)c3)cc2C(=O)N(C)c2ccc(Cl)nc21"
+    },
+    {
+      "sample_id": "chembl_0140",
+      "provider": "chembl",
+      "source_id": "CHEMBL100137",
+      "smiles": "O=C(CCCN1CCC(Cc2ccc(F)cc2)CC1)c1ccc(F)cc1"
+    },
+    {
+      "sample_id": "chembl_0141",
+      "provider": "chembl",
+      "source_id": "CHEMBL100138",
+      "smiles": "CS(=O)(=O)Nc1cc(C(O)CNC(Cc2ccccc2)c2ccsc2)ccc1O"
+    },
+    {
+      "sample_id": "chembl_0142",
+      "provider": "chembl",
+      "source_id": "CHEMBL100139",
+      "smiles": "CCCCOC(=O)c1ccc(NC(=O)N2CCN(CC(=O)NC(C)C)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0143",
+      "provider": "chembl",
+      "source_id": "CHEMBL10014",
+      "smiles": "O=C(O)CCCCCCCOc1ccc(NC(=O)c2c(O)nc3ccc(-c4cc5ccccc5s4)cc3c2O)cc1"
+    },
+    {
+      "sample_id": "chembl_0144",
+      "provider": "chembl",
+      "source_id": "CHEMBL100140",
+      "smiles": "NC(CS)CCCCC(=O)O"
+    },
+    {
+      "sample_id": "chembl_0145",
+      "provider": "chembl",
+      "source_id": "CHEMBL100141",
+      "smiles": "FC(F)(F)c1cc(CO[C@H]2CCCN(Cc3ccco3)[C@H]2c2ccccc2)cc(C(F)(F)F)c1"
+    },
+    {
+      "sample_id": "chembl_0146",
+      "provider": "chembl",
+      "source_id": "CHEMBL100142",
+      "smiles": "CCCCCCCCC(=O)N1CCC[C@H]1C(=O)N[C@@H](Cc1ccc(O)cc1)C(N)=O"
+    },
+    {
+      "sample_id": "chembl_0147",
+      "provider": "chembl",
+      "source_id": "CHEMBL100143",
+      "smiles": "CCCCCCN(CCCCCC)C(=S)Cc1c(-c2ccc(F)cc2)[nH]c2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0148",
+      "provider": "chembl",
+      "source_id": "CHEMBL100144",
+      "smiles": "Oc1nc2c(c3nc(-c4ccccc4F)nn13)CN(Cc1cccnc1)CC2"
+    },
+    {
+      "sample_id": "chembl_0149",
+      "provider": "chembl",
+      "source_id": "CHEMBL100145",
+      "smiles": "CN(C)C(=O)n1cc(C(=O)c2ccn3c2CSC3c2cccnc2)c2cccc(OCc3ccccc3)c21"
+    },
+    {
+      "sample_id": "chembl_0150",
+      "provider": "chembl",
+      "source_id": "CHEMBL100146",
+      "smiles": "COc1ccc(S(=O)(=O)N2Cc3ccccc3N(C(=O)CCc3ccccc3)CC2C(=O)NO)cc1"
+    },
+    {
+      "sample_id": "chembl_0151",
+      "provider": "chembl",
+      "source_id": "CHEMBL100147",
+      "smiles": "C(#Cc1ccccc1)CSc1nsnc1[C@H]1CN2CCC[C@H]1C2"
+    },
+    {
+      "sample_id": "chembl_0152",
+      "provider": "chembl",
+      "source_id": "CHEMBL100148",
+      "smiles": "Cc1cc(-c2nc3c(cnc4ccccc43)[nH]2)cs1"
+    },
+    {
+      "sample_id": "chembl_0153",
+      "provider": "chembl",
+      "source_id": "CHEMBL100149",
+      "smiles": "OC1(c2ccc3c(c2)OCO3)CCC(N2CCN(Cc3ccc(F)cc3)CC2)CC1"
+    },
+    {
+      "sample_id": "chembl_0154",
+      "provider": "chembl",
+      "source_id": "CHEMBL10015",
+      "smiles": "CCN(c1nc(C)cc(-c2ccccc2C(F)(F)F)n1)c1c(Br)cc(N(C)C)cc1OC"
+    },
+    {
+      "sample_id": "chembl_0155",
+      "provider": "chembl",
+      "source_id": "CHEMBL100150",
+      "smiles": "CCNC(=O)n1cc(C(=O)c2ccn3c2CSC3c2cccnc2)c2ccc(-c3ccc(F)cc3)cc21"
+    },
+    {
+      "sample_id": "chembl_0156",
+      "provider": "chembl",
+      "source_id": "CHEMBL100151",
+      "smiles": "O=C(O)CC(NC(=O)C1CC(=O)N(c2cccc(NC3=NCCN3)c2)C1)c1cccnc1"
+    },
+    {
+      "sample_id": "chembl_0157",
+      "provider": "chembl",
+      "source_id": "CHEMBL100152",
+      "smiles": "CC(C)(C)c1nc(OCC(=O)O)c(C#N)c(SCc2ccccc2)n1"
+    },
+    {
+      "sample_id": "chembl_0158",
+      "provider": "chembl",
+      "source_id": "CHEMBL100153",
+      "smiles": "COc1cc(C(C)(C)C)ccc1C(=O)Nc1cccc2c1CCN(C)C2"
+    },
+    {
+      "sample_id": "chembl_0159",
+      "provider": "chembl",
+      "source_id": "CHEMBL100154",
+      "smiles": "Cc1cccnc1NC(P(C)(=O)O)P(=O)(O)O"
+    },
+    {
+      "sample_id": "chembl_0160",
+      "provider": "chembl",
+      "source_id": "CHEMBL100155",
+      "smiles": "CNC1(C)c2ccccc2-c2nc(O)c3nccn3c21"
+    },
+    {
+      "sample_id": "chembl_0161",
+      "provider": "chembl",
+      "source_id": "CHEMBL100156",
+      "smiles": "CS(=O)(=O)c1ccc(-c2cscc2-c2ccccc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0162",
+      "provider": "chembl",
+      "source_id": "CHEMBL100157",
+      "smiles": "CCCC(C)n1c(CC)nc2c(-c3ccc(OC)nc3C(F)(F)F)ccnc21"
+    },
+    {
+      "sample_id": "chembl_0163",
+      "provider": "chembl",
+      "source_id": "CHEMBL100158",
+      "smiles": "C=C[C@@]1(O)[C@@H](CO)O[C@@H](n2ccc(=O)[nH]c2=O)[C@@H]1O"
+    },
+    {
+      "sample_id": "chembl_0164",
+      "provider": "chembl",
+      "source_id": "CHEMBL100159",
+      "smiles": "CN(C)C(=O)n1cc(C(=O)c2ccn3c2CS[C@@H]3c2cccnc2)c2ccc(-c3cnc(O)nc3O)cc21"
+    },
+    {
+      "sample_id": "chembl_0165",
+      "provider": "chembl",
+      "source_id": "CHEMBL10016",
+      "smiles": "COc1cc2c(-c3ccc4c(c3)OCO4)c(C(=O)O)n(Cc3ccc4c(c3)OCO4)c2cc1OCc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0166",
+      "provider": "chembl",
+      "source_id": "CHEMBL100161",
+      "smiles": "Sc1nnc(-c2ccccc2)c2cc3c(cc12)OCO3"
+    },
+    {
+      "sample_id": "chembl_0167",
+      "provider": "chembl",
+      "source_id": "CHEMBL100162",
+      "smiles": "CNCCCN(C(=O)c1cc2ccccc2s1)c1ccccc1SCc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0168",
+      "provider": "chembl",
+      "source_id": "CHEMBL100163",
+      "smiles": "C(#Cc1ccccc1)COc1nsnc1[C@@H]1CN2CC[C@H]1C2"
+    },
+    {
+      "sample_id": "chembl_0169",
+      "provider": "chembl",
+      "source_id": "CHEMBL100164",
+      "smiles": "C=CCNC(=O)Oc1ccc(C[C@H](NC(=O)c2ccccc2Cl)C(=O)O)cc1"
+    },
+    {
+      "sample_id": "chembl_0170",
+      "provider": "chembl",
+      "source_id": "CHEMBL100165",
+      "smiles": "CC(C)c1cc(-c2ccc(F)cc2)c(OCC(O)C[C@@H](O)CC(=O)[O-])c(C(C)C)c1.[Na+]"
+    },
+    {
+      "sample_id": "chembl_0171",
+      "provider": "chembl",
+      "source_id": "CHEMBL100167",
+      "smiles": "Cc1ccc(N/C(S)=N/c2ccc(NC(=O)c3ccco3)cc2)cc1Cl"
+    },
+    {
+      "sample_id": "chembl_0172",
+      "provider": "chembl",
+      "source_id": "CHEMBL100168",
+      "smiles": "CCCc1nc(Nc2c(C)cc(C)cc2C)n2ccnc(N(CC)CC)c12"
+    },
+    {
+      "sample_id": "chembl_0173",
+      "provider": "chembl",
+      "source_id": "CHEMBL100169",
+      "smiles": "O=C(CCN1CCN2Cc3ccccc3CC2C1)Nc1ccccc1[N+](=O)[O-]"
+    },
+    {
+      "sample_id": "chembl_0174",
+      "provider": "chembl",
+      "source_id": "CHEMBL10017",
+      "smiles": "C[C@@H]1CC[C@H]2[C@@H](C)C(CC(O)(COC(=O)CCC(=O)O)CC3OC4O[C@]5(C)CC[C@H]6[C@H](C)CC[C@@H]([C@H]3C)C46OO5)OC3O[C@]4(C)CCC1C32OO4"
+    },
+    {
+      "sample_id": "chembl_0175",
+      "provider": "chembl",
+      "source_id": "CHEMBL100170",
+      "smiles": "O=C(CCN1CCN2Cc3[nH]c4ccccc4c3CC2C1)Nc1ccccc1[N+](=O)[O-]"
+    },
+    {
+      "sample_id": "chembl_0176",
+      "provider": "chembl",
+      "source_id": "CHEMBL100171",
+      "smiles": "COc1c(Br)c(C(=O)O)c(-c2c3c(c(OC)c(Br)c2C(=O)NCCN2CCNCC2)OCO3)c2c1OCO2"
+    },
+    {
+      "sample_id": "chembl_0177",
+      "provider": "chembl",
+      "source_id": "CHEMBL100172",
+      "smiles": "COCCOc1cc2c(cc1OC)Nc1ncnc(Nc3cc(OC)c(Cl)cc3Cl)c1C2"
+    },
+    {
+      "sample_id": "chembl_0178",
+      "provider": "chembl",
+      "source_id": "CHEMBL100173",
+      "smiles": "C#C[C@@]1(O)C[C@H](c2cc(OC)c(OC)c(OC)c2)[C@@H]2C(=O)c3c(c(O)c4ccccc4c3O)C(=O)[C@@H]2C1"
+    },
+    {
+      "sample_id": "chembl_0179",
+      "provider": "chembl",
+      "source_id": "CHEMBL100174",
+      "smiles": "CCCCN(C)c1ccc(/N=N/c2ncc([N+](=O)[O-])s2)c(C)c1"
+    },
+    {
+      "sample_id": "chembl_0180",
+      "provider": "chembl",
+      "source_id": "CHEMBL100175",
+      "smiles": "COc1ccc(C2=C(OC(=O)c3cc(OC)c(OC)c(OC)c3)c3cccn3-c3cc(C(F)(F)F)ccc3S2)cc1"
+    },
+    {
+      "sample_id": "chembl_0181",
+      "provider": "chembl",
+      "source_id": "CHEMBL100176",
+      "smiles": "CCCn1c(=O)c2nn(C3CCCCC3O)nc2n(CCC)c1=O"
+    },
+    {
+      "sample_id": "chembl_0182",
+      "provider": "chembl",
+      "source_id": "CHEMBL100177",
+      "smiles": "C=CCN1CC=C(c2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0183",
+      "provider": "chembl",
+      "source_id": "CHEMBL100178",
+      "smiles": "c1ccc(CO[C@H]2CCCN[C@H]2c2ccccc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0184",
+      "provider": "chembl",
+      "source_id": "CHEMBL100179",
+      "smiles": "CN1CC=C(c2ccc(F)cc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0185",
+      "provider": "chembl",
+      "source_id": "CHEMBL10018",
+      "smiles": "CN1C(=O)CC[C@]2(C)C3CC[C@@]4(C)C(CC[C@@]4(O)C#CCCCBr)C3CCC12"
+    },
+    {
+      "sample_id": "chembl_0186",
+      "provider": "chembl",
+      "source_id": "CHEMBL100180",
+      "smiles": "OC1(c2ccc(-c3cnc4ccccc4c3)cc2)CN2CCC1CC2"
+    },
+    {
+      "sample_id": "chembl_0187",
+      "provider": "chembl",
+      "source_id": "CHEMBL100181",
+      "smiles": "Cc1ccc(NS(=O)(=O)Cc2ccccc2)c(=O)n1CC(=O)NCc1ccc2[nH]ncc2c1"
+    },
+    {
+      "sample_id": "chembl_0188",
+      "provider": "chembl",
+      "source_id": "CHEMBL100182",
+      "smiles": "COc1cc2cc(C(=O)N3C[C@H]4C[C@@]45C3=CC(=O)c3[nH]c(C)c(C(=O)NCCN(C)C)c35)[nH]c2c(OC)c1OC"
+    },
+    {
+      "sample_id": "chembl_0189",
+      "provider": "chembl",
+      "source_id": "CHEMBL100183",
+      "smiles": "COC(=O)[C@@H](N)[C@H]1CC[C@H](/N=C(/C)N)C1"
+    },
+    {
+      "sample_id": "chembl_0190",
+      "provider": "chembl",
+      "source_id": "CHEMBL100184",
+      "smiles": "CCCN1CCC=C(c2c[nH]c3ccc(C(=O)OC)cc23)C1"
+    },
+    {
+      "sample_id": "chembl_0191",
+      "provider": "chembl",
+      "source_id": "CHEMBL100185",
+      "smiles": "COc1cc2cc(C(=O)N3C[C@H]4C[C@@]45C3=CC(=O)c3[nH]c(C)c(C4SCCCS4)c35)[nH]c2c(OC)c1OC"
+    },
+    {
+      "sample_id": "chembl_0192",
+      "provider": "chembl",
+      "source_id": "CHEMBL100186",
+      "smiles": "COc1ccc2sc3c(c2c1)N[C@@H](C)CNC3=O"
+    },
+    {
+      "sample_id": "chembl_0193",
+      "provider": "chembl",
+      "source_id": "CHEMBL100187",
+      "smiles": "CN(CC(=O)N[C@@H](CCCCN)B(O)O)C(=O)Cc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0194",
+      "provider": "chembl",
+      "source_id": "CHEMBL100188",
+      "smiles": "Cc1ccc(C(=C(/C=C/[C@@H](O)C[C@@H](O)CC(=O)[O-])c2nnnn2C)c2ccc(C)cc2C)c(C)c1.[Na+]"
+    },
+    {
+      "sample_id": "chembl_0195",
+      "provider": "chembl",
+      "source_id": "CHEMBL10019",
+      "smiles": "COc1ccc(-c2c(C(=O)O)n(Cc3ccc4c(c3)OCO4)c3cc(OC)c(OC)cc23)cc1OC"
+    },
+    {
+      "sample_id": "chembl_0196",
+      "provider": "chembl",
+      "source_id": "CHEMBL100190",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CC(c2ccccc2)N2CCCC2=O)CC1"
+    },
+    {
+      "sample_id": "chembl_0197",
+      "provider": "chembl",
+      "source_id": "CHEMBL100191",
+      "smiles": "CN(C)CC(c1ccc(C(F)(F)F)cc1)C1(O)CCCCCC1"
+    },
+    {
+      "sample_id": "chembl_0198",
+      "provider": "chembl",
+      "source_id": "CHEMBL100192",
+      "smiles": "CCCCCCCCCCCC/N=C(\\S)C1(c2ccccn2)CCCS1"
+    },
+    {
+      "sample_id": "chembl_0199",
+      "provider": "chembl",
+      "source_id": "CHEMBL100193",
+      "smiles": "CC/N=C(\\S)C1(c2ccccn2)CCCS1"
+    },
+    {
+      "sample_id": "chembl_0200",
+      "provider": "chembl",
+      "source_id": "CHEMBL100194",
+      "smiles": "Nc1cccc2ncccc12"
+    },
+    {
+      "sample_id": "chembl_0201",
+      "provider": "chembl",
+      "source_id": "CHEMBL100195",
+      "smiles": "CC(C)(C)OC(=O)NCCCC(=O)Nc1nc2ccc(Cl)cc2c2nc(-c3ccco3)nn12"
+    },
+    {
+      "sample_id": "chembl_0202",
+      "provider": "chembl",
+      "source_id": "CHEMBL100198",
+      "smiles": "CN(C)C(=O)c1ccccc1NCC1=NCCN1"
+    },
+    {
+      "sample_id": "chembl_0203",
+      "provider": "chembl",
+      "source_id": "CHEMBL100199",
+      "smiles": "CCCN1CCN(CCNC(=O)n2c(=O)n(CC)c3ccccc32)CC1"
+    },
+    {
+      "sample_id": "chembl_0204",
+      "provider": "chembl",
+      "source_id": "CHEMBL1002",
+      "smiles": "CC(C)(C)NC[C@H](O)c1ccc(O)c(CO)c1"
+    },
+    {
+      "sample_id": "chembl_0205",
+      "provider": "chembl",
+      "source_id": "CHEMBL10020",
+      "smiles": "CC[C@@H](NC(=O)c1c(Cl)c(-c2ccccc2)nc2ccccc12)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0206",
+      "provider": "chembl",
+      "source_id": "CHEMBL100200",
+      "smiles": "CN(C)C(=O)Nc1ccccc1[Se][Se]c1ccccc1NC(=O)N(C)C"
+    },
+    {
+      "sample_id": "chembl_0207",
+      "provider": "chembl",
+      "source_id": "CHEMBL100201",
+      "smiles": "O=C(c1ccn2c1CS[C@@H]2c1cccnc1)c1cn(C(=O)c2ccccc2S(=O)(=O)[O-])c2cc(-c3ccc(F)cc3)ccc12.[K+]"
+    },
+    {
+      "sample_id": "chembl_0208",
+      "provider": "chembl",
+      "source_id": "CHEMBL100202",
+      "smiles": "CO[C@@H](Cc1ccccc1)[C@@H](C)/C=C(C)/C=C/[C@H](NC(C)=O)[C@H](C)C(=O)N[C@H](CCC(=O)N(C)CC(=O)N[C@H](C)C(=O)O)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0209",
+      "provider": "chembl",
+      "source_id": "CHEMBL100203",
+      "smiles": "Cc1sc(C)c2c1SCc1cnn(C)c1-2"
+    },
+    {
+      "sample_id": "chembl_0210",
+      "provider": "chembl",
+      "source_id": "CHEMBL100204",
+      "smiles": "O=c1c2c(ncn2Cc2ccccc2Cl)c2cccnc2n1-c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0211",
+      "provider": "chembl",
+      "source_id": "CHEMBL100205",
+      "smiles": "COc1cc(NC(=O)/C=C/c2ccc(Cl)cc2)ccc1-c1cnco1"
+    },
+    {
+      "sample_id": "chembl_0212",
+      "provider": "chembl",
+      "source_id": "CHEMBL100206",
+      "smiles": "O=C(O)CCSC1=CC(=O)c2ccccc2C1=O"
+    },
+    {
+      "sample_id": "chembl_0213",
+      "provider": "chembl",
+      "source_id": "CHEMBL100207",
+      "smiles": "CS(=O)(=O)c1ccc(O)c(C(=O)Nc2ccc(Br)cc2)c1"
+    },
+    {
+      "sample_id": "chembl_0214",
+      "provider": "chembl",
+      "source_id": "CHEMBL100208",
+      "smiles": "C[C@@H]1[C@H](C(=O)O)[C@H]1C(C)(N)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0215",
+      "provider": "chembl",
+      "source_id": "CHEMBL100209",
+      "smiles": "Cl.Clc1cc(CO/N=C/C2CN3CCC2C3)on1"
+    },
+    {
+      "sample_id": "chembl_0216",
+      "provider": "chembl",
+      "source_id": "CHEMBL10021",
+      "smiles": "CCSc1ccnc(C[S+]([O-])c2nc3ccccc3n2C(=O)OCC(C)C)c1C"
+    },
+    {
+      "sample_id": "chembl_0217",
+      "provider": "chembl",
+      "source_id": "CHEMBL100210",
+      "smiles": "CCCC[C@H]1C(=O)O[C@@H]2O[C@@]3(CC)CC[C@H]4[C@H](C)CC[C@@H]1[C@@]24OO3"
+    },
+    {
+      "sample_id": "chembl_0218",
+      "provider": "chembl",
+      "source_id": "CHEMBL100211",
+      "smiles": "O=C(/C=C/C=C/c1cc2ccccc2cc1NS(=O)(=O)c1ccccc1)NO"
+    },
+    {
+      "sample_id": "chembl_0219",
+      "provider": "chembl",
+      "source_id": "CHEMBL100212",
+      "smiles": "O=C1C[C@H](Cc2ccccc2)N1C(=O)NCCc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0220",
+      "provider": "chembl",
+      "source_id": "CHEMBL100213",
+      "smiles": "N#Cc1cc(C(=O)[C@@H]2CCCN2C(=O)[C@@H]2CCCN2C(=O)OCc2ccccc2)no1"
+    },
+    {
+      "sample_id": "chembl_0221",
+      "provider": "chembl",
+      "source_id": "CHEMBL100214",
+      "smiles": "CCOC(=O)CCCNc1[nH]nc2cccc(OCc3ccc(C(C)(C)C)cc3)c12"
+    },
+    {
+      "sample_id": "chembl_0222",
+      "provider": "chembl",
+      "source_id": "CHEMBL100215",
+      "smiles": "CN(C)CCNC(=O)Cc1cccc2c(=O)c3ccccc3oc12"
+    },
+    {
+      "sample_id": "chembl_0223",
+      "provider": "chembl",
+      "source_id": "CHEMBL100216",
+      "smiles": "Cn1c(=O)[nH]c2c(cnn2C)c1=N"
+    },
+    {
+      "sample_id": "chembl_0224",
+      "provider": "chembl",
+      "source_id": "CHEMBL100217",
+      "smiles": "Nc1ccc(C(=O)c2ccccc2)cc1[Se][Se]c1cc(C(=O)c2ccccc2)ccc1N"
+    },
+    {
+      "sample_id": "chembl_0225",
+      "provider": "chembl",
+      "source_id": "CHEMBL100218",
+      "smiles": "CC(C)N1CCc2nc(O)n3nc(-c4ccccc4F)nc3c2C1"
+    },
+    {
+      "sample_id": "chembl_0226",
+      "provider": "chembl",
+      "source_id": "CHEMBL100219",
+      "smiles": "COc1cccc2c1-c1ccc3c(c1C(c1cc(C)cc(Br)c1)O2)C(C)=CC(C)(C)N3"
+    },
+    {
+      "sample_id": "chembl_0227",
+      "provider": "chembl",
+      "source_id": "CHEMBL10022",
+      "smiles": "CCCCCCCC(=O)OCn1c([S+]([O-])Cc2ccccn2)nc2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0228",
+      "provider": "chembl",
+      "source_id": "CHEMBL100220",
+      "smiles": "COC(=O)Cn1c2c(c3cc(Br)ccc31)CC(=O)Nc1ccccc1-2"
+    },
+    {
+      "sample_id": "chembl_0229",
+      "provider": "chembl",
+      "source_id": "CHEMBL100221",
+      "smiles": "CC(C)Cc1ccc([C@@H](C)C(=O)N[C@@H](C)C(=O)N[C@@H](CC(C)C)C(=O)N[C@@H](Cc2ccc(O)cc2)C(=O)N[C@@H](CC(=O)O)C(N)=O)cc1"
+    },
+    {
+      "sample_id": "chembl_0230",
+      "provider": "chembl",
+      "source_id": "CHEMBL100223",
+      "smiles": "CC(C)C[C@H](NC(=O)C(F)(F)F)C(=O)N[C@@H](C)C(=O)NCC(=O)NCC#N"
+    },
+    {
+      "sample_id": "chembl_0231",
+      "provider": "chembl",
+      "source_id": "CHEMBL100226",
+      "smiles": "CCCC(=N)NCCCCCCNC(=O)C(CC(C)C)NC(=O)[C@]1(c2ccccc2)CC1CN1CC[C@@]2(C)c3cc(O)ccc3CC1C2C"
+    },
+    {
+      "sample_id": "chembl_0232",
+      "provider": "chembl",
+      "source_id": "CHEMBL100227",
+      "smiles": "CC(C)C[C@H](NC(=O)OCc1ccccc1)C(=O)N[C@@H](C)C(=O)NCC(=O)NCC#N"
+    },
+    {
+      "sample_id": "chembl_0233",
+      "provider": "chembl",
+      "source_id": "CHEMBL100228",
+      "smiles": "COC(CNC(=O)CNC(=O)[C@H](C)NC(=O)[C@H](CC(C)C)NC(=O)OCc1ccccc1)OC"
+    },
+    {
+      "sample_id": "chembl_0234",
+      "provider": "chembl",
+      "source_id": "CHEMBL10023",
+      "smiles": "CC1CCC(C)C1OC(=O)[C@H](NC(=O)[C@@H](N)CC(=O)O)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0235",
+      "provider": "chembl",
+      "source_id": "CHEMBL100230",
+      "smiles": "N#Cc1ccc(Cn2cncc2CN[C@@H]2CCN(c3ccccc3)C2=O)cc1"
+    },
+    {
+      "sample_id": "chembl_0236",
+      "provider": "chembl",
+      "source_id": "CHEMBL100231",
+      "smiles": "CC(C)c1ccc(N2CCc3cc(O)ccc3C2(C)c2ccc(OCCN3CCCCC3)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0237",
+      "provider": "chembl",
+      "source_id": "CHEMBL100232",
+      "smiles": "O=P(O)(O)C(O)(CCNCCCSc1ccccc1)P(=O)(O)O"
+    },
+    {
+      "sample_id": "chembl_0238",
+      "provider": "chembl",
+      "source_id": "CHEMBL100234",
+      "smiles": "C=CCN1C[C@H](C)N([C@@H](c2ccc(C(=O)N(C)CC)cc2)c2cccc(OC)c2)C[C@H]1C"
+    },
+    {
+      "sample_id": "chembl_0239",
+      "provider": "chembl",
+      "source_id": "CHEMBL100235",
+      "smiles": "Cc1n[nH]c2ccc(CNC(=O)Cn3c(C)cnc(NCCc4ccccc4)c3=O)cc12"
+    },
+    {
+      "sample_id": "chembl_0240",
+      "provider": "chembl",
+      "source_id": "CHEMBL100236",
+      "smiles": "CS(=O)(=O)ON1C(=O)c2ccc(NC(=O)CCc3ccccc3)cc2C1=O"
+    },
+    {
+      "sample_id": "chembl_0241",
+      "provider": "chembl",
+      "source_id": "CHEMBL100237",
+      "smiles": "C=CCO/N=C/c1cc(/N=C(/S)c2ccoc2C)ccc1Cl"
+    },
+    {
+      "sample_id": "chembl_0242",
+      "provider": "chembl",
+      "source_id": "CHEMBL100239",
+      "smiles": "Nc1nc(N)c2c(Sc3ccccc3)cccc2n1"
+    },
+    {
+      "sample_id": "chembl_0243",
+      "provider": "chembl",
+      "source_id": "CHEMBL10024",
+      "smiles": "COc1ccc(Sc2ccc(NC3=NCCCN3)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0244",
+      "provider": "chembl",
+      "source_id": "CHEMBL100240",
+      "smiles": "CCCN1CCC=C(c2c[nH]c3ccc(C#N)cc23)C1"
+    },
+    {
+      "sample_id": "chembl_0245",
+      "provider": "chembl",
+      "source_id": "CHEMBL100241",
+      "smiles": "CO[C@]1(c2cc(F)cc(OCc3ccc4c(ccc(=O)n4C)c3)c2)CCO[C@@H](C)C1"
+    },
+    {
+      "sample_id": "chembl_0246",
+      "provider": "chembl",
+      "source_id": "CHEMBL100242",
+      "smiles": "C/C=C/[C@@H](CC(=O)O)NC(=O)C[C@@H](CC(C)C)NC(=O)Cc1ccc(NC(=O)Nc2ccccc2C)cc1"
+    },
+    {
+      "sample_id": "chembl_0247",
+      "provider": "chembl",
+      "source_id": "CHEMBL100243",
+      "smiles": "CCCCCCCCCCc1ccnc2c(O)cccc12"
+    },
+    {
+      "sample_id": "chembl_0248",
+      "provider": "chembl",
+      "source_id": "CHEMBL100244",
+      "smiles": "Cc1ccsc1C(Cc1ccccc1N(C)C)N(C)C"
+    },
+    {
+      "sample_id": "chembl_0249",
+      "provider": "chembl",
+      "source_id": "CHEMBL100245",
+      "smiles": "CC(=O)[C@H]1CC[C@]2(C)[C@@H]1CC[C@@H]1[C@@]3(C)CC[C@H](O)C(C)(C)[C@@H]3CC[C@]12C"
+    },
+    {
+      "sample_id": "chembl_0250",
+      "provider": "chembl",
+      "source_id": "CHEMBL100246",
+      "smiles": "N=C(N)NCCCCC(=O)NCC(=O)NCCC(=O)O"
+    },
+    {
+      "sample_id": "chembl_0251",
+      "provider": "chembl",
+      "source_id": "CHEMBL100247",
+      "smiles": "CCCC#C[C@]1(C(F)(F)F)OC(=O)Nc2cccc(F)c21"
+    },
+    {
+      "sample_id": "chembl_0252",
+      "provider": "chembl",
+      "source_id": "CHEMBL100248",
+      "smiles": "CCCCCCCCCCCS(=O)(=O)N1CCC(=C2c3ccc(Cl)cc3CCc3cccnc32)CC1"
+    },
+    {
+      "sample_id": "chembl_0253",
+      "provider": "chembl",
+      "source_id": "CHEMBL100249",
+      "smiles": "Fc1ccc(C(c2ccc(F)cc2)C2CCN(CCCOc3ccccc3)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0254",
+      "provider": "chembl",
+      "source_id": "CHEMBL10025",
+      "smiles": "COP(=O)(Nc1ccc(Nc2c3ccccc3nc3ccc(Cl)cc23)cc1)OC"
+    },
+    {
+      "sample_id": "chembl_0255",
+      "provider": "chembl",
+      "source_id": "CHEMBL100250",
+      "smiles": "CS(=O)(=O)c1ccc(-c2ccsc2-c2ccccc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0256",
+      "provider": "chembl",
+      "source_id": "CHEMBL100251",
+      "smiles": "NC(=O)n1cc(C(=O)c2ccn3c2CSC3c2cccnc2)c2ccc(-c3ccc(F)cc3)cc21"
+    },
+    {
+      "sample_id": "chembl_0257",
+      "provider": "chembl",
+      "source_id": "CHEMBL100252",
+      "smiles": "O=C1COC(c2ccc3[nH]c(-c4ccncc4)cc3c2)=CN1"
+    },
+    {
+      "sample_id": "chembl_0258",
+      "provider": "chembl",
+      "source_id": "CHEMBL100253",
+      "smiles": "CN1CCC=C(c2nsnc2SCc2ccccc2)C1"
+    },
+    {
+      "sample_id": "chembl_0259",
+      "provider": "chembl",
+      "source_id": "CHEMBL100255",
+      "smiles": "Cc1c(CCc2ccccc2)n(COCCO)c(=O)[nH]c1=O"
+    },
+    {
+      "sample_id": "chembl_0260",
+      "provider": "chembl",
+      "source_id": "CHEMBL100256",
+      "smiles": "CCCN(CCC)C(=O)Cc1c(-c2cccs2)[nH]c2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0261",
+      "provider": "chembl",
+      "source_id": "CHEMBL100257",
+      "smiles": "CS(=O)(=O)NCCn1cc(C(=O)c2ccn3c2CS[C@@H]3c2cccnc2)c2ccc(-c3ccc(F)cc3)cc21"
+    },
+    {
+      "sample_id": "chembl_0262",
+      "provider": "chembl",
+      "source_id": "CHEMBL100258",
+      "smiles": "O=C(c1ccc(OC(F)F)cc1)c1oc2cc(O)ccc2c1-c1cccc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0263",
+      "provider": "chembl",
+      "source_id": "CHEMBL100259",
+      "smiles": "O=c1ccn([C@@H]2O[C@H](CO)[C@@H](O)[C@H]2O)c(=O)[nH]1"
+    },
+    {
+      "sample_id": "chembl_0264",
+      "provider": "chembl",
+      "source_id": "CHEMBL10026",
+      "smiles": "O=C1/C(=C/c2ccncc2)C(c2ccccc2)Oc2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0265",
+      "provider": "chembl",
+      "source_id": "CHEMBL100260",
+      "smiles": "COc1ccccc1OCCN(C)CCC(=O)N1CCCOc2c1cnn(C)c2=O"
+    },
+    {
+      "sample_id": "chembl_0266",
+      "provider": "chembl",
+      "source_id": "CHEMBL100261",
+      "smiles": "CC1(C)CCC(C)(C)c2cc(C(=O)c3ccc4cc(C(=O)O)ccc4c3)c(F)cc21"
+    },
+    {
+      "sample_id": "chembl_0267",
+      "provider": "chembl",
+      "source_id": "CHEMBL100262",
+      "smiles": "C[C@H]1O[C@@H](n2cc(-c3ccc(F)cc3)c3c(Nc4ccc(F)cc4)ncnc32)[C@H](O)[C@@H]1O"
+    },
+    {
+      "sample_id": "chembl_0268",
+      "provider": "chembl",
+      "source_id": "CHEMBL100263",
+      "smiles": "N=C(N)NCCC[C@@H](NC(=O)OCCCCCn1cnc2c(NC3CC3)ncnc21)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0269",
+      "provider": "chembl",
+      "source_id": "CHEMBL100264",
+      "smiles": "Clc1ccc(Nc2nc(N3CCOCC3)nc3ccccc23)cc1"
+    },
+    {
+      "sample_id": "chembl_0270",
+      "provider": "chembl",
+      "source_id": "CHEMBL100265",
+      "smiles": "O=C(O)c1cccc2c(=O)c3ccccc3oc12"
+    },
+    {
+      "sample_id": "chembl_0271",
+      "provider": "chembl",
+      "source_id": "CHEMBL100266",
+      "smiles": "CN(C)CCOC(=O)c1cccc(S(=O)(=O)Nc2nnc(S(N)(=O)=O)s2)c1"
+    },
+    {
+      "sample_id": "chembl_0272",
+      "provider": "chembl",
+      "source_id": "CHEMBL100267",
+      "smiles": "COc1ccc2cc(C(=O)O)ccc2c1C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0273",
+      "provider": "chembl",
+      "source_id": "CHEMBL100268",
+      "smiles": "CCCCS(=O)(=O)c1ccc(O)c(C(=O)Nc2ccc(C(F)(F)F)cc2)c1"
+    },
+    {
+      "sample_id": "chembl_0274",
+      "provider": "chembl",
+      "source_id": "CHEMBL100269",
+      "smiles": "Cc1cn(N2CC(CO)C(N=[N+]=[N-])C2)c(=O)[nH]c1=O"
+    },
+    {
+      "sample_id": "chembl_0275",
+      "provider": "chembl",
+      "source_id": "CHEMBL10027",
+      "smiles": "COc1ccc2c(c1)C(CN(C)CCc1ccc3c(c1)OCO3)CCC2"
+    },
+    {
+      "sample_id": "chembl_0276",
+      "provider": "chembl",
+      "source_id": "CHEMBL100270",
+      "smiles": "CC(C)(C)OC(=O)N1CCC[C@H]1C(=O)N[C@@H](Cc1ccc(O)cc1)C(N)=O"
+    },
+    {
+      "sample_id": "chembl_0277",
+      "provider": "chembl",
+      "source_id": "CHEMBL100271",
+      "smiles": "CC(C)[C@@H]1SCC[C@@H]1OC(=O)N[C@@H](Cc1ccccc1)[C@H](O)CN1C[C@H]2CCS[C@H]2C[C@H]1C(=O)NC(C)(C)C"
+    },
+    {
+      "sample_id": "chembl_0278",
+      "provider": "chembl",
+      "source_id": "CHEMBL100272",
+      "smiles": "Cn1c(=O)[nH]c2c(cnn2-c2ccc(Cl)cc2)c1=N"
+    },
+    {
+      "sample_id": "chembl_0279",
+      "provider": "chembl",
+      "source_id": "CHEMBL100273",
+      "smiles": "CC(C)C[C@@H](C(=O)N(C)C)[C@H](CN(C)S(C)(=O)=O)C(=O)NO"
+    },
+    {
+      "sample_id": "chembl_0280",
+      "provider": "chembl",
+      "source_id": "CHEMBL100276",
+      "smiles": "O=C(CCN1CCC(Cc2ccccc2)CC1)Nc1ccccc1Cl"
+    },
+    {
+      "sample_id": "chembl_0281",
+      "provider": "chembl",
+      "source_id": "CHEMBL100277",
+      "smiles": "Cc1ccccc1NC(=O)Nc1ccc(CC(=O)Nc2nc(CC(=O)O)cs2)cc1"
+    },
+    {
+      "sample_id": "chembl_0282",
+      "provider": "chembl",
+      "source_id": "CHEMBL100278",
+      "smiles": "O=C1Nc2ccc(Cl)cc2[C@@](C#CCO)(C(F)(F)F)O1"
+    },
+    {
+      "sample_id": "chembl_0283",
+      "provider": "chembl",
+      "source_id": "CHEMBL100279",
+      "smiles": "COc1ccc(/C=C/[C@@H](C)[C@@H]2C/C=C/C(=O)N[C@H](Cc3ccc(OC)c(Cl)c3)C(=O)NCC(C)(C)C(=O)O[C@@H](CC(C)C)C(=O)O2)cc1"
+    },
+    {
+      "sample_id": "chembl_0284",
+      "provider": "chembl",
+      "source_id": "CHEMBL100280",
+      "smiles": "COc1ccc(S(=O)(=O)N(C)c2c(CN3CCOCC3)cccc2C(=O)NO)cc1"
+    },
+    {
+      "sample_id": "chembl_0285",
+      "provider": "chembl",
+      "source_id": "CHEMBL100281",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CC(NC(=O)c2cccnc2O)c2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0286",
+      "provider": "chembl",
+      "source_id": "CHEMBL100282",
+      "smiles": "COc1ccc(N)c(NC(=O)c2ccc(CNC(=O)OCc3cccnc3)cc2)c1"
+    },
+    {
+      "sample_id": "chembl_0287",
+      "provider": "chembl",
+      "source_id": "CHEMBL100283",
+      "smiles": "Cn1cc(NC(=O)c2cc(NC(=O)c3cc(NC(=O)c4ccc(NCCCl)cc4)cn3C)cn2C)cc1C(=O)NCCC(=N)N"
+    },
+    {
+      "sample_id": "chembl_0288",
+      "provider": "chembl",
+      "source_id": "CHEMBL100284",
+      "smiles": "O=C(c1ccccc1)c1ccc(O)c(NCc2ccccc2)c1O"
+    },
+    {
+      "sample_id": "chembl_0289",
+      "provider": "chembl",
+      "source_id": "CHEMBL100285",
+      "smiles": "Nc1nc(O)c2nc(COC(=O)c3ccc(C4(C(F)(F)F)N=N4)cc3)cnc2n1"
+    },
+    {
+      "sample_id": "chembl_0290",
+      "provider": "chembl",
+      "source_id": "CHEMBL100286",
+      "smiles": "Fc1ccc(C2=CCNCC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0291",
+      "provider": "chembl",
+      "source_id": "CHEMBL100288",
+      "smiles": "CCS(=O)(=O)N1CCC(=C2c3ccc(Cl)cc3CCc3cccnc32)CC1"
+    },
+    {
+      "sample_id": "chembl_0292",
+      "provider": "chembl",
+      "source_id": "CHEMBL100289",
+      "smiles": "CCCCCCCCCCCCCCCC(=O)N1CCCCC1CNC(=O)[C@@H](N)CCCCN"
+    },
+    {
+      "sample_id": "chembl_0293",
+      "provider": "chembl",
+      "source_id": "CHEMBL100291",
+      "smiles": "COc1cccc2c1[C@H](O)[C@]1(O)CC(=O)C(C)=C([C@@H](Sc3ccccc3)[C@@H]2OCCO)C1(C)C"
+    },
+    {
+      "sample_id": "chembl_0294",
+      "provider": "chembl",
+      "source_id": "CHEMBL100292",
+      "smiles": "O=C(CCCCCCCCCCCCCCCCCCC(=O)OC[C@@]1(CO)OC(=O)c2c(OCc3ccccc3)cccc21)CC[C@@]1(CO)OC(=O)c2c(OCc3ccccc3)cccc21"
+    },
+    {
+      "sample_id": "chembl_0295",
+      "provider": "chembl",
+      "source_id": "CHEMBL100293",
+      "smiles": "CCCCN1CNS(=O)(=O)c2cnccc21"
+    },
+    {
+      "sample_id": "chembl_0296",
+      "provider": "chembl",
+      "source_id": "CHEMBL100294",
+      "smiles": "OCc1cn(Cc2ccccc2Cl)cc1-c1ccc(Cl)cc1"
+    },
+    {
+      "sample_id": "chembl_0297",
+      "provider": "chembl",
+      "source_id": "CHEMBL100295",
+      "smiles": "CCCc1cnc(NC(P(=O)(O)O)P(=O)(O)O)s1"
+    },
+    {
+      "sample_id": "chembl_0298",
+      "provider": "chembl",
+      "source_id": "CHEMBL100296",
+      "smiles": "N=C(N)c1ccc(Cn2ccc3cc([N+](=O)[O-])ccc32)cc1"
+    },
+    {
+      "sample_id": "chembl_0299",
+      "provider": "chembl",
+      "source_id": "CHEMBL100297",
+      "smiles": "CN(CCc1c[nH]c2ccccc12)C(=O)c1ccccc1C(=O)N(CCCN1CCSCC1)CCc1c[nH]c2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0300",
+      "provider": "chembl",
+      "source_id": "CHEMBL100298",
+      "smiles": "O=C(c1ccccc1C(=O)N(CCCN1CCSCC1)CCc1c[nH]c2ccccc12)N(CCCN1CCSCC1)CCc1c[nH]c2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0301",
+      "provider": "chembl",
+      "source_id": "CHEMBL100299",
+      "smiles": "CC(=O)OC[C@@]1(CO)OC(=O)c2c(OCCCCCCCCCCCOc3cccc4c3C(=O)O[C@]4(CO)COC(C)=O)cccc21"
+    },
+    {
+      "sample_id": "chembl_0302",
+      "provider": "chembl",
+      "source_id": "CHEMBL1003",
+      "smiles": "O=C([O-])[C@H]1/C(=C/CO)O[C@@H]2CC(=O)N21.[K+]"
+    },
+    {
+      "sample_id": "chembl_0303",
+      "provider": "chembl",
+      "source_id": "CHEMBL10030",
+      "smiles": "O=C(c1ccc(OCCN2CCCC2)cc1)c1c(-c2ccc(O)cc2)sc2cc(O)ccc12"
+    },
+    {
+      "sample_id": "chembl_0304",
+      "provider": "chembl",
+      "source_id": "CHEMBL100300",
+      "smiles": "O=C(CCCCCCCCCCCCC(=O)OC[C@@]1(CO)OC(=O)c2c(OCc3ccccc3)cccc21)CC[C@@]1(CO)OC(=O)c2c(OCc3ccccc3)cccc21"
+    },
+    {
+      "sample_id": "chembl_0305",
+      "provider": "chembl",
+      "source_id": "CHEMBL100301",
+      "smiles": "COc1cccc(CN2C[C@@H](C)NC(=O)c3sc4ccc(OC)cc4c32)c1"
+    },
+    {
+      "sample_id": "chembl_0306",
+      "provider": "chembl",
+      "source_id": "CHEMBL100302",
+      "smiles": "O=C(CN1C(=O)c2ccccc2C1=O)N1CCC(=C2c3ccc(Cl)cc3CCc3cccnc32)CC1"
+    },
+    {
+      "sample_id": "chembl_0307",
+      "provider": "chembl",
+      "source_id": "CHEMBL100303",
+      "smiles": "Oc1ccc2c(c1)CC[C@@H](c1ccccc1)[C@H]2c1ccc(OCCN2CCCC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0308",
+      "provider": "chembl",
+      "source_id": "CHEMBL100304",
+      "smiles": "Fc1ccc(C(c2ccc(F)cc2)C2CCN(CCCOc3ccc4ccccc4c3)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0309",
+      "provider": "chembl",
+      "source_id": "CHEMBL100305",
+      "smiles": "COc1cc(OC)c2ncnc(N3CCN(C(=O)Nc4ccc(Oc5ccccc5)cc4)CC3)c2c1"
+    },
+    {
+      "sample_id": "chembl_0310",
+      "provider": "chembl",
+      "source_id": "CHEMBL100306",
+      "smiles": "COc1ccccc1N1CCN(c2[nH]nc(-n3nc(C)cc3C)c3nc4ccccc4c2-3)CC1"
+    },
+    {
+      "sample_id": "chembl_0311",
+      "provider": "chembl",
+      "source_id": "CHEMBL100307",
+      "smiles": "CC(C)(Cc1c[nH]c2ccccc12)NCC(O)COc1ccccc1C(N)=O"
+    },
+    {
+      "sample_id": "chembl_0312",
+      "provider": "chembl",
+      "source_id": "CHEMBL100309",
+      "smiles": "O=C1Cc2c([nH]c3ccc(C(F)(F)F)cc23)-c2cc(Br)ccc2N1"
+    },
+    {
+      "sample_id": "chembl_0313",
+      "provider": "chembl",
+      "source_id": "CHEMBL10031",
+      "smiles": "O=C(NC1(c2ccccc2)CCCC1)c1cc(-c2ccccc2)nc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0314",
+      "provider": "chembl",
+      "source_id": "CHEMBL100310",
+      "smiles": "CC(C)[C@H](NC(=O)[C@H](Cc1ccccc1)C[C@H](O)[C@H](Cc1ccccc1)NC(=O)OC(C)(C)C)C(=O)NCC(O)CO"
+    },
+    {
+      "sample_id": "chembl_0315",
+      "provider": "chembl",
+      "source_id": "CHEMBL100311",
+      "smiles": "CN(C)c1ncnc2c1ncn2CCOCCOC(=O)N[C@@H](CCCNC(=N)N)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0316",
+      "provider": "chembl",
+      "source_id": "CHEMBL100312",
+      "smiles": "CC(C)(C)OC(=O)n1c2c(c3cc(Br)ccc31)CC(=O)Nc1ccccc1-2"
+    },
+    {
+      "sample_id": "chembl_0317",
+      "provider": "chembl",
+      "source_id": "CHEMBL100313",
+      "smiles": "CCCCn1c(=O)n(C(=O)NCCN2CCN(C)CC2)c2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0318",
+      "provider": "chembl",
+      "source_id": "CHEMBL100314",
+      "smiles": "C/C(=C\\C(=O)Nc1ccccc1OCCCC(=O)O)c1ccc2c(ccn2C(C)c2ccccc2)c1"
+    },
+    {
+      "sample_id": "chembl_0319",
+      "provider": "chembl",
+      "source_id": "CHEMBL100315",
+      "smiles": "CCOC(=O)/C=C/c1cc(C(=O)c2ccc(F)cc2)cn1C"
+    },
+    {
+      "sample_id": "chembl_0320",
+      "provider": "chembl",
+      "source_id": "CHEMBL100316",
+      "smiles": "CC(C)C[C@H](CCS(=O)(=O)c1ccc2ccccc2c1)C(=O)N[C@H](C=O)CC(C)C"
+    },
+    {
+      "sample_id": "chembl_0321",
+      "provider": "chembl",
+      "source_id": "CHEMBL100317",
+      "smiles": "CCN1CCN(CCNC(=O)n2c(=O)n(C(C)C)c3ccccc32)CC1"
+    },
+    {
+      "sample_id": "chembl_0322",
+      "provider": "chembl",
+      "source_id": "CHEMBL100318",
+      "smiles": "CCC(c1ccccc1)n1ccc2cc(/C(C)=C/C(=O)Nc3ccccc3OCCCC(=O)O)ccc21"
+    },
+    {
+      "sample_id": "chembl_0323",
+      "provider": "chembl",
+      "source_id": "CHEMBL100319",
+      "smiles": "Cc1cccc2ncc(CSCc3ccccc3)n12"
+    },
+    {
+      "sample_id": "chembl_0324",
+      "provider": "chembl",
+      "source_id": "CHEMBL10032",
+      "smiles": "CCN(c1nc(C)cc(-c2cccc(-c3ccccc3)c2)n1)c1ccc(C(C)C)cc1Br"
+    },
+    {
+      "sample_id": "chembl_0325",
+      "provider": "chembl",
+      "source_id": "CHEMBL100320",
+      "smiles": "CC(C)C[C@H](NC(=O)NCc1ccc(F)cc1)C(=O)N[C@H](C(=O)N[C@@H](CCCNC(=N)N)C(=O)c1nccs1)C(C)C"
+    },
+    {
+      "sample_id": "chembl_0326",
+      "provider": "chembl",
+      "source_id": "CHEMBL100321",
+      "smiles": "CN(C)C(=O)n1cc(C(=O)c2ccn3c2CSC3c2cccnc2)c2ccc(Cl)cc21"
+    },
+    {
+      "sample_id": "chembl_0327",
+      "provider": "chembl",
+      "source_id": "CHEMBL100322",
+      "smiles": "CN(C)c1ncnc2c1ncn2C[C@H]1CC[C@@H](COC(=O)N[C@@H](CCCNC(=N)N)C(=O)O)CC1"
+    },
+    {
+      "sample_id": "chembl_0328",
+      "provider": "chembl",
+      "source_id": "CHEMBL100324",
+      "smiles": "CN1CCN(C(=O)CCC(=O)Nc2ccc3c(ccc4c5ccccc5ccc34)c2)CC1"
+    },
+    {
+      "sample_id": "chembl_0329",
+      "provider": "chembl",
+      "source_id": "CHEMBL100325",
+      "smiles": "COc1cc([C@@H]2c3cc(O)c(O)cc3[C@@H](O)[C@H]3COC(=O)[C@H]23)cc(OC)c1O"
+    },
+    {
+      "sample_id": "chembl_0330",
+      "provider": "chembl",
+      "source_id": "CHEMBL100326",
+      "smiles": "CN1C/C(=C\\c2ccncc2)C(=O)/C(=C/c2ccncc2)C1"
+    },
+    {
+      "sample_id": "chembl_0331",
+      "provider": "chembl",
+      "source_id": "CHEMBL100327",
+      "smiles": "CC1(C)CCC(C)(C)c2cc(C(O)c3ccc4cc(C(=O)O)ccc4c3)c(F)cc21"
+    },
+    {
+      "sample_id": "chembl_0332",
+      "provider": "chembl",
+      "source_id": "CHEMBL100328",
+      "smiles": "CCc1cc(OC)c(C(=O)Nc2cccc3c2CCN(C)C3)cc1Cl"
+    },
+    {
+      "sample_id": "chembl_0333",
+      "provider": "chembl",
+      "source_id": "CHEMBL100329",
+      "smiles": "CCN(CC)CCNC(=O)c1cccc(S(=O)(=O)Nc2nnc(S(N)(=O)=O)s2)c1"
+    },
+    {
+      "sample_id": "chembl_0334",
+      "provider": "chembl",
+      "source_id": "CHEMBL10033",
+      "smiles": "CO[C@H]1O[C@@H]2O[C@]3(C)CC[C@H]4[C@H](C)CC[C@@H]([C@H]1C)C24OO3"
+    },
+    {
+      "sample_id": "chembl_0335",
+      "provider": "chembl",
+      "source_id": "CHEMBL100330",
+      "smiles": "CCCC(C)n1c(CC)nc2c(-c3ccc(Cl)nc3C)ccnc21"
+    },
+    {
+      "sample_id": "chembl_0336",
+      "provider": "chembl",
+      "source_id": "CHEMBL100331",
+      "smiles": "CCCCCCCCNC(=O)Cc1c(C)n(C(=O)c2ccc(Cl)cc2)c2ccc(OC)cc12"
+    },
+    {
+      "sample_id": "chembl_0337",
+      "provider": "chembl",
+      "source_id": "CHEMBL100332",
+      "smiles": "C/C(=C\\C(=O)O)c1ccc(C(=O)c2ccc3c(c2)C(C)(C)CCC3(C)C)cc1"
+    },
+    {
+      "sample_id": "chembl_0338",
+      "provider": "chembl",
+      "source_id": "CHEMBL100333",
+      "smiles": "Nc1[nH]nc2ccc(C(=O)N[C@@H](C(=O)Nc3ccc(-c4ccccc4S(N)(=O)=O)cc3)c3ccccc3)cc12"
+    },
+    {
+      "sample_id": "chembl_0339",
+      "provider": "chembl",
+      "source_id": "CHEMBL100334",
+      "smiles": "CN(CCOCCNC(=S)NC(=O)c1ccccc1)Cc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0340",
+      "provider": "chembl",
+      "source_id": "CHEMBL100335",
+      "smiles": "Cc1cnc(NC(P(=O)(O)O)P(=O)(O)O)s1"
+    },
+    {
+      "sample_id": "chembl_0341",
+      "provider": "chembl",
+      "source_id": "CHEMBL100336",
+      "smiles": "O=C(O)Cc1ccc(CCCC2(O)CCN(C[C@H]3CN(CC4CCCCC4)C[C@@H]3c3ccccc3)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0342",
+      "provider": "chembl",
+      "source_id": "CHEMBL100338",
+      "smiles": "CC(C)c1ccnc(-c2cc(C(C)C)ccn2)c1"
+    },
+    {
+      "sample_id": "chembl_0343",
+      "provider": "chembl",
+      "source_id": "CHEMBL100339",
+      "smiles": "Cc1ccccc1NC(=O)Nc1ccc(CC(=O)Nc2cn(CCC(=O)O)c(C)n2)cc1"
+    },
+    {
+      "sample_id": "chembl_0344",
+      "provider": "chembl",
+      "source_id": "CHEMBL10034",
+      "smiles": "CC(C)(C)C(=O)Oc1ccc(C(=O)c2ccc(Cl)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0345",
+      "provider": "chembl",
+      "source_id": "CHEMBL100340",
+      "smiles": "COC(=O)N(C)C(CC(=O)N1CCN(C(C#N)c2cccnc2C)CC1)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0346",
+      "provider": "chembl",
+      "source_id": "CHEMBL100341",
+      "smiles": "C[C@@H]1CC[C@H]2[C@@H](C)C(=O)O[C@@H]3O[C@H](C)OO[C@@]32C1"
+    },
+    {
+      "sample_id": "chembl_0347",
+      "provider": "chembl",
+      "source_id": "CHEMBL100342",
+      "smiles": "CC1=NS(=O)(=O)c2cnccc2N1"
+    },
+    {
+      "sample_id": "chembl_0348",
+      "provider": "chembl",
+      "source_id": "CHEMBL100343",
+      "smiles": "C/N=C(\\S)n1nc(-c2ccco2)nc1N"
+    },
+    {
+      "sample_id": "chembl_0349",
+      "provider": "chembl",
+      "source_id": "CHEMBL100344",
+      "smiles": "COCC#C[C@]1(C2CC2)OC(=O)Nc2ccc(Cl)cc21"
+    },
+    {
+      "sample_id": "chembl_0350",
+      "provider": "chembl",
+      "source_id": "CHEMBL100345",
+      "smiles": "Cn1c(=O)c2nn[nH]c2n(C)c1=O"
+    },
+    {
+      "sample_id": "chembl_0351",
+      "provider": "chembl",
+      "source_id": "CHEMBL100346",
+      "smiles": "CCCn1c(=O)c2c(nnn2C2CCCC2)n(CCC)c1=O"
+    },
+    {
+      "sample_id": "chembl_0352",
+      "provider": "chembl",
+      "source_id": "CHEMBL100347",
+      "smiles": "CCCn1c(=O)c2nn(C3CCCC3)nc2n(CCC)c1=O"
+    },
+    {
+      "sample_id": "chembl_0353",
+      "provider": "chembl",
+      "source_id": "CHEMBL100348",
+      "smiles": "Nc1nc(-c2cnn(CCCc3ccccc3)c2)nc2c1ncn2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O"
+    },
+    {
+      "sample_id": "chembl_0354",
+      "provider": "chembl",
+      "source_id": "CHEMBL100349",
+      "smiles": "O=C(O)CCCCCCC/C=C(/c1ccccc1)c1cccnc1"
+    },
+    {
+      "sample_id": "chembl_0355",
+      "provider": "chembl",
+      "source_id": "CHEMBL10035",
+      "smiles": "CC(C)(C)c1ccc(C2=Cc3ccccc3C3=NCCCN23)cc1"
+    },
+    {
+      "sample_id": "chembl_0356",
+      "provider": "chembl",
+      "source_id": "CHEMBL100350",
+      "smiles": "O=C(Nc1ccc(-n2nc(C(F)(F)F)cc2C(F)(F)F)cc1)c1ccc(Cl)cc1"
+    },
+    {
+      "sample_id": "chembl_0357",
+      "provider": "chembl",
+      "source_id": "CHEMBL100351",
+      "smiles": "CS(=O)(=O)Nc1cc([C@@H](O)CNCC2CCN(S(=O)(=O)c3ccc(-n4ccc5c(C(=O)O)cccc54)cc3)CC2)ccc1O"
+    },
+    {
+      "sample_id": "chembl_0358",
+      "provider": "chembl",
+      "source_id": "CHEMBL100352",
+      "smiles": "CCN1c2ncc(CO)cc2C(=O)N(C)c2cccnc21"
+    },
+    {
+      "sample_id": "chembl_0359",
+      "provider": "chembl",
+      "source_id": "CHEMBL100354",
+      "smiles": "CCn1cc(C(=O)O)c(=O)c2cc(F)c(N3CCCNCC3)nc21"
+    },
+    {
+      "sample_id": "chembl_0360",
+      "provider": "chembl",
+      "source_id": "CHEMBL100356",
+      "smiles": "Oc1ccc(Cl)cc1-n1c(O)nnc1-c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0361",
+      "provider": "chembl",
+      "source_id": "CHEMBL100357",
+      "smiles": "Cc1cc(Cl)cc(C(c2ccc(F)cc2)c2ccc(F)cc2)c1OCC(O)C[C@@H](O)CC(=O)[O-].[Na+]"
+    },
+    {
+      "sample_id": "chembl_0362",
+      "provider": "chembl",
+      "source_id": "CHEMBL100358",
+      "smiles": "CCCCC(=N)NCCCCCNC(=O)C(CC(C)C)NC(=O)[C@]1(c2ccccc2)CC1CN1CC[C@@]2(C)c3cc(O)ccc3CC1C2C"
+    },
+    {
+      "sample_id": "chembl_0363",
+      "provider": "chembl",
+      "source_id": "CHEMBL100361",
+      "smiles": "COc1c(Br)cc2cc1Oc1ccc(cc1)CC(O)COC(=O)CC2"
+    },
+    {
+      "sample_id": "chembl_0364",
+      "provider": "chembl",
+      "source_id": "CHEMBL100362",
+      "smiles": "COc1ccccc1CC/N=C(\\N)Nc1nc(-c2cc(C)c(CNC(C)=O)o2)cs1"
+    },
+    {
+      "sample_id": "chembl_0365",
+      "provider": "chembl",
+      "source_id": "CHEMBL100364",
+      "smiles": "CC(C)N1CNc2ccncc2S1(=O)=O"
+    },
+    {
+      "sample_id": "chembl_0366",
+      "provider": "chembl",
+      "source_id": "CHEMBL100365",
+      "smiles": "Cc1ccc2nc3c(cc2c1C)nc(O)n3C"
+    },
+    {
+      "sample_id": "chembl_0367",
+      "provider": "chembl",
+      "source_id": "CHEMBL100366",
+      "smiles": "CN1CC[C@@]2(C)c3cc(OC(=O)Nc4ccccc4)ccc3N(C=O)C12"
+    },
+    {
+      "sample_id": "chembl_0368",
+      "provider": "chembl",
+      "source_id": "CHEMBL100367",
+      "smiles": "O=C(O)C1CCCN(C(=O)/C=C/c2ccc(Sc3ccc4c(c3)OCCO4)c(C(F)(F)F)c2)C1"
+    },
+    {
+      "sample_id": "chembl_0369",
+      "provider": "chembl",
+      "source_id": "CHEMBL100368",
+      "smiles": "CN(Cc1ccccc1)C(=O)N1C(=O)C[C@@H]1Cc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0370",
+      "provider": "chembl",
+      "source_id": "CHEMBL100369",
+      "smiles": "CC(C)=CCC/C(C)=C/CC/C(C)=C/C(=O)N[C@H](CCC(=O)O)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0371",
+      "provider": "chembl",
+      "source_id": "CHEMBL10037",
+      "smiles": "CCCCCC(=O)N/N=C1\\CCCC1CCCCCCC(=O)O"
+    },
+    {
+      "sample_id": "chembl_0372",
+      "provider": "chembl",
+      "source_id": "CHEMBL100370",
+      "smiles": "N[C@@H](CCNCc1ccc(Cl)cc1)C(=O)N1CC=CCC1"
+    },
+    {
+      "sample_id": "chembl_0373",
+      "provider": "chembl",
+      "source_id": "CHEMBL100372",
+      "smiles": "CC(C)c1ccccc1Sc1ccc(/C=C/C(=O)N2CCN(C(=O)c3ccncc3)CC2)cc1[N+](=O)[O-]"
+    },
+    {
+      "sample_id": "chembl_0374",
+      "provider": "chembl",
+      "source_id": "CHEMBL100373",
+      "smiles": "NCCCNCCCCC(=O)NCC(=O)NCCCCCCN=C(N)N"
+    },
+    {
+      "sample_id": "chembl_0375",
+      "provider": "chembl",
+      "source_id": "CHEMBL100374",
+      "smiles": "COc1cccc(CN2CCN(C3CCC(O)(c4ccc5c(c4)OCO5)CC3)CC2)c1.OC(CCCN1CCN(c2ncc(F)cn2)CC1)c1ccc(F)cc1"
+    },
+    {
+      "sample_id": "chembl_0376",
+      "provider": "chembl",
+      "source_id": "CHEMBL100376",
+      "smiles": "CCCCCCCc1cc(O[C@@H]2O[C@@H](C)[C@H](OC)[C@@H](OC(=O)c3ccc(C)[nH]3)[C@H]2O)c(C)c2oc(=O)c(C(=O)O)cc12"
+    },
+    {
+      "sample_id": "chembl_0377",
+      "provider": "chembl",
+      "source_id": "CHEMBL100377",
+      "smiles": "CCCN(CCC)C(=O)CCc1c(-c2ccc(Cl)cc2)[nH]c2ccc(Cl)cc12"
+    },
+    {
+      "sample_id": "chembl_0378",
+      "provider": "chembl",
+      "source_id": "CHEMBL100378",
+      "smiles": "CCS[C@@H]1c2cc3c(cc2[C@@H](c2cc(OC)c(OC)c(OC)c2)[C@H]2C(=O)OC[C@@H]21)OCO3"
+    },
+    {
+      "sample_id": "chembl_0379",
+      "provider": "chembl",
+      "source_id": "CHEMBL100379",
+      "smiles": "C[C@H](NC(=O)/C=C/c1ccc(F)cc1)c1ccc(F)c(N2CCOCC2)c1"
+    },
+    {
+      "sample_id": "chembl_0380",
+      "provider": "chembl",
+      "source_id": "CHEMBL10038",
+      "smiles": "COP(=O)(Nc1ccc(Nc2c3ccccc3nc3cc(C)ccc23)cc1)OC"
+    },
+    {
+      "sample_id": "chembl_0381",
+      "provider": "chembl",
+      "source_id": "CHEMBL100380",
+      "smiles": "C[C@H](NC(=O)/C=C/c1ccccc1)c1ccc(F)c(N2CCOCC2)c1"
+    },
+    {
+      "sample_id": "chembl_0382",
+      "provider": "chembl",
+      "source_id": "CHEMBL100381",
+      "smiles": "COC(=O)CCCOC(=O)Oc1ccc([N+](=O)[O-])cc1"
+    },
+    {
+      "sample_id": "chembl_0383",
+      "provider": "chembl",
+      "source_id": "CHEMBL100382",
+      "smiles": "O=C(CCc1ccccc1)Nc1nc2ccc(Cl)cc2c2nc(-c3ccco3)nn12"
+    },
+    {
+      "sample_id": "chembl_0384",
+      "provider": "chembl",
+      "source_id": "CHEMBL100383",
+      "smiles": "CCC(CC)OC(=O)c1ccccc1NCC1=NCCN1"
+    },
+    {
+      "sample_id": "chembl_0385",
+      "provider": "chembl",
+      "source_id": "CHEMBL100384",
+      "smiles": "N#Cc1cn([C@@H]2O[C@H](CO)[C@H](O)C2O)c2ncnc(N)c12"
+    },
+    {
+      "sample_id": "chembl_0386",
+      "provider": "chembl",
+      "source_id": "CHEMBL100385",
+      "smiles": "CN(C)c1ncnc2c1ncn2CCCCCO"
+    },
+    {
+      "sample_id": "chembl_0387",
+      "provider": "chembl",
+      "source_id": "CHEMBL100386",
+      "smiles": "CCCn1ncc2c(=N)n(C)c(=O)[nH]c21"
+    },
+    {
+      "sample_id": "chembl_0388",
+      "provider": "chembl",
+      "source_id": "CHEMBL100387",
+      "smiles": "CC(C)c1cccc(C(C)C)c1N1Cc2ccccc2C1=O"
+    },
+    {
+      "sample_id": "chembl_0389",
+      "provider": "chembl",
+      "source_id": "CHEMBL100389",
+      "smiles": "Cn1c(=O)c2nn(C3CCCCC3)nc2n(C)c1=O"
+    },
+    {
+      "sample_id": "chembl_0390",
+      "provider": "chembl",
+      "source_id": "CHEMBL10039",
+      "smiles": "O=C(N[C@H](C(=O)O)c1ccccc1)c1cc(-c2ccccc2)nc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0391",
+      "provider": "chembl",
+      "source_id": "CHEMBL100390",
+      "smiles": "O=C(Nc1ccc(-n2nc(C(F)(F)F)cc2C(F)(F)F)cc1)c1cc(F)ccc1F"
+    },
+    {
+      "sample_id": "chembl_0392",
+      "provider": "chembl",
+      "source_id": "CHEMBL100391",
+      "smiles": "CN(C)CC(O)COc1ccc(Nc2ncc(Cl)c(Nc3ccccc3)n2)cc1"
+    },
+    {
+      "sample_id": "chembl_0393",
+      "provider": "chembl",
+      "source_id": "CHEMBL100392",
+      "smiles": "C1=C(c2ccc(-c3ccccc3)cc2)C2CCN1CC2"
+    },
+    {
+      "sample_id": "chembl_0394",
+      "provider": "chembl",
+      "source_id": "CHEMBL100393",
+      "smiles": "CC(NCc1ccccc1)[C@H]1CC[C@]2(C)[C@@H]1CC[C@H]1[C@H]2CC[C@H]2C(C)(C)[C@@H](O)CC[C@]12C"
+    },
+    {
+      "sample_id": "chembl_0395",
+      "provider": "chembl",
+      "source_id": "CHEMBL100394",
+      "smiles": "CCN1c2ncc(COc3ccc(C(=O)OC)cc3)cc2C(=O)N(C)c2ccc(Cl)nc21"
+    },
+    {
+      "sample_id": "chembl_0396",
+      "provider": "chembl",
+      "source_id": "CHEMBL100395",
+      "smiles": "CCNC(=O)CCCNC(=O)[C@H](CC(C)C)NC(=O)OC(C)(C)C"
+    },
+    {
+      "sample_id": "chembl_0397",
+      "provider": "chembl",
+      "source_id": "CHEMBL100396",
+      "smiles": "OC1(c2ccc(-c3cccs3)s2)CN2CCC1CC2"
+    },
+    {
+      "sample_id": "chembl_0398",
+      "provider": "chembl",
+      "source_id": "CHEMBL100398",
+      "smiles": "CN(C)C(=O)Cn1c(Cc2ccc(Cl)cc2)nc2cccnc21"
+    },
+    {
+      "sample_id": "chembl_0399",
+      "provider": "chembl",
+      "source_id": "CHEMBL100399",
+      "smiles": "Cc1cccc2nc(N3CCN(C)CC3)oc12"
+    },
+    {
+      "sample_id": "chembl_0400",
+      "provider": "chembl",
+      "source_id": "CHEMBL1004",
+      "smiles": "CN(C)CCOC(C)(c1ccccc1)c1ccccn1"
+    },
+    {
+      "sample_id": "chembl_0401",
+      "provider": "chembl",
+      "source_id": "CHEMBL10040",
+      "smiles": "CCCCCCCOc1ccc(CCC(N)(CO)CCC)cc1"
+    },
+    {
+      "sample_id": "chembl_0402",
+      "provider": "chembl",
+      "source_id": "CHEMBL100400",
+      "smiles": "COc1cc([C@@H]2c3cc4c(cc3[C@@H](Nc3ccc([N+](=O)[O-])cc3)[C@H]3COC(=O)[C@H]23)OCO4)cc(OC)c1OC(=O)C(F)(F)F"
+    },
+    {
+      "sample_id": "chembl_0403",
+      "provider": "chembl",
+      "source_id": "CHEMBL100401",
+      "smiles": "COc1ccccc1N1CCN(CCCOc2ccc(C(=O)Nc3ccccc3OCCCC(=O)O)cc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0404",
+      "provider": "chembl",
+      "source_id": "CHEMBL100402",
+      "smiles": "Nc1ccc(C(=O)Nc2ccc(C(=O)N3CCC4(C=CCCC4)Cc4ccccc43)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0405",
+      "provider": "chembl",
+      "source_id": "CHEMBL100403",
+      "smiles": "COc1cc(NC(=O)/C=C/c2ccc(F)cc2)ccc1-c1cnco1"
+    },
+    {
+      "sample_id": "chembl_0406",
+      "provider": "chembl",
+      "source_id": "CHEMBL100404",
+      "smiles": "C=CCOc1c(F)cc(/C=C(\\C)C(=O)N[C@@H]2[C@H](O)[C@@H](O)[C@H]3OCO[C@H]3[C@@H]2O)c(F)c1O"
+    },
+    {
+      "sample_id": "chembl_0407",
+      "provider": "chembl",
+      "source_id": "CHEMBL100405",
+      "smiles": "CC(C)C[C@H](NC(=O)COc1ccc2ccccc2c1)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0408",
+      "provider": "chembl",
+      "source_id": "CHEMBL100406",
+      "smiles": "CC(=O)N(C)C(C#CCN1CCCC1)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0409",
+      "provider": "chembl",
+      "source_id": "CHEMBL100407",
+      "smiles": "COc1ccc2sc3c(c2c1)N(Cc1ccccc1C)CCNC3=O"
+    },
+    {
+      "sample_id": "chembl_0410",
+      "provider": "chembl",
+      "source_id": "CHEMBL100408",
+      "smiles": "CN(CCCC(c1ccc(F)cc1)c1ccc(F)cc1)CCN(C)Cc1ccc(F)cc1"
+    },
+    {
+      "sample_id": "chembl_0411",
+      "provider": "chembl",
+      "source_id": "CHEMBL100409",
+      "smiles": "CC(C)C[C@H](NC(=O)COc1c(Cl)cc(Cl)c2ccccc12)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0412",
+      "provider": "chembl",
+      "source_id": "CHEMBL100412",
+      "smiles": "CC(C)[C@H](NC(=O)CSc1ncccn1)C(=O)N[C@@H](Cc1ccccc1)C[C@H](O)[C@H](Cc1ccccc1)NC(=O)[C@@H](NC(=O)CSc1ncccn1)C(C)C"
+    },
+    {
+      "sample_id": "chembl_0413",
+      "provider": "chembl",
+      "source_id": "CHEMBL100413",
+      "smiles": "C[C@H](N[C@@H](CCc1ccccc1)C(=O)O)C(=O)N1C(=O)N(Cc2ccccc2)C[C@H]1C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0414",
+      "provider": "chembl",
+      "source_id": "CHEMBL100414",
+      "smiles": "CCCCCCN1CCC(CNC[C@H](O)COc2cccc3[nH]c4ccccc4c23)CC1"
+    },
+    {
+      "sample_id": "chembl_0415",
+      "provider": "chembl",
+      "source_id": "CHEMBL100415",
+      "smiles": "CCCCN(Cc1cncn1Cc1ccc(C#N)cc1)[C@H]1CCN(Cc2ccccc2)C1=O"
+    },
+    {
+      "sample_id": "chembl_0416",
+      "provider": "chembl",
+      "source_id": "CHEMBL100417",
+      "smiles": "N=C(N)Nc1ccc(Cl)c(N2CC(C(=O)NC(CC(=O)O)c3cccnc3)CC2=O)c1"
+    },
+    {
+      "sample_id": "chembl_0417",
+      "provider": "chembl",
+      "source_id": "CHEMBL100418",
+      "smiles": "O=C(O)Cc1cccc2c(O)cc(-c3ccccc3F)nc12"
+    },
+    {
+      "sample_id": "chembl_0418",
+      "provider": "chembl",
+      "source_id": "CHEMBL100419",
+      "smiles": "Cn1c(=O)[se]c2cc(C(=O)c3cccnc3)ccc21"
+    },
+    {
+      "sample_id": "chembl_0419",
+      "provider": "chembl",
+      "source_id": "CHEMBL10042",
+      "smiles": "CS(=O)(=O)c1ccc(-c2cc(Cl)cnc2-c2ccc(CO)nc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0420",
+      "provider": "chembl",
+      "source_id": "CHEMBL100420",
+      "smiles": "C=CC[C@H](NC(=O)/C=C/C(=O)N1CCOCC1)C(=O)N[C@@H](CC1CCCCC1)[C@@H](O)[C@@H](O)CC(C)C"
+    },
+    {
+      "sample_id": "chembl_0421",
+      "provider": "chembl",
+      "source_id": "CHEMBL100421",
+      "smiles": "C[C@H]1O[C@@H](n2cc(-c3ccccc3)c3c(Nc4ccccc4)ncnc32)[C@H](O)[C@@H]1O"
+    },
+    {
+      "sample_id": "chembl_0422",
+      "provider": "chembl",
+      "source_id": "CHEMBL100422",
+      "smiles": "COc1ccc(-c2cscc2-c2ccc(S(C)(=O)=O)cc2)cc1F"
+    },
+    {
+      "sample_id": "chembl_0423",
+      "provider": "chembl",
+      "source_id": "CHEMBL100424",
+      "smiles": "CNC(=S)C1(c2ccccn2)CCCS1"
+    },
+    {
+      "sample_id": "chembl_0424",
+      "provider": "chembl",
+      "source_id": "CHEMBL100425",
+      "smiles": "Cc1ccccc1OCC(O)CNC(C)(C)Cc1c(C)[nH]c2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0425",
+      "provider": "chembl",
+      "source_id": "CHEMBL100426",
+      "smiles": "CC(C(=O)Nc1nc2ccc(Cl)cc2c2nc(-c3ccco3)nn12)(c1ccccc1)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0426",
+      "provider": "chembl",
+      "source_id": "CHEMBL100427",
+      "smiles": "CC[C@H](CN1CC[C@]2(C)c3cc(O)ccc3C[C@@H]1[C@H]2C)OC"
+    },
+    {
+      "sample_id": "chembl_0427",
+      "provider": "chembl",
+      "source_id": "CHEMBL100428",
+      "smiles": "CC(C)C[C@H](NC(=O)OCc1ccccc1)C(=O)N[C@@H](CCc1ccccc1)C(=O)COCc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0428",
+      "provider": "chembl",
+      "source_id": "CHEMBL100429",
+      "smiles": "CO[C@@H](C)CN1CC[C@@]2(C)c3ccc(O)cc3C[C@@H]1C2(C)C"
+    },
+    {
+      "sample_id": "chembl_0429",
+      "provider": "chembl",
+      "source_id": "CHEMBL10043",
+      "smiles": "O=C(NCCc1c2n(c3ccccc13)Cc1ccccc1-2)C1CC1"
+    },
+    {
+      "sample_id": "chembl_0430",
+      "provider": "chembl",
+      "source_id": "CHEMBL100431",
+      "smiles": "C=CC[C@@H](C(=O)N[C@@H](CC1CCCCC1)[C@@H](O)[C@@H](O)CC(C)C)N(C)C(=O)/C=C/C(=O)N1CCOCC1"
+    },
+    {
+      "sample_id": "chembl_0431",
+      "provider": "chembl",
+      "source_id": "CHEMBL100433",
+      "smiles": "C/C(=C\\COc1ccc2ccc(=O)oc2c1)C1=CC(=O)C2(CCCCC2)O1"
+    },
+    {
+      "sample_id": "chembl_0432",
+      "provider": "chembl",
+      "source_id": "CHEMBL100434",
+      "smiles": "CC(C)c1ccc(N2CCN(CCn3c(=O)[nH]c4c([nH]c5ccccc54)c3=O)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0433",
+      "provider": "chembl",
+      "source_id": "CHEMBL100435",
+      "smiles": "CC1(C)N=C(N)N=C(N)N1c1ccc(OCCNC(=O)Nc2ccc(S(=O)(=O)F)cc2)c(Cl)c1"
+    },
+    {
+      "sample_id": "chembl_0434",
+      "provider": "chembl",
+      "source_id": "CHEMBL100438",
+      "smiles": "Cn1cc(NC(=O)[C@H]2CCC(N)=N2)cc1C(=O)NCCC(=N)N"
+    },
+    {
+      "sample_id": "chembl_0435",
+      "provider": "chembl",
+      "source_id": "CHEMBL100439",
+      "smiles": "Cc1ccc(C)c2sc(-c3ccc(-c4ccc(C(=O)O)cc4)[nH]3)cc12"
+    },
+    {
+      "sample_id": "chembl_0436",
+      "provider": "chembl",
+      "source_id": "CHEMBL10044",
+      "smiles": "COc1ccc(N(C)c2ccc(NC3=NCCN3)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0437",
+      "provider": "chembl",
+      "source_id": "CHEMBL100440",
+      "smiles": "CCCn1c(=O)c2c(nnn2C2CCCCC2O)n(CCC)c1=O"
+    },
+    {
+      "sample_id": "chembl_0438",
+      "provider": "chembl",
+      "source_id": "CHEMBL100441",
+      "smiles": "Cc1cccc(CCCN(C)CCC(O)(P(=O)(O)O)P(=O)(O)O)c1"
+    },
+    {
+      "sample_id": "chembl_0439",
+      "provider": "chembl",
+      "source_id": "CHEMBL100442",
+      "smiles": "ClN1CCN2Cc3[nH]c4ccccc4c3CC2C1"
+    },
+    {
+      "sample_id": "chembl_0440",
+      "provider": "chembl",
+      "source_id": "CHEMBL100443",
+      "smiles": "Cc1cnc(NCC2(c3ccccn3)CC2)c(=O)n1CC(=O)NCc1ccc2c(N)noc2c1"
+    },
+    {
+      "sample_id": "chembl_0441",
+      "provider": "chembl",
+      "source_id": "CHEMBL100444",
+      "smiles": "COc1ccc(/C=C/C(=O)N2C[C@@H](CCl)C3C2=CC(O)c2[nH]c(C)c(CN(C)C)c23)cc1"
+    },
+    {
+      "sample_id": "chembl_0442",
+      "provider": "chembl",
+      "source_id": "CHEMBL100445",
+      "smiles": "CCN1c2ncc(COc3ccnc(C)c3)cc2C(=O)N(C)c2ccc(Cl)nc21"
+    },
+    {
+      "sample_id": "chembl_0443",
+      "provider": "chembl",
+      "source_id": "CHEMBL100446",
+      "smiles": "O=C(O)c1cc(-c2ccc3c(O)ccc(O)c3c2)ccc1O"
+    },
+    {
+      "sample_id": "chembl_0444",
+      "provider": "chembl",
+      "source_id": "CHEMBL100447",
+      "smiles": "O=C(Nc1ccc(C(=O)N2CCC3(C=CCCC3)Cc3ccccc32)cc1)c1c(Cl)cccc1Cl"
+    },
+    {
+      "sample_id": "chembl_0445",
+      "provider": "chembl",
+      "source_id": "CHEMBL100448",
+      "smiles": "CCCCCCCCCCCCn1nnnc1C(C(=O)Nc1c(OC)cc(OC)cc1OC)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0446",
+      "provider": "chembl",
+      "source_id": "CHEMBL100449",
+      "smiles": "CC(=O)NC[C@H]1CC(c2ccc(-n3cc(C#N)cn3)c(F)c2)=NO1"
+    },
+    {
+      "sample_id": "chembl_0447",
+      "provider": "chembl",
+      "source_id": "CHEMBL10045",
+      "smiles": "Clc1ccc(Sc2ccc(CNC3=NCCN3)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0448",
+      "provider": "chembl",
+      "source_id": "CHEMBL100450",
+      "smiles": "Cc1nc2cnccc2n1CC1CCN(C(=O)NCc2ccc(N)cc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0449",
+      "provider": "chembl",
+      "source_id": "CHEMBL100451",
+      "smiles": "CC(C)Oc1ccccc1CNC(=O)c1ccc2cncc(Cl)c2n1"
+    },
+    {
+      "sample_id": "chembl_0450",
+      "provider": "chembl",
+      "source_id": "CHEMBL100452",
+      "smiles": "O=S(=O)(Nc1cc(CN2CCCC2)c(O)c(CN2CCCC2)c1)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0451",
+      "provider": "chembl",
+      "source_id": "CHEMBL100453",
+      "smiles": "CCCCc1nc(-c2ncccn2)cn1Cc1ccc(-c2ccccc2-c2nn[nH]n2)cc1"
+    },
+    {
+      "sample_id": "chembl_0452",
+      "provider": "chembl",
+      "source_id": "CHEMBL100454",
+      "smiles": "CN1CCN(C2=Nc3ccccc3Nc3sc(CO)cc32)CC1"
+    },
+    {
+      "sample_id": "chembl_0453",
+      "provider": "chembl",
+      "source_id": "CHEMBL100455",
+      "smiles": "OC(c1ccc(F)cc1)C1CCN(CCCOc2ccc(F)cc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0454",
+      "provider": "chembl",
+      "source_id": "CHEMBL100456",
+      "smiles": "CCc1cc(-c2ccccc2)cc(CC)[n+]1CC(=O)Oc1ccc2nc(S(N)(=O)=O)sc2c1.[O-][Cl+3]([O-])([O-])[O-]"
+    },
+    {
+      "sample_id": "chembl_0455",
+      "provider": "chembl",
+      "source_id": "CHEMBL100457",
+      "smiles": "Cn1cc(NC(=O)c2cc(NC(=O)c3cc(NC(=O)c4ccc(N(CCCl)CCCl)cc4)cn3C)cn2C)cc1C(=O)NCCC#N"
+    },
+    {
+      "sample_id": "chembl_0456",
+      "provider": "chembl",
+      "source_id": "CHEMBL100458",
+      "smiles": "CCCCCCNC(=O)Nc1ccc(S(=O)(=O)N2CCC(CNC[C@H](O)COc3cccc4[nH]c(O)nc34)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0457",
+      "provider": "chembl",
+      "source_id": "CHEMBL100459",
+      "smiles": "CC(C)CC(NC(=O)[C@]1(c2ccccc2)CC1CN1CC[C@@]2(C)c3cc(O)ccc3CC1C2C)C(=O)NCCCCCN=C(N)N"
+    },
+    {
+      "sample_id": "chembl_0458",
+      "provider": "chembl",
+      "source_id": "CHEMBL10046",
+      "smiles": "CC(C)(C)C(=O)Oc1coc(CO)cc1=O"
+    },
+    {
+      "sample_id": "chembl_0459",
+      "provider": "chembl",
+      "source_id": "CHEMBL100460",
+      "smiles": "COc1ccc(C[C@H](C)[C@H](C)Cc2ccc(OC)c(OC)c2)cc1O"
+    },
+    {
+      "sample_id": "chembl_0460",
+      "provider": "chembl",
+      "source_id": "CHEMBL100461",
+      "smiles": "Oc1ccc(OCCNCc2ccccc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0461",
+      "provider": "chembl",
+      "source_id": "CHEMBL100462",
+      "smiles": "Cn1cnc2nc(-c3ccc(Cl)cc3Cl)nn2c1=S"
+    },
+    {
+      "sample_id": "chembl_0462",
+      "provider": "chembl",
+      "source_id": "CHEMBL100463",
+      "smiles": "CC1C2Cc3ccc(O)c(Cl)c3C1(C)CCN2Cc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0463",
+      "provider": "chembl",
+      "source_id": "CHEMBL100464",
+      "smiles": "Oc1ccc(Cl)cc1-n1c(S)nnc1-c1ccc(C(F)(F)F)cc1"
+    },
+    {
+      "sample_id": "chembl_0464",
+      "provider": "chembl",
+      "source_id": "CHEMBL100466",
+      "smiles": "Fc1ccc(-c2ccc(-c3ccccn3)nc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0465",
+      "provider": "chembl",
+      "source_id": "CHEMBL100469",
+      "smiles": "CCSc1ccc(-c2cccc[n+]2[O-])c2c1C(=O)CC(C)C2"
+    },
+    {
+      "sample_id": "chembl_0466",
+      "provider": "chembl",
+      "source_id": "CHEMBL10047",
+      "smiles": "CCCCCc1c(O)noc1CC(N)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0467",
+      "provider": "chembl",
+      "source_id": "CHEMBL100470",
+      "smiles": "Cc1cccc(C)c1-n1sc2ncccc2c1=O"
+    },
+    {
+      "sample_id": "chembl_0468",
+      "provider": "chembl",
+      "source_id": "CHEMBL100471",
+      "smiles": "O=C([C@H]1CSC(c2ncccc2O)=N1)N(O)CCOCCOCCN(O)C(=O)[C@H]1CSC(c2ncccc2O)=N1"
+    },
+    {
+      "sample_id": "chembl_0469",
+      "provider": "chembl",
+      "source_id": "CHEMBL100472",
+      "smiles": "O=c1ccccn1C1=CC(CF)(CF)Oc2ccc(C(F)(F)C(F)(F)F)cc21"
+    },
+    {
+      "sample_id": "chembl_0470",
+      "provider": "chembl",
+      "source_id": "CHEMBL100473",
+      "smiles": "N#CC(=C(/N)Sc1ccccc1N)/C(C#N)=C(/N)Sc1ccccc1N"
+    },
+    {
+      "sample_id": "chembl_0471",
+      "provider": "chembl",
+      "source_id": "CHEMBL100474",
+      "smiles": "NCCCNCCCCNC(=O)SCC(=O)NCCCCCCN=C(N)N"
+    },
+    {
+      "sample_id": "chembl_0472",
+      "provider": "chembl",
+      "source_id": "CHEMBL100475",
+      "smiles": "CC(C)(C)NCCC(=O)N1c2ccccc2CCc2ccccc21.Cl"
+    },
+    {
+      "sample_id": "chembl_0473",
+      "provider": "chembl",
+      "source_id": "CHEMBL100476",
+      "smiles": "NC(CCC(=O)NC(CS)C(=O)NCC(=O)O)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0474",
+      "provider": "chembl",
+      "source_id": "CHEMBL100477",
+      "smiles": "CN(NS(=O)(=O)c1ccccc1)S(C)(=O)=O"
+    },
+    {
+      "sample_id": "chembl_0475",
+      "provider": "chembl",
+      "source_id": "CHEMBL100478",
+      "smiles": "Oc1c2cc(Cl)ccc2nc2oc3ccccc3c12"
+    },
+    {
+      "sample_id": "chembl_0476",
+      "provider": "chembl",
+      "source_id": "CHEMBL100479",
+      "smiles": "CN1CCN(Cc2ccccc2-c2ccc(C[C@H](NC(=O)c3ccccc3Cl)C(=O)O)cc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0477",
+      "provider": "chembl",
+      "source_id": "CHEMBL10048",
+      "smiles": "C=CCN1CCC2c3c(O)cccc3CCC21"
+    },
+    {
+      "sample_id": "chembl_0478",
+      "provider": "chembl",
+      "source_id": "CHEMBL100480",
+      "smiles": "Cc1cc(O)cc(C)c1C[C@H](N)C(=O)NCC(=O)NCC(=O)N[C@@H](Cc1ccccc1)C(=O)N[C@@H](CC(C)C)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0479",
+      "provider": "chembl",
+      "source_id": "CHEMBL100481",
+      "smiles": "Cc1nc2c3ccccc3nc-2c(O)n1CCN1CCN(c2ccc(C(C)C)cc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0480",
+      "provider": "chembl",
+      "source_id": "CHEMBL100482",
+      "smiles": "CC(C)C[C@H](NC(=O)c1ccc(CN)cc1)C(=O)N[C@@H](CCc1ccccc1)C(=O)CO"
+    },
+    {
+      "sample_id": "chembl_0481",
+      "provider": "chembl",
+      "source_id": "CHEMBL100483",
+      "smiles": "O=P(O)(O)C(Nc1ccc(Br)cn1)P(=O)(O)O"
+    },
+    {
+      "sample_id": "chembl_0482",
+      "provider": "chembl",
+      "source_id": "CHEMBL100484",
+      "smiles": "O=C(c1ccccc1Cl)c1oc2cc(O)ccc2c1-c1cccc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0483",
+      "provider": "chembl",
+      "source_id": "CHEMBL100485",
+      "smiles": "CC(C)(C)OC(=O)C1C(=O)N(C(=O)OC(C)(C)C)c2ccccc2-c2[nH]c3ccc(Br)cc3c21"
+    },
+    {
+      "sample_id": "chembl_0484",
+      "provider": "chembl",
+      "source_id": "CHEMBL100486",
+      "smiles": "CN(C)CCCN1C(=O)CSC1c1ccc(Cl)cc1"
+    },
+    {
+      "sample_id": "chembl_0485",
+      "provider": "chembl",
+      "source_id": "CHEMBL100487",
+      "smiles": "Cc1ccc(C2SCC(=O)N2CCCN(C)C)cc1"
+    },
+    {
+      "sample_id": "chembl_0486",
+      "provider": "chembl",
+      "source_id": "CHEMBL100488",
+      "smiles": "CC(C)=CCC/C(C)=C/CC/C(C)=C/C(=O)N[C@H](CP(=O)(O)O)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0487",
+      "provider": "chembl",
+      "source_id": "CHEMBL100489",
+      "smiles": "O=C(Nc1ccccc1)Oc1ccc(C[C@H](NC(=O)c2ccccc2Cl)C(=O)O)cc1"
+    },
+    {
+      "sample_id": "chembl_0488",
+      "provider": "chembl",
+      "source_id": "CHEMBL10049",
+      "smiles": "CCCOC1(C2=NCCN2)COc2ccccc2O1"
+    },
+    {
+      "sample_id": "chembl_0489",
+      "provider": "chembl",
+      "source_id": "CHEMBL100490",
+      "smiles": "CCCc1c(OCCCCCCc2ccccc2CCC(=O)O)ccc2c1OCCC2=O"
+    },
+    {
+      "sample_id": "chembl_0490",
+      "provider": "chembl",
+      "source_id": "CHEMBL100491",
+      "smiles": "O=[N+]([O-])/C=C1\\NC=CN1Cc1ccc(Cl)nc1"
+    },
+    {
+      "sample_id": "chembl_0491",
+      "provider": "chembl",
+      "source_id": "CHEMBL100492",
+      "smiles": "Nc1ccc(Cc2ccccc2)cc1[Se][Se]c1cc(Cc2ccccc2)ccc1N"
+    },
+    {
+      "sample_id": "chembl_0492",
+      "provider": "chembl",
+      "source_id": "CHEMBL100493",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CNC(c2ccccc2)c2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0493",
+      "provider": "chembl",
+      "source_id": "CHEMBL100494",
+      "smiles": "CCOC(=O)N(CC(=O)N1CCC(Cn2c(C)nc3cnccc32)CC1)c1ccc(N)cc1"
+    },
+    {
+      "sample_id": "chembl_0494",
+      "provider": "chembl",
+      "source_id": "CHEMBL100495",
+      "smiles": "COc1cc(C(C)=O)ccc1OCCCN1CCC(C(C#N)(c2ccc(F)cc2)c2ccc(F)cc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0495",
+      "provider": "chembl",
+      "source_id": "CHEMBL100497",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CC(NCc2ccccc2)c2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0496",
+      "provider": "chembl",
+      "source_id": "CHEMBL100499",
+      "smiles": "Cn1cc(NC(=O)c2cc(NC(=O)c3cc(NC(=O)c4ccc(N(CCCl)CCCl)cc4)cn3C)cn2C)cc1C(=O)NCCC(=N)NN"
+    },
+    {
+      "sample_id": "chembl_0497",
+      "provider": "chembl",
+      "source_id": "CHEMBL1005",
+      "smiles": "CCC(=O)N(c1ccccc1)C1(C(=O)OC)CCN(CCC(=O)OC)CC1"
+    },
+    {
+      "sample_id": "chembl_0498",
+      "provider": "chembl",
+      "source_id": "CHEMBL10050",
+      "smiles": "O=c1oc(Nc2ccccc2Cl)nc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0499",
+      "provider": "chembl",
+      "source_id": "CHEMBL100500",
+      "smiles": "CCC(CO)Nc1nc(NCc2ccccc2)c2nc(N)n(C(C)C)c2n1"
+    },
+    {
+      "sample_id": "chembl_0500",
+      "provider": "chembl",
+      "source_id": "CHEMBL100501",
+      "smiles": "CCCC[C@H]1C(=O)OC2OC(C)(C)OO[C@@]23CCCCC13"
+    },
+    {
+      "sample_id": "chembl_0501",
+      "provider": "chembl",
+      "source_id": "CHEMBL100502",
+      "smiles": "CCCc1cccc(NC(=O)NC2N=C(N3CCN(C)CC3)c3ccccc3N(CCC)C2=O)c1"
+    },
+    {
+      "sample_id": "chembl_0502",
+      "provider": "chembl",
+      "source_id": "CHEMBL100503",
+      "smiles": "CCOC(=O)c1sc(Nc2nc(NCc3ccc(S(N)(=O)=O)cc3)c3c(ncn3CC)n2)nc1C"
+    },
+    {
+      "sample_id": "chembl_0503",
+      "provider": "chembl",
+      "source_id": "CHEMBL100504",
+      "smiles": "Cc1cc(C)c(CCCP(=O)(O)C[C@@H](O)CC(=O)O)c(-c2ccc(F)c(C)c2)c1"
+    },
+    {
+      "sample_id": "chembl_0504",
+      "provider": "chembl",
+      "source_id": "CHEMBL100505",
+      "smiles": "COC(=O)[C@@H](N)[C@@H]1CC[C@H](/N=C(/C)N)C1"
+    },
+    {
+      "sample_id": "chembl_0505",
+      "provider": "chembl",
+      "source_id": "CHEMBL100506",
+      "smiles": "OC1(c2ccc(-c3nc4ccccc4s3)cc2)CN2CCC1CC2"
+    },
+    {
+      "sample_id": "chembl_0506",
+      "provider": "chembl",
+      "source_id": "CHEMBL100507",
+      "smiles": "C=CCOc1c(Br)cc(/C=C(/C)C(=O)N[C@@H]2[C@H](O)[C@@H](O)[C@H]3OCO[C@H]3[C@@H]2O)cc1Br"
+    },
+    {
+      "sample_id": "chembl_0507",
+      "provider": "chembl",
+      "source_id": "CHEMBL100508",
+      "smiles": "CN(CCSc1ccccc1)CCC(O)(P(=O)(O)O)P(=O)(O)O"
+    },
+    {
+      "sample_id": "chembl_0508",
+      "provider": "chembl",
+      "source_id": "CHEMBL100509",
+      "smiles": "CC(C)CCN1C(=O)C(NC(=O)Oc2cccc(N(C)C)c2)C(=O)N(CC23CC4CC(CC(C4)C2)C3)c2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0509",
+      "provider": "chembl",
+      "source_id": "CHEMBL10051",
+      "smiles": "COC(=O)C[C@@H](c1ccc(OC)nc1)N(C)C(=O)CCCCc1nc2c(cc1C)CCCN2"
+    },
+    {
+      "sample_id": "chembl_0510",
+      "provider": "chembl",
+      "source_id": "CHEMBL100510",
+      "smiles": "CN(CCOCCNC(=S)NC(=O)c1ccc2ccccc2c1)Cc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0511",
+      "provider": "chembl",
+      "source_id": "CHEMBL100511",
+      "smiles": "CC1=Nc2cc(=O)n(C(=O)c3ccccc3)n2C(c2cccc([N+](=O)[O-])c2)/C1=C(/O)OC(C)C"
+    },
+    {
+      "sample_id": "chembl_0512",
+      "provider": "chembl",
+      "source_id": "CHEMBL100512",
+      "smiles": "COc1ccc(S(=O)(=O)N(C)c2c(CN3CCN(C)CC3)cccc2C(=O)NO)cc1"
+    },
+    {
+      "sample_id": "chembl_0513",
+      "provider": "chembl",
+      "source_id": "CHEMBL100513",
+      "smiles": "CN(C)C(=O)Cn1cc(-c2nc(N)c3ncn([C@@H]4O[C@H](CO)[C@@H](O)[C@H]4O)c3n2)cn1"
+    },
+    {
+      "sample_id": "chembl_0514",
+      "provider": "chembl",
+      "source_id": "CHEMBL100514",
+      "smiles": "CCCCCCCCCCCCCCCCCCCCOc1cccc(O)c1C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0515",
+      "provider": "chembl",
+      "source_id": "CHEMBL100515",
+      "smiles": "CN1C=NS(=O)(=O)c2ncccc21"
+    },
+    {
+      "sample_id": "chembl_0516",
+      "provider": "chembl",
+      "source_id": "CHEMBL100516",
+      "smiles": "COc1cc(C)c(Cl)cc1C(=O)Nc1cccc2c1CCN(C)C2"
+    },
+    {
+      "sample_id": "chembl_0517",
+      "provider": "chembl",
+      "source_id": "CHEMBL100518",
+      "smiles": "CNc1ccc2c(c1)[C@@](C#CC1CC1)(C(F)(F)F)OC(=O)N2"
+    },
+    {
+      "sample_id": "chembl_0518",
+      "provider": "chembl",
+      "source_id": "CHEMBL100519",
+      "smiles": "COCCCN(CC(=O)N[C@@H](CC(=O)O)c1ccccc1)C(=O)Cc1ccc(NC(=O)Nc2ccccc2C)cc1"
+    },
+    {
+      "sample_id": "chembl_0519",
+      "provider": "chembl",
+      "source_id": "CHEMBL10052",
+      "smiles": "CN(CCc1ccc2c(c1)OCO2)C[C@@H]1CCCc2c1ccc1c2OCC1"
+    },
+    {
+      "sample_id": "chembl_0520",
+      "provider": "chembl",
+      "source_id": "CHEMBL100520",
+      "smiles": "CCc1coc2cc(OCCCN3CCC(C(=O)c4ccc(F)cc4)CC3)ccc2c1=O"
+    },
+    {
+      "sample_id": "chembl_0521",
+      "provider": "chembl",
+      "source_id": "CHEMBL100521",
+      "smiles": "CC(=O)c1ccc2c(c1)[C@@H](NC(=O)c1cccc(Cl)c1)[C@H](O)C(C)(C)O2"
+    },
+    {
+      "sample_id": "chembl_0522",
+      "provider": "chembl",
+      "source_id": "CHEMBL100522",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CC(O)(c2ccccc2)c2cccnc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0523",
+      "provider": "chembl",
+      "source_id": "CHEMBL100523",
+      "smiles": "O=C(Nc1ccc(Oc2ccccc2)cc1)N1CCN(c2ncnc3cc(F)c(F)cc23)CC1"
+    },
+    {
+      "sample_id": "chembl_0524",
+      "provider": "chembl",
+      "source_id": "CHEMBL100524",
+      "smiles": "CC(=O)N[C@@H](CCC/N=C(\\N)N[N+](=O)[O-])C(=O)N[C@@H](CCN)C(N)=O"
+    },
+    {
+      "sample_id": "chembl_0525",
+      "provider": "chembl",
+      "source_id": "CHEMBL100525",
+      "smiles": "COc1cc(C(=O)CN2CCCC[C@H]2C(=O)N[C@H](/C=C/c2ccccc2)Cc2ccccc2)cc(OC)c1OC"
+    },
+    {
+      "sample_id": "chembl_0526",
+      "provider": "chembl",
+      "source_id": "CHEMBL100526",
+      "smiles": "CCC1(c2cccc(Oc3cc(Cc4cncn4C)ccc3C#N)c2)CCCCN(C)C1=O"
+    },
+    {
+      "sample_id": "chembl_0527",
+      "provider": "chembl",
+      "source_id": "CHEMBL100527",
+      "smiles": "O=C(CCCSC[C@H](NC(=O)c1cc(=O)cco1)C(=O)NCc1ccccc1)NO"
+    },
+    {
+      "sample_id": "chembl_0528",
+      "provider": "chembl",
+      "source_id": "CHEMBL100528",
+      "smiles": "COc1ccc2sc3c(c2c1)NC[C@@H](Cc1ccccc1)NC3=O"
+    },
+    {
+      "sample_id": "chembl_0529",
+      "provider": "chembl",
+      "source_id": "CHEMBL100529",
+      "smiles": "CN1C2CCC1CC(n1cnc3cc(N)c(Cl)cc3c1=O)C2"
+    },
+    {
+      "sample_id": "chembl_0530",
+      "provider": "chembl",
+      "source_id": "CHEMBL10053",
+      "smiles": "O=C(c1ccccc1)C(O)(Cn1ccnc1)c1ccc(Cl)cc1Cl"
+    },
+    {
+      "sample_id": "chembl_0531",
+      "provider": "chembl",
+      "source_id": "CHEMBL100531",
+      "smiles": "CNCCc1cc(OC)c(OC)c(OC)c1"
+    },
+    {
+      "sample_id": "chembl_0532",
+      "provider": "chembl",
+      "source_id": "CHEMBL100532",
+      "smiles": "CC[C@@]1(O)C(=O)OCc2c1cc1n(c2=O)Cc2c-1nc1ccccc1c2/C=N/c1ccc([N+](=O)[O-])cc1"
+    },
+    {
+      "sample_id": "chembl_0533",
+      "provider": "chembl",
+      "source_id": "CHEMBL100533",
+      "smiles": "CCCCCCCCCCCCn1nnc(C(NC(=O)c2ccc(C)cc2)c2ccccc2)n1"
+    },
+    {
+      "sample_id": "chembl_0534",
+      "provider": "chembl",
+      "source_id": "CHEMBL100534",
+      "smiles": "COc1cccc(OC)c1OCCNC[C@H]1Oc2ccccc2OC1c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0535",
+      "provider": "chembl",
+      "source_id": "CHEMBL100535",
+      "smiles": "Cc1nc2cnccc2n1CC1CCN(C(=O)/C=C(/c2ccccc2)c2ccc(N)cc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0536",
+      "provider": "chembl",
+      "source_id": "CHEMBL100536",
+      "smiles": "CC(Cn1cnc2c(=O)[nH]c(N)nc21)OCP(=O)(O)O"
+    },
+    {
+      "sample_id": "chembl_0537",
+      "provider": "chembl",
+      "source_id": "CHEMBL100537",
+      "smiles": "CC(C)(OCCn1cnc2c(O)nc(N)nc21)P(=O)(O)O"
+    },
+    {
+      "sample_id": "chembl_0538",
+      "provider": "chembl",
+      "source_id": "CHEMBL100538",
+      "smiles": "CCCC[C@@H](C(=O)N[C@@H](CC(=O)O)C(=O)N[C@@H](Cc1ccccc1)C(N)=O)N(C)C(=O)[C@H](Cc1c[nH]c2ccccc12)NC(=O)CCC(=O)O"
+    },
+    {
+      "sample_id": "chembl_0539",
+      "provider": "chembl",
+      "source_id": "CHEMBL100539",
+      "smiles": "O=C(NCC12CC3CC(CC(C3)C1)C2)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0540",
+      "provider": "chembl",
+      "source_id": "CHEMBL100540",
+      "smiles": "CCCN1CCC=C(c2c[nH]c3ccccc23)C1"
+    },
+    {
+      "sample_id": "chembl_0541",
+      "provider": "chembl",
+      "source_id": "CHEMBL100541",
+      "smiles": "CCCCCCCCc1ccc(CCC(N)(CCO)CCO)cc1"
+    },
+    {
+      "sample_id": "chembl_0542",
+      "provider": "chembl",
+      "source_id": "CHEMBL100542",
+      "smiles": "CCNc1cc2ncnc(N3CCN(/C(S)=N\\Cc4ccccc4)CC3)c2cc1N"
+    },
+    {
+      "sample_id": "chembl_0543",
+      "provider": "chembl",
+      "source_id": "CHEMBL100543",
+      "smiles": "Nc1nc(N)c2nc(CNc3ccc(C(=O)NC(CCCNC(=O)c4ccc(Cl)c(Cl)c4C(=O)O)C(=O)O)cc3)cnc2n1"
+    },
+    {
+      "sample_id": "chembl_0544",
+      "provider": "chembl",
+      "source_id": "CHEMBL100545",
+      "smiles": "NC(=O)c1ccc(OCCCN2CCC(C(c3ccc(F)cc3)c3ccc(F)cc3)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0545",
+      "provider": "chembl",
+      "source_id": "CHEMBL100546",
+      "smiles": "CC(C)[C@@H]1Nc2cccc3[nH]cc(c23)C[C@@H](CO)NC1=O"
+    },
+    {
+      "sample_id": "chembl_0546",
+      "provider": "chembl",
+      "source_id": "CHEMBL100547",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CC(Nc2ccccc2)c2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0547",
+      "provider": "chembl",
+      "source_id": "CHEMBL100548",
+      "smiles": "CC(C)CCN1C(=O)C(NC(=O)Nc2ccccc2)C(=O)N(CC23CC4CC(CC(C4)C2)C3)c2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0548",
+      "provider": "chembl",
+      "source_id": "CHEMBL100549",
+      "smiles": "COc1cccc(/C=N/N=C(N)N)c1OCc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0549",
+      "provider": "chembl",
+      "source_id": "CHEMBL10055",
+      "smiles": "O=P(O)(O)C(Cc1cccc2c1OCO2)N[C@H](Cc1ccc(-c2ccccc2)cc1)c1nnn[nH]1"
+    },
+    {
+      "sample_id": "chembl_0550",
+      "provider": "chembl",
+      "source_id": "CHEMBL100550",
+      "smiles": "O=C1C[C@H](O)CC(COc2c(Cl)cc(Cl)cc2CC2CCCCC2)O1"
+    },
+    {
+      "sample_id": "chembl_0551",
+      "provider": "chembl",
+      "source_id": "CHEMBL100551",
+      "smiles": "COCCOc1cc2c(cc1OC)Cc1c(Nc3cc(OC)c(Cl)cc3Cl)ncnc1N2"
+    },
+    {
+      "sample_id": "chembl_0552",
+      "provider": "chembl",
+      "source_id": "CHEMBL100552",
+      "smiles": "CCCN1CNS(=O)(=O)c2cnccc21"
+    },
+    {
+      "sample_id": "chembl_0553",
+      "provider": "chembl",
+      "source_id": "CHEMBL100553",
+      "smiles": "C(=C/c1cc(OCc2ccccc2)cc(OCc2ccccc2)c1)\\c1ccc(OCc2ccccc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0554",
+      "provider": "chembl",
+      "source_id": "CHEMBL100554",
+      "smiles": "COc1cc([C@H]2CC(=O)C[C@H]3C(=O)c4c(c(O)c5ccccc5c4O)C(=O)[C@@H]23)cc(OC)c1OC"
+    },
+    {
+      "sample_id": "chembl_0555",
+      "provider": "chembl",
+      "source_id": "CHEMBL100555",
+      "smiles": "Cc1ccsc1C(=S)Nc1ccc(Cl)c(C(=O)OC(C(C)C)C(C)C)c1"
+    },
+    {
+      "sample_id": "chembl_0556",
+      "provider": "chembl",
+      "source_id": "CHEMBL100556",
+      "smiles": "CN1C2CCC1CC(n1nnc3ccccc3c1=O)C2"
+    },
+    {
+      "sample_id": "chembl_0557",
+      "provider": "chembl",
+      "source_id": "CHEMBL100557",
+      "smiles": "Cn1cnc2ccccc2c1=S"
+    },
+    {
+      "sample_id": "chembl_0558",
+      "provider": "chembl",
+      "source_id": "CHEMBL100559",
+      "smiles": "CC(C)C(NC(=O)COc1cccc2c(NS(=O)(=O)C(F)(F)F)cccc12)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0559",
+      "provider": "chembl",
+      "source_id": "CHEMBL100560",
+      "smiles": "Cc1cc(C)c(OCC(O)C[C@@H](O)CC(=O)[O-])c(C(C)c2ccc(F)cc2)c1.[Na+]"
+    },
+    {
+      "sample_id": "chembl_0560",
+      "provider": "chembl",
+      "source_id": "CHEMBL100561",
+      "smiles": "CCN(CC)C(=O)[C@@]1(c2ccccc2)C[C@H]1CN(C)C"
+    },
+    {
+      "sample_id": "chembl_0561",
+      "provider": "chembl",
+      "source_id": "CHEMBL100562",
+      "smiles": "CCOC(=O)c1sc(Nc2nc(NCc3ccc(S(N)(=O)=O)cc3)c3ncn(CC)c3n2)nc1C"
+    },
+    {
+      "sample_id": "chembl_0562",
+      "provider": "chembl",
+      "source_id": "CHEMBL100563",
+      "smiles": "CC(C)C[C@H](NC(=O)OCc1ccccc1)C(=O)NC1CN(C(=O)[C@H](CC(C)C)NC(=O)OCc2ccccc2)CC1=O"
+    },
+    {
+      "sample_id": "chembl_0563",
+      "provider": "chembl",
+      "source_id": "CHEMBL100564",
+      "smiles": "COC(=O)C1CCCN1Cc1cccc(C(=O)NO)c1N(C)S(=O)(=O)c1ccc(OC)cc1"
+    },
+    {
+      "sample_id": "chembl_0564",
+      "provider": "chembl",
+      "source_id": "CHEMBL100565",
+      "smiles": "Cc1cnc(NCC(c2ccccc2)c2ccccc2)c(=O)n1CC(=O)NCc1ccc2c(N)noc2c1"
+    },
+    {
+      "sample_id": "chembl_0565",
+      "provider": "chembl",
+      "source_id": "CHEMBL100566",
+      "smiles": "N#Cc1ccc(Cn2cncc2CN[C@H]2CCN(c3cccc4ncccc34)C2=O)cc1"
+    },
+    {
+      "sample_id": "chembl_0566",
+      "provider": "chembl",
+      "source_id": "CHEMBL100567",
+      "smiles": "CCOC(=O)c1cn(Cc2ccccc2)cc1-c1ccc(OC)cc1"
+    },
+    {
+      "sample_id": "chembl_0567",
+      "provider": "chembl",
+      "source_id": "CHEMBL100568",
+      "smiles": "CCN1c2ncc(-c3cccc(OC)c3)cc2C(=O)N(C)c2cccnc21"
+    },
+    {
+      "sample_id": "chembl_0568",
+      "provider": "chembl",
+      "source_id": "CHEMBL100569",
+      "smiles": "N=C(N)c1ccc(Cn2ccc3ccccc32)cc1"
+    },
+    {
+      "sample_id": "chembl_0569",
+      "provider": "chembl",
+      "source_id": "CHEMBL10057",
+      "smiles": "CCCN(CC)CC(C(=O)Nc1ccc(OC)cc1C)N(CC)CCC"
+    },
+    {
+      "sample_id": "chembl_0570",
+      "provider": "chembl",
+      "source_id": "CHEMBL100570",
+      "smiles": "COc1ccc(-c2ccc(CN3C(C(=O)NO)CCS3(=O)=O)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0571",
+      "provider": "chembl",
+      "source_id": "CHEMBL100571",
+      "smiles": "CCCCCCCCNC(=O)Nc1ccc(S(=O)(=O)N2CCC(CNC[C@H](O)c3ccc4[nH]ccc4c3)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0572",
+      "provider": "chembl",
+      "source_id": "CHEMBL100572",
+      "smiles": "NC[C@@H]1O[C@H](C2CCCCC2)Cc2c1ccc(O)c2O"
+    },
+    {
+      "sample_id": "chembl_0573",
+      "provider": "chembl",
+      "source_id": "CHEMBL100573",
+      "smiles": "CCCCCCCCCCCCCCOC(=O)CS(=O)(=O)Nc1c(C(C)C)cccc1C(C)C"
+    },
+    {
+      "sample_id": "chembl_0574",
+      "provider": "chembl",
+      "source_id": "CHEMBL100574",
+      "smiles": "O=C1Cc2ccccc2N1C1CCN(C(C2CCCCC2)C2CCCCC2)CC1"
+    },
+    {
+      "sample_id": "chembl_0575",
+      "provider": "chembl",
+      "source_id": "CHEMBL100575",
+      "smiles": "N[C@H](CS)CCS(=O)(=O)[O-].[Na+]"
+    },
+    {
+      "sample_id": "chembl_0576",
+      "provider": "chembl",
+      "source_id": "CHEMBL100576",
+      "smiles": "C=C(C)[C@H]1Cc2c3c(cc4c2N1C(=O)[C@@]1(C)[C@@H](CC[C@H]2[C@](C)(/C=C/C=C(\\C)C(=O)OC)[C@@H](O)CC[C@@]21C)CC4=O)C1=CC(C)(C)OC(C)(C)[C@H]1[C@@H]3O"
+    },
+    {
+      "sample_id": "chembl_0577",
+      "provider": "chembl",
+      "source_id": "CHEMBL100577",
+      "smiles": "C(=C/c1ccc(OCc2ccccc2)c(OCc2ccccc2)c1)\\c1ccc(OCc2ccccc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0578",
+      "provider": "chembl",
+      "source_id": "CHEMBL100578",
+      "smiles": "CC(C)C[C@H](NC(=O)COc1nccc2ccccc12)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0579",
+      "provider": "chembl",
+      "source_id": "CHEMBL100579",
+      "smiles": "N#Cc1ccc(Cn2cncc2CN[C@@H]2CCN(Cc3ccccc3)C2=O)cc1"
+    },
+    {
+      "sample_id": "chembl_0580",
+      "provider": "chembl",
+      "source_id": "CHEMBL10058",
+      "smiles": "COc1ccc(Sc2ccc(NC3=NCCCCN3)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0581",
+      "provider": "chembl",
+      "source_id": "CHEMBL100580",
+      "smiles": "Cc1cc(C)[n+](CC(=O)NNc2ccc(S(N)(=O)=O)cc2)c(C)c1.[O-][Cl+3]([O-])([O-])[O-]"
+    },
+    {
+      "sample_id": "chembl_0582",
+      "provider": "chembl",
+      "source_id": "CHEMBL100581",
+      "smiles": "O=C(CCCSC[C@H](NC(=O)c1ccccc1C(=O)c1ccccc1)C(=O)NCc1ccccc1)NO"
+    },
+    {
+      "sample_id": "chembl_0583",
+      "provider": "chembl",
+      "source_id": "CHEMBL100582",
+      "smiles": "CCCC1(CCC)CCC2(CCN(CCCCN(C)C)C2)CC1"
+    },
+    {
+      "sample_id": "chembl_0584",
+      "provider": "chembl",
+      "source_id": "CHEMBL100583",
+      "smiles": "CC(=O)OC[C@@]1(CO)OC(=O)c2c(OCCCCCCCCCCCCCCOc3cccc4c3C(=O)O[C@]4(CO)COC(C)=O)cccc21"
+    },
+    {
+      "sample_id": "chembl_0585",
+      "provider": "chembl",
+      "source_id": "CHEMBL100584",
+      "smiles": "O=C(NO)C(CCn1nnc2ccccc2c1=O)COCCc1ccc(-c2ccc(Cl)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0586",
+      "provider": "chembl",
+      "source_id": "CHEMBL100585",
+      "smiles": "CCCN1CC[C@]2(C)c3cc(O)ccc3C[C@@H]1[C@@H]2C"
+    },
+    {
+      "sample_id": "chembl_0587",
+      "provider": "chembl",
+      "source_id": "CHEMBL100586",
+      "smiles": "C[C@@H](N[C@@H](CCc1ccccc1)C(=O)O)C(=O)N1C(=O)N(Cc2ccccc2)C[C@H]1C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0588",
+      "provider": "chembl",
+      "source_id": "CHEMBL100587",
+      "smiles": "COc1cc(OC)c(N/C(S)=N/c2ccc(NC(=O)c3ccco3)cc2C)cc1Cl"
+    },
+    {
+      "sample_id": "chembl_0589",
+      "provider": "chembl",
+      "source_id": "CHEMBL100588",
+      "smiles": "CC(C)C[C@H](NC(=O)[C@H](CCC(=O)O)NC(=O)OCc1ccccc1)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0590",
+      "provider": "chembl",
+      "source_id": "CHEMBL100589",
+      "smiles": "CC(C)N(Cc1cc(F)ccc1F)C(=O)Nc1ccc(S(=O)(=O)N2CCC(CNC[C@H](O)c3ccc(O)c(NS(C)(=O)=O)c3)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0591",
+      "provider": "chembl",
+      "source_id": "CHEMBL10059",
+      "smiles": "C[C@@H]1CC[C@H]2[C@@H](C)C(CC(=O)CC3OC4O[C@]5(C)CC[C@H]6[C@H](C)CC[C@@H]([C@H]3C)C46OO5)OC3O[C@]4(C)CCC1C32OO4"
+    },
+    {
+      "sample_id": "chembl_0592",
+      "provider": "chembl",
+      "source_id": "CHEMBL100591",
+      "smiles": "CC(C)C(NC(=O)COc1cc2ccccc2cc1NS(=O)(=O)C(F)(F)F)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0593",
+      "provider": "chembl",
+      "source_id": "CHEMBL100592",
+      "smiles": "CC1NS(=O)(=O)c2cnccc2N1C"
+    },
+    {
+      "sample_id": "chembl_0594",
+      "provider": "chembl",
+      "source_id": "CHEMBL100593",
+      "smiles": "O=C(CCCSC[C@H](NC(=O)C1CC1)C(=O)NCc1ccccc1)NO"
+    },
+    {
+      "sample_id": "chembl_0595",
+      "provider": "chembl",
+      "source_id": "CHEMBL100594",
+      "smiles": "Cc1ccccc1-n1cc(C(=O)O)c(=O)c2cc(F)c(N3CCNCC3)cc21"
+    },
+    {
+      "sample_id": "chembl_0596",
+      "provider": "chembl",
+      "source_id": "CHEMBL100595",
+      "smiles": "CC(C)c1cccc(N2CCc3cc(O)ccc3C2(C)c2ccc(OCCN3CCCCC3)cc2)c1"
+    },
+    {
+      "sample_id": "chembl_0597",
+      "provider": "chembl",
+      "source_id": "CHEMBL100596",
+      "smiles": "O=C(O)[C@H](C1CCCCC1)N1C[C@H](CN2CCC(O)(CCCc3ccccc3)CC2)[C@@H](c2ccccc2)C1"
+    },
+    {
+      "sample_id": "chembl_0598",
+      "provider": "chembl",
+      "source_id": "CHEMBL100597",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CCNC(c2ccccc2)c2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0599",
+      "provider": "chembl",
+      "source_id": "CHEMBL100598",
+      "smiles": "CCCCc1nc(-c2nc(C)ccc2C(=O)OC)cn1Cc1ccc(-c2ccccc2-c2nn[nH]n2)cc1"
+    },
+    {
+      "sample_id": "chembl_0600",
+      "provider": "chembl",
+      "source_id": "CHEMBL100599",
+      "smiles": "OC(CCCN1CCC(Cc2ccccc2)CC1)c1ccc(F)cc1"
+    },
+    {
+      "sample_id": "chembl_0601",
+      "provider": "chembl",
+      "source_id": "CHEMBL1006",
+      "smiles": "NCCCNCCSP(=O)(O)O"
+    },
+    {
+      "sample_id": "chembl_0602",
+      "provider": "chembl",
+      "source_id": "CHEMBL10060",
+      "smiles": "COc1ccnc(C[S+]([O-])c2nc3cc(OC(F)F)ccc3[nH]2)c1"
+    },
+    {
+      "sample_id": "chembl_0603",
+      "provider": "chembl",
+      "source_id": "CHEMBL100600",
+      "smiles": "CC(C)(N)CC(=O)N[C@@H]1CCc2c(ccc3ccccc23)N(Cc2ccc(-c3ccccc3)cc2)C1=O"
+    },
+    {
+      "sample_id": "chembl_0604",
+      "provider": "chembl",
+      "source_id": "CHEMBL100601",
+      "smiles": "CCCCc1ccnc(-c2cc(CCCC)ccn2)c1"
+    },
+    {
+      "sample_id": "chembl_0605",
+      "provider": "chembl",
+      "source_id": "CHEMBL100603",
+      "smiles": "COc1ccc(C[C@H]2NC(=O)/C=C/C[C@@H]([C@H](C)/C=C/c3ccc(CO)cc3)OC(=O)[C@H](CC(C)C)OC(=O)C(C)(C)CNC2=O)cc1Cl"
+    },
+    {
+      "sample_id": "chembl_0606",
+      "provider": "chembl",
+      "source_id": "CHEMBL100604",
+      "smiles": "CCCC[C@H](NC(=O)Cc1c[nH]c2ccccc12)C(=O)N(CC(=O)N1CCC[C@H]1C(=O)O)CC1CCCCC1"
+    },
+    {
+      "sample_id": "chembl_0607",
+      "provider": "chembl",
+      "source_id": "CHEMBL100605",
+      "smiles": "CCCC[C@H](N[C@@H](Cc1ccccc1)C(=O)N1CCC(OCOC)CC1)C(=O)N[C@@H](CC1CCCCC1)[C@@H](O)C[C@H](C(=O)NCC(C)(C)NCCO)C(C)C"
+    },
+    {
+      "sample_id": "chembl_0608",
+      "provider": "chembl",
+      "source_id": "CHEMBL100606",
+      "smiles": "COc1ccccc1NC(=O)c1ccc(OCCCN2CCN(c3ccccc3OC)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0609",
+      "provider": "chembl",
+      "source_id": "CHEMBL100607",
+      "smiles": "CCOC(=O)C1=C(C)N=C(C)/C(=C(/O)OCC)C1c1ccccc1-n1ccnc1"
+    },
+    {
+      "sample_id": "chembl_0610",
+      "provider": "chembl",
+      "source_id": "CHEMBL100608",
+      "smiles": "O=C(OC1CCCCC1)c1cc(/N=C(/S)c2ccccc2F)ccc1Cl"
+    },
+    {
+      "sample_id": "chembl_0611",
+      "provider": "chembl",
+      "source_id": "CHEMBL100609",
+      "smiles": "COc1ccccc1NC(=O)NCCCC[C@H](NC(=O)[C@H](Cc1c[nH]c2ccccc12)NC(=O)OC(C)(C)C)C(=O)N[C@@H](CC(=O)O)C(=O)N[C@@H](Cc1ccccc1)C(N)=O"
+    },
+    {
+      "sample_id": "chembl_0612",
+      "provider": "chembl",
+      "source_id": "CHEMBL10061",
+      "smiles": "COc1cnc(C[S+]([O-])c2nc3cc(OC(F)(F)C(F)F)ccc3[nH]2)c(C)c1OC"
+    },
+    {
+      "sample_id": "chembl_0613",
+      "provider": "chembl",
+      "source_id": "CHEMBL100611",
+      "smiles": "CC(C)N1CC=C(c2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0614",
+      "provider": "chembl",
+      "source_id": "CHEMBL100614",
+      "smiles": "CC[C@H](C)[C@@H](/C=C/c1ccccc1)NC(=O)[C@@H]1CCCCN1CC(C)=O"
+    },
+    {
+      "sample_id": "chembl_0615",
+      "provider": "chembl",
+      "source_id": "CHEMBL100615",
+      "smiles": "C[C@]12CCC(=O)C=C1C[C@@H](Sc1ccc(NC(=O)CBr)cc1)C1C2CC[C@]2(C)C(=O)CCC12"
+    },
+    {
+      "sample_id": "chembl_0616",
+      "provider": "chembl",
+      "source_id": "CHEMBL100616",
+      "smiles": "CC[C@H](C)[C@@H](/C=C/c1ccccc1)NC(=O)[C@@H]1CCCCN1CC(=O)c1cccc([N+](=O)[O-])c1"
+    },
+    {
+      "sample_id": "chembl_0617",
+      "provider": "chembl",
+      "source_id": "CHEMBL100617",
+      "smiles": "CC1(c2ccc(OCCN3CCCCC3)cc2)c2ccc(O)cc2CCN1c1cccc(O)c1"
+    },
+    {
+      "sample_id": "chembl_0618",
+      "provider": "chembl",
+      "source_id": "CHEMBL100618",
+      "smiles": "CC(C)CCN1C(=O)C(NC(=O)Nc2cccc(N(C)C)c2)C(=O)N(CCC(C)C)c2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0619",
+      "provider": "chembl",
+      "source_id": "CHEMBL100619",
+      "smiles": "N=C(N)c1cccc(C(=O)N[C@H](Cc2ccccc2)C(=O)Nc2ccc(-c3ccccc3S(N)(=O)=O)cc2)c1"
+    },
+    {
+      "sample_id": "chembl_0620",
+      "provider": "chembl",
+      "source_id": "CHEMBL10062",
+      "smiles": "O=C(O)CCCCCCCOc1ccc(/C=c2/[nH]c(=O)/c(=C/c3ccc(NC(=O)c4cccs4)cc3)[nH]c2=O)cc1"
+    },
+    {
+      "sample_id": "chembl_0621",
+      "provider": "chembl",
+      "source_id": "CHEMBL100620",
+      "smiles": "COc1ccc2c(c1OC)C(=O)N(CSc1nnnn1-c1ccccc1)S2(=O)=O"
+    },
+    {
+      "sample_id": "chembl_0622",
+      "provider": "chembl",
+      "source_id": "CHEMBL100621",
+      "smiles": "COc1ccc2[nH]cc(C3=CCCN(C)C3)c2c1"
+    },
+    {
+      "sample_id": "chembl_0623",
+      "provider": "chembl",
+      "source_id": "CHEMBL100622",
+      "smiles": "C[N+](C)(C)CCCCCC[N+](C)(C)C"
+    },
+    {
+      "sample_id": "chembl_0624",
+      "provider": "chembl",
+      "source_id": "CHEMBL100623",
+      "smiles": "C=C(c1ccc(C(=O)O)cc1)c1cc2c(cc1CC)C(C)(C)CCC2(C)C"
+    },
+    {
+      "sample_id": "chembl_0625",
+      "provider": "chembl",
+      "source_id": "CHEMBL100624",
+      "smiles": "CS(=O)(=O)Nc1ccc(OCC(O)CNCc2ccc(-n3ccnc3)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0626",
+      "provider": "chembl",
+      "source_id": "CHEMBL100625",
+      "smiles": "COC(=O)C1C(c2ccc(N=[N+]=[N-])cc2)CC2CCC1N2C"
+    },
+    {
+      "sample_id": "chembl_0627",
+      "provider": "chembl",
+      "source_id": "CHEMBL100626",
+      "smiles": "NCCc1c2c(cc3c1OCC3)OCC2"
+    },
+    {
+      "sample_id": "chembl_0628",
+      "provider": "chembl",
+      "source_id": "CHEMBL100627",
+      "smiles": "CCOCCC(O)(C(=O)OC1CN2CCC1CC2)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0629",
+      "provider": "chembl",
+      "source_id": "CHEMBL100628",
+      "smiles": "CCCCCCCCCCS(=O)(=O)N1CCC(=C2c3ccc(Cl)cc3CCc3cccnc32)CC1"
+    },
+    {
+      "sample_id": "chembl_0630",
+      "provider": "chembl",
+      "source_id": "CHEMBL100629",
+      "smiles": "CCN1c2ncc(/C=C\\c3ccccc3)cc2C(=O)N(C)c2cccnc21"
+    },
+    {
+      "sample_id": "chembl_0631",
+      "provider": "chembl",
+      "source_id": "CHEMBL10063",
+      "smiles": "CC(C)(C)c1ccc(C2=C(Cc3ccccc3)c3ccccc3C3=NCCCN32)cc1"
+    },
+    {
+      "sample_id": "chembl_0632",
+      "provider": "chembl",
+      "source_id": "CHEMBL100630",
+      "smiles": "COC(CNC(=O)CNC(=O)[C@H](C)NC(=O)[C@H](CC(C)C)NC(=O)OC(C)(C)C)OC"
+    },
+    {
+      "sample_id": "chembl_0633",
+      "provider": "chembl",
+      "source_id": "CHEMBL100631",
+      "smiles": "O=C(NCc1ccc(C(=O)Nc2ccccc2)cc1)OCc1cccnc1"
+    },
+    {
+      "sample_id": "chembl_0634",
+      "provider": "chembl",
+      "source_id": "CHEMBL100632",
+      "smiles": "O=c1ccc2cc3c(oc4ccccc43)c(CO)c2o1"
+    },
+    {
+      "sample_id": "chembl_0635",
+      "provider": "chembl",
+      "source_id": "CHEMBL100633",
+      "smiles": "O=C(Nc1ccc(Cl)c(Cl)c1)c1cc(Cl)ccc1O"
+    },
+    {
+      "sample_id": "chembl_0636",
+      "provider": "chembl",
+      "source_id": "CHEMBL100634",
+      "smiles": "CCCN1CCC=C(c2c[nH]c3ccc(Br)cc23)C1"
+    },
+    {
+      "sample_id": "chembl_0637",
+      "provider": "chembl",
+      "source_id": "CHEMBL100635",
+      "smiles": "COc1ccccc1CCN"
+    },
+    {
+      "sample_id": "chembl_0638",
+      "provider": "chembl",
+      "source_id": "CHEMBL100636",
+      "smiles": "C[C@@H](O[C@H]1CCCN(Cc2n[nH]c(O)n2)[C@H]1c1ccccc1)c1cc(Cl)cc(Cl)c1"
+    },
+    {
+      "sample_id": "chembl_0639",
+      "provider": "chembl",
+      "source_id": "CHEMBL100637",
+      "smiles": "CNC(=O)[C@@H]1OC(C(=O)O)=C[C@H](N)[C@H]1NC(C)=O"
+    },
+    {
+      "sample_id": "chembl_0640",
+      "provider": "chembl",
+      "source_id": "CHEMBL100638",
+      "smiles": "CCCC1(CCC)CCC2(CCN(CCN(C)C)C2)CC1"
+    },
+    {
+      "sample_id": "chembl_0641",
+      "provider": "chembl",
+      "source_id": "CHEMBL100639",
+      "smiles": "NC1=NS(=O)(=O)c2cnccc2N1"
+    },
+    {
+      "sample_id": "chembl_0642",
+      "provider": "chembl",
+      "source_id": "CHEMBL10064",
+      "smiles": "CC12CCC(C1)C(C)(C)C2OC(=O)[C@H](NC(=O)[C@@H](N)CC(=O)O)c1ccccc1F"
+    },
+    {
+      "sample_id": "chembl_0643",
+      "provider": "chembl",
+      "source_id": "CHEMBL100640",
+      "smiles": "N#Cc1ccc(Cn2cncc2CN[C@@H]2CCN(CCc3ccccc3)C2=O)cc1"
+    },
+    {
+      "sample_id": "chembl_0644",
+      "provider": "chembl",
+      "source_id": "CHEMBL100641",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CC(O)(c2ccccc2)c2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0645",
+      "provider": "chembl",
+      "source_id": "CHEMBL100642",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CC(c2ccccc2)c2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0646",
+      "provider": "chembl",
+      "source_id": "CHEMBL100643",
+      "smiles": "CC(C)CC(NC(=O)[C@@H](CCC(=O)O)Oc1cccc2ccccc12)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0647",
+      "provider": "chembl",
+      "source_id": "CHEMBL100644",
+      "smiles": "COc1ccc2sc3c(c2c1)N(Cc1cccc([N+](=O)[O-])c1)CCNC3=O"
+    },
+    {
+      "sample_id": "chembl_0648",
+      "provider": "chembl",
+      "source_id": "CHEMBL100645",
+      "smiles": "CCC(CO)Nc1nc(NCc2ccccc2)c2nc(C)n(C(C)C)c2n1"
+    },
+    {
+      "sample_id": "chembl_0649",
+      "provider": "chembl",
+      "source_id": "CHEMBL100646",
+      "smiles": "CO/C(O)=C1/C(C)=NC(C)=C(C(=O)OCc2ccccc2)C1C"
+    },
+    {
+      "sample_id": "chembl_0650",
+      "provider": "chembl",
+      "source_id": "CHEMBL100647",
+      "smiles": "CCCC[C@H](O[C@@H](Cc1ccccc1)C(=O)N1CCC(OCOC)CC1)C(=O)N[C@@H](CC1CCCCC1)[C@@H](O)C[C@H](C(=O)NCCC(=O)O)C(C)C"
+    },
+    {
+      "sample_id": "chembl_0651",
+      "provider": "chembl",
+      "source_id": "CHEMBL100648",
+      "smiles": "O=C(c1ccc(F)cc1)C1CCN(CCCOc2ccc3c(=O)c(Cl)coc3c2)CC1"
+    },
+    {
+      "sample_id": "chembl_0652",
+      "provider": "chembl",
+      "source_id": "CHEMBL100649",
+      "smiles": "O=S(=O)(CCCN1CCC(C(c2ccc(F)cc2)c2ccc(F)cc2)CC1)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0653",
+      "provider": "chembl",
+      "source_id": "CHEMBL10065",
+      "smiles": "O=c1oc(Nc2ccccc2I)nc2cc([N+](=O)[O-])ccc12"
+    },
+    {
+      "sample_id": "chembl_0654",
+      "provider": "chembl",
+      "source_id": "CHEMBL100650",
+      "smiles": "C(=C/c1cc(OCc2ccccc2)cc(OCc2ccccc2)c1)\\c1cccc(OCc2ccccc2)c1"
+    },
+    {
+      "sample_id": "chembl_0655",
+      "provider": "chembl",
+      "source_id": "CHEMBL100651",
+      "smiles": "COc1cc(Nc2c(C#N)cnc3cc(OC)c(OC)cc23)c(Cl)cc1Cl"
+    },
+    {
+      "sample_id": "chembl_0656",
+      "provider": "chembl",
+      "source_id": "CHEMBL100652",
+      "smiles": "CN1C2CCC1C(c1cc(C(C)(C)C)no1)C(c1ccc(Cl)cc1)C2"
+    },
+    {
+      "sample_id": "chembl_0657",
+      "provider": "chembl",
+      "source_id": "CHEMBL100654",
+      "smiles": "Cl.NCc1c2ccccc2cc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0658",
+      "provider": "chembl",
+      "source_id": "CHEMBL100655",
+      "smiles": "CC(C)(C)[Si](C)(C)O[C@@]12C#C/C=C\\C#C[C@@H](OC(=O)COc3ccccc3)C(=CCC1)C2=O"
+    },
+    {
+      "sample_id": "chembl_0659",
+      "provider": "chembl",
+      "source_id": "CHEMBL100656",
+      "smiles": "CO[C@H](C)CN1CC[C@@]2(C)c3ccc(O)cc3C[C@@H]1C2(C)C"
+    },
+    {
+      "sample_id": "chembl_0660",
+      "provider": "chembl",
+      "source_id": "CHEMBL100657",
+      "smiles": "COc1cc2c(CCCN)c3cc(OC)c(OC)cc3c(CCCN)c2cc1OC.Cl.Cl"
+    },
+    {
+      "sample_id": "chembl_0661",
+      "provider": "chembl",
+      "source_id": "CHEMBL100658",
+      "smiles": "CCN(CC)c1nc(N)nc2ncc(-c3ccc(OC)cc3)nc12"
+    },
+    {
+      "sample_id": "chembl_0662",
+      "provider": "chembl",
+      "source_id": "CHEMBL100659",
+      "smiles": "COc1ccc(-c2cnc3nc(N)nc(N(Cc4ccccc4)Cc4ccccc4)c3n2)cc1"
+    },
+    {
+      "sample_id": "chembl_0663",
+      "provider": "chembl",
+      "source_id": "CHEMBL10066",
+      "smiles": "COc1cccc2c1CCC[C@H]2CN(C)CCc1ccc2c(c1)CCS2(=O)=O"
+    },
+    {
+      "sample_id": "chembl_0664",
+      "provider": "chembl",
+      "source_id": "CHEMBL100660",
+      "smiles": "O=S1(=O)NCNc2ncccc21"
+    },
+    {
+      "sample_id": "chembl_0665",
+      "provider": "chembl",
+      "source_id": "CHEMBL100661",
+      "smiles": "CC(C)(C)OC(=O)NCCCN(Cc1cncn1Cc1ccc(C#N)cc1)[C@H]1CCN(Cc2cccc(Cl)c2)C1=O"
+    },
+    {
+      "sample_id": "chembl_0666",
+      "provider": "chembl",
+      "source_id": "CHEMBL100664",
+      "smiles": "COc1ccccc1Nc1ccnc(Nc2ccc(OCC(O)CN(C)C)cc2)n1"
+    },
+    {
+      "sample_id": "chembl_0667",
+      "provider": "chembl",
+      "source_id": "CHEMBL100665",
+      "smiles": "Cc1ccccc1NC(=O)Nc1ccc(CC(=O)N[C@H](CC(=O)N[C@@H](CC(=O)O)c2ccccc2)CC(C)C)cc1"
+    },
+    {
+      "sample_id": "chembl_0668",
+      "provider": "chembl",
+      "source_id": "CHEMBL100666",
+      "smiles": "N=C(N)c1cccc(C(=O)N[C@H](C(=O)Nc2ccc(-c3ccccc3S(N)(=O)=O)cc2)c2ccccc2)c1"
+    },
+    {
+      "sample_id": "chembl_0669",
+      "provider": "chembl",
+      "source_id": "CHEMBL100667",
+      "smiles": "Cc1cc(C)c(OCC2C[C@@H](O)CC(=O)O2)c(C(c2ccc(F)cc2)c2ccc(F)cc2)c1"
+    },
+    {
+      "sample_id": "chembl_0670",
+      "provider": "chembl",
+      "source_id": "CHEMBL100668",
+      "smiles": "O=C(CCCSC[C@H](NC(=O)C1CCCC1)C(=O)NCc1ccccc1)NO"
+    },
+    {
+      "sample_id": "chembl_0671",
+      "provider": "chembl",
+      "source_id": "CHEMBL100669",
+      "smiles": "Cc1ccccc1-n1cc(C(=O)O)c(=O)c2cc(F)c(N3CC(C)NC(C)C3)cc21"
+    },
+    {
+      "sample_id": "chembl_0672",
+      "provider": "chembl",
+      "source_id": "CHEMBL10067",
+      "smiles": "COc1cccc2c1C(CN(C)CCc1ccc3c(c1)OCO3)CCC2"
+    },
+    {
+      "sample_id": "chembl_0673",
+      "provider": "chembl",
+      "source_id": "CHEMBL100670",
+      "smiles": "CCC(CO)Nc1nc(NCc2ccccc2)c2nc(O)n(C(C)C)c2n1"
+    },
+    {
+      "sample_id": "chembl_0674",
+      "provider": "chembl",
+      "source_id": "CHEMBL100671",
+      "smiles": "CO/C(O)=C1\\C(C)=NC(C)=C(C(C)=O)C1c1cccc(-n2ccnc2)c1"
+    },
+    {
+      "sample_id": "chembl_0675",
+      "provider": "chembl",
+      "source_id": "CHEMBL100672",
+      "smiles": "C=CC[C@H]1C(=O)O[C@H]2CCC[C@@H]21"
+    },
+    {
+      "sample_id": "chembl_0676",
+      "provider": "chembl",
+      "source_id": "CHEMBL100673",
+      "smiles": "COc1ccc(C[C@H](N)C(=O)NCC(=O)NCC(=O)N[C@H](Cc2c[nH]c3ccccc23)C(=O)N[C@@H](CCSC)C(=O)O)cc1"
+    },
+    {
+      "sample_id": "chembl_0677",
+      "provider": "chembl",
+      "source_id": "CHEMBL100675",
+      "smiles": "Cc1ccc(Cl)c(Nc2cc(Nc3ccc(OCC(O)CN(C)C)cc3)ncn2)c1"
+    },
+    {
+      "sample_id": "chembl_0678",
+      "provider": "chembl",
+      "source_id": "CHEMBL100676",
+      "smiles": "CC(C)Oc1ccc2[nH]c3nc(O)nc-3cc2c1"
+    },
+    {
+      "sample_id": "chembl_0679",
+      "provider": "chembl",
+      "source_id": "CHEMBL100677",
+      "smiles": "CC(=O)N[C@@H]1[C@@H](N)C=C(C(=O)O)O[C@H]1C(=O)N(C)C"
+    },
+    {
+      "sample_id": "chembl_0680",
+      "provider": "chembl",
+      "source_id": "CHEMBL100678",
+      "smiles": "O=C(NO)C1(C(=O)NCc2ccccc2)Cc2ccccc2C1"
+    },
+    {
+      "sample_id": "chembl_0681",
+      "provider": "chembl",
+      "source_id": "CHEMBL100679",
+      "smiles": "COc1ccc(C2CNC(=O)N2C)cc1OC1CC2C3CCC(C3)C12"
+    },
+    {
+      "sample_id": "chembl_0682",
+      "provider": "chembl",
+      "source_id": "CHEMBL10068",
+      "smiles": "CN(CCc1ccc2c(c1)OCO2)C[C@@H]1CCCc2c1ccc1ccoc21"
+    },
+    {
+      "sample_id": "chembl_0683",
+      "provider": "chembl",
+      "source_id": "CHEMBL100680",
+      "smiles": "CCCNc1c(O)ccc(C(=O)c2ccccc2)c1O"
+    },
+    {
+      "sample_id": "chembl_0684",
+      "provider": "chembl",
+      "source_id": "CHEMBL100681",
+      "smiles": "CCOC(=O)CNC(=O)C(CSc1ccc([N+](=O)[O-])cc1[N+](=O)[O-])NC(=O)CCC(N)C(=O)OCC"
+    },
+    {
+      "sample_id": "chembl_0685",
+      "provider": "chembl",
+      "source_id": "CHEMBL100682",
+      "smiles": "COc1cc([C@@H]2c3cc4c(cc3[C@@H](Nc3ccc([N+](=O)[O-])cc3)[C@H]3COC(=O)[C@H]23)OCO4)cc(OC)c1OC(C)=O"
+    },
+    {
+      "sample_id": "chembl_0686",
+      "provider": "chembl",
+      "source_id": "CHEMBL100683",
+      "smiles": "CC(=O)SCCNC(=O)CNC(=O)[C@@H](C)N"
+    },
+    {
+      "sample_id": "chembl_0687",
+      "provider": "chembl",
+      "source_id": "CHEMBL100684",
+      "smiles": "CCC(CC(C)C(=O)O)C(=O)CC/C1=C/C(C)C/C(C)=C/C(C)C(O)C(C)CCC(CCCC/C=C/C(C)CCC(C)OC(=O)CC(CC(=O)O)C(=O)O)OC(=O)CC(C(=O)O)CC(=O)OC1"
+    },
+    {
+      "sample_id": "chembl_0688",
+      "provider": "chembl",
+      "source_id": "CHEMBL100685",
+      "smiles": "CC(C)CCN1C(=O)C(NC(=O)Nc2ccccc2)C(=O)N(Cc2ccccc2)c2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0689",
+      "provider": "chembl",
+      "source_id": "CHEMBL100686",
+      "smiles": "Cn1c(=O)c2nn(C3CCCCC3O)nc2n(C)c1=O"
+    },
+    {
+      "sample_id": "chembl_0690",
+      "provider": "chembl",
+      "source_id": "CHEMBL100687",
+      "smiles": "C(=C/c1cc(OCc2ccccc2)cc(OCc2ccccc2)c1)\\c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0691",
+      "provider": "chembl",
+      "source_id": "CHEMBL100688",
+      "smiles": "CC(C)(C)c1ccc(NC(=O)c2cc(Cl)cc(Cl)c2O)cc1"
+    },
+    {
+      "sample_id": "chembl_0692",
+      "provider": "chembl",
+      "source_id": "CHEMBL10069",
+      "smiles": "CC1(OC(=O)[C@H](NC(=O)[C@@H](N)CC(=O)O)c2ccccc2)CC2CCC1C2"
+    },
+    {
+      "sample_id": "chembl_0693",
+      "provider": "chembl",
+      "source_id": "CHEMBL100690",
+      "smiles": "CC(C)c1cc(Sc2ccc(F)cc2)cc(-c2ccc(F)cc2)c1OCC1C[C@@H](O)CC(=O)O1"
+    },
+    {
+      "sample_id": "chembl_0694",
+      "provider": "chembl",
+      "source_id": "CHEMBL100691",
+      "smiles": "OC1(c2ccc(-c3ccncc3)cc2)CN2CCC1CC2"
+    },
+    {
+      "sample_id": "chembl_0695",
+      "provider": "chembl",
+      "source_id": "CHEMBL100694",
+      "smiles": "Cc1cc(C)c(OCC(O)C[C@@H](O)CC(=O)[O-])c(C(c2ccc(F)cc2)c2cccc(C(F)(F)F)c2)c1.[Na+]"
+    },
+    {
+      "sample_id": "chembl_0696",
+      "provider": "chembl",
+      "source_id": "CHEMBL100695",
+      "smiles": "O=C(NCCN1CCN(Cc2ccccc2)CC1)c1ccccc1[N+](=O)[O-]"
+    },
+    {
+      "sample_id": "chembl_0697",
+      "provider": "chembl",
+      "source_id": "CHEMBL100696",
+      "smiles": "O=S1(=O)NCN(C2CCCCC2)c2ccncc21"
+    },
+    {
+      "sample_id": "chembl_0698",
+      "provider": "chembl",
+      "source_id": "CHEMBL100697",
+      "smiles": "CCCCCCCCCCCCn1nnc(C(NC(=O)c2c(C)cccc2C)c2ccccc2)n1"
+    },
+    {
+      "sample_id": "chembl_0699",
+      "provider": "chembl",
+      "source_id": "CHEMBL1007",
+      "smiles": "CC(C)C[C@H](NC(=O)CNC(=O)[C@H](Cc1ccc(O)cc1)NC(=O)[C@H](CO)NC(=O)[C@H](Cc1c[nH]c2ccccc12)NC(=O)[C@H](Cc1cnc[nH]1)NC(=O)[C@@H]1CCC(=O)N1)C(=O)N[C@@H](CCCNC(=N)N)C(=O)N1CCC[C@H]1C(=O)NCC(N)=O"
+    },
+    {
+      "sample_id": "chembl_0700",
+      "provider": "chembl",
+      "source_id": "CHEMBL10070",
+      "smiles": "COc1cnc(C[S+]([O-])c2nc3cc(OC(F)(F)C(F)F)ccc3[nH]2)cc1OC"
+    },
+    {
+      "sample_id": "chembl_0701",
+      "provider": "chembl",
+      "source_id": "CHEMBL100700",
+      "smiles": "COC(=O)c1ccc2[nH]cc(C3=CCCN(C)C3)c2c1"
+    },
+    {
+      "sample_id": "chembl_0702",
+      "provider": "chembl",
+      "source_id": "CHEMBL100701",
+      "smiles": "CC(=O)OC1CCn2c1nc1c2C(=O)C(C)=C(N(C)C)C1=O"
+    },
+    {
+      "sample_id": "chembl_0703",
+      "provider": "chembl",
+      "source_id": "CHEMBL100702",
+      "smiles": "O=C(N[C@@H](Cc1ccccc1)C(=O)NC1CC(=O)N(CCc2ccccc2)CC1=O)OCc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0704",
+      "provider": "chembl",
+      "source_id": "CHEMBL100703",
+      "smiles": "CCCCCCCCCCCCCCN1C[C@@H](CO)NC(=O)[C@@H]1C(C)C"
+    },
+    {
+      "sample_id": "chembl_0705",
+      "provider": "chembl",
+      "source_id": "CHEMBL100704",
+      "smiles": "CCCCOC(=O)c1ccc(NC(=O)NCCNC(C)=O)cc1"
+    },
+    {
+      "sample_id": "chembl_0706",
+      "provider": "chembl",
+      "source_id": "CHEMBL100705",
+      "smiles": "O=C1C(=O)c2ccccc2C(O)=C1NC(=O)C1CCCCC1"
+    },
+    {
+      "sample_id": "chembl_0707",
+      "provider": "chembl",
+      "source_id": "CHEMBL100706",
+      "smiles": "CC(=O)OC1CCn2c1nc1c2C(=O)C(C)=C(NC(=O)CCl)C1=N"
+    },
+    {
+      "sample_id": "chembl_0708",
+      "provider": "chembl",
+      "source_id": "CHEMBL100707",
+      "smiles": "CCC[C@]1(CC)OC(=O)Nc2ccc(Cl)cc21"
+    },
+    {
+      "sample_id": "chembl_0709",
+      "provider": "chembl",
+      "source_id": "CHEMBL100708",
+      "smiles": "Cc1occc1C(=S)Nc1ccc(Cl)c(C(=O)OC(C(C)C)C(C)C)c1"
+    },
+    {
+      "sample_id": "chembl_0710",
+      "provider": "chembl",
+      "source_id": "CHEMBL100709",
+      "smiles": "CC(=O)O[C@@H]1c2ccc(CN(C)C)n2-c2cccc(Cl)c2S[C@@H]1c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0711",
+      "provider": "chembl",
+      "source_id": "CHEMBL10071",
+      "smiles": "Fc1ccc([C@H]2OC(=S)O[C@]2(Cn2cncn2)c2ccc(Cl)cc2Cl)cc1"
+    },
+    {
+      "sample_id": "chembl_0712",
+      "provider": "chembl",
+      "source_id": "CHEMBL100710",
+      "smiles": "COc1ccc(/C=C/C(=O)N2C[C@H]3C[C@@]34C2=CC(=O)c2[nH]c(C)c(C)c24)cc1"
+    },
+    {
+      "sample_id": "chembl_0713",
+      "provider": "chembl",
+      "source_id": "CHEMBL100711",
+      "smiles": "COc1cc2cc(C(=O)N3C[C@H]4C[C@@]45C3=CC(=O)c3[nH]c(C)c(I)c35)[nH]c2c(OC)c1OC"
+    },
+    {
+      "sample_id": "chembl_0714",
+      "provider": "chembl",
+      "source_id": "CHEMBL100712",
+      "smiles": "N=C(N)NCCC[C@H]1NC(=O)[C@H]2CCCN2C(=O)[C@H](Cc2ccccc2)NC(=O)CCCCCCCCCCNC(=O)C1=O"
+    },
+    {
+      "sample_id": "chembl_0715",
+      "provider": "chembl",
+      "source_id": "CHEMBL100713",
+      "smiles": "CCCCCCCCCCCCC(=O)N1CCCCC1CNC(=O)[C@H](N)CCCCN"
+    },
+    {
+      "sample_id": "chembl_0716",
+      "provider": "chembl",
+      "source_id": "CHEMBL100714",
+      "smiles": "COc1ccc(Nc2ncnc3cc(OC)c(OC)cc23)cc1OC"
+    },
+    {
+      "sample_id": "chembl_0717",
+      "provider": "chembl",
+      "source_id": "CHEMBL100715",
+      "smiles": "NCC[C@H](NCc1ccccc1)C(=O)N1CCCCC1"
+    },
+    {
+      "sample_id": "chembl_0718",
+      "provider": "chembl",
+      "source_id": "CHEMBL100716",
+      "smiles": "CCCN(CCC)c1nc(N)nc2c1NC(c1ccc(OC)cc1)CN2"
+    },
+    {
+      "sample_id": "chembl_0719",
+      "provider": "chembl",
+      "source_id": "CHEMBL100717",
+      "smiles": "O=P(O)(O)C(Nc1ncc[nH]1)P(=O)(O)O"
+    },
+    {
+      "sample_id": "chembl_0720",
+      "provider": "chembl",
+      "source_id": "CHEMBL100718",
+      "smiles": "CN(CCOCCNC(=S)NC(=O)C1=CC2C(=O)c3ccccc3C(=O)C2C=C1)Cc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0721",
+      "provider": "chembl",
+      "source_id": "CHEMBL100719",
+      "smiles": "O=C(Nc1ccc(Cl)c(Cl)c1)c1cccc(O)c1O"
+    },
+    {
+      "sample_id": "chembl_0722",
+      "provider": "chembl",
+      "source_id": "CHEMBL10072",
+      "smiles": "O=C1/C(=C\\c2ccncc2)C(c2ccccc2)Oc2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0723",
+      "provider": "chembl",
+      "source_id": "CHEMBL100720",
+      "smiles": "COc1ccc(/C=C/C(=O)NCCN=C(N)N)cc1OC.CS(=O)(=O)O"
+    },
+    {
+      "sample_id": "chembl_0724",
+      "provider": "chembl",
+      "source_id": "CHEMBL100721",
+      "smiles": "O=C([O-])C[C@H](O)CC(O)COc1c(Cl)cc(Cl)cc1C(c1ccc(F)cc1)c1ccc(F)cc1.[Na+]"
+    },
+    {
+      "sample_id": "chembl_0725",
+      "provider": "chembl",
+      "source_id": "CHEMBL100722",
+      "smiles": "N=C(N)c1cccc(C(=O)N[C@@H](Cc2ccccc2)C(=O)Nc2ccc(-c3ccccc3S(N)(=O)=O)cc2)c1"
+    },
+    {
+      "sample_id": "chembl_0726",
+      "provider": "chembl",
+      "source_id": "CHEMBL100723",
+      "smiles": "CCOC(=O)c1sc(Nc2nc(N3CCc4cc(OC)c(OC)cc4C3)c3c(ncn3CC)n2)nc1C"
+    },
+    {
+      "sample_id": "chembl_0727",
+      "provider": "chembl",
+      "source_id": "CHEMBL100724",
+      "smiles": "O=C(O)c1cccc(NC(=O)N2CCC(CNC[C@H](O)COc3cccc4[nH]c5ccccc5c34)CC2)c1"
+    },
+    {
+      "sample_id": "chembl_0728",
+      "provider": "chembl",
+      "source_id": "CHEMBL100725",
+      "smiles": "COc1ccc(/C=C/C(=O)NCCCCN=C(N)N)cc1OC.CS(=O)(=O)O"
+    },
+    {
+      "sample_id": "chembl_0729",
+      "provider": "chembl",
+      "source_id": "CHEMBL100727",
+      "smiles": "OC1(c2ccc(-c3ccc(F)cc3)cc2)CN2CCC1CC2"
+    },
+    {
+      "sample_id": "chembl_0730",
+      "provider": "chembl",
+      "source_id": "CHEMBL100729",
+      "smiles": "CCN1CC[C@]2(c3cccc(O)c3)Cc3[nH]c(C(=O)N(CC)CC)c(C)c3C[C@H]2C1"
+    },
+    {
+      "sample_id": "chembl_0731",
+      "provider": "chembl",
+      "source_id": "CHEMBL10073",
+      "smiles": "CC(C)NC/C(COc1cccc2ccccc12)=N\\O"
+    },
+    {
+      "sample_id": "chembl_0732",
+      "provider": "chembl",
+      "source_id": "CHEMBL100730",
+      "smiles": "CCCC[C@H]1C(=O)O[C@@H]2O[C@@]3(CCCc4ccc(Cl)cc4)CC[C@H]4[C@H](C)CC[C@@H]1[C@@]24OO3"
+    },
+    {
+      "sample_id": "chembl_0733",
+      "provider": "chembl",
+      "source_id": "CHEMBL100731",
+      "smiles": "CCC[C@@H](CN1CC[C@]2(C)c3cc(O)ccc3C[C@@H]1[C@H]2C)OC"
+    },
+    {
+      "sample_id": "chembl_0734",
+      "provider": "chembl",
+      "source_id": "CHEMBL100732",
+      "smiles": "CN1CCc2nc(C(=O)N3CCN(S(=O)(=O)c4ccc5cc(Cl)ccc5c4)CC3)sc2C1"
+    },
+    {
+      "sample_id": "chembl_0735",
+      "provider": "chembl",
+      "source_id": "CHEMBL100733",
+      "smiles": "CC(C)c1cc(-c2ccccc2)cc(C(C)C)[n+]1CC(=O)NCCC(=O)Nc1nnc(S(N)(=O)=O)s1.[O-][Cl+3]([O-])([O-])[O-]"
+    },
+    {
+      "sample_id": "chembl_0736",
+      "provider": "chembl",
+      "source_id": "CHEMBL100734",
+      "smiles": "COc1cc2c(N3CCN(C(=O)Nc4ccc(Oc5ccccc5)cc4)CC3)ncnc2c(OC)c1OC"
+    },
+    {
+      "sample_id": "chembl_0737",
+      "provider": "chembl",
+      "source_id": "CHEMBL100735",
+      "smiles": "CCOc1cc2c(N3CCN(/C(S)=N\\Cc4ccccc4)CC3)ncnc2cc1OC"
+    },
+    {
+      "sample_id": "chembl_0738",
+      "provider": "chembl",
+      "source_id": "CHEMBL100736",
+      "smiles": "CCOc1cc2c(N3CCN(C(=O)Nc4ccc(Oc5ccccc5)cc4)CC3)ncnc2cc1OC"
+    },
+    {
+      "sample_id": "chembl_0739",
+      "provider": "chembl",
+      "source_id": "CHEMBL100737",
+      "smiles": "CCCC1Nc2ccncc2S(=O)(=O)N1"
+    },
+    {
+      "sample_id": "chembl_0740",
+      "provider": "chembl",
+      "source_id": "CHEMBL100738",
+      "smiles": "O=C([C@@H](Cc1c[nH]cn1)N1C(=O)c2ccccc2C1=O)N1CCC(=C2c3ccc(Cl)cc3CCc3cccnc32)CC1"
+    },
+    {
+      "sample_id": "chembl_0741",
+      "provider": "chembl",
+      "source_id": "CHEMBL100739",
+      "smiles": "CCCCCCCCCCCCOc1cccc2c1C(=O)O[C@@]2(CO)COC(C)=O"
+    },
+    {
+      "sample_id": "chembl_0742",
+      "provider": "chembl",
+      "source_id": "CHEMBL10074",
+      "smiles": "CC/N=C(\\N)NCc1ccc(Sc2ccc(Cl)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0743",
+      "provider": "chembl",
+      "source_id": "CHEMBL100740",
+      "smiles": "C[C@@H]1CC[C@H]2[C@@H](C)C(=O)O[C@@H]3OC(C)(C)OO[C@@]32[C@H]1C"
+    },
+    {
+      "sample_id": "chembl_0744",
+      "provider": "chembl",
+      "source_id": "CHEMBL100741",
+      "smiles": "CC(C)C[C@H](NC(=O)COc1ccccc1)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0745",
+      "provider": "chembl",
+      "source_id": "CHEMBL100742",
+      "smiles": "COP(=O)(C[C@@H](O)CC(=O)O)OCc1c(C)cc(C)cc1-c1ccc(F)c(C)c1"
+    },
+    {
+      "sample_id": "chembl_0746",
+      "provider": "chembl",
+      "source_id": "CHEMBL100743",
+      "smiles": "CO[C@@]1(c2cc(F)cc(OCc3ccc4c(ccc(=O)n4C)c3)c2)CCO[C@H](C)C1"
+    },
+    {
+      "sample_id": "chembl_0747",
+      "provider": "chembl",
+      "source_id": "CHEMBL100744",
+      "smiles": "CCCCC(C)OC(=O)CNC(=O)C(CSc1ccc([N+](=O)[O-])cc1[N+](=O)[O-])NC(=O)CCC(NC(=O)OCc1ccccc1)C(=O)OC(C)CCCC"
+    },
+    {
+      "sample_id": "chembl_0748",
+      "provider": "chembl",
+      "source_id": "CHEMBL100746",
+      "smiles": "C=CCOc1c(F)cc(/C=C(/C)C(=O)N[C@@H]2[C@H](O)[C@@H](O)[C@H]3OCO[C@H]3[C@@H]2O)cc1F"
+    },
+    {
+      "sample_id": "chembl_0749",
+      "provider": "chembl",
+      "source_id": "CHEMBL100747",
+      "smiles": "COc1cc2cc(C(=O)N3C[C@H]4C[C@@]45C3=CC(=O)c3[nH]c(C)c(C(=O)Sc4ccccc4)c35)[nH]c2c(OC)c1OC"
+    },
+    {
+      "sample_id": "chembl_0750",
+      "provider": "chembl",
+      "source_id": "CHEMBL100748",
+      "smiles": "CCc1cc(-c2ccccc2)cc(CC)[n+]1CC(=O)Nc1nccc(Nc2ccc(S(N)(=O)=O)cc2)n1.[O-][Cl+3]([O-])([O-])[O-]"
+    },
+    {
+      "sample_id": "chembl_0751",
+      "provider": "chembl",
+      "source_id": "CHEMBL100749",
+      "smiles": "Cn1nnc2ccc(C(c3ccc(Cl)cc3)n3cncn3)cc21"
+    },
+    {
+      "sample_id": "chembl_0752",
+      "provider": "chembl",
+      "source_id": "CHEMBL10075",
+      "smiles": "COc1cc(C[S+]([O-])c2nc3cc(OC(F)(F)C(F)F)ccc3[nH]2)ncc1C"
+    },
+    {
+      "sample_id": "chembl_0753",
+      "provider": "chembl",
+      "source_id": "CHEMBL100750",
+      "smiles": "C=CCOc1ccc(/C=C(\\C)C(=O)N[C@@H]2[C@H](O)[C@@H](O)[C@H]3OCO[C@H]3[C@@H]2O)cc1"
+    },
+    {
+      "sample_id": "chembl_0754",
+      "provider": "chembl",
+      "source_id": "CHEMBL100751",
+      "smiles": "CN1CCc2nc(C(=O)N3CCN(S(=O)(=O)c4ccc5cc(Cl)ccc5c4)CC3C(N)=O)sc2C1"
+    },
+    {
+      "sample_id": "chembl_0755",
+      "provider": "chembl",
+      "source_id": "CHEMBL100752",
+      "smiles": "Cn1cc(NC(=O)c2cc(NC(=O)c3cc(NC(=O)c4ccc(N(CCCl)CCCl)cc4)cn3C)cn2C)cc1C(=O)NCCC(=N)NC#N"
+    },
+    {
+      "sample_id": "chembl_0756",
+      "provider": "chembl",
+      "source_id": "CHEMBL100753",
+      "smiles": "CC(=O)OC1CCn2c1nc1c2C(=O)C(C)=CC1=O"
+    },
+    {
+      "sample_id": "chembl_0757",
+      "provider": "chembl",
+      "source_id": "CHEMBL100754",
+      "smiles": "O=C(NO)C1CCS(=O)(=O)N1Cc1ccc(-c2ccccc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0758",
+      "provider": "chembl",
+      "source_id": "CHEMBL100755",
+      "smiles": "O=C(O)CCCC/C=C(/c1ccc(Br)cc1)c1cccnc1"
+    },
+    {
+      "sample_id": "chembl_0759",
+      "provider": "chembl",
+      "source_id": "CHEMBL100756",
+      "smiles": "COC(=O)C(c1ccc(Cl)cc1)c1c2ccccc2nc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0760",
+      "provider": "chembl",
+      "source_id": "CHEMBL100757",
+      "smiles": "Cc1cc(-c2ccccc2)cc(C)[n+]1CC(=O)OCCc1ccc(S(N)(=O)=O)cc1.[O-][Cl+3]([O-])([O-])[O-]"
+    },
+    {
+      "sample_id": "chembl_0761",
+      "provider": "chembl",
+      "source_id": "CHEMBL100758",
+      "smiles": "O=C1c2ccccc2CCN1O"
+    },
+    {
+      "sample_id": "chembl_0762",
+      "provider": "chembl",
+      "source_id": "CHEMBL100759",
+      "smiles": "CC(C)=CCC/C(C)=C/CC/C(C)=C/CONC(=O)CP(=O)([O-])OCOC(=O)C(C)(C)C.[Na+]"
+    },
+    {
+      "sample_id": "chembl_0763",
+      "provider": "chembl",
+      "source_id": "CHEMBL10076",
+      "smiles": "O=C(O)CCCCCCCOc1ccc(NC(=O)c2c(O)nc3c(-c4cccc5ccccc45)cccc3c2O)cc1"
+    },
+    {
+      "sample_id": "chembl_0764",
+      "provider": "chembl",
+      "source_id": "CHEMBL100760",
+      "smiles": "CCc1cc(-c2ccccc2)cc(CC)[n+]1CC(=O)Nc1ccc(S(N)(=O)=O)cc1F.[O-][Cl+3]([O-])([O-])[O-]"
+    },
+    {
+      "sample_id": "chembl_0765",
+      "provider": "chembl",
+      "source_id": "CHEMBL100761",
+      "smiles": "CN(C(=O)[C@@H](N)CCC/N=C(\\N)N[N+](=O)[O-])[C@@H](CCCCN)C(N)=O"
+    },
+    {
+      "sample_id": "chembl_0766",
+      "provider": "chembl",
+      "source_id": "CHEMBL100762",
+      "smiles": "CCCC[C@H](NC(=O)Cc1c[nH]c2ccccc12)C(=O)N(CCc1ccccc1)CC(=O)O"
+    },
+    {
+      "sample_id": "chembl_0767",
+      "provider": "chembl",
+      "source_id": "CHEMBL100763",
+      "smiles": "CC1(c2ccc(OCCN3CCCC3)cc2)c2ccc(O)cc2CCN1c1ccc(Cl)cc1"
+    },
+    {
+      "sample_id": "chembl_0768",
+      "provider": "chembl",
+      "source_id": "CHEMBL100764",
+      "smiles": "C=CCN1C[C@H](C)N([C@@H](c2ccc(C(N)=O)cc2)c2cccc(OC)c2)C[C@H]1C"
+    },
+    {
+      "sample_id": "chembl_0769",
+      "provider": "chembl",
+      "source_id": "CHEMBL100765",
+      "smiles": "CCc1cccc(Oc2ccnc3cc(OC)c(OC)cc23)c1"
+    },
+    {
+      "sample_id": "chembl_0770",
+      "provider": "chembl",
+      "source_id": "CHEMBL100766",
+      "smiles": "[N-]=[N+]=Nc1ccc(C(=O)OCC2CNc3nc(N)nc(O)c3N2C(=O)c2ccc(N=[N+]=[N-])cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0771",
+      "provider": "chembl",
+      "source_id": "CHEMBL100767",
+      "smiles": "CN(C)Cc1ccccc1-c1ccc(C[C@H](NC(=O)c2ccccc2Cl)C(=O)O)cc1"
+    },
+    {
+      "sample_id": "chembl_0772",
+      "provider": "chembl",
+      "source_id": "CHEMBL100768",
+      "smiles": "CCc1ccc(C(=O)O)cc1"
+    },
+    {
+      "sample_id": "chembl_0773",
+      "provider": "chembl",
+      "source_id": "CHEMBL100769",
+      "smiles": "CC(C)C[C@H](NC(=O)CCCc1ccc2ccccc2c1)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0774",
+      "provider": "chembl",
+      "source_id": "CHEMBL10077",
+      "smiles": "C=C(CSCCN(CC)CC)[C@@H]1CC[C@]2(C(=O)NCCCCCCCCCCC(=O)O)CC[C@]3(C)[C@H](CCC4[C@@]5(C)CC[C@H](O)C(C)(C)[C@@H]5CC[C@]43C)[C@@H]12"
+    },
+    {
+      "sample_id": "chembl_0775",
+      "provider": "chembl",
+      "source_id": "CHEMBL100772",
+      "smiles": "O=C(CCC(NC(=O)OCc1ccccc1)C(=O)OCCCCCl)NC(CSc1ccc([N+](=O)[O-])cc1[N+](=O)[O-])C(=O)NCC(=O)OCCCCCl"
+    },
+    {
+      "sample_id": "chembl_0776",
+      "provider": "chembl",
+      "source_id": "CHEMBL100773",
+      "smiles": "CN(C)CC(c1ccc(C(F)(F)F)cc1)C1(O)CCCC1"
+    },
+    {
+      "sample_id": "chembl_0777",
+      "provider": "chembl",
+      "source_id": "CHEMBL100774",
+      "smiles": "COc1ccc(C(CN(C)C)C2(O)CCCC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0778",
+      "provider": "chembl",
+      "source_id": "CHEMBL100775",
+      "smiles": "Cc1cnc(Nc2ccccn2)s1"
+    },
+    {
+      "sample_id": "chembl_0779",
+      "provider": "chembl",
+      "source_id": "CHEMBL100776",
+      "smiles": "CC(C)CCN1C(=O)C(NC(=O)Nc2cccc(N(C)C)c2)C(=O)N(CC23CC4CC(CC(C4)C2)C3)c2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0780",
+      "provider": "chembl",
+      "source_id": "CHEMBL100777",
+      "smiles": "COc1ccc(S(=O)(=O)N(C)c2c(CN3CCN(C)CC3)cc(-c3ccc4ccccc4c3)cc2C(=O)NO)cc1"
+    },
+    {
+      "sample_id": "chembl_0781",
+      "provider": "chembl",
+      "source_id": "CHEMBL100778",
+      "smiles": "CSc1cc(C(F)(F)F)nn1-c1ccc(NC(=O)c2ccncc2F)cc1"
+    },
+    {
+      "sample_id": "chembl_0782",
+      "provider": "chembl",
+      "source_id": "CHEMBL100779",
+      "smiles": "CCOC(=O)c1sc(Nc2nc(NCc3ccc(OC)c(OC)c3)c3c(ncn3CC)n2)nc1OC"
+    },
+    {
+      "sample_id": "chembl_0783",
+      "provider": "chembl",
+      "source_id": "CHEMBL10078",
+      "smiles": "CC(=O)OCn1c(SCc2nccc3c2CCC[S+]3[O-])nc2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0784",
+      "provider": "chembl",
+      "source_id": "CHEMBL100780",
+      "smiles": "CCO/C(O)=C1\\C(C)=NC(C)=C(C(=O)OCCN(C)Cc2ccccc2)C1c1cccc(-n2ccnc2)c1"
+    },
+    {
+      "sample_id": "chembl_0785",
+      "provider": "chembl",
+      "source_id": "CHEMBL100781",
+      "smiles": "C=C(C)[C@H]1Cc2c3c(cc4c5c(n1c24)[C@@]1(C)[C@@H](CC[C@@H]2[C@]1(C)CC[C@]1(O)O[C@H](C(O)C(C)C(=O)[O-])C[C@@]21C)C5)C1=CC(C)(C)OC(C)(C)[C@H]1[C@@H]3O.[Na+]"
+    },
+    {
+      "sample_id": "chembl_0786",
+      "provider": "chembl",
+      "source_id": "CHEMBL100782",
+      "smiles": "O=C(NCCc1ccccc1)Oc1ccc(C[C@H](NC(=O)c2ccccc2Cl)C(=O)O)cc1"
+    },
+    {
+      "sample_id": "chembl_0787",
+      "provider": "chembl",
+      "source_id": "CHEMBL100784",
+      "smiles": "COc1ccc2[nH]c3nc(O)nc-3cc2c1"
+    },
+    {
+      "sample_id": "chembl_0788",
+      "provider": "chembl",
+      "source_id": "CHEMBL100785",
+      "smiles": "CS(=O)(=O)CC1CNc2nc(N)nc(O)c2N1"
+    },
+    {
+      "sample_id": "chembl_0789",
+      "provider": "chembl",
+      "source_id": "CHEMBL100786",
+      "smiles": "CCCCc1nc(-c2cc(C(=O)OC)cc(C)[n+]2[O-])cn1Cc1ccc(-c2ccccc2-c2nn[nH]n2)cc1"
+    },
+    {
+      "sample_id": "chembl_0790",
+      "provider": "chembl",
+      "source_id": "CHEMBL100788",
+      "smiles": "CC(C)C[C@H](NC(=O)COc1ccc(OCc2ccccc2)cc1)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0791",
+      "provider": "chembl",
+      "source_id": "CHEMBL100789",
+      "smiles": "CC1C2Cc3ccc(I)cc3C1(C)CCN2Cc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0792",
+      "provider": "chembl",
+      "source_id": "CHEMBL10079",
+      "smiles": "CC[C@@H](NC(=O)c1cc(-c2ccccc2)nc2ccccc12)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0793",
+      "provider": "chembl",
+      "source_id": "CHEMBL100790",
+      "smiles": "CO[C@H](C)CN1CC[C@]2(C)c3cc(O)ccc3C[C@@H]1[C@@H]2C"
+    },
+    {
+      "sample_id": "chembl_0794",
+      "provider": "chembl",
+      "source_id": "CHEMBL100792",
+      "smiles": "CN(CCCC(O)c1ccc(F)cc1)CCN(C)Cc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0795",
+      "provider": "chembl",
+      "source_id": "CHEMBL100793",
+      "smiles": "O=[N+]([O-])c1ccc2c(c1)S(=O)(=O)NC(NC1CCC1)=N2"
+    },
+    {
+      "sample_id": "chembl_0796",
+      "provider": "chembl",
+      "source_id": "CHEMBL100794",
+      "smiles": "CCCCCCCCCCCCCCCCCC1=C(O)C(=O)c2ccccc2C1=O"
+    },
+    {
+      "sample_id": "chembl_0797",
+      "provider": "chembl",
+      "source_id": "CHEMBL100795",
+      "smiles": "OCC(c1ccc2c(c1)OCO2)c1c2ccccc2nc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0798",
+      "provider": "chembl",
+      "source_id": "CHEMBL100796",
+      "smiles": "Cc1cc(C)cc(-n2nc(C)c3c(=O)oc4ccccc4c32)c1"
+    },
+    {
+      "sample_id": "chembl_0799",
+      "provider": "chembl",
+      "source_id": "CHEMBL100797",
+      "smiles": "CNc1ccc2c(c1)[C@@](C#CC(C)C)(C(F)(F)F)OC(=O)N2"
+    },
+    {
+      "sample_id": "chembl_0800",
+      "provider": "chembl",
+      "source_id": "CHEMBL100798",
+      "smiles": "N#Cc1ccc(Cn2cncc2CN(CCN2CCOCC2)[C@H]2CCN(Cc3cccc(Cl)c3)C2=O)cc1"
+    },
+    {
+      "sample_id": "chembl_0801",
+      "provider": "chembl",
+      "source_id": "CHEMBL100799",
+      "smiles": "O=C(Cc1c[nH]c2ccccc12)N[C@@H](Cc1ccccc1)C(=O)N(CCC1CCCCC1)CC(=O)N1CCC[C@H]1C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0802",
+      "provider": "chembl",
+      "source_id": "CHEMBL1008",
+      "smiles": "CC(C)COCC(CN(Cc1ccccc1)c1ccccc1)N1CCCC1"
+    },
+    {
+      "sample_id": "chembl_0803",
+      "provider": "chembl",
+      "source_id": "CHEMBL10080",
+      "smiles": "COc1cc(Br)c(Nc2nc(C)nc(-c3ccccc3C(F)(F)F)c2[N+](=O)[O-])c(OC)c1"
+    },
+    {
+      "sample_id": "chembl_0804",
+      "provider": "chembl",
+      "source_id": "CHEMBL100800",
+      "smiles": "CCCC[C@H](N[C@@H](Cc1ccccc1)C(=O)N1CCC(OCOC)CC1)C(=O)N[C@@H](CC1CCCCC1)[C@@H](O)C[C@H](C(=O)NCCC(=O)O)C(C)C"
+    },
+    {
+      "sample_id": "chembl_0805",
+      "provider": "chembl",
+      "source_id": "CHEMBL100801",
+      "smiles": "CC(C)C[C@H](NC(=O)c1cccc2ccccc12)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0806",
+      "provider": "chembl",
+      "source_id": "CHEMBL100802",
+      "smiles": "CC(C)C[C@H](NC(=O)CCOc1ccc2ccccc2c1)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0807",
+      "provider": "chembl",
+      "source_id": "CHEMBL100803",
+      "smiles": "COc1ccc(CNc2ncnc3c(C(C)C)n[nH]c23)cc1"
+    },
+    {
+      "sample_id": "chembl_0808",
+      "provider": "chembl",
+      "source_id": "CHEMBL100804",
+      "smiles": "O=C(Nc1ccc(Oc2ccccc2)cc1)N1CCN(c2ncnc3cc([N+](=O)[O-])ccc23)CC1"
+    },
+    {
+      "sample_id": "chembl_0809",
+      "provider": "chembl",
+      "source_id": "CHEMBL100805",
+      "smiles": "O=C(NO)C(CCn1c(=O)[nH]c2ccccc2c1=O)COc1ccc(-c2ccccc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0810",
+      "provider": "chembl",
+      "source_id": "CHEMBL100806",
+      "smiles": "Cc1ccccc1C(=O)Nc1cc(CN2CCCC2)c(O)c(CN2CCCC2)c1"
+    },
+    {
+      "sample_id": "chembl_0811",
+      "provider": "chembl",
+      "source_id": "CHEMBL100807",
+      "smiles": "COP(=O)(C[C@@H](O)CC(=O)O)NCc1c(C)cc(C)cc1-c1ccc(F)c(C)c1"
+    },
+    {
+      "sample_id": "chembl_0812",
+      "provider": "chembl",
+      "source_id": "CHEMBL100808",
+      "smiles": "O=C(NC(=S)N(CCO)CCO)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0813",
+      "provider": "chembl",
+      "source_id": "CHEMBL100809",
+      "smiles": "CC(=O)N(CC(=O)N1CCN(C(C#N)c2cccnc2C)CC1)C(c1ccccc1)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0814",
+      "provider": "chembl",
+      "source_id": "CHEMBL10081",
+      "smiles": "O=C(O)CCCCCCCOc1ccc(NC(=O)C2=C(O)CN(Cc3ccccc3)C2=O)cc1"
+    },
+    {
+      "sample_id": "chembl_0815",
+      "provider": "chembl",
+      "source_id": "CHEMBL100810",
+      "smiles": "Cn1nc2c(=O)n(C)c(=O)n(C)c2n1"
+    },
+    {
+      "sample_id": "chembl_0816",
+      "provider": "chembl",
+      "source_id": "CHEMBL100811",
+      "smiles": "CN(C)CC(O)COc1ccc(Nc2cc(Nc3ccccc3Br)ncn2)cc1"
+    },
+    {
+      "sample_id": "chembl_0817",
+      "provider": "chembl",
+      "source_id": "CHEMBL100812",
+      "smiles": "CC(C)(N)CC(=O)N[C@@H]1CCc2ccccc2NC1=O"
+    },
+    {
+      "sample_id": "chembl_0818",
+      "provider": "chembl",
+      "source_id": "CHEMBL100813",
+      "smiles": "C=CCOC(=O)N1c2cc(Cl)ccc2N=C(S)[C@@H]1C"
+    },
+    {
+      "sample_id": "chembl_0819",
+      "provider": "chembl",
+      "source_id": "CHEMBL100814",
+      "smiles": "CC(=O)Nc1ccc2[nH]cc(C3=CCCN(C)C3)c2c1"
+    },
+    {
+      "sample_id": "chembl_0820",
+      "provider": "chembl",
+      "source_id": "CHEMBL100815",
+      "smiles": "CCCCCCCC/C=C\\CCCCCC/C(C(=O)O)=C(\\C)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0821",
+      "provider": "chembl",
+      "source_id": "CHEMBL100816",
+      "smiles": "CN(C)C(=O)Cn1c(-c2ccc(Cl)cc2)nc2cnccc21"
+    },
+    {
+      "sample_id": "chembl_0822",
+      "provider": "chembl",
+      "source_id": "CHEMBL100817",
+      "smiles": "CN(C)C(=O)Cn1c(-c2ccc(Cl)cc2)nc2ccncc21"
+    },
+    {
+      "sample_id": "chembl_0823",
+      "provider": "chembl",
+      "source_id": "CHEMBL100818",
+      "smiles": "COc1ccc2sc3c(c2c1)NC[C@H](C)NC3=O"
+    },
+    {
+      "sample_id": "chembl_0824",
+      "provider": "chembl",
+      "source_id": "CHEMBL100819",
+      "smiles": "CN(CCOCCNC(=S)NC(=O)c1ccc2c(c1)-c1ccccc1C2=O)Cc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0825",
+      "provider": "chembl",
+      "source_id": "CHEMBL10082",
+      "smiles": "CCN(c1nc(C)nc(-c2ccccc2C(F)(F)F)n1)c1ccc(C(C)C)cc1Br"
+    },
+    {
+      "sample_id": "chembl_0826",
+      "provider": "chembl",
+      "source_id": "CHEMBL100820",
+      "smiles": "Cc1cc(C)c(/C=C/P(=O)(O)C[C@@H](O)CC(=O)O)c(-c2ccc(F)c(C)c2)c1"
+    },
+    {
+      "sample_id": "chembl_0827",
+      "provider": "chembl",
+      "source_id": "CHEMBL100822",
+      "smiles": "CCCCCCCCCCOC(=O)CS(=O)(=O)Nc1c(C(C)C)cccc1C(C)C"
+    },
+    {
+      "sample_id": "chembl_0828",
+      "provider": "chembl",
+      "source_id": "CHEMBL100823",
+      "smiles": "Cc1ccccc1CC(=O)Nc1ccc(NC(=O)[C@@H](N)CS)cc1C(=O)c1ccccc1.Cl"
+    },
+    {
+      "sample_id": "chembl_0829",
+      "provider": "chembl",
+      "source_id": "CHEMBL100824",
+      "smiles": "Cc1cc(Cl)cc(CCCOc2ccc(Cl)cc2)c1OCC1C[C@@H](O)CC(=O)O1"
+    },
+    {
+      "sample_id": "chembl_0830",
+      "provider": "chembl",
+      "source_id": "CHEMBL100825",
+      "smiles": "CCN1CCN(Cc2ccc(-c3ccc4c(Nc5cc(OC)c(Cl)cc5Cl)c(C#N)cnc4c3)cc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0831",
+      "provider": "chembl",
+      "source_id": "CHEMBL100826",
+      "smiles": "CC[C@H](N[C@@H](CCc1ccccc1)C(=O)O)C(=O)N1C(=O)N(Cc2ccccc2)C[C@H]1C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0832",
+      "provider": "chembl",
+      "source_id": "CHEMBL100827",
+      "smiles": "CN(CCCSc1ccccc1)CCC(O)(P(=O)(O)O)P(=O)(O)O"
+    },
+    {
+      "sample_id": "chembl_0833",
+      "provider": "chembl",
+      "source_id": "CHEMBL10083",
+      "smiles": "CCN(CC)CC(C(=O)Nc1ccc(OC)cc1C)N(CC)CC"
+    },
+    {
+      "sample_id": "chembl_0834",
+      "provider": "chembl",
+      "source_id": "CHEMBL100830",
+      "smiles": "CCc1cnc(NC(P(=O)(O)O)P(=O)(O)O)s1"
+    },
+    {
+      "sample_id": "chembl_0835",
+      "provider": "chembl",
+      "source_id": "CHEMBL100831",
+      "smiles": "O=P(O)(O)C(Nc1nccs1)P(=O)(O)O"
+    },
+    {
+      "sample_id": "chembl_0836",
+      "provider": "chembl",
+      "source_id": "CHEMBL100832",
+      "smiles": "CCCn1c(=O)c2nn(-c3ccc(Cl)cc3N)nc2n(CCC)c1=O"
+    },
+    {
+      "sample_id": "chembl_0837",
+      "provider": "chembl",
+      "source_id": "CHEMBL100833",
+      "smiles": "CCN1c2ncc(CCc3ccncc3)cc2C(=O)N(C)c2ccc(F)nc21"
+    },
+    {
+      "sample_id": "chembl_0838",
+      "provider": "chembl",
+      "source_id": "CHEMBL100834",
+      "smiles": "CS(=O)(=O)Nc1ccc(CCN(CCOc2cccc3ccccc23)Cc2ccccc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0839",
+      "provider": "chembl",
+      "source_id": "CHEMBL100835",
+      "smiles": "Cc1cccc(OCCCN(C)CCC(O)(P(=O)(O)O)P(=O)(O)O)c1"
+    },
+    {
+      "sample_id": "chembl_0840",
+      "provider": "chembl",
+      "source_id": "CHEMBL100836",
+      "smiles": "COc1ccc([C@H]2CN(c3ccc(OC)cc3)C(=O)[C@@H]2CCCc2ccccc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0841",
+      "provider": "chembl",
+      "source_id": "CHEMBL100837",
+      "smiles": "Cc1nc2cc(CNC(=O)Cn3c(C)cnc(NCCc4ccccc4)c3=O)ccc2[nH]1"
+    },
+    {
+      "sample_id": "chembl_0842",
+      "provider": "chembl",
+      "source_id": "CHEMBL100838",
+      "smiles": "Cc1cnc(NC[C@@H](C)c2ccccc2)c(=O)n1CC(=O)NCc1ccc2[nH]cnc2c1"
+    },
+    {
+      "sample_id": "chembl_0843",
+      "provider": "chembl",
+      "source_id": "CHEMBL100839",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)/C=C(\\c2ccccc2)C(F)(F)F)CC1"
+    },
+    {
+      "sample_id": "chembl_0844",
+      "provider": "chembl",
+      "source_id": "CHEMBL100841",
+      "smiles": "O=[N+]([O-])c1cc2c(N3CCN(/C(S)=N\\Cc4ccccc4)CC3)ncnc2cc1Cl"
+    },
+    {
+      "sample_id": "chembl_0845",
+      "provider": "chembl",
+      "source_id": "CHEMBL100842",
+      "smiles": "O=C1c2ccc(CCCCc3ccccc3)cc2CCN1O"
+    },
+    {
+      "sample_id": "chembl_0846",
+      "provider": "chembl",
+      "source_id": "CHEMBL100843",
+      "smiles": "CCc1cnc(NCCc2ccccc2)c(=O)n1CC(=O)NCc1ccc2[nH]ccc2c1"
+    },
+    {
+      "sample_id": "chembl_0847",
+      "provider": "chembl",
+      "source_id": "CHEMBL100844",
+      "smiles": "CCN1c2ncc(CCCO)cc2C(=O)N(C)c2cccnc21"
+    },
+    {
+      "sample_id": "chembl_0848",
+      "provider": "chembl",
+      "source_id": "CHEMBL100845",
+      "smiles": "CC(C)O/C(S)=N\\c1ccc(Cl)c(C(=O)OCC2CC2)c1"
+    },
+    {
+      "sample_id": "chembl_0849",
+      "provider": "chembl",
+      "source_id": "CHEMBL100846",
+      "smiles": "CCCCn1cnc2ncnn2c1=S"
+    },
+    {
+      "sample_id": "chembl_0850",
+      "provider": "chembl",
+      "source_id": "CHEMBL100847",
+      "smiles": "CC(C)(C)c1cc(NC(=O)NC2CCc3ccccc32)n(-c2ccccc2)n1"
+    },
+    {
+      "sample_id": "chembl_0851",
+      "provider": "chembl",
+      "source_id": "CHEMBL100848",
+      "smiles": "O=C(O)c1cc(/N=N\\c2ccc(S(=O)(=O)Nc3ccccn3)cc2)ccc1O"
+    },
+    {
+      "sample_id": "chembl_0852",
+      "provider": "chembl",
+      "source_id": "CHEMBL100849",
+      "smiles": "O=C(N[C@@H](Cc1ccccc1)C(=O)N[C@@H](Cc1ccccc1)C(=O)CSCCc1ccccc1)OCc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0853",
+      "provider": "chembl",
+      "source_id": "CHEMBL10085",
+      "smiles": "CC(C)Oc1ccccc1N1CCN(Cc2cccc(C(=O)N3CCCCC3)c2)CC1"
+    },
+    {
+      "sample_id": "chembl_0854",
+      "provider": "chembl",
+      "source_id": "CHEMBL100850",
+      "smiles": "COc1cccc2c1[C@H](OCc1ccccc1)[C@]1(O)CC(=O)C(C)=C([C@@H](Sc3ccccc3)[C@@H]2OCCOCc2ccccc2)C1(C)C"
+    },
+    {
+      "sample_id": "chembl_0855",
+      "provider": "chembl",
+      "source_id": "CHEMBL100851",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CC(NC(=O)c2cnccn2)c2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0856",
+      "provider": "chembl",
+      "source_id": "CHEMBL100852",
+      "smiles": "S=C(NCc1ccccc1)N1CCN(c2ncnc3cc(Cl)ccc23)CC1"
+    },
+    {
+      "sample_id": "chembl_0857",
+      "provider": "chembl",
+      "source_id": "CHEMBL100853",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CC(N)c2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0858",
+      "provider": "chembl",
+      "source_id": "CHEMBL100854",
+      "smiles": "Cc1ccc(NS(=O)(=O)Cc2ccccc2)c(=O)n1CC(=O)NCc1cc(Cl)ccc1-n1cncn1"
+    },
+    {
+      "sample_id": "chembl_0859",
+      "provider": "chembl",
+      "source_id": "CHEMBL100855",
+      "smiles": "CC(C)(C)O/N=C/c1cc(NC(=S)c2ccccc2)ccc1Cl"
+    },
+    {
+      "sample_id": "chembl_0860",
+      "provider": "chembl",
+      "source_id": "CHEMBL100856",
+      "smiles": "CCC(CC)C(=O)N[C@H](C(=O)N[C@@H](CC(=O)N1CCCC1)C(=O)N[C@@H](CCC(=O)O)C(=O)N[C@@H](CC(C)C)C(=O)O)C(C)(C)C"
+    },
+    {
+      "sample_id": "chembl_0861",
+      "provider": "chembl",
+      "source_id": "CHEMBL100858",
+      "smiles": "O=C(NCCN1CCN(Cc2ccccc2)CC1)c1ccccc1I"
+    },
+    {
+      "sample_id": "chembl_0862",
+      "provider": "chembl",
+      "source_id": "CHEMBL100859",
+      "smiles": "CCOC(=O)c1cnc2c([N+](=O)[O-])cccc2c1O"
+    },
+    {
+      "sample_id": "chembl_0863",
+      "provider": "chembl",
+      "source_id": "CHEMBL10086",
+      "smiles": "O=C1CCC(c2ccccc2)(C2CCN(Cc3cccc(F)c3)CC2)C(=O)N1"
+    },
+    {
+      "sample_id": "chembl_0864",
+      "provider": "chembl",
+      "source_id": "CHEMBL100860",
+      "smiles": "CC(C)c1cc(-c2ccccc2)cc(C(C)C)[n+]1CC(=O)Nc1ccc(S(=O)(=O)Nc2nnc(S(N)(=O)=O)s2)cc1.[O-][Cl+3]([O-])([O-])[O-]"
+    },
+    {
+      "sample_id": "chembl_0865",
+      "provider": "chembl",
+      "source_id": "CHEMBL100861",
+      "smiles": "CO[C@@H](C)CN1CC[C@@]2(C)c3cc(O)ccc3C[C@H]1[C@@H]2C"
+    },
+    {
+      "sample_id": "chembl_0866",
+      "provider": "chembl",
+      "source_id": "CHEMBL100862",
+      "smiles": "CO[C@@H](C)CN1CC[C@@]2(C)c3ccccc3C[C@@H]1C2(C)C"
+    },
+    {
+      "sample_id": "chembl_0867",
+      "provider": "chembl",
+      "source_id": "CHEMBL100863",
+      "smiles": "CN1CC=C(c2ccccc2C(F)(F)F)CC1"
+    },
+    {
+      "sample_id": "chembl_0868",
+      "provider": "chembl",
+      "source_id": "CHEMBL100864",
+      "smiles": "CN(C)C(=O)Cn1c(-c2ccc(F)cc2)nc2cccnc21"
+    },
+    {
+      "sample_id": "chembl_0869",
+      "provider": "chembl",
+      "source_id": "CHEMBL100865",
+      "smiles": "O=C(CCN1CCN2Cc3[nH]c4ccccc4c3CC2C1)Nc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0870",
+      "provider": "chembl",
+      "source_id": "CHEMBL100866",
+      "smiles": "COc1ccc(-c2nc3cccnc3n2CC(=O)N(C)C)cc1"
+    },
+    {
+      "sample_id": "chembl_0871",
+      "provider": "chembl",
+      "source_id": "CHEMBL100867",
+      "smiles": "CNC(Cc1cc(Cl)ccc1N)c1sccc1C"
+    },
+    {
+      "sample_id": "chembl_0872",
+      "provider": "chembl",
+      "source_id": "CHEMBL100868",
+      "smiles": "N#Cc1ccc(Cn2ccnc2)cc1Oc1cccc(C2CCCCNC2=O)c1"
+    },
+    {
+      "sample_id": "chembl_0873",
+      "provider": "chembl",
+      "source_id": "CHEMBL10087",
+      "smiles": "CCOCCn1c([S+]([O-])Cc2nccc(SCC)c2C)nc2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0874",
+      "provider": "chembl",
+      "source_id": "CHEMBL100870",
+      "smiles": "Oc1ccc(OCCN2CCC(c3ccccc3)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0875",
+      "provider": "chembl",
+      "source_id": "CHEMBL100872",
+      "smiles": "COC(=O)[C@H](Cc1ccccc1)NC(=O)c1cc2cc(Cl)ccc2[nH]1"
+    },
+    {
+      "sample_id": "chembl_0876",
+      "provider": "chembl",
+      "source_id": "CHEMBL100873",
+      "smiles": "CC(C)c1cc(-c2ccccc2)cc(C(C)C)[n+]1CC(=O)Nc1ccccc1S(N)(=O)=O.[O-][Cl+3]([O-])([O-])[O-]"
+    },
+    {
+      "sample_id": "chembl_0877",
+      "provider": "chembl",
+      "source_id": "CHEMBL100874",
+      "smiles": "CC(C)(C)OC(=O)C(c1ccc2c(c1)OCO2)c1c2ccccc2nc2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0878",
+      "provider": "chembl",
+      "source_id": "CHEMBL100875",
+      "smiles": "OC1(c2ccc3c(c2)OCO3)CCC(N2CCN(Cc3ccccc3)CC2)CC1"
+    },
+    {
+      "sample_id": "chembl_0879",
+      "provider": "chembl",
+      "source_id": "CHEMBL100876",
+      "smiles": "Nc1nc(-c2cnn(CCCC3CCCCC3)c2)nc2c1ncn2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O"
+    },
+    {
+      "sample_id": "chembl_0880",
+      "provider": "chembl",
+      "source_id": "CHEMBL100877",
+      "smiles": "COc1ccc([C@@H]2[C@H](c3ccc4ccccc4c3)CC(=O)N2c2ccc(OC)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0881",
+      "provider": "chembl",
+      "source_id": "CHEMBL100878",
+      "smiles": "C1=CC2(CCN(CCc3cccc4ccccc34)CC2)Oc2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0882",
+      "provider": "chembl",
+      "source_id": "CHEMBL100879",
+      "smiles": "COc1cc2c(cc1OC)C1=NO[C@@H](CN3CCN(C/C=C(\\C)c4cccs4)CC3)[C@@H]1CO2"
+    },
+    {
+      "sample_id": "chembl_0883",
+      "provider": "chembl",
+      "source_id": "CHEMBL10088",
+      "smiles": "CC(C)(C)c1ccc(C2=Cc3ccc(N/C(S)=N/C4CCCCC4)cc3C3=NCCCN23)cc1"
+    },
+    {
+      "sample_id": "chembl_0884",
+      "provider": "chembl",
+      "source_id": "CHEMBL100880",
+      "smiles": "CO[C@@H](Cc1ccccc1)[C@@H](C)/C=C(C)/C=C/[C@H](NC(C)=O)[C@H](C)C(=O)N1CCCC1"
+    },
+    {
+      "sample_id": "chembl_0885",
+      "provider": "chembl",
+      "source_id": "CHEMBL100882",
+      "smiles": "C=CCOc1ccc(/C=C(\\C)C(=O)N[C@H]2C(O)[C@H](n3cnc4c(N(C)C)ncnc43)O[C@@H]2CO)cc1"
+    },
+    {
+      "sample_id": "chembl_0886",
+      "provider": "chembl",
+      "source_id": "CHEMBL100883",
+      "smiles": "O=C(O)[C@H](Cc1c[nH]cn1)N1C(=O)[C@@H]2[C@H](C1=O)[C@H]1CC[C@@H]2O1"
+    },
+    {
+      "sample_id": "chembl_0887",
+      "provider": "chembl",
+      "source_id": "CHEMBL100884",
+      "smiles": "O=C([O-])C[C@H](O)CC(O)COc1c(CCCOc2ccc(F)cc2)cc(Cl)cc1C1CCCC1.[Na+]"
+    },
+    {
+      "sample_id": "chembl_0888",
+      "provider": "chembl",
+      "source_id": "CHEMBL100886",
+      "smiles": "Cc1ccccc1NC(=O)Nc1ccc(CC(=O)NN(Cc2ccccc2)C(=O)NC(C(=O)[O-])C(C)C)cc1.[Li+]"
+    },
+    {
+      "sample_id": "chembl_0889",
+      "provider": "chembl",
+      "source_id": "CHEMBL100887",
+      "smiles": "COc1cc(CC(=O)NCC(COC(C)=O)Cc2ccccc2)ccc1O"
+    },
+    {
+      "sample_id": "chembl_0890",
+      "provider": "chembl",
+      "source_id": "CHEMBL100888",
+      "smiles": "CCCCCCCOc1ccc(CCC(N)(CO)CCO)cc1"
+    },
+    {
+      "sample_id": "chembl_0891",
+      "provider": "chembl",
+      "source_id": "CHEMBL100889",
+      "smiles": "CCCCCCCCCCC(=O)CC(=O)Nc1c(C(C)C)cccc1C(C)C"
+    },
+    {
+      "sample_id": "chembl_0892",
+      "provider": "chembl",
+      "source_id": "CHEMBL10089",
+      "smiles": "CC(C)(C)C(=O)Oc1ccc(C(=O)OCc2cc(=O)c(OC(=O)C(C)(C)C)co2)cc1"
+    },
+    {
+      "sample_id": "chembl_0893",
+      "provider": "chembl",
+      "source_id": "CHEMBL100890",
+      "smiles": "C=CCN1C[C@H](C)N([C@@H](c2ccc(C(=O)N3CCCC3)cc2)c2cccc(OC)c2)C[C@H]1C"
+    },
+    {
+      "sample_id": "chembl_0894",
+      "provider": "chembl",
+      "source_id": "CHEMBL100891",
+      "smiles": "CC1CN(C(=O)c2ccc(F)cc2)CCN1CCCC(=O)c1ccc(F)cc1"
+    },
+    {
+      "sample_id": "chembl_0895",
+      "provider": "chembl",
+      "source_id": "CHEMBL100892",
+      "smiles": "CCN1CN(CC)S(=O)(=O)c2ncccc21"
+    },
+    {
+      "sample_id": "chembl_0896",
+      "provider": "chembl",
+      "source_id": "CHEMBL100893",
+      "smiles": "O=C(Nc1ccc(C(=O)N2CCC3(C=CCCC3)Cc3ccccc32)cc1)c1ccccc1Cl"
+    },
+    {
+      "sample_id": "chembl_0897",
+      "provider": "chembl",
+      "source_id": "CHEMBL100894",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CC(O)(c2ccccc2)C(F)(F)F)CC1"
+    },
+    {
+      "sample_id": "chembl_0898",
+      "provider": "chembl",
+      "source_id": "CHEMBL100895",
+      "smiles": "COCCN1CC(=O)C(NC(=O)[C@H](Cc2ccccc2)NC(=O)OCc2ccccc2)CC1=O"
+    },
+    {
+      "sample_id": "chembl_0899",
+      "provider": "chembl",
+      "source_id": "CHEMBL100896",
+      "smiles": "Fc1ccc(C2=C[C@H]3OC4(CCCC4)OO[C@@]3(c3ccc(F)cc3)C2)cc1"
+    },
+    {
+      "sample_id": "chembl_0900",
+      "provider": "chembl",
+      "source_id": "CHEMBL100897",
+      "smiles": "CCCN(CCC)C(=O)Cn1c(-c2ccc(Cl)cc2)nc2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0901",
+      "provider": "chembl",
+      "source_id": "CHEMBL100899",
+      "smiles": "CCC(C)c1ccc(N/C=N/O)cc1"
+    },
+    {
+      "sample_id": "chembl_0902",
+      "provider": "chembl",
+      "source_id": "CHEMBL1009",
+      "smiles": "N[C@@H](Cc1ccc(O)c(O)c1)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0903",
+      "provider": "chembl",
+      "source_id": "CHEMBL10090",
+      "smiles": "COc1cc(Br)c(-n2c(=O)n(C)c3c(-c4ccccc4C(F)(F)F)nc(C)nc32)c(OC)c1"
+    },
+    {
+      "sample_id": "chembl_0904",
+      "provider": "chembl",
+      "source_id": "CHEMBL100900",
+      "smiles": "CCCCC(C)/C=C(C)/C=C(\\C)CC(=O)NC1=CC(O)(/C=C/C=C/C=C/C(=O)NC2=C(O)CCC2=O)C2OC2C1=O"
+    },
+    {
+      "sample_id": "chembl_0905",
+      "provider": "chembl",
+      "source_id": "CHEMBL100901",
+      "smiles": "NCC(CN)CCc1ccc(Nc2c3ccccc3nc3ccccc23)cc1"
+    },
+    {
+      "sample_id": "chembl_0906",
+      "provider": "chembl",
+      "source_id": "CHEMBL100902",
+      "smiles": "COc1cc(C(C)=O)ccc1OCCCN1CCC(C(c2ccc(F)cc2)c2ccc(F)c(F)c2)CC1"
+    },
+    {
+      "sample_id": "chembl_0907",
+      "provider": "chembl",
+      "source_id": "CHEMBL100903",
+      "smiles": "CCN1c2ncc(COc3ccccc3O)cc2C(=O)N(C)c2ccc(Cl)nc21"
+    },
+    {
+      "sample_id": "chembl_0908",
+      "provider": "chembl",
+      "source_id": "CHEMBL100904",
+      "smiles": "CCC(CC)C(=O)N[C@@H](CC(=O)O)C(=O)N[C@@H](CC(=O)N1CCCC1)C(=O)N[C@@H](CC(=O)O)C(=O)N[C@@H](CC(C)C)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0909",
+      "provider": "chembl",
+      "source_id": "CHEMBL100905",
+      "smiles": "O=C(CNC(=O)OCc1ccccc1)Nc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0910",
+      "provider": "chembl",
+      "source_id": "CHEMBL100906",
+      "smiles": "Cc1cc(-c2ccccc2)cc(C)[n+]1CC(=O)OCCOc1ccc2nc(S(N)(=O)=O)sc2c1.[O-][Cl+3]([O-])([O-])[O-]"
+    },
+    {
+      "sample_id": "chembl_0911",
+      "provider": "chembl",
+      "source_id": "CHEMBL100908",
+      "smiles": "C#CC[n+]1c(C#Cc2ccccc2)sc2ccccc21"
+    },
+    {
+      "sample_id": "chembl_0912",
+      "provider": "chembl",
+      "source_id": "CHEMBL100909",
+      "smiles": "Cn1c(=O)c2c(nnn2C2CCCC2)n(C)c1=O"
+    },
+    {
+      "sample_id": "chembl_0913",
+      "provider": "chembl",
+      "source_id": "CHEMBL10091",
+      "smiles": "COc1cc(Br)c(Nc2nc(C)nc(-c3ccccc3C(F)(F)F)c2N)c(OC)c1"
+    },
+    {
+      "sample_id": "chembl_0914",
+      "provider": "chembl",
+      "source_id": "CHEMBL100911",
+      "smiles": "CCN1CC[C@]2(c3cccc(O)c3)Cc3[nH]c(C(=O)N(C(C)C)C(C)C)c(C)c3C[C@H]2C1"
+    },
+    {
+      "sample_id": "chembl_0915",
+      "provider": "chembl",
+      "source_id": "CHEMBL100912",
+      "smiles": "CC(C)=CCC/C(C)=C/CC/C(C)=C/COC1CN2CCC1CC2"
+    },
+    {
+      "sample_id": "chembl_0916",
+      "provider": "chembl",
+      "source_id": "CHEMBL100913",
+      "smiles": "Oc1ccc(-c2ccc(C3(O)CN4CCC3CC4)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0917",
+      "provider": "chembl",
+      "source_id": "CHEMBL100914",
+      "smiles": "CCCCCCCCCCOc1cccc2c1C(=O)O[C@@]2(CO)COC(C)=O"
+    },
+    {
+      "sample_id": "chembl_0918",
+      "provider": "chembl",
+      "source_id": "CHEMBL100915",
+      "smiles": "CCOC(=O)C(C)OP(=O)(OCC1C=CC(n2cc(C)c(=O)[nH]c2=O)O1)Oc1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0919",
+      "provider": "chembl",
+      "source_id": "CHEMBL100916",
+      "smiles": "CCC1Nc2ccncc2S(=O)(=O)N1"
+    },
+    {
+      "sample_id": "chembl_0920",
+      "provider": "chembl",
+      "source_id": "CHEMBL100917",
+      "smiles": "CCCCc1ccccc1/N=C/NO"
+    },
+    {
+      "sample_id": "chembl_0921",
+      "provider": "chembl",
+      "source_id": "CHEMBL100919",
+      "smiles": "CC1=CCC(CCO)C(=O)CC1"
+    },
+    {
+      "sample_id": "chembl_0922",
+      "provider": "chembl",
+      "source_id": "CHEMBL10092",
+      "smiles": "COc1ccc(Cn2c(C(=O)O)c(-c3ccc4c(c3)OCO4)c3cc(OCc4ccccc4)ccc32)cc1"
+    },
+    {
+      "sample_id": "chembl_0923",
+      "provider": "chembl",
+      "source_id": "CHEMBL100920",
+      "smiles": "Cc1c(F)ccc(-n2cc(C(=O)O)c(=O)c3cc(F)c(N4CC(C)NC(C)C4)cc32)c1F"
+    },
+    {
+      "sample_id": "chembl_0924",
+      "provider": "chembl",
+      "source_id": "CHEMBL100921",
+      "smiles": "COC(=O)c1cc(=O)c2cccc3ncn1c32"
+    },
+    {
+      "sample_id": "chembl_0925",
+      "provider": "chembl",
+      "source_id": "CHEMBL100922",
+      "smiles": "Oc1ccc(/C=C/c2ccccc2)cc1O"
+    },
+    {
+      "sample_id": "chembl_0926",
+      "provider": "chembl",
+      "source_id": "CHEMBL100924",
+      "smiles": "CC(=O)N[C@@H](Cc1cn(C=O)c2ccccc12)C(=O)N1CCC[C@H]1C(=O)N[C@@H](Cc1ccccc1)C(=O)N[C@@H](Cc1c[nH]cn1)C(=O)NC(CC(C)C)C(O)CC(N)=O"
+    },
+    {
+      "sample_id": "chembl_0927",
+      "provider": "chembl",
+      "source_id": "CHEMBL100925",
+      "smiles": "Nc1ccc(NC(=O)c2ccc(CNC(=O)OCc3cccnc3)cc2)cc1"
+    },
+    {
+      "sample_id": "chembl_0928",
+      "provider": "chembl",
+      "source_id": "CHEMBL100926",
+      "smiles": "O=C(c1ccc(F)cc1)C1CCN(CCCOc2ccc3c(=O)c(F)coc3c2)CC1"
+    },
+    {
+      "sample_id": "chembl_0929",
+      "provider": "chembl",
+      "source_id": "CHEMBL100927",
+      "smiles": "CC(C)C[C@H](NC(=O)COc1ccnc2ccccc12)C(=O)N[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0930",
+      "provider": "chembl",
+      "source_id": "CHEMBL100928",
+      "smiles": "OC1(c2ccc3c(c2)OCO3)CCC(N2CCN(Cc3ccc(F)c(F)c3)CC2)CC1"
+    },
+    {
+      "sample_id": "chembl_0931",
+      "provider": "chembl",
+      "source_id": "CHEMBL100929",
+      "smiles": "COc1cc(NC(=O)c2cc(C)c(C)o2)ccc1-c1cnco1"
+    },
+    {
+      "sample_id": "chembl_0932",
+      "provider": "chembl",
+      "source_id": "CHEMBL10093",
+      "smiles": "CCCCCCCOc1ccc(CCC(N)(CO)C(C)C)cc1"
+    },
+    {
+      "sample_id": "chembl_0933",
+      "provider": "chembl",
+      "source_id": "CHEMBL100930",
+      "smiles": "COc1ccc(-c2cnc3nc(N)nc(N4CCOCC4)c3n2)cc1"
+    },
+    {
+      "sample_id": "chembl_0934",
+      "provider": "chembl",
+      "source_id": "CHEMBL100931",
+      "smiles": "CN(C)CCCN1C(=O)CSC1c1ccncc1"
+    },
+    {
+      "sample_id": "chembl_0935",
+      "provider": "chembl",
+      "source_id": "CHEMBL100932",
+      "smiles": "COc1ccc(-c2cnc3nc(N)nc(N(C)C)c3n2)cc1"
+    },
+    {
+      "sample_id": "chembl_0936",
+      "provider": "chembl",
+      "source_id": "CHEMBL100933",
+      "smiles": "CC(C)[C@@H](NC(=O)OCc1ccccc1)C(=O)C[C@H]1CC(=O)OC1O"
+    },
+    {
+      "sample_id": "chembl_0937",
+      "provider": "chembl",
+      "source_id": "CHEMBL100934",
+      "smiles": "CCN1c2ncc(CCc3cccc(NC(N)=O)c3)cc2C(=O)N(C)c2ccc(Cl)nc21"
+    },
+    {
+      "sample_id": "chembl_0938",
+      "provider": "chembl",
+      "source_id": "CHEMBL100935",
+      "smiles": "O=C(O)[C@@H](Cc1c[nH]cn1)N1C(=O)[C@@H]2[C@H](C1=O)[C@H]1CC[C@@H]2O1"
+    },
+    {
+      "sample_id": "chembl_0939",
+      "provider": "chembl",
+      "source_id": "CHEMBL100936",
+      "smiles": "CCCCCCCCCCCCn1nnnc1C(NC(=O)c1ccnc(SC)c1)c1ccccc1"
+    },
+    {
+      "sample_id": "chembl_0940",
+      "provider": "chembl",
+      "source_id": "CHEMBL100937",
+      "smiles": "CN1CCC=C(c2c[nH]c3ccc(Br)cc23)C1"
+    },
+    {
+      "sample_id": "chembl_0941",
+      "provider": "chembl",
+      "source_id": "CHEMBL100938",
+      "smiles": "CC1(C)C2CCC(CN3CCC(N4C(=O)Cc5ccccc54)CC3)C1C2"
+    },
+    {
+      "sample_id": "chembl_0942",
+      "provider": "chembl",
+      "source_id": "CHEMBL100939",
+      "smiles": "CC1CN(c2cc3c(cc2F)c(=O)c(C(=O)O)cn3-c2ccc(Cl)cc2Cl)CC(C)N1"
+    },
+    {
+      "sample_id": "chembl_0943",
+      "provider": "chembl",
+      "source_id": "CHEMBL10094",
+      "smiles": "CC1(C)Cc2cc(C(=O)c3ccccc3)ccc2OC1=O"
+    },
+    {
+      "sample_id": "chembl_0944",
+      "provider": "chembl",
+      "source_id": "CHEMBL100940",
+      "smiles": "Oc1ccc2c3c1O[C@H]1c4oc5ccccc5c4C[C@@]4(O)[C@@H](C2)N(CC2CC2)CC[C@]314"
+    },
+    {
+      "sample_id": "chembl_0945",
+      "provider": "chembl",
+      "source_id": "CHEMBL100941",
+      "smiles": "COC(=O)C1C2CCC(C2)CC1c1ccc(Cl)c(Cl)c1"
+    },
+    {
+      "sample_id": "chembl_0946",
+      "provider": "chembl",
+      "source_id": "CHEMBL100942",
+      "smiles": "CCN1c2ncc(C)cc2C(=O)N(C)c2cccnc21"
+    },
+    {
+      "sample_id": "chembl_0947",
+      "provider": "chembl",
+      "source_id": "CHEMBL100943",
+      "smiles": "CCc1nc(Nc2c(C)cc(C)cc2C)n2ccnc(N(CC)CC)c12"
+    },
+    {
+      "sample_id": "chembl_0948",
+      "provider": "chembl",
+      "source_id": "CHEMBL100944",
+      "smiles": "CC(C)[C@H](NC(=O)CCCCCN)C(=O)N[C@@H](Cc1ccccc1)[C@@H](O)[C@@H](NCc1ccccc1)C(=O)N[C@H](C(=O)NCc1ccccc1)C(C)C"
+    },
+    {
+      "sample_id": "chembl_0949",
+      "provider": "chembl",
+      "source_id": "CHEMBL100945",
+      "smiles": "C#CCN(c1cc(Nc2ccc(OCC(O)CN(C)C)cc2)ncn1)c1cc(Cl)ccc1Cl"
+    },
+    {
+      "sample_id": "chembl_0950",
+      "provider": "chembl",
+      "source_id": "CHEMBL100946",
+      "smiles": "CCCC[C@H](O[C@@H](Cc1ccccc1)C(=O)N1CCC(OCOC)CC1)C(=O)N[C@@H](CC1CCCCC1)[C@@H](O)C[C@H](C(=O)NCCCNCCO)C(C)C"
+    },
+    {
+      "sample_id": "chembl_0951",
+      "provider": "chembl",
+      "source_id": "CHEMBL100947",
+      "smiles": "CCc1c(CCP(=O)(O)C[C@@H](O)CC(=O)O)n(-c2ccc(F)cc2)c2ccccc12"
+    },
+    {
+      "sample_id": "chembl_0952",
+      "provider": "chembl",
+      "source_id": "CHEMBL100948",
+      "smiles": "CC(C)(C)c1ccnc(-c2cc(C(C)(C)C)ccn2)c1"
+    },
+    {
+      "sample_id": "chembl_0953",
+      "provider": "chembl",
+      "source_id": "CHEMBL100949",
+      "smiles": "CCCC[C@H](O[C@@H](Cc1ccccc1)C(=O)N1CCC(OCOC)CC1)C(=O)N[C@@H](CC1CCCCC1)[C@@H](O)C[C@H](C(=O)NCCCNC(=O)OCc1ccccc1)C(C)C"
+    },
+    {
+      "sample_id": "chembl_0954",
+      "provider": "chembl",
+      "source_id": "CHEMBL10095",
+      "smiles": "O=C1CCc2cc(C(=O)c3ccccc3)ccc2O1"
+    },
+    {
+      "sample_id": "chembl_0955",
+      "provider": "chembl",
+      "source_id": "CHEMBL100950",
+      "smiles": "COc1ccc(S(=O)(=O)N(Cc2ccc(CN(C)C)cc2)c2c(C)cccc2C(=O)NO)cc1"
+    },
+    {
+      "sample_id": "chembl_0956",
+      "provider": "chembl",
+      "source_id": "CHEMBL100951",
+      "smiles": "CCN1c2ncc(COc3cccc4[nH]ccc34)cc2C(=O)N(C)c2ccc(Cl)nc21"
+    },
+    {
+      "sample_id": "chembl_0957",
+      "provider": "chembl",
+      "source_id": "CHEMBL100952",
+      "smiles": "Oc1ccccc1N1CCN(Cc2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0958",
+      "provider": "chembl",
+      "source_id": "CHEMBL100953",
+      "smiles": "CCCCCCc1ccc(CCCCC(N)(CO)CO)cc1"
+    },
+    {
+      "sample_id": "chembl_0959",
+      "provider": "chembl",
+      "source_id": "CHEMBL100954",
+      "smiles": "Cc1ccc(CCOC(c2ccccc2)(c2ccccc2)C(Oc2nc(C)cc(C)n2)C(=O)O)cc1"
+    },
+    {
+      "sample_id": "chembl_0960",
+      "provider": "chembl",
+      "source_id": "CHEMBL100955",
+      "smiles": "O=C1Nc2ccccc2/C1=C\\c1cc(Br)cs1"
+    },
+    {
+      "sample_id": "chembl_0961",
+      "provider": "chembl",
+      "source_id": "CHEMBL100956",
+      "smiles": "O=C1C(=O)c2ccccc2C(O)=C1CCCCC1CCCCC1"
+    },
+    {
+      "sample_id": "chembl_0962",
+      "provider": "chembl",
+      "source_id": "CHEMBL100957",
+      "smiles": "Cc1ccsc1C(Cc1ccccc1N)N(C)C"
+    },
+    {
+      "sample_id": "chembl_0963",
+      "provider": "chembl",
+      "source_id": "CHEMBL100958",
+      "smiles": "COC(=O)[C@H](C1CCCCC1)N1C[C@H](CN2CCC(O)(CCCc3ccccc3)CC2)[C@@H](c2ccccc2)C1"
+    },
+    {
+      "sample_id": "chembl_0964",
+      "provider": "chembl",
+      "source_id": "CHEMBL100959",
+      "smiles": "NC(=O)Cn1c(-c2ccc(C(F)(F)F)cc2)nc2cccnc21"
+    },
+    {
+      "sample_id": "chembl_0965",
+      "provider": "chembl",
+      "source_id": "CHEMBL10096",
+      "smiles": "Cc1cc([C@@H]2CCCN2)on1"
+    },
+    {
+      "sample_id": "chembl_0966",
+      "provider": "chembl",
+      "source_id": "CHEMBL100961",
+      "smiles": "C[C@H]1Cn2c(O)nc3cccc(c32)CN1"
+    },
+    {
+      "sample_id": "chembl_0967",
+      "provider": "chembl",
+      "source_id": "CHEMBL100962",
+      "smiles": "O=C1C(=O)c2ccccc2C(O)=C1CCC1CCCCC1"
+    },
+    {
+      "sample_id": "chembl_0968",
+      "provider": "chembl",
+      "source_id": "CHEMBL100963",
+      "smiles": "NC1=C(CC2CCCCC2)C(=O)c2ccccc2C1=O"
+    },
+    {
+      "sample_id": "chembl_0969",
+      "provider": "chembl",
+      "source_id": "CHEMBL100964",
+      "smiles": "CCOC(=O)C[C@H](NC(=O)[C@@H](NC(=O)C(CC)CC)C(C)(C)C)C(=O)N[C@@H](CC(=O)O)C(=O)N[C@@H](CC(C)C)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0970",
+      "provider": "chembl",
+      "source_id": "CHEMBL100965",
+      "smiles": "CC(C)CC(NC(=O)[C@H](Cc1c[nH]cn1)NC(=O)[C@@H](N)Cc1ccccc1)C(O)CC(=O)N[C@@H](CC(C)C)C(=O)N[C@@H](Cc1ccccc1)C(N)=O"
+    },
+    {
+      "sample_id": "chembl_0971",
+      "provider": "chembl",
+      "source_id": "CHEMBL100966",
+      "smiles": "CCCCCCCC[C@H](N[C@H](C)C(=O)N1C(=O)N(C)C[C@H]1C(=O)O)C(=O)O"
+    },
+    {
+      "sample_id": "chembl_0972",
+      "provider": "chembl",
+      "source_id": "CHEMBL100968",
+      "smiles": "CCN1c2ncc(CCc3cncnc3)cc2C(=O)N(C)c2cccnc21"
+    },
+    {
+      "sample_id": "chembl_0973",
+      "provider": "chembl",
+      "source_id": "CHEMBL100969",
+      "smiles": "CC(C)CC1(CC(C)C)CCC2(CCN(CCCN(C)C)C2)CC1"
+    },
+    {
+      "sample_id": "chembl_0974",
+      "provider": "chembl",
+      "source_id": "CHEMBL10097",
+      "smiles": "O=C1CCC(c2ccccc2)(C2CCN(Cc3ccc(Cl)cc3)CC2)C(=O)N1"
+    },
+    {
+      "sample_id": "chembl_0975",
+      "provider": "chembl",
+      "source_id": "CHEMBL100970",
+      "smiles": "O=C(Nc1ccccc1)Nc1ccc(S(=O)(=O)N2CCC(CNC[C@H](O)COc3ccc(O)cc3)CC2)cc1"
+    },
+    {
+      "sample_id": "chembl_0976",
+      "provider": "chembl",
+      "source_id": "CHEMBL100971",
+      "smiles": "Cc1ncccc1C(C#N)N1CCN(C(=O)CC(NC(=O)N2CCCC2)c2ccccc2)CC1"
+    },
+    {
+      "sample_id": "chembl_0977",
+      "provider": "chembl",
+      "source_id": "CHEMBL100972",
+      "smiles": "COc1cc(C(=O)CN2CCCC[C@H]2C(=O)N[C@H](/C=C/c2ccccc2)CC(C)C)cc(OC)c1OC"
+    },
+    {
+      "sample_id": "chembl_0978",
+      "provider": "chembl",
+      "source_id": "CHEMBL100973",
+      "smiles": "Cc1ccc(C(=O)Nc2nnc(C(=O)c3ccccc3)s2)cc1"
+    },
+    {
+      "sample_id": "chembl_0979",
+      "provider": "chembl",
+      "source_id": "CHEMBL100974",
+      "smiles": "O=[N+]([O-])c1c[nH]cc1-c1ccccc1Cl"
+    },
+    {
+      "sample_id": "chembl_0980",
+      "provider": "chembl",
+      "source_id": "CHEMBL100975",
+      "smiles": "COc1ccc(CN(CCc2ccc(NS(C)(=O)=O)cc2)C(C)=O)cc1"
+    },
+    {
+      "sample_id": "pubchem_0001",
+      "provider": "pubchem",
+      "source_id": "1",
+      "smiles": "CC(=O)OC(CC(=O)[O-])C[N+](C)(C)C"
+    },
+    {
+      "sample_id": "pubchem_0002",
+      "provider": "pubchem",
+      "source_id": "2",
+      "smiles": "CC(=O)OC(CC(=O)O)C[N+](C)(C)C"
+    },
+    {
+      "sample_id": "pubchem_0003",
+      "provider": "pubchem",
+      "source_id": "3",
+      "smiles": "C1=CC(C(C(=C1)C(=O)O)O)O"
+    },
+    {
+      "sample_id": "pubchem_0004",
+      "provider": "pubchem",
+      "source_id": "4",
+      "smiles": "CC(CN)O"
+    },
+    {
+      "sample_id": "pubchem_0005",
+      "provider": "pubchem",
+      "source_id": "5",
+      "smiles": "C(C(=O)COP(=O)(O)O)N"
+    },
+    {
+      "sample_id": "pubchem_0006",
+      "provider": "pubchem",
+      "source_id": "6",
+      "smiles": "C1=CC(=C(C=C1[N+](=O)[O-])[N+](=O)[O-])Cl"
+    },
+    {
+      "sample_id": "pubchem_0007",
+      "provider": "pubchem",
+      "source_id": "7",
+      "smiles": "CCN1C=NC2=C(N=CN=C21)N"
+    },
+    {
+      "sample_id": "pubchem_0008",
+      "provider": "pubchem",
+      "source_id": "8",
+      "smiles": "CCC(C)(C(C(=O)O)O)O"
+    },
+    {
+      "sample_id": "pubchem_0009",
+      "provider": "pubchem",
+      "source_id": "9",
+      "smiles": "C1(C(C(C(C(C1O)O)OP(=O)(O)O)O)O)O"
+    },
+    {
+      "sample_id": "pubchem_0010",
+      "provider": "pubchem",
+      "source_id": "10",
+      "smiles": "C1C(NC2=C(N1)NC(=NC2=O)N)CN(C=O)C3=CC=C(C=C3)C(=O)NC(CCC(=O)O)C(=O)O"
+    },
+    {
+      "sample_id": "pubchem_0011",
+      "provider": "pubchem",
+      "source_id": "11",
+      "smiles": "C(CCl)Cl"
+    },
+    {
+      "sample_id": "pubchem_0012",
+      "provider": "pubchem",
+      "source_id": "12",
+      "smiles": "C1=C(C=C(C(=C1O)O)O)O"
+    },
+    {
+      "sample_id": "pubchem_0013",
+      "provider": "pubchem",
+      "source_id": "13",
+      "smiles": "C1=CC(=C(C=C1Cl)Cl)Cl"
+    },
+    {
+      "sample_id": "pubchem_0014",
+      "provider": "pubchem",
+      "source_id": "14",
+      "smiles": "CCCCCC(=O)C=CC1C(CC(=O)C1CCCCCCC(=O)O)O"
+    },
+    {
+      "sample_id": "pubchem_0015",
+      "provider": "pubchem",
+      "source_id": "15",
+      "smiles": "CC12CCC(=O)CC1CCC3C2CCC4(C3CCC4O)C"
+    },
+    {
+      "sample_id": "pubchem_0016",
+      "provider": "pubchem",
+      "source_id": "16",
+      "smiles": "C1CCC(=O)NCCCCCC(=O)NCC1"
+    },
+    {
+      "sample_id": "pubchem_0017",
+      "provider": "pubchem",
+      "source_id": "17",
+      "smiles": "C1C=CC(=NC1C(=O)O)C(=O)O"
+    },
+    {
+      "sample_id": "pubchem_0018",
+      "provider": "pubchem",
+      "source_id": "18",
+      "smiles": "C(C(C(C(=O)C(=O)C(=O)O)O)O)O"
+    },
+    {
+      "sample_id": "pubchem_0019",
+      "provider": "pubchem",
+      "source_id": "19",
+      "smiles": "C1=CC(=C(C(=C1)O)O)C(=O)O"
+    },
+    {
+      "sample_id": "pubchem_0020",
+      "provider": "pubchem",
+      "source_id": "20",
+      "smiles": "C1=CC(=C(C(=C1)O)O)CCC(=O)O"
+    }
+  ],
+  "complexity_distribution": {
+    "rdkit_version": "2026.09.3",
+    "heavy_atoms": {
+      "16-30": 558,
+      "31-50": 348,
+      "51+": 25,
+      "<=15": 69
+    },
+    "rings": {
+      "0": 33,
+      "1": 79,
+      "2-3": 496,
+      "4+": 392
+    },
+    "potential_stereo_centers": {
+      "0": 395,
+      "1": 263,
+      "2-3": 227,
+      "4+": 115
+    },
+    "polycyclic_count": 860,
+    "polycyclic_share": 0.86,
+    "disconnected_count": 34,
+    "polycyclic_predicate": "Connected graph with E-V+1 >= 2, matching the default adapter predicate."
+  }
+}
