@@ -23,12 +23,6 @@ from bioetl.domain.contracts.gold._chembl_reference_publication_schemas import (
     ChEMBLPublicationSimilarityGoldSchema,
     ChEMBLPublicationTermGoldSchema,
 )
-from bioetl.domain.schemas.common.molecule_base import StereochemistryColumns
-
-
-class ChEMBLMoleculeStereoGoldSchema(ChEMBLMoleculeGoldSchema, StereochemistryColumns):
-    """Preserve the base contract and accept optional stereochemistry columns."""
-
 
 __all__ = [
     "ChEMBLActivityGoldSchema",
@@ -37,7 +31,6 @@ __all__ = [
     "ChEMBLCellLineGoldSchema",
     "ChEMBLCompoundRecordGoldSchema",
     "ChEMBLMoleculeGoldSchema",
-    "ChEMBLMoleculeStereoGoldSchema",
     "ChEMBLProteinClassGoldSchema",
     "ChEMBLPublicationGoldSchema",
     "ChEMBLPublicationSimilarityGoldSchema",

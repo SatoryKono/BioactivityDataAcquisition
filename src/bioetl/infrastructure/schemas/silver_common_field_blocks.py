@@ -4,11 +4,6 @@ from __future__ import annotations
 
 import pyarrow as pa
 
-from bioetl.domain.normalization.chemical_standardization_contract import (
-    STEREOCHEMISTRY_COUNT_COLUMNS,
-    STEREOCHEMISTRY_METADATA_COLUMNS,
-)
-
 
 def build_silver_system_prefix_fields(
     *,
@@ -60,11 +55,3 @@ __all__ = [
     "build_silver_lookup_prefix_fields",
     "build_silver_system_prefix_fields",
 ]
-
-
-def stereochemistry_arrow_fields() -> tuple[pa.Field, ...]:
-    """Return the additive Delta field definitions for Silver and Gold."""
-    return (
-        *(pa.field(name, pa.int64()) for name in STEREOCHEMISTRY_COUNT_COLUMNS),
-        *(pa.field(name, pa.string()) for name in STEREOCHEMISTRY_METADATA_COLUMNS),
-    )

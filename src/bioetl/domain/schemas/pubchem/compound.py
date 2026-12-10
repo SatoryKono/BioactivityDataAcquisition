@@ -6,7 +6,6 @@ Source: https://pubchem.ncbi.nlm.nih.gov/rest/pug/
 
 from __future__ import annotations
 
-from bioetl.domain.schemas.common.molecule_base import StereochemistryColumns
 from bioetl.domain.schemas.pubchem._identifiers import PubchemIdentitySchema
 from bioetl.domain.schemas.pubchem._physchem import PubchemPhysChemSchema
 from bioetl.domain.schemas.pubchem._stereo import PubchemStereoSchema
@@ -39,12 +38,7 @@ class PubchemMoleculeSchema(
         description = "PubChem Molecule Silver layer validation"
 
 
-class PubchemMoleculeStereoSchema(PubchemMoleculeSchema, StereochemistryColumns):
-    """Preserve the base contract and accept optional stereochemistry columns."""
-
-
 __all__ = [
     "INCHI_KEY_REGEX_PATTERN",
     "PubchemMoleculeSchema",
-    "PubchemMoleculeStereoSchema",
 ]

@@ -22,6 +22,7 @@ from bioetl.application.pipelines.pubchem.transformer import PubChemCompoundTran
 from bioetl.infrastructure.config.stereochemistry_profile import (
     extend_stereochemistry_projection,
     resolve_stereochemistry_schema,
+    stereochemistry_arrow_fields,
 )
 from bioetl.composition.factories.pipeline.transformer_builder import TransformerBuilder
 from bioetl.domain.config.runtime import (
@@ -60,9 +61,6 @@ from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
 )
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
 from bioetl.infrastructure.storage.silver_writer import SilverWriter
-from bioetl.infrastructure.schemas.silver_common_field_blocks import (
-    stereochemistry_arrow_fields,
-)
 from bioetl.infrastructure.storage.stereochemistry_guard import (
     assert_stereochemistry_table_migrated,
 )

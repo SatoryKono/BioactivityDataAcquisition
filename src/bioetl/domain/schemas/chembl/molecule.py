@@ -11,7 +11,6 @@ import pandera.pandas as pa
 from pandera.typing import Series
 
 from bioetl.domain.schemas.base import ETLRecordSchema
-from bioetl.domain.schemas.common.molecule_base import StereochemistryColumns
 from bioetl.domain.schemas.constants import (
     CHEMBL_ID_PATTERN,
     MAX_PHASE_VALUES,
@@ -245,7 +244,3 @@ class MoleculeSchema(ETLRecordSchema):
         strict = True
         ordered = False
         coerce = True
-
-
-class MoleculeStereoSchema(MoleculeSchema, StereochemistryColumns):
-    """Preserve the base contract and accept optional stereochemistry columns."""

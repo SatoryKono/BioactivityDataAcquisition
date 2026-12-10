@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from deltalake.exceptions import TableNotFoundError
 
-from bioetl.infrastructure.schemas.silver_common_field_blocks import (
+from bioetl.infrastructure.config.stereochemistry_profile import (
     stereochemistry_arrow_fields,
 )
 from bioetl.infrastructure.storage.delta.table_ops import (

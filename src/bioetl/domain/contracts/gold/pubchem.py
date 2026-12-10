@@ -19,7 +19,6 @@ from bioetl.domain.contracts.gold._strict_gold_contract_schema import (
     CONTENT_HASH_HEX64_PATTERN,
     StrictGoldContractSchema,
 )
-from bioetl.domain.schemas.common.molecule_base import StereochemistryColumns
 
 
 class PubChemCompoundGoldSchema(StrictGoldContractSchema):
@@ -80,13 +79,4 @@ class PubChemCompoundGoldSchema(StrictGoldContractSchema):
     z_steric_quadrupole_3d: Series[float] = pa.Field(nullable=True, coerce=True)
 
 
-class PubChemCompoundStereoGoldSchema(
-    PubChemCompoundGoldSchema, StereochemistryColumns
-):
-    """Preserve the base contract and accept optional stereochemistry columns."""
-
-
-__all__ = [
-    "PubChemCompoundGoldSchema",
-    "PubChemCompoundStereoGoldSchema",
-]
+__all__ = ["PubChemCompoundGoldSchema"]
