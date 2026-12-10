@@ -59,26 +59,31 @@ def test_disabled_mode_does_not_call_toolkit(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def _passing_measurements() -> list[Measurement]:
-    return [
-        Measurement(
-            scenario=name,
-            count=200 if "200" in name else 1000,
-            p50_ms=0.001,
-            p95_ms=0.002,
-            total_seconds=1.0,
-            throughput_per_second=1000.0,
-            sampled_peak_rss_delta_mb=1.0,
-            rss_sample_interval_seconds=0.005,
-            limit_exceeded_share=0,
-            status_counts={"computed": 1000}
-            if name.startswith("enabled")
-            else {"disabled": 1000},
-            cache_hits=0,
-            cache_misses=0,
-            rdkit_imported=name.startswith("enabled"),
+    rows: list[Measurement] = []
+    for name in SCENARIOS:
+        count = 200 if "200" in name else 1000
+        if name.startswith("enabled"):
+            status_counts = {"computed": count}
+        else:
+            status_counts = {"disabled": count}
+        rows.append(
+            Measurement(
+                scenario=name,
+                count=count,
+                p50_ms=0.001,
+                p95_ms=0.002,
+                total_seconds=1.0,
+                throughput_per_second=1000.0,
+                sampled_peak_rss_delta_mb=1.0,
+                rss_sample_interval_seconds=0.005,
+                limit_exceeded_share=0,
+                status_counts=status_counts,
+                cache_hits=0,
+                cache_misses=0,
+                rdkit_imported=name.startswith("enabled"),
+            )
         )
-        for name in SCENARIOS
-    ]
+    return rows
 
 
 def test_gate_accepts_values_within_all_configured_limits() -> None:
@@ -114,6 +119,32 @@ def test_missing_toolkit_cannot_look_like_fast_success() -> None:
     rows = _passing_measurements()
     rows[2] = replace(rows[2], status_counts={"toolkit_unavailable": 1000})
     assert "enabled_cold:toolkit_unavailable" in evaluate(rows)
+    assert "enabled_cold:no_successful_computation" in evaluate(rows)
+    assert "enabled_cold:disallowed_status" in evaluate(rows)
+
+
+def test_invalid_smiles_only_cannot_look_like_fast_success() -> None:
+    rows = _passing_measurements()
+    for index, row in enumerate(rows):
+        if row.scenario.startswith("enabled"):
+            rows[index] = replace(
+                row, status_counts={"invalid_smiles": row.count}
+            )
+    failures = evaluate(rows)
+    assert "enabled_cold:no_successful_computation" in failures
+    assert "enabled_cold:disallowed_status" in failures
+    assert "enabled_warm_1000:no_successful_computation" in failures
+    assert "enabled_resident_warm_200:disallowed_status" in failures
+
+
+def test_enabled_gate_allows_bounded_limit_exceeded_with_success() -> None:
+    rows = _passing_measurements()
+    rows[2] = replace(
+        rows[2],
+        status_counts={"computed": 900, "achiral": 60, "limit_exceeded": 40},
+        limit_exceeded_share=0.04,
+    )
+    assert evaluate(rows) == []
 
 
 def test_disabled_import_gate_and_worker_output_contract() -> None:

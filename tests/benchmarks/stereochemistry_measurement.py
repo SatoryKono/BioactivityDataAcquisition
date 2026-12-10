@@ -45,6 +45,12 @@ PERFORMANCE_LIMITS = {
     "enabled_rss_delta_mb": 150.0,
     "limit_exceeded_share": 0.05,
 }
+# Performance Go requires real stereochemistry outcomes. Adapter failures that
+# collapse to invalid_smiles must not look like a fast successful run.
+SUCCESSFUL_COMPUTATION_STATUSES = frozenset({"computed", "achiral"})
+ALLOWED_ENABLED_STATUSES = SUCCESSFUL_COMPUTATION_STATUSES | frozenset(
+    {"limit_exceeded"}
+)
 SCENARIOS = (
     "baseline_disabled",
     "candidate_disabled",
@@ -209,6 +215,21 @@ def evaluate(measurements: list[Measurement]) -> list[str]:
                 failures.append(row.scenario + ":limits")
             if row.status_counts.get("toolkit_unavailable", 0):
                 failures.append(row.scenario + ":toolkit_unavailable")
+            successful = sum(
+                row.status_counts.get(status, 0)
+                for status in SUCCESSFUL_COMPUTATION_STATUSES
+            )
+            disallowed = sum(
+                count
+                for status, count in row.status_counts.items()
+                if status not in ALLOWED_ENABLED_STATUSES and count
+            )
+            if successful == 0:
+                failures.append(row.scenario + ":no_successful_computation")
+            if disallowed:
+                failures.append(row.scenario + ":disallowed_status")
+            if sum(row.status_counts.values()) != row.count:
+                failures.append(row.scenario + ":status_count_mismatch")
     return failures
 
 
