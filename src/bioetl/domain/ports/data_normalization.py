@@ -1,4 +1,4 @@
-"""Data normalization port interfaces (Protocols).
+"""Ports for data normalization and molecular structure analysis.
 
 Defines contracts for text and data normalization operations:
 - DOI normalization
@@ -18,13 +18,21 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
+from bioetl.domain.normalization.chemical_standardization_contract import (
+    EnantiomerCountResult,
+    StereochemistryStatus,
+)
 from bioetl.domain.types import JsonDict
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from bioetl.domain.config.runtime import StereoPolicy
+
 __all__ = [
     "DataNormalizationPort",
+    "NoOpStereochemistry",
+    "StereochemistryPort",
 ]
 
 
@@ -268,3 +276,27 @@ class DataNormalizationPort(Protocol):
             Deduplicated list of affiliation strings extracted from authors.
         """
         ...
+
+
+@runtime_checkable
+class StereochemistryPort(Protocol):
+    """Count stereoisomers for an enabled policy and a nonempty structure."""
+
+    def count_enantiomers(
+        self, smiles: str, /, *, policy: StereoPolicy
+    ) -> EnantiomerCountResult:
+        """Return counts for the full admissible set or an outcome with nulls."""
+        ...
+
+
+class NoOpStereochemistry:
+    """Represent an unavailable toolkit without inventing counts."""
+
+    def count_enantiomers(
+        self, _smiles: str, /, *, policy: StereoPolicy
+    ) -> EnantiomerCountResult:
+        """Return an unavailable outcome for a valid orchestration request."""
+        return EnantiomerCountResult(
+            status=StereochemistryStatus.TOOLKIT_UNAVAILABLE,
+            policy_version=policy.policy_version,
+        )

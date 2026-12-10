@@ -2,12 +2,23 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from bioetl.application.core.normalization_rules import NormalizationRulesPolicy
+from bioetl.domain.normalization.chemical_standardization_contract import (
+    EnantiomerCountResult,
+    StereochemistryStatus,
+)
 from bioetl.domain.normalization.text import normalize_string
+
+if TYPE_CHECKING:
+    from bioetl.domain.config.runtime import StereoPolicy
+    from bioetl.domain.ports import StereochemistryPort
 
 __all__ = [
     "UNHANDLED_FALLBACK_NORMALIZATION",
     "canonicalize_json_like_string",
+    "count_enantiomers_if_enabled",
     "is_date_field",
     "is_doi_field",
     "is_json_like_string",
@@ -59,6 +70,24 @@ def is_date_field(field_name: str, *, rule_set: NormalizationRulesPolicy) -> boo
 def is_smiles_field(field_name: str) -> bool:
     """Return whether the field uses SMILES fallback normalization."""
     return field_name == "smiles" or field_name.endswith("_smiles")
+
+
+def count_enantiomers_if_enabled(
+    smiles: str | None,
+    *,
+    policy: StereoPolicy,
+    calculator: StereochemistryPort,
+) -> EnantiomerCountResult | None:
+    """Distinguish disabled, missing input, and the calculator's outcome."""
+    if not policy.enabled:
+        return None
+    structure = smiles.strip() if smiles is not None else ""
+    if not structure:
+        return EnantiomerCountResult(
+            status=StereochemistryStatus.MISSING_STRUCTURE,
+            policy_version=policy.policy_version,
+        )
+    return calculator.count_enantiomers(structure, policy=policy)
 
 
 def normalize_special_fallback_field(

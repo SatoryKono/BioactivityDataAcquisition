@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bioetl.domain.ports.data_normalization import NoOpStereochemistry
 from bioetl.domain.ports.noop._audit_pii import NoOpAudit, NoOpPiiHasher
 from bioetl.domain.ports.noop._debug import NoOpDebug
 from bioetl.domain.ports.noop._memory_metadata import (
@@ -18,6 +19,7 @@ __all__ = [
     "NoOpMetadataWriter",
     "NoOpMetrics",
     "NoOpPiiHasher",
+    "NoOpStereochemistry",
     "NoOpTracing",
     "_NoOpOtelTracer",
     "_NoOpSpan",
