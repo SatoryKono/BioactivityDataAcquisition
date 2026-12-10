@@ -1,5 +1,5 @@
 {
-  "catalog_ref": "162e1cc02bc0a665bc61845c614c122adfc4af52",
+  "catalog_ref": "5947ddc0f39af332dff934e65488bff606862592",
   "reference_moves": [
     {
       "fields": [
@@ -57,7 +57,7 @@
     }
   },
   "schema_version": 1,
-  "source_ref": "d9c38e61b05b8dcdfabd83ff236301791e905440",
+  "source_ref": "a730abb0edff7376766a609592eb93b7e92f28dd",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_contract.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
