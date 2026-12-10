@@ -259,16 +259,6 @@ def test_local_action_yaml_suffix_passes_and_escape_fails(tmp_path: Path) -> Non
     assert not pins.check_pins(registry, [missing], repo_root=tmp_path)
 
 
-DOCKER_LANE_PIN = (
-    "SatoryKono/BioactivityDataAcquisition/.github/workflows/docker.yml"
-    "@fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c"
-)
-DOCS_LANE_PIN = (
-    "SatoryKono/BioactivityDataAcquisition/.github/workflows/docs.yml"
-    "@fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c"
-)
-
-
 def test_current_coordinator_job_level_calls_match_registry() -> None:
     """Coordinator reusable calls stay pinned to registry SHAs (docker + docs)."""
     document = yaml.safe_load(COORDINATOR.read_text(encoding="utf-8"))
@@ -279,9 +269,12 @@ def test_current_coordinator_job_level_calls_match_registry() -> None:
         for name, job in jobs.items()
         if isinstance(job, dict) and "uses" in job
     }
-    assert reusable == {
-        "docs-lane": DOCS_LANE_PIN,
-        "docker-lane": DOCKER_LANE_PIN,
+    # Job identities and owners are fixed; the registry plus trusted allowlist
+    # below own the exact SHA. Do not duplicate mutable pin values in tests.
+    owner = "SatoryKono/BioactivityDataAcquisition/.github/workflows"
+    assert {name: call.rpartition("@")[0] for name, call in reusable.items()} == {
+        "docs-lane": f"{owner}/docs.yml",
+        "docker-lane": f"{owner}/docker.yml",
     }
     for name, job in jobs.items():
         assert isinstance(job, dict)
