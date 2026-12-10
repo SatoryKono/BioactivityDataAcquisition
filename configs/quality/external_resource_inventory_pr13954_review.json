@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "7471850581a04a4374c40784ed75e1b053df64b6",
+  "source_ref": "b36cdd807e91ca3dbb41918d63708ccff6cfc430",
+  "source_reviews": {
+    "src/bioetl/application/core/batch_metrics.py": "Delegates per-batch metric reset and commit to an injected in-memory service. Existing MetricsPort remains the resource boundary.",
+    "src/bioetl/application/core/batch_transformer.py": "Passes the existing batch identifier to finalization. No resource access.",
+    "src/bioetl/application/core/batch_transformer_finalization.py": "Commits staged metric observations after existing DQ finalization. No new quarantine or storage operations.",
+    "src/bioetl/application/core/stereochemistry.py": "Times the existing optional calculator locally and emits bounded observations through LoggerPort and MetricsPort. No additional native runtime, I/O, or external endpoint.",
+    "src/bioetl/application/pipelines/chembl/molecule_transformer.py": "Passes the existing record index to optional stereochemistry calculation. No resource or provider change.",
+    "src/bioetl/application/pipelines/pubchem/transformer.py": "Passes the existing record index to optional stereochemistry calculation. No resource or provider change.",
+    "src/bioetl/composition/factories/pipeline/transformer_builder.py": "Injects the existing metrics port into run-scoped stereochemistry telemetry. RDKit remains owned by the existing adapter.",
+    "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Binds the existing logger and metrics ports to batch telemetry. Storage and quarantine resource bindings are unchanged.",
+    "src/bioetl/infrastructure/observability/_metrics_defs_pipeline.py": "Re-exports three existing-process collector definitions. No resource acquisition.",
+    "src/bioetl/infrastructure/observability/_metrics_defs_pipeline_transform.py": "Declares two counters and one histogram using the existing in-process Prometheus collector registry. No new exporter or endpoint.",
+    "src/bioetl/infrastructure/observability/_prometheus_metric_label_dispatch_policy.py": "Routes the new collector names to bounded label normalization. No resource access.",
+    "src/bioetl/infrastructure/observability/_prometheus_metric_label_normalizers.py": "Produces normalized labels using existing vocabulary and provider normalization. No resource access.",
+    "src/bioetl/infrastructure/observability/_prometheus_metric_label_vocab.py": "Re-exports bounded labels. No resource access.",
+    "src/bioetl/infrastructure/observability/_prometheus_metric_label_vocab_pipeline.py": "Defines finite supported states and record outcomes. No resource access.",
+    "src/bioetl/infrastructure/observability/metrics_definitions.py": "Re-exports collector declarations for the existing Prometheus adapter. No new resource.",
+    "src/bioetl/infrastructure/observability/metrics_export_names.py": "Registers public names for existing-process metric definitions. No external export destination added.",
+    "src/bioetl/infrastructure/observability/prometheus_metric_label_policy_sets.py": "Extends the forbidden label name policy for structure text. No resource access.",
+    "src/bioetl/infrastructure/observability/prometheus_metric_registries.py": "Registers three collectors with the existing in-process metric registry. No change to runtime transport."
+  }
+}
