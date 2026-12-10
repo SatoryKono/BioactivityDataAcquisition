@@ -29,7 +29,10 @@ def test_dry_rehearsal_scripts_select_their_regression() -> None:
         assert selection["covers_full_suite"] is False
 
 
+@pytest.mark.serial
 def test_concurrent_rehearsals_keep_independent_delta_tables(tmp_path: Path) -> None:
+    # Native Delta/pyarrow aborts under xdist worker pressure when this case
+    # also spawns concurrent pwsh rehearsals; keep it on the serial lane.
     pwsh = shutil.which("pwsh") or shutil.which("powershell")
     if pwsh is None:
         pytest.skip("PowerShell is unavailable")
