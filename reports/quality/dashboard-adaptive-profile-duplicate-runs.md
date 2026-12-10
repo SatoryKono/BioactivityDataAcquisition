@@ -3,7 +3,7 @@
 - Workflow: .github/workflows/dashboard-adaptive-profile.yml
 - Window: 2026-11-09T00:00:00Z .. 2026-12-09T21:44:48Z
 - Collected at: 2026-12-09T19:29:35.462901+00:00
-- Comparisons refreshed at: 2026-12-09T22:00:17.069861+00:00
+- Comparisons refreshed at: 2026-12-10T06:30:26.166069+00:00
 
 The registry separates candidates from confirmed savings. A candidate
 pair is a push lane and a pull request lane that ran for the same
@@ -36,12 +36,12 @@ the critical path are counted once per push lane.
 | divergence_cancelled_pull_request_runs | 7 |
 | job_set_equal_pairs | 156 |
 | workflow_version_equal_pairs | 156 |
-| rule_duplicate_pairs | 140 |
-| rule_suppressible_runner_minutes | 438.7 |
+| rule_duplicate_pairs | 136 |
+| rule_suppressible_runner_minutes | 422.1 |
 | confirmed_duplicate_pairs | 107 |
 | confirmed_push_runs | 107 |
 | confirmed_runner_minutes | 328.4 |
-| critical_path_extra_minutes | 31.4 |
+| critical_path_extra_minutes | 31.3 |
 | pr_diff_unavailable_pairs | 1 |
 | push_only_runs | 168 |
 | push_only_runs_off_main | 133 |
@@ -91,7 +91,7 @@ the critical path are counted once per push lane.
 | 46423892836 | 46423901459 | 53822dad4f | identical_tree | duplicate | success | success | 0 |
 | 48135436137 | 48135449193 | 53adb304d7 | identical_tree | duplicate | success | success | 0 |
 | 47907005175 | 47907021036 | 569503f61e | identical_tree | duplicate | success | success | 0 |
-| 48049081243 | 48049087799 | 58bf0e5b35 | identical_tree | duplicate | failure | cancelled | 0 |
+| 48049081243 | 48049087799 | 58bf0e5b35 | identical_tree | unique | failure | cancelled | 0 |
 | 48048272712 | 48048280642 | 5927352ef3 | identical_tree | duplicate | failure | failure | 0 |
 | 48293075041 | 48293089323 | 5bfa9fea63 | identical_tree | duplicate | failure | failure | 0 |
 | 48131893036 | 48131936196 | 5d22815e24 | identical_tree | duplicate | failure | failure | 0 |
@@ -119,7 +119,7 @@ the critical path are counted once per push lane.
 | 47365987728 | 47366000747 | 826459279b | identical_tree | duplicate | success | success | 0 |
 | 46435027945 | 46435073177 | 84ad745364 | identical_tree | duplicate | success | success | 0 |
 | 47678567992 | 47678576246 | 852546dc10 | identical_tree | duplicate | success | success | 0 |
-| 48024597607 | 48024646945 | 852629469b | identical_tree | duplicate | success | cancelled | 0 |
+| 48024597607 | 48024646945 | 852629469b | identical_tree | unique | success | cancelled | 0 |
 | 47677436062 | 47677441640 | 860054cbd0 | identical_tree | duplicate | success | success | 0 |
 | 48036260256 | 48036267752 | 86ea46e6ab | identical_tree | duplicate | success | success | 0 |
 | 46433208386 | 46433219285 | 86fc3b9a0f | identical_tree | duplicate | failure | failure | 0 |
@@ -158,13 +158,13 @@ the critical path are counted once per push lane.
 | 47992099803 | 47992106575 | b55065bc11 | identical_tree | duplicate | failure | failure | 0 |
 | 46724133962 | 46724141492 | b711153153 | equivalent_inputs | unique | success | success | 26 |
 | 48295082113 | 48295097287 | b7a9dc67d7 | identical_tree | duplicate | success | success | 0 |
-| 47675346961 | 47675350057 | b9097591ed | identical_tree | duplicate | success | cancelled | 0 |
+| 47675346961 | 47675350057 | b9097591ed | identical_tree | unique | success | cancelled | 0 |
 | 47862164852 | 47862185712 | ba34fe69c0 | equivalent_inputs | unique | failure | failure | 41 |
 | 47371261711 | 47371277877 | bb9520248b | identical_tree | duplicate | success | success | 0 |
 | 47863928864 | 47863947950 | bb9bf6c14c | equivalent_inputs | unique | success | success | 44 |
 | 46739799581 | 46739815604 | bbd69b130a | identical_tree | duplicate | success | success | 0 |
 | 47677990447 | 47677995686 | bcc9dca4ac | identical_tree | duplicate | failure | failure | 0 |
-| 48035653618 | 48035662163 | bdb2ab524e | identical_tree | duplicate | cancelled | cancelled | 0 |
+| 48035653618 | 48035662163 | bdb2ab524e | identical_tree | unique | cancelled | cancelled | 0 |
 | 48084211459 | 48084230348 | c001db5de5 | identical_tree | duplicate | failure | failure | 0 |
 | 46497797407 | 46497808004 | c035c80302 | identical_tree | duplicate | success | success | 0 |
 | 48034149947 | 48034156688 | c18ff2d063 | identical_tree | duplicate | success | success | 0 |

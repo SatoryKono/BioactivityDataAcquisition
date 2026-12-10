@@ -135,7 +135,7 @@ duplicates. A push lane that finishes earlier adds nothing.
 | --- | --- |
 | Window | 2026-11-09T00:00:00Z .. 2026-12-09T21:44:48Z |
 | First collection moment | 2026-12-09T19:29:35Z |
-| Last collection moment | 2026-12-09T22:00:17Z |
+| Last collection moment | 2026-12-10T06:30:26Z |
 | Runs observed | 654 |
 | Push runs / pull request runs | 324 / 330 |
 | Candidate pairs (same head commit) | 156 |
@@ -175,23 +175,26 @@ success.
 | --- | --- |
 | Runner minutes of every candidate push lane | 494.0 |
 | Runner minutes of the candidate push lanes with a proven equivalence | 494.0 |
-| Runner minutes the rule would release | 438.7 |
+| Runner minutes the rule would release | 422.1 |
 | Runner minutes the rule would release with two successful lanes | 328.4 |
 | Wall minutes of the candidate push lanes | 182.4 |
-| Extra critical path minutes caused by the redundant push lanes | 31.4 |
+| Extra critical path minutes caused by the redundant push lanes | 31.3 |
 | Jobs in the candidate push lanes | 485 |
 | Total runner minutes of all push lanes | 912.5 |
 | Runner minutes of the push lanes that no pull request covers | 418.5 |
-| Pairs the rule would suppress | 140 |
-| Pairs the rule would keep | 16 |
+| Pairs the rule would suppress | 136 |
+| Pairs the rule would keep | 20 |
 | Confirmed saving pairs (two successful lanes) | 107 |
 
 The first row is an upper bound: it counts every candidate push lane, also
 the ones whose pull request lane was cancelled and produced no result. The
 second row drops the pairs that could not be verified. The third and the
-fourth rows are what the rule really releases: the fourth row also requires
-that both lanes finished successfully, so it is the part of the cost that
-was paid twice for the same inputs.
+fourth rows are what the rule really releases: the rule also requires that
+the pull request lane would really run for the change set and produced a
+result, so the four pairs with a cancelled pull request lane stay in the
+first row only. The fourth row additionally requires that both lanes
+finished successfully, so it is the part of the cost that was paid twice
+for the same inputs.
 
 The critical path is measured by completion moments, not by the difference of
 durations: a push lane that finished before its pull request lane adds
@@ -262,6 +265,7 @@ when it observes a cancelled pull request lane for the same head commit.
 | Push without a pull request | 168 push-only runs | The rule keeps every lane that no open pull request covers |
 | Pull request from a fork | No fork pull request ran this workflow in the window | A fork pull request is not comparable: the push lane ran another repository and another workflow tree, so the rule keeps the lane |
 | Mismatched base or test merge commit | 16 pairs where the pull request lane checked out a merge commit with a different tree | The rule compares the two checked-out trees, so a merge commit with a different tree keeps the push lane |
+| Pull request lane that produced no result | 4 pairs with the same tree whose pull request lane was cancelled | The rule keeps the push lane, because the cancelled lane produced no result |
 | Repeat after a cancellation or a failure | No run with run_attempt above 1 in the window | The rule never cancels anything; cancel-in-progress remains the only cancellation source |
 | Pull request lane that would not run | A branch that changes only documentation keeps the pull request filter quiet | The rule compares the change set of the pull request with the path filters and keeps the push lane when the pull request lane would not start |
 | Failed compare request | No failure in the collected window | A failed comparison leaves the pair unverified, the rule keeps the push lane |
@@ -315,33 +319,33 @@ checks the markdown mirror as well.
 
     # verify that the committed registry and its markdown mirror still match
     # the committed snapshot
-    python scripts/engineering/ci/duplicate_run_coverage.py
-      --snapshot reports/quality/dashboard-adaptive-profile-run-snapshot.json
-      --json-out reports/quality/dashboard-adaptive-profile-duplicate-runs.json
-      --md-out reports/quality/dashboard-adaptive-profile-duplicate-runs.md
+    python scripts/engineering/ci/duplicate_run_coverage.py \
+      --snapshot reports/quality/dashboard-adaptive-profile-run-snapshot.json \
+      --json-out reports/quality/dashboard-adaptive-profile-duplicate-runs.json \
+      --md-out reports/quality/dashboard-adaptive-profile-duplicate-runs.md \
       --check
 
     # collect the registry into temporary paths, never over the committed files
-    python scripts/engineering/ci/duplicate_run_coverage.py
-      --created-from 2026-11-09T00:00:00Z
-      --created-to <collection-moment>
-      --snapshot-out "$TMP/dashboard-adaptive-profile-run-snapshot.json"
-      --json-out "$TMP/dashboard-adaptive-profile-duplicate-runs.json"
+    python scripts/engineering/ci/duplicate_run_coverage.py \
+      --created-from 2026-11-09T00:00:00Z \
+      --created-to <collection-moment> \
+      --snapshot-out "$TMP/dashboard-adaptive-profile-run-snapshot.json" \
+      --json-out "$TMP/dashboard-adaptive-profile-duplicate-runs.json" \
       --md-out "$TMP/dashboard-adaptive-profile-duplicate-runs.md"
 
     # extend the committed snapshot to the end of the window and refresh the
     # comparisons with the current rules
-    python scripts/engineering/ci/duplicate_run_coverage.py
-      --snapshot reports/quality/dashboard-adaptive-profile-run-snapshot.json
-      --snapshot-out reports/quality/dashboard-adaptive-profile-run-snapshot.json
-      --extend-snapshot
-      --created-from 2026-11-09T00:00:00Z
-      --created-to <collection-moment>
-      --json-out reports/quality/dashboard-adaptive-profile-duplicate-runs.json
+    python scripts/engineering/ci/duplicate_run_coverage.py \
+      --snapshot reports/quality/dashboard-adaptive-profile-run-snapshot.json \
+      --snapshot-out reports/quality/dashboard-adaptive-profile-run-snapshot.json \
+      --extend-snapshot \
+      --created-from 2026-11-09T00:00:00Z \
+      --created-to <collection-moment> \
+      --json-out reports/quality/dashboard-adaptive-profile-duplicate-runs.json \
       --md-out reports/quality/dashboard-adaptive-profile-duplicate-runs.md
 
     # decide one push lane offline
-    python scripts/engineering/ci/duplicate_run_coverage.py
+    python scripts/engineering/ci/duplicate_run_coverage.py \
       --decide-head-sha <head-sha> --decide-mode report
 
 ## Verification
@@ -349,10 +353,10 @@ checks the markdown mirror as well.
 - The committed registry and the committed markdown mirror still match the
   committed snapshot:
 
-      python scripts/engineering/ci/duplicate_run_coverage.py
-        --snapshot reports/quality/dashboard-adaptive-profile-run-snapshot.json
-        --json-out reports/quality/dashboard-adaptive-profile-duplicate-runs.json
-        --md-out reports/quality/dashboard-adaptive-profile-duplicate-runs.md
+      python scripts/engineering/ci/duplicate_run_coverage.py \
+        --snapshot reports/quality/dashboard-adaptive-profile-run-snapshot.json \
+        --json-out reports/quality/dashboard-adaptive-profile-duplicate-runs.json \
+        --md-out reports/quality/dashboard-adaptive-profile-duplicate-runs.md \
         --check
 
   The command compares the regenerated artifacts with the committed ones and

@@ -48,7 +48,7 @@ FETCH_RE = re.compile(r"origin \+([0-9a-f]{40})")
 FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 CHECKOUT_COMMAND = "git log -1 --format=%H"
 COMPARE_FILE_LIMIT = 300
-COMPARISON_SCHEMA_VERSION = 3
+COMPARISON_SCHEMA_VERSION = 4
 MAX_RETRY_WAIT_SECONDS = 900.0
 RATE_LIMIT_STATUS = frozenset({429})
 
@@ -571,22 +571,32 @@ def _comparison_cache_key(
     return f"{_comparison_key(push, pr)}|{'|'.join(sorted(filters))}"
 
 
+NO_RESULT_CONCLUSIONS = frozenset({"cancelled", "skipped", "stale"})
+
+
 def _lane_verdict(
     *,
     filters: list[str],
     identical: bool,
     files: list[dict[str, str | None]] | None,
+    pr_lane_ready: bool,
+    pr_basis: str,
 ) -> tuple[str, str, str]:
     """Return the verdict, the rule decision and the basis of one lane difference.
 
     The verdict classifies the pair for the registry. The rule decision is
     deliberately stricter: the path filters of the workflow are not the whole
     set of consumed inputs, so a pair whose trees differ is never a proven
-    duplicate even when every differing file sits outside the filters.
+    duplicate even when every differing file sits outside the filters. A pair
+    with one and the same tree is only suppressible when the pull request
+    lane would really run for the change set and produced a result, exactly
+    like the runtime decision of the rule.
     """
     if not filters:
         return "unknown", "unique", "no_path_filters"
     if identical:
+        if not pr_lane_ready:
+            return "identical_tree", "unique", pr_basis
         return "identical_tree", "duplicate", "identical_tree"
     if files is None:
         return "unknown", "unique", "lane_diff_unavailable"
@@ -645,12 +655,6 @@ def _compare_pair(
             entry["lane_relevant_files"] = _relevant_paths(files, filters)
             if len(files) >= COMPARE_FILE_LIMIT:
                 entry["lane_diff_status"] = "truncated"
-    verdict, decision, basis = _lane_verdict(
-        filters=filters, identical=identical, files=files
-    )
-    entry["verdict"] = verdict
-    entry["rule_decision"] = decision
-    entry["rule_basis"] = basis
     rule_base = pr.get("merge_base")
     rule_head = pr.get("head_sha")
     if filters and rule_base and rule_head:
@@ -667,7 +671,40 @@ def _compare_pair(
             entry["pr_diff_status"] = (
                 "truncated" if len(pr_files) >= COMPARE_FILE_LIMIT else "compared"
             )
+    pr_conclusion = pr.get("conclusion")
+    pr_lane_ready = False
+    pr_basis = "identical_tree_pr_change_set_unavailable"
+    if entry["pr_diff_status"] == "compared":
+        if not entry["pr_relevant_files"]:
+            pr_basis = "identical_tree_pr_lane_not_triggered"
+        elif isinstance(pr_conclusion, str) and pr_conclusion in NO_RESULT_CONCLUSIONS:
+            pr_basis = "identical_tree_pr_lane_no_result"
+        else:
+            pr_lane_ready = True
+    verdict, decision, basis = _lane_verdict(
+        filters=filters,
+        identical=identical,
+        files=files,
+        pr_lane_ready=pr_lane_ready,
+        pr_basis=pr_basis,
+    )
+    entry["verdict"] = verdict
+    entry["rule_decision"] = decision
+    entry["rule_basis"] = basis
     return entry
+
+
+def _comparison_failed(entry: dict[str, Any]) -> bool:
+    """Return True when a comparison carries a temporary API failure.
+
+    A failed comparison is never cached: the next collection has to ask the
+    API again, otherwise a pair stays unverified forever after a transient
+    outage.
+    """
+    return (
+        entry.get("lane_diff_status") == "unavailable"
+        or entry.get("pr_diff_status") == "unavailable"
+    )
 
 
 def collect_comparisons(
@@ -698,12 +735,13 @@ def collect_comparisons(
             if (
                 isinstance(cached, dict)
                 and cached.get("schema_version") == COMPARISON_SCHEMA_VERSION
+                and not _comparison_failed(cached)
             ):
                 comparisons[key] = cached
                 continue
         entry = _compare_pair(push, pr, filters=filters, repository=repository)
         comparisons[key] = entry
-        if cache_file is not None:
+        if cache_file is not None and not _comparison_failed(entry):
             cache_file.parent.mkdir(parents=True, exist_ok=True)
             cache_file.write_text(
                 json.dumps(entry, indent=1) + "\n", encoding="utf-8", newline="\n"

@@ -570,6 +570,40 @@ def test_collect_comparisons_keeps_the_rule_unique_when_the_comparison_fails() -
     assert entry["lane_diff_status"] == "unavailable"
 
 
+def test_collect_comparisons_retries_a_failed_comparison(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    def _failing(
+        base: str, head: str, *, repository: str = ""
+    ) -> list[dict[str, str | None]]:
+        raise OSError("compare failed")
+
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.changed_files",
+        _failing,
+    )
+    push = _run(1, "push", tree="t" * 40)
+    pr = _run(
+        2,
+        "pull_request",
+        tree="u" * 40,
+        checkout_sha="m" * 40,
+        merge_base="b" * 40,
+    )
+
+    first = collect_comparisons([(push, pr)], cache_dir=tmp_path)
+
+    assert first[_comparison_key(push, pr)]["lane_diff_status"] == "unavailable"
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.changed_files",
+        lambda base, head, **kwargs: [_file("docs/05-operations/readme.md")],
+    )
+
+    second = collect_comparisons([(push, pr)], cache_dir=tmp_path)
+
+    assert second[_comparison_key(push, pr)]["lane_diff_status"] == "compared"
+
+
 def test_collect_comparisons_keeps_the_rule_unique_without_path_filters() -> None:
     def _fake_changed_files(
         base: str, head: str, *, repository: str = ""
@@ -606,7 +640,15 @@ def test_refresh_snapshot_comparisons_restores_the_path_filters(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     snapshot = _snapshot(
-        [_run(1, "push"), _run(2, "pull_request", checkout_sha="m" * 40)]
+        [
+            _run(1, "push"),
+            _run(
+                2,
+                "pull_request",
+                checkout_sha="m" * 40,
+                merge_base="b" * 40,
+            ),
+        ]
     )
     snapshot["workflow_versions"] = {
         "w" * 64: {
@@ -619,7 +661,7 @@ def test_refresh_snapshot_comparisons_restores_the_path_filters(
         run.pop("workflow_paths", None)
     monkeypatch.setattr(
         "scripts.engineering.ci.duplicate_run_coverage.changed_files",
-        lambda base, head, **kwargs: [],
+        lambda base, head, **kwargs: [_consumed_file()],
     )
 
     refreshed = refresh_snapshot_comparisons(snapshot)
@@ -629,6 +671,74 @@ def test_refresh_snapshot_comparisons_restores_the_path_filters(
     assert entry["path_filters"] == ["grafana/dashboards/**"]
     assert entry["rule_decision"] == "duplicate"
     assert "comparisons_refreshed_at" in refreshed
+
+
+def _identical_tree_pair(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    pr_files: list[dict[str, str | None]] | None = None,
+    pr_conclusion: str = "success",
+    merge_base: str | None = "b" * 40,
+) -> dict[str, Any]:
+    """Return the comparison of a pair whose lanes checked out one tree."""
+    monkeypatch.setattr(
+        "scripts.engineering.ci.duplicate_run_coverage.changed_files",
+        lambda base, head, **kwargs: list(pr_files or []),
+    )
+    push = _run(1, "push", tree="t" * 40)
+    pr = _run(
+        2,
+        "pull_request",
+        tree="t" * 40,
+        checkout_sha="m" * 40,
+        merge_base=merge_base,
+        conclusion=pr_conclusion,
+    )
+    return collect_comparisons([(push, pr)])[_comparison_key(push, pr)]
+
+
+def test_collect_comparisons_keeps_the_rule_duplicate_for_an_identical_tree(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    entry = _identical_tree_pair(monkeypatch, pr_files=[_consumed_file()])
+
+    assert entry["verdict"] == "identical_tree"
+    assert entry["rule_decision"] == "duplicate"
+    assert entry["rule_basis"] == "identical_tree"
+
+
+def test_collect_comparisons_keeps_the_rule_unique_after_a_cancelled_lane(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    entry = _identical_tree_pair(
+        monkeypatch, pr_files=[_consumed_file()], pr_conclusion="cancelled"
+    )
+
+    assert entry["verdict"] == "identical_tree"
+    assert entry["rule_decision"] == "unique"
+    assert entry["rule_basis"] == "identical_tree_pr_lane_no_result"
+
+
+def test_collect_comparisons_keeps_the_rule_unique_without_a_triggered_lane(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    entry = _identical_tree_pair(
+        monkeypatch, pr_files=[_file("docs/05-operations/readme.md")]
+    )
+
+    assert entry["rule_decision"] == "unique"
+    assert entry["rule_basis"] == "identical_tree_pr_lane_not_triggered"
+
+
+def test_collect_comparisons_keeps_the_rule_unique_without_a_known_base(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    entry = _identical_tree_pair(
+        monkeypatch, pr_files=[_consumed_file()], merge_base=None
+    )
+
+    assert entry["rule_decision"] == "unique"
+    assert entry["rule_basis"] == "identical_tree_pr_change_set_unavailable"
 
 
 def test_path_matches_honours_glob_and_prefix_filters() -> None:
