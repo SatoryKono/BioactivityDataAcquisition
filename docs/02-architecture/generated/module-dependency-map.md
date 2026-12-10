@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2784`
-- Internal import edges (raw): `9590`
+- Scanned modules: `2788`
+- Internal import edges (raw): `9600`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -28,8 +28,8 @@ flowchart LR
     composition -->|343 OK| domain
     composition -->|393 OK| infrastructure
     domain -->|1395 OK| domain
-    infrastructure -->|910 OK| domain
-    infrastructure -->|1873 OK| infrastructure
+    infrastructure -->|912 OK| domain
+    infrastructure -->|1881 OK| infrastructure
     interfaces -->|88 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|105 OK| domain
@@ -47,8 +47,8 @@ flowchart LR
 | `composition`    | `domain`         |     343 | allowed |
 | `composition`    | `infrastructure` |     393 | allowed |
 | `domain`         | `domain`         |    1395 | allowed |
-| `infrastructure` | `domain`         |     910 | allowed |
-| `infrastructure` | `infrastructure` |    1873 | allowed |
+| `infrastructure` | `domain`         |     912 | allowed |
+| `infrastructure` | `infrastructure` |    1881 | allowed |
 | `interfaces`     | `application`    |      88 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     105 | allowed |
@@ -107,12 +107,12 @@ flowchart LR
 | `infrastructure.schemas`       | `domain.config`                |      20 |
 | `application.composite`        | `domain.types`                 |      19 |
 | `composition.bootstrap`        | `infrastructure.observability` |      19 |
+| `infrastructure.storage`       | `domain.normalization`         |      19 |
 | `application.services`         | `domain.run_reports`           |      18 |
 | `infrastructure.storage`       | `domain.exceptions`            |      18 |
 | `application.observability`    | `domain.control_plane`         |      17 |
 | `application.pipelines`        | `domain.value_objects`         |      17 |
 | `application.services`         | `domain.lineage`               |      17 |
-| `application.services`         | `domain.workflow`              |      17 |
 
 ## Policy Violations
 

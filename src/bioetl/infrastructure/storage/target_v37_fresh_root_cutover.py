@@ -1,0 +1,249 @@
+"""Journalled fresh-root cutover and rollback for Target V37 (#14011)."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from pathlib import Path
+from typing import cast
+
+import orjson
+
+from bioetl.infrastructure.storage.atomic import atomic_write_bytes
+from bioetl.infrastructure.storage.target_v37_fresh_root_baseline import (
+    capture_baseline,
+    require_candidate_matches_qualified_baseline,
+    require_candidate_ready,
+    require_legacy_rollback_ready,
+)
+from bioetl.infrastructure.storage.target_v37_fresh_root_types import (
+    ARTIFACT,
+    INSTRUCTION_VERSION,
+    SCHEMA_VERSION,
+    CutoverJournal,
+    CutoverPhase,
+)
+
+
+def _journal_path(occurrence_root: Path) -> Path:
+    return occurrence_root / "cutover-journal.json"
+
+
+def _active_binding_path(occurrence_root: Path) -> Path:
+    return occurrence_root / "active-deployment.json"
+
+
+def _write_json(path: Path, payload: Mapping[str, object]) -> None:
+    atomic_write_bytes(path, orjson.dumps(dict(payload), option=orjson.OPT_SORT_KEYS))
+
+
+def _read_journal(occurrence_root: Path) -> CutoverJournal:
+    path = _journal_path(occurrence_root)
+    if not path.is_file():
+        raise ValueError("cutover journal is missing")
+    document = orjson.loads(path.read_bytes())
+    if (
+        not isinstance(document, dict)
+        or document.get("artifact") != ARTIFACT
+        or document.get("schema_version") != SCHEMA_VERSION
+    ):
+        raise ValueError("cutover journal artifact mismatch")
+    return cast(CutoverJournal, document)
+
+
+def _publish_active(
+    occurrence_root: Path, *, config_root: Path, data_root: Path, release_id: str
+) -> None:
+    _write_json(
+        _active_binding_path(occurrence_root),
+        {
+            "artifact": ARTIFACT,
+            "schema_version": SCHEMA_VERSION,
+            "instruction_version": INSTRUCTION_VERSION,
+            "release_id": release_id,
+            "config_root": str(config_root.resolve()),
+            "data_root": str(data_root.resolve()),
+        },
+    )
+
+
+def begin_cutover(
+    *,
+    occurrence_root: Path,
+    release_id: str,
+    legacy_config_root: Path,
+    legacy_data_root: Path,
+    candidate_config_root: Path,
+    candidate_data_root: Path,
+) -> CutoverJournal:
+    """Start a journalled fresh-root cutover rehearsal under one occurrence."""
+    occurrence_root.mkdir(parents=True, exist_ok=True)
+    if _journal_path(occurrence_root).exists():
+        raise ValueError("cutover occurrence already has a journal")
+    legacy = capture_baseline(
+        release_id=release_id,
+        config_root=legacy_config_root,
+        data_root=legacy_data_root,
+    )
+    candidate = capture_baseline(
+        release_id=release_id,
+        config_root=candidate_config_root,
+        data_root=candidate_data_root,
+    )
+    require_legacy_rollback_ready(legacy)
+    require_candidate_ready(candidate)
+    journal: CutoverJournal = {
+        "artifact": ARTIFACT,
+        "schema_version": SCHEMA_VERSION,
+        "instruction_version": INSTRUCTION_VERSION,
+        "phase": "baseline",
+        "release_id": release_id,
+        "occurrence_root": str(occurrence_root.resolve()),
+        "legacy_config_root": str(legacy_config_root.resolve()),
+        "legacy_data_root": str(legacy_data_root.resolve()),
+        "candidate_config_root": str(candidate_config_root.resolve()),
+        "candidate_data_root": str(candidate_data_root.resolve()),
+        "active_config_root": str(legacy_config_root.resolve()),
+        "active_data_root": str(legacy_data_root.resolve()),
+        "legacy_baseline": legacy,
+        "candidate_baseline": candidate,
+        "writers_stopped": False,
+    }
+    _write_json(_journal_path(occurrence_root), journal)
+    _publish_active(
+        occurrence_root,
+        config_root=legacy_config_root,
+        data_root=legacy_data_root,
+        release_id=release_id,
+    )
+    return journal
+
+
+def mark_writers_stopped(occurrence_root: Path) -> CutoverJournal:
+    """Record that Target writers are stopped before pointer changes."""
+    journal = _read_journal(occurrence_root)
+    if journal["phase"] not in {"baseline", "writers_stopped"}:
+        raise ValueError("writers_stopped applies only before pointer switches")
+    journal["writers_stopped"] = True
+    journal["phase"] = "writers_stopped"
+    _write_json(_journal_path(occurrence_root), journal)
+    return journal
+
+
+def switch_configuration(occurrence_root: Path) -> CutoverJournal:
+    """Switch the active config root to the candidate after writers stop."""
+    journal = _read_journal(occurrence_root)
+    if not journal["writers_stopped"]:
+        raise ValueError("stop writers before switching configuration")
+    if journal["phase"] not in {"writers_stopped", "switching_config"}:
+        raise ValueError("configuration switch is out of order")
+    journal["phase"] = "switching_config"
+    journal["active_config_root"] = journal["candidate_config_root"]
+    _write_json(_journal_path(occurrence_root), journal)
+    _publish_active(
+        occurrence_root,
+        config_root=Path(journal["active_config_root"]),
+        data_root=Path(journal["active_data_root"]),
+        release_id=journal["release_id"],
+    )
+    return journal
+
+
+def switch_tables(occurrence_root: Path) -> CutoverJournal:
+    """Switch both Silver/Gold pairs by publishing the candidate data root.
+
+    Keep ``switching_tables`` until ``active-deployment.json`` is published so an
+    interrupted process can retry the same command without manual edits. Re-read
+    the candidate tables before publish and refuse drift from the qualified
+    baseline captured at ``begin-cutover``.
+    """
+    journal = _read_journal(occurrence_root)
+    if journal["phase"] not in {"switching_config", "switching_tables"}:
+        raise ValueError("table switch requires the configuration switch first")
+    current = capture_baseline(
+        release_id=journal["release_id"],
+        config_root=Path(journal["candidate_config_root"]),
+        data_root=Path(journal["candidate_data_root"]),
+    )
+    require_candidate_ready(current)
+    require_candidate_matches_qualified_baseline(journal["candidate_baseline"], current)
+    journal["phase"] = "switching_tables"
+    journal["active_data_root"] = journal["candidate_data_root"]
+    _write_json(_journal_path(occurrence_root), journal)
+    journal = _read_journal(occurrence_root)
+    if journal["phase"] != "switching_tables":
+        raise ValueError("table switch aborted before publish")
+    _publish_active(
+        occurrence_root,
+        config_root=Path(journal["active_config_root"]),
+        data_root=Path(journal["active_data_root"]),
+        release_id=journal["release_id"],
+    )
+    journal = _read_journal(occurrence_root)
+    if journal["phase"] != "switching_tables":
+        raise ValueError("table switch interrupted before activation")
+    journal["phase"] = "active"
+    _write_json(_journal_path(occurrence_root), journal)
+    return journal
+
+
+def interrupt_cutover(occurrence_root: Path, *, after: CutoverPhase) -> CutoverJournal:
+    """Record an operator interrupt between cutover steps for recovery drills."""
+    journal = _read_journal(occurrence_root)
+    if after not in {"switching_config", "switching_tables", "active"}:
+        raise ValueError("interrupt is only meaningful after a pointer step")
+    if journal["phase"] != after:
+        raise ValueError("interrupt after must match the current journal phase")
+    journal["interrupted_after"] = after
+    _write_json(_journal_path(occurrence_root), journal)
+    return journal
+
+
+def rollback_cutover(occurrence_root: Path) -> CutoverJournal:
+    """Restore legacy config and data roots from the journal without manual edits."""
+    journal = _read_journal(occurrence_root)
+    if not journal["writers_stopped"]:
+        raise ValueError("stop writers before rollback")
+    if journal["phase"] == "rolled_back":
+        return journal
+    journal["phase"] = "rolling_back"
+    journal["active_config_root"] = journal["legacy_config_root"]
+    journal["active_data_root"] = journal["legacy_data_root"]
+    journal.pop("interrupted_after", None)
+    _write_json(_journal_path(occurrence_root), journal)
+    journal = _read_journal(occurrence_root)
+    if journal["phase"] != "rolling_back":
+        raise ValueError("rollback aborted before publish")
+    _publish_active(
+        occurrence_root,
+        config_root=Path(journal["active_config_root"]),
+        data_root=Path(journal["active_data_root"]),
+        release_id=journal["release_id"],
+    )
+    journal = _read_journal(occurrence_root)
+    if journal["phase"] != "rolling_back":
+        raise ValueError("rollback interrupted before completion")
+    journal["phase"] = "rolled_back"
+    _write_json(_journal_path(occurrence_root), journal)
+    return journal
+
+
+def read_active_binding(occurrence_root: Path) -> dict[str, object]:
+    """Return the published active deployment binding."""
+    path = _active_binding_path(occurrence_root)
+    if not path.is_file():
+        raise ValueError("active deployment binding is missing")
+    document = orjson.loads(path.read_bytes())
+    if not isinstance(document, dict):
+        raise ValueError("active deployment binding must be an object")
+    return cast(dict[str, object], document)
+
+
+__all__ = [
+    "begin_cutover",
+    "interrupt_cutover",
+    "mark_writers_stopped",
+    "read_active_binding",
+    "rollback_cutover",
+    "switch_configuration",
+    "switch_tables",
+]
