@@ -10,7 +10,7 @@ Audited branch: main
 
 Audited commit SHA: `9c4625cfc2587f014e066feed5c84093640c9914`
 
-Evidence surface SHA-256: `f5fa90c6bab7af85298be28f06e25dd3d2b063646235a51c2b74fb22f489c018`
+Evidence surface SHA-256: `ae694dd8886eb777ea0418c684be42c68c6d5a8cc7b8c128d63bc01c31a2fa7a`
 
 ## Current evidence summary
 
@@ -24,7 +24,7 @@ This is a metadata rebind, not a new repository-wide audit. The audited SHA
 and audit date above remain historical. Earlier conflicting headline values
 are retained in Git history, not presented as current conclusions here.
 
-Current result: debt-governance gates passing (partial static snapshot: `debt_scorecard_budget_no_growth` not evaluated without `--changed-from-ref`). The current architecture score `10.00`
+Current result: debt-governance gates passing (partial static snapshot: `debt_scorecard_budget_no_growth` not evaluated without `--changed-from-ref`). The current architecture score `9.85`
 is reported in the generated summary below. The audited SHA, date, and historical
 score `9.47` remain part of the original audit.
 
@@ -40,7 +40,7 @@ Debt-governance gates: **46 pass / 1 fail**
 
 Debt-governance snapshot caveat (partial): **1** gate(s) not evaluated without `--changed-from-ref` (`debt_scorecard_budget_no_growth`)
 
-Architecture quality integral score: **10.0** (`excellent`)
+Architecture quality integral score: **9.85** (`excellent`)
 
 source_module_count: **2794**
 
@@ -74,9 +74,9 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
 {
   "audit_id": "total-tech-debt-main-2026-08-20-r1",
   "audited_commit_sha": "9c4625cfc2587f014e066feed5c84093640c9914",
-  "evidence_surface_sha256": "f5fa90c6bab7af85298be28f06e25dd3d2b063646235a51c2b74fb22f489c018",
+  "evidence_surface_sha256": "ae694dd8886eb777ea0418c684be42c68c6d5a8cc7b8c128d63bc01c31a2fa7a",
   "metrics": {
-    "architecture_integral_score": 10.0,
+    "architecture_integral_score": 9.85,
     "architecture_interpretation": "excellent",
     "constructor_waiver_count": 1,
     "contract_coverage_schema": "contract-coverage-matrix-v3",
