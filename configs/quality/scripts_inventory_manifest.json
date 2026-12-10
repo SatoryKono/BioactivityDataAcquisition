@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T12:20:49.192883+00:00",
+  "generated_at": "2026-12-10T13:05:48.137446+00:00",
   "summary": {
     "total_scripts": 803,
     "status_counts": {
@@ -8789,7 +8789,7 @@
         },
         {
           "path": "tests/architecture/test_diagram_regression_workflow.py",
-          "line": 261,
+          "line": 268,
           "source_group": "tests",
           "text": "wrapper = Path(\"scripts/diagrams/render.ps1\")"
         }
