@@ -12,6 +12,7 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
 )
 from bioetl.domain.types import StereoEmbeddingMode
 from bioetl.infrastructure.adapters._stereochemistry_input import (
+    POTENTIAL_CUMULENE_STEREO,
     RejectedCalculation,
     Toolkit,
     check_legacy_dependence,
@@ -51,11 +52,16 @@ def _load_rdkit() -> Toolkit:
     version = getattr(root, "rdkitVersion", None)
     if not isinstance(version, str) or not version.strip():
         raise ImportError("RDKit version unavailable")
+    chem = import_module("rdkit.Chem")
+    cumulene_query = chem.MolFromSmarts(POTENTIAL_CUMULENE_STEREO)
+    if cumulene_query is None:
+        raise ImportError("RDKit cumulene guard unavailable")
     return Toolkit(
-        chem=import_module("rdkit.Chem"),
+        chem=chem,
         enumeration=import_module("rdkit.Chem.rdEnumerateStereoisomers"),
         geometry=import_module("rdkit.Chem.rdDistGeom"),
         version=version,
+        cumulene_query=cumulene_query,
     )
 
 

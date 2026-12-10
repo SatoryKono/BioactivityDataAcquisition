@@ -123,6 +123,9 @@ def test_missing_native_toolkit_has_no_counters(
         pytest.param(
             "c1ccccc1", StereochemistryStatus.ACHIRAL, (0, 0, 1), id="benzene"
         ),
+        pytest.param(
+            "O=C=O", StereochemistryStatus.ACHIRAL, (0, 0, 1), id="carbon-dioxide"
+        ),
     ],
 )
 def test_reference_sets(
@@ -170,6 +173,9 @@ def test_atom_maps_do_not_change_counts_or_cache_identity(
         ("O=C(O)C(O)C(O)C(=O)O.O", "multicomponent_input"),
         ("CC(=O)NC1=CC=C(C=C1)O.CC(=O)OC1=CC=CC=C1C(=O)O", "multicomponent_input"),
         ("Cl[Pt@SP1](Cl)(N)N", "unsupported_stereochemistry"),
+        ("CC=C=CC", "unsupported_stereochemistry"),
+        ("CC=C=C=CC", "unsupported_stereochemistry"),
+        ("CN=C=NC", "unsupported_stereochemistry"),
         ("C[C@H](C)C", "ambiguous_stereochemistry"),
         ("*CCO", "unsupported_query_structure"),
     ],

@@ -83,6 +83,10 @@ cache keys on canonical isomeric SMILES, configuration signature, all effective
 policy fields, the RDKit runtime version, and the observed perception mode.
 Atom-map labels are removed before stereo perception and canonicalization so
 they do not affect symmetry, counts, or cache identity.
+Allenes and other potentially stereogenic cumulenes return null counters with
+`unsupported_stereochemistry` when adjacent double bonds have endpoints that
+are both outside the terminal neutral oxo case. The guard leaves ordinary E/Z
+alkenes, aromatic bonds, and carbon dioxide eligible for counting.
 
 `polycyclic` requests embedding when the connected graph has at least two
 independent cycles, measured as bonds minus atoms plus one. `always` requests

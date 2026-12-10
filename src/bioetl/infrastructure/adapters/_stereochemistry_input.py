@@ -16,6 +16,11 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 
+# Neighboring double bonds can conceal stereochemistry absent from perception.
+# A terminal neutral oxo group cannot supply distinct axial substituents.
+POTENTIAL_CUMULENE_STEREO = "[!$([#8;D1;H0;+0])]=*=[!$([#8;D1;H0;+0])]"
+
+
 class _Atom(Protocol):
     def GetChiralTag(self) -> object: ...
 
@@ -38,6 +43,8 @@ class Molecule(Protocol):
     def GetAtoms(self) -> Iterable[_Atom]: ...
 
     def GetBonds(self) -> Iterable[_Bond]: ...
+
+    def HasSubstructMatch(self, query: Molecule) -> bool: ...
 
     def GetStereoGroups(self) -> Iterable[_StereoGroup]: ...
 
@@ -63,6 +70,7 @@ class Toolkit:
     enumeration: ModuleType
     geometry: ModuleType
     version: str
+    cumulene_query: Molecule
 
     def uses_legacy_perception(self) -> bool:
         return bool(self.chem.GetUseLegacyStereoPerception())
@@ -160,6 +168,8 @@ def check_source_structure(kit: Toolkit, molecule: Molecule) -> None:
         raise RejectedCalculation("unsupported_enhanced_stereo")
     if any(atom.GetAtomicNum() == 0 for atom in molecule.GetAtoms()):
         raise RejectedCalculation("unsupported_query_structure")
+    if molecule.HasSubstructMatch(kit.cumulene_query):
+        raise RejectedCalculation("unsupported_stereochemistry")
 
 
 def _tie_in_ligands(
