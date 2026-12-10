@@ -62,7 +62,6 @@ from bioetl.infrastructure.config.composite_config_api import (
     resolve_composite_gold_schema,
 )
 from bioetl.infrastructure.config.target_classification_profile import (
-    resolve_target_classification_profile,
     select_target_classification_versions,
 )
 from bioetl.infrastructure.config.protein_class_target_type_loader import (
@@ -250,7 +249,7 @@ def _resolve_composite_target_stage_config(
     binding: Mapping[str, object] | None,
     *,
     resolve_active_config: Callable[[], PipelineYamlConfig],
-    hydrate_config: Callable[[Mapping[str, object]], PipelineYamlConfig],
+    resolve_pinned_config: Callable[[Mapping[str, object]], PipelineYamlConfig],
 ) -> tuple[PipelineYamlConfig | None, bool]:
     replay_mode = binding.get("replay_mode") if isinstance(binding, Mapping) else None
     if replay_mode not in (None, "historical"):
@@ -262,9 +261,7 @@ def _resolve_composite_target_stage_config(
             "historical composite target replay requires a pinned target_config"
         )
     yaml_config = (
-        resolve_target_classification_profile(
-            hydrate_config(pinned)
-        ).resolved_yaml_config
+        resolve_pinned_config(pinned)
         if isinstance(pinned, Mapping)
         else resolve_active_config()
     )
@@ -287,7 +284,7 @@ def assemble_composite_target_classification_stage(
     *,
     dependency: Mapping[str, object] | None,
     resolve_active_config: Callable[[], PipelineYamlConfig],
-    hydrate_config: Callable[[Mapping[str, object]], PipelineYamlConfig],
+    resolve_pinned_config: Callable[[Mapping[str, object]], PipelineYamlConfig],
     build_session: Callable[..., TargetClassificationRunState | None],
     settings: Settings | None = None,
     dry_run: bool = False,
@@ -299,7 +296,7 @@ def assemble_composite_target_classification_stage(
         config,
         dependency,
         resolve_active_config=resolve_active_config,
-        hydrate_config=hydrate_config,
+        resolve_pinned_config=resolve_pinned_config,
     )
     if yaml_config is None:
         return None

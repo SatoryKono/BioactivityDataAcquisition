@@ -18,9 +18,7 @@ from bioetl.application.core.wiring.registry import (
     TargetTransformer,
 )
 from bioetl.application.core.wiring.transformer import BaseTransformer
-from bioetl.application.services.target_runtime.classification import (
-    TargetClassificationRunState,
-)
+from bioetl.application.services.target_runtime import classification
 from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
     get_target_classification_dependency,
@@ -212,7 +210,7 @@ def build_target_classification_session(
     composite_contract: str | None = None,
     require_new_admission: bool = True,
     reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
-) -> TargetClassificationRunState | None:
+) -> classification.TargetClassificationRunState | None:
     profile = load_target_runtime_profile(
         config, require_new_admission=require_new_admission
     )
@@ -252,7 +250,7 @@ def build_target_classification_session(
         profile_sha256=classifier.profile_sha256,
         **versions,
     )
-    return TargetClassificationRunState(
+    return classification.TargetClassificationRunState(
         classifier=classifier,
         evidence=store,
         mode=mode,
@@ -280,7 +278,9 @@ def build_composite_target_classification_stage(
         resolve_active_config=lambda: resolve_target_runtime_config(
             load_pipeline_config("chembl_target")
         ),
-        hydrate_config=hydrate_target_runtime_config,
+        resolve_pinned_config=lambda pinned: resolve_target_classification_profile(
+            hydrate_target_runtime_config(pinned)
+        ).resolved_yaml_config,
         build_session=build_target_classification_session,
         settings=settings,
         dry_run=dry_run,
