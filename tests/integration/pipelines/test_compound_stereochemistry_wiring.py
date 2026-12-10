@@ -38,6 +38,7 @@ from bioetl.domain.config.runtime import (
     StereoExecutionConfig,
     StereoPolicy,
 )
+from bioetl.domain.context import PipelineContext
 from bioetl.domain.contracts.gold.chembl import ChEMBLMoleculeGoldSchema
 from bioetl.domain.contracts.gold.pubchem import PubChemCompoundGoldSchema
 from bioetl.domain.normalization.chemical_standardization_contract import (
@@ -54,12 +55,24 @@ from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_from_root,
 )
 
+from tests.helpers.deterministic_ids import deterministic_run_uuid_from_callsite
+
 if TYPE_CHECKING:
     from bioetl.application.core.base_transformer import BaseTransformer
-    from bioetl.domain.context import PipelineContext
     from bioetl.domain.types import BronzeRecord
 
-pytestmark = [pytest.mark.unit, pytest.mark.repo_backed]
+pytestmark = pytest.mark.integration
+
+
+@pytest.fixture
+def mock_context() -> PipelineContext:
+    logger = MagicMock()
+    logger.bind.return_value = logger
+    return PipelineContext(
+        run_id=deterministic_run_uuid_from_callsite("compound-stereochemistry-wiring"),
+        run_type=RunType.INCREMENTAL,
+        logger=logger,
+    )
 
 
 @pytest.mark.asyncio
