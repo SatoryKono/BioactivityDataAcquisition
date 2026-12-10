@@ -1,7 +1,7 @@
 {
   "additive_coverage_xml_path": "reports/local/gh-13953/coverage/stereochemistry.xml",
-  "additive_coverage_xml_sha256": "0b9d7f0c635dbb31390b6786a74e2495d899eeecd5fc75a83b133a6ff43e2db5",
-  "additive_measured_module_count": 3,
+  "additive_coverage_xml_sha256": "aac9ecb662ac7e3b17d0cbe67f1010d50a210f7bcb7007ce88f6af8162be517c",
+  "additive_measured_module_count": 4,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
@@ -12671,6 +12671,16 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
+      "covered_lines": 11,
+      "executable_lines": 11,
+      "missing_lines": 0,
+      "module": "bioetl.domain.contracts.compound_stereochemistry",
+      "path": "src/bioetl/domain/contracts/compound_stereochemistry.py",
+      "source_lines": 34
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
       "covered_lines": 8,
       "executable_lines": 8,
       "missing_lines": 0,
@@ -21589,14 +21599,14 @@
       "source_lines": 63
     },
     {
-      "coverage_percent": 93.44,
+      "coverage_percent": 93.22,
       "coverage_status": "partially_covered",
-      "covered_lines": 57,
-      "executable_lines": 61,
+      "covered_lines": 55,
+      "executable_lines": 59,
       "missing_lines": 4,
       "module": "bioetl.infrastructure.config.stereochemistry_profile",
       "path": "src/bioetl/infrastructure/config/stereochemistry_profile.py",
-      "source_lines": 141
+      "source_lines": 150
     },
     {
       "coverage_percent": 93.88,
@@ -40563,6 +40573,16 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
+      "covered_lines": 11,
+      "executable_lines": 11,
+      "missing_lines": 0,
+      "module": "bioetl.domain.contracts.compound_stereochemistry",
+      "path": "src/bioetl/domain/contracts/compound_stereochemistry.py",
+      "source_lines": 34
+    },
+    {
+      "coverage_percent": 100.0,
+      "coverage_status": "fully_covered",
       "covered_lines": 8,
       "executable_lines": 8,
       "missing_lines": 0,
@@ -49481,14 +49501,14 @@
       "source_lines": 63
     },
     {
-      "coverage_percent": 93.44,
+      "coverage_percent": 93.22,
       "coverage_status": "partially_covered",
-      "covered_lines": 57,
-      "executable_lines": 61,
+      "covered_lines": 55,
+      "executable_lines": 59,
       "missing_lines": 4,
       "module": "bioetl.infrastructure.config.stereochemistry_profile",
       "path": "src/bioetl/infrastructure/config/stereochemistry_profile.py",
-      "source_lines": 141
+      "source_lines": 150
     },
     {
       "coverage_percent": 93.88,
@@ -55793,7 +55813,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "104411ffbf419fac8e0af00e9f97b4be06364ef8d5f8b64a37cabc50923eef30",
+  "source_tree_sha256": "285d7854f5a8914d6008af11e36a7db5a15ef9e3f31f375735d6a43599bdb4ca",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -55948,10 +55968,10 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2789,
+    "source_module_count": 2790,
     "status_counts": {
       "coverage_xml_missing": 0,
-      "fully_covered": 2526,
+      "fully_covered": 2527,
       "no_executable_lines": 1,
       "partially_covered": 262,
       "uncovered": 0,

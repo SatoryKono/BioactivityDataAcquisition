@@ -1852,7 +1852,7 @@
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "e7c6bcab07670fa9834e5744cac27a27b2aaef3b347e891b180335bd2524da15",
+  "source_tree_sha256": "52cd2087a88f95751dbd8b7bb4b7d3c7a5b6ac8e7edbfda3574a610118c6ba64",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
