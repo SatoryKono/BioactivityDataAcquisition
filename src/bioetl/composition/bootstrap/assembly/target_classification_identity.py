@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import overload
 
-from bioetl.composition.bootstrap.assembly.target_classification_session import (
+from bioetl.composition.bootstrap.assembly.storage import (
     hydrate_target_runtime_config,
     load_target_runtime_profile,
 )

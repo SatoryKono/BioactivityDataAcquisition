@@ -32,6 +32,7 @@ from bioetl.application.composite.runtime_wiring_api import (
     JoinKeyResolverService,
     JoinPlannerService,
     JoinPreparationCollaborators,
+    MergeService,
     parse_pipeline_name,
     resolve_field_aliases_from_registry,
 )
@@ -42,7 +43,7 @@ from bioetl.composition.bootstrap.runtime.composite_merge_dependencies_bundle im
     MergeDependenciesBundle,
 )
 from bioetl.composition.factories.services.polars_join_adapter import PolarsJoinBridge
-from bioetl.composition.runtime_builders.config_access import resolve_configs_root
+from bioetl.composition.runtime_builders.config_access import get_settings, resolve_configs_root
 from bioetl.domain.composite.enriched_target_features import (
     composite_classification_run_id,
 )
@@ -60,6 +61,10 @@ from bioetl.infrastructure.config.composite_config_api import (
     build_composite_runtime_policy,
     resolve_composite_gold_schema,
 )
+from bioetl.infrastructure.config.target_classification_profile import (
+    resolve_target_classification_profile,
+    select_target_classification_versions,
+)
 from bioetl.infrastructure.config.protein_class_target_type_loader import (
     ProteinClassTargetTypeMappingLoader,
 )
@@ -73,7 +78,12 @@ from bioetl.infrastructure.storage.target_composite_candidates import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from bioetl.application.composite.helpers.target_classification_replay import (
+        CompositeTargetReplayRecorder,
+    )
     from bioetl.domain.composite import CompositeConfig
+    from bioetl.infrastructure.config.settings_api import Settings
+    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
     from bioetl.domain.ports import LoggerPort
 
 
@@ -160,7 +170,7 @@ def build_merge_dependencies(
     )
 
 
-__all__ = ["build_merge_dependencies"]
+__all__ = ["assemble_composite_target_classification_stage", "build_merge_dependencies"]
 
 
 def _create_join_type_resolver(
@@ -216,4 +226,108 @@ async def build_composite_candidates(
         commit_joined=commit_joined_classification,
         dependency_hashes=source_hashes(request.dependency_frames),
         occurrence_id=composite_classification_run_id,
+    )
+
+
+def _validate_composite_gold_version(gold: str | None, physical: str) -> None:
+    for g_ver, p_ver in (("1.7.0", "3.7.0"), ("1.6.0", "3.6.0")):
+        if (gold == g_ver) != (physical == p_ver):
+            raise ValueError(
+                f"Composite Gold {g_ver} and target contract {p_ver} must be paired"
+            )
+    if gold == "1.5.0" and physical != "3.5.0":
+        raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
+    if gold == "1.4.0" and physical != "3.4.0":
+        raise ValueError(
+            "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
+        )
+    if gold == "1.3.0" and physical not in {"3.2.0", "3.3.0", "3.4.0"}:
+        raise ValueError("Composite target Gold 1.3.0 requires a detail contract")
+
+
+def _resolve_composite_target_stage_config(
+    config: CompositeConfig,
+    binding: Mapping[str, object] | None,
+    *,
+    resolve_active_config: Callable[[], PipelineYamlConfig],
+    hydrate_config: Callable[[Mapping[str, object]], PipelineYamlConfig],
+) -> tuple[PipelineYamlConfig | None, bool]:
+    replay_mode = binding.get("replay_mode") if isinstance(binding, Mapping) else None
+    if replay_mode not in (None, "historical"):
+        raise ValueError(f"unsupported composite target replay_mode: {replay_mode!r}")
+    historical = replay_mode == "historical"
+    pinned = binding.get("target_config") if isinstance(binding, Mapping) else None
+    if historical and not isinstance(pinned, Mapping):
+        raise ValueError(
+            "historical composite target replay requires a pinned target_config"
+        )
+    yaml_config = (
+        resolve_target_classification_profile(
+            hydrate_config(pinned)
+        ).resolved_yaml_config
+        if isinstance(pinned, Mapping)
+        else resolve_active_config()
+    )
+    if historical and yaml_config.target_classification.mode == "off":
+        gold_ver = getattr(config, "gold_contract_version", None)
+        if (gold_ver, yaml_config.target_classification.table_contract) == (
+            "1.1.0",
+            "3.0.0",
+        ):
+            return None, True
+        raise ValueError(
+            "Composite target cannot replay without a classification stage "
+            "unless historical Gold 1.1.0 and Target 3.0.0 are pinned explicitly"
+        )
+    return yaml_config, historical
+
+
+def assemble_composite_target_classification_stage(
+    config: CompositeConfig,
+    *,
+    dependency: Mapping[str, object] | None,
+    resolve_active_config: Callable[[], PipelineYamlConfig],
+    hydrate_config: Callable[[Mapping[str, object]], PipelineYamlConfig],
+    build_session: Callable[..., TargetClassificationRunState | None],
+    settings: Settings | None = None,
+    dry_run: bool = False,
+    replay_capture: CompositeTargetReplayRecorder | None = None,
+    reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
+) -> CompositeTargetClassification | None:
+    """Assemble the joined classifier from the admitted standalone dependency."""
+    yaml_config, historical = _resolve_composite_target_stage_config(
+        config,
+        dependency,
+        resolve_active_config=resolve_active_config,
+        hydrate_config=hydrate_config,
+    )
+    if yaml_config is None:
+        return None
+    yaml_config.target_classification.to_domain().require_active()
+    versions = select_target_classification_versions(yaml_config, None)
+    gold_contract_version = getattr(config, "gold_contract_version", None)
+    _validate_composite_gold_version(gold_contract_version, versions.composite_physical)
+    runtime_settings = settings or get_settings()
+    session = build_session(
+        yaml_config,
+        runtime_settings,
+        joined_ec_sources=versions.composite_physical in {"3.5.0", "3.6.0", "3.7.0"},
+        reviewed_enzyme_sources=reviewed_enzyme_sources,
+        live_composite=None
+        if historical or dry_run
+        else (
+            MergeService._path_to_table_name(config.merge.output_silver_path),
+            MergeService._path_to_table_name(config.merge.output_gold_path),
+        ),
+        composite_contract=gold_contract_version,
+        require_new_admission=not historical,
+    )
+    if session is None:
+        raise ValueError("composite_target requires a target classification session")
+    return CompositeTargetClassification(
+        session,
+        table_contract=versions.composite_physical,
+        replay_capture=replay_capture,
+        gold_contract_version=gold_contract_version,
+        target_ec_policy=getattr(config, "target_ec_policy", None),
     )

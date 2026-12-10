@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from bioetl.application.services.lineage.metadata_coordinator import MetadataCoordinator
 from bioetl.composition.factories.storage import StorageBundle
+from bioetl.composition.lazy_exports import install_lazy_exports
 from bioetl.composition.factories.storage.resilience import (
     create_silver_atomic_retry_policy,
     create_silver_merge_resilience_policy,
@@ -37,11 +38,6 @@ from bioetl.application.services.workflow.control_plane.mutation_plan import (
     WorkflowMutationSpec,
     build_workflow_mutation_plan,
 )
-from bioetl.composition.bootstrap.assembly.target_classification_session import (
-    build_target_classification_session,
-    hydrate_target_runtime_config,
-    load_target_runtime_profile,
-)
 from bioetl.composition.bootstrap.cli.lock import (
     resolve_workflow_target_config,
     resolve_workflow_target_replay_config,
@@ -55,10 +51,21 @@ from bioetl.composition.runtime_builders.config_access import (
 from bioetl.composition.runtime_builders.input_snapshot_resolution import (
     resolve_replay_parent_manifest,
 )
+from bioetl.domain.filtering.silver_config import FORBIDDEN_SILVER_SEMANTIC_FILTER_KEYS
+from bioetl.infrastructure.adapters.iuphar import (
+    LoadedIupharProfile,
+    load_profile,
+)
+from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from bioetl.infrastructure.validation.pandera_validator import PanderaSilverValidator
+from bioetl.infrastructure.config.config_root import resolve_repo_relative_path
+from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.workflow_config import WorkflowConfig
 
 if TYPE_CHECKING:
+    from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
+        build_target_classification_session as build_target_classification_session,
+    )
     from bioetl.domain.ports import LoggerPort, MetricsPort, TracingPort
     from bioetl.domain.value_objects.run_context import RunContext
 
@@ -200,6 +207,42 @@ def bootstrap_storage_adapter(
     )
 
 
+def hydrate_target_runtime_config(payload: Mapping[str, object]) -> PipelineYamlConfig:
+    """Restore a validated snapshot, stripping only materialized empty legacy defaults."""
+    restored = dict(payload)
+    filters = restored.get("silver_filters")
+    if isinstance(filters, Mapping):
+        restored["silver_filters"] = {
+            key: value
+            for key, value in filters.items()
+            if key not in FORBIDDEN_SILVER_SEMANTIC_FILTER_KEYS or value
+        }
+    return PipelineYamlConfig.model_validate(restored)
+
+
+def load_target_runtime_profile(
+    config: PipelineYamlConfig,
+    *,
+    require_new_admission: bool = True,
+    dependency_root: Path | None = None,
+) -> LoadedIupharProfile | None:
+    """Read and verify the exact envelope; never substitute a latest snapshot."""
+    classification = config.target_classification.to_domain()
+    if not classification.enabled:
+        return None
+    profile = load_profile(
+        resolve_repo_relative_path(
+            classification.snapshot_manifest or "", dependency_root=dependency_root
+        ),
+        classification.snapshot_manifest_sha256 or "",
+        require_acceptance=classification.mode == "enrich" and require_new_admission,
+    )
+    validate_adapter_compatibility(
+        profile, table_contract=classification.contract_version
+    )
+    return profile
+
+
 def preflight_workflow_target_dependencies(
     config: WorkflowConfig,
     launch_context: dict[str, object],
@@ -239,3 +282,17 @@ def preflight_workflow_target_dependencies(
             raise ValueError("stored target classification dependency identity changed")
         return {TARGET_CLASSIFICATION_DEPENDENCY_KEY: dict(stored)}
     return {TARGET_CLASSIFICATION_DEPENDENCY_KEY: binding}
+
+
+install_lazy_exports(
+    module_globals=globals(),
+    public_exports={
+        "build_target_classification_session": (
+            "bioetl.composition.bootstrap.assembly.target_classification_runtime",
+            "build_target_classification_session",
+        ),
+    },
+    module_name=__name__,
+    explicit_exports=__all__,
+    cache=True,
+)

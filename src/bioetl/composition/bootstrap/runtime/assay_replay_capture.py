@@ -43,9 +43,7 @@ from bioetl.infrastructure.config.config_root import resolve_repo_relative_path
 from bioetl.application.services.target_runtime.scope import (
     get_target_classification_dependency,
 )
-from bioetl.composition.bootstrap.assembly.target_classification_session import (
-    hydrate_target_runtime_config,
-)
+from bioetl.composition.bootstrap.assembly.storage import hydrate_target_runtime_config
 from bioetl.composition.bootstrap.runtime.assay_replay import replay_assay
 from bioetl.application.composite.helpers.replay_context import (
     freeze_field_groups,

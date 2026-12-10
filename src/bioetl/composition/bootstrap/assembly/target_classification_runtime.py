@@ -13,24 +13,27 @@ from bioetl.application.composite.helpers.target_classification_replay import (
 from bioetl.application.composite.helpers.target_classification_stage import (
     CompositeTargetClassification,
 )
-from bioetl.application.composite.runtime_wiring_api import MergeService
 from bioetl.application.core.wiring.registry import (
     TargetClassifiedTransformer,
     TargetTransformer,
 )
 from bioetl.application.core.wiring.transformer import BaseTransformer
+from bioetl.application.services.target_runtime.classification import (
+    TargetClassificationRunState,
+)
 from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
     get_target_classification_dependency,
 )
-from bioetl.composition.bootstrap.assembly.target_classification_session import (
-    build_target_classification_session,
+from bioetl.composition.bootstrap.assembly.storage import (
     hydrate_target_runtime_config,
     load_target_runtime_profile,
 )
 from bioetl.composition.bootstrap.runtime.composite_merge_dependency_builder import (
+    assemble_composite_target_classification_stage,
     build_composite_candidates as build_composite_candidates,
 )
+from bioetl.composition.occurrence_identity import create_runtime_occurrence_id
 from bioetl.composition.runtime_builders.config_access import (
     build_target_dependency_binding,
     get_settings,
@@ -40,7 +43,15 @@ from bioetl.composition.runtime_builders.config_access import (
 from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.ports import ContractPolicyProtocol
 from bioetl.domain.types import JsonDict
+from bioetl.infrastructure.adapters.iuphar import (
+    IupharTargetClassificationAdapter,
+    LocalTargetClassificationEvidenceStore,
+)
+from bioetl.infrastructure.adapters.iuphar.reviewed_enzyme_sources import (
+    load_reviewed_enzyme_evidence,
+)
 from bioetl.infrastructure.config.settings_api import Settings
+from bioetl.infrastructure.storage import target_classification_guard
 from bioetl.infrastructure.config.target_classification_profile import (
     TargetClassificationSchemaProfile,
     resolve_target_classification_profile,
@@ -192,53 +203,64 @@ def select_target_transformer(
     )
 
 
-def _validate_composite_gold_version(gold: str | None, physical: str) -> None:
-    for g_ver, p_ver in (("1.7.0", "3.7.0"), ("1.6.0", "3.6.0")):
-        if (gold == g_ver) != (physical == p_ver):
-            raise ValueError(
-                f"Composite Gold {g_ver} and target contract {p_ver} must be paired"
-            )
-    if gold == "1.5.0" and physical != "3.5.0":
-        raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
-    if gold == "1.4.0" and physical != "3.4.0":
-        raise ValueError(
-            "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
-        )
-    if gold == "1.3.0" and physical not in {"3.2.0", "3.3.0", "3.4.0"}:
-        raise ValueError("Composite target Gold 1.3.0 requires a detail contract")
-
-
-def _resolve_composite_target_stage_config(
-    config: CompositeConfig, binding: Mapping[str, object] | None
-) -> tuple[PipelineYamlConfig | None, bool]:
-    replay_mode = binding.get("replay_mode") if isinstance(binding, Mapping) else None
-    if replay_mode not in (None, "historical"):
-        raise ValueError(f"unsupported composite target replay_mode: {replay_mode!r}")
-    historical = replay_mode == "historical"
-    pinned = binding.get("target_config") if isinstance(binding, Mapping) else None
-    if historical and not isinstance(pinned, Mapping):
-        raise ValueError(
-            "historical composite target replay requires a pinned target_config"
-        )
-    yaml_config = (
-        resolve_target_classification_profile(
-            hydrate_target_runtime_config(pinned)
-        ).resolved_yaml_config
-        if isinstance(pinned, Mapping)
-        else resolve_target_runtime_config(load_pipeline_config("chembl_target"))
+def build_target_classification_session(
+    config: PipelineYamlConfig,
+    settings: Settings,
+    *,
+    joined_ec_sources: bool = False,
+    live_composite: tuple[str, str] | None = None,
+    composite_contract: str | None = None,
+    require_new_admission: bool = True,
+    reviewed_enzyme_sources: Mapping[str, bytes] | None = None,
+) -> TargetClassificationRunState | None:
+    profile = load_target_runtime_profile(
+        config, require_new_admission=require_new_admission
     )
-    if historical and yaml_config.target_classification.mode == "off":
-        gold_ver = getattr(config, "gold_contract_version", None)
-        if (gold_ver, yaml_config.target_classification.table_contract) == (
-            "1.1.0",
-            "3.0.0",
-        ):
-            return None, True
-        raise ValueError(
-            "Composite target cannot replay without a classification stage "
-            "unless historical Gold 1.1.0 and Target 3.0.0 are pinned explicitly"
+    if live_composite is not None:
+        validate_target_write_admission(
+            config,
+            profile,
+            composite=live_composite,
+            composite_contract=composite_contract,
         )
-    return yaml_config, historical
+    if profile is None:
+        return None
+    mode = config.target_classification.mode
+    if mode not in ("shadow", "enrich"):
+        raise ValueError("enabled target classification requires shadow or enrich mode")
+    table_contract = config.target_classification.to_domain().contract_version
+    proof = None
+    if table_contract == "3.6.0":
+        root = target_classification_guard.isolated_target_v36_source_root()
+        proof = load_reviewed_enzyme_evidence(root, snapshot=reviewed_enzyme_sources)
+    classifier = IupharTargetClassificationAdapter(
+        profile,
+        table_contract=table_contract,
+        joined_ec_sources=joined_ec_sources,
+        reviewed_enzyme_evidence=proof,
+    )
+    versions = {
+        "normalization_version": profile.normalization_version,
+        "rules_version": profile.rules_version,
+        "classification_schema_version": profile.classification_schema_version,
+        "matching_policy_version": profile.matching_policy_version,
+    }
+    store = LocalTargetClassificationEvidenceStore(
+        Path(settings.data_dir) / "output/control/target_classification",
+        mode=mode,
+        snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
+        profile_sha256=classifier.profile_sha256,
+        **versions,
+    )
+    return TargetClassificationRunState(
+        classifier=classifier,
+        evidence=store,
+        mode=mode,
+        occurrence_id_factory=lambda: create_runtime_occurrence_id(
+            "target_classification_attempt"
+        ),
+        **versions,
+    )
 
 
 def build_composite_target_classification_stage(
@@ -252,38 +274,18 @@ def build_composite_target_classification_stage(
     """Wire post-join classification only for an enabled composite target."""
     if getattr(config, "name", None) != "composite_target":
         return None
-    yaml_config, historical = _resolve_composite_target_stage_config(
-        config, get_target_classification_dependency()
-    )
-    if yaml_config is None:
-        return None
-    yaml_config.target_classification.to_domain().require_active()
-    versions = select_target_classification_versions(yaml_config, None)
-    gold_contract_version = getattr(config, "gold_contract_version", None)
-    _validate_composite_gold_version(gold_contract_version, versions.composite_physical)
-    runtime_settings = settings or get_settings()
-    session = build_target_classification_session(
-        yaml_config,
-        runtime_settings,
-        joined_ec_sources=versions.composite_physical in {"3.5.0", "3.6.0", "3.7.0"},
-        reviewed_enzyme_sources=reviewed_enzyme_sources,
-        live_composite=None
-        if historical or dry_run
-        else (
-            MergeService._path_to_table_name(config.merge.output_silver_path),
-            MergeService._path_to_table_name(config.merge.output_gold_path),
+    return assemble_composite_target_classification_stage(
+        config,
+        dependency=get_target_classification_dependency(),
+        resolve_active_config=lambda: resolve_target_runtime_config(
+            load_pipeline_config("chembl_target")
         ),
-        composite_contract=gold_contract_version,
-        require_new_admission=not historical,
-    )
-    if session is None:
-        raise ValueError("composite_target requires a target classification session")
-    return CompositeTargetClassification(
-        session,
-        table_contract=versions.composite_physical,
+        hydrate_config=hydrate_target_runtime_config,
+        build_session=build_target_classification_session,
+        settings=settings,
+        dry_run=dry_run,
         replay_capture=replay_capture,
-        gold_contract_version=gold_contract_version,
-        target_ec_policy=getattr(config, "target_ec_policy", None),
+        reviewed_enzyme_sources=reviewed_enzyme_sources,
     )
 
 
