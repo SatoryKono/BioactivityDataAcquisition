@@ -19,7 +19,7 @@ from bioetl.application.core.stereochemistry import (
 )
 from bioetl.application.pipelines.chembl.molecule_transformer import MoleculeTransformer
 from bioetl.application.pipelines.pubchem.transformer import PubChemCompoundTransformer
-from bioetl.composition.factories.pipeline.stereochemistry_schema import (
+from bioetl.infrastructure.config.stereochemistry_profile import (
     extend_stereochemistry_projection,
     resolve_stereochemistry_schema,
 )
@@ -40,7 +40,7 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
 )
 from bioetl.domain.ports.storage.silver_port import SilverWriteRequest
 from bioetl.domain.types import RunType
-from bioetl.domain.schemas.common.stereochemistry import StereochemistryColumns
+from bioetl.domain.schemas.common.molecule_base import StereochemistryColumns
 from bioetl.infrastructure.adapters import stereochemistry as rdkit_adapter
 from bioetl.infrastructure.config.domain_config_resolver import (
     resolve_domain_pipeline_config,
@@ -60,9 +60,11 @@ from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
 )
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
 from bioetl.infrastructure.storage.silver_writer import SilverWriter
+from bioetl.infrastructure.schemas.silver_common_field_blocks import (
+    stereochemistry_arrow_fields,
+)
 from bioetl.infrastructure.storage.stereochemistry_guard import (
     assert_stereochemistry_table_migrated,
-    stereochemistry_arrow_fields,
 )
 from tests.helpers.deterministic_ids import deterministic_run_uuid_from_callsite
 

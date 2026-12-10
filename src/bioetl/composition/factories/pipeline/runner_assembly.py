@@ -36,7 +36,7 @@ from bioetl.composition.factories.pipeline.runner_constructor import (
     RunnerAssemblyParts,
     create_pipeline_runner_from_payload as _create_pipeline_runner,
 )
-from bioetl.composition.factories.pipeline.stereochemistry_schema import (
+from bioetl.infrastructure.config.stereochemistry_profile import (
     resolve_stereochemistry_schema,
 )
 from bioetl.composition.factories.services.factory import ServicesBuilder

@@ -154,7 +154,6 @@ class BaseTransformer(
         self._data_normalizer = resolved_dependencies.data_normalizer
         self._contract_policy = resolved_dependencies.contract_policy
         self._structural_policy = resolved_dependencies.structural_policy
-        self._stereochemistry = resolved_dependencies.stereochemistry
 
     @abstractmethod
     async def _transform_impl(

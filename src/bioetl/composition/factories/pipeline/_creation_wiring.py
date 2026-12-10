@@ -30,7 +30,7 @@ from bioetl.composition.factories.pipeline._creation_metadata import (
 from bioetl.composition.factories.pipeline.control_plane_artifacts import (
     ControlPlaneArtifacts,
 )
-from bioetl.composition.factories.pipeline.stereochemistry_schema import (
+from bioetl.infrastructure.config.stereochemistry_profile import (
     extend_stereochemistry_projection,
     resolve_stereochemistry_schema,
 )

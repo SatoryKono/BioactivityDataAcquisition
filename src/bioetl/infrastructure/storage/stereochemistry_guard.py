@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import pyarrow as pa
 from deltalake.exceptions import TableNotFoundError
 
-from bioetl.domain.normalization.chemical_standardization_contract import (
-    STEREOCHEMISTRY_COUNT_COLUMNS,
-    STEREOCHEMISTRY_METADATA_COLUMNS,
+from bioetl.infrastructure.schemas.silver_common_field_blocks import (
+    stereochemistry_arrow_fields,
 )
 from bioetl.infrastructure.storage.delta.table_ops import (
     get_delta_table_arrow_schema,
@@ -17,14 +15,6 @@ from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
     gold_arrow_field_types,
     validate_gold_scd2_target,
 )
-
-
-def stereochemistry_arrow_fields() -> tuple[pa.Field, ...]:
-    """Return the additive Delta field definitions for Silver and Gold."""
-    return (
-        *(pa.field(name, pa.int64()) for name in STEREOCHEMISTRY_COUNT_COLUMNS),
-        *(pa.field(name, pa.string()) for name in STEREOCHEMISTRY_METADATA_COLUMNS),
-    )
 
 
 def assert_stereochemistry_table_migrated(

@@ -101,6 +101,13 @@ def _serialize_schema_value(value: object) -> object:
     return value
 
 
+_STEREOCHEMISTRY_OUTPUT_FIELD = Field(
+    default=None,
+    exclude_if=lambda value: value is None,
+    description="Use the v1 output schema after the explicit stereochemistry Delta migration.",
+)
+
+
 class PipelineYamlConfig(BaseModel):
     """Strict schema for pipeline YAML configuration."""
 
@@ -124,11 +131,7 @@ class PipelineYamlConfig(BaseModel):
     )
     checkpoint_interval: int = Field(default=DEFAULT_CHECKPOINT_INTERVAL, ge=100)
     stereochemistry: StereoPolicyOverrideSchema | None = None
-    stereochemistry_output_schema: Literal["v1"] | None = Field(
-        default=None,
-        exclude_if=lambda value: value is None,
-        description="Use the v1 output schema after the explicit stereochemistry Delta migration.",
-    )
+    stereochemistry_output_schema: Literal["v1"] | None = _STEREOCHEMISTRY_OUTPUT_FIELD
     dq_config_file: str | None = Field(
         default=None,
         description="Path to DQ config file relative to pipeline config. "

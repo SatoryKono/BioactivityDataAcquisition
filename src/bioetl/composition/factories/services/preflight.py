@@ -13,7 +13,7 @@ from bioetl.application.core.preflight import (
     PreflightService,
 )
 from bioetl.application.core.preflight.medallion_validator import PreflightLayerConfig
-from bioetl.composition.factories.pipeline.stereochemistry_schema import (
+from bioetl.infrastructure.config.stereochemistry_profile import (
     resolve_stereochemistry_schema,
 )
 from bioetl.domain.medallion import WriteModePolicy

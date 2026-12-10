@@ -12,13 +12,13 @@ import pyarrow as pa
 import pytest
 
 from bioetl.application.core.stereochemistry import (
-    StereochemistryCalculation,
+    StereochemistryService,
     project_stereochemistry_silver_records,
 )
 from bioetl.application.pipelines.chembl.molecule_transformer import MoleculeTransformer
 from bioetl.application.pipelines.pubchem.transformer import PubChemCompoundTransformer
 from bioetl.composition.bootstrap_contexts import PipelineCallbacksContext
-from bioetl.composition.factories.pipeline.stereochemistry_schema import (
+from bioetl.infrastructure.config.stereochemistry_profile import (
     extend_stereochemistry_projection,
     resolve_stereochemistry_schema,
 )
@@ -246,10 +246,9 @@ def test_missing_structure_is_nullable_and_disabled_has_no_fields() -> None:
         "fallback_source": "canonical_smiles",
     }
     assert (
-        StereochemistryCalculation(StereoPolicy(), calculator).record_fields(**empty)
-        == {}
+        StereochemistryService(StereoPolicy(), calculator).record_fields(**empty) == {}
     )
-    result = StereochemistryCalculation(
+    result = StereochemistryService(
         StereoPolicy(enabled=True), calculator
     ).record_fields(**empty)
     assert result["stereochemistry_status"] == "missing_structure"

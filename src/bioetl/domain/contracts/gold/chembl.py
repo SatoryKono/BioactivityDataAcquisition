@@ -23,7 +23,7 @@ from bioetl.domain.contracts.gold._chembl_reference_publication_schemas import (
     ChEMBLPublicationSimilarityGoldSchema,
     ChEMBLPublicationTermGoldSchema,
 )
-from bioetl.domain.schemas.common.stereochemistry import StereochemistryColumns
+from bioetl.domain.schemas.common.molecule_base import StereochemistryColumns
 
 
 class ChEMBLMoleculeStereoGoldSchema(ChEMBLMoleculeGoldSchema, StereochemistryColumns):

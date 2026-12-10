@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
 
 import pyarrow as pa
 
+from bioetl.domain.composite import ColumnGroupConfig, LayerColumnConfig
+from bioetl.domain.config import PipelineConfig, RuntimeConfig
 from bioetl.domain.contracts.gold.chembl import ChEMBLMoleculeStereoGoldSchema
 from bioetl.domain.contracts.gold.pubchem import PubChemCompoundStereoGoldSchema
 from bioetl.domain.normalization.chemical_standardization_contract import (
@@ -14,19 +15,15 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
 )
 from bioetl.domain.normalization.profiles import (
     FieldRule,
+    NormalizationProfile,
     resolve_normalization_profile,
 )
 from bioetl.domain.schemas.chembl.molecule import MoleculeStereoSchema
 from bioetl.domain.schemas.pubchem.compound import PubchemMoleculeStereoSchema
-from bioetl.infrastructure.storage.stereochemistry_guard import (
+from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
+from bioetl.infrastructure.schemas.silver_common_field_blocks import (
     stereochemistry_arrow_fields,
 )
-
-if TYPE_CHECKING:
-    from bioetl.domain.composite import ColumnGroupConfig, LayerColumnConfig
-    from bioetl.domain.config import PipelineConfig, RuntimeConfig
-    from bioetl.domain.normalization.profiles import NormalizationProfile
-    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 
 
 @dataclass(frozen=True, slots=True)

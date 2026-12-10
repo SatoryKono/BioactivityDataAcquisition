@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True, slots=True)
-class StereochemistryCalculation:
+class StereochemistryService:
     """An effective policy and its injected calculator."""
 
     policy: StereoPolicy
@@ -80,6 +80,12 @@ def project_stereochemistry_silver_records(
 
 class StereochemistryRecordMixin(PreSilverAdapterMixin):
     """Keep optional output columns outside the existing compound entities."""
+
+    _stereochemistry: StereochemistryService | None = None
+
+    def configure_stereochemistry(self, service: StereochemistryService) -> None:
+        """Bind the run-scoped collaborator during composition."""
+        self._stereochemistry = service
 
     @override
     def _build_pre_silver_record(

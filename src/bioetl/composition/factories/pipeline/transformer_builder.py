@@ -4,10 +4,13 @@ from __future__ import annotations
 
 
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from bioetl.application.core.stereochemistry import StereochemistryCalculation
+from bioetl.application.core.stereochemistry import (
+    StereochemistryRecordMixin,
+    StereochemistryService,
+)
 from bioetl.application.core.wiring.registry import (
     TargetClassifiedTransformer,
     TargetTransformer,
@@ -186,8 +189,6 @@ class TransformerBuilder:
             contract_policy=contract_policy,
             structural_policy=structural_policy,
         )
-        if calculation is not None:
-            dependencies = replace(dependencies, stereochemistry=calculation)
         transformer = transformer_class(
             provider=self.provider,
             entity_type=entity_type,
@@ -196,16 +197,22 @@ class TransformerBuilder:
             dependencies=dependencies,
             **publication_vocabulary_kwargs(transformer_class),
         )
+        if calculation is not None:
+            if not isinstance(transformer, StereochemistryRecordMixin):
+                raise TypeError(
+                    "Enabled compound stereochemistry requires its transformer mixin"
+                )
+            transformer.configure_stereochemistry(calculation)
         configure_target_transformer(transformer, yaml_config, target_profile, settings)
         return transformer
 
-    def _build_stereochemistry(self) -> StereochemistryCalculation | None:
+    def _build_stereochemistry(self) -> StereochemistryService | None:
         execution = self.stereochemistry
         if execution is None or not execution.policy.enabled:
             return None
         if self.pipeline_name not in {"chembl_molecule", "pubchem_compound"}:
             return None
-        return StereochemistryCalculation(execution.policy, RdkitStereochemistry())
+        return StereochemistryService(execution.policy, RdkitStereochemistry())
 
     def _load_contract_policy(
         self, entity_type: str | None

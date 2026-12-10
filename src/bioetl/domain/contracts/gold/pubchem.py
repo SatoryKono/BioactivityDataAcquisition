@@ -19,7 +19,7 @@ from bioetl.domain.contracts.gold._strict_gold_contract_schema import (
     CONTENT_HASH_HEX64_PATTERN,
     StrictGoldContractSchema,
 )
-from bioetl.domain.schemas.common.stereochemistry import StereochemistryColumns
+from bioetl.domain.schemas.common.molecule_base import StereochemistryColumns
 
 
 class PubChemCompoundGoldSchema(StrictGoldContractSchema):

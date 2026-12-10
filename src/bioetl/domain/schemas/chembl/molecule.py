@@ -11,7 +11,7 @@ import pandera.pandas as pa
 from pandera.typing import Series
 
 from bioetl.domain.schemas.base import ETLRecordSchema
-from bioetl.domain.schemas.common.stereochemistry import StereochemistryColumns
+from bioetl.domain.schemas.common.molecule_base import StereochemistryColumns
 from bioetl.domain.schemas.constants import (
     CHEMBL_ID_PATTERN,
     MAX_PHASE_VALUES,

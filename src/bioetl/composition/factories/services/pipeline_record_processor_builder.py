@@ -14,7 +14,7 @@ from bioetl.application.core.wiring.runtime import (
 from bioetl.application.services.export_lineage.debug_export_service import (
     DebugExportConfig,
 )
-from bioetl.composition.factories.pipeline.stereochemistry_schema import (
+from bioetl.infrastructure.config.stereochemistry_profile import (
     resolve_stereochemistry_normalization_profile,
 )
 from bioetl.composition.factories.services._builder_record_processor_support import (
