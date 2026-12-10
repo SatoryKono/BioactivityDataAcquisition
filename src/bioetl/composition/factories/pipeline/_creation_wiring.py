@@ -195,18 +195,19 @@ def _create_pipeline_with_services_impl(
             cast("DQConfig | None", domain_config.dq),
         ),
     )
+    pipeline_services = cast(PipelineServicesProtocol, services)  # pyright: ignore[reportInvalidCast]
     transformer = _build_pipeline_transformer(
         inputs=inputs,
         yaml_config=yaml_config,
         domain_config=domain_config,
         extract_entity_type=extract_entity_type,
-        runtime_metrics=services.metrics,
+        runtime_metrics=pipeline_services.metrics,
     )
 
     return inputs.pipeline_class.create(
         run_id=request.run_id,
         runtime=request.runtime,
-        services=cast(PipelineServicesProtocol, services),  # pyright: ignore[reportInvalidCast]
+        services=pipeline_services,
         config=domain_config,
         shutdown_signal=ShutdownSignal(),
         started_at=request.started_at,
