@@ -206,7 +206,7 @@ jobs:
             base="$(git rev-parse --verify 'HEAD~1^{commit}')"
           fi
           tested="$(git rev-parse --verify 'HEAD^{commit}')"
-          scope="$(python3 -m scripts.diagrams mermaid-scope scope --base "$base" --tip "$tested")"
+          scope="$(python3 scripts/diagrams/mermaid_scope.py scope --base "$base" --tip "$tested")"
           printf 'Mermaid syntax scope: %s (%s -> %s)\n' "$scope" "$base" "$tested"
           # Some checkouts expose only the package CLI, not a direct __main__.
           if [[ -z "$scope" ]]; then
