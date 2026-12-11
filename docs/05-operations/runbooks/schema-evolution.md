@@ -153,6 +153,12 @@ specific local campaign, set the process variable
 `pytest tests/integration/infrastructure/storage/test_stereochemistry_delta_migration.py`.
 The test copies each source table before evolving it.
 
+### Compound stereochemistry acceptance and release gate
+
+See the [STEREO-06 acceptance and release gate](stereochemistry-release.md).
+The feature remains disabled by default; no production migration or activation
+is authorized by the existence of that acceptance report.
+
 ### Handling Schema Drift Alerts
 
 - **Warning**: "New fields detected: [...]".

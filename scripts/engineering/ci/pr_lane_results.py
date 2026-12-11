@@ -1719,6 +1719,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/ops/observability/test_grafana_dashboard_audit_preflight.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
+    # R1-12 / #14107 audit baseline + selector decision for boards 2/5.
+    "docs/03-guides/grafana-dashboard-configuration.md": (
+        DOCUMENTATION_SYNC_TEST,
+        GRAFANA_SELECTOR_CONTRACT_TEST,
+        GRAFANA_VARIABLE_REFERENCE_TEST,
+    ),
     "scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1": (
         "tests/unit/scripts/ops/observability/test_grafana_dashboard_audit_preflight.py",
         "tests/unit/scripts/ops/observability/test_grafana_render_contract.py",
@@ -2008,6 +2014,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13953_review.json",
             "configs/quality/external_resource_inventory_pr13954_review.json",
             "configs/quality/external_resource_inventory_pr14101_review.json",
+            "configs/quality/external_resource_inventory_pr13955_review.json",
             "configs/quality/external_resource_inventory_pr14060_review.json",
             "configs/quality/external_resource_inventory_issue14025_rehearsal_review.json",
             "configs/quality/external_resource_inventory_pr14091_review.json",
@@ -3451,6 +3458,21 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     ".github/workflows/labeler.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     ".github/workflows/pr-required.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
+    ".github/workflows/stereochemistry-matrix.yml": (
+        GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
+        "tests/architecture/test_stereochemistry_acceptance_workflow.py",
+    ),
+    "docs/05-operations/runbooks/stereochemistry-release.md": (
+        DOCUMENTATION_SYNC_TEST,
+        "tests/architecture/test_stereochemistry_acceptance_workflow.py",
+    ),
+    **dict.fromkeys(
+        (
+            "tests/benchmarks/fixtures/README.md",
+            "tests/benchmarks/fixtures/stereochemistry_benchmark_1000.json",
+        ),
+        ("tests/benchmarks/test_stereochemistry_benchmark.py",),
+    ),
     "configs/quality/github_governance_policy.json": (
         "tests/architecture/test_github_governance_review.py",
     ),
@@ -3875,6 +3897,10 @@ OWNER_STEPS: dict[str, dict[str, tuple[str, ...]]] = {
 }
 
 
+_CLASS_SECURITY_GATES = frozenset({"security", "duplication"})
+_CLASS_SHARDS = ("combined", "core", "security-duplication")
+
+
 def _normalize_job_result(raw: str) -> str:
     """Map a job conclusion to success, skipped, or failure."""
     value = raw.strip().lower()
@@ -3928,13 +3954,28 @@ def assert_step_outcomes(
     outcomes: dict[str, str],
     *,
     owner: str,
+    class_shard: str = "combined",
 ) -> list[str]:
-    """Return failures when a required gate's step did not succeed."""
+    """Check required steps and reject execution outside a Class pilot shard."""
     steps_for_owner = OWNER_STEPS.get(owner)
     if steps_for_owner is None:
         raise ValueError(f"unknown owner {owner!r}")
+    if class_shard not in _CLASS_SHARDS or (
+        class_shard != "combined" and owner != CLASS_LANE
+    ):
+        raise ValueError(f"invalid Class shard {class_shard!r} for {owner!r}")
     failures: list[str] = []
     for gate_id, step_names in steps_for_owner.items():
+        if class_shard != "combined" and (
+            (gate_id in _CLASS_SECURITY_GATES)
+            != (class_shard == "security-duplication")
+        ):
+            failures.extend(
+                f"unexpected:{step}={outcomes[step]}"
+                for step in step_names
+                if outcomes.get(step) not in {None, "", SKIPPED}
+            )
+            continue
         raw_decision = decisions.get(gate_id)
         if not isinstance(raw_decision, dict):
             continue
@@ -4442,6 +4483,7 @@ def _assert_command(args: argparse.Namespace) -> int:
         _decision_map(matrix),
         {str(key): str(value) for key, value in outcomes.items()},
         owner=args.owner,
+        class_shard=args.class_shard,
     )
     if failures:
         for failure in failures:
@@ -4837,6 +4879,9 @@ def build_parser() -> argparse.ArgumentParser:
     assert_steps.add_argument("--outcomes", required=True)
     assert_steps.add_argument("--outcomes-env", action="store_true")
     assert_steps.add_argument("--owner", required=True, choices=sorted(OWNER_STEPS))
+    assert_steps.add_argument(
+        "--class-shard", choices=_CLASS_SHARDS, default="combined"
+    )
     assert_steps.set_defaults(handler=_assert_command)
 
     affected = subparsers.add_parser("affected-tests")

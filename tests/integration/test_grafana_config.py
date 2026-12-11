@@ -1625,3 +1625,52 @@ def test_phase41_removes_dead_stage_and_provider_helper_vars() -> None:
         }
         assert "provider_for_pipeline" not in names, name
         assert "stage" not in names, name
+
+
+def _walk_string_values(node: object) -> Iterator[str]:
+    if isinstance(node, dict):
+        for value in node.values():
+            yield from _walk_string_values(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _walk_string_values(value)
+    elif isinstance(node, str):
+        yield node
+
+
+@pytest.mark.parametrize(
+    "dashboard_name",
+    [
+        "bioetl-control-plane-v1.json",  # № 2 Replay Readiness
+        "bioetl-incident-v1.json",  # № 5 Incident Workspace
+    ],
+)
+def test_r1_12_selected_vars_not_required_on_replay_or_incident(
+    dashboard_name: str,
+) -> None:
+    """R1-12 / #14107: no selected_* vars or ${selected_*} consumers on № 2 / № 5."""
+    dashboard = load_dashboard(Path("grafana/dashboards") / dashboard_name)
+    names = {
+        var.get("name")
+        for var in dashboard.get("templating", {}).get("list", [])
+        if var.get("name")
+    }
+    assert "selected_run_id" not in names, dashboard_name
+    assert "selected_pipeline" not in names, dashboard_name
+
+    for text in _walk_string_values(dashboard):
+        assert "${selected_run_id" not in text, dashboard_name
+        assert "${selected_pipeline" not in text, dashboard_name
+        assert "var-selected_run_id" not in text, dashboard_name
+        assert "var-selected_pipeline" not in text, dashboard_name
+
+
+def test_r1_12_handoffs_into_replay_and_incident_omit_selected_vars() -> None:
+    """Cross-board links into № 2 / № 5 never pass var-selected_*."""
+    target_uids = ("bioetl-control-plane-v1", "bioetl-incident-v1")
+    for path in Path("grafana/dashboards").glob("*.json"):
+        dashboard = load_dashboard(path)
+        for text in _walk_string_values(dashboard):
+            if any(f"/d/{uid}" in text for uid in target_uids):
+                assert "var-selected_run_id" not in text, path.name
+                assert "var-selected_pipeline" not in text, path.name

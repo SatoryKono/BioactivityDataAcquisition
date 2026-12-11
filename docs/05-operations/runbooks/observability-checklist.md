@@ -701,3 +701,91 @@ pipeline prefix takes precedence. Panel 6 (Inspect Provider Alerts) returned
 one series for chembl and an empty result for unknown. The provider hint
 describes the current telemetry scope. Use the saved report for historical
 run identity.
+
+### Verify Incident Workspace panel-duplication pairs (R1-18б)
+
+Compare summary/(Full) and Track/Monitor candidates in the adaptive Incident
+Workspace model that matches the live v304 baseline. Read queries from
+`options.currentView.queries` for SelectorShell panels and from `targets`
+otherwise. Classify each pair as full duplicate, partial query intersection, or
+different data under a similar title. Do not edit the live dashboard.
+
+1. Enumerate `(Full)` titles and pair each with its summary counterpart.
+2. Enumerate Track/Monitor candidates that share a domain stem or an explicit
+   description cross-reference (count vs 30m severity).
+3. Compare query expressions or URLs, datasource, transformations, limit or
+   pagination, visualization, and panel links.
+4. Record one classification per pair. Keep removal or merge proposals in a
+   separate list; apply changes only through provisioning after an explicit
+   decision.
+
+On 2026-12-10 the adaptive model was checked at Git
+`48e70b397aef58a784feee795f08dd2312c1a50c` against the audit baseline for live
+v304. Recursive inventory: 103 panels (17 root + 86 nested). Full duplicates:
+none. Partial query intersection: 2005/22005, 2010/22010, 9401/18940, and
+237/9105. Track/Monitor pairs are complementary count-vs-severity or different
+metrics, not duplicates. Evidence:
+`reports/observability/grafana/check-14110-incident-panel-dup-20261210.jsonl`.
+
+### Diagnose synchronized dashboard version changes
+
+On 2026-12-10, the five adaptive dashboards alternated between two saved
+models during three groups of updates at approximately 06:18–06:19,
+06:24, and 06:29 UTC. Comparing the dashboard version API responses with
+Git showed that the middle model in each group came from an older checkout.
+The alternating models differed in `templating`. The five models recorded
+at 06:29:36 UTC matched the adaptive Git models from `b87d56306c9`.
+
+| Dashboard | Version sequence | Normalized SHA-256 prefixes |
+| --- | --- | --- |
+| Run Explorer | 227 → 228 → 229 | `c452cd0b8f91` → `72bd671d5fd9` → `c452cd0b8f91` |
+| Control Plane | 245 → 246 → 247 | `e7335a5d628e` → `f3e147ece990` → `e7335a5d628e` |
+| Run Overview | 367 → 368 → 369 | `6aa71e1b5b93` → `4da7bd29a313` → `6aa71e1b5b93` |
+| Data Quality | 253 → 254 → 255 | `bb94b827cfda` → `ffad8fb1069e` → `bb94b827cfda` |
+| Incident Workspace | 302 → 303 → 304 | `9ba7e48a60dd` → `0f30096602d2` → `9ba7e48a60dd` |
+
+The comparison uses sorted JSON object keys and compact separators. It omits
+the root `id`, `version`, `iteration`, and `gnetId` fields. The dashboard
+provider's input was a read-only bind mount of the working checkout. Git
+reflog records show that checkout changing at 06:24:00 and 06:29:01 UTC and
+then returning to the current model. The logs retained from the previous day
+show SQLite lock errors during polling. The retained logs contain no successful
+write events for the six paired version transitions above.
+
+Monitoring Compose mounts dashboard JSON as bootstrap input. Bootstrap copies
+the inputs into Grafana's data volume before selecting a provider, preserving
+its file paths and dashboard UIDs. It verifies the input file paths declared by
+both provider profiles before replacing the old model directories as complete
+sets. If a declared model is missing, restore the matching Git files before
+retrying startup. The running provider reads those local copies.
+To publish a Git dashboard change, use the normal monitoring deployment from a
+clean checkout at the selected revision. Recreate Grafana on first deployment of
+the new mount layout. With that layout already installed, restart Grafana to
+apply a new snapshot. To roll back a dashboard revision, deploy the previously
+accepted Git revision and then check the dashboard models and versions after
+provisioning. Preserve the Grafana data volume through deployment and rollback.
+
+### Verify the Incident Workspace run type selector
+
+Open section 9700 and inspect panel 9701, Review Current Workflow Evidence.
+The adaptive profile sends five Prometheus queries from the Current view.
+Query A reads the workflow input status. Queries B through E report publication
+time, age, the 24-hour threshold, and freshness. The selector contract allows
+one run type or All.
+
+On 2026-12-10, a browser session against the adaptive dashboard at v304
+captured these matchers in every applicable selector of requests A through E.
+Each request returned HTTP 200 and each query result reported success.
+
+| Browser scope | Observed PromQL matcher | Workflow rows per query |
+| --- | --- | --- |
+| All | `run_type=~".*"` | 27 |
+| `incremental` | `run_type=~"incremental"` | 22 on both refreshes in a separate session |
+| Repeated URL values `incremental` and `backfill` | `run_type=~"incremental"` | 22. Grafana retained one URL value, `incremental`. |
+
+The initial single-scope request in the first browser session returned an
+empty successful response with the same `incremental` matcher. The separate
+session confirmed 22 data rows in the rendered table. In a controlled check
+through the Prometheus datasource at one instant, an explicitly supplied
+`run_type=~"(incremental|backfill)"` returned 27 series for each query. The
+deployed browser selector uses the single-value contract described above.

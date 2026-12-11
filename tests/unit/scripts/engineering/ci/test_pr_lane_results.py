@@ -710,6 +710,20 @@ def test_shadow_compare_routes_grafana_npm_projects() -> None:
     }
 
 
+def test_shadow_compare_routes_grafana_dashboard_configuration_guide() -> None:
+    """R1-12 guide stays mapped for Class lane shadow compare."""
+    repo_root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        ["docs/03-guides/grafana-dashboard-configuration.md"],
+        repo_root=repo_root,
+    )
+    assert set(report["selected"]) == {
+        "tests/architecture/test_documentation_sync.py",
+        "tests/integration/test_grafana_selector_contract.py",
+        "tests/integration/test_grafana_variable_reference.py",
+    }
+
+
 def test_shadow_compare_routes_grafana_prometheus_only_dashboards() -> None:
     """Prometheus-only mirrors keep shipped owners and add the provisioning test."""
     repo_root = Path(__file__).resolve().parents[5]
@@ -1776,3 +1790,47 @@ def test_shadow_compare_routes_public_fetch_boundary(path: str) -> None:
         "tests/unit/repo_backed/scripts/ai/mcp/test_public_fetch.py"
         in report["selected"]
     )
+
+
+@pytest.mark.parametrize("status", [None, "skipped", "cancelled", "failure"])
+def test_split_class_cannot_omit_a_required_owned_step(status: str | None) -> None:
+    decisions = {
+        "tests": {"decision": "required"},
+        "security": {"decision": "required"},
+    }
+    outcomes = {"impact-shadow-compare": "success"}
+    if status is not None:
+        outcomes["affected-pytest"] = status
+    failures = assert_step_outcomes(
+        decisions, outcomes, owner="class-lane", class_shard="core"
+    )
+    assert failures == [f"tests:affected-pytest={status or 'missing'}"]
+
+
+def test_split_class_rejects_running_the_other_shard() -> None:
+    failures = assert_step_outcomes(
+        {}, {"gitleaks": "success"}, owner="class-lane", class_shard="core"
+    )
+    assert failures == ["unexpected:gitleaks=success"]
+
+
+def test_split_security_requires_all_required_security_steps() -> None:
+    decisions = {
+        "security": {"decision": "required"},
+        "tests": {"decision": "required"},
+    }
+    outcomes = dict.fromkeys(
+        ["detect-secrets", "pip-audit", "bandit", "gitleaks", "osv-gate"], "success"
+    )
+    assert not assert_step_outcomes(
+        decisions, outcomes, owner="class-lane", class_shard="security-duplication"
+    )
+    del outcomes["osv-gate"]
+    assert assert_step_outcomes(
+        decisions, outcomes, owner="class-lane", class_shard="security-duplication"
+    ) == ["security:osv-gate=missing"]
+
+
+def test_split_class_mode_cannot_be_used_for_another_owner() -> None:
+    with pytest.raises(ValueError, match="invalid Class shard"):
+        assert_step_outcomes({}, {}, owner="docs-lane", class_shard="core")

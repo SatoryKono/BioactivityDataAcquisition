@@ -542,9 +542,15 @@ def test_monitoring_compose_exposes_ops_http_soft_gate_env() -> None:
         "/etc/bioetl-grafana/dashboard-providers/prometheus-only:ro" in volumes
     )
     assert (
-        "./grafana/dashboards-prometheus-only:"
-        "/var/lib/grafana/dashboards-prometheus-only:ro" in volumes
+        "BIOETL_GRAFANA_DASHBOARD_MODEL_SOURCE_DIR=/etc/bioetl-grafana/dashboard-models"
+        in grafana_environment
     )
+    for profile in ("dashboards", "dashboards-adaptive", "dashboards-prometheus-only"):
+        assert (
+            f"./grafana/{profile}:/etc/bioetl-grafana/dashboard-models/{profile}:ro"
+            in volumes
+        )
+        assert f"./grafana/{profile}:/var/lib/grafana/{profile}:ro" not in volumes
     assert not any(
         item.endswith(":/etc/grafana/provisioning/dashboards:ro") for item in volumes
     )
@@ -563,6 +569,7 @@ def _run_bootstrap_profile(
     runtime_source_id: str,
     ready: bool,
     require_ops: bool = False,
+    missing_dashboard_model: bool = False,
 ) -> tuple[subprocess.CompletedProcess[str], Path, Path, Path]:
     shell = _require_posix_sh()
 
@@ -579,15 +586,39 @@ def _run_bootstrap_profile(
         "apiVersion: 1\ndatasources: []\n", encoding="utf-8"
     )
     (provider_full / "bioetl.yaml").write_text(
-        "apiVersion: 1\nprofile: full\n", encoding="utf-8"
+        "apiVersion: 1\nprofile: full\n"
+        "options:\n  path: /var/lib/grafana/dashboards-adaptive/bioetl-test.json\n",
+        encoding="utf-8",
     )
     (provider_fallback / "bioetl.yaml").write_text(
-        "apiVersion: 1\nprofile: prometheus_only\n", encoding="utf-8"
+        "apiVersion: 1\nprofile: prometheus_only\n"
+        "options:\n  path: /var/lib/grafana/dashboards-prometheus-only/bioetl-test.json\n",
+        encoding="utf-8",
     )
+
+    model_source = tmp_path / "dashboard-models"
+    model_target = tmp_path / "grafana-data"
+    model_target.mkdir()
+    for profile in ("dashboards", "dashboards-adaptive", "dashboards-prometheus-only"):
+        profile_dir = model_source / profile
+        profile_dir.mkdir(parents=True)
+        old_snapshot = model_target / profile
+        old_snapshot.mkdir()
+        (old_snapshot / "retired.json").write_text("{}", encoding="utf-8")
+        (profile_dir / "unreferenced.json").write_text("{}", encoding="utf-8")
+        (profile_dir / "bioetl-test.json").write_text(
+            json.dumps({"uid": "bioetl-test", "title": profile}),
+            encoding="utf-8",
+        )
+
+    if missing_dashboard_model:
+        (model_source / "dashboards-adaptive/bioetl-test.json").unlink()
 
     env = os.environ.copy()
     env.update(
         {
+            "BIOETL_GRAFANA_DASHBOARD_MODEL_SOURCE_DIR": str(model_source),
+            "BIOETL_GRAFANA_DASHBOARD_MODEL_TARGET_DIR": str(model_target),
             "BIOETL_GRAFANA_DATASOURCE_TARGET_DIR": str(datasource_target),
             "BIOETL_GRAFANA_DATASOURCE_CORE_DIR": str(datasource_core),
             "BIOETL_GRAFANA_DASHBOARD_PROVIDER_TARGET_DIR": str(provider_target),
@@ -655,6 +686,17 @@ def test_bootstrap_selects_static_dashboard_profile_when_ops_http_is_deferred(
     assert status["ops_http"] == "deferred"
     assert status["reason"] == "invalid_or_unmanaged_identity"
     assert status["dashboard_profile"] == "prometheus_only"
+    relative = Path("dashboards-prometheus-only") / "bioetl-test.json"
+    source = tmp_path / "dashboard-models" / relative
+    published = tmp_path / "grafana-data" / relative
+    assert published.read_bytes() == source.read_bytes()
+    assert not (published.parent / "retired.json").exists()
+    source.write_text(
+        '{"uid":"bioetl-test","title":"checkout changed"}', encoding="utf-8"
+    )
+    assert json.loads(published.read_text(encoding="utf-8"))["title"] == (
+        "dashboards-prometheus-only"
+    )
 
 
 def test_bootstrap_selects_full_dashboard_profile_after_identity_match(
@@ -676,6 +718,26 @@ def test_bootstrap_selects_full_dashboard_profile_after_identity_match(
     assert status["ops_http"] == "ready"
     assert status["reason"] == "identity_matched"
     assert status["dashboard_profile"] == "full"
+
+
+def test_bootstrap_refuses_to_start_with_an_incomplete_model_snapshot(
+    tmp_path: Path,
+) -> None:
+    result, _, provider_target, status_file = _run_bootstrap_profile(
+        tmp_path,
+        runtime_source_id="unmanaged",
+        ready=False,
+        missing_dashboard_model=True,
+    )
+    assert result.returncode == 1
+    assert "has an unavailable model path" in result.stderr
+    assert "dashboard model snapshot failed" in result.stderr
+    assert not provider_target.exists()
+    root = tmp_path / "grafana-data"
+    assert sorted(file.name for file in root.glob("*/*.json")) == ["retired.json"] * 3
+    assert json.loads(status_file.read_text(encoding="utf-8"))["dashboard_profile"] == (
+        "failed"
+    )
 
 
 def test_bootstrap_strict_timeout_never_launches_late_recovery(tmp_path: Path) -> None:

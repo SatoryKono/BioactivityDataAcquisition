@@ -148,3 +148,18 @@ Full exports and the relative-path manifest are retained in the audit
 worktree under reports/local/grafana-audit-14117/20261210T120457799793Z/.
 Use this baseline for subsequent version and model comparisons. Keep raw
 exports in the local evidence directory.
+
+### R1-12 / #14107 — `selected_run_id` / `selected_pipeline` on № 2 and № 5
+
+Title numbering for the five provisioned boards: № 1 Run Explorer, № 2 Replay
+Readiness (`bioetl-control-plane-v1`), № 3 Run Overview, № 4 Data Quality,
+№ 5 Incident Workspace (`bioetl-incident-v1`). Live versions in the
+2026-12-10T06:29:36Z slice were 229 / 247 / 369 / 255 / 304.
+
+| Board | Decision | Basis |
+| --- | --- | --- |
+| № 2 Replay Readiness | не требуется | No Grafana `${selected_run_id}` / `${selected_pipeline}` consumers in panels, links, or drilldowns. The string `selected_run_id` in checkpoint JSONata is an HTTP response field, not a template variable. Cross-dashboard handoffs pass only visible `workflow` / `pipeline` / `run_type` / `run_id`. Phase 4.5 / `apply_phase4_dead_vars` keeps the pair dead on this UID. |
+| № 5 Incident Workspace | не требуется | Zero references to the pair. Handoffs from № 1 / № 3 / № 4 use the same visible queryparams only. `selected_*` on № 3 / № 4 use `skipUrlSync=true`, so they are not URL-propagated. Phase 4.5 already dropped the unused pair. |
+
+Do not reintroduce the pair on № 2 or № 5 without a new consumer contract.
+Overview and Data Quality keep the hidden A2 resolves for artifact URLs.
