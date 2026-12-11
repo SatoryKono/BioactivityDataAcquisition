@@ -3340,9 +3340,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ARCH_S4_S9_GATES_TEST,
         *TEST_GOVERNANCE_ARTIFACT_TESTS,
     ),
-    "configs/quality/domain_dataframe_zoning.yaml": (
-        ARCH_S4_S9_GATES_TEST,
-    ),
+    "configs/quality/domain_dataframe_zoning.yaml": (ARCH_S4_S9_GATES_TEST,),
     "configs/quality/test_governance_audit.yaml": TEST_GOVERNANCE_ARTIFACT_TESTS,
     "configs/quality/test_telemetry_baseline.yaml": TELEMETRY_BASELINE_TESTS,
     **dict.fromkeys(
