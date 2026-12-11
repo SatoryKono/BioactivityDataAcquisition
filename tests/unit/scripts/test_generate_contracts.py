@@ -96,11 +96,13 @@ def test_v4_transporter_labels_do_not_pollute_shared_or_v17_enums() -> None:
     )
 
     before = {
-        parent: frozenset(labels) for parent, labels in EFFECTIVE_SUBCLASS_LABELS.items()
+        parent: frozenset(labels)
+        for parent, labels in EFFECTIVE_SUBCLASS_LABELS.items()
     }
     artifacts = generator._expected_artifacts()
     after = {
-        parent: frozenset(labels) for parent, labels in EFFECTIVE_SUBCLASS_LABELS.items()
+        parent: frozenset(labels)
+        for parent, labels in EFFECTIVE_SUBCLASS_LABELS.items()
     }
     assert after == before
     assert MULTIFUNCTIONAL_ENZYME_SUBCLASS not in before["Transporter"]

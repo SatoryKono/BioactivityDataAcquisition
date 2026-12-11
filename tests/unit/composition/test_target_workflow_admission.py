@@ -99,7 +99,9 @@ def physical_target(tmp_path, request):
     if profile == "V40":
         for row in rows:
             row[EFFECTIVE_SUBCLASS_MARKER] = EFFECTIVE_SUBCLASS_V4_VERSION
-            row[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD] = EFFECTIVE_SUBCLASS_V4_POLICY_SHA256
+            row[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD] = (
+                EFFECTIVE_SUBCLASS_V4_POLICY_SHA256
+            )
     for root in (settings.silver_path, settings.gold_path):
         write_deltalake(
             str(root / "chembl/target"), pa.Table.from_pylist(rows, schema=schema)
@@ -443,9 +445,7 @@ def test_fk_reference_read_and_closed_cohort_verification_are_legal(physical_tar
     assert _physical_hashes(physical_target) == before
 
 
-@pytest.mark.parametrize(
-    "physical_target", ["V31", "V33", "V37", "V40"], indirect=True
-)
+@pytest.mark.parametrize("physical_target", ["V31", "V33", "V37", "V40"], indirect=True)
 def test_transform_only_writer_cannot_bypass_profile_compatibility(physical_target):
     config = WorkflowConfig("mutate", steps=(_fk(closed=False),))
     before = _physical_hashes(physical_target)
