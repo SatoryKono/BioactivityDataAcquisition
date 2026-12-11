@@ -14791,16 +14791,6 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 37,
-      "executable_lines": 37,
-      "missing_lines": 0,
-      "module": "bioetl.domain.normalization.parent_fragments",
-      "path": "src/bioetl/domain/normalization/parent_fragments.py",
-      "source_lines": 84
-    },
-    {
-      "coverage_percent": 100.0,
-      "coverage_status": "fully_covered",
       "covered_lines": 8,
       "executable_lines": 8,
       "missing_lines": 0,
@@ -17457,16 +17447,6 @@
       "module": "bioetl.domain.types.merged_transaction",
       "path": "src/bioetl/domain/types/merged_transaction.py",
       "source_lines": 64
-    },
-    {
-      "coverage_percent": 100.0,
-      "coverage_status": "fully_covered",
-      "covered_lines": 41,
-      "executable_lines": 41,
-      "missing_lines": 0,
-      "module": "bioetl.domain.types.parent_fragments",
-      "path": "src/bioetl/domain/types/parent_fragments.py",
-      "source_lines": 68
     },
     {
       "coverage_percent": 100.0,
@@ -21469,16 +21449,6 @@
       "source_lines": 327
     },
     {
-      "coverage_percent": 93.1,
-      "coverage_status": "partially_covered",
-      "covered_lines": 27,
-      "executable_lines": 29,
-      "missing_lines": 2,
-      "module": "bioetl.infrastructure.config.parent_fragment_loader",
-      "path": "src/bioetl/infrastructure/config/parent_fragment_loader.py",
-      "source_lines": 69
-    },
-    {
       "coverage_percent": 99.16,
       "coverage_status": "partially_covered",
       "covered_lines": 118,
@@ -23417,16 +23387,6 @@
       "module": "bioetl.infrastructure.schemas.filter_config",
       "path": "src/bioetl/infrastructure/schemas/filter_config.py",
       "source_lines": 269
-    },
-    {
-      "coverage_percent": 100.0,
-      "coverage_status": "fully_covered",
-      "covered_lines": 46,
-      "executable_lines": 46,
-      "missing_lines": 0,
-      "module": "bioetl.infrastructure.schemas.parent_fragments",
-      "path": "src/bioetl/infrastructure/schemas/parent_fragments.py",
-      "source_lines": 102
     },
     {
       "coverage_percent": 100.0,
@@ -42793,16 +42753,6 @@
     {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
-      "covered_lines": 37,
-      "executable_lines": 37,
-      "missing_lines": 0,
-      "module": "bioetl.domain.normalization.parent_fragments",
-      "path": "src/bioetl/domain/normalization/parent_fragments.py",
-      "source_lines": 84
-    },
-    {
-      "coverage_percent": 100.0,
-      "coverage_status": "fully_covered",
       "covered_lines": 8,
       "executable_lines": 8,
       "missing_lines": 0,
@@ -45459,16 +45409,6 @@
       "module": "bioetl.domain.types.merged_transaction",
       "path": "src/bioetl/domain/types/merged_transaction.py",
       "source_lines": 64
-    },
-    {
-      "coverage_percent": 100.0,
-      "coverage_status": "fully_covered",
-      "covered_lines": 41,
-      "executable_lines": 41,
-      "missing_lines": 0,
-      "module": "bioetl.domain.types.parent_fragments",
-      "path": "src/bioetl/domain/types/parent_fragments.py",
-      "source_lines": 68
     },
     {
       "coverage_percent": 100.0,
@@ -49471,16 +49411,6 @@
       "source_lines": 327
     },
     {
-      "coverage_percent": 93.1,
-      "coverage_status": "partially_covered",
-      "covered_lines": 27,
-      "executable_lines": 29,
-      "missing_lines": 2,
-      "module": "bioetl.infrastructure.config.parent_fragment_loader",
-      "path": "src/bioetl/infrastructure/config/parent_fragment_loader.py",
-      "source_lines": 69
-    },
-    {
       "coverage_percent": 99.16,
       "coverage_status": "partially_covered",
       "covered_lines": 118,
@@ -51419,16 +51349,6 @@
       "module": "bioetl.infrastructure.schemas.filter_config",
       "path": "src/bioetl/infrastructure/schemas/filter_config.py",
       "source_lines": 269
-    },
-    {
-      "coverage_percent": 100.0,
-      "coverage_status": "fully_covered",
-      "covered_lines": 46,
-      "executable_lines": 46,
-      "missing_lines": 0,
-      "module": "bioetl.infrastructure.schemas.parent_fragments",
-      "path": "src/bioetl/infrastructure/schemas/parent_fragments.py",
-      "source_lines": 102
     },
     {
       "coverage_percent": 100.0,
@@ -56013,7 +55933,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "919440c467e1f7907cfbe00599c9625c6a4b2326200b8b74acdf62e00f8d6a75",
+  "source_tree_sha256": "5a8d7405b3672f2127e0cdedf02350832a40cccfce1379ccfb73bb1beee39d58",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -56168,12 +56088,12 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2800,
+    "source_module_count": 2796,
     "status_counts": {
       "coverage_xml_missing": 0,
-      "fully_covered": 2534,
+      "fully_covered": 2531,
       "no_executable_lines": 1,
-      "partially_covered": 265,
+      "partially_covered": 264,
       "uncovered": 0,
       "unmeasured": 0
     },

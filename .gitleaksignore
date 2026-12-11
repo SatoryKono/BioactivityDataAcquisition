@@ -294,3 +294,6 @@ b198ec66e66e8c90ca10584d82a4280e0694143e:configs/quality/external_resource_inven
 8d2c627b07d99a3bf3eb64519e6cb388f7642cf0:configs/quality/external_resource_inventory.json:generic-api-key:4320
 8d2c627b07d99a3bf3eb64519e6cb388f7642cf0:configs/quality/external_resource_inventory.json:generic-api-key:4337
 b07a3cf4d9be870a98f507b2a7f0b4794157c3ee:configs/quality/external_resource_inventory.json:generic-api-key:4330
+
+# PR #14149: verified Git blob OID in source_files (target_migration_rehearsal_access.py), not a credential.
+63b49c46c2fcacf7b94f5db5358712a57d976e90:configs/quality/external_resource_inventory.json:generic-api-key:4747

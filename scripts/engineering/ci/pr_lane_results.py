@@ -2024,6 +2024,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr14060_review.json",
             "configs/quality/external_resource_inventory_issue14025_rehearsal_review.json",
             "configs/quality/external_resource_inventory_pr14091_review.json",
+            "configs/quality/external_resource_inventory_pr14149_review.json",
+            "configs/quality/external_resource_inventory_pr14149_cp_scope_review.json",
+            "configs/quality/external_resource_inventory_pr14149_encoder_msg_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
@@ -2600,6 +2603,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             ".github/workflows/zizmor.yml",
         ),
         (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
+    ),
+    ".github/workflows/architecture-timing-pilot.yml": (
+        GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
+        "tests/unit/scripts/ci/test_architecture_pilot.py",
+    ),
+    "scripts/engineering/ci/architecture_pilot_weights.json": (
+        "tests/unit/scripts/ci/test_architecture_pilot.py",
     ),
     ".github/workflows/dashboard-adaptive-profile.yml": (
         *DASHBOARD_LAYOUT_CONTRACT_TESTS,

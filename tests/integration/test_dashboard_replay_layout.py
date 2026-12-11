@@ -129,8 +129,17 @@ def test_recovery_guidance_reuses_the_readiness_frame(profile):
     guidance = panels[9400]
     verdict = panels[9422]
     if profile == "dashboards":
-        assert guidance["targets"] == verdict["targets"]
-        assert guidance["transformations"][0] == verdict["transformations"][0]
+        # The recovery guidance is the authored scope card (owner-decisions
+        # p.330): a static HTML rail without a donor query of its own, so it
+        # reuses the shared readiness frame through the panel links below.
+        assert guidance["type"] == "text"
+        assert guidance["options"]["mode"] == "html"
+        assert guidance.get("targets", []) == []
+        assert guidance.get("transformations", []) == []
+        assert verdict["targets"][0]["panelId"] == 9418
+        assert verdict["targets"][0]["withTransforms"] is False
+        frame_filter = verdict["transformations"][0]["options"]["filters"][0]
+        assert frame_filter["config"]["options"]["value"] == "replay_readiness"
         assert verdict["fieldConfig"]["defaults"]["links"] == verdict["links"]
     else:
         assert verdict["type"] == "bioetl-selectorshell-panel"
@@ -143,7 +152,6 @@ def test_recovery_guidance_reuses_the_readiness_frame(profile):
         assert parse_qs(request.query)["run_id"] == ["${run_id:percentencode}"]
         assert "var-run_id=-" in links["catalogHref"]
         assert "${run_id:queryparam}" in links["checksHref"]
-    assert guidance["transformations"][1]["options"]["include"]["names"] == ["detail"]
     assert any("viewPanel=9423" in link["url"] for link in guidance["links"])
 
     checks = panels[9423]["fieldConfig"]["overrides"]

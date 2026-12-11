@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "5947ddc0f39af332dff934e65488bff606862592",
+  "source_ref": "8e3e530cafa506ba0a53aa9f314636f600909c9c",
+  "source_reviews": {
+    "src/bioetl/application/core/base_transformer_runtime.py": "Replace the vulnerable orjson distribution with meteorjson under the existing orjson import alias. No new resource, file, network or process acquisition.",
+    "src/bioetl/application/core/batch_writer_io_mixin.py": "Replace the vulnerable orjson distribution with meteorjson under the existing orjson import alias. No new resource, file, network or process acquisition.",
+    "src/bioetl/application/pipelines/uniprot/extractors/extractor_helpers.py": "Replace the vulnerable orjson distribution with meteorjson under the existing orjson import alias. No new resource, file, network or process acquisition.",
+    "src/bioetl/application/services/dq/bronze_analyzer.py": "Replace the vulnerable orjson distribution with meteorjson under the existing orjson import alias. No new resource, file, network or process acquisition.",
+    "src/bioetl/domain/behavior/_dq_serializer_html/_renderers.py": "Replace the vulnerable orjson distribution with meteorjson under the existing orjson import alias. No new resource, file, network or process acquisition.",
+    "src/bioetl/domain/behavior/_dq_serializer_yaml.py": "Replace the vulnerable orjson distribution with meteorjson under the existing orjson import alias. No new resource, file, network or process acquisition.",
+    "src/bioetl/domain/behavior/dq_serializer.py": "Replace the vulnerable orjson distribution with meteorjson under the existing orjson import alias. No new resource, file, network or process acquisition.",
+    "src/bioetl/domain/normalization/json.py": "Replace the vulnerable orjson distribution with meteorjson under the existing orjson import alias. No new resource, file, network or process acquisition.",
+    "src/bioetl/domain/serialization/__init__.py": "Replace the vulnerable orjson distribution with meteorjson under the existing orjson import alias. No new resource, file, network or process acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": "Resolve the POSIX O_DIRECTORY flag explicitly for native Windows type checking. The existing non-POSIX return, directory-only open and fsync lifecycle are preserved.",
+    "src/bioetl/infrastructure/serialization/encoders.py": "Replace the vulnerable orjson distribution with meteorjson under the existing orjson import alias. No new resource, file, network or process acquisition.",
+    "src/bioetl/infrastructure/storage/_composite_target_pair_recovery_journal.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/bronze/read_cleanup_mixin.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/bronze/validation_mixin.py": "Replace the vulnerable orjson distribution with meteorjson under the existing orjson import alias. No new resource, file, network or process acquisition.",
+    "src/bioetl/infrastructure/storage/bronze/write_execution.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/composite_replay_bundle.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/composite_replay_inputs.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/delta/arrow_converter.py": "Replace the vulnerable orjson distribution with meteorjson under the existing orjson import alias. No new resource, file, network or process acquisition.",
+    "src/bioetl/infrastructure/storage/run_report_store_adapter.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/silver/operations/metadata_runtime_support.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_candidate_qualification.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_candidates.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_pins.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_rehearsal.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_fk_repair.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_fk_restoration.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_fk_restoration_plan.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_checks.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_replay.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal_access.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_rehearsal_recovery.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint.",
+    "src/bioetl/infrastructure/storage/target_v37_fresh_root_cutover.py": "Keep existing storage lifetimes while swapping the JSON codec import to meteorjson via the orjson alias. No new resource acquisition, opener, exporter or endpoint."
+  },
+  "expression_updates": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": {
+      "os.open(path, os.O_RDONLY | os.O_DIRECTORY)": "os.open(path, os.O_RDONLY | directory_flag)"
+    }
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": {
+      "126": 129,
+      "174": 177
+    },
+    "src/bioetl/infrastructure/storage/bronze/read_cleanup_mixin.py": {
+      "210": 210,
+      "213": 213
+    }
+  }
+}
