@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "5218b24ef2f3f6220c7a99238c980f54978b29ff",
+  "source_ref": "5218b24ef2f3f6220c7a99238c980f54978b29ff",
+  "source_reviews": {
+    "src/bioetl/composition/factories/services/preflight.py": "Typed stereochemistry_output_schema read on the pipeline config object; no new resource, file, network or process acquisition.",
+    "src/bioetl/interfaces/http/_selected_run_presentation.py": "Export the existing Run Explorer select and pipeline-run-report artifact action_path templates as module constants for dashboard link contracts. Presentation rows and HTTP lifetimes are unchanged; no new resource acquisition."
+  }
+}

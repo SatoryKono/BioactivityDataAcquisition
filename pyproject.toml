@@ -49,7 +49,11 @@ dependencies = [
     "click>=8.1",
     # Logging
     "structlog>=24.0",
-    # High-performance JSON serialization (required by batch_writer, bronze_writer, delta_writer)
+    # High-performance JSON serialization (required by batch_writer, bronze_writer, delta_writer).
+    # Security exception to the usual 7-day PyPI age floor: meteorjson 3.13.0 (PyPI
+    # 2026-12-09T17:05:06Z) replaces unpatched orjson 3.13.0 for PYSEC-2026-4403..4406 /
+    # Trail of Bits advisory; no older patched drop-in exists. Revisit after 7d age or
+    # when upstream orjson ships a fixed release.
     "meteorjson==3.13.0",
 ]
 

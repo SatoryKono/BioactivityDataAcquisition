@@ -732,7 +732,7 @@ def _ingestion_age_card() -> dict:
                         "options": {"-1": {"text": "—", "color": "text"}},
                     }
                 ],
-                "color": {"mode": "fixed", "fixedColor": "text"},
+                "color": {"mode": "thresholds", "fixedColor": "text"},
             },
             "overrides": [
                 {
@@ -781,7 +781,9 @@ def _ingestion_age_card() -> dict:
             "text": {"valueSize": 16, "titleSize": 14},
             "reduceOptions": {"calcs": ["last"], "fields": "", "values": False},
         },
-        "links": [coverage],
+        # Keep the Telemetry Coverage handoff only as a field data-link so the
+        # dashboard-to-dashboard UID gate does not see a duplicate panel.links copy.
+        "links": [],
     }
 
 

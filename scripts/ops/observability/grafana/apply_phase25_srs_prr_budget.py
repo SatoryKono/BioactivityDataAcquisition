@@ -701,6 +701,14 @@ _CP_REPLAY_CHECKS = (
 )
 _CP_DONOR = _normalized_donor(_CP_TRUST, _CP_REPLAY_READY, _CP_REPLAY_CHECKS)
 
+_CP_SCOPE_HTML = (
+    '<div style="padding:4px 10px;border-left:4px solid #6b7280;line-height:1.2;'
+    'font-size:16px;white-space:normal;overflow-wrap:anywhere;max-width:96ch">'
+    "${pipeline:text} | "
+    '<code style="font:inherit;background:none;border:0;padding:0">${run_id}</code>'
+    "<br>Blockers: <em>Review Exact Replay Checks</em>.</div>"
+)
+
 
 def _advance_jsonata_string(expression: str, index: int) -> int:
     """Return the index after a single-quoted JSONata literal starting at ``index``."""
@@ -1449,6 +1457,7 @@ def _configure_dq_identity_action(panel: dict[str, Any]) -> None:
         fieldConfig={
             "defaults": {
                 "noValue": "Run identity action unavailable",
+                "color": {"mode": "thresholds"},
                 "custom": {"inspect": True},
             },
             "overrides": [
@@ -1877,31 +1886,22 @@ def apply_control_plane(data: dict[str, Any]) -> None:
         _prepend_frame_filter(panel, frame)
 
     action = _by_id(data, 9400)
+    # Authored scope rail: the readability contract pins the display title,
+    # the html content and the replay handoffs (DASH-COPY-008). The card is
+    # static HTML, so it carries no donor query of its own (schema 42: text
+    # panels must not add static queries).
     action.update(
-        type="stat",
-        title="Review Run Context",
-        datasource=dict(DASH_DS),
-        targets=[_dash_target(9418)],
+        type="text",
+        title="",
+        transparent=True,
         options={
-            "colorMode": "none",
-            "graphMode": "none",
-            "textMode": "value",
-            "text": {"valueSize": 16},
-            "reduceOptions": {
-                "calcs": ["lastNotNull"],
-                "fields": "/.*/",
-                "values": False,
-            },
-        },
-        transformations=[
-            _filter_frame("replay_readiness"),
-            _project_fields(("detail",)),
-        ],
-        fieldConfig={
-            "defaults": {"noValue": "Replay assessment unavailable"},
-            "overrides": [],
+            "mode": "html",
+            "bioetlDisplayTitle": "Inspect Scope & Evidence",
+            "content": _CP_SCOPE_HTML,
         },
     )
+    for key in ("datasource", "targets", "transformations", "fieldConfig"):
+        action.pop(key, None)
     _ensure_field_projection(_by_id(data, 9423), _REPLAY_CHECK_FIELDS)
     _stamp_checkpoint_empty_rows(data)
 

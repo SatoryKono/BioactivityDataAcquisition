@@ -933,7 +933,9 @@ def test_incident_alert_history_has_readable_full_width_layout() -> None:
     assert mappings["4"]["text"] == "No active alerts"
     assert mappings["5"]["text"] == "Telemetry missing"
     assert history["title"] == "Track ${alert_history_caption}"
-    assert history["fieldConfig"]["defaults"]["noValue"] == "History unavailable"
+    assert (
+        history["fieldConfig"]["defaults"]["noValue"] == "UNKNOWN · History unavailable"
+    )
     assert {
         "matcher": {"id": "byFrameRefID", "options": "A"},
         "properties": [{"id": "noValue", "value": "No alert sample"}],
@@ -1120,7 +1122,8 @@ def test_run_explorer_recent_runs_bind_run_id_via_data_link() -> None:
     assert "Pipeline" not in hidden
     assert "run_type" in hidden
     target_url = str((first_screen.get("targets") or [{}])[0].get("url") or "")
-    assert "run_id=${run_id}" in target_url
+    # Catalog query uses percentencode for run_id (#14116 / #14141).
+    assert "run_id=${run_id:percentencode}" in target_url
     assert all(
         panel.get("id") != 3021 for panel in _iter_panels(explorer.get("panels") or [])
     )
@@ -1586,7 +1589,8 @@ try {
 def test_live_status_card_and_neutral_text_meet_normal_text_contrast():
     incident = _load("bioetl-incident-v1.json")
     card = _panel(incident, 9401)
-    assert card["options"]["colorMode"] == "none"
+    # Severity status card uses background fill (visual-semantics allowlist).
+    assert card["options"]["colorMode"] == "background"
     mapping = card["fieldConfig"]["defaults"]["mappings"][0]["options"]
     assert {state["text"] for state in mapping.values()} == {
         "OK",

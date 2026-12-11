@@ -1417,6 +1417,9 @@
       "fieldConfig": {
         "defaults": {
           "noValue": "Run identity action unavailable",
+          "color": {
+            "mode": "thresholds"
+          },
           "custom": {
             "inspect": true
           }

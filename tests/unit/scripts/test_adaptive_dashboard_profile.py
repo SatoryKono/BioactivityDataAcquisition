@@ -406,6 +406,10 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
         2010: ["Action", "Scope / object", "Signal"],
         2005: ["Alert", "State", "Pipeline / provider"],
     }
+    # Approved incident cascade (owner-decisions p.330): the scope card keeps
+    # h=3, the ranked suspects pack at h=6 and the alerts table at h=7, so the
+    # first window still ends at row 18 and no panel straddles the fold.
+    approved_heights = {2010: 6, 2005: 7}
     for panel_id, fields in compact_fields.items():
         panel = after[panel_id]
         assert panel["options"]["viewMode"] == "current"
@@ -420,7 +424,7 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
         assert panel["gridPos"] == before[panel_id]["gridPos"]
         assert current["options"]["cellHeight"] == "sm"
         # Three 36 px rows fit alongside the table chrome and Adaptive timestamp.
-        assert panel["gridPos"]["h"] >= 7
+        assert panel["gridPos"]["h"] >= approved_heights[panel_id]
     # Fixed-window diagnostics are CURRENT even beside historical charts. A
     # historical dashboard date must not hide today's telemetry WARN as UNKNOWN.
     for panel_id in (893, 907, 2460, 22011):
