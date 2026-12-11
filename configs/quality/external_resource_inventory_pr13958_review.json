@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "f2187c9756bf67d54f3a7d6bccec7be826300166",
+  "source_ref": "608daa8d1a3ccfc27f752941619921ba5f15102b",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/parent_normalization_contract.py": "Adds the pure parent-normalization contract module: the normalization status set, the frozen result value object with its payload projection and the binding to the reviewed policy version. The module performs no I/O, opens no file and owns no runtime resource.",
+    "src/bioetl/domain/ports/__init__.py": "Adds one lazy facade export group entry for the new parent-normalization port module. The facade still resolves modules through the existing controlled import_module call and acquires no resource.",
+    "src/bioetl/domain/ports/noop/__init__.py": "Adds the deterministic NoOpParentNormalization implementation. It answers from the policy version alone, imports no toolkit and acquires no runtime resource.",
+    "src/bioetl/domain/ports/parent_normalization.py": "Adds the ParentNormalizationPort protocol with one method. The module holds only the protocol and its contract import and acquires no runtime resource.",
+    "src/bioetl/infrastructure/adapters/parent_normalization.py": "Adds the RDKit-backed parent normalization adapter. The toolkit is imported lazily inside the adapter, the work is limited to in-memory string and molecule transformations, and the module opens no file, socket or subprocess."
+  },
+  "line_updates": {
+    "src/bioetl/domain/ports/__init__.py": {
+      "219": 220
+    }
+  }
+}
