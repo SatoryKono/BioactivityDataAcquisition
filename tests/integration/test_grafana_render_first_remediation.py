@@ -934,8 +934,7 @@ def test_incident_alert_history_has_readable_full_width_layout() -> None:
     assert mappings["5"]["text"] == "Telemetry missing"
     assert history["title"] == "Track ${alert_history_caption}"
     assert (
-        history["fieldConfig"]["defaults"]["noValue"]
-        == "UNKNOWN · History unavailable"
+        history["fieldConfig"]["defaults"]["noValue"] == "UNKNOWN · History unavailable"
     )
     assert {
         "matcher": {"id": "byFrameRefID", "options": "A"},
