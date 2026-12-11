@@ -78,6 +78,7 @@ def _passing_measurements() -> list[Measurement]:
                 rss_sample_interval_seconds=0.005,
                 limit_exceeded_share=0,
                 status_counts=status_counts,
+                refusal_reasons={},
                 cache_hits=0,
                 cache_misses=0,
                 rdkit_imported=name.startswith("enabled"),
@@ -209,6 +210,40 @@ def test_enabled_gate_allows_bounded_limit_exceeded_with_success() -> None:
         limit_exceeded_share=0.04,
     )
     assert evaluate(rows) == []
+
+
+def test_documented_corpus_refusals_stay_inside_the_bounded_share() -> None:
+    rows = _passing_measurements()
+    rows[2] = replace(
+        rows[2],
+        status_counts={"computed": 910, "invalid_smiles": 90},
+        refusal_reasons={"multicomponent_input": 90},
+    )
+    assert evaluate(rows) == []
+
+
+def test_toolkit_calculation_error_is_rejected_outside_the_refusal_share() -> None:
+    rows = _passing_measurements()
+    rows[2] = replace(
+        rows[2],
+        status_counts={"computed": 999, "invalid_smiles": 1},
+        refusal_reasons={"toolkit_calculation_error": 1},
+    )
+    failures = evaluate(rows)
+    assert "enabled_cold:calculation_error" in failures
+    assert "enabled_cold:undocumented_refusal_reason" not in failures
+
+
+def test_undocumented_refusal_reason_is_rejected() -> None:
+    rows = _passing_measurements()
+    rows[2] = replace(
+        rows[2],
+        status_counts={"computed": 999, "invalid_smiles": 1},
+        refusal_reasons={"mirror_inconclusive": 1},
+    )
+    failures = evaluate(rows)
+    assert "enabled_cold:undocumented_refusal_reason" in failures
+    assert "enabled_cold:calculation_error" not in failures
 
 
 def test_disabled_import_gate_and_worker_output_contract() -> None:

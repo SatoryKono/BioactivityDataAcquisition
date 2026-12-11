@@ -53,8 +53,11 @@ content hashes. Priority P2; preserve prior snapshots and configuration.
 The disabled path performs no work, so its latency sits at the timer
 resolution: the measured baseline p95 is 0.0006 ms and one timer tick already
 exceeds a relative tolerance. Below the 1 ms noise floor the disabled budget
-is therefore absolute (+0.05 ms), and the relative budget applies above it. A
-real regression of the disabled path still fails the gate.
+is therefore absolute: the candidate must stay within +0.0500 ms of the
+baseline. With the measured baseline p95 of 0.0006 ms the effective threshold
+is 0.0506 ms, so a regression inside that allowance passes the gate. The
+relative budget (p50 +5%, p95 +10%) applies above the noise floor. A
+regression that crosses the applicable threshold still fails the gate.
 
 ### Status composition
 
@@ -67,6 +70,14 @@ when the successful-computation share collapses, when an undocumented status
 appears, when the toolkit is unavailable, or when the limit_exceeded share
 exceeds its budget. A corpus record is never filtered after measurement.
 
+The measurement keeps the refusal reason of every record, so a broken
+computation cannot hide inside the bounded refusal share:
+
+- `toolkit_calculation_error` is a failed computation, not a documented corpus
+  refusal. It is rejected on its own, outside the refusal share.
+- A refusal reason outside the documented set is rejected as an undocumented
+  refusal, even when the share limit is not exceeded.
+
 ## Procedure
 
 Run the following in the chemistry environment with the recorded approval
@@ -77,9 +88,12 @@ python -m tests.benchmarks.stereochemistry_measurement   --approval-reference '<
 ```
 
 The approval reference identifies the recorded decision. For the release
-candidate of issue #13955 it is the maintainer decision of 2026-12-11 that
-restates the latency and throughput limits from the measurements and keeps the
-disabled-mode, memory, limit_exceeded and refusal-share criteria.
+candidate of issue #13955 it is the maintainer decision published as a comment
+in issue #13955 with its exact UTC timestamp. The decision restates the latency
+and throughput limits from the measurements and keeps the disabled-mode,
+memory, limit_exceeded and refusal-share criteria. The decision is published
+before the benchmark run, so the run is measured against limits that were
+already approved.
 
 Worker stdout holds JSON. Stderr reports start, bounded progress and
 completion. Exceedance writes a No-Go report and exits with status 1.
@@ -113,48 +127,39 @@ unexecuted platform legs.
 
 ## Acceptance record
 
-Issue #13955, candidate `5b3f494ab535c9248f779883b9ca6c00ce898559`.
+Issue #13955. The record below is written only after the release candidate
+passes the three mandatory platform legs and the benchmark is repeated on that
+exact candidate with the limits approved before the run. Until both are true
+the decision stays pending.
+
+An earlier measurement exists for commit
+`5b3f494ab535c9248f779883b9ca6c00ce898559`. It is not an acceptance record:
+the limits of this run were approved after that measurement, and the mandatory
+platform legs of the pull request ran on a different revision
+(`789239f10ed56ec9bf29263e2981e5a7c6148cfe`).
 
 | Item | Value |
 | --- | --- |
-| Decision | **Go** for the opt-in release gate; production stays disabled |
-| Measured SHA | `5b3f494ab535c9248f779883b9ca6c00ce898559` |
-| Environment | Windows-10-10.0.19045-SP0, Python 3.13.7, RDKit 2026.9.3, 20 logical CPUs |
+| Decision | pending — the three mandatory platform legs and the benchmark run on the exact release candidate are not yet recorded |
+| Measured SHA | pending |
+| Environment | pending |
 | Corpus | `tests/benchmarks/fixtures/stereochemistry_benchmark_1000.json`, ordered record SHA-256 `9fb0ef91171f13a7d0f5b5d2b6dbd9301c1baf9831ac22a04840a6cfbbe0e433`, 1000 rows (980 ChEMBL / 20 PubChem) |
-| Approval reference | issue #13955 maintainer decision of 2026-12-11 |
-| Failed checks | none |
+| Approval reference | maintainer decision published as a comment in issue #13955 with its exact UTC timestamp |
+| Failed checks | pending |
 
-| Scenario | p50 (ms) | p95 (ms) | Throughput | Peak RSS delta | limit_exceeded |
-| --- | --- | --- | --- | --- | --- |
-| baseline_disabled | 0.001 | 0.001 | 620308.9/s | +0.1 MB | 0.0% |
-| candidate_disabled | 0.001 | 0.001 | 963298.3/s | +0.1 MB | 0.0% |
-| enabled_cold | 32.704 | 205.178 | 9.8/s | +30.1 MB | 0.1% |
-| enabled_warm_1000 | 29.746 | 181.872 | 10.5/s | +5.6 MB | 0.1% |
-| enabled_resident_warm_200 (diagnostic) | 0.787 | 1.363 | 10.2/s | +0.0 MB | 0.0% |
-
-Disabled mode imported no RDKit. Successful computations cover 908 of 1000
-records (474 computed, 434 achiral); documented refusals are 9.1%, inside the
-15% ceiling; one record reached the limit_exceeded budget.
-
-Executed checks: 189 stereochemistry tests PASS; scoped coverage gate PASS
-(94.67% aggregate, every module at or above 85%); Ruff over src, tests and
-scripts PASS; import-linter PASS; physical Delta migration, repeated writes,
-old and new readers, snapshot restoration and rollback rehearsal on temporary
-copies PASS for the ChEMBL molecule and the PubChem compound pipeline.
-
-Unexecuted legs: the ubuntu-latest base-no-rdkit and chemistry-linux legs and
-the windows-latest chemistry leg of the stereochemistry matrix run in the pull
-request CI on the same candidate. A single local microbenchmark is not a
-statistical performance guarantee, and the resident-200 scenario is diagnostic
-only.
+Executed checks of this change: the stereochemistry test selection PASS; Ruff
+over src, tests and scripts PASS; import-linter PASS; the measurement keeps the
+refusal reason of every record and rejects a toolkit calculation error outside
+the bounded refusal share.
 
 ## Compliance
 
 Keep the source SHA, ordered corpus digest, toolchain version and rollback
 results with the release decision. Confirm the performance limits through a
 maintainer record before launching the benchmark; the record for issue #13955
-is the maintainer decision of 2026-12-11 that restates the latency and
-throughput limits from the measurements. The matrix exercises temporary Delta
+is the maintainer decision comment with its exact UTC timestamp, published
+before the benchmark run and referenced by the approval reference of the
+measurements. The matrix exercises temporary Delta
 copies only.
 
 ## Rollback

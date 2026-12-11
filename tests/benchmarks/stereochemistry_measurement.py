@@ -31,6 +31,10 @@ from pydantic import TypeAdapter
 
 from bioetl.application.core.stereochemistry import StereochemistryService
 from bioetl.domain.config.runtime import StereoPolicy
+from bioetl.domain.normalization.chemical_standardization_contract import (
+    EnantiomerCountResult,
+)
+from bioetl.domain.ports import StereochemistryPort
 from bioetl.infrastructure.adapters import stereochemistry as adapter
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -77,6 +81,22 @@ DOCUMENTED_REFUSAL_STATUSES = frozenset(
     {"invalid_smiles", "missing_structure", "limit_exceeded"}
 )
 ALLOWED_ENABLED_STATUSES = SUCCESSFUL_COMPUTATION_STATUSES | DOCUMENTED_REFUSAL_STATUSES
+# Refusal reasons of the pinned corpus. The measurement keeps the reason of every
+# refusal, so a broken computation can never hide inside a bounded refusal share.
+DOCUMENTED_REFUSAL_REASONS = frozenset(
+    {
+        "embedding_inconclusive",
+        "enumeration_inconclusive",
+        "enumeration_limit",
+        "enumeration_upper_bound",
+        "legacy_dependent_stereo",
+        "multicomponent_input",
+        "unsupported_stereochemistry",
+    }
+)
+# A toolkit calculation error is a failed computation, not a documented corpus
+# refusal. It is rejected on its own, outside the bounded refusal share.
+CALCULATION_ERROR_REASONS = frozenset({"toolkit_calculation_error"})
 SCENARIOS = (
     "baseline_disabled",
     "candidate_disabled",
@@ -93,6 +113,24 @@ class CorpusRow(TypedDict):
     provider: str
     source_id: str
     smiles: str
+
+
+class _ReasonRecordingCalculator:
+    """Delegate to the real calculator and keep the refusal reason of every call."""
+
+    def __init__(self, inner: StereochemistryPort, reasons: Counter[str]) -> None:
+        """Store the delegated calculator and the shared reason counter."""
+        self._inner = inner
+        self._reasons = reasons
+
+    def count_enantiomers(
+        self, smiles: str, /, *, policy: StereoPolicy
+    ) -> EnantiomerCountResult:
+        """Return the delegated result and record its refusal reason."""
+        result = self._inner.count_enantiomers(smiles, policy=policy)
+        if result.warnings:
+            self._reasons[str(result.warnings[0])] += 1
+        return result
 
 
 def load_corpus() -> list[CorpusRow]:
@@ -123,6 +161,7 @@ class Measurement:
     rss_sample_interval_seconds: float
     limit_exceeded_share: float
     status_counts: dict[str, int]
+    refusal_reasons: dict[str, int]
     cache_hits: int
     cache_misses: int
     rdkit_imported: bool
@@ -160,8 +199,10 @@ def _run_rows(
 def measure(scenario: str, rows: list[CorpusRow]) -> Measurement:
     """One process per scenario; warm full-corpus runs expose LRU eviction."""
     policy = StereoPolicy(enabled=scenario.startswith("enabled"))
+    reasons: Counter[str] = Counter()
     service = StereochemistryService(
-        policy=policy, calculator=adapter.RdkitStereochemistry()
+        policy=policy,
+        calculator=_ReasonRecordingCalculator(adapter.RdkitStereochemistry(), reasons),
     )
     adapter._count_cached.cache_clear()
     if scenario == "enabled_resident_warm_200":
@@ -201,6 +242,7 @@ def measure(scenario: str, rows: list[CorpusRow]) -> Measurement:
         rss_sample_interval_seconds=0.005,
         limit_exceeded_share=statuses.get("limit_exceeded", 0) / len(rows),
         status_counts=dict(sorted(statuses.items())),
+        refusal_reasons=dict(sorted(reasons.items())),
         cache_hits=cache_after.hits - cache_before.hits,
         cache_misses=cache_after.misses - cache_before.misses,
         rdkit_imported=any(k == "rdkit" or k.startswith("rdkit.") for k in sys.modules),
@@ -268,6 +310,21 @@ def evaluate(measurements: list[Measurement]) -> list[str]:
                 failures.append(row.scenario + ":refusal_share")
             if sum(row.status_counts.values()) != row.count:
                 failures.append(row.scenario + ":status_count_mismatch")
+            calculation_errors = sum(
+                count
+                for reason, count in row.refusal_reasons.items()
+                if reason in CALCULATION_ERROR_REASONS
+            )
+            if calculation_errors:
+                failures.append(row.scenario + ":calculation_error")
+            undocumented_reasons = sum(
+                count
+                for reason, count in row.refusal_reasons.items()
+                if reason not in DOCUMENTED_REFUSAL_REASONS
+                and reason not in CALCULATION_ERROR_REASONS
+            )
+            if undocumented_reasons:
+                failures.append(row.scenario + ":undocumented_refusal_reason")
     return failures
 
 
