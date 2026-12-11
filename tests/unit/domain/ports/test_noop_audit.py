@@ -92,6 +92,7 @@ class TestNoOpAudit:
         audit = NoOpAudit()
         await audit.aclose()
         await audit.aclose()  # Should not raise
+        assert await audit.get_entries() == []
 
     @pytest.mark.asyncio
     async def test_no_state_after_log_write(
