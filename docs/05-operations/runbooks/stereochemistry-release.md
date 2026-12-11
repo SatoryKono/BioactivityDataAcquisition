@@ -111,6 +111,43 @@ The decision is recorded in the acceptance record section below and in issue
 candidate SHA, environment, corpus digest, actual checks and any failures or
 unexecuted platform legs.
 
+## Acceptance record
+
+Issue #13955, candidate `5b3f494ab535c9248f779883b9ca6c00ce898559`.
+
+| Item | Value |
+| --- | --- |
+| Decision | **Go** for the opt-in release gate; production stays disabled |
+| Measured SHA | `5b3f494ab535c9248f779883b9ca6c00ce898559` |
+| Environment | Windows-10-10.0.19045-SP0, Python 3.13.7, RDKit 2026.9.3, 20 logical CPUs |
+| Corpus | `tests/benchmarks/fixtures/stereochemistry_benchmark_1000.json`, ordered record SHA-256 `9fb0ef91171f13a7d0f5b5d2b6dbd9301c1baf9831ac22a04840a6cfbbe0e433`, 1000 rows (980 ChEMBL / 20 PubChem) |
+| Approval reference | issue #13955 maintainer decision of 2026-12-11 |
+| Failed checks | none |
+
+| Scenario | p50 (ms) | p95 (ms) | Throughput | Peak RSS delta | limit_exceeded |
+| --- | --- | --- | --- | --- | --- |
+| baseline_disabled | 0.001 | 0.001 | 620308.9/s | +0.1 MB | 0.0% |
+| candidate_disabled | 0.001 | 0.001 | 963298.3/s | +0.1 MB | 0.0% |
+| enabled_cold | 32.704 | 205.178 | 9.8/s | +30.1 MB | 0.1% |
+| enabled_warm_1000 | 29.746 | 181.872 | 10.5/s | +5.6 MB | 0.1% |
+| enabled_resident_warm_200 (diagnostic) | 0.787 | 1.363 | 10.2/s | +0.0 MB | 0.0% |
+
+Disabled mode imported no RDKit. Successful computations cover 908 of 1000
+records (474 computed, 434 achiral); documented refusals are 9.1%, inside the
+15% ceiling; one record reached the limit_exceeded budget.
+
+Executed checks: 189 stereochemistry tests PASS; scoped coverage gate PASS
+(94.67% aggregate, every module at or above 85%); Ruff over src, tests and
+scripts PASS; import-linter PASS; physical Delta migration, repeated writes,
+old and new readers, snapshot restoration and rollback rehearsal on temporary
+copies PASS for the ChEMBL molecule and the PubChem compound pipeline.
+
+Unexecuted legs: the ubuntu-latest base-no-rdkit and chemistry-linux legs and
+the windows-latest chemistry leg of the stereochemistry matrix run in the pull
+request CI on the same candidate. A single local microbenchmark is not a
+statistical performance guarantee, and the resident-200 scenario is diagnostic
+only.
+
 ## Compliance
 
 Keep the source SHA, ordered corpus digest, toolchain version and rollback
