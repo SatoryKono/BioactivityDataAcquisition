@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from scripts.engineering.ci.architecture_pilot import (
+    _JUNIT_PARALLEL,
     parse_junit,
     partition_modules,
     read_evidence,
@@ -38,8 +39,8 @@ def test_junit_checks_counts_and_case_identity(tmp_path: Path) -> None:
         parse_junit(template.format(2).encode("utf-8"), source="fixture")
     role_dir = tmp_path / "baseline"
     role_dir.mkdir()
-    (role_dir / "junit_parallel.xml").write_bytes(good)
-    assert read_evidence("baseline", "junit_parallel.xml", root=tmp_path) == {
+    (role_dir / _JUNIT_PARALLEL).write_bytes(good)
+    assert read_evidence("baseline", _JUNIT_PARALLEL, root=tmp_path) == {
         ("test_m", "test_case"): "skipped"
     }
     with pytest.raises(ValueError, match="Unsupported Architecture evidence"):

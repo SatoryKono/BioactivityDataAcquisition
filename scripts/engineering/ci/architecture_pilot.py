@@ -8,20 +8,23 @@ import math
 import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
+from xml.etree.ElementTree import Element
 
 from scripts.engineering.common.repo_paths import read_bytes_confined
 
 _ARCHITECTURE = "tests/architecture/"
 _JUNIT_STATUS = frozenset({"failure", "error", "skipped"})
+_JUNIT_PARALLEL = "junit_parallel.xml"
+_JUNIT_SERIAL = "junit_serial.xml"
 _EVIDENCE_ROOT_NAME = "pilot-evidence"
 _EVIDENCE_ROLES = frozenset({"baseline", "shard-0", "shard-1"})
-_EVIDENCE_NAMES = frozenset({"junit_parallel.xml", "junit_serial.xml"})
+_EVIDENCE_NAMES = frozenset({_JUNIT_PARALLEL, _JUNIT_SERIAL})
 _EVIDENCE_FILES = (
-    ("baseline", "junit_parallel.xml"),
-    ("baseline", "junit_serial.xml"),
-    ("shard-0", "junit_parallel.xml"),
-    ("shard-1", "junit_parallel.xml"),
-    ("shard-0", "junit_serial.xml"),
+    ("baseline", _JUNIT_PARALLEL),
+    ("baseline", _JUNIT_SERIAL),
+    ("shard-0", _JUNIT_PARALLEL),
+    ("shard-1", _JUNIT_PARALLEL),
+    ("shard-0", _JUNIT_SERIAL),
 )
 Case = tuple[str, str]
 Report = dict[Case, str]
@@ -58,39 +61,55 @@ def partition_modules(
     return [sorted(group) for group in groups]
 
 
-def parse_junit(payload: bytes, *, source: str) -> Report:
-    """Parse outcomes only; fail if the evidence is incomplete or ambiguous."""
-    root = ET.fromstring(payload)
+def _junit_suites(root: Element, *, source: str) -> list[Element]:
     suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
     if root.tag not in {"testsuite", "testsuites"} or not suites:
         raise ValueError(f"No JUnit test suites: {source}")
-    report: Report = {}
-    for suite in suites:
-        cases = suite.findall("testcase")
-        counts: Counter[str] = Counter()
-        for case in cases:
-            key = (case.get("classname", ""), case.get("name", ""))
-            if not all(key) or key in report:
-                raise ValueError(f"Missing or duplicate case in {source}: {key}")
-            outcomes = [child.tag for child in case if child.tag in _JUNIT_STATUS]
-            if len(outcomes) > 1:
-                raise ValueError(f"Ambiguous case in {source}: {key}")
-            outcome = outcomes[0] if outcomes else "passed"
-            counts[outcome] += 1
-            report[key] = outcome
-        if any(
-            suite.get(field) != str(value)
-            for field, value in {
-                "tests": len(cases),
-                "skipped": counts["skipped"],
-                "errors": counts["error"],
-                "failures": counts["failure"],
-            }.items()
-        ):
-            raise ValueError(f"JUnit totals do not match case evidence: {source}")
+    return suites
+
+
+def _case_outcome(case: Element, report: Report, *, source: str) -> tuple[Case, str]:
+    key = (case.get("classname", ""), case.get("name", ""))
+    if not all(key) or key in report:
+        raise ValueError(f"Missing or duplicate case in {source}: {key}")
+    outcomes = [child.tag for child in case if child.tag in _JUNIT_STATUS]
+    if len(outcomes) > 1:
+        raise ValueError(f"Ambiguous case in {source}: {key}")
+    return key, outcomes[0] if outcomes else "passed"
+
+
+def _validate_suite_totals(
+    suite: Element, cases: list[Element], counts: Counter[str], *, source: str
+) -> None:
+    expected = {
+        "tests": len(cases),
+        "skipped": counts["skipped"],
+        "errors": counts["error"],
+        "failures": counts["failure"],
+    }
+    if any(suite.get(field) != str(value) for field, value in expected.items()):
+        raise ValueError(f"JUnit totals do not match case evidence: {source}")
+
+
+def _require_successful_report(report: Report, *, source: str) -> Report:
     if not report or {"failure", "error"} & set(report.values()):
         raise ValueError(f"JUnit report empty or unsuccessful: {source}")
     return report
+
+
+def parse_junit(payload: bytes, *, source: str) -> Report:
+    """Parse outcomes only; fail if the evidence is incomplete or ambiguous."""
+    root = ET.fromstring(payload)
+    report: Report = {}
+    for suite in _junit_suites(root, source=source):
+        cases = suite.findall("testcase")
+        counts: Counter[str] = Counter()
+        for case in cases:
+            key, outcome = _case_outcome(case, report, source=source)
+            counts[outcome] += 1
+            report[key] = outcome
+        _validate_suite_totals(suite, cases, counts, source=source)
+    return _require_successful_report(report, source=source)
 
 
 def read_evidence(role: str, name: str, *, root: Path) -> Report:
