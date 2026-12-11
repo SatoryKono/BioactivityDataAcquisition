@@ -1,0 +1,270 @@
+{
+  "version": "1.0.0",
+  "category": "solvents",
+  "entries": [
+    {
+      "entry_id": "dichloromethane",
+      "name": "DICHLOROMETHANE",
+      "version": "1.0.0",
+      "category": "solvents",
+      "role": "solvent_candidate",
+      "forms": [
+        {
+          "smiles": "ClCCl",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/solvents.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "2: DICHLOROMETHANE"
+        },
+        {
+          "url": "https://ich.org/guidelines/q3c/",
+          "revision": "Q3C(R9); adopted 2024-01-24",
+          "locator": "Residual-solvent guidance scope only; not structural removal authorization or individual role evidence."
+        }
+      ],
+      "removal_policy": "requires_role_proof",
+      "removal_conditions": [
+        "Explicit record-level evidence of a disconnected spectator role; preserve active, covalent and coordination components.",
+        "A separately approved parent-extraction policy must authorize removal; classification alone never authorizes it."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "trichloromethane",
+      "name": "TRICHLOROMETHANE",
+      "version": "1.0.0",
+      "category": "solvents",
+      "role": "solvent_candidate",
+      "forms": [
+        {
+          "smiles": "ClC(Cl)Cl",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/solvents.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "3: TRICHLOROMETHANE"
+        },
+        {
+          "url": "https://ich.org/guidelines/q3c/",
+          "revision": "Q3C(R9); adopted 2024-01-24",
+          "locator": "Residual-solvent guidance scope only; not structural removal authorization or individual role evidence."
+        }
+      ],
+      "removal_policy": "requires_role_proof",
+      "removal_conditions": [
+        "Explicit record-level evidence of a disconnected spectator role; preserve active, covalent and coordination components.",
+        "A separately approved parent-extraction policy must authorize removal; classification alone never authorizes it."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "ethyl_acetate",
+      "name": "ETHYL ACETATE",
+      "version": "1.0.0",
+      "category": "solvents",
+      "role": "solvent_candidate",
+      "forms": [
+        {
+          "smiles": "CCOC(=O)C",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/solvents.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "4: ETHYL ACETATE"
+        },
+        {
+          "url": "https://ich.org/guidelines/q3c/",
+          "revision": "Q3C(R9); adopted 2024-01-24",
+          "locator": "Residual-solvent guidance scope only; not structural removal authorization or individual role evidence."
+        }
+      ],
+      "removal_policy": "requires_role_proof",
+      "removal_conditions": [
+        "Explicit record-level evidence of a disconnected spectator role; preserve active, covalent and coordination components.",
+        "A separately approved parent-extraction policy must authorize removal; classification alone never authorizes it."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "methanol",
+      "name": "METHANOL",
+      "version": "1.0.0",
+      "category": "solvents",
+      "role": "solvent_candidate",
+      "forms": [
+        {
+          "smiles": "CO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/solvents.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "5: METHANOL"
+        },
+        {
+          "url": "https://ich.org/guidelines/q3c/",
+          "revision": "Q3C(R9); adopted 2024-01-24",
+          "locator": "Residual-solvent guidance scope only; not structural removal authorization or individual role evidence."
+        }
+      ],
+      "removal_policy": "requires_role_proof",
+      "removal_conditions": [
+        "Explicit record-level evidence of a disconnected spectator role; preserve active, covalent and coordination components.",
+        "A separately approved parent-extraction policy must authorize removal; classification alone never authorizes it."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "propan_2_ol",
+      "name": "PROPAN-2-OL",
+      "version": "1.0.0",
+      "category": "solvents",
+      "role": "solvent_candidate",
+      "forms": [
+        {
+          "smiles": "CC(C)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/solvents.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "6: PROPAN-2-OL"
+        },
+        {
+          "url": "https://ich.org/guidelines/q3c/",
+          "revision": "Q3C(R9); adopted 2024-01-24",
+          "locator": "Residual-solvent guidance scope only; not structural removal authorization or individual role evidence."
+        }
+      ],
+      "removal_policy": "requires_role_proof",
+      "removal_conditions": [
+        "Explicit record-level evidence of a disconnected spectator role; preserve active, covalent and coordination components.",
+        "A separately approved parent-extraction policy must authorize removal; classification alone never authorizes it."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "acetone",
+      "name": "ACETONE",
+      "version": "1.0.0",
+      "category": "solvents",
+      "role": "solvent_candidate",
+      "forms": [
+        {
+          "smiles": "CC(=O)C",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/solvents.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "7: ACETONE"
+        },
+        {
+          "url": "https://ich.org/guidelines/q3c/",
+          "revision": "Q3C(R9); adopted 2024-01-24",
+          "locator": "Residual-solvent guidance scope only; not structural removal authorization or individual role evidence."
+        }
+      ],
+      "removal_policy": "requires_role_proof",
+      "removal_conditions": [
+        "Explicit record-level evidence of a disconnected spectator role; preserve active, covalent and coordination components.",
+        "A separately approved parent-extraction policy must authorize removal; classification alone never authorizes it."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "dmso",
+      "name": "DMSO",
+      "version": "1.0.0",
+      "category": "solvents",
+      "role": "solvent_candidate",
+      "forms": [
+        {
+          "smiles": "CS(=O)C",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/solvents.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "8: DMSO"
+        },
+        {
+          "url": "https://ich.org/guidelines/q3c/",
+          "revision": "Q3C(R9); adopted 2024-01-24",
+          "locator": "Residual-solvent guidance scope only; not structural removal authorization or individual role evidence."
+        }
+      ],
+      "removal_policy": "requires_role_proof",
+      "removal_conditions": [
+        "Explicit record-level evidence of a disconnected spectator role; preserve active, covalent and coordination components.",
+        "A separately approved parent-extraction policy must authorize removal; classification alone never authorizes it."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "ethanol",
+      "name": "ETHANOL",
+      "version": "1.0.0",
+      "category": "solvents",
+      "role": "solvent_candidate",
+      "forms": [
+        {
+          "smiles": "CCO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/solvents.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "9: ETHANOL"
+        },
+        {
+          "url": "https://ich.org/guidelines/q3c/",
+          "revision": "Q3C(R9); adopted 2024-01-24",
+          "locator": "Residual-solvent guidance scope only; not structural removal authorization or individual role evidence."
+        }
+      ],
+      "removal_policy": "requires_role_proof",
+      "removal_conditions": [
+        "Explicit record-level evidence of a disconnected spectator role; preserve active, covalent and coordination components.",
+        "A separately approved parent-extraction policy must authorize removal; classification alone never authorizes it."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    }
+  ]
+}

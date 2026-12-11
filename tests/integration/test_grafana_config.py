@@ -1675,7 +1675,6 @@ def test_r1_12_handoffs_into_replay_and_incident_omit_selected_vars() -> None:
     for path in Path("grafana/dashboards").glob("*.json"):
         dashboard = load_dashboard(path)
         for text in _walk_string_values(dashboard):
-            if not any(f"/d/{uid}" in text for uid in target_uids):
-                continue
-            assert "var-selected_run_id" not in text, path.name
-            assert "var-selected_pipeline" not in text, path.name
+            if any(f"/d/{uid}" in text for uid in target_uids):
+                assert "var-selected_run_id" not in text, path.name
+                assert "var-selected_pipeline" not in text, path.name

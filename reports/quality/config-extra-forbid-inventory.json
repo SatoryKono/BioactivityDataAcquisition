@@ -2,14 +2,14 @@
   "baseline_sha": "100854af874059f7a873a501518e2955f6eb5916",
   "counts": {
     "among_none_default_ignore": 0,
-    "among_none_inherited_forbid": 14,
+    "among_none_inherited_forbid": 19,
     "among_none_inherited_ignore": 0,
-    "basemodel_total": 107,
-    "effective_forbid": 107,
+    "basemodel_total": 113,
+    "effective_forbid": 113,
     "effective_ignore": 0,
-    "local_forbid": 93,
+    "local_forbid": 94,
     "local_ignore": 0,
-    "local_none": 14
+    "local_none": 19
   },
   "forbid_new_baseline_identities": [
     "bioetl.infrastructure.schemas.base_schemas_chembl.BaseApiConfig",
@@ -649,6 +649,66 @@
       "module": "bioetl.infrastructure.schemas.filter_config",
       "name": "SilverFiltersFileConfig",
       "reachable_from_runtime_roots": true,
+      "role": "config-boundary"
+    },
+    {
+      "declaration_source": "inherited-forbid",
+      "effective_extra": "forbid",
+      "identity": "bioetl.infrastructure.schemas.parent_fragments.FragmentDictionaryConfig",
+      "local_extra": null,
+      "module": "bioetl.infrastructure.schemas.parent_fragments",
+      "name": "FragmentDictionaryConfig",
+      "reachable_from_runtime_roots": false,
+      "role": "config-boundary"
+    },
+    {
+      "declaration_source": "inherited-forbid",
+      "effective_extra": "forbid",
+      "identity": "bioetl.infrastructure.schemas.parent_fragments.FragmentEntryConfig",
+      "local_extra": null,
+      "module": "bioetl.infrastructure.schemas.parent_fragments",
+      "name": "FragmentEntryConfig",
+      "reachable_from_runtime_roots": false,
+      "role": "config-boundary"
+    },
+    {
+      "declaration_source": "inherited-forbid",
+      "effective_extra": "forbid",
+      "identity": "bioetl.infrastructure.schemas.parent_fragments.FragmentFormConfig",
+      "local_extra": null,
+      "module": "bioetl.infrastructure.schemas.parent_fragments",
+      "name": "FragmentFormConfig",
+      "reachable_from_runtime_roots": false,
+      "role": "config-boundary"
+    },
+    {
+      "declaration_source": "inherited-forbid",
+      "effective_extra": "forbid",
+      "identity": "bioetl.infrastructure.schemas.parent_fragments.FragmentSourceConfig",
+      "local_extra": null,
+      "module": "bioetl.infrastructure.schemas.parent_fragments",
+      "name": "FragmentSourceConfig",
+      "reachable_from_runtime_roots": false,
+      "role": "config-boundary"
+    },
+    {
+      "declaration_source": "inherited-forbid",
+      "effective_extra": "forbid",
+      "identity": "bioetl.infrastructure.schemas.parent_fragments.ParentFragmentManifest",
+      "local_extra": null,
+      "module": "bioetl.infrastructure.schemas.parent_fragments",
+      "name": "ParentFragmentManifest",
+      "reachable_from_runtime_roots": false,
+      "role": "config-boundary"
+    },
+    {
+      "declaration_source": "local",
+      "effective_extra": "forbid",
+      "identity": "bioetl.infrastructure.schemas.parent_fragments._StrictModel",
+      "local_extra": "forbid",
+      "module": "bioetl.infrastructure.schemas.parent_fragments",
+      "name": "_StrictModel",
+      "reachable_from_runtime_roots": false,
       "role": "config-boundary"
     },
     {

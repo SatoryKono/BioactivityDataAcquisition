@@ -87,6 +87,15 @@ families:
       - tests/architecture/test_config_validation_surface.py
       - tests/unit/composition/test_target_classification_admission.py
       - tests/unit/composition/test_target_classification_runtime.py
+  - family_id: parent_fragments_reference
+    path_prefixes:
+      - configs/reference/parent_fragments/
+    owner: "@bioetl-domain"
+    validation_mechanism: pinned_parent_fragment_bundle_loader
+    validation_depth: cross_file
+    enforcing_surfaces:
+      - tests/architecture/test_config_validation_surface.py
+      - tests/unit/infrastructure/config/test_parent_fragment_loader.py
   - family_id: quality_governance
     path_prefixes:
       - configs/quality/

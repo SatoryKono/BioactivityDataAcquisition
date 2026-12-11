@@ -1,0 +1,44 @@
+{
+  "version": "1.0.0",
+  "category": "water",
+  "entries": [
+    {
+      "entry_id": "water",
+      "name": "Water",
+      "version": "1.0.0",
+      "category": "water",
+      "role": "water_candidate",
+      "forms": [
+        {
+          "smiles": "O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        },
+        {
+          "smiles": "[OH2]",
+          "formal_charge": 0,
+          "basis": "Explicit upstream water representation."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "127: Water"
+        },
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/solvents.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "1: WATER"
+        }
+      ],
+      "removal_policy": "requires_role_proof",
+      "removal_conditions": [
+        "Explicit record-level evidence of a disconnected spectator role; preserve active, covalent and coordination components.",
+        "A separately approved parent-extraction policy must authorize removal; classification alone never authorizes it."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    }
+  ]
+}

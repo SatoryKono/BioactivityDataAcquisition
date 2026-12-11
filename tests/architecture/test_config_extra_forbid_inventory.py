@@ -76,11 +76,20 @@ def test_config_extra_forbid_inventory_counts_match_effective_policy() -> None:
     live = build_payload()
     counts = payload["counts"]
     assert counts == live["counts"]
-    # The IUPHAR and stereochemistry policies each add a strict model to RF-002.
-    expected_total = 107
+    # PARENT-01 adds six strict schema models; the permissive baseline is unchanged.
+    expected_total = 113
     policy_models = {row["name"]: row["effective_extra"] for row in live["models"]}
     assert policy_models["TargetClassificationYamlConfig"] == "forbid"
     assert policy_models["StereoPolicyOverrideSchema"] == "forbid"
+    for name in (
+        "_StrictModel",
+        "FragmentSourceConfig",
+        "FragmentFormConfig",
+        "FragmentEntryConfig",
+        "FragmentDictionaryConfig",
+        "ParentFragmentManifest",
+    ):
+        assert policy_models[name] == "forbid"
     assert counts["basemodel_total"] == expected_total
     # RF-002: all previous effective-ignore identities migrated to forbid.
     assert counts["local_ignore"] == 0

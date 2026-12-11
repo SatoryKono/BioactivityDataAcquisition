@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
-from uuid import uuid4
+from uuid import UUID
 
 import pytest
 
@@ -33,6 +33,8 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
     StereochemistryStatus,
 )
 from bioetl.domain.types import BatchID, RunID, RunType
+
+pytestmark = pytest.mark.unit
 
 
 def _normalized_labels(name: str, labels: dict[str, str]) -> dict[str, str]:
@@ -230,7 +232,7 @@ def test_exact_status_accounting_warning_logs_and_null_semantics() -> None:
         )
         for idx, smiles in inputs
     ]
-    telemetry.commit_batch(BatchID(uuid4()))
+    telemetry.commit_batch(BatchID(UUID(int=1)))
 
     # Verify strict null semantics: zero != null; non-computable statuses carry null counts.
     assert rows[0]["enantiomer_pairs"] == 1
@@ -335,7 +337,7 @@ def test_distinct_signals_for_disabled_missing_rdkit_and_adapter_failure() -> No
     service_unavailable.record_fields(
         standardized="CCO", fallback=None, fallback_source="isomeric_smiles", index=0
     )
-    telemetry_unavailable.commit_batch(BatchID(uuid4()))
+    telemetry_unavailable.commit_batch(BatchID(UUID(int=2)))
     assert (
         metrics.counters[
             (
@@ -435,7 +437,7 @@ def _build_batch_harness(
     )
     transformer = BatchTransformer(
         context=PipelineContext(
-            run_id=RunID(uuid4()),
+            run_id=RunID(UUID(int=3)),
             run_type=RunType.INCREMENTAL,
             logger=logger,  # type: ignore[arg-type]
             started_at=datetime(2026, 12, 10, tzinfo=UTC),
@@ -509,7 +511,7 @@ async def test_batch_retry_boundary_prevents_double_counting_and_avoids_quaranti
         },
         transform_callback_factory=_fail_first_factory,
     )
-    batch_id = BatchID(uuid4())
+    batch_id = BatchID(UUID(int=4))
     records = [{"id": "m1", "smiles": "LIMIT"}, {"id": "m2", "smiles": "NO_RDKIT"}]
 
     with pytest.raises(DataQualityThresholdError):
@@ -574,7 +576,7 @@ async def test_chunked_stream_counts_each_chunk_once() -> None:
         result
         async for result in StreamingBatchProcessor(
             transformer=harness.transformer
-        ).process_in_chunks(records, BatchID(uuid4()), chunk_size=1)
+        ).process_in_chunks(records, BatchID(UUID(int=5)), chunk_size=1)
     ]
 
     assert sum(len(result.silver_records) for result in results) == 2
