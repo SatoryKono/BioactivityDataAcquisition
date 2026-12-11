@@ -118,13 +118,6 @@
     },
     {
       "category": "intentional_no_exception_contract",
-      "line": "431",
-      "path": "tests/unit/composition/test_observability_contract.py",
-      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-      "test_name": "test_noop_metrics_close_is_idempotent"
-    },
-    {
-      "category": "intentional_no_exception_contract",
       "line": "72",
       "path": "tests/unit/composition/factories/storage/test_health_mixin.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
@@ -143,13 +136,6 @@
       "path": "tests/unit/domain/aggregates/test_quarantine_entry_internal_mixins.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
       "test_name": "test_validate_required_fields_accepts_valid_input"
-    },
-    {
-      "category": "intentional_no_exception_contract",
-      "line": "90",
-      "path": "tests/unit/domain/ports/test_noop_audit.py",
-      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-      "test_name": "test_aclose_is_idempotent"
     },
     {
       "category": "intentional_no_exception_contract",
@@ -279,14 +265,7 @@
     },
     {
       "category": "intentional_no_exception_contract",
-      "line": "98",
-      "path": "tests/unit/infrastructure/observability/test_logging.py",
-      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-      "test_name": "test_structlog_logger_ignores_event_kwarg_conflict"
-    },
-    {
-      "category": "intentional_no_exception_contract",
-      "line": "179",
+      "line": "178",
       "path": "tests/unit/infrastructure/observability/test_logging.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
       "test_name": "test_logger_can_log_info"
@@ -541,7 +520,7 @@
     "architecture_helper_guard": 0,
     "benchmark_or_performance": 0,
     "helper_asserted": 2,
-    "intentional_no_exception_contract": 70,
+    "intentional_no_exception_contract": 67,
     "weak_no_value": 0
   },
   "assertless_examples": [
@@ -557,11 +536,9 @@
     "tests/unit/application/observability/test_pipeline_metrics.py:297",
     "tests/unit/application/services/test_checkpoint_telemetry_helpers.py:68",
     "tests/unit/composition/test_observability_contract.py:421",
-    "tests/unit/composition/test_observability_contract.py:431",
     "tests/unit/composition/factories/storage/test_health_mixin.py:72",
     "tests/unit/composition/factories/storage/test_health_mixin.py:103",
     "tests/unit/domain/aggregates/test_quarantine_entry_internal_mixins.py:178",
-    "tests/unit/domain/ports/test_noop_audit.py:90",
     "tests/unit/domain/ports/test_protocol_stubs.py:235",
     "tests/unit/domain/workflow/test_delete_orphans_scope.py:159",
     "tests/unit/infrastructure/test_checkpoint.py:135",
@@ -569,7 +546,9 @@
     "tests/unit/infrastructure/test_issue_10469_stream_a_infra_fifteen.py:44",
     "tests/unit/infrastructure/test_issue_10469_stream_a_infra_l12_silver.py:221",
     "tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty_one.py:507",
-    "tests/unit/infrastructure/test_storage_factory.py:820"
+    "tests/unit/infrastructure/test_storage_factory.py:820",
+    "tests/unit/infrastructure/test_storage_factory.py:832",
+    "tests/unit/infrastructure/adapters/test_cached_bronze_support.py:145"
   ],
   "assertless_families": {
     "tests/integration/infrastructure/storage/test_delta_reader.py": {
@@ -634,18 +613,12 @@
       }
     },
     "tests/unit/composition/test_observability_contract.py": {
-      "assertless_tests": 2,
-      "categories": {
-        "intentional_no_exception_contract": 2
-      }
-    },
-    "tests/unit/domain/aggregates/test_quarantine_entry_internal_mixins.py": {
       "assertless_tests": 1,
       "categories": {
         "intentional_no_exception_contract": 1
       }
     },
-    "tests/unit/domain/ports/test_noop_audit.py": {
+    "tests/unit/domain/aggregates/test_quarantine_entry_internal_mixins.py": {
       "assertless_tests": 1,
       "categories": {
         "intentional_no_exception_contract": 1
@@ -701,9 +674,9 @@
       }
     },
     "tests/unit/infrastructure/observability/test_logging.py": {
-      "assertless_tests": 2,
+      "assertless_tests": 1,
       "categories": {
-        "intentional_no_exception_contract": 2
+        "intentional_no_exception_contract": 1
       }
     },
     "tests/unit/infrastructure/observability/test_tracing.py": {
@@ -845,7 +818,7 @@
       }
     }
   },
-  "assertless_total_candidates": 72,
+  "assertless_total_candidates": 69,
   "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
@@ -1019,7 +992,7 @@
       ".yml"
     ]
   },
-  "intentional_no_exception_contract": 70,
+  "intentional_no_exception_contract": 67,
   "markerless_examples": [],
   "markerless_test_functions": 0,
   "parse_errors": [],
@@ -1027,10 +1000,10 @@
   "repo_backed_unit_inventory": {
     "decision": "dedicated_repo_backed_unit_lane_not_zero_inventory",
     "lane": "repo-backed-unit",
-    "marked_test_files": 88,
+    "marked_test_files": 87,
     "marker": "pytest.mark.repo_backed",
     "subtree": "tests/unit/repo_backed/",
-    "test_files": 88,
+    "test_files": 87,
     "unmarked_test_files": []
   },
   "report": {
@@ -1153,13 +1126,6 @@
       },
       {
         "category": "intentional_no_exception_contract",
-        "line": "431",
-        "path": "tests/unit/composition/test_observability_contract.py",
-        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-        "test_name": "test_noop_metrics_close_is_idempotent"
-      },
-      {
-        "category": "intentional_no_exception_contract",
         "line": "72",
         "path": "tests/unit/composition/factories/storage/test_health_mixin.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
@@ -1178,13 +1144,6 @@
         "path": "tests/unit/domain/aggregates/test_quarantine_entry_internal_mixins.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
         "test_name": "test_validate_required_fields_accepts_valid_input"
-      },
-      {
-        "category": "intentional_no_exception_contract",
-        "line": "90",
-        "path": "tests/unit/domain/ports/test_noop_audit.py",
-        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-        "test_name": "test_aclose_is_idempotent"
       },
       {
         "category": "intentional_no_exception_contract",
@@ -1314,14 +1273,7 @@
       },
       {
         "category": "intentional_no_exception_contract",
-        "line": "98",
-        "path": "tests/unit/infrastructure/observability/test_logging.py",
-        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-        "test_name": "test_structlog_logger_ignores_event_kwarg_conflict"
-      },
-      {
-        "category": "intentional_no_exception_contract",
-        "line": "179",
+        "line": "178",
         "path": "tests/unit/infrastructure/observability/test_logging.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
         "test_name": "test_logger_can_log_info"
@@ -1576,7 +1528,7 @@
       "architecture_helper_guard": 0,
       "benchmark_or_performance": 0,
       "helper_asserted": 2,
-      "intentional_no_exception_contract": 70,
+      "intentional_no_exception_contract": 67,
       "weak_no_value": 0
     },
     "assertless_examples": [
@@ -1592,11 +1544,9 @@
       "tests/unit/application/observability/test_pipeline_metrics.py:297",
       "tests/unit/application/services/test_checkpoint_telemetry_helpers.py:68",
       "tests/unit/composition/test_observability_contract.py:421",
-      "tests/unit/composition/test_observability_contract.py:431",
       "tests/unit/composition/factories/storage/test_health_mixin.py:72",
       "tests/unit/composition/factories/storage/test_health_mixin.py:103",
       "tests/unit/domain/aggregates/test_quarantine_entry_internal_mixins.py:178",
-      "tests/unit/domain/ports/test_noop_audit.py:90",
       "tests/unit/domain/ports/test_protocol_stubs.py:235",
       "tests/unit/domain/workflow/test_delete_orphans_scope.py:159",
       "tests/unit/infrastructure/test_checkpoint.py:135",
@@ -1604,9 +1554,11 @@
       "tests/unit/infrastructure/test_issue_10469_stream_a_infra_fifteen.py:44",
       "tests/unit/infrastructure/test_issue_10469_stream_a_infra_l12_silver.py:221",
       "tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty_one.py:507",
-      "tests/unit/infrastructure/test_storage_factory.py:820"
+      "tests/unit/infrastructure/test_storage_factory.py:820",
+      "tests/unit/infrastructure/test_storage_factory.py:832",
+      "tests/unit/infrastructure/adapters/test_cached_bronze_support.py:145"
     ],
-    "assertless_total_candidates": 72,
+    "assertless_total_candidates": 69,
     "compatibility_examples": [],
     "compatibility_files": [],
     "compatibility_test_files": 0,
@@ -1786,10 +1738,10 @@
     "repo_backed_unit_inventory": {
       "decision": "dedicated_repo_backed_unit_lane_not_zero_inventory",
       "lane": "repo-backed-unit",
-      "marked_test_files": 88,
+      "marked_test_files": 87,
       "marker": "pytest.mark.repo_backed",
       "subtree": "tests/unit/repo_backed/",
-      "test_files": 88,
+      "test_files": 87,
       "unmarked_test_files": []
     },
     "root": ".",
@@ -1841,20 +1793,20 @@
     },
     "top_duplicate_test_names": [],
     "total_test_files": 3588,
-    "total_test_functions": 36552,
+    "total_test_functions": 36546,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "6f65e1a3f8f2962e029fe7ce18217d8308099aec8fb238ea6ee41e5569b15d43",
+  "source_tree_sha256": "670e1860abf47407bde81f456ccf3442911bd4e24b6b128e16a5fae60e17a930",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
-    "assertless_total_candidates": 72,
+    "assertless_total_candidates": 69,
     "compatibility_test_files": 0,
     "date_today_call_sites": 0,
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
-    "intentional_no_exception_contract": 70,
+    "intentional_no_exception_contract": 67,
     "markerless_examples": [],
     "markerless_test_functions": 0,
     "refined_assertless_tests": 0,
@@ -1909,7 +1861,7 @@
   },
   "top_duplicate_test_names": [],
   "total_test_files": 3588,
-  "total_test_functions": 36552,
+  "total_test_functions": 36546,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }
