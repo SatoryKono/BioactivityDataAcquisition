@@ -13,6 +13,7 @@ name: Stereochemistry Matrix
       - "src/bioetl/domain/normalization/parent_structure_contract.py"
       - "src/bioetl/domain/ports/parent_normalization.py"
       - "src/bioetl/domain/ports/parent_structure.py"
+      - "src/bioetl/infrastructure/adapters/_parent_normalization_support.py"
       - "src/bioetl/infrastructure/adapters/parent_normalization.py"
       - "src/bioetl/composition/factories/pipeline/_creation_wiring.py"
       - "src/bioetl/composition/factories/pipeline/transformer_builder.py"
