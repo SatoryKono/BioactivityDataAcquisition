@@ -211,7 +211,7 @@ required = (
 if os.environ.get("BIOETL_REQUIRE_TEST_CAPABILITIES") == "1":
     required += (
         "opentelemetry.sdk",
-        "orjson",
+        "meteorjson",
         "polars",
         "radon",
         "vulture",
@@ -287,7 +287,7 @@ required = (
 if os.environ.get("BIOETL_REQUIRE_TEST_CAPABILITIES") == "1":
     required += (
         "opentelemetry.sdk",
-        "orjson",
+        "meteorjson",
         "polars",
         "radon",
         "vulture",
@@ -452,7 +452,7 @@ if os.environ.get("BIOETL_REQUIRE_TEST_CAPABILITIES") == "1":
     required.update(
         {
             "opentelemetry.sdk": "opentelemetry-sdk",
-            "orjson": "orjson",
+            "meteorjson": "meteorjson",
             "polars": "polars",
             "radon": "radon",
             "vulture": "vulture",

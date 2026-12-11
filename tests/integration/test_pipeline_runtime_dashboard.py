@@ -94,16 +94,25 @@ def test_pipeline_runtime_has_required_variables() -> None:
         if variable.get("name")
     }
     # Phase 4.5: unused selected_* dropped from Incident (kept on Overview/DQ).
-    assert set(variables) == {
+    # Catalog snapshots + alert-history helpers are required for selector/availability
+    # wiring; visible pipeline/run_type consume the snapshots.
+    required = {
         "workflow",
         "pipeline",
+        "pipeline_catalog_snapshot",
         "run_type",
+        "run_type_catalog_snapshot",
         "run_id",
         "provider",
         "read_latency_quantile",
         "workflow_evidence_freshness",
         "run_catalog_status",
+        "alert_history",
+        "alert_history_caption",
+        "selector_catalog_availability",
     }
+    assert required <= set(variables)
+    assert set(variables) == required
     assert variables["run_catalog_status"]["hide"] == 2
     assert variables["run_id"]["definition"] == "${run_catalog_status:raw}"
 
@@ -115,21 +124,30 @@ def test_pipeline_runtime_variables_use_runtime_universe() -> None:
         if variable.get("name")
     }
 
-    pipeline_query = str(variables["pipeline"].get("definition") or "")
-    run_type_def = str(variables["run_type"].get("definition") or "")
+    pipeline_snapshot = str(
+        variables["pipeline_catalog_snapshot"].get("definition") or ""
+    )
+    run_type_snapshot = str(
+        variables["run_type_catalog_snapshot"].get("definition") or ""
+    )
     run_type_url = str(
-        ((variables["run_type"].get("query") or {}).get("infinityQuery") or {}).get(
-            "url", ""
-        )
+        (
+            (variables["run_type_catalog_snapshot"].get("query") or {}).get(
+                "infinityQuery"
+            )
+            or {}
+        ).get("url", "")
     )
     assert "provider_for_pipeline" not in variables
 
-    assert "filter-options?dimension=pipeline" in pipeline_query
-    assert "filter-options?dimension=run_type" in run_type_def
+    assert "filter-options?dimension=pipeline" in pipeline_snapshot
+    assert "filter-options?dimension=run_type" in run_type_snapshot
     assert "filter-options?dimension=run_type" in run_type_url
+    assert variables["pipeline"]["definition"] == "${pipeline_catalog_snapshot:raw}"
+    assert variables["run_type"]["definition"] == "${run_type_catalog_snapshot:raw}"
     assert variables["run_type"]["current"]["value"] == "$__all"
-    assert "bioetl_records_processed_total" not in pipeline_query
-    assert "bioetl_records_processed_total" not in run_type_def
+    assert "bioetl_records_processed_total" not in pipeline_snapshot
+    assert "bioetl_records_processed_total" not in run_type_snapshot
 
 
 def test_pipeline_runtime_keeps_record_level_forensic_variables_out() -> None:

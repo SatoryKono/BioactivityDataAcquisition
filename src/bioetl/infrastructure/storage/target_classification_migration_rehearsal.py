@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import cast
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.infrastructure.storage.target_admitted_rehearsal_bundle import (
     _add_offline_candidate_dependencies,

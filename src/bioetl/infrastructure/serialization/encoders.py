@@ -40,7 +40,7 @@ if TYPE_CHECKING:
 
 # Optional orjson import
 try:
-    import orjson as _orjson_module
+    import meteorjson as _orjson_module
 
     _orjson: types.ModuleType | None = _orjson_module
     orjson_available = True
@@ -144,7 +144,7 @@ class OrjsonEncoder:
         """
         if not orjson_available:
             raise ImportError(
-                "orjson is not installed. Install with: pip install orjson"
+                "meteorjson is not installed. Install the locked BioETL dependencies"
             )
 
     def dumps(
@@ -244,8 +244,8 @@ def get_json_encoder(encoder_type: str | None = None) -> JsonEncoderPort:
     if effective_type == "orjson":
         if not orjson_available:
             raise ImportError(
-                "JSON encoder 'orjson' requested but not installed. "
-                "Install with: pip install orjson"
+                "JSON encoder 'orjson' requested but meteorjson is not installed. "
+                "Install the locked BioETL dependencies"
             )
         return OrjsonEncoder()
 

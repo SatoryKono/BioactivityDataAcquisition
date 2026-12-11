@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import cast
 from urllib.parse import urlparse
 
-import orjson
+import meteorjson as orjson
 import pyarrow as pa
 from deltalake import DeltaTable, write_deltalake
 

@@ -22,6 +22,7 @@ import pytest
 import yaml
 
 from tests.integration._grafana_test_support import (
+    _unknown_metrics_for_query,
     get_all_valid_metric_names,
     get_dashboard_files,
     get_dashboard_panels,
@@ -49,7 +50,6 @@ TRUST_SPLIT_FIXTURE = (
     / "trust_status"
     / "processing_success_incomplete.json"
 )
-_BIOETL_METRIC_RE = re.compile(r"\b(bioetl_[a-z0-9_]+)\b")
 _WRITE_URL_RE = re.compile(
     r"(?i)(/api/admin(?:/|$)|/api/dashboards/db(?:/|$)|/api/annotations(?:/|$)"
     r"|/apis/.*/write|/write\?)"
@@ -290,12 +290,8 @@ def test_ops_http_and_recording_rules_cover_all_six_uids() -> None:
         for query in get_dashboard_prometheus_queries(dashboard):
             scanned_promql += 1
             uids_with_promql.add(uid)
-            for token in _BIOETL_METRIC_RE.findall(query):
-                if token in valid:
-                    continue
-                base = re.sub(r"(_total|_bucket|_sum|_count|_created)$", "", token)
-                if base not in valid:
-                    metric_offenders.append(f"{path.name}:{token} query={query[:160]}")
+            for token in _unknown_metrics_for_query(query, valid):
+                metric_offenders.append(f"{path.name}:{token} query={query[:160]}")
 
     assert scanned_http > 0
     assert scanned_promql > 0

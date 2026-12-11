@@ -170,7 +170,7 @@ def test_required_domain_codec_does_not_silently_fallback(
 ) -> None:
     monkeypatch.setattr(codec, "orjson", None)
     monkeypatch.setattr(codec, "_orjson_available", False)
-    with pytest.raises(ImportError, match="requires the locked orjson"):
+    with pytest.raises(ImportError, match="requires the locked meteorjson"):
         serialize_json_canonical({"x": 1e-7})
     assert serialize_json_canonical({"x": 1e-7}, profile=HISTORICAL) == '{"x":1e-07}'
 

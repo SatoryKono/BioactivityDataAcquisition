@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-import orjson
+import meteorjson as orjson
 
 _PLAIN_YAML_STRING = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]*")
 _YAML_RESERVED_STRINGS = frozenset(

@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-import orjson
+import meteorjson as orjson
 import pyarrow as pa
 import yaml
 from deltalake import DeltaTable, write_deltalake

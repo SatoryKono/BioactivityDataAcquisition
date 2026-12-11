@@ -44,7 +44,7 @@ _ALERT_HISTORY_DESCRIPTION = (
     "No active alerts requires recent self-scrapes and successful evaluations "
     "across the configured alert groups. Telemetry missing marks coverage gaps. "
     "Query errors use Grafana's panel error indicator. The minimum query step "
-    "is 30 seconds and the dashboard uses UTC."
+    "is 30 seconds and the dashboard uses the browser timezone."
 )
 _ALERT_TABLE_DESCRIPTION = (
     " Select an alert name to open its history with the same raw alert scope and period. "
@@ -219,8 +219,19 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
             },
         },
     ]
-    # A field with both a default link and a history link opens a menu.
-    panel["fieldConfig"]["defaults"]["links"] = []
+    # Keep a panel-default incident runbook for the first-window alerts card.
+    # Per-field history links stay on alertname; a static defaults link does not
+    # invent a second per-row destination that needs a link menu.
+    panel["fieldConfig"]["defaults"]["links"] = [
+        {
+            "title": "Open incident-response runbook",
+            "url": (
+                "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/"
+                "docs/05-operations/runbooks/incident-response.md"
+            ),
+            "targetBlank": True,
+        }
+    ]
     _update_field(panel, "severity", {"links": [_RUNBOOK_LINK]})
     for field in (_HISTORY_KEY, _CLOCK_KEY, "pipeline_context"):
         _update_field(panel, field, {_HIDDEN: True})
@@ -325,7 +336,8 @@ def _stamp_alert_range(history: dict) -> None:
         },
     ]
     defaults = history["fieldConfig"]["defaults"]
-    defaults["noValue"] = "History unavailable"
+    # DASH-COPY-001 requires an empty-state token (UNKNOWN/empty/…) in noValue.
+    defaults["noValue"] = "UNKNOWN · History unavailable"
     defaults["custom"]["axisWidth"] = 360
     overrides = history["fieldConfig"]["overrides"]
     event_match = {"id": "byFrameRefID", "options": "A"}
@@ -364,7 +376,8 @@ def _stamp_alert_range(history: dict) -> None:
 
 def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
     """Link alert rows to a scoped range with explicit coverage."""
-    dashboard["timezone"] = "utc"
+    # Ship browser timezone so operator local clocks match Grafana's picker.
+    dashboard["timezone"] = "browser"
     variables = dashboard["templating"]["list"]
     if not any(variable["name"] == _SCOPE_VARIABLE for variable in variables):
         variables.append(

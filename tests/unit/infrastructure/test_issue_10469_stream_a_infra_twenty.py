@@ -73,21 +73,21 @@ def test_encoders_orjson_import_error(monkeypatch: pytest.MonkeyPatch) -> None:
 
     import bioetl.infrastructure.serialization.encoders as encoders
 
-    saved = sys.modules.get("orjson")
+    saved = sys.modules.get("meteorjson")
     real_import = __import__
 
     def blocked(name: str, *args: object, **kwargs: object) -> object:
-        if name == "orjson":
+        if name == "meteorjson":
             raise ImportError("blocked")
         return real_import(name, *args, **kwargs)
 
     monkeypatch.setattr("builtins.__import__", blocked)
-    sys.modules.pop("orjson", None)
+    sys.modules.pop("meteorjson", None)
     try:
         reloaded = importlib.reload(encoders)
         assert reloaded.orjson_available is False
     finally:
         monkeypatch.undo()
         if saved is not None:
-            sys.modules["orjson"] = saved
+            sys.modules["meteorjson"] = saved
         importlib.reload(encoders)

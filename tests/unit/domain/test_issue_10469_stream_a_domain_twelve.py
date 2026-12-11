@@ -152,12 +152,12 @@ def _reload_without_orjson(module: object) -> object:
         fromlist: tuple[str, ...] = (),
         level: int = 0,
     ) -> object:
-        if name == "orjson":
+        if name == "meteorjson":
             raise ImportError("forced missing orjson")
         return real_import(name, globals, locals, fromlist, level)
 
     builtins.__import__ = _blocked  # type: ignore[method-assign]
-    sys.modules.pop("orjson", None)
+    sys.modules.pop("meteorjson", None)
     try:
         return importlib.reload(module)  # type: ignore[arg-type]
     finally:

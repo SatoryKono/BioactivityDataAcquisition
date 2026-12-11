@@ -73,14 +73,15 @@ dashboards:
         - full_light
         - zoom_200
       '9400':
-        title: Review Run Context
+        title: ''
         role: guidance
         tier: 4
         scope: selected_run
         scope_class: selected_run
-        evidence_source: ops_http
+        evidence_source: grafana_builtin
         empty_state_class: unsupported
         state_model:
+        - N/A
         - OK
         - WARN
         - CRIT
@@ -89,7 +90,6 @@ dashboards:
         - ERROR
         - VALID_EMPTY
         - TELEMETRY_ABSENT
-        - N/A
         required_copy:
         - operator_guidance
         fixture_cases:
@@ -392,9 +392,17 @@ dashboards:
         tier: 4
         scope: selected_run
         scope_class: selected_run
-        evidence_source: grafana_builtin
+        evidence_source: ops_http
         empty_state_class: unsupported
         state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - INCOMPLETE
+        - ERROR
+        - VALID_EMPTY
+        - TELEMETRY_ABSENT
         - N/A
         required_copy:
         - operator_guidance
@@ -2165,8 +2173,8 @@ dashboards:
         title: Track ${alert_history_caption}
         role: alert_timeline
         tier: 3
-        scope: global
-        scope_class: global
+        scope: time_range
+        scope_class: time_range
         evidence_source: prometheus
         empty_state_class: event_empty
         state_model:

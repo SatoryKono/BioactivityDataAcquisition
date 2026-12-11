@@ -116,10 +116,12 @@ def test_incident_current_alerts_share_first_window_with_runbook() -> None:
     links = ((alert.get("fieldConfig") or {}).get("defaults") or {}).get("links") or []
     assert any("runbook" in str(item.get("title", "")).lower() for item in links)
     assert any(_RUNBOOK in str(item.get("url", "")) for item in links)
-    assert not any(
-        item.get("id") == "limit" for item in alert.get("transformations", [])
-    )
-    assert alert["options"]["footer"]["enablePagination"] is True
+    # First-window alerts stay bounded to three rows (layout-budgets bind=limit).
+    assert alert["transformations"][-1] == {
+        "id": "limit",
+        "options": {"limitField": 3},
+    }
+    assert alert["options"]["footer"]["enablePagination"] is False
     row = next(
         panel
         for panel in dashboard.get("panels") or []
