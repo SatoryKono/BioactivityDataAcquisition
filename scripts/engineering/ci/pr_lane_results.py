@@ -275,6 +275,7 @@ EXPLICIT_SCRIPT_FALLBACK_PATHS = frozenset(
 NO_PARTIAL_TREE_TEST = "tests/unit/scripts/repo/test_check_no_partial_tree.py"
 HOOK_INSTALLATION_TEST = "tests/unit/scripts/test_hook_installation.py"
 CONFIG_VALIDATION_SURFACE_TEST = "tests/architecture/test_config_validation_surface.py"
+ARCH_S4_S9_GATES_TEST = "tests/architecture/test_arch_s4_s9_gates.py"
 
 ZED_WORKSPACE_CONFIG_TEST = (
     "tests/unit/repo_backed/scripts/test_zed_workspace_config.py"
@@ -818,6 +819,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         HOOK_RECEIPTS_TEST,
     ),
     "scripts/engineering/dev/pretest_guardrails.ps1": (SCOPED_CHECKS_TEST,),
+    "scripts/engineering/dev/run_pytest.sh": (
+        "tests/architecture/test_pytest_wrapper_policy.py",
+        "tests/architecture/test_test_capabilities_contract.py",
+    ),
     "scripts/engineering/dev/setup_bioetl_wsl.ps1": (
         "tests/unit/scripts/test_wsl_uv_install_integrity.py",
     ),
@@ -3119,7 +3124,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_domain_io_taint_inventory.py",
     ),
     "docs/02-architecture/current-state-inventory.md": (
-        "tests/architecture/test_arch_s4_s9_gates.py",
+        ARCH_S4_S9_GATES_TEST,
         "tests/unit/scripts/qa/test_topology_source_binding.py",
     ),
     "docs/03-guides/testing.md": (
@@ -3332,9 +3337,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "configs/quality/test_skip_inventory.yaml": TEST_SKIP_INVENTORY_TESTS,
     "configs/quality/assertless_ratchet.yaml": (
-        "tests/architecture/test_arch_s4_s9_gates.py",
+        ARCH_S4_S9_GATES_TEST,
         *TEST_GOVERNANCE_ARTIFACT_TESTS,
     ),
+    "configs/quality/domain_dataframe_zoning.yaml": (ARCH_S4_S9_GATES_TEST,),
     "configs/quality/test_governance_audit.yaml": TEST_GOVERNANCE_ARTIFACT_TESTS,
     "configs/quality/test_telemetry_baseline.yaml": TELEMETRY_BASELINE_TESTS,
     **dict.fromkeys(
