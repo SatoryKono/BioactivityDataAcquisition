@@ -105,8 +105,11 @@ def test_workflow_dashboard_provenance_banner_makes_scope_split_explicit() -> No
     ):
         assert not (Path("grafana/dashboards") / f"{uid}.json").exists()
     incident = _panels("bioetl-incident-v1")
-    assert "CURRENT" in incident[9701]["description"]
-    assert "independent of Selected Run" in incident[9701]["description"]
+    description = incident[9701]["description"]
+    assert "CURRENT" in description
+    assert "independent of Selected Run" in description
+    assert "Dashboard controls" in description
+    assert "top row" not in description.lower()
 
 
 def test_workflow_status_panel_repeats_selected_range_contract() -> None:

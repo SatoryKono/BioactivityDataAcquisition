@@ -22,7 +22,7 @@
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "ff761bb03ad286685e71af4db0f124b5c86afa60bfe9488fc272c2c425f1f686",
     "bioetl-dq-v2": "3a118a9634a1badd88bea8d980e1ff2fd2a11acc4f1518d04bc2eace8aebc213",
-    "bioetl-incident-v1": "19be0cad68c0cff2aba7b6e76b93c9a60c8ab40fe94bed8935edcea8c765851c",
+    "bioetl-incident-v1": "552b443af3a01338cdc7fa87ca13ceb88f1788d90b221e45191fc0e0ac02cca4",
     "bioetl-overview-v2": "05bb3622664ed815567d6589e3f36c83605cfbc20b71a945aec52c30c2dfaa75",
     "bioetl-run-explorer-v1": "aa463911caf32d42286037ed8f63510cd3a96b77304bfaaa12566444ebf5a09b"
   },

@@ -601,9 +601,11 @@ hidden_handoff_contract:
   - workflow_evidence_freshness is a derived publication-age heading, hidden and excluded from URL sync; it is not a health or navigation selector.
   - alert_history_caption is derived from the exact alert_history scope, hidden and excluded from URL sync.
   - Visible selectors MUST NOT be propagated implicitly with blanket includeVars semantics.
-  - selected_run_id / selected_pipeline are detail-only A2 resolves from selector-context for
-    Overview + DQ selected-run report/artifact URLs; Incident and Run Explorer dropped the
-    unused selected_* pair (Phase 4.5) and keep visible $pipeline / $run_id only.
+  - >-
+    selected_run_id / selected_pipeline are detail-only A2 resolves from selector-context for
+    Overview + DQ selected-run report/artifact URLs; Replay Readiness, Incident Workspace, and
+    Run Explorer do not ship the pair (Phase 4.5 / R1-12 issue 14107) and keep visible $pipeline /
+    $run_id only. Handoffs never pass var-selected_*.
   - For require_exact_run=1 status requests, submit the visible pipeline scope and exact Run ID together.
     A concrete pipeline must match the saved identity. All permits an exact lookup across pipelines.
 default_selection_policy:
