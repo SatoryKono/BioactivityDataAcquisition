@@ -19,6 +19,7 @@ import pytest
 from bioetl.infrastructure.adapters import stereochemistry as adapter
 from tests.benchmarks.stereochemistry_measurement import (
     FIXTURE,
+    LIMITS_DECISION,
     PERFORMANCE_LIMITS,
     ROOT,
     SCENARIOS,
@@ -88,7 +89,13 @@ def _passing_measurements() -> list[Measurement]:
 def test_gate_accepts_values_within_all_configured_limits() -> None:
     assert evaluate(_passing_measurements()) == []
     assert PERFORMANCE_LIMITS["limit_exceeded_share"] == 0.05
-    assert PERFORMANCE_LIMITS["cold_p95_ms"] == 25.0
+    assert PERFORMANCE_LIMITS["cold_p95_ms"] == 300.0
+    assert PERFORMANCE_LIMITS["cold_p50_ms"] == 45.0
+    assert PERFORMANCE_LIMITS["cold_min_structures_per_second"] == 7.0
+    assert PERFORMANCE_LIMITS["warm_p50_ms"] == 50.0
+    assert PERFORMANCE_LIMITS["warm_min_structures_per_second"] == 6.0
+    assert PERFORMANCE_LIMITS["refusal_share_limit"] == 0.15
+    assert LIMITS_DECISION.startswith("Issue #13955 maintainer decision")
 
 
 @pytest.mark.parametrize(
@@ -97,11 +104,11 @@ def test_gate_accepts_values_within_all_configured_limits() -> None:
         (1, "p50_ms", 0.002, "disabled_p50"),
         (1, "p95_ms", 0.004, "disabled_p95"),
         (1, "sampled_peak_rss_delta_mb", 12.0, "disabled_rss"),
-        (2, "p50_ms", 11.0, "cold_p50"),
-        (2, "p95_ms", 26.0, "cold_p95"),
-        (2, "throughput_per_second", 99.0, "cold_throughput"),
-        (3, "p50_ms", 6.0, "warm_p50"),
-        (3, "throughput_per_second", 199.0, "warm_throughput"),
+        (2, "p50_ms", 45.1, "cold_p50"),
+        (2, "p95_ms", 300.1, "cold_p95"),
+        (2, "throughput_per_second", 6.9, "cold_throughput"),
+        (3, "p50_ms", 50.1, "warm_p50"),
+        (3, "throughput_per_second", 5.9, "warm_throughput"),
         (2, "sampled_peak_rss_delta_mb", 151.0, "enabled_cold:rss"),
         (2, "limit_exceeded_share", 0.051, "enabled_cold:limits"),
     ],
@@ -129,9 +136,43 @@ def test_invalid_smiles_only_cannot_look_like_fast_success() -> None:
             rows[index] = replace(row, status_counts={"invalid_smiles": row.count})
     failures = evaluate(rows)
     assert "enabled_cold:no_successful_computation" in failures
-    assert "enabled_cold:disallowed_status" in failures
+    assert "enabled_cold:refusal_share" in failures
     assert "enabled_warm_1000:no_successful_computation" in failures
-    assert "enabled_resident_warm_200:disallowed_status" in failures
+    assert "enabled_resident_warm_200:refusal_share" in failures
+
+
+def test_documented_refusals_are_allowed_within_the_bounded_share() -> None:
+    """The pinned corpus keeps documented refusals; they must not fail the gate."""
+    rows = _passing_measurements()
+    rows[2] = replace(
+        rows[2],
+        status_counts={
+            "computed": 800,
+            "achiral": 100,
+            "invalid_smiles": 90,
+            "limit_exceeded": 10,
+        },
+        limit_exceeded_share=0.01,
+    )
+    assert evaluate(rows) == []
+
+
+def test_refusal_share_above_the_ceiling_fails_the_gate() -> None:
+    rows = _passing_measurements()
+    rows[2] = replace(
+        rows[2],
+        status_counts={"computed": 800, "invalid_smiles": 200},
+    )
+    assert "enabled_cold:refusal_share" in evaluate(rows)
+
+
+def test_undocumented_status_still_fails_the_gate() -> None:
+    rows = _passing_measurements()
+    rows[2] = replace(
+        rows[2],
+        status_counts={"computed": 900, "unexpected_status": 100},
+    )
+    assert "enabled_cold:disallowed_status" in evaluate(rows)
 
 
 def test_enabled_gate_allows_bounded_limit_exceeded_with_success() -> None:

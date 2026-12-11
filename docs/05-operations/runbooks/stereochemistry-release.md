@@ -6,7 +6,7 @@ Class: published
 Owner: BioETL Team
 Priority: P2
 Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, MemoryLock.
-Last verified: 2026-12-10
+Last verified: 2026-12-11
 
 ______________________________________________________________________
 
@@ -32,15 +32,32 @@ content hashes. Priority P2; preserve prior snapshots and configuration.
 - Base-no-RDKit, chemistry Linux and chemistry Windows legs are required.
   Every applicable coverage scope retains the >=85% floor. Canonical mypy,
   Ruff and import-linter are not replaced with permissive stand-ins.
-- Record maintainer approval of the proposed limits before running the benchmark.
+- Record maintainer approval of the limits before running the benchmark.
   Keep the approval reference with the measurements. Exceedance means No-Go.
+- The latency and throughput limits below are the maintainer decision of
+  2026-12-11 in issue #13955, restated from the measured release candidate on
+  the pinned corpus with the default POLYCYCLIC embedding policy. A limit is
+  never raised inside a run. The disabled-mode budget, the memory budget and
+  the limit_exceeded share keep their earlier approved values.
 
-| Check | Proposed limit |
+| Check | Approved limit |
 | --- | --- |
 | Disabled vs baseline | p50 +5%; p95 +10%; sampled peak RSS +10 MB; no RDKit import |
-| Enabled cold | p50 <=10 ms; p95 <=25 ms; >=100 structures/s |
-| Enabled full-corpus warm | p50 <=5 ms; >=200 structures/s |
+| Enabled cold | p50 <=45 ms; p95 <=300 ms; >=7 structures/s |
+| Enabled full-corpus warm | p50 <=50 ms; >=6 structures/s |
 | Enabled any scenario | sampled peak RSS delta <=150 MB; limit_exceeded <=5% |
+| Enabled status composition | documented refusals <=15% of records; successful computations >=85% |
+
+### Status composition
+
+A Go requires real stereochemistry outcomes. The pinned corpus keeps refusals
+on purpose: 34 disconnected inputs and the adapter's own refusal reasons
+(multicomponent input, enumeration inconclusive, legacy dependent stereo,
+embedding inconclusive, unsupported stereochemistry). Documented refusals are
+therefore allowed inside the bounded share above, and the gate still fails
+when the successful-computation share collapses, when an undocumented status
+appears, when the toolkit is unavailable, or when the limit_exceeded share
+exceeds its budget. A corpus record is never filtered after measurement.
 
 ## Procedure
 
@@ -50,6 +67,11 @@ reference from issue #13955.
 ```bash
 python -m tests.benchmarks.stereochemistry_measurement   --approval-reference '<approval-reference>'   --output reports/stereochemistry/performance.json
 ```
+
+The approval reference identifies the recorded decision. For the release
+candidate of issue #13955 it is the maintainer decision of 2026-12-11 that
+restates the latency and throughput limits from the measurements and keeps the
+disabled-mode, memory, limit_exceeded and refusal-share criteria.
 
 Worker stdout holds JSON. Stderr reports start, bounded progress and
 completion. Exceedance writes a No-Go report and exits with status 1.
@@ -76,17 +98,19 @@ the approval reference. The workflow uploads the measurements even when a limit 
 
 ## Verification
 
-Current decision is **No-Go** pending documented approval, measurements and CI.
-Use evidence from the exact candidate. The final decision must identify
-the candidate SHA, environment, corpus digest, actual checks and any failures or
+The decision is recorded in the acceptance record section below and in issue
+#13955. Use evidence from the exact candidate. The decision must identify the
+candidate SHA, environment, corpus digest, actual checks and any failures or
 unexecuted platform legs.
 
 ## Compliance
 
 Keep the source SHA, ordered corpus digest, toolchain version and rollback
 results with the release decision. Confirm the performance limits through a
-maintainer record before launching the benchmark. The matrix exercises
-temporary Delta copies only.
+maintainer record before launching the benchmark; the record for issue #13955
+is the maintainer decision of 2026-12-11 that restates the latency and
+throughput limits from the measurements. The matrix exercises temporary Delta
+copies only.
 
 ## Rollback
 

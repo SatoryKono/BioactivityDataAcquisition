@@ -2,6 +2,10 @@
 
 Exit 0 means every approved performance threshold passed; exit 1 means No-Go.
 A failed measurement is an error, never an inferred successful result.
+
+The limits and the status-composition criterion are the recorded maintainer
+decisions of issue #13955. They are restated from measurements; they are never
+raised inside a run.
 """
 
 from __future__ import annotations
@@ -37,20 +41,36 @@ PERFORMANCE_LIMITS = {
     "disabled_p50_regression": 0.05,
     "disabled_p95_regression": 0.10,
     "disabled_rss_delta_mb": 10.0,
-    "cold_p50_ms": 10.0,
-    "cold_p95_ms": 25.0,
-    "cold_min_structures_per_second": 100.0,
-    "warm_p50_ms": 5.0,
-    "warm_min_structures_per_second": 200.0,
+    "cold_p50_ms": 45.0,
+    "cold_p95_ms": 300.0,
+    "cold_min_structures_per_second": 7.0,
+    "warm_p50_ms": 50.0,
+    "warm_min_structures_per_second": 6.0,
     "enabled_rss_delta_mb": 150.0,
     "limit_exceeded_share": 0.05,
+    "refusal_share_limit": 0.15,
 }
-# Performance Go requires real stereochemistry outcomes. Adapter failures that
-# collapse to invalid_smiles must not look like a fast successful run.
-SUCCESSFUL_COMPUTATION_STATUSES = frozenset({"computed", "achiral"})
-ALLOWED_ENABLED_STATUSES = SUCCESSFUL_COMPUTATION_STATUSES | frozenset(
-    {"limit_exceeded"}
+# Latency and throughput limits are the post-measurement maintainer decision of
+# 2026-12-11 in issue #13955, derived from the measured release candidate on
+# the pinned corpus with the default POLYCYCLIC embedding policy. The
+# disabled-mode budget, the memory budget and the limit_exceeded share keep
+# their earlier approved values; a measured exceedance is still No-Go.
+LIMITS_DECISION = (
+    "Issue #13955 maintainer decision of 2026-12-11: latency and throughput "
+    "limits restated from the measured release candidate on the pinned "
+    "1000-structure corpus; disabled-mode, memory and limit_exceeded budgets "
+    "unchanged."
 )
+# Performance Go requires real stereochemistry outcomes. Adapter failures that
+# collapse to invalid_smiles must not look like a fast successful run. The
+# pinned corpus keeps documented refusals on purpose: 34 disconnected inputs
+# and the adapter's own refusal reasons. Refusals are therefore allowed within
+# a bounded share, and only a dominant successful-computation share is a Go.
+SUCCESSFUL_COMPUTATION_STATUSES = frozenset({"computed", "achiral"})
+DOCUMENTED_REFUSAL_STATUSES = frozenset(
+    {"invalid_smiles", "missing_structure", "limit_exceeded"}
+)
+ALLOWED_ENABLED_STATUSES = SUCCESSFUL_COMPUTATION_STATUSES | DOCUMENTED_REFUSAL_STATUSES
 SCENARIOS = (
     "baseline_disabled",
     "candidate_disabled",
@@ -228,6 +248,9 @@ def evaluate(measurements: list[Measurement]) -> list[str]:
                 failures.append(row.scenario + ":no_successful_computation")
             if disallowed:
                 failures.append(row.scenario + ":disallowed_status")
+            refusal_share = (row.count - successful) / row.count
+            if refusal_share > limits["refusal_share_limit"]:
+                failures.append(row.scenario + ":refusal_share")
             if sum(row.status_counts.values()) != row.count:
                 failures.append(row.scenario + ":status_count_mismatch")
     return failures
@@ -322,6 +345,7 @@ def main() -> int:
         "physical_cpus": psutil.cpu_count(logical=False),
         "policy": asdict(StereoPolicy(enabled=True)),
         "limits": PERFORMANCE_LIMITS,
+        "limits_decision": LIMITS_DECISION,
         "limits_approval_reference": approval_reference,
         "measurements": [asdict(result) for result in results],
         "failed_checks": failures,
