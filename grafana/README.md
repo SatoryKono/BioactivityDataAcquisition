@@ -837,14 +837,15 @@ ______________________________________________________________________
 - Image: `mirror.gcr.io/grafana/grafana:12.2.5` (digest pinned in `docker-compose.monitoring.yml`)
 - Container: `bioetl-grafana`
 - Порт: `3000:3000`
-- Главная страница инстанса открывает `5. Incident Workspace` по UID
-  `bioetl-incident-v1`. При входе через Home и напрямую оператор видит
-  одну очередь Monitor Global Alerts с текущим срезом Prometheus.
-  Стандартная карточка Grafana показывала активные уведомления встроенного
-  Alertmanager с фильтрами видимости. Она могла быть пустой при FIRING в
-  Prometheus. В профиле `prometheus_only` Home ведёт к тому же уведомлению
-  о недоступности полного дашборда. Настройки Home Dashboard пользователя,
-  команды или организации имеют приоритет над страницей инстанса.
+- Главная страница инстанса открывает `1. Run Explorer` по UID
+  `bioetl-run-explorer-v1` (`GF_USERS_HOME_PAGE=/d/bioetl-run-explorer-v1`,
+  GD-39 / #14108). Это Git-governed org-effective home: классический
+  provisioning Grafana не задаёт `homeDashboardUID` в org preferences, поэтому
+  инстансный `[users] home_page` остаётся источником истины, пока prefs
+  пользователя/организации пусты. № 5 Incident Workspace остаётся hop для
+  alerts, не точкой входа. В профиле `prometheus_only` Home ведёт к тому же
+  UID со static notice о недоступности полного дашборда. Явные Home Dashboard
+  prefs пользователя или организации имеют приоритет над страницей инстанса.
 - Volumes:
   - `grafana-data` → `/var/lib/grafana` (persistent данные Grafana)
   - `./grafana/provisioning/datasources-core` → bootstrap-источник обязательных datasource
