@@ -163,3 +163,19 @@ Readiness (`bioetl-control-plane-v1`), № 3 Run Overview, № 4 Data Quality,
 
 Do not reintroduce the pair on № 2 or № 5 without a new consumer contract.
 Overview and Data Quality keep the hidden A2 resolves for artifact URLs.
+
+### R1-19 / #14109 — Understand Run Scope / Reset filters on № 1
+
+Panel `1` on `bioetl-run-explorer-v1` is the HTML scope banner
+**Understand Run Scope**. Its visible control is the in-panel link
+**Reset filters** (catalog reset to `var-workflow=.*`, `var-pipeline=.*`,
+`var-run_type=.*`, `var-run_id=-`, empty `lookup_run_id`, keep
+`${__url_time_range}`). There is no separate Grafana chrome button with that
+label; the instruction and the UI element are the same anchor. Placement is
+below panel `3010` (operator scrolls past the twenty-run catalog). Copy and
+href semantics are locked by
+`tests/integration/test_dashboard_selection_actions.py::test_run_explorer_has_explicit_header_reset`
+and the provenance readability contract. Live dual-session UI render on a
+monitoring host remains an ops follow-up when Docker/Grafana are unavailable
+in the verifying environment (historical click PASS recorded 2026-11-11 in
+`grafana/README.md`).

@@ -6,9 +6,11 @@
 ## Scope and layout
 
 Panel `1000` provides navigation above `3010` (**Inspect Recent Runs**). The
-scope banner below the catalog provides **Reset filters**. Selectors read
-Workflow, Pipeline, Run Type and Run ID options from the Ops HTTP catalog.
-The defaults are All for Workflow, Pipeline and Run Type, and `-` for Run ID.
+scope banner below the catalog (panel `1`, **Understand Run Scope**) provides
+**Reset filters** as an in-panel HTML link — not a Grafana variables chrome
+control (R1-19 / #14109). Selectors read Workflow, Pipeline, Run Type and Run
+ID options from the Ops HTTP catalog. The defaults are All for Workflow,
+Pipeline and Run Type, and `-` for Run ID.
 
 The catalog shows the newest twenty launches independently of the dashboard
 period. Filters and exact Run ID lookup apply before the twenty-row limit.
