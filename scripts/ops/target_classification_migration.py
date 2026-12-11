@@ -1188,6 +1188,10 @@ def _qualification_command(kind: str, physical: str, bronze_date: date) -> list[
     )
     # Keep baseline (3.7.0) and candidate (3.6.0 / 4.0.0) physical
     # qualification runs on the same explicit cohort size.
+    if physical not in _GOLD_VERSIONS:
+        raise ValueError(
+            "qualification command requires physical target 3.6.0, 3.7.0 or 4.0.0"
+        )
     command += ["--limit", "1000"]
     command += [
         "--use-cached-bronze",
