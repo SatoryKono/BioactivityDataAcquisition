@@ -1,6 +1,6 @@
 ---
 status: active-non-canonical
-last_verified: "2026-12-03"
+last_verified: "2026-12-11"
 freshness_window_days: 7
 owner: quality
 canonical_sources:
