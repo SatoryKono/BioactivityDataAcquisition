@@ -20,7 +20,7 @@
     "round_trip_test": "src/kernel/contracts.test.ts"
   },
   "dashboard_sha256": {
-    "bioetl-control-plane-v1": "9f268fd69907f54653599cdb1f3638711ec586b3424f3946ed15b3a43202d838",
+    "bioetl-control-plane-v1": "53f24a452df4125849021dfc60895edbbb07d8306b448a86ef7cccd835506780",
     "bioetl-dq-v2": "247f864f58769bc3f5b45335fa2c85cc2db0dbb3f95d6e9aa49130fa89650c6e",
     "bioetl-incident-v1": "36cf034fecf3615940e3e1c3e57f25527087ac41efe0caee428044458728a937",
     "bioetl-overview-v2": "ca47993e59b1897b1d76186c02b40627bfdb147f05fd7702f87bf6e9ca80943d",
@@ -48,17 +48,17 @@
       "basis": "preserved-from-json",
       "component": "JSON fallback",
       "dashboard_uid": "bioetl-control-plane-v1",
-      "disposition": "advanced-evidence",
+      "disposition": "fallback-only",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-control-plane-v1",
       "panel_id": 9400,
       "panel_title": "Inspect Scope & Evidence",
       "route": "data-trust-recovery",
       "source": {
-        "datasource_type": "datasource",
-        "datasource_uid": "-- Dashboard --",
+        "datasource_type": null,
+        "datasource_uid": null,
         "expressions": [],
-        "target_count": 1
+        "target_count": 0
       }
     },
     {

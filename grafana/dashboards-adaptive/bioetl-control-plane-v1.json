@@ -719,61 +719,7 @@
           "targetBlank": false,
           "includeVars": false
         }
-      ],
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
-      },
-      "targets": [
-        {
-          "panelId": 9418,
-          "refId": "A",
-          "withTransforms": false,
-          "datasource": {
-            "type": "datasource",
-            "uid": "-- Dashboard --"
-          }
-        }
-      ],
-      "transformations": [
-        {
-          "id": "filterByValue",
-          "options": {
-            "type": "include",
-            "match": "all",
-            "filters": [
-              {
-                "fieldName": "_bioetl_frame",
-                "config": {
-                  "id": "equal",
-                  "options": {
-                    "value": "replay_readiness"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "detail"
-              ]
-            }
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "Replay assessment unavailable",
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      }
+      ]
     },
     {
       "gridPos": {
