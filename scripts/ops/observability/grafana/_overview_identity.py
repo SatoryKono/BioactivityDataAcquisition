@@ -732,7 +732,7 @@ def _ingestion_age_card() -> dict:
                         "options": {"-1": {"text": "—", "color": "text"}},
                     }
                 ],
-                "color": {"mode": "fixed", "fixedColor": "text"},
+                "color": {"mode": "thresholds", "fixedColor": "text"},
             },
             "overrides": [
                 {

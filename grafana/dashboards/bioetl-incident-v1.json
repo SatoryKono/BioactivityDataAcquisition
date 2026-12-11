@@ -605,7 +605,7 @@
       "id": 9400,
       "type": "text",
       "title": "",
-      "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. PERIOD END SNAPSHOT ranks suspects from fleet telemetry at the selected period end in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the selected period-end scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes. Run ID does not filter this card.",
+      "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. PERIOD END SNAPSHOT ranks suspects from fleet telemetry at the selected period end in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the selected period-end scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
       "gridPos": {
         "h": 2,
         "w": 24,
@@ -619,7 +619,7 @@
         "bioetlCurrentPresentation": {
           "title": "",
           "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. CURRENT ranks suspects from current fleet telemetry in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the current scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
-          "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">GLOBAL · CURRENT: Unverified signals across all pipelines. Independent of Run ID.</div>"
+          "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">GLOBAL · CURRENT: Unverified signals across all pipelines. Independent of Run ID. Run ID does not filter this card.</div>"
         }
       },
       "links": []
@@ -2149,11 +2149,11 @@
                 },
                 "1": {
                   "text": "UNKNOWN",
-                  "color": "text"
+                  "color": "#475569"
                 },
                 "2": {
                   "text": "WARN",
-                  "color": "orange"
+                  "color": "#9a3412"
                 },
                 "3": {
                   "text": "CRIT",
@@ -2282,7 +2282,7 @@
           "id": 2006,
           "type": "state-timeline",
           "title": "Track ${alert_history_caption}",
-          "description": "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. The heading shows the alert rule and the object recorded in its scope. FIRING and PENDING show observed alert samples. No alert sample in either row refers to that state; use the coverage row to interpret the interval. No active alerts requires recent self-scrapes and successful evaluations across the configured alert groups. Telemetry missing marks coverage gaps. Query errors use Grafana's panel error indicator. The minimum query step is 30 seconds and the dashboard uses UTC.",
+          "description": "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. The heading shows the alert rule and the object recorded in its scope. FIRING and PENDING show observed alert samples. No alert sample in either row refers to that state; use the coverage row to interpret the interval. No active alerts requires recent self-scrapes and successful evaluations across the configured alert groups. Telemetry missing marks coverage gaps. Query errors use Grafana's panel error indicator. The minimum query step is 30 seconds and the dashboard uses the browser timezone.",
           "gridPos": {
             "h": 14,
             "w": 24,
@@ -12921,7 +12921,13 @@
                   }
                 ]
               },
-              "links": [],
+              "links": [
+                {
+                  "title": "Open incident-response runbook",
+                  "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/incident-response.md",
+                  "targetBlank": true
+                }
+              ],
               "unit": "none"
             },
             "overrides": [

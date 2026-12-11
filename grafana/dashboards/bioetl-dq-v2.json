@@ -1417,11 +1417,11 @@
       "fieldConfig": {
         "defaults": {
           "noValue": "Run identity action unavailable",
-          "custom": {
-            "inspect": true
-          },
           "color": {
             "mode": "thresholds"
+          },
+          "custom": {
+            "inspect": true
           }
         },
         "overrides": [

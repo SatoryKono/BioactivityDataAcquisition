@@ -1449,6 +1449,7 @@ def _configure_dq_identity_action(panel: dict[str, Any]) -> None:
         fieldConfig={
             "defaults": {
                 "noValue": "Run identity action unavailable",
+                "color": {"mode": "thresholds"},
                 "custom": {"inspect": True},
             },
             "overrides": [
@@ -1898,7 +1899,10 @@ def apply_control_plane(data: dict[str, Any]) -> None:
             _project_fields(("detail",)),
         ],
         fieldConfig={
-            "defaults": {"noValue": "Replay assessment unavailable"},
+            "defaults": {
+                "noValue": "Replay assessment unavailable",
+                "color": {"mode": "thresholds"},
+            },
             "overrides": [],
         },
     )

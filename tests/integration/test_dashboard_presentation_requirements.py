@@ -9,6 +9,9 @@ from typing import Any
 
 import pytest
 
+from scripts.engineering.qa.check_dashboard_visual_semantics import (
+    BACKGROUND_SEVERITY_STAT_PANELS,
+)
 from tests.integration._dashboard_layout_budgets import FIRST_WINDOW_Y
 
 pytestmark = pytest.mark.integration
@@ -34,6 +37,15 @@ _CSS_BACKGROUND_DECLARATION = re.compile(
     r"(?:^|;)\s*background(?:-color)?\s*:", flags=re.IGNORECASE
 )
 _AREA_COLOR_MODES = {"background", "backgroundSolid"}
+
+
+def _is_background_severity_stat(dashboard_name: str, panel: dict[str, Any]) -> bool:
+    """Severity status cards may keep background fills at/below the fold."""
+    title = panel.get("title")
+    return (
+        isinstance(title, str)
+        and (dashboard_name, title) in BACKGROUND_SEVERITY_STAT_PANELS
+    )
 
 
 def _load_dashboards() -> list[tuple[Path, dict[str, Any]]]:
@@ -261,11 +273,15 @@ def test_area_fills_are_confined_to_first_window() -> None:
                 for child in panel.get("panels", []):
                     if not isinstance(child, dict):
                         continue
+                    if _is_background_severity_stat(path.name, child):
+                        continue
                     for violation in _area_fill_violations(child):
                         violations.append(
                             f"{path.name}:{panel.get('title')}:{child.get('id')} "
                             f"{violation}"
                         )
+                continue
+            if _is_background_severity_stat(path.name, panel):
                 continue
             grid = panel.get("gridPos")
             y = grid.get("y") if isinstance(grid, dict) else None
