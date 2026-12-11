@@ -71,5 +71,5 @@
 | `ADR-060` | `enforced` | 7 | 2 | - |
 | `ADR-061` | `enforced` | 5 | 1 | - |
 | `ADR-062` | `enforced` | 10 | 3 | - |
-| `ADR-063` | `enforced` | 3 | 1 | - |
-| `ADR-065` | `enforced` | 2 | 1 | - |
+| `ADR-063` | `enforced` | 4 | 2 | - |
+| `ADR-065` | `enforced` | 5 | 3 | - |

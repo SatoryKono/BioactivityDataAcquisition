@@ -2311,12 +2311,14 @@
       "decision_date": "2026-11-07",
       "decision_path": "docs/02-architecture/decisions/ADR-063-exclude-generated-artifact-tests-from-actions.md",
       "enforcement_owner_paths": [
+        "tests/architecture/test_adr_registry_governance_sync.py",
         "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py"
       ],
       "gap_reasons": [],
       "implementation_owner_paths": [
         "docs/00-project/RULES.md",
         "docs/01-requirements/REQUIREMENTS.md",
+        "tests/architecture/test_adr_registry_governance_sync.py",
         "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py"
       ],
       "manual_exception": null,
@@ -2330,12 +2332,17 @@
       "decision_date": "2026-12-10",
       "decision_path": "docs/02-architecture/decisions/ADR-065-target-effective-subclass-projection.md",
       "enforcement_owner_paths": [
-        "tests/contract/test_target_effective_subclass_v40.py"
+        "tests/architecture/test_adr_registry_governance_sync.py",
+        "tests/contract/test_target_effective_subclass_v40.py",
+        "tests/unit/scripts/test_documentation_governance_check.py"
       ],
       "gap_reasons": [],
       "implementation_owner_paths": [
+        "docs/00-project/RULES.md",
         "docs/05-operations/runbooks/iuphar-target-classification.md",
-        "tests/contract/test_target_effective_subclass_v40.py"
+        "tests/architecture/test_adr_registry_governance_sync.py",
+        "tests/contract/test_target_effective_subclass_v40.py",
+        "tests/unit/scripts/test_documentation_governance_check.py"
       ],
       "manual_exception": null,
       "owner": "BioETL Team",
