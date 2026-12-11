@@ -570,7 +570,7 @@
       "1d"
     ]
   },
-  "timezone": "utc",
+  "timezone": "browser",
   "title": "5. Incident Workspace",
   "uid": "bioetl-incident-v1",
   "version": 3,
@@ -580,17 +580,22 @@
       "id": 9400,
       "type": "text",
       "title": "",
-      "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. CURRENT ranks suspects from current fleet telemetry in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the current scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
+      "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. PERIOD END SNAPSHOT ranks suspects from fleet telemetry at the selected period end in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the selected period-end scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes. Run ID does not filter this card.",
       "gridPos": {
-        "h": 2,
-        "w": 24,
         "x": 0,
-        "y": 0
+        "y": 0,
+        "w": 24,
+        "h": 3
       },
       "options": {
         "mode": "html",
         "bioetlDisplayTitle": "Understand Incident Scope",
-        "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">GLOBAL · CURRENT: Unverified signals across all pipelines. Independent of Run ID.</div>"
+        "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">GLOBAL · PERIOD END SNAPSHOT: Unverified signals across all pipelines. Run ID does not filter this card. Independent of Run ID.</div>",
+        "bioetlCurrentPresentation": {
+          "title": "",
+          "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. CURRENT ranks suspects from current fleet telemetry in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the current scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
+          "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">GLOBAL · CURRENT: Unverified signals across all pipelines. Independent of Run ID.</div>"
+        }
       },
       "links": []
     },
@@ -600,10 +605,10 @@
       "title": "Inspect Ranked Suspects",
       "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Shows the three highest-ranked suspects. Open Browse Global Suspects for the complete list. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
       "gridPos": {
-        "h": 7,
-        "w": 24,
         "x": 0,
-        "y": 2
+        "y": 3,
+        "w": 24,
+        "h": 6
       },
       "datasource": {
         "type": "prometheus",
@@ -1447,10 +1452,10 @@
       "title": "Monitor Global Alerts",
       "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (UTC by default). Source start time can be Unknown. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
       "gridPos": {
-        "h": 7,
-        "w": 24,
         "x": 0,
-        "y": 9
+        "y": 9,
+        "w": 24,
+        "h": 7
       },
       "datasource": {
         "type": "prometheus",
@@ -1493,7 +1498,13 @@
               }
             ]
           },
-          "links": [],
+          "links": [
+            {
+              "title": "Open incident-response runbook",
+              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/incident-response.md",
+              "targetBlank": true
+            }
+          ],
           "unit": "none"
         },
         "overrides": [
@@ -2018,6 +2029,9 @@
             "State",
             "Pipeline / provider"
           ]
+        },
+        "footer": {
+          "enablePagination": true
         }
       },
       "transformations": [],
@@ -2038,10 +2052,10 @@
     },
     {
       "gridPos": {
-        "h": 2,
-        "w": 24,
         "x": 0,
-        "y": 16
+        "y": 16,
+        "w": 24,
+        "h": 2
       },
       "id": 1000,
       "options": {
@@ -2109,7 +2123,7 @@
       "title": "Monitor Scope Status",
       "description": "CURRENT · Worst domain in the selected workflow/pipeline/run-type scope; Run ID does not filter this card. Mapping: 0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT. The label identifies one highest-priority workflow and domain (ties may exist). Open the card for workflow evidence and its publication clock; a workflow-wide failure does not prove this pipeline failed. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
       "gridPos": {
-        "h": 2,
+        "h": 3,
         "w": 9,
         "x": 0,
         "y": 18
@@ -2127,7 +2141,7 @@
               "options": {
                 "0": {
                   "text": "OK",
-                  "color": "green"
+                  "color": "#14532d"
                 },
                 "1": {
                   "text": "UNKNOWN",
@@ -2139,7 +2153,7 @@
                 },
                 "3": {
                   "text": "CRIT",
-                  "color": "red"
+                  "color": "#9f1239"
                 }
               }
             },
@@ -2227,7 +2241,8 @@
               "titleSize": 12
             }
           }
-        }
+        },
+        "colorMode": "background"
       },
       "links": [
         {

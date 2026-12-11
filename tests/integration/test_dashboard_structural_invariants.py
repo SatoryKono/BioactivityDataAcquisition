@@ -314,6 +314,16 @@ def test_link_urls_use_allowlisted_schemes() -> None:
                     "/ops/observability/pipeline-run-report"
                 )
                 continue
+            if url.startswith("${__data.fields.action_path:raw}"):
+                # Identity/action handoffs: action_path is an absolute /d/... path
+                # from selected-run-status (panel 9406 donor on Data Quality).
+                assert dashboard_path.name == "bioetl-dq-v2.json"
+                assert "?${workflow:queryparam}" in url
+                donor = next(p for p in dashboard["panels"] if p["id"] == 9406)
+                assert donor["targets"][0]["url"].startswith(
+                    "/ops/observability/selected-run-status"
+                )
+                continue
             assert url.startswith(_ALLOWED_URL_PREFIXES), (
                 f"{dashboard_path.name} link {link.get('title')!r} uses a "
                 f"non-allowlisted URL: {url!r}"

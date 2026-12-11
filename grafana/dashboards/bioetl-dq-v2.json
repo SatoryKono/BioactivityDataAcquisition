@@ -1419,6 +1419,9 @@
           "noValue": "Run identity action unavailable",
           "custom": {
             "inspect": true
+          },
+          "color": {
+            "mode": "thresholds"
           }
         },
         "overrides": [
