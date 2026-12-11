@@ -846,14 +846,7 @@
     }
   },
   "assertless_total_candidates": 72,
-  "budget_violations": [
-    {
-      "actual": 6,
-      "budget": "markerless_test_functions_max",
-      "expected_max": 0,
-      "metric": "markerless_test_functions"
-    }
-  ],
+  "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
   "compatibility_test_files": 0,
@@ -1027,27 +1020,18 @@
     ]
   },
   "intentional_no_exception_contract": 70,
-  "markerless_examples": [
-    "tests/unit/scripts/ci/test_architecture_pilot.py:16",
-    "tests/unit/scripts/ci/test_architecture_pilot.py:23",
-    "tests/unit/scripts/ci/test_architecture_pilot.py:30",
-    "tests/unit/scripts/ci/test_architecture_pilot.py:50",
-    "tests/unit/scripts/ci/test_architecture_pilot.py:66",
-    "tests/unit/scripts/ci/test_architecture_pilot.py:106"
-  ],
-  "markerless_test_functions": 6,
+  "markerless_examples": [],
+  "markerless_test_functions": 0,
   "parse_errors": [],
   "refined_assertless_tests": 0,
   "repo_backed_unit_inventory": {
     "decision": "dedicated_repo_backed_unit_lane_not_zero_inventory",
     "lane": "repo-backed-unit",
-    "marked_test_files": 87,
+    "marked_test_files": 88,
     "marker": "pytest.mark.repo_backed",
     "subtree": "tests/unit/repo_backed/",
     "test_files": 88,
-    "unmarked_test_files": [
-      "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py"
-    ]
+    "unmarked_test_files": []
   },
   "report": {
     "assertion_branch_reachability": {
@@ -1795,27 +1779,18 @@
         ".yml"
       ]
     },
-    "markerless_examples": [
-      "tests/unit/scripts/ci/test_architecture_pilot.py:16",
-      "tests/unit/scripts/ci/test_architecture_pilot.py:23",
-      "tests/unit/scripts/ci/test_architecture_pilot.py:30",
-      "tests/unit/scripts/ci/test_architecture_pilot.py:50",
-      "tests/unit/scripts/ci/test_architecture_pilot.py:66",
-      "tests/unit/scripts/ci/test_architecture_pilot.py:106"
-    ],
-    "markerless_test_functions": 6,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "parse_errors": [],
     "refined_assertless_tests": 0,
     "repo_backed_unit_inventory": {
       "decision": "dedicated_repo_backed_unit_lane_not_zero_inventory",
       "lane": "repo-backed-unit",
-      "marked_test_files": 87,
+      "marked_test_files": 88,
       "marker": "pytest.mark.repo_backed",
       "subtree": "tests/unit/repo_backed/",
       "test_files": 88,
-      "unmarked_test_files": [
-        "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py"
-      ]
+      "unmarked_test_files": []
     },
     "root": ".",
     "test_file_inventory": {
@@ -1866,12 +1841,12 @@
     },
     "top_duplicate_test_names": [],
     "total_test_files": 3588,
-    "total_test_functions": 36546,
+    "total_test_functions": 36552,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "2edc6ff95815fd8ed31a3ebc94a25c4d4daa69e6690b364fac276858e3640b8a",
+  "source_tree_sha256": "6f65e1a3f8f2962e029fe7ce18217d8308099aec8fb238ea6ee41e5569b15d43",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
@@ -1880,15 +1855,8 @@
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
     "intentional_no_exception_contract": 70,
-    "markerless_examples": [
-      "tests/unit/scripts/ci/test_architecture_pilot.py:16",
-      "tests/unit/scripts/ci/test_architecture_pilot.py:23",
-      "tests/unit/scripts/ci/test_architecture_pilot.py:30",
-      "tests/unit/scripts/ci/test_architecture_pilot.py:50",
-      "tests/unit/scripts/ci/test_architecture_pilot.py:66",
-      "tests/unit/scripts/ci/test_architecture_pilot.py:106"
-    ],
-    "markerless_test_functions": 6,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "refined_assertless_tests": 0,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
@@ -1941,7 +1909,7 @@
   },
   "top_duplicate_test_names": [],
   "total_test_files": 3588,
-  "total_test_functions": 36546,
+  "total_test_functions": 36552,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }

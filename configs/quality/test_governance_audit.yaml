@@ -740,7 +740,7 @@ assertless_triage:
       rationale: Verification is delegated to explicit check/validate/verify helper calls.
       next_review: "2026-09-30"
     intentional_no_exception_contract:
-      count: 67
+      count: 70
       decision: retained-with-rationale
       rationale: No-op, close/aclose, smoke, or does-not-raise behavior is the contract under test.
       next_review: "2026-09-30"
@@ -1035,6 +1035,9 @@ repo_backed_unit_test_exceptions:
     - path: tests/unit/repo_backed/scripts/ai/mcp/test_wrappers.py
       target_lane: repo-backed-unit
       protected_surface: scripts/ops/runtime/mcp/shared-servers.json + generated platform wrapper contract
+    - path: tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py
+      target_lane: repo-backed-unit
+      protected_surface: scripts/ai/mcp/mcp_fetch_wrapper.ps1 native Windows Fetch selector
     - path: tests/unit/repo_backed/application/composite/test_preflight_validator.py
       target_lane: repo-backed-unit
       protected_surface: configs/composites/*.yaml preflight field-priority and source-schema contracts

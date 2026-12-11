@@ -15,6 +15,7 @@ import pytest
 
 pytestmark = [
     pytest.mark.unit,
+    pytest.mark.repo_backed,
     pytest.mark.skipif(sys.platform != "win32", reason="native Windows selector"),
 ]
 WRAPPER = Path(__file__).resolve().parents[6] / "scripts/ai/mcp/mcp_fetch_wrapper.ps1"

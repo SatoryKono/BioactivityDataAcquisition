@@ -12,6 +12,8 @@ from scripts.engineering.ci.architecture_pilot import (
     require_parity,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_partition_preserves_modules_and_balances_largest_first() -> None:
     a, b, c, new = (f"tests/architecture/test_{key}.py" for key in "abcn")
