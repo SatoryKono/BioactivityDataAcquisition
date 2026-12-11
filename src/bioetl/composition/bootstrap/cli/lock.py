@@ -11,6 +11,7 @@ from bioetl.application.services.workflow.control_plane.mutation_plan import (
     WorkflowMutationSpec,
 )
 from bioetl.composition.bootstrap.cli.noop import (
+    _PROTECTED_TARGET_PROFILES,
     _PipelineIntent,
     _ancestors,
     _bounded_destructive_upstream,
@@ -147,7 +148,7 @@ def _validate_existing_transforms(
         or target.target_classification.to_domain().contract_version == "3.6.0"
     ):
         raise ValueError("pending workflow transform cannot mutate a V36 target")
-    if profile in {"V31", "V32", "V33", "V37"}:
+    if profile in _PROTECTED_TARGET_PROFILES:
         for step in transforms:
             _validate_target_transform(config, step, intents, paths, target, settings)
 
@@ -200,7 +201,7 @@ def _validate_pipeline_writers(
         item.step.pipeline_name != "chembl_target" for item in writers
     ):
         raise ValueError("unclassified writer cannot mutate a V36 target")
-    if profile in {"V31", "V32", "V33", "V37"} and any(
+    if profile in _PROTECTED_TARGET_PROFILES and any(
         item.step.pipeline_name != "chembl_target" for item in writers
     ):
         raise ValueError(

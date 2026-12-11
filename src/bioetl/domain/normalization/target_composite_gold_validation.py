@@ -11,6 +11,7 @@ from bioetl.domain.normalization.target_ec_decision import (
     valid_ec_decision,
 )
 from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_VERSION,
     valid_effective_subclasses,
 )
 
@@ -59,8 +60,10 @@ def _projected_component_fields(row: Mapping[str, object]) -> dict[str, object]:
     return _component_fields(evidence)
 
 
-def valid_projected_effective_subclasses(row: Mapping[str, object]) -> bool:
+def valid_projected_effective_subclasses(
+    row: Mapping[str, object], *, projection_version: str = EFFECTIVE_SUBCLASS_VERSION
+) -> bool:
     """Recover the component scope from the independently bound EC observation."""
     if row.get("effective_class") in {"Enzyme", "Transporter"}:
         row = {**row, **_projected_component_fields(row)}
-    return valid_effective_subclasses(row)
+    return valid_effective_subclasses(row, projection_version=projection_version)

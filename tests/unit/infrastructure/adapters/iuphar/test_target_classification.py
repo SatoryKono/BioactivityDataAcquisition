@@ -1653,14 +1653,14 @@ def test_ambiguous_channel_anchor_blocks_every_ec_fallback(tmp_path, policy):
 
 
 def test_extended_runtime_projection_is_policy_selected(tmp_path):
-    from bioetl.infrastructure.adapters.iuphar.adapter import _adapt_inputs
+    from bioetl.infrastructure.adapters.iuphar.adapter_inputs import adapt_inputs
     from iuphar_target_class.bioetl_input import KERNEL_EXTENDED_V1
 
     profile = replace(
         _profile(tmp_path), matching_policy_version=EXTENDED_POLICY_VERSION
     )
     business = _business(hgnc_name="TP53", ensembl_gene_id="ENSG00000141510.1")
-    inputs, rejected = _adapt_inputs(
+    inputs, rejected = adapt_inputs(
         (TargetClassificationInput("target:1", business),),
         profile,
         include_detail=False,
@@ -1676,7 +1676,7 @@ def test_extended_runtime_projection_is_policy_selected(tmp_path):
 
 
 def test_hgnc_anchor_runtime_and_canonical_fields_match(tmp_path):
-    from bioetl.infrastructure.adapters.iuphar.adapter import _adapt_inputs
+    from bioetl.infrastructure.adapters.iuphar.adapter_inputs import adapt_inputs
     from iuphar_target_class.bioetl_input import project_target_fields
     from iuphar_target_class.models import RawTargetRow, RunProvenance
     from iuphar_target_class.pipeline import IndexedSnapshot, classify_batch
@@ -1701,7 +1701,7 @@ def test_hgnc_anchor_runtime_and_canonical_fields_match(tmp_path):
         pref_name="unseen protein",
         target_protein_synonyms=None,
     )
-    inputs, rejected = _adapt_inputs(
+    inputs, rejected = adapt_inputs(
         (TargetClassificationInput("target:1", business),),
         profile,
         include_detail=False,

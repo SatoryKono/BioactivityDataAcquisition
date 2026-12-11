@@ -163,6 +163,11 @@ def test_docs_workflow_diagram_drift_uses_pinned_pr_base_and_fails_closed() -> N
     assert "docs/02-architecture/diagrams/sequence/*.mmd" in drift_block
     assert "docs/02-architecture/diagrams/state-machines/*.mmd" in drift_block
     assert "uses: ./.github/actions/setup-mermaid" in drift_block
+    # SVG-only drift must not depend on apt/librsvg (runner-images#15501).
+    assert (
+        'install-librsvg: "false"'
+        in drift_block.split("Check for source-vs-rendered drift:", maxsplit=1)[0]
+    )
     assert "bash docs/02-architecture/diagrams/tooling/render.sh" in drift_block
     assert "--svg-only" in drift_block
     assert "--puppeteer /tmp/puppeteer-config.json" in drift_block
@@ -176,6 +181,24 @@ def test_docs_workflow_diagram_drift_uses_pinned_pr_base_and_fails_closed() -> N
     assert "docs/02-architecture/diagrams/state-machines/*.mmd" not in detect_block
     assert "generate_description_indexes.py --check" in workflow
     assert "generate_all_bundles.py --check" in workflow
+
+
+def test_setup_mermaid_installs_librsvg_via_isolated_ubuntu_sources() -> None:
+    """PNG jobs must not rely on the runner's possibly-empty ubuntu.sources."""
+    action = Path(".github/actions/setup-mermaid/action.yml").read_text(
+        encoding="utf-8"
+    )
+
+    assert "actions/runner-images#15501" in action
+    assert 'Dir::Etc::sourceparts "-"' in action
+    assert "setup-mermaid-ubuntu.sources" in action
+    assert "librsvg2-bin" in action
+    assert "command -v rsvg-convert" in action
+    # Bare runner-apt install is the #15501 failure mode; keep it gone.
+    assert (
+        "sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin"
+        not in action
+    )
 
 
 def test_docs_workflow_diagram_change_filter_covers_regression_tests() -> None:

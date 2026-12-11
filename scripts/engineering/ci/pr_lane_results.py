@@ -1099,6 +1099,17 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             _TARGET_EC_INTEGRATION_TEST,
         ),
     ),
+    **dict.fromkeys(
+        (
+            "docs/04-reference/contracts/gold/chembl_target_v4.0.json",
+            "docs/04-reference/contracts/gold/composite_target_v2.0.json",
+        ),
+        (
+            GOLD_SCHEMA_CONTRACTS_TEST,
+            "tests/contract/test_target_effective_subclass_v40.py",
+            _TARGET_EC_INTEGRATION_TEST,
+        ),
+    ),
     "src/bioetl/domain/normalization/target_subclass_decision.py": (
         COMPOSITE_TARGET_POST_JOIN_TEST,
     ),
@@ -2024,6 +2035,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr14060_review.json",
             "configs/quality/external_resource_inventory_issue14025_rehearsal_review.json",
             "configs/quality/external_resource_inventory_pr14091_review.json",
+            "configs/quality/external_resource_inventory_pr14137_review.json",
+            "configs/quality/external_resource_inventory_pr14137_main_sync_review.json",
+            "configs/quality/external_resource_inventory_pr14137_v40_guards_review.json",
+            "configs/quality/external_resource_inventory_pr14137_tip_sync_review.json",
             "configs/quality/external_resource_inventory_pr14149_review.json",
             "configs/quality/external_resource_inventory_pr14149_cp_scope_review.json",
             "configs/quality/external_resource_inventory_pr14149_encoder_msg_review.json",
@@ -3684,7 +3699,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ".devin/workflows/deepwiki-regeneration.md": (
         "tests/unit/scripts/ai/test_update_deepwiki.py",
     ),
-    # Canonical Cursor/Windsurf rule docs → sync contract (alwaysApply / globs).
+    # Canonical Cursor/Windsurf rule docs â†’ sync contract (alwaysApply / globs).
     "docs/00-project/ai/rules/": (SYNC_CURSOR_RULES_TEST,),
     ".devin/workflows/qodo-sync.md": (SYNC_CURSOR_RULES_TEST,),
     "docs/00-project/ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md": (
@@ -3743,13 +3758,13 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_adr_enforcement_matrix.py",
         "tests/architecture/test_adr_registry_governance_sync.py",
     ),
-    # Run-report JSON contracts + golden fixtures → schema/golden contract suite.
+    # Run-report JSON contracts + golden fixtures â†’ schema/golden contract suite.
     "configs/contracts/reports/": (RUN_REPORT_CONTRACTS_TEST,),
     "tests/fixtures/reports/": (RUN_REPORT_CONTRACTS_TEST,),
     "configs/composites/": (
         "tests/unit/infrastructure/schemas/test_composite_config_schema.py",
     ),
-    # Composite MANY_TO_ONE / enricher fixtures → schema contract suite.
+    # Composite MANY_TO_ONE / enricher fixtures â†’ schema contract suite.
     "tests/fixtures/composite/": (
         "tests/integration/composite/test_composite_config_schema_contract.py",
     ),
@@ -4226,7 +4241,7 @@ def _helper_path_targets(path: str, root: Path) -> list[str]:
     test_roots = (root / "tests",)
     importing_tests = _importing_script_tests(test_roots, module, root)
     helpers_init = root / "tests" / "helpers" / "__init__.py"
-    # Package re-exports (from tests.helpers import …) must count as consumers.
+    # Package re-exports (from tests.helpers import â€¦) must count as consumers.
     if helpers_init.is_file() and _imports_module(helpers_init, module, root):
         importing_tests |= _importing_script_tests(test_roots, "tests.helpers", root)
     # One-hop: support modules (helpers or other non-test modules under tests/)
@@ -4242,7 +4257,7 @@ def _helper_path_targets(path: str, root: Path) -> list[str]:
 
 
 def _test_support_modules(root: Path) -> list[Path]:
-    """Return non-test Python modules under tests/ (helpers, suite support, …)."""
+    """Return non-test Python modules under tests/ (helpers, suite support, â€¦)."""
     tests_root = root / "tests"
     if not tests_root.is_dir():
         return []
@@ -4402,7 +4417,7 @@ def _containing_package_parts(path: Path, repo_root: Path) -> tuple[str, ...] | 
         if anchor not in parts:
             continue
         idx = parts.index(anchor)
-        # Drop the module/__init__ leaf — remaining is the containing package.
+        # Drop the module/__init__ leaf â€” remaining is the containing package.
         return tuple(parts[idx:-1])
     return None
 

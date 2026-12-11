@@ -1088,16 +1088,38 @@ def _validate_rehearsal_cli_options(
 
 _TARGET = Path("entities/chembl/target.yaml")
 _COMPOSITE = Path("composites/target.yaml")
+_GOLD_VERSIONS = {"3.6.0": "1.6.0", "3.7.0": "1.7.0", "4.0.0": "2.0.0"}
 
 
-def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int:
-    configs = root / "configs"
+def _qualification_table_contract(kind: str, configs: Path) -> str:
+    """Resolve the admitted physical versions for an isolated probe."""
+    target = yaml.safe_load((configs / _TARGET).read_bytes())["pipeline"][
+        "target_classification"
+    ]
+    physical = target.get("table_contract")
+    if (
+        target.get("mode") != "enrich"
+        or not isinstance(physical, str)
+        or physical not in _GOLD_VERSIONS
+    ):
+        raise ValueError(
+            "qualification requires an isolated enrich config with target 3.6.0, 3.7.0 or 4.0.0"
+        )
+    if kind != "composite":
+        return physical
+    composite = yaml.safe_load((configs / _COMPOSITE).read_bytes())["composite"]
+    expected_gold = _GOLD_VERSIONS[physical]
+    inferred_gold = _GOLD_VERSIONS["3.7.0"] if physical == "3.6.0" else expected_gold
+    if composite.get("gold_contract_version", inferred_gold) != expected_gold:
+        raise ValueError(f"Composite qualification requires Gold {expected_gold}")
+    return physical
+
+
+def _qualification_layout(
+    root: Path,
+) -> tuple[dict[str, Path], dict[str, tuple[Path, Path]]]:
     data = root / "data"
     output = data / "output"
-    reports = root / "run-reports"
-    archive = root / "archive"
-    bronze = output / "bronze"
-    marker = root / ".target-subclass-qualification"
     destinations = {
         owner: (
             output / "silver" / owner / "target",
@@ -1105,13 +1127,24 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
         )
         for owner in ("chembl", "composite")
     }
+    layout = {
+        "configs": root / "configs",
+        "data": data,
+        "reports": root / "run-reports",
+        "archive": root / "archive",
+        "bronze": output / "bronze",
+        "marker": root / ".target-subclass-qualification",
+    }
+    return layout, destinations
+
+
+def _validate_qualification_root(
+    root: Path,
+    layout: dict[str, Path],
+    destinations: dict[str, tuple[Path, Path]],
+) -> None:
     paths = (
-        configs,
-        data,
-        reports,
-        archive,
-        bronze,
-        marker,
+        *layout.values(),
         *(path for pair in destinations.values() for path in pair),
     )
     validate_rehearsal_paths(
@@ -1125,28 +1158,13 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
         for path in (item, *item.parents)
     ):
         raise ValueError("qualification paths cannot use symlinks or junctions")
-    if not bronze.is_dir() or not configs.is_dir():
+    if not layout["bronze"].is_dir() or not layout["configs"].is_dir():
         raise ValueError("prepare local configs and data/output/bronze first")
-    target = yaml.safe_load((configs / _TARGET).read_bytes())["pipeline"][
-        "target_classification"
-    ]
-    physical = target.get("table_contract")
-    gold_versions = {"3.6.0": "1.6.0", "3.7.0": "1.7.0"}
-    if target.get("mode") != "enrich" or physical not in gold_versions:
-        raise ValueError(
-            "qualification requires an isolated enrich config with target 3.6.0 or 3.7.0"
-        )
-    if kind == "composite":
-        composite = yaml.safe_load((configs / _COMPOSITE).read_bytes())["composite"]
-        expected_gold = gold_versions[physical]
-        inferred_gold = gold_versions["3.7.0"]
-        if composite.get("gold_contract_version", inferred_gold) != expected_gold:
-            raise ValueError(f"Composite qualification requires Gold {expected_gold}")
     if any(
         path.exists()
         for path in (
-            reports,
-            archive,
+            layout["reports"],
+            layout["archive"],
             *destinations["chembl"],
             *destinations["composite"],
         )
@@ -1155,6 +1173,8 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
             "qualification requires fresh output tables, reports and archive"
         )
 
+
+def _qualification_command(kind: str, physical: str, bronze_date: date) -> list[str]:
     command = (
         ["workflow", "run", "chembl_target"]
         if kind == "workflow"
@@ -1166,7 +1186,13 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
             "--no-health-server",
         ]
     )
-    if physical == "3.6.0":
+    # Candidate physical contracts (3.6.0 / 4.0.0) use an explicit cohort.
+    # Baseline 3.7.0 processes the full selected Bronze cache (no --limit).
+    if physical not in _GOLD_VERSIONS:
+        raise ValueError(
+            "qualification command requires physical target 3.6.0, 3.7.0 or 4.0.0"
+        )
+    if physical != "3.7.0":
         command += ["--limit", "1000"]
     command += [
         "--use-cached-bronze",
@@ -1176,17 +1202,34 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
         "degraded_observable",
         "--no-ensure-observability-backend",
     ]
-    marker.mkdir()
+    return command
+
+
+def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int:
+    layout, destinations = _qualification_layout(root)
+    _validate_qualification_root(root, layout, destinations)
+    physical = _qualification_table_contract(kind, layout["configs"])
+    command = _qualification_command(kind, physical, bronze_date)
+    layout["marker"].mkdir()
     os.environ.update(
-        BIOETL_CONFIGS_ROOT=str(configs),
-        BIOETL_DATA_DIR=str(data),
-        BIOETL_REPORT_ROOT=str(reports),
-        BIOETL_ARCHIVE_ROOT=str(archive),
+        BIOETL_CONFIGS_ROOT=str(layout["configs"]),
+        BIOETL_DATA_DIR=str(layout["data"]),
+        BIOETL_REPORT_ROOT=str(layout["reports"]),
+        BIOETL_ARCHIVE_ROOT=str(layout["archive"]),
     )
     # Delay CLI imports until the isolated configuration is installed.
     from bioetl.interfaces.cli.main import cli
 
-    with isolated_target_v36_destinations(
+    from bioetl.infrastructure.storage.target_v40_qualification import (
+        isolated_target_v40_destinations,
+    )
+
+    qualification = (
+        isolated_target_v40_destinations
+        if physical == "4.0.0"
+        else isolated_target_v36_destinations
+    )
+    with qualification(
         workspace=REPO_ROOT,
         rehearsal_root=root,
         standalone=destinations["chembl"],

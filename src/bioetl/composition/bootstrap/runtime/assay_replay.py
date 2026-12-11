@@ -7,8 +7,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 from uuid import UUID
 
-from iuphar_target_class.reviewed_enzyme_evidence import REVIEWED_ENZYME_SOURCE_FILES
-
 from bioetl.application.composite.helpers.replay_context import (
     output_table_name,
     required_replay_tables,
@@ -70,10 +68,10 @@ from bioetl.infrastructure.storage.composite_replay_evidence import (
 from bioetl.infrastructure.storage.composite_replay_inputs import (
     CompositeReplayInputReader,
 )
-from bioetl.infrastructure.storage.delta_reader import DeltaReader
-from bioetl.infrastructure.storage.target_classification_guard import (
-    isolated_target_v36_replay_destinations,
+from bioetl.infrastructure.storage.composite_target_replay_destinations import (
+    bind_target_replay_destinations,
 )
+from bioetl.infrastructure.storage.delta_reader import DeltaReader
 from bioetl.infrastructure.time import SystemClock
 
 if TYPE_CHECKING:
@@ -81,32 +79,6 @@ if TYPE_CHECKING:
     from bioetl.composition.factories.storage import StorageBundle
 
 _FIELD_GROUPS = "field-groups.json"
-
-
-def _bind_v36_replay(
-    scope: ExitStack,
-    root: Path,
-    destination: Path,
-    config: CompositeConfig,
-    objects: JsonDict,
-) -> None:
-    if config.gold_contract_version != "1.6.0":
-        return
-    sources = root / "reviewed-enzyme-sources"
-    for name in REVIEWED_ENZYME_SOURCE_FILES:
-        if (sources / name).is_file() != (f"reviewed-enzyme-sources/{name}" in objects):
-            raise ValueError("reviewed enzyme replay source is missing or unbound")
-    output = destination / "output"
-    scope.enter_context(
-        isolated_target_v36_replay_destinations(
-            output
-            / "silver"
-            / output_table_name(config.merge.output_silver_path, "silver"),
-            output / "gold" / output_table_name(config.merge.output_gold_path, "gold"),
-            destination=destination,
-            reviewed_source_root=sources,
-        )
-    )
 
 
 def bootstrap_replay_storage(
@@ -169,7 +141,7 @@ async def replay_assay(
         ):
             config = CompositeConfig.from_dict(verified_json("config.json"))
             validate_replay_config(config, envelope)
-            _bind_v36_replay(scope, root, destination, config, objects)
+            _bind_target_pair(scope, root, destination, config, objects)
             reader = CompositeReplayInputReader(
                 root / "inputs", envelope_sha256=envelope["input_snapshot_fingerprint"]
             )
@@ -229,6 +201,27 @@ async def replay_assay(
                     reset_run_observations(observation_token)
 
 
+def _output_name(config: CompositeConfig, layer: Literal["silver", "gold"]) -> str:
+    return output_table_name(getattr(config.merge, f"output_{layer}_path"), layer)
+
+
+def _bind_target_pair(
+    scope: ExitStack,
+    root: Path,
+    destination: Path,
+    config: CompositeConfig,
+    objects: JsonDict,
+) -> None:
+    output = destination / "output"
+    targets = (
+        output / "silver" / _output_name(config, "silver"),
+        output / "gold" / _output_name(config, "gold"),
+    )
+    bind_target_replay_destinations(
+        scope, root, destination, config.gold_contract_version, targets, objects
+    )
+
+
 async def _verify_replayed_pair(
     root: Path,
     destination: Path,
@@ -241,7 +234,7 @@ async def _verify_replayed_pair(
     layers: tuple[Literal["silver", "gold"], ...] = ("silver", "gold")
     paths: dict[str, Path] = {
         layer: storage.get_table_path(
-            output_table_name(getattr(config.merge, f"output_{layer}_path"), layer),
+            _output_name(config, layer),
             layer=layer,
         )
         for layer in layers

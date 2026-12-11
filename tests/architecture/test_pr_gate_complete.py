@@ -113,7 +113,7 @@ def test_catalog_exists_and_has_expected_gates() -> None:
     data = _load_yaml(CATALOG)
     assert data.get("aggregator") == "pr-gate-complete"
     assert data.get("coordinator_workflow") == ".github/workflows/pr-required.yml"
-    assert data.get("version") == 3
+    assert data.get("version") == 4
     assert data.get("schema_version") == 1
     gates = {g["id"] for g in data.get("gates", [])}
     assert gates == EXPECTED_GATES, f"gate mismatch: {gates ^ EXPECTED_GATES}"
@@ -490,6 +490,7 @@ def test_gitleaks_root_configs_are_security_paths() -> None:
     include = security["paths"]["include"]
     assert ".gitleaks.toml" in include
     assert ".gitleaksignore" in include
+    assert ".secrets.baseline" in include
 
 
 def test_class_pilot_gitleaks_keeps_the_pr_and_off_paths() -> None:

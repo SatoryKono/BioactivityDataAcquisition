@@ -14,6 +14,9 @@ from bioetl.domain.config.target_classification import (
 from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_MARKER,
 )
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
+)
 
 SUPPORTED_TRANSITIONS = frozenset(
     {
@@ -96,7 +99,19 @@ def assert_existing_composite_target_schema(
     fields: frozenset[str], contract: str
 ) -> None:
     """Check the target decision columns common to Composite Silver and Gold."""
-    if contract == "1.7.0":
+    is_v40 = EFFECTIVE_SUBCLASS_V4_POLICY_FIELD in fields
+    if contract == "2.0.0":
+        if (
+            not is_v40
+            or _V36_MARKER in fields
+            or not fields.issuperset(_COMPOSITE_V37_FIELDS)
+        ):
+            raise ValueError(
+                "Composite target 2.0.0 requires existing V40 destinations"
+            )
+    elif is_v40:
+        raise ValueError("V40 Composite target requires Gold contract 2.0.0")
+    elif contract == "1.7.0":
         if _V36_MARKER in fields or not fields.issuperset(_COMPOSITE_V37_FIELDS):
             raise ValueError(
                 "Composite target 1.7.0 requires existing V37 destinations"

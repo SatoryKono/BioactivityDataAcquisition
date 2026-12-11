@@ -32,6 +32,7 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_V35_FIELDS,
     TARGET_CLASSIFICATION_V36_FIELDS,
     TARGET_CLASSIFICATION_V37_FIELDS,
+    TARGET_CLASSIFICATION_V40_FIELDS,
     target_classification_fields_for_version,
 )
 
@@ -60,6 +61,12 @@ _COMPOSITE_FIELDS = {
         *_COMPOSITE_V15,
         "effective_subclasses",
         *TARGET_CLASSIFICATION_V37_FIELDS,
+    ),
+    "2.0.0": (
+        *_COMPOSITE_V15,
+        "effective_subclasses",
+        *TARGET_CLASSIFICATION_V37_FIELDS,
+        *TARGET_CLASSIFICATION_V40_FIELDS,
     ),
     "1.6.0": (
         *_COMPOSITE_V15,
@@ -132,6 +139,7 @@ __all__ = [
     "TARGET_CLASSIFICATION_V35_FIELDS",
     "TARGET_CLASSIFICATION_V36_FIELDS",
     "TARGET_CLASSIFICATION_V37_FIELDS",
+    "TARGET_CLASSIFICATION_V40_FIELDS",
     "composite_classification_fields_for_version",
     "composite_classification_row_id",
     "composite_classification_run_id",

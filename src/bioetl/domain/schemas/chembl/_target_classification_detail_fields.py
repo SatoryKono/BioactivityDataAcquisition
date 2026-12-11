@@ -139,6 +139,7 @@ def build_target_effective_subclass_model(
     module: str,
     *,
     gold_contract_version: str | None = None,
+    projection_version: str | None = None,
 ) -> type[pa.DataFrameModel]:
     """Require a complete versioned effective Enzyme and Transporter decision."""
     from bioetl.domain.normalization.target_composite_gold_validation import (
@@ -149,7 +150,13 @@ def build_target_effective_subclass_model(
         EFFECTIVE_SUBCLASS_VERSION,
         valid_effective_subclasses,
     )
+    from bioetl.domain.normalization.target_effective_subclass_v4 import (
+        EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
+        EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
+        EFFECTIVE_SUBCLASS_V4_VERSION,
+    )
 
+    version = projection_version or EFFECTIVE_SUBCLASS_VERSION
     validate = (
         valid_projected_effective_subclasses
         if gold_contract_version is not None
@@ -158,7 +165,9 @@ def build_target_effective_subclass_model(
 
     @pa.dataframe_check
     def effective_subclass(_cls: type, frame: pd.DataFrame) -> pd.Series:
-        return _check_target_rows(frame, validate)
+        return _check_target_rows(
+            frame, lambda row: validate(row, projection_version=version)
+        )
 
     descriptions = {EFFECTIVE_SUBCLASS_MARKER: Series[str]}
     namespace: dict[str, object] = {
@@ -168,10 +177,17 @@ def build_target_effective_subclass_model(
         "effective_subclass": effective_subclass,
         EFFECTIVE_SUBCLASS_MARKER: pa.Field(
             nullable=True,
-            isin=[EFFECTIVE_SUBCLASS_VERSION],
+            isin=[version],
             description="Version of the effective target subclass projection.",
         ),
     }
+    if version == EFFECTIVE_SUBCLASS_V4_VERSION:
+        descriptions[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD] = Series[str]
+        namespace[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD] = pa.Field(
+            nullable=False,
+            isin=[EFFECTIVE_SUBCLASS_V4_POLICY_SHA256],
+            description="SHA-256 of the pinned IUPHAR family catalog.",
+        )
     if gold_contract_version is not None:
         # Keep the physical field order used by the Composite projection.
         namespace["__annotations__"] = {

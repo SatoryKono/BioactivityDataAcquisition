@@ -2188,9 +2188,12 @@ fields:
 | [ADR-062](../02-architecture/decisions/ADR-062-assay-parent-exact-replay.md) | Immutable composite parent merge replay | Accepted | 2026-10-03 |
 | [ADR-063](../02-architecture/decisions/ADR-063-exclude-generated-artifact-tests-from-actions.md) | Exclude Generated Artifact Tests from GitHub Actions | Accepted | 2026-11-07 |
 | [ADR-064](../02-architecture/decisions/ADR-064-engineering-toolkit-extraction.md) | Extract repository engineering tools with a staged consumer cutover | Added | 2026-11-30 |
+| [ADR-065](../02-architecture/decisions/ADR-065-target-effective-subclass-projection.md) | Target effective subclass projection 1.2 | Accepted | 2026-12-10 |
 
 ## История Изменений (Changelog)
 
+- **6.1.14** (2026-12-10): синхронизирован индекс решений с ADR-065
+  (target effective subclass projection 1.2; Accepted).
 - **6.1.13** (2026-09-16): синхронизирован индекс решений с ADR-061
   (persisted selected-run assessment; Accepted).
 - **6.1.12** (2026-08-31): синхронизирован индекс принятых решений с

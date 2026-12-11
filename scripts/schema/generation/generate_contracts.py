@@ -25,6 +25,7 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV35,
     ChEMBLTargetGoldSchemaV36,
     ChEMBLTargetGoldSchemaV37,
+    ChEMBLTargetGoldSchemaV40,
     target_v31_schema_hash,
     target_v32_schema_hash,
     target_v33_schema_hash,
@@ -32,6 +33,7 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     target_v35_schema_hash,
     target_v36_schema_hash,
     target_v37_schema_hash,
+    target_v40_schema_hash,
 )
 from bioetl.domain.contracts.gold.composite_bioassay import (
     COMPOSITE_TARGET_GOLD_VERSION,
@@ -57,6 +59,14 @@ from bioetl.domain.contracts.gold.composite_target_v160 import (
 from bioetl.domain.contracts.gold.composite_target_v170 import (
     CompositeTargetGoldSchemaV170,
 )
+from bioetl.domain.contracts.gold.composite_target_v200 import (
+    CompositeTargetGoldSchemaV200,
+)
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
+    EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
+    EFFECTIVE_SUBCLASS_V4_VERSION,
+)
 from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_LABELS,
     EFFECTIVE_SUBCLASS_MARKER,
@@ -81,6 +91,7 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v35_normalization_profile,
     target_v36_normalization_profile,
     target_v37_normalization_profile,
+    target_v40_normalization_profile,
 )
 from bioetl.domain.normalization.profiles import (
     resolve_normalization_profile_identity,
@@ -442,9 +453,25 @@ def _describe_effective_enzyme_subclasses(contract: dict[str, Any]) -> None:
     ]
 
 
-def _describe_effective_target_subclasses(contract: dict[str, Any]) -> None:
+def _describe_effective_target_subclasses(
+    contract: dict[str, Any],
+    *,
+    v4: bool = False,
+) -> None:
     properties = contract["properties"]
-    properties[EFFECTIVE_SUBCLASS_MARKER]["const"] = EFFECTIVE_SUBCLASS_VERSION
+    properties[EFFECTIVE_SUBCLASS_MARKER]["const"] = (
+        EFFECTIVE_SUBCLASS_V4_VERSION if v4 else EFFECTIVE_SUBCLASS_VERSION
+    )
+    # Independent set copies — never mutate shared EFFECTIVE_SUBCLASS_LABELS
+    # values (frozenset today; mutable sets would be polluted by ``|=``).
+    labels_by_class = {
+        parent: set(labels) for parent, labels in EFFECTIVE_SUBCLASS_LABELS.items()
+    }
+    if v4:
+        properties[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD]["const"] = (
+            EFFECTIVE_SUBCLASS_V4_POLICY_SHA256
+        )
+        labels_by_class["Transporter"] |= {MULTIFUNCTIONAL_ENZYME_SUBCLASS}
     properties["effective_class"]["not"] = {
         "type": "string",
         "pattern": LEGACY_EFFECTIVE_CLASS_PATTERN,
@@ -472,7 +499,7 @@ def _describe_effective_target_subclasses(contract: dict[str, Any]) -> None:
                 "required": ["effective_subclasses", "target_subclass_evidence"],
             },
         }
-        for parent, labels in EFFECTIVE_SUBCLASS_LABELS.items()
+        for parent, labels in labels_by_class.items()
     ]
     nuclear_scope = {"effective_class": "Receptor", **NUCLEAR_RECEPTOR_MEMBERSHIP}
     nuclear_subclass = {"const": serialize_json_canonical([NUCLEAR_RECEPTOR_SUBCLASS])}
@@ -509,18 +536,18 @@ def _composite_target_contract(schema: type[Any], version: str) -> dict[str, Any
     contract["properties"]["target_class_profile_sha256"]["pattern"] = (
         _TARGET_PROFILE_SHA256_PATTERN
     )
-    if version in {"1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0"}:
+    if version in {"1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "2.0.0"}:
         contract["properties"]["iuphar_family_paths"].update(
             _detail_logical_contract()["iuphar_family_paths"]
         )
-    if version in {"1.4.0", "1.5.0", "1.6.0", "1.7.0"}:
+    if version in {"1.4.0", "1.5.0", "1.6.0", "1.7.0", "2.0.0"}:
         for field in ("iuphar_family_ids", "iuphar_subclasses"):
             contract["properties"][field].update(_detail_logical_contract()[field])
     _describe_target_axes(contract["properties"])
     if version == "1.6.0":
         _describe_effective_enzyme_subclasses(contract)
-    if version == "1.7.0":
-        _describe_effective_target_subclasses(contract)
+    if version in {"1.7.0", "2.0.0"}:
+        _describe_effective_target_subclasses(contract, v4=version == "2.0.0")
     contract["x-bioetl-schema-sha256"] = hashlib.sha256(
         canonical_json_dumps(schema.to_json_schema()).encode("utf-8")
     ).hexdigest()
@@ -622,6 +649,12 @@ def _expected_artifacts() -> dict[Path, str]:
             target_v37_normalization_profile,
             target_v37_schema_hash,
         ),
+        (
+            ChEMBLTargetGoldSchemaV40,
+            "4.0.0",
+            target_v40_normalization_profile,
+            target_v40_schema_hash,
+        ),
     ):
         contract = _build_contract(schema, "chembl_target", version)
         contract["properties"]["target_class_profile_sha256"]["pattern"] = (
@@ -632,8 +665,8 @@ def _expected_artifacts() -> dict[Path, str]:
         _describe_target_axes(contract["properties"])
         if version == "3.6.0":
             _describe_effective_enzyme_subclasses(contract)
-        if version == "3.7.0":
-            _describe_effective_target_subclasses(contract)
+        if version in {"3.7.0", "4.0.0"}:
+            _describe_effective_target_subclasses(contract, v4=version == "4.0.0")
         identity = profile().identity
         contract["normalization_profile"] = {
             "ref": identity.profile_name,
@@ -654,6 +687,7 @@ def _expected_artifacts() -> dict[Path, str]:
         (CompositeTargetGoldSchemaV150, "1.5.0"),
         (CompositeTargetGoldSchemaV160, "1.6.0"),
         (CompositeTargetGoldSchemaV170, "1.7.0"),
+        (CompositeTargetGoldSchemaV200, "2.0.0"),
     ):
         contract = _composite_target_contract(schema, version)
         minor = version.removesuffix(".0")

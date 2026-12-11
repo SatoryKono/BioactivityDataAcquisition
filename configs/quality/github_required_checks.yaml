@@ -11,7 +11,7 @@
 # that contract to governance prose (#12047). This schema does not store a
 # ruleset-context snapshot.
 schema_version: 1
-version: 3
+version: 4
 aggregator: pr-gate-complete
 coordinator_workflow: .github/workflows/pr-required.yml
 deployment:
@@ -254,7 +254,7 @@ gates:
     legacy_context: detect-secrets
     decision: path_scoped
     paths:
-      include: [.gitattributes, src/**, pyproject.toml, uv.lock, .gitleaks.toml, .gitleaksignore, .github/**, Dockerfile*, docker-compose*.yml, .github/workflows/security.yml]
+      include: [.gitattributes, src/**, pyproject.toml, uv.lock, .gitleaks.toml, .gitleaksignore, .secrets.baseline, .github/**, Dockerfile*, docker-compose*.yml, .github/workflows/security.yml]
     allowed_results: [success, not_applicable]
     not_applicable_allowed: true
     not_applicable_reason_required: true

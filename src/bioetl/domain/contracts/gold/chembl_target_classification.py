@@ -29,6 +29,10 @@ from bioetl.domain.entities.chembl_target_classification import (
     TargetV35,
     TargetV36,
     TargetV37,
+    TargetV40,
+)
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_VERSION,
 )
 from bioetl.domain.schemas.chembl.target import (
     TargetSchema,
@@ -39,6 +43,7 @@ from bioetl.domain.schemas.chembl.target import (
     TargetSchemaV35,
     TargetSchemaV36,
     TargetSchemaV37,
+    TargetSchemaV40,
     build_target_effective_subclass_model,
     build_target_enzyme_subclass_model,
 )
@@ -69,6 +74,22 @@ def target_v37_schema_hash() -> str:
     return gold_target_contract_hash(ChEMBLTargetGoldSchemaV37)
 
 
+ChEMBLTargetGoldSchemaV40 = cast(
+    type[ChEMBLTargetGoldSchema],
+    build_target_effective_subclass_model(
+        ChEMBLTargetGoldSchemaV35,
+        "ChEMBLTargetGoldSchemaV40",
+        __name__,
+        projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
+    ),
+)
+
+
+def target_v40_schema_hash() -> str:
+    """Fingerprint the ChEMBL Target Gold 4.0.0 contract."""
+    return gold_target_contract_hash(ChEMBLTargetGoldSchemaV40)
+
+
 __all__ = [
     "ChEMBLTargetGoldSchema",
     "ChEMBLTargetGoldSchemaV31",
@@ -78,6 +99,7 @@ __all__ = [
     "ChEMBLTargetGoldSchemaV35",
     "ChEMBLTargetGoldSchemaV36",
     "ChEMBLTargetGoldSchemaV37",
+    "ChEMBLTargetGoldSchemaV40",
     "Target",
     "TargetSchema",
     "TargetSchemaV31",
@@ -87,6 +109,7 @@ __all__ = [
     "TargetSchemaV35",
     "TargetSchemaV36",
     "TargetSchemaV37",
+    "TargetSchemaV40",
     "TargetV31",
     "TargetV32",
     "TargetV33",
@@ -94,6 +117,7 @@ __all__ = [
     "TargetV35",
     "TargetV36",
     "TargetV37",
+    "TargetV40",
     "target_v31_schema_hash",
     "target_v32_schema_hash",
     "target_v33_schema_hash",
@@ -101,4 +125,5 @@ __all__ = [
     "target_v35_schema_hash",
     "target_v36_schema_hash",
     "target_v37_schema_hash",
+    "target_v40_schema_hash",
 ]

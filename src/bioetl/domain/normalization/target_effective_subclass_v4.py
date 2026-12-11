@@ -1,0 +1,222 @@
+"""Versioned evidence for effective subclass projection 1.2.0."""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Mapping
+from typing import NamedTuple
+
+from bioetl.domain.normalization._reference_id_support import _parse_json_array
+from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    EC_ENZYME_SUBCLASS_LABELS,
+    MULTIFUNCTIONAL_ENZYME_SUBCLASS,
+)
+from bioetl.domain.normalization.target_family_subclass_catalog import (
+    FAMILY_SUBCLASS_BY_ID,
+    FAMILY_SUBCLASS_RELEASE,
+    FAMILY_SUBCLASS_SNAPSHOT,
+    FAMILY_SUBCLASS_SOURCE_SHA256,
+    OTHER_PROTEIN,
+)
+
+EFFECTIVE_SUBCLASS_V4_VERSION = "1.2.0"
+EFFECTIVE_SUBCLASS_V4_POLICY_FIELD = "target_subclass_family_catalog_sha256"
+# The policy revision is in the version marker. This second physical identifier
+# pins the family vocabulary and identifies an empty V4 Delta table.
+EFFECTIVE_SUBCLASS_V4_POLICY_SHA256 = FAMILY_SUBCLASS_SOURCE_SHA256
+
+EC_LABELS = frozenset(EC_ENZYME_SUBCLASS_LABELS)
+TRANSPORTER_BRANCHES = {
+    "136": "ABC",
+    "863": "SLC",
+    "138": "P-type ATPases",
+    "156": "F-type ATPases",
+    "157": "V-type ATPases",
+}
+_SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+class FamilySubclass(NamedTuple):
+    family_id: str
+    label: str
+
+
+class V4Subclass(NamedTuple):
+    label: str
+    reason: str
+    kind: str
+    evidence: dict[str, object]
+
+
+def _scoped_ec(
+    row: Mapping[str, object], working: Mapping[str, object]
+) -> dict[str, object] | None:
+    if row.get("ec_assignment_status") != "multiple_groups" or not valid_ec_decision(
+        row
+    ):
+        return None
+    ec = json.loads(str(row["ec_evidence"]))
+    scope = ("target_id", "component_id", "accession", "taxon", "entity")
+    return ec if all(ec.get(field) == working.get(field) for field in scope) else None
+
+
+def ec_multifunctional(
+    row: Mapping[str, object], working: Mapping[str, object]
+) -> V4Subclass | None:
+    """Use multiple validated EC classes for the same catalytic component."""
+    ec = _scoped_ec(row, working)
+    if ec is None:
+        return None
+    groups = json.loads(str(row["ec_top_level_categories"]))
+    return V4Subclass(
+        MULTIFUNCTIONAL_ENZYME_SUBCLASS,
+        "multiple_confirmed_ec_subclasses",
+        "catalytic",
+        {
+            "groups": groups,
+            "subclasses": sorted(
+                EC_ENZYME_SUBCLASS_LABELS[group - 1] for group in groups
+            ),
+            "component_form": ec["component_form"],
+            "component_codes": ec["component_codes"],
+        },
+    )
+
+
+def _family_profile_matches(
+    row: Mapping[str, object], working: Mapping[str, object]
+) -> bool:
+    identity = (
+        row.get("iuphar_target_id") == working.get("provider_target_id"),
+        row.get("target_class_profile_sha256") == working.get("profile_sha256"),
+        working.get("snapshot_id") == FAMILY_SUBCLASS_SNAPSHOT,
+        working.get("release") == FAMILY_SUBCLASS_RELEASE,
+    )
+    return all(identity)
+
+
+def _family_component_matches(working: Mapping[str, object]) -> bool:
+    return (
+        working.get("entity") == "SINGLE PROTEIN"
+        and working.get("scope") == "target"
+        and _SHA256.fullmatch(str(working.get("provider_payload_sha256"))) is not None
+        and all(working.get(key) for key in ("taxon", "component_id", "accession"))
+    )
+
+
+def _family_scope(row: Mapping[str, object], working: Mapping[str, object]) -> bool:
+    # Membership and identity must come from the same frozen target projection.
+    return (
+        row.get("iuphar_match_status") == "matched"
+        and row.get("iuphar_annotation_status") in {"complete", "partial"}
+        and _family_profile_matches(row, working)
+        and _family_component_matches(working)
+    )
+
+
+def _transporter_family_label(label: str | None, nodes: list[str]) -> str | None:
+    branches = TRANSPORTER_BRANCHES.keys() & set(nodes)
+    groups = {TRANSPORTER_BRANCHES[branch] for branch in branches}
+    if len(groups) != 1:
+        return None
+    (group,) = groups
+    return group if label in {None, group} else None
+
+
+def _family_label(parent: object, family_id: str, nodes: list[str]) -> str | None:
+    label = FAMILY_SUBCLASS_BY_ID.get(family_id)
+    if label == OTHER_PROTEIN:
+        return label
+    if parent == "Enzyme":
+        return label if label in EC_LABELS else None
+    return _transporter_family_label(label, nodes)
+
+
+def _path_nodes(value: object, family_id: str) -> list[str] | None:
+    if not isinstance(value, list) or value[-1:] != [family_id]:
+        return None
+    return value if all(isinstance(node, str) for node in value) else None
+
+
+def _known_family_path(
+    path: object, accepted: set[str]
+) -> tuple[str, list[str]] | None:
+    if not isinstance(path, dict):
+        return None
+    family_id = path.get("family_id")
+    if not isinstance(family_id, str) or family_id not in accepted:
+        return None
+    nodes = _path_nodes(path.get("root_to_leaf"), family_id)
+    return (family_id, nodes) if nodes is not None else None
+
+
+def _labels_by_family(
+    row: Mapping[str, object], accepted: set[str]
+) -> dict[str, set[str]]:
+    labels: dict[str, set[str]] = {}
+    for raw in _parse_json_array(row.get("iuphar_family_paths")) or ():
+        if path := _known_family_path(raw, accepted):
+            family_id, nodes = path
+            if label := _family_label(row.get("effective_class"), family_id, nodes):
+                labels.setdefault(family_id, set()).add(label)
+    return labels
+
+
+def scoped_family_subclasses(
+    row: Mapping[str, object], working: Mapping[str, object]
+) -> tuple[FamilySubclass, ...]:
+    """Resolve concrete labels for confirmed leaf memberships in the pinned release."""
+    if not _family_scope(row, working):
+        return ()
+    accepted = {
+        identifier
+        for identifier in _parse_json_array(row.get("iuphar_family_ids")) or ()
+        if isinstance(identifier, str)
+    }
+    return _unambiguous_subclasses(_labels_by_family(row, accepted))
+
+
+def _unambiguous_subclasses(labels: dict[str, set[str]]) -> tuple[FamilySubclass, ...]:
+    return tuple(
+        FamilySubclass(key, next(iter(values)))
+        for key, values in sorted(labels.items())
+        if len(values) == 1
+    )
+
+
+def _concrete_family_label(labels: set[str]) -> tuple[str, str] | None:
+    concrete = labels - {OTHER_PROTEIN}
+    if len(concrete) >= 2:
+        return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "multiple_confirmed_family_subclasses"
+    if len(concrete) == 1 and OTHER_PROTEIN in labels:
+        return next(iter(concrete)), "concrete_family_subclass_over_other_protein"
+    return None
+
+
+def family_subclass(
+    pairs: tuple[FamilySubclass, ...],
+) -> V4Subclass | None:
+    """Combine reviewed family votes after excluding the generic Other Protein."""
+    selected = _concrete_family_label({pair.label for pair in pairs})
+    if selected is None:
+        return None
+    label, reason = selected
+    return V4Subclass(
+        label,
+        reason,
+        "family",
+        {
+            "family_subclasses": [
+                {
+                    "family_id": pair.family_id,
+                    "subclass": pair.label,
+                    "source_row": pair.family_id,
+                }
+                for pair in pairs
+            ],
+            "source_sha256": FAMILY_SUBCLASS_SOURCE_SHA256,
+            "source_release": FAMILY_SUBCLASS_RELEASE,
+        },
+    )

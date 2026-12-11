@@ -2029,3 +2029,24 @@ snapshot, approved output root and a fresh destination. The function returns the
 the companion. An empty assertion array permits direct official results and records abstentions.
 Inspect `status`, `level`, evidence and competing assignments before qualifying candidate rules.
 This procedure is opt-in and writes a separate qualification artifact.
+
+### Target projection 1.2 qualification
+
+The candidate contract pair is standalone `4.0.0` and Composite `2.0.0`.
+Keep the active rollout on `3.7.0` and `1.7.0` pending the evidence described
+in [ADR-065](../../02-architecture/decisions/ADR-065-target-effective-subclass-projection.md).
+The qualification command accepts both modes below. Use separate attempts with
+an absolute root under the checkout, a copied config tree, and the same cached
+Bronze input cohort. Set the target contract in the candidate config only.
+
+```powershell
+python -m scripts.ops target-classification-migration qualify-subclasses workflow --attempt-root $candidateWorkflowRoot --bronze-date $bronzeDate
+python -m scripts.ops target-classification-migration qualify-subclasses composite --attempt-root $candidateCompositeRoot --bronze-date $bronzeDate
+```
+
+The Composite qualification requires cached Bronze for the selected dependencies
+as well as the seed. Capture the actual Delta versions when exporting each
+table with `bioetl export`. Compare the old and new outputs by target ID and
+source cohort. Record every changed label, its scope and the rule that produced
+it. Check the four IUPHAR scalar columns through their independently
+qualified extended profile.

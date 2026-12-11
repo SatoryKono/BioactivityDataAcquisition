@@ -39,6 +39,11 @@ from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_MARKER,
     EFFECTIVE_SUBCLASS_VERSION,
 )
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
+    EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
+    EFFECTIVE_SUBCLASS_V4_VERSION,
+)
 from bioetl.domain.workflow import (
     TransformStepConfig,
     WorkflowConfig,
@@ -67,6 +72,8 @@ def physical_target(tmp_path, request):
     profile = getattr(request, "param", "V31")
     if profile == "V37":
         fields = target_classification_fields_for_version("3.7.0")
+    if profile == "V40":
+        fields = target_classification_fields_for_version("4.0.0")
     if profile == "V33":
         fields = (
             *fields,
@@ -89,6 +96,12 @@ def physical_target(tmp_path, request):
     if profile == "V37":
         for row in rows:
             row[EFFECTIVE_SUBCLASS_MARKER] = EFFECTIVE_SUBCLASS_VERSION
+    if profile == "V40":
+        for row in rows:
+            row[EFFECTIVE_SUBCLASS_MARKER] = EFFECTIVE_SUBCLASS_V4_VERSION
+            row[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD] = (
+                EFFECTIVE_SUBCLASS_V4_POLICY_SHA256
+            )
     for root in (settings.silver_path, settings.gold_path):
         write_deltalake(
             str(root / "chembl/target"), pa.Table.from_pylist(rows, schema=schema)
@@ -227,7 +240,7 @@ def test_pending_plan_matches_resume_selectors_and_transform_fingerprints():
 
 @pytest.mark.parametrize(
     ("physical_target", "contract"),
-    [("V31", "3.1.0"), ("V33", "3.3.0")],
+    [("V31", "3.1.0"), ("V33", "3.3.0"), ("V40", "4.0.0")],
     indirect=["physical_target"],
 )
 def test_bounded_upstream_refused_without_touching_actual_delta(
@@ -432,7 +445,7 @@ def test_fk_reference_read_and_closed_cohort_verification_are_legal(physical_tar
     assert _physical_hashes(physical_target) == before
 
 
-@pytest.mark.parametrize("physical_target", ["V31", "V33", "V37"], indirect=True)
+@pytest.mark.parametrize("physical_target", ["V31", "V33", "V37", "V40"], indirect=True)
 def test_transform_only_writer_cannot_bypass_profile_compatibility(physical_target):
     config = WorkflowConfig("mutate", steps=(_fk(closed=False),))
     before = _physical_hashes(physical_target)
