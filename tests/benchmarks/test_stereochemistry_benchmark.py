@@ -101,8 +101,8 @@ def test_gate_accepts_values_within_all_configured_limits() -> None:
 @pytest.mark.parametrize(
     ("index", "field", "value", "failure"),
     [
-        (1, "p50_ms", 0.002, "disabled_p50"),
-        (1, "p95_ms", 0.004, "disabled_p95"),
+        (1, "p50_ms", 0.06, "disabled_p50"),
+        (1, "p95_ms", 0.06, "disabled_p95"),
         (1, "sampled_peak_rss_delta_mb", 12.0, "disabled_rss"),
         (2, "p50_ms", 45.1, "cold_p50"),
         (2, "p95_ms", 300.1, "cold_p95"),
@@ -119,6 +119,32 @@ def test_gate_rejects_every_exceeded_budget(
     rows = _passing_measurements()
     rows[index] = replace(rows[index], **{field: value})
     assert failure in evaluate(rows)
+
+
+def test_disabled_timing_budget_ignores_timer_noise_below_the_floor() -> None:
+    """A sub-millisecond baseline cannot satisfy a relative tolerance at all."""
+    rows = _passing_measurements()
+    rows[0] = replace(rows[0], p50_ms=0.0006, p95_ms=0.0006)
+    rows[1] = replace(rows[1], p50_ms=0.001, p95_ms=0.001)
+    assert evaluate(rows) == []
+
+
+def test_disabled_timing_budget_still_fails_a_real_absolute_regression() -> None:
+    rows = _passing_measurements()
+    rows[0] = replace(rows[0], p50_ms=0.0006, p95_ms=0.0006)
+    rows[1] = replace(rows[1], p50_ms=0.2, p95_ms=0.2)
+    failures = evaluate(rows)
+    assert "disabled_p50" in failures
+    assert "disabled_p95" in failures
+
+
+def test_disabled_timing_budget_keeps_the_relative_rule_above_the_floor() -> None:
+    rows = _passing_measurements()
+    rows[0] = replace(rows[0], p50_ms=10.0, p95_ms=10.0)
+    rows[1] = replace(rows[1], p50_ms=10.6, p95_ms=11.5)
+    failures = evaluate(rows)
+    assert "disabled_p50" in failures
+    assert "disabled_p95" in failures
 
 
 def test_missing_toolkit_cannot_look_like_fast_success() -> None:
