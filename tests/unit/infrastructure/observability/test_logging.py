@@ -97,13 +97,12 @@ class TestStructlogLogger:
 
     def test_structlog_logger_ignores_event_kwarg_conflict(self) -> None:
         """Test that kwargs['event'] is sanitized before structlog call."""
-        run_id = deterministic_uuid_from_callsite("test_logging")
-        logger = create_logger(
-            pipeline="test_pipeline",
-            run_id=run_id,
-        )
+        bound = MagicMock()
+        logger = StructlogLogger(bound)
 
         logger.info("pipeline_started", event="pipeline_started", stage="extract")
+
+        bound.info.assert_called_once_with("pipeline_started", stage="extract")
 
     def test_logger_methods_sanitize_event_kwarg_collision(self) -> None:
         """All logger methods must drop colliding event kwargs before delegation."""

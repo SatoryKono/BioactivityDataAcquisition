@@ -436,6 +436,8 @@ class TestNoOpMetricsContract:
         metrics.close()
         metrics.close()
         metrics.close()
+        assert metrics.close() is None
+        assert metrics.observe_histogram("test", 1.0, {"label": "value"}) is None
 
 
 @pytest.mark.unit

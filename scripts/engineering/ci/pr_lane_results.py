@@ -237,7 +237,7 @@ MCP_HOST_TRANSPORT_DISPATCH_TEST = (
     "tests/unit/repo_backed/scripts/ai/mcp/test_host_transport_dispatch.py"
 )
 FETCH_REGISTERED_WINDOWS_TEST = (
-    "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py"
+    "tests/unit/scripts/ai/mcp/test_fetch_registered_windows.py"
 )
 MCP_WRAPPER_CONTRACTS_TEST = (
     "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py"
