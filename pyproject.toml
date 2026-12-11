@@ -75,8 +75,6 @@ proofagent = [
 agent-tools = [
     "agentdebugx==0.5.2",
     "proofagent-harness==0.14.0",
-    # Floor keeps optional agent tooling off vulnerable orjson (see [tool.uv] constraints).
-    "langgraph-sdk>=0.4.16",
 ]
 tracing = [
     "opentelemetry-api>=1.20",
