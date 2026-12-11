@@ -119,14 +119,16 @@ def test_prometheus_only_profile_preserves_uids_without_query_targets() -> None:
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-prometheus-only"])
-def test_grafana_home_opens_the_provisioned_incident_workspace(profile: str) -> None:
+def test_grafana_home_opens_the_provisioned_run_explorer(profile: str) -> None:
+    """Home is №1 Run Explorer via GF_USERS_HOME_PAGE (GD-39 / #14108)."""
     compose_file = Path("docker-compose.monitoring.yml")
     compose = yaml.safe_load(compose_file.read_text(encoding="utf-8"))
     environment = compose["services"]["grafana"]["environment"]
-    dashboard_file = Path("grafana") / profile / "bioetl-incident-v1.json"
+    dashboard_file = Path("grafana") / profile / "bioetl-run-explorer-v1.json"
     dashboard = json.loads(dashboard_file.read_text(encoding="utf-8"))
-    assert dashboard["uid"] == "bioetl-incident-v1"
+    assert dashboard["uid"] == "bioetl-run-explorer-v1"
     assert f"GF_USERS_HOME_PAGE=/d/{dashboard['uid']}" in environment
+    assert "GF_USERS_HOME_PAGE=/d/bioetl-incident-v1" not in environment
 
     provider_file = Path("grafana/provisioning") / profile / "bioetl.yaml"
     providers = yaml.safe_load(provider_file.read_text(encoding="utf-8"))
