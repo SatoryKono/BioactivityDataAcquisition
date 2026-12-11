@@ -113,6 +113,37 @@ _FORBIDDEN_HTML_PATTERNS = (
 )
 
 _D_UID_RE = re.compile(r"/d/([^/?&#]+)")
+# action_path producers. The Data Quality donor (panel 9406) projects two
+# dashboard handoffs; the Ops HTTP selected-run supplier returns two path
+# templates. A link may only bind one of these contracted values.
+_ACTION_PATH_DONOR_TEMPLATES = (
+    "/d/bioetl-overview-v2/3-run-overview",
+    "/d/bioetl-run-explorer-v1/1-run-explorer",
+)
+_ACTION_PATH_SUPPLIER_TEMPLATES = (
+    "d/bioetl-run-explorer-v1/1-run-explorer?var-run_id=-",
+    "api/datasources/proxy/uid/bioetl-ops-http/ops/observability/"
+    "pipeline-run-report-artifact?",
+)
+_ACTION_PATH_QUERY_LINK = (
+    "${__data.fields.action_path:raw}"
+    "?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
+    "&${run_id:queryparam}&${__data.fields.action_query:raw}&${__url_time_range}"
+)
+_ACTION_PATH_ARTIFACT_LINK = "/${__data.fields.action_path}"
+_DONOR_ACTION_PATH_RE = re.compile(r"'action_path':([^,]+)")
+
+
+def _supplier_action_path_templates() -> tuple[str, ...]:
+    """Return the path templates the Ops HTTP supplier may hand to a link."""
+    from bioetl.interfaces.http._selected_run_presentation import (
+        PIPELINE_RUN_REPORT_ARTIFACT_PROXY_PATH,
+        RUN_EXPLORER_SELECT_PATH,
+    )
+
+    return (RUN_EXPLORER_SELECT_PATH, PIPELINE_RUN_REPORT_ARTIFACT_PROXY_PATH)
+
+
 _MAX_DATA_POINTS_CEILING = 5000
 _GRID_COLUMNS = 24
 
@@ -315,14 +346,39 @@ def test_link_urls_use_allowlisted_schemes() -> None:
                 )
                 continue
             if url.startswith("${__data.fields.action_path:raw}"):
-                # Identity/action handoffs: action_path is an absolute /d/... path
-                # from selected-run-status (panel 9406 donor on Data Quality).
+                # Identity handoff: the donor projects dashboard paths, and the
+                # link must bind the exact contracted template.
                 assert dashboard_path.name == "bioetl-dq-v2.json"
-                assert "?${workflow:queryparam}" in url
+                assert url == _ACTION_PATH_QUERY_LINK
                 donor = next(p for p in dashboard["panels"] if p["id"] == 9406)
                 assert donor["targets"][0]["url"].startswith(
                     "/ops/observability/selected-run-status"
                 )
+                root_selector = str(donor["targets"][0].get("root_selector") or "")
+                donor_paths = {
+                    path
+                    for segment in _DONOR_ACTION_PATH_RE.findall(root_selector)
+                    for path in re.findall(r"'([^']+)'", segment)
+                }
+                assert donor_paths == set(_ACTION_PATH_DONOR_TEMPLATES)
+                continue
+            if url == _ACTION_PATH_ARTIFACT_LINK:
+                # Saved-run report handoff: the Ops HTTP selected-run supplier
+                # owns the path in both donor dashboards.
+                assert dashboard_path.name in {
+                    "bioetl-dq-v2.json",
+                    "bioetl-incident-v1.json",
+                }
+                assert (
+                    _supplier_action_path_templates() == _ACTION_PATH_SUPPLIER_TEMPLATES
+                )
+                assert any(
+                    str(target.get("url") or "").startswith(
+                        "/ops/observability/selected-run-status"
+                    )
+                    for panel in get_dashboard_panels(dashboard)
+                    for target in panel.get("targets") or []
+                ), "action_path handoff needs the selected-run-status supplier"
                 continue
             assert url.startswith(_ALLOWED_URL_PREFIXES), (
                 f"{dashboard_path.name} link {link.get('title')!r} uses a "

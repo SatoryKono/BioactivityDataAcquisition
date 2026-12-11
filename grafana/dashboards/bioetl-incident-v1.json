@@ -607,7 +607,7 @@
       "title": "",
       "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. PERIOD END SNAPSHOT ranks suspects from fleet telemetry at the selected period end in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the selected period-end scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
       "gridPos": {
-        "h": 2,
+        "h": 3,
         "w": 24,
         "x": 0,
         "y": 0
@@ -630,10 +630,10 @@
       "title": "Inspect Ranked Suspects",
       "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Shows the three highest-ranked suspects. Open Browse Global Suspects for the complete list. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp.",
       "gridPos": {
-        "h": 7,
+        "h": 6,
         "w": 24,
         "x": 0,
-        "y": 2
+        "y": 3
       },
       "datasource": {
         "type": "prometheus",
@@ -2321,7 +2321,7 @@
           ],
           "fieldConfig": {
             "defaults": {
-              "noValue": "UNKNOWN · History unavailable",
+              "noValue": "UNKNOWN — History unavailable",
               "custom": {
                 "fillOpacity": 0,
                 "lineWidth": 2,

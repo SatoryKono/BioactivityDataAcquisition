@@ -235,10 +235,7 @@ def test_trust_primary_recovery_ssot_title_and_link() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
     panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
     assert 906 not in panels
-    scope = panels[9400]
-    assert scope["title"] == "Review Run Context"
-    assert scope["type"] == "stat"
-    assert "Review Exact Replay Checks" in (scope.get("description") or "")
+    assert "Replay Checks" in panels[9400]["options"]["content"]
     verdict = panels[9422]
     mappings = verdict["fieldConfig"]["defaults"]["mappings"][0]["options"]
     assert mappings["BLOCKED"]["color"] == "red"

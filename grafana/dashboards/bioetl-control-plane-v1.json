@@ -748,30 +748,21 @@
     },
     {
       "id": 9400,
-      "type": "stat",
-      "title": "Review Run Context",
+      "type": "text",
+      "title": "",
+      "description": "SELECTED RUN · Read exact replay readiness first, then the saved Trust verdict, then retention. Blockers for that readiness are in Review Exact Replay Checks. Those three answers use the selected Run ID. They do not use current Prometheus telemetry.",
       "gridPos": {
         "x": 11,
         "y": 0,
         "w": 13,
         "h": 3
       },
-      "description": "SELECTED RUN · Read exact replay readiness first, then the saved Trust verdict, then retention. Blockers for that readiness are in Review Exact Replay Checks. Those three answers use the selected Run ID. They do not use current Prometheus telemetry.",
       "options": {
-        "colorMode": "none",
-        "graphMode": "none",
-        "textMode": "value",
-        "text": {
-          "valueSize": 16
-        },
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/.*/",
-          "values": false
-        }
+        "mode": "html",
+        "bioetlDisplayTitle": "Inspect Scope & Evidence",
+        "content": "<div style=\"padding:4px 10px;border-left:4px solid #6b7280;line-height:1.2;font-size:16px;white-space:normal;overflow-wrap:anywhere;max-width:96ch\">${pipeline:text} | <code style=\"font:inherit;background:none;border:0;padding:0\">${run_id}</code><br>Blockers: <em>Review Exact Replay Checks</em>.</div>"
       },
+      "transparent": true,
       "links": [
         {
           "title": "Open Replay Safety Diagnostics",
@@ -797,61 +788,7 @@
           "targetBlank": false,
           "includeVars": false
         }
-      ],
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
-      },
-      "targets": [
-        {
-          "panelId": 9418,
-          "refId": "A",
-          "withTransforms": false,
-          "datasource": {
-            "type": "datasource",
-            "uid": "-- Dashboard --"
-          }
-        }
-      ],
-      "transformations": [
-        {
-          "id": "filterByValue",
-          "options": {
-            "type": "include",
-            "match": "all",
-            "filters": [
-              {
-                "fieldName": "_bioetl_frame",
-                "config": {
-                  "id": "equal",
-                  "options": {
-                    "value": "replay_readiness"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "detail"
-              ]
-            }
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "Replay assessment unavailable",
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      }
+      ]
     },
     {
       "gridPos": {

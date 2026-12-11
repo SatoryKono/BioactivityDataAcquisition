@@ -60,7 +60,6 @@ _RULE_GROUP_NAME_TOKENS = frozenset(
         "bioetl_control_plane_traceability_observability",
         "bioetl_dq_observability",
         "bioetl_provider_health_observability",
-        "bioetl_runtime_dashboard_recording",
     }
 )
 _WRITE_URL_RE = re.compile(
