@@ -776,7 +776,10 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "noValue": "Replay assessment unavailable"
+          "noValue": "Replay assessment unavailable",
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": []
       }

@@ -130,8 +130,10 @@ def test_provenance_panel_readability_contract(
 
     assert panel_base_title(panel) == title
     # Incident keeps a compact first-window scope card (layout-budgets h=2).
-    min_h = 2 if filename == "bioetl-incident-v1.json" else (
-        3 if filename in _FIRST_WINDOW_H3 else 4
+    min_h = (
+        2
+        if filename == "bioetl-incident-v1.json"
+        else (3 if filename in _FIRST_WINDOW_H3 else 4)
     )
     assert panel["gridPos"]["h"] >= min_h
     assert panel["options"]["mode"] == "html"
