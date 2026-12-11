@@ -2043,11 +2043,27 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr14149_review.json",
             "configs/quality/external_resource_inventory_pr14149_cp_scope_review.json",
             "configs/quality/external_resource_inventory_pr14149_encoder_msg_review.json",
+            "configs/quality/external_resource_inventory_pr13957_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
             EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
         ),
+    ),
+    # Parent-structure port mirrors. The port inventory, the runtime-checkable
+    # completeness gate, and the public export surface own these documents.
+    "docs/04-reference/domain/ports.md": (
+        "tests/architecture/test_domain_ports_inventory_gate.py",
+        "tests/architecture/test_domain_ports_stub_parity.py",
+        "tests/architecture/test_runtime_checkable_completeness.py",
+        "tests/architecture/test_port_contracts.py",
+        "tests/architecture/test_domain_public_api.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "src/bioetl/domain/README.md": (
+        "tests/architecture/test_domain_public_api.py",
+        "tests/architecture/test_lazy_export_public_api_inventory.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "configs/quality/external_resource_inventory_pr13387_composite_gold_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,

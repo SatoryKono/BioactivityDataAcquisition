@@ -117,22 +117,44 @@ class ParentStructureResult:
     audit_source: str | None = None
 
     def __post_init__(self) -> None:
+        """Reject a decision whose fields contradict each other."""
+        self._validate_core_fields()
+        self._validate_warnings()
+        self._validate_removed_fragments()
+        self._validate_optional_fields()
+        self._validate_metadata_versions()
+        self._validate_parent_identifiers()
+        self._validate_status_invariants()
+
+    def _validate_core_fields(self) -> None:
+        """Validate the status and the policy version."""
         if not isinstance(self.status, ParentStructureStatus):
             raise TypeError("status must be a ParentStructureStatus")
         if not isinstance(self.policy_version, str) or not self.policy_version.strip():
             raise ValueError("policy_version is required")
-        if not isinstance(self.warnings, tuple) or any(
-            not isinstance(warning, str) for warning in self.warnings
-        ):
+
+    def _validate_warnings(self) -> None:
+        """Validate that warnings are a tuple of strings."""
+        if not isinstance(self.warnings, tuple):
             raise TypeError("warnings must be a tuple of strings")
+        for warning in self.warnings:
+            if not isinstance(warning, str):
+                raise TypeError("warnings must be a tuple of strings")
+
+    def _validate_removed_fragments(self) -> None:
+        """Validate the removed counterion and solvent collections."""
         for fragments, label in (
             (self.removed_counterions, "removed_counterions"),
             (self.removed_solvents, "removed_solvents"),
         ):
-            if not isinstance(fragments, tuple) or any(
-                not isinstance(fragment, RemovedFragment) for fragment in fragments
-            ):
+            if not isinstance(fragments, tuple):
                 raise TypeError(f"{label} must be a tuple of RemovedFragment")
+            for fragment in fragments:
+                if not isinstance(fragment, RemovedFragment):
+                    raise TypeError(f"{label} must be a tuple of RemovedFragment")
+
+    def _validate_optional_fields(self) -> None:
+        """Validate the optional count, the neutralization flag, and the toolkit flag."""
         if self.removed_water_count is not None and (
             type(self.removed_water_count) is not int or self.removed_water_count < 0
         ):
@@ -143,6 +165,9 @@ class ParentStructureResult:
             raise TypeError("was_neutralized must be null or a boolean")
         if not isinstance(self.toolkit_available, bool):
             raise TypeError("toolkit_available must be a boolean")
+
+    def _validate_metadata_versions(self) -> None:
+        """Validate the optional dictionary version and audit source."""
         for version, label in (
             (self.dictionary_version, "dictionary_version"),
             (self.audit_source, "audit_source"),
@@ -151,20 +176,28 @@ class ParentStructureResult:
                 not isinstance(version, str) or not version.strip()
             ):
                 raise ValueError(f"{label} must be null or a nonempty string")
-        identifiers = (
+
+    def _parent_identifiers(self) -> tuple[str | None, ...]:
+        """Return the published parent identifiers in a stable order."""
+        return (
             self.parent_isomeric_smiles,
             self.parent_canonical_smiles,
             self.parent_inchi,
             self.parent_inchi_key,
         )
-        if any(
-            identifier is not None and not isinstance(identifier, str)
-            for identifier in identifiers
-        ):
-            raise TypeError("Parent identifiers must be null or strings")
-        if self.status not in PARENT_PUBLISHING_STATUSES and any(
-            identifier is not None for identifier in identifiers
-        ):
+
+    def _validate_parent_identifiers(self) -> None:
+        """Validate that every parent identifier is null or a string."""
+        for identifier in self._parent_identifiers():
+            if identifier is not None and not isinstance(identifier, str):
+                raise TypeError("Parent identifiers must be null or strings")
+
+    def _validate_status_invariants(self) -> None:
+        """Reject a decision whose status contradicts its own content."""
+        published = any(
+            identifier is not None for identifier in self._parent_identifiers()
+        )
+        if self.status not in PARENT_PUBLISHING_STATUSES and published:
             raise ValueError(
                 "A status that keeps the input ambiguous must not publish a parent"
             )
@@ -175,8 +208,7 @@ class ParentStructureResult:
         ):
             raise ValueError("A preserved mixture removes nothing")
         if not self.toolkit_available and (
-            self.status is not ParentStructureStatus.TOOLKIT_UNAVAILABLE
-            or any(identifier is not None for identifier in identifiers)
+            self.status is not ParentStructureStatus.TOOLKIT_UNAVAILABLE or published
         ):
             raise ValueError("An unavailable toolkit cannot publish a parent structure")
 
