@@ -340,6 +340,7 @@ acceptance gates; workflow deletion is no longer a completion criterion.
 | `scorecard.yml` | OpenSSF Scorecard | Weekly non-blocking OpenSSF Scorecard baseline |
 | `security.yml` | Security Scans | Secrets, pip-audit, Bandit, Gitleaks, OSV-Scanner |
 | `skills-consistency.yml` | Skills Consistency | Path-filtered local skill mirrors plus Codex–Junie runtime parity |
+| `architecture-timing-pilot.yml` | Architecture timing pilot | Manual-only matched comparison on exact main SHA; never a required context |
 | `stage0-cache-pair.yml` | Stage 0 cache pair | Branch-scoped isolated mypy cache cold/warm measurement; measurement only |
 | `stage0-evidence-capture.yml` | Stage 0 evidence capture | Branch-scoped capture of historical GitHub Actions and CircleCI evidence |
 | `stage0-phase-profile.yml` | Stage 0 phase profile | Branch-scoped measurement-only phase profiling |

@@ -9,7 +9,7 @@ from decimal import Decimal
 from enum import Enum
 from typing import Any, cast  # Any: needed for _serialize_value recursive return
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.domain.behavior._dq_serializer_html import (
     DQSerializerHtmlCompatibilityMixin,

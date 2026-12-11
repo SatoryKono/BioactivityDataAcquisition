@@ -57,11 +57,12 @@ coverage refresh:
 
 ## Freshness note
 
-Re-verified on 2026-12-11 at source commit `b02408dec6081682ac8af2cd3d9fa21ce89963ec`.
-The tracked `tests/` tree contains **3,585 `test_*.py` modules** after
-filtering file basenames. The canonical sources listed in the metadata were
-read at the same revision. This source-only census records no test execution
-or coverage measurement.
+Re-verified on 2026-12-11 at source commit `4a56df9683de71dd97212e0df59494c8e5fd2bee`.
+The tracked `tests/` tree contains **3,583 `test_*.py` modules** after
+filtering file basenames (`git ls-files 'tests/**/test_*.py' | wc -l`). The
+canonical sources listed in the metadata were read at the same revision. This
+source-only census records no test execution or coverage measurement.
+`freshness_window_days` is 7 in both this summary and `metadata.yaml`.
 
 Re-verified on 2026-12-03 at source commit `6897abb2d2596c92e7681daac4079d29780a273b`.
 The tracked `tests/` tree contains **3,476 `test_*.py` modules** after

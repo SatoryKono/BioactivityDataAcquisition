@@ -287,6 +287,13 @@ regexes = [
 
 
 [[rules.allowlists]]
+description = "Reviewed #14149 exact Git blob OID for target_migration_rehearsal_access.py in the resource inventory"
+condition = "AND"
+paths = ['''^configs/quality/external_resource_inventory\.json$''']
+regexTarget = "line"
+regexes = ['''^(?:\n)?[ \t]*"src/bioetl/infrastructure/storage/target_migration_rehearsal_access\.py"[ \t]*:[ \t]*"025000f4110a67988db899cd76c787d1865131b9",?[ \t]*\r?$''']
+
+[[rules.allowlists]]
 description = "Reviewed #14007 exact CSV schema lookup Git blob OID in the resource inventory"
 condition = "AND"
 paths = ['''^configs/quality/external_resource_inventory\.json$''']

@@ -22,7 +22,13 @@ _CONTROL_PLANE = "Control Plane"
 _SELECT_RUN = "SELECT RUN"
 _NO_RUNS = "NO RUNS"
 _QUERY_ERROR = "QUERY ERROR"
-_RUN_EXPLORER_SELECT_PATH = "d/bioetl-run-explorer-v1/1-run-explorer?var-run_id=-"
+# action_path values the selected-run supplier may return. Dashboard links
+# bind these exact templates (DASH-LINK-001).
+RUN_EXPLORER_SELECT_PATH = "d/bioetl-run-explorer-v1/1-run-explorer?var-run_id=-"
+PIPELINE_RUN_REPORT_ARTIFACT_PROXY_PATH = (
+    "api/datasources/proxy/uid/bioetl-ops-http/ops/observability/"
+    "pipeline-run-report-artifact?"
+)
 
 
 def _saved_status_display(row: Mapping[str, object]) -> str:
@@ -64,7 +70,7 @@ def presentation_rows(
                 "verdict": _NO_RUNS,
                 "reason": "no_runs_in_scope",
                 "action": "No runs in current scope",
-                "action_path": _RUN_EXPLORER_SELECT_PATH,
+                "action_path": RUN_EXPLORER_SELECT_PATH,
             }
         ]
     if selection:
@@ -78,15 +84,14 @@ def presentation_rows(
                 "verdict": _SELECT_RUN,
                 "reason": "Choose a run to inspect saved evidence",
                 "action": "Choose a run",
-                "action_path": _RUN_EXPLORER_SELECT_PATH,
+                "action_path": RUN_EXPLORER_SELECT_PATH,
             }
         ]
     return [
         {
             **row,
             "action_path": (
-                "api/datasources/proxy/uid/bioetl-ops-http/ops/observability/"
-                "pipeline-run-report-artifact?"
+                PIPELINE_RUN_REPORT_ARTIFACT_PROXY_PATH
                 + urlencode(
                     {
                         "pipeline": str(row.get("pipeline", "")),

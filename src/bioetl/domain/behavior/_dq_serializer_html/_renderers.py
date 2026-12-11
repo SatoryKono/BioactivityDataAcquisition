@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from html import escape
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.domain.types import JsonDict
 

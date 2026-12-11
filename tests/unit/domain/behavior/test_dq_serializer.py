@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import Enum
 
-import orjson
+import meteorjson as orjson
 import pytest
 
 from bioetl.domain.behavior.dq_serializer import DQReportSerializer, to_dict

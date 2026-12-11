@@ -57,7 +57,7 @@ if TYPE_CHECKING:
 
 # Try importing orjson for high-performance JSON serialization
 try:
-    import orjson
+    import meteorjson as orjson
 
     _orjson_available = True
 except ImportError:

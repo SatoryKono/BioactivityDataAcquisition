@@ -1,4 +1,4 @@
-"""Map coordinator job results onto the pr-gate catalog.
+﻿"""Map coordinator job results onto the pr-gate catalog.
 
 One class-lane job owns several gates. A failed required step fails that job,
 and every required gate owned by the job stays red. A not-applicable gate never
@@ -275,6 +275,7 @@ EXPLICIT_SCRIPT_FALLBACK_PATHS = frozenset(
 NO_PARTIAL_TREE_TEST = "tests/unit/scripts/repo/test_check_no_partial_tree.py"
 HOOK_INSTALLATION_TEST = "tests/unit/scripts/test_hook_installation.py"
 CONFIG_VALIDATION_SURFACE_TEST = "tests/architecture/test_config_validation_surface.py"
+ARCH_S4_S9_GATES_TEST = "tests/architecture/test_arch_s4_s9_gates.py"
 
 ZED_WORKSPACE_CONFIG_TEST = (
     "tests/unit/repo_backed/scripts/test_zed_workspace_config.py"
@@ -818,6 +819,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         HOOK_RECEIPTS_TEST,
     ),
     "scripts/engineering/dev/pretest_guardrails.ps1": (SCOPED_CHECKS_TEST,),
+    "scripts/engineering/dev/run_pytest.sh": (
+        "tests/architecture/test_pytest_wrapper_policy.py",
+        "tests/architecture/test_test_capabilities_contract.py",
+    ),
     "scripts/engineering/dev/setup_bioetl_wsl.ps1": (
         "tests/unit/scripts/test_wsl_uv_install_integrity.py",
     ),
@@ -2031,6 +2036,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr14137_review.json",
             "configs/quality/external_resource_inventory_pr14137_main_sync_review.json",
             "configs/quality/external_resource_inventory_pr14137_v40_guards_review.json",
+            "configs/quality/external_resource_inventory_pr14149_review.json",
+            "configs/quality/external_resource_inventory_pr14149_cp_scope_review.json",
+            "configs/quality/external_resource_inventory_pr14149_encoder_msg_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
@@ -2608,6 +2616,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     ),
+    ".github/workflows/architecture-timing-pilot.yml": (
+        GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
+        "tests/unit/scripts/ci/test_architecture_pilot.py",
+    ),
+    "scripts/engineering/ci/architecture_pilot_weights.json": (
+        "tests/unit/scripts/ci/test_architecture_pilot.py",
+    ),
     ".github/workflows/dashboard-adaptive-profile.yml": (
         *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         ADAPTIVE_DASHBOARD_PROFILE_TEST,
@@ -3132,7 +3147,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_domain_io_taint_inventory.py",
     ),
     "docs/02-architecture/current-state-inventory.md": (
-        "tests/architecture/test_arch_s4_s9_gates.py",
+        ARCH_S4_S9_GATES_TEST,
         "tests/unit/scripts/qa/test_topology_source_binding.py",
     ),
     "docs/03-guides/testing.md": (
@@ -3345,9 +3360,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "configs/quality/test_skip_inventory.yaml": TEST_SKIP_INVENTORY_TESTS,
     "configs/quality/assertless_ratchet.yaml": (
-        "tests/architecture/test_arch_s4_s9_gates.py",
+        ARCH_S4_S9_GATES_TEST,
         *TEST_GOVERNANCE_ARTIFACT_TESTS,
     ),
+    "configs/quality/domain_dataframe_zoning.yaml": (ARCH_S4_S9_GATES_TEST,),
     "configs/quality/test_governance_audit.yaml": TEST_GOVERNANCE_ARTIFACT_TESTS,
     "configs/quality/test_telemetry_baseline.yaml": TELEMETRY_BASELINE_TESTS,
     **dict.fromkeys(
@@ -3675,7 +3691,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ".devin/workflows/deepwiki-regeneration.md": (
         "tests/unit/scripts/ai/test_update_deepwiki.py",
     ),
-    # Canonical Cursor/Windsurf rule docs → sync contract (alwaysApply / globs).
+    # Canonical Cursor/Windsurf rule docs â†’ sync contract (alwaysApply / globs).
     "docs/00-project/ai/rules/": (SYNC_CURSOR_RULES_TEST,),
     ".devin/workflows/qodo-sync.md": (SYNC_CURSOR_RULES_TEST,),
     "docs/00-project/ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md": (
@@ -3734,13 +3750,13 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_adr_enforcement_matrix.py",
         "tests/architecture/test_adr_registry_governance_sync.py",
     ),
-    # Run-report JSON contracts + golden fixtures → schema/golden contract suite.
+    # Run-report JSON contracts + golden fixtures â†’ schema/golden contract suite.
     "configs/contracts/reports/": (RUN_REPORT_CONTRACTS_TEST,),
     "tests/fixtures/reports/": (RUN_REPORT_CONTRACTS_TEST,),
     "configs/composites/": (
         "tests/unit/infrastructure/schemas/test_composite_config_schema.py",
     ),
-    # Composite MANY_TO_ONE / enricher fixtures → schema contract suite.
+    # Composite MANY_TO_ONE / enricher fixtures â†’ schema contract suite.
     "tests/fixtures/composite/": (
         "tests/integration/composite/test_composite_config_schema_contract.py",
     ),
@@ -4217,7 +4233,7 @@ def _helper_path_targets(path: str, root: Path) -> list[str]:
     test_roots = (root / "tests",)
     importing_tests = _importing_script_tests(test_roots, module, root)
     helpers_init = root / "tests" / "helpers" / "__init__.py"
-    # Package re-exports (from tests.helpers import …) must count as consumers.
+    # Package re-exports (from tests.helpers import â€¦) must count as consumers.
     if helpers_init.is_file() and _imports_module(helpers_init, module, root):
         importing_tests |= _importing_script_tests(test_roots, "tests.helpers", root)
     # One-hop: support modules (helpers or other non-test modules under tests/)
@@ -4233,7 +4249,7 @@ def _helper_path_targets(path: str, root: Path) -> list[str]:
 
 
 def _test_support_modules(root: Path) -> list[Path]:
-    """Return non-test Python modules under tests/ (helpers, suite support, …)."""
+    """Return non-test Python modules under tests/ (helpers, suite support, â€¦)."""
     tests_root = root / "tests"
     if not tests_root.is_dir():
         return []
@@ -4393,7 +4409,7 @@ def _containing_package_parts(path: Path, repo_root: Path) -> tuple[str, ...] | 
         if anchor not in parts:
             continue
         idx = parts.index(anchor)
-        # Drop the module/__init__ leaf — remaining is the containing package.
+        # Drop the module/__init__ leaf â€” remaining is the containing package.
         return tuple(parts[idx:-1])
     return None
 

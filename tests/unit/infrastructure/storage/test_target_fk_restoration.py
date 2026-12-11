@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import orjson
+import meteorjson as orjson
 import pyarrow as pa
 import pytest
 from deltalake import write_deltalake
