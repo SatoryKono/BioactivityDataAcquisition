@@ -9,8 +9,20 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 
+from scripts.engineering.common.repo_paths import read_bytes_confined
+
 _ARCHITECTURE = "tests/architecture/"
 _JUNIT_STATUS = frozenset({"failure", "error", "skipped"})
+_EVIDENCE_ROOT_NAME = "pilot-evidence"
+_EVIDENCE_ROLES = frozenset({"baseline", "shard-0", "shard-1"})
+_EVIDENCE_NAMES = frozenset({"junit_parallel.xml", "junit_serial.xml"})
+_EVIDENCE_FILES = (
+    ("baseline", "junit_parallel.xml"),
+    ("baseline", "junit_serial.xml"),
+    ("shard-0", "junit_parallel.xml"),
+    ("shard-1", "junit_parallel.xml"),
+    ("shard-0", "junit_serial.xml"),
+)
 Case = tuple[str, str]
 Report = dict[Case, str]
 
@@ -46,12 +58,12 @@ def partition_modules(
     return [sorted(group) for group in groups]
 
 
-def read_junit(path: Path) -> Report:
-    """Read outcomes only; fail if the evidence is incomplete or ambiguous."""
-    root = ET.fromstring(path.read_bytes())
+def parse_junit(payload: bytes, *, source: str) -> Report:
+    """Parse outcomes only; fail if the evidence is incomplete or ambiguous."""
+    root = ET.fromstring(payload)
     suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
     if root.tag not in {"testsuite", "testsuites"} or not suites:
-        raise ValueError(f"No JUnit test suites: {path}")
+        raise ValueError(f"No JUnit test suites: {source}")
     report: Report = {}
     for suite in suites:
         cases = suite.findall("testcase")
@@ -59,10 +71,10 @@ def read_junit(path: Path) -> Report:
         for case in cases:
             key = (case.get("classname", ""), case.get("name", ""))
             if not all(key) or key in report:
-                raise ValueError(f"Missing or duplicate case in {path}: {key}")
+                raise ValueError(f"Missing or duplicate case in {source}: {key}")
             outcomes = [child.tag for child in case if child.tag in _JUNIT_STATUS]
             if len(outcomes) > 1:
-                raise ValueError(f"Ambiguous case in {path}: {key}")
+                raise ValueError(f"Ambiguous case in {source}: {key}")
             outcome = outcomes[0] if outcomes else "passed"
             counts[outcome] += 1
             report[key] = outcome
@@ -75,10 +87,19 @@ def read_junit(path: Path) -> Report:
                 "failures": counts["failure"],
             }.items()
         ):
-            raise ValueError(f"JUnit totals do not match case evidence: {path}")
+            raise ValueError(f"JUnit totals do not match case evidence: {source}")
     if not report or {"failure", "error"} & set(report.values()):
-        raise ValueError(f"JUnit report empty or unsuccessful: {path}")
+        raise ValueError(f"JUnit report empty or unsuccessful: {source}")
     return report
+
+
+def read_evidence(role: str, name: str, *, root: Path) -> Report:
+    """Read one fixed pilot artifact under the evidence root."""
+    if role not in _EVIDENCE_ROLES or name not in _EVIDENCE_NAMES:
+        raise ValueError(f"Unsupported Architecture evidence path: {role}/{name}")
+    relative = f"{role}/{name}"
+    payload = read_bytes_confined(relative, root=root)
+    return parse_junit(payload, source=relative)
 
 
 def require_parity(
@@ -122,17 +143,13 @@ def main() -> None:
         weights = json.loads(weights_file.read_text(encoding="utf-8"))
         print(json.dumps(partition_modules(args.modules, weights, count=args.count)))
         return
-    root = Path.cwd() / "pilot-evidence"
-    files = (
-        root / "baseline" / "junit_parallel.xml",
-        root / "baseline" / "junit_serial.xml",
-        root / "shard-0" / "junit_parallel.xml",
-        root / "shard-1" / "junit_parallel.xml",
-        root / "shard-0" / "junit_serial.xml",
-    )
-    if any(path.resolve(strict=True) != path for path in files):
-        raise ValueError("Architecture evidence must use fixed paths without redirects")
-    parallel, serial, first, second, split_serial = map(read_junit, files)
+    evidence_root = (Path.cwd() / _EVIDENCE_ROOT_NAME).resolve(strict=True)
+    if evidence_root.name != _EVIDENCE_ROOT_NAME:
+        raise ValueError("Architecture evidence must use the fixed pilot-evidence root")
+    reports = [
+        read_evidence(role, name, root=evidence_root) for role, name in _EVIDENCE_FILES
+    ]
+    parallel, serial, first, second, split_serial = reports
     require_parity(parallel, serial, [first, second], split_serial)
     print(
         f"Exact Architecture parity: {len(parallel)} parallel + {len(serial)} serial cases"

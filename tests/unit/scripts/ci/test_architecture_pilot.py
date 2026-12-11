@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 
 from scripts.engineering.ci.architecture_pilot import (
+    parse_junit,
     partition_modules,
-    read_junit,
+    read_evidence,
     require_parity,
 )
 
@@ -26,17 +27,23 @@ def test_partition_rejects_duplicate_or_external_paths() -> None:
 
 
 def test_junit_checks_counts_and_case_identity(tmp_path: Path) -> None:
-    path = tmp_path / "evidence.xml"
     template = (
         '<testsuites><testsuite tests="{}" failures="0" errors="0" skipped="1">'
         '<testcase classname="test_m" name="test_case"><skipped/></testcase>'
         "</testsuite></testsuites>"
     )
-    path.write_text(template.format(1), encoding="utf-8")
-    assert read_junit(path) == {("test_m", "test_case"): "skipped"}
-    path.write_text(template.format(2), encoding="utf-8")
+    good = template.format(1).encode("utf-8")
+    assert parse_junit(good, source="fixture") == {("test_m", "test_case"): "skipped"}
     with pytest.raises(ValueError, match="totals"):
-        read_junit(path)
+        parse_junit(template.format(2).encode("utf-8"), source="fixture")
+    role_dir = tmp_path / "baseline"
+    role_dir.mkdir()
+    (role_dir / "junit_parallel.xml").write_bytes(good)
+    assert read_evidence("baseline", "junit_parallel.xml", root=tmp_path) == {
+        ("test_m", "test_case"): "skipped"
+    }
+    with pytest.raises(ValueError, match="Unsupported Architecture evidence"):
+        read_evidence("baseline", "../outside.xml", root=tmp_path)
 
 
 def test_parity_rejects_missing_duplicate_and_changed_cases() -> None:
