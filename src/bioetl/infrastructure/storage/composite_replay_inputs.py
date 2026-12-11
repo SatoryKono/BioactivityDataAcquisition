@@ -11,7 +11,7 @@ import hashlib
 from pathlib import Path
 from typing import override
 
-import orjson
+import meteorjson as orjson
 import pyarrow as pa
 
 from bioetl.domain.ports import DeltaReaderPort

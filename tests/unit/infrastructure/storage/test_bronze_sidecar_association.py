@@ -6,7 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
-import orjson
+import meteorjson as orjson
 import pytest
 from bioetl.infrastructure.storage.bronze.pipeline_helpers import BronzeWritePrepared
 from bioetl.infrastructure.storage.bronze.write_execution import _bronze_sidecar_bytes

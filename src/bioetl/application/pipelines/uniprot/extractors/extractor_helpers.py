@@ -8,7 +8,7 @@ __all__ = ["ExtractorHelper"]
 from datetime import date
 from typing import ClassVar
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.domain.types import JsonDict
 

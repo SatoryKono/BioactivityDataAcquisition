@@ -15,7 +15,7 @@ pandas_forbidden_path_prefixes:
   - src/bioetl/domain/services/
 
 exact_serialization_exceptions:
-  orjson:
+  meteorjson:
     runtime_modules:
       - src/bioetl/domain/serialization/__init__.py
       - src/bioetl/domain/normalization/json.py

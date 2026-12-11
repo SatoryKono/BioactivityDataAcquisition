@@ -30,7 +30,7 @@
 from dataclasses import dataclass
 from datetime import datetime, UTC
 
-import orjson
+import meteorjson as orjson
 import pytest
 
 from bioetl.application.services.dq import BronzeDQAnalyzer

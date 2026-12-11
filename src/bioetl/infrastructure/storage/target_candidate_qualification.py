@@ -7,7 +7,7 @@ import io
 import re
 from pathlib import Path
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.infrastructure.adapters.iuphar import (
     load_isolated_extended_qualification,

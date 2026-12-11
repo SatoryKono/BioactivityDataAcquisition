@@ -6,7 +6,7 @@ import hashlib
 from pathlib import Path
 from typing import cast
 
-import orjson
+import meteorjson as orjson
 import pyarrow as pa
 
 import bioetl.infrastructure.config.protein_class_target_type_loader as mapping
