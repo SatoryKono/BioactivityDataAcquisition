@@ -34,6 +34,12 @@ def _verify_paths(binding: _Qualification) -> None:
         *(binding.composite or ()),
         *(binding.replay_composite or ()),
     )
+    # Reject relative and `..` segments before nesting checks so
+    # Path.is_relative_to cannot mis-order unresolved destinations.
+    if any(not path.is_absolute() or ".." in path.parts for path in destinations):
+        raise ValueError(
+            "V4 qualification requires absolute destinations without '..'"
+        )
     if any(
         a.is_relative_to(b) or b.is_relative_to(a)
         for a, b in combinations(destinations, 2)

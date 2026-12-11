@@ -1,5 +1,7 @@
 """Keep candidate write admission separate from live target delivery."""
 
+from pathlib import Path
+
 import pytest
 
 from bioetl.infrastructure.storage.target_v40_qualification import (
@@ -43,6 +45,35 @@ def test_v4_qualification_refuses_outside_root(tmp_path):
         ),
     ):
         pytest.fail("an invalid qualification pair was admitted")
+
+
+def test_v4_qualification_rejects_relative_or_dotdot_before_nesting(tmp_path):
+    root = (tmp_path / "reports/local/v4").resolve()
+    root.mkdir(parents=True)
+    with (
+        pytest.raises(ValueError, match="absolute destinations without"),
+        isolated_target_v40_destinations(
+            workspace=tmp_path.resolve(),
+            rehearsal_root=root,
+            standalone=(
+                Path("relative/silver"),
+                root / "gold/chembl/target",
+            ),
+        ),
+    ):
+        pytest.fail("a relative destination was admitted")
+    with (
+        pytest.raises(ValueError, match="absolute destinations without"),
+        isolated_target_v40_destinations(
+            workspace=tmp_path.resolve(),
+            rehearsal_root=root,
+            standalone=(
+                root / "silver" / ".." / "escape",
+                root / "gold/chembl/target",
+            ),
+        ),
+    ):
+        pytest.fail("a '..' destination was admitted")
 
 
 def test_v4_replay_is_bound_only_inside_parent_qualification(tmp_path):

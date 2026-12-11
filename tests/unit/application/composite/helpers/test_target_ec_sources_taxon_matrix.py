@@ -166,7 +166,7 @@ def test_ec_token_passes_with_valid_taxon_binding() -> None:
     assert sources["uniprot"]["bound"] is True
 
 
-def testtransporter_subgroup_nan_and_empty_are_none() -> None:
+def test_transporter_subgroup_nan_and_empty_are_none() -> None:
     # 14014 F-04: NaN from pipeline must not crash and must be treated as missing
     assert transporter_subgroup(float("nan"), "SLC") is None
     assert transporter_subgroup("nan", "SLC") is None
@@ -178,7 +178,7 @@ def testtransporter_subgroup_nan_and_empty_are_none() -> None:
     assert transporter_subgroup('[{"family_id": "152"}]', "ABC") == "ABCB"
 
 
-def testtransporter_subgroup_rejects_non_list_json() -> None:
+def test_transporter_subgroup_rejects_non_list_json() -> None:
     assert transporter_subgroup('"nan"', "SLC") is None
     assert transporter_subgroup("123", "SLC") is None
     assert transporter_subgroup('{"family_id": "181"}', "SLC") is None

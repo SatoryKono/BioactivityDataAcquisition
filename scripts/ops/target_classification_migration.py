@@ -1186,8 +1186,9 @@ def _qualification_command(kind: str, physical: str, bronze_date: date) -> list[
             "--no-health-server",
         ]
     )
-    if physical in {"3.6.0", "4.0.0"}:
-        command += ["--limit", "1000"]
+    # Keep baseline (3.7.0) and candidate (3.6.0 / 4.0.0) physical
+    # qualification runs on the same explicit cohort size.
+    command += ["--limit", "1000"]
     command += [
         "--use-cached-bronze",
         "--cached-bronze-date",

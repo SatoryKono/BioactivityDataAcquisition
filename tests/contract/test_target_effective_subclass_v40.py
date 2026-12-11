@@ -1,4 +1,7 @@
-"""Qualification of the new target subclass decision and the dual contract."""
+"""Qualification of the new target subclass decision and the dual contract.
+
+Enforces ADR-065 target effective subclass projection contracts.
+"""
 
 from __future__ import annotations
 

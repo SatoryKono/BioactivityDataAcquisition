@@ -347,6 +347,7 @@
         "docs/05-operations/runbooks/scaling.md",
         "docs/05-operations/runbooks/schema-evolution.md",
         "docs/05-operations/runbooks/stale-lock.md",
+        "docs/05-operations/runbooks/stereochemistry-release.md",
         "docs/05-operations/runbooks/traceability-adoption-checklist.md",
         "docs/05-operations/runbooks/traceability-signal-ownership.md",
         "docs/05-operations/runbooks/traceability-tabletop-drills.md",
@@ -463,6 +464,7 @@
         "tests/security/test_security.py",
         "tests/testing_support/bronze_writer.py",
         "tests/unit/domain/test_entities.py",
+        "tests/unit/infrastructure/adapters/test_stereochemistry_properties.py",
         "tests/unit/infrastructure/factories/test_factories.py",
         "tests/unit/infrastructure/factories/test_storage_adapter.py",
         "tests/unit/infrastructure/storage/test_gold_writer.py",
@@ -494,6 +496,7 @@
         "docs/05-operations/performance-baselines.md",
         "docs/05-operations/performance-tuning.md",
         "docs/05-operations/runbooks/schema-evolution.md",
+        "docs/05-operations/runbooks/stereochemistry-release.md",
         "docs/05-operations/troubleshooting/common-errors.md",
         "scripts/docs/fixers/fix_links_explicit.py",
         "scripts/ops/data/vacuum_delta.py",
@@ -522,6 +525,7 @@
         "tests/security/test_security.py",
         "tests/testing_support/bronze_writer.py",
         "tests/unit/domain/test_entities.py",
+        "tests/unit/infrastructure/adapters/test_stereochemistry_properties.py",
         "tests/unit/infrastructure/factories/test_factories.py",
         "tests/unit/infrastructure/factories/test_storage_adapter.py",
         "tests/unit/infrastructure/storage/test_gold_writer.py",
@@ -2319,6 +2323,24 @@
       "owner": "BioETL Team",
       "status": "enforced",
       "title": "Exclude Generated Artifact Tests from GitHub Actions"
+    },
+    {
+      "adr_id": "ADR-065",
+      "category": "Data Contracts",
+      "decision_date": "2026-12-10",
+      "decision_path": "docs/02-architecture/decisions/ADR-065-target-effective-subclass-projection.md",
+      "enforcement_owner_paths": [
+        "tests/contract/test_target_effective_subclass_v40.py"
+      ],
+      "gap_reasons": [],
+      "implementation_owner_paths": [
+        "docs/05-operations/runbooks/iuphar-target-classification.md",
+        "tests/contract/test_target_effective_subclass_v40.py"
+      ],
+      "manual_exception": null,
+      "owner": "BioETL Team",
+      "status": "enforced",
+      "title": "Target effective subclass projection 1.2"
     }
   ],
   "schema_version": 1,
@@ -2328,9 +2350,9 @@
     "tracked_file_discovery": "tracked_files(root)"
   },
   "summary": {
-    "accepted_adr_count": 61,
+    "accepted_adr_count": 62,
     "blocking_gap_count": 0,
-    "enforced_adr_count": 61,
+    "enforced_adr_count": 62,
     "manual_exception_count": 0,
     "missing_enforcement_owner_count": 0,
     "missing_implementation_owner_count": 0
