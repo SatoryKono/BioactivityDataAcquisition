@@ -127,10 +127,42 @@ unexecuted platform legs.
 
 ## Acceptance record
 
-Issue #13955. The record below is written only after the release candidate
-passes the three mandatory platform legs and the benchmark is repeated on that
-exact candidate with the limits approved before the run. Until both are true
-the decision stays pending.
+Issue #13955, release candidate
+`aef07bcb4f00989c256a863e2af3f8d7212aae49`. The three mandatory platform legs
+passed on this exact candidate, and the benchmark was repeated against limits
+that were approved before the run, so the decision below is recorded.
+
+| Item | Value |
+| --- | --- |
+| Decision | **Go** for the opt-in release gate; production stays disabled |
+| Measured SHA | `aef07bcb4f00989c256a863e2af3f8d7212aae49` |
+| Benchmark run window | 2026-12-11T20:46:20Z - 2026-12-11T20:52:18Z |
+| Approval reference | issue #13955, maintainer decision comment 7633837323, published 2026-12-11T20:30:36Z, before the run |
+| Mandatory platform legs | stereochemistry matrix run 48871445264 on the same SHA: base-no-rdkit, chemistry-linux, chemistry-windows - all pass |
+| Environment | Windows-10-10.0.19045-SP0, Python 3.13.7, RDKit 2026.9.3, 20 logical / 10 physical CPUs |
+| Corpus | `tests/benchmarks/fixtures/stereochemistry_benchmark_1000.json`, ordered record SHA-256 `9fb0ef91171f13a7d0f5b5d2b6dbd9301c1baf9831ac22a04840a6cfbbe0e433`, 1000 rows (980 ChEMBL / 20 PubChem) |
+| Failed checks | none |
+
+| Scenario | p50 (ms) | p95 (ms) | Throughput | Peak RSS delta | limit_exceeded |
+| --- | --- | --- | --- | --- | --- |
+| baseline_disabled | 0.001 | 0.001 | 1044604.6/s | +0.1 MB | 0.0% |
+| candidate_disabled | 0.001 | 0.001 | 929800.1/s | +0.1 MB | 0.0% |
+| enabled_cold | 28.522 | 171.137 | 10.9/s | +29.7 MB | 0.1% |
+| enabled_warm_1000 | 29.215 | 167.308 | 11.1/s | +2.4 MB | 0.1% |
+| enabled_resident_warm_200 (diagnostic) | 0.782 | 1.332 | 10.6/s | +0.0 MB | 0.0% |
+
+Disabled mode imported no RDKit. On the single-pass cold scenario successful
+computations cover 908 of 1000 records (474 computed, 434 achiral); documented
+refusals are 9.2%, inside the 15% ceiling, and one record reached the
+limit_exceeded budget. Every refusal reason is documented:
+multicomponent_input 34, enumeration_inconclusive 25, legacy_dependent_stereo
+24, embedding_inconclusive 5, unsupported_stereochemistry 3 and
+enumeration_upper_bound 1. No record failed with toolkit_calculation_error.
+
+In scenarios with a warm-up pass the refusal-reason counter covers both passes,
+so it is larger than the status composition of the measured pass. The gate uses
+the status composition and rejects any non-zero calculation-error or
+undocumented-reason counter, so the warm-up repetition cannot hide a failure.
 
 An earlier measurement exists for commit
 `5b3f494ab535c9248f779883b9ca6c00ce898559`. It is not an acceptance record:
@@ -138,16 +170,10 @@ the limits of this run were approved after that measurement, and the mandatory
 platform legs of the pull request ran on a different revision
 (`789239f10ed56ec9bf29263e2981e5a7c6148cfe`).
 
-| Item | Value |
-| --- | --- |
-| Decision | pending — the three mandatory platform legs and the benchmark run on the exact release candidate are not yet recorded |
-| Measured SHA | pending |
-| Environment | pending |
-| Corpus | `tests/benchmarks/fixtures/stereochemistry_benchmark_1000.json`, ordered record SHA-256 `9fb0ef91171f13a7d0f5b5d2b6dbd9301c1baf9831ac22a04840a6cfbbe0e433`, 1000 rows (980 ChEMBL / 20 PubChem) |
-| Approval reference | maintainer decision published as a comment in issue #13955 with its exact UTC timestamp |
-| Failed checks | pending |
-
-Executed checks of this change: the stereochemistry test selection PASS; Ruff
+Executed checks of this change: the stereochemistry matrix on the release
+candidate reports 198 passed on both chemistry legs and 150 passed, 48 skipped
+without RDKit; the scoped coverage gate passes with 94.67% on the chemistry
+legs and 98.02% without RDKit, every module at or above 85%; canonical Ruff
 over src, tests and scripts PASS; import-linter PASS; the measurement keeps the
 refusal reason of every record and rejects a toolkit calculation error outside
 the bounded refusal share.
