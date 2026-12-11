@@ -1428,9 +1428,6 @@
           },
           "custom": {
             "inspect": true
-          },
-          "color": {
-            "mode": "thresholds"
           }
         },
         "overrides": [

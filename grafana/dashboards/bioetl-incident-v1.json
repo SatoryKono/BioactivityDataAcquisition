@@ -2321,7 +2321,7 @@
           ],
           "fieldConfig": {
             "defaults": {
-              "noValue": "UNKNOWN — History unavailable",
+              "noValue": "UNKNOWN · History unavailable",
               "custom": {
                 "fillOpacity": 0,
                 "lineWidth": 2,
