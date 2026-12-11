@@ -1,0 +1,168 @@
+name: Architecture timing pilot
+
+# Manual evidence only. This workflow does not publish either required PR status.
+# Duration estimates: median module totals (seconds) from runs 48649096984,
+# 48651521344 and 48654301243. Totals <1 second and new modules use 1 second.
+'on':
+  workflow_dispatch:
+    inputs:
+      expected-sha:
+        description: Exact main commit SHA to compare
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  # Mirror the required Architecture lane on manual dispatch.
+  BIOETL_ARTIFACT_TEST_SELECTION: ci
+
+concurrency:
+  group: architecture-timing-pilot
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  sample:
+    name: Architecture sample (${{ matrix.role }})
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [baseline, shard-0, shard-1]
+    steps:
+      - name: Checkout measurement commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Bind the checkout to the requested SHA
+        env:
+          EXPECTED_SHA: ${{ inputs.expected-sha }}
+        run: |
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+
+      - name: Set up Python + uv
+        uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d # PR #12425
+        with:
+          python-version: "3.12"
+          uv-extras: "dev"
+
+      - name: Architecture pytest
+        env:
+          ROLE: ${{ matrix.role }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          ignores='--ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py'
+          normal="not slow and not benchmark and not memory"
+          targets=(tests/architecture)
+          options=()
+          if [[ "$ROLE" != baseline ]]; then
+            mapfile -t modules < <(git ls-files -- 'tests/architecture/**/test_*.py' 'tests/architecture/test_*.py')
+            included=()
+            for module in "${modules[@]}"; do
+              case "$module" in
+                tests/architecture/test_diagram*.py|tests/architecture/test_check_diagram_visual_smoke.py|tests/architecture/test_run_diagram_checks_script.py|tests/architecture/test_validate_mermaid_syntax_script.py) ;;
+                *) included+=("$module") ;;
+              esac
+            done
+            groups=$(python -m scripts.engineering.ci.architecture_pilot partition "${included[@]}")
+            case "$ROLE" in
+              shard-0) index=0 ;;
+              shard-1) index=1 ;;
+              *) exit 1 ;;
+            esac
+            selection=$(jq -er --argjson i "$index" '.[$i][]' <<< "$groups")
+            mapfile -t targets <<< "$selection"
+            options+=(--skip-serial-pass)
+          fi
+          uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient \
+            --target "${targets[@]}" --reports-dir reports/quality \
+            --receipt-run-id arch --receipt-attempt 1 \
+            --parallel-marker "$normal and not serial" \
+            --parallel-addopts "-n auto --dist loadscope --max-worker-restart=0 -q --tb=line $ignores" \
+            --serial-marker "serial and $normal" \
+            --serial-addopts "-p no:xdist -q --tb=line $ignores" \
+            --fallback-addopts "-p no:xdist -q --tb=line $ignores" "${options[@]}"
+          test -s reports/quality/junit_parallel.xml
+          test ! -e reports/quality/junit_fallback.xml
+          if [[ "$ROLE" == shard-0 ]]; then
+            # Keep serial tests in one non-xdist pass over the original target.
+            # Preserve PYTHONPATH and watchdog used by the stock runner.
+            read -r -a ignore_args <<< "$ignores"
+            PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" timeout 1200s \
+              uv run --frozen --no-build python -m pytest tests/architecture \
+              -m "serial and $normal" --junitxml reports/quality/junit_serial.xml \
+              -p no:xdist -q --tb=line "${ignore_args[@]}"
+          fi
+          if [[ "$ROLE" != shard-1 ]]; then test -s reports/quality/junit_serial.xml; fi
+          printf '%s\n' "$ROLE" "$GITHUB_SHA" "$(git rev-parse 'HEAD^{tree}')" \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > reports/quality/receipt.txt
+
+      - name: Upload Architecture evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: architecture-pilot-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.role }}
+          path: |
+            reports/quality/receipt.txt
+            reports/quality/junit_parallel.xml
+            reports/quality/junit_serial.xml
+          if-no-files-found: error
+          retention-days: 3
+
+  parity:
+    name: Architecture pilot parity
+    needs: sample
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Require all sample jobs
+        env:
+          SAMPLE_RESULT: ${{ needs.sample.result }}
+        run: test "$SAMPLE_RESULT" = success
+
+      - name: Checkout exact measurement commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Download baseline evidence from this run and attempt
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: architecture-pilot-${{ github.run_id }}-${{ github.run_attempt }}-baseline
+          path: pilot-evidence/baseline
+
+      - name: Download shard-0 evidence from this run and attempt
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: architecture-pilot-${{ github.run_id }}-${{ github.run_attempt }}-shard-0
+          path: pilot-evidence/shard-0
+
+      - name: Download shard-1 evidence from this run and attempt
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: architecture-pilot-${{ github.run_id }}-${{ github.run_attempt }}-shard-1
+          path: pilot-evidence/shard-1
+
+      - name: Verify exact subjects and test coverage
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          tree=$(git rev-parse 'HEAD^{tree}')
+          receipts=(pilot-evidence/*/receipt.txt)
+          test "${#receipts[@]}" -eq 3
+          for role in baseline shard-0 shard-1; do
+            printf '%s\n' "$role" "$GITHUB_SHA" "$tree" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | cmp - "pilot-evidence/$role/receipt.txt"
+          done
+          python -m scripts.engineering.ci.architecture_pilot parity

@@ -2602,6 +2602,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     ),
+    ".github/workflows/architecture-timing-pilot.yml": (
+        GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
+        "tests/unit/scripts/ci/test_architecture_pilot.py",
+    ),
+    "scripts/engineering/ci/architecture_pilot_weights.json": (
+        "tests/unit/scripts/ci/test_architecture_pilot.py",
+    ),
     ".github/workflows/dashboard-adaptive-profile.yml": (
         *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         ADAPTIVE_DASHBOARD_PROFILE_TEST,
