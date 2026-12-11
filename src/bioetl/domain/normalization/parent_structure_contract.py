@@ -155,14 +155,25 @@ class ParentStructureResult:
 
     def _validate_optional_fields(self) -> None:
         """Validate the optional count, the neutralization flag, and the toolkit flag."""
-        if self.removed_water_count is not None and (
-            type(self.removed_water_count) is not int or self.removed_water_count < 0
-        ):
+        self._validate_removed_water_count()
+        self._validate_neutralization_flag()
+        self._validate_toolkit_flag()
+
+    def _validate_removed_water_count(self) -> None:
+        """Validate the removed water count when it is reported."""
+        count = self.removed_water_count
+        if count is not None and (type(count) is not int or count < 0):
             raise ValueError("removed_water_count must be null or a non-negative count")
+
+    def _validate_neutralization_flag(self) -> None:
+        """Validate the neutralization flag when it is reported."""
         if self.was_neutralized is not None and not isinstance(
             self.was_neutralized, bool
         ):
             raise TypeError("was_neutralized must be null or a boolean")
+
+    def _validate_toolkit_flag(self) -> None:
+        """Validate the toolkit availability flag."""
         if not isinstance(self.toolkit_available, bool):
             raise TypeError("toolkit_available must be a boolean")
 
@@ -194,30 +205,52 @@ class ParentStructureResult:
 
     def _validate_status_invariants(self) -> None:
         """Reject a decision whose status contradicts its own content."""
-        published = any(
-            identifier is not None for identifier in self._parent_identifiers()
-        )
+        published = self._published_identifier_present()
+        self._validate_publishing_status(published)
+        self._validate_mixture_status()
+        self._validate_toolkit_status(published)
+
+    def _published_identifier_present(self) -> bool:
+        """Return whether the decision publishes at least one parent identifier."""
+        return any(identifier is not None for identifier in self._parent_identifiers())
+
+    def _validate_publishing_status(self, published: bool) -> None:
+        """Reject a status that keeps the input ambiguous but publishes a parent."""
         if self.status not in PARENT_PUBLISHING_STATUSES and published:
             raise ValueError(
                 "A status that keeps the input ambiguous must not publish a parent"
             )
-        if self.status is ParentStructureStatus.MIXTURE_PRESERVED and (
+
+    def _validate_mixture_status(self) -> None:
+        """Reject a preserved mixture that reports a removed fragment."""
+        if self.status is not ParentStructureStatus.MIXTURE_PRESERVED:
+            return
+        if self._mixture_reports_removal():
+            raise ValueError("A preserved mixture removes nothing")
+
+    def _mixture_reports_removal(self) -> bool:
+        """Return whether the decision reports any removed fragment."""
+        return bool(
             self.removed_counterions
             or self.removed_solvents
             or self.removed_water_count
-        ):
-            raise ValueError("A preserved mixture removes nothing")
-        if not self.toolkit_available and (
-            self.status is not ParentStructureStatus.TOOLKIT_UNAVAILABLE or published
-        ):
-            raise ValueError("An unavailable toolkit cannot publish a parent structure")
-        if (
-            self.status is ParentStructureStatus.TOOLKIT_UNAVAILABLE
-            and self.toolkit_available
-        ):
+        )
+
+    def _validate_toolkit_status(self, published: bool) -> None:
+        """Reject a decision that contradicts the toolkit availability."""
+        if not self.toolkit_available:
+            self._reject_unavailable_toolkit_decision(published)
+        elif self.status is ParentStructureStatus.TOOLKIT_UNAVAILABLE:
             raise ValueError(
                 "The toolkit_unavailable status requires toolkit_available=False"
             )
+
+    def _reject_unavailable_toolkit_decision(self, published: bool) -> None:
+        """Reject a decision that was made without an available toolkit."""
+        if self.status is not ParentStructureStatus.TOOLKIT_UNAVAILABLE:
+            raise ValueError("An unavailable toolkit cannot publish a parent structure")
+        if published:
+            raise ValueError("An unavailable toolkit cannot publish a parent structure")
 
     def to_payload(self) -> JsonDict:
         """Serialize the decision with stable keys, warnings, and nulls."""
