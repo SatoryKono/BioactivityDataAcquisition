@@ -39,6 +39,16 @@ on:
         type: boolean
         required: false
         default: false
+      class-lane-pilot:
+        description: "Class timing pilot (never supplies the required PR check)"
+        type: choice
+        required: false
+        default: "off"
+        options: ["off", combined, split]
+      class-pilot-pr:
+        description: "Open same-repository PR number for the Class pilot's exact Gitleaks range"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -511,7 +521,13 @@ jobs:
           retention-days: 3
 
   class-lane:
-    name: Class lane
+    # The default PR path keeps a single Class invocation and its original name.
+    # Opt-in dispatch runs both shards; do not cancel one when the other fails.
+    name: ${{ matrix.shard == 'combined' && 'Class lane' || format('Class lane ({0})', matrix.shard) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.class-lane-pilot == 'split' && '["core","security-duplication"]' || '["combined"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     needs: classify-changes
@@ -559,12 +575,12 @@ jobs:
 
       - name: Check generated schema artifacts
         id: schema-artifacts
-        if: needs['classify-changes'].outputs['generated-artifacts'] == 'required'
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['generated-artifacts'] == 'required'
         run: uv run --frozen --no-build python -m scripts.engineering.ci.generated_artifact_checks defer-validator --validator schema-artifacts
 
       - name: Verify schema parity
         id: schema-parity
-        if: needs['classify-changes'].outputs['generated-artifacts'] == 'required'
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['generated-artifacts'] == 'required'
         env:
           PARITY_NEGATIVE_CONTROL: ${{ github.event_name == 'workflow_dispatch' && inputs.physical-parity-negative-control || false }}
         run: |
@@ -578,7 +594,7 @@ jobs:
             --junit reports/quality/physical-schema-parity.xml "${parity_args[@]}"
 
       - name: Upload physical schema parity evidence
-        if: always() && !cancelled() && steps.schema-parity.outcome != 'skipped'
+        if: matrix.shard != 'security-duplication' && always() && !cancelled() && steps.schema-parity.outcome != 'skipped'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: physical-schema-parity-${{ github.sha }}
@@ -588,22 +604,22 @@ jobs:
 
       - name: Ruff check
         id: ruff
-        if: needs['classify-changes'].outputs['lint-arch'] == 'required'
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['lint-arch'] == 'required'
         run: uv run --frozen --no-build ruff check src tests scripts --output-format=github
 
       - name: Ruff format
         id: ruff-format
-        if: needs['classify-changes'].outputs['lint-arch'] == 'required'
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['lint-arch'] == 'required'
         run: uv run --frozen --no-build ruff format --check src tests scripts
 
       - name: Ruff isort
         id: ruff-isort
-        if: needs['classify-changes'].outputs['lint-arch'] == 'required'
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['lint-arch'] == 'required'
         run: uv run --frozen --no-build ruff check --select I src tests scripts --output-format=github
 
       - name: C901 governance
         id: c901
-        if: needs['classify-changes'].outputs['lint-arch'] == 'required'
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['lint-arch'] == 'required'
         run: |
           set -euo pipefail
           mode="${C901_GOVERNANCE_MODE:-block}"
@@ -614,12 +630,12 @@ jobs:
 
       - name: Import contracts
         id: lint-imports
-        if: needs['classify-changes'].outputs['lint-arch'] == 'required'
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['lint-arch'] == 'required'
         run: uv run --frozen --no-build lint-imports --config .importlinter
 
       - name: Affected pytest
         id: affected-pytest
-        if: needs['classify-changes'].outputs['tests'] == 'required'
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['tests'] == 'required'
         env:
           BASE_SHA: ${{ needs.classify-changes.outputs.base_sha }}
           HEAD_SHA: ${{ needs.classify-changes.outputs.head_sha }}
@@ -677,7 +693,7 @@ jobs:
           uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient --target "${targets[@]}" --reports-dir reports/quality --receipt-run-id affected --receipt-attempt 1 --parallel-timeout-seconds "$parallel_timeout" --parallel-marker "not serial" --parallel-addopts "$parallel_addopts" --serial-marker "serial" --serial-addopts "$serial_addopts" --no-fallback --prove-artifact-deferral
 
       - name: Upload affected pytest evidence
-        if: always() && !cancelled() && steps.affected-pytest.outcome != 'skipped' && steps.affected-pytest.outcome != ''
+        if: matrix.shard != 'security-duplication' && always() && !cancelled() && steps.affected-pytest.outcome != 'skipped' && steps.affected-pytest.outcome != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pr-affected-pytest-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.sha }}-${{ github.run_attempt }}
@@ -693,7 +709,7 @@ jobs:
 
       - name: Shadow compare impact selection
         id: impact-shadow-compare
-        if: needs['classify-changes'].outputs['tests'] == 'required' && !cancelled()
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['tests'] == 'required' && !cancelled()
         env:
           BASE_SHA: ${{ needs.classify-changes.outputs.base_sha }}
           HEAD_SHA: ${{ needs.classify-changes.outputs.head_sha }}
@@ -714,7 +730,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Restore mypy cache
-        if: needs['classify-changes'].outputs['type-checking'] == 'required'
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['type-checking'] == 'required'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .mypy_cache
@@ -723,7 +739,7 @@ jobs:
             ${{ runner.os }}-${{ runner.arch }}-python-${{ env.pythonLocation }}-mypy-${{ hashFiles('pyproject.toml', 'uv.lock') }}-
 
       - name: Run mypy (strict mode, full gate)
-        if: needs['classify-changes'].outputs['type-checking'] == 'required'
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['type-checking'] == 'required'
         id: mypy
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -751,7 +767,7 @@ jobs:
           exit "$status"
 
       - name: Verify NewType and Protocol usage in domain layer
-        if: needs['classify-changes'].outputs['type-checking'] == 'required'
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['type-checking'] == 'required'
         id: newtype-protocol
         run: |
           echo "Checking for proper type definitions in domain layer..."
@@ -811,7 +827,7 @@ jobs:
           PY
 
       - name: Check for Any type usage in domain/application layers
-        if: needs['classify-changes'].outputs['type-checking'] == 'required'
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['type-checking'] == 'required'
         id: any-usage
         run: |
           echo "Checking for explicit Any type usage (should be minimized)..."
@@ -860,12 +876,12 @@ jobs:
 
       - name: Run detect-secrets baseline check
         id: detect-secrets
-        if: needs['classify-changes'].outputs['security'] == 'required'
+        if: matrix.shard != 'core' && needs['classify-changes'].outputs['security'] == 'required'
         run: uv run --frozen --no-build pytest tests/architecture/test_antipatterns.py::test_no_hardcoded_secrets -q -o "addopts=" -o "filterwarnings=" -o "timeout=0"
 
       - name: Run pip-audit
         id: pip-audit
-        if: needs['classify-changes'].outputs['security'] == 'required'
+        if: matrix.shard != 'core' && needs['classify-changes'].outputs['security'] == 'required'
         run: |
           # Residual OSV #9853/#9859/#13605 (expiry 2026-12-15): Mermaid/Grafana qualification.
           # picomatch GHSA-fc5q-39xc-vjpf is remediated via
@@ -882,12 +898,14 @@ jobs:
 
       - name: Run Bandit
         id: bandit
-        if: needs['classify-changes'].outputs['security'] == 'required'
+        if: matrix.shard != 'core' && needs['classify-changes'].outputs['security'] == 'required'
         run: uv run --frozen --no-build bandit -c pyproject.toml -r src/bioetl
 
       - name: Run Gitleaks
         id: gitleaks
-        if: needs['classify-changes'].outputs['security'] == 'required'
+        if: >-
+          matrix.shard != 'core' && needs['classify-changes'].outputs['security'] == 'required' &&
+          (github.event_name != 'workflow_dispatch' || !contains(fromJSON('["combined", "split"]'), inputs.class-lane-pilot))
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -896,9 +914,59 @@ jobs:
           GITLEAKS_ENABLE_COMMENTS: "false"
           GITLEAKS_ENABLE_SUMMARY: "true"
 
+      - name: Run Gitleaks on exact pilot PR range
+        id: gitleaks-pilot
+        if: >-
+          github.event_name == 'workflow_dispatch' && contains(fromJSON('["combined", "split"]'), inputs.class-lane-pilot) &&
+          matrix.shard != 'core' && needs['classify-changes'].outputs['security'] == 'required'
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PILOT_PR: ${{ inputs.class-pilot-pr }}
+          TESTED_BASE: ${{ needs.classify-changes.outputs.base_sha }}
+          TESTED_HEAD: ${{ needs.classify-changes.outputs.head_sha }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+        run: |
+          set -euo pipefail
+          [[ "$PILOT_PR" =~ ^[1-9][0-9]{0,8}$ ]]
+          [[ "$TESTED_BASE" =~ ^[0-9a-f]{40}$ && "$TESTED_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$TESTED_HEAD"
+          pr_endpoint="repos/$GITHUB_REPOSITORY/pulls/$PILOT_PR"
+          validate_pr() {
+            gh api "$pr_endpoint" | jq -e \
+              --arg repo "$GITHUB_REPOSITORY" --arg base "$TESTED_BASE" --arg head "$TESTED_HEAD" \
+              '.state == "open" and .base.ref == "main" and .base.repo.full_name == $repo
+               and .head.repo.full_name == $repo and .base.sha == $base and .head.sha == $head' >/dev/null
+          }
+          validate_pr
+          # Match the pinned action's first page, and reject any truncated range.
+          commits="$(gh api "$pr_endpoint/commits")"
+          validate_pr
+          jq -e 'type == "array" and length > 0 and length < 30' <<< "$commits" >/dev/null
+          first="$(jq -er '.[0].sha | select(test("^[0-9a-f]{40}$"))' <<< "$commits")"
+          last="$(jq -er '.[-1].sha | select(test("^[0-9a-f]{40}$"))' <<< "$commits")"
+          test "$last" = "$TESTED_HEAD"
+          git merge-base --is-ancestor "$first" "$last"
+          git rev-parse --verify "$first^" >/dev/null
+          test -n "$(git rev-list --max-count=1 --no-merges --first-parent "$first^..$last")"
+          printf 'Class pilot Gitleaks PR %s base=%s range=%s^..%s\n' "$PILOT_PR" "$TESTED_BASE" "$first" "$last"
+
+          unset GH_TOKEN
+          # This is v8.24.3, the default embedded in the pinned v3.0.0 action above.
+          archive=gitleaks_8.24.3_linux_x64.tar.gz
+          binary_dir="$(mktemp -d "$RUNNER_TEMP/class-pilot-gitleaks.XXXXXXXX")"
+          curl -fsSL --proto "=https" --proto-redir "=https" --retry 2 --max-time 120 \
+            "https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/$archive" -o "$binary_dir/$archive"
+          printf '%s  %s\n' '9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c' \
+            "$binary_dir/$archive" | sha256sum --check --status
+          tar -xzf "$binary_dir/$archive" -C "$binary_dir" gitleaks
+          "$binary_dir/gitleaks" detect --redact -v --exit-code=2 --report-format=sarif \
+            --report-path="$binary_dir/results.sarif" --log-level=debug \
+            "--log-opts=--no-merges --first-parent $first^..$last"
+
       - name: Run OSV-Scanner
         id: osv-scan
-        if: needs['classify-changes'].outputs['security'] == 'required'
+        if: matrix.shard != 'core' && needs['classify-changes'].outputs['security'] == 'required'
         # OSV findings are evaluated by the explicit policy gate below.
         # Keep the scan result file available so documented residuals do not
         # skip the gate and required-step assertion.
@@ -919,24 +987,24 @@ jobs:
 
       - name: Fail on HIGH/CRITICAL OSV findings
         id: osv-gate
-        if: needs['classify-changes'].outputs['security'] == 'required'
+        if: matrix.shard != 'core' && needs['classify-changes'].outputs['security'] == 'required'
         run: uv run --frozen --no-build python -m scripts.engineering.repo.check_github_actions_runtime_policy --osv-json osv-results.json
 
       - name: Validate duplication/complexity exemption registry
         id: duplication-exemptions
-        if: needs['classify-changes'].outputs['duplication'] == 'required'
+        if: matrix.shard != 'core' && needs['classify-changes'].outputs['duplication'] == 'required'
         run: uv run --frozen --no-build python -m scripts.engineering.qa check-duplication-complexity-exemptions
 
       - name: Install Node.js
         id: setup-node
-        if: needs['classify-changes'].outputs['duplication'] == 'required'
+        if: matrix.shard != 'core' && needs['classify-changes'].outputs['duplication'] == 'required'
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "20"
 
       - name: Run jscpd for duplication detection
         id: jscpd
-        if: needs['classify-changes'].outputs['duplication'] == 'required'
+        if: matrix.shard != 'core' && needs['classify-changes'].outputs['duplication'] == 'required'
         env:
           # Full-tree clone reporting OOMs the default ~2GiB Node heap on Class
           # runners (exit 134). Match CircleCI-style heap headroom; keep html/json
@@ -957,7 +1025,7 @@ jobs:
 
       - name: Enforce BioETL hotspot duplication zero ratchet
         id: duplication-hotspots
-        if: needs['classify-changes'].outputs['duplication'] == 'required'
+        if: matrix.shard != 'core' && needs['classify-changes'].outputs['duplication'] == 'required'
         run: |
           uv run --frozen --no-build python -m scripts.engineering.qa report-duplication-baseline \
             --targets src/bioetl/application/core src/bioetl/composition/bootstrap/runtime src/bioetl/composition/factories/pipeline src/bioetl/application/services/control_plane src/bioetl/composition/runtime_builders \
@@ -967,7 +1035,7 @@ jobs:
             --timeout-seconds 120
 
       - name: Upload hotspot duplication report
-        if: always() && !cancelled() && needs['classify-changes'].outputs['duplication'] == 'required' && hashFiles('reports/quality/hotspot-duplication-baseline.json') != ''
+        if: matrix.shard != 'core' && always() && !cancelled() && needs['classify-changes'].outputs['duplication'] == 'required' && hashFiles('reports/quality/hotspot-duplication-baseline.json') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hotspot-duplication-${{ github.sha }}
@@ -979,7 +1047,7 @@ jobs:
 
       - name: Check constructor argument counts
         id: constructor-args
-        if: needs['classify-changes'].outputs['duplication'] == 'required'
+        if: matrix.shard != 'core' && needs['classify-changes'].outputs['duplication'] == 'required'
         run: uv run --frozen --no-build python -m scripts.engineering.qa check-constructor-args
 
       - name: Record required step outcomes
@@ -988,6 +1056,7 @@ jobs:
         env:
           DECISION_MATRIX: ${{ needs.classify-changes.outputs.decision_matrix }}
           LANE_OWNER: class-lane
+          CLASS_SHARD: ${{ matrix.shard }}
         run: |
           set -euo pipefail
           mkdir -p reports/quality
@@ -1009,7 +1078,7 @@ jobs:
               "detect-secrets": "${{ steps.detect-secrets.outcome }}",
               "pip-audit": "${{ steps.pip-audit.outcome }}",
               "bandit": "${{ steps.bandit.outcome }}",
-              "gitleaks": "${{ steps.gitleaks.outcome }}",
+              "gitleaks": "${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["combined", "split"]'), inputs.class-lane-pilot) && steps.gitleaks-pilot.outcome || steps.gitleaks.outcome }}",
               "osv-gate": "${{ steps.osv-gate.outcome }}",
               "schema-artifacts": "${{ steps.schema-artifacts.outcome }}",
               "schema-parity": "${{ steps.schema-parity.outcome }}",
@@ -1030,8 +1099,39 @@ jobs:
             --decision-matrix-env \
             --outcomes OUTCOMES \
             --outcomes-env \
-            --owner "$LANE_OWNER"
+            --owner "$LANE_OWNER" \
+            --class-shard "$CLASS_SHARD"
 
+      - name: Write Class pilot receipt
+        if: matrix.shard != 'combined'
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          shard = os.environ["CLASS_SHARD"]
+          receipt = {
+              "shard": shard,
+              "tested_sha": os.environ["GITHUB_SHA"],
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+          }
+          Path(f"reports/quality/class-pilot-{shard}.json").write_text(
+              json.dumps(receipt), encoding="utf-8",
+          )
+          PY
+        env:
+          CLASS_SHARD: ${{ matrix.shard }}
+
+      - name: Upload Class pilot receipt
+        if: matrix.shard != 'combined'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: class-pilot-${{ matrix.shard }}-${{ github.run_attempt }}
+          path: reports/quality/class-pilot-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 3
 
   docs-lane:
     name: Docs lane
@@ -1056,7 +1156,8 @@ jobs:
     uses: SatoryKono/BioactivityDataAcquisition/.github/workflows/docker.yml@fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c
 
   pr-gate-complete:
-    name: pr-gate-complete
+    # Manual experiment runs cannot publish the required PR context.
+    name: ${{ github.event_name == 'workflow_dispatch' && (inputs.class-lane-pilot == 'combined' || inputs.class-lane-pilot == 'split') && 'class-pilot-gate' || 'pr-gate-complete' }}
     outputs:
       aggregate_results: ${{ steps.validate-aggregate.outputs.aggregate_results }}
     runs-on: ubuntu-latest
@@ -1086,6 +1187,50 @@ jobs:
           python-version: "3.12"
           dependency-profile: "ci-control"
           uv-extras: ""
+
+      - name: Download Class pilot receipts
+        if: github.event_name == 'workflow_dispatch' && inputs.class-lane-pilot == 'split' && needs.class-lane.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: class-pilot-*-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/class-pilot
+
+      - name: Require both Class pilot receipts
+        if: github.event_name == 'workflow_dispatch' && inputs.class-lane-pilot == 'split'
+        shell: python
+        env:
+          CLASS_RESULT: ${{ needs.class-lane.result }}
+          CORE_REQUIRED: ${{ needs.classify-changes.outputs['lint-arch'] == 'required' || needs.classify-changes.outputs.tests == 'required' || needs.classify-changes.outputs['type-checking'] == 'required' || needs.classify-changes.outputs['generated-artifacts'] == 'required' }}
+          SECURITY_REQUIRED: ${{ needs.classify-changes.outputs.security == 'required' || needs.classify-changes.outputs.duplication == 'required' }}
+        run: |
+          import json
+          import os
+          from pathlib import Path
+
+          shards = ("core", "security-duplication")
+          root = Path(os.environ["RUNNER_TEMP"]) / "class-pilot"
+          receipts = {p.relative_to(root) for p in root.rglob("*.json")}
+          attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+          required = "true" in (os.environ["CORE_REQUIRED"], os.environ["SECURITY_REQUIRED"])
+          if not required:
+              if os.environ["CLASS_RESULT"] != "skipped" or receipts:
+                  raise SystemExit("Unexpected Class pilot execution for an N/A decision")
+              raise SystemExit(0)
+          expected = {
+              Path(f"class-pilot-{name}-{attempt}/class-pilot-{name}.json"): name
+              for name in shards
+          }
+          if os.environ["CLASS_RESULT"] != "success" or receipts != expected.keys():
+              raise SystemExit("Class pilot did not produce exactly two successful receipts")
+          for relative, name in expected.items():
+              proof = json.loads((root / relative).read_text(encoding="utf-8"))
+              if proof != {
+                  "shard": name,
+                  "tested_sha": os.environ["GITHUB_SHA"],
+                  "run_id": os.environ["GITHUB_RUN_ID"],
+                  "run_attempt": attempt,
+              }:
+                  raise SystemExit(f"Class pilot receipt identity mismatch: {name}")
 
       - name: Require architecture pytest result
         id: require-architecture

@@ -491,3 +491,124 @@ def test_gitleaks_root_configs_are_security_paths() -> None:
     assert ".gitleaks.toml" in include
     assert ".gitleaksignore" in include
     assert ".secrets.baseline" in include
+
+
+def test_class_pilot_gitleaks_keeps_the_pr_and_off_paths() -> None:
+    workflow = _load_yaml(COORDINATOR)
+    lane = workflow["jobs"]["class-lane"]
+    steps = {step["id"]: step for step in lane["steps"] if "id" in step}
+    native = steps["gitleaks"]
+    pilot = steps["gitleaks-pilot"]
+    assert native["uses"].startswith("gitleaks/gitleaks-action@e0c47f4f")
+    assert "github.event_name != 'workflow_dispatch' || !contains(" in native["if"]
+    assert "github.event_name == 'workflow_dispatch' && contains(" in pilot["if"]
+    assert (
+        '["combined", "split"]' in pilot["if"]
+        and '["combined", "split"]' in native["if"]
+    )
+    for step in (native, pilot):
+        assert "matrix.shard != 'core'" in step["if"]
+        assert "outputs['security'] == 'required'" in step["if"]
+        assert step["env"]["GITLEAKS_CONFIG"] == ".gitleaks.toml"
+    assert pilot["timeout-minutes"] == 12
+    assert '--proto "=https" --proto-redir "=https"' in pilot["run"]
+    script = pilot["run"]
+    assert script.index("validate_pr\n") < script.index("curl -fsSL")
+    assert ".base.sha == $base and .head.sha == $head" in script
+    assert "length > 0 and length < 30" in script
+    assert 'test "$last" = "$TESTED_HEAD"' in script
+    assert "sha256sum --check --status" in script
+    assert "detect --redact -v --exit-code=2" in script
+    assert "--log-opts=--no-merges --first-parent $first^..$last" in script
+    outcomes = next(
+        step
+        for step in lane["steps"]
+        if step["name"] == "Record required step outcomes"
+    )
+    assert "steps.gitleaks-pilot.outcome || steps.gitleaks.outcome" in outcomes["run"]
+
+
+def test_class_pilot_is_dispatch_only_and_does_not_supply_pr_context() -> None:
+    workflow = _load_yaml(COORDINATOR)
+    jobs = workflow["jobs"]
+    class_lane = jobs["class-lane"]
+    matrix = class_lane["strategy"]["matrix"]["shard"]
+    assert "github.event_name == 'workflow_dispatch'" in matrix
+    assert "inputs.class-lane-pilot == 'split'" in matrix
+    assert '["core","security-duplication"]' in matrix
+    assert '["combined"]' in matrix
+    assert class_lane["strategy"]["fail-fast"] is False
+
+    gate = jobs["pr-gate-complete"]
+    assert "github.event_name == 'workflow_dispatch'" in gate["name"]
+    assert "'class-pilot-gate' || 'pr-gate-complete'" in gate["name"]
+    assert "class-lane" in gate["needs"]
+    split_gate = next(
+        s for s in gate["steps"] if s["name"] == "Require both Class pilot receipts"
+    )
+    assert "inputs.class-lane-pilot == 'split'" in split_gate["if"]
+    assert "receipts != expected.keys()" in split_gate["run"]
+
+
+@pytest.mark.parametrize(
+    ("case", "valid"),
+    [
+        ("exact", True),
+        ("missing", False),
+        ("duplicate", False),
+        ("wrong-sha", False),
+        ("wrong-attempt", False),
+        ("cancelled", False),
+        ("not-applicable", True),
+    ],
+)
+def test_class_pilot_receipt_verification(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str, valid: bool
+) -> None:
+    steps = _load_yaml(COORDINATOR)["jobs"]["pr-gate-complete"]["steps"]
+    validator = next(
+        s for s in steps if s["name"] == "Require both Class pilot receipts"
+    )
+    sha = "a" * 40
+    values = {
+        "CLASS_RESULT": "cancelled" if case == "cancelled" else "success",
+        "CORE_REQUIRED": "true",
+        "SECURITY_REQUIRED": "true",
+        "GITHUB_SHA": sha,
+        "GITHUB_RUN_ID": "42",
+        "GITHUB_RUN_ATTEMPT": "3",
+        "RUNNER_TEMP": str(tmp_path),
+    }
+    receipt_root = tmp_path / "class-pilot"
+    shards = ["core", "security-duplication"]
+    if case == "missing":
+        shards.pop()
+    if case == "not-applicable":
+        shards.clear()
+        values.update(
+            CLASS_RESULT="skipped", CORE_REQUIRED="false", SECURITY_REQUIRED="false"
+        )
+    for shard in shards:
+        receipt = {
+            "shard": shard,
+            "tested_sha": "b" * 40 if case == "wrong-sha" and shard == "core" else sha,
+            "run_id": "42",
+            "run_attempt": "2" if case == "wrong-attempt" else "3",
+        }
+        shard_dir = receipt_root / f"class-pilot-{shard}-3"
+        shard_dir.mkdir(parents=True)
+        (shard_dir / f"class-pilot-{shard}.json").write_text(
+            json.dumps(receipt), encoding="utf-8"
+        )
+    if case == "duplicate":
+        (receipt_root / "unexpected.json").write_text("{}", encoding="utf-8")
+    for key, value in values.items():
+        monkeypatch.setenv(key, value)
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", validator["run"]],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert (result.returncode == 0) is valid, result.stderr
