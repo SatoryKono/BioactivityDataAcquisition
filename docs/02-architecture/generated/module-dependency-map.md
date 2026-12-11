@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2810`
-- Internal import edges (raw): `9684`
+- Scanned modules: `2813`
+- Internal import edges (raw): `9688`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -27,8 +27,8 @@ flowchart LR
     composition -->|705 OK| composition
     composition -->|345 OK| domain
     composition -->|399 OK| infrastructure
-    domain -->|1420 OK| domain
-    infrastructure -->|926 OK| domain
+    domain -->|1423 OK| domain
+    infrastructure -->|927 OK| domain
     infrastructure -->|1899 OK| infrastructure
     interfaces -->|88 OK| application
     interfaces -->|64 OK| composition
@@ -46,8 +46,8 @@ flowchart LR
 | `composition`    | `composition`    |     705 | allowed |
 | `composition`    | `domain`         |     345 | allowed |
 | `composition`    | `infrastructure` |     399 | allowed |
-| `domain`         | `domain`         |    1420 | allowed |
-| `infrastructure` | `domain`         |     926 | allowed |
+| `domain`         | `domain`         |    1423 | allowed |
+| `infrastructure` | `domain`         |     927 | allowed |
 | `infrastructure` | `infrastructure` |    1899 | allowed |
 | `interfaces`     | `application`    |      88 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
@@ -110,9 +110,9 @@ flowchart LR
 | `composition.bootstrap`        | `infrastructure.observability` |      19 |
 | `application.composite`        | `domain.normalization`         |      18 |
 | `application.services`         | `domain.run_reports`           |      18 |
+| `infrastructure.adapters`      | `domain.normalization`         |      18 |
 | `infrastructure.storage`       | `domain.exceptions`            |      18 |
 | `application.observability`    | `domain.control_plane`         |      17 |
-| `application.pipelines`        | `domain.value_objects`         |      17 |
 
 ## Policy Violations
 
