@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "06833b9d7b2a9496661a3e5ed517ba7916739b60",
+  "source_ref": "06833b9d7b2a9496661a3e5ed517ba7916739b60",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/cli/lock.py": "Extend protected-profile admission so existing V40 destinations reject bounded destructive upstream, unclassified writers and undeclared transforms. No new network, filesystem, process or service acquisition beyond the existing workflow lock path.",
+    "src/bioetl/composition/bootstrap/cli/noop.py": "Centralize protected target profiles including V40 for bounded-destructive upstream refusal. Resource behavior remains in-process validation only.",
+    "src/bioetl/infrastructure/storage/target_v40_qualification.py": "Reject relative and '..' destination paths before nesting checks for local V4 qualification sinks. Still uses only local Path validation and rehearsal binding."
+  }
+}
