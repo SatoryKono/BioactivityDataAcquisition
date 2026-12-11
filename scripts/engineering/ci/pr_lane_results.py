@@ -818,6 +818,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         HOOK_RECEIPTS_TEST,
     ),
     "scripts/engineering/dev/pretest_guardrails.ps1": (SCOPED_CHECKS_TEST,),
+    "scripts/engineering/dev/run_pytest.sh": (
+        "tests/architecture/test_pytest_wrapper_policy.py",
+        "tests/architecture/test_test_capabilities_contract.py",
+    ),
     "scripts/engineering/dev/setup_bioetl_wsl.ps1": (
         "tests/unit/scripts/test_wsl_uv_install_integrity.py",
     ),
@@ -2017,6 +2021,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr14060_review.json",
             "configs/quality/external_resource_inventory_issue14025_rehearsal_review.json",
             "configs/quality/external_resource_inventory_pr14091_review.json",
+            "configs/quality/external_resource_inventory_pr14149_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
@@ -3333,6 +3338,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "configs/quality/assertless_ratchet.yaml": (
         "tests/architecture/test_arch_s4_s9_gates.py",
         *TEST_GOVERNANCE_ARTIFACT_TESTS,
+    ),
+    "configs/quality/domain_dataframe_zoning.yaml": (
+        "tests/architecture/test_arch_s4_s9_gates.py",
     ),
     "configs/quality/test_governance_audit.yaml": TEST_GOVERNANCE_ARTIFACT_TESTS,
     "configs/quality/test_telemetry_baseline.yaml": TELEMETRY_BASELINE_TESTS,
