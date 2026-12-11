@@ -1,0 +1,4056 @@
+{
+  "version": "1.0.0",
+  "category": "unreviewed_salts",
+  "entries": [
+    {
+      "entry_id": "arginine",
+      "name": "Arginine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "NC(CCCNC(=N)N)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "2: Arginine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "deanol",
+      "name": "Deanol",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CN(C)CCO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "3: Deanol"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "2_diethylamino_ethanol",
+      "name": "2-(Diethylamino)ethanol",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCN(CC)CCO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "4: 2-(Diethylamino)ethanol"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "ethanolamine",
+      "name": "Ethanolamine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "NCCO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "5: Ethanolamine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "dimeglumine",
+      "name": "DiMeglumine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CNCC(O)C(O)C(O)C(O)CO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "6: DiMeglumine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "acetate",
+      "name": "Acetate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "7: Acetate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "aceturate",
+      "name": "Aceturate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC(=O)NCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "8: Aceturate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "stearate",
+      "name": "Stearate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCCCCCCCCCCCCCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "9: Stearate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "adipate",
+      "name": "Adipate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)CCCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "10: Adipate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "aluminium",
+      "name": "Aluminium",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[Al]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "11: Aluminium"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "ammonium",
+      "name": "Ammonium",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "N",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "12: Ammonium"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "ascorbate",
+      "name": "Ascorbate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OCC(O)C1OC(=O)C(=C1O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "13: Ascorbate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "aspartate",
+      "name": "Aspartate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "NC(CC(=O)O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "14: Aspartate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "benethamine",
+      "name": "Benethamine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "C(Cc1ccccc1)NCc2ccccc2",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "16: Benethamine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "benzathine",
+      "name": "Benzathine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "C(CNCc1ccccc1)NCc2ccccc2",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "17: Benzathine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "benzoate",
+      "name": "Benzoate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)c1ccccc1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "18: Benzoate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "besylate",
+      "name": "Besylate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OS(=O)(=O)c1ccccc1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "19: Besylate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "bromide",
+      "name": "Bromide",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "Br",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "21: Bromide"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "butyraldehyde",
+      "name": "Butyraldehyde",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCC=O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "22: Butyraldehyde"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "ethyl_butanoate",
+      "name": "Ethyl Butanoate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCC(=O)OCC",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "23: Ethyl Butanoate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "calcium",
+      "name": "Calcium",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[Ca]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "24: Calcium"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "camsylate",
+      "name": "Camsylate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC1(C)C2CCC1(CS(=O)(=O)O)C(=O)C2",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "25: Camsylate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "carbonate",
+      "name": "Carbonate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "26: Carbonate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "choline",
+      "name": "Choline",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "C[N+](C)(C)CCO",
+          "formal_charge": 1,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "28: Choline"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "citrate",
+      "name": "Citrate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)CC(O)(CC(=O)O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "29: Citrate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "closylate",
+      "name": "Closylate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OS(=O)(=O)c1ccc(Cl)cc1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "30: Closylate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "cyclamate",
+      "name": "Cyclamate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OS(=O)(=O)NC1CCCCC1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "31: Cyclamate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "dichloroacetate",
+      "name": "Dichloroacetate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)C(Cl)Cl",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "32: Dichloroacetate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "diethylamine",
+      "name": "Diethylamine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCNCC",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "33: Diethylamine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "dimethylethanolamine",
+      "name": "Dimethylethanolamine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC(C)(N)CO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "34: Dimethylethanolamine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "diolamine",
+      "name": "Diolamine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OCCNCCO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "35: Diolamine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "edamine",
+      "name": "Edamine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "NCCN",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "36: Edamine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "edisylate",
+      "name": "Edisylate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OS(=O)(=O)CCS(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "37: Edisylate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "epolamine",
+      "name": "Epolamine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OCCN1CCCC1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "38: Epolamine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "erbumine",
+      "name": "Erbumine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC(C)(C)N",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "39: Erbumine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "estolate",
+      "name": "Estolate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCCCCCCCCCOS(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "40: Estolate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "esylate",
+      "name": "Esylate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCS(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "41: Esylate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "ethylsulfate",
+      "name": "Ethylsulfate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCOS(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "42: Ethylsulfate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "fluoride",
+      "name": "Fluoride",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "F",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "43: Fluoride"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "formate",
+      "name": "Formate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC=O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "44: Formate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "gluceptate",
+      "name": "Gluceptate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OCC(O)C(O)C(O)C(O)C(O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "45: Gluceptate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "gluconate",
+      "name": "Gluconate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OCC(O)C(O)C(O)C(O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "46: Gluconate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "glucuronate",
+      "name": "Glucuronate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC1OC(C(O)C(O)C1O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "47: Glucuronate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "glutamate",
+      "name": "Glutamate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "NC(CCC(=O)O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "48: Glutamate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "glycerate",
+      "name": "Glycerate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OCC(O)CO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "49: Glycerate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "glycerophosphate",
+      "name": "Glycerophosphate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OCC(O)COP(=O)(O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "50: Glycerophosphate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "hypophosphite",
+      "name": "Hypophosphite",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OP=O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "52: Hypophosphite"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "iodide",
+      "name": "Iodide",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "I",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "53: Iodide"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "isethionate",
+      "name": "Isethionate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OCCS(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "54: Isethionate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "lactate",
+      "name": "Lactate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC(O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "56: Lactate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "lactobionate",
+      "name": "Lactobionate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OCC(O)C(OC1OC(CO)C(O)C(O)C1O)C(O)C(O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "57: Lactobionate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "lithium",
+      "name": "Lithium",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[Li]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "58: Lithium"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "lysine",
+      "name": "Lysine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "NCCCCC(N)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "59: Lysine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "malate",
+      "name": "Malate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(CC(=O)O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "60: Malate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "maleate_and_fumarate",
+      "name": "Maleate and Fumarate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)C=CC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "61: Maleate and Fumarate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "mesylate",
+      "name": "Mesylate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CS(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "62: Mesylate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "metaphosphate",
+      "name": "Metaphosphate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OP(=O)=O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "63: Metaphosphate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "methosulfate",
+      "name": "Methosulfate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "COS(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "64: Methosulfate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "monofluorophosphate",
+      "name": "Monofluorophosphate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OP(=O)(O)F",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "66: Monofluorophosphate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "napadisilate",
+      "name": "Napadisilate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OS(=O)(=O)c1cccc2c(cccc12)S(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "68: Napadisilate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "napsylate",
+      "name": "Napsylate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OS(=O)(=O)c1ccc2ccccc2c1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "69: Napsylate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "nitrate",
+      "name": "Nitrate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "O[N](=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "70: Nitrate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "oxalate",
+      "name": "Oxalate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "71: Oxalate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "palmitate",
+      "name": "Palmitate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCCCCCCCCCCCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "72: Palmitate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "pamoate",
+      "name": "Pamoate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)c1cc2ccccc2c(Cc3c(O)c(cc4ccccc34)C(=O)O)c1O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "73: Pamoate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "phosphanilate",
+      "name": "Phosphanilate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "Nc1ccc(cc1)P(=O)(O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "75: Phosphanilate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "phosphate",
+      "name": "Phosphate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OP(=O)(O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "76: Phosphate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "piperazine",
+      "name": "Piperazine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "C1CNCCN1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "78: Piperazine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "propylene_glycol",
+      "name": "Propylene Glycol",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC(O)CO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "79: Propylene Glycol"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "saccharin",
+      "name": "Saccharin",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "O=C1NS(=O)(=O)c2ccccc12",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "80: Saccharin"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "salicylate",
+      "name": "Salicylate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)c1ccccc1O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "81: Salicylate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "silver",
+      "name": "Silver",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[Ag]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "82: Silver"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "strontium",
+      "name": "Strontium",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[Sr]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "83: Strontium"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "succinate",
+      "name": "Succinate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)CCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "84: Succinate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "sulfosalicylate",
+      "name": "Sulfosalicylate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)c1cccc(c1O)S(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "86: Sulfosalicylate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "sulphide",
+      "name": "Sulphide",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[S-2]",
+          "formal_charge": -2,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "87: Sulphide"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "terephthalate",
+      "name": "Terephthalate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)c1ccc(cc1)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "88: Terephthalate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "tosylate",
+      "name": "Tosylate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "Cc1ccc(cc1)S(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "89: Tosylate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "triclofenate",
+      "name": "Triclofenate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "Oc1cc(Cl)c(Cl)cc1Cl",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "90: Triclofenate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "triethylamine",
+      "name": "Triethylamine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCN(CC)CC",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "91: Triethylamine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "trifenatate",
+      "name": "Trifenatate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)C(c1ccccc1)(c2ccccc2)c3ccccc3",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "92: Trifenatate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "tromethamine",
+      "name": "Tromethamine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "NC(CO)(CO)CO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "94: Tromethamine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "buciclate",
+      "name": "Buciclate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCC1CCC(CC1)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "95: Buciclate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "butyrate",
+      "name": "Butyrate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "96: Butyrate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "caproate",
+      "name": "Caproate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "97: Caproate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "cyclotate",
+      "name": "Cyclotate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC12CCC(CC1)(C=C2)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "98: Cyclotate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "cypionate",
+      "name": "Cypionate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)CCC1CCCC1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "99: Cypionate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "daproate",
+      "name": "Daproate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CN(C)CCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "100: Daproate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "edta",
+      "name": "EDTA",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)CN(CCN(CC(=O)O)CC(=O)O)CC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "101: EDTA"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "elaidate_and_oleate",
+      "name": "Elaidate and oleate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCCCCCC=CCCCCCCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "102: Elaidate and oleate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "enanthate",
+      "name": "Enanthate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "103: Enanthate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "etabonate",
+      "name": "Etabonate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCOC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "104: Etabonate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "ethanediol",
+      "name": "Ethanediol",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "COCCO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "105: Ethanediol"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "etiprate",
+      "name": "Etiprate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)CNC(=O)c1ccccc1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "106: Etiprate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "etzadroxil",
+      "name": "Etzadroxil",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCC(CC)C(=O)OCO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "107: Etzadroxil"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "fostedate",
+      "name": "Fostedate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCCCCCCCCCCCOP(=O)(O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "108: Fostedate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "furoate",
+      "name": "Furoate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)c1occc1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "109: Furoate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "hybenzate",
+      "name": "Hybenzate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)c1ccccc1C(=O)c2ccc(O)cc2",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "110: Hybenzate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "laurate",
+      "name": "Laurate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCCCCCCCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "111: Laurate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "mebutate",
+      "name": "Mebutate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC=C(C)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "112: Mebutate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "mepesuccinate",
+      "name": "Mepesuccinate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "COC(=O)CC(O)(CCCC(C)(C)O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "113: Mepesuccinate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "metazoate",
+      "name": "Metazoate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)c1cccc(c1)S(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "114: Metazoate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "methionil",
+      "name": "Methionil",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CSCCC(N)C(=O)C",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "115: Methionil"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "nicotinate",
+      "name": "Nicotinate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)c1cccnc1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "116: Nicotinate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "peroxide",
+      "name": "Peroxide",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "117: Peroxide"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "phenpropionate",
+      "name": "Phenpropionate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)CCc1ccccc1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "118: Phenpropionate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "phenylacetate",
+      "name": "Phenylacetate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)Cc1ccccc1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "119: Phenylacetate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "pivalate",
+      "name": "Pivalate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC(C)(C)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "120: Pivalate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "propionate",
+      "name": "Propionate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "121: Propionate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "tebutate",
+      "name": "Tebutate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC(C)(C)CC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "122: Tebutate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "trolamine",
+      "name": "Trolamine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OCCN(CCO)CCO",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "123: Trolamine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "undecylate",
+      "name": "Undecylate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCCCCCCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "124: Undecylate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "undecylenate",
+      "name": "Undecylenate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)CCCCCCCCC=C",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "125: Undecylenate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "valerate",
+      "name": "Valerate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "126: Valerate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "xinafoate",
+      "name": "Xinafoate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)c1ccc2ccccc2c1O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "128: Xinafoate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "zinc",
+      "name": "Zinc",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[Zn]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "129: Zinc"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "imidazole",
+      "name": "Imidazole",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "c1c[nH]cn1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "130: Imidazole"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "4_2_hydroxyethyl_morpholine",
+      "name": "4-(2-Hydroxyethyl)morpholine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OCCN1CCOCC1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "131: 4-(2-Hydroxyethyl)morpholine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "4_acetamidobenzoic_acid",
+      "name": "4-Acetamidobenzoic acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC(=O)Nc1ccc(cc1)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "132: 4-Acetamidobenzoic acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "camphoric_acid",
+      "name": "Camphoric acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC1(C)C(CCC1(C)C(=O)O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "133: Camphoric acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "capric_acid",
+      "name": "Capric acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCCCCCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "134: Capric acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "caprylic_acid",
+      "name": "Caprylic acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CCCCCCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "135: Caprylic acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "cinnamic_acid",
+      "name": "Cinnamic acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)C=Cc1ccccc1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "136: Cinnamic acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "mucic_acid",
+      "name": "Mucic acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(C(O)C(O)C(=O)O)C(O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "137: Mucic acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "gentisic_acid",
+      "name": "Gentisic acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)c1cc(O)ccc1O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "138: Gentisic acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "glutaric_acid",
+      "name": "Glutaric acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)CCCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "139: Glutaric acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "2_oxoglutaric_acid",
+      "name": "2-Oxoglutaric acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)CCC(=O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "140: 2-Oxoglutaric acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "glycolic_acid",
+      "name": "Glycolic acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OCC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "141: Glycolic acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "isobutyric_acid",
+      "name": "Isobutyric acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC(C)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "142: Isobutyric acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "mandelic_acid",
+      "name": "Mandelic acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(C(=O)O)c1ccccc1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "143: Mandelic acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "orotic_acid",
+      "name": "Orotic acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)c1cc(=O)nc(=O)n1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "144: Orotic acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "pyroglutamic_acid",
+      "name": "Pyroglutamic acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)C1CCC(=O)N1",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "145: Pyroglutamic acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "tartrate",
+      "name": "Tartrate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(C(O)C(=O)O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "146: Tartrate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "thiocyanic_acid",
+      "name": "Thiocyanic acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "SC#N",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "147: Thiocyanic acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "methyl_iodide",
+      "name": "Methyl Iodide",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CI",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "148: Methyl Iodide"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "sulfurous_acid",
+      "name": "Sulfurous Acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OS(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "149: Sulfurous Acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "dicyclohexylamine",
+      "name": "Dicyclohexylamine",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "C1CCC(CC1)NC2CCCCC2",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "150: Dicyclohexylamine"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "triflate",
+      "name": "Triflate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OS(=O)(=O)C(F)(F)F",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "151: Triflate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "mesitylene_sulfonate",
+      "name": "Mesitylene sulfonate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "Cc1cc(C)c(c(C)c1)S(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "152: Mesitylene sulfonate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "malonic_acid",
+      "name": "Malonic acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)CC(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "153: Malonic acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "fluorosulfuric_acid",
+      "name": "Fluorosulfuric acid",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "OS(=O)(=O)F",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "154: Fluorosulfuric acid"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "acetylsulfate",
+      "name": "Acetylsulfate",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC(=O)OS(=O)(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "155: Acetylsulfate"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "proton",
+      "name": "Proton",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[H]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "156: Proton"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "rubidium",
+      "name": "Rubidium",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[Rb]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "157: Rubidium"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "cesium",
+      "name": "Cesium",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[Cs]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "158: Cesium"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "francium",
+      "name": "Francium",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[Fr]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "159: Francium"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "beryllium",
+      "name": "Beryllium",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[Be]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "160: Beryllium"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "radium",
+      "name": "Radium",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "[Ra]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "161: Radium"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "glucuronate_open_form",
+      "name": "Glucuronate open form",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "C(=O)C(O)C(O)C(O)C(O)C(=O)O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "162: Glucuronate open form"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    },
+    {
+      "entry_id": "dimepranol",
+      "name": "Dimepranol",
+      "version": "1.0.0",
+      "category": "unreviewed_salts",
+      "role": "unreviewed_fragment",
+      "forms": [
+        {
+          "smiles": "CC(O)CN(C)C",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "163: Dimepranol"
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Source membership is a candidate classification, not proof of role in this record.",
+      "warnings": []
+    }
+  ]
+}

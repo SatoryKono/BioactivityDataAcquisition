@@ -1,0 +1,83 @@
+{
+  "catalog_ref": "9820a10f09e30ac232087bcac5e317099b73df06",
+  "new_resources": [
+    {
+      "binding_selectors": [
+        {
+          "call": "_verified_bytes",
+          "expression": "_verified_bytes(directory / 'manifest.json', expected_sha256)",
+          "file": "src/bioetl/infrastructure/config/parent_fragment_loader.py",
+          "scope": "load_parent_fragment_catalog"
+        },
+        {
+          "call": "_verified_bytes",
+          "expression": "_verified_bytes(_bundle_path(directory, name), digest)",
+          "file": "src/bioetl/infrastructure/config/parent_fragment_loader.py",
+          "scope": "load_parent_fragment_catalog"
+        }
+      ],
+      "call_path": [
+        "load_parent_fragment_catalog -> _verified_bytes"
+      ],
+      "closer": "pathlib.Path.read_bytes closes its internal stream on context exit.",
+      "creator": [
+        "_verified_bytes"
+      ],
+      "identity": "config.parent-fragment-bundle.file",
+      "lifetime": "operation",
+      "owner": "bioetl.infrastructure.config.parent_fragment_loader._verified_bytes",
+      "production_entrypoint": "Explicit load_parent_fragment_catalog call. The loader is exercised directly by tests.",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "scenarios": {
+        "cancellation": {
+          "applicability": "No intrinsic async operation",
+          "expected": "The stream closes on read completion or error.",
+          "observation": "Observe stream cleanup under any outer cancellation.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "I/O error or later validation error",
+          "expected": "Close any acquired stream and propagate the error.",
+          "observation": "Observe retained handles after read or validation fails.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "Each manifest or bundle file read",
+          "expected": "Close the stream before verifying or parsing the bytes.",
+          "observation": "Observe the handle from acquisition through return.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "Explicit new caller attempt",
+          "expected": "Earlier reads leave no handles for the new attempt.",
+          "observation": "Compare handle identities across calls.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "No intrinsic timeout",
+          "expected": "An outer timeout does not confirm that the synchronous read returned.",
+          "observation": "Observe whether the read returned and the stream closed.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "shutdown_contract": "The stream closes before digest or schema validation. The catalog only retains parsed values.",
+      "site_selectors": [
+        {
+          "call": "path.read_bytes",
+          "expression": "path.read_bytes()",
+          "file": "src/bioetl/infrastructure/config/parent_fragment_loader.py",
+          "scope": "_verified_bytes"
+        }
+      ],
+      "type": "file"
+    }
+  ],
+  "schema_version": 1,
+  "source_ref": "239f8ce98e7b1194ff560324f62c13a0fbf8f833",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/parent_fragments.py": "Classifies literal fragments from an in-memory catalog and retains them, including unknown forms. No resource acquisition.",
+    "src/bioetl/domain/types/parent_fragments.py": "Defines immutable classification values and policy enums shared by the domain and bundle schema. No I/O.",
+    "src/bioetl/infrastructure/config/parent_fragment_loader.py": "Reads the caller-pinned manifest and its enumerated local files using a synchronous scoped read. All bytes are verified before the catalog is built.",
+    "src/bioetl/infrastructure/schemas/parent_fragments.py": "Validates in-memory bytes and detaches immutable domain values. No I/O."
+  }
+}

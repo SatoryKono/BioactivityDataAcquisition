@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 import yaml
+
+pytestmark = pytest.mark.unit
 
 ROOT = Path(__file__).resolve().parents[5]
 WORKFLOW = ROOT / ".github/workflows/dashboard-adaptive-profile.yml"

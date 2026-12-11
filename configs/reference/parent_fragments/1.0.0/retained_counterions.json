@@ -1,0 +1,334 @@
+{
+  "version": "1.0.0",
+  "category": "retained_counterions",
+  "entries": [
+    {
+      "entry_id": "tetrafluoroboranuide",
+      "name": "Tetrafluoroboranuide",
+      "version": "1.0.0",
+      "category": "retained_counterions",
+      "role": "protected_fragment",
+      "forms": [
+        {
+          "smiles": "F[B-](F)(F)F",
+          "formal_charge": -1,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        },
+        {
+          "smiles": "[B-](F)(F)(F)F",
+          "formal_charge": -1,
+          "basis": "Explicit BioETL v1 permitted representation under PARENT-01; not a similarity expansion."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "1: Tetrafluoroboranuide"
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit retain-by-default policy; not a universal pharmaceutical-use claim."
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit form whitelist; charges are formal charges of these literals, not inferred protonation at physiological pH."
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Tetrafluoroborate is outside the default permitted set; retain this exact fragment.",
+      "warnings": [
+        "RETAIN_OUTSIDE_DEFAULT_PERMITTED_SET"
+      ]
+    },
+    {
+      "entry_id": "barium",
+      "name": "Barium",
+      "version": "1.0.0",
+      "category": "retained_counterions",
+      "role": "protected_fragment",
+      "forms": [
+        {
+          "smiles": "[Ba]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        },
+        {
+          "smiles": "[Ba+2]",
+          "formal_charge": 2,
+          "basis": "Explicit BioETL v1 permitted representation under PARENT-01; not a similarity expansion."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "15: Barium"
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit retain-by-default policy; not a universal pharmaceutical-use claim."
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit form whitelist; charges are formal charges of these literals, not inferred protonation at physiological pH."
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Only the listed standalone Ba forms are protected entries, not a rule rejecting Ba drugs or complexes.",
+      "warnings": [
+        "RETAIN_OUTSIDE_DEFAULT_PERMITTED_SET"
+      ]
+    },
+    {
+      "entry_id": "bismuth",
+      "name": "Bismuth",
+      "version": "1.0.0",
+      "category": "retained_counterions",
+      "role": "protected_fragment",
+      "forms": [
+        {
+          "smiles": "[Bi]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        },
+        {
+          "smiles": "[Bi+3]",
+          "formal_charge": 3,
+          "basis": "Explicit BioETL v1 permitted representation under PARENT-01; not a similarity expansion."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "20: Bismuth"
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit retain-by-default policy; not a universal pharmaceutical-use claim."
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit form whitelist; charges are formal charges of these literals, not inferred protonation at physiological pH."
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Only the listed standalone Bi forms are protected entries, not a rule rejecting Bi drugs or complexes.",
+      "warnings": [
+        "RETAIN_OUTSIDE_DEFAULT_PERMITTED_SET"
+      ]
+    },
+    {
+      "entry_id": "hexafluorophosphate",
+      "name": "Hexafluorophosphate",
+      "version": "1.0.0",
+      "category": "retained_counterions",
+      "role": "protected_fragment",
+      "forms": [
+        {
+          "smiles": "F[P](F)(F)(F)(F)F",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        },
+        {
+          "smiles": "F[P-](F)(F)(F)(F)F",
+          "formal_charge": -1,
+          "basis": "Explicit BioETL v1 permitted representation under PARENT-01; not a similarity expansion."
+        },
+        {
+          "smiles": "[P-](F)(F)(F)(F)(F)F",
+          "formal_charge": -1,
+          "basis": "Explicit BioETL v1 permitted representation under PARENT-01; not a similarity expansion."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "51: Hexafluorophosphate"
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit retain-by-default policy; not a universal pharmaceutical-use claim."
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit form whitelist; charges are formal charges of these literals, not inferred protonation at physiological pH."
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Hexafluorophosphate is outside the default permitted set; retain this exact fragment.",
+      "warnings": [
+        "RETAIN_OUTSIDE_DEFAULT_PERMITTED_SET"
+      ]
+    },
+    {
+      "entry_id": "perchlorate",
+      "name": "Perchlorate",
+      "version": "1.0.0",
+      "category": "retained_counterions",
+      "role": "protected_fragment",
+      "forms": [
+        {
+          "smiles": "OCl(=O)(=O)=O",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        },
+        {
+          "smiles": "[O-]Cl(=O)(=O)=O",
+          "formal_charge": -1,
+          "basis": "Explicit BioETL v1 permitted representation under PARENT-01; not a similarity expansion."
+        },
+        {
+          "smiles": "[O-][Cl+3]([O-])([O-])[O-]",
+          "formal_charge": -1,
+          "basis": "Explicit BioETL v1 permitted representation under PARENT-01; not a similarity expansion."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "74: Perchlorate"
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit retain-by-default policy; not a universal pharmaceutical-use claim."
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit form whitelist; charges are formal charges of these literals, not inferred protonation at physiological pH."
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Perchlorate is outside the default permitted set; retain this exact fragment.",
+      "warnings": [
+        "RETAIN_OUTSIDE_DEFAULT_PERMITTED_SET"
+      ]
+    },
+    {
+      "entry_id": "picrate",
+      "name": "Picrate",
+      "version": "1.0.0",
+      "category": "retained_counterions",
+      "role": "protected_fragment",
+      "forms": [
+        {
+          "smiles": "Oc1c(cc(cc1[N+](=O)[O-])[N+](=O)[O-])[N+](=O)[O-]",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        },
+        {
+          "smiles": "[O-]c1c(cc(cc1[N+](=O)[O-])[N+](=O)[O-])[N+](=O)[O-]",
+          "formal_charge": -1,
+          "basis": "Explicit BioETL v1 permitted representation under PARENT-01; not a similarity expansion."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "77: Picrate"
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit retain-by-default policy; not a universal pharmaceutical-use claim."
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit form whitelist; charges are formal charges of these literals, not inferred protonation at physiological pH."
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "Picrate is outside the default permitted set; retain this exact fragment.",
+      "warnings": [
+        "RETAIN_OUTSIDE_DEFAULT_PERMITTED_SET"
+      ]
+    },
+    {
+      "entry_id": "triflutate",
+      "name": "Triflutate",
+      "version": "1.0.0",
+      "category": "retained_counterions",
+      "role": "protected_fragment",
+      "forms": [
+        {
+          "smiles": "OC(=O)C(F)(F)F",
+          "formal_charge": 0,
+          "basis": "Pinned upstream literal; no inferred chemical equivalence."
+        },
+        {
+          "smiles": "O=C(O)C(F)(F)F",
+          "formal_charge": 0,
+          "basis": "Explicit BioETL v1 permitted representation under PARENT-01; not a similarity expansion."
+        },
+        {
+          "smiles": "O=C([O-])C(F)(F)F",
+          "formal_charge": -1,
+          "basis": "Explicit BioETL v1 permitted representation under PARENT-01; not a similarity expansion."
+        },
+        {
+          "smiles": "[O-]C(=O)C(F)(F)F",
+          "formal_charge": -1,
+          "basis": "Explicit BioETL v1 permitted representation under PARENT-01; not a similarity expansion."
+        }
+      ],
+      "provenance": [
+        {
+          "url": "https://github.com/chembl/ChEMBL_Structure_Pipeline/blob/d252cd22d67674da4fa607b761c5b5a144cfdf07/chembl_structure_pipeline/data/salts.smi",
+          "revision": "d252cd22d67674da4fa607b761c5b5a144cfdf07",
+          "locator": "93: Triflutate"
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit retain-by-default policy; not a universal pharmaceutical-use claim."
+        },
+        {
+          "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13956",
+          "revision": "PARENT-01/v1",
+          "locator": "Explicit form whitelist; charges are formal charges of these literals, not inferred protonation at physiological pH."
+        }
+      ],
+      "removal_policy": "retain",
+      "removal_conditions": [
+        "No removal authorization in version 1.0.0."
+      ],
+      "rationale": "TFA must be retained with a warning until a signed scientific decision is recorded in a new dictionary version.",
+      "warnings": [
+        "TFA_RETAIN_PENDING_SIGNED_DECISION"
+      ]
+    }
+  ]
+}

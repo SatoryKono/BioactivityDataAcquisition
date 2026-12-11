@@ -57,8 +57,8 @@ coverage refresh:
 
 ## Freshness note
 
-Re-verified on 2026-12-11 at source commit `4a56df9683de71dd97212e0df59494c8e5fd2bee`.
-The tracked `tests/` tree contains **3,583 `test_*.py` modules** after
+Re-verified on 2026-12-11 at source commit `466d4989b2d00d16567ec18dae6ab1bbec8d41df`.
+The tracked `tests/` tree contains **3,586 `test_*.py` modules** after
 filtering file basenames (`git ls-files 'tests/**/test_*.py' | wc -l`). The
 canonical sources listed in the metadata were read at the same revision. This
 source-only census records no test execution or coverage measurement.

@@ -42,6 +42,7 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
         "configs/quality/external_resource_inventory_pr13952_review.json",
         "configs/quality/external_resource_inventory_pr13953_review.json",
         "configs/quality/external_resource_inventory_pr13954_review.json",
+        "configs/quality/external_resource_inventory_pr14101_review.json",
         "configs/quality/external_resource_inventory_pr13571_review.json",
         "configs/quality/external_resource_inventory_pr13587_review.json",
         "configs/quality/external_resource_inventory_pr13690_review.json",
@@ -70,6 +71,24 @@ def test_resource_review_keeps_bounded_source_qualification_routes(review: str) 
             ["configs/quality/external_resource_inventory_pr13168_unreviewed.json"],
             repo_root=root,
         )
+
+
+def test_parent_fragment_bundle_routes_to_validation_tests() -> None:
+    root = Path(__file__).resolve().parents[5]
+    bundle = root / "configs/reference/parent_fragments"
+    paths = sorted(
+        path.relative_to(root).as_posix()
+        for path in bundle.rglob("*")
+        if path.is_file()
+    )
+    assert paths
+    report = build_shadow_compare(paths, repo_root=root)
+    assert {
+        "tests/architecture/test_config_validation_surface.py",
+        "tests/unit/domain/normalization/test_parent_fragments.py",
+        "tests/unit/infrastructure/config/test_parent_fragment_loader.py",
+    } <= set(report["selected"])
+    assert report["covers_full_suite"] is False
 
 
 def test_hook_qualification_inputs_have_bounded_shadow_routes() -> None:
