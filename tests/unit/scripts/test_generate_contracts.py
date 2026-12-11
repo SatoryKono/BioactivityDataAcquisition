@@ -86,6 +86,44 @@ def test_expected_artifacts_are_reproducible_without_historical_diff_state(
     assert generator._expected_artifacts() == first
 
 
+def test_v4_transporter_labels_do_not_pollute_shared_or_v17_enums() -> None:
+    """V4 may add Multifunctional locally without mutating EFFECTIVE_SUBCLASS_LABELS."""
+    from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+        MULTIFUNCTIONAL_ENZYME_SUBCLASS,
+    )
+    from bioetl.domain.normalization.target_effective_subclass import (
+        EFFECTIVE_SUBCLASS_LABELS,
+    )
+
+    before = {
+        parent: frozenset(labels) for parent, labels in EFFECTIVE_SUBCLASS_LABELS.items()
+    }
+    artifacts = generator._expected_artifacts()
+    after = {
+        parent: frozenset(labels) for parent, labels in EFFECTIVE_SUBCLASS_LABELS.items()
+    }
+    assert after == before
+    assert MULTIFUNCTIONAL_ENZYME_SUBCLASS not in before["Transporter"]
+
+    v17 = json.loads(artifacts[generator.CONTRACTS_DIR / "composite_target_v1.7.json"])
+    v20 = json.loads(artifacts[generator.CONTRACTS_DIR / "composite_target_v2.0.json"])
+
+    def transporter_enums(contract: dict) -> list[str]:
+        for block in contract.get("allOf", []):
+            props = (block.get("if") or {}).get("properties") or {}
+            if props.get("effective_class", {}).get("const") == "Transporter":
+                return list(
+                    ((block.get("then") or {}).get("properties") or {})
+                    .get("effective_subclasses", {})
+                    .get("enum", [])
+                )
+        raise AssertionError("missing Transporter effective_subclasses branch")
+
+    multi = f'["{MULTIFUNCTIONAL_ENZYME_SUBCLASS}"]'
+    assert multi not in transporter_enums(v17)
+    assert multi in transporter_enums(v20)
+
+
 @pytest.mark.parametrize(
     "pair,valid",
     [

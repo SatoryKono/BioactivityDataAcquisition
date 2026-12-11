@@ -462,7 +462,11 @@ def _describe_effective_target_subclasses(
     properties[EFFECTIVE_SUBCLASS_MARKER]["const"] = (
         EFFECTIVE_SUBCLASS_V4_VERSION if v4 else EFFECTIVE_SUBCLASS_VERSION
     )
-    labels_by_class = dict(EFFECTIVE_SUBCLASS_LABELS)
+    # Independent set copies — never mutate shared EFFECTIVE_SUBCLASS_LABELS
+    # values (frozenset today; mutable sets would be polluted by ``|=``).
+    labels_by_class = {
+        parent: set(labels) for parent, labels in EFFECTIVE_SUBCLASS_LABELS.items()
+    }
     if v4:
         properties[EFFECTIVE_SUBCLASS_V4_POLICY_FIELD]["const"] = (
             EFFECTIVE_SUBCLASS_V4_POLICY_SHA256
