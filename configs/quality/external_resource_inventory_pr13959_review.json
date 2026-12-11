@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "67101df440238c940a3f806e0a1e29f9bd80092d",
+  "source_ref": "c8dfb69c62b11372ace4fb0624175e1deead640a",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/parent_fragment_contract.py": "Adds the pure parent-fragment contract module: the fragment status set, the fragment disposition set with the removed subset, the publishing status subset, the frozen fragment evidence value object and the frozen fragment value object. The module performs no I/O, opens no file and owns no runtime resource.",
+    "src/bioetl/domain/normalization/parent_fragment_result.py": "Adds the pure parent-fragment result module: the frozen resolution result with the removed and retained fragment lists, the removal report projection and the balance invariant between the input component count, the removed count and the retained count. The module performs no I/O, opens no file and owns no runtime resource.",
+    "src/bioetl/domain/normalization/parent_fragment_rules.py": "Adds the pure parent-fragment rules module: the API candidate selection, the removable form matching with the role proof requirement, the counterion charge confirmation against the ionisable centres of the candidate API, the balancing subset search and the retention reasons. The module holds pure structural rules only and opens no file, socket or subprocess.",
+    "src/bioetl/domain/normalization/parent_fragment_decision.py": "Adds the pure parent-fragment decision module: the evidence assembly, the disposition resolution, the multiplicity aggregation and the warning collection over the reviewed fragment evidence. The module performs no I/O, opens no file and owns no runtime resource.",
+    "src/bioetl/domain/ports/__init__.py": "Adds one lazy facade export group entry for the new parent-fragment port module. The facade still resolves modules through the existing controlled import_module call and acquires no resource.",
+    "src/bioetl/domain/ports/noop/__init__.py": "Adds the deterministic NoOpParentFragmentPort implementation. It answers from the policy version alone, imports no toolkit and acquires no runtime resource.",
+    "src/bioetl/domain/ports/parent_fragment.py": "Adds the ParentFragmentPort protocol with one method. The module holds only the protocol and its contract import and acquires no runtime resource.",
+    "src/bioetl/infrastructure/adapters/_parent_fragment_dictionary.py": "Adds the private support module of the parent-fragment adapter: the pinned versioned whitelist loader, the index by canonical structure and formal charge and the effective charge lookup. The module reads only the reviewed versioned reference dictionaries and owns no runtime resource.",
+    "src/bioetl/infrastructure/adapters/_parent_fragment_support.py": "Adds the private support module of the parent-fragment adapter: the toolkit loader, the toolkit-facing molecule, atom and bond protocols, the canonical and CXSMILES projection, the formal charge, the carbon count and the ionisable centre detection. The module holds constants and pure structural checks only and opens no file, socket or subprocess.",
+    "src/bioetl/infrastructure/adapters/parent_fragment_resolution.py": "Adds the RDKit-backed parent-fragment resolution adapter. The toolkit is imported lazily inside the adapter, the work is limited to in-memory string and molecule transformations, and the module opens no file, socket or subprocess."
+  },
+  "line_updates": {
+    "src/bioetl/domain/ports/__init__.py": {
+      "220": 221
+    }
+  }
+}
