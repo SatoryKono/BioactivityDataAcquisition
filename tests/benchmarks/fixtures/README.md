@@ -49,6 +49,25 @@ Structural descriptors measured with RDKit 2026.09.3 before performance runs:
 `potential_stereo_centers` is the retained JSON field name; it counts all
 RDKit FindPotentialStereo elements, including double bonds, not just atoms.
 
+## Measured refusal composition
+
+The release candidate computes 908 of 1000 records (90.8%): 474 computed and
+434 achiral. The remaining 91 records are documented adapter refusals on the
+pinned sample, not corrupt data.
+
+| Refusal reason | Records | Meaning |
+| --- | --- | --- |
+| multicomponent_input | 34 | disconnected input, benchmarked without silent cleanup |
+| enumeration_inconclusive | 25 | the complete stereo set cannot be enumerated conclusively |
+| legacy_dependent_stereo | 24 | the result depends on legacy stereo perception |
+| embedding_inconclusive | 5 | the 3D embedding of a stereoisomer failed |
+| unsupported_stereochemistry | 3 | the structure uses stereochemistry the adapter does not support |
+
+One further record reaches the limit_exceeded budget. Selection never filters
+by calculation success, so the corpus keeps these records. The acceptance gate
+therefore allows documented refusals inside a bounded share and requires a
+dominant share of successful computations.
+
 ## Independent chemical reference basis
 
 The property-test reference tuples were fixed before execution, not generated

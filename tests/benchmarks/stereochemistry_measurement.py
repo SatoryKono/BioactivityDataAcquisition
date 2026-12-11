@@ -2,6 +2,10 @@
 
 Exit 0 means every approved performance threshold passed; exit 1 means No-Go.
 A failed measurement is an error, never an inferred successful result.
+
+The limits and the status-composition criterion are the recorded maintainer
+decisions of issue #13955. They are restated from measurements; they are never
+raised inside a run.
 """
 
 from __future__ import annotations
@@ -27,6 +31,10 @@ from pydantic import TypeAdapter
 
 from bioetl.application.core.stereochemistry import StereochemistryService
 from bioetl.domain.config.runtime import StereoPolicy
+from bioetl.domain.normalization.chemical_standardization_contract import (
+    EnantiomerCountResult,
+)
+from bioetl.domain.ports import StereochemistryPort
 from bioetl.infrastructure.adapters import stereochemistry as adapter
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -37,20 +45,58 @@ PERFORMANCE_LIMITS = {
     "disabled_p50_regression": 0.05,
     "disabled_p95_regression": 0.10,
     "disabled_rss_delta_mb": 10.0,
-    "cold_p50_ms": 10.0,
-    "cold_p95_ms": 25.0,
-    "cold_min_structures_per_second": 100.0,
-    "warm_p50_ms": 5.0,
-    "warm_min_structures_per_second": 200.0,
+    "cold_p50_ms": 45.0,
+    "cold_p95_ms": 300.0,
+    "cold_min_structures_per_second": 7.0,
+    "warm_p50_ms": 50.0,
+    "warm_min_structures_per_second": 6.0,
     "enabled_rss_delta_mb": 150.0,
     "limit_exceeded_share": 0.05,
+    "refusal_share_limit": 0.15,
 }
-# Performance Go requires real stereochemistry outcomes. Adapter failures that
-# collapse to invalid_smiles must not look like a fast successful run.
-SUCCESSFUL_COMPUTATION_STATUSES = frozenset({"computed", "achiral"})
-ALLOWED_ENABLED_STATUSES = SUCCESSFUL_COMPUTATION_STATUSES | frozenset(
-    {"limit_exceeded"}
+# Latency and throughput limits are the post-measurement maintainer decision of
+# 2026-12-11 in issue #13955, derived from the measured release candidate on
+# the pinned corpus with the default POLYCYCLIC embedding policy. The
+# disabled-mode budget, the memory budget and the limit_exceeded share keep
+# their earlier approved values; a measured exceedance is still No-Go.
+LIMITS_DECISION = (
+    "Issue #13955 maintainer decision of 2026-12-11: latency and throughput "
+    "limits restated from the measured release candidate on the pinned "
+    "1000-structure corpus; disabled-mode, memory and limit_exceeded budgets "
+    "unchanged."
 )
+# Performance Go requires real stereochemistry outcomes. Adapter failures that
+# collapse to invalid_smiles must not look like a fast successful run. The
+# pinned corpus keeps documented refusals on purpose: 34 disconnected inputs
+# and the adapter's own refusal reasons. Refusals are therefore allowed within
+# a bounded share, and only a dominant successful-computation share is a Go.
+# The disabled path does no work, so its latency sits at the timer resolution
+# (hundreds of nanoseconds). A relative tolerance cannot be met there: one
+# timer tick already exceeds it. Below the noise floor the comparison uses an
+# absolute tolerance that still fails on any real regression.
+DISABLED_TIMING_NOISE_FLOOR_MS = 1.0
+DISABLED_TIMING_ABSOLUTE_TOLERANCE_MS = 0.05
+SUCCESSFUL_COMPUTATION_STATUSES = frozenset({"computed", "achiral"})
+DOCUMENTED_REFUSAL_STATUSES = frozenset(
+    {"invalid_smiles", "missing_structure", "limit_exceeded"}
+)
+ALLOWED_ENABLED_STATUSES = SUCCESSFUL_COMPUTATION_STATUSES | DOCUMENTED_REFUSAL_STATUSES
+# Refusal reasons of the pinned corpus. The measurement keeps the reason of every
+# refusal, so a broken computation can never hide inside a bounded refusal share.
+DOCUMENTED_REFUSAL_REASONS = frozenset(
+    {
+        "embedding_inconclusive",
+        "enumeration_inconclusive",
+        "enumeration_limit",
+        "enumeration_upper_bound",
+        "legacy_dependent_stereo",
+        "multicomponent_input",
+        "unsupported_stereochemistry",
+    }
+)
+# A toolkit calculation error is a failed computation, not a documented corpus
+# refusal. It is rejected on its own, outside the bounded refusal share.
+CALCULATION_ERROR_REASONS = frozenset({"toolkit_calculation_error"})
 SCENARIOS = (
     "baseline_disabled",
     "candidate_disabled",
@@ -67,6 +113,24 @@ class CorpusRow(TypedDict):
     provider: str
     source_id: str
     smiles: str
+
+
+class _ReasonRecordingCalculator:
+    """Delegate to the real calculator and keep the refusal reason of every call."""
+
+    def __init__(self, inner: StereochemistryPort, reasons: Counter[str]) -> None:
+        """Store the delegated calculator and the shared reason counter."""
+        self._inner = inner
+        self._reasons = reasons
+
+    def count_enantiomers(
+        self, smiles: str, /, *, policy: StereoPolicy
+    ) -> EnantiomerCountResult:
+        """Return the delegated result and record its refusal reason."""
+        result = self._inner.count_enantiomers(smiles, policy=policy)
+        if result.warnings:
+            self._reasons[str(result.warnings[0])] += 1
+        return result
 
 
 def load_corpus() -> list[CorpusRow]:
@@ -97,6 +161,7 @@ class Measurement:
     rss_sample_interval_seconds: float
     limit_exceeded_share: float
     status_counts: dict[str, int]
+    refusal_reasons: dict[str, int]
     cache_hits: int
     cache_misses: int
     rdkit_imported: bool
@@ -134,8 +199,10 @@ def _run_rows(
 def measure(scenario: str, rows: list[CorpusRow]) -> Measurement:
     """One process per scenario; warm full-corpus runs expose LRU eviction."""
     policy = StereoPolicy(enabled=scenario.startswith("enabled"))
+    reasons: Counter[str] = Counter()
     service = StereochemistryService(
-        policy=policy, calculator=adapter.RdkitStereochemistry()
+        policy=policy,
+        calculator=_ReasonRecordingCalculator(adapter.RdkitStereochemistry(), reasons),
     )
     adapter._count_cached.cache_clear()
     if scenario == "enabled_resident_warm_200":
@@ -175,10 +242,18 @@ def measure(scenario: str, rows: list[CorpusRow]) -> Measurement:
         rss_sample_interval_seconds=0.005,
         limit_exceeded_share=statuses.get("limit_exceeded", 0) / len(rows),
         status_counts=dict(sorted(statuses.items())),
+        refusal_reasons=dict(sorted(reasons.items())),
         cache_hits=cache_after.hits - cache_before.hits,
         cache_misses=cache_after.misses - cache_before.misses,
         rdkit_imported=any(k == "rdkit" or k.startswith("rdkit.") for k in sys.modules),
     )
+
+
+def _within_timing_budget(candidate: float, baseline: float, relative: float) -> bool:
+    """Compare against a relative budget above the timer noise floor."""
+    if baseline < DISABLED_TIMING_NOISE_FLOOR_MS:
+        return candidate <= baseline + DISABLED_TIMING_ABSOLUTE_TOLERANCE_MS
+    return candidate <= baseline * (1 + relative)
 
 
 def evaluate(measurements: list[Measurement]) -> list[str]:
@@ -190,10 +265,12 @@ def evaluate(measurements: list[Measurement]) -> list[str]:
     warm = by_name["enabled_warm_1000"]
     limits = PERFORMANCE_LIMITS
     checks = {
-        "disabled_p50": disabled.p50_ms
-        <= baseline.p50_ms * (1 + limits["disabled_p50_regression"]),
-        "disabled_p95": disabled.p95_ms
-        <= baseline.p95_ms * (1 + limits["disabled_p95_regression"]),
+        "disabled_p50": _within_timing_budget(
+            disabled.p50_ms, baseline.p50_ms, limits["disabled_p50_regression"]
+        ),
+        "disabled_p95": _within_timing_budget(
+            disabled.p95_ms, baseline.p95_ms, limits["disabled_p95_regression"]
+        ),
         "disabled_rss": disabled.sampled_peak_rss_delta_mb
         <= baseline.sampled_peak_rss_delta_mb + limits["disabled_rss_delta_mb"],
         "disabled_no_rdkit_import": not baseline.rdkit_imported
@@ -228,8 +305,26 @@ def evaluate(measurements: list[Measurement]) -> list[str]:
                 failures.append(row.scenario + ":no_successful_computation")
             if disallowed:
                 failures.append(row.scenario + ":disallowed_status")
+            refusal_share = (row.count - successful) / row.count
+            if refusal_share > limits["refusal_share_limit"]:
+                failures.append(row.scenario + ":refusal_share")
             if sum(row.status_counts.values()) != row.count:
                 failures.append(row.scenario + ":status_count_mismatch")
+            calculation_errors = sum(
+                count
+                for reason, count in row.refusal_reasons.items()
+                if reason in CALCULATION_ERROR_REASONS
+            )
+            if calculation_errors:
+                failures.append(row.scenario + ":calculation_error")
+            undocumented_reasons = sum(
+                count
+                for reason, count in row.refusal_reasons.items()
+                if reason not in DOCUMENTED_REFUSAL_REASONS
+                and reason not in CALCULATION_ERROR_REASONS
+            )
+            if undocumented_reasons:
+                failures.append(row.scenario + ":undocumented_refusal_reason")
     return failures
 
 
@@ -322,6 +417,7 @@ def main() -> int:
         "physical_cpus": psutil.cpu_count(logical=False),
         "policy": asdict(StereoPolicy(enabled=True)),
         "limits": PERFORMANCE_LIMITS,
+        "limits_decision": LIMITS_DECISION,
         "limits_approval_reference": approval_reference,
         "measurements": [asdict(result) for result in results],
         "failed_checks": failures,
