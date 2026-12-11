@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import lru_cache
 from importlib import import_module
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Protocol, cast
 
 from bioetl.domain.normalization.parent_normalization_contract import (
     ParentNormalizationResult,
@@ -93,7 +94,7 @@ class _Atom(Protocol):
 
 
 class _Molecule(Protocol):
-    def GetAtoms(self) -> object: ...
+    def GetAtoms(self) -> Iterable[_Atom]: ...
 
     def GetNumAtoms(self) -> int: ...
 
@@ -130,7 +131,7 @@ def _load_rdkit() -> Toolkit:
     return Toolkit(chem=chem, standardize=standardize, version=version)
 
 
-def _parse(kit: Toolkit, smiles: str) -> object:
+def _parse(kit: Toolkit, smiles: str) -> _Molecule:
     """Parse one SMILES with an explicit result and full sanitization."""
     params = kit.chem.SmilesParserParams()
     params.parseName = False
@@ -143,28 +144,30 @@ def _parse(kit: Toolkit, smiles: str) -> object:
         raise RejectedNormalization(
             "smiles_parse_failed", status=ParentNormalizationStatus.INVALID_SMILES
         )
-    return molecule
+    return cast("_Molecule", molecule)
 
 
-def _canonical(kit: Toolkit, molecule: object) -> str:
+def _canonical(kit: Toolkit, molecule: _Molecule) -> str:
     """Return the canonical isomeric SMILES of one molecule."""
     return str(kit.chem.MolToSmiles(molecule, canonical=True, isomericSmiles=True))
 
 
-def _component_count(kit: Toolkit, molecule: object) -> int:
+def _component_count(kit: Toolkit, molecule: _Molecule) -> int:
     """Return the number of connected components of one molecule."""
     fragments = kit.chem.GetMolFrags(molecule)
     return len(fragments)
 
 
-def _specified_stereo_count(kit: Toolkit, molecule: object) -> int:
+def _specified_stereo_count(kit: Toolkit, molecule: _Molecule) -> int:
     """Count the explicitly specified stereo elements of one molecule."""
     specified = kit.chem.StereoSpecified.Specified
     entries = kit.chem.FindPotentialStereo(molecule, cleanIt=False, flagPossible=True)
     return sum(1 for entry in entries if entry.specified == specified)
 
 
-def _require_stereo_preserved(kit: Toolkit, source: object, normalized: object) -> None:
+def _require_stereo_preserved(
+    kit: Toolkit, source: _Molecule, normalized: _Molecule
+) -> None:
     """Reject a normalization that loses explicitly specified stereochemistry."""
     if _specified_stereo_count(kit, normalized) < _specified_stereo_count(kit, source):
         raise RejectedNormalization(
@@ -182,7 +185,7 @@ def _heavy_neighbours(metal: _Atom) -> list[_Atom]:
     ]
 
 
-def _metal_atoms(molecule: object) -> list[_Atom]:
+def _metal_atoms(molecule: _Molecule) -> list[_Atom]:
     """Return the metal atoms of one molecule."""
     return [atom for atom in molecule.GetAtoms() if atom.GetSymbol() in METAL_ELEMENTS]
 
@@ -199,7 +202,7 @@ def _protection_reasons(metal: _Atom) -> tuple[str, ...]:
     return ()
 
 
-def _has_organic_component(kit: Toolkit, molecule: object) -> bool:
+def _has_organic_component(kit: Toolkit, molecule: _Molecule) -> bool:
     """Return whether the molecule keeps at least one carbon-bearing fragment."""
     for fragment in kit.chem.GetMolFrags(molecule, asMols=True):
         if any(
@@ -209,7 +212,7 @@ def _has_organic_component(kit: Toolkit, molecule: object) -> bool:
     return False
 
 
-def _metal_separated(kit: Toolkit, molecule: object) -> bool:
+def _metal_separated(kit: Toolkit, molecule: _Molecule) -> bool:
     """Return whether a metal ended up in its own carbon-free fragment."""
     for fragment in kit.chem.GetMolFrags(molecule, asMols=True):
         atoms = list(fragment.GetAtoms())
@@ -221,8 +224,8 @@ def _metal_separated(kit: Toolkit, molecule: object) -> bool:
 
 
 def _disconnect_confirmed_salt(
-    kit: Toolkit, molecule: object
-) -> tuple[object, tuple[str, ...], bool]:
+    kit: Toolkit, molecule: _Molecule
+) -> tuple[_Molecule, tuple[str, ...], bool]:
     """Disconnect a metal only from a confirmed salt representation."""
     metals = _metal_atoms(molecule)
     if not metals:
