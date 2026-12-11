@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Callable, Mapping
 from datetime import datetime
 
 import polars as pl
@@ -26,12 +26,21 @@ from bioetl.application.composite.helpers.target_classification_replay import (
 from bioetl.application.composite.helpers.target_classification_values import (
     source_hashes,
 )
+from bioetl.application.composite.helpers.target_classification_write import (
+    commit_joined_classification,
+)
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
     composite_classification_run_id,
+)
+from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_VERSION,
+)
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_VERSION,
 )
 from bioetl.domain.types.merged_transaction import (
     MergedTransactionIdentity as SealIdentity,
@@ -51,8 +60,13 @@ class CompositeTargetClassification:
         gold_contract_version: str | None = None,
         target_ec_policy: str | None = None,
     ) -> None:
-        self._ec_axis = table_contract in {"3.5.0", "3.6.0", "3.7.0"}
-        self._effective_subclass = table_contract == "3.7.0"
+        self._ec_axis = table_contract in {"3.5.0", "3.6.0", "3.7.0", "4.0.0"}
+        self._effective_subclass = table_contract in {"3.7.0", "4.0.0"}
+        self._projection_version = (
+            EFFECTIVE_SUBCLASS_V4_VERSION
+            if table_contract == "4.0.0"
+            else EFFECTIVE_SUBCLASS_VERSION
+        )
         self._effective_enzyme = table_contract == "3.6.0"
         self._check_pair: Callable[[MergedTransactionTargets], None] | None = None
         self._target_ec_policy = (
@@ -129,6 +143,7 @@ class CompositeTargetClassification:
             validate_ec=self._ec_axis,
             validate_effective_enzyme=self._effective_enzyme,
             validate_effective_subclass=self._effective_subclass,
+            projection_version=self._projection_version,
         )
 
     def refresh_content_hash(self, df: pl.DataFrame) -> pl.DataFrame:
@@ -207,31 +222,6 @@ def apply_joined_classification(
         started_at=started_at,
         dependency_frames=dependency_frames,
     )
-
-
-async def commit_joined_classification(
-    stage: CompositeTargetClassification | None,
-    run_id: str,
-    write: Callable[[], Awaitable[None]],
-    *,
-    targets: MergedTransactionTargets | None,
-    on_seal: Callable[[SealIdentity | None], None] | None = None,
-) -> None:
-    """Preserve sealed evidence on an ambiguous write failure."""
-    if stage is not None:
-        if targets is None:
-            raise ValueError("classified merge requires physical output targets")
-        identity = stage.seal(run_id, targets)
-        if on_seal is not None:
-            on_seal(identity)
-    try:
-        await write()
-    except BaseException as error:
-        if stage is not None:
-            stage.record_write_failure(run_id, error)
-        raise
-    if stage is not None:
-        stage.commit(run_id)
 
 
 def _has_targets(df: pl.DataFrame) -> bool:

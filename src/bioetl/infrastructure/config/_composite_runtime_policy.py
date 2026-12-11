@@ -72,22 +72,30 @@ def bind_target_gold_contract(payload: JsonDict, path: Path) -> None:
     if not isinstance(composite, dict) or composite.get("name") != "composite_target":
         return
     declared = composite.get("gold_contract_version")
-    if declared not in (None, "1.7.0"):
+    if declared not in (None, "1.7.0", "2.0.0"):
         return
     root = path.parent.parent
     target_config_path = root / "entities/chembl/target.yaml"
     if not target_config_path.is_file():
         raise ValueError(
             "composite_target requires entities/chembl/target.yaml in the same "
-            f"configuration root for derived or 1.7.0 Gold contracts: {target_config_path}"
+            f"configuration root for the derived or declared Gold contract: {target_config_path}"
         )
-    if declared is not None:
-        return
     classification = load_pipeline_config_from_root(
         "chembl_target", configs_root=root
     ).target_classification
-    if (classification.mode, classification.table_contract) == ("enrich", "3.7.0"):
-        composite["gold_contract_version"] = "1.7.0"
+    pairs = {"4.0.0": "2.0.0", "3.7.0": "1.7.0"}
+    expected = (
+        pairs.get(classification.table_contract or "")
+        if classification.mode == "enrich"
+        else None
+    )
+    if declared is not None and declared != expected:
+        raise ValueError(
+            "declared Composite Gold contract disagrees with the paired chembl_target"
+        )
+    if expected is not None:
+        composite["gold_contract_version"] = expected
 
 
 __all__ = ["bind_target_gold_contract", "build_composite_runtime_policy"]

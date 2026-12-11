@@ -2311,18 +2311,43 @@
       "decision_date": "2026-11-07",
       "decision_path": "docs/02-architecture/decisions/ADR-063-exclude-generated-artifact-tests-from-actions.md",
       "enforcement_owner_paths": [
+        "tests/architecture/test_adr_registry_governance_sync.py",
         "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py"
       ],
       "gap_reasons": [],
       "implementation_owner_paths": [
         "docs/00-project/RULES.md",
         "docs/01-requirements/REQUIREMENTS.md",
+        "tests/architecture/test_adr_registry_governance_sync.py",
         "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py"
       ],
       "manual_exception": null,
       "owner": "BioETL Team",
       "status": "enforced",
       "title": "Exclude Generated Artifact Tests from GitHub Actions"
+    },
+    {
+      "adr_id": "ADR-065",
+      "category": "Data Contracts",
+      "decision_date": "2026-12-10",
+      "decision_path": "docs/02-architecture/decisions/ADR-065-target-effective-subclass-projection.md",
+      "enforcement_owner_paths": [
+        "tests/architecture/test_adr_registry_governance_sync.py",
+        "tests/contract/test_target_effective_subclass_v40.py",
+        "tests/unit/scripts/test_documentation_governance_check.py"
+      ],
+      "gap_reasons": [],
+      "implementation_owner_paths": [
+        "docs/00-project/RULES.md",
+        "docs/05-operations/runbooks/iuphar-target-classification.md",
+        "tests/architecture/test_adr_registry_governance_sync.py",
+        "tests/contract/test_target_effective_subclass_v40.py",
+        "tests/unit/scripts/test_documentation_governance_check.py"
+      ],
+      "manual_exception": null,
+      "owner": "BioETL Team",
+      "status": "enforced",
+      "title": "Target effective subclass projection 1.2"
     }
   ],
   "schema_version": 1,
@@ -2332,9 +2357,9 @@
     "tracked_file_discovery": "tracked_files(root)"
   },
   "summary": {
-    "accepted_adr_count": 61,
+    "accepted_adr_count": 62,
     "blocking_gap_count": 0,
-    "enforced_adr_count": 61,
+    "enforced_adr_count": 62,
     "manual_exception_count": 0,
     "missing_enforcement_owner_count": 0,
     "missing_implementation_owner_count": 0

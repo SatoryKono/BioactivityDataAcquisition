@@ -1,0 +1,101 @@
+{
+  "catalog_ref": "5947ddc0f39af332dff934e65488bff606862592",
+  "reference_moves": [
+    {
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "expression": "DeltaTable(str(path))",
+        "file": "src/bioetl/infrastructure/storage/target_classification_guard.py",
+        "line": 322
+      },
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_guard.delta",
+      "to": {
+        "call": "DeltaTable",
+        "file": "src/bioetl/infrastructure/storage/target_classification_table.py",
+        "scope": "open_target_table"
+      }
+    },
+    {
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "expression": "path.iterdir()",
+        "file": "src/bioetl/infrastructure/storage/target_classification_guard.py",
+        "line": 313
+      },
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_guard.directory-enumeration",
+      "to": {
+        "call": "path.iterdir",
+        "file": "src/bioetl/infrastructure/storage/target_classification_table.py",
+        "scope": "open_target_table"
+      }
+    }
+  ],
+  "resource_updates": {
+    "iuphar.bioetl.infrastructure.storage.target_classification_guard.delta": {
+      "call_path": [
+        "target_classification_guard -> bioetl.infrastructure.storage.target_classification_table.open_target_table -> DeltaTable"
+      ],
+      "creator": [
+        "open_target_table"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_classification_table.open_target_table"
+    },
+    "iuphar.bioetl.infrastructure.storage.target_classification_guard.directory-enumeration": {
+      "call_path": [
+        "target_classification_guard -> bioetl.infrastructure.storage.target_classification_table.open_target_table -> path.iterdir"
+      ],
+      "creator": [
+        "open_target_table"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_classification_table.open_target_table"
+    }
+  },
+  "schema_version": 1,
+  "source_ref": "a730abb0edff7376766a609592eb93b7e92f28dd",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_contract.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
+    "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
+    "src/bioetl/application/composite/helpers/target_classification_write.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
+    "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Extend pair-admission checks to 4.0/2.0. Existing profile loading and storage ownership are preserved.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Delegate scoped output-pair binding. Existing replay readers, storage, verification, and cleanup operations remain.",
+    "src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
+    "src/bioetl/composition/factories/pipeline/transformer_builder.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
+    "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Elect target projection fields for the new classification contract. Existing processing services keep their ownership.",
+    "src/bioetl/domain/composite/enriched_target_features.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/domain/config/target_classification.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/domain/contracts/gold/chembl_target_classification.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/domain/contracts/gold/composite_target_v200.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/domain/entities/chembl_target_classification.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/domain/normalization/target_composite_gold_validation.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/domain/normalization/target_effective_subclass_scope.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/domain/normalization/target_effective_subclass_v4.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/domain/schemas/chembl/target.py": "Deterministic target schema, versioning, or in-memory projection; no new resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Normalize already loaded IUPHAR snapshot rows. Existing retrieval and file ownership stay with their loaders.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter_inputs.py": "Normalize already loaded IUPHAR snapshot rows. Existing retrieval and file ownership stay with their loaders.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Normalize already loaded IUPHAR snapshot rows. Existing retrieval and file ownership stay with their loaders.",
+    "src/bioetl/infrastructure/config/_composite_gold_schema_registry.py": "Select the existing schema and provider mapping by target contract. No new loaders or acquired resources.",
+    "src/bioetl/infrastructure/config/_composite_runtime_policy.py": "Select the existing schema and provider mapping by target contract. No new loaders or acquired resources.",
+    "src/bioetl/infrastructure/config/pipeline_config_api.py": "Validate the new contract through the existing config loader. File acquisition stays with the current resolver.",
+    "src/bioetl/infrastructure/config/target_classification_profile.py": "Select the existing schema and provider mapping by target contract. No new loaders or acquired resources.",
+    "src/bioetl/infrastructure/schemas/silver_chembl_target_classification.py": "Wire scoped target classification and evidence to existing writers. No new resource acquisition.",
+    "src/bioetl/infrastructure/storage/composite_target_replay_destinations.py": "Storage binds the captured physical output pair and checks V36 evidence file presence without opening new resources.",
+    "src/bioetl/infrastructure/storage/target_classification_guard.py": "Validate V4 field/version signatures. Move existing Delta construction and directory enumeration to the dedicated table reader.",
+    "src/bioetl/infrastructure/storage/target_classification_table.py": "Take over the existing local Delta schema reader and directory enumeration without adding external resource acquisition.",
+    "src/bioetl/infrastructure/storage/target_contract_transition.py": "Check and bind physical target destinations. Existing resource lifetimes and cleanup are preserved.",
+    "src/bioetl/infrastructure/storage/target_v40_qualification.py": "Check and bind physical target destinations. Existing resource lifetimes and cleanup are preserved."
+  }
+}

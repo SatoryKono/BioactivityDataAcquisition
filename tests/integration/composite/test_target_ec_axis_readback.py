@@ -24,6 +24,7 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV35,
     ChEMBLTargetGoldSchemaV36,
     ChEMBLTargetGoldSchemaV37,
+    ChEMBLTargetGoldSchemaV40,
 )
 from bioetl.domain.exceptions.gold_write import GoldWriteValidationFailure
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
@@ -417,7 +418,16 @@ async def test_catalytic_axis_survives_silver_gold_and_exports(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("owner", ["chembl", "composite"])
-async def test_v37_gold_rejects_wrong_marker_and_preserves_umps(tmp_path, owner):
+@pytest.mark.parametrize(
+    ("contract", "composite_contract", "version", "standalone_schema"),
+    [
+        ("3.7.0", "1.7.0", "1.1.0", ChEMBLTargetGoldSchemaV37),
+        ("4.0.0", "2.0.0", "1.2.0", ChEMBLTargetGoldSchemaV40),
+    ],
+)
+async def test_v37_gold_rejects_wrong_marker_and_preserves_umps(
+    tmp_path, owner, contract, composite_contract, version, standalone_schema
+):
     profile = load_profile(
         Path("configs/reference/iuphar/2026.3.1/profile-gold-family-v3.1.json"),
         "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
@@ -429,9 +439,9 @@ async def test_v37_gold_rejects_wrong_marker_and_preserves_umps(tmp_path, owner)
     inputs = _business(case)
     writer = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
     if owner == "chembl":
-        schema = ChEMBLTargetGoldSchemaV37.to_schema()
+        schema = standalone_schema.to_schema()
         decision = (
-            IupharTargetClassificationAdapter(profile, table_contract="3.7.0")
+            IupharTargetClassificationAdapter(profile, table_contract=contract)
             .classify_record(
                 inputs,
                 input_row_id=target,
@@ -462,10 +472,10 @@ async def test_v37_gold_rejects_wrong_marker_and_preserves_umps(tmp_path, owner)
             )
 
     else:
-        schema = resolve_composite_target_gold_schema("1.7.0").to_schema()
+        schema = resolve_composite_target_gold_schema(composite_contract).to_schema()
         session = TargetClassificationRunState(
             classifier=IupharTargetClassificationAdapter(
-                profile, table_contract="3.7.0", joined_ec_sources=True
+                profile, table_contract=contract, joined_ec_sources=True
             ),
             evidence=_Evidence(),
             mode="enrich",
@@ -476,7 +486,7 @@ async def test_v37_gold_rejects_wrong_marker_and_preserves_umps(tmp_path, owner)
             occurrence_id_factory=lambda: "v37-readback",
         )
         stage = CompositeTargetClassification(
-            session, table_contract="3.7.0", gold_contract_version="1.7.0"
+            session, table_contract=contract, gold_contract_version=composite_contract
         )
         frame = stage.apply(
             pl.DataFrame([_joined_target(inputs, target, accession, raw)]),
@@ -502,7 +512,20 @@ async def test_v37_gold_rejects_wrong_marker_and_preserves_umps(tmp_path, owner)
     await write(row)
     stored = DeltaTable(tmp_path / owner / "target").to_pyarrow_table().to_pylist()[0]
     evidence = json.loads(stored["ec_evidence"])
-    assert stored[marker] == "1.1.0"
+    assert stored[marker] == version
+    if version == "1.2.0":
+        readback = DeltaTable(tmp_path / owner / "target").to_pyarrow_table()
+        path = ExportWriterAdapter().write_export(
+            table=readback,
+            table_name="target",
+            layer="gold",
+            fmt="xlsx",
+            output_dir=str(tmp_path / "export"),
+        )
+        assert (
+            restore_xlsx_table(path).to_pylist()[0]["effective_subclasses"]
+            == '["Multifunctional"]'
+        )
     assert stored["target_id"] == target
     assert stored["effective_subclasses"] == '["Multifunctional"]'
     assert (evidence["accession"], evidence["component_id"]) == ("P11172", "3516")

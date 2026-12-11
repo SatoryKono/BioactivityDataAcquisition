@@ -146,10 +146,13 @@ def _has_pending_writes(
     return bool(writers) or any(not _verification_only(step) for step in transforms)
 
 
+_PROTECTED_TARGET_PROFILES = frozenset({"V31", "V32", "V33", "V37", "V40"})
+
+
 def _validate_upstream_profile(
     profile: str, risky: tuple[_PipelineIntent, ...]
 ) -> None:
-    if profile in {"V31", "V32", "V33", "V37"} and risky:
+    if profile in _PROTECTED_TARGET_PROFILES and risky:
         raise ValueError(
             "bounded destructive upstream cannot replace the reference cohort of an "
             f"existing {profile} target"

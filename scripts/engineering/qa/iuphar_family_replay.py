@@ -6,7 +6,7 @@ from pathlib import Path
 from collections import Counter
 import pyarrow.parquet as pq
 from bioetl.infrastructure.adapters.iuphar import load_profile
-from bioetl.infrastructure.adapters.iuphar.adapter import _adapt_inputs
+from bioetl.infrastructure.adapters.iuphar.adapter_inputs import adapt_inputs
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
 )
@@ -67,7 +67,7 @@ def main() -> int:
     )
 
     def run():
-        raw, skipped = _adapt_inputs(
+        raw, skipped = adapt_inputs(
             tuple(inputs), p, include_detail=True, include_extended=False
         )
         batch = classify_batch(

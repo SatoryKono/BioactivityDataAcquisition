@@ -1,8 +1,18 @@
 {
   "assertion_branch_reachability": {
-    "finding_count": 0,
-    "findings": [],
-    "metric_percent": 100.0,
+    "finding_count": 1,
+    "findings": [
+      {
+        "disposition": "fail-unreviewed",
+        "line": "1679",
+        "owner": "unassigned",
+        "path": "tests/integration/test_grafana_config.py",
+        "reason": "continue_before_assertion",
+        "reviewed": "false",
+        "test_name": "test_r1_12_handoffs_into_replay_and_incident_omit_selected_vars"
+      }
+    ],
+    "metric_percent": 99.738,
     "scan_paths": [
       "tests/architecture/test_determinism_identity_policy.py",
       "tests/architecture/test_replay_time_seam_inventory.py",
@@ -27,10 +37,10 @@
       "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py",
       "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py"
     ],
-    "scanned_test_count": 380,
-    "unreviewed_count": 0
+    "scanned_test_count": 382,
+    "unreviewed_count": 1
   },
-  "assertion_branch_reachability_percent": 100.0,
+  "assertion_branch_reachability_percent": 99.738,
   "assertless_candidates": [
     {
       "category": "intentional_no_exception_contract",
@@ -846,7 +856,26 @@
     }
   },
   "assertless_total_candidates": 72,
-  "budget_violations": [],
+  "budget_violations": [
+    {
+      "actual": 28,
+      "budget": "markerless_test_functions_max",
+      "expected_max": 0,
+      "metric": "markerless_test_functions"
+    },
+    {
+      "actual": 11,
+      "budget": "uuid4_call_sites_max",
+      "expected_max": 0,
+      "metric": "uuid4_call_sites"
+    },
+    {
+      "actual": 1,
+      "budget": "unreviewed_assertion_bypass_max",
+      "expected_max": 0,
+      "metric": "unreviewed_assertion_bypass_count"
+    }
+  ],
   "compatibility_examples": [],
   "compatibility_files": [],
   "compatibility_test_files": 0,
@@ -1020,8 +1049,37 @@
     ]
   },
   "intentional_no_exception_contract": 70,
-  "markerless_examples": [],
-  "markerless_test_functions": 0,
+  "markerless_examples": [
+    "tests/architecture/test_diagram_mermaid_scope.py:44",
+    "tests/architecture/test_diagram_mermaid_scope.py:51",
+    "tests/architecture/test_diagram_mermaid_scope.py:68",
+    "tests/architecture/test_diagram_mermaid_scope.py:77",
+    "tests/architecture/test_diagram_mermaid_scope.py:98",
+    "tests/architecture/test_diagram_mermaid_scope.py:106",
+    "tests/architecture/test_diagram_mermaid_scope.py:110",
+    "tests/architecture/test_diagram_mermaid_scope.py:122",
+    "tests/architecture/test_diagram_mermaid_scope.py:127",
+    "tests/unit/application/core/test_stereochemistry_observability.py:111",
+    "tests/unit/application/core/test_stereochemistry_observability.py:159",
+    "tests/unit/application/core/test_stereochemistry_observability.py:290",
+    "tests/unit/application/core/test_stereochemistry_telemetry.py:22",
+    "tests/unit/application/core/test_stereochemistry_telemetry.py:27",
+    "tests/unit/application/core/test_stereochemistry_telemetry.py:52",
+    "tests/unit/application/core/test_stereochemistry_telemetry.py:85",
+    "tests/unit/application/core/test_stereochemistry_telemetry.py:104",
+    "tests/unit/application/core/test_stereochemistry_telemetry.py:150",
+    "tests/unit/scripts/ci/test_architecture_pilot.py:16",
+    "tests/unit/scripts/ci/test_architecture_pilot.py:23",
+    "tests/unit/scripts/ci/test_architecture_pilot.py:30",
+    "tests/unit/scripts/ci/test_architecture_pilot.py:50",
+    "tests/unit/scripts/ci/test_architecture_pilot.py:66",
+    "tests/unit/scripts/ci/test_architecture_pilot.py:106",
+    "tests/unit/scripts/engineering/ci/test_dashboard_adaptive_dedup_workflow.py:25",
+    "tests/unit/scripts/engineering/ci/test_dashboard_adaptive_dedup_workflow.py:44",
+    "tests/unit/scripts/engineering/ci/test_dashboard_adaptive_dedup_workflow.py:55",
+    "tests/unit/scripts/engineering/ci/test_dashboard_adaptive_dedup_workflow.py:70"
+  ],
+  "markerless_test_functions": 28,
   "parse_errors": [],
   "refined_assertless_tests": 0,
   "repo_backed_unit_inventory": {
@@ -1037,9 +1095,19 @@
   },
   "report": {
     "assertion_branch_reachability": {
-      "finding_count": 0,
-      "findings": [],
-      "metric_percent": 100.0,
+      "finding_count": 1,
+      "findings": [
+        {
+          "disposition": "fail-unreviewed",
+          "line": "1679",
+          "owner": "unassigned",
+          "path": "tests/integration/test_grafana_config.py",
+          "reason": "continue_before_assertion",
+          "reviewed": "false",
+          "test_name": "test_r1_12_handoffs_into_replay_and_incident_omit_selected_vars"
+        }
+      ],
+      "metric_percent": 99.738,
       "scan_paths": [
         "tests/architecture/test_determinism_identity_policy.py",
         "tests/architecture/test_replay_time_seam_inventory.py",
@@ -1064,10 +1132,10 @@
         "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py",
         "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py"
       ],
-      "scanned_test_count": 380,
-      "unreviewed_count": 0
+      "scanned_test_count": 382,
+      "unreviewed_count": 1
     },
-    "assertion_branch_reachability_percent": 100.0,
+    "assertion_branch_reachability_percent": 99.738,
     "assertless_candidates": [
       {
         "category": "intentional_no_exception_contract",
@@ -1781,8 +1849,37 @@
         ".yml"
       ]
     },
-    "markerless_examples": [],
-    "markerless_test_functions": 0,
+    "markerless_examples": [
+      "tests/architecture/test_diagram_mermaid_scope.py:44",
+      "tests/architecture/test_diagram_mermaid_scope.py:51",
+      "tests/architecture/test_diagram_mermaid_scope.py:68",
+      "tests/architecture/test_diagram_mermaid_scope.py:77",
+      "tests/architecture/test_diagram_mermaid_scope.py:98",
+      "tests/architecture/test_diagram_mermaid_scope.py:106",
+      "tests/architecture/test_diagram_mermaid_scope.py:110",
+      "tests/architecture/test_diagram_mermaid_scope.py:122",
+      "tests/architecture/test_diagram_mermaid_scope.py:127",
+      "tests/unit/application/core/test_stereochemistry_observability.py:111",
+      "tests/unit/application/core/test_stereochemistry_observability.py:159",
+      "tests/unit/application/core/test_stereochemistry_observability.py:290",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:22",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:27",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:52",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:85",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:104",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:150",
+      "tests/unit/scripts/ci/test_architecture_pilot.py:16",
+      "tests/unit/scripts/ci/test_architecture_pilot.py:23",
+      "tests/unit/scripts/ci/test_architecture_pilot.py:30",
+      "tests/unit/scripts/ci/test_architecture_pilot.py:50",
+      "tests/unit/scripts/ci/test_architecture_pilot.py:66",
+      "tests/unit/scripts/ci/test_architecture_pilot.py:106",
+      "tests/unit/scripts/engineering/ci/test_dashboard_adaptive_dedup_workflow.py:25",
+      "tests/unit/scripts/engineering/ci/test_dashboard_adaptive_dedup_workflow.py:44",
+      "tests/unit/scripts/engineering/ci/test_dashboard_adaptive_dedup_workflow.py:55",
+      "tests/unit/scripts/engineering/ci/test_dashboard_adaptive_dedup_workflow.py:70"
+    ],
+    "markerless_test_functions": 28,
     "parse_errors": [],
     "refined_assertless_tests": 0,
     "repo_backed_unit_inventory": {
@@ -1802,8 +1899,8 @@
         "test_*.py"
       ],
       "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-      "test_glob_file_count": 3579,
-      "test_python_file_count": 3840,
+      "test_glob_file_count": 3586,
+      "test_python_file_count": 3847,
       "top_level_directories": [
         "tests/architecture/",
         "tests/benchmarks/",
@@ -1844,34 +1941,63 @@
       "top_level_directory_count_including_pycache": 16
     },
     "top_duplicate_test_names": [],
-    "total_test_files": 3579,
-    "total_test_functions": 36454,
-    "unreviewed_assertion_bypass_count": 0,
-    "uuid4_call_sites": 0
+    "total_test_files": 3586,
+    "total_test_functions": 36528,
+    "unreviewed_assertion_bypass_count": 1,
+    "uuid4_call_sites": 11
   },
   "root": ".",
-  "source_tree_sha256": "069f38c04abb26ccf863e8877b76ce80a40e1264551645455c1b288c14b63cec",
+  "source_tree_sha256": "f8b285f8340343912b5dd7246ef7f9ba93800dd2837dd16e9516cc83df41d24d",
   "summary": {
-    "assertion_branch_reachability_percent": 100.0,
+    "assertion_branch_reachability_percent": 99.738,
     "assertless_total_candidates": 72,
     "compatibility_test_files": 0,
     "date_today_call_sites": 0,
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
     "intentional_no_exception_contract": 70,
-    "markerless_examples": [],
-    "markerless_test_functions": 0,
+    "markerless_examples": [
+      "tests/architecture/test_diagram_mermaid_scope.py:44",
+      "tests/architecture/test_diagram_mermaid_scope.py:51",
+      "tests/architecture/test_diagram_mermaid_scope.py:68",
+      "tests/architecture/test_diagram_mermaid_scope.py:77",
+      "tests/architecture/test_diagram_mermaid_scope.py:98",
+      "tests/architecture/test_diagram_mermaid_scope.py:106",
+      "tests/architecture/test_diagram_mermaid_scope.py:110",
+      "tests/architecture/test_diagram_mermaid_scope.py:122",
+      "tests/architecture/test_diagram_mermaid_scope.py:127",
+      "tests/unit/application/core/test_stereochemistry_observability.py:111",
+      "tests/unit/application/core/test_stereochemistry_observability.py:159",
+      "tests/unit/application/core/test_stereochemistry_observability.py:290",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:22",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:27",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:52",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:85",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:104",
+      "tests/unit/application/core/test_stereochemistry_telemetry.py:150",
+      "tests/unit/scripts/ci/test_architecture_pilot.py:16",
+      "tests/unit/scripts/ci/test_architecture_pilot.py:23",
+      "tests/unit/scripts/ci/test_architecture_pilot.py:30",
+      "tests/unit/scripts/ci/test_architecture_pilot.py:50",
+      "tests/unit/scripts/ci/test_architecture_pilot.py:66",
+      "tests/unit/scripts/ci/test_architecture_pilot.py:106",
+      "tests/unit/scripts/engineering/ci/test_dashboard_adaptive_dedup_workflow.py:25",
+      "tests/unit/scripts/engineering/ci/test_dashboard_adaptive_dedup_workflow.py:44",
+      "tests/unit/scripts/engineering/ci/test_dashboard_adaptive_dedup_workflow.py:55",
+      "tests/unit/scripts/engineering/ci/test_dashboard_adaptive_dedup_workflow.py:70"
+    ],
+    "markerless_test_functions": 28,
     "refined_assertless_tests": 0,
-    "unreviewed_assertion_bypass_count": 0,
-    "uuid4_call_sites": 0
+    "unreviewed_assertion_bypass_count": 1,
+    "uuid4_call_sites": 11
   },
   "test_file_inventory": {
     "pytest_python_files": [
       "test_*.py"
     ],
     "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-    "test_glob_file_count": 3579,
-    "test_python_file_count": 3840,
+    "test_glob_file_count": 3586,
+    "test_python_file_count": 3847,
     "top_level_directories": [
       "tests/architecture/",
       "tests/benchmarks/",
@@ -1912,8 +2038,8 @@
     "top_level_directory_count_including_pycache": 16
   },
   "top_duplicate_test_names": [],
-  "total_test_files": 3579,
-  "total_test_functions": 36454,
-  "unreviewed_assertion_bypass_count": 0,
-  "uuid4_call_sites": 0
+  "total_test_files": 3586,
+  "total_test_functions": 36528,
+  "unreviewed_assertion_bypass_count": 1,
+  "uuid4_call_sites": 11
 }

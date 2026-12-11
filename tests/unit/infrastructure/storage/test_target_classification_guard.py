@@ -14,6 +14,10 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
 )
+from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_MARKER,
+    EFFECTIVE_SUBCLASS_VERSION,
+)
 from bioetl.infrastructure.storage import target_classification_guard as guard
 from bioetl.infrastructure.storage.target_classification_guard import (
     assert_target_table_compatibility,
@@ -520,7 +524,7 @@ def _v37_composite_table(
         for name in target_classification_fields_for_version("3.7.0")
         if name in schema and name != missing
     }
-    fields[guard.EFFECTIVE_SUBCLASS_MARKER] = pa.array([marker], type=pa.string())
+    fields[EFFECTIVE_SUBCLASS_MARKER] = pa.array([marker], type=pa.string())
     write_deltalake(str(path), pa.table(fields))
 
 
@@ -543,11 +547,11 @@ def test_v37_composite_refuses_unlogged_and_incomplete_pairs(
         guard.assert_composite_target_table_compatibility(**options)
     assert f"{layer.title()} destination:" in error.value.__notes__[0]
     invalid.unlink()
-    _v37_composite_table(existing, marker=guard.EFFECTIVE_SUBCLASS_VERSION)
+    _v37_composite_table(existing, marker=EFFECTIVE_SUBCLASS_VERSION)
     with pytest.raises(ValueError, match="requires a complete Silver/Gold"):
         guard.assert_composite_target_table_compatibility(**options)
     other = silver if layer == "gold" else gold
-    _v37_composite_table(other, marker=guard.EFFECTIVE_SUBCLASS_VERSION)
+    _v37_composite_table(other, marker=EFFECTIVE_SUBCLASS_VERSION)
     guard.assert_composite_target_table_compatibility(**options)
 
 
@@ -556,14 +560,14 @@ def test_v37_composite_refuses_unlogged_and_incomplete_pairs(
     [
         (None, None, "unknown projection version"),
         ("stale", None, "unknown projection version"),
-        (guard.EFFECTIVE_SUBCLASS_VERSION, "target_subclass_evidence", "existing V37"),
+        (EFFECTIVE_SUBCLASS_VERSION, "target_subclass_evidence", "existing V37"),
     ],
 )
 def test_v37_composite_refuses_invalid_decisions(
     tmp_path: Path, marker: str | None, missing: str | None, expected: str
 ) -> None:
     silver, gold = tmp_path / "silver", tmp_path / "gold"
-    _v37_composite_table(silver, marker=guard.EFFECTIVE_SUBCLASS_VERSION)
+    _v37_composite_table(silver, marker=EFFECTIVE_SUBCLASS_VERSION)
     _v37_composite_table(gold, marker=marker, missing=missing)
     with pytest.raises(ValueError, match=expected) as error:
         guard.assert_composite_target_table_compatibility(

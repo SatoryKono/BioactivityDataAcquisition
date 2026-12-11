@@ -277,6 +277,7 @@ regexes = [
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/adapters/common/_api_request_sanitize\.py"[ \t]*:[ \t]*"de33f8b644c4f82affbf98057f232b24294706ec",?[ \t]*\r?$''',
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/composite_config_api\.py"[ \t]*:[ \t]*"6d65cc866bd46eb809c1a3e0e70b56fc93e8a9c7",?[ \t]*\r?$''',
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/pipeline_config_api\.py"[ \t]*:[ \t]*"f65bd2246b2930e0c646b7fd72ee145e35b805da",?[ \t]*\r?$''',
+    '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/pipeline_config_api\.py"[ \t]*:[ \t]*"06b0272da91a5ce07b96fb3f05d0c66764d6e546",?[ \t]*\r?$''',
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/settings_api\.py"[ \t]*:[ \t]*"118542eea9bd4c70db73d0bedba86bec8fb17048",?[ \t]*\r?$''',
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/settings_api\.py"[ \t]*:[ \t]*"0ccc69a464adf3d42863fc26dcc505d4b8019e8d",?[ \t]*\r?$''',
     '''^(?:\n)?[ \t]*"src/bioetl/infrastructure/config/workflow_config_api\.py"[ \t]*:[ \t]*"5baa38f4a2e00144ea95f1fd2d51411fd248a92d",?[ \t]*\r?$''',

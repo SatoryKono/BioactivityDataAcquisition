@@ -14,25 +14,25 @@ from bioetl.domain.normalization.target_classification_values import (
     project_effective_class,
 )
 from bioetl.domain.normalization.target_effective_subclass import (
+    EFFECTIVE_SUBCLASS_VERSION,
     project_effective_subclass,
+)
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_VERSION,
 )
 from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
-from iuphar_target_class.bioetl_input import (
-    input_contract_for_policy as _input_contract,
-)
-from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
-from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
-from iuphar_target_class.models import RawTargetRow, RunProvenance
+from iuphar_target_class.models import RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
 from iuphar_target_class.reviewed_enzyme_evidence import (
     ReviewedEnzymeEvidence,
     verify_reviewed_enzyme_sources,
 )
 
-from .detail_projection import project_batch_metrics, unclassified_result
+from .adapter_inputs import adapt_inputs
+from .detail_projection import project_batch_metrics
 from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
 from .ec_projection import prepare_ec_input
@@ -43,40 +43,6 @@ from .snapshot_models import (
     validate_adapter_compatibility,
 )
 from .subclass_projection import subclass_projection
-
-
-def _adapt_inputs(
-    inputs: tuple[TargetClassificationInput, ...],
-    profile: LoadedIupharProfile,
-    *,
-    include_detail: bool,
-    include_extended: bool = False,
-) -> tuple[list[RawTargetRow], dict[str, TargetClassificationResult]]:
-    results: dict[str, TargetClassificationResult] = {}
-    eligible: list[RawTargetRow] = []
-    for row in inputs:
-        taxon, reason = _eligibility(
-            row.business_data,
-            profile.snapshot.species_taxon_ids,
-            policy=profile.matching_policy_version,
-        )
-        if reason is not None:
-            results[row.input_row_id] = unclassified_result(
-                row,
-                profile.profile_sha256,
-                reason,
-                include_detail=include_detail,
-                include_extended=include_extended,
-            )
-        else:
-            fields = _raw_fields(
-                row.business_data,
-                taxon,
-                input_contract_version=_input_contract(profile.matching_policy_version),
-                matching_policy_version=profile.matching_policy_version,
-            )
-            eligible.append(RawTargetRow(row.input_row_id, fields, "protein"))
-    return eligible, results
 
 
 class IupharTargetClassificationAdapter:
@@ -94,16 +60,27 @@ class IupharTargetClassificationAdapter:
         # shadow overlays require a snapshot-bound V33 reference.
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
-        self._include_subclass = table_contract in {"3.4.0", "3.5.0", "3.6.0", "3.7.0"}
+        self._include_subclass = table_contract in {
+            "3.4.0",
+            "3.5.0",
+            "3.6.0",
+            "3.7.0",
+            "4.0.0",
+        }
         self._include_extended = self._include_subclass or table_contract == "3.3.0"
         self._include_detail = self._include_extended or table_contract == "3.2.0"
-        self._include_ec = table_contract in {"3.5.0", "3.6.0", "3.7.0"}
+        self._include_ec = table_contract in {"3.5.0", "3.6.0", "3.7.0", "4.0.0"}
         self._reviewed_enzyme_evidence = (
             reviewed_enzyme_evidence or verify_reviewed_enzyme_sources({})
             if table_contract == "3.6.0"
             else None
         )
-        self._include_effective_subclass = table_contract == "3.7.0"
+        self._include_effective_subclass = table_contract in {"3.7.0", "4.0.0"}
+        self._projection_version = (
+            EFFECTIVE_SUBCLASS_V4_VERSION
+            if table_contract == "4.0.0"
+            else EFFECTIVE_SUBCLASS_VERSION
+        )
         self._joined_ec_sources = joined_ec_sources
         # 3.0 retains the historical adapter projection used by shadow mode.
         self._expected_fields = frozenset(
@@ -173,7 +150,8 @@ class IupharTargetClassificationAdapter:
             if self._include_effective_subclass:
                 extra.update(
                     project_effective_subclass(
-                        {**item.business_data, **result.projection, **extra}
+                        {**item.business_data, **result.projection, **extra},
+                        projection_version=self._projection_version,
                     )
                 )
             results[item.input_row_id] = replace(
@@ -199,7 +177,7 @@ class IupharTargetClassificationAdapter:
                 )
                 for item in inputs
             )
-        eligible, results = _adapt_inputs(
+        eligible, results = adapt_inputs(
             inputs,
             profile,
             include_detail=self._include_detail,

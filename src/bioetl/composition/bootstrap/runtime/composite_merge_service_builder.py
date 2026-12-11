@@ -207,7 +207,7 @@ def _bind_target_destination_guard(
 ) -> None:
     """Check real outputs before starting and again under the merged pair lock."""
     version = config.gold_contract_version or "1.1.0"
-    if stage is None and version in {"1.6.0", "1.7.0"}:
+    if stage is None and version in {"1.6.0", "1.7.0", "2.0.0"}:
         raise ValueError(f"Composite target {version} requires a classification stage")
     if not callable(getattr(storage, "merged_transaction_targets", None)):
         if stage is None:

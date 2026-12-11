@@ -13,8 +13,8 @@ from bioetl.application.composite.helpers.target_ec_sources import (
     _normalize_taxon,
     bound_ec_sources,
 )
-from bioetl.domain.normalization.target_effective_subclass import (
-    _transporter_subgroup,
+from bioetl.domain.normalization.target_effective_subclass_scope import (
+    transporter_subgroup,
 )
 
 
@@ -168,17 +168,17 @@ def test_ec_token_passes_with_valid_taxon_binding() -> None:
 
 def test_transporter_subgroup_nan_and_empty_are_none() -> None:
     # 14014 F-04: NaN from pipeline must not crash and must be treated as missing
-    assert _transporter_subgroup(float("nan"), "SLC") is None
-    assert _transporter_subgroup("nan", "SLC") is None
-    assert _transporter_subgroup(None, "SLC") is None
-    assert _transporter_subgroup("", "SLC") is None
-    assert _transporter_subgroup("[]", "SLC") is None
+    assert transporter_subgroup(float("nan"), "SLC") is None
+    assert transporter_subgroup("nan", "SLC") is None
+    assert transporter_subgroup(None, "SLC") is None
+    assert transporter_subgroup("", "SLC") is None
+    assert transporter_subgroup("[]", "SLC") is None
     # valid case still works
-    assert _transporter_subgroup('[{"family_id": "181"}]', "SLC") == "SLC9"
-    assert _transporter_subgroup('[{"family_id": "152"}]', "ABC") == "ABCB"
+    assert transporter_subgroup('[{"family_id": "181"}]', "SLC") == "SLC9"
+    assert transporter_subgroup('[{"family_id": "152"}]', "ABC") == "ABCB"
 
 
 def test_transporter_subgroup_rejects_non_list_json() -> None:
-    assert _transporter_subgroup('"nan"', "SLC") is None
-    assert _transporter_subgroup("123", "SLC") is None
-    assert _transporter_subgroup('{"family_id": "181"}', "SLC") is None
+    assert transporter_subgroup('"nan"', "SLC") is None
+    assert transporter_subgroup("123", "SLC") is None
+    assert transporter_subgroup('{"family_id": "181"}', "SLC") is None
