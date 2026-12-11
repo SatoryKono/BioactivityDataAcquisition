@@ -66,7 +66,20 @@ def _parse(kit: Toolkit, smiles: str) -> Molecule:
 
 def _canonical(kit: Toolkit, molecule: Molecule) -> str:
     """Return the canonical isomeric SMILES of one molecule."""
+    if tuple(molecule.GetStereoGroups()):
+        return _canonical_with_stereo_groups(kit, molecule)
     return str(kit.chem.MolToSmiles(molecule, canonical=True, isomericSmiles=True))
+
+
+def _canonical_with_stereo_groups(kit: Toolkit, molecule: Molecule) -> str:
+    """Serialize enhanced stereo groups instead of dropping them."""
+    writer = getattr(kit.chem, "MolToCXSmiles", None)
+    if writer is None:
+        raise RejectedNormalization(
+            "enhanced_stereochemistry_unsupported",
+            status=ParentNormalizationStatus.INVALID_SMILES,
+        )
+    return str(writer(molecule, canonical=True, isomericSmiles=True))
 
 
 def _component_count(kit: Toolkit, molecule: Molecule) -> int:
@@ -96,7 +109,12 @@ def _require_stereo_preserved(
 def _disconnect_confirmed_salt(
     kit: Toolkit, molecule: Molecule
 ) -> tuple[Molecule, tuple[str, ...], bool]:
-    """Disconnect a metal only from a confirmed salt representation."""
+    """Disconnect a metal only from a confirmed salt representation.
+
+    The returned flag is true only when the disconnection actually broke a
+    metal-ligand bond. A structure that already arrives as a separated ion
+    pair is confirmed, not split.
+    """
     metals = metal_atoms(molecule)
     if not metals:
         return molecule, (), False
@@ -108,7 +126,8 @@ def _disconnect_confirmed_salt(
     if not has_organic_component(kit, molecule):
         return molecule, ("no_organic_counterion",), False
     disconnected = kit.standardize.MetalDisconnector().Disconnect(molecule)
-    return cast("Molecule", disconnected), (), True
+    broken = _component_count(kit, disconnected) > _component_count(kit, molecule)
+    return cast("Molecule", disconnected), (), broken
 
 
 def _refused(

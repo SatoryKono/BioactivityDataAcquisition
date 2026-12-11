@@ -11,6 +11,10 @@ from bioetl.domain.normalization.parent_normalization_contract import (
 from bioetl.domain.ports import ParentNormalizationPort
 from bioetl.domain.ports.noop import NoOpParentNormalization
 from bioetl.infrastructure.adapters import parent_normalization as adapter
+from bioetl.infrastructure.adapters._parent_normalization_support import (
+    METAL_ELEMENTS,
+    PROTECTED_METAL_ELEMENTS,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -48,8 +52,43 @@ def test_sodium_acetate_separates_at_the_ionic_stage(
     assert result.status is ParentNormalizationStatus.NORMALIZED
     assert result.normalized_smiles == "CC(=O)[O-].[Na+]"
     assert result.component_count == 2
-    assert result.metal_bonds_split is True
     assert result.warnings == ()
+
+
+def test_bonded_sodium_acetate_reports_the_broken_metal_bond(
+    normalizer: adapter.RdkitParentNormalization,
+) -> None:
+    """A metal-ligand bond broken by the stage is reported as split."""
+    result = normalizer.normalize("CC(=O)O[Na]", policy=_POLICY)
+    assert result.normalized_smiles == "CC(=O)[O-].[Na+]"
+    assert result.component_count == 2
+    assert result.metal_bonds_split is True
+
+
+def test_already_ionized_salt_reports_no_broken_bond(
+    normalizer: adapter.RdkitParentNormalization,
+) -> None:
+    """A salt that already arrives separated is confirmed, not split."""
+    result = normalizer.normalize("CC(=O)[O-].[Na+]", policy=_POLICY)
+    assert result.status is ParentNormalizationStatus.UNCHANGED
+    assert result.component_count == 2
+    assert result.metal_bonds_split is False
+
+
+def test_protected_metal_keeps_its_ligand_next_to_a_salt(
+    normalizer: adapter.RdkitParentNormalization,
+) -> None:
+    """A protected metal is found by the scan and never disconnected."""
+    result = normalizer.normalize("CO[Au].[Na+]", policy=_POLICY)
+    assert result.component_count == 2
+    assert result.metal_bonds_split is False
+    assert "coordination_complex_protected" in result.warnings
+    assert "[Au]" in str(result.normalized_smiles)
+
+
+def test_every_protected_metal_is_scanned() -> None:
+    """A metal that is never scanned could not be protected."""
+    assert PROTECTED_METAL_ELEMENTS <= METAL_ELEMENTS
 
 
 def test_cisplatin_keeps_its_coordination_bonds(
@@ -131,6 +170,17 @@ def test_stereochemistry_is_preserved(
     result = normalizer.normalize("C[C@H](N)C(=O)O", policy=_POLICY)
     assert result.normalized_smiles == "C[C@H](N)C(=O)O"
     assert result.status is ParentNormalizationStatus.UNCHANGED
+    assert "|" not in str(result.normalized_smiles)
+
+
+def test_enhanced_stereochemistry_survives_serialization(
+    normalizer: adapter.RdkitParentNormalization,
+) -> None:
+    """Enhanced stereo groups are serialized instead of being dropped."""
+    result = normalizer.normalize("C[C@H](F)C[C@H](O)Cl |a:4,&1:1|", policy=_POLICY)
+    assert result.normalized_smiles is not None
+    assert "|a:4,&1:1|" in result.normalized_smiles
+    assert result.component_count == 1
 
 
 def test_normalization_is_deterministic(

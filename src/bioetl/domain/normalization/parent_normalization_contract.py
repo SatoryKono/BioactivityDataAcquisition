@@ -34,6 +34,10 @@ class ParentNormalizationResult:
     The source SMILES is kept verbatim. The normalized SMILES is null only
     when the stage refused the structure; a null component count means "not
     determined" and is never interchangeable with zero.
+
+    ``metal_bonds_split`` is true only when the stage itself broke a
+    metal-ligand bond. A structure that already arrives as a separated ion
+    pair is confirmed by the stage, not split by it.
     """
 
     status: ParentNormalizationStatus

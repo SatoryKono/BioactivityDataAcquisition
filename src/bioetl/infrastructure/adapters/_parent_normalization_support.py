@@ -26,10 +26,13 @@ __all__ = [
 # carry the chemistry. The parent-extraction task names Pt, Ru, Au and Fe.
 PROTECTED_METAL_ELEMENTS = frozenset({"Pt", "Ru", "Au", "Fe"})
 
-# Every element treated as a metal by the salt-confirmation rule.
+# Every element treated as a metal by the salt-confirmation rule. The
+# protected set above is a subset of it: a metal that is never scanned
+# cannot be protected from the disconnector.
 METAL_ELEMENTS = frozenset(
     {
         "Al",
+        "Au",
         "Ba",
         "Be",
         "Bi",
@@ -102,6 +105,8 @@ class Molecule(Protocol):
     def GetAtoms(self) -> Iterable[Atom]: ...
 
     def GetNumAtoms(self) -> int: ...
+
+    def GetStereoGroups(self) -> Iterable[object]: ...
 
 
 @dataclass(frozen=True, slots=True)
