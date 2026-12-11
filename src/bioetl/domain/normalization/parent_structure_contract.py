@@ -211,6 +211,13 @@ class ParentStructureResult:
             self.status is not ParentStructureStatus.TOOLKIT_UNAVAILABLE or published
         ):
             raise ValueError("An unavailable toolkit cannot publish a parent structure")
+        if (
+            self.status is ParentStructureStatus.TOOLKIT_UNAVAILABLE
+            and self.toolkit_available
+        ):
+            raise ValueError(
+                "The toolkit_unavailable status requires toolkit_available=False"
+            )
 
     def to_payload(self) -> JsonDict:
         """Serialize the decision with stable keys, warnings, and nulls."""

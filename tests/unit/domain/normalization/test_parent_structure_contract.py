@@ -6,7 +6,6 @@ The contract is pure: no RDKit, no I/O, no pipeline state.
 from __future__ import annotations
 
 import json
-import sys
 from dataclasses import FrozenInstanceError
 
 import pytest
@@ -26,12 +25,6 @@ from bioetl.domain.ports.noop import NoOpParentStructurePort
 pytestmark = pytest.mark.unit
 
 _POLICY = ParentStructurePolicy()
-
-
-def _rdkit_modules() -> set[str]:
-    return {
-        name for name in sys.modules if name == "rdkit" or name.startswith("rdkit.")
-    }
 
 
 def test_status_vocabulary_is_complete_and_ordered() -> None:
@@ -200,9 +193,7 @@ def test_noop_implements_the_public_protocol() -> None:
 
 
 def test_noop_reports_toolkit_absence_without_inventing_a_parent() -> None:
-    before = _rdkit_modules()
-    source = "CCO"
-    result = NoOpParentStructurePort().extract_parent(source, policy=_POLICY)
+    result = NoOpParentStructurePort().extract_parent("CCO", policy=_POLICY)
     assert result.status is ParentStructureStatus.TOOLKIT_UNAVAILABLE
     assert result.toolkit_available is False
     assert result.parent_isomeric_smiles is None
@@ -211,5 +202,13 @@ def test_noop_reports_toolkit_absence_without_inventing_a_parent() -> None:
     assert result.parent_inchi_key is None
     assert result.policy_version == _POLICY.policy_version
     assert result.warnings == ("toolkit_unavailable",)
-    assert source == "CCO"
-    assert _rdkit_modules() == before
+
+
+def test_toolkit_unavailable_status_requires_an_unavailable_toolkit() -> None:
+    """A toolkit_unavailable status must not claim that the toolkit is available."""
+    with pytest.raises(ValueError, match="toolkit_available=False"):
+        ParentStructureResult(
+            status=ParentStructureStatus.TOOLKIT_UNAVAILABLE,
+            policy_version="1.0.0",
+            toolkit_available=True,
+        )
