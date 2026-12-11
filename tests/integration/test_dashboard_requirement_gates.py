@@ -22,6 +22,7 @@ import pytest
 import yaml
 
 from tests.integration._grafana_test_support import (
+    _unknown_metrics_for_query,
     get_all_valid_metric_names,
     get_dashboard_files,
     get_dashboard_panels,
@@ -48,19 +49,6 @@ TRUST_SPLIT_FIXTURE = (
     / "grafana"
     / "trust_status"
     / "processing_success_incomplete.json"
-)
-_BIOETL_METRIC_RE = re.compile(r"\b(bioetl_[a-z0-9_]+)\b")
-# Rule-group names embedded in prometheus_rule_group_* label matchers are not
-# invented series; they name recording-rule groups shipped under grafana/prometheus-rules.
-_RULE_GROUP_NAME_TOKENS = frozenset(
-    {
-        "bioetl_monitoring_stack_observability",
-        "bioetl_optional_docker_runtime_stability",
-        "bioetl_pipeline_runtime_observability",
-        "bioetl_control_plane_traceability_observability",
-        "bioetl_dq_observability",
-        "bioetl_provider_health_observability",
-    }
 )
 _WRITE_URL_RE = re.compile(
     r"(?i)(/api/admin(?:/|$)|/api/dashboards/db(?:/|$)|/api/annotations(?:/|$)"
@@ -302,12 +290,8 @@ def test_ops_http_and_recording_rules_cover_all_six_uids() -> None:
         for query in get_dashboard_prometheus_queries(dashboard):
             scanned_promql += 1
             uids_with_promql.add(uid)
-            for token in _BIOETL_METRIC_RE.findall(query):
-                if token in valid or token in _RULE_GROUP_NAME_TOKENS:
-                    continue
-                base = re.sub(r"(_total|_bucket|_sum|_count|_created)$", "", token)
-                if base not in valid and base not in _RULE_GROUP_NAME_TOKENS:
-                    metric_offenders.append(f"{path.name}:{token} query={query[:160]}")
+            for token in _unknown_metrics_for_query(query, valid):
+                metric_offenders.append(f"{path.name}:{token} query={query[:160]}")
 
     assert scanned_http > 0
     assert scanned_promql > 0

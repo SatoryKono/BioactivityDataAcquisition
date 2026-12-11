@@ -244,8 +244,8 @@ def get_json_encoder(encoder_type: str | None = None) -> JsonEncoderPort:
     if effective_type == "orjson":
         if not orjson_available:
             raise ImportError(
-                "JSON encoder 'orjson' requested but not installed. "
-                "Install with: pip install orjson"
+                "JSON encoder 'orjson' requested but meteorjson is not installed. "
+                "Install the locked BioETL dependencies"
             )
         return OrjsonEncoder()
 
