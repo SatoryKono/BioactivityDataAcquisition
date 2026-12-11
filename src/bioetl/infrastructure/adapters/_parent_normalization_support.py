@@ -92,21 +92,33 @@ _HEAVY_ATOMIC_NUMBER = 2
 class Atom(Protocol):
     """The atom surface the stage needs from a toolkit molecule."""
 
-    def GetAtomicNum(self) -> int: ...
+    def GetAtomicNum(self) -> int:
+        """Return the atomic number of the atom."""
+        ...
 
-    def GetSymbol(self) -> str: ...
+    def GetSymbol(self) -> str:
+        """Return the element symbol of the atom."""
+        ...
 
-    def GetNeighbors(self) -> list[Atom]: ...
+    def GetNeighbors(self) -> list[Atom]:
+        """Return the atoms bonded to this atom."""
+        ...
 
 
 class Molecule(Protocol):
     """The molecule surface the stage needs from a toolkit molecule."""
 
-    def GetAtoms(self) -> Iterable[Atom]: ...
+    def GetAtoms(self) -> Iterable[Atom]:
+        """Return the atoms of the molecule."""
+        ...
 
-    def GetNumAtoms(self) -> int: ...
+    def GetNumAtoms(self) -> int:
+        """Return the number of atoms in the molecule."""
+        ...
 
-    def GetStereoGroups(self) -> Iterable[object]: ...
+    def GetStereoGroups(self) -> Iterable[object]:
+        """Return the enhanced stereo groups of the molecule."""
+        ...
 
 
 @dataclass(frozen=True, slots=True)
