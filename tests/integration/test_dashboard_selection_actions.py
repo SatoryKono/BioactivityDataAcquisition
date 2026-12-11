@@ -40,18 +40,34 @@ def test_navigation_changes_scope_only_on_global_return_to_catalog(path: Path) -
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 def test_run_explorer_has_explicit_header_reset(profile: str) -> None:
+    """R1-19 / #14109: «Reset filters» is the in-panel link, not Grafana chrome."""
     path = Path("grafana") / profile / "bioetl-run-explorer-v1.json"
     dashboard = json.loads(path.read_text(encoding="utf-8"))
     header = next(p for p in panels(dashboard) if p["id"] == 1)
+    catalog = next(p for p in panels(dashboard) if p["id"] == 3010)
+    assert header["type"] == "text"
+    assert header["options"]["mode"] == "html"
+    assert header["options"]["bioetlDisplayTitle"] == "Understand Run Scope"
+    # Scope banner sits below the twenty-run catalog (scroll past 3010).
+    assert header["gridPos"]["y"] >= catalog["gridPos"]["y"] + catalog["gridPos"]["h"]
     html = unescape(header["options"]["content"])
     assert "Reset filters" in html
+    assert "<a href=" in html and "</a>" in html
+    assert "<strong>Reset filters</strong>" in html
+    # Instruction must not point at a missing chrome control: the link *is* the UI.
+    assert not any(
+        link.get("title") == "Reset filters" for link in dashboard.get("links", [])
+    )
     url = html.split('href="', maxsplit=1)[1].split('"', maxsplit=1)[0]
+    assert url.startswith("/d/bioetl-run-explorer-v1/")
     query = parse_qs(urlsplit(url).query, keep_blank_values=True)
     for selector in ("workflow", "pipeline", "run_type"):
         assert query[f"var-{selector}"] == [".*"]
     assert query["var-run_id"] == ["-"]
     assert query["var-lookup_run_id"] == [""]
     assert "${__url_time_range}" in url
+    assert "Last 20 launches" in html
+    assert "independent of the time range" in html
 
 
 @pytest.mark.parametrize("path", sorted(Path("grafana/dashboards").glob("*.json")))
