@@ -1142,7 +1142,7 @@ jobs:
       contents: read
     # Pin must stay on trusted main (#11232). docs.yml owns diagram/docs
     # governance so arch-pytest can ignore the expensive Mermaid modules (#12374).
-    uses: SatoryKono/BioactivityDataAcquisition/.github/workflows/docs.yml@d7a408e10ffb71351c5cc65c84fdfe2089d620c8
+    uses: SatoryKono/BioactivityDataAcquisition/.github/workflows/docs.yml@096b4063de05669cc51d6dbc286b0e35c3502e1f
 
   docker-lane:
     name: Docker lane
