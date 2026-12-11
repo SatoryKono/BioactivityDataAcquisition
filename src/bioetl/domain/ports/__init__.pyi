@@ -188,6 +188,9 @@ from bioetl.domain.ports.observability import TracingPort as TracingPort
 from bioetl.domain.ports.observability import (
     resolve_metric_labels as resolve_metric_labels,
 )
+from bioetl.domain.ports.parent_normalization import (
+    ParentNormalizationPort as ParentNormalizationPort,
+)
 from bioetl.domain.ports.parent_structure import (
     ParentStructurePort as ParentStructurePort,
 )

@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2810,
-    "total_internal_imports": 9684,
+    "scanned_modules": 2814,
+    "total_internal_imports": 9689,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "5fb108ff7bb4a25eaa70b8a4ccfffdc7249332c0d8bc6be6719fdd003a2edcf1"
+    "source_fingerprint": "614ba45e72184bfe6025bd9ab5edff26f581a860486ebd315d93602cbda42568"
   },
   "layer_edges": [
     {
@@ -48,19 +48,19 @@
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1420,
+      "imports": 1423,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 926,
+      "imports": 927,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1899,
+      "imports": 1900,
       "allowed": true
     },
     {
@@ -350,6 +350,11 @@
       "imports": 18
     },
     {
+      "source": "infrastructure.adapters",
+      "target": "domain.normalization",
+      "imports": 18
+    },
+    {
       "source": "infrastructure.storage",
       "target": "domain.exceptions",
       "imports": 18
@@ -357,11 +362,6 @@
     {
       "source": "application.observability",
       "target": "domain.control_plane",
-      "imports": 17
-    },
-    {
-      "source": "application.pipelines",
-      "target": "domain.value_objects",
       "imports": 17
     }
   ],

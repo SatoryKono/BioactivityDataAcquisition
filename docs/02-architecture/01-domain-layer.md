@@ -53,11 +53,11 @@ ______________________________________________________________________
 
 `src/bioetl/domain/ports/` содержит `Protocol`-контракты для Ports & Adapters:
 
-Сейчас пакет включает **83** Python files (**74** port modules + **9** package
+Сейчас пакет включает **84** Python files (**75** port modules + **9** package
 `__init__.py` facades) во вложенной структуре
-(`reports/quality/domain-ports-inventory.json`: `port_module_files=74`,
-`scanned_python_files=83`, `port_protocol_classes=95`). На корневом уровне
-пакета — **25** `*.py` files (23 public port modules + `__init__.py` +
+(`reports/quality/domain-ports-inventory.json`: `port_module_files=75`,
+`scanned_python_files=84`, `port_protocol_classes=96`). На корневом уровне
+пакета — **26** `*.py` files (24 public port modules + `__init__.py` +
 `_facade_support.py`). Полный module catalog:
 [Domain Ports](../04-reference/domain/ports.md).
 

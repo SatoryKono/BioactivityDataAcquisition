@@ -292,6 +292,12 @@
     },
     {
       "line": 18,
+      "name": "ParentNormalizationPort",
+      "path": "src/bioetl/domain/ports/parent_normalization.py",
+      "runtime_checkable": true
+    },
+    {
+      "line": 18,
       "name": "ParentStructurePort",
       "path": "src/bioetl/domain/ports/parent_structure.py",
       "runtime_checkable": true
@@ -582,11 +588,11 @@
   "ports_root": "src/bioetl/domain/ports",
   "schema_version": 1,
   "summary": {
-    "port_module_files": 74,
-    "port_protocol_classes": 95,
+    "port_module_files": 75,
+    "port_protocol_classes": 96,
     "runtime_checkable_coverage_pct": 100.0,
-    "runtime_checkable_decorator_count": 107,
-    "runtime_checkable_port_count": 95,
-    "scanned_python_files": 83
+    "runtime_checkable_decorator_count": 108,
+    "runtime_checkable_port_count": 96,
+    "scanned_python_files": 84
   }
 }

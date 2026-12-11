@@ -8,6 +8,10 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
     EnantiomerCountResult,
     StereochemistryStatus,
 )
+from bioetl.domain.normalization.parent_normalization_contract import (
+    ParentNormalizationResult,
+    ParentNormalizationStatus,
+)
 from bioetl.domain.normalization.parent_structure_contract import (
     ParentStructureResult,
     ParentStructureStatus,
@@ -30,6 +34,7 @@ __all__ = [
     "NoOpMemoryMonitor",
     "NoOpMetadataWriter",
     "NoOpMetrics",
+    "NoOpParentNormalization",
     "NoOpParentStructurePort",
     "NoOpPiiHasher",
     "NoOpStereochemistry",
@@ -49,6 +54,30 @@ class NoOpStereochemistry:
         return EnantiomerCountResult(
             status=StereochemistryStatus.TOOLKIT_UNAVAILABLE,
             policy_version=policy.policy_version,
+        )
+
+
+class NoOpParentNormalization:
+    """Represent an unavailable toolkit without inventing a normalized structure."""
+
+    def normalize(
+        self, smiles: str, /, *, policy: ParentStructurePolicy
+    ) -> ParentNormalizationResult:
+        """Return an unavailable outcome for a valid orchestration request.
+
+        Args:
+            smiles: Source structure that is not analyzed.
+            policy: Resolved parent-extraction policy.
+        Returns:
+            An outcome without a normalized structure and with the toolkit
+            reported as unavailable.
+        """
+        return ParentNormalizationResult(
+            status=ParentNormalizationStatus.TOOLKIT_UNAVAILABLE,
+            policy_version=policy.policy_version,
+            source_smiles=smiles,
+            warnings=("toolkit_unavailable",),
+            toolkit_available=False,
         )
 
 
