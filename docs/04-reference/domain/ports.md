@@ -43,12 +43,12 @@ does not depend on duplicating every protocol symbol in narrative docs.
 | Quality | `quality/validation.py`, `quality/quarantine.py`, `quality/dq_report.py`, `quality/contract_policy.py`, `quality/fallback_policy.py` | Validation, quarantine, contract-policy, and DQ reporting boundaries. |
 | Runtime | `runtime/checkpoint.py`, `runtime/locking.py`, `runtime/runner.py`, `runtime/clock.py`, `runtime/shutdown.py`, `runtime/registry_port.py`, `runtime/composite_checkpoint.py` | Execution-time control contracts for checkpoints, locks, clocks, runners, shutdown, and registry lookups. |
 | Storage | `storage/bronze_port.py`, `storage/silver_port.py`, `storage/gold_port.py`, `storage/merged_port.py`, `storage/lifecycle_port.py` | Storage-layer contracts for medallion and merged surfaces. |
-| Cross-cutting flat ports | `data_source.py`, `filtering.py`, `health_check.py`, `serialization.py`, `resilience.py`, `publication_strategy.py`, `workflow_foreign_key_reconciliation.py`, `storage_maintenance.py`, `idmapping.py`, `protein_classification.py`, `parent_structure.py` | Narrow contracts that do not belong to a larger nested port family. |
+| Cross-cutting flat ports | `data_source.py`, `filtering.py`, `health_check.py`, `serialization.py`, `resilience.py`, `publication_strategy.py`, `workflow_foreign_key_reconciliation.py`, `storage_maintenance.py`, `idmapping.py`, `protein_classification.py`, `parent_normalization.py`, `parent_structure.py` | Narrow contracts that do not belong to a larger nested port family. |
 | NoOp surfaces | `noop/_metrics.py`, `noop/_tracing.py`, `noop/_audit_pii.py`, `noop/_memory_metadata.py` | Safe optional-dependency fallbacks that preserve the domain contract without introducing infrastructure assumptions. |
 
 ## Complete Module Catalog
 
-Every active module under `src/bioetl/domain/ports/**` (74 port module files; 83
+Every active module under `src/bioetl/domain/ports/**` (75 port module files; 84
 Python files including `__init__.py`). `__init__.py` modules are package
 boundaries; protocol definitions live in the named modules below.
 
@@ -66,6 +66,7 @@ boundaries; protocol definitions live in the named modules below.
 | `filtering.py` | Cross-cutting | Record-filter and predicate contracts. |
 | `health_check.py` | Cross-cutting | Health/readiness probe contracts. |
 | `idmapping.py` | Cross-cutting | Identifier mapping and cross-reference contracts. |
+| `parent_normalization.py` | Cross-cutting | Parent-structure normalization stage with a protected metal-ligand break. |
 | `parent_structure.py` | Cross-cutting | Parent-structure extraction from a source structure. |
 | `pii.py` | Cross-cutting | PII redaction and audit-safe logging contracts. |
 | `pipeline_callbacks.py` | Cross-cutting | Transform and filter callback contracts for pipeline stages. |
