@@ -9,6 +9,8 @@ name: Stereochemistry Matrix
       - "src/bioetl/application/pipelines/pubchem/**"
       - "src/bioetl/domain/**/*stereo*.py"
       - "src/bioetl/domain/normalization/chemical_standardization_contract.py"
+      - "src/bioetl/domain/normalization/parent_structure_contract.py"
+      - "src/bioetl/domain/ports/parent_structure.py"
       - "src/bioetl/composition/factories/pipeline/_creation_wiring.py"
       - "src/bioetl/composition/factories/pipeline/transformer_builder.py"
       - "src/bioetl/domain/config/**"
@@ -48,6 +50,7 @@ env:
     tests/unit/infrastructure/adapters/test_stereochemistry.py
     tests/unit/infrastructure/adapters/test_stereochemistry_properties.py
     tests/unit/domain/normalization/test_stereochemistry_contract.py
+    tests/unit/domain/normalization/test_parent_structure_contract.py
     tests/unit/composition/runtime_builders/test_stereochemistry_policy.py
     tests/integration/infrastructure/storage/test_stereochemistry_delta_migration.py
     tests/benchmarks/test_stereochemistry_benchmark.py

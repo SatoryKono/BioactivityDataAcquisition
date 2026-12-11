@@ -109,6 +109,7 @@ _EXPORT_GROUPS: dict[str, tuple[str, ...]] = {
         "TracingPort",
         "resolve_metric_labels",
     ),
+    "bioetl.domain.ports.parent_structure": ("ParentStructurePort",),
     "bioetl.domain.ports.pii": ("PiiHasherPort",),
     "bioetl.domain.ports.publication_strategy": (
         "DataExtractorStrategy",

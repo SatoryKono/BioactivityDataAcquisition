@@ -1,0 +1,215 @@
+"""Domain contract checks for parent-structure extraction.
+
+The contract is pure: no RDKit, no I/O, no pipeline state.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import FrozenInstanceError
+
+import pytest
+
+from bioetl.domain.config.runtime import ParentStructurePolicy
+from bioetl.domain.normalization.parent_structure_contract import (
+    PARENT_PUBLISHING_STATUSES,
+    STATUS_PRIORITY,
+    ParentStructureResult,
+    ParentStructureStatus,
+    RemovedFragment,
+    primary_status,
+)
+from bioetl.domain.ports import ParentStructurePort
+from bioetl.domain.ports.noop import NoOpParentStructurePort
+
+pytestmark = pytest.mark.unit
+
+_POLICY = ParentStructurePolicy()
+
+
+def _rdkit_modules() -> set[str]:
+    return {
+        name for name in sys.modules if name == "rdkit" or name.startswith("rdkit.")
+    }
+
+
+def test_status_vocabulary_is_complete_and_ordered() -> None:
+    assert {status.value for status in ParentStructureStatus} == {
+        "unchanged",
+        "cleaned",
+        "mixture_preserved",
+        "non_pharmaceutical_counterion",
+        "invalid_smiles",
+        "missing_structure",
+        "toolkit_unavailable",
+        "invalid_identifier",
+    }
+    assert set(STATUS_PRIORITY) == set(ParentStructureStatus)
+    assert STATUS_PRIORITY.index(
+        ParentStructureStatus.MIXTURE_PRESERVED
+    ) < STATUS_PRIORITY.index(ParentStructureStatus.NON_PHARMACEUTICAL_COUNTERION)
+
+
+def test_primary_status_keeps_the_documented_priority() -> None:
+    assert (
+        primary_status(
+            ParentStructureStatus.NON_PHARMACEUTICAL_COUNTERION,
+            ParentStructureStatus.MIXTURE_PRESERVED,
+        )
+        is ParentStructureStatus.MIXTURE_PRESERVED
+    )
+    assert (
+        primary_status(
+            ParentStructureStatus.CLEANED,
+            ParentStructureStatus.NON_PHARMACEUTICAL_COUNTERION,
+        )
+        is ParentStructureStatus.NON_PHARMACEUTICAL_COUNTERION
+    )
+    assert (
+        primary_status(
+            ParentStructureStatus.INVALID_SMILES,
+            ParentStructureStatus.MIXTURE_PRESERVED,
+        )
+        is ParentStructureStatus.INVALID_SMILES
+    )
+
+
+def test_primary_status_requires_a_known_signal() -> None:
+    with pytest.raises(ValueError, match="at least one status signal"):
+        primary_status()
+
+
+def test_publishing_statuses_are_the_documented_ones() -> None:
+    assert PARENT_PUBLISHING_STATUSES == frozenset(
+        {
+            ParentStructureStatus.UNCHANGED,
+            ParentStructureStatus.CLEANED,
+            ParentStructureStatus.NON_PHARMACEUTICAL_COUNTERION,
+        }
+    )
+
+
+def test_result_requires_a_known_status_and_policy_version() -> None:
+    with pytest.raises(TypeError, match="status must be a ParentStructureStatus"):
+        ParentStructureResult(status="cleaned", policy_version="1.0.0")
+    with pytest.raises(ValueError, match="policy_version is required"):
+        ParentStructureResult(
+            status=ParentStructureStatus.UNCHANGED, policy_version="  "
+        )
+
+
+def test_ambiguous_status_must_not_publish_a_parent() -> None:
+    with pytest.raises(ValueError, match="must not publish a parent"):
+        ParentStructureResult(
+            status=ParentStructureStatus.MIXTURE_PRESERVED,
+            policy_version="1.0.0",
+            parent_isomeric_smiles="CCO",
+        )
+
+
+def test_preserved_mixture_removes_nothing() -> None:
+    with pytest.raises(ValueError, match="preserved mixture removes nothing"):
+        ParentStructureResult(
+            status=ParentStructureStatus.MIXTURE_PRESERVED,
+            policy_version="1.0.0",
+            removed_water_count=1,
+        )
+
+
+def test_unavailable_toolkit_cannot_publish_a_parent() -> None:
+    with pytest.raises(ValueError, match="must not publish a parent"):
+        ParentStructureResult(
+            status=ParentStructureStatus.TOOLKIT_UNAVAILABLE,
+            policy_version="1.0.0",
+            toolkit_available=False,
+            parent_canonical_smiles="CCO",
+        )
+    with pytest.raises(ValueError, match="unavailable toolkit"):
+        ParentStructureResult(
+            status=ParentStructureStatus.UNCHANGED,
+            policy_version="1.0.0",
+            toolkit_available=False,
+        )
+
+
+def test_null_and_zero_counts_stay_distinguishable() -> None:
+    undetermined = ParentStructureResult(
+        status=ParentStructureStatus.UNCHANGED,
+        policy_version="1.0.0",
+        removed_water_count=None,
+        was_neutralized=None,
+    )
+    determined = ParentStructureResult(
+        status=ParentStructureStatus.UNCHANGED,
+        policy_version="1.0.0",
+        removed_water_count=0,
+        was_neutralized=False,
+    )
+    assert undetermined.removed_water_count is None
+    assert undetermined.was_neutralized is None
+    assert determined.removed_water_count == 0
+    assert determined.was_neutralized is False
+    assert undetermined.to_payload()["removed_water_count"] is None
+    assert determined.to_payload()["removed_water_count"] == 0
+
+
+def test_removed_fragment_keeps_its_multiplicity() -> None:
+    fragment = RemovedFragment(name="chloride", multiplicity=2)
+    assert fragment.to_payload() == {"name": "chloride", "multiplicity": 2}
+    with pytest.raises(ValueError, match="positive integer"):
+        RemovedFragment(name="chloride", multiplicity=0)
+    with pytest.raises(ValueError, match="requires a name"):
+        RemovedFragment(name="  ", multiplicity=1)
+
+
+def test_result_records_removals_audit_and_dictionary() -> None:
+    result = ParentStructureResult(
+        status=ParentStructureStatus.CLEANED,
+        policy_version="1.0.0",
+        parent_isomeric_smiles="C[NH2+]C",
+        parent_canonical_smiles="C[NH2+]C",
+        removed_counterions=(RemovedFragment(name="chloride", multiplicity=2),),
+        removed_solvents=(RemovedFragment(name="water"),),
+        removed_water_count=1,
+        was_neutralized=True,
+        dictionary_version="1.0.0",
+        audit_source="fragment-catalog",
+        warnings=("counterion_removed",),
+    )
+    payload = result.to_payload()
+    assert payload["removed_counterions"] == [{"name": "chloride", "multiplicity": 2}]
+    assert payload["removed_solvents"] == [{"name": "water", "multiplicity": 1}]
+    assert payload["dictionary_version"] == "1.0.0"
+    assert payload["audit_source"] == "fragment-catalog"
+    assert payload["warnings"] == ["counterion_removed"]
+    assert json.loads(json.dumps(payload))["status"] == "cleaned"
+
+
+def test_result_is_immutable() -> None:
+    result = ParentStructureResult(
+        status=ParentStructureStatus.UNCHANGED, policy_version="1.0.0"
+    )
+    with pytest.raises(FrozenInstanceError):
+        result.status = ParentStructureStatus.CLEANED
+
+
+def test_noop_implements_the_public_protocol() -> None:
+    port: ParentStructurePort = NoOpParentStructurePort()
+    assert isinstance(port, ParentStructurePort)
+
+
+def test_noop_reports_toolkit_absence_without_inventing_a_parent() -> None:
+    before = _rdkit_modules()
+    source = "CCO"
+    result = NoOpParentStructurePort().extract_parent(source, policy=_POLICY)
+    assert result.status is ParentStructureStatus.TOOLKIT_UNAVAILABLE
+    assert result.toolkit_available is False
+    assert result.parent_isomeric_smiles is None
+    assert result.parent_canonical_smiles is None
+    assert result.parent_inchi is None
+    assert result.parent_inchi_key is None
+    assert result.policy_version == _POLICY.policy_version
+    assert result.warnings == ("toolkit_unavailable",)
+    assert source == "CCO"
+    assert _rdkit_modules() == before

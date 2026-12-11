@@ -55933,7 +55933,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "21162140da7c70f61078e3f1a88396a69a0c6871c5b39676557f2d4df84b5d92",
+  "source_tree_sha256": "b06b2062e48f80e0836908a917f0170558dbabe5b2f13f3ea15f3355f59c91ac",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

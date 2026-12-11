@@ -291,6 +291,12 @@
       "runtime_checkable": true
     },
     {
+      "line": 18,
+      "name": "ParentStructurePort",
+      "path": "src/bioetl/domain/ports/parent_structure.py",
+      "runtime_checkable": true
+    },
+    {
       "line": 20,
       "name": "PiiHasherPort",
       "path": "src/bioetl/domain/ports/pii.py",
@@ -576,11 +582,11 @@
   "ports_root": "src/bioetl/domain/ports",
   "schema_version": 1,
   "summary": {
-    "port_module_files": 73,
-    "port_protocol_classes": 94,
+    "port_module_files": 74,
+    "port_protocol_classes": 95,
     "runtime_checkable_coverage_pct": 100.0,
-    "runtime_checkable_decorator_count": 106,
-    "runtime_checkable_port_count": 94,
-    "scanned_python_files": 82
+    "runtime_checkable_decorator_count": 107,
+    "runtime_checkable_port_count": 95,
+    "scanned_python_files": 83
   }
 }

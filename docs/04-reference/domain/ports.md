@@ -43,34 +43,40 @@ does not depend on duplicating every protocol symbol in narrative docs.
 | Quality | `quality/validation.py`, `quality/quarantine.py`, `quality/dq_report.py`, `quality/contract_policy.py`, `quality/fallback_policy.py` | Validation, quarantine, contract-policy, and DQ reporting boundaries. |
 | Runtime | `runtime/checkpoint.py`, `runtime/locking.py`, `runtime/runner.py`, `runtime/clock.py`, `runtime/shutdown.py`, `runtime/registry_port.py`, `runtime/composite_checkpoint.py` | Execution-time control contracts for checkpoints, locks, clocks, runners, shutdown, and registry lookups. |
 | Storage | `storage/bronze_port.py`, `storage/silver_port.py`, `storage/gold_port.py`, `storage/merged_port.py`, `storage/lifecycle_port.py` | Storage-layer contracts for medallion and merged surfaces. |
-| Cross-cutting flat ports | `data_source.py`, `filtering.py`, `health_check.py`, `serialization.py`, `resilience.py`, `publication_strategy.py`, `workflow_foreign_key_reconciliation.py`, `storage_maintenance.py`, `idmapping.py`, `protein_classification.py` | Narrow contracts that do not belong to a larger nested port family. |
+| Cross-cutting flat ports | `data_source.py`, `filtering.py`, `health_check.py`, `serialization.py`, `resilience.py`, `publication_strategy.py`, `workflow_foreign_key_reconciliation.py`, `storage_maintenance.py`, `idmapping.py`, `protein_classification.py`, `parent_structure.py` | Narrow contracts that do not belong to a larger nested port family. |
 | NoOp surfaces | `noop/_metrics.py`, `noop/_tracing.py`, `noop/_audit_pii.py`, `noop/_memory_metadata.py` | Safe optional-dependency fallbacks that preserve the domain contract without introducing infrastructure assumptions. |
 
 ## Complete Module Catalog
 
-Every active module under `src/bioetl/domain/ports/**` (74 Python files).
-`__init__.py` modules are package boundaries; protocol definitions live in the
-named modules below.
+Every active module under `src/bioetl/domain/ports/**` (74 port module files; 83
+Python files including `__init__.py`). `__init__.py` modules are package
+boundaries; protocol definitions live in the named modules below.
 
 | Module | Family | Purpose |
 | --- | --- | --- |
 | `__init__.py` | Package | Sanctioned public re-export surface (`bioetl.domain.ports`). |
+| `_facade_support.py` | Cross-cutting | Construction helpers for the lazy port facade. |
 | `adr.py` | Cross-cutting | ADR metadata and governance lookup contracts. |
 | `audit.py` | Cross-cutting | Audit-event emission boundary for operator actions. |
 | `data_normalization.py` | Cross-cutting | Normalization policy contracts for typed field cleanup. |
 | `data_source.py` | Cross-cutting | Provider fetch and source-read contracts. |
 | `delta_reader.py` | Cross-cutting | Delta/change-feed read contracts for incremental surfaces. |
+| `entity_type.py` | Cross-cutting | Entity-type derivation from the pipeline name. |
 | `export.py` | Cross-cutting | Export and artifact handoff contracts. |
 | `filtering.py` | Cross-cutting | Record-filter and predicate contracts. |
 | `health_check.py` | Cross-cutting | Health/readiness probe contracts. |
 | `idmapping.py` | Cross-cutting | Identifier mapping and cross-reference contracts. |
-| `logger_port.py` | Cross-cutting | Compatibility re-export of the canonical `observability/logging.py` port. |
+| `parent_structure.py` | Cross-cutting | Parent-structure extraction from a source structure. |
 | `pii.py` | Cross-cutting | PII redaction and audit-safe logging contracts. |
+| `pipeline_callbacks.py` | Cross-cutting | Transform and filter callback contracts for pipeline stages. |
 | `protein_classification.py` | Cross-cutting | Protein classification vocabulary contracts. |
 | `publication_strategy.py` | Cross-cutting | Publication routing and strategy selection contracts. |
 | `resilience.py` | Cross-cutting | Retry/backoff/circuit-breaker policy contracts. |
 | `serialization.py` | Cross-cutting | Canonical serialization and codec contracts. |
+| `source_config.py` | Cross-cutting | Structural source and pagination config contracts. |
+| `stage_accounting.py` | Cross-cutting | Run-scoped stage accounting contracts. |
 | `storage_maintenance.py` | Cross-cutting | Storage compaction, vacuum, and maintenance contracts. |
+| `target_classification.py` | Cross-cutting | Target classification and evidence publication contracts. |
 | `workflow_foreign_key_reconciliation.py` | Cross-cutting | Workflow FK reconciliation contracts. |
 | `workflow_row_reconciliation.py` | Cross-cutting | Workflow row reconciliation contracts. |
 | `config/__init__.py` | Config | Config port package boundary. |
@@ -79,10 +85,12 @@ named modules below.
 | `config/publication_vocabulary_port.py` | Config | Publication vocabulary lookup contracts. |
 | `control_plane/__init__.py` | Control plane | Control-plane port package boundary. |
 | `control_plane/artifact_byte_comparison.py` | Control plane | Byte-level artifact comparison contracts. |
+| `control_plane/contract_evidence.py` | Control plane | Contract-evidence sidecar recording contracts. |
 | `control_plane/effective_config_artifact.py` | Control plane | Effective-config artifact write/read contracts. |
 | `control_plane/lineage.py` | Control plane | Lineage graph and provenance contracts. |
 | `control_plane/run_ledger.py` | Control plane | Run ledger persistence contracts. |
 | `control_plane/run_manifest.py` | Control plane | Run manifest persistence contracts. |
+| `control_plane/run_evidence_location.py` | Control plane | Run evidence-location locator read/register contracts. |
 | `control_plane/workflow_execution_state.py` | Control plane | Workflow execution-state contracts. |
 | `control_plane/workflow_ledger.py` | Control plane | Workflow ledger persistence contracts. |
 | `control_plane/workflow_manifest.py` | Control plane | Workflow manifest persistence contracts. |
@@ -127,6 +135,7 @@ named modules below.
 | `storage/gold_port.py` | Storage | Gold write/read contracts. |
 | `storage/lifecycle_port.py` | Storage | Storage lifecycle management contracts. |
 | `storage/merged_port.py` | Storage | Merged-surface write/read contracts. |
+| `storage/run_report_store.py` | Storage | Run-report artifact persistence contracts. |
 | `storage/silver_port.py` | Storage | Silver write/read contracts. |
 
 ## Boundary Notes

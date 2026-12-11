@@ -77,6 +77,17 @@ class StereoPolicy:
     policy_version: str = STEREO_POLICY_VERSION
 
 
+PARENT_STRUCTURE_POLICY_VERSION = "1.0.0"
+
+
+@dataclass(frozen=True, slots=True)
+class ParentStructurePolicy:
+    """Resolved configuration passed to parent-structure extraction."""
+
+    enabled: bool = False
+    policy_version: str = PARENT_STRUCTURE_POLICY_VERSION
+
+
 @dataclass(frozen=True, slots=True)
 class StereoExecutionConfig:
     """Effective configuration for a calculation and its RDKit installation."""

@@ -53,11 +53,11 @@ ______________________________________________________________________
 
 `src/bioetl/domain/ports/` содержит `Protocol`-контракты для Ports & Adapters:
 
-Сейчас пакет включает **82** Python files (**73** port modules + **9** package
+Сейчас пакет включает **83** Python files (**74** port modules + **9** package
 `__init__.py` facades) во вложенной структуре
-(`reports/quality/domain-ports-inventory.json`: `port_module_files=73`,
-`scanned_python_files=82`, `port_protocol_classes=93`). На корневом уровне
-пакета — **24** `*.py` files (22 public port modules + `__init__.py` +
+(`reports/quality/domain-ports-inventory.json`: `port_module_files=74`,
+`scanned_python_files=83`, `port_protocol_classes=95`). На корневом уровне
+пакета — **25** `*.py` files (23 public port modules + `__init__.py` +
 `_facade_support.py`). Полный module catalog:
 [Domain Ports](../04-reference/domain/ports.md).
 
@@ -71,8 +71,8 @@ ______________________________________________________________________
 - noop/ (6 NoOp fallback modules)
 - flat root modules: `adr.py`, `audit.py`, `data_normalization.py`,
   `data_source.py`, `delta_reader.py`, `entity_type.py`, `export.py`,
-  `filtering.py`, `health_check.py`, `idmapping.py`, `pii.py`,
-  `pipeline_callbacks.py`, `protein_classification.py`,
+  `filtering.py`, `health_check.py`, `idmapping.py`, `parent_structure.py`,
+  `pii.py`, `pipeline_callbacks.py`, `protein_classification.py`,
   `publication_strategy.py`, `resilience.py`, `serialization.py`,
   `source_config.py`, `stage_accounting.py`, `storage_maintenance.py`,
   `target_classification.py`, `workflow_foreign_key_reconciliation.py`,
