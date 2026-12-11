@@ -1719,6 +1719,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/ops/observability/test_grafana_dashboard_audit_preflight.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
+    # R1-12 / #14107 audit baseline + selector decision for boards 2/5.
+    "docs/03-guides/grafana-dashboard-configuration.md": (
+        DOCUMENTATION_SYNC_TEST,
+        GRAFANA_SELECTOR_CONTRACT_TEST,
+        GRAFANA_VARIABLE_REFERENCE_TEST,
+    ),
     "scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1": (
         "tests/unit/scripts/ops/observability/test_grafana_dashboard_audit_preflight.py",
         "tests/unit/scripts/ops/observability/test_grafana_render_contract.py",

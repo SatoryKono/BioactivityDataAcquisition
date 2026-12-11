@@ -129,7 +129,16 @@ def test_ensure_shared_timepicker_refresh_intervals() -> None:
     assert "timepicker.refresh_intervals" in cleared
 
 
-def test_drops_unused_selected_vars_on_incident() -> None:
+@pytest.mark.parametrize(
+    "path_name",
+    [
+        phase4.FILE_INCIDENT,
+        phase4.FILE_CONTROL_PLANE,
+        phase4.FILE_RUN_EXPLORER,
+    ],
+)
+def test_drops_unused_selected_vars_outside_overview_dq(path_name: str) -> None:
+    """R1-12 / #14107: selected_* stay dead on № 2, № 5, and Run Explorer."""
     payload = {
         "templating": {
             "list": [
@@ -140,7 +149,7 @@ def test_drops_unused_selected_vars_on_incident() -> None:
         },
         "panels": [],
     }
-    removed, _ = phase4.apply_dashboard_data(payload, path_name=phase4.FILE_INCIDENT)
+    removed, _ = phase4.apply_dashboard_data(payload, path_name=path_name)
     names = [var["name"] for var in payload["templating"]["list"]]
     assert names == ["workflow"]
     assert set(removed) == {"selected_run_id", "selected_pipeline"}

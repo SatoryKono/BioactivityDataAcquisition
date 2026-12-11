@@ -710,6 +710,20 @@ def test_shadow_compare_routes_grafana_npm_projects() -> None:
     }
 
 
+def test_shadow_compare_routes_grafana_dashboard_configuration_guide() -> None:
+    """R1-12 guide stays mapped for Class lane shadow compare."""
+    repo_root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        ["docs/03-guides/grafana-dashboard-configuration.md"],
+        repo_root=repo_root,
+    )
+    assert set(report["selected"]) == {
+        "tests/architecture/test_documentation_sync.py",
+        "tests/integration/test_grafana_selector_contract.py",
+        "tests/integration/test_grafana_variable_reference.py",
+    }
+
+
 def test_shadow_compare_routes_grafana_prometheus_only_dashboards() -> None:
     """Prometheus-only mirrors keep shipped owners and add the provisioning test."""
     repo_root = Path(__file__).resolve().parents[5]
