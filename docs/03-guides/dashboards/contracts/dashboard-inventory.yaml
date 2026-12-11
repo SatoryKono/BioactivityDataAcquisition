@@ -202,7 +202,15 @@ file_inventory:
     uid: rpfmFFz7z
     status: not_provisioned
     rationale: >
-      Reference copy of the legacy Grafana Prometheus sample (LA-08 / F-13).
-      The historical import on the observed instance is managed by the
-      Prometheus plugin. The reference links to the maintained Prometheus 2.0
-      Stats dashboard. The sample is excluded from BioETL dashboard providers.
+      Prometheus Stats (legacy) №8 (v5, uid rpfmFFz7z) — архивный режим по
+      решению владельца #14112 (11.12.2026, Audit Actual 10.12.2026). Prometheus
+      1.x local-storage метрики не поддерживаются TSDB 2.0; актуальная
+      телеметрия — №7 Prometheus 2.0 Stats (uid UDdpyzz7z). Входящих ссылок на
+      rpfmFFz7z не найдено — архивация не ломает связи. JSON сохранён как
+      reference copy в grafana/service-dashboards/; в provisioning не
+      переводить, удаление — только отдельным решением. Описание дополнено
+      архивной пометкой 11.12.2026. Режимы №6 (isFoa0z7k, Grafana metrics, v5,
+      47 panels, refresh пустой) и №7 (UDdpyzz7z, v4, refresh 1m) — активные
+      служебные дашборды, подлежат provisioning в Git после сверки экспортов
+      live-моделей (#14114); refresh №6 не задавать до сценария
+      автообновления. Владелец комплекта — @bioetl-observability.

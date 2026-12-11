@@ -10,7 +10,7 @@
   "schemaVersion": 42,
   "version": 1,
   "editable": false,
-  "timezone": "browser",
+  "timezone": "utc",
   "refresh": "",
   "time": {
     "from": "now-12h",
