@@ -114,14 +114,21 @@ def test_provenance_panels_share_readability_contract() -> None:
             assert "font-size:12px" not in json.dumps(provenance), filename
             continue
         if filename == "bioetl-control-plane-v1.json":
-            # Compact Review Run Context stat (exact-run replay scope), not HTML.
-            assert provenance["title"] == "Review Run Context"
-            assert provenance["type"] == "stat"
+            # Static Inspect Scope & Evidence card (generator-owned HTML text).
+            assert provenance["type"] == "text"
+            assert provenance["title"] == ""
+            assert (
+                provenance["options"].get("bioetlDisplayTitle")
+                == "Inspect Scope & Evidence"
+            )
             assert provenance["gridPos"] == ROOT_PANEL_GEOMETRY[filename][panel_id]
-            target = provenance["targets"][0]
-            assert target["withTransforms"] is False, filename
-            assert target["panelId"] == 9418
             assert "SELECTED RUN" in provenance["description"]
+            content = str((provenance.get("options") or {}).get("content") or "")
+            assert provenance.get("options", {}).get("mode") == "html", filename
+            assert "font-size:16px" in content, filename
+            assert "padding:4px 10px" in content, filename
+            assert "${run_id}" in content, filename
+            assert "font-size:12px" not in content, filename
             continue
         content = str((provenance.get("options") or {}).get("content") or "")
 

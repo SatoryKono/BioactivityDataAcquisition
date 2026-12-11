@@ -6,7 +6,7 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.infrastructure.storage.target_classification_migration import _lock
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (

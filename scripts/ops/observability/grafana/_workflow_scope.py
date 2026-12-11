@@ -472,7 +472,7 @@ def apply_workflow_scope(payload: dict) -> None:
                     "border-left:4px solid #6b7280;font-size:16px;line-height:1.2;"
                     'overflow-wrap:anywhere">'
                     "GLOBAL · CURRENT: Unverified signals across all pipelines. "
-                    "Independent of Run ID.</div>"
+                    "Independent of Run ID. Run ID does not filter this card.</div>"
                 )
                 cause_note = "Suspects are not verified causes."
                 description = panel.get("description", "")

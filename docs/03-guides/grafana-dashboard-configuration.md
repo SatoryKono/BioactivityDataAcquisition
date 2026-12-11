@@ -149,6 +149,20 @@ worktree under reports/local/grafana-audit-14117/20261210T120457799793Z/.
 Use this baseline for subsequent version and model comparisons. Keep raw
 exports in the local evidence directory.
 
+### R1-11 / #14108 — Home dashboard on login
+
+Owner decision (GD-39): Grafana root / Home opens **№ 1 Run Explorer**
+(`bioetl-run-explorer-v1`), not № 5 Incident Workspace.
+
+| Surface | Value |
+| --- | --- |
+| Governed config | `docker-compose.monitoring.yml` → `GF_USERS_HOME_PAGE=/d/bioetl-run-explorer-v1` |
+| Org/user prefs | Left unset; classic Grafana file provisioning has no `homeDashboardUID` |
+| Locking test | `tests/integration/test_grafana_dashboard_provisioning.py::test_grafana_home_opens_the_provisioned_run_explorer` |
+
+Incident remains the alert/suspect hop. Do not re-point instance home to
+`bioetl-incident-v1` without a new owner decision.
+
 ### R1-12 / #14107 — `selected_run_id` / `selected_pipeline` on № 2 and № 5
 
 Title numbering for the five provisioned boards: № 1 Run Explorer, № 2 Replay

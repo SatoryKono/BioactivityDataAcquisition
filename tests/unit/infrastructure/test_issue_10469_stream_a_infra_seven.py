@@ -96,9 +96,9 @@ def test_json_encoder_orjson_missing_and_stdlib_fallback(
     reset_encoder_cache()
     monkeypatch.setattr(encoder_mod, "orjson_available", False)
     monkeypatch.delenv("BIOETL_JSON_ENCODER", raising=False)
-    with pytest.raises(ImportError, match="orjson is not installed"):
+    with pytest.raises(ImportError, match="meteorjson is not installed"):
         OrjsonEncoder()
-    with pytest.raises(ImportError, match="requested but not installed"):
+    with pytest.raises(ImportError, match="Install the locked BioETL dependencies"):
         get_json_encoder("orjson")
     reset_encoder_cache()
     encoder = get_json_encoder()

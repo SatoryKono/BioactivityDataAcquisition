@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "eb2acfafdf54ca8d5f01f1b18b616038e4a5d6b9",
+  "source_ref": "eb2acfafdf54ca8d5f01f1b18b616038e4a5d6b9",
+  "source_reviews": {
+    "src/bioetl/infrastructure/serialization/encoders.py": "Align get_json_encoder missing-meteorjson ImportError text with OrjsonEncoder. No new resource, file, network or process acquisition."
+  }
+}

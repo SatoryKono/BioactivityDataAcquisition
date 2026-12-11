@@ -4,9 +4,15 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-09'
+Last verified: '2026-12-11'
 
 ______________________________________________________________________
+## Class-lane dashboard contract remediation, 2026-12-11
+
+Timezone, scope-copy, status palette, thresholds and link-dedupe edits for the
+five shipped boards are recorded in
+`docs/reports/dashboard-ux-checks/2026-12-11.md`.
+
 ## Grafana first-window answers, 2026-12-08
 
 The first-window measurements, browser zoom and deployment check are recorded in

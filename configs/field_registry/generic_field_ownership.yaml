@@ -139,6 +139,78 @@ entries:
     rationale: Composite target Gold publishes source-specific target description as scoped metadata, not a global description alias.
 
   - surface: gold_json_property
+    path: docs/04-reference/contracts/gold/chembl_target_v3.4.json
+    context: properties
+    fields:
+      - description
+    owner: BioETL Team
+    semantic_role: chembl_target_descriptive_metadata
+    rationale: Target description remains source-specific biological target text on the v3.4 Gold contract and must not be treated as a generic cross-entity description alias.
+
+  - surface: gold_json_property
+    path: docs/04-reference/contracts/gold/chembl_target_v3.5.json
+    context: properties
+    fields:
+      - description
+    owner: BioETL Team
+    semantic_role: chembl_target_descriptive_metadata
+    rationale: Target description remains source-specific biological target text on the v3.5 Gold contract and must not be treated as a generic cross-entity description alias.
+
+  - surface: gold_json_property
+    path: docs/04-reference/contracts/gold/chembl_target_v3.6.json
+    context: properties
+    fields:
+      - description
+    owner: BioETL Team
+    semantic_role: chembl_target_descriptive_metadata
+    rationale: Target description remains source-specific biological target text on the v3.6 Gold contract and must not be treated as a generic cross-entity description alias.
+
+  - surface: gold_json_property
+    path: docs/04-reference/contracts/gold/chembl_target_v3.7.json
+    context: properties
+    fields:
+      - description
+    owner: BioETL Team
+    semantic_role: chembl_target_descriptive_metadata
+    rationale: Target description remains source-specific biological target text on the v3.7 Gold contract and must not be treated as a generic cross-entity description alias.
+
+  - surface: gold_json_property
+    path: docs/04-reference/contracts/gold/composite_target_v1.4.json
+    context: properties
+    fields:
+      - description
+    owner: BioETL Team
+    semantic_role: chembl_target_descriptive_metadata
+    rationale: Composite target Gold publishes source-specific target description as scoped metadata, not a global description alias.
+
+  - surface: gold_json_property
+    path: docs/04-reference/contracts/gold/composite_target_v1.5.json
+    context: properties
+    fields:
+      - description
+    owner: BioETL Team
+    semantic_role: chembl_target_descriptive_metadata
+    rationale: Composite target Gold publishes source-specific target description as scoped metadata, not a global description alias.
+
+  - surface: gold_json_property
+    path: docs/04-reference/contracts/gold/composite_target_v1.6.json
+    context: properties
+    fields:
+      - description
+    owner: BioETL Team
+    semantic_role: chembl_target_descriptive_metadata
+    rationale: Composite target Gold publishes source-specific target description as scoped metadata, not a global description alias.
+
+  - surface: gold_json_property
+    path: docs/04-reference/contracts/gold/composite_target_v1.7.json
+    context: properties
+    fields:
+      - description
+    owner: BioETL Team
+    semantic_role: chembl_target_descriptive_metadata
+    rationale: Composite target Gold publishes source-specific target description as scoped metadata, not a global description alias.
+
+  - surface: gold_json_property
     path: docs/04-reference/contracts/gold/chembl_target_component_v1.0.json
     context: properties
     fields:

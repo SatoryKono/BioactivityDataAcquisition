@@ -9,7 +9,7 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from shutil import copyfile
 
-import orjson
+import meteorjson as orjson
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest

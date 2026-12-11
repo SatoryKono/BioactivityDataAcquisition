@@ -1393,10 +1393,14 @@ def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
             panel = panels[pid]
             assert panel["gridPos"]["h"] == height
             if filename == "bioetl-control-plane-v1.json":
-                assert panel["type"] == "stat"
-                assert panel["options"]["textMode"] == "value"
-                assert panel["targets"][0]["withTransforms"] is False
-                assert "replay_readiness" in json.dumps(panel["transformations"])
+                # The scope card is an authored HTML rail (DASH-COPY-008); the
+                # readability contract pins its display title and content.
+                assert panel["type"] == "text"
+                assert panel["options"]["mode"] == "html"
+                assert (
+                    panel["options"]["bioetlDisplayTitle"] == "Inspect Scope & Evidence"
+                )
+                assert "overflow:hidden" not in panel["options"]["content"]
                 continue
             if panel["type"] in {"table", "stat"}:
                 assert panel["title"] == "Review Run Context"

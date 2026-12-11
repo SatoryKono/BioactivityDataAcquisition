@@ -9,6 +9,9 @@ from typing import Any
 
 import pytest
 
+from scripts.engineering.qa.check_dashboard_visual_semantics import (
+    BACKGROUND_SEVERITY_STAT_PANELS,
+)
 from tests.integration._dashboard_layout_budgets import FIRST_WINDOW_Y
 
 pytestmark = pytest.mark.integration
@@ -34,6 +37,19 @@ _CSS_BACKGROUND_DECLARATION = re.compile(
     r"(?:^|;)\s*background(?:-color)?\s*:", flags=re.IGNORECASE
 )
 _AREA_COLOR_MODES = {"background", "backgroundSolid"}
+
+
+def _is_background_severity_stat(dashboard_name: str, panel: dict[str, Any]) -> bool:
+    """Severity status cards may keep background fills at/below the fold."""
+    title = panel.get("title")
+    options = panel.get("options")
+    return (
+        panel.get("type") == "stat"
+        and isinstance(options, dict)
+        and options.get("colorMode") == "background"
+        and isinstance(title, str)
+        and (dashboard_name, title) in BACKGROUND_SEVERITY_STAT_PANELS
+    )
 
 
 def _load_dashboards() -> list[tuple[Path, dict[str, Any]]]:
@@ -135,10 +151,19 @@ def _cell_option_types(panel: dict[str, Any]) -> list[str]:
     return collected
 
 
-def _area_fill_violations(panel: dict[str, Any]) -> list[str]:
+def _area_fill_violations(
+    panel: dict[str, Any], *, dashboard_name: str | None = None
+) -> list[str]:
     violations: list[str] = []
     options = panel.get("options")
-    if isinstance(options, dict) and options.get("colorMode") in _AREA_COLOR_MODES:
+    if (
+        isinstance(options, dict)
+        and options.get("colorMode") in _AREA_COLOR_MODES
+        and (
+            dashboard_name is None
+            or not _is_background_severity_stat(dashboard_name, panel)
+        )
+    ):
         violations.append(f"colorMode={options['colorMode']}")
 
     field_config = panel.get("fieldConfig")
@@ -261,7 +286,9 @@ def test_area_fills_are_confined_to_first_window() -> None:
                 for child in panel.get("panels", []):
                     if not isinstance(child, dict):
                         continue
-                    for violation in _area_fill_violations(child):
+                    for violation in _area_fill_violations(
+                        child, dashboard_name=path.name
+                    ):
                         violations.append(
                             f"{path.name}:{panel.get('title')}:{child.get('id')} "
                             f"{violation}"
@@ -271,7 +298,7 @@ def test_area_fills_are_confined_to_first_window() -> None:
             y = grid.get("y") if isinstance(grid, dict) else None
             if not isinstance(y, int) or y < FIRST_WINDOW_Y_EXCLUSIVE:
                 continue
-            for violation in _area_fill_violations(panel):
+            for violation in _area_fill_violations(panel, dashboard_name=path.name):
                 violations.append(f"{path.name}:{panel.get('id')} {violation}")
     assert not violations, "area fills outside first window:\n" + "\n".join(violations)
 

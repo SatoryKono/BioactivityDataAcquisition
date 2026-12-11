@@ -101,7 +101,7 @@ class TestRuntimeDependencies:
             "yaml",
             "structlog",
             "click",
-            "orjson",
+            "meteorjson",
             "prometheus_client",
             "zstandard",
             "pubchempy",

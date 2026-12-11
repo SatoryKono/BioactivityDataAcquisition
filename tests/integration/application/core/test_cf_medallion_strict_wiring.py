@@ -71,7 +71,7 @@ async def test_effective_setting_reaches_runtime_and_preflight(strict):
         settings=SimpleNamespace(
             test_mode=False, pipeline=PipelineSettings(strict_preflight=strict)
         ),
-        yaml_config=SimpleNamespace(sink={}),
+        yaml_config=SimpleNamespace(sink={}, stereochemistry_output_schema=None),
         observability=SimpleNamespace(logger=Mock()),
         default_health_check_mode="strict",
     )
@@ -246,11 +246,12 @@ def test_preflight_binds_resolved_storage_paths_instead_of_nullable_yaml_paths(
         pipeline=pipeline,
         logger_port=Mock(),
         yaml_config=SimpleNamespace(
+            stereochemistry_output_schema=None,
             sink={
                 "bronze": SimpleNamespace(path=str(shared)),
                 "silver": SimpleNamespace(path=None, format="delta"),
                 "gold": SimpleNamespace(path=None, format="delta"),
-            }
+            },
         ),
     )
     service = build_preflight_service(context)

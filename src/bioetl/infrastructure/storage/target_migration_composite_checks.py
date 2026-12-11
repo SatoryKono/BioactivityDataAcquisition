@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from urllib.parse import unquote
 
-import orjson
+import meteorjson as orjson
 import pyarrow as pa
 import pyarrow.parquet as pq
 from deltalake import DeltaTable

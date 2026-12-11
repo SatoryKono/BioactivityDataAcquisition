@@ -329,9 +329,8 @@ def test_control_plane_first_evidence_panel_stays_close_to_answer_row() -> None:
     assert nav["y"] == answer["gridPos"]["y"] + answer["gridPos"]["h"]
     assert checks["gridPos"]["y"] == nav["y"] + nav["h"]
     checks_bottom = checks["gridPos"]["y"] + checks["gridPos"]["h"]
-    # F-08: fold-safe bottom (FIRST_WINDOW_PANEL_BOTTOM=17) and no collision
-    # with below-fold evidence 9408 at first_window_y.
-    assert checks_bottom <= 17
+    # F-08: fold is FIRST_WINDOW_Y (18); exact checks fill the first window.
+    assert checks_bottom <= FIRST_WINDOW_Y
     assert checks_bottom <= evidence["gridPos"]["y"]
     assert evidence["gridPos"]["y"] == FIRST_WINDOW_Y
     assert checks["gridPos"]["w"] == 24
@@ -350,9 +349,9 @@ def test_control_plane_trust_panels_follow_reference_widths() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
     panels = {p["id"]: p for p in dashboard["panels"]}
     scope, verdict, checks = (panels[pid]["gridPos"] for pid in (9400, 9422, 9423))
-    assert scope == {"x": 11, "y": 0, "w": 13, "h": 3}
-    assert verdict == {"x": 0, "y": 0, "w": 11, "h": 3}
-    assert checks == {"x": 0, "y": 5, "w": 24, "h": 12}
+    assert scope == ROOT_PANEL_GEOMETRY["bioetl-control-plane-v1.json"][9400]
+    assert verdict == ROOT_PANEL_GEOMETRY["bioetl-control-plane-v1.json"][9422]
+    assert checks == ROOT_PANEL_GEOMETRY["bioetl-control-plane-v1.json"][9423]
     _assert_panels_stay_in_grid_without_overlap(
         [panels[9400], panels[9422], panels[9423]], context="Replay first-window"
     )

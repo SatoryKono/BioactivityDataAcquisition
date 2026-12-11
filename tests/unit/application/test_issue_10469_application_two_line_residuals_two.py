@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -11,6 +12,7 @@ import bioetl.application.pipelines.crossref as crossref_pipeline
 from bioetl.application.core.base_transformer_helpers_mixin import (
     _BaseTransformerRecordHelpersMixin,
 )
+from bioetl.application.core.base_transformer_runtime import serialize_dict
 from bioetl.application.pipelines.common.publication_vocab_observability import (
     _tokens_from_string_value,
     emit_unknown_publication_vocab_metrics,
@@ -66,6 +68,12 @@ pytestmark = pytest.mark.unit
 def test_base_transformer_serialization_facades_delegate() -> None:
     assert _BaseTransformerRecordHelpersMixin._serialize_dict({"a": 1}) == '{"a":1}'
     assert _BaseTransformerRecordHelpersMixin._serialize_list([1, 2]) == "[1,2]"
+    # meteorjson keeps orjson's HH:MM:SS.ffffff time wire format; no stored-value
+    # migration is required for fractional-second times already written that way.
+    assert (
+        serialize_dict({"t": datetime.time(1, 2, 3, 10000)})
+        == '{"t":"01:02:03.010000"}'
+    )
 
 
 def test_publication_vocabulary_helpers_ignore_unsupported_metric_and_blank_text() -> (

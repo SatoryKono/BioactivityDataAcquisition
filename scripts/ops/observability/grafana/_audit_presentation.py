@@ -526,12 +526,13 @@ def align_native_incident_fold(dashboard: dict) -> None:
     )
     detail_start = panels[2020]["gridPos"]["y"]
     _move_detail_rows(root, detail_start, 20)
-    panels[9400]["gridPos"].update(x=0, y=0, w=24, h=2)
-    panels[2010]["gridPos"].update(x=0, y=2, w=24, h=7)
+    panels[9400]["gridPos"].update(x=0, y=0, w=24, h=3)
+    panels[2010]["gridPos"].update(x=0, y=3, w=24, h=6)
     panels[2005]["gridPos"].update(x=0, y=9, w=24, h=7)
     panels[1000]["gridPos"].update(y=16)
     panels[9401]["gridPos"].update(x=0, y=18, w=9, h=2)
-    panels[9401]["options"]["colorMode"] = "none"
+    # Severity status card: background fill matches visual-semantics allowlist.
+    panels[9401]["options"]["colorMode"] = "background"
     panels[2001]["gridPos"].update(x=9, y=18, w=15, h=2)
     apply_alert_history(dashboard, {panel["id"]: panel for panel in _walk_panels(root)})
     root.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))

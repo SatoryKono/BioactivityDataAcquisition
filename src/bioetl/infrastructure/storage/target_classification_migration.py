@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TypeGuard, cast
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.infrastructure.storage import (
     target_classification_migration_rehearsal as admitted_rehearsal,

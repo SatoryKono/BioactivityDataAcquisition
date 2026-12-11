@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
 
-import orjson
+import meteorjson as orjson
 
 from bioetl.infrastructure.storage.atomic import atomic_write_bytes
 from bioetl.infrastructure.storage.target_v37_fresh_root_baseline import (
