@@ -199,14 +199,23 @@ class DashboardAccess:
 
 def _query_url(query: dict, *, pipeline: str = ".*", lookup: str = "") -> str:
     url = query["url"]
-    for key, value in {
-        "pipeline": pipeline,
-        "workflow": ".*",
-        "run_type:csv": ".*",
-        "run_id": "-",
-        "lookup_run_id:percentencode": lookup,
-    }.items():
-        url = url.replace("${" + key + "}", quote(value, safe=""))
+    encoded_pipeline = quote(pipeline, safe="")
+    encoded_wildcard = quote(".*", safe="")
+    encoded_run_id = quote("-", safe="")
+    encoded_lookup = quote(lookup, safe="")
+    # The closing brace keeps a bare `${name}` token from matching `${name:format}`.
+    replacements = (
+        ("pipeline:percentencode", encoded_pipeline),
+        ("workflow:percentencode", encoded_wildcard),
+        ("run_id:percentencode", encoded_run_id),
+        ("lookup_run_id:percentencode", encoded_lookup),
+        ("run_type:csv", encoded_wildcard),
+        ("pipeline", encoded_pipeline),
+        ("workflow", encoded_wildcard),
+        ("run_id", encoded_run_id),
+    )
+    for key, value in replacements:
+        url = url.replace("${" + key + "}", value)
     if "${" in url or "$__" in url:
         raise ValueError("Run Explorer lookup contains unresolved Grafana variables")
     return url

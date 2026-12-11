@@ -7,7 +7,7 @@ from io import BytesIO
 from pathlib import Path
 from subprocess import CompletedProcess
 from types import SimpleNamespace
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 import pytest
 from bioetl.domain.control_plane.run_evidence_location import (
@@ -825,3 +825,102 @@ def test_grafana_auth_uses_https_or_loopback(monkeypatch, grafana_url):
     monkeypatch.setattr(visibility.urllib.request, "build_opener", lambda *_: Opener())
     access = DashboardAccess("http://127.0.0.1:8000", grafana_url, 10)
     assert access.request("/api/dashboards", grafana=True) == {"healthy": True}
+
+
+PANEL_3010_URL = (
+    "/ops/observability/pipeline-run-reports?"
+    "pipeline=${pipeline:percentencode}&limit=20&run_id=${run_id:percentencode}"
+    "&view=recent&workflow=${workflow:percentencode}&run_type=${run_type:csv}"
+    "&lookup_run_id=${lookup_run_id:percentencode}"
+)
+ASSAY_RUN_ID = "f35dfbb2-fb6d-5312-847b-1e827db0a49d"
+
+
+def _panel_3010_query() -> dict:
+    dashboard = (
+        Path(__file__).resolve().parents[5]
+        / "grafana"
+        / "dashboards"
+        / "bioetl-run-explorer-v1.json"
+    )
+    payload = json.loads(dashboard.read_text(encoding="utf-8"))
+    panels = [panel for panel in payload["panels"] if panel.get("id") == 3010]
+    assert len(panels) == 1
+    targets = panels[0]["targets"]
+    assert len(targets) == 1
+    assert targets[0]["url"] == PANEL_3010_URL
+    return targets[0]
+
+
+def _query_params(url: str) -> dict[str, list[str]]:
+    assert "${" not in url
+    assert "$__" not in url
+    return parse_qs(urlsplit(url).query, keep_blank_values=True)
+
+
+def test_panel_3010_percentencode_url_resolves_browse():
+    params = _query_params(visibility._query_url(_panel_3010_query()))
+    assert params["pipeline"] == [".*"]
+    assert params["workflow"] == [".*"]
+    assert params["run_type"] == [".*"]
+    assert params["run_id"] == ["-"]
+    assert params["lookup_run_id"] == [""]
+    assert params["view"] == ["recent"]
+    assert params["limit"] == ["20"]
+
+
+def test_panel_3010_percentencode_url_resolves_exact_run_id():
+    url = visibility._query_url(
+        _panel_3010_query(),
+        pipeline="chembl_assay",
+        lookup=ASSAY_RUN_ID,
+    )
+    params = _query_params(url)
+    assert params["pipeline"] == ["chembl_assay"]
+    assert params["lookup_run_id"] == [ASSAY_RUN_ID]
+    assert params["run_id"] == ["-"]
+    assert url.count(ASSAY_RUN_ID) == 1
+
+
+def test_panel_3010_percentencode_url_encodes_special_characters_once():
+    pipeline = "chembl assay/target?"
+    lookup = "run id+#1"
+    url = visibility._query_url(
+        _panel_3010_query(),
+        pipeline=pipeline,
+        lookup=lookup,
+    )
+    encoded_pipeline = quote(pipeline, safe="")
+    encoded_lookup = quote(lookup, safe="")
+    assert url.count(encoded_pipeline) == 1
+    assert url.count(encoded_lookup) == 1
+    assert quote(encoded_pipeline, safe="") not in url
+    assert quote(encoded_lookup, safe="") not in url
+    params = _query_params(url)
+    assert params["pipeline"] == [pipeline]
+    assert params["lookup_run_id"] == [lookup]
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    ["&extra=${not_a_panel_var}", "&from=$__from"],
+)
+def test_panel_3010_percentencode_url_rejects_unknown_variable(suffix):
+    query = _panel_3010_query()
+    query = {**query, "url": query["url"] + suffix}
+    with pytest.raises(ValueError, match="unresolved Grafana variables"):
+        visibility._query_url(query)
+
+
+def test_legacy_query_url_still_resolves_bare_tokens():
+    url = visibility._query_url(
+        QUERY,
+        pipeline="chembl_assay",
+        lookup="pipeline-id",
+    )
+    params = _query_params(url)
+    assert params["pipeline"] == ["chembl_assay"]
+    assert params["workflow"] == [".*"]
+    assert params["run_type"] == [".*"]
+    assert params["run_id"] == ["-"]
+    assert params["lookup_run_id"] == ["pipeline-id"]
