@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "catalog_ref": "2b5ca394b4276212f8f3b12373f33638dc4386f5",
-  "source_ref": "dfc9ba96fe1ef1c18b69075798f7fe4d4645393e",
+  "source_ref": "86022d5e3ddd984ee3a255854e3f58e2f8ce0b1a",
   "source_reviews": {
-    "src/bioetl/domain/config/runtime.py": "Adds the frozen ParentStructurePolicy dataclass and its version constant. The change is a pure configuration value with no acquisition, no reader, no writer and no runtime resource ownership.",
-    "src/bioetl/domain/normalization/parent_structure_contract.py": "Adds the pure parent-structure contract module: statuses, priority, removed fragments and the frozen result with its payload projection. It performs no I/O, opens no file and owns no runtime resource.",
+    "src/bioetl/domain/config/runtime.py": "Adds the frozen ParentStructurePolicy dataclass and imports its version constant from the parent-structure contract. The change is a pure configuration value with no acquisition, no reader, no writer and no runtime resource ownership.",
+    "src/bioetl/domain/normalization/parent_structure_contract.py": "Adds the pure parent-structure contract module: statuses, priority, removed fragments and the frozen result with its payload projection. Its validation is split into focused helpers that stay inside the domain complexity budget. It performs no I/O, opens no file and owns no runtime resource.",
     "src/bioetl/domain/ports/__init__.py": "Adds one lazy facade export group entry for the new parent-structure port module. The facade still resolves modules through the existing controlled import_module call and acquires no resource.",
     "src/bioetl/domain/ports/noop/__init__.py": "Adds the deterministic NoOpParentStructurePort implementation. It answers from the policy version alone, imports no toolkit and acquires no runtime resource.",
     "src/bioetl/domain/ports/parent_structure.py": "Adds the ParentStructurePort protocol with one method. The module holds only the protocol and its contract import and acquires no runtime resource."
