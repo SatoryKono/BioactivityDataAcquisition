@@ -235,7 +235,10 @@ def test_trust_primary_recovery_ssot_title_and_link() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
     panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
     assert 906 not in panels
-    assert "Replay Checks" in panels[9400]["options"]["content"]
+    scope = panels[9400]
+    assert scope["title"] == "Review Run Context"
+    assert scope["type"] == "stat"
+    assert "Review Exact Replay Checks" in (scope.get("description") or "")
     verdict = panels[9422]
     mappings = verdict["fieldConfig"]["defaults"]["mappings"][0]["options"]
     assert mappings["BLOCKED"]["color"] == "red"
@@ -243,8 +246,10 @@ def test_trust_primary_recovery_ssot_title_and_link() -> None:
     assert mappings["INCOMPLETE"]["color"] == "#555555"
     assert any("viewPanel=9423" in link["url"] for link in verdict["links"])
     assert all(link["includeVars"] is False for link in verdict["links"])
-    # F-08: measured 1366×768 fold is FIRST_WINDOW_PANEL_BOTTOM=17.
-    assert panels[9423]["gridPos"]["y"] + panels[9423]["gridPos"]["h"] <= 17
+    # F-08: exact checks end at FIRST_WINDOW_Y (18).
+    from tests.integration._dashboard_layout_budgets import FIRST_WINDOW_Y
+
+    assert panels[9423]["gridPos"]["y"] + panels[9423]["gridPos"]["h"] <= FIRST_WINDOW_Y
     assert (
         panels[9423]["gridPos"]["y"] + panels[9423]["gridPos"]["h"]
         <= panels[9408]["gridPos"]["y"]

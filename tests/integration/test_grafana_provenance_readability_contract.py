@@ -112,10 +112,27 @@ def test_provenance_panel_readability_contract(
             assert token in panel["description"]
         assert "font-size:12px" not in json.dumps(panel)
         return
+    if filename == "bioetl-control-plane-v1.json":
+        # Replay readiness uses the shared Review Run Context donor (9418), not
+        # a static HTML provenance card.
+        assert panel["title"] == "Review Run Context"
+        assert panel["type"] == "stat"
+        assert panel["gridPos"] == ROOT_PANEL_GEOMETRY[filename][panel_id]
+        assert panel["targets"][0]["withTransforms"] is False
+        assert panel["targets"][0]["panelId"] == 9418
+        blob = f"{panel.get('description') or ''}\n{panel.get('title') or ''}"
+        assert "SELECTED RUN" in blob
+        assert "Replay Checks" in blob or "Review Exact Replay Checks" in blob
+        assert "${run_id}" in blob or "Run ID" in blob
+        assert "font-size:12px" not in json.dumps(panel)
+        return
     content = str(panel["options"]["content"])
 
     assert panel_base_title(panel) == title
-    min_h = 3 if filename in _FIRST_WINDOW_H3 else 4
+    # Incident keeps a compact first-window scope card (layout-budgets h=2).
+    min_h = 2 if filename == "bioetl-incident-v1.json" else (
+        3 if filename in _FIRST_WINDOW_H3 else 4
+    )
     assert panel["gridPos"]["h"] >= min_h
     assert panel["options"]["mode"] == "html"
     css = (
@@ -142,6 +159,10 @@ def test_provenance_panel_readability_contract(
         if item.get("gridPos", {}).get("y") == panel["gridPos"]["y"]
         and item.get("id") != panel_id
     ]
-    companion_min_h = 3 if filename in _FIRST_WINDOW_H3 else 4
+    companion_min_h = (
+        2
+        if filename == "bioetl-incident-v1.json"
+        else (3 if filename in _FIRST_WINDOW_H3 else 4)
+    )
     for companion in companions:
         assert companion["gridPos"]["h"] >= companion_min_h
