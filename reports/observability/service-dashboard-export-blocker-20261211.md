@@ -24,27 +24,59 @@ docker compose -f docker-compose.monitoring.yml ps
 
 ## Решение по #14114 (зафиксировано в `dashboard-inventory.yaml`)
 
-* №6 и №7 — активные, подлежат provisioning в Git (JSON в `grafana/dashboards/` + провайдер в `grafana/provisioning/dashboards/bioetl.yaml` как у №1–5) **после** сверки экспортов.
-* №6 `refresh` не задавать до появления сценария автообновления (обосновано в #14114).
+* №6 и №7 — активные. В этом PR моделей нет: live-экспорт недоступен. Строку `file_inventory` не добавлять, пока файла нет на диске (`missing on disk`).
+* После сверки экспорт кладётся в `grafana/dashboards/<basename>.json`. В файл пишется объект `dashboard`, не конверт `{dashboard, meta}`. В `grafana/provisioning/dashboards/bioetl.yaml` добавляется отдельный file-провайдер на каждый файл: `options.path` равен `/var/lib/grafana/dashboards/<basename>.json`, как у №1–5.
+* Строку `file_inventory` для этих canonical-файлов не добавлять. Профиль `canonical` без строки считается `provisioned`. Сочетание `profile: service` и `status: provisioned` чекер запрещает.
+* Каталог `grafana/service-dashboards/` bootstrap не копирует. `snapshot_dashboard_models` берёт только `dashboards`, `dashboards-adaptive` и `dashboards-prometheus-only`. Провайдер вне этих каталогов не проходит `validate_dashboard_model_paths`.
+* №6 `refresh` не задавать до сценария автообновления (обосновано в #14114).
 * Владелец — `@bioetl-observability`.
-* №8 `rpfmFFz7z` — архивный `not_provisioned` (решение #14112, 11.12.2026), описание дополнено.
+* №8 `rpfmFFz7z` остаётся архивным `service` / `not_provisioned` (решение #14112, 11.12.2026), без провайдера.
 
 ## Следующий шаг для разблокировки
 
-На хосте с запущенным `bioetl-monitoring` (Fedor):
+На хосте с запущенным `bioetl-monitoring`:
 
 ```powershell
-# 1. Старт мониторинга (опционально, требует Docker)
+# 1. Старт мониторинга, если стек ещё не поднят (нужен Docker).
 docker compose -f docker-compose.monitoring.yml up -d prometheus grafana
 
-# 2. Выгрузка (с креды из .env)
+# 2. Пароль только из текущей сессии. Файл .env сам не подхватывается.
+if (-not $env:GRAFANA_PASSWORD) { throw "Задайте GRAFANA_PASSWORD в текущей сессии." }
 $pair = "admin:$env:GRAFANA_PASSWORD"
 $hdr = @{Authorization="Basic $([Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($pair)))"}
-Invoke-RestMethod http://localhost:3000/api/dashboards/uid/isFoa0z7k -Headers $hdr | ConvertTo-Json -Depth 100 | Set-Content grafana/service-dashboards/grafana-metrics.json -Encoding utf8
-Invoke-RestMethod http://localhost:3000/api/dashboards/uid/UDdpyzz7z -Headers $hdr | ConvertTo-Json -Depth 100 | Set-Content grafana/service-dashboards/prometheus-2-0-stats.json -Encoding utf8
+$utf8 = New-Object System.Text.UTF8Encoding $false
 
-# 3. Провизнинг — добавить 2 провайдера в grafana/provisioning/dashboards/bioetl.yaml
-# 4. Сверка: panels count, version, sha256 vs live-срез #14114
+# 3. Выгрузка модели dashboard в canonical-каталог.
+foreach ($item in @(
+    @{Uid="isFoa0z7k"; File="grafana/dashboards/grafana-metrics.json"},
+    @{Uid="UDdpyzz7z"; File="grafana/dashboards/prometheus-2-0-stats.json"}
+)) {
+    $resp = Invoke-RestMethod "http://localhost:3000/api/dashboards/uid/$($item.Uid)" -Headers $hdr
+    $json = ($resp.dashboard | ConvertTo-Json -Depth 100) + "`n"
+    [System.IO.File]::WriteAllText((Join-Path (Get-Location) $item.File), $json, $utf8)
+}
+
+# 4. Два file-провайдера в grafana/provisioning/dashboards/bioetl.yaml.
+#    Поля как у BioETL-bioetl-incident-v1: orgId 1, folder Details,
+#    folderUid bioetl-details, type file, disableDeletion true,
+#    updateIntervalSeconds 30, allowUiUpdates false.
+#    options.path:
+#      /var/lib/grafana/dashboards/grafana-metrics.json
+#      /var/lib/grafana/dashboards/prometheus-2-0-stats.json
+#    Строку file_inventory не добавлять.
+
+# 5. Пересчёт производных артефактов, иначе adaptive CI увидит content drift
+#    и canonical_sha256.
+python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile
+python -m scripts.engineering.qa report-dashboard-scenes-parity --json-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json --md-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md
+python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles
+
+# 6. Уже запущенный Grafana не перечитывает провайдеры от up -d.
+#    Лог bootstrap: provisioned dashboard profile <DASHBOARD_PROFILE>
+docker compose -f docker-compose.monitoring.yml restart grafana
+
+# 7. Сверка: panels count, version, sha256 vs live-срез #14114.
+#    Refresh №6 оставить пустым.
 ```
 
-После успешной выгрузки `file_inventory` переводится в `provisioned` (или `service`→`provisioned` при переносе в `grafana/dashboards/`), `report-dashboard-inventory --check` должен быть зелёным.
+`up -d` не перезапускает уже работающий контейнер Grafana. Bind-mount показывает файлы на диске сразу, а каталог провайдеров обновляет bootstrap при старте контейнера. После правок нужен `restart grafana`.

@@ -211,6 +211,16 @@ file_inventory:
       переводить, удаление — только отдельным решением. Описание дополнено
       архивной пометкой 11.12.2026. Режимы №6 (isFoa0z7k, Grafana metrics, v5,
       47 panels, refresh пустой) и №7 (UDdpyzz7z, v4, refresh 1m) — активные
-      служебные дашборды, подлежат provisioning в Git после сверки экспортов
-      live-моделей (#14114); refresh №6 не задавать до сценария
-      автообновления. Владелец комплекта — @bioetl-observability.
+      служебные дашборды (#14114). В file_inventory их нет, пока JSON не
+      лежит на диске: строка на отсутствующий файл — missing on disk. После
+      сверки экспорт пишется в grafana/dashboards/<basename>.json, а в
+      grafana/provisioning/dashboards/bioetl.yaml добавляется отдельный
+      file-провайдер с options.path
+      /var/lib/grafana/dashboards/<basename>.json. Строку file_inventory не
+      добавлять: canonical без строки считается provisioned. profile service
+      со status provisioned запрещён. Каталог grafana/service-dashboards/
+      bootstrap не копирует. Затем render_nav_bus --adaptive-profile и
+      report-dashboard-inventory --check --all-profiles. Refresh №6 не
+      задавать до сценария автообновления. №8 остаётся service и
+      not_provisioned, без провайдера. Владелец комплекта —
+      @bioetl-observability.
