@@ -8,6 +8,12 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
     EnantiomerCountResult,
     StereochemistryStatus,
 )
+from bioetl.domain.normalization.parent_fragment_contract import (
+    ParentFragmentStatus,
+)
+from bioetl.domain.normalization.parent_fragment_result import (
+    ParentFragmentResult,
+)
 from bioetl.domain.normalization.parent_normalization_contract import (
     ParentNormalizationResult,
     ParentNormalizationStatus,
@@ -34,6 +40,7 @@ __all__ = [
     "NoOpMemoryMonitor",
     "NoOpMetadataWriter",
     "NoOpMetrics",
+    "NoOpParentFragmentPort",
     "NoOpParentNormalization",
     "NoOpParentStructurePort",
     "NoOpPiiHasher",
@@ -54,6 +61,31 @@ class NoOpStereochemistry:
         return EnantiomerCountResult(
             status=StereochemistryStatus.TOOLKIT_UNAVAILABLE,
             policy_version=policy.policy_version,
+        )
+
+
+class NoOpParentFragmentPort:
+    """Represent an unavailable toolkit without inventing a fragment decision."""
+
+    def resolve_fragments(
+        self, smiles: str, /, *, policy: ParentStructurePolicy
+    ) -> ParentFragmentResult:
+        """Return an unavailable outcome for a valid orchestration request.
+
+        Args:
+            smiles: Source structure that is not analysed.
+            policy: Resolved parent-extraction policy.
+        Returns:
+            An outcome without fragments and with the toolkit reported as
+            unavailable.
+        """
+        return ParentFragmentResult(
+            status=ParentFragmentStatus.TOOLKIT_UNAVAILABLE,
+            policy_version=policy.policy_version,
+            source_smiles=smiles,
+            input_component_count=0,
+            warnings=("toolkit_unavailable",),
+            toolkit_available=False,
         )
 
 

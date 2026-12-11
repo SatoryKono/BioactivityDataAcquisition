@@ -90,8 +90,8 @@ ______________________________________________________________________
   > under `src/bioetl/domain/ports/**`; **port_module_files** = `*.py` excluding
   > `__init__.py`; **runtime_checkable_port_count** = those classes with
   > `@runtime_checkable`. Live snapshot at last inventory refresh:
-  > **96** `port_protocol_classes`, **96** `runtime_checkable_port_count`
-  > (100% of `*Port` Protocols), **75** `port_module_files`, **84** scanned
+  > **97** `port_protocol_classes`, **97** `runtime_checkable_port_count`
+  > (100% of `*Port` Protocols), **76** `port_module_files`, **85** scanned
   > Python files including `__init__.py`. Raw `@runtime_checkable` decorator
   > tokens may exceed the port class count when non-`*Port` Protocols in the
   > same tree are also decorated. Minimum requirement remains the critical
