@@ -4,13 +4,13 @@
 
 - evidence_source: `remote_main_git_tree`
 - remote_main_ref: `refs/heads/main`
-- baseline_artifact_fingerprint: `8398ad53d03cdbed388ad6cb49b621b597e4b141439540d4a3b474de9e42f6b1`
+- baseline_artifact_fingerprint: `56fdfb98663990e8589d0101476d77b1e8b040b6e789ab152eb4580524f82918`
 - local_tracking_ref_matches_remote: `True`
 
 | artifact | blob_sha256 | available | required_on_remote | introduced_after_remote_main |
 | --- | --- | --- | --- | --- |
 | `reports/quality/architecture-quality-scorecard.json` | `46399e833b95e6ce3e8980b31c9cc124b7bd55410e604988dbd61036df1f89d4` | `True` | `True` | `False` |
-| `reports/quality/module-coverage-inventory.json` | `873a420d2844da6c9c52e74cedd5978633a9a7bb446a25770249693da9f63c48` | `True` | `True` | `False` |
+| `reports/quality/module-coverage-inventory.json` | `f6c2ab30b3ba82e57c3a35e46367b4623096702dcdba9e9060c95a55b999bd17` | `True` | `True` | `False` |
 | `reports/quality/compatibility-importer-census.json` | `5e455c92dfe1075f050cd32e23202a83d81104a90863cabc2201c340a4719eab` | `True` | `True` | `False` |
 | `reports/quality/dead-code-inventory.json` | `b2fa94b2dfd326f9dcd331d3809c56e6f5ee20a8e1c7e4222b834148768aaa3c` | `True` | `True` | `False` |
 | `reports/quality/contract-registry-diagnostics.json` | `691ae784ed4f90f7835fed4706fbb586e7d7184b8ddc965a7fd5cab6ef3a2dce` | `True` | `True` | `False` |
