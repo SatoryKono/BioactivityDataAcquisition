@@ -1,4 +1,4 @@
-﻿"""Map coordinator job results onto the pr-gate catalog.
+"""Map coordinator job results onto the pr-gate catalog.
 
 One class-lane job owns several gates. A failed required step fails that job,
 and every required gate owned by the job stays red. A not-applicable gate never
