@@ -71,7 +71,8 @@ def test_base_transformer_serialization_facades_delegate() -> None:
     # meteorjson keeps orjson's HH:MM:SS.ffffff time wire format; no stored-value
     # migration is required for fractional-second times already written that way.
     assert (
-        serialize_dict({"t": datetime.time(1, 2, 3, 10000)}) == '{"t":"01:02:03.010000"}'
+        serialize_dict({"t": datetime.time(1, 2, 3, 10000)})
+        == '{"t":"01:02:03.010000"}'
     )
 
 
