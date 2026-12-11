@@ -1186,13 +1186,14 @@ def _qualification_command(kind: str, physical: str, bronze_date: date) -> list[
             "--no-health-server",
         ]
     )
-    # Keep baseline (3.7.0) and candidate (3.6.0 / 4.0.0) physical
-    # qualification runs on the same explicit cohort size.
+    # Candidate physical contracts (3.6.0 / 4.0.0) use an explicit cohort.
+    # Baseline 3.7.0 processes the full selected Bronze cache (no --limit).
     if physical not in _GOLD_VERSIONS:
         raise ValueError(
             "qualification command requires physical target 3.6.0, 3.7.0 or 4.0.0"
         )
-    command += ["--limit", "1000"]
+    if physical != "3.7.0":
+        command += ["--limit", "1000"]
     command += [
         "--use-cached-bronze",
         "--cached-bronze-date",

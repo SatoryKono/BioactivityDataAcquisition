@@ -7,20 +7,20 @@ Canonical live ADR index: `docs/02-architecture/decisions/README.md`.
 This page is a generated governance mirror and MUST be regenerated via
 `python3 scripts/generate_adr_registry.py` after ADR additions or metadata changes.
 
-**Total ADRs**: 64
-**Last Updated**: 2026-11-27
+**Total ADRs**: 65
+**Last Updated**: 2026-12-11
 
 ## 📊 Status Summary
 
 | Status | Count | Percentage |
 |--------|-------|------------|
-| `accepted` | 61 | 95.3% |
-| `draft` | 1 | 1.6% |
+| `accepted` | 62 | 95.4% |
+| `draft` | 1 | 1.5% |
 | `superseded` | 2 | 3.1% |
 
 ## 🟢 Accepted ADRs
 
-### 61 decisions
+### 62 decisions
 
 ### ADR-001: Delta Lake vs Parquet
 
@@ -754,6 +754,18 @@ Successful child processing and intact child reports cannot establish that t...
 **Context**: Committed generated artifacts (telemetry baseline, governance artifacts, inventories, dependency maps, passports, manifests) are verified in CI by ide...
 
 [📄 View Full ADR](decisions/ADR-063-exclude-generated-artifact-tests-from-actions.md)
+
+---
+
+### ADR-065: Target effective subclass projection 1.2
+
+**Status**: `accepted` | **Category**: `Data Contracts` | **Owner**: `BioETL Team`
+
+**Context**: The active Target contracts are standalone `3.7.0` and Composite `1.7.0`.
+A classified row carries one effective subclass. The new policy changes the
+...
+
+[📄 View Full ADR](decisions/ADR-065-target-effective-subclass-projection.md)
 
 ---
 

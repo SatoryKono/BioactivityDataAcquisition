@@ -1,6 +1,6 @@
 {
-  "generated": "2026-11-27T11:37:46+00:00",
-  "total_adrs": 64,
+  "generated": "2026-12-11T04:56:06+00:00",
+  "total_adrs": 65,
   "adrs": [
     {
       "adr_number": "001",
@@ -1114,10 +1114,10 @@
       "category": "Architecture",
       "owner": "BioETL Team",
       "decision_date": "2026-08-25",
-      "last_reviewed": "2026-08-25",
+      "last_reviewed": "2026-12-04",
       "context": "Composition declared 62 `Protocol` classes across 37 modules, parallel to\n`domain/ports`. CLI and factories used these as a second contract system.\nPutting application orchestration types into `dom...",
       "decision": "Protocols are placed by vocabulary:\n1. Domain needs → `src/bioetl/domain/ports/**`\n2. Application-service contracts → `src/bioetl/application/ports/**`\n   (new public package; `__init__.py` is the ...",
-      "consequences": "- New public surface `bioetl.application.ports` (breaking for importers\n  that depended on composition-private Protocols).\n- Remaining composition Protocol declarations decrease only.\n- Inventory `...",
+      "consequences": "- New public surface `bioetl.application.ports` (breaking for importers\n  that depended on composition-private Protocols).\n- Remaining composition Protocol declarations decrease only.\n- The [protoc...",
       "supersedes": [],
       "superseded_by": [],
       "related": [
@@ -1197,7 +1197,7 @@
       "category": "Replay",
       "owner": "BioETL maintainers",
       "decision_date": "2026-10-03",
-      "last_reviewed": null,
+      "last_reviewed": "2026-10-03",
       "context": "The composite rebuild-only boundary does not support exact parent replay.\nSuccessful child processing and intact child reports cannot establish that the\nsame parent Silver and Gold data can be repr...",
       "decision": "The extension applies to `composite_assay`, `composite_activity`,\n`composite_molecule`, `composite_publication`, and `composite_target`.\nIts replay boundary begins\nat the raw, materialized child Si...",
       "consequences": "Parent evidence consumes additional local storage proportional to the actual\nmerge inputs. The snapshot boundary avoids mutable Delta-table rereads and does\nnot require external orchestration. Fami...",
@@ -1235,7 +1235,7 @@
       "category": "Architecture",
       "owner": "BioETL Team",
       "decision_date": "2026-11-30",
-      "last_reviewed": null,
+      "last_reviewed": "2026-11-30",
       "context": "The shared engineering utilities have consumers outside BioETL. File plan rev07 records seven inputs for RF-002. Their generic portions now ship in the standard-library-only `toolkit` distribution ...",
       "decision": "Keep old BioETL module names and entry points until usage and rollback gates permit removal. Use a separately installed wheel in an explicitly selected engineering pilot. The current locked environ...",
       "consequences": "",
@@ -1248,11 +1248,29 @@
         "ADR-056"
       ],
       "tags": []
+    },
+    {
+      "adr_number": "065",
+      "title": "Target effective subclass projection 1.2",
+      "file_path": "ADR-065-target-effective-subclass-projection.md",
+      "status": "accepted",
+      "source_status": "Accepted",
+      "category": "Data Contracts",
+      "owner": "BioETL Team",
+      "decision_date": "2026-12-10",
+      "last_reviewed": null,
+      "context": "The active Target contracts are standalone `3.7.0` and Composite `1.7.0`.\nA classified row carries one effective subclass. The new policy changes the\nmeaning of that decision for Enzyme and Transpo...",
+      "decision": "Publish candidate contracts standalone `4.0.0` and Composite `2.0.0` with\n`effective_subclass_projection_version = 1.2.0` and a physical family-catalog\nfingerprint. A previous V37 table and a candi...",
+      "consequences": "",
+      "supersedes": [],
+      "superseded_by": [],
+      "related": [],
+      "tags": []
     }
   ],
   "stats": {
     "by_status": {
-      "accepted": 61,
+      "accepted": 62,
       "superseded": 2,
       "draft": 1
     },
@@ -1272,7 +1290,7 @@
       "Domain Model": 1,
       "Configuration": 5,
       "HTTP/Networking": 1,
-      "Data Contracts": 1,
+      "Data Contracts": 2,
       "Documentation": 3,
       "Testing": 1,
       "Governance": 1,
