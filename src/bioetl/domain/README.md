@@ -12,6 +12,7 @@ no concrete I/O, no framework bootstrapping, and no dependency creation.
 | `entities/`                                                                       | Provider- and entity-level domain records                    |
 | `aggregates/`                                                                     | Aggregate roots and invariants                               |
 | `behavior/`                                                                      | Pure domain services and business rules without I/O (e.g., normalization, DQ evaluation, identity generation) |
+| `normalization/`                                                                  | Canonical normalization contracts and normalizers            |
 | `schemas/`                                                                        | Pandera-backed schema contract models and schema-related contracts |
 | `validation/`                                                                     | Validation helpers and semantic checks                       |
 | `mapping/`                                                                        | Canonical field and classification mappings                  |

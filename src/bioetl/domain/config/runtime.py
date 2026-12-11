@@ -10,6 +10,9 @@ from datetime import date
 from enum import StrEnum
 from typing import Literal, TypedDict
 
+from bioetl.domain.normalization.parent_structure_contract import (
+    PARENT_STRUCTURE_POLICY_VERSION,
+)
 from bioetl.domain.types import JsonDict, RunType
 
 __all__ = [
@@ -75,6 +78,14 @@ class StereoPolicy:
     try_embedding_mode: StereoEmbeddingMode = StereoEmbeddingMode.POLYCYCLIC
     random_seed: int = 42
     policy_version: str = STEREO_POLICY_VERSION
+
+
+@dataclass(frozen=True, slots=True)
+class ParentStructurePolicy:
+    """Resolved configuration passed to parent-structure extraction."""
+
+    enabled: bool = False
+    policy_version: str = PARENT_STRUCTURE_POLICY_VERSION
 
 
 @dataclass(frozen=True, slots=True)

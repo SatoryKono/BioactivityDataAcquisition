@@ -30,7 +30,7 @@ truth; existing documentation is evidence only when it matches those sources.
 | Run-report reason catalog | 1 | `configs/contracts/reports/reason_catalog.v1.yaml` | Canonical run-report reason taxonomy; not counted as an entity data contract. |
 | Provider configs | 7 | `configs/providers/*.yaml` | ChEMBL, CrossRef, OpenAlex, PubChem, PubMed, Semantic Scholar, UniProt. |
 | Grafana dashboards | 5 | `grafana/dashboards/*.json` | Run Explorer, Replay Readiness (`control-plane-v1`), Run Overview (`overview-v2`), Data Quality (`dq-v2`), Incident Workspace (`incident-v1`); `runtime`, `provider-health-v2`, and `silver-reject-explorer` retired. |
-| Domain port files | 82 | `src/bioetl/domain/ports/**/*.py` | 73 port modules + 9 package `__init__.py` (inventory: `reports/quality/domain-ports-inventory.json`, 93 `*Port` Protocols); 24 top-level `*.py` including `__init__.py` and `_facade_support.py`. |
+| Domain port files | 83 | `src/bioetl/domain/ports/**/*.py` | 74 port modules + 9 package `__init__.py` (inventory: `reports/quality/domain-ports-inventory.json`, 95 `*Port` Protocols); 25 top-level `*.py` including `__init__.py` and `_facade_support.py`. |
 
 ## Architecture Quality Evidence
 
