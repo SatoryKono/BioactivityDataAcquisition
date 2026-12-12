@@ -147,7 +147,7 @@ def test_missing_structure_is_reported_without_a_parent() -> None:
 def test_cleaned_parent_projects_nullable_additive_columns() -> None:
     """A cleaned parent projects every declared column with an audit trail."""
     service = ParentService(_PARENT, _StubExtractor(_cleaned()))
-    fields = service.record_fields(
+    fields = service.record_parent_fields(
         standardized="CC(=O)O.[Na]",
         fallback="CC(=O)O.[Na]",
         fallback_source="canonical_smiles",
@@ -167,7 +167,7 @@ def test_cleaned_parent_projects_nullable_additive_columns() -> None:
 def test_ambiguous_parent_keeps_identifiers_null_with_a_reason() -> None:
     """Ambiguity keeps identifiers null; counters stay null with a reason."""
     service = ParentService(_PARENT, _StubExtractor(_mixture()))
-    fields = service.record_fields(
+    fields = service.record_parent_fields(
         standardized="c1ccccc1O.CC(=O)O",
         fallback=None,
         fallback_source="canonical_smiles",

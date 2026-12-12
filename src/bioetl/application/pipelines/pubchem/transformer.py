@@ -18,6 +18,7 @@ from bioetl.application.core.base_transformer import (
     BaseTransformer,
     FilteredOutError,
 )
+from bioetl.application.core.normalization_fallbacks import select_calculation_input
 from bioetl.application.core.parent_structure import (
     ParentRecordMixin,
     resolve_stereo_input,
@@ -63,7 +64,7 @@ class PubChemCompoundTransformer(
         parent_result = None
         parent_fields: JsonDict = {}
         if parent is not None:
-            parent_smiles, parent_source = parent.select_structure(
+            parent_smiles, parent_source = select_calculation_input(
                 standardized, fallback, "isomeric_smiles"
             )
             parent_result = parent.run(parent_smiles, parent_source, index=index)

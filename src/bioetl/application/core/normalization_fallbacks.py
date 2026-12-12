@@ -32,6 +32,7 @@ __all__ = [
     "normalize_named_text_field",
     "normalize_plain_text",
     "normalize_special_fallback_field",
+    "select_calculation_input",
 ]
 
 _JSON_START_TOKENS = ("{", "[")
@@ -75,6 +76,17 @@ def is_date_field(field_name: str, *, rule_set: NormalizationRulesPolicy) -> boo
 def is_smiles_field(field_name: str) -> bool:
     """Return whether the field uses SMILES fallback normalization."""
     return field_name == "smiles" or field_name.endswith("_smiles")
+
+
+def select_calculation_input(
+    standardized: object, fallback: object, fallback_source: str
+) -> tuple[str | None, str | None]:
+    """Choose the calculation input, preferring the standardized structure."""
+    if isinstance(standardized, str) and standardized.strip():
+        return standardized, "standardized_isomeric_smiles"
+    if isinstance(fallback, str) and fallback.strip():
+        return fallback, fallback_source
+    return None, None
 
 
 def count_enantiomers_if_enabled(

@@ -9,14 +9,19 @@ stereochemistry-safe parent, never on a simplified or multicomponent SMILES.
 
 from __future__ import annotations
 
-import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, override
 
+from bioetl.application.core._tracked_calculation import TrackedCalculationService
 from bioetl.application.core.normalization_fallbacks import (
     extract_parent_if_enabled,
+    select_calculation_input,
 )
-from bioetl.application.core.pre_silver_adapter_mixin import PreSilverAdapterMixin
+from bioetl.application.core.pre_silver_adapter_mixin import (
+    PreSilverAdapterMixin,
+    build_pre_silver_with_extra_columns,
+    filter_undeclared_fields,
+)
 from bioetl.application.observability.parent_structure_telemetry import (
     ParentStructureTelemetryRecorder,
 )
@@ -34,27 +39,24 @@ if TYPE_CHECKING:
     from bioetl.domain.ports import ParentStructurePort
     from bioetl.domain.types import ArrowSchema, GoldRecord, JsonDict
 
-# Calculator failures that no adapter classified into a ParentStructureStatus.
-# They are reported as adapter errors and re-raised, so a computation limit is
-# never confused with a broken parent extractor.
-_PARENT_ADAPTER_ERRORS = (
-    ArithmeticError,
-    LookupError,
-    RuntimeError,
-    TypeError,
-    ValueError,
-)
-
 
 @dataclass(frozen=True, slots=True)
-class ParentService:
+class ParentService(
+    TrackedCalculationService["ParentStructurePolicy", "ParentStructureResult"]
+):
     """An effective policy, its injected extractor, and optional telemetry."""
 
     policy: ParentStructurePolicy
     extractor: ParentStructurePort
     telemetry: ParentStructureTelemetryRecorder | None = None
 
-    def record_fields(
+    def calculate(self, smiles: str | None) -> ParentStructureResult | None:
+        """Extract the parent for one structure, returning null when disabled."""
+        return extract_parent_if_enabled(
+            smiles, policy=self.policy, extractor=self.extractor
+        )
+
+    def record_parent_fields(
         self,
         *,
         standardized: object,
@@ -62,56 +64,12 @@ class ParentService:
         fallback_source: str,
         index: int = 0,
     ) -> JsonDict:
-        """Choose a structure and project its result to nullable output columns."""
-        smiles, source = self.select_structure(standardized, fallback, fallback_source)
+        """Choose a structure and project its result to nullable parent columns."""
+        smiles, source = select_calculation_input(
+            standardized, fallback, fallback_source
+        )
         result = self.run(smiles, source, index=index)
         return self.project(result, source)
-
-    @staticmethod
-    def select_structure(
-        standardized: object, fallback: object, fallback_source: str
-    ) -> tuple[str | None, str | None]:
-        """Choose the extraction input, preferring the standardized structure."""
-        if isinstance(standardized, str) and standardized.strip():
-            return standardized, "standardized_isomeric_smiles"
-        if isinstance(fallback, str) and fallback.strip():
-            return fallback, fallback_source
-        return None, None
-
-    def run(
-        self, smiles: str | None, source: str | None, *, index: int = 0
-    ) -> ParentStructureResult | None:
-        """Extract the parent with telemetry, returning null when disabled."""
-        started = time.perf_counter()
-        try:
-            result = extract_parent_if_enabled(
-                smiles, policy=self.policy, extractor=self.extractor
-            )
-        except _PARENT_ADAPTER_ERRORS as exc:
-            if self.telemetry is not None:
-                self.telemetry.record_adapter_error(
-                    policy=self.policy,
-                    error_type=type(exc).__name__,
-                    input_source=source,
-                )
-            raise
-        elapsed = time.perf_counter() - started
-        if result is None:
-            return None
-        if self.telemetry is not None:
-            self.telemetry.stage_record(
-                index=index,
-                status=result.status.value,
-                duration_seconds=elapsed,
-            )
-            if result.warnings:
-                self.telemetry.log_warnings(
-                    status=result.status.value,
-                    policy_version=result.policy_version,
-                    warnings=result.warnings,
-                    input_source=source,
-                )
-        return result
 
     @staticmethod
     def project(result: ParentStructureResult | None, source: str | None) -> JsonDict:
@@ -174,11 +132,7 @@ def resolve_stereo_input(
         assert parent is not None
         assert parent.parent_isomeric_smiles is not None
         return parent.parent_isomeric_smiles, "parent_isomeric_smiles"
-    if isinstance(standardized, str) and standardized.strip():
-        return standardized, "standardized_isomeric_smiles"
-    if isinstance(fallback, str) and fallback.strip():
-        return fallback, fallback_source
-    return None, None
+    return select_calculation_input(standardized, fallback, fallback_source)
 
 
 def project_parent_silver_records(
@@ -186,22 +140,10 @@ def project_parent_silver_records(
     schema: ArrowSchema | None,
     data_schema: DataSchemaConfig | None,
 ) -> list[GoldRecord]:
-    """Drop declared fields outside the physical projection, keeping unknown fields visible."""
-    if data_schema is None or schema is None:
-        return records
-    schema_names = set(schema.names)
-    if not schema_names.issuperset(PARENT_STRUCTURE_COLUMNS):
-        return records
-    declared = {
-        field
-        for group in data_schema.get_layer_groups("silver")
-        for field in group.fields
-    }
-    nonpersistent = declared.difference(schema_names)
-    return [
-        {key: value for key, value in row.items() if key not in nonpersistent}
-        for row in records
-    ]
+    """Drop declared parent columns outside the physical projection."""
+    return filter_undeclared_fields(
+        records, schema, data_schema, PARENT_STRUCTURE_COLUMNS
+    )
 
 
 class ParentRecordMixin(PreSilverAdapterMixin):
@@ -228,18 +170,13 @@ class ParentRecordMixin(PreSilverAdapterMixin):
         index: int,
         business_data: JsonDict,
     ) -> GoldRecord:
-        extra_fields = {
-            key: business_data[key]
-            for key in PARENT_STRUCTURE_COLUMNS
-            if key in business_data
-        }
-        entity_data = {
-            key: value
-            for key, value in business_data.items()
-            if key not in extra_fields
-        }
-        record = super()._build_pre_silver_record(
-            context, entity_id, content_hash, index, entity_data
+        """Keep optional parent columns outside the existing compound entities."""
+        return build_pre_silver_with_extra_columns(
+            super()._build_pre_silver_record,
+            business_data,
+            PARENT_STRUCTURE_COLUMNS,
+            context,
+            entity_id,
+            content_hash,
+            index,
         )
-        record.update(extra_fields)
-        return record
