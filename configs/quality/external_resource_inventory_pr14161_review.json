@@ -1,10 +1,13 @@
 {
   "schema_version": 1,
   "catalog_ref": "67101df440238c940a3f806e0a1e29f9bd80092d",
-  "source_ref": "e331fae194e91785ea189858f20302151e355982",
+  "source_ref": "09a2bc9394185375ca89f2f91066d82f468a27e5",
   "source_reviews": {
+    "src/bioetl/application/core/_tracked_calculation.py": "Adds the shared tracked-calculation base used by the compound services: a generic timed runner with bounded per-record telemetry, the calculation input selector, and the protocol surface for telemetry and outcomes. Pure in-memory orchestration; performs no file, socket or subprocess I/O.",
     "src/bioetl/application/core/normalization_fallbacks.py": "Adds the pure extract_parent_if_enabled fallback helper beside count_enantiomers_if_enabled: distinguishes disabled policy, missing input and the extractor outcome without performing I/O. No file, socket or subprocess is opened.",
-    "src/bioetl/application/core/parent_structure.py": "Adds the run-scoped ParentService projecting nullable additive parent columns, the stereo-safe parent selector for counting input routing, the Silver projection helper and the ParentRecordMixin. Uses only time.perf_counter and the injected extractor port; opens no file, socket or subprocess.",
+    "src/bioetl/application/core/pre_silver_adapter_mixin.py": "Adds shared pre-silver helpers used by the compound record mixins: additive-column splitting, pre-silver assembly around the base record, and declared-column projection filtering. Pure in-memory mapping helpers; performs no file, socket or subprocess I/O.",
+    "src/bioetl/application/core/stereochemistry.py": "Refactors the existing stereochemistry service onto the shared tracked-calculation base: identical counting semantics, telemetry labels, retry accounting and projection columns; removes the duplicated inline runner in favor of the shared implementation. No new I/O is introduced.",
+    "src/bioetl/application/core/parent_structure.py": "Adds the run-scoped ParentService on the shared tracked-calculation base, projecting nullable additive parent columns, with the stereo-safe parent selector for counting input routing, the Silver projection helper and the ParentRecordMixin. Uses the injected extractor port; opens no file, socket or subprocess.",
     "src/bioetl/application/observability/_telemetry_batch.py": "Adds the shared retry-safe batch window used by the compound telemetry recorders: per-index staging, single commit per batch id and bounded provider/status labels. In-memory counters only; performs no I/O and owns no runtime resource.",
     "src/bioetl/application/observability/parent_structure_telemetry.py": "Adds the parent-structure telemetry recorder delegating batch accounting to the shared window, plus bounded provider/status mode signals. Emits metrics and logs through the injected ports only; serializes no structure payload.",
     "src/bioetl/application/observability/stereochemistry_telemetry.py": "Refactors the existing stereochemistry recorder to delegate identical batch accounting to the shared window. Metric names, label keys, retry semantics and log events are unchanged; no new I/O is introduced.",
