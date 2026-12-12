@@ -189,7 +189,7 @@ dev = [
     # Dead code detection
     "vulture>=2.11",
     # 3.10 skips Protocol bodies, including the concrete defaults we mutate.
-    "mutmut>=2.5,<3.10",
+    "mutmut>=2.5,<3.11",
     # Auto-cleanup
     "autoflake>=2.3.1",
     "pre-commit>=4.5.1",
