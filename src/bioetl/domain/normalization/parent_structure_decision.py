@@ -24,7 +24,11 @@ from bioetl.domain.normalization.parent_structure_contract import (
 )
 from bioetl.domain.types.parent_fragments import FragmentRole
 
+#: Audit source recorded when the whitelist and the Uncharger both ran.
+EXTRACTION_AUDIT_SOURCE = "fragment-catalog+uncharger"
+
 __all__ = [
+    "EXTRACTION_AUDIT_SOURCE",
     "NeutralizedParent",
     "assemble_parent_structure",
     "only_protected_company",
@@ -104,7 +108,7 @@ def _preserved_mixture(
         policy_version=policy_version,
         warnings=fragment.warnings,
         dictionary_version=fragment.dictionary_version,
-        audit_source="fragment-catalog+uncharger",
+        audit_source=EXTRACTION_AUDIT_SOURCE,
     )
 
 
@@ -125,7 +129,7 @@ def _preserved_or_counterion(
             policy_version=policy_version,
             warnings=(*fragment.warnings, "unproven_fragments_retained"),
             dictionary_version=fragment.dictionary_version,
-            audit_source="fragment-catalog+uncharger",
+            audit_source=EXTRACTION_AUDIT_SOURCE,
         )
     return ParentStructureResult(
         status=ParentStructureStatus.NON_PHARMACEUTICAL_COUNTERION,
@@ -138,7 +142,7 @@ def _preserved_or_counterion(
         was_neutralized=neutralized.was_neutralized,
         warnings=(*fragment.warnings, *neutralized.warnings),
         dictionary_version=fragment.dictionary_version,
-        audit_source="fragment-catalog+uncharger",
+        audit_source=EXTRACTION_AUDIT_SOURCE,
     )
 
 
@@ -194,7 +198,7 @@ def _published_parent(
         was_neutralized=neutralized.was_neutralized,
         warnings=(*fragment.warnings, *neutralized.warnings),
         dictionary_version=fragment.dictionary_version,
-        audit_source="fragment-catalog+uncharger",
+        audit_source=EXTRACTION_AUDIT_SOURCE,
     )
 
 

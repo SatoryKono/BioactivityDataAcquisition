@@ -27,6 +27,7 @@ from bioetl.domain.normalization.parent_structure_contract import (
     ParentStructureStatus,
 )
 from bioetl.domain.normalization.parent_structure_decision import (
+    EXTRACTION_AUDIT_SOURCE,
     NeutralizedParent,
     assemble_parent_structure,
     only_protected_company,
@@ -256,7 +257,7 @@ class RdkitParentStructure:
                 policy_version=policy.policy_version,
                 warnings=(str(error),),
                 dictionary_version=self._catalog.version,
-                audit_source="fragment-catalog+uncharger",
+                audit_source=EXTRACTION_AUDIT_SOURCE,
             )
         except (RuntimeError, ValueError, OverflowError) as error:
             return _refused(
