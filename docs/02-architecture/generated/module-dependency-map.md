@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2828`
-- Internal import edges (raw): `9743`
+- Scanned modules: `2830`
+- Internal import edges (raw): `9746`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -22,14 +22,14 @@ flowchart LR
     composition[composition]
     interfaces[interfaces]
     application -->|1741 OK| application
-    application -->|1212 OK| domain
+    application -->|1213 OK| domain
     composition -->|279 OK| application
     composition -->|705 OK| composition
     composition -->|346 OK| domain
     composition -->|400 OK| infrastructure
     domain -->|1446 OK| domain
-    infrastructure -->|939 OK| domain
-    infrastructure -->|1905 OK| infrastructure
+    infrastructure -->|940 OK| domain
+    infrastructure -->|1906 OK| infrastructure
     interfaces -->|88 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|105 OK| domain
@@ -41,14 +41,14 @@ flowchart LR
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1741 | allowed |
-| `application`    | `domain`         |    1212 | allowed |
+| `application`    | `domain`         |    1213 | allowed |
 | `composition`    | `application`    |     279 | allowed |
 | `composition`    | `composition`    |     705 | allowed |
 | `composition`    | `domain`         |     346 | allowed |
 | `composition`    | `infrastructure` |     400 | allowed |
 | `domain`         | `domain`         |    1446 | allowed |
-| `infrastructure` | `domain`         |     939 | allowed |
-| `infrastructure` | `infrastructure` |    1905 | allowed |
+| `infrastructure` | `domain`         |     940 | allowed |
+| `infrastructure` | `infrastructure` |    1906 | allowed |
 | `interfaces`     | `application`    |      88 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     105 | allowed |
@@ -87,10 +87,10 @@ flowchart LR
 | `composition.bootstrap`        | `infrastructure.control_plane` |      31 |
 | `infrastructure.storage`       | `domain.medallion`             |      31 |
 | `composition.factories`        | `infrastructure.adapters`      |      30 |
+| `infrastructure.adapters`      | `domain.normalization`         |      30 |
 | `infrastructure.adapters`      | `domain.exceptions`            |      29 |
-| `infrastructure.adapters`      | `domain.normalization`         |      29 |
+| `application.core`             | `domain.normalization`         |      27 |
 | `infrastructure.config`        | `domain.types`                 |      27 |
-| `application.core`             | `domain.normalization`         |      26 |
 | `composition.runtime_builders` | `infrastructure.config`        |      26 |
 | `infrastructure.adapters`      | `domain.ports`                 |      26 |
 | `application.core`             | `domain.exceptions`            |      25 |
