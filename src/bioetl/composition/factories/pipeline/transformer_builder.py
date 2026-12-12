@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from bioetl.application.core.parent_structure import ParentRecordMixin
 from bioetl.application.core.stereochemistry import StereochemistryRecordMixin
 from bioetl.application.core.wiring.registry import (
     TargetClassifiedTransformer,
@@ -17,6 +18,7 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
     build_target_classification_session,
 )
 from bioetl.composition.factories.transformer_dependencies import (
+    build_parent_service,
     build_stereochemistry_service,
     build_transformer_dependencies,
     publication_vocabulary_kwargs,
@@ -42,7 +44,11 @@ from bioetl.infrastructure.schemas.pipeline_contract_policy import (
 if TYPE_CHECKING:
     from bioetl.application.core.wiring.transformer import BaseTransformer
     from bioetl.domain.config import PipelineConfig
-    from bioetl.domain.config.runtime import StereoExecutionConfig
+    from bioetl.domain.config.runtime import (
+        ParentStructurePolicy,
+        StereoExecutionConfig,
+    )
+    from bioetl.domain.normalization.parent_fragments import ParentFragmentCatalog
     from bioetl.domain.ports import ContractPolicyProtocol, MetricsPort, TracingPort
     from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
     from bioetl.infrastructure.config.settings_api import Settings
@@ -126,6 +132,8 @@ class TransformerBuilder:
         ContractPolicyProtocol,
     ] = load_pipeline_contract_policy
     stereochemistry: StereoExecutionConfig | None = None
+    parent_policy: ParentStructurePolicy | None = None
+    parent_catalog: ParentFragmentCatalog | None = None
 
     def build(
         self,
@@ -165,6 +173,13 @@ class TransformerBuilder:
             execution=self.stereochemistry,
             metrics=metrics if metrics is not None else runtime_metrics,
         )
+        parent = build_parent_service(
+            provider=self.provider,
+            pipeline_name=self.pipeline_name,
+            policy=self.parent_policy,
+            catalog=self.parent_catalog,
+            metrics=metrics if metrics is not None else runtime_metrics,
+        )
         authoritative_hash_policy = yaml_config.content_hash_policy
         hash_include = (
             set(authoritative_hash_policy.include_fields)
@@ -173,6 +188,8 @@ class TransformerBuilder:
         )
         if calculation is not None and hash_include is not None:
             hash_include.update(STEREOCHEMISTRY_COLUMNS)
+        # Parent columns stay out of content hashes and entity identity until a
+        # separate signed decision promotes the parent key (PARENT-06).
         identity_service = EntityIdentityGenerator(
             content_hash_include_fields=hash_include,
             content_hash_exclude_fields=(
@@ -206,6 +223,12 @@ class TransformerBuilder:
                     "Enabled compound stereochemistry requires its transformer mixin"
                 )
             transformer.configure_stereochemistry(calculation)
+        if parent is not None:
+            if not isinstance(transformer, ParentRecordMixin):
+                raise TypeError(
+                    "Enabled parent-structure extraction requires its transformer mixin"
+                )
+            transformer.configure_parent(parent)
         configure_target_transformer(transformer, yaml_config, target_profile, settings)
         return transformer
 

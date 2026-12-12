@@ -9,16 +9,21 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
     EnantiomerCountResult,
     StereochemistryStatus,
 )
+from bioetl.domain.normalization.parent_structure_contract import (
+    ParentStructureResult,
+    ParentStructureStatus,
+)
 from bioetl.domain.normalization.text import normalize_string
 
 if TYPE_CHECKING:
-    from bioetl.domain.config.runtime import StereoPolicy
-    from bioetl.domain.ports import StereochemistryPort
+    from bioetl.domain.config.runtime import ParentStructurePolicy, StereoPolicy
+    from bioetl.domain.ports import ParentStructurePort, StereochemistryPort
 
 __all__ = [
     "UNHANDLED_FALLBACK_NORMALIZATION",
     "canonicalize_json_like_string",
     "count_enantiomers_if_enabled",
+    "extract_parent_if_enabled",
     "is_date_field",
     "is_doi_field",
     "is_json_like_string",
@@ -88,6 +93,24 @@ def count_enantiomers_if_enabled(
             policy_version=policy.policy_version,
         )
     return calculator.count_enantiomers(structure, policy=policy)
+
+
+def extract_parent_if_enabled(
+    smiles: str | None,
+    *,
+    policy: ParentStructurePolicy,
+    extractor: ParentStructurePort,
+) -> ParentStructureResult | None:
+    """Distinguish disabled, missing input, and the extractor's outcome."""
+    if not policy.enabled:
+        return None
+    structure = smiles.strip() if smiles is not None else ""
+    if not structure:
+        return ParentStructureResult(
+            status=ParentStructureStatus.MISSING_STRUCTURE,
+            policy_version=policy.policy_version,
+        )
+    return extractor.extract_parent(structure, policy=policy)
 
 
 def normalize_special_fallback_field(
