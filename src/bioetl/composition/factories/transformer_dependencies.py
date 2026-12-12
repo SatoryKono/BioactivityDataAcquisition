@@ -6,12 +6,17 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from bioetl.application.core.parent_structure import ParentService
 from bioetl.application.core.stereochemistry import StereochemistryService
 from bioetl.application.core.wiring.transformer import (
     DefaultContractPolicy,
     NoOpStructuralPolicy,
     StructuralPolicyProtocol,
     TransformerDependencyContext,
+)
+from bioetl.application.observability.parent_structure_telemetry import (
+    ParentStructureTelemetryRecorder,
+    record_parent_mode_state,
 )
 from bioetl.application.observability.stereochemistry_telemetry import (
     StereochemistryTelemetryRecorder,
@@ -27,7 +32,8 @@ from bioetl.composition.runtime_builders.config_access import (
     resolve_configs_root,
 )
 from bioetl.domain.behavior import DefaultDataNormalizer, EntityIdentityGenerator
-from bioetl.domain.config.runtime import StereoExecutionConfig
+from bioetl.domain.config.runtime import ParentStructurePolicy, StereoExecutionConfig
+from bioetl.domain.normalization.parent_fragments import ParentFragmentCatalog
 from bioetl.domain.ports import (
     ContractPolicyProtocol,
     DataNormalizationPort,
@@ -37,6 +43,7 @@ from bioetl.domain.ports import (
 )
 from bioetl.domain.ports.noop import NoOpPiiHasher
 import bioetl.infrastructure.config.publication_controlled_vocabulary_loader as publication_vocabulary_loader
+from bioetl.infrastructure.adapters.parent_structure import RdkitParentStructure
 from bioetl.infrastructure.adapters.stereochemistry import RdkitStereochemistry
 from bioetl.infrastructure.security.pii_hasher import Sha256PiiHasher
 
@@ -49,6 +56,7 @@ COMPOUND_STEREOCHEMISTRY_PIPELINES = frozenset({"chembl_molecule", "pubchem_comp
 
 __all__ = [
     "COMPOUND_STEREOCHEMISTRY_PIPELINES",
+    "build_parent_service",
     "build_stereochemistry_service",
     "build_transformer_dependencies",
     "load_publication_controlled_vocabulary",
@@ -183,5 +191,58 @@ def build_stereochemistry_service(
     return StereochemistryService(
         execution.policy,
         RdkitStereochemistry(),
+        telemetry=telemetry,
+    )
+
+
+def build_parent_service(
+    *,
+    provider: str,
+    pipeline_name: str,
+    policy: ParentStructurePolicy | None,
+    catalog: ParentFragmentCatalog | None,
+    metrics: MetricsPort | None,
+) -> ParentService | None:
+    """Build the parent-structure service for a compound pipeline when opted in.
+
+    The parent stays an opt-in shadow: it never joins content hashes or entity
+    identity, and production keeps running with the service absent until a
+    separate signed decision promotes the parent key.
+    """
+    if pipeline_name not in COMPOUND_STEREOCHEMISTRY_PIPELINES:
+        return None
+    if policy is None or not policy.enabled:
+        record_parent_mode_state(
+            provider=provider,
+            state="disabled",
+            metrics=metrics,
+            logger=None,
+        )
+        return None
+    if catalog is None:
+        record_parent_mode_state(
+            provider=provider,
+            state="dictionary_unavailable",
+            metrics=metrics,
+            logger=None,
+            policy=policy,
+        )
+        return None
+    telemetry = ParentStructureTelemetryRecorder(
+        provider=provider,
+        metrics=metrics,
+        logger=None,
+        policy=policy,
+    )
+    record_parent_mode_state(
+        provider=provider,
+        state="enabled",
+        metrics=metrics,
+        logger=None,
+        policy=policy,
+    )
+    return ParentService(
+        policy,
+        RdkitParentStructure(catalog),
         telemetry=telemetry,
     )

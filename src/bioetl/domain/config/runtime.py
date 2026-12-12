@@ -86,6 +86,13 @@ class ParentStructurePolicy:
 
     enabled: bool = False
     policy_version: str = PARENT_STRUCTURE_POLICY_VERSION
+    neutralization_profile: str = "standard"
+
+    def __post_init__(self) -> None:
+        if self.neutralization_profile != "standard":
+            raise ValueError(
+                f"Unknown neutralization profile: {self.neutralization_profile!r}"
+            )
 
 
 @dataclass(frozen=True, slots=True)

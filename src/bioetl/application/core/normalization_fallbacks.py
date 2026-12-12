@@ -9,16 +9,21 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
     EnantiomerCountResult,
     StereochemistryStatus,
 )
+from bioetl.domain.normalization.parent_structure_contract import (
+    ParentStructureResult,
+    ParentStructureStatus,
+)
 from bioetl.domain.normalization.text import normalize_string
 
 if TYPE_CHECKING:
-    from bioetl.domain.config.runtime import StereoPolicy
-    from bioetl.domain.ports import StereochemistryPort
+    from bioetl.domain.config.runtime import ParentStructurePolicy, StereoPolicy
+    from bioetl.domain.ports import ParentStructurePort, StereochemistryPort
 
 __all__ = [
     "UNHANDLED_FALLBACK_NORMALIZATION",
     "canonicalize_json_like_string",
     "count_enantiomers_if_enabled",
+    "extract_parent_if_enabled",
     "is_date_field",
     "is_doi_field",
     "is_json_like_string",
@@ -27,6 +32,7 @@ __all__ = [
     "normalize_named_text_field",
     "normalize_plain_text",
     "normalize_special_fallback_field",
+    "select_calculation_input",
 ]
 
 _JSON_START_TOKENS = ("{", "[")
@@ -72,6 +78,17 @@ def is_smiles_field(field_name: str) -> bool:
     return field_name == "smiles" or field_name.endswith("_smiles")
 
 
+def select_calculation_input(
+    standardized: object, fallback: object, fallback_source: str
+) -> tuple[str | None, str | None]:
+    """Choose the calculation input, preferring the standardized structure."""
+    if isinstance(standardized, str) and standardized.strip():
+        return standardized, "standardized_isomeric_smiles"
+    if isinstance(fallback, str) and fallback.strip():
+        return fallback, fallback_source
+    return None, None
+
+
 def count_enantiomers_if_enabled(
     smiles: str | None,
     *,
@@ -88,6 +105,24 @@ def count_enantiomers_if_enabled(
             policy_version=policy.policy_version,
         )
     return calculator.count_enantiomers(structure, policy=policy)
+
+
+def extract_parent_if_enabled(
+    smiles: str | None,
+    *,
+    policy: ParentStructurePolicy,
+    extractor: ParentStructurePort,
+) -> ParentStructureResult | None:
+    """Distinguish disabled, missing input, and the extractor's outcome."""
+    if not policy.enabled:
+        return None
+    structure = smiles.strip() if smiles is not None else ""
+    if not structure:
+        return ParentStructureResult(
+            status=ParentStructureStatus.MISSING_STRUCTURE,
+            policy_version=policy.policy_version,
+        )
+    return extractor.extract_parent(structure, policy=policy)
 
 
 def normalize_special_fallback_field(

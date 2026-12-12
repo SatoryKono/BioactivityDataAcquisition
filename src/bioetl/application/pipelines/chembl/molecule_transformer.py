@@ -18,6 +18,11 @@ from bioetl.application.core.field_specs import (
     map_field_groups,
     simple_fields,
 )
+from bioetl.application.core.normalization_fallbacks import select_calculation_input
+from bioetl.application.core.parent_structure import (
+    ParentRecordMixin,
+    resolve_stereo_input,
+)
 from bioetl.application.core.stereochemistry import StereochemistryRecordMixin
 from bioetl.application.pipelines.chembl.base_chembl_transformer import (
     BaseChemblTransformer,
@@ -163,7 +168,9 @@ _MOLECULE_GROUPS: tuple[FieldGroup, ...] = (
 )
 
 
-class MoleculeTransformer(StereochemistryRecordMixin, BaseChemblTransformer):
+class MoleculeTransformer(
+    ParentRecordMixin, StereochemistryRecordMixin, BaseChemblTransformer
+):
     """Transforms ChEMBL bronze molecule records to silver."""
 
     entity_class = Molecule
@@ -177,7 +184,8 @@ class MoleculeTransformer(StereochemistryRecordMixin, BaseChemblTransformer):
         self, context: PipelineContext, index: int, business_data: JsonDict
     ) -> JsonDict:
         calculation = self._stereochemistry
-        if calculation is None:
+        parent = self._parent
+        if calculation is None and parent is None:
             return business_data
         encoded = business_data.get("molecule_structures")
         structures = (
@@ -188,14 +196,33 @@ class MoleculeTransformer(StereochemistryRecordMixin, BaseChemblTransformer):
             if isinstance(structures, dict)
             else None
         )
+        fallback = business_data.get("canonical_smiles")
+        parent_result = None
+        parent_fields: JsonDict = {}
+        if parent is not None:
+            parent_smiles, parent_source = select_calculation_input(
+                standardized, fallback, "canonical_smiles"
+            )
+            parent_result = parent.run(parent_smiles, parent_source, index=index)
+            parent_fields = parent.project(parent_result, parent_source)
+        stereo_fields: JsonDict = {}
+        if calculation is not None:
+            stereo_smiles, stereo_source = resolve_stereo_input(
+                standardized=standardized,
+                fallback=fallback,
+                fallback_source="canonical_smiles",
+                parent=parent_result,
+            )
+            stereo_fields = calculation.record_fields(
+                standardized=None,
+                fallback=stereo_smiles,
+                fallback_source=stereo_source or "canonical_smiles",
+                index=index,
+            )
         return {
             **business_data,
-            **calculation.record_fields(
-                standardized=standardized,
-                fallback=business_data.get("canonical_smiles"),
-                fallback_source="canonical_smiles",
-                index=index,
-            ),
+            **parent_fields,
+            **stereo_fields,
         }
 
     def _resolve_primary_id(self, record: BronzeRecord) -> PrimaryId:
