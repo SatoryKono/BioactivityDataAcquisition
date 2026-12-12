@@ -12,9 +12,11 @@ from bioetl.domain.contracts.compound_parent_structure import (
 )
 from bioetl.domain.contracts.gold.chembl import ChEMBLMoleculeGoldSchema
 from bioetl.domain.contracts.gold.pubchem import PubChemCompoundGoldSchema
-from bioetl.domain.normalization.parent_structure_contract import (
+from bioetl.domain.normalization.parent_structure_columns import (
     PARENT_STRUCTURE_COLUMNS,
     PARENT_STRUCTURE_COUNT_COLUMNS,
+)
+from bioetl.domain.normalization.parent_structure_contract import (
     ParentStructureStatus,
 )
 from bioetl.domain.schemas.chembl.molecule import MoleculeSchema

@@ -103,7 +103,7 @@ def test_parent_columns_never_overlap_stereo_or_identity() -> None:
     from bioetl.domain.normalization.chemical_standardization_contract import (
         STEREOCHEMISTRY_COLUMNS,
     )
-    from bioetl.domain.normalization.parent_structure_contract import (
+    from bioetl.domain.normalization.parent_structure_columns import (
         PARENT_STRUCTURE_COLUMNS,
     )
 

@@ -276,44 +276,8 @@ class ParentStructureResult:
         }
 
 
-PARENT_STRUCTURE_COLUMNS: tuple[str, ...] = (
-    "parent_isomeric_smiles",
-    "parent_canonical_smiles",
-    "parent_inchi",
-    "parent_inchi_key",
-    "parent_status",
-    "parent_policy_version",
-    "parent_dictionary_version",
-    "parent_audit_source",
-    "parent_was_neutralized",
-    "parent_removed_counterions",
-    "parent_removed_solvents",
-    "parent_removed_water_count",
-    "parent_input_source",
-    "parent_warnings",
-)
-
-# Parent columns never participate in content hashes or entity identity until a
-# separate signed decision promotes the parent key. They stay additive and
-# nullable so earlier readers and the Delta compat layer keep working.
-PARENT_STRUCTURE_COUNT_COLUMNS: tuple[str, ...] = ("parent_removed_water_count",)
-
-PARENT_STRUCTURE_METADATA_COLUMNS: tuple[str, ...] = (
-    "parent_status",
-    "parent_policy_version",
-    "parent_dictionary_version",
-    "parent_audit_source",
-    "parent_was_neutralized",
-    "parent_input_source",
-    "parent_warnings",
-)
-
-
 __all__ = [
     "PARENT_PUBLISHING_STATUSES",
-    "PARENT_STRUCTURE_COLUMNS",
-    "PARENT_STRUCTURE_COUNT_COLUMNS",
-    "PARENT_STRUCTURE_METADATA_COLUMNS",
     "PARENT_STRUCTURE_POLICY_VERSION",
     "PARENT_STRUCTURE_STATUSES",
     "STATUS_PRIORITY",

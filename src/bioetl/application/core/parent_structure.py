@@ -20,8 +20,10 @@ from bioetl.application.core.pre_silver_adapter_mixin import PreSilverAdapterMix
 from bioetl.application.observability.parent_structure_telemetry import (
     ParentStructureTelemetryRecorder,
 )
-from bioetl.domain.normalization.parent_structure_contract import (
+from bioetl.domain.normalization.parent_structure_columns import (
     PARENT_STRUCTURE_COLUMNS,
+)
+from bioetl.domain.normalization.parent_structure_contract import (
     ParentStructureResult,
 )
 

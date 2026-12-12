@@ -55,6 +55,14 @@ _NON_PHARMA_DISPOSITIONS: frozenset[FragmentDisposition] = frozenset(
     }
 )
 
+_REFUSED_STATUSES: frozenset[ParentFragmentStatus] = frozenset(
+    {
+        ParentFragmentStatus.TOOLKIT_UNAVAILABLE,
+        ParentFragmentStatus.MISSING_STRUCTURE,
+        ParentFragmentStatus.INVALID_SMILES,
+    }
+)
+
 
 def assemble_parent_structure(
     fragment: ParentFragmentResult,
@@ -73,30 +81,25 @@ def assemble_parent_structure(
         The parent-structure decision with null identifiers whenever the input
         stays ambiguous.
     """
-    if fragment.status is ParentFragmentStatus.TOOLKIT_UNAVAILABLE:
-        return ParentStructureResult(
-            status=ParentStructureStatus.TOOLKIT_UNAVAILABLE,
-            policy_version=policy_version,
-            warnings=fragment.warnings,
-            toolkit_available=False,
-        )
-    if fragment.status is ParentFragmentStatus.MISSING_STRUCTURE:
-        return ParentStructureResult(
-            status=ParentStructureStatus.MISSING_STRUCTURE,
-            policy_version=policy_version,
-            warnings=fragment.warnings,
-        )
-    if fragment.status is ParentFragmentStatus.INVALID_SMILES:
-        return ParentStructureResult(
-            status=ParentStructureStatus.INVALID_SMILES,
-            policy_version=policy_version,
-            warnings=fragment.warnings,
-        )
+    if fragment.status in _REFUSED_STATUSES:
+        return _refused(fragment, policy_version)
     if fragment.status is ParentFragmentStatus.MIXTURE_PRESERVED:
         return _preserved_mixture(fragment, policy_version)
     if fragment.status is ParentFragmentStatus.AMBIGUOUS_RETAINED:
         return _preserved_or_counterion(fragment, neutralized, policy_version)
     return _published_parent(fragment, neutralized, policy_version)
+
+
+def _refused(
+    fragment: ParentFragmentResult, policy_version: str
+) -> ParentStructureResult:
+    """Pass a refused fragment resolution through to the parent vocabulary."""
+    return ParentStructureResult(
+        status=ParentStructureStatus(fragment.status.value),
+        policy_version=policy_version,
+        warnings=fragment.warnings,
+        toolkit_available=fragment.toolkit_available,
+    )
 
 
 def _preserved_mixture(

@@ -8,10 +8,12 @@ structure in a label. Warnings are logged without structure payloads.
 from __future__ import annotations
 
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
-from bioetl.application.observability._telemetry_batch import TelemetryBatchWindow
+from bioetl.application.observability._telemetry_batch import (
+    _TelemetryBatchWindow,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -93,20 +95,7 @@ class ParentStructureTelemetryRecorder:
     logger: LoggerPort | None = None
     policy: ParentStructurePolicy | None = None
     _policy_logged: bool = False
-    _window: TelemetryBatchWindow | None = None
-
-    def _batch_window(self) -> TelemetryBatchWindow:
-        """Return the shared retry-safe staging window for this recorder."""
-        if self._window is None:
-            self._window = TelemetryBatchWindow(
-                scope="Parent",
-                provider=self.provider,
-                metrics=self.metrics,
-                logger=self.logger,
-            )
-        self._window.metrics = self.metrics
-        self._window.logger = self.logger
-        return self._window
+    _window: _TelemetryBatchWindow = field(default_factory=_TelemetryBatchWindow)
 
     def attach_runtime(
         self,
@@ -134,15 +123,18 @@ class ParentStructureTelemetryRecorder:
 
     def begin_batch(self) -> None:
         """Reset staged observations when a new batch attempt starts."""
-        self._batch_window().begin_batch()
+        self._window.begin_batch()
 
     @contextmanager
     def collect_batch(self, batch_id: BatchID) -> Iterator[None]:
         """Commit once after every chunk succeeds and discard incomplete attempts."""
-        with self._batch_window().collect_batch(
+        with self._window.collect_batch(
             batch_id,
+            scope="Parent",
             records_metric=PARENT_RECORDS_METRIC,
             duration_metric=PARENT_BATCH_DURATION_METRIC,
+            provider=self.provider,
+            metrics=self.metrics,
             on_toolkit_unavailable=self._report_toolkit_unavailable,
         ):
             yield
@@ -155,7 +147,7 @@ class ParentStructureTelemetryRecorder:
         duration_seconds: float,
     ) -> None:
         """Stage one record outcome keyed by index so per-record retries do not double-count."""
-        self._batch_window().stage_record(
+        self._window.stage_record(
             index=index, status=status, duration_seconds=duration_seconds
         )
 
@@ -207,10 +199,12 @@ class ParentStructureTelemetryRecorder:
 
     def commit_batch(self, batch_id: BatchID) -> None:
         """Flush staged batch metrics once per committed batch_id (retry boundary)."""
-        self._batch_window().commit_batch(
+        self._window.commit_batch(
             batch_id,
             records_metric=PARENT_RECORDS_METRIC,
             duration_metric=PARENT_BATCH_DURATION_METRIC,
+            provider=self.provider,
+            metrics=self.metrics,
             on_toolkit_unavailable=self._report_toolkit_unavailable,
         )
 

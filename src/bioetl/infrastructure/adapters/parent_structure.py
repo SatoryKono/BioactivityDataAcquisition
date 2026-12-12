@@ -8,10 +8,7 @@ charge of quaternary ammonium and N-substituted pyridinium centers.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from functools import lru_cache
-from importlib import import_module
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from bioetl.domain.normalization.parent_fragment_contract import (
     ParentFragmentStatus,
@@ -33,6 +30,12 @@ from bioetl.domain.normalization.parent_structure_decision import (
     only_protected_company,
     single_unambiguous_candidate,
 )
+from bioetl.infrastructure.adapters._parent_structure_support import (
+    RejectedParentStructure,
+    StructureKit,
+    load_structure_kit,
+    neutralize_candidate,
+)
 from bioetl.infrastructure.adapters.parent_fragment_resolution import (
     RdkitParentFragmentResolution,
 )
@@ -44,177 +47,6 @@ if TYPE_CHECKING:
     from bioetl.domain.config.runtime import ParentStructurePolicy
 
 __all__ = ["RdkitParentStructure"]
-
-
-@dataclass(frozen=True, slots=True)
-class _StructureKit:
-    """The lazily imported RDKit modules the extraction needs."""
-
-    chem: Any
-    standardize: Any
-    inchi: Any | None
-    version: str
-
-
-class _RejectedParent(ValueError):
-    """A parent candidate the toolkit refused to serialize."""
-
-
-@lru_cache(maxsize=1)
-def _load_kit() -> _StructureKit:
-    """Import RDKit on first use and fail closed when it is unavailable."""
-    root = import_module("rdkit.rdBase")
-    version = getattr(root, "rdkitVersion", None)
-    if not isinstance(version, str) or not version.strip():
-        raise ImportError("RDKit version unavailable")
-    chem = import_module("rdkit.Chem")
-    standardize = import_module("rdkit.Chem.MolStandardize.rdMolStandardize")
-    if standardize.Uncharger is None:
-        raise ImportError("RDKit uncharger unavailable")
-    try:
-        inchi = import_module("rdkit.Chem.inchi")
-    except ImportError:
-        inchi = None
-    return _StructureKit(
-        chem=chem, standardize=standardize, inchi=inchi, version=version
-    )
-
-
-def _parse(kit: _StructureKit, smiles: str) -> Any:
-    """Parse one SMILES with an explicit result and full sanitization."""
-    params = kit.chem.SmilesParserParams()
-    params.parseName = False
-    params.allowCXSMILES = True
-    params.strictCXSMILES = True
-    params.sanitize = True
-    params.removeHs = True
-    molecule = kit.chem.MolFromSmiles(smiles, params)
-    if molecule is None or molecule.GetNumAtoms() == 0:
-        raise _RejectedParent("parent_parse_failed")
-    return molecule
-
-
-def _specified_stereo(kit: _StructureKit, molecule: Any) -> int:
-    """Count the explicitly specified stereo elements of one molecule."""
-    specified = kit.chem.StereoSpecified.Specified
-    entries = kit.chem.FindPotentialStereo(molecule, cleanIt=False, flagPossible=True)
-    return sum(1 for entry in entries if entry.specified == specified)
-
-
-def _permanent_charges(molecule: Any) -> dict[int, int]:
-    """Snapshot the charges no neutralization may remove.
-
-    A quaternary ammonium or N-substituted pyridinium nitrogen carries its
-    positive charge without a removable hydrogen; the Uncharger must keep it.
-    """
-    snapshot: dict[int, int] = {}
-    for index, atom in enumerate(molecule.GetAtoms()):
-        if atom.GetAtomicNum() != 7:
-            continue
-        if atom.GetFormalCharge() == 0:
-            continue
-        if atom.GetTotalNumHs() == 0:
-            snapshot[index] = atom.GetFormalCharge()
-    return snapshot
-
-
-def _neutralize(kit: _StructureKit, smiles: str) -> NeutralizedParent:
-    """Neutralize one parent candidate without losing protected chemistry."""
-    molecule = _parse(kit, smiles)
-    before = _specified_stereo(kit, molecule)
-    groups_before = _stereo_group_count(molecule)
-    permanent = _permanent_charges(molecule)
-    uncharged = kit.standardize.Uncharger().uncharge(molecule)
-    if _specified_stereo(kit, uncharged) < before:
-        return _unneutralized(smiles, "stereo_lost_during_neutralization")
-    for index, charge in permanent.items():
-        if uncharged.GetAtomWithIdx(index).GetFormalCharge() != charge:
-            return _unneutralized(smiles, "permanent_charge_protected")
-    isomeric, groups = _isomeric_smiles(kit, uncharged)
-    if groups != groups_before or not _round_trip_preserved(
-        kit, isomeric, specified=before, groups=groups_before
-    ):
-        return _unneutralized(smiles, "stereo_lost_during_neutralization")
-    canonical = str(
-        kit.chem.MolToSmiles(uncharged, canonical=True, isomericSmiles=False)
-    )
-    neutralized = isomeric != smiles
-    inchi, inchi_key, warnings = _identifiers(kit, uncharged)
-    return NeutralizedParent(
-        isomeric_smiles=isomeric,
-        canonical_smiles=canonical,
-        inchi=inchi,
-        inchi_key=inchi_key,
-        was_neutralized=neutralized,
-        warnings=warnings,
-    )
-
-
-def _unneutralized(smiles: str, reason: str) -> NeutralizedParent:
-    """Keep the candidate structure when neutralization would lose chemistry."""
-    return NeutralizedParent(
-        isomeric_smiles=smiles,
-        canonical_smiles=smiles,
-        was_neutralized=False,
-        warnings=(reason,),
-    )
-
-
-def _stereo_group_count(molecule: Any) -> int:
-    """Return the number of enhanced stereo groups of one molecule."""
-    try:
-        return len(tuple(molecule.GetStereoGroups()))
-    except AttributeError:
-        return 0
-
-
-def _isomeric_smiles(kit: _StructureKit, molecule: Any) -> tuple[str, int]:
-    """Serialize the isomeric structure, preserving enhanced stereo groups."""
-    writer = getattr(kit.chem, "MolToCXSmiles", None)
-    groups = _stereo_group_count(molecule)
-    if writer is not None and groups:
-        return (
-            str(writer(molecule, canonical=True, isomericSmiles=True)),
-            groups,
-        )
-    return (
-        str(kit.chem.MolToSmiles(molecule, canonical=True, isomericSmiles=True)),
-        groups,
-    )
-
-
-def _round_trip_preserved(
-    kit: _StructureKit, isomeric: str, *, specified: int, groups: int
-) -> bool:
-    """Return whether the serialized structure keeps its stereochemistry."""
-    try:
-        molecule = _parse(kit, isomeric)
-    except _RejectedParent:
-        return False
-    if _stereo_group_count(molecule) != groups:
-        return False
-    return _specified_stereo(kit, molecule) >= specified
-
-
-def _identifiers(
-    kit: _StructureKit, molecule: Any
-) -> tuple[str | None, str | None, tuple[str, ...]]:
-    """Serialize InChI identifiers without ever inventing a false key."""
-    if kit.inchi is None:
-        return None, None, ("inchi_unavailable",)
-    try:
-        inchi = kit.inchi.MolToInchi(molecule)
-    except (RuntimeError, ValueError, OverflowError):
-        return None, None, ("inchi_generation_failed",)
-    if not inchi:
-        return None, None, ("inchi_generation_failed",)
-    try:
-        key = kit.inchi.InchiToInchiKey(inchi)
-    except (RuntimeError, ValueError, OverflowError):
-        return inchi, None, ("inchikey_generation_failed",)
-    if not key:
-        return inchi, None, ("inchikey_generation_failed",)
-    return inchi, key, ()
 
 
 class RdkitParentStructure:
@@ -242,7 +74,7 @@ class RdkitParentStructure:
                 warnings=("parent_extraction_disabled",),
             )
         try:
-            kit = _load_kit()
+            kit = load_structure_kit()
         except (ImportError, OSError):
             return _refused(
                 policy,
@@ -251,7 +83,7 @@ class RdkitParentStructure:
             )
         try:
             return self._extract(kit, text, policy)
-        except _RejectedParent as error:
+        except RejectedParentStructure as error:
             return ParentStructureResult(
                 status=ParentStructureStatus.INVALID_IDENTIFIER,
                 policy_version=policy.policy_version,
@@ -268,7 +100,7 @@ class RdkitParentStructure:
 
     def _extract(
         self,
-        kit: _StructureKit,
+        kit: StructureKit,
         text: str,
         policy: ParentStructurePolicy,
     ) -> ParentStructureResult:
@@ -292,17 +124,17 @@ class RdkitParentStructure:
         )
 
     def _neutralize_candidate(
-        self, kit: _StructureKit, resolved: ParentFragmentResult
+        self, kit: StructureKit, resolved: ParentFragmentResult
     ) -> NeutralizedParent | None:
         """Neutralize the single unambiguous parent candidate, if there is one."""
         if resolved.parent_smiles is not None:
-            return _neutralize(kit, resolved.parent_smiles)
+            return neutralize_candidate(kit, resolved.parent_smiles)
         if resolved.status is not ParentFragmentStatus.AMBIGUOUS_RETAINED:
             return None
         candidate = single_unambiguous_candidate(resolved)
         if candidate is None or not only_protected_company(resolved, candidate):
             return None
-        return _neutralize(kit, candidate.smiles)
+        return neutralize_candidate(kit, candidate.smiles)
 
 
 def _from_normalization(

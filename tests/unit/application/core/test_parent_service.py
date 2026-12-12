@@ -28,8 +28,10 @@ from bioetl.domain.normalization.chemical_standardization_contract import (
     EnantiomerCountResult,
     StereochemistryStatus,
 )
-from bioetl.domain.normalization.parent_structure_contract import (
+from bioetl.domain.normalization.parent_structure_columns import (
     PARENT_STRUCTURE_COLUMNS,
+)
+from bioetl.domain.normalization.parent_structure_contract import (
     ParentStructureResult,
     ParentStructureStatus,
 )
