@@ -7,10 +7,11 @@ structure in a label. Warnings are logged without structure payloads.
 
 from __future__ import annotations
 
-from collections import Counter, deque
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
+
+from bioetl.application.observability._telemetry_batch import TelemetryBatchWindow
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -31,7 +32,6 @@ TOOLKIT_UNAVAILABLE_STATUS = "toolkit_unavailable"
 PARENT_RECORDS_METRIC = "bioetl_parent_records_total"
 PARENT_BATCH_DURATION_METRIC = "bioetl_parent_batch_duration_seconds"
 PARENT_STATE_EVENTS_METRIC = "bioetl_parent_state_events_total"
-_MAX_COMMITTED_BATCH_IDS = 1024
 
 
 def record_parent_mode_state(
@@ -92,12 +92,21 @@ class ParentStructureTelemetryRecorder:
     metrics: MetricsPort | None = None
     logger: LoggerPort | None = None
     policy: ParentStructurePolicy | None = None
-    _pending_records: dict[int, tuple[str, float]] = field(default_factory=dict)
-    _committed_order: deque[BatchID] = field(default_factory=deque)
-    _committed_batches: set[BatchID] = field(default_factory=set)
-    _toolkit_unavailable_emitted: bool = False
     _policy_logged: bool = False
-    _collecting_batch: bool = False
+    _window: TelemetryBatchWindow | None = None
+
+    def _batch_window(self) -> TelemetryBatchWindow:
+        """Return the shared retry-safe staging window for this recorder."""
+        if self._window is None:
+            self._window = TelemetryBatchWindow(
+                scope="Parent",
+                provider=self.provider,
+                metrics=self.metrics,
+                logger=self.logger,
+            )
+        self._window.metrics = self.metrics
+        self._window.logger = self.logger
+        return self._window
 
     def attach_runtime(
         self,
@@ -125,25 +134,18 @@ class ParentStructureTelemetryRecorder:
 
     def begin_batch(self) -> None:
         """Reset staged observations when a new batch attempt starts."""
-        if not self._collecting_batch:
-            self._pending_records.clear()
+        self._batch_window().begin_batch()
 
     @contextmanager
     def collect_batch(self, batch_id: BatchID) -> Iterator[None]:
         """Commit once after every chunk succeeds and discard incomplete attempts."""
-        if self._collecting_batch:
-            raise RuntimeError("Parent batch collection is already active")
-        self._pending_records.clear()
-        self._collecting_batch = True
-        completed = False
-        try:
+        with self._batch_window().collect_batch(
+            batch_id,
+            records_metric=PARENT_RECORDS_METRIC,
+            duration_metric=PARENT_BATCH_DURATION_METRIC,
+            on_toolkit_unavailable=self._report_toolkit_unavailable,
+        ):
             yield
-            completed = True
-        finally:
-            self._collecting_batch = False
-            if not completed:
-                self._pending_records.clear()
-        self.commit_batch(batch_id)
 
     def stage_record(
         self,
@@ -153,7 +155,9 @@ class ParentStructureTelemetryRecorder:
         duration_seconds: float,
     ) -> None:
         """Stage one record outcome keyed by index so per-record retries do not double-count."""
-        self._pending_records[index] = (status, max(0.0, duration_seconds))
+        self._batch_window().stage_record(
+            index=index, status=status, duration_seconds=duration_seconds
+        )
 
     def log_warnings(
         self,
@@ -203,51 +207,22 @@ class ParentStructureTelemetryRecorder:
 
     def commit_batch(self, batch_id: BatchID) -> None:
         """Flush staged batch metrics once per committed batch_id (retry boundary)."""
-        if self._collecting_batch:
-            return
-        if batch_id in self._committed_batches:
-            self._pending_records.clear()
-            return
-        if not self._pending_records:
-            return
-        status_counts: Counter[str] = Counter()
-        total_duration = 0.0
-        for status, duration in self._pending_records.values():
-            status_counts[status] += 1
-            total_duration += duration
-        if self.metrics is not None:
-            for status, count in sorted(status_counts.items()):
-                self.metrics.increment_counter(
-                    PARENT_RECORDS_METRIC,
-                    count,
-                    {"provider": self.provider, "status": status},
-                )
-            self.metrics.observe_histogram(
-                PARENT_BATCH_DURATION_METRIC,
-                total_duration,
-                {"provider": self.provider},
-            )
-        if (
-            TOOLKIT_UNAVAILABLE_STATUS in status_counts
-            and not self._toolkit_unavailable_emitted
-        ):
-            self._toolkit_unavailable_emitted = True
-            record_parent_mode_state(
-                provider=self.provider,
-                state="toolkit_unavailable",
-                metrics=self.metrics,
-                logger=self.logger,
-                policy=self.policy,
-            )
-        self._mark_committed(batch_id)
-        self._pending_records.clear()
+        self._batch_window().commit_batch(
+            batch_id,
+            records_metric=PARENT_RECORDS_METRIC,
+            duration_metric=PARENT_BATCH_DURATION_METRIC,
+            on_toolkit_unavailable=self._report_toolkit_unavailable,
+        )
 
-    def _mark_committed(self, batch_id: BatchID) -> None:
-        if len(self._committed_order) >= _MAX_COMMITTED_BATCH_IDS:
-            evicted = self._committed_order.popleft()
-            self._committed_batches.discard(evicted)
-        self._committed_order.append(batch_id)
-        self._committed_batches.add(batch_id)
+    def _report_toolkit_unavailable(self) -> None:
+        """Emit the one-time toolkit-unavailable mode signal for this recorder."""
+        record_parent_mode_state(
+            provider=self.provider,
+            state="toolkit_unavailable",
+            metrics=self.metrics,
+            logger=self.logger,
+            policy=self.policy,
+        )
 
 
 __all__ = [
