@@ -18,6 +18,10 @@ from bioetl.application.core.base_transformer import (
     BaseTransformer,
     FilteredOutError,
 )
+from bioetl.application.core.parent_structure import (
+    ParentRecordMixin,
+    resolve_stereo_input,
+)
 from bioetl.application.core.pre_silver_record import PreSilverRecord
 from bioetl.application.core.stereochemistry import StereochemistryRecordMixin
 from bioetl.application.pipelines.common.publication_transformer_context import (
@@ -34,7 +38,9 @@ if TYPE_CHECKING:
     from bioetl.domain.types import BronzeRecord, SilverRecord
 
 
-class PubChemCompoundTransformer(StereochemistryRecordMixin, BaseTransformer):
+class PubChemCompoundTransformer(
+    ParentRecordMixin, StereochemistryRecordMixin, BaseTransformer
+):
     """Transformer for PubChem compound records.
 
     Uses PubchemMolecule domain entity (canonical name) for validation
@@ -49,16 +55,37 @@ class PubChemCompoundTransformer(StereochemistryRecordMixin, BaseTransformer):
         self, context: PipelineContext, index: int, business_data: JsonDict
     ) -> JsonDict:
         calculation = self._stereochemistry
-        if calculation is None:
+        parent = self._parent
+        if calculation is None and parent is None:
             return business_data
+        standardized = business_data.get("standardized_isomeric_smiles")
+        fallback = business_data.get("isomeric_smiles")
+        parent_result = None
+        parent_fields: JsonDict = {}
+        if parent is not None:
+            parent_smiles, parent_source = parent.select_structure(
+                standardized, fallback, "isomeric_smiles"
+            )
+            parent_result = parent.run(parent_smiles, parent_source, index=index)
+            parent_fields = parent.project(parent_result, parent_source)
+        stereo_fields: JsonDict = {}
+        if calculation is not None:
+            stereo_smiles, stereo_source = resolve_stereo_input(
+                standardized=standardized,
+                fallback=fallback,
+                fallback_source="isomeric_smiles",
+                parent=parent_result,
+            )
+            stereo_fields = calculation.record_fields(
+                standardized=None,
+                fallback=stereo_smiles,
+                fallback_source=stereo_source or "isomeric_smiles",
+                index=index,
+            )
         return {
             **business_data,
-            **calculation.record_fields(
-                standardized=business_data.get("standardized_isomeric_smiles"),
-                fallback=business_data.get("isomeric_smiles"),
-                fallback_source="isomeric_smiles",
-                index=index,
-            ),
+            **parent_fields,
+            **stereo_fields,
         }
 
     async def _transform_impl(
