@@ -9,8 +9,6 @@ active component confirm the spectator role.
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from bioetl.domain.normalization.parent_fragment_contract import (
     FragmentDisposition,
     FragmentEvidence,
@@ -273,7 +271,17 @@ def _aggregate(fragments: tuple[ParentFragment, ...]) -> tuple[ParentFragment, .
 def _merge(items: list[ParentFragment]) -> ParentFragment:
     """Merge identical fragments into one report with its multiplicity."""
     warnings = tuple(sorted({warning for item in items for warning in item.warnings}))
-    return replace(items[0], multiplicity=len(items), warnings=warnings)
+    first = items[0]
+    return ParentFragment(
+        smiles=first.smiles,
+        formal_charge=first.formal_charge,
+        disposition=first.disposition,
+        multiplicity=len(items),
+        name=first.name,
+        role=first.role,
+        reason=first.reason,
+        warnings=warnings,
+    )
 
 
 def _resolved_warnings(

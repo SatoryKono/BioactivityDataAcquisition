@@ -8,7 +8,6 @@ structure.
 
 from __future__ import annotations
 
-from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 
 from bioetl.domain.normalization.parent_fragment_contract import (
@@ -167,7 +166,17 @@ class RdkitParentFragmentResolution:
         if not self.unparsable_dictionary_forms():
             return result
         warnings = {*result.warnings, "dictionary_forms_not_parsable"}
-        return replace(result, warnings=tuple(sorted(warnings)))
+        return ParentFragmentResult(
+            status=result.status,
+            policy_version=result.policy_version,
+            source_smiles=result.source_smiles,
+            input_component_count=result.input_component_count,
+            fragments=result.fragments,
+            parent_smiles=result.parent_smiles,
+            warnings=tuple(sorted(warnings)),
+            toolkit_available=result.toolkit_available,
+            dictionary_version=result.dictionary_version,
+        )
 
 
 def _parse(kit: FragmentToolkit, smiles: str) -> Molecule:
