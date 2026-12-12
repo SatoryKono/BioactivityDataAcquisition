@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "67101df440238c940a3f806e0a1e29f9bd80092d",
-  "source_ref": "c8dfb69c62b11372ace4fb0624175e1deead640a",
+  "source_ref": "5d1987644569ccf9ccc02d8c44d3c473ba10bf1d",
   "source_reviews": {
     "src/bioetl/domain/normalization/parent_fragment_contract.py": "Adds the pure parent-fragment contract module: the fragment status set, the fragment disposition set with the removed subset, the publishing status subset, the frozen fragment evidence value object and the frozen fragment value object. The module performs no I/O, opens no file and owns no runtime resource.",
     "src/bioetl/domain/normalization/parent_fragment_result.py": "Adds the pure parent-fragment result module: the frozen resolution result with the removed and retained fragment lists, the removal report projection and the balance invariant between the input component count, the removed count and the retained count. The module performs no I/O, opens no file and owns no runtime resource.",
