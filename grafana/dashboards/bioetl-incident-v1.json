@@ -2282,7 +2282,7 @@
           "id": 2006,
           "type": "state-timeline",
           "title": "Track ${alert_history_caption}",
-          "description": "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. The heading shows the alert rule and the object recorded in its scope. FIRING and PENDING show observed alert samples. No alert sample in either row refers to that state; use the coverage row to interpret the interval. No active alerts requires recent self-scrapes and successful evaluations across the configured alert groups. Telemetry missing marks coverage gaps. Query errors use Grafana's panel error indicator. The minimum query step is 30 seconds and the dashboard uses the browser timezone.",
+          "description": "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. The heading shows the alert rule and the object recorded in its scope. FIRING and PENDING show observed alert samples. No alert sample in either row refers to that state; use the coverage row to interpret the interval. No active alerts requires recent self-scrapes and successful evaluations across the configured alert groups. Telemetry missing marks coverage gaps. Query errors use Grafana's panel error indicator. The minimum query step is 30 seconds and the dashboard uses UTC.",
           "gridPos": {
             "h": 14,
             "w": 24,
