@@ -44,7 +44,7 @@ def _subclass_evidence(ec, *, reason, **extra):
             "scope": "component",
             "snapshot_id": "pinned-snapshot",
             "profile_sha256": "a" * 64,
-            "rule_version": "enzyme-ec-subclasses-2.0.0",
+            "rule_version": "enzyme-ec-subclasses-2.1.0",
             "ec_assignment_status": ec["status"],
             "ec_sources": ec["sources"],
             "reason": reason,

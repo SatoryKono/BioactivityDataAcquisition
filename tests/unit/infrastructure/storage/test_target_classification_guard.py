@@ -387,7 +387,7 @@ def test_ec_contract_rejects_partial_columns_and_cross_version_writes(
             classification_profile_name(frozenset(current) - {name})
 
 
-def _v36_table(path: Path, marker: str | None = "2.0.0") -> None:
+def _v36_table(path: Path, marker: str | None = "2.1.0") -> None:
     from bioetl.domain.config.target_classification import (
         target_classification_fields_for_version,
     )
