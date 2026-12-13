@@ -3161,7 +3161,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "CHANGELOG.md",
             "docs/00-project/00-map.md",
             "docs/00-project/rules-summary.md",
-            "docs/01-requirements/REQUIREMENTS.md",
             "docs/02-architecture/00-overview.md",
             "docs/02-architecture/system-context.md",
         ),
