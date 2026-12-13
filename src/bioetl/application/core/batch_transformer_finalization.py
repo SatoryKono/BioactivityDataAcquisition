@@ -116,6 +116,9 @@ async def finalize_batch_transform_result(
     commit_stereo = getattr(batch_metrics, "commit_stereochemistry_batch", None)
     if callable(commit_stereo):
         commit_stereo(batch_id)
+    commit_parent = getattr(batch_metrics, "commit_parent_batch", None)
+    if callable(commit_parent):
+        commit_parent(batch_id)
     return build_transform_result(state)
 
 

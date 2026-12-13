@@ -175,7 +175,9 @@ class ParentStructureColumns(pa.DataFrameModel):
     parent_policy_version: Series[str] | None = pa.Field(nullable=True)
     parent_dictionary_version: Series[str] | None = pa.Field(nullable=True)
     parent_audit_source: Series[str] | None = pa.Field(nullable=True)
-    parent_was_neutralized: Series[bool] | None = pa.Field(nullable=True)
+    parent_was_neutralized: Series[pd.BooleanDtype] | None = pa.Field(
+        nullable=True, coerce=True
+    )
     parent_removed_counterions: Series[object] | None = pa.Field(nullable=True)
     parent_removed_solvents: Series[object] | None = pa.Field(nullable=True)
     parent_removed_water_count: Series[pd.Int64Dtype] | None = pa.Field(
