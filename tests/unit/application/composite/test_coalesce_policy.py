@@ -260,6 +260,48 @@ def test_coalesce_prefer_latest_timestamp_prefers_newest_timestamped_source(
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    ("chembl_ts", "crossref_ts", "expected"),
+    [
+        # Issue #14203 reproduction: older datetime vs newer date.
+        (datetime(2020, 1, 1, 0, 0, tzinfo=UTC), date(2021, 1, 1), "new"),
+        (date(2021, 1, 1), datetime(2020, 1, 1, 0, 0, tzinfo=UTC), "old"),
+        # Control: both datetime UTC.
+        (
+            datetime(2020, 1, 1, 0, 0, tzinfo=UTC),
+            datetime(2021, 1, 1, 0, 0, tzinfo=UTC),
+            "new",
+        ),
+        (date(2020, 1, 1), date(2021, 1, 1), "new"),
+    ],
+)
+def test_coalesce_prefer_latest_timestamp_date_datetime_common_scale(
+    policy: CoalescePolicyService,
+    chembl_ts: date | datetime,
+    crossref_ts: date | datetime,
+    expected: str,
+) -> None:
+    """Later date must beat earlier datetime when compared on one scale."""
+    # Column order matches the issue repro: title columns before updated_at.
+    df = pl.DataFrame(
+        {
+            "chembl.publication.title": ["old"],
+            "crossref.publication.title": ["new"],
+            "chembl.publication.updated_at": [chembl_ts],
+            "crossref.publication.updated_at": [crossref_ts],
+        }
+    )
+
+    result = policy.coalesce_prefer_latest_timestamp(
+        df,
+        _enrichers=(),
+        seed_pipeline="chembl_publication",
+    )
+
+    assert result["chembl.publication.title"][0] == expected
+
+
+@pytest.mark.unit
 def test_coalesce_prefer_latest_timestamp_falls_back_to_seed_priority_without_companions(
     policy: CoalescePolicyService,
 ) -> None:
