@@ -595,7 +595,7 @@
       "1d"
     ]
   },
-  "timezone": "browser",
+  "timezone": "utc",
   "title": "5. Incident Workspace",
   "uid": "bioetl-incident-v1",
   "version": 3,
