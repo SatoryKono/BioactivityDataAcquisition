@@ -2,20 +2,16 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Literal
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, ClassVar, Literal
 
 from bioetl.application.observability._telemetry_batch import (
-    _TelemetryBatchWindow,
+    _CompoundTelemetryRecorder,
 )
+from bioetl.domain.config.runtime import StereoPolicy
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
-
-    from bioetl.domain.config.runtime import StereoPolicy
     from bioetl.domain.ports import LoggerPort, MetricsPort
-    from bioetl.domain.types import BatchID
 
 StereochemistryModeState = Literal[
     "disabled",
@@ -84,15 +80,16 @@ def record_stereochemistry_mode_state(
 
 
 @dataclass(slots=True)
-class StereochemistryTelemetryRecorder:
+class StereochemistryTelemetryRecorder(_CompoundTelemetryRecorder[StereoPolicy]):
     """Retry-safe batch accumulator for bounded stereochemistry observability."""
 
-    provider: str
-    metrics: MetricsPort | None = None
-    logger: LoggerPort | None = None
     policy: StereoPolicy | None = None
-    _policy_logged: bool = False
-    _window: _TelemetryBatchWindow = field(default_factory=_TelemetryBatchWindow)
+
+    records_metric: ClassVar[str] = STEREOCHEMISTRY_RECORDS_METRIC
+    duration_metric: ClassVar[str] = STEREOCHEMISTRY_BATCH_DURATION_METRIC
+    batch_scope: ClassVar[str] = "Stereochemistry"
+    warning_event: ClassVar[str] = "stereochemistry_calculation_warning"
+    adapter_error_event: ClassVar[str] = "stereochemistry_adapter_failure"
 
     def attach_runtime(
         self,
@@ -101,84 +98,25 @@ class StereochemistryTelemetryRecorder:
         metrics: MetricsPort | None = None,
     ) -> None:
         """Bind pipeline runtime logger/metrics and emit policy info log once."""
-        if self.metrics is None and metrics is not None:
-            self.metrics = metrics
-        if self.logger is None and logger is not None:
-            self.logger = logger
-        if (
-            self.logger is not None
-            and self.policy is not None
-            and not self._policy_logged
-        ):
-            self._policy_logged = True
-            self.logger.info(
-                "stereochemistry_policy_active",
-                provider=self.provider,
-                state="enabled",
-                policy_version=self.policy.policy_version,
-                max_isomers_limit=self.policy.max_isomers_limit,
-                try_embedding_mode=self.policy.try_embedding_mode.value,
-                random_seed=self.policy.random_seed,
-            )
-
-    def begin_batch(self) -> None:
-        """Reset staged observations when a new batch attempt starts."""
-        self._window.begin_batch()
-
-    @contextmanager
-    def collect_batch(self, batch_id: BatchID) -> Iterator[None]:
-        """Commit once after every chunk succeeds and discard incomplete attempts."""
-        with self._window.collect_batch(
-            batch_id,
-            scope="Stereochemistry",
-            records_metric=STEREOCHEMISTRY_RECORDS_METRIC,
-            duration_metric=STEREOCHEMISTRY_BATCH_DURATION_METRIC,
-            provider=self.provider,
-            metrics=self.metrics,
-            on_toolkit_unavailable=self._report_toolkit_unavailable,
-        ):
-            yield
-
-    def stage_record(
-        self,
-        *,
-        index: int,
-        status: str,
-        duration_seconds: float,
-    ) -> None:
-        """Stage one record outcome keyed by index so per-record retries do not double-count."""
-        self._window.stage_record(
-            index=index, status=status, duration_seconds=duration_seconds
-        )
-
-    def log_warnings(
-        self,
-        *,
-        status: str,
-        policy_version: str,
-        warnings: tuple[str, ...],
-        input_source: str | None,
-    ) -> None:
-        """Log bounded stereochemistry calculation warnings without SMILES payloads."""
-        if self.logger is None or not warnings:
+        self.bind_runtime(logger=logger, metrics=metrics)
+        runtime_logger = self.logger
+        if self.policy is None or runtime_logger is None:
             return
-        self.logger.warning(
-            "stereochemistry_calculation_warning",
+        if not self.policy_log_due():
+            return
+        self._policy_logged = True
+        runtime_logger.info(
+            "stereochemistry_policy_active",
             provider=self.provider,
-            status=status,
-            policy_version=policy_version,
-            warnings=list(warnings),
-            input_source=input_source,
+            state="enabled",
+            policy_version=self.policy.policy_version,
+            max_isomers_limit=self.policy.max_isomers_limit,
+            try_embedding_mode=self.policy.try_embedding_mode.value,
+            random_seed=self.policy.random_seed,
         )
 
-    def record_adapter_error(
-        self,
-        *,
-        policy: StereoPolicy,
-        error_type: str,
-        input_source: str | None,
-    ) -> None:
-        """Emit an immediate adapter-failure signal distinct from toolkit_unavailable."""
+    def emit_adapter_error(self, *, policy: StereoPolicy, error_type: str) -> None:
+        """Emit the bounded stereochemistry adapter-error state signal."""
         record_stereochemistry_mode_state(
             provider=self.provider,
             state="adapter_error",
@@ -187,28 +125,8 @@ class StereochemistryTelemetryRecorder:
             policy=policy,
             error_type=error_type,
         )
-        if self.logger is not None:
-            self.logger.error(
-                "stereochemistry_adapter_failure",
-                provider=self.provider,
-                state="adapter_error",
-                policy_version=policy.policy_version,
-                error_type=error_type,
-                input_source=input_source,
-            )
 
-    def commit_batch(self, batch_id: BatchID) -> None:
-        """Flush staged batch metrics once per committed batch_id (retry boundary)."""
-        self._window.commit_batch(
-            batch_id,
-            records_metric=STEREOCHEMISTRY_RECORDS_METRIC,
-            duration_metric=STEREOCHEMISTRY_BATCH_DURATION_METRIC,
-            provider=self.provider,
-            metrics=self.metrics,
-            on_toolkit_unavailable=self._report_toolkit_unavailable,
-        )
-
-    def _report_toolkit_unavailable(self) -> None:
+    def report_toolkit_unavailable(self) -> None:
         """Emit the one-time toolkit-unavailable mode signal for this recorder."""
         record_stereochemistry_mode_state(
             provider=self.provider,

@@ -6,11 +6,10 @@ retried batch never double-counts, and a chunked stream stays counted once.
 
 from __future__ import annotations
 
-from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, create_autospec
 from uuid import UUID
 
 import pytest
@@ -33,79 +32,23 @@ from bioetl.domain.normalization.parent_structure_contract import (
     ParentStructureResult,
     ParentStructureStatus,
 )
+from bioetl.domain.ports import LoggerPort, MetricsPort
 from bioetl.domain.types import BatchID, RunID, RunType
 
 pytestmark = pytest.mark.unit
-
-
-def _normalized_labels(name: str, labels: dict[str, str]) -> dict[str, str]:
-    """Normalize metric labels through the infrastructure dispatch policy."""
-    from bioetl.infrastructure.observability.prometheus_metric_label_dispatch import (
-        normalize_metric_dispatch_labels,
-    )
-
-    return normalize_metric_dispatch_labels(name, labels)
-
-
-@dataclass
-class _RecordingMetrics:
-    """Collect the published counters and histograms of one run."""
-
-    counters: dict[tuple[str, tuple[tuple[str, str], ...]], int] = field(
-        default_factory=lambda: defaultdict(int)
-    )
-    histograms: list[tuple[str, float, dict[str, str]]] = field(default_factory=list)
-    gauges: list[tuple[str, float, dict[str, str]]] = field(default_factory=list)
-
-    def increment_counter(self, name: str, value: int, labels: dict[str, str]) -> None:
-        normalized = _normalized_labels(name, labels)
-        key = (name, tuple(sorted(normalized.items())))
-        self.counters[key] += value
-
-    def observe_histogram(
-        self, name: str, value: float, labels: dict[str, str]
-    ) -> None:
-        normalized = _normalized_labels(name, labels)
-        self.histograms.append((name, value, dict(normalized)))
-
-    def set_gauge(self, name: str, value: float, labels: dict[str, str]) -> None:
-        self.gauges.append((name, value, dict(labels)))
-
-
-@dataclass
-class _RecordingLogger:
-    """Collect the emitted log events of one run."""
-
-    events: list[tuple[str, str, dict[str, Any]]] = field(default_factory=list)
-
-    def debug(self, event: str, **kwargs: Any) -> None:
-        self.events.append(("debug", event, kwargs))
-
-    def info(self, event: str, **kwargs: Any) -> None:
-        self.events.append(("info", event, kwargs))
-
-    def warning(self, event: str, **kwargs: Any) -> None:
-        self.events.append(("warning", event, kwargs))
-
-    def error(self, event: str, **kwargs: Any) -> None:
-        self.events.append(("error", event, kwargs))
-
-    def exception(self, event: str, **kwargs: Any) -> None:
-        self.events.append(("exception", event, kwargs))
-
-    def bind(self, **kwargs: Any) -> _RecordingLogger:
-        return self
 
 
 class _StubExtractor:
     """Return a prepared parent decision for each known structure."""
 
     def __init__(self, mapping: dict[str, ParentStructureResult]) -> None:
+        """Keep the prepared decisions of the stubbed structures."""
         self._mapping = mapping
 
     def extract_parent(
         self, smiles: str, /, *, policy: ParentStructurePolicy
     ) -> ParentStructureResult:
+        """Return the prepared decision for one structure."""
         return self._mapping[smiles]
 
 
@@ -113,8 +56,7 @@ class _StubExtractor:
 class _ParentHarness:
     """Shared BatchTransformer setup for the parent batch lifecycle."""
 
-    metrics: _RecordingMetrics
-    quarantine_manager: MagicMock
+    metrics: MagicMock
     transformer: BatchTransformer
     service: ParentService
 
@@ -133,12 +75,12 @@ def _cleaned_result() -> ParentStructureResult:
 def _build_parent_harness() -> _ParentHarness:
     """Build one chembl BatchTransformer around a stub parent extractor."""
     policy = ParentStructurePolicy(enabled=True)
-    metrics = _RecordingMetrics()
-    logger = _RecordingLogger()
+    metrics = create_autospec(MetricsPort, instance=True)
+    logger = create_autospec(LoggerPort, instance=True)
     telemetry = ParentStructureTelemetryRecorder(
         provider="chembl",
-        metrics=metrics,  # type: ignore[arg-type]
-        logger=logger,  # type: ignore[arg-type]
+        metrics=metrics,
+        logger=logger,
         policy=policy,
     )
     service = ParentService(
@@ -147,7 +89,7 @@ def _build_parent_harness() -> _ParentHarness:
         telemetry=telemetry,
     )
     batch_metrics = BatchMetricsRecorderService(
-        metrics,  # type: ignore[arg-type]
+        metrics,
         "chembl_molecule",
         "incremental",
         parent_telemetry=telemetry,
@@ -171,7 +113,7 @@ def _build_parent_harness() -> _ParentHarness:
         context=PipelineContext(
             run_id=RunID(UUID(int=7)),
             run_type=RunType.INCREMENTAL,
-            logger=logger,  # type: ignore[arg-type]
+            logger=logger,
             started_at=datetime(2026, 12, 13, tzinfo=UTC),
         ),
         config=RecordProcessorConfig(
@@ -196,10 +138,18 @@ def _build_parent_harness() -> _ParentHarness:
     )
     return _ParentHarness(
         metrics=metrics,
-        quarantine_manager=quarantine_manager,
         transformer=transformer,
         service=service,
     )
+
+
+def _record_calls(metrics: MagicMock) -> list[Any]:
+    """Return the published parent record counters of one run."""
+    return [
+        call
+        for call in metrics.increment_counter.call_args_list
+        if call.args[0] == PARENT_RECORDS_METRIC
+    ]
 
 
 @pytest.mark.asyncio
@@ -212,21 +162,16 @@ async def test_parent_batch_publishes_one_aggregate_per_batch() -> None:
     result = await harness.transformer.transform_batch(records, batch_id=batch_id)
 
     assert len(result.silver_records) == 2
-    assert (
-        harness.metrics.counters[
-            (
-                PARENT_RECORDS_METRIC,
-                (("provider", "chembl"), ("status", "cleaned")),
-            )
-        ]
-        == 2
+    assert len(_record_calls(harness.metrics)) == 1
+    harness.metrics.increment_counter.assert_any_call(
+        PARENT_RECORDS_METRIC,
+        2,
+        {"provider": "chembl", "status": "cleaned"},
     )
-    durations = [
-        item
-        for item in harness.metrics.histograms
-        if item[0] == PARENT_BATCH_DURATION_METRIC
-    ]
+    durations = harness.metrics.observe_histogram.call_args_list
     assert len(durations) == 1
+    assert durations[0].args[0] == PARENT_BATCH_DURATION_METRIC
+    assert durations[0].args[2] == {"provider": "chembl"}
 
 
 @pytest.mark.asyncio
@@ -239,15 +184,8 @@ async def test_parent_batch_retry_does_not_double_count() -> None:
     await harness.transformer.transform_batch(records, batch_id=batch_id)
     await harness.transformer.transform_batch(records, batch_id=batch_id)
 
-    assert (
-        harness.metrics.counters[
-            (
-                PARENT_RECORDS_METRIC,
-                (("provider", "chembl"), ("status", "cleaned")),
-            )
-        ]
-        == 1
-    )
+    assert len(_record_calls(harness.metrics)) == 1
+    assert len(harness.metrics.observe_histogram.call_args_list) == 1
 
 
 @pytest.mark.asyncio
@@ -264,18 +202,10 @@ async def test_chunked_stream_publishes_parent_outcomes_once() -> None:
     ]
 
     assert sum(len(result.silver_records) for result in results) == 2
-    assert (
-        harness.metrics.counters[
-            (
-                PARENT_RECORDS_METRIC,
-                (("provider", "chembl"), ("status", "cleaned")),
-            )
-        ]
-        == 2
+    assert len(_record_calls(harness.metrics)) == 1
+    harness.metrics.increment_counter.assert_any_call(
+        PARENT_RECORDS_METRIC,
+        2,
+        {"provider": "chembl", "status": "cleaned"},
     )
-    durations = [
-        item
-        for item in harness.metrics.histograms
-        if item[0] == PARENT_BATCH_DURATION_METRIC
-    ]
-    assert len(durations) == 1
+    assert len(harness.metrics.observe_histogram.call_args_list) == 1
