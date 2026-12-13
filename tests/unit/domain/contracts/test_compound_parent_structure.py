@@ -57,6 +57,28 @@ def test_parent_contract_extends_base_with_nullable_parent_columns(
 
 
 @pytest.mark.parametrize("parent_schema", tuple(pair[1] for pair in _SCHEMA_PAIRS))
+def test_parent_contract_keeps_the_neutralization_flag_nullable(
+    parent_schema: type[object],
+) -> None:
+    """The neutralization flag keeps true, false and an unknown value distinct."""
+    import pandas as pd
+
+    compiled = parent_schema.to_schema()  # type: ignore[attr-defined]
+    column = compiled.columns["parent_was_neutralized"]
+    assert str(column.dtype) == "boolean"
+
+    validated = column.validate(
+        pd.DataFrame(
+            {"parent_was_neutralized": pd.Series([True, False, None], dtype="boolean")}
+        )
+    )
+    flag = validated["parent_was_neutralized"]
+    assert flag.tolist()[:2] == [True, False]
+    assert flag.isna().tolist() == [False, False, True]
+    assert column.required is False
+
+
+@pytest.mark.parametrize("parent_schema", tuple(pair[1] for pair in _SCHEMA_PAIRS))
 def test_parent_contract_validates_status_and_inchikey(
     parent_schema: type[object],
 ) -> None:
