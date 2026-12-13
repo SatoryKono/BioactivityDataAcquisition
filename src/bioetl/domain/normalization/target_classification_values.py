@@ -53,7 +53,7 @@ _EvidenceIds = tuple[Iterable[object], Iterable[object]]
 _LEGACY_NUCLEAR_RECEPTOR = f"Receptor.{NUCLEAR_RECEPTOR_SUBCLASS}"
 _LEGACY_PARENTS = {
     **dict.fromkeys(
-        (f"Enzyme.{label}" for label in (*EC_ENZYME_SUBCLASS_LABELS, "Multitarget")),
+        (f"Enzyme.{label}" for label in EC_ENZYME_SUBCLASS_LABELS),
         "Enzyme",
     ),
     "Transporters.SLC superfamily of solute carriers": "Transporter",
