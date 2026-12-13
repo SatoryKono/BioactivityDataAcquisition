@@ -1474,6 +1474,34 @@ def test_action_sha_version_comments_match_allowlist() -> None:
     assert policy.collect_version_comment_mismatches() == []
 
 
+def test_runtime_policy_rejects_sha_pin_missing_version_comment() -> None:
+    """#14207: a valid full-SHA pin still fails without the version comment."""
+    allowlist = {"cf430e030ddbb5b0abf93d22962f4752f3646cd9": {"v7.0.2"}}
+    missing = policy._workflow_version_comment_violation(
+        Path("workflow.yml"),
+        1,
+        "        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        allowlist,
+    )
+    present = policy._workflow_version_comment_violation(
+        Path("workflow.yml"),
+        2,
+        "        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2",
+        allowlist,
+    )
+    local = policy._workflow_version_comment_violation(
+        Path("workflow.yml"),
+        3,
+        "        uses: ./.github/actions/setup-python-uv",
+        allowlist,
+    )
+
+    assert missing is not None
+    assert "missing required version comment" in missing
+    assert present is None
+    assert local is None
+
+
 def test_diagram_nightly_phase2_has_timeout() -> None:
     """#11043: the write-capable nightly job keeps a bound before if:false is lifted."""
     job = _load_yaml(ROOT / ".github/workflows/diagram-nightly.yml")["jobs"][
