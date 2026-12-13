@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 from bioetl.domain.aggregates.events import PipelineFailed
 from bioetl.domain.context_time import utc_instant, validate_completion_order
-from bioetl.domain.exceptions import InvalidStateError
+from bioetl.domain.exceptions import InvalidStateError, failure_message
 from bioetl.domain.immutability import (
     FrozenDict,
     FrozenList,
@@ -265,11 +265,7 @@ class _PipelineRunStageMixin:
     ) -> None:
         """Record a failed stage and fail the run."""
         self._assert_running("record_stage_failure")
-        error_message = (
-            str(error) or type(error).__name__
-            if isinstance(error, Exception)
-            else error
-        )
+        error_message = failure_message(error)
         failed = StageResult(
             stage=stage,
             status=StageStatus.FAILED,
