@@ -43,10 +43,11 @@ def _to_utc_epoch_seconds(value: datetime | date) -> float:
     so latest-timestamp selection stays deterministic across hosts.
     """
     if isinstance(value, datetime):
-        if value.tzinfo is None:
-            aware = value.replace(tzinfo=UTC)
-        else:
-            aware = value.astimezone(UTC)
+        aware = (
+            value.replace(tzinfo=UTC)
+            if value.tzinfo is None
+            else value.astimezone(UTC)
+        )
         return aware.timestamp()
     return datetime(value.year, value.month, value.day, tzinfo=UTC).timestamp()
 
