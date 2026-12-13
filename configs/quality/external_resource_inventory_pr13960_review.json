@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "de62ef4ee7de2aa96e51855d6852b6e47f10c35b",
+  "source_ref": "5de3e4ebae9aed2b6b402a64adcc1aab237a6d6a",
+  "source_reviews": {
+    "src/bioetl/domain/config/runtime.py": "Adds the parent-structure policy in the runtime configuration: the enabled switch, the resolved policy version and the neutralization profile that authorizes the managed Uncharger. The module holds configuration values only and opens no file, socket or subprocess.",
+    "src/bioetl/domain/normalization/parent_structure_decision.py": "Adds the pure parent-structure decision module: the assembly of one confirmed fragment decision into a publishable parent, the single unambiguous candidate selection, the protected-company check, the removal audit projection and the neutralization audit source. The module works on frozen evidence values, performs no I/O, opens no file and owns no runtime resource.",
+    "src/bioetl/infrastructure/adapters/_parent_structure_support.py": "Adds the private support module of the parent-structure adapter: the lazily imported toolkit bundle, the toolkit-facing molecule and atom protocols, the managed uncharger call, the permanent-charge protection, the stereochemistry-preserving serialization and the InChI identifiers. The toolkit is imported lazily inside the module, and the module opens no file, socket or subprocess.",
+    "src/bioetl/infrastructure/adapters/parent_structure.py": "Adds the RDKit-backed parent-structure extraction adapter. It chains the confirmed normalization, fragment resolution, neutralization and assembly stages over in-memory strings only, and the module opens no file, socket or subprocess."
+  }
+}
