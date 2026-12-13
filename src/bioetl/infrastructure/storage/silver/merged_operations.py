@@ -229,9 +229,7 @@ def _prepare_merged_silver_write(
             raise SchemaViolationError(request.table_name, result.errors)
         # Persist the rectangular, coerced values Pandera accepted — not the
         # original jagged dicts that Arrow would re-infer from first-row keys.
-        records = _materialize_validated_merged_silver_records(
-            records, contract_schema
-        )
+        records = _materialize_validated_merged_silver_records(records, contract_schema)
 
     arrow_table = host._arrow_converter.convert_records_to_arrow(
         records,
