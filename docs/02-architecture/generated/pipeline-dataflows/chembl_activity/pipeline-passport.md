@@ -2,10 +2,10 @@
 
 # `chembl_activity` Pipeline Dataflow Passport
 
-Generated: **2026-12-09**
+Generated: **2026-12-13**
 Generator: **1.0.0**  
 IR schema: **1.0.0**  
-Effective config SHA256: `ef3e831d4e9a7e9b665dd872d708108f945d8173a455bc4211b1a640f568d0a4`<br>
+Effective config SHA256: `0134f934e1c7cd26fa6b350f1891f4d9f82d0236809b4dd74626733a0024716a`<br>
 Effective loader: `scripts.docs.passports.source_facts.load_effective_pipeline_facts`
 
 This passport is generated from the resolved effective configuration and live schema contracts. It describes the current runtime projection; it does not widen or repair the pipeline contract.

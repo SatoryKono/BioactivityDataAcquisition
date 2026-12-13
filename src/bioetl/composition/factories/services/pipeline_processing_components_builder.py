@@ -22,6 +22,9 @@ from bioetl.application.core.wiring.runtime import (
     RecordProcessorConfig,
     TransformCallback,
 )
+from bioetl.application.observability.parent_structure_telemetry import (
+    ParentStructureTelemetryRecorder,
+)
 from bioetl.application.observability.stereochemistry_telemetry import (
     StereochemistryTelemetryRecorder,
 )
@@ -98,11 +101,17 @@ def create_batch_processing_components(
         config=config,
         transform_callback=transform_callback,
     )
+    parent_telemetry = _attach_parent_telemetry(
+        services=services,
+        context=context,
+        transform_callback=transform_callback,
+    )
     batch_metrics = BatchMetricsRecorderService(
         services.metrics,
         f"{config.provider}_{config.entity_type}",
         context.run_type.value,
         stereochemistry_telemetry=stereochemistry_telemetry,
+        parent_telemetry=parent_telemetry,
     )
     quarantine_manager = QuarantineRuntimeService(
         quarantine_port=services.quarantine,
@@ -196,6 +205,27 @@ def _attach_stereochemistry_telemetry(
             provider=config.provider,
             state="disabled",
         )
+    return None
+
+
+def _attach_parent_telemetry(
+    *,
+    services: PipelineService,
+    context: PipelineContext,
+    transform_callback: TransformCallback,
+) -> ParentStructureTelemetryRecorder | None:
+    """Bind the optional parent recorder to the run-scoped runtime."""
+    parent_telemetry = getattr(
+        getattr(transform_callback, "__self__", None),
+        "parent_telemetry",
+        None,
+    )
+    if isinstance(parent_telemetry, ParentStructureTelemetryRecorder):
+        parent_telemetry.attach_runtime(
+            logger=context.logger,
+            metrics=services.metrics,
+        )
+        return parent_telemetry
     return None
 
 

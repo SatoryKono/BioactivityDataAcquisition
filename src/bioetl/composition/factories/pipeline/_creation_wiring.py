@@ -30,6 +30,9 @@ from bioetl.composition.factories.pipeline._creation_metadata import (
 from bioetl.composition.factories.pipeline.control_plane_artifacts import (
     ControlPlaneArtifacts,
 )
+from bioetl.infrastructure.config.settings_api import (
+    resolve_parent_execution_config,
+)
 from bioetl.infrastructure.config.stereochemistry_profile import (
     extend_stereochemistry_projection,
     resolve_stereochemistry_schema,
@@ -124,12 +127,16 @@ def _build_pipeline_transformer(
     """Build the runtime transformer while preserving the public factory seam."""
 
     request = inputs.request
+    parent_execution = resolve_parent_execution_config(
+        yaml_config=yaml_config.parent_structure,
+    )
     return TransformerBuilder(
         provider=inputs.provider,
         pipeline_name=inputs.pipeline_name,
         entity_type_extractor=extract_entity_type,
         contract_policy_loader=load_pipeline_contract_policy,
         stereochemistry=request.runtime.stereochemistry,
+        parent_execution=parent_execution,
     ).build(
         transformer_class=inputs.transformer_class,
         yaml_config=yaml_config,

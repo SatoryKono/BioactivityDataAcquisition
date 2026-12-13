@@ -45,6 +45,9 @@ from bioetl.application.core.transformer_runtime.state import (
 from bioetl.application.core.transformer_runtime.streaming import (
     StreamingBatchProcessor,
 )
+from bioetl.application.observability.parent_structure_telemetry import (
+    ParentStructureTelemetryRecorder,
+)
 from bioetl.application.observability.stereochemistry_telemetry import (
     StereochemistryTelemetryRecorder,
 )
@@ -194,6 +197,13 @@ class BatchTransformer:
         """Defer stereochemistry observations until a chunked transform is complete."""
         telemetry = getattr(self._batch_metrics, "stereochemistry_telemetry", None)
         if isinstance(telemetry, StereochemistryTelemetryRecorder):
+            return telemetry.collect_batch(batch_id)
+        return nullcontext()
+
+    def parent_batch_scope(self, batch_id: BatchID) -> AbstractContextManager[None]:
+        """Defer parent-structure observations until a chunked transform is complete."""
+        telemetry = getattr(self._batch_metrics, "parent_telemetry", None)
+        if isinstance(telemetry, ParentStructureTelemetryRecorder):
             return telemetry.collect_batch(batch_id)
         return nullcontext()
 

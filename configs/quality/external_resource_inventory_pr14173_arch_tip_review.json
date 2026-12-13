@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "3517474d2976a70e1deb7fda53676f501a550cec",
+  "source_ref": "75e5bf705c275e924a2006c075916c16f6cb7f76",
+  "source_reviews": {
+    "src/bioetl/application/core/_record_normalization_hash_support.py": "Shrink the shared hash-support helpers so the application_core hotspot stays under the 250 LOC gate: keep the same hash and parent-column exclude helpers, tighten host attribute defaults. The module owns no runtime resource.",
+    "src/bioetl/application/observability/parent_structure_telemetry.py": "Move ParentStructurePolicy under TYPE_CHECKING and drop the runtime Generic policy parameter on the shared compound recorder base so cross-layer group edges stay within budget. Telemetry metrics and batch commit behavior are unchanged; the module owns no runtime resource.",
+    "src/bioetl/application/observability/stereochemistry_telemetry.py": "Move StereoPolicy under TYPE_CHECKING and drop the runtime Generic policy parameter on the shared compound recorder base so cross-layer group edges stay within budget. Telemetry metrics and batch commit behavior are unchanged; the module owns no runtime resource.",
+    "src/bioetl/composition/factories/pipeline/transformer_builder.py": "Call the inlined target transformer selection helpers from pipeline transformer_dependencies instead of a separate selection module, keeping composition module count and TYPE_CHECKING density within budget. Parent and stereochemistry wiring stay opt-in; the module opens no file, socket or subprocess.",
+    "src/bioetl/composition/factories/pipeline/transformer_dependencies.py": "Absorb the target transformer selection and configure helpers into this pipeline factory module so composition stays at the live module budget. Selection remains pure wiring over registry types and classification session setup; the module opens no file, socket or subprocess.",
+    "src/bioetl/domain/normalization/target_classification_values.py": "Drop the legacy Enzyme.Multitarget parent alias so Phase 6 EC Multitarget maps to bare Enzyme. The module holds classification vocabulary only and owns no runtime resource.",
+    "src/bioetl/domain/normalization/target_effective_enzyme_subclass.py": "Align effective enzyme-subclass normalization with the bare-Enzyme Multitarget policy from #14191. The module holds pure classification helpers and owns no runtime resource."
+  }
+}

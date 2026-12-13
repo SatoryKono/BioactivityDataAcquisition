@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Iterator
-from contextlib import nullcontext
+from contextlib import ExitStack
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
@@ -54,9 +54,12 @@ class StreamingBatchProcessor:
         current_chunk_size = chunk_size
         i = 0
         total_records = len(records)
-        batch_scope = getattr(self._transformer, "stereochemistry_batch_scope", None)
         final_result: TransformResult | None = None
-        with batch_scope(batch_id) if callable(batch_scope) else nullcontext():
+        with ExitStack() as scopes:
+            for scope_name in ("stereochemistry_batch_scope", "parent_batch_scope"):
+                scope = getattr(self._transformer, scope_name, None)
+                if callable(scope):
+                    scopes.enter_context(scope(batch_id))
             while i < total_records:
                 if self._memory_monitor:
                     current_chunk_size = (

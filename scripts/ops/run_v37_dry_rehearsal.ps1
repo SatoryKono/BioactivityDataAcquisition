@@ -13,7 +13,10 @@ $matrix = Join-Path $occ "matrix.json"
 $dryRoot = Join-Path $occ "dry-data"
 
 function Invoke-CutoverCli {
-    & $PythonExecutable -m scripts.ops target-v37-fresh-root @args
+    # Call the rehearsal module directly: the CLI router runs it in-process,
+    # so the module owns the exit path and can leave without the native Delta
+    # shutdown abort that the Linux runner reports after the tables are read.
+    & $PythonExecutable -m scripts.ops.target_v37_fresh_root @args
     if ($LASTEXITCODE -ne 0) { throw "Dry rehearsal $($args[0]) failed ($LASTEXITCODE)" }
 }
 
