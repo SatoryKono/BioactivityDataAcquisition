@@ -6,10 +6,10 @@
 ## Summary
 
 - Scanned modules: `2833`
-- Internal import edges (raw): `9759`
+- Internal import edges (raw): `9761`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
-- Cross-layer module-group edges (total): `330`
+- Cross-layer module-group edges (total): `331`
 - Cross-layer module-group edges (top 55): `55`
 
 ## Layer Dependency Graph
@@ -22,7 +22,7 @@ flowchart LR
     composition[composition]
     interfaces[interfaces]
     application -->|1746 OK| application
-    application -->|1213 OK| domain
+    application -->|1215 OK| domain
     composition -->|280 OK| application
     composition -->|705 OK| composition
     composition -->|346 OK| domain
@@ -41,7 +41,7 @@ flowchart LR
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1746 | allowed |
-| `application`    | `domain`         |    1213 | allowed |
+| `application`    | `domain`         |    1215 | allowed |
 | `composition`    | `application`    |     280 | allowed |
 | `composition`    | `composition`    |     705 | allowed |
 | `composition`    | `domain`         |     346 | allowed |
