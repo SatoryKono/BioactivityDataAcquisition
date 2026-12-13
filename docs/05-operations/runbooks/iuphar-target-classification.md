@@ -223,7 +223,8 @@ Proven overlaps become `uniprot_equivalent` (evidence only).
 For single proteins, the policy keeps the HGNC and primary UniProt priority
 and resolves a supported ion-channel/enzyme class conflict as `Ion Channel`.
 An ion-channel candidate blocks EC inference. Distinct valid first EC levels
-give `Enzyme.Multitarget`. A single EC level fills a missing effective class
+give bare `Enzyme` (not `Enzyme.Multitarget`; subclass stays empty until a
+reviewed multifunctional form). A single EC level fills a missing effective class
 from the EC category, including for proteins outside IUPHAR species coverage.
 Partial EC codes count when their first level is valid. The effective source
 records `channel_priority` or `ec_rule`, and provider identity, annotation
@@ -274,8 +275,8 @@ HGNC or primary UniProt candidate takes precedence over text. Two incompatible
 confirmed anchors retain `identity_conflict`. A unique compatible full name is
 eligible when direct anchors provide no result. A corroborated synonym is used
 only when no valid EC exists. A single EC category fills an empty class or
-refines an EC-only generic `Enzyme`; distinct EC categories yield
-`Enzyme.Multitarget`, with supported ion channels retaining priority.
+refines an EC-only generic `Enzyme`; distinct EC categories yield bare
+`Enzyme`, with supported ion channels retaining priority.
 Functional keywords can fill an empty class even when a direct IUPHAR ID
 exists. The transcription-factor rule again applies only to empty classes.
 Single proteins outside the snapshot's species can receive a local class.
