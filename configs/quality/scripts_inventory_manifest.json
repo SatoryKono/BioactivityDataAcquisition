@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-13T15:03:50.918539+00:00",
+  "generated_at": "2026-12-13T17:37:29.985393+00:00",
   "summary": {
     "total_scripts": 806,
     "status_counts": {
-      "active": 335,
-      "supporting": 469,
+      "active": 334,
+      "supporting": 470,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
@@ -3363,7 +3363,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3350,
+          "line": 3363,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -4094,7 +4094,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3302,
+          "line": 3315,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.ps1\": ("
         },
@@ -4118,7 +4118,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1162,
+          "line": 1182,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/mcp_deja_wrapper.ps1\"], repo_root=repo_root"
         },
@@ -4281,7 +4281,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3308,
+          "line": 3321,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         },
@@ -4317,7 +4317,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1141,
+          "line": 1161,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         }
@@ -4354,7 +4354,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3305,
+          "line": 3318,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4366,7 +4366,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1143,
+          "line": 1163,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\","
         }
@@ -4387,7 +4387,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3301,
+          "line": 3314,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4442,7 +4442,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3300,
+          "line": 3313,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -5451,7 +5451,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3346,
+          "line": 3359,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5463,7 +5463,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1144,
+          "line": 1164,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\","
         }
@@ -5858,7 +5858,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3309,
+          "line": 3322,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/protected_mcp_python.ps1\","
         },
@@ -5870,7 +5870,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1142,
+          "line": 1162,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/protected_mcp_python.ps1\","
         }
@@ -6054,7 +6054,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3342,
+          "line": 3355,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6066,7 +6066,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1145,
+          "line": 1165,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\","
         },
@@ -6217,7 +6217,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3341,
+          "line": 3354,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -11479,7 +11479,7 @@
     {
       "path": "scripts/engineering/ci/architecture_pilot.py",
       "type": "py",
-      "status": "active",
+      "status": "supporting",
       "agent_usage": [],
       "reference_count": 4,
       "references": [
@@ -11507,7 +11507,11 @@
           "source_group": "tests",
           "text": "from scripts.engineering.ci.architecture_pilot import main"
         }
-      ]
+      ],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2027-01-30",
+      "next_step": "Retain as the Architecture timing-pilot partition/parity helper behind .github/workflows/architecture-timing-pilot.yml and its unit tests. It is not a permanent operator entrypoint; keep it supporting so active_script_count_max does not grow, and retire with the pilot once duration-balanced Architecture sharding is accepted or abandoned."
     },
     {
       "path": "scripts/engineering/ci/check_e2e_matrix_skip_rate.py",
@@ -11990,7 +11994,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3290,
+          "line": 3303,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -12186,7 +12190,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3152,
+          "line": 3165,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/presubmit_gate.py\": ("
         },
@@ -12229,7 +12233,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3369,
+          "line": 3382,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -14314,7 +14318,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1950,
+          "line": 1970,
           "source_group": "tests",
           "text": "[\"scripts/engineering/dev/setup_bioetl_wsl.ps1\"], repo_root=root"
         },
@@ -22869,7 +22873,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3546,
+          "line": 3559,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -23148,7 +23152,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/repo/test_check_version_consistency.py",
-          "line": 17,
+          "line": 19,
           "source_group": "tests",
           "text": "from scripts.engineering.repo.check_version_consistency import ("
         }
@@ -23916,7 +23920,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1932,
+          "line": 1952,
           "source_group": "tests",
           "text": "\"scripts/engineering/repo/process_supervisor.py\","
         },
@@ -27333,7 +27337,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3849,
+          "line": 3862,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -29064,7 +29068,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3876,
+          "line": 3889,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }

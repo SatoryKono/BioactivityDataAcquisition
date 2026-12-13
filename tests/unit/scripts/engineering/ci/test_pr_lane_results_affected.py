@@ -22,6 +22,26 @@ pytestmark = pytest.mark.unit
 HEAD = "a" * 40
 
 
+def test_rules_version_mirrors_select_their_governance_checks() -> None:
+    repo_root = Path(__file__).resolve().parents[5]
+    mirrors = [
+        "docs/00-project/00-map.md",
+        "docs/00-project/rules-summary.md",
+        "docs/01-requirements/REQUIREMENTS.md",
+        "docs/02-architecture/00-overview.md",
+        "docs/02-architecture/system-context.md",
+    ]
+    for path in mirrors:
+        report = build_shadow_compare([path], repo_root=repo_root)
+        assert "tests/architecture/test_docs_version_sync.py" in report["selected"]
+
+    report = build_shadow_compare(["docs/00-project/index.md"], repo_root=repo_root)
+    assert (
+        "tests/unit/scripts/engineering/repo/test_check_version_consistency.py"
+        in report["selected"]
+    )
+
+
 def test_scripts_catalog_routes_to_governance_checks() -> None:
     repo_root = Path(__file__).resolve().parents[5]
     path = "scripts/engineering/repo/catalog.yaml"

@@ -85,6 +85,7 @@ This directory contains Architecture Decision Records documenting significant ar
 | [ADR-063](ADR-063-exclude-generated-artifact-tests-from-actions.md) | Exclude Generated Artifact Tests from GitHub Actions | Accepted | CI/CD | 2026-11-07 |
 | [ADR-064](ADR-064-engineering-toolkit-extraction.md) | Engineering Toolkit Extraction | Added | Architecture | 2026-11-30 |
 | [ADR-065](ADR-065-target-effective-subclass-projection.md) | Target effective subclass projection 1.2 | Accepted | Data Contracts | 2026-12-10 |
+| [ADR-066](ADR-066-enzyme-working-subclass-for-multiple-ec-classes.md) | Enzyme working subclass for multiple EC classes | Accepted | Data Contracts | 2026-12-13 |
 
 ## ADRs by Category
 
