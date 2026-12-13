@@ -2,6 +2,7 @@ Version: 1.0.0
 Status: Accepted
 Class: internal-published
 Owner: BioETL Team
+Related: ADR-065
 
 # ADR-066 Enzyme working subclass for multiple EC classes
 
@@ -25,7 +26,7 @@ following precedence in both writers.
 
 1. Evaluate the reviewed UMPS form first. A full match for `CHEMBL5216` keeps
    `same_protein_reviewed_form`, the hashed `form_review` evidence and the
-   existing `local_rule` class source. For any other form of that reviewed target,
+   existing `local_rule` class source. For a multiple-group row on any other form of that target,
    leave the working subclass empty even when its EC groups are `[2, 4]`.
    This covers domain constructs, sequence mismatches and other UMPS forms
    that carry the same codes.
@@ -51,7 +52,7 @@ On the joined path, use the reconciled groups at the effective-class fallback
 after existing channel, axis-version and reviewed-enzyme decisions. Retain
 the existing defaults for callers of the independent subclass projections.
 
-## Consequences and migration
+## Consequences
 
 The implementing change will seal the working-subclass rule as
 `enzyme-ec-subclasses-1.2.0` and the projection as `2.2.0`. Use strategy B

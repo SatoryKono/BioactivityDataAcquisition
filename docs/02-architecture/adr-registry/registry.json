@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-11T16:52:20+00:00",
+  "generated": "2026-12-13T14:07:34+00:00",
   "total_adrs": 66,
   "adrs": [
     {
@@ -1279,10 +1279,12 @@
       "last_reviewed": null,
       "context": "A single protein can catalyse reactions in different top-level Enzyme Commission\n(EC) classes. Reporting all its EC classes as one enzyme class loses information.\nPooling annotations across protein...",
       "decision": "Publish `effective_class = Enzyme` and\n`target_working_subclass = Multifunctional` for a clean mixture. Apply the\nfollowing precedence in both writers.\n1. Evaluate the reviewed UMPS form first. A f...",
-      "consequences": "",
+      "consequences": "The implementing change will seal the working-subclass rule as\n`enzyme-ec-subclasses-1.2.0` and the projection as `2.2.0`. Use strategy B\nto rebuild on a fresh storage root for existing `2.1.0` mar...",
       "supersedes": [],
       "superseded_by": [],
-      "related": [],
+      "related": [
+        "ADR-065"
+      ],
       "tags": []
     }
   ],

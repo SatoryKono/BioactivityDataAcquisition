@@ -8,7 +8,7 @@ This page is a generated governance mirror and MUST be regenerated via
 `python3 scripts/generate_adr_registry.py` after ADR additions or metadata changes.
 
 **Total ADRs**: 66
-**Last Updated**: 2026-12-11
+**Last Updated**: 2026-12-13
 
 ## 📊 Status Summary
 
@@ -772,6 +772,8 @@ A classified row carries one effective subclass. The new policy changes the
 ### ADR-066: Enzyme working subclass for multiple EC classes
 
 **Status**: `accepted` | **Category**: `Data Contracts` | **Owner**: `BioETL Team`
+
+**Relationships**: Related: ADR-065
 
 **Context**: A single protein can catalyse reactions in different top-level Enzyme Commission
 (EC) classes. Reporting all its EC classes as one enzyme class loses ...
