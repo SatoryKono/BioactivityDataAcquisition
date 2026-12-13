@@ -2200,7 +2200,7 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Inspect current workflow evidence and publication time",
+              "title": "Inspect Current Workflow Evidence and Publication Time",
               "url": "/d/bioetl-incident-v1/?viewPanel=9701&var-workflow=${__field.labels.workflow:percentencode}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
               "targetBlank": false,
               "includeVars": false
@@ -4531,7 +4531,7 @@
                 {
                   "includeVars": false,
                   "targetBlank": false,
-                  "title": "Inspect current workflow evidence and publication time",
+                  "title": "Inspect Current Workflow Evidence and Publication Time",
                   "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&var-workflow=${__field.labels.workflow:percentencode}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}"
                 }
               ]
@@ -13979,7 +13979,7 @@
           },
           "links": [
             {
-              "title": "Inspect current workflow evidence",
+              "title": "Inspect Current Workflow Evidence",
               "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${__url_time_range}",
               "targetBlank": false,
               "includeVars": false
