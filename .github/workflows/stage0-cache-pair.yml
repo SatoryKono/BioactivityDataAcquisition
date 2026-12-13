@@ -22,13 +22,13 @@ jobs:
       STAGE0_RUN_ATTEMPT: ${{ github.run_attempt }}
     steps:
       - name: Checkout immutable measurement source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: be3a720c0bdf85751a8849849b59e0801ab2c708
           persist-credentials: false
           fetch-depth: 1
       - name: Set up exact PR type-gate profile
-        uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
+        uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d # PR #12425
         with:
           python-version: '3.12.15'
           uv-extras: dev
@@ -173,7 +173,7 @@ jobs:
       - name: Cold full strict type-gate measurement
         run: python "$RUNNER_TEMP/stage0_mypy_measure.py" cold
       - name: Save isolated measurement snapshot
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/stage0-isolated-mypy-cache
           key: stage0-evidence-mypy-${{ github.run_id }}-${{ github.run_attempt }}
@@ -194,7 +194,7 @@ jobs:
           PY
       - name: Restore exact isolated measurement snapshot
         id: restore
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/stage0-isolated-mypy-cache
           key: stage0-evidence-mypy-${{ github.run_id }}-${{ github.run_attempt }}
@@ -205,7 +205,7 @@ jobs:
         run: python "$RUNNER_TEMP/stage0_mypy_measure.py" warm
       - name: Preserve raw diagnostics and cache manifests
         if: ${{ always() && !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: stage0-cache-pair-${{ github.run_id }}-${{ github.run_attempt }}
           path: reports/stage0-cache/
