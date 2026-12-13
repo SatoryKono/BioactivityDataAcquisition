@@ -267,8 +267,10 @@ def test_phase5_nuclear_hormone_official_gate_not_weakened() -> None:
 
 def test_phase1_gpcr_local_not_present() -> None:
     from bioetl.infrastructure.adapters.iuphar import subclass_projection as mod
+    from iuphar_target_class import subclass_locals
 
     assert not hasattr(mod, "_gpcr_local_consensus")
-    assert hasattr(mod, "_working_channel_membership")
-    assert hasattr(mod, "_working_unassigned_transport_membership")
+    assert hasattr(subclass_locals, "working_channel_membership")
+    assert hasattr(subclass_locals, "working_unassigned_transport_membership")
+    assert not hasattr(subclass_locals, "ION_CHANNEL_AUX_REVIEWS")
     assert not hasattr(mod, "ION_CHANNEL_AUX_REVIEWS")
