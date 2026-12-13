@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "b29bc98fe5836dd61cf9b800ccfe635e0a48c894",
+  "source_ref": "5786d62d2136fdccd241ea08a6a7816b02b27c80",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/subclass_projection.py": "Phases 2–5 subclass locals from #14192: channel/transporter/holds projection helpers stay pure classification wiring over local subclass tables. Opens no file, socket or subprocess."
+  }
+}
