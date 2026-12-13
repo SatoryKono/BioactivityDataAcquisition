@@ -40,12 +40,22 @@ class _NormalizationProfileLike(Protocol):
 class RecordNormalizationHashSupportMixin:
     """Own rollout-aware content-hash policy resolution for normalized records."""
 
-    content_hash_policy_by_version: ContentHashPolicyByVersion | None = cast(Any, None)
-    content_hash_policy_authoritative: bool = cast(Any, None)
-    content_hash_include_fields: frozenset[str] = cast(Any, None)
-    content_hash_exclude_fields: frozenset[str] = cast(Any, None)
-    profile: _NormalizationProfileLike | None = cast(Any, None)
-    provider: str = cast(Any, None)
+    content_hash_policy_by_version: ContentHashPolicyByVersion | None = cast(
+        Any, None
+    )  # Any: host attr default (PD6)
+    content_hash_policy_authoritative: bool = cast(
+        Any, None
+    )  # Any: host attr default (PD6)
+    content_hash_include_fields: frozenset[str] = cast(
+        Any, None
+    )  # Any: host attr default (PD6)
+    content_hash_exclude_fields: frozenset[str] = cast(
+        Any, None
+    )  # Any: host attr default (PD6)
+    profile: _NormalizationProfileLike | None = cast(
+        Any, None
+    )  # Any: host attr default (PD6)
+    provider: str = cast(Any, None)  # Any: host attr default (PD6)
 
     # PARENT-06 shadow mode: parent columns are technical excludes until promotion.
     _TECHNICAL_HASH_POLICY_FIELDS = frozenset(
