@@ -11,7 +11,7 @@ from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_subclass_decision import valid_subclass_decision
 
-ENZYME_SUBCLASS_PROJECTION_VERSION = "2.0.0"
+ENZYME_SUBCLASS_PROJECTION_VERSION = "2.1.0"
 EC_ENZYME_SUBCLASS_LABELS = (
     "Oxidoreductase",
     "Transferase",

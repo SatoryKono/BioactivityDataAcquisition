@@ -65,7 +65,12 @@ def reconcile_ec_sources(
     tokenize: Callable[[object], tuple[str, ...]],
     allow_preliminary: bool = False,
 ) -> tuple[str | None, dict[str, object]]:
-    """Preserve source observations and classify only compatible, bound evidence."""
+    """Preserve source observations and classify only compatible, bound evidence.
+
+    ``selected`` is filled only for ``single_group`` (or the unassigned
+    ``unavailable`` sentinel). ``multiple_reported``, ``conflicting_sources``,
+    and later ``conflicting_activity_name`` leave the kernel EC field empty.
+    """
     evidence = []
     accepted = []
     for provider in ("chembl", "uniprot"):

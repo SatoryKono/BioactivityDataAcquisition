@@ -1041,7 +1041,7 @@ def _channel_ec_adapter(profile, policy=CHANNEL_EC_POLICY_VERSION):
         ("3.4.21.1", "Receptor", "iuphar_normalized"),
         (
             "2.3.1.-|2.3.2.13|3.4.-.-|3.5.1.44",
-            "Enzyme.Multitarget",
+            "Enzyme",
             "ec_rule",
         ),
     ],
@@ -1090,7 +1090,7 @@ def test_unconfirmed_channel_candidate_blocks_ec_override(tmp_path):
     [
         ("2.3.1.-|2.3.2.13|invalid", "Enzyme.Transferase"),
         ("7.1.-.-", "Enzyme.Translocase"),
-        ("2.3.1.-|3.4.-.-", "Enzyme.Multitarget"),
+        ("2.3.1.-|3.4.-.-", "Enzyme"),
         ("2.-.1.-|8.4.-.-", None),
     ],
 )
@@ -1123,7 +1123,7 @@ def test_channel_ec_policy_classifies_proteins_outside_provider_species(
     [
         ("2.3.1.199", "Enzyme.Transferase"),
         ("3.1.26.n2", "Enzyme.Hydrolase"),
-        ("3.1.26.N2|2.3.1.-", "Enzyme.Multitarget"),
+        ("3.1.26.N2|2.3.1.-", "Enzyme"),
     ],
 )
 def test_ranked_policy_uses_ec_before_synonyms(tmp_path, ec, label):
@@ -1428,7 +1428,7 @@ def test_older_ranked_policy_keeps_transcription_factor_outcome(tmp_path):
                 "target_ec_numbers": "2.3.1.-|3.5.1.44",
             },
             None,
-            "Enzyme.Multitarget",
+            "Enzyme",
         ),
     ],
 )

@@ -12,7 +12,6 @@ _CLASSES = frozenset(
     (
         *WORKING_CLASSES,
         *(f"Enzyme.{category}" for _, category in EC_SINGULAR),
-        "Enzyme.Multitarget",
         "Receptor.Nuclear receptor",
     )
 )
