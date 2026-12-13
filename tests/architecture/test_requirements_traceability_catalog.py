@@ -89,6 +89,40 @@ def test_requirements_index_counts_match_crosswalk_csv() -> None:
     )
 
 
+_FAMILY_PREFIX_RE = re.compile(r"`(REQ-[A-Z]+(?:-[A-Z]+)*)-\*`")
+
+
+def test_critical_architecture_family_prefixes_exist_in_crosswalk() -> None:
+    """REQ-* family tokens in the critical table must have CSV rows (#14209)."""
+    catalog_prefixes = {item.rsplit("-", 1)[0] for item in _catalog_ids()}
+    text = _REQUIREMENTS.read_text(encoding="utf-8")
+    start = text.find("## Critical architecture requirements")
+    end = text.find("## ADR coverage")
+    assert start != -1 and end != -1, "critical architecture section markers missing"
+    table = text[start:end]
+    prefixes = _FAMILY_PREFIX_RE.findall(table)
+    assert prefixes, "critical architecture table must list REQ-* families"
+    missing = sorted({prefix for prefix in prefixes if prefix not in catalog_prefixes})
+    assert not missing, (
+        "REQUIREMENTS.md critical architecture table cites REQ families "
+        f"missing from the crosswalk CSV: {missing}"
+    )
+
+
+def test_composite_critical_pointer_uses_normative_contract() -> None:
+    """Composite index row points at RULES §2.10 / ADR-026, not a fake prefix."""
+    text = _REQUIREMENTS.read_text(encoding="utf-8")
+    start = text.find("## Critical architecture requirements")
+    end = text.find("## ADR coverage")
+    table = text[start:end]
+    assert "REQ-COMPOSITE" not in table
+    row = next((line for line in table.splitlines() if "ADR-026" in line), None)
+    assert row is not None, "critical architecture table must keep the ADR-026 row"
+    assert "§2.10" in row
+    assert "`configs/composites/`" in row
+    assert "composite contract" in row
+
+
 def test_requirement_ids_in_docs_are_in_crosswalk_csv() -> None:
     """Every REQ-*-NNN in docs/01-requirements must have a CSV row."""
     catalog = set(_catalog_ids())
