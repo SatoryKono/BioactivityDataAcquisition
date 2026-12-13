@@ -141,6 +141,9 @@ INCIDENT_RUNBOOK_ALERT_SEMANTICS_TEST = (
 DOCUMENTATION_CLEANUP_INVENTORY_TEST = (
     "tests/architecture/test_documentation_cleanup_inventory.py"
 )
+REQUIREMENTS_TRACEABILITY_CATALOG_TEST = (
+    "tests/architecture/test_requirements_traceability_catalog.py"
+)
 TECH_DEBT_ISSUE_6038_GOVERNANCE_TAXONOMY_TEST = (
     "tests/architecture/test_tech_debt_issue_6038_governance_taxonomy.py"
 )
@@ -723,8 +726,23 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         DASHBOARD_OPERATOR_READABILITY_TEST,
         DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
     ),
+    "docs/01-requirements/REQUIREMENTS.md": (
+        REQUIREMENTS_TRACEABILITY_CATALOG_TEST,
+        "tests/architecture/test_docs_version_sync.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "docs/01-requirements/traceability/requirements-traceability-crosswalk.md": (
+        REQUIREMENTS_TRACEABILITY_CATALOG_TEST,
+        "tests/architecture/test_documentation_audit_remediation.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "docs/00-project/ai/prompts/fragments/project-requirements-audit.md": (
+        REQUIREMENTS_TRACEABILITY_CATALOG_TEST,
+        "tests/unit/scripts/ai/test_prompt_library.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
     "docs/01-requirements/traceability/requirements-traceability-crosswalk.csv": (
-        "tests/architecture/test_requirements_traceability_catalog.py",
+        REQUIREMENTS_TRACEABILITY_CATALOG_TEST,
         "tests/architecture/test_documentation_audit_remediation.py",
     ),
     "docs/01-requirements/traceability/iuphar-ex012-execution-evidence.md": (
@@ -3143,7 +3161,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "CHANGELOG.md",
             "docs/00-project/00-map.md",
             "docs/00-project/rules-summary.md",
-            "docs/01-requirements/REQUIREMENTS.md",
             "docs/02-architecture/00-overview.md",
             "docs/02-architecture/system-context.md",
         ),
