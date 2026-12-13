@@ -7,7 +7,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from bioetl.application.core.parent_structure import ParentRecordMixin
+from bioetl.application.core.parent_structure import (
+    ParentRecordMixin,
+    ParentService,
+)
 from bioetl.application.core.stereochemistry import StereochemistryRecordMixin
 from bioetl.application.core.wiring.registry import (
     TargetClassifiedTransformer,
@@ -131,6 +134,19 @@ class TransformerBuilder:
     stereochemistry: StereoExecutionConfig | None = None
     parent_execution: ParentExecutionConfig | None = None
 
+    def _build_parent_service(
+        self, metrics: MetricsPort | None
+    ) -> ParentService | None:
+        """Build the parent service for an opted-in compound pipeline."""
+        execution = self.parent_execution
+        return build_parent_service(
+            provider=self.provider,
+            pipeline_name=self.pipeline_name,
+            policy=execution.policy if execution is not None else None,
+            catalog=execution.catalog if execution is not None else None,
+            metrics=metrics,
+        )
+
     def build(
         self,
         *,
@@ -169,13 +185,8 @@ class TransformerBuilder:
             execution=self.stereochemistry,
             metrics=metrics if metrics is not None else runtime_metrics,
         )
-        parent_execution = self.parent_execution
-        parent = build_parent_service(
-            provider=self.provider,
-            pipeline_name=self.pipeline_name,
-            policy=parent_execution.policy if parent_execution else None,
-            catalog=parent_execution.catalog if parent_execution else None,
-            metrics=metrics if metrics is not None else runtime_metrics,
+        parent = self._build_parent_service(
+            metrics if metrics is not None else runtime_metrics
         )
         authoritative_hash_policy = yaml_config.content_hash_policy
         hash_include = (
