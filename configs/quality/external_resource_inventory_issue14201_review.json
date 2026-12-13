@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "f1eca4c70b70285f845ddcd4738b6eb4518d3916",
+  "source_ref": "ab0f3c62e65c8d9e6dbd174f2b6c8b06ae4b865d",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/delta/arrow_converter.py": "Extracts the existing in-memory Arrow formatting and sorting into a method also used by merged Silver. Existing resource acquisition is unchanged.",
+    "src/bioetl/infrastructure/storage/silver/merged_operations.py": "Converts validated Pandera values and provider extras to Arrow in memory. The existing Delta executor call, transaction parameters, shutdown semantics and resource ownership are preserved.",
+    "src/bioetl/infrastructure/validation/pandera_validator.py": "Returns the existing coerced Silver validation result for the writer while preserving existing validation-result callers. Dataframe operations remain in memory."
+  }
+}
