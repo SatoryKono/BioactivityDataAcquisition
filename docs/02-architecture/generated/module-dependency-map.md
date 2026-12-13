@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2833`
-- Internal import edges (raw): `9761`
+- Scanned modules: `2834`
+- Internal import edges (raw): `9764`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `331`
@@ -22,10 +22,10 @@ flowchart LR
     composition[composition]
     interfaces[interfaces]
     application -->|1746 OK| application
-    application -->|1215 OK| domain
+    application -->|1216 OK| domain
     composition -->|280 OK| application
-    composition -->|705 OK| composition
-    composition -->|346 OK| domain
+    composition -->|706 OK| composition
+    composition -->|347 OK| domain
     composition -->|401 OK| infrastructure
     domain -->|1448 OK| domain
     infrastructure -->|941 OK| domain
@@ -41,10 +41,10 @@ flowchart LR
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1746 | allowed |
-| `application`    | `domain`         |    1215 | allowed |
+| `application`    | `domain`         |    1216 | allowed |
 | `composition`    | `application`    |     280 | allowed |
-| `composition`    | `composition`    |     705 | allowed |
-| `composition`    | `domain`         |     346 | allowed |
+| `composition`    | `composition`    |     706 | allowed |
+| `composition`    | `domain`         |     347 | allowed |
 | `composition`    | `infrastructure` |     401 | allowed |
 | `domain`         | `domain`         |    1448 | allowed |
 | `infrastructure` | `domain`         |     941 | allowed |
@@ -89,7 +89,7 @@ flowchart LR
 | `composition.factories`        | `infrastructure.adapters`      |      30 |
 | `infrastructure.adapters`      | `domain.normalization`         |      30 |
 | `infrastructure.adapters`      | `domain.exceptions`            |      29 |
-| `application.core`             | `domain.normalization`         |      27 |
+| `application.core`             | `domain.normalization`         |      28 |
 | `infrastructure.config`        | `domain.types`                 |      27 |
 | `composition.runtime_builders` | `infrastructure.config`        |      26 |
 | `infrastructure.adapters`      | `domain.ports`                 |      26 |
