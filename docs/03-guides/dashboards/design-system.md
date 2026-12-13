@@ -561,15 +561,26 @@ dashboard: для первичной навигации используется
 
 ## 8) JSON invariant: timezone (обязательно)
 
-Для всех shipped dashboards в `grafana/dashboards/*.json` применяется единый JSON-invariant:
+Для shipped dashboards в `grafana/dashboards/*.json` применяется JSON-invariant:
 
-- корневое поле `timezone` MUST быть `"browser"`.
+- корневое поле `timezone` MUST быть `"browser"`, **кроме** `bioetl-incident-v1`
+  (Incident Workspace), где MUST быть `"utc"` как осознанное исключение
+  (#14113 / #14153): серверные журналы и алерты UTC-native, дашборд явно
+  подписывает пояс в description.
 
-Пример:
+Пример (общий suite):
 
 ```json
 {
   "timezone": "browser"
+}
+```
+
+Пример (Incident exception):
+
+```json
+{
+  "timezone": "utc"
 }
 ```
 
