@@ -155,11 +155,19 @@ def _prepare_merged_silver_write(
     """Prepare normalized Arrow payload and resolved table path for merged writes."""
     if request.completed_at is not None:
         validate_utc_datetime(request.completed_at)
-    arrow_table = host._arrow_converter.prepare_inferred_table(
-        _build_merged_silver_arrow_table(request),
-        primary_keys=request.primary_keys,
-        apply_column_order=not request.preserve_column_order,
-    )
+    if request.schema is None:
+        arrow_table = host._arrow_converter.convert_records_to_arrow(
+            request.records,
+            primary_keys=request.primary_keys,
+            apply_column_order=not request.preserve_column_order,
+        )
+    else:
+        validated_table = _build_merged_silver_arrow_table(request)
+        arrow_table = host._arrow_converter.prepare_inferred_table(
+            validated_table,
+            primary_keys=request.primary_keys,
+            apply_column_order=not request.preserve_column_order,
+        )
     return _PreparedMergedSilverWrite(
         request=request,
         table_path=host._resolve_table_path(request.table_name),
@@ -169,11 +177,6 @@ def _prepare_merged_silver_write(
 
 def _build_merged_silver_arrow_table(request: _MergedSilverWriteRequest) -> pa.Table:
     columns = list(dict.fromkeys(name for row in request.records for name in row))
-    if request.schema is None:
-        return pa.Table.from_pydict(
-            {name: [row.get(name) for row in request.records] for name in columns}
-        )
-
     schema = request.schema
     to_schema = getattr(schema, "to_schema", None)
     if callable(to_schema):
