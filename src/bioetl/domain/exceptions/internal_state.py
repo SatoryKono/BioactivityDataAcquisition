@@ -5,7 +5,7 @@ from __future__ import annotations
 from bioetl.domain.exceptions.base import CriticalError
 from bioetl.domain.types.enums import ErrorType
 
-__all__ = ["InvalidStateError", "PolicyViolationError"]
+__all__ = ["InvalidStateError", "PolicyViolationError", "failure_text"]
 
 
 class InvalidStateError(CriticalError):
@@ -31,3 +31,10 @@ class PolicyViolationError(CriticalError):
 
     def __init__(self, message: str) -> None:
         super().__init__(message)
+
+
+def failure_text(error: str | Exception) -> str:
+    """Preserve explicit messages and identify exceptions without text."""
+    return (
+        (str(error) or type(error).__name__) if isinstance(error, Exception) else error
+    )
