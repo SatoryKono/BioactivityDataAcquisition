@@ -4,7 +4,7 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-09'
+Last verified: '2026-12-13'
 
 ______________________________________________________________________
 # Aggregate Invariants
@@ -154,7 +154,7 @@ stateDiagram-v2
 - No silent state mutations during replay operations
 
 ### Error Handling Consistency
-- Invalid state transitions raise `InvalidStateTransitionError` across all aggregates
+- Invalid state transitions raise `InvalidStateError` across all aggregates
 - Error context is preserved in append-only ledgers for audit trails
 - Terminal states are final and require new aggregate instances for retry
 
