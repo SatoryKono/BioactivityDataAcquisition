@@ -723,6 +723,21 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         DASHBOARD_OPERATOR_READABILITY_TEST,
         DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
     ),
+    "docs/01-requirements/REQUIREMENTS.md": (
+        "tests/architecture/test_requirements_traceability_catalog.py",
+        "tests/architecture/test_docs_version_sync.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "docs/01-requirements/traceability/requirements-traceability-crosswalk.md": (
+        "tests/architecture/test_requirements_traceability_catalog.py",
+        "tests/architecture/test_documentation_audit_remediation.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "docs/00-project/ai/prompts/fragments/project-requirements-audit.md": (
+        "tests/architecture/test_requirements_traceability_catalog.py",
+        "tests/unit/scripts/ai/test_prompt_library.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
     "docs/01-requirements/traceability/requirements-traceability-crosswalk.csv": (
         "tests/architecture/test_requirements_traceability_catalog.py",
         "tests/architecture/test_documentation_audit_remediation.py",

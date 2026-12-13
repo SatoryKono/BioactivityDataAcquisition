@@ -1528,6 +1528,25 @@ def test_shadow_compare_routes_root_and_delegated_validation_policy(path: str) -
         )
 
 
+@pytest.mark.parametrize(
+    "path",
+    (
+        "docs/01-requirements/REQUIREMENTS.md",
+        "docs/01-requirements/traceability/requirements-traceability-crosswalk.md",
+        "docs/00-project/ai/prompts/fragments/project-requirements-audit.md",
+    ),
+)
+def test_shadow_compare_routes_requirements_catalog_docs(path: str) -> None:
+    """Catalog index/docs edits must have an explicit impact route (#14209)."""
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([path], repo_root=root)
+    assert (
+        "tests/architecture/test_requirements_traceability_catalog.py"
+        in report["selected"]
+    )
+    assert not report["covers_full_suite"]
+
+
 def test_shadow_compare_routes_normative_index_without_accepting_other_docs() -> None:
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(
