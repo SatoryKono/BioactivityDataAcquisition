@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from bioetl.application.composite._coalesce_policy_support import (
@@ -36,12 +36,27 @@ def resolve_timestamp_companion(
     return None
 
 
+def _to_utc_epoch_seconds(value: datetime | date) -> float:
+    """Map date/datetime values onto one UTC Unix-epoch scale.
+
+    ``date`` is treated as midnight UTC. Naive ``datetime`` is treated as UTC
+    so latest-timestamp selection stays deterministic across hosts.
+    """
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            aware = value.replace(tzinfo=UTC)
+        else:
+            aware = value.astimezone(UTC)
+        return aware.timestamp()
+    return datetime(value.year, value.month, value.day, tzinfo=UTC).timestamp()
+
+
 def timestamp_sort_key(value: object) -> tuple[int, float | str]:
     """Normalize mixed timestamp-like values into a deterministic sort key."""
     if isinstance(value, datetime):
-        return (3, value.timestamp())
+        return (3, _to_utc_epoch_seconds(value))
     if isinstance(value, date):
-        return (3, float(value.toordinal()))
+        return (3, _to_utc_epoch_seconds(value))
     if isinstance(value, int | float):
         return (2, float(value))
     if isinstance(value, str):
