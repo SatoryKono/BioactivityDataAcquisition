@@ -14,7 +14,7 @@ ______________________________________________________________________
 
 # Architecture Overview
 
-*Synced with RULES.md v6.1.13 (2026-09-25)*
+*Synced with RULES.md v6.1.15 (2026-12-13)*
 
 ## Architecture health scores (do not collapse)
 
