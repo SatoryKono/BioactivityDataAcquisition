@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "4321b1b82ee57c6e76207ed41ae17ce61a518e57",
+  "source_ref": "89da47ab6a408c8b038a309aef31884256cbc0e6",
+  "source_reviews": {
+    "src/bioetl/application/core/_record_normalization_hash_support.py": "Restore the PD6 host-attribute Any justifications on the mixin defaults so TYPE-002 stays at zero while the application_core hotspot remains under 250 LOC. Owns no runtime resource."
+  }
+}

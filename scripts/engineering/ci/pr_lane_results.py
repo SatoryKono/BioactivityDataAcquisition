@@ -2054,6 +2054,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13961_review.json",
             "configs/quality/external_resource_inventory_pr14173_arch_tip_review.json",
             "configs/quality/external_resource_inventory_pr14173_main_14192_review.json",
+            "configs/quality/external_resource_inventory_pr14173_any_pd6_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
@@ -2531,6 +2532,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/coverage/pr13972-postmerge-coverage.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
             "reports/quality/ex007-candidate-coverage.xml",
+            "configs/quality/pr14173-parent-modules-coverage.xml",
         ),
         MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS,
     ),
