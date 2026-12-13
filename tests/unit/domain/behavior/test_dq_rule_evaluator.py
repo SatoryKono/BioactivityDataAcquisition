@@ -313,6 +313,51 @@ class TestEvaluateDQRulesForRecord:
         ]
         assert len(quarantine_outcomes) > 0
 
+    @pytest.mark.parametrize("invalid_value", [[], {}])
+    def test_enum_json_list_or_object_yields_configured_quarantine(
+        self, invalid_value: object
+    ) -> None:
+        """Unhashable JSON values must get enum disposition, not TypeError (#14202)."""
+        config = DQConfig(
+            field_validations=[
+                FieldValidation(
+                    field="standard_type",
+                    validation_type="enum",
+                    allowed=("IC50", "EC50", "Ki"),
+                    severity="error",
+                )
+            ],
+            invalid_record_policy="quarantine",
+        )
+        allowed_outcomes = evaluate_dq_rules_for_record(
+            {"standard_type": "IC50"}, dq_config=config
+        )
+        assert not any(
+            outcome.rule_id == "field.standard_type.enum"
+            for outcome in allowed_outcomes
+        )
+
+        scalar_invalid = evaluate_dq_rules_for_record(
+            {"standard_type": "INVALID"}, dq_config=config
+        )
+        assert any(
+            outcome.rule_id == "field.standard_type.enum"
+            and outcome.disposition == DQDisposition.QUARANTINE
+            for outcome in scalar_invalid
+        )
+
+        outcomes = evaluate_dq_rules_for_record(
+            {"standard_type": invalid_value}, dq_config=config
+        )
+        enum_outcomes = [
+            outcome
+            for outcome in outcomes
+            if outcome.rule_id == "field.standard_type.enum"
+        ]
+        assert len(enum_outcomes) == 1
+        assert enum_outcomes[0].disposition == DQDisposition.QUARANTINE
+        assert enum_outcomes[0].severity == "error"
+
     def test_invalid_record_policy_maps_error_to_skip(self):
         """Error severity should map to SKIP disposition with skip policy."""
         record = {"field1": None}

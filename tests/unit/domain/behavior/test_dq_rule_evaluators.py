@@ -469,6 +469,23 @@ def test_field_rule_dispatch_covers_required_null_range_pattern_and_enum_rules()
             allowed=("pubmed", "crossref"),
         ),
     )
+    # JSON list/object values must violate enum without TypeError (#14202).
+    assert _field_rule_violated(
+        {"source": []},
+        FieldValidation(
+            field="source",
+            validation_type="enum",
+            allowed=("pubmed", "crossref"),
+        ),
+    )
+    assert _field_rule_violated(
+        {"source": {}},
+        FieldValidation(
+            field="source",
+            validation_type="enum",
+            allowed=("pubmed", "crossref"),
+        ),
+    )
 
 
 def test_field_rule_dispatch_covers_max_length_list_custom_and_unknown_rules() -> None:
