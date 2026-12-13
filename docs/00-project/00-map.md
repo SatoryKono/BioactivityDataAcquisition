@@ -14,7 +14,7 @@ ______________________________________________________________________
 
 # BioETL Project Navigator
 
-*Synced with RULES.md v6.1.13 | Last updated: 2026-09-25*
+*Synced with RULES.md v6.1.15 | Last updated: 2026-12-13*
 
 > **Documentation Update:** 2026-06-03
 >
