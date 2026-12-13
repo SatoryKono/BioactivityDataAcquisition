@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "739068f9123f8991ea3727f4e5b1b7bb82499115",
-  "source_ref": "513844cc0761b9ad50fc2574668e9cc1a44868e6",
+  "source_ref": "4a76bcfc9a18f191818ea6a7bb11afa6eb988e04",
   "source_reviews": {
     "src/bioetl/application/core/_tracked_calculation.py": "Adds the shared run-scoped calculation path for the compound services: the timed execution, the bounded adapter-error report and the per-record telemetry staged exactly once. The module holds the shared execution shape only and owns no runtime resource.",
     "src/bioetl/application/core/normalization_fallbacks.py": "Adds the parent extraction entry point and the shared calculation-input selection to the normalization fallbacks. The module resolves the effective input and reports a missing structure with its reason; it opens no file, socket or subprocess.",
