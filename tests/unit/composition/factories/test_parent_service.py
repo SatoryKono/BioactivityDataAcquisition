@@ -107,3 +107,42 @@ def test_parent_columns_never_overlap_stereo_or_identity() -> None:
     )
 
     assert set(PARENT_STRUCTURE_COLUMNS).isdisjoint(STEREOCHEMISTRY_COLUMNS)
+
+
+def test_builder_identity_excludes_parent_columns_from_content_hash() -> None:
+    """PARENT on/off must keep the same content_hash for one business record."""
+    from types import SimpleNamespace
+
+    from bioetl.composition.factories.pipeline.transformer_builder import (
+        TransformerBuilder,
+    )
+    from bioetl.domain.normalization.parent_structure_columns import (
+        PARENT_STRUCTURE_COLUMNS,
+    )
+
+    yaml_config = SimpleNamespace(
+        content_hash_policy=None,
+        content_hash=SimpleNamespace(include=[], exclude=[]),
+    )
+    builder = TransformerBuilder(
+        provider="chembl",
+        pipeline_name="chembl_molecule",
+        entity_type_extractor=lambda _name: None,
+    )
+    identity = builder._build_identity_service(
+        yaml_config,  # type: ignore[arg-type]
+        stereochemistry_enabled=False,
+    )
+    assert set(PARENT_STRUCTURE_COLUMNS).issubset(
+        identity._content_hash_exclude_fields or set()
+    )
+    base = {"canonical_smiles": "CC(=O)O.[Na]", "pref_name": "acetate"}
+    parented = {
+        **base,
+        "parent_status": "cleaned",
+        "parent_inchi_key": "AAAAAAAAAAAAA-AAAAAAAAAA-A",
+        "parent_audit_source": "policy",
+    }
+    assert identity.compute_content_hash("chembl", base) == identity.compute_content_hash(
+        "chembl", parented
+    )

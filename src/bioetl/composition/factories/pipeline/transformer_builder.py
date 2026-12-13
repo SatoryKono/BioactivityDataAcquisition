@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -12,13 +11,10 @@ from bioetl.application.core.parent_structure import (
     ParentService,
 )
 from bioetl.application.core.stereochemistry import StereochemistryRecordMixin
-from bioetl.application.core.wiring.registry import (
-    TargetClassifiedTransformer,
-    TargetTransformer,
-)
 from bioetl.application.core.wiring.transformer import build_structural_policy
-from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
-    build_target_classification_session,
+from bioetl.composition.factories.pipeline.target_transformer_selection import (
+    configure_target_transformer,
+    select_target_transformer,
 )
 from bioetl.composition.factories.transformer_dependencies import (
     build_parent_service,
@@ -26,22 +22,15 @@ from bioetl.composition.factories.transformer_dependencies import (
     build_transformer_dependencies,
     publication_vocabulary_kwargs,
 )
-from bioetl.composition.runtime_builders.config_access import get_settings
 from bioetl.domain.behavior.identity_service import EntityIdentityGenerator
 from bioetl.domain.normalization.chemical_standardization_contract import (
     STEREOCHEMISTRY_COLUMNS,
 )
+from bioetl.domain.normalization.parent_structure_columns import (
+    PARENT_STRUCTURE_COLUMNS,
+)
 from bioetl.infrastructure.config.contract_policy_loader import (
     load_pipeline_contract_policy,
-)
-
-from bioetl.infrastructure.config.target_classification_profile import (
-    TargetClassificationSchemaProfile,
-    resolve_target_classification_profile,
-    select_target_classification_versions,
-)
-from bioetl.infrastructure.schemas.pipeline_contract_policy import (
-    PipelineContractPolicy,
 )
 
 if TYPE_CHECKING:
@@ -50,76 +39,14 @@ if TYPE_CHECKING:
     from bioetl.domain.config.parent_execution import ParentExecutionConfig
     from bioetl.domain.config.runtime import StereoExecutionConfig
     from bioetl.domain.ports import ContractPolicyProtocol, MetricsPort, TracingPort
-    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
     from bioetl.infrastructure.config.settings_api import Settings
+    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 
-
-def select_target_transformer(
-    pipeline_name: str,
-    transformer_class: type[BaseTransformer],
-    yaml_config: PipelineYamlConfig,
-    contract_policy: ContractPolicyProtocol | None,
-    pandera_silver_schema: object | None,
-) -> tuple[
-    type[BaseTransformer],
-    PipelineYamlConfig,
-    ContractPolicyProtocol | None,
-    object | None,
-    TargetClassificationSchemaProfile | None,
-]:
-    """Select the configured ChEMBL target variant and leave other pipelines intact."""
-    if pipeline_name != "chembl_target":
-        return (
-            transformer_class,
-            yaml_config,
-            contract_policy,
-            pandera_silver_schema,
-            None,
-        )
-    target_profile = resolve_target_classification_profile(
-        yaml_config,
-        contract_policy
-        if isinstance(contract_policy, PipelineContractPolicy)
-        else None,
-    )
-    # Physical projector selection is config-owned; computational pins are
-    # rechecked when the session loads the immutable profile.
-    versions = select_target_classification_versions(
-        target_profile.resolved_yaml_config, None
-    )
-    selected = transformer_class
-    if target_profile.config.enabled and (
-        target_profile.config.mode == "enrich"
-        or versions.standalone_physical
-        in {"3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0", "4.0.0"}
-    ):
-        selected = TargetClassifiedTransformer.for_physical_contract(
-            versions.standalone_physical
-        )
-    return (
-        selected,
-        target_profile.resolved_yaml_config,
-        target_profile.contract_policy,
-        target_profile.pandera_silver_schema,
-        target_profile,
-    )
-
-
-def configure_target_transformer(
-    transformer: BaseTransformer,
-    yaml_config: PipelineYamlConfig,
-    target_profile: TargetClassificationSchemaProfile | None,
-    settings: Settings | None,
-) -> None:
-    """Bind the optional classification session after generic collaborators exist."""
-    if target_profile is not None and target_profile.config.enabled:
-        if not isinstance(transformer, TargetTransformer):
-            raise TypeError("target classification requires a TargetTransformer")
-        session = build_target_classification_session(
-            yaml_config, settings or get_settings()
-        )
-        if session is not None:
-            transformer.configure_target_classification(session)
+__all__ = [
+    "TransformerBuilder",
+    "configure_target_transformer",
+    "select_target_transformer",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,6 +72,34 @@ class TransformerBuilder:
             policy=execution.policy if execution is not None else None,
             catalog=execution.catalog if execution is not None else None,
             metrics=metrics,
+        )
+
+    def _build_identity_service(
+        self,
+        yaml_config: PipelineYamlConfig,
+        *,
+        stereochemistry_enabled: bool,
+    ) -> EntityIdentityGenerator:
+        """Build identity hashing with parent columns always excluded."""
+        authoritative_hash_policy = yaml_config.content_hash_policy
+        hash_include = (
+            set(authoritative_hash_policy.include_fields)
+            if authoritative_hash_policy is not None
+            else (set(yaml_config.content_hash.include) or None)
+        )
+        if stereochemistry_enabled and hash_include is not None:
+            hash_include.update(STEREOCHEMISTRY_COLUMNS)
+        # Parent columns stay out of content hashes and entity identity until a
+        # separate signed decision promotes the parent key (PARENT-06).
+        hash_exclude = (
+            set(authoritative_hash_policy.exclude_fields)
+            if authoritative_hash_policy is not None
+            else set(yaml_config.content_hash.exclude)
+        )
+        hash_exclude.update(PARENT_STRUCTURE_COLUMNS)
+        return EntityIdentityGenerator(
+            content_hash_include_fields=hash_include,
+            content_hash_exclude_fields=hash_exclude,
         )
 
     def build(
@@ -179,32 +134,17 @@ class TransformerBuilder:
             pandera_silver_schema,
         )
 
+        resolved_metrics = metrics if metrics is not None else runtime_metrics
         calculation = build_stereochemistry_service(
             provider=self.provider,
             pipeline_name=self.pipeline_name,
             execution=self.stereochemistry,
-            metrics=metrics if metrics is not None else runtime_metrics,
+            metrics=resolved_metrics,
         )
-        parent = self._build_parent_service(
-            metrics if metrics is not None else runtime_metrics
-        )
-        authoritative_hash_policy = yaml_config.content_hash_policy
-        hash_include = (
-            set(authoritative_hash_policy.include_fields)
-            if authoritative_hash_policy is not None
-            else (set(yaml_config.content_hash.include) or None)
-        )
-        if calculation is not None and hash_include is not None:
-            hash_include.update(STEREOCHEMISTRY_COLUMNS)
-        # Parent columns stay out of content hashes and entity identity until a
-        # separate signed decision promotes the parent key (PARENT-06).
-        identity_service = EntityIdentityGenerator(
-            content_hash_include_fields=hash_include,
-            content_hash_exclude_fields=(
-                set(authoritative_hash_policy.exclude_fields)
-                if authoritative_hash_policy is not None
-                else set(yaml_config.content_hash.exclude)
-            ),
+        parent = self._build_parent_service(resolved_metrics)
+        identity_service = self._build_identity_service(
+            yaml_config,
+            stereochemistry_enabled=calculation is not None,
         )
         structural_policy = build_structural_policy(
             domain_config=domain_config,
