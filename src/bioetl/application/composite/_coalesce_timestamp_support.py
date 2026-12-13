@@ -29,12 +29,7 @@ def is_timestamp_field(field: str) -> bool:
 def order_field_groups_for_latest(
     field_groups: dict[str, list[str]],
 ) -> list[tuple[str, list[str]]]:
-    """Order field groups so value fields coalesce before timestamp companions.
-
-    Companion timestamps must remain available while value fields are resolved;
-    otherwise column order alone can destroy per-source timestamps and force a
-    seed-priority fallback (issue #14204).
-    """
+    """Coalesce value fields before timestamp companions (issue #14204)."""
     return sorted(
         field_groups.items(),
         key=lambda item: (1 if is_timestamp_field(item[0]) else 0, item[0]),
@@ -58,11 +53,7 @@ def resolve_timestamp_companion(
 
 
 def _to_utc_epoch_seconds(value: datetime | date) -> float:
-    """Map date/datetime values onto one UTC Unix-epoch scale.
-
-    ``date`` is treated as midnight UTC. Naive ``datetime`` is treated as UTC
-    so latest-timestamp selection stays deterministic across hosts.
-    """
+    """Map date/datetime onto one UTC Unix-epoch scale (naive datetime as UTC)."""
     if isinstance(value, datetime):
         aware = (
             value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
