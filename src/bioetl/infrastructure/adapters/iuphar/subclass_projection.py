@@ -13,7 +13,7 @@ from bioetl.domain.normalization.target_subclass_decision import (
 )
 from bioetl.domain.types import JsonDict
 from iuphar_target_class.family_candidates import resolve_candidate_family
-from iuphar_target_class.gtopdb_2026_3_1 import TYPE_SUBCLASS_PAIRS
+from iuphar_target_class.gtopdb_2026_3_1 import FAMILY_ROWS, TYPE_SUBCLASS_PAIRS
 from iuphar_target_class.other_protein_groups import reviewed_other_group
 from iuphar_target_class.pipeline import IndexedSnapshot, RowResult
 from iuphar_target_class.primary_component import project_primary_component
@@ -21,6 +21,17 @@ from iuphar_target_class.receptor_groups import RECEPTOR_RULE, receptor_group
 from iuphar_target_class.transporter_groups import TRANSPORTER_RULE, transporter_group
 
 _OFFICIAL_BY_TYPE = dict(TYPE_SUBCLASS_PAIRS)
+_FAMILY_TYPE_BY_ID = {
+    str(family_id): family_type for family_id, family_type, _ in FAMILY_ROWS
+}
+_LOCAL_SUBCLASS_RULE = "target-subclass-1.1.0"
+_CHANNEL_LABELS = frozenset(
+    {
+        "Ligand-gated ion channels",
+        "Voltage-gated ion channels",
+        "Other ion channels",
+    }
+)
 
 
 def _id(value: object) -> str | None:
@@ -29,6 +40,27 @@ def _id(value: object) -> str | None:
     if isinstance(value, (str, int)):
         return str(value).strip() or None
     return None
+
+
+def _section0_unassigned_gates(
+    row: RowResult | None,
+    evidence: JsonDict,
+    status: str,
+    *,
+    iuphar_class: str,
+) -> bool:
+    """Full §0 gates for new Phase 2–3 unassigned locals (includes taxon 9606)."""
+    return (
+        status == "unassigned"
+        and evidence.get("entity") == "SINGLE PROTEIN"
+        and evidence.get("taxon") == "9606"
+        and evidence.get("release") == "2026.3.1"
+        and row is not None
+        and row.result.match_status == "matched"
+        and bool(row.result.matched_target_id)
+        and row.annotation is not None
+        and row.result.iuphar_class == iuphar_class
+    )
 
 
 def _membership(
@@ -82,12 +114,61 @@ def _matched_membership(
     )
 
 
+def _channel_family_labels(row: RowResult) -> set[str]:
+    """Resolve channel subclass labels from sealed FAMILY_ROWS → TYPE_SUBCLASS_PAIRS.
+
+    Uses the GtoPdb closure rather than snapshot family_to_subclass so the local
+    remains reachable when the official subclass map did not confirm a type
+    (status unassigned) while family IDs still vote lgic/vgic/other_ic. Auxiliary
+    subunits are never mapped through TYPE_SUBCLASS_PAIRS and are not emitted.
+    """
+    paths = row.direct.paths if row.direct is not None else ()
+    labels: set[str] = set()
+    for path in paths:
+        family_type = _FAMILY_TYPE_BY_ID.get(path.family_id)
+        if family_type is None:
+            continue
+        subclass = _OFFICIAL_BY_TYPE.get(family_type)
+        if subclass in _CHANNEL_LABELS:
+            labels.add(subclass)
+    return labels
+
+
+def _working_channel_membership(
+    row: RowResult | None,
+    evidence: JsonDict,
+    label: str | None,
+    status: str,
+) -> tuple[str | None, str]:
+    """Local ion-channel consensus for unassigned + Ion Channel under full §0 gates.
+
+    Emits only Ligand-gated / Voltage-gated / Other ion channels. Never Auxiliary.
+    """
+    if row is None or not _section0_unassigned_gates(
+        row, evidence, status, iuphar_class="Ion Channel"
+    ):
+        return label, status
+    labels = _channel_family_labels(row)
+    if len(labels) != 1:
+        return label, status
+    working = next(iter(labels))
+    evidence.update(
+        source="BioETL",
+        provider_source="GtoPdb",
+        rule_version=_LOCAL_SUBCLASS_RULE,
+        reason="family_consensus_ion_channel",
+    )
+    return working, "local"
+
+
 def _working_transport_membership(
     row: RowResult | None,
     evidence: JsonDict,
     label: str | None,
     status: str,
 ) -> tuple[str | None, str | None, str]:
+    # Official/conflicting transport gate intentionally omits taxon 9606.
+    # Do not widen this path silently for unassigned rows (Phase 3).
     if (
         evidence.get("entity") == "SINGLE PROTEIN"
         and evidence.get("release") == "2026.3.1"
@@ -110,6 +191,29 @@ def _working_transport_membership(
         )
         return working, subgroup, status
     return label, None, status
+
+
+def _working_unassigned_transport_membership(
+    row: RowResult | None,
+    evidence: JsonDict,
+    label: str | None,
+    status: str,
+) -> tuple[str | None, str | None, str]:
+    """New unassigned+Transporter local with full §0 gates including taxon 9606."""
+    if row is None or not _section0_unassigned_gates(
+        row, evidence, status, iuphar_class="Transporter"
+    ):
+        return label, None, status
+    paths = row.direct.paths if row.direct is not None else ()
+    working, subgroup, transport_reason = transporter_group(paths, conflicting=False)
+    next_status = "fallback" if working == "Other Transporter" else "local"
+    evidence.update(
+        source="BioETL",
+        provider_source="GtoPdb",
+        rule_version=_LOCAL_SUBCLASS_RULE,
+        reason=transport_reason,
+    )
+    return working, subgroup, next_status
 
 
 def _other_protein_membership(
@@ -182,11 +286,14 @@ def subclass_projection(
 ) -> dict[str, str | None]:
     """Keep computation scope, direct ID and component provenance visible after export."""
     entity = _id(business.get("target_type"))
+    family_to_subclass = (
+        family_snapshot.family_to_subclass if family_snapshot is not None else {}
+    )
     label, status, reason = _membership(
         row,
         entity,
         rejected,
-        family_snapshot.family_to_subclass if family_snapshot is not None else {},
+        family_to_subclass,
     )
     if status == "official" and not release:
         label, status, reason = None, "unassigned", "provider_release_unavailable"
@@ -210,9 +317,18 @@ def subclass_projection(
     }
     if row is not None and row.annotation is not None:
         evidence["provider_payload_sha256"] = row.annotation.payload_sha256
-    working, subgroup, status = _working_transport_membership(
-        row, evidence, label, status
-    )
+    # Phase 2: after evidence seed, before transport / other-protein locals.
+    working, status = _working_channel_membership(row, evidence, label, status)
+    subgroup: str | None = None
+    if status == "unassigned":
+        # Phase 3 unassigned path — separate from official/conflicting transport gate.
+        working, subgroup, status = _working_unassigned_transport_membership(
+            row, evidence, working, status
+        )
+    else:
+        working, subgroup, status = _working_transport_membership(
+            row, evidence, working, status
+        )
     local = _other_protein_membership(
         business, row, evidence, status, family_snapshot, allow_local=not rejected
     )
