@@ -937,6 +937,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2027-01-30"
     },
+    "scripts/engineering/ci/architecture_pilot.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain as the Architecture timing-pilot partition/parity helper behind .github/workflows/architecture-timing-pilot.yml and its unit tests. It is not a permanent operator entrypoint; keep it supporting so active_script_count_max does not grow, and retire with the pilot once duration-balanced Architecture sharding is accepted or abandoned.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-01-30"
+    },
     "scripts/engineering/ci/collect_stage0_evidence.py": {
       "decision": "temporary_diagnostic",
       "next_step": "Keep only to reproduce and archive the Stage 0 closure report. The local tests verified exact LF bytes, SHA-256, size and rejection of incomplete evidence; remote cache acceptance remains open.",
@@ -988,6 +994,12 @@
     "scripts/engineering/ci/pr_gate.py": {
       "decision": "shared_helper_module",
       "next_step": "Keep the classify and aggregate helper used by pr-required.yml. The focused tests verified rename classification and rejection of absent evidence, mixed heads and an empty diff.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-31"
+    },
+    "scripts/engineering/ci/pr_gate_timing_evidence.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain as the read-only GitHub evidence collector imported by the governed report_pr_gate_timing command and its regression tests.",
       "owner": "@bioetl-platform",
       "review_by": "2026-12-31"
     },
@@ -1048,12 +1060,6 @@
     "scripts/engineering/ci/report_gate_platform_matrix.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain as the implementation behind python -m scripts.engineering.ci gate-platform-matrix.",
-      "owner": "@bioetl-platform",
-      "review_by": "2026-12-31"
-    },
-    "scripts/engineering/ci/pr_gate_timing_evidence.py": {
-      "decision": "shared_helper_module",
-      "next_step": "Retain as the read-only GitHub evidence collector imported by the governed report_pr_gate_timing command and its regression tests.",
       "owner": "@bioetl-platform",
       "review_by": "2026-12-31"
     },

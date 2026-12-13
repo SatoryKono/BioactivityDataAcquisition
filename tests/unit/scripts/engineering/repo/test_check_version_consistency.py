@@ -12,6 +12,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from scripts.engineering.repo.check_version_consistency import (
@@ -21,6 +23,8 @@ from scripts.engineering.repo.check_version_consistency import (
 )
 
 pytestmark = pytest.mark.unit
+
+_ROOT = Path(__file__).resolve().parents[5]
 
 
 def test_release_and_governance_versions_are_separate_concepts() -> None:
@@ -39,3 +43,13 @@ def test_docs_governance_parser_rejects_unclassified_version() -> None:
     """A generic bold version must not be mistaken for governance metadata."""
     with pytest.raises(VersionCheckError, match="governance baseline"):
         extract_docs_governance_version("Current package: **v6.1.0**")
+
+
+def test_repo_index_governance_version_matches_rules_header() -> None:
+    """docs/00-project/index.md must advertise the same governance version as RULES.md."""
+    index_text = (_ROOT / "docs/00-project/index.md").read_text(encoding="utf-8")
+    rules_text = (_ROOT / "docs/00-project/RULES.md").read_text(encoding="utf-8")
+
+    assert extract_docs_governance_version(index_text) == extract_rules_version(
+        rules_text
+    )
