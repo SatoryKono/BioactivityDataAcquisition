@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "catalog_ref": "28137dcd9522605b63d5231afdd03448f1f7c5e0",
-  "source_ref": "b6678cd2998b300ec4da4c40fdf2554480783a30",
+  "source_ref": "4cfe6cac55b4426fe9e562db41a793af88d2f95e",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/silver/merged_operations.py": "Persist Pandera-validated merged Silver records and Gold physical types before the existing Delta write. The loop default executor site is unchanged; only the surrounding prepare path grew, so the same run_in_executor call relocates inside _write_silver_merged_delta."
+    "src/bioetl/infrastructure/storage/silver/merged_operations.py": "Read Pandera-coerced values by column (coerced[name].iloc[index]) so numeric-only schemas keep int64 ids above 2**53. The loop default executor site stays in _write_silver_merged_delta."
   }
 }
