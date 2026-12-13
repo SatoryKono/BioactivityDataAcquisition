@@ -5,12 +5,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Runs monthly to verify API contracts haven't changed
-# Also allows manual triggering for ad-hoc verification
+# KEEP-DISABLED (#11190): schedule/cron intentionally absent.
+# workflow_dispatch is retained only as a non-CI local/manual trigger surface;
+# it is not a substitute for a monthly Actions schedule.
 
 on:
-  # schedule removed (#11190). A monthly cron would spend minutes if the
-  # workflow were enabled again.
+  # schedule removed (#11190). Do not restore a monthly cron.
   workflow_dispatch:
     inputs:
       providers:
