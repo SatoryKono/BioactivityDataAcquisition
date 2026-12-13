@@ -1,11 +1,11 @@
 # BioETL Requirements
 
-Version: 1.12.7
+Version: 1.12.8
 Status: active
 Class: published
 Owner: BioETL Team
 Aligned with: RULES.md v6.1.15 ([source](../00-project/RULES.md); architecture stamp re-check 2026-09-16)
-Last verified: 2026-12-09
+Last verified: 2026-12-13
 
 ## Purpose and authority
 
@@ -73,7 +73,7 @@ must be updated together with that artifact.
 | `REQ-DATA-*`, `REQ-DELTA-*` | Bronze append-only; Silver/Gold Delta only (no raw Parquet). The exact final DataFrame MUST pass Pandera validation after the last transformation and immediately before persistence; any post-validation transformation requires re-validation before write. Silver validation MUST cover schema, nullability, types, and applicable DQ/business constraints; invalid rows stop the write or enter quarantine. Gold validation is strict/fail-closed (`strict=True`). (`RULES.md` §2.1) | ADR-001, ADR-002, ADR-018 | `src/bioetl/infrastructure/storage/`, `src/bioetl/domain/schemas/` | `tests/contract/test_gold_*.py`, storage integration tests, Silver DQ/contract suites |
 | `REQ-DQ-*` | DQ contracts, thresholds, quarantine, and bounded metrics (`RULES.md` §2.8, §3.4) | ADR-027, ADR-045 | `configs/quality/`, `src/bioetl/domain/behavior/dq_rule_evaluator.py`, `src/bioetl/domain/value_objects/dq_report.py` | DQ contract, golden, and observability tests |
 | `REQ-BACKFILL-*`, `REQ-CLEAR-*` | Deterministic replay, exclusive rebuild, explicit clear lifecycle (`RULES.md` §2.4, §6.1) | ADR-014, ADR-044, ADR-046 | run manifest, ledger, checkpoint and replay services | replay, reproducibility, lifecycle, and lock tests |
-| `REQ-COMPOSITE-*` | Composite DAG and deterministic merge policy (`RULES.md` §2.10) | ADR-026 | `configs/composites/`, `src/bioetl/domain/composite/` | composite contract, dependency, and golden tests |
+| Composite pipelines | Composite DAG and deterministic merge policy (`RULES.md` §2.10) | ADR-026 | `configs/composites/`, `src/bioetl/domain/composite/` | composite contract, dependency, and golden tests |
 | `REQ-OBS-*`, `REQ-HEALTH-*` | Structured logs, bounded metrics, tracing, provider health (`RULES.md` §3.2–§3.5) | ADR-006, ADR-017, ADR-019 | observability ports/adapters, Prometheus rules, dashboards | observability architecture and metric-governance tests |
 | `REQ-DASH-*` | Dashboard density, typography, palette, fill placement, and scalar information density (`RULES.md` §3.2.3), including `REQ-DASH-004` / `DASH-DENSITY-002` | ADR-010, ADR-053 | `grafana/dashboards/`, `DASHBOARD_REQUIREMENTS.md` | dashboard presentation, scalar-density, and reproducible-render contract tests |
 | `REQ-TEST-*`, `REQ-GOV-*` | Deterministic tests and change-set gates (`RULES.md` §4.2–§4.5) | ADR-042, ADR-049 | `pyproject.toml`, quality configs and reports | architecture, unit, integration, contract, golden and replay suites |
@@ -131,6 +131,9 @@ increased as a documentation remedy.
 
 ## Version history
 
+- v1.12.8 (2026-12-13): replaced the invented `REQ-COMPOSITE-*` family label
+  with the existing composite contract (`RULES.md` §2.10, ADR-026); no new
+  `REQ-*` IDs (#14209). Catalog counts unchanged.
 - v1.12.7 (2026-08-28): catalogued invented `REQ-ARCH-011/012/013/030/031/040/041`,
   `REQ-AUDIT-001/002`, `REQ-CONF-001`, `REQ-ERR-015`, `REQ-OBS-010`, and
   `REQ-VAL-001..008` already cited in RULES/ADR-033/`src/` (#9803); catalog

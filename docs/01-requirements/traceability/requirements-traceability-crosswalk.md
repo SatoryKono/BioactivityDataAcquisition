@@ -10,7 +10,7 @@ ______________________________________________________________________
 # Requirements Traceability Crosswalk
 
 - snapshot_date: 2026-09-01
-- source: `docs/01-requirements/REQUIREMENTS.md` v1.12.7
+- source: `docs/01-requirements/REQUIREMENTS.md` v1.12.8
 - canonical_rules_owner: `docs/00-project/RULES.md` v6.1.11
 - artifact: `docs/01-requirements/traceability/requirements-traceability-crosswalk.csv`
 - row_count: 192

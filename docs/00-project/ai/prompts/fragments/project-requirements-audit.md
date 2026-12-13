@@ -58,7 +58,7 @@ outcome. Close as DONE only vs `origin/main` (or operator-accepted PR-head).
 | `REQ-DATA-*` / `REQ-DELTA-*` | Bronze append-only; Silver/Gold Delta; Pandera before persist |
 | `REQ-DQ-*` | `configs/quality/`, bounded `bioetl_*` metric names |
 | `REQ-BACKFILL-*` / `REQ-CLEAR-*` | replay/rebuild exclusive; incremental skips clear |
-| `REQ-COMPOSITE-*` | `configs/composites/`; stable join keys |
+| Composite pipelines (`RULES.md` §2.10, ADR-026) | `configs/composites/`; stable join keys |
 | `REQ-OBS-*` / `REQ-HEALTH-*` | ports/adapters; catalog; no invented series |
 | `REQ-TEST-*` / `REQ-GOV-*` | deterministic tests; change-set gates; **no debt-budget increase** |
 | `REQ-CONTRACT-*` | `configs/base/contract_registry.yaml`; generated artifact drift |
