@@ -37,6 +37,7 @@ __all__ = [
     "DQYamlConfig",
     "FieldPolicyConfigSchema",
     "FieldValidationConfig",
+    "ParentPolicyOverrideSchema",
     "StereoPolicyOverrideSchema",
 ]
 
@@ -390,6 +391,15 @@ class FieldPolicyConfigSchema(BaseModel):
                 f"got: {overlap_values}"
             )
         return self
+
+
+class ParentPolicyOverrideSchema(BaseModel):
+    """Validate optional parent-structure overrides independently of precedence."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    enabled: bool | None = None
+    neutralization_profile: str | None = None
 
 
 class StereoPolicyOverrideSchema(BaseModel):

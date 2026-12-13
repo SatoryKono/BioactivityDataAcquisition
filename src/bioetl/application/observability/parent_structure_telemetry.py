@@ -1,0 +1,229 @@
+"""Bounded parent-structure telemetry for compound transformers.
+
+Metrics carry only the provider and the outcome status, so removal shares,
+ambiguity, mixture and error rates can be measured without ever placing a
+structure in a label. Warnings are logged without structure payloads.
+"""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Literal
+
+from bioetl.application.observability._telemetry_batch import (
+    _TelemetryBatchWindow,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from bioetl.domain.config.runtime import ParentStructurePolicy
+    from bioetl.domain.ports import LoggerPort, MetricsPort
+    from bioetl.domain.types import BatchID
+
+ParentModeState = Literal[
+    "disabled",
+    "enabled",
+    "dictionary_unavailable",
+    "toolkit_unavailable",
+    "adapter_error",
+]
+
+TOOLKIT_UNAVAILABLE_STATUS = "toolkit_unavailable"
+PARENT_RECORDS_METRIC = "bioetl_parent_records_total"
+PARENT_BATCH_DURATION_METRIC = "bioetl_parent_batch_duration_seconds"
+PARENT_STATE_EVENTS_METRIC = "bioetl_parent_state_events_total"
+
+
+def record_parent_mode_state(
+    *,
+    provider: str,
+    state: ParentModeState,
+    metrics: MetricsPort | None,
+    logger: LoggerPort | None,
+    policy: ParentStructurePolicy | None = None,
+    error_type: str | None = None,
+) -> None:
+    """Emit a bounded state signal separating disabled, unavailable and error modes."""
+    if metrics is not None:
+        metrics.increment_counter(
+            PARENT_STATE_EVENTS_METRIC,
+            1,
+            {"provider": provider, "state": state},
+        )
+    if logger is None:
+        return
+    if state == "disabled":
+        logger.debug(
+            "parent_policy_disabled",
+            provider=provider,
+            state=state,
+        )
+        return
+    if state == "enabled" and policy is not None:
+        logger.info(
+            "parent_policy_active",
+            provider=provider,
+            state=state,
+            policy_version=policy.policy_version,
+        )
+        return
+    if state == TOOLKIT_UNAVAILABLE_STATUS:
+        logger.warning(
+            "parent_toolkit_unavailable",
+            provider=provider,
+            state=state,
+            policy_version=policy.policy_version if policy is not None else None,
+        )
+        return
+    logger.error(
+        "parent_adapter_failure",
+        provider=provider,
+        state=state,
+        policy_version=policy.policy_version if policy is not None else None,
+        error_type=error_type or "unknown",
+    )
+
+
+@dataclass(slots=True)
+class ParentStructureTelemetryRecorder:
+    """Retry-safe batch accumulator for bounded parent observability."""
+
+    provider: str
+    metrics: MetricsPort | None = None
+    logger: LoggerPort | None = None
+    policy: ParentStructurePolicy | None = None
+    _policy_logged: bool = False
+    _window: _TelemetryBatchWindow = field(default_factory=_TelemetryBatchWindow)
+
+    def attach_runtime(
+        self,
+        *,
+        logger: LoggerPort | None = None,
+        metrics: MetricsPort | None = None,
+    ) -> None:
+        """Bind pipeline runtime logger/metrics and emit policy info log once."""
+        if self.metrics is None and metrics is not None:
+            self.metrics = metrics
+        if self.logger is None and logger is not None:
+            self.logger = logger
+        if (
+            self.logger is not None
+            and self.policy is not None
+            and not self._policy_logged
+        ):
+            self._policy_logged = True
+            self.logger.info(
+                "parent_policy_active",
+                provider=self.provider,
+                state="enabled",
+                policy_version=self.policy.policy_version,
+            )
+
+    def begin_batch(self) -> None:
+        """Reset staged observations when a new batch attempt starts."""
+        self._window.begin_batch()
+
+    @contextmanager
+    def collect_batch(self, batch_id: BatchID) -> Iterator[None]:
+        """Commit once after every chunk succeeds and discard incomplete attempts."""
+        with self._window.collect_batch(
+            batch_id,
+            scope="Parent",
+            records_metric=PARENT_RECORDS_METRIC,
+            duration_metric=PARENT_BATCH_DURATION_METRIC,
+            provider=self.provider,
+            metrics=self.metrics,
+            on_toolkit_unavailable=self._report_toolkit_unavailable,
+        ):
+            yield
+
+    def stage_record(
+        self,
+        *,
+        index: int,
+        status: str,
+        duration_seconds: float,
+    ) -> None:
+        """Stage one record outcome keyed by index so per-record retries do not double-count."""
+        self._window.stage_record(
+            index=index, status=status, duration_seconds=duration_seconds
+        )
+
+    def log_warnings(
+        self,
+        *,
+        status: str,
+        policy_version: str,
+        warnings: tuple[str, ...],
+        input_source: str | None,
+    ) -> None:
+        """Log bounded parent warnings without structure payloads."""
+        if self.logger is None or not warnings:
+            return
+        self.logger.warning(
+            "parent_calculation_warning",
+            provider=self.provider,
+            status=status,
+            policy_version=policy_version,
+            warnings=list(warnings),
+            input_source=input_source,
+        )
+
+    def record_adapter_error(
+        self,
+        *,
+        policy: ParentStructurePolicy,
+        error_type: str,
+        input_source: str | None,
+    ) -> None:
+        """Emit an immediate adapter-failure signal distinct from toolkit_unavailable."""
+        record_parent_mode_state(
+            provider=self.provider,
+            state="adapter_error",
+            metrics=self.metrics,
+            logger=None,
+            policy=policy,
+            error_type=error_type,
+        )
+        if self.logger is not None:
+            self.logger.error(
+                "parent_adapter_failure",
+                provider=self.provider,
+                state="adapter_error",
+                policy_version=policy.policy_version,
+                error_type=error_type,
+                input_source=input_source,
+            )
+
+    def commit_batch(self, batch_id: BatchID) -> None:
+        """Flush staged batch metrics once per committed batch_id (retry boundary)."""
+        self._window.commit_batch(
+            batch_id,
+            records_metric=PARENT_RECORDS_METRIC,
+            duration_metric=PARENT_BATCH_DURATION_METRIC,
+            provider=self.provider,
+            metrics=self.metrics,
+            on_toolkit_unavailable=self._report_toolkit_unavailable,
+        )
+
+    def _report_toolkit_unavailable(self) -> None:
+        """Emit the one-time toolkit-unavailable mode signal for this recorder."""
+        record_parent_mode_state(
+            provider=self.provider,
+            state="toolkit_unavailable",
+            metrics=self.metrics,
+            logger=self.logger,
+            policy=self.policy,
+        )
+
+
+__all__ = [
+    "PARENT_BATCH_DURATION_METRIC",
+    "PARENT_RECORDS_METRIC",
+    "PARENT_STATE_EVENTS_METRIC",
+    "ParentModeState",
+    "ParentStructureTelemetryRecorder",
+    "record_parent_mode_state",
+]

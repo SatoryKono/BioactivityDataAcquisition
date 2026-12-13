@@ -23,6 +23,9 @@ from pandera.typing import Series
 from bioetl.domain.normalization.chemical_standardization_contract import (
     StereochemistryStatus,
 )
+from bioetl.domain.normalization.parent_structure_contract import (
+    ParentStructureStatus,
+)
 from bioetl.domain.schemas.base import ETLRecordSchema
 from bioetl.domain.schemas.constants import (
     CANONICAL_HBA_COUNT_RANGE,
@@ -155,4 +158,31 @@ class StereochemistryColumns(pa.DataFrameModel):
     )
 
 
-__all__ = ["MoleculeBaseSchema", "StereochemistryColumns"]
+class ParentStructureColumns(pa.DataFrameModel):
+    """Declared parent identifiers and provenance; earlier records may omit the columns."""
+
+    parent_isomeric_smiles: Series[str] | None = pa.Field(nullable=True)
+    parent_canonical_smiles: Series[str] | None = pa.Field(nullable=True)
+    parent_inchi: Series[str] | None = pa.Field(nullable=True)
+    parent_inchi_key: Series[str] | None = pa.Field(
+        nullable=True,
+        str_matches=INCHI_KEY_REGEX_PATTERN,
+    )
+    parent_status: Series[str] | None = pa.Field(
+        nullable=True,
+        isin=[status.value for status in ParentStructureStatus],
+    )
+    parent_policy_version: Series[str] | None = pa.Field(nullable=True)
+    parent_dictionary_version: Series[str] | None = pa.Field(nullable=True)
+    parent_audit_source: Series[str] | None = pa.Field(nullable=True)
+    parent_was_neutralized: Series[bool] | None = pa.Field(nullable=True)
+    parent_removed_counterions: Series[object] | None = pa.Field(nullable=True)
+    parent_removed_solvents: Series[object] | None = pa.Field(nullable=True)
+    parent_removed_water_count: Series[pd.Int64Dtype] | None = pa.Field(
+        nullable=True, coerce=True, ge=0
+    )
+    parent_input_source: Series[str] | None = pa.Field(nullable=True)
+    parent_warnings: Series[object] | None = pa.Field(nullable=True)
+
+
+__all__ = ["MoleculeBaseSchema", "ParentStructureColumns", "StereochemistryColumns"]

@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
-from collections import Counter, deque
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
+
+from bioetl.application.observability._telemetry_batch import (
+    _TelemetryBatchWindow,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -25,7 +28,6 @@ TOOLKIT_UNAVAILABLE_STATUS = "toolkit_unavailable"
 STEREOCHEMISTRY_RECORDS_METRIC = "bioetl_stereochemistry_records_total"
 STEREOCHEMISTRY_BATCH_DURATION_METRIC = "bioetl_stereochemistry_batch_duration_seconds"
 STEREOCHEMISTRY_STATE_EVENTS_METRIC = "bioetl_stereochemistry_state_events_total"
-_MAX_COMMITTED_BATCH_IDS = 1024
 
 
 def record_stereochemistry_mode_state(
@@ -89,12 +91,8 @@ class StereochemistryTelemetryRecorder:
     metrics: MetricsPort | None = None
     logger: LoggerPort | None = None
     policy: StereoPolicy | None = None
-    _pending_records: dict[int, tuple[str, float]] = field(default_factory=dict)
-    _committed_order: deque[BatchID] = field(default_factory=deque)
-    _committed_batches: set[BatchID] = field(default_factory=set)
-    _toolkit_unavailable_emitted: bool = False
     _policy_logged: bool = False
-    _collecting_batch: bool = False
+    _window: _TelemetryBatchWindow = field(default_factory=_TelemetryBatchWindow)
 
     def attach_runtime(
         self,
@@ -125,25 +123,21 @@ class StereochemistryTelemetryRecorder:
 
     def begin_batch(self) -> None:
         """Reset staged observations when a new batch attempt starts."""
-        if not self._collecting_batch:
-            self._pending_records.clear()
+        self._window.begin_batch()
 
     @contextmanager
     def collect_batch(self, batch_id: BatchID) -> Iterator[None]:
         """Commit once after every chunk succeeds and discard incomplete attempts."""
-        if self._collecting_batch:
-            raise RuntimeError("Stereochemistry batch collection is already active")
-        self._pending_records.clear()
-        self._collecting_batch = True
-        completed = False
-        try:
+        with self._window.collect_batch(
+            batch_id,
+            scope="Stereochemistry",
+            records_metric=STEREOCHEMISTRY_RECORDS_METRIC,
+            duration_metric=STEREOCHEMISTRY_BATCH_DURATION_METRIC,
+            provider=self.provider,
+            metrics=self.metrics,
+            on_toolkit_unavailable=self._report_toolkit_unavailable,
+        ):
             yield
-            completed = True
-        finally:
-            self._collecting_batch = False
-            if not completed:
-                self._pending_records.clear()
-        self.commit_batch(batch_id)
 
     def stage_record(
         self,
@@ -153,7 +147,9 @@ class StereochemistryTelemetryRecorder:
         duration_seconds: float,
     ) -> None:
         """Stage one record outcome keyed by index so per-record retries do not double-count."""
-        self._pending_records[index] = (status, max(0.0, duration_seconds))
+        self._window.stage_record(
+            index=index, status=status, duration_seconds=duration_seconds
+        )
 
     def log_warnings(
         self,
@@ -203,51 +199,24 @@ class StereochemistryTelemetryRecorder:
 
     def commit_batch(self, batch_id: BatchID) -> None:
         """Flush staged batch metrics once per committed batch_id (retry boundary)."""
-        if self._collecting_batch:
-            return
-        if batch_id in self._committed_batches:
-            self._pending_records.clear()
-            return
-        if not self._pending_records:
-            return
-        status_counts: Counter[str] = Counter()
-        total_duration = 0.0
-        for status, duration in self._pending_records.values():
-            status_counts[status] += 1
-            total_duration += duration
-        if self.metrics is not None:
-            for status, count in sorted(status_counts.items()):
-                self.metrics.increment_counter(
-                    STEREOCHEMISTRY_RECORDS_METRIC,
-                    count,
-                    {"provider": self.provider, "status": status},
-                )
-            self.metrics.observe_histogram(
-                STEREOCHEMISTRY_BATCH_DURATION_METRIC,
-                total_duration,
-                {"provider": self.provider},
-            )
-        if (
-            TOOLKIT_UNAVAILABLE_STATUS in status_counts
-            and not self._toolkit_unavailable_emitted
-        ):
-            self._toolkit_unavailable_emitted = True
-            record_stereochemistry_mode_state(
-                provider=self.provider,
-                state="toolkit_unavailable",
-                metrics=self.metrics,
-                logger=self.logger,
-                policy=self.policy,
-            )
-        self._mark_committed(batch_id)
-        self._pending_records.clear()
+        self._window.commit_batch(
+            batch_id,
+            records_metric=STEREOCHEMISTRY_RECORDS_METRIC,
+            duration_metric=STEREOCHEMISTRY_BATCH_DURATION_METRIC,
+            provider=self.provider,
+            metrics=self.metrics,
+            on_toolkit_unavailable=self._report_toolkit_unavailable,
+        )
 
-    def _mark_committed(self, batch_id: BatchID) -> None:
-        if len(self._committed_order) >= _MAX_COMMITTED_BATCH_IDS:
-            evicted = self._committed_order.popleft()
-            self._committed_batches.discard(evicted)
-        self._committed_order.append(batch_id)
-        self._committed_batches.add(batch_id)
+    def _report_toolkit_unavailable(self) -> None:
+        """Emit the one-time toolkit-unavailable mode signal for this recorder."""
+        record_stereochemistry_mode_state(
+            provider=self.provider,
+            state="toolkit_unavailable",
+            metrics=self.metrics,
+            logger=self.logger,
+            policy=self.policy,
+        )
 
 
 __all__ = [
