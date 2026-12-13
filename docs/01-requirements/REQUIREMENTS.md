@@ -4,7 +4,7 @@ Version: 1.12.8
 Status: active
 Class: published
 Owner: BioETL Team
-Aligned with: RULES.md v6.1.13 ([source](../00-project/RULES.md); architecture stamp re-check 2026-09-16)
+Aligned with: RULES.md v6.1.15 ([source](../00-project/RULES.md); architecture stamp re-check 2026-09-16)
 Last verified: 2026-12-13
 
 ## Purpose and authority

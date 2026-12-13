@@ -3156,7 +3156,20 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "reports/quality/AUDIT-20261022-3.1-epoch2208-A.json": (
         DOCUMENTATION_CLEANUP_INVENTORY_TESTS
     ),
-    "CHANGELOG.md": ("tests/architecture/test_docs_version_sync.py",),
+    **dict.fromkeys(
+        (
+            "CHANGELOG.md",
+            "docs/00-project/00-map.md",
+            "docs/00-project/rules-summary.md",
+            "docs/01-requirements/REQUIREMENTS.md",
+            "docs/02-architecture/00-overview.md",
+            "docs/02-architecture/system-context.md",
+        ),
+        ("tests/architecture/test_docs_version_sync.py",),
+    ),
+    "docs/00-project/index.md": (
+        "tests/unit/scripts/engineering/repo/test_check_version_consistency.py",
+    ),
     ".coderabbit.yaml": ("tests/architecture/test_coderabbit_config.py",),
     ".secrets.baseline": ("tests/architecture/test_antipatterns.py",),
     ".github/workflows/duplication-complexity.yml": (
