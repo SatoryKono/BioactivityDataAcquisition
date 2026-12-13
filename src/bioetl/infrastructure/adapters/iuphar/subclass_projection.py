@@ -18,9 +18,14 @@ from iuphar_target_class.other_protein_groups import reviewed_other_group
 from iuphar_target_class.pipeline import IndexedSnapshot, RowResult
 from iuphar_target_class.primary_component import project_primary_component
 from iuphar_target_class.receptor_groups import RECEPTOR_RULE, receptor_group
+from iuphar_target_class.subclass_locals import (
+    working_channel_membership,
+    working_unassigned_transport_membership,
+)
 from iuphar_target_class.transporter_groups import TRANSPORTER_RULE, transporter_group
 
 _OFFICIAL_BY_TYPE = dict(TYPE_SUBCLASS_PAIRS)
+_SINGLE_PROTEIN = "SINGLE PROTEIN"
 
 
 def _id(value: object) -> str | None:
@@ -37,7 +42,7 @@ def _membership(
     rejected: str | None,
     family_to_subclass: Mapping[str, str],
 ) -> tuple[str | None, str, str]:
-    if entity != "SINGLE PROTEIN":
+    if entity != _SINGLE_PROTEIN:
         return None, "out_of_scope", "outside_single_protein"
     if rejected:
         return None, "unassigned", rejected
@@ -88,8 +93,10 @@ def _working_transport_membership(
     label: str | None,
     status: str,
 ) -> tuple[str | None, str | None, str]:
+    # Official/conflicting transport gate intentionally omits taxon 9606.
+    # Do not widen this path silently for unassigned rows (Phase 3).
     if (
-        evidence.get("entity") == "SINGLE PROTEIN"
+        evidence.get("entity") == _SINGLE_PROTEIN
         and evidence.get("release") == "2026.3.1"
         and row is not None
         and row.result.match_status == "matched"
@@ -182,11 +189,14 @@ def subclass_projection(
 ) -> dict[str, str | None]:
     """Keep computation scope, direct ID and component provenance visible after export."""
     entity = _id(business.get("target_type"))
+    family_to_subclass = (
+        family_snapshot.family_to_subclass if family_snapshot is not None else {}
+    )
     label, status, reason = _membership(
         row,
         entity,
         rejected,
-        family_snapshot.family_to_subclass if family_snapshot is not None else {},
+        family_to_subclass,
     )
     if status == "official" and not release:
         label, status, reason = None, "unassigned", "provider_release_unavailable"
@@ -210,9 +220,18 @@ def subclass_projection(
     }
     if row is not None and row.annotation is not None:
         evidence["provider_payload_sha256"] = row.annotation.payload_sha256
-    working, subgroup, status = _working_transport_membership(
-        row, evidence, label, status
-    )
+    # Phase 2: after evidence seed, before transport / other-protein locals.
+    working, status = working_channel_membership(row, evidence, label, status)
+    subgroup: str | None = None
+    if status == "unassigned":
+        # Phase 3 unassigned path — separate from official/conflicting transport gate.
+        working, subgroup, status = working_unassigned_transport_membership(
+            row, evidence, working, status
+        )
+    else:
+        working, subgroup, status = _working_transport_membership(
+            row, evidence, working, status
+        )
     local = _other_protein_membership(
         business, row, evidence, status, family_snapshot, allow_local=not rejected
     )
