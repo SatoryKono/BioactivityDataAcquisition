@@ -200,6 +200,33 @@ def test_protected_company_publishes_a_non_pharmaceutical_counterion() -> None:
     assert result.removed_water_count == 0
 
 
+def test_protected_company_keeps_the_confirmed_removal_audit() -> None:
+    """A protected-company parent reports the removals confirmed earlier."""
+    fragment = _resolve(_api("CCN", cation_sites=1), _water(), _protected())
+    result = assemble_parent_structure(
+        fragment,
+        neutralized=_neutralized("CCN", was_neutralized=False),
+        policy_version="1.0.0",
+    )
+    assert result.status is ParentStructureStatus.NON_PHARMACEUTICAL_COUNTERION
+    assert result.removed_water_count == 1
+    assert result.removed_counterions == ()
+    assert result.removed_solvents == ()
+
+
+def test_extra_warnings_reach_the_published_result() -> None:
+    """The normalization reason survives the published parent."""
+    fragment = _resolve(_api("CCO"))
+    result = assemble_parent_structure(
+        fragment,
+        neutralized=_neutralized("CCO", was_neutralized=False),
+        policy_version="1.0.0",
+        extra_warnings=("coordination_complex_protected",),
+    )
+    assert result.status is ParentStructureStatus.UNCHANGED
+    assert "coordination_complex_protected" in result.warnings
+
+
 def test_ambiguous_without_protected_company_stays_a_mixture() -> None:
     """Ambiguity without a single protected-company candidate stays null."""
     fragment = _resolve(_water(), _chloride())

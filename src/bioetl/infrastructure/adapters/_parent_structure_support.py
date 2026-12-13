@@ -3,8 +3,9 @@
 The perception layer parses one candidate, neutralizes it with a managed
 Uncharger and serializes its identifiers. It never tautomerizes, it never
 resets isotopes, and it keeps the permanent charge of quaternary ammonium and
-N-substituted pyridinium centers. The decision itself lives in the domain
-layer and never sees a toolkit object.
+N-substituted pyridinium centers. The identifier serialization lives in the
+private identifier module. The decision itself lives in the domain layer and
+never sees a toolkit object.
 """
 
 from __future__ import annotations
@@ -16,6 +17,13 @@ from importlib import import_module
 from typing import TYPE_CHECKING, Protocol, cast
 
 from bioetl.domain.normalization.parent_structure_decision import NeutralizedParent
+from bioetl.infrastructure.adapters._parent_structure_identifiers import (
+    canonical_smiles,
+    inchi_identifiers,
+    isomeric_smiles,
+    specified_stereo_count,
+    stereo_group_count,
+)
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -105,25 +113,23 @@ def load_structure_kit() -> StructureKit:
 def neutralize_candidate(kit: StructureKit, smiles: str) -> NeutralizedParent:
     """Neutralize one parent candidate without losing protected chemistry."""
     molecule = _parse(kit, smiles)
-    before = _specified_stereo(kit, molecule)
-    groups_before = _stereo_group_count(molecule)
+    before = specified_stereo_count(kit, molecule)
+    groups_before = stereo_group_count(molecule)
     permanent = _permanent_charges(molecule)
     uncharged = kit.standardize.Uncharger().uncharge(molecule)
-    if _specified_stereo(kit, uncharged) < before:
-        return _unneutralized(smiles, "stereo_lost_during_neutralization")
+    if specified_stereo_count(kit, uncharged) < before:
+        return _unneutralized(kit, molecule, "stereo_lost_during_neutralization")
     for index, charge in permanent.items():
         if uncharged.GetAtomWithIdx(index).GetFormalCharge() != charge:
-            return _unneutralized(smiles, "permanent_charge_protected")
-    isomeric, groups = _isomeric_smiles(kit, uncharged)
+            return _unneutralized(kit, molecule, "permanent_charge_protected")
+    isomeric, groups = isomeric_smiles(kit, uncharged)
     if groups != groups_before or not _round_trip_preserved(
         kit, isomeric, specified=before, groups=groups_before
     ):
-        return _unneutralized(smiles, "stereo_lost_during_neutralization")
-    canonical = str(
-        kit.chem.MolToSmiles(uncharged, canonical=True, isomericSmiles=False)
-    )
+        return _unneutralized(kit, molecule, "stereo_lost_during_neutralization")
+    canonical = canonical_smiles(kit, uncharged)
     neutralized = isomeric != smiles
-    inchi, inchi_key, warnings = _identifiers(kit, uncharged)
+    inchi, inchi_key, warnings = inchi_identifiers(kit, uncharged)
     return NeutralizedParent(
         isomeric_smiles=isomeric,
         canonical_smiles=canonical,
@@ -148,60 +154,39 @@ def _parse(kit: StructureKit, smiles: str) -> Molecule:
     return cast("Molecule", molecule)
 
 
-def _specified_stereo(kit: StructureKit, molecule: Molecule) -> int:
-    """Count the explicitly specified stereo elements of one molecule."""
-    specified = kit.chem.StereoSpecified.Specified
-    entries = kit.chem.FindPotentialStereo(molecule, cleanIt=False, flagPossible=True)
-    return sum(1 for entry in entries if entry.specified == specified)
-
-
 def _permanent_charges(molecule: Molecule) -> dict[int, int]:
     """Snapshot the charges no neutralization may remove.
 
     A quaternary ammonium or N-substituted pyridinium nitrogen carries its
     positive charge without a removable hydrogen; the Uncharger must keep it.
+    A negatively charged nitrogen is neutralizable and stays unprotected.
     """
     snapshot: dict[int, int] = {}
     for index, atom in enumerate(molecule.GetAtoms()):
         if atom.GetAtomicNum() != _NITROGEN:
             continue
-        if atom.GetFormalCharge() == 0:
+        if atom.GetFormalCharge() <= 0:
             continue
         if atom.GetTotalNumHs() == 0:
             snapshot[index] = atom.GetFormalCharge()
     return snapshot
 
 
-def _unneutralized(smiles: str, reason: str) -> NeutralizedParent:
-    """Keep the candidate structure when neutralization would lose chemistry."""
+def _unneutralized(
+    kit: StructureKit, molecule: Molecule, reason: str
+) -> NeutralizedParent:
+    """Keep the candidate structure when neutralization would lose chemistry.
+
+    The isomeric identifier keeps the original stereochemistry and the
+    canonical identifier is serialized without it, as in the neutral branch.
+    """
+    isomeric, _ = isomeric_smiles(kit, molecule)
+    canonical = canonical_smiles(kit, molecule)
     return NeutralizedParent(
-        isomeric_smiles=smiles,
-        canonical_smiles=smiles,
+        isomeric_smiles=isomeric,
+        canonical_smiles=canonical,
         was_neutralized=False,
         warnings=(reason,),
-    )
-
-
-def _stereo_group_count(molecule: Molecule) -> int:
-    """Return the number of enhanced stereo groups of one molecule."""
-    try:
-        return len(tuple(molecule.GetStereoGroups()))
-    except AttributeError:
-        return 0
-
-
-def _isomeric_smiles(kit: StructureKit, molecule: Molecule) -> tuple[str, int]:
-    """Serialize the isomeric structure, preserving enhanced stereo groups."""
-    writer = getattr(kit.chem, "MolToCXSmiles", None)
-    groups = _stereo_group_count(molecule)
-    if writer is not None and groups:
-        return (
-            str(writer(molecule, canonical=True, isomericSmiles=True)),
-            groups,
-        )
-    return (
-        str(kit.chem.MolToSmiles(molecule, canonical=True, isomericSmiles=True)),
-        groups,
     )
 
 
@@ -213,27 +198,6 @@ def _round_trip_preserved(
         molecule = _parse(kit, isomeric)
     except RejectedParentStructure:
         return False
-    if _stereo_group_count(molecule) != groups:
+    if stereo_group_count(molecule) != groups:
         return False
-    return _specified_stereo(kit, molecule) >= specified
-
-
-def _identifiers(
-    kit: StructureKit, molecule: Molecule
-) -> tuple[str | None, str | None, tuple[str, ...]]:
-    """Serialize InChI identifiers without ever inventing a false key."""
-    if kit.inchi is None:
-        return None, None, ("inchi_unavailable",)
-    try:
-        inchi = kit.inchi.MolToInchi(molecule)
-    except (RuntimeError, ValueError, OverflowError):
-        return None, None, ("inchi_generation_failed",)
-    if not inchi:
-        return None, None, ("inchi_generation_failed",)
-    try:
-        key = kit.inchi.InchiToInchiKey(inchi)
-    except (RuntimeError, ValueError, OverflowError):
-        return inchi, None, ("inchikey_generation_failed",)
-    if not key:
-        return inchi, None, ("inchikey_generation_failed",)
-    return inchi, key, ()
+    return specified_stereo_count(kit, molecule) >= specified

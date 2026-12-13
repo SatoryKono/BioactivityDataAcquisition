@@ -20,6 +20,7 @@ name: Stereochemistry Matrix
       - "src/bioetl/infrastructure/adapters/_parent_fragment_dictionary.py"
       - "src/bioetl/infrastructure/adapters/_parent_fragment_support.py"
       - "src/bioetl/infrastructure/adapters/_parent_normalization_support.py"
+      - "src/bioetl/infrastructure/adapters/_parent_structure_identifiers.py"
       - "src/bioetl/infrastructure/adapters/_parent_structure_support.py"
       - "src/bioetl/infrastructure/adapters/parent_fragment_resolution.py"
       - "src/bioetl/infrastructure/adapters/parent_normalization.py"

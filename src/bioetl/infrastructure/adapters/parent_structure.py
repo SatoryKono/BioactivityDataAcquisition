@@ -121,6 +121,7 @@ class RdkitParentStructure:
             resolved,
             neutralized=neutralized,
             policy_version=policy.policy_version,
+            extra_warnings=normalized.warnings,
         )
 
     def _neutralize_candidate(

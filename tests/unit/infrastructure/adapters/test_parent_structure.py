@@ -17,6 +17,11 @@ from bioetl.domain.normalization.parent_structure_contract import (
     ParentStructureStatus,
 )
 from bioetl.domain.ports import ParentStructurePort
+from bioetl.infrastructure.adapters._parent_structure_support import (
+    _parse,
+    _unneutralized,
+    load_structure_kit,
+)
 from bioetl.infrastructure.adapters.parent_structure import RdkitParentStructure
 from bioetl.infrastructure.config.parent_fragment_loader import (
     load_parent_fragment_catalog,
@@ -153,6 +158,39 @@ def test_internal_zwitterion_is_never_split(
     assert result.status is ParentStructureStatus.UNCHANGED
     assert result.parent_isomeric_smiles is not None
     assert result.removed_counterions == ()
+
+
+def test_anionic_nitrogen_is_neutralized_instead_of_protected(
+    extractor: RdkitParentStructure,
+) -> None:
+    """A neutralizable anionic nitrogen is protonated, never protected."""
+    result = extractor.extract_parent("C[C@H](F)c1nnn[n-]1", policy=_POLICY)
+    assert "permanent_charge_protected" not in result.warnings
+    assert result.parent_isomeric_smiles == "C[C@H](F)c1nnn[nH]1"
+    assert result.parent_canonical_smiles == "CC(F)c1nnn[nH]1"
+    assert "@" in (result.parent_isomeric_smiles or "")
+    assert "@" not in (result.parent_canonical_smiles or "")
+
+
+def test_normalization_warning_reaches_the_published_parent(
+    extractor: RdkitParentStructure,
+) -> None:
+    """A protected coordination complex keeps its normalization reason."""
+    result = extractor.extract_parent("[Pt](N)(N)(Cl)Cl", policy=_POLICY)
+    assert "coordination_complex_protected" in result.warnings
+    assert result.parent_isomeric_smiles is not None
+
+
+def test_fallback_serializes_the_canonical_identifier_without_stereo() -> None:
+    """The fallback keeps the stereochemistry in the isomeric identifier only."""
+    pytest.importorskip("rdkit")
+    kit = load_structure_kit()
+    molecule = _parse(kit, "C[C@H](O)CC")
+    result = _unneutralized(kit, molecule, "stereo_lost_during_neutralization")
+    assert "@" in result.isomeric_smiles
+    assert "@" not in result.canonical_smiles
+    assert result.was_neutralized is False
+    assert result.warnings == ("stereo_lost_during_neutralization",)
 
 
 def test_two_apis_publish_no_dedup_key(
