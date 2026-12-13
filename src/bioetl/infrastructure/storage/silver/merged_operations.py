@@ -11,9 +11,11 @@ from datetime import datetime
 from functools import partial
 from typing import Protocol
 
+import pandas as pd
 import pandera.pandas as pandera_pandas
 import pyarrow as pa
 from deltalake import write_deltalake
+from pandera.errors import SchemaError, SchemaErrors
 
 from bioetl.domain.exceptions import SchemaViolationError
 from bioetl.domain.models.metadata import validate_utc_datetime
@@ -153,24 +155,8 @@ def _prepare_merged_silver_write(
     """Prepare normalized Arrow payload and resolved table path for merged writes."""
     if request.completed_at is not None:
         validate_utc_datetime(request.completed_at)
-    if request.schema is not None:
-        schema = request.schema
-        # SchemaModel / class-style contracts expose ``to_schema()``.
-        to_schema = getattr(schema, "to_schema", None)
-        if callable(to_schema):
-            schema = to_schema()
-        # Prefer pandera.pandas (current API). Top-level pandera.DataFrameSchema is
-        # the deprecated pandas shim and is a different class under pandera 0.31+.
-        if not isinstance(schema, pandera_pandas.DataFrameSchema):
-            raise TypeError("Merged Silver schema must resolve to DataFrameSchema")
-        result = PanderaSilverValidator(schema=schema, strict=False).validate(
-            request.records
-        )
-        if not result.valid:
-            raise SchemaViolationError(request.table_name, result.errors)
-
-    arrow_table = host._arrow_converter.convert_records_to_arrow(
-        request.records,
+    arrow_table = host._arrow_converter.prepare_inferred_table(
+        _build_merged_silver_arrow_table(request),
         primary_keys=request.primary_keys,
         apply_column_order=not request.preserve_column_order,
     )
@@ -179,6 +165,45 @@ def _prepare_merged_silver_write(
         table_path=host._resolve_table_path(request.table_name),
         arrow_table=drop_nondeterministic_persisted_fields(arrow_table),
     )
+
+
+def _build_merged_silver_arrow_table(request: _MergedSilverWriteRequest) -> pa.Table:
+    columns = list(dict.fromkeys(name for row in request.records for name in row))
+    if request.schema is None:
+        return pa.Table.from_pydict(
+            {name: [row.get(name) for row in request.records] for name in columns}
+        )
+
+    schema = request.schema
+    to_schema = getattr(schema, "to_schema", None)
+    if callable(to_schema):
+        schema = to_schema()
+    if not isinstance(schema, pandera_pandas.DataFrameSchema):
+        raise TypeError("Merged Silver schema must resolve to DataFrameSchema")
+
+    frame = pd.DataFrame(request.records)
+    try:
+        validated = PanderaSilverValidator(schema=schema, strict=False).validate_frame(
+            frame
+        )
+    except (SchemaError, SchemaErrors, KeyError, TypeError, ValueError) as error:
+        raise SchemaViolationError(request.table_name, [str(error)]) from error
+    if not validated.index.equals(frame.index):
+        raise SchemaViolationError(
+            request.table_name, ["Merged Silver validation must preserve record order"]
+        )
+
+    # Infer extras from the original Python values so nullable integer data does
+    # not pass through pandas' floating-point inference.
+    table = pa.Table.from_pandas(validated, preserve_index=False)
+    extras = [name for name in columns if name not in validated.columns]
+    for name in extras:
+        table = table.append_column(
+            name, pa.array([row.get(name) for row in request.records])
+        )
+    return table.select(
+        list(dict.fromkeys([*columns, *table.column_names]))
+    ).replace_schema_metadata()
 
 
 async def _write_silver_merged_delta(
