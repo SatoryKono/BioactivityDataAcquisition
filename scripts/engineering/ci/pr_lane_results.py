@@ -2876,6 +2876,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_ci_complexity_baseline_20261118_review.json",
             "configs/quality/external-resource-requalification-pr13626.json",
             "configs/quality/external-resource-requalification-pr13643.json",
+            "configs/quality/external-resource-requalification-pr14222.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
