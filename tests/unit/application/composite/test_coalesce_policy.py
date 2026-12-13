@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
+from itertools import permutations
 from unittest.mock import MagicMock
 
 import polars as pl
@@ -257,6 +258,30 @@ def test_coalesce_prefer_latest_timestamp_prefers_newest_timestamped_source(
     assert "chembl.publication.title" in result.columns
     assert "crossref.publication.title" not in result.columns
     assert result["chembl.publication.title"][0] == "crossref-title"
+
+
+@pytest.mark.unit
+def test_coalesce_prefer_latest_timestamp_stable_across_column_permutations(
+    policy: CoalescePolicyService,
+) -> None:
+    """Issue #14204: same logical inputs must yield newest title for every column order."""
+    older = datetime(2020, 1, 1, tzinfo=UTC)
+    newer = datetime(2021, 1, 1, tzinfo=UTC)
+    values = {
+        "chembl.publication.title": "old",
+        "crossref.publication.title": "new",
+        "chembl.publication.updated_at": older,
+        "crossref.publication.updated_at": newer,
+    }
+
+    for order in permutations(values):
+        df = pl.DataFrame({name: [values[name]] for name in order})
+        result = policy.coalesce_prefer_latest_timestamp(
+            df,
+            _enrichers=(),
+            seed_pipeline="chembl_publication",
+        )
+        assert result["chembl.publication.title"][0] == "new", order
 
 
 @pytest.mark.unit

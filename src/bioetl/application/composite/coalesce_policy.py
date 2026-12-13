@@ -19,6 +19,7 @@ from bioetl.application.composite._coalesce_policy_support import (
 )
 from bioetl.application.composite._coalesce_timestamp_support import (
     coalesce_by_latest_timestamp,
+    order_field_groups_for_latest,
 )
 from bioetl.application.composite.column_service import ColumnOrderService
 
@@ -180,7 +181,9 @@ class CoalescePolicyService:
         """
         result = df
         seed_prefix_value = seed_prefix(seed_pipeline)
-        for columns in build_field_groups(result).values():
+        # Value fields before timestamp companions: column order must not change
+        # which source wins under "most recent value wins" (ADR-026 / #14204).
+        for _field, columns in order_field_groups_for_latest(build_field_groups(result)):
             if len(columns) <= 1:
                 continue
             ordered_cols = sort_columns(

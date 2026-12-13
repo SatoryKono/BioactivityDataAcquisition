@@ -20,6 +20,27 @@ _TIMESTAMP_FIELD_SUFFIXES = (
 )
 
 
+def is_timestamp_field(field: str) -> bool:
+    """Return True when a field name is a known timestamp companion suffix."""
+    bare = field.rsplit(".", 1)[-1]
+    return bare in _TIMESTAMP_FIELD_SUFFIXES
+
+
+def order_field_groups_for_latest(
+    field_groups: dict[str, list[str]],
+) -> list[tuple[str, list[str]]]:
+    """Order field groups so value fields coalesce before timestamp companions.
+
+    Companion timestamps must remain available while value fields are resolved;
+    otherwise column order alone can destroy per-source timestamps and force a
+    seed-priority fallback (issue #14204).
+    """
+    return sorted(
+        field_groups.items(),
+        key=lambda item: (1 if is_timestamp_field(item[0]) else 0, item[0]),
+    )
+
+
 def resolve_timestamp_companion(
     column: str,
     available_columns: set[str],
