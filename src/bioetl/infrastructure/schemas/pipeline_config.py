@@ -132,10 +132,7 @@ class PipelineYamlConfig(BaseModel):
     )
     checkpoint_interval: int = Field(default=DEFAULT_CHECKPOINT_INTERVAL, ge=100)
     stereochemistry: StereoPolicyOverrideSchema | None = None
-    parent_structure: ParentPolicyOverrideSchema | None = Field(
-        default=None,
-        description="Opt-in parent-structure extraction; disabled by default.",
-    )
+    parent_structure: ParentPolicyOverrideSchema | None = None
     stereochemistry_output_schema: Literal["v1"] | None = _STEREOCHEMISTRY_OUTPUT_FIELD
     dq_config_file: str | None = Field(
         default=None,
