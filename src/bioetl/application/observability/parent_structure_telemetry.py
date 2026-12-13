@@ -83,7 +83,9 @@ def record_parent_mode_state(
 
 
 @dataclass(slots=True)
-class ParentStructureTelemetryRecorder(_CompoundTelemetryRecorder):
+class ParentStructureTelemetryRecorder(
+    _CompoundTelemetryRecorder["ParentStructurePolicy"]
+):
     """Retry-safe batch accumulator for bounded parent observability."""
 
     policy: ParentStructurePolicy | None = None

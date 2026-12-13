@@ -80,7 +80,7 @@ def record_stereochemistry_mode_state(
 
 
 @dataclass(slots=True)
-class StereochemistryTelemetryRecorder(_CompoundTelemetryRecorder):
+class StereochemistryTelemetryRecorder(_CompoundTelemetryRecorder["StereoPolicy"]):
     """Retry-safe batch accumulator for bounded stereochemistry observability."""
 
     policy: StereoPolicy | None = None
