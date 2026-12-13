@@ -185,6 +185,18 @@ def _build_merged_silver_arrow_table(request: _MergedSilverWriteRequest) -> pa.T
         raise TypeError("Merged Silver schema must resolve to DataFrameSchema")
 
     frame = pd.DataFrame(request.records)
+    # A missing integer can make pandas infer float64 and round values above
+    # 2**53. Give the validator the original values for those contract fields.
+    for name in frame.select_dtypes(include="floating").columns:
+        column = schema.columns.get(name)
+        if (
+            column is not None
+            and column.nullable
+            and pd.api.types.is_integer_dtype(getattr(column.dtype, "type", None))
+        ):
+            frame[name] = pd.Series(
+                [row.get(name) for row in request.records], dtype=object
+            )
     try:
         validated = PanderaSilverValidator(schema=schema, strict=False).validate_frame(
             frame

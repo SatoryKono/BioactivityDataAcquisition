@@ -72,6 +72,21 @@ async def test_merged_silver_persists_validated_types_and_sparse_fields(
 
 
 @pytest.mark.asyncio
+async def test_merged_silver_preserves_nullable_integer_precision(tmp_path) -> None:
+    schema = pa.DataFrameSchema(
+        {"id": pa.Column(int), "count": pa.Column("Int64", nullable=True, coerce=True)}
+    )
+    rows = [{"id": 1, "count": 2**60 + 1}, {"id": 2, "count": None}]
+    await SilverWriter(tmp_path, NoOpLogger()).write_silver_merged(
+        "precision", rows, primary_keys=["id"], schema=schema
+    )
+
+    actual = DeltaTable(str(tmp_path / "precision")).to_pyarrow_table()
+    assert actual.schema.field("count").type == arrow.int64()
+    assert actual.to_pylist() == rows
+
+
+@pytest.mark.asyncio
 async def test_merged_silver_uses_registered_activity_taxonomy_type(tmp_path) -> None:
     writer = SilverWriter(tmp_path, NoOpLogger())
     storage = StorageBundle(bronze_writer=None, silver_writer=writer, gold_writer=None)
