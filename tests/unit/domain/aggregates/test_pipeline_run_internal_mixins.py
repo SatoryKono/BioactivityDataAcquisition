@@ -434,6 +434,23 @@ class TestPipelineRunLifecycleMixin:
         stage = started_run.stages[0]
         assert stage.error == "Invalid input"
 
+    def test_record_stage_failure_with_message_less_exception(
+        self, started_run: PipelineRun
+    ) -> None:
+        started_run.record_stage_start("bronze", started_at=_ts(0))
+        started_run.collect_events()
+
+        started_run.record_stage_failure(
+            "bronze", TimeoutError(), started_at=_ts(0), completed_at=_ts(5)
+        )
+
+        assert len(started_run.stages) == 1
+        stage = started_run.stages[0]
+        assert stage.status == StageStatus.FAILED
+        assert stage.error == "TimeoutError"
+        assert started_run.status == PipelineRunState.FAILED
+        assert len(started_run.collect_events()) == 1
+
     def test_complete_transitions_to_completed(self, started_run: PipelineRun):
         """complete should transition RUNNING -> COMPLETED."""
         started_run.record_stage_success(

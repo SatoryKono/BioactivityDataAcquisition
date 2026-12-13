@@ -265,7 +265,11 @@ class _PipelineRunStageMixin:
     ) -> None:
         """Record a failed stage and fail the run."""
         self._assert_running("record_stage_failure")
-        error_message = str(error) if isinstance(error, Exception) else error
+        error_message = (
+            str(error) or type(error).__name__
+            if isinstance(error, Exception)
+            else error
+        )
         failed = StageResult(
             stage=stage,
             status=StageStatus.FAILED,
