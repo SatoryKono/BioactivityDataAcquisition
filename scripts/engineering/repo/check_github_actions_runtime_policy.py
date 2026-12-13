@@ -44,6 +44,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "cfc518a21c94eba702157209946b38cd21a9ce7a",  # trusted main Docker lane
         "fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c",  # trusted main Docker lane
         "390e7fd01eea914f934ffb7dc9aeaab5d1d54a80",  # #13165 validation-only workflow
+        "8594db000e1ceaf1727d7cfe0fda0b02d6865b38",  # trusted main Docker lane
     },
     "SatoryKono/BioactivityDataAcquisition/.github/workflows/docs.yml": {
         "f377cff40abf52d63220346b9ab64814f3081ca6",  # #12374 docs concurrency
@@ -56,6 +57,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "6b0bfeba7d9a50c503539ddc637a60f3a33fe02f",  # trusted main Mermaid syntax scope
         "d7a408e10ffb71351c5cc65c84fdfe2089d620c8",  # trusted main Mermaid CLI compatibility
         "096b4063de05669cc51d6dbc286b0e35c3502e1f",  # trusted main SVG-only diagram drift
+        "8594db000e1ceaf1727d7cfe0fda0b02d6865b38",  # trusted main docs lane
     },
     "actions/attest-build-provenance": {
         "977bb373ede98d70efdf65b84cb5f73e068dcc2a",  # v3
@@ -154,6 +156,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "9b3254085494b55a0f7c4c2b3d2d52cc712ce370",  # v4.39.1
         "33d7b85da1a04171e211befe2c739303b9a4c066",  # v4.39.3
         "915412ff23e8b7659517e607487dbeae018f2934",  # v4.39.5
+        "819595899d1cfe1cc8699600736abce75d59edb3",  # v4.39.6
     },
     "github/codeql-action/analyze": {
         "db488ddef3bf6cb639b32c2e9a7c0a7ea8271d28",  # v4.37.8
@@ -162,6 +165,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "9b3254085494b55a0f7c4c2b3d2d52cc712ce370",  # v4.39.1
         "33d7b85da1a04171e211befe2c739303b9a4c066",  # v4.39.3
         "915412ff23e8b7659517e607487dbeae018f2934",  # v4.39.5
+        "819595899d1cfe1cc8699600736abce75d59edb3",  # v4.39.6
     },
     "github/codeql-action/upload-sarif": {
         "8dca8a82e2fa1a2c8908956f711300f9c4a4f4f6",  # v2 (docker.yml Trivy)
@@ -171,6 +175,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "9b3254085494b55a0f7c4c2b3d2d52cc712ce370",  # v4.39.1
         "33d7b85da1a04171e211befe2c739303b9a4c066",  # v4.39.3
         "915412ff23e8b7659517e607487dbeae018f2934",  # v4.39.5
+        "819595899d1cfe1cc8699600736abce75d59edb3",  # v4.39.6
     },
     "google/osv-scanner-action/osv-scanner-action": {
         "6e4298ebc4db23e847df9b2e2de2939d6f066c67",  # v2.5.1
