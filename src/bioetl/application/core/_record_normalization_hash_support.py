@@ -7,6 +7,9 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
 
 from bioetl.application.core.record_processor_config import ContentHashVersionPolicy
+from bioetl.domain.normalization.parent_structure_columns import (
+    PARENT_STRUCTURE_COLUMNS,
+)
 from bioetl.domain.transformations import generate_content_hash
 
 if TYPE_CHECKING:
@@ -54,8 +57,16 @@ class RecordNormalizationHashSupportMixin:
     )  # Any: host attr default (PD6)
     provider: str = cast(Any, None)  # Any: host attr default (PD6)
 
+    # Parent columns stay out of content hashes until a signed promotion
+    # decision; allow them as technical excludes even before the physical
+    # Silver/Gold profile admits the additive schema (PARENT-06 shadow mode).
     _TECHNICAL_HASH_POLICY_FIELDS = frozenset(
-        {"entity_id", "content_hash", "_content_hashes_by_version"}
+        {
+            "entity_id",
+            "content_hash",
+            "_content_hashes_by_version",
+            *PARENT_STRUCTURE_COLUMNS,
+        }
     )
 
     def _should_project_hashes_by_version(self) -> bool:

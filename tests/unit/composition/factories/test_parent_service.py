@@ -143,6 +143,6 @@ def test_builder_identity_excludes_parent_columns_from_content_hash() -> None:
         "parent_inchi_key": "AAAAAAAAAAAAA-AAAAAAAAAA-A",
         "parent_audit_source": "policy",
     }
-    assert identity.compute_content_hash("chembl", base) == identity.compute_content_hash(
-        "chembl", parented
-    )
+    assert identity.compute_content_hash(
+        "chembl", base
+    ) == identity.compute_content_hash("chembl", parented)
