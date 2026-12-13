@@ -4,6 +4,8 @@ name: Stereochemistry Matrix
   pull_request:
     paths:
       - "src/bioetl/application/core/*stereo*.py"
+      - "src/bioetl/application/core/_tracked_calculation.py"
+      - "src/bioetl/application/core/parent_structure.py"
       - "src/bioetl/application/core/batch_*.py"
       - "src/bioetl/application/pipelines/chembl/**"
       - "src/bioetl/application/pipelines/pubchem/**"
@@ -14,6 +16,8 @@ name: Stereochemistry Matrix
       - "src/bioetl/domain/normalization/parent_normalization_contract.py"
       - "src/bioetl/domain/normalization/parent_structure_contract.py"
       - "src/bioetl/domain/normalization/parent_structure_decision.py"
+      - "src/bioetl/domain/normalization/parent_structure_columns.py"
+      - "src/bioetl/domain/contracts/compound_parent_structure.py"
       - "src/bioetl/domain/ports/parent_fragment.py"
       - "src/bioetl/domain/ports/parent_normalization.py"
       - "src/bioetl/domain/ports/parent_structure.py"
@@ -25,6 +29,8 @@ name: Stereochemistry Matrix
       - "src/bioetl/infrastructure/adapters/parent_fragment_resolution.py"
       - "src/bioetl/infrastructure/adapters/parent_normalization.py"
       - "src/bioetl/infrastructure/adapters/parent_structure.py"
+      - "src/bioetl/application/observability/_telemetry_batch.py"
+      - "src/bioetl/application/observability/parent_structure_telemetry.py"
       - "src/bioetl/composition/factories/pipeline/_creation_wiring.py"
       - "src/bioetl/composition/factories/pipeline/transformer_builder.py"
       - "src/bioetl/domain/config/**"
@@ -69,6 +75,11 @@ env:
     tests/unit/domain/normalization/test_parent_fragment_contract.py
     tests/unit/domain/normalization/test_parent_fragment_decision.py
     tests/unit/domain/normalization/test_parent_structure_decision.py
+    tests/unit/application/core/test_parent_service.py
+    tests/unit/application/core/test_parent_structure_telemetry.py
+    tests/unit/composition/factories/test_parent_service.py
+    tests/unit/domain/contracts/test_compound_parent_structure.py
+    tests/unit/infrastructure/config/test_parent_execution_config.py
     tests/unit/infrastructure/adapters/test_parent_normalization.py
     tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py
     tests/unit/infrastructure/adapters/test_parent_structure.py
