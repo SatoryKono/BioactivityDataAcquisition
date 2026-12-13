@@ -62,12 +62,13 @@ def test_dashboard_time_refresh_by_level():
 
 
 def test_dashboard_timezone_is_browser():
-    """All dashboards must use browser timezone."""
+    """Dashboards use browser timezone; Incident Workspace keeps UTC (#14113)."""
     for dashboard_path in get_dashboard_files():
         dashboard = load_dashboard(dashboard_path)
         timezone = dashboard.get("timezone")
-        assert timezone == "browser", (
-            f"{dashboard_path.name} timezone must be 'browser', got {timezone!r}"
+        expected = "utc" if dashboard_path.stem == "bioetl-incident-v1" else "browser"
+        assert timezone == expected, (
+            f"{dashboard_path.name} timezone must be {expected!r}, got {timezone!r}"
         )
 
 
