@@ -25,6 +25,7 @@ _FAMILY_TYPE_BY_ID = {
     str(family_id): family_type for family_id, family_type, _ in FAMILY_ROWS
 }
 _LOCAL_SUBCLASS_RULE = "target-subclass-1.1.0"
+_SINGLE_PROTEIN = "SINGLE PROTEIN"
 _CHANNEL_LABELS = frozenset(
     {
         "Ligand-gated ion channels",
@@ -52,7 +53,7 @@ def _section0_unassigned_gates(
     """Full §0 gates for new Phase 2–3 unassigned locals (includes taxon 9606)."""
     return (
         status == "unassigned"
-        and evidence.get("entity") == "SINGLE PROTEIN"
+        and evidence.get("entity") == _SINGLE_PROTEIN
         and evidence.get("taxon") == "9606"
         and evidence.get("release") == "2026.3.1"
         and row is not None
@@ -69,7 +70,7 @@ def _membership(
     rejected: str | None,
     family_to_subclass: Mapping[str, str],
 ) -> tuple[str | None, str, str]:
-    if entity != "SINGLE PROTEIN":
+    if entity != _SINGLE_PROTEIN:
         return None, "out_of_scope", "outside_single_protein"
     if rejected:
         return None, "unassigned", rejected
@@ -170,7 +171,7 @@ def _working_transport_membership(
     # Official/conflicting transport gate intentionally omits taxon 9606.
     # Do not widen this path silently for unassigned rows (Phase 3).
     if (
-        evidence.get("entity") == "SINGLE PROTEIN"
+        evidence.get("entity") == _SINGLE_PROTEIN
         and evidence.get("release") == "2026.3.1"
         and row is not None
         and row.result.match_status == "matched"
