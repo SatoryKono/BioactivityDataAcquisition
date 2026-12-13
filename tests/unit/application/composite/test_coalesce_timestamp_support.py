@@ -29,12 +29,13 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 
 from bioetl.application.composite._coalesce_timestamp_support import (
     count_timestamp_companions,
+    pick_latest_timestamp_value,
     resolve_timestamp_companion,
     should_replace_latest_candidate,
     timestamp_sort_key,
@@ -56,6 +57,83 @@ def test_resolve_timestamp_companion_finds_updated_at() -> None:
 def test_timestamp_sort_key_orders_datetime_above_string() -> None:
     dt = datetime(2026, 1, 1, tzinfo=UTC)
     assert timestamp_sort_key(dt)[0] > timestamp_sort_key("2026-01-01")[0]
+
+
+def test_timestamp_sort_key_compares_date_and_datetime_on_utc_epoch() -> None:
+    """date and datetime must share one scale (issue #14203)."""
+    older_datetime = datetime(2020, 1, 1, 0, 0, tzinfo=UTC)
+    newer_date = date(2021, 1, 1)
+    midnight_same_day = datetime(2021, 1, 1, 0, 0, tzinfo=UTC)
+
+    assert timestamp_sort_key(newer_date) > timestamp_sort_key(older_datetime)
+    assert timestamp_sort_key(newer_date) == timestamp_sort_key(midnight_same_day)
+    assert timestamp_sort_key(date(2020, 1, 2)) > timestamp_sort_key(date(2020, 1, 1))
+    assert timestamp_sort_key(datetime(2020, 1, 2, tzinfo=UTC)) > timestamp_sort_key(
+        datetime(2020, 1, 1, tzinfo=UTC)
+    )
+
+
+@pytest.mark.parametrize(
+    ("left_ts", "right_ts", "expected"),
+    [
+        (date(2020, 1, 1), date(2021, 1, 1), "new"),
+        (date(2021, 1, 1), date(2020, 1, 1), "old"),
+        (
+            datetime(2020, 1, 1, tzinfo=UTC),
+            datetime(2021, 1, 1, tzinfo=UTC),
+            "new",
+        ),
+        (
+            datetime(2021, 1, 1, tzinfo=UTC),
+            datetime(2020, 1, 1, tzinfo=UTC),
+            "old",
+        ),
+        (datetime(2020, 1, 1, tzinfo=UTC), date(2021, 1, 1), "new"),
+        (date(2021, 1, 1), datetime(2020, 1, 1, tzinfo=UTC), "old"),
+        (date(2020, 1, 1), datetime(2021, 1, 1, tzinfo=UTC), "new"),
+        (datetime(2021, 1, 1, tzinfo=UTC), date(2020, 1, 1), "old"),
+        # Equal civil dates: seed-priority rank wins (chembl first).
+        (date(2021, 1, 1), date(2021, 1, 1), "old"),
+        (
+            datetime(2021, 1, 1, tzinfo=UTC),
+            datetime(2021, 1, 1, tzinfo=UTC),
+            "old",
+        ),
+        (datetime(2021, 1, 1, 0, 0, tzinfo=UTC), date(2021, 1, 1), "old"),
+        (date(2021, 1, 1), datetime(2021, 1, 1, 0, 0, tzinfo=UTC), "old"),
+    ],
+)
+def test_pick_latest_timestamp_value_date_datetime_matrix(
+    left_ts: date | datetime,
+    right_ts: date | datetime,
+    expected: str,
+) -> None:
+    """Cover date/date, datetime/datetime, date/datetime, both orders, ties."""
+    row = {
+        "chembl.publication.title": "old",
+        "chembl.publication.updated_at": left_ts,
+        "crossref.publication.title": "new",
+        "crossref.publication.updated_at": right_ts,
+    }
+    compatible_cols = [
+        "chembl.publication.title",
+        "crossref.publication.title",
+    ]
+    timestamp_columns = {
+        "chembl.publication.title": "chembl.publication.updated_at",
+        "crossref.publication.title": "crossref.publication.updated_at",
+    }
+    priority_rank = {column: index for index, column in enumerate(compatible_cols)}
+
+    assert (
+        pick_latest_timestamp_value(
+            row=row,
+            compatible_cols=compatible_cols,
+            timestamp_columns=timestamp_columns,
+            priority_rank=priority_rank,
+        )
+        == expected
+    )
 
 
 def test_should_replace_prefers_newer_timestamp() -> None:
