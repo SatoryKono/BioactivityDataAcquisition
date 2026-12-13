@@ -59,6 +59,17 @@ def _make_callbacks() -> PipelineCallbacksContext:
     )
 
 
+class _ParentTelemetryOwner:
+    """Expose a run-scoped parent recorder through a bound transform callback."""
+
+    def __init__(self, recorder: object) -> None:
+        """Keep the recorder that the transformer publishes."""
+        self.parent_telemetry = recorder
+
+    def transform(self, *_args: object, **_kwargs: object) -> None:
+        """Stand in for the pipeline transform callback."""
+
+
 @pytest.mark.unit
 class TestBatchProcessingComponents:
     """Tests for BatchProcessingComponents dataclass."""
@@ -407,6 +418,64 @@ class TestCreateBatchProcessingComponents:
 
         debug_config = mock_debug_export_service.call_args.kwargs["config"]
         assert debug_config.workflow_id == "chembl_baseline"
+
+    @patch(
+        "bioetl.composition.factories.services.pipeline_processing_components_builder.ColumnOrderService"
+    )
+    @patch(
+        "bioetl.composition.factories.services.pipeline_processing_components_builder.BatchWriter"
+    )
+    @patch(
+        "bioetl.composition.factories.services.pipeline_processing_components_builder.DebugExportService"
+    )
+    @patch(
+        "bioetl.composition.factories.services.pipeline_processing_components_builder.BatchTransformer"
+    )
+    @patch(
+        "bioetl.composition.factories.services.pipeline_processing_components_builder.BatchMetricsRecorderService"
+    )
+    @patch(
+        "bioetl.composition.factories.services.pipeline_processing_components_builder.QuarantineRuntimeService"
+    )
+    def test_forwards_the_parent_recorder_into_the_batch_metrics(
+        self,
+        mock_quarantine: MagicMock,
+        mock_batch_metrics: MagicMock,
+        mock_batch_transformer: MagicMock,
+        mock_debug_export_service: MagicMock,
+        mock_batch_writer: MagicMock,
+        mock_column_order_service: MagicMock,
+    ) -> None:
+        """An opted-in compound pipeline publishes its parent recorder to batch metrics."""
+        from bioetl.application.observability.parent_structure_telemetry import (
+            ParentStructureTelemetryRecorder,
+        )
+
+        recorder = ParentStructureTelemetryRecorder(provider="chembl")
+        owner = _ParentTelemetryOwner(recorder)
+
+        context = MagicMock()
+        context.run_type.value = "incremental"
+        context.logger = MagicMock()
+
+        config = MagicMock()
+        config.provider = "chembl"
+        config.entity_type = "molecule"
+        config.pipeline_name = "chembl_molecule"
+        config.column_groups = ()
+
+        create_batch_processing_components(
+            services=MagicMock(),
+            context=context,
+            config=config,
+            error_classifier=MagicMock(),
+            transform_callback=owner.transform,
+            gold_filter_callback=MagicMock(),
+            gold_transform_callback=MagicMock(),
+            gold_validator=MagicMock(),
+        )
+
+        assert mock_batch_metrics.call_args.kwargs["parent_telemetry"] is recorder
 
 
 @pytest.mark.unit

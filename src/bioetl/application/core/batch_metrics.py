@@ -21,6 +21,9 @@ from bioetl.application.observability.pipeline_metrics import PipelineMetricsRec
 from bioetl.domain.types import ErrorType
 
 if TYPE_CHECKING:
+    from bioetl.application.observability.parent_structure_telemetry import (
+        ParentStructureTelemetryRecorder,
+    )
     from bioetl.application.observability.stereochemistry_telemetry import (
         StereochemistryTelemetryRecorder,
     )
@@ -38,6 +41,7 @@ class BatchMetricsRecorderService(BatchQuarantineMetricsMixin):
         run_type_label: str,
         pipeline_metrics: PipelineMetricsRecorder | None = None,
         stereochemistry_telemetry: StereochemistryTelemetryRecorder | None = None,
+        parent_telemetry: ParentStructureTelemetryRecorder | None = None,
     ) -> None:
         """Initialize pipeline-scoped batch metrics helpers."""
         self._metrics = metrics
@@ -47,6 +51,7 @@ class BatchMetricsRecorderService(BatchQuarantineMetricsMixin):
             pipeline_metrics = PipelineMetricsRecorder(metrics, pipeline_label)
         self._pipeline_metrics = pipeline_metrics
         self._stereochemistry_telemetry = stereochemistry_telemetry
+        self._parent_telemetry = parent_telemetry
         self._error_count = 0
         self._batch_error_count = 0
         self._bronze_records_observed = 0
@@ -65,11 +70,18 @@ class BatchMetricsRecorderService(BatchQuarantineMetricsMixin):
         """Expose the optional run-scoped stereochemistry recorder."""
         return self._stereochemistry_telemetry
 
+    @property
+    def parent_telemetry(self) -> ParentStructureTelemetryRecorder | None:
+        """Expose the optional run-scoped parent-structure recorder."""
+        return self._parent_telemetry
+
     def begin_batch(self) -> None:
         """Reset per-batch error accounting before transform/finalize."""
         self._batch_error_count = 0
         if self._stereochemistry_telemetry is not None:
             self._stereochemistry_telemetry.begin_batch()
+        if self._parent_telemetry is not None:
+            self._parent_telemetry.begin_batch()
         for error_type in ErrorType:
             if error_type.is_data_quality():
                 self.track_quarantined_records(error_type, 0)
@@ -78,6 +90,11 @@ class BatchMetricsRecorderService(BatchQuarantineMetricsMixin):
         """Commit staged stereochemistry metrics once on batch finalization."""
         if self._stereochemistry_telemetry is not None and batch_id is not None:
             self._stereochemistry_telemetry.commit_batch(batch_id)
+
+    def commit_parent_batch(self, batch_id: BatchID | None) -> None:
+        """Commit staged parent-structure metrics once on batch finalization."""
+        if self._parent_telemetry is not None and batch_id is not None:
+            self._parent_telemetry.commit_batch(batch_id)
 
     def track_batch_size(self, stage: str, size: int) -> None:
         """Record a batch-size histogram sample for one processing stage."""

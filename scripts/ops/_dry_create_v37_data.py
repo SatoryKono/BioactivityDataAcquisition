@@ -1,6 +1,8 @@
 """Create synthetic V36/V37 Delta tables for dry cutover rehearsal (#14011)."""
 
 import argparse
+import os
+import sys
 from pathlib import Path
 
 import pyarrow as pa
@@ -54,5 +56,20 @@ def _main() -> None:
     print(f"CANDIDATE={candidate}")
 
 
+def _exit_after_flush() -> None:
+    """Leave the process once the rehearsal tables are durable.
+
+    The Delta writer keeps a native thread pool alive until interpreter
+    teardown. On the Linux runner that pool is still joinable when the
+    interpreter finalizes, so the process aborts after every table is already
+    written and the rehearsal fails on the exit code instead of on the data.
+    Flushing the streams and leaving immediately keeps the exit deterministic.
+    """
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)
+
+
 if __name__ == "__main__":
     _main()
+    _exit_after_flush()

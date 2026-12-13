@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -198,5 +199,19 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(str(exc))
 
 
+def _exit_with(status: int) -> None:
+    """Leave the rehearsal CLI with the status the command reported.
+
+    Reading the rehearsal Delta tables starts a native Delta/Arrow thread pool
+    that stays joinable until interpreter teardown, where the process aborts
+    after the command already wrote its output. Flushing the streams and
+    leaving immediately keeps the rehearsal exit code equal to the command
+    result instead of the native abort code.
+    """
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(status)
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    _exit_with(main())
