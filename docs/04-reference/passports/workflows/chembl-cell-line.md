@@ -5,7 +5,7 @@
 - Kind: `workflow`
 - Typed identity: `workflow:chembl_cell_line`
 - Schema: `1.0.0`
-- Source revision: `sha256:ac9115f3d6a1df95cb207a74437ad321161f2aa6b8dca69c7cc57a26b6bc7d5a`
+- Source revision: `sha256:25901f8a6bb56fcc8e554548e9a60d730204bb5744575418d45d72ec6af49ee7`
 
 ## Evidence
 
@@ -75,7 +75,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:73ad4e999157048a2a40ae5269ce5d690a30854eee43286332c0dcc3e14dcc0a",
-    "source_revision": "sha256:ac9115f3d6a1df95cb207a74437ad321161f2aa6b8dca69c7cc57a26b6bc7d5a"
+    "source_revision": "sha256:25901f8a6bb56fcc8e554548e9a60d730204bb5744575418d45d72ec6af49ee7"
   },
   "source_references": [
     {
