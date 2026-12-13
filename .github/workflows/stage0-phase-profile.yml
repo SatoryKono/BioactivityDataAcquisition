@@ -30,7 +30,7 @@ jobs:
       STAGE0_RUN_ATTEMPT: ${{ github.run_attempt }}
     steps:
       - name: Checkout immutable source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: 36325dd83d1c6c0e600c2e46420620bade3221c5
           fetch-depth: 1
@@ -172,7 +172,7 @@ jobs:
           PY
       - name: Preserve phase evidence including failed tests
         if: ${{ always() && !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: stage0-phases-${{ matrix.lane }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: reports/stage0-phases/${{ matrix.lane }}/
