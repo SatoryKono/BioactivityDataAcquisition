@@ -32,6 +32,7 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock
 
 import pandera.pandas as pa
+import pyarrow as pyarrow
 import pytest
 
 from bioetl.domain.schemas.column_order import canonical_column_order
@@ -175,3 +176,105 @@ class TestSilverWriterMergedMixin:
                     schema=schema,
                 )
             )
+
+    @pytest.mark.parametrize(
+        "records",
+        [
+            [{"id": 1}, {"id": 2, "annotation": "present"}],
+            [{"id": 2, "annotation": "present"}, {"id": 1}],
+        ],
+    )
+    def test_prepare_merged_silver_write_keeps_nullable_column_for_jagged_orders(
+        self,
+        records: list[dict[str, object]],
+    ) -> None:
+        """#14201: nullable contract columns survive both jagged row orders."""
+        host = _MergedHost()
+        schema = pa.DataFrameSchema(
+            {
+                "id": pa.Column(int, coerce=True),
+                "annotation": pa.Column(str, nullable=True),
+            }
+        )
+
+        prepared = host._prepare_merged_silver_write(
+            request=_MergedSilverWriteRequest(
+                table_name="test.table",
+                records=records,
+                primary_keys=["id"],
+                schema=schema,
+            )
+        )
+
+        assert "annotation" in prepared.arrow_table.column_names
+        assert pyarrow.types.is_integer(
+            prepared.arrow_table.schema.field("id").type
+        )
+        assert pyarrow.types.is_string(
+            prepared.arrow_table.schema.field("annotation").type
+        )
+        by_id = {
+            row["id"]: row["annotation"] for row in prepared.arrow_table.to_pylist()
+        }
+        assert by_id == {1: None, 2: "present"}
+
+    def test_prepare_merged_silver_write_persists_coerced_contract_types(
+        self,
+    ) -> None:
+        """#14201: Pandera coerce=True values become the physical Arrow types."""
+        host = _MergedHost()
+        schema = pa.DataFrameSchema(
+            {
+                "id": pa.Column(int, coerce=True),
+                "annotation": pa.Column(str, nullable=True),
+                "taxonomy_id": pa.Column(float, coerce=True, nullable=True),
+            }
+        )
+
+        prepared = host._prepare_merged_silver_write(
+            request=_MergedSilverWriteRequest(
+                table_name="test.table",
+                records=[
+                    {
+                        "id": "1",
+                        "annotation": "ok",
+                        "taxonomy_id": "9606",
+                        "content_hash": "abc",
+                    }
+                ],
+                primary_keys=["id"],
+                schema=schema,
+            )
+        )
+
+        field_types = {
+            field.name: field.type for field in prepared.arrow_table.schema
+        }
+        assert pyarrow.types.is_integer(field_types["id"])
+        assert pyarrow.types.is_floating(field_types["taxonomy_id"])
+        assert pyarrow.types.is_string(field_types["annotation"])
+        assert "content_hash" in prepared.arrow_table.column_names
+        assert prepared.arrow_table.to_pylist() == [
+            {
+                "id": 1,
+                "annotation": "ok",
+                "taxonomy_id": 9606.0,
+                "content_hash": "abc",
+            }
+        ]
+
+    def test_prepare_merged_silver_write_without_schema_still_infers_arrow(
+        self,
+    ) -> None:
+        """Optional schema path remains schema-less Arrow conversion."""
+        host = _MergedHost()
+        prepared = host._prepare_merged_silver_write(
+            request=_MergedSilverWriteRequest(
+                table_name="test.table",
+                records=[{"id": "1", "annotation": "ok"}],
+                primary_keys=["id"],
+            )
+        )
+
+        assert prepared.arrow_table.schema.field("id").type == pyarrow.string()
+        assert prepared.arrow_table.to_pylist() == [{"id": "1", "annotation": "ok"}]

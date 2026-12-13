@@ -9,7 +9,7 @@ from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
 from functools import partial
-from typing import Protocol
+from typing import Protocol, cast
 
 import pandera.pandas as pandera_pandas
 import pyarrow as pa
@@ -27,6 +27,10 @@ from bioetl.infrastructure.storage.delta.merged_transaction import (
 )
 from bioetl.infrastructure.storage.delta.schema_ops import (
     drop_nondeterministic_persisted_fields,
+)
+from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
+    apply_gold_null_types,
+    gold_arrow_field_types,
 )
 from bioetl.infrastructure.storage.silver.merged_request_support import (
     _build_merged_write_request_from_mapping,
@@ -146,6 +150,57 @@ class _MergedSilverWriteExecutorProtocol(Protocol):
     ) -> None: ...
 
 
+def _pythonize_validated_value(value: object) -> object:
+    """Convert pandas/NumPy scalar NA and typed scalars into JSON-friendly values."""
+    import pandas as pd
+
+    if value is None:
+        return None
+    if pd.api.types.is_scalar(value) and pd.isna(value):
+        return None
+    item = getattr(value, "item", None)
+    if callable(item):
+        try:
+            return item()
+        except (AttributeError, TypeError, ValueError):
+            return value
+    return value
+
+
+def _materialize_validated_merged_silver_records(
+    records: list[BronzeRecord],
+    schema: pandera_pandas.DataFrameSchema,
+) -> list[BronzeRecord]:
+    """Return rectangular records with Pandera-coerced contract values.
+
+    Provider-qualified extras outside the contract are preserved from the
+    original rows. Missing nullable contract columns are seeded so Arrow
+    conversion no longer depends on first-row key presence.
+    """
+    import pandas as pd
+
+    if not records:
+        return records
+
+    validator = PanderaSilverValidator(schema=schema, strict=False)
+    frame = pd.DataFrame(cast(list[dict[str, object]], list(records)))
+    prepared = validator._reindex_non_strict(frame)
+    prepared = validator._normalize_nullable_integer_columns(prepared)
+    prepared = validator._normalize_nullable_boolean_columns(prepared)
+    prepared = validator._reorder_to_schema(prepared)
+    coerced = schema.validate(prepared, lazy=True)
+
+    schema_columns = list(schema.columns.keys())
+    materialized: list[BronzeRecord] = []
+    for index, original in enumerate(records):
+        row = dict(original)
+        coerced_row = coerced.iloc[index]
+        for name in schema_columns:
+            row[name] = _pythonize_validated_value(coerced_row[name])
+        materialized.append(cast(BronzeRecord, row))
+    return materialized
+
+
 def _prepare_merged_silver_write(
     host: _SilverWriterMergedHostProtocol,
     request: _MergedSilverWriteRequest,
@@ -153,6 +208,9 @@ def _prepare_merged_silver_write(
     """Prepare normalized Arrow payload and resolved table path for merged writes."""
     if request.completed_at is not None:
         validate_utc_datetime(request.completed_at)
+
+    records = request.records
+    contract_schema: pandera_pandas.DataFrameSchema | None = None
     if request.schema is not None:
         schema = request.schema
         # SchemaModel / class-style contracts expose ``to_schema()``.
@@ -163,17 +221,27 @@ def _prepare_merged_silver_write(
         # the deprecated pandas shim and is a different class under pandera 0.31+.
         if not isinstance(schema, pandera_pandas.DataFrameSchema):
             raise TypeError("Merged Silver schema must resolve to DataFrameSchema")
-        result = PanderaSilverValidator(schema=schema, strict=False).validate(
-            request.records
+        contract_schema = schema
+        result = PanderaSilverValidator(schema=contract_schema, strict=False).validate(
+            records
         )
         if not result.valid:
             raise SchemaViolationError(request.table_name, result.errors)
+        # Persist the rectangular, coerced values Pandera accepted — not the
+        # original jagged dicts that Arrow would re-infer from first-row keys.
+        records = _materialize_validated_merged_silver_records(
+            records, contract_schema
+        )
 
     arrow_table = host._arrow_converter.convert_records_to_arrow(
-        request.records,
+        records,
         primary_keys=request.primary_keys,
         apply_column_order=not request.preserve_column_order,
     )
+    if contract_schema is not None:
+        arrow_table = apply_gold_null_types(
+            arrow_table, gold_arrow_field_types(contract_schema)
+        )
     return _PreparedMergedSilverWrite(
         request=request,
         table_path=host._resolve_table_path(request.table_name),
