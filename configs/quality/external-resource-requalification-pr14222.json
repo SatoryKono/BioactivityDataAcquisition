@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "53ad18657a3a25a1c4b8f9230e36e4ad900eb52b",
-  "source_ref": "05227acd2a1e3aadea0b51d302b2987c6deac0c3",
+  "catalog_ref": "e2daaf19d1d507a59274598361ac34ef3a3898b7",
+  "source_ref": "8323068f887ce2996bec3ceb6491736054bb49de",
   "source_reviews": {
     "src/bioetl/infrastructure/storage/silver/merged_operations.py": "Persist Pandera-validated merged Silver records and Gold physical types before the existing Delta write. The loop default executor site is unchanged; only the surrounding prepare path grew, so the same run_in_executor call relocates inside _write_silver_merged_delta."
   }
