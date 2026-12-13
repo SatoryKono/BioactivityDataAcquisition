@@ -128,10 +128,10 @@ def resolve_stereo_input(
     isomer silently: the counting input falls back to the standardized or
     fallback structure with its own source label.
     """
-    if is_stereo_safe_parent(parent):
-        assert parent is not None
-        assert parent.parent_isomeric_smiles is not None
-        return parent.parent_isomeric_smiles, "parent_isomeric_smiles"
+    if parent is not None and is_stereo_safe_parent(parent):
+        isomeric = parent.parent_isomeric_smiles
+        if isomeric is not None:
+            return isomeric, "parent_isomeric_smiles"
     return select_calculation_input(standardized, fallback, fallback_source)
 
 
