@@ -2221,6 +2221,12 @@
       "owner": "@bioetl-observability",
       "review_by": "2026-12-31"
     },
+    "scripts/ops/observability/grafana/_overview_quality.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep exclusion_quality_expression as a private builder of the Overview JSONata transform. Reviewed its sole import and call in _overview_identity.py on 2026-12-13.",
+      "owner": "@bioetl-observability",
+      "review_by": "2027-03-13"
+    },
     "scripts/ops/observability/grafana/_provider_evidence_columns.py": {
       "decision": "shared_helper_module",
       "next_step": "Keep the Overview transform called by render_nav_bus.py. Artifact checks and repeated application to an in-memory Overview copy confirmed stable panel identity and cached Bronze evidence text.",
