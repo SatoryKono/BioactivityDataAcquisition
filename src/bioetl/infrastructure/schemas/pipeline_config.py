@@ -23,6 +23,7 @@ from bioetl.infrastructure.schemas.composite_config import ColumnGroupSchema
 from bioetl.infrastructure.schemas.pipeline_config_common import (
     CircuitBreakerYamlConfig,
     FieldPolicyConfigSchema,
+    ParentPolicyOverrideSchema,
     StereoPolicyOverrideSchema,
 )
 from bioetl.infrastructure.schemas.pipeline_config_common_schemas import (
@@ -131,6 +132,7 @@ class PipelineYamlConfig(BaseModel):
     )
     checkpoint_interval: int = Field(default=DEFAULT_CHECKPOINT_INTERVAL, ge=100)
     stereochemistry: StereoPolicyOverrideSchema | None = None
+    parent_structure: ParentPolicyOverrideSchema | None = None
     stereochemistry_output_schema: Literal["v1"] | None = _STEREOCHEMISTRY_OUTPUT_FIELD
     dq_config_file: str | None = Field(
         default=None,

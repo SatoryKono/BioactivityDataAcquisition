@@ -7,6 +7,9 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
 
 from bioetl.application.core.record_processor_config import ContentHashVersionPolicy
+from bioetl.domain.normalization.parent_structure_columns import (
+    PARENT_STRUCTURE_COLUMNS,
+)
 from bioetl.domain.transformations import generate_content_hash
 
 if TYPE_CHECKING:
@@ -54,8 +57,14 @@ class RecordNormalizationHashSupportMixin:
     )  # Any: host attr default (PD6)
     provider: str = cast(Any, None)  # Any: host attr default (PD6)
 
+    # PARENT-06 shadow mode: parent columns are technical excludes until promotion.
     _TECHNICAL_HASH_POLICY_FIELDS = frozenset(
-        {"entity_id", "content_hash", "_content_hashes_by_version"}
+        {
+            "entity_id",
+            "content_hash",
+            "_content_hashes_by_version",
+            *PARENT_STRUCTURE_COLUMNS,
+        }
     )
 
     def _should_project_hashes_by_version(self) -> bool:
@@ -106,22 +115,13 @@ class RecordNormalizationHashSupportMixin:
         return self.profile.hash_included_fields, self.profile.hash_excluded_fields
 
     def _expand_profile_aliases_for_hash(self, record: JsonDict) -> JsonDict:
-        """Project alias-backed canonical fields before authoritative hash scoping.
-
-        Some shipped Silver surfaces still expose reviewed legacy field names,
-        while the profile/hash contract is keyed on canonical schema names.
-        Populate missing canonical targets from alias values so config-scoped
-        include_fields such as legacy assay-description aliases remain hash-effective when
-        the runtime payload still carries ``description``.
-        """
+        """Project alias-backed canonical fields before authoritative hash scoping."""
         if self.profile is None or not self.profile.field_aliases:
             return record
-
         expanded = dict(record)
         for alias, target in self.profile.field_aliases.items():
-            if target in expanded or alias not in expanded:
-                continue
-            expanded[target] = expanded[alias]
+            if target not in expanded and alias in expanded:
+                expanded[target] = expanded[alias]
         return expanded
 
     def _uses_authoritative_config_hash_policy(

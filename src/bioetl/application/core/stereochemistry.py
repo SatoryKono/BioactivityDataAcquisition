@@ -2,17 +2,25 @@
 
 from __future__ import annotations
 
-import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, override
 
-from bioetl.application.core.normalization_fallbacks import count_enantiomers_if_enabled
-from bioetl.application.core.pre_silver_adapter_mixin import PreSilverAdapterMixin
+from bioetl.application.core._tracked_calculation import TrackedCalculationService
+from bioetl.application.core.normalization_fallbacks import (
+    count_enantiomers_if_enabled,
+    select_calculation_input,
+)
+from bioetl.application.core.pre_silver_adapter_mixin import (
+    PreSilverAdapterMixin,
+    build_pre_silver_with_extra_columns,
+    filter_undeclared_fields,
+)
 from bioetl.application.observability.stereochemistry_telemetry import (
     StereochemistryTelemetryRecorder,
 )
 from bioetl.domain.normalization.chemical_standardization_contract import (
     STEREOCHEMISTRY_COLUMNS,
+    EnantiomerCountResult,
 )
 
 if TYPE_CHECKING:
@@ -22,25 +30,22 @@ if TYPE_CHECKING:
     from bioetl.domain.ports import StereochemistryPort
     from bioetl.domain.types import ArrowSchema, GoldRecord, JsonDict
 
-# Calculator failures that no adapter classified into a StereochemistryStatus.
-# They are reported as adapter errors and re-raised, so a computation limit is
-# never confused with a broken stereochemistry adapter.
-_STEREOCHEMISTRY_ADAPTER_ERRORS = (
-    ArithmeticError,
-    LookupError,
-    RuntimeError,
-    TypeError,
-    ValueError,
-)
-
 
 @dataclass(frozen=True, slots=True)
-class StereochemistryService:
+class StereochemistryService(
+    TrackedCalculationService["StereoPolicy", "EnantiomerCountResult"]
+):
     """An effective policy, its injected calculator, and optional batch telemetry."""
 
     policy: StereoPolicy
     calculator: StereochemistryPort
     telemetry: StereochemistryTelemetryRecorder | None = None
+
+    def calculate(self, smiles: str | None) -> EnantiomerCountResult | None:
+        """Count enantiomers for one structure, returning null when disabled."""
+        return count_enantiomers_if_enabled(
+            smiles, policy=self.policy, calculator=self.calculator
+        )
 
     def record_fields(
         self,
@@ -51,36 +56,12 @@ class StereochemistryService:
         index: int = 0,
     ) -> JsonDict:
         """Choose a structure and project its result to nullable output columns."""
-        smiles, source = self._select_structure(standardized, fallback, fallback_source)
-        started = time.perf_counter()
-        try:
-            result = count_enantiomers_if_enabled(
-                smiles, policy=self.policy, calculator=self.calculator
-            )
-        except _STEREOCHEMISTRY_ADAPTER_ERRORS as exc:
-            if self.telemetry is not None:
-                self.telemetry.record_adapter_error(
-                    policy=self.policy,
-                    error_type=type(exc).__name__,
-                    input_source=source,
-                )
-            raise
-        elapsed = time.perf_counter() - started
+        smiles, source = select_calculation_input(
+            standardized, fallback, fallback_source
+        )
+        result = self.run(smiles, source, index=index)
         if result is None:
             return {}
-        if self.telemetry is not None:
-            self.telemetry.stage_record(
-                index=index,
-                status=result.status.value,
-                duration_seconds=elapsed,
-            )
-            if result.warnings:
-                self.telemetry.log_warnings(
-                    status=result.status.value,
-                    policy_version=result.policy_version,
-                    warnings=result.warnings,
-                    input_source=source,
-                )
         return {
             "enantiomer_pairs": result.enantiomer_pairs,
             "chiral_isomers": result.chiral_isomers,
@@ -90,38 +71,16 @@ class StereochemistryService:
             "stereochemistry_input_source": source,
         }
 
-    @staticmethod
-    def _select_structure(
-        standardized: object, fallback: object, fallback_source: str
-    ) -> tuple[str | None, str | None]:
-        if isinstance(standardized, str) and standardized.strip():
-            return standardized, "standardized_isomeric_smiles"
-        if isinstance(fallback, str) and fallback.strip():
-            return fallback, fallback_source
-        return None, None
-
 
 def project_stereochemistry_silver_records(
     records: list[GoldRecord],
     schema: ArrowSchema | None,
     data_schema: DataSchemaConfig | None,
 ) -> list[GoldRecord]:
-    """Drop declared fields outside the physical projection, keeping unknown fields visible."""
-    if data_schema is None or schema is None:
-        return records
-    schema_names = set(schema.names)
-    if not schema_names.issuperset(STEREOCHEMISTRY_COLUMNS):
-        return records
-    declared = {
-        field
-        for group in data_schema.get_layer_groups("silver")
-        for field in group.fields
-    }
-    nonpersistent = declared.difference(schema_names)
-    return [
-        {key: value for key, value in row.items() if key not in nonpersistent}
-        for row in records
-    ]
+    """Drop declared stereo columns outside the physical projection."""
+    return filter_undeclared_fields(
+        records, schema, data_schema, STEREOCHEMISTRY_COLUMNS
+    )
 
 
 class StereochemistryRecordMixin(PreSilverAdapterMixin):
@@ -148,18 +107,13 @@ class StereochemistryRecordMixin(PreSilverAdapterMixin):
         index: int,
         business_data: JsonDict,
     ) -> GoldRecord:
-        extra_fields = {
-            key: business_data[key]
-            for key in STEREOCHEMISTRY_COLUMNS
-            if key in business_data
-        }
-        entity_data = {
-            key: value
-            for key, value in business_data.items()
-            if key not in extra_fields
-        }
-        record = super()._build_pre_silver_record(
-            context, entity_id, content_hash, index, entity_data
+        """Keep optional output columns outside the existing compound entities."""
+        return build_pre_silver_with_extra_columns(
+            super()._build_pre_silver_record,
+            business_data,
+            STEREOCHEMISTRY_COLUMNS,
+            context,
+            entity_id,
+            content_hash,
+            index,
         )
-        record.update(extra_fields)
-        return record

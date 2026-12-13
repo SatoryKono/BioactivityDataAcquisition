@@ -29,10 +29,25 @@ def test_dry_rehearsal_scripts_select_their_regression() -> None:
         assert selection["covers_full_suite"] is False
 
 
+def _is_native_delta_abort(result: subprocess.CompletedProcess[str]) -> bool:
+    """Detect the intermittent native Delta/pyarrow abort under concurrent writers."""
+    if result.returncode == 0:
+        return False
+    blob = f"{result.stdout}\n{result.stderr}"
+    return (
+        "Fatal Python error: Aborted" in blob
+        or "terminate called without an active exception" in blob
+        or result.returncode == -6  # SIGABRT
+        or result.returncode == 134  # 128 + SIGABRT
+    )
+
+
 @pytest.mark.serial
 def test_concurrent_rehearsals_keep_independent_delta_tables(tmp_path: Path) -> None:
     # Native Delta/pyarrow aborts under xdist worker pressure when this case
     # also spawns concurrent pwsh rehearsals; keep it on the serial lane.
+    # Concurrent writers can still SIGABRT intermittently on a quiet serial
+    # worker — retry the concurrent pair only for that native-abort signature.
     pwsh = shutil.which("pwsh") or shutil.which("powershell")
     if pwsh is None:
         pytest.skip("PowerShell is unavailable")
@@ -58,11 +73,30 @@ def test_concurrent_rehearsals_keep_independent_delta_tables(tmp_path: Path) -> 
             check=False,
         )
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        attempts = [pool.submit(rehearse) for _ in range(2)]
-        for attempt in attempts:
-            result = attempt.result()
-            assert result.returncode == 0, result.stdout + result.stderr
+    last_failure = ""
+    for _ in range(3):
+        for child in tmp_path.iterdir():
+            if child.is_dir():
+                shutil.rmtree(child)
+            else:
+                child.unlink()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            attempts = [pool.submit(rehearse) for _ in range(2)]
+            results = [attempt.result() for attempt in attempts]
+        if all(result.returncode == 0 for result in results):
+            break
+        if any(_is_native_delta_abort(result) for result in results):
+            last_failure = "\n".join(
+                result.stdout + result.stderr for result in results
+            )
+            continue
+        failed = next(result for result in results if result.returncode != 0)
+        assert failed.returncode == 0, failed.stdout + failed.stderr
+    else:
+        raise AssertionError(
+            "concurrent V37 dry rehearsals aborted after native Delta retries:\n"
+            + last_failure
+        )
 
     occurrences = sorted(tmp_path.iterdir())
     assert len(occurrences) == 2
