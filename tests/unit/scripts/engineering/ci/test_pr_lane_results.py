@@ -10,6 +10,7 @@ import pytest
 from scripts.engineering.ci.pr_gate import classify_changes, load_catalog
 from scripts.engineering.ci.pr_lane_results import (
     NIGHTLY_SHADOW_ARCHIVE_TEST,
+    REQUIREMENTS_TRACEABILITY_CATALOG_TEST,
     affected_pytest_targets,
     assert_step_outcomes,
     build_results,
@@ -1540,10 +1541,7 @@ def test_shadow_compare_routes_requirements_catalog_docs(path: str) -> None:
     """Catalog index/docs edits must have an explicit impact route (#14209)."""
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare([path], repo_root=root)
-    assert (
-        "tests/architecture/test_requirements_traceability_catalog.py"
-        in report["selected"]
-    )
+    assert REQUIREMENTS_TRACEABILITY_CATALOG_TEST in report["selected"]
     assert not report["covers_full_suite"]
 
 
