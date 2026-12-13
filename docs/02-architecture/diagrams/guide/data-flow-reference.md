@@ -13,7 +13,7 @@ ______________________________________________________________________
 
 # Data Flow
 
-*Aligned with RULES.md v6.1.13 (Local-Only Deployment)*
+*Aligned with RULES.md v6.1.15 (Local-Only Deployment)*
 
 ## Overview
 
