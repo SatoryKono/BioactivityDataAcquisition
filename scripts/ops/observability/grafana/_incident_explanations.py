@@ -911,7 +911,7 @@ def _configure_incident_detail_rows(rows: list[dict]) -> None:
             if child["id"] == 9701:
                 child["links"] = [
                     {
-                        "title": "Inspect current workflow evidence",
+                        "title": "Inspect Current Workflow Evidence",
                         "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${__url_time_range}",
                         "targetBlank": False,
                         "includeVars": False,
