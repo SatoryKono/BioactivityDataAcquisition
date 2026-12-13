@@ -648,7 +648,7 @@ supporting_scripts_governance:
     expired_review_by_count:
       current_count: 171
       max_count: 171
-      measured_on: '2026-12-08'
+      measured_on: '2026-12-13'
       owner: '@bioetl-platform'
       linked_issue: '#12078'
       ratchet_policy: Shrink only across all decisions; no mass review_by extension. Enforce after zero
