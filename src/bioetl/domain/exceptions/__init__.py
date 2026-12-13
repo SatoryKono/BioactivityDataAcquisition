@@ -71,14 +71,6 @@ if TYPE_CHECKING:
         ValidationError,
     )
 
-
-def failure_message(error: str | Exception) -> str:
-    """Preserve explicit messages and identify exceptions without text."""
-    return (
-        (str(error) or type(error).__name__) if isinstance(error, Exception) else error
-    )
-
-
 __all__ = [
     "ApiError",
     "AuthFailureError",
@@ -123,7 +115,6 @@ __all__ = [
     "TimeoutError",
     "UploadError",
     "ValidationError",
-    "failure_message",
     "get_domain_exception_context",
 ]
 
