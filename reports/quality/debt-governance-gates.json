@@ -46,8 +46,8 @@
       "status": "pass"
     },
     {
-      "current": "787460f11ee946fd1aded4e92b2930177f93a1a9f86a27aab00a54ed65d4283d",
-      "limit": "787460f11ee946fd1aded4e92b2930177f93a1a9f86a27aab00a54ed65d4283d",
+      "current": "678aeb6c21149321b249ba9100581fc6b0807a95b6db3947e71e041a4837a162",
+      "limit": "678aeb6c21149321b249ba9100581fc6b0807a95b6db3947e71e041a4837a162",
       "metric": "source_tree_sha256",
       "name": "module_coverage_source_tree_hash_current",
       "remediation": "Regenerate module coverage inventory before release gate closeout.",
@@ -57,13 +57,13 @@
     {
       "current": {
         "source_module_count": 2835,
-        "source_tree_sha256": "787460f11ee946fd1aded4e92b2930177f93a1a9f86a27aab00a54ed65d4283d",
+        "source_tree_sha256": "678aeb6c21149321b249ba9100581fc6b0807a95b6db3947e71e041a4837a162",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
       "limit": {
         "source_module_count": 2835,
-        "source_tree_sha256": "787460f11ee946fd1aded4e92b2930177f93a1a9f86a27aab00a54ed65d4283d",
+        "source_tree_sha256": "678aeb6c21149321b249ba9100581fc6b0807a95b6db3947e71e041a4837a162",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
@@ -427,7 +427,7 @@
       "status": "pass"
     },
     {
-      "current": "f66c94992a9baaebcbba8c8e70d277b9a2cde279f40236fc5b495f034c30c18c",
+      "current": "b7ab7b205f5ac729bc8542d6590b4bb67a92748972c3deac30e93d3a7a3ad3a2",
       "limit": "clean remote-main artifact blobs",
       "metric": "baseline_artifact_fingerprint",
       "name": "remote_main_architecture_debt_baseline",
