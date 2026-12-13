@@ -174,7 +174,8 @@ def test_first_window_coverage_set_range_and_refresh_copy() -> None:
         dashboard = _load(path)
         blob = _first_window_blob(dashboard)
         assert dashboard["refresh"] == "1m", path.name
-        assert dashboard["timezone"] == "browser", path.name
+        expected_timezone = "utc" if path.stem == "bioetl-incident-v1" else "browser"
+        assert dashboard["timezone"] == expected_timezone, path.name
         if path.stem == "bioetl-run-explorer-v1":
             assert "independent of the time range" in blob
             assert "Last 20 launches" in blob
