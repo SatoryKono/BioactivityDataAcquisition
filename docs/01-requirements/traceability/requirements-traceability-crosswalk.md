@@ -4,7 +4,7 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-09'
+Last verified: '2026-12-13'
 
 ______________________________________________________________________
 # Requirements Traceability Crosswalk
@@ -38,6 +38,12 @@ ______________________________________________________________________
 - `REQ-DQ-002` — `bioetl_dq_validation_score` naming synchronized
 - `REQ-DQ-003` — `bioetl_data_freshness_seconds` naming synchronized
 - `REQ-HEALTH-003` — `bioetl_provider_health_status` naming synchronized
+- `REQ-CLEANUP-002/003` — `executable_surface` retargeted from
+  `cleanup_service` to `PipelineService.aclose` / adapter `aclose`
+  idempotency checks (`#14205`). Catalog IDs and counts unchanged.
+  Gap note: `REQ-CLEANUP-002` cites an adapter-level double-`aclose`
+  exemplar (`StorageBundle`); it does not prove idempotency of every
+  adapter or of a second call on `PipelineService.aclose` itself.
 
 ## Resolution Notes
 
