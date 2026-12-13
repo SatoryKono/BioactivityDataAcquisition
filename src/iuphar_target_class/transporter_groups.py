@@ -14,7 +14,8 @@ _BRANCHES = {
     "156": "F-type ATPases",
     "157": "V-type ATPases",
 }
-_FAMILIES = {"181": "SLC9", "152": "ABCB"}
+# Family 193 is under branch 863 (SLC) in FAMILY_ROWS; subgroup only when working is SLC.
+_FAMILIES = {"181": "SLC9", "152": "ABCB", "193": "SLC18"}
 
 
 def transporter_group(
