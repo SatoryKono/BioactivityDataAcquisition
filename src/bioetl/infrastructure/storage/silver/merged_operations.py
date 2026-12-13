@@ -150,57 +150,6 @@ class _MergedSilverWriteExecutorProtocol(Protocol):
     ) -> None: ...
 
 
-def _pythonize_validated_value(value: object) -> object:
-    """Convert pandas/NumPy scalar NA and typed scalars into JSON-friendly values."""
-    import pandas as pd
-
-    if value is None:
-        return None
-    if pd.api.types.is_scalar(value) and pd.isna(value):
-        return None
-    item = getattr(value, "item", None)
-    if callable(item):
-        try:
-            return item()
-        except (AttributeError, TypeError, ValueError):
-            return value
-    return value
-
-
-def _materialize_validated_merged_silver_records(
-    records: list[BronzeRecord],
-    schema: pandera_pandas.DataFrameSchema,
-) -> list[BronzeRecord]:
-    """Return rectangular records with Pandera-coerced contract values.
-
-    Provider-qualified extras outside the contract are preserved from the
-    original rows. Missing nullable contract columns are seeded so Arrow
-    conversion no longer depends on first-row key presence.
-    """
-    import pandas as pd
-
-    if not records:
-        return records
-
-    validator = PanderaSilverValidator(schema=schema, strict=False)
-    frame = pd.DataFrame(cast(list[dict[str, object]], list(records)))
-    prepared = validator._reindex_non_strict(frame)
-    prepared = validator._normalize_nullable_integer_columns(prepared)
-    prepared = validator._normalize_nullable_boolean_columns(prepared)
-    prepared = validator._reorder_to_schema(prepared)
-    coerced = schema.validate(prepared, lazy=True)
-
-    schema_columns = list(schema.columns.keys())
-    materialized: list[BronzeRecord] = []
-    for index, original in enumerate(records):
-        row = dict(original)
-        coerced_row = coerced.iloc[index]
-        for name in schema_columns:
-            row[name] = _pythonize_validated_value(coerced_row[name])
-        materialized.append(cast(BronzeRecord, row))
-    return materialized
-
-
 def _prepare_merged_silver_write(
     host: _SilverWriterMergedHostProtocol,
     request: _MergedSilverWriteRequest,
@@ -336,3 +285,54 @@ async def _execute_merged_silver_write_flow(
         run_id=prepared.request.run_id,
         sources_used=prepared.request.sources_used,
     )
+
+
+def _pythonize_validated_value(value: object) -> object:
+    """Convert pandas/NumPy scalar NA and typed scalars into JSON-friendly values."""
+    import pandas as pd
+
+    if value is None:
+        return None
+    if pd.api.types.is_scalar(value) and pd.isna(value):
+        return None
+    item = getattr(value, "item", None)
+    if callable(item):
+        try:
+            return item()
+        except (AttributeError, TypeError, ValueError):
+            return value
+    return value
+
+
+def _materialize_validated_merged_silver_records(
+    records: list[BronzeRecord],
+    schema: pandera_pandas.DataFrameSchema,
+) -> list[BronzeRecord]:
+    """Return rectangular records with Pandera-coerced contract values.
+
+    Provider-qualified extras outside the contract are preserved from the
+    original rows. Missing nullable contract columns are seeded so Arrow
+    conversion no longer depends on first-row key presence.
+    """
+    import pandas as pd
+
+    if not records:
+        return records
+
+    validator = PanderaSilverValidator(schema=schema, strict=False)
+    frame = pd.DataFrame(cast(list[dict[str, object]], list(records)))
+    prepared = validator._reindex_non_strict(frame)
+    prepared = validator._normalize_nullable_integer_columns(prepared)
+    prepared = validator._normalize_nullable_boolean_columns(prepared)
+    prepared = validator._reorder_to_schema(prepared)
+    coerced = schema.validate(prepared, lazy=True)
+
+    schema_columns = list(schema.columns.keys())
+    materialized: list[BronzeRecord] = []
+    for index, original in enumerate(records):
+        row = dict(original)
+        coerced_row = coerced.iloc[index]
+        for name in schema_columns:
+            row[name] = _pythonize_validated_value(coerced_row[name])
+        materialized.append(row)
+    return materialized
