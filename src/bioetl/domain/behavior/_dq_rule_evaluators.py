@@ -209,7 +209,13 @@ def _enum_field_rule_violated(
     value: object,
 ) -> bool:
     del record
-    return False if value is None else value not in set(rule.allowed)
+    if value is None:
+        return False
+    # Enum members are scalars (str|int|float|bool). JSON list/object values
+    # are unhashable and must yield a configured violation, not TypeError.
+    if not isinstance(value, (str, int, float, bool)):
+        return True
+    return value not in set(rule.allowed)
 
 
 def _max_length_field_rule_violated(
