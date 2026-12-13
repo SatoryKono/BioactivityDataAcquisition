@@ -45,7 +45,7 @@
       "targetBlank": true,
       "title": "Prometheus Docs",
       "type": "link",
-      "url": "http://prometheus.io/docs/introduction/overview/"
+      "url": "https://prometheus.io/docs/introduction/overview/"
     }
   ],
   "panels": [
