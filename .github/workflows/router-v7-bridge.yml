@@ -539,7 +539,7 @@ jobs:
 
       - name: Preserve original unqualified build products
         if: ${{ inputs.qualification_target == 'produce_candidate' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: router-v7-unqualified-build-products
           path: reports/qa/router-v7-unqualified-products/

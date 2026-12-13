@@ -382,9 +382,23 @@ def _workflow_version_comment_violation(
     line: str,
     allowlist: dict[str, set[str]],
 ) -> str | None:
+    """Require a version comment on every non-local full-SHA uses pin (#14207)."""
+    parsed = _parsed_uses_reference(line)
+    if parsed is None:
+        return None
+    uses_ref, action = parsed
+    if action.startswith(_DOCKER_SCHEME):
+        return None
+    _, _, ref = uses_ref.partition("@")
+    if not FULL_SHA_PATTERN.fullmatch(ref):
+        return None
+
     match = _USES_VERSION_COMMENT.search(line)
     if match is None:
-        return None
+        return (
+            f"{rel_path}:{line_no}: SHA {ref} is missing required "
+            "version comment (# vX.Y.Z)"
+        )
     sha = match.group("sha")
     comment = match.group("comment")
     expected = allowlist.get(sha)
@@ -402,7 +416,7 @@ def _workflow_version_comment_violation(
 
 
 def collect_version_comment_mismatches() -> list[str]:
-    """Fail when a workflow version comment disagrees with ALLOWED_USES."""
+    """Fail when a uses pin lacks a version comment or disagrees with ALLOWED_USES."""
     allowlist = _allowlist_sha_version_comments()
     violations = _conflicting_allowlist_comments(allowlist)
     for file_path in iter_yaml_files():
