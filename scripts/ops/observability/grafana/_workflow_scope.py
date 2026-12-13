@@ -506,7 +506,7 @@ def apply_workflow_scope(payload: dict) -> None:
             defaults.pop("displayName", None)
             defaults["links"] = [
                 {
-                    "title": "Inspect current workflow evidence and publication time",
+                    "title": "Inspect Current Workflow Evidence and Publication Time",
                     "url": "/d/"
                     + payload["uid"]
                     + "/?viewPanel=9701&var-workflow=${__field.labels.workflow:percentencode}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
