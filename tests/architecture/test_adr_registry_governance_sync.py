@@ -44,8 +44,8 @@ def test_adr_registry_mirrors_track_latest_decision_index() -> None:
 
     # The registry includes all ADRs (including proposed), but the navigator
     # registry only shows accepted ADRs in the detailed sections
-    assert expected_total == 65
-    assert latest_adr == "065"
+    assert expected_total == 66
+    assert latest_adr == "066"
     assert registry_payload["total_adrs"] == expected_total
     assert len(registry_payload["adrs"]) == expected_total
     assert latest_adr in registry_numbers
@@ -83,6 +83,7 @@ def test_rules_and_requirements_do_not_publish_stale_adr_ceiling() -> None:
     assert "[ADR-063]" in rules_text
     assert "[ADR-064]" in rules_text
     assert "[ADR-065]" in rules_text
+    assert "[ADR-066]" in rules_text
     assert "ADR-050" in decisions_index_text
     assert "ADR-051" in decisions_index_text
     assert "ADR-052" in decisions_index_text
@@ -99,6 +100,7 @@ def test_rules_and_requirements_do_not_publish_stale_adr_ceiling() -> None:
     assert "ADR-063" in decisions_index_text
     assert "ADR-064" in decisions_index_text
     assert "ADR-065" in decisions_index_text
+    assert "ADR-066" in decisions_index_text
 
 
 def test_adr_058_protocol_count_uses_the_inventory_field() -> None:

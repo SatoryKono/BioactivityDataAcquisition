@@ -383,7 +383,7 @@
       "github_issue_url": null,
       "inbound_links": 56,
       "lifecycle": null,
-      "outbound_links": 108,
+      "outbound_links": 109,
       "owner": "BioETL Team",
       "path": "docs/00-project/RULES.md",
       "recommended_action": "keep",
@@ -8615,7 +8615,7 @@
       "github_issue_url": null,
       "inbound_links": 4,
       "lifecycle": null,
-      "outbound_links": 65,
+      "outbound_links": 66,
       "owner": "BioETL Team",
       "path": "docs/02-architecture/adr-registry.md",
       "recommended_action": "generate-automatically",
@@ -8671,7 +8671,7 @@
       "github_issue_url": null,
       "inbound_links": 1,
       "lifecycle": null,
-      "outbound_links": 65,
+      "outbound_links": 66,
       "owner": "BioETL Team",
       "path": "docs/02-architecture/adr-registry/index.md",
       "recommended_action": "generate-automatically",
@@ -10657,11 +10657,39 @@
       "generator": null,
       "github_issue_number": null,
       "github_issue_url": null,
-      "inbound_links": 5,
+      "inbound_links": 6,
       "lifecycle": null,
       "outbound_links": 1,
       "owner": "BioETL Team",
       "path": "docs/02-architecture/decisions/ADR-065-target-effective-subclass-projection.md",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "02-architecture",
+      "status": "Canonical",
+      "surface_family": "canonical",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": "internal-published",
+      "declared_status": "Accepted",
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 4,
+      "lifecycle": null,
+      "outbound_links": 1,
+      "owner": "BioETL Team",
+      "path": "docs/02-architecture/decisions/ADR-066-enzyme-working-subclass-for-multiple-ec-classes.md",
       "recommended_action": "keep",
       "root_doc_kind": null,
       "section": "02-architecture",
@@ -10687,7 +10715,7 @@
       "github_issue_url": null,
       "inbound_links": 2,
       "lifecycle": null,
-      "outbound_links": 126,
+      "outbound_links": 127,
       "owner": "BioETL Team",
       "path": "docs/02-architecture/decisions/README.md",
       "recommended_action": "keep",
@@ -120721,13 +120749,13 @@
     "by_recommended_action": {
       "archive-after-migration": 467,
       "generate-automatically": 1076,
-      "keep": 2737
+      "keep": 2738
     },
     "by_section": {
       ".github": 6,
       "00-project": 282,
       "01-requirements": 6,
-      "02-architecture": 1004,
+      "02-architecture": 1005,
       "03-data-model": 2,
       "03-guides": 129,
       "04-reference": 353,
@@ -120752,19 +120780,19 @@
     "by_status": {
       "Active": 804,
       "Archived": 1554,
-      "Canonical": 79,
+      "Canonical": 80,
       "Generated": 1076,
       "Working": 767
     },
     "by_surface_family": {
       "active": 804,
       "archive": 1554,
-      "canonical": 79,
+      "canonical": 80,
       "generated": 1076,
       "working": 767
     },
     "by_tracking_state": {
-      "tracked": 4280
+      "tracked": 4281
     },
     "docs_reports_local_count": 88,
     "duplicate_group_count": 80,
@@ -120777,8 +120805,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4280,
+    "total_doc_like": 4281,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4280
+    "total_doc_like_tracked": 4281
   }
 }
