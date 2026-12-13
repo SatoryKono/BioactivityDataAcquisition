@@ -44,9 +44,7 @@ def _to_utc_epoch_seconds(value: datetime | date) -> float:
     """
     if isinstance(value, datetime):
         aware = (
-            value.replace(tzinfo=UTC)
-            if value.tzinfo is None
-            else value.astimezone(UTC)
+            value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
         )
         return aware.timestamp()
     return datetime(value.year, value.month, value.day, tzinfo=UTC).timestamp()
