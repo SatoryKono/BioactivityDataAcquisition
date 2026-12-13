@@ -71,6 +71,30 @@ async def test_merged_silver_readback_persists_coerced_string_id(tmp_path) -> No
 
 
 @pytest.mark.asyncio
+async def test_merged_silver_readback_keeps_large_int_with_float_column(
+    tmp_path,
+) -> None:
+    writer = SilverWriter(tmp_path, NoOpLogger())
+    large_id = 2**53 + 1
+    schema = pa.DataFrameSchema(
+        {
+            "id": pa.Column("int64", coerce=True),
+            "score": pa.Column(float, coerce=True, nullable=True),
+        }
+    )
+    await writer.write_silver_merged(
+        "issue14201_large_int",
+        [{"id": large_id, "score": 1.5}],
+        primary_keys=["id"],
+        schema=schema,
+    )
+
+    table = DeltaTable(str(tmp_path / "issue14201_large_int")).to_pyarrow_table()
+    assert pyarrow.types.is_integer(table.schema.field("id").type)
+    assert table.to_pylist() == [{"id": large_id, "score": 1.5}]
+
+
+@pytest.mark.asyncio
 async def test_merged_silver_rejects_invalid_integer_before_delta_commit(
     tmp_path,
 ) -> None:

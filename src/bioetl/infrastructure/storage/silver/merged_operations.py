@@ -331,8 +331,7 @@ def _materialize_validated_merged_silver_records(
     materialized: list[BronzeRecord] = []
     for index, original in enumerate(records):
         row = dict(original)
-        coerced_row = coerced.iloc[index]
         for name in schema_columns:
-            row[name] = _pythonize_validated_value(coerced_row[name])
+            row[name] = _pythonize_validated_value(coerced[name].iloc[index])
         materialized.append(row)
     return materialized

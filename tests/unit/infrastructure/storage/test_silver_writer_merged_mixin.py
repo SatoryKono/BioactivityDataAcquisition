@@ -274,3 +274,28 @@ class TestSilverWriterMergedMixin:
 
         assert prepared.arrow_table.schema.field("id").type == pyarrow.string()
         assert prepared.arrow_table.to_pylist() == [{"id": "1", "annotation": "ok"}]
+
+    def test_prepare_merged_silver_write_keeps_large_int_with_numeric_schema(
+        self,
+    ) -> None:
+        """Numeric-only schemas must not round integers above 2**53 via row iloc."""
+        host = _MergedHost()
+        large_id = 2**53 + 1
+        schema = pa.DataFrameSchema(
+            {
+                "id": pa.Column("int64", coerce=True),
+                "score": pa.Column(float, coerce=True, nullable=True),
+            }
+        )
+
+        prepared = host._prepare_merged_silver_write(
+            request=_MergedSilverWriteRequest(
+                table_name="test.table",
+                records=[{"id": large_id, "score": 1.5}],
+                primary_keys=["id"],
+                schema=schema,
+            )
+        )
+
+        assert pyarrow.types.is_integer(prepared.arrow_table.schema.field("id").type)
+        assert prepared.arrow_table.to_pylist() == [{"id": large_id, "score": 1.5}]
