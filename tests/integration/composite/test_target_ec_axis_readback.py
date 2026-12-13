@@ -29,6 +29,7 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
 from bioetl.domain.exceptions.gold_write import GoldWriteValidationFailure
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    ENZYME_SUBCLASS_PROJECTION_VERSION,
     valid_effective_enzyme_subclasses,
 )
 from bioetl.domain.normalization.target_subclass_decision import valid_subclass_decision
@@ -404,9 +405,18 @@ async def test_catalytic_axis_survives_silver_gold_and_exports(
         effective = _effective_observations(records) if candidate else None
         if effective is not None:
             assert all(valid_effective_enzyme_subclasses(row) for row in records)
-            assert effective["CHEMBL402"] == ("2.0.0", '["Oxidoreductase"]')
-            assert effective["CHEMBL5216"] == ("2.0.0", '["Multifunctional"]')
-            assert effective["CHEMBL980009"] == ("2.0.0", "[]")
+            assert effective["CHEMBL402"] == (
+                ENZYME_SUBCLASS_PROJECTION_VERSION,
+                '["Oxidoreductase"]',
+            )
+            assert effective["CHEMBL5216"] == (
+                ENZYME_SUBCLASS_PROJECTION_VERSION,
+                '["Multifunctional"]',
+            )
+            assert effective["CHEMBL980009"] == (
+                ENZYME_SUBCLASS_PROJECTION_VERSION,
+                "[]",
+            )
         for layer in ("silver", "gold"):
             table = DeltaTable(tmp_path / layer / owner / "target").to_pyarrow_table()
             if not candidate and owner == "composite" and layer == "gold":

@@ -71,6 +71,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Breaking Changes
 
+- **EC multi-group class token (Phase 6):** distinct confirmed EC top levels
+  no longer emit `Enzyme.Multitarget`. The effective class is bare `Enzyme`
+  with `effective_source=ec_rule`; Enzyme subclass stays empty unless the
+  reviewed UMPS `[2,4]` multifunctional form matches. Token removed from
+  reviewed class set and legacy parent map. Bumps
+  `ENZYME_SUBCLASS_PROJECTION_VERSION` `2.0.0→2.1.0` and
+  `ENZYME_SUBCLASS_RULE` `enzyme-ec-subclasses-1.0.0→1.1.0` (sealed
+  `enzyme-ec-subclasses-2.1.0`). Marker strategy B: rebuild / fresh-root
+  existing V36 tables — `validate_marker` still accepts only the current
+  projection version.
+
 - Added candidate Target contracts standalone `4.0.0` and Composite `2.0.0`
   for the effective subclass projection `1.2.0`. The previous contracts
   `3.7.0` and `1.7.0` retain projection `1.1.0`. Production cutover is pending
