@@ -8,9 +8,9 @@ from typing import TYPE_CHECKING, ClassVar, Literal
 from bioetl.application.observability._telemetry_batch import (
     _CompoundTelemetryRecorder,
 )
-from bioetl.domain.config.runtime import StereoPolicy
 
 if TYPE_CHECKING:
+    from bioetl.domain.config.runtime import StereoPolicy
     from bioetl.domain.ports import LoggerPort, MetricsPort
 
 StereochemistryModeState = Literal[
@@ -80,7 +80,7 @@ def record_stereochemistry_mode_state(
 
 
 @dataclass(slots=True)
-class StereochemistryTelemetryRecorder(_CompoundTelemetryRecorder[StereoPolicy]):
+class StereochemistryTelemetryRecorder(_CompoundTelemetryRecorder):
     """Retry-safe batch accumulator for bounded stereochemistry observability."""
 
     policy: StereoPolicy | None = None

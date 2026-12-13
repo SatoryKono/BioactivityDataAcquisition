@@ -13,9 +13,9 @@ from typing import TYPE_CHECKING, ClassVar, Literal
 from bioetl.application.observability._telemetry_batch import (
     _CompoundTelemetryRecorder,
 )
-from bioetl.domain.config.runtime import ParentStructurePolicy
 
 if TYPE_CHECKING:
+    from bioetl.domain.config.runtime import ParentStructurePolicy
     from bioetl.domain.ports import LoggerPort, MetricsPort
 
 ParentModeState = Literal[
@@ -83,9 +83,7 @@ def record_parent_mode_state(
 
 
 @dataclass(slots=True)
-class ParentStructureTelemetryRecorder(
-    _CompoundTelemetryRecorder[ParentStructurePolicy]
-):
+class ParentStructureTelemetryRecorder(_CompoundTelemetryRecorder):
     """Retry-safe batch accumulator for bounded parent observability."""
 
     policy: ParentStructurePolicy | None = None

@@ -12,7 +12,7 @@ from bioetl.application.core.parent_structure import (
 )
 from bioetl.application.core.stereochemistry import StereochemistryRecordMixin
 from bioetl.application.core.wiring.transformer import build_structural_policy
-from bioetl.composition.factories.pipeline.target_transformer_selection import (
+from bioetl.composition.factories.pipeline.transformer_dependencies import (
     configure_target_transformer,
     select_target_transformer,
 )

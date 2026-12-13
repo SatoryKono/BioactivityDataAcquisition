@@ -40,26 +40,14 @@ class _NormalizationProfileLike(Protocol):
 class RecordNormalizationHashSupportMixin:
     """Own rollout-aware content-hash policy resolution for normalized records."""
 
-    content_hash_policy_by_version: ContentHashPolicyByVersion | None = cast(
-        Any, None
-    )  # Any: host attr default (PD6)
-    content_hash_policy_authoritative: bool = cast(
-        Any, None
-    )  # Any: host attr default (PD6)
-    content_hash_include_fields: frozenset[str] = cast(
-        Any, None
-    )  # Any: host attr default (PD6)
-    content_hash_exclude_fields: frozenset[str] = cast(
-        Any, None
-    )  # Any: host attr default (PD6)
-    profile: _NormalizationProfileLike | None = cast(
-        Any, None
-    )  # Any: host attr default (PD6)
-    provider: str = cast(Any, None)  # Any: host attr default (PD6)
+    content_hash_policy_by_version: ContentHashPolicyByVersion | None = cast(Any, None)
+    content_hash_policy_authoritative: bool = cast(Any, None)
+    content_hash_include_fields: frozenset[str] = cast(Any, None)
+    content_hash_exclude_fields: frozenset[str] = cast(Any, None)
+    profile: _NormalizationProfileLike | None = cast(Any, None)
+    provider: str = cast(Any, None)
 
-    # Parent columns stay out of content hashes until a signed promotion
-    # decision; allow them as technical excludes even before the physical
-    # Silver/Gold profile admits the additive schema (PARENT-06 shadow mode).
+    # PARENT-06 shadow mode: parent columns are technical excludes until promotion.
     _TECHNICAL_HASH_POLICY_FIELDS = frozenset(
         {
             "entity_id",
@@ -117,22 +105,13 @@ class RecordNormalizationHashSupportMixin:
         return self.profile.hash_included_fields, self.profile.hash_excluded_fields
 
     def _expand_profile_aliases_for_hash(self, record: JsonDict) -> JsonDict:
-        """Project alias-backed canonical fields before authoritative hash scoping.
-
-        Some shipped Silver surfaces still expose reviewed legacy field names,
-        while the profile/hash contract is keyed on canonical schema names.
-        Populate missing canonical targets from alias values so config-scoped
-        include_fields such as legacy assay-description aliases remain hash-effective when
-        the runtime payload still carries ``description``.
-        """
+        """Project alias-backed canonical fields before authoritative hash scoping."""
         if self.profile is None or not self.profile.field_aliases:
             return record
-
         expanded = dict(record)
         for alias, target in self.profile.field_aliases.items():
-            if target in expanded or alias not in expanded:
-                continue
-            expanded[target] = expanded[alias]
+            if target not in expanded and alias in expanded:
+                expanded[target] = expanded[alias]
         return expanded
 
     def _uses_authoritative_config_hash_policy(
