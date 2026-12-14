@@ -325,17 +325,23 @@ class PanderaSilverValidator(BasePanderaValidator):
         from pandera.errors import SchemaError, SchemaErrors
 
         try:
-            if not self._strict and hasattr(self._schema, "columns"):
-                df_to_validate = self._reindex_non_strict(df)
-            else:
-                df_to_validate = self._seed_missing_nullable_columns(df)
-            df_to_validate = self._normalize_nullable_integer_columns(df_to_validate)
-            df_to_validate = self._normalize_nullable_boolean_columns(df_to_validate)
-            df_to_validate = self._reorder_to_schema(df_to_validate)
-            self._schema.validate(df_to_validate, lazy=True)
+            self.validate_frame(df)
             return ValidationResult(valid=True)
         except (SchemaError, SchemaErrors, KeyError, TypeError, ValueError) as e:
             return ValidationResult(valid=False, errors=[str(e)])
+
+    def validate_frame(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Return the coerced contract columns using the Silver validation rules."""
+        if self._schema is None:
+            raise ValueError("Silver schema is required to validate a frame")
+        if not self._strict and hasattr(self._schema, "columns"):
+            df_to_validate = self._reindex_non_strict(df)
+        else:
+            df_to_validate = self._seed_missing_nullable_columns(df)
+        df_to_validate = self._normalize_nullable_integer_columns(df_to_validate)
+        df_to_validate = self._normalize_nullable_boolean_columns(df_to_validate)
+        df_to_validate = self._reorder_to_schema(df_to_validate)
+        return self._schema.validate(df_to_validate, lazy=True)
 
 
 class PanderaGoldValidator(BasePanderaValidator):

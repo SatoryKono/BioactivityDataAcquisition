@@ -9,8 +9,9 @@ from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
 from functools import partial
-from typing import Protocol, cast
+from typing import Protocol
 
+import pandas as pd
 import pandera.pandas as pandera_pandas
 import pyarrow as pa
 from deltalake import write_deltalake
@@ -28,10 +29,6 @@ from bioetl.infrastructure.storage.delta.merged_transaction import (
 )
 from bioetl.infrastructure.storage.delta.schema_ops import (
     drop_nondeterministic_persisted_fields,
-)
-from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
-    apply_gold_null_types,
-    gold_arrow_field_types,
 )
 from bioetl.infrastructure.storage.silver.merged_request_support import (
     _build_merged_write_request_from_mapping,
@@ -158,41 +155,70 @@ def _prepare_merged_silver_write(
     """Prepare normalized Arrow payload and resolved table path for merged writes."""
     if request.completed_at is not None:
         validate_utc_datetime(request.completed_at)
-
-    records = request.records
-    contract_schema: pandera_pandas.DataFrameSchema | None = None
-    if request.schema is not None:
-        schema = request.schema
-        # SchemaModel / class-style contracts expose ``to_schema()``.
-        to_schema = getattr(schema, "to_schema", None)
-        if callable(to_schema):
-            schema = to_schema()
-        # Prefer pandera.pandas (current API). Top-level pandera.DataFrameSchema is
-        # the deprecated pandas shim and is a different class under pandera 0.31+.
-        if not isinstance(schema, pandera_pandas.DataFrameSchema):
-            raise TypeError("Merged Silver schema must resolve to DataFrameSchema")
-        contract_schema = schema
-        try:
-            records = _materialize_validated_merged_silver_records(
-                records, contract_schema
-            )
-        except (SchemaError, SchemaErrors, KeyError, TypeError, ValueError) as exc:
-            raise SchemaViolationError(request.table_name, [str(exc)]) from exc
-
-    arrow_table = host._arrow_converter.convert_records_to_arrow(
-        records,
-        primary_keys=request.primary_keys,
-        apply_column_order=not request.preserve_column_order,
-    )
-    if contract_schema is not None:
-        arrow_table = apply_gold_null_types(
-            arrow_table, gold_arrow_field_types(contract_schema)
+    if request.schema is None:
+        arrow_table = host._arrow_converter.convert_records_to_arrow(
+            request.records,
+            primary_keys=request.primary_keys,
+            apply_column_order=not request.preserve_column_order,
+        )
+    else:
+        validated_table = _build_merged_silver_arrow_table(request)
+        arrow_table = host._arrow_converter.prepare_inferred_table(
+            validated_table,
+            primary_keys=request.primary_keys,
+            apply_column_order=not request.preserve_column_order,
         )
     return _PreparedMergedSilverWrite(
         request=request,
         table_path=host._resolve_table_path(request.table_name),
         arrow_table=drop_nondeterministic_persisted_fields(arrow_table),
     )
+
+
+def _build_merged_silver_arrow_table(request: _MergedSilverWriteRequest) -> pa.Table:
+    schema = request.schema
+    to_schema = getattr(schema, "to_schema", None)
+    if callable(to_schema):
+        schema = to_schema()
+    if not isinstance(schema, pandera_pandas.DataFrameSchema):
+        raise TypeError("Merged Silver schema must resolve to DataFrameSchema")
+
+    frame = pd.DataFrame(request.records)
+    columns = frame.columns.to_list()
+    # A missing integer can make pandas infer float64 and round values above
+    # 2**53. Give the validator the original values for those contract fields.
+    for name in frame.select_dtypes(include="floating").columns:
+        column = schema.columns.get(name)
+        if (
+            column is not None
+            and column.nullable
+            and pd.api.types.is_integer_dtype(getattr(column.dtype, "type", None))
+        ):
+            frame[name] = pd.Series(
+                [row.get(name) for row in request.records], dtype=object
+            )
+    try:
+        validated = PanderaSilverValidator(schema=schema, strict=False).validate_frame(
+            frame
+        )
+    except (SchemaError, SchemaErrors, KeyError, TypeError, ValueError) as error:
+        raise SchemaViolationError(request.table_name, [str(error)]) from error
+    if not validated.index.equals(frame.index):
+        raise SchemaViolationError(
+            request.table_name, ["Merged Silver validation must preserve record order"]
+        )
+
+    # Infer extras from the original Python values so nullable integer data does
+    # not pass through pandas' floating-point inference.
+    table = pa.Table.from_pandas(validated, preserve_index=False)
+    extras = [name for name in columns if name not in validated.columns]
+    for name in extras:
+        table = table.append_column(
+            name, pa.array([row.get(name) for row in request.records])
+        )
+    return table.select(
+        list(dict.fromkeys([*columns, *table.column_names]))
+    ).replace_schema_metadata()
 
 
 async def _write_silver_merged_delta(
@@ -284,63 +310,3 @@ async def _execute_merged_silver_write_flow(
         run_id=prepared.request.run_id,
         sources_used=prepared.request.sources_used,
     )
-
-
-def _pythonize_validated_value(value: object) -> object:
-    """Convert pandas/NumPy scalar NA and typed scalars into JSON-friendly values."""
-    import pandas as pd
-
-    if value is None:
-        return None
-    if pd.api.types.is_scalar(value) and pd.isna(value):
-        return None
-    item = getattr(value, "item", None)
-    if callable(item):
-        try:
-            return item()
-        except (AttributeError, TypeError, ValueError):
-            return value
-    return value
-
-
-def _materialize_validated_merged_silver_records(
-    records: list[BronzeRecord],
-    schema: pandera_pandas.DataFrameSchema,
-) -> list[BronzeRecord]:
-    """Return rectangular records with Pandera-coerced contract values.
-
-    Provider-qualified extras outside the contract are preserved from the
-    original rows. Missing nullable contract columns are seeded so Arrow
-    conversion no longer depends on first-row key presence.
-    """
-    import pandas as pd
-
-    if not records:
-        return records
-
-    validator = PanderaSilverValidator(schema=schema, strict=False)
-    frame = pd.DataFrame(cast(list[dict[str, object]], list(records)))
-    # Pandas infers float64 for integers mixed with nulls. Recover original
-    # scalars before Pandera validates or coerces the rounded values.
-    for name in frame.select_dtypes(include="floating").columns:
-        column = schema.columns.get(name)
-        if (
-            column is not None
-            and column.nullable
-            and pd.api.types.is_integer_dtype(getattr(column.dtype, "type", None))
-        ):
-            frame[name] = pd.Series([row.get(name) for row in records], dtype=object)
-    prepared = validator._reindex_non_strict(frame)
-    prepared = validator._normalize_nullable_integer_columns(prepared)
-    prepared = validator._normalize_nullable_boolean_columns(prepared)
-    prepared = validator._reorder_to_schema(prepared)
-    coerced = schema.validate(prepared, lazy=True)
-
-    schema_columns = list(schema.columns.keys())
-    materialized: list[BronzeRecord] = []
-    for index, original in enumerate(records):
-        row = dict(original)
-        for name in schema_columns:
-            row[name] = _pythonize_validated_value(coerced[name].iloc[index])
-        materialized.append(row)
-    return materialized

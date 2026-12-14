@@ -208,8 +208,10 @@ class TestSilverWriterMergedMixin:
 
         assert "annotation" in prepared.arrow_table.column_names
         assert pyarrow.types.is_integer(prepared.arrow_table.schema.field("id").type)
-        assert pyarrow.types.is_string(
-            prepared.arrow_table.schema.field("annotation").type
+        # Pandas may use 64-bit offsets in Arrow. Delta readback tests the storage type.
+        assert prepared.arrow_table.schema.field("annotation").type in (
+            pyarrow.string(),
+            pyarrow.large_string(),
         )
         by_id = {
             row["id"]: row["annotation"] for row in prepared.arrow_table.to_pylist()
@@ -248,7 +250,7 @@ class TestSilverWriterMergedMixin:
         field_types = {field.name: field.type for field in prepared.arrow_table.schema}
         assert pyarrow.types.is_integer(field_types["id"])
         assert pyarrow.types.is_floating(field_types["taxonomy_id"])
-        assert pyarrow.types.is_string(field_types["annotation"])
+        assert field_types["annotation"] in (pyarrow.string(), pyarrow.large_string())
         assert "content_hash" in prepared.arrow_table.column_names
         assert prepared.arrow_table.to_pylist() == [
             {
