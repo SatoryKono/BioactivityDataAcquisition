@@ -33,6 +33,16 @@ evidence) are **deprecated**. Evidence strip + status + ≤4 CTAs is required.
 - **INCOMPLETE** → neutral (`gray` background; theme `text` foreground for text-only cards; required evidence is missing or stale; never OK)
 - **ERROR** → `red` for an explicit query/datasource/backend failure
 
+Цвет состояния кодируется одним механизмом на весь флот (`DASH-COLOR-002`):
+только именованные токены темы Grafana — `green`, `orange`, `red`,
+`gray`, `yellow`, `blue`, `purple`, `dark-orange`, `text`,
+`transparent`. Hex-литерал закреплён за значениями одной темы (`#F2495C` —
+это `red` в Dark и `light-red` в Light), поэтому он не переживает смену темы
+и расходится с соседними панелями. `dark-orange` применяется там, где текст
+состояния должен оставаться читаемым на светлой теме: в Light это `#E55400`
+(3.75:1 на белом), в Dark — `#FA6400` (5.67:1 на `#181b1f`), тогда как
+нативный `orange` на Light даёт 2.64:1 и ниже порога 3:1.
+
 `UNKNOWN` обязателен как явное отображение no-data/null через mapping:
 - `null` → текст `UNKNOWN` + нейтральный цвет: `gray` для фона,
   theme `text` для карточек с `colorMode=value`. Тёмно-серый текст на тёмном
@@ -80,6 +90,9 @@ Diagnostic aliases require explicit `Alias mapping: DEGRADED=WARN, BROKEN=CRIT`.
   1. `{ "color": "green", "value": null }`
   2. `{ "color": "orange", "value": 1 }`
   3. `{ "color": "red", "value": 2 }`
+
+Шаг, повторяющий цвет, уже действующий для предыдущего диапазона, недостижим
+и запрещён (`DASH-COLOR-002`).
 
 Для current-status `stat`-панелей на first screen:
 

@@ -254,7 +254,7 @@ def _stamp_select_run_states(mapping: dict) -> None:
     if mapping["type"] != "value":
         return
     for state in (_SELECT_RUN, "UNFINISHED"):
-        mapping["options"][state] = {"text": state, "color": "#A3A3A3"}
+        mapping["options"][state] = {"text": state, "color": "gray"}
 
 
 def _stamp_result_mapping_prop(prop: dict) -> None:

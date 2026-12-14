@@ -32,26 +32,28 @@ _RENAMES = {
     "5. Data Quality": _DATA_QUALITY,
 }
 _QUERY_ERROR = "QUERY ERROR"
+# DASH-COLOR-002: state colors are named Grafana theme tokens, so the same
+# status keeps its hue in Dark and Light instead of a frozen literal.
 _COLORS = {
-    "OK": "#73BF69",
-    "WARN": "#F2CC0C",
-    "ERROR": "#F2495C",
-    "INCOMPLETE": "#FF9830",
-    "IN PROGRESS": "#5794F2",
-    "N/A": "#9CA3AF",
-    _QUERY_ERROR: "#F2495C",
-    "success": "#73BF69",
-    "failed": "#F2495C",
-    "fail": "#F2495C",
-    "partial": "#F2CC0C",
-    "running": "#5794F2",
-    "unfinished": "#FF9830",
-    "shutdown": "#F2CC0C",
-    "dry_run": "#B877D9",
-    "unknown": "#9CA3AF",
-    "TREE_MISSING": "#F2495C",
-    "LAYOUT_UNHEALTHY": "#F2495C",
-    "IDENTITY_UNHEALTHY": "#F2495C",
+    "OK": "green",
+    "WARN": "yellow",
+    "ERROR": "red",
+    "INCOMPLETE": "orange",
+    "IN PROGRESS": "blue",
+    "N/A": "gray",
+    _QUERY_ERROR: "red",
+    "success": "green",
+    "failed": "red",
+    "fail": "red",
+    "partial": "yellow",
+    "running": "blue",
+    "unfinished": "orange",
+    "shutdown": "yellow",
+    "dry_run": "purple",
+    "unknown": "gray",
+    "TREE_MISSING": "red",
+    "LAYOUT_UNHEALTHY": "red",
+    "IDENTITY_UNHEALTHY": "red",
 }
 _RUN_ID_LABEL = "Run ID"
 _COLUMNS = {

@@ -2431,11 +2431,11 @@
                 "value": null
               },
               {
-                "color": "#9a3412",
+                "color": "orange",
                 "value": 1
               },
               {
-                "color": "#9f1239",
+                "color": "red",
                 "value": 2
               }
             ]
@@ -2516,11 +2516,11 @@
                     "options": {
                       "firing": {
                         "text": "FIRING",
-                        "color": "#ff7383"
+                        "color": "red"
                       },
                       "pending": {
                         "text": "PENDING",
-                        "color": "#ffb357"
+                        "color": "dark-orange"
                       }
                     }
                   }

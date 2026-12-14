@@ -65,9 +65,12 @@ snapshot show N/A; missing modern evidence shows INCOMPLETE. Replay maps READY t
 OK, BLOCKED to ERROR, INSUFFICIENT to INCOMPLETE and UNSUPPORTED to N/A.
 Missing quality evidence on a modern report is INCOMPLETE; it never becomes OK.
 
-Status text colors: OK/success #73BF69; warn/partial/shutdown #F2CC0C;
-ERROR/failed/query error #F2495C; incomplete/unfinished #FF9830;
-in progress/running #5794F2; N/A/unknown #9CA3AF; dry_run #B877D9.
+Status text colors are named Grafana theme tokens (`DASH-COLOR-002`):
+OK/success `green`; warn/partial/shutdown `yellow`;
+ERROR/failed/query error `red`; incomplete/unfinished `orange`;
+in progress/running `blue`; N/A/unknown `gray`; dry_run `purple`.
+Tokens are resolved against the active theme, so the same status keeps its hue
+in Dark and Light.
 Cells keep the normal row background. Only OK, N/A and ERROR remain uppercase
 in the table; API assessment values retain their original spelling.
 Replay Readiness has a 125px column. The installed native table has no per-column
