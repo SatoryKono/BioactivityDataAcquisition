@@ -426,7 +426,7 @@ purpose; the current catalog contains no allowed duplicate.
 | DQ consistency | `tests.yml / dq-consistency-gate` | `validate-dq-consistency` | coordinator PR, main push, call, manual | none | blocking |
 | root hygiene | `root-hygiene.yml / root-hygiene` | root policy scan | coordinator PR, main push, call, manual | none | blocking |
 | compiled artifacts | `compiled-artifacts-block.yml / no-pyc-check` | tracked bytecode scan | coordinator PR, main push, call | none | blocking |
-| security | `security.yml` scanner jobs | secrets/dependency/SAST scanners | coordinator PR, main push, call | security reports | blocking |
+| security | `pr-required.yml / class-lane` for PR and `security.yml` for Nightly and Release | secrets/dependency/SAST scanners | PR when classification requires security. Nightly and Release call the reusable workflow. | security reports | blocking via the owning gate |
 | commit governance | `commit-lint.yml / commit-lint` | Conventional Commits | coordinator PR, call | none | blocking |
 | docs governance | `docs.yml` governance jobs | documentation, MkDocs, diagram drift | coordinator PR, main push, call | rendered diagrams | blocking |
 | canonical manifest hashes | `consolidation-gates.yml / canonical-manifest-hashes` | source/test SHA-256 manifests | manual | hash manifests | advisory evidence |
@@ -518,7 +518,7 @@ To remove drift between workflow-specific job names and governance language, Bio
 | `tests.yml` | `gate.tests-coverage` via `coverage-verify` | `.github/workflows/tests.yml` + this policy section |
 | `type-checking.yml` | `gate.types` via `type-check` | `.github/workflows/type-checking.yml` + this policy section |
 | `schema-governance.yml` | `gate.schema-contracts` via `schema-governance-status` | `.github/workflows/schema-governance.yml` + this policy section |
-| `security.yml` | `gate.security-secrets` via `detect-secrets` | `.github/workflows/security.yml` + this policy section |
+| `pr-required.yml`, `security.yml` | PR `gate.security-secrets` via `class-lane` and `pr-gate-complete`. Nightly and Release use the reusable scanner jobs. | `.github/workflows/pr-required.yml`, `.github/workflows/security.yml` and the reusable callers |
 | `commit-lint.yml` | `gate.commit-policy` via `commit-lint` | `.github/workflows/commit-lint.yml` + this policy section |
 | `root-hygiene.yml` | `gate.repo-hygiene` via `root-hygiene` | `.github/workflows/root-hygiene.yml` + live GitHub ruleset state |
 | `docs.yml` | `gate.docs-governance` via `docs-governance` | `.github/workflows/docs.yml` + docs governance policy surfaces |
