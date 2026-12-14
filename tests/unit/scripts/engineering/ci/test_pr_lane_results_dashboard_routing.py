@@ -64,6 +64,24 @@ def test_pipeline_failure_runbook_routes_to_alert_contract() -> None:
     assert "tests/integration/test_prometheus_rules_config.py" in report["selected"]
 
 
+def test_dashboard_audit_roster_drift_guard_is_selected_for_roster_inputs() -> None:
+    """Fragment, shipped dashboards, and the roster generator keep the drift guard."""
+    root = Path(__file__).resolve().parents[5]
+    owner = "tests/integration/test_dashboard_audit_fragment_roster.py"
+    changed = (
+        "docs/00-project/ai/prompts/fragments/dashboard-requirements-audit.md",
+        "docs/00-project/ai/prompts/library/audit/dashboard.md",
+        "grafana/dashboards/bioetl-incident-v1.json",
+        "scripts/engineering/qa/generate_dashboard_audit_roster.py",
+    )
+    for path in changed:
+        report = build_shadow_compare([path], repo_root=root)
+        assert owner in report["selected"], path
+    assert owner in affected_pytest_targets(
+        ["grafana/dashboards/bioetl-incident-v1.json"], repo_root=root
+    )
+
+
 def test_shadow_compare_routes_dashboard_docs_and_json() -> None:
     """Dashboard contracts and shipped JSON select their governing tests."""
     root = Path(__file__).resolve().parents[5]

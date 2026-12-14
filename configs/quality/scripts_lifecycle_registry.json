@@ -1399,6 +1399,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-12-18"
     },
+    "scripts/engineering/qa/generate_dashboard_audit_roster.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep the generator that renders the per-UID panel roster of the dashboard audit fragment from grafana/dashboards/*.json. Owned by #14305: the fragment tables are generated, and tests/integration/test_dashboard_audit_fragment_roster.py fails when the fragment drifts from the shipped models. Fold into a broader prompt-library generator only if the fragment surface is consolidated.",
+      "owner": "@bioetl-observability",
+      "review_by": "2027-01-14"
+    },
     "scripts/engineering/qa/generate_dashboard_content_contract.py": {
       "decision": "shared_helper_module",
       "next_step": "Keep the design-system content contract generator used by PR checks. The exact check passed; tests covered query/column preservation and the limits of exact-run coverage.",
