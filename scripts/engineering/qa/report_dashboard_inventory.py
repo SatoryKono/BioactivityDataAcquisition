@@ -385,7 +385,10 @@ def _discover_profile_dashboard_paths() -> list[tuple[str, Path]]:
         root = PROFILE_ROOTS[profile]
         if not root.is_dir():
             continue
-        for path in sorted(root.glob(DASHBOARD_JSON_GLOB)):
+        paths = list(root.glob(DASHBOARD_JSON_GLOB))
+        if profile in {"canonical", "adaptive"}:
+            paths.extend((root / "service").glob(DASHBOARD_JSON_GLOB))
+        for path in sorted(paths):
             if path.name in SKIP_INVENTORY_BASENAMES:
                 continue
             discovered.append((profile, path))
@@ -1198,6 +1201,13 @@ def _compare_deployed_dashboards(
         payload = _load_dashboard_file(file_path)
         uid = str(item["uid"])
         shipped_by_uid[uid] = _normalize_dashboard_payload(payload)
+
+    # Operator-only exports are valid; verify service models when exported too.
+    for path in sorted((DASHBOARDS_DIR / "service").glob(DASHBOARD_JSON_GLOB)):
+        payload = _load_dashboard_file(path)
+        uid = str(payload["uid"])
+        if uid in deployed:
+            shipped_by_uid[uid] = _normalize_dashboard_payload(payload)
 
     for uid in sorted(shipped_by_uid):
         if uid not in deployed:

@@ -50,3 +50,23 @@ providers:
   allowUiUpdates: false
   options:
     path: /var/lib/grafana/dashboards-adaptive/bioetl-overview-v2.json
+- name: BioETL-Service-grafana-metrics
+  orgId: 1
+  folder: Details
+  folderUid: bioetl-details
+  type: file
+  disableDeletion: true
+  updateIntervalSeconds: 30
+  allowUiUpdates: false
+  options:
+    path: /var/lib/grafana/dashboards-adaptive/service/grafana-metrics.json
+- name: BioETL-Service-prometheus-2-0-stats
+  orgId: 1
+  folder: Details
+  folderUid: bioetl-details
+  type: file
+  disableDeletion: true
+  updateIntervalSeconds: 30
+  allowUiUpdates: false
+  options:
+    path: /var/lib/grafana/dashboards-adaptive/service/prometheus-2-0-stats.json

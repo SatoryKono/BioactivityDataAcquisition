@@ -209,18 +209,10 @@ file_inventory:
       rpfmFFz7z не найдено — архивация не ломает связи. JSON сохранён как
       reference copy в grafana/service-dashboards/; в provisioning не
       переводить, удаление — только отдельным решением. Описание дополнено
-      архивной пометкой 11.12.2026. Режимы №6 (isFoa0z7k, Grafana metrics, v5,
-      47 panels, refresh пустой) и №7 (UDdpyzz7z, v4, refresh 1m) — активные
-      служебные дашборды (#14114). В file_inventory их нет, пока JSON не
-      лежит на диске: строка на отсутствующий файл — missing on disk. После
-      сверки экспорт пишется в grafana/dashboards/<basename>.json, а в
-      grafana/provisioning/dashboards/bioetl.yaml добавляется отдельный
-      file-провайдер с options.path
-      /var/lib/grafana/dashboards/<basename>.json. Строку file_inventory не
-      добавлять: canonical без строки считается provisioned. profile service
-      со status provisioned запрещён. Каталог grafana/service-dashboards/
-      bootstrap не копирует. Затем render_nav_bus --adaptive-profile и
-      report-dashboard-inventory --check --all-profiles. Refresh №6 не
-      задавать до сценария автообновления. №8 остаётся service и
-      not_provisioned, без провайдера. Владелец комплекта —
-      @bioetl-observability.
+      архивной пометкой 11.12.2026. Активные №6 (isFoa0z7k, ручное обновление)
+      и №7 (UDdpyzz7z, refresh 1m) переводятся на отдельные file-провайдеры
+      в полном профиле Native и Adaptive по #14246. Исходные модели лежат в
+      grafana/dashboards/service, копии Adaptive создаёт render_nav_bus
+      --adaptive-profile. Пять операторских дашбордов имеют отдельный
+      набор контрактов и образуют профиль Prometheus-only. Владелец
+      комплекта — @bioetl-observability.

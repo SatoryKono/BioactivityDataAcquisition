@@ -46,7 +46,9 @@ def _provider_paths(payload: object) -> list[str]:
     return paths
 
 
-@pytest.mark.parametrize("profile", ["dashboards", "dashboards-prometheus-only"])
+@pytest.mark.parametrize(
+    "profile", ["dashboards", "dashboards-adaptive", "dashboards-prometheus-only"]
+)
 def test_each_dashboard_has_one_provider_and_preserves_folder_access(
     profile: str,
 ) -> None:
@@ -55,11 +57,24 @@ def test_each_dashboard_has_one_provider_and_preserves_folder_access(
     files = sorted(directory.glob("*.y*ml"))
     assert files == [directory / "bioetl.yaml"]
     providers = yaml.safe_load(files[0].read_text(encoding="utf-8"))["providers"]
-    expected = {path.name for path in (Path("grafana") / profile).glob("*.json")}
+    models = Path("grafana") / profile
+    portfolio = tuple(models.glob("bioetl-*.json"))
+    assert len(portfolio) == 5
+    service_models = tuple((models / "service").glob("*.json"))
+    expected_services = (
+        set()
+        if profile == "dashboards-prometheus-only"
+        else {"grafana-metrics.json", "prometheus-2-0-stats.json"}
+    )
+    assert {path.name for path in service_models} == expected_services
+    expected = {
+        f"/var/lib/grafana/{profile}/{path.relative_to(models).as_posix()}"
+        for path in (*portfolio, *service_models)
+    }
     paths = _provider_paths({"providers": providers})
-    assert len(paths) == len(set(paths)) == len(expected) == 5
-    assert {Path(path).name for path in paths} == expected
-    assert len({p["name"] for p in providers}) == 5
+    assert len(paths) == len(set(paths)) == len(expected)
+    assert set(paths) == expected
+    assert len({p["name"] for p in providers}) == len(expected)
     assert providers[0]["name"] == "BioETL"
     for provider in providers:
         path = provider["options"]["path"]
@@ -135,3 +150,23 @@ def test_grafana_home_opens_the_provisioned_run_explorer(profile: str) -> None:
     assert f"/var/lib/grafana/{profile}/{dashboard_file.name}" in _provider_paths(
         providers
     )
+
+
+@pytest.mark.parametrize(
+    ("filename", "uid", "refresh"),
+    [
+        ("grafana-metrics.json", "isFoa0z7k", ""),
+        ("prometheus-2-0-stats.json", "UDdpyzz7z", "1m"),
+    ],
+)
+def test_provisioned_service_models_match_across_full_profiles(
+    filename: str, uid: str, refresh: str
+) -> None:
+    source = Path("grafana/dashboards/service") / filename
+    adaptive = Path("grafana/dashboards-adaptive/service") / filename
+    model = json.loads(source.read_bytes())
+
+    assert model["uid"] == uid
+    assert model["timezone"] == "browser"
+    assert model["refresh"] == refresh
+    assert json.loads(adaptive.read_bytes()) == model

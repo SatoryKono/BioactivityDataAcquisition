@@ -139,7 +139,7 @@ def root_panel_geometry(profile: str) -> dict[str, Any]:
 
 @cache
 def layout_dashboard_files(profile: str) -> tuple[Path, ...]:
-    """Resolve each profile from its Grafana file provider."""
+    """Resolve the operator portfolio from each profile's file providers."""
     config = _PAYLOAD["profiles"][profile]
     directory = Path(config["directory"])
     provider = yaml.safe_load(Path(config["provider"]).read_text(encoding="utf-8"))
@@ -147,8 +147,21 @@ def layout_dashboard_files(profile: str) -> tuple[Path, ...]:
     mounted_paths = tuple(
         Path(entry["options"]["path"]) for entry in provider["providers"]
     )
-    assert {path.parent for path in mounted_paths} == {mounted_directory}, profile
-    files = tuple(sorted(directory / path.name for path in mounted_paths))
+    assert {path.parent for path in mounted_paths} <= {
+        mounted_directory,
+        mounted_directory / "service",
+    }, profile
+    assert all(
+        (directory / path.relative_to(mounted_directory)).is_file()
+        for path in mounted_paths
+    ), profile
+    files = tuple(
+        sorted(
+            directory / path.name
+            for path in mounted_paths
+            if path.parent == mounted_directory
+        )
+    )
     assert files == tuple(sorted(directory.glob("bioetl-*.json"))), profile
     return files
 

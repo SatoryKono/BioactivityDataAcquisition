@@ -129,6 +129,12 @@ def build_adaptive_profile_outputs(root: Path) -> dict[Path, str]:
             )
             + "\n"
         )
+    for path in sorted((root / _NATIVE_DASHBOARD_PATH / "service").glob("*.json")):
+        relative = Path("service") / path.name
+        hashes[relative.as_posix()] = _lf_normalized_sha256(path)
+        outputs[root / "grafana/dashboards-adaptive" / relative] = path.read_text(
+            encoding="utf-8"
+        )
     provider = yaml.safe_load(
         (root / "grafana/provisioning/dashboards/bioetl.yaml").read_text(
             encoding="utf-8"
