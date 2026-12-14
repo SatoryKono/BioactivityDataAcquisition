@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "057d2916dd2410a53d9d3899e3fced659b221a5c",
+  "source_ref": "e44677d6006abe8a6f2cc3aafd0c56d796cb826a",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/_official_species_ledger.py": "Projects verified species variants and the excluded and unresolved records from existing immutable CSV rows in memory. There are no handles or background tasks.",
+    "src/bioetl/infrastructure/adapters/iuphar/_official_target_projection.py": "The optional candidate ledger filters the reviewed output per species and provides evidence bytes. Existing in-memory source parsing remains the only input.",
+    "src/bioetl/infrastructure/adapters/iuphar/_official_targets_csv.py": "Declares the candidate format and splits identity consistency from the complex filter on in-memory CSV groups. File ownership does not change.",
+    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "The candidate admission check compares the pinned Gold registry and rejects live selection. It uses existing loaded mappings only.",
+    "src/bioetl/infrastructure/adapters/iuphar/gold_family_approvals.py": "A confined caller-supplied registry is read with the shared checked_bytes artifact reader after checking the filename and redirection. The existing reader owns the short-lived handle. The value object retains verified bytes only.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_base.py": "Bundle assembly validates supplied registry and supplemental bytes before creating the candidate profile and species references. No external handles are retained.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_source_verification.py": "Offline replay recomputes the species ledger and binds its review bytes to the snapshot identity. Reads still use checked local artifact helpers.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_payload.py": "The snapshot entry point accepts explicit registry and species pins and resolves optional bytes with bounded-lifetime readers. It keeps output creation scoped to the existing exclusive local writer.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_species_review.py": "Validates pinned local TSV evidence and species ledger references, parses an in-memory CSV stream and replays each decision. No live provider request, session or persistent client is created."
+  }
+}
