@@ -1,6 +1,12 @@
 # Pipeline Config Contract Ownership Map
 
+<<<<<<< HEAD
 - snapshot_date: 2026-12-15
+||||||| parent of 83a99d11bad (fix: regenerate drift artifacts for nightly)
+- snapshot_date: 2026-10-09
+=======
+- snapshot_date: 2026-12-14
+>>>>>>> 83a99d11bad (fix: regenerate drift artifacts for nightly)
 - row_count: 27
 
 | pipeline_name | contract_ref | config_path | registry_status | contract_config_path | published_artifact_path | gold_schema_title | pipeline_code_owner | gold_enabled | coverage_status |

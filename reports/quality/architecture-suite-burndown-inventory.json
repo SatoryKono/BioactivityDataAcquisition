@@ -1,7 +1,13 @@
 {
   "schema_version": "architecture-suite-burndown-inventory-v1",
   "linked_issue": "#8331",
+<<<<<<< HEAD
   "generated_at_utc": "2026-12-15T07:11:16.273449+00:00",
+||||||| parent of 83a99d11bad (fix: regenerate drift artifacts for nightly)
+  "generated_at_utc": "2026-10-17T21:34:08.150384+00:00",
+=======
+  "generated_at_utc": "2026-12-14T19:23:29.363687+00:00",
+>>>>>>> 83a99d11bad (fix: regenerate drift artifacts for nightly)
   "local_lane_recommendation": {
     "pr_default": "architecture-fast-boundary",
     "full_audit": "architecture or architecture-slow-governance",
@@ -13,7 +19,16 @@
   },
   "scan": {
     "file_count": 573,
+<<<<<<< HEAD
     "approx_loc": 125105,
+||||||| parent of 83a99d11bad (fix: regenerate drift artifacts for nightly)
+    "file_count": 541,
+    "approx_loc": 109007,
+    "skip_xfail_pattern_hits": 141,
+    "multi_file_families_count": 0,
+=======
+    "approx_loc": 125007,
+>>>>>>> 83a99d11bad (fix: regenerate drift artifacts for nightly)
     "skip_xfail_pattern_hits": 153,
     "multi_file_families_count": 1,
     "duplicate_ratchet_candidates": {},
@@ -28,7 +43,13 @@
       },
       {
         "path": "tests/architecture/test_removed_surface_freeze_guards.py",
+<<<<<<< HEAD
         "loc": 1784
+||||||| parent of 83a99d11bad (fix: regenerate drift artifacts for nightly)
+        "loc": 1666
+=======
+        "loc": 1749
+>>>>>>> 83a99d11bad (fix: regenerate drift artifacts for nightly)
       },
       {
         "path": "tests/architecture/test_config_ci_invariants.py",
@@ -36,7 +57,13 @@
       },
       {
         "path": "tests/architecture/test_github_actions_runtime_policy.py",
+<<<<<<< HEAD
         "loc": 1563
+||||||| parent of 83a99d11bad (fix: regenerate drift artifacts for nightly)
+        "loc": 1287
+=======
+        "loc": 1549
+>>>>>>> 83a99d11bad (fix: regenerate drift artifacts for nightly)
       },
       {
         "path": "tests/architecture/test_test_governance_audit.py",
