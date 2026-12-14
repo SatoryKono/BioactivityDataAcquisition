@@ -18,6 +18,7 @@ from datetime import UTC, datetime
 
 import polars as pl
 
+from bioetl.application.services.dq._checks_statistical import record_count_status
 from bioetl.domain.types import (
     GOLD_CONTRACT_VERSION_UNKNOWN,
     GoldRejectReason,
@@ -61,13 +62,9 @@ def check_record_count(
     )
     if not isinstance(baseline, (int, float)):
         baseline = current
-    delta = (current - baseline) / baseline if baseline > 0 else 0.0
-
-    status = DQCheckStatus.PASS
-    if delta < -0.5:
-        status = DQCheckStatus.FAIL
-    elif delta < -0.3:
-        status = DQCheckStatus.WARN
+    ratio = current / baseline if baseline > 0 else 1.0
+    day = baseline_stats.get("days_since_start") if baseline_stats else None
+    status = record_count_status(ratio, day)
 
     return RecordCountResult(
         value=current,
