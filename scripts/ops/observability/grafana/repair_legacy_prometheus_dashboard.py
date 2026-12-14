@@ -53,15 +53,7 @@ def collapse_historical_notes(source: dict[str, Any]) -> dict[str, Any]:
     if not any(panel.get("id") == 40 for panel in visible):
         _prepend_modern_dashboard_link(visible)
 
-    for panel in visible:
-        panel_id = panel.get("id")
-        if panel_id == 12:
-            _describe_rule_duration(panel)
-        if panel_id in {5, 6, 7}:
-            panel["gridPos"].update(x=(panel_id - 5) * 8, w=8)
-        if panel_id in _UNSUPPORTED_STORAGE_IDS:
-            title = panel["title"].removeprefix(_UNSUPPORTED_PREFIX)
-            panel["title"] = f"{_UNSUPPORTED_PREFIX}{title}"
+    _prepare_visible_panels(visible)
 
     row_y = max(panel["gridPos"]["y"] + panel["gridPos"]["h"] for panel in visible)
     if row is None:
@@ -81,6 +73,19 @@ def collapse_historical_notes(source: dict[str, Any]) -> dict[str, Any]:
     )
     dashboard["panels"] = [*visible, row]
     return dashboard
+
+
+def _prepare_visible_panels(visible: list[dict[str, Any]]) -> None:
+    """Retain the duration query and mark unsupported storage panels."""
+    for panel in visible:
+        panel_id = panel.get("id")
+        if panel_id == 12:
+            _describe_rule_duration(panel)
+        if panel_id in {5, 6, 7}:
+            panel["gridPos"].update(x=(panel_id - 5) * 8, w=8)
+        if panel_id in _UNSUPPORTED_STORAGE_IDS:
+            title = panel["title"].removeprefix(_UNSUPPORTED_PREFIX)
+            panel["title"] = f"{_UNSUPPORTED_PREFIX}{title}"
 
 
 def _prepend_modern_dashboard_link(panels: list[dict[str, Any]]) -> None:
