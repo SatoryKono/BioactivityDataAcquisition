@@ -14,7 +14,7 @@
       }
     ]
   },
-  "description": "Answers whether the selected Run ID can be exact-replayed from saved evidence. The first screen shows exact replay readiness, the saved Trust verdict, and retention. Collapsed rows hold checkpoint validation, manifest validation, identity, run details, discovery, and saved domain reasons. Canonical presentation contract: dashboard-2.0; UID v1/v2 suffixes are stable compatibility identifiers. Shared selectors are Workflow, Pipeline, Run Type and Run ID; local lookup, derived selectors and diagnostic views have role-specific scope. Saved outcomes, current alert urgency, coverage and replay readiness are distinct state vocabularies. Saved refresh is 1m (60 seconds), matching the refresh selector. CURRENT managed panels use their own clock.",
+  "description": "Can the selected Run ID be exact-replayed from saved evidence? The first screen shows Review Exact Replay Readiness and Review Exact Replay Checks. Scroll down to Review Selected-Run Trust. Expand Inspect Manifest / Lineage / Retention to open Review Retention Compliance. Canonical presentation contract: dashboard-2.0; UID v1/v2 suffixes are stable compatibility identifiers. Shared selectors are Workflow, Pipeline, Run Type and Run ID; local lookup, derived selectors and diagnostic views have role-specific scope. Saved outcomes, current alert urgency, coverage and replay readiness are distinct state vocabularies. Saved refresh is 1m (60 seconds), matching the refresh selector. CURRENT managed panels use their own clock.",
   "editable": true,
   "gnetId": null,
   "graphTooltip": 1,
