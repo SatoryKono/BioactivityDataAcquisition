@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-14T14:49:44.650337+00:00",
+  "generated_at": "2026-12-14T15:06:58.592654+00:00",
   "summary": {
     "total_scripts": 806,
     "status_counts": {
@@ -17435,7 +17435,7 @@
         },
         {
           "path": "tests/unit/scripts/test_generate_dashboard_content_contract.py",
-          "line": 8,
+          "line": 9,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.generate_dashboard_content_contract import ("
         }
@@ -28019,7 +28019,7 @@
       "references": [
         {
           "path": "tests/unit/scripts/test_generate_dashboard_content_contract.py",
-          "line": 13,
+          "line": 14,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.repair_legacy_prometheus_dashboard import ("
         }
