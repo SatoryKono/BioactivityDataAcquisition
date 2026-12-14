@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4282 |
-| Tracked doc-like files | 4282 |
+| Doc-like files | 4284 |
+| Tracked doc-like files | 4284 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4282 |
+| tracked | 4284 |
 
 ## Lifecycle Counts
 
@@ -38,7 +38,7 @@
 | plans_governance_entrypoint | 1 |
 | published_skill_reference_redirect | 26 |
 | reports_workspace_entrypoint | 1 |
-| supporting_context | 1 |
+| supporting_context | 2 |
 | working_report | 419 |
 
 ## GitHub Issue Drafts And Packs
@@ -52,29 +52,29 @@
 
 | Status | Count |
 | --- | --- |
-| Active | 804 |
+| Active | 805 |
 | Archived | 1554 |
 | Canonical | 80 |
 | Generated | 1076 |
-| Working | 768 |
+| Working | 769 |
 
 ## Surface Families
 
 | Surface | Count |
 | --- | --- |
-| active | 804 |
+| active | 805 |
 | archive | 1554 |
 | canonical | 80 |
 | generated | 1076 |
-| working | 768 |
+| working | 769 |
 
 ## Recommended Actions
 
 | Action | Count |
 | --- | --- |
-| archive-after-migration | 468 |
+| archive-after-migration | 469 |
 | generate-automatically | 1076 |
-| keep | 2738 |
+| keep | 2739 |
 
 ## Cleanup Candidates
 
@@ -93,6 +93,7 @@
 | `docs/03-guides/dashboards/archive/audit-protocols/dux5-screenshot-regression-protocol.md` | Working | 4 | archive-after-migration |
 | `docs/03-guides/dashboards/archive/audit-protocols/dux6-residual-readability.md` | Working | 3 | archive-after-migration |
 | `docs/03-guides/dashboards/migration-map-v2.md` | Working | 3 | archive-after-migration |
+| `docs/plans/dashboard-design-audit-2026-12-14.md` | Working | 1 | archive-after-migration |
 | `docs/plans/memory-recovery-2026-11-17.md` | Working | 1 | archive-after-migration |
 | `docs/reports/audit/N1_SHADOW_STATUS.md` | Working | 0 | archive-after-migration |
 | `docs/reports/audit/github_settings_inventory.md` | Working | 0 | archive-after-migration |
@@ -159,7 +160,6 @@
 | `reports/acceptance/receipt-13777.md` | Working | 0 | archive-after-migration |
 | `reports/acceptance/receipt-13834.md` | Working | 0 | archive-after-migration |
 | `reports/app-001-audit.md` | Working | 0 | archive-after-migration |
-| `reports/architecture/f-09-conformance-matrix-report.md` | Working | 0 | archive-after-migration |
 
 ## Generated Artifact Examples
 
