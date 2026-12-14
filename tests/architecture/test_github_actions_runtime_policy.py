@@ -766,7 +766,15 @@ def test_scorecard_workflow_is_non_blocking_weekly_baseline() -> None:
     assert "workflow_call" in triggers
     assert "workflow_dispatch" in triggers
     assert nightly["jobs"]["scorecard"]["uses"].endswith("scorecard.yml")
-    assert nightly["jobs"]["scorecard"]["if"] == "needs.clock.outputs.dow == 'Mon'"
+    assert nightly["jobs"]["scorecard"]["needs"] == "clock"
+    assert nightly["jobs"]["scorecard"]["if"] == (
+        "github.event.schedule == '17 3 * * 1' || inputs.scorecard_only"
+    )
+    assert nightly["jobs"]["scorecard"]["permissions"] == {
+        "contents": "read",
+        "security-events": "write",
+        "id-token": "write",
+    }
     assert f"ossf/scorecard-action@{scorecard_sha}" in _step_uses(workflow, "analysis")
     upload = next(
         step
@@ -792,15 +800,21 @@ def test_nightly_deterministic_lanes_stay_daily_until_shadow_acceptance() -> Non
     triggers = cast(dict[str, Any], nightly.get("on", nightly.get(True)))
     jobs = cast(dict[str, dict[str, Any]], nightly["jobs"])
 
-    assert triggers["schedule"] == [{"cron": "0 3 * * *"}]
-    assert triggers["workflow_dispatch"] is None
+    assert triggers["schedule"] == [{"cron": "0 3 * * *"}, {"cron": "17 3 * * 1"}]
+    flag = triggers["workflow_dispatch"]["inputs"]["scorecard_only"]
+    assert flag["type"] == "boolean" and flag["default"] is False
+    full = "github.event.schedule != '17 3 * * 1' && !inputs.scorecard_only"
+    assert jobs["actions-health"]["if"] == full
+    assert jobs["codeql-freshness"]["if"] == "${{ !cancelled() && " + full + " }}"
+    assert "inputs.scorecard_only" in nightly["concurrency"]["group"]
+    assert "Nightly / Scorecard only" in nightly["run-name"]
     for name in _DAILY_DETERMINISTIC_JOBS:
         assert "if" not in jobs[name]
         assert jobs[name]["needs"] == "actions-health"
     for name in ("security", "zizmor"):
         assert "if" not in jobs[name]
         assert jobs[name]["needs"] == "actions-health"
-    for name in ("codeql", "scorecard", "branch-hygiene"):
+    for name in ("codeql", "branch-hygiene"):
         assert jobs[name]["if"] == "needs.clock.outputs.dow == 'Mon'"
     assert jobs["mutation"]["if"] == "needs.clock.outputs.dow == 'Sun'"
     daily = jobs["generated-artifact-daily"]

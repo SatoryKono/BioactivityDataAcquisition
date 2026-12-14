@@ -328,7 +328,7 @@ acceptance gates; workflow deletion is no longer a completion criterion.
 | `memory-freshness.yml` | Memory freshness | Manual dispatch-only freshness and contract checks; automatic PR coverage is not established |
 | `memory-retention.yml` | Memory Retention Policy | Manual dispatch-only, non-destructive retention check |
 | `mutation-testing.yml` | Mutation Testing | Sole Sunday mutation owner (#10263 exception); push and pull_request stay off |
-| `nightly.yml` | Nightly | Daily 03:00 UTC, including tests, E2E, duplication, import-linter, and generated artifacts. Security and zizmor stay daily. CodeQL, Scorecard, and branch hygiene stay Monday. Mutation stays Sunday |
+| `nightly.yml` | Nightly | Daily 03:00 UTC, including tests, E2E, duplication, import-linter, and generated artifacts. Security and zizmor stay daily. CodeQL and branch hygiene stay Monday. Mutation stays Sunday. Scorecard runs separately on Mondays at 03:17 UTC. Select `scorecard_only` on the default branch for an independent rescan. The default manual run keeps the full daily checks |
 | `no-partial-tree-commits.yml` | No partial-tree commits | Reject incomplete Git trees (#11709) |
 | `opencode-pr-review.yml` | opencode-pr-review | Dispatch-only stub (#11012); remote OpenCode installer removed |
 | `opencode-triage.yml` | opencode-triage | Dispatch-only stub (#11012); remote OpenCode installer removed |
