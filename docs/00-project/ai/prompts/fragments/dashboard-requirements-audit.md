@@ -160,7 +160,7 @@ Below-fold: walk the shipped JSON, not this fragment.
 - Next action token: Open domain diagnostics
 - Basis tokens: TIME RANGE; VALID EMPTY
 - Data: Suspects are GLOBAL. VALID_EMPTY is not a healthy fleet. Scope status palette is OK/WARN/CRIT/UNKNOWN. CRIT is rule urgency, not confirmed cause.
-- Snapshot panels: 103. Refresh `60s`, timezone `utc`.
+- Snapshot panels: 103. Refresh `60s`, timezone `browser`.
 
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |

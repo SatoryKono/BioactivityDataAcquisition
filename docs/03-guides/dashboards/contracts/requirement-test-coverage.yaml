@@ -240,6 +240,10 @@ requirements:
   gate: pytest
   tests:
   - tests/integration/test_dashboard_operator_readability.py::test_datetime_units_are_yyyy_mm_dd_hh_mm
+- id: DASH-TIME-002
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_json_metadata_contract.py::test_dashboard_timezone_is_browser
 - id: DASH-TYPOGRAPHY-001
   gate: pytest+manual
   tests:

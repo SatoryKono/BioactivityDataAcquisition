@@ -80,7 +80,7 @@ fold-контракт 18/28, no-scroll гейт, обязательные опи
 | DES-002 | P1 | 3 дашборда | 21 цвет позиции состояния был задан литеральным hex — 11 шагов порогов (control-plane 1, incident 8, overview 2) и 10 цветов value-mapping (control-plane 5, incident 5): `#555555` ×6, `#9a3412` ×5, `#9f1239` ×5, `#475569` ×3, `#bd5907` ×1, `#14532d` ×1. Hex не переживает смену темы: в тех же позициях 319 именованных токенов. **Закрыто #14302** | `thresholds.steps[].color` и `mappings[].options.*.color` во всех пяти JSON |
 | DES-003 | P1 | incident 2010 и ещё 71 панель | 72 панели имеют описание длиннее 200 символов и ни одной CTA-ссылки (3 / 9 / 11 / 5 / 44): следующее действие спрятано в hover-подсказке, в первом окне её не видно | `fieldConfig.defaults.links` и `description` |
 | DES-004 | P1 | фрагмент ростера | Фрагмент аудита разошёлся с кораблём: «Inspect Recent Runs (last 10)» при `y=3` против фактических «last 20» при `y=2` (`limit=20`); панель 1 указан в первом окне, фактически `y=32` | `docs/00-project/ai/prompts/fragments/dashboard-requirements-audit.md` §0 против `bioetl-run-explorer-v1.json` |
-| DES-005 | P1 | incident | Часовой пояс `utc` против `browser` у остальных четырёх — при одном `now` относительный диапазон `now-12h → now` охватывает одинаковые абсолютные моменты, но отображается разными часами, и оператор не может свести метки incident и overview в одну хронологию | `timezone` во всех пяти JSON |
+| DES-005 | P1 | incident | Часовой пояс `utc` против `browser` у остальных четырёх — при одном `now` относительный диапазон `now-12h → now` охватывает одинаковые абсолютные моменты, но отображается разными часами, и оператор не может свести метки incident и overview в одну хронологию. **Закрыто #14303**: единый `browser` во всех пяти дашбордах, закреплён `DASH-TIME-002` | `timezone` во всех пяти JSON |
 | DES-006 | P2 | incident 9401 / 18940 | Недостижимые ступени порогов: у 9401 шаг `#475569` @1 повторял базовый цвет `#475569` @null, у 18940 шаг `text` @1 повторял базовый `text` @null — ступень не могла изменить цвет. **Закрыто #14302**: обе ступени сняты, осталось gray@null → orange@2 → red@3 | `fieldConfig.defaults.thresholds.steps` |
 | DES-007 | P2 | весь флот | 6 названий панелей повторяются между дашбордами: «Review Selected Run Status» (overview 9603, dq 9406, incident 2101), «Monitor Global Alerts» (overview 2005 и incident 2005 — один и тот же id в двух дашбордах), «Inspect Selected Run Stages» (9460 в трёх), «Review Run Context» (overview 99, dq 9400), «Inspect Selected Run Domains» (9451), «Inspect Selected Run Identity» (9452) | `title` всех панелей |
 | DES-008 | P2 | весь флот | Словарь действий не сходится: один и тот же Run Explorer назван пятью способами («1. Run Explorer», «Open Run Explorer», «Open run in Run Explorer», «Choose a run in Run Explorer», «Browse all pipelines»); control-plane на overview назван «Open Control Plane», хотя его собственный заголовок — «2. Replay Readiness» | `links[].title` |
@@ -145,6 +145,21 @@ fold-контракт 18/28, no-scroll гейт, обязательные опи
 overview, читает на метках времени разные часы и не может свести их в одну
 хронологию. Унификация `timezone` — мера согласованности отображения, а не
 исправление сдвига данных.
+
+**Закрыто #14303.** Решение владельца: `timezone: "browser"` во всех пяти
+дашбордах. Оно осознанно пересматривает исключение `bioetl-incident-v1 = "utc"`
+из #14113 / #14153: то решение оставило самый нагруженный дашборд единственным
+с другой зоной. Полевое форматирование вида `time:YYYY-MM-DD HH:mm [UTC]Z`
+сохраняется — это формат значения, а не зона дашборда. Контракт
+`DASH-TIME-002` в `DASHBOARD_REQUIREMENTS.md` §6 запрещает индивидуальную зону
+на уровне дашборда; гейт `test_dashboard_timezone_is_browser` проверяет все пять
+JSON. Откат согласованный, а не только правка поля: значение `timezone` в
+`_incident_alert_history.py`, требование `DASH-TIME-002` в
+`DASHBOARD_REQUIREMENTS.md` §6 и его регистрация в
+`requirement-test-coverage.yaml`, правило в `design-system.md` §8 и ожидаемое
+значение в трёх проверках (`test_dashboard_json_metadata_contract.py`,
+`test_dashboard_scope_refactor.py`, `test_grafana_layout_and_metadata.py`),
+плюс регенерация адаптивной проекции и ledger'ов.
 
 ## 4. План улучшений
 
@@ -214,7 +229,7 @@ overview, читает на метках времени разные часы и
 | DES-001 | Шкала severity для 9422: `READY=green`, `INSUFFICIENT=orange`, `BLOCKED=red`, `UNKNOWN/INCOMPLETE` — серый | Низкий: меняется только окраска — выполнено в #14302 |
 | DES-002 | Заменить 11 hex-шагов именованными токенами (`orange`, `red`, `text`) | Низкий; проверить контраст в тёмной теме — выполнено в #14302 (21 цвет позиции состояния, включая value-mapping) |
 | DES-003 | Видимые CTA-чипы у ответных панелей 2010 и 9406; сократить описания до «вердикт + действие» | Средний: затрагивает текст, нужны новые UX-отчёты |
-| DES-005 | `timezone: browser` в incident | Низкий; изменит отображаемые часы на метках времени, абсолютные моменты не сдвинутся |
+| DES-005 | `timezone: browser` в incident | Низкий; изменит отображаемые часы на метках времени, абсолютные моменты не сдвинутся — выполнено в #14303 (единый `browser` во всех пяти, `DASH-TIME-002`) |
 | DES-006 | Убрать недостижимые ступени в 9401 и 18940 | Низкий — выполнено в #14302 |
 | DES-007 | Уточнить 6 совпадающих заголовков (в пределах правил глаголов) | Низкий; ломает ссылки в runbook → нужен поиск по репозиторию |
 | DES-008 | Свести CTA к одному словарю («Open <Dashboard title>») | Низкий |

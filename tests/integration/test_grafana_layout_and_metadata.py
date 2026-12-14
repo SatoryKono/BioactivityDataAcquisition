@@ -992,9 +992,7 @@ def test_dashboard_metadata_policy_invariants() -> None:
 
     for dashboard_path in sorted(Path("grafana/dashboards").glob("*.json")):
         dashboard = load_dashboard(dashboard_path)
-        expected_timezone = (
-            "utc" if dashboard_path.stem == "bioetl-incident-v1" else "browser"
-        )
+        expected_timezone = "browser"
         assert dashboard.get("timezone") == expected_timezone, (
             f"{dashboard_path.name} must set timezone={expected_timezone!r}"
         )
