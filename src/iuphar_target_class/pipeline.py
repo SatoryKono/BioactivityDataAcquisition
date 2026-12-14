@@ -18,12 +18,15 @@ from .ec_reconciliation import (
 )
 from .effective_policy import (
     CHANNEL_PRIORITY_RULE,
+    CLASS_REVIEW_CANDIDATE_VERSION,
     EXCHANGER_CLASS,
     ION_CHANNEL,
+    KEYWORD_CLASS_RULE,
     REVIEWED_CLASS_RULE,
     TRANSCRIPTION_FACTOR_CLASS,
     activity_name_objection,
     allows_catalytic_name_fallback,
+    class_review_objection,
     ec_categories,
     name_keyword_class,
     select_channel_priority,
@@ -1466,6 +1469,21 @@ def _reconciled_ec_mixture(row: ValidatedInput) -> frozenset[int]:
     return frozenset(groups)
 
 
+def _eligible_channel_ids(
+    candidate_ids: tuple[str, ...], hits: tuple[Candidate, ...]
+) -> tuple[str, ...]:
+    # The legacy policy retains new-channel hits as diagnostics only. They
+    # cannot veto EC fallback unless an eligible legacy channel also hit.
+    unsupported = {ENSEMBL_GENE, ENTREZ_GENE, HGNC_NAME, GENE_NAME}
+    diagnostic_only = {hit.target_id for hit in hits if hit.match_method in unsupported}
+    eligible = {hit.target_id for hit in hits if hit.match_method not in unsupported}
+    return tuple(
+        candidate
+        for candidate in candidate_ids
+        if candidate not in diagnostic_only or candidate in eligible
+    )
+
+
 def _fallback_effective_class(
     row: ValidatedInput,
     snapshot: IndexedSnapshot,
@@ -1485,16 +1503,7 @@ def _fallback_effective_class(
     candidate_ids = (
         match.candidate_target_ids if ranked else outcome.candidate_target_ids
     )
-    # The legacy policy retains new-channel hits as diagnostics only. They
-    # cannot veto EC fallback unless an eligible legacy channel also hit.
-    unsupported = {ENSEMBL_GENE, ENTREZ_GENE, HGNC_NAME, GENE_NAME}
-    diagnostic_only = {hit.target_id for hit in hits if hit.match_method in unsupported}
-    eligible = {hit.target_id for hit in hits if hit.match_method not in unsupported}
-    candidate_ids = tuple(
-        candidate
-        for candidate in candidate_ids
-        if candidate not in diagnostic_only or candidate in eligible
-    )
+    candidate_ids = _eligible_channel_ids(candidate_ids, hits)
     if _has_channel_candidate(row, snapshot, outcome, candidate_ids):
         return None
     categories = categories or reconciled
@@ -1638,6 +1647,64 @@ def _effective_policy(
         if fallback is None:
             return outcome, None
         selected, content = fallback
+    objection = _candidate_objection(row, snapshot, match, selected, reviewed, hits)
+    return _policy_result(row, outcome, selected, content, objection)
+
+
+def _candidate_objection(
+    row: ValidatedInput,
+    snapshot: IndexedSnapshot,
+    match: MatchResult,
+    selected: Resolution,
+    reviewed: ReviewedClass | None,
+    hits: tuple[Candidate, ...],
+) -> tuple[str, str] | None:
+    """Gate the candidate independently of the accepted identity policy."""
+    if (
+        row.provenance.matching_policy_version != GOLD_FAMILY_POLICY_VERSION
+        or row.provenance.rules_version != CLASS_REVIEW_CANDIDATE_VERSION
+        or selected.rule_id not in {KEYWORD_CLASS_RULE, REVIEWED_CLASS_RULE}
+    ):
+        return None
+    objection = class_review_objection(row, selected, reviewed, _source_business(row))
+    if (
+        objection is None
+        and selected.rule_id == KEYWORD_CLASS_RULE
+        and selected.effective_class == "Receptor"
+        and _has_channel_candidate(
+            row,
+            snapshot,
+            selected,
+            _eligible_channel_ids(match.candidate_target_ids, hits),
+        )
+    ):
+        return "class_review_channel", "competing channel annotation"
+    return objection
+
+
+def _policy_result(
+    row: ValidatedInput,
+    outcome: Resolution,
+    selected: Resolution,
+    content: str,
+    objection: tuple[str, str] | None,
+) -> tuple[Resolution, EvidenceDraft]:
+    """Keep rejected assertions in evidence without promoting the local class."""
+    if objection is not None:
+        reason, detail = objection
+        return replace(
+            outcome,
+            rule_id=reason,
+            decision_status="requires_review",
+            conflict_codes=(*outcome.conflict_codes, reason),
+        ), EvidenceDraft(
+            row.input_row_id,
+            "local_rule",
+            reason,
+            f"{selected.rule_id}:{selected.effective_class}:{content}:{detail}",
+            "local",
+        )
+    policy = row.provenance.matching_policy_version
     witness = EvidenceDraft(
         row.input_row_id,
         "local_rule",

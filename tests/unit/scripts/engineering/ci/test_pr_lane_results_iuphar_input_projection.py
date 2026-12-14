@@ -19,7 +19,11 @@ def test_iuphar_batch_pipeline_keeps_bounded_owners(tmp_path: Path) -> None:
         "tests/unit/iuphar_target_class/test_gene_name_casefold.py",
         "tests/unit/iuphar_target_class/test_hgnc_name_casefold.py",
     ]
-    for name in (*owners, *matching_owners):
+    review_owners = [
+        "tests/unit/iuphar_target_class/test_candidate_class_review.py",
+        "tests/unit/iuphar_target_class/test_class_review_cohort.py",
+    ]
+    for name in (*owners, *matching_owners, *review_owners):
         owner = tmp_path / name
         owner.parent.mkdir(parents=True, exist_ok=True)
         owner.write_text("def test_owner():\n    assert True\n", encoding="utf-8")
@@ -35,8 +39,28 @@ def test_iuphar_batch_pipeline_keeps_bounded_owners(tmp_path: Path) -> None:
             if path.endswith("effective_policy.py")
             else [*owners, *matching_owners]
         )
+        if Path(path).name in {"effective_policy.py", "pipeline.py"}:
+            expected = [*expected, *review_owners]
         assert set(report["selected"]) == set(expected)
         assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
+    "changed",
+    (
+        "tests/fixtures/iuphar/target-classification-rf001/manifest.json",
+        "tests/fixtures/iuphar/target-classification-rf001/cases.jsonl",
+        "tests/unit/iuphar_target_class/class_review_helpers.py",
+    ),
+)
+def test_review_inputs_select_their_consumers(changed: str) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([changed], repo_root=root)
+    assert set(report["selected"]) - {changed} == {
+        "tests/unit/iuphar_target_class/test_candidate_class_review.py",
+        "tests/unit/iuphar_target_class/test_class_review_cohort.py",
+    }
+    assert report["covers_full_suite"] is False
 
 
 def test_reference_annotations_selects_its_resolution_tests():
