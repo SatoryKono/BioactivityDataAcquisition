@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-14T15:06:58.592654+00:00",
+  "generated_at": "2026-12-14T15:45:26.267360+00:00",
   "summary": {
     "total_scripts": 806,
     "status_counts": {
@@ -26576,7 +26576,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_replay_layout.py",
-          "line": 94,
+          "line": 113,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._replay_layout import ("
         }
