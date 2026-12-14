@@ -1592,7 +1592,15 @@ def test_ghcr_publish_waits_outside_the_main_integrity_conclusion() -> None:
     gate = publish["jobs"]["docker-publish-gate"]
     assert "environment" not in gate
     assert gate["if"] == "github.ref == 'refs/heads/main'"
-    assert gate["permissions"] == {"contents": "read"}
+    assert gate["permissions"] == {"contents": "read", "actions": "read"}
+    gate_step = gate["steps"][0]
+    assert gate_step["env"]["RUN_ID"] == "${{ github.run_id }}"
+    gate_script = gate_step["run"]
+    assert "--status waiting" in gate_script
+    assert "--status pending" in gate_script
+    assert "--limit 100" in gate_script
+    assert "main-ghcr-publish.yml" in gate_script
+    assert "current=false" in gate_script
     assert docker["jobs"]["docker-complete"]["if"] == "always()"
     push = publish["jobs"]["docker-push"]
     assert "docker-publish-gate" in _workflow_needs(push)

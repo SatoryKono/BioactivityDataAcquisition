@@ -135,7 +135,7 @@ from checks that run only for matching paths.
 | **CodeQL**             | `codeql.yml`             | `analyze`                                                               | Python and Actions SAST uploaded to GitHub code scanning                                                            |
 | **OpenSSF Scorecard**  | `scorecard.yml`          | `analysis`                                                              | Weekly non-blocking supply-chain scorecard baseline (SARIF to Security tab)                             |
 | **zizmor**             | `zizmor.yml`             | `zizmor`                                                                | High-confidence GitHub Actions YAML audit on workflow/action changes                                    |
-| **Docker Build**       | `docker.yml`, `docker-publish.yml` | `docker-lint`, `docker-compose-validate`, `docker-build`, `docker-complete`, `docker-publish-gate`, `docker-push` | Hadolint, compose syntax, full Trivy evidence (CRITICAL+HIGH+MEDIUM+UNKNOWN), blocking CRITICAL+HIGH+MEDIUM gate, complete PR SBOM/baseline artifact. Validation checks out `github.sha` only. Main Integrity ends at `docker-complete`. `main-ghcr-publish.yml` calls `docker-publish.yml`, which has no checkout, and promotes the exact scanned image through Environment `ghcr-publish` (tested SHA and ref name only, no `:latest`). A stale SHA does not request the environment |
+| **Docker Build**       | `docker.yml`, `docker-publish.yml` | `docker-lint`, `docker-compose-validate`, `docker-build`, `docker-complete`, `docker-publish-gate`, `docker-push` | Hadolint, compose syntax, full Trivy evidence (CRITICAL+HIGH+MEDIUM+UNKNOWN), blocking CRITICAL+HIGH+MEDIUM gate, complete PR SBOM/baseline artifact. Validation checks out `github.sha` only. Main Integrity ends at `docker-complete`. `main-ghcr-publish.yml` calls `docker-publish.yml`, which has no checkout, and promotes the exact scanned image through Environment `ghcr-publish` (tested SHA and ref name only, no `:latest`). A stale SHA does not request the environment. The same gate also skips the request while another `main-ghcr-publish.yml` run is `waiting` or `pending` |
 
 ### 2.3.1 CodeQL ownership and alert triage
 
@@ -827,7 +827,7 @@ permissions:
 | Permission               | Workflows That Use It                             |
 | ------------------------ | ------------------------------------------------- |
 | `contents: read`         | All workflows (default)                           |
-| `actions: read`          | docker-publish.yml `docker-push` cross-run artifact download; `main-ghcr-publish.yml` grants it |
+| `actions: read`          | docker-publish.yml `docker-publish-gate` lists waiting and pending `main-ghcr-publish.yml` runs; `docker-push` cross-run artifact download; `main-ghcr-publish.yml` grants it |
 | `contents: write`        | (none in `release.yml`. The asset-upload job was removed.) |
 | `packages: write`        | docker-publish.yml `docker-push` (GHCR; Environment `ghcr-publish`) |
 | `security-events: write` | docker.yml (Trivy SARIF upload)                   |
@@ -842,7 +842,8 @@ signs provenance for the verified published manifest digest with the SHA-pinned
 `actions/attest-build-provenance` action and pushes the attestation to GHCR.
 It does not rebuild the image. The reusable caller declares the same permission
 ceiling. A stale SHA is skipped by `docker-publish-gate` before the environment
-request. After approval, the head-guard still no-ops if HEAD moved. Reviewer
+request. The same gate also skips the request while another `main-ghcr-publish.yml`
+run is `waiting` or `pending`. After approval, the head-guard still no-ops if HEAD moved. Reviewer
 `@SatoryKono` and branch `main` stay on `ghcr-publish`. `cancelled` and
 `waiting` are not success. Ref-wide `cancel-in-progress: true` is not restored.
 The publish job uses run-scoped concurrency so one protected publish cannot
