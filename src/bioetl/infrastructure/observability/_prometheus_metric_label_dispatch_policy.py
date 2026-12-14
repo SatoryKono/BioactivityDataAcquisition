@@ -13,6 +13,8 @@ from bioetl.infrastructure.observability._prometheus_metric_label_normalizers im
     normalize_dq_disposition,
     normalize_dq_severity,
     normalize_dq_stage,
+    normalize_parent_state,
+    normalize_parent_status,
     normalize_quarantine_reason,
     normalize_record_flow_invariant,
     normalize_record_flow_invariant_status,
@@ -40,6 +42,7 @@ def normalize_policy_metric_labels(
         _normalize_dq_metric_labels,
         _normalize_silver_filter_metric_labels,
         _normalize_stereochemistry_metric_labels,
+        _normalize_parent_metric_labels,
         _normalize_structural_metric_labels,
     ):
         normalized = normalizer(name, labels)
@@ -159,6 +162,31 @@ def _normalize_stereochemistry_metric_labels(
             "state": normalize_stereochemistry_state(str(labels.get("state", "other"))),
         }
     return None
+
+
+def _normalize_parent_metric_labels(
+    name: str,
+    labels: MetricLabels,
+) -> MetricLabels | None:
+    if name not in {
+        "bioetl_parent_records_total",
+        "bioetl_parent_batch_duration_seconds",
+        "bioetl_parent_state_events_total",
+    }:
+        return None
+    normalized = {
+        **labels,
+        "provider": normalize_stereochemistry_provider(
+            str(labels.get("provider", "other"))
+        ),
+    }
+    if name == "bioetl_parent_records_total":
+        normalized["status"] = normalize_parent_status(
+            str(labels.get("status", "other"))
+        )
+    elif name == "bioetl_parent_state_events_total":
+        normalized["state"] = normalize_parent_state(str(labels.get("state", "other")))
+    return normalized
 
 
 def _normalize_structural_metric_labels(

@@ -3,21 +3,47 @@
 from __future__ import annotations
 
 from unittest.mock import create_autospec
+from uuid import UUID
 
 import pytest
+from prometheus_client import REGISTRY
 
 from bioetl.application.core.parent_structure import ParentService
+from bioetl.application.observability.parent_structure_telemetry import (
+    PARENT_BATCH_DURATION_METRIC,
+    PARENT_RECORDS_METRIC,
+    PARENT_STATE_EVENTS_METRIC,
+)
 from bioetl.composition.factories.transformer_dependencies import (
     COMPOUND_STEREOCHEMISTRY_PIPELINES,
     build_parent_service,
 )
 from bioetl.domain.config.runtime import ParentStructurePolicy
 from bioetl.domain.normalization.parent_fragments import ParentFragmentCatalog
+from bioetl.domain.normalization.parent_structure_contract import ParentStructureStatus
 from bioetl.domain.ports import MetricsPort
+from bioetl.domain.types import BatchID
+from bioetl.infrastructure.observability.prometheus_metric_registries import (
+    COUNTERS,
+    HISTOGRAMS,
+)
+from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMetrics
 
 pytestmark = pytest.mark.unit
 
 _CATALOG = ParentFragmentCatalog(version="1.0.0", sha256="a" * 64, entries=())
+
+
+@pytest.fixture
+def parent_metrics(monkeypatch: pytest.MonkeyPatch) -> PrometheusMetrics:
+    """Preserve the real metric definitions without leaking test label series."""
+    for collector in (
+        COUNTERS[PARENT_STATE_EVENTS_METRIC],
+        COUNTERS[PARENT_RECORDS_METRIC],
+        HISTOGRAMS[PARENT_BATCH_DURATION_METRIC],
+    ):
+        monkeypatch.setattr(collector, "_metrics", {})
+    return PrometheusMetrics()
 
 
 def test_parent_applies_to_the_compound_pipelines() -> None:
@@ -38,6 +64,69 @@ def test_disabled_policy_builds_no_service() -> None:
         )
         is None
     )
+
+
+@pytest.mark.parametrize(
+    ("provider", "pipeline"),
+    [("chembl", "chembl_molecule"), ("pubchem", "pubchem_compound")],
+)
+@pytest.mark.parametrize(
+    ("enabled", "catalog", "expected_service"),
+    [(False, _CATALOG, False), (True, None, False), (True, _CATALOG, True)],
+)
+def test_compound_parent_factory_emits_to_prometheus(
+    provider: str,
+    pipeline: str,
+    enabled: bool,
+    catalog: ParentFragmentCatalog | None,
+    expected_service: bool,
+    parent_metrics: PrometheusMetrics,
+) -> None:
+    """The real adapter accepts state signals from each factory branch."""
+    service = build_parent_service(
+        provider=provider,
+        pipeline_name=pipeline,
+        policy=ParentStructurePolicy(enabled=enabled),
+        catalog=catalog,
+        metrics=parent_metrics,
+    )
+    assert isinstance(service, ParentService) is expected_service
+
+
+def test_registered_parent_metrics_are_emitted_once_per_batch(
+    parent_metrics: PrometheusMetrics,
+) -> None:
+    service = build_parent_service(
+        provider="chembl",
+        pipeline_name="chembl_molecule",
+        policy=ParentStructurePolicy(enabled=True),
+        catalog=_CATALOG,
+        metrics=parent_metrics,
+    )
+    assert service is not None and service.telemetry is not None
+    labels = {"provider": "chembl"}
+    duration_count = f"{PARENT_BATCH_DURATION_METRIC}_count"
+    before_batches = REGISTRY.get_sample_value(duration_count, labels) or 0
+    before = {}
+    for index, status in enumerate(ParentStructureStatus):
+        record_labels = {**labels, "status": status.value}
+        before[status] = (
+            REGISTRY.get_sample_value(PARENT_RECORDS_METRIC, record_labels) or 0
+        )
+        service.telemetry.stage_record(
+            index=index, status=status.value, duration_seconds=0.25
+        )
+    batch_id = BatchID(UUID(int=1))
+    service.telemetry.commit_batch(batch_id)
+    service.telemetry.commit_batch(batch_id)
+    for status, count in before.items():
+        assert (
+            REGISTRY.get_sample_value(
+                PARENT_RECORDS_METRIC, {**labels, "status": status.value}
+            )
+            == count + 1
+        )
+    assert REGISTRY.get_sample_value(duration_count, labels) == before_batches + 1
 
 
 def test_non_compound_pipeline_builds_no_service() -> None:

@@ -394,6 +394,16 @@
     "family": "storage_medallion",
     "type": "counter"
   },
+  "bioetl_parent_records_total": {
+    "description": "Total compound records processed by parent-structure calculation",
+    "family": "pipeline_runtime",
+    "type": "counter"
+  },
+  "bioetl_parent_state_events_total": {
+    "description": "Parent-structure runtime mode and failure state transitions",
+    "family": "pipeline_runtime",
+    "type": "counter"
+  },
   "bioetl_pipeline_runs_total": {
     "description": "Total number of pipeline runs",
     "family": "pipeline_runtime",

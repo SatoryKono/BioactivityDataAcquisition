@@ -74,6 +74,8 @@
         "bioetl_shutdown_completed_total",
         "bioetl_filter_combinations_loaded_total",
         "bioetl_transform_errors_total",
+        "bioetl_parent_records_total",
+        "bioetl_parent_state_events_total",
         "bioetl_stereochemistry_records_total",
         "bioetl_stereochemistry_state_events_total",
         "bioetl_structural_policy_events_total",
@@ -136,6 +138,7 @@
         "bioetl_phase_duration_seconds",
         "bioetl_postrun_phase_duration_seconds",
         "bioetl_transform_duration_seconds",
+        "bioetl_parent_batch_duration_seconds",
         "bioetl_stereochemistry_batch_duration_seconds",
         "bioetl_control_plane_manifest_write_duration_seconds",
         "bioetl_control_plane_ledger_append_duration_seconds",
@@ -227,6 +230,6 @@
       ]
     }
   },
-  "total_counters": 123,
-  "total_histograms": 26
+  "total_counters": 125,
+  "total_histograms": 27
 }

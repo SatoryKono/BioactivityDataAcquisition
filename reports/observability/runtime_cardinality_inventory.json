@@ -310,6 +310,9 @@
     "bioetl_observability_runtime_status",
     "bioetl_output_artifact_publication_events_total",
     "bioetl_overview_pipeline_run_type_universe",
+    "bioetl_parent_batch_duration_seconds",
+    "bioetl_parent_records_total",
+    "bioetl_parent_state_events_total",
     "bioetl_phase_duration_seconds",
     "bioetl_pipeline_duration_seconds",
     "bioetl_pipeline_health_check_passed",
@@ -703,6 +706,9 @@
     "bioetl_output_artifact_publication_events_total",
     "bioetl_overview_pipeline_run_type_universe",
     "bioetl_overview_pipeline_universe",
+    "bioetl_parent_batch_duration_seconds",
+    "bioetl_parent_records_total",
+    "bioetl_parent_state_events_total",
     "bioetl_phase_duration_seconds",
     "bioetl_pipeline_duration_seconds",
     "bioetl_pipeline_health_check_passed",
@@ -1086,6 +1092,9 @@
     "bioetl_observability_events_total",
     "bioetl_observability_runtime_status",
     "bioetl_output_artifact_publication_events_total",
+    "bioetl_parent_batch_duration_seconds",
+    "bioetl_parent_records_total",
+    "bioetl_parent_state_events_total",
     "bioetl_phase_duration_seconds",
     "bioetl_pipeline_duration_seconds",
     "bioetl_pipeline_health_check_passed",
@@ -1903,6 +1912,15 @@
       "docs/03-guides/dashboards/selector-architecture.md",
       "grafana/README.md"
     ],
+    "bioetl_parent_batch_duration_seconds": [
+      "docs/04-reference/observability/metrics-catalog.md"
+    ],
+    "bioetl_parent_records_total": [
+      "docs/04-reference/observability/metrics-catalog.md"
+    ],
+    "bioetl_parent_state_events_total": [
+      "docs/04-reference/observability/metrics-catalog.md"
+    ],
     "bioetl_phase_duration_seconds": [
       "docs/03-guides/metrics-monitoring.md",
       "docs/04-reference/contracts/observability.md",
@@ -2671,6 +2689,9 @@
     "bioetl_observability_events_total",
     "bioetl_observability_runtime_status",
     "bioetl_output_artifact_publication_events_total",
+    "bioetl_parent_batch_duration_seconds",
+    "bioetl_parent_records_total",
+    "bioetl_parent_state_events_total",
     "bioetl_phase_duration_seconds",
     "bioetl_pipeline_duration_seconds",
     "bioetl_pipeline_health_check_passed",
@@ -2986,6 +3007,9 @@
     "bioetl_observability_events_total",
     "bioetl_observability_runtime_status",
     "bioetl_output_artifact_publication_events_total",
+    "bioetl_parent_batch_duration_seconds",
+    "bioetl_parent_records_total",
+    "bioetl_parent_state_events_total",
     "bioetl_phase_duration_seconds",
     "bioetl_pipeline_duration_seconds",
     "bioetl_pipeline_health_check_passed",
@@ -3305,6 +3329,9 @@
     "bioetl_output_artifact_publication_events_total",
     "bioetl_overview_pipeline_run_type_universe",
     "bioetl_overview_pipeline_universe",
+    "bioetl_parent_batch_duration_seconds",
+    "bioetl_parent_records_total",
+    "bioetl_parent_state_events_total",
     "bioetl_phase_duration_seconds",
     "bioetl_pipeline_duration_seconds",
     "bioetl_pipeline_health_check_passed",
@@ -4345,6 +4372,15 @@
     "bioetl_output_artifact_publication_events_total": [
       "observed_series_count=0"
     ],
+    "bioetl_parent_batch_duration_seconds": [
+      "observed_series_count=0"
+    ],
+    "bioetl_parent_records_total": [
+      "observed_series_count=0"
+    ],
+    "bioetl_parent_state_events_total": [
+      "observed_series_count=0"
+    ],
     "bioetl_phase_duration_seconds": [
       "observed_series_count=0"
     ],
@@ -4921,6 +4957,15 @@
     "bioetl_output_artifact_publication_events_total": [
       "src/bioetl/application/observability/pipeline_metrics.py",
       "src/bioetl/infrastructure/storage/metadata_artifact_metrics.py"
+    ],
+    "bioetl_parent_batch_duration_seconds": [
+      "src/bioetl/application/observability/parent_structure_telemetry.py"
+    ],
+    "bioetl_parent_records_total": [
+      "src/bioetl/application/observability/parent_structure_telemetry.py"
+    ],
+    "bioetl_parent_state_events_total": [
+      "src/bioetl/application/observability/parent_structure_telemetry.py"
     ],
     "bioetl_phase_duration_seconds": [
       "src/bioetl/application/composite/_lifecycle_observer_event_metrics.py",

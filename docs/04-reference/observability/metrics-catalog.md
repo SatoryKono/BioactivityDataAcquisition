@@ -11,7 +11,7 @@ ______________________________________________________________________
 
 Complete catalog of all Prometheus metrics defined in BioETL observability system.
 
-**Runtime Metrics: 186** (excluding aliases; derived from
+**Runtime Metrics: 189** (excluding aliases; derived from
 `REGISTERED_PROMETHEUS_METRIC_NAMES`)
 **Governed Recording/Current-State Metrics: 41**
 
@@ -274,6 +274,9 @@ Canonical reconciliation command:
 | `bioetl_transform_duration_seconds` | Histogram | provider, entity_type | Duration of data transformation in seconds |
 | `bioetl_transform_errors_total` | Counter | provider, entity_type, error_type | Total transformation errors |
 | `bioetl_filter_combinations_loaded_total` | Counter | pipeline, source_kind | Total filter combinations loaded from multi-filter source |
+| `bioetl_parent_records_total` | Counter | provider, status | Compound records processed by parent-structure calculation, grouped by the bounded parent outcome |
+| `bioetl_parent_batch_duration_seconds` | Histogram | provider | Parent-structure calculation time per finalized batch in seconds |
+| `bioetl_parent_state_events_total` | Counter | provider, state | Parent-structure runtime mode events with bounded states disabled, enabled, dictionary_unavailable, toolkit_unavailable and adapter_error |
 | `bioetl_stereochemistry_records_total` | Counter | provider, status | Total compound records processed by stereochemistry calculation (bounded status: computed, achiral, limit_exceeded, invalid_smiles, missing_structure, toolkit_unavailable) |
 | `bioetl_stereochemistry_batch_duration_seconds` | Histogram | provider | Duration of stereochemistry calculation per finalized batch in seconds |
 | `bioetl_stereochemistry_state_events_total` | Counter | provider, state | Stereochemistry runtime mode and failure state transitions (disabled, enabled, toolkit_unavailable, adapter_error) |
@@ -456,7 +459,7 @@ separate from actual `record:` outputs and direct runtime collector families.
 
 ## Summary
 
-- **Runtime Metrics**: 186 (excluding aliases; canonical registry-backed count)
+- **Runtime Metrics**: 189 (excluding aliases; canonical registry-backed count)
 - **Governed Recording/Current-State Metrics**: 41
 - **Total Categories**: 15
 - **Metric Types Distribution**:
