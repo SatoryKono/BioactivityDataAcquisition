@@ -569,7 +569,7 @@ def _run_bootstrap_profile(
     runtime_source_id: str,
     ready: bool,
     require_ops: bool = False,
-    missing_dashboard_model: bool = False,
+    missing_dashboard_model: str | None = None,
 ) -> tuple[subprocess.CompletedProcess[str], Path, Path, Path]:
     shell = _require_posix_sh()
 
@@ -587,7 +587,8 @@ def _run_bootstrap_profile(
     )
     (provider_full / "bioetl.yaml").write_text(
         "apiVersion: 1\nprofile: full\n"
-        "options:\n  path: /var/lib/grafana/dashboards-adaptive/bioetl-test.json\n",
+        "options:\n  path: /var/lib/grafana/dashboards-adaptive/bioetl-test.json\n"
+        "service:\n  path: /var/lib/grafana/dashboards-adaptive/service/grafana-metrics.json\n",
         encoding="utf-8",
     )
     (provider_fallback / "bioetl.yaml").write_text(
@@ -611,8 +612,11 @@ def _run_bootstrap_profile(
             encoding="utf-8",
         )
 
+    service = model_source / "dashboards-adaptive/service/grafana-metrics.json"
+    service.parent.mkdir()
+    service.write_text('{"uid":"isFoa0z7k"}', encoding="utf-8")
     if missing_dashboard_model:
-        (model_source / "dashboards-adaptive/bioetl-test.json").unlink()
+        (model_source / missing_dashboard_model).unlink()
 
     env = os.environ.copy()
     env.update(
@@ -718,16 +722,27 @@ def test_bootstrap_selects_full_dashboard_profile_after_identity_match(
     assert status["ops_http"] == "ready"
     assert status["reason"] == "identity_matched"
     assert status["dashboard_profile"] == "full"
+    service = Path("dashboards-adaptive/service/grafana-metrics.json")
+    assert (tmp_path / "grafana-data" / service).read_bytes() == (
+        tmp_path / "dashboard-models" / service
+    ).read_bytes()
 
 
+@pytest.mark.parametrize(
+    "missing_model",
+    [
+        "dashboards-adaptive/bioetl-test.json",
+        "dashboards-adaptive/service/grafana-metrics.json",
+    ],
+)
 def test_bootstrap_refuses_to_start_with_an_incomplete_model_snapshot(
-    tmp_path: Path,
+    tmp_path: Path, missing_model: str
 ) -> None:
     result, _, provider_target, status_file = _run_bootstrap_profile(
         tmp_path,
         runtime_source_id="unmanaged",
         ready=False,
-        missing_dashboard_model=True,
+        missing_dashboard_model=missing_model,
     )
     assert result.returncode == 1
     assert "has an unavailable model path" in result.stderr

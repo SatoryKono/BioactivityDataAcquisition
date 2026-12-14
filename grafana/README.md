@@ -2999,8 +2999,7 @@ availability, and historical manifests must not be rewritten for a green UI.
 
 ### Grafana metrics dashboard (UID: isFoa0z7k)
 
-The local Grafana instance owns the model through the `prometheus` plugin. The
-three first-screen indicators use five-minute traffic and keep the 5xx ratio
+The three first-screen indicators use five-minute traffic and keep the 5xx ratio
 scoped to completed HTTP statuses 100–599. In panel 15, HTTP status classes and
 `WebSocket (-1)` are separate request rates. The panel link opens the original
 response labels in panel 41.
@@ -3010,35 +3009,48 @@ Prometheus computes increases per counter before summing by handler, which
 accounts for independent instance restarts. Displayed counts are estimates from
 scraped samples. The WebSocket series is outside this ranking.
 
-To rebuild the model, export the existing resource with
-`GET /apis/dashboard.grafana.app/v1/namespaces/default/dashboards/isFoa0z7k` and
-preserve that response as the rollback source. Pass the resource to
-`repair_dashboard` from
-`scripts.ops.observability.grafana.repair_grafana_metrics_dashboard`. Verify the
-candidate with `PUT` and `dryRun=All`, then use the observed `resourceVersion` on
-the actual update and confirm the owner, version and panel queries by reading
-the resource back.
+Native and Adaptive load this UID from the matching Git file provider.
+The browser supplies the timezone. Refresh is manual. Verify the provisioned
+model with `GET /api/dashboards/uid/isFoa0z7k` after deploying a Git revision.
 
 
 ### Prometheus 2.0 Stats dashboard (UID: UDdpyzz7z)
 
-The Grafana instance owns this model through the `prometheus` plugin. The
-scrape table gives priority to DOWN, MISSING DATA and SLOW. SLOW begins at
+The scrape table gives priority to DOWN, MISSING DATA and SLOW. SLOW begins at
 80% of the job's own timeout. The history shows job p95 in seconds with one
 common line when all observed limits agree. If known limits differ, it shows
 each job's percentage of its limit and the 80% reference. A missing limit
 does not produce a reference line. The WAL panel keeps measured zero and
 `METRIC ABSENT` distinct.
 
-To rebuild the model, export the native v1 dashboard and retain the response
-as the rollback source. Read job timeouts from Prometheus
-`/api/v1/targets?state=active` and verify the successful configuration reload
-timestamp before and after reading the targets. Pass the resource, per-job
-`verified_timeouts` and `reload_time` to `repair_dashboard` from
-`scripts.ops.observability.grafana.repair_prometheus_stats_dashboard`.
-Exported `scrape_timeout_seconds` takes precedence. The configured fallback
-expires after a reload. Use the native API dry-run and check the saved model
-using the same procedure as for Grafana metrics.
+Native and Adaptive load this UID from the matching Git file provider.
+Verify the provisioned model with `GET /api/dashboards/uid/UDdpyzz7z`.
+The query uses the exported `scrape_timeout_seconds` when present. The
+verified fallback only applies to the configuration reload recorded in the
+model. A different instance or later reload can report MISSING DATA when
+this metric is absent.
+
+### Migrate or roll back service dashboard provisioning
+
+Before the first Native or Adaptive rollout, export the two current dashboard
+JSONs and record their version list and permissions. Stop Grafana and create
+a consistent backup of the `grafana-data` volume outside the live volume.
+Protect the backup as Grafana application data. Test it in an isolated
+Grafana instance and verify both UIDs, their versions, and their permissions
+before allowing the rollout. After provisioning, verify both UIDs return
+`meta.provisioned: true` with the expected panels.
+
+Grafana can delete dashboards and their database records when the owning
+provider disappears, even if that provider used `disableDeletion: true`.
+This matters when switching to Prometheus-only or rolling back to a revision
+without the service providers. Before such a change, stop Grafana and take
+a backup of the current volume. Start the target configuration with a
+separate volume restored from the pre-migration backup. Check that both UIDs
+are manual dashboards with their expected versions and permissions before
+routing users to the restored instance. Account for changes made since the
+backup before accepting the restore. To roll back a model revision within
+Native or Adaptive, keep the same provider names and load the prior Git
+models.
 
 
 ### Prometheus Stats Dashboard (UID: rpfmFFz7z) - No Data Incident (LA-08)
