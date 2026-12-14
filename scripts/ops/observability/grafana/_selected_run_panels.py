@@ -1008,6 +1008,10 @@ RUN_CATALOG_INLINE_DATA = "${run_catalog_status:raw}"
 CATALOG_OPTIONS_ROWS = (
     '(state = "unavailable" ? $error("Selector catalog unavailable") : items)'
 )
+RUN_EXPLORER_OPTIONS_ROWS = (
+    '(state = "unavailable" ? $error("Selector catalog unavailable") : '
+    '$distinct([items.{"text": text, "value": value}]))'
+)
 _RUN_CATALOG_EMPTY = '{"items":[{"text":"Catalog unavailable","value":"-"}]}'
 _CATALOG_AVAILABILITY_ROWS = (
     '($unavailable := snapshots[state = "unavailable"]; '
@@ -1075,7 +1079,12 @@ def _catalog_snapshot_variable(selector: dict, query: dict, *, name: str) -> dic
 
 
 def _stamp_catalog_snapshot(
-    variables: list[dict], selector: dict, previous: dict | None, *, name: str
+    variables: list[dict],
+    selector: dict,
+    previous: dict | None,
+    *,
+    name: str,
+    options_rows: str,
 ) -> dict | None:
     query = selector.get("query")
     if not isinstance(query, dict) or "infinityQuery" not in query:
@@ -1095,9 +1104,7 @@ def _stamp_catalog_snapshot(
     snapshot = _catalog_snapshot_variable(selector, deepcopy(query), name=name)
     variables.insert(variables.index(selector), snapshot)
     data = "${" + name + ":raw}"
-    infinity.update(
-        source="inline", url="", data=data, root_selector=CATALOG_OPTIONS_ROWS
-    )
+    infinity.update(source="inline", url="", data=data, root_selector=options_rows)
     infinity.pop("url_options", None)
     selector["definition"] = data
     selector["regex"] = ""
@@ -1195,7 +1202,16 @@ def stamp_selector_columns(payload: dict[str, object]) -> None:
     for selector, name in SCOPE_CATALOG_VARIABLES.items():
         if selector in by_name:
             snapshot = _stamp_catalog_snapshot(
-                variables, by_name[selector], by_name.get(name), name=name
+                variables,
+                by_name[selector],
+                by_name.get(name),
+                name=name,
+                options_rows=(
+                    RUN_EXPLORER_OPTIONS_ROWS
+                    if selector == "run_id"
+                    and payload.get("uid") == "bioetl-run-explorer-v1"
+                    else CATALOG_OPTIONS_ROWS
+                ),
             )
             if snapshot is not None:
                 snapshots.append(snapshot)

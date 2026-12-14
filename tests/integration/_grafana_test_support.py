@@ -32,6 +32,7 @@ from pathlib import Path
 from scripts.ops.observability.grafana._selected_run_panels import (
     CATALOG_OPTIONS_ROWS,
     RUN_CATALOG_INLINE_DATA,
+    RUN_EXPLORER_OPTIONS_ROWS,
     RUN_CATALOG_SNAPSHOT_ROWS,
 )
 from typing import Any
@@ -637,7 +638,7 @@ def _assert_pipeline_filter_options_shell(
 
 
 def _assert_run_id_infinity_shell(
-    run_id_var: dict[str, object], catalog_var: dict[str, object]
+    run_id_var: dict[str, object], catalog_var: dict[str, object], options_rows: str
 ) -> None:
     assert run_id_var.get("type") == "query"
     assert run_id_var.get("datasource") == {
@@ -656,7 +657,7 @@ def _assert_run_id_infinity_shell(
     assert infinity_query.get("parser") == "backend"
     assert infinity_query.get("source") == "inline"
     assert infinity_query.get("data") == RUN_CATALOG_INLINE_DATA
-    assert infinity_query.get("root_selector") == CATALOG_OPTIONS_ROWS
+    assert infinity_query.get("root_selector") == options_rows
     columns = infinity_query.get("columns")
     assert isinstance(columns, list)
     selectors = {(item.get("selector"), item.get("text")) for item in columns}
@@ -678,7 +679,14 @@ def _assert_operator_context_shell_contract(
     assert run_id_var is not None, (
         f"Dashboard {dashboard_path.name} must define shared 'run_id' identity context"
     )
-    _assert_run_id_infinity_shell(run_id_var, variable_map["run_catalog_status"])
+    options_rows = (
+        RUN_EXPLORER_OPTIONS_ROWS
+        if dashboard_path.stem == "bioetl-run-explorer-v1"
+        else CATALOG_OPTIONS_ROWS
+    )
+    _assert_run_id_infinity_shell(
+        run_id_var, variable_map["run_catalog_status"], options_rows
+    )
 
 
 def _assert_prom_datasource_object(

@@ -17,6 +17,7 @@ import yaml
 from scripts.ops.observability.grafana._selected_run_panels import (
     CATALOG_OPTIONS_ROWS,
     RUN_CATALOG_SNAPSHOT_ROWS,
+    RUN_EXPLORER_OPTIONS_ROWS,
 )
 from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import _OV_DONOR
 
@@ -169,6 +170,22 @@ def test_run_catalog_snapshot_distinguishes_empty_and_unavailable(
         assert "Selector catalog unavailable" in error.value.stderr
     else:
         assert evaluate_donor(projection, CATALOG_OPTIONS_ROWS) == options
+
+
+@pytest.mark.parametrize("state", ["fresh", "stale"])
+def test_run_explorer_deduplicates_option_pairs_in_order(state: str) -> None:
+    sentinel = {"text": "SELECT RUN", "value": "-"}
+    first = {"text": "same short label", "value": "run-1"}
+    second = {"text": "same short label", "value": "run-2"}
+    snapshot = {
+        "state": state,
+        "items": [sentinel] * 5 + [first, {**first, "status": "OK"}, second],
+    }
+    assert evaluate_donor(snapshot, RUN_EXPLORER_OPTIONS_ROWS) == [
+        sentinel,
+        first,
+        second,
+    ]
 
 
 @pytest.mark.parametrize("cache_state", ["fresh", "stale", "unavailable"])

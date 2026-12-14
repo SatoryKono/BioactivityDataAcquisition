@@ -17,6 +17,8 @@ from bioetl.interfaces.http._selected_run_source_ui import (
     SOURCE_TIMEOUT,
     source_ui_status,
 )
+from bioetl.interfaces.http.run_report_index import _normalize_list_owner
+from bioetl.interfaces.http.run_report_ops import _safe_segment
 
 _CONTROL_PLANE = "Control Plane"
 _SELECT_RUN = "SELECT RUN"
@@ -50,6 +52,30 @@ def _saved_status_display(row: Mapping[str, object]) -> str:
     if reason in {"capacity_exhausted", "shutting_down"}:
         return SOURCE_QUEUE
     return verdict
+
+
+def _is_report_identifier(value: object) -> bool:
+    """Accept one concrete selector that the artifact endpoint can use unchanged."""
+    if (
+        not isinstance(value, str)
+        or value == "-"
+        or _normalize_list_owner(value) is None
+    ):
+        return False
+    try:
+        return _safe_segment(value) == value
+    except ValueError:
+        return False
+
+
+def _report_action(row: Mapping[str, object]) -> dict[str, str]:
+    pipeline, run_id = row.get("pipeline"), row.get("run_id")
+    if not (_is_report_identifier(pipeline) and _is_report_identifier(run_id)):
+        return {"action": "Choose a run", "action_path": RUN_EXPLORER_SELECT_PATH}
+    query = urlencode(
+        {"pipeline": pipeline, "run_id": run_id, "format": "pipeline_run_report_json"}
+    )
+    return {"action_path": PIPELINE_RUN_REPORT_ARTIFACT_PROXY_PATH + query}
 
 
 def presentation_rows(
@@ -87,22 +113,7 @@ def presentation_rows(
                 "action_path": RUN_EXPLORER_SELECT_PATH,
             }
         ]
-    return [
-        {
-            **row,
-            "action_path": (
-                PIPELINE_RUN_REPORT_ARTIFACT_PROXY_PATH
-                + urlencode(
-                    {
-                        "pipeline": str(row.get("pipeline", "")),
-                        "run_id": str(row.get("run_id", "")),
-                        "format": "pipeline_run_report_json",
-                    }
-                )
-            ),
-        }
-        for row in rows
-    ]
+    return [{**row, **_report_action(row)} for row in rows]
 
 
 _UNKNOWN_CHECK_LABELS = {

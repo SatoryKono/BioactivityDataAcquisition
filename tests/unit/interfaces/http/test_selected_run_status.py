@@ -1824,6 +1824,51 @@ def test_error_presentation_never_collapses_into_selection_or_healthy_empty():
         )
 
 
+@pytest.mark.parametrize(
+    "pipeline, run_id",
+    [
+        (".*", "missing-run"),
+        ("All", "missing-run"),
+        ("$__all", "missing-run"),
+        ("{first,second}", "missing-run"),
+        ("first,second", "missing-run"),
+        ("chembl_activity", "-"),
+        ("chembl_activity", ""),
+        ("chembl_activity", "All"),
+        ("chembl_activity", ".."),
+    ],
+)
+def test_unresolved_report_action_preserves_error_and_requests_selection(
+    pipeline, run_id
+):
+    from bioetl.interfaces.http.selected_run_status import unavailable_status
+
+    payload = unavailable_status(pipeline, run_id, "UNKNOWN", "run_not_found")
+    assert len(payload["presentation_domains"]) == len(DOMAINS)
+    for row in payload["presentation_domains"]:
+        assert row["verdict"] == "UNKNOWN"
+        assert row["reason"] == "run_not_found"
+        assert row["action"] == "Choose a run"
+        assert (
+            row["action_path"] == "d/bioetl-run-explorer-v1/1-run-explorer?var-run_id=-"
+        )
+
+
+def test_report_action_encodes_each_concrete_identity_once():
+    from urllib.parse import parse_qs, urlsplit
+
+    from bioetl.interfaces.http._selected_run_presentation import presentation_rows
+
+    paths = presentation_rows([{"pipeline": "étude", "run_id": "тест-1"}])
+    action = _assert_l2_action_path(paths[0]["action_path"])
+    assert "pipeline=%C3%A9tude" in action
+    assert parse_qs(urlsplit(action).query) == {
+        "pipeline": ["étude"],
+        "run_id": ["тест-1"],
+        "format": ["pipeline_run_report_json"],
+    }
+
+
 def test_selection_presentation_does_not_imply_failed_execution():
     from bioetl.interfaces.http.selected_run_status import unavailable_status
 
