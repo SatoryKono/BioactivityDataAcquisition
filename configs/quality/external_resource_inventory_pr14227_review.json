@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "75655869d9847fe04cbfb2cf473292784ad8af9b",
+  "source_ref": "955e388925c2b773add3506d093ee88f238929dc",
+  "source_reviews": {
+    "src/bioetl/infrastructure/locking/memory_lock.py": "Shared synchronous reservations contain only strings and sequence numbers. Each port still owns its asyncio locks and optional TTL checker. aclose cancels and awaits that checker before dropping only the port's own reservations.",
+    "src/bioetl/composition/factories/services/port_factories.py": "Pipeline assembly injects a process-local reservation registry into a fresh MemoryLock per service. It shares no async task, connection, or event-loop object. PipelineService retains ownership of port shutdown."
+  }
+}
