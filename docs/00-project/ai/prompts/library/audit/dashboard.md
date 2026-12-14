@@ -205,16 +205,24 @@ Group by root cause before filing; one issue per root cause, not per symptom.
 `ROSTER_DRIFT=report`. The fragment roster is a snapshot, not the SSOT. Every
 cycle re-walks `grafana/dashboards/*.json` into `panel-matrix.csv` and diffs
 it against the fragment. A diff is a finding against the fragment (a docs
-defect), never against the JSON — the shipped JSON wins. Compared fields:
-panel title, `gridPos.y`, answer id, row membership, declared row cap, and
-the roster snapshot revision.
+defect), never against the JSON — the shipped JSON wins.
+
+Compare only what the fragment actually carries: the seven table columns (`id`,
+`y`, `band`, `type`, `title`, `datasource`, `role`) for the panels the fragment
+lists, plus the per-UID snapshot line (panel count, refresh, timezone). The
+fragment lists only panels with `gridPos.y < 28`; below that line, walk the
+shipped JSON instead of the fragment.
+
+Verify row membership, the declared row cap, and the roster snapshot revision
+separately, against the shipped JSON and the contracts: the fragment carries no
+such columns, so a fragment diff can never prove them.
 
 ## 7. Iteration i = 1..N
 
 | Phase | Action |
 | --- | --- |
 | **0 Scope** | `full` = SCOPE; `differential` = `origin/BASE_BRANCH` ∩ SCOPE. |
-| **A Inventory** | `uid \\| panel_id \\| y \\| band \\| type \\| datasource` from JSON. |
+| **A Inventory** | `uid \| panel_id \| y \| band \| type \| datasource` from JSON. |
 | **B Contours** | Apply the fragment rules for each name in `CONTOURS`. |
 | **C1 Roster** | Diff matrix against the fragment roster → `roster-drift.md`. |
 | **C2 Consistency** | §4 diff across UIDs → `consistency-matrix.csv`. |

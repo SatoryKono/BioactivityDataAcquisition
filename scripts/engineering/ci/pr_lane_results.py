@@ -114,6 +114,9 @@ ADAPTIVE_DASHBOARD_PROFILE_TEST = (
 DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST = (
     "tests/integration/test_dashboard_first_window_noscroll.py"
 )
+DASHBOARD_AUDIT_ROSTER_TEST = (
+    "tests/integration/test_dashboard_audit_fragment_roster.py"
+)
 DASHBOARD_LAYOUT_CONTRACT_TESTS = (
     DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
     "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
@@ -2730,10 +2733,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             "docs/00-project/ai/prompts/fragments/dashboard-requirements-audit.md",
             "docs/00-project/ai/prompts/library/audit/dashboard.md",
+            "scripts/engineering/qa/generate_dashboard_audit_roster.py",
         ),
         (
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
             DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
+            DASHBOARD_AUDIT_ROSTER_TEST,
         ),
     ),
     "docs/00-project/ai/prompts/REGISTRY.yaml": (
@@ -3836,6 +3841,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/integration/test_grafana_evidence_readability.py",
         GRAFANA_SELECTOR_CONTRACT_TEST,
         GRAFANA_VARIABLE_REFERENCE_TEST,
+        DASHBOARD_AUDIT_ROSTER_TEST,
     ),
     # Optional adaptive projection keeps the native dashboard contracts and its profile checks.
     "grafana/dashboards-adaptive/": (
