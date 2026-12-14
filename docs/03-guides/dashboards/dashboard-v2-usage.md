@@ -1,13 +1,13 @@
 ______________________________________________________________________
 
-Version: 1.5.0
+Version: 1.5.1
 Status: active
 Class: published
 Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-11-05'
+  Last verified: '2026-12-14'
 
 ______________________________________________________________________
 
@@ -59,7 +59,7 @@ or query semantics. See [Optional Scenes dual path](scenes-dual-path.md).
 
 
 
-Дата сверки: **2026-07-23**
+Дата сверки: **2026-12-14**
 Источник истины: `grafana/dashboards/*.json`
 
 > **Surface reduction 2026-07-23:** 7 shipped dashboards (bus `0..6` only).
