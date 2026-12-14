@@ -113,7 +113,7 @@ from checks that run only for matching paths.
 | Workflow                        | File                | Key Jobs                                                                                                                              | What It Checks                                                                                                                                                                                                                                      |
 | ------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Lint and Architecture Gates** | `import-linter.yml` | `lint`, `c901-governance`, `arch-tests`, `checks-complete`                                                                            | Ruff lint+format, changed-file formatting enforcement, C901 baseline governance, architecture tests, import-linter, dependency boundary checks                                                                                                      |
-| **Tests**                       | `tests.yml`         | `smoke-check`, `governance-preflight`, `config-schema-preflight`, `test-fast`, `test-matrix`, `coverage-verify`, `duration-telemetry` | VCR cassettes, config validation, governance preflight, smoke tests, **3.12** fail-fast `test-fast` vs full test matrix (Python 3.13, 6 groups). The matrix is job `test-matrix` in workflow `Tests`; scoped pytest/Hypothesis cache fingerprints, final combined 85% coverage gate, slow-test telemetry artifact. Not a leaf required check: the `tests` gate is path-scoped, so docs-only changes do not run it; the nightly coordinator runs the full matrix and `pr-gate-complete` remains the PR aggregator. |
+| **Tests**                       | `tests.yml`         | `smoke-check`, `governance-preflight`, `config-schema-preflight`, `test-fast`, `test-matrix`, `coverage-verify`, `duration-telemetry` | VCR cassettes, config validation, governance preflight, smoke tests, **3.12** fail-fast `test-fast` vs full test matrix (Python 3.13, 6 groups). The matrix is job `test-matrix` in workflow `Tests`; scoped pytest/Hypothesis cache fingerprints, independent 85% line and branch gates over combined shards, slow-test telemetry artifact. Not a leaf required check: the `tests` gate is path-scoped, so docs-only changes do not run it; the nightly coordinator runs the full matrix and `pr-gate-complete` remains the PR aggregator. |
 | **Type Checking (Strict)**      | `type-checking.yml` | `type-check`                                                                                                                          | mypy strict, NewType/Protocol verification, `Any` usage analysis                                                                                                                                                                                    |
 | **Commit Lint**                 | `commit-lint.yml`   | `commit-lint`                                                                                                                         | Conventional Commits format enforcement                                                                                                                                                                                                             |
 
@@ -426,7 +426,7 @@ purpose; the current catalog contains no allowed duplicate.
 | DQ consistency | `tests.yml / dq-consistency-gate` | `validate-dq-consistency` | coordinator PR, main push, call, manual | none | blocking |
 | root hygiene | `root-hygiene.yml / root-hygiene` | root policy scan | coordinator PR, main push, call, manual | none | blocking |
 | compiled artifacts | `compiled-artifacts-block.yml / no-pyc-check` | tracked bytecode scan | coordinator PR, main push, call | none | blocking |
-| security | `security.yml` scanner jobs | secrets/dependency/SAST scanners | coordinator PR, main push, call | security reports | blocking |
+| security | `pr-required.yml / class-lane` for PR and `security.yml` for Nightly and Release | secrets/dependency/SAST scanners | PR when classification requires security. Nightly and Release call the reusable workflow. | security reports | blocking via the owning gate |
 | commit governance | `commit-lint.yml / commit-lint` | Conventional Commits | coordinator PR, call | none | blocking |
 | docs governance | `docs.yml` governance jobs | documentation, MkDocs, diagram drift | coordinator PR, main push, call | rendered diagrams | blocking |
 | canonical manifest hashes | `consolidation-gates.yml / canonical-manifest-hashes` | source/test SHA-256 manifests | manual | hash manifests | advisory evidence |
@@ -442,7 +442,7 @@ requiring `pr-gate-complete`; no additional leaf context is proposed.
 
 | Check Name                 | Workflow              | Purpose                                                       |
 | -------------------------- | --------------------- | ------------------------------------------------------------- |
-| `coverage-verify`          | tests.yml             | Combined 85% coverage threshold (matrix shards + serial pass). Not a leaf required check: the `tests` gate is path-scoped, so docs-only changes do not run it; the nightly coordinator runs coverage-verify and `pr-gate-complete` remains the PR aggregator. |
+| `coverage-verify`          | tests.yml             | Independent 85% line and branch thresholds over the matrix shards and serial pass. Not a leaf required check: the `tests` gate is path-scoped, so docs-only changes do not run it; the nightly coordinator runs coverage-verify and `pr-gate-complete` remains the PR aggregator. |
 | `schema-governance-status` | schema-governance.yml | Schema parity and contracts                                   |
 | `detect-secrets`           | security.yml          | No credential leaks                                           |
 | `commit-lint`              | commit-lint.yml       | Conventional Commits                                          |
@@ -472,7 +472,7 @@ independent unconditional GitHub required checks; their results are consumed by 
 | `test_matrix` slow lane | `architecture-slow-governance` | same as IDE slow | No (nightly / full audit; not PR `arch-tests`) |
 | `tests.yml` job `test-matrix` | 6 path groups on Python **3.13** | not architecture | Not a leaf required check. Gate `tests` is path-scoped, so docs-only does not run it. The nightly coordinator runs the full matrix. `pr-gate-complete` stays the PR aggregator |
 | `tests.yml` job `test-fast` | unit-fast on Python **3.12** | fail-fast compatibility, no coverage | No |
-| `coverage-verify` | combined 85% | `tests.yml` | Not a leaf required check. Gate `tests` is path-scoped, so docs-only does not run it. The nightly coordinator runs coverage-verify. `pr-gate-complete` stays the PR aggregator |
+| `coverage-verify` | 85% lines and 85% branches, checked independently | `tests.yml` | Not a leaf required check. Gate `tests` is path-scoped, so docs-only does not run it. The nightly coordinator runs coverage-verify. `pr-gate-complete` stays the PR aggregator |
 
 `test-fast` (3.12, no coverage) and `test-matrix` unit shards (3.13, coverage)
 share unit **paths** on purpose as a version split, not as two copies of the
@@ -493,7 +493,7 @@ To remove drift between workflow-specific job names and governance language, Bio
 | Canonical Gate | Required check job(s) | Fail/Warn rule |
 | --- | --- | --- |
 | `gate.lint-arch` | `checks-complete` | **FAIL** on any lint/C901/architecture/import-linter failure |
-| `gate.tests-coverage` | `coverage-verify` | **FAIL** when combined coverage threshold is not met |
+| `gate.tests-coverage` | `coverage-verify` | **FAIL** when either the line threshold or the branch threshold is not met |
 | `gate.types` | `type-check` | **FAIL** on mypy strict errors |
 | `gate.schema-contracts` | `schema-governance-status` | **FAIL** on schema parity/contract export drift |
 | `gate.security-secrets` | `detect-secrets` | **FAIL** on secret findings |
@@ -518,7 +518,7 @@ To remove drift between workflow-specific job names and governance language, Bio
 | `tests.yml` | `gate.tests-coverage` via `coverage-verify` | `.github/workflows/tests.yml` + this policy section |
 | `type-checking.yml` | `gate.types` via `type-check` | `.github/workflows/type-checking.yml` + this policy section |
 | `schema-governance.yml` | `gate.schema-contracts` via `schema-governance-status` | `.github/workflows/schema-governance.yml` + this policy section |
-| `security.yml` | `gate.security-secrets` via `detect-secrets` | `.github/workflows/security.yml` + this policy section |
+| `pr-required.yml`, `security.yml` | PR `gate.security-secrets` via `class-lane` and `pr-gate-complete`. Nightly and Release use the reusable scanner jobs. | `.github/workflows/pr-required.yml`, `.github/workflows/security.yml` and the reusable callers |
 | `commit-lint.yml` | `gate.commit-policy` via `commit-lint` | `.github/workflows/commit-lint.yml` + this policy section |
 | `root-hygiene.yml` | `gate.repo-hygiene` via `root-hygiene` | `.github/workflows/root-hygiene.yml` + live GitHub ruleset state |
 | `docs.yml` | `gate.docs-governance` via `docs-governance` | `.github/workflows/docs.yml` + docs governance policy surfaces |

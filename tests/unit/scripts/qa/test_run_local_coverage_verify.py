@@ -166,7 +166,7 @@ def transported_shards(tmp_path):
         "head": "a" * 40,
         "source_tree_sha256": "b" * 64,
         "test_tree_sha256": "c" * 64,
-        "python": "3.12.0",
+        "python": runner.sys.version.split()[0],
         "ci_workflow_id": "workflow-1",
         "required_shards": [s.name for s in SHARDS],
     }
@@ -246,6 +246,66 @@ def test_import_single_worker_shards_preserves_actual_commands(transported_shard
     for row in rows:
         if by_name[row["name"]].parallel:
             assert row["command"][row["command"].index("-n") + 1] == "1"
+
+
+@pytest.mark.parametrize(("line_exit", "branch_exit"), [(1, 0), (0, 1), (0, 0)])
+def test_local_manifest_preserves_independent_gate_results(
+    transported_shards,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    line_exit: int,
+    branch_exit: int,
+) -> None:
+    groups, _, expected, _ = transported_shards
+    monkeypatch.setattr(
+        runner,
+        "_git",
+        lambda *args: {
+            ("status",): "",
+            ("rev-parse", "HEAD"): expected["head"],
+            ("rev-parse", "--abbrev-ref", "HEAD"): "measure",
+        }[tuple(args[:1]) if args[0] == "status" else args],
+    )
+    monkeypatch.setattr(
+        runner,
+        "compute_source_tree_sha256",
+        lambda **kwargs: expected["source_tree_sha256"],
+    )
+    monkeypatch.setattr(
+        runner,
+        "compute_test_telemetry_source_tree_sha256",
+        lambda **kwargs: expected["test_tree_sha256"],
+    )
+    monkeypatch.setenv("CIRCLE_WORKFLOW_ID", expected["ci_workflow_id"])
+    measured = tmp_path / "measurement"
+    xml = measured / "coverage.xml"
+
+    def run_measurement(command, log, *, env):
+        if command[3:5] == ["combine", "--keep"]:
+            return 0
+        if command[3:5] == ["xml", "-o"]:
+            xml.write_text(
+                '<coverage line-rate="0.85" branch-rate="0.85"/>', encoding="utf-8"
+            )
+            return 0
+        assert command[1:4] == ["-m", "scripts.engineering.qa", "check-branch-coverage"]
+        xml_threshold = ["--coverage-xml", str(xml), "--min-percent", "85"]
+        if log.name == "line-gate.log":
+            assert command[4:] == ["--metric", "line", *xml_threshold]
+            return line_exit
+        assert log.name == "branch-gate.log"
+        assert command[4:] == xml_threshold
+        return branch_exit
+
+    monkeypatch.setattr(runner, "_run_logged", run_measurement)
+    complete = not (line_exit or branch_exit)
+    assert main(["--merge-dir", str(groups), "--scratch-dir", str(measured)]) == (
+        0 if complete else 1
+    )
+    manifest = json.loads((measured / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["line_gate_exit_code"] == line_exit
+    assert manifest["branch_gate_exit_code"] == branch_exit
+    assert manifest["complete"] is complete
 
 
 @pytest.mark.parametrize(

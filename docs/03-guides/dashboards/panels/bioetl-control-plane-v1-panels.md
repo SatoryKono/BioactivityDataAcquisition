@@ -8,20 +8,25 @@ Dashboard `2. Replay Readiness` is the shipped exact-replay workspace.
 Shipped dashboard JSON is the source of truth. This page describes only panels
 present in that JSON.
 
-The verdict card `9422` displays the saved exact-replay assessment for the
-selected Run ID. Adaptive shows **Loading saved readiness** while it reads the
-assessment, then offers **View replay checks**. Native uses the Grafana query
-indicator. **Select run** opens Run Explorer when there is no Run ID. A
+In the first window, **Review Exact Replay Readiness** (`9422`) displays the
+saved exact-replay assessment for the selected Run ID. Adaptive shows
+**Loading saved readiness** while it reads the assessment, then offers
+**View replay checks**. Native uses the Grafana query indicator. **Select run** opens Run Explorer when there is no Run ID. A
 completed response without an assessment shows unknown. Source failures remain
 visible as unavailable.
 
-`9400` (**Review Run Context**) names the first blocker for a blocked assessment
-and confirms the required checks for a ready assessment. **Review Exact Replay
-Checks** (`9423`) lists the saved checks in order of failed, unknown, passed, and
-not applicable. The table displays no check for an empty Run ID. A failed check
-blocks replay. A source run needs no parent replay ID, and `9408` distinguishes
-inapplicable replay and composite anchors from missing evidence. `9418` keeps
-the saved ETL outcome and historical Trust assessment visible as separate values.
+The text panel **Inspect Scope & Evidence** (`9400`) shows the selected pipeline
+and Run ID and points to **Review Exact Replay Checks** (`9423`) in the first
+window. That table lists the saved checks in order of failed, unknown, passed,
+and not applicable. The table displays no check for an empty Run ID. A failed
+check blocks replay.
+
+Below the first window, **Review Replay Evidence** (`9408`) distinguishes
+inapplicable replay and composite anchors from missing evidence. A source run
+needs no parent replay ID. **Review Selected-Run Trust** (`9418`) keeps the saved
+ETL outcome and historical Trust assessment visible as separate values. Expand
+**Inspect Manifest / Lineage / Retention** (`9430`) to open **Review Retention
+Compliance** (`9416`).
 
 Panel `1000` (`Navigate Dashboards`) is the shared navigation band.
 
@@ -29,8 +34,9 @@ Panel `1000` (`Navigate Dashboards`) is the shared navigation band.
 
 - Panels inherit the shared shell selectors: `workflow`, `pipeline`,
   `run_type`, `run_id`.
-- HTTP tables use `BioETL Ops HTTP`. Panels `9400` and `9423` reuse the built-in
-  Grafana `-- Dashboard --` datasource. Native also uses it for `9422`. Adaptive
+- HTTP tables use `BioETL Ops HTTP`. Panel `9400` interpolates the shared selectors
+  in text. Panel `9423` uses the built-in Grafana `-- Dashboard --` datasource.
+  Native also uses it for `9422`. Adaptive
   reads the selected-run endpoint through the Grafana datasource proxy.
 - This dashboard ships no Prometheus `expr`.
 
@@ -39,7 +45,7 @@ Panel `1000` (`Navigate Dashboards`) is the shared navigation band.
 | ID | Title | Type | Datasource | Purpose |
 | --- | --- | --- | --- | --- |
 | 1000 | Navigate Dashboards | text | Static | Shared navigation band. |
-| 9400 | Review Run Context | stat | Grafana `-- Dashboard --` | Next step based on exact replay readiness. |
+| 9400 | Inspect Scope & Evidence | text | Static | Selected pipeline and Run ID, with directions to the replay checks. |
 | 9422 | Review Exact Replay Readiness | stat | Grafana `-- Dashboard --` | Saved exact-replay assessment for the selected Run ID. |
 | 9423 | Review Exact Replay Checks | table | Grafana `-- Dashboard --` | One row per readiness check. Fail blocks replay. |
 | 9408 | Review Replay Evidence | table | BioETL Ops HTTP | Identity anchors for this run. Presence is not verification. |

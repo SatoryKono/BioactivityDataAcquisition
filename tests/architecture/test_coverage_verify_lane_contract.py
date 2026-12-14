@@ -35,12 +35,27 @@ def test_coverage_verify_lane_is_hard_merge_truth() -> None:
 
 @pytest.mark.architecture
 def test_coverage_verify_workflow_enforces_line_and_branch() -> None:
-    """Workflow must keep fail-under=85 and check-branch-coverage min 85."""
-    text = _WORKFLOW.read_text(encoding="utf-8")
-    assert "coverage-verify" in text or "fail-under=85" in text
-    assert "check-branch-coverage" in text
-    assert "--min-percent 85" in text
-    assert "fail-under=85" in text
+    """The hard gate must check line counts and branch counts separately."""
+    workflow = yaml.safe_load(_WORKFLOW.read_text(encoding="utf-8"))
+    gate = next(
+        step["run"]
+        for step in workflow["jobs"]["coverage-verify"]["steps"]
+        if step.get("name") == "Enforce hard coverage thresholds"
+    )
+    commands = [command.split() for command in gate.replace("\\\n", "").splitlines()]
+    checks = [
+        command[command.index("check-branch-coverage") + 1 :]
+        for command in commands
+        if "check-branch-coverage" in command
+    ]
+    xml_threshold = [
+        "--coverage-xml",
+        "reports/coverage/coverage.xml",
+        "--min-percent",
+        "85",
+    ]
+    assert checks == [["--metric", "line", *xml_threshold], xml_threshold]
+    assert "--fail-under" not in gate
 
 
 @pytest.mark.architecture
