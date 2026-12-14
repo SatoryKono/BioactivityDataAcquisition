@@ -120848,7 +120848,7 @@
       "working": 768
     },
     "by_tracking_state": {
-      "tracked": 4282
+      "tracked": 4283
     },
     "docs_reports_local_count": 88,
     "duplicate_group_count": 80,
@@ -120861,8 +120861,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4282,
+    "total_doc_like": 4283,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4282
+    "total_doc_like_tracked": 4283
   }
 }

@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4282 |
-| Tracked doc-like files | 4282 |
+| Doc-like files | 4283 |
+| Tracked doc-like files | 4283 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4282 |
+| tracked | 4283 |
 
 ## Lifecycle Counts
 
