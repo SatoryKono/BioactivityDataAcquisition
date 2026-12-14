@@ -479,8 +479,8 @@ def _run_duration_panel(grid: dict[str, int]) -> dict[str, object]:
 
 ROW_9450_DESCRIPTION = (
     "Expand for saved stage rows (Inspect Selected Run Stages), domain verdicts "
-    "(Inspect Selected Run Domains), and full identity (Inspect Selected Run "
-    "Identity) of the selected Run ID."
+    "(Inspect Selected Run Domains), full identity (Inspect Selected Run Identity), "
+    "and recorded losses (Inspect Recorded Losses) of the selected Run ID."
 )
 
 

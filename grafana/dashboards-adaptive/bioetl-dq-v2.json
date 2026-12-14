@@ -1640,7 +1640,7 @@
       "type": "row",
       "title": "Inspect Saved Run Evidence",
       "collapsed": true,
-      "description": "Expand for saved stage rows (Inspect Selected Run Stages), domain verdicts (Inspect Selected Run Domains), and full identity (Inspect Selected Run Identity) of the selected Run ID.",
+      "description": "Expand for saved stage rows (Inspect Selected Run Stages), domain verdicts (Inspect Selected Run Domains), full identity (Inspect Selected Run Identity), and recorded losses (Inspect Recorded Losses) of the selected Run ID.",
       "gridPos": {
         "x": 0,
         "y": 18,
