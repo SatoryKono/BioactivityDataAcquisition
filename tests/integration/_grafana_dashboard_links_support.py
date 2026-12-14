@@ -18,6 +18,7 @@ import yaml
 
 from tests.integration._grafana_test_support import (
     _collect_dashboard_links,
+    incident_card_matches_navigation,
     get_dashboard_navigation_links,
     get_dashboard_files,
     get_dashboard_panels,
@@ -735,19 +736,8 @@ def _assert_top_level_cross_dashboard_handoff(
     assert isinstance(dashboard_links, list), (
         f"{dashboard_name} top-level links must be a list"
     )
-    # Incident cards reuse the navigation caption without its display metadata.
-    # The DQ blocker action explicitly resets the run for its row's pipeline.
     incident_card = current_uid == "bioetl-incident-v1" and any(
-        candidate.get("title") == link.get("title")
-        and _extract_dashboard_uid(str(candidate.get("url", ""))) == target_uid
-        and (
-            candidate.get("url") == url
-            or (
-                target_uid == "bioetl-dq-v2"
-                and "var-pipeline=${__data.fields.pipeline:percentencode}" in url
-                and "var-run_id=-" in url
-            )
-        )
+        incident_card_matches_navigation(link, candidate)
         for candidate in dashboard_links
     )
     assert link in dashboard_links or incident_card, (
