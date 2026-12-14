@@ -25,6 +25,7 @@ from bioetl.application.services.target_runtime.classification_support import (
     _FAILURE_STAGES,
     record_stage,
 )
+from bioetl.domain.ports import TargetClassificationInput
 from bioetl.domain.types import JsonDict
 from bioetl.domain.types.merged_transaction import (
     MergedTransactionIdentity,
@@ -55,6 +56,12 @@ class TargetClassificationRunState:
     classification_schema_version: str
     matching_policy_version: str
     occurrence_id_factory: Callable[[], str] | None = None
+    candidate_reference: (
+        Callable[
+            [TargetClassificationInput, TargetClassificationResult, str, str], None
+        ]
+        | None
+    ) = None
     _pending: dict[tuple[str, str, int], TargetClassificationResult] = field(
         default_factory=dict, init=False
     )
@@ -146,6 +153,25 @@ class TargetClassificationRunState:
         self._expected.setdefault(run_id, set()).update(rows)
         return rows
 
+    def _classify(
+        self, business_data: JsonDict, row_id: str, run_id: str, started_at: str
+    ) -> TargetClassificationResult:
+        reference = self.candidate_reference
+        original = (
+            TargetClassificationInput(row_id, business_data)
+            if reference is not None
+            else None
+        )
+        result = self.classifier.classify_record(
+            business_data,
+            input_row_id=row_id,
+            run_id=run_id,
+            run_started_at=started_at,
+        )
+        if reference is not None and original is not None:
+            reference(original, result, run_id, started_at)
+        return result
+
     def enrich(
         self, context: PipelineContext, index: int, business_data: JsonDict
     ) -> JsonDict:
@@ -158,12 +184,7 @@ class TargetClassificationRunState:
         target_id = business_data.get("target_id")
         row_id = f"chembl.target:{target_id}"
         anchor = context.replay_timestamp_anchor or context.started_at
-        result = self.classifier.classify_record(
-            business_data,
-            input_row_id=row_id,
-            run_id=key[0],
-            run_started_at=anchor.isoformat(),
-        )
+        result = self._classify(business_data, row_id, key[0], anchor.isoformat())
         self._pending[key] = result
         self._expected.setdefault(key[0], set()).add(result.input_row_id)
         if self.mode == "shadow":
@@ -185,12 +206,7 @@ class TargetClassificationRunState:
                 "classification attempt is closed; reconcile its sealed Silver/Gold "
                 "commits before reusing the run ID"
             )
-        result = self.classifier.classify_record(
-            business_data,
-            input_row_id=row_id,
-            run_id=run_id,
-            run_started_at=run_started_at,
-        )
+        result = self._classify(business_data, row_id, run_id, run_started_at)
         attempt = self._attempt_for(run_id)
         self.evidence.begin_attempt(run_id=run_id, attempt_id=attempt)
         self.evidence.prepare_result(

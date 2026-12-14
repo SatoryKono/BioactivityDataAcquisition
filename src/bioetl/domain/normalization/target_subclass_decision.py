@@ -13,6 +13,7 @@ from bioetl.domain.normalization.reference_ids import (
     normalize_target_taxon_id,
     target_scope_taxon_id,
 )
+from bioetl.domain.normalization.target_subclass_candidate import matches_candidate
 
 LEGACY_EFFECTIVE_CLASS_PATTERN = r"^(?:Enzyme|Receptor|Transporters?)\."
 NUCLEAR_RECEPTOR_SUBCLASS = "Nuclear receptor"
@@ -273,12 +274,16 @@ def _validate_subclass_decision(row: Mapping[str, object], labels: list[str]) ->
     )
 
 
-def valid_subclass_decision(row: Mapping[str, object]) -> bool:
+def valid_subclass_decision(
+    row: Mapping[str, object], *, accepted: Mapping[str, str | None] | None = None
+) -> bool:
     """Check official vocabulary, nullable groups and evidence as a single decision."""
     try:
         labels = _official_labels(row)
         if not _persisted_fields_canonical(row):
             return False
-        return _validate_subclass_decision(row, labels)
-    except (TypeError, ValueError):
+        return _validate_subclass_decision(row, labels) and (
+            accepted is None or matches_candidate(row, accepted)
+        )
+    except (AttributeError, KeyError, TypeError, ValueError):
         return False

@@ -37,7 +37,7 @@ from bioetl.infrastructure.storage.target_fk_restoration_plan import (
 )
 from bioetl.infrastructure.storage.target_migration_row_ops import (
     by_id,
-    hash_input,
+    classification_input,
     read_delta,
     scoped_target_hash,
 )
@@ -63,14 +63,6 @@ def verify_candidate_hashes(
 def classification_fields(contract: str) -> tuple[str, ...]:
     """Return the additive columns owned by the selected physical contract."""
     return target_classification_fields_for_version(contract)
-
-
-def classification_input(
-    row: Mapping[str, object], fields: tuple[str, ...]
-) -> dict[str, object]:
-    """Exclude derived classification fields from the inputs to a fresh classification."""
-    derived = set(fields) | set(target_classification_fields_for_version("3.3.0"))
-    return {key: value for key, value in hash_input(row).items() if key not in derived}
 
 
 def candidate_input_row_id(target_id: str) -> str:
@@ -220,6 +212,7 @@ def verify_source_classifications(
     contract: str = "3.1.0",
     *,
     preserve_closed_gold: bool = False,
+    replay_version: str | None = None,
 ) -> None:
     """Reclassify Silver and verify the corresponding Gold projection.
 
@@ -231,7 +224,7 @@ def verify_source_classifications(
     projections: dict[str, Mapping[str, str | None]] = {}
     for (target_id, _version), row in by_id(layers["silver"]).items():
         result = adapter.classify_record(
-            classification_input(row, fields),
+            classification_input(row, fields, replay_version=replay_version),
             input_row_id=candidate_input_row_id(target_id),
             run_id="migration-validation",
             run_started_at="1970-01-01T00:00:00+00:00",
