@@ -82,7 +82,8 @@ def repair_dashboard(source: dict[str, Any]) -> dict[str, Any]:
         description=(
             "Completed HTTP codes 100–599 grouped by class. WebSocket (-1) is "
             "the live upgrade endpoint and is outside the HTTP denominator. "
-            "All series show requests per second over 5 minutes."
+            "All series show requests per second over 5 minutes. "
+            "If the timeseries plugin fails to load, refresh the panel."
         ),
         targets=[
             {
