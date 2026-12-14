@@ -14,6 +14,7 @@ from typing import Protocol, cast
 import pandera.pandas as pandera_pandas
 import pyarrow as pa
 from deltalake import write_deltalake
+from pandera.errors import SchemaError, SchemaErrors
 
 from bioetl.domain.exceptions import SchemaViolationError
 from bioetl.domain.models.metadata import validate_utc_datetime
@@ -171,14 +172,12 @@ def _prepare_merged_silver_write(
         if not isinstance(schema, pandera_pandas.DataFrameSchema):
             raise TypeError("Merged Silver schema must resolve to DataFrameSchema")
         contract_schema = schema
-        result = PanderaSilverValidator(schema=contract_schema, strict=False).validate(
-            records
-        )
-        if not result.valid:
-            raise SchemaViolationError(request.table_name, result.errors)
-        # Persist the rectangular, coerced values Pandera accepted — not the
-        # original jagged dicts that Arrow would re-infer from first-row keys.
-        records = _materialize_validated_merged_silver_records(records, contract_schema)
+        try:
+            records = _materialize_validated_merged_silver_records(
+                records, contract_schema
+            )
+        except (SchemaError, SchemaErrors, KeyError, TypeError, ValueError) as exc:
+            raise SchemaViolationError(request.table_name, [str(exc)]) from exc
 
     arrow_table = host._arrow_converter.convert_records_to_arrow(
         records,
@@ -321,6 +320,16 @@ def _materialize_validated_merged_silver_records(
 
     validator = PanderaSilverValidator(schema=schema, strict=False)
     frame = pd.DataFrame(cast(list[dict[str, object]], list(records)))
+    # Pandas infers float64 for integers mixed with nulls. Recover original
+    # scalars before Pandera validates or coerces the rounded values.
+    for name in frame.select_dtypes(include="floating").columns:
+        column = schema.columns.get(name)
+        if (
+            column is not None
+            and column.nullable
+            and pd.api.types.is_integer_dtype(getattr(column.dtype, "type", None))
+        ):
+            frame[name] = pd.Series([row.get(name) for row in records], dtype=object)
     prepared = validator._reindex_non_strict(frame)
     prepared = validator._normalize_nullable_integer_columns(prepared)
     prepared = validator._normalize_nullable_boolean_columns(prepared)

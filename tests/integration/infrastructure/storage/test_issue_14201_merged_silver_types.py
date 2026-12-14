@@ -95,6 +95,31 @@ async def test_merged_silver_readback_keeps_large_int_with_float_column(
 
 
 @pytest.mark.asyncio
+async def test_merged_silver_readback_keeps_large_nullable_int(tmp_path) -> None:
+    writer = SilverWriter(tmp_path, NoOpLogger())
+    exact_value = 2**60 + 1
+    schema = pa.DataFrameSchema(
+        {
+            "id": pa.Column(int),
+            "annotation_id": pa.Column("Int64", nullable=True, coerce=True),
+        }
+    )
+    await writer.write_silver_merged(
+        "issue14201_nullable_int",
+        [{"id": 1, "annotation_id": exact_value}, {"id": 2}],
+        primary_keys=["id"],
+        schema=schema,
+    )
+
+    table = DeltaTable(str(tmp_path / "issue14201_nullable_int")).to_pyarrow_table()
+    assert table.schema.field("annotation_id").type == pyarrow.int64()
+    assert {row["id"]: row["annotation_id"] for row in table.to_pylist()} == {
+        1: exact_value,
+        2: None,
+    }
+
+
+@pytest.mark.asyncio
 async def test_merged_silver_rejects_invalid_integer_before_delta_commit(
     tmp_path,
 ) -> None:
