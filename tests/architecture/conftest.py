@@ -30,7 +30,12 @@ import sys
 import tempfile
 from typing import cast
 from tests.helpers.deterministic_ids import deterministic_uuid_from_callsite
-from tests.helpers.compat_shim_guards import ImportRecord, build_import_records
+from tests.helpers.compat_shim_guards import (
+    ImportNodeCache,
+    ImportRecord,
+    build_import_node_cache,
+    build_import_records,
+)
 
 import pytest
 import yaml
@@ -552,6 +557,14 @@ def source_ast_cache(
 
 
 @pytest.fixture(scope="session")
+def source_freeze_import_node_cache(
+    source_ast_cache: dict[Path, ast.Module],
+) -> ImportNodeCache:
+    """Index import statements used by compatibility freeze checks."""
+    return build_import_node_cache(source_ast_cache)
+
+
+@pytest.fixture(scope="session")
 def source_import_records(
     source_ast_cache: dict[Path, ast.Module],
 ) -> tuple[ImportRecord, ...]:
@@ -585,6 +598,14 @@ def test_ast_cache(
 ) -> dict[Path, ast.Module]:
     """Parsed AST of every test file."""
     return _build_ast_cache("test-ast", test_content_cache)
+
+
+@pytest.fixture(scope="session")
+def test_freeze_import_node_cache(
+    test_ast_cache: dict[Path, ast.Module],
+) -> ImportNodeCache:
+    """Index import statements used by compatibility freeze checks."""
+    return build_import_node_cache(test_ast_cache)
 
 
 @pytest.fixture(scope="session")
