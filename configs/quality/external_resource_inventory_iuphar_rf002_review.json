@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "d8dd9e12fd450fb2f715d9f37b416f4dc4a03c48",
-  "source_ref": "4b563cc5ec605da8d3b6886d8add2c1f39fcab4c",
+  "catalog_ref": "a1fa77d4588759976e96eeabc3376fcae1bf349a",
+  "source_ref": "4bdb793bb62b3283ef090110c705c89e1a121119",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "TargetDecisionSnapshot retains detached projections and source hashes. Frame validation and provenance checks operate on in-memory columns.",
     "src/bioetl/application/composite/helpers/target_classification_stage.py": "The post-join stage retains the accepted projection and checks it before hashing. The existing session still owns publication and abandonment.",
@@ -10,7 +10,8 @@
     "src/bioetl/domain/normalization/target_effective_subclass.py": "The predicate passes an optional accepted projection to the decision checker. It operates only on in-memory data.",
     "src/bioetl/domain/normalization/target_subclass_candidate.py": "New pure scope and evidence checks use mappings, JSON parsing and normalized identifiers. No file, service or process acquisition.",
     "src/bioetl/domain/normalization/target_subclass_decision.py": "Candidate checks consume the caller-supplied reference. Historical reads and resource ownership are unchanged.",
-    "src/bioetl/domain/schemas/chembl/_target_model_factories.py": "The candidate Pandera model closes over copied decision values and runs only in-memory row checks.",
+    "src/bioetl/domain/schemas/chembl/_target_model_factories.py": "The predicate copies accepted decision values once and checks each supplied mapping in memory. It adds no resource lifecycle.",
+    "src/bioetl/domain/schemas/chembl/target.py": "The candidate Pandera schema delegates to an isolated predicate over the input frame. It neither opens a reader nor owns a writer.",
     "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "A replay uses the already loaded IUPHAR reference and original business fields. It does not fetch a profile, open files or start a client.",
     "src/bioetl/infrastructure/adapters/iuphar/adapter_inputs.py": "Candidate identity checks, field selection and EC input normalization reconstruct immutable rows in memory without opening resources.",
     "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": "The selected replay projection runs before in-memory serialization and creates no new file handle.",
