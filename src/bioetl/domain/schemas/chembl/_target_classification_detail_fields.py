@@ -40,6 +40,7 @@ DETAIL_FIELD_SPECS: tuple[tuple[str, str], ...] = (
 
 __all__ = [
     "DETAIL_FIELD_SPECS",
+    "build_candidate_decision_model",
     "build_target_classification_detail_model",
     "build_target_classification_scalar_model",
     "build_target_classification_subclass_model",
@@ -206,6 +207,34 @@ def _check_target_rows(
 ) -> pd.Series:
     records = frame.astype(object).where(frame.notna(), None).to_dict(orient="records")
     return pd.Series((predicate(row) for row in records), index=frame.index, dtype=bool)
+
+
+def build_candidate_decision_model(
+    base: type[pa.DataFrameModel],
+    accepted: Mapping[str, Mapping[str, str | None]],
+) -> type[pa.DataFrameModel]:
+    """Bind an isolated V37 Silver or Gold schema to a reference replay."""
+    from bioetl.domain.normalization.target_effective_subclass import (
+        valid_effective_subclasses,
+    )
+
+    expected = {target: dict(projection) for target, projection in accepted.items()}
+
+    def matches(row: Mapping[str, object]) -> bool:
+        decision = expected.get(str(row.get("target_id")))
+        return decision is not None and valid_effective_subclasses(
+            row, accepted=decision
+        )
+
+    @pa.dataframe_check
+    def candidate_decision(_cls: type, frame: pd.DataFrame) -> pd.Series:
+        return _check_target_rows(frame, matches)
+
+    return type(
+        f"{base.__name__}Candidate",
+        (base,),
+        {"__module__": __name__, "candidate_decision": candidate_decision},
+    )
 
 
 def build_target_classification_subclass_model(

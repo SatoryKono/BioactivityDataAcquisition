@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from types import MappingProxyType
 
 import polars as pl
 
 from bioetl.application.composite.helpers.target_classification_features import (
     METADATA_FIELDS,
+    SOURCE_HASH_FIELD,
+    TARGET_ID_COLUMNS,
     project_row,
     write_columns,
 )
@@ -24,6 +27,8 @@ from bioetl.domain.normalization.target_effective_subclass import (
     valid_effective_subclasses,
 )
 from bioetl.domain.types import JsonDict
+
+_Decisions = Mapping[str, Mapping[str, str | None]]
 
 
 def collect(
@@ -66,7 +71,7 @@ def collect(
 
 def sealed_columns(
     df: pl.DataFrame,
-    decisions: Mapping[str, dict[str, str | None]],
+    decisions: _Decisions,
     fields: tuple[str, ...],
 ) -> dict[str, list[str | None]]:
     """Restore decisions after coalescing, preserving explicit null values."""
@@ -82,6 +87,62 @@ def sealed_columns(
             else:
                 updates[name].append(decision.get(name))
     return updates
+
+
+def _agreed_target(row: Mapping[str, object]) -> str:
+    values = [row[key] for key in TARGET_ID_COLUMNS if row.get(key) is not None]
+    target = text_value(values[0]) if values else None
+    if not target or any(value != target for value in values):
+        raise ValueError("missing or inconsistent candidate target identity")
+    return target
+
+
+class AcceptedDecisions:
+    """Keep verified projections independent of the mutable post-join cache."""
+
+    def __init__(self, frame: pl.DataFrame, decisions: _Decisions) -> None:
+        self._rows = MappingProxyType(
+            {key: MappingProxyType(dict(value)) for key, value in decisions.items()}
+        )
+        self._sources = MappingProxyType(
+            {
+                _agreed_target(row): row[SOURCE_HASH_FIELD]
+                for row in frame.iter_rows(named=True)
+            }
+        )
+
+    def restore(
+        self, df: pl.DataFrame, decisions: _Decisions, fields: tuple[str, ...]
+    ) -> pl.DataFrame:
+        """Overwrite seed values, including present qualified aliases and nulls."""
+        updates = sealed_columns(df, self._rows, fields)
+        for name in fields:
+            qualified = f"chembl.target.{name}"
+            if qualified in df.columns:
+                updates[qualified] = updates[name]
+        sealed = write_columns(df, updates)
+        self.validate(sealed, decisions)
+        return sealed
+
+    def validate(self, df: pl.DataFrame, decisions: _Decisions) -> None:
+        """Check the whole frame before computing even the first content hash."""
+        if self._rows != decisions or len(self._rows) != df.height:
+            raise ValueError("candidate target decisions changed after classification")
+        seen: set[str] = set()
+        for row in df.iter_rows(named=True):
+            target = _agreed_target(row)
+            if target in seen or target not in self._rows:
+                raise ValueError("unknown or repeated candidate target identity")
+            seen.add(target)
+            if (
+                SOURCE_HASH_FIELD not in row
+                or row[SOURCE_HASH_FIELD] != self._sources[target]
+            ):
+                raise ValueError("candidate target source hash changed")
+            accepted = self._rows[target]
+            # Candidate validation covers all persisted fields, aliases and EC.
+            if not valid_effective_subclasses(row, accepted=accepted):
+                raise ValueError("invalid candidate target decision before hashing")
 
 
 def seal_decisions(

@@ -72,6 +72,35 @@ biological accuracy. A missing GO term alone never establishes a replacement
 class. Preserve direct IUPHAR evidence and the V37 projection guard throughout
 qualification.
 
+## Offline decision validation (RF-002)
+
+Use `CANDIDATE_REPLAY_V1` for a replay of standalone ChEMBL Silver.
+Pass it as `replay_version` to `render_canonical_target_rows` or
+`verify_qualification_silver_binding`. The projection keeps the 27 business
+fields declared in the target hash policy. Do not supply a direct IUPHAR ID
+column. A joined run uses the independently bound feature bundle.
+
+Bind `candidate_reference` on the isolated `TargetClassificationRunState`
+to `reference.verify_candidate_decision` with a separately loaded, accepted
+V37 adapter. Use `joined_ec_sources=True` on the reference for Composite.
+Replay from the original input before publishing evidence. The Composite
+stage restores explicit nulls and checks all accepted fields, aliases and
+source hashes before calculating any row hash. A reference mismatch rejects
+the batch. Inspect the business keys and snapshot before repeating it.
+
+For Silver and Gold contract checks, call
+`build_candidate_decision_model(base, accepted)` with the V37 schema and
+a map from ChEMBL target ID to reference projection. Create this map from
+a fresh classification of the business input. Never derive it from columns
+under test. Historical readers and the operational profile remain unchanged.
+Omit the candidate bindings to return to the historical validation path.
+
+The five records in `tests/fixtures/iuphar/target-classification-rf002/`
+contain only the business fields. CHEMBL1785, CHEMBL1786, CHEMBL1807 and
+CHEMBL3610 come from Silver version 0 of the 1,000-row control on 2026-12-14.
+CHEMBL5216 comes from Silver version 22 of the 2026-12-07 cohort.
+Run `python -m pytest tests/contract/test_target_candidate_decision.py tests/contract/test_target_candidate_reference.py tests/integration/composite/test_target_candidate_post_join.py tests/unit/infrastructure/adapters/iuphar/test_candidate_silver_replay.py`.
+
 ## Extended release: activation protocol (EX-015)
 
 This section describes the required future release, not an executed cutover.

@@ -8,6 +8,7 @@ from datetime import datetime
 import polars as pl
 
 from bioetl.application.composite.helpers.target_classification_decisions import (
+    AcceptedDecisions,
     collect,
     seal_decisions,
 )
@@ -80,6 +81,16 @@ class CompositeTargetClassification:
         self._classification_fields = fields
         self._write_fields = (*fields, *METADATA_FIELDS)
         self._decisions: dict[str, dict[str, str | None]] = {}
+        self._candidate_reference = (
+            session.candidate_reference
+            if isinstance(session, TargetClassificationRunState)
+            else None
+        )
+        if self._candidate_reference is not None and (
+            table_contract != "3.7.0" or session.mode != "enrich"
+        ):
+            raise ValueError("candidate target verification requires V37 enrichment")
+        self._accepted: AcceptedDecisions | None = None
         self._replay_capture = replay_capture
 
     def bind_destination_validator(
@@ -98,6 +109,12 @@ class CompositeTargetClassification:
     ) -> pl.DataFrame:
         """Classify joined rows and keep the evidence detached."""
         self._decisions = {}
+        self._accepted = None
+        if (
+            isinstance(self._session, TargetClassificationRunState)
+            and self._session.candidate_reference is not self._candidate_reference
+        ):
+            raise ValueError("candidate target verifier changed")
         if not _has_targets(df):
             return df
         anchor = HASH_ANCHOR if started_at is None else started_at.isoformat()
@@ -130,10 +147,21 @@ class CompositeTargetClassification:
             else None,
         )
         self._decisions = decisions
+        if self._candidate_reference is not None:
+            self._accepted = AcceptedDecisions(df, decisions)
         return write_columns(df, updates)
+
+    def _accepted_rows(self) -> AcceptedDecisions:
+        if self._accepted is None:
+            raise ValueError("candidate targets have not been classified")
+        return self._accepted
 
     def seal_decision(self, df: pl.DataFrame) -> pl.DataFrame:
         """Rewrite the decision after seed coalesce, including explicit nulls."""
+        if self._candidate_reference is not None:
+            return self._accepted_rows().restore(
+                df, self._decisions, self._write_fields
+            )
         if df.is_empty() or not self._decisions or not _has_targets(df):
             return df
         return seal_decisions(
@@ -148,6 +176,8 @@ class CompositeTargetClassification:
 
     def refresh_content_hash(self, df: pl.DataFrame) -> pl.DataFrame:
         """Bind the surviving classification fields into ``content_hash``."""
+        if self._candidate_reference is not None:
+            self._accepted_rows().validate(df, self._decisions)
         if df.is_empty() or "target_classification_owner" not in df.columns:
             return df
         result = df.with_columns(

@@ -16,6 +16,7 @@ from bioetl.domain.normalization.target_classification_values import (
 from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_VERSION,
     project_effective_subclass,
+    valid_effective_subclasses,
 )
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
@@ -24,6 +25,7 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
+from iuphar_target_class.identity_channels import candidate_business_fields
 from iuphar_target_class.models import RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
 from iuphar_target_class.reviewed_enzyme_evidence import (
@@ -107,6 +109,44 @@ class IupharTargetClassificationAdapter:
             run_started_at=run_started_at,
         )
         return batch.results[0]
+
+    def verify_candidate_decision(
+        self,
+        item: TargetClassificationInput,
+        result: TargetClassificationResult,
+        run_id: str,
+        run_started_at: str,
+    ) -> None:
+        """Replay against the loaded V37 profile before hashing or publishing.
+
+        Use only the original input. In particular the proposed provider id,
+        family paths, release and subgroup never select their own reference.
+        """
+        if (
+            not self._include_effective_subclass
+            or self._projection_version != EFFECTIVE_SUBCLASS_VERSION
+        ):
+            raise ValueError("candidate decision verification requires V37")
+        if (
+            item.input_row_id != result.input_row_id
+            or result.projection.keys() != self._expected_fields
+        ):
+            raise ValueError("candidate target projection identity mismatch")
+        # Only the joined feature builder may supply other independently
+        # bound channels. Re-imported table columns are never such channels.
+        source = (
+            item
+            if self._joined_ec_sources
+            else TargetClassificationInput(
+                item.input_row_id, candidate_business_fields(item.business_data)
+            )
+        )
+        expected = self.classify_batch(
+            (source,), run_id=run_id, run_started_at=run_started_at
+        ).results[0]
+        row = {**item.business_data, **result.projection}
+        if not valid_effective_subclasses(row, accepted=expected.projection):
+            raise ValueError("invalid candidate target decision before write")
 
     def _add_subclass_fields(
         self,

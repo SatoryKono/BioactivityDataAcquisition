@@ -192,7 +192,11 @@ def _ordered_qualification_rows(
 
 
 def verify_qualification_silver_binding(
-    workspace: Path, silver: Path, request: CandidateQualificationInput
+    workspace: Path,
+    silver: Path,
+    request: CandidateQualificationInput,
+    *,
+    replay_version: str | None = None,
 ) -> None:
     """Reproduce a full extended cohort from physical Silver, without provenance claims.
 
@@ -232,7 +236,9 @@ def verify_qualification_silver_binding(
         input_contract_version=KERNEL_EXTENDED_V1,
         canonical_format_version=CANONICAL_FORMAT_V2,
     )
-    canonical, _, _ = render_canonical_target_rows(ordered, request=export)
+    canonical, _, _ = render_canonical_target_rows(
+        ordered, request=export, replay_version=replay_version
+    )
     if canonical != raw:
         raise ValueError("qualification canonical cohort differs from physical Silver")
 
