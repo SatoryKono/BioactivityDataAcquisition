@@ -204,7 +204,7 @@
       ],
       "title": "UNSUPPORTED · Local Storage Memory Series",
       "type": "stat",
-      "description": "Unsupported legacy local-storage metric; use Prometheus 2.0 Stats."
+      "description": "UNSUPPORTED · prometheus_local_storage_memory_series is unavailable on the current TSDB. Use Prometheus 2.0 Stats for storage telemetry."
     },
     {
       "cacheTimeout": null,
@@ -282,7 +282,7 @@
       ],
       "title": "UNSUPPORTED · Internal Storage Queue Length",
       "type": "stat",
-      "description": "Unsupported legacy local-storage metric; use Prometheus 2.0 Stats."
+      "description": "UNSUPPORTED · prometheus_local_storage_indexing_queue_length is unavailable on the current TSDB. Use Prometheus 2.0 Stats for storage telemetry."
     },
     {
       "datasource": "Prometheus",
