@@ -70,8 +70,8 @@ def test_status_panels_have_correct_value_mapping():
         "2": "WARN",
         "3": "CRIT",
     }
-    assert options["0"]["color"] == "#14532d"
-    assert options["3"]["color"] == "#9f1239"
+    assert options["0"]["color"] == "green"
+    assert options["3"]["color"] == "red"
     assert options["1"]["color"] != "green"
     assert defaults["noValue"] == "UNKNOWN"
 
@@ -147,22 +147,88 @@ def test_threshold_steps_have_canonical_colors():
                 steps = thresholds.get("steps", [])
                 if steps:
                     # Check for canonical color pattern (green, orange, red)
-                    # This is a SHOULD, not MUST - just verify colors are valid
+                    # DASH-COLOR-002: state color is a named theme token only.
                     valid_colors = {
+                        "blue",
+                        "dark-orange",
+                        "gray",
                         "green",
                         "orange",
-                        "red",
-                        "yellow",
-                        "blue",
                         "purple",
-                        "gray",
+                        "red",
                         "text",
+                        "transparent",
+                        "yellow",
                     }
                     for step in steps:
                         color = step.get("color")
                         if color:
-                            # Allow both hex colors and named colors
-                            if isinstance(color, str) and not color.startswith("#"):
-                                assert color.lower() in valid_colors, (
-                                    f"{dashboard_path.name}:{title} threshold step color must be valid named color, got {color}"
-                                )
+                            assert isinstance(color, str) and not color.startswith(
+                                "#"
+                            ), (
+                                f"{dashboard_path.name}:{title} threshold step color must be a named theme token, got {color}"
+                            )
+                            assert color.lower() in valid_colors, (
+                                f"{dashboard_path.name}:{title} threshold step color must be valid named color, got {color}"
+                            )
+
+
+def _color_literals(node, path="panel"):
+    """Yield every string color literal of a panel with its JSON path."""
+    found = []
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "color" and isinstance(value, str):
+                found.append((f"{path}.{key}", value))
+            found.extend(_color_literals(value, f"{path}.{key}"))
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            found.extend(_color_literals(value, f"{path}[{index}]"))
+    return found
+
+
+def test_state_colors_use_named_theme_tokens():
+    """DASH-COLOR-002: no state color may be a hex literal on any panel."""
+    valid_colors = {
+        "blue",
+        "dark-orange",
+        "gray",
+        "green",
+        "orange",
+        "purple",
+        "red",
+        "text",
+        "transparent",
+        "yellow",
+    }
+    for dashboard_path in get_dashboard_files():
+        dashboard = load_dashboard(dashboard_path)
+        for panel in get_dashboard_panels(dashboard):
+            for color_path, value in _color_literals(panel):
+                assert not value.startswith("#"), (
+                    f"{dashboard_path.name}:{panel.get('title')} {color_path} "
+                    f"must use a named theme token, got {value}"
+                )
+                assert value.lower() in valid_colors, (
+                    f"{dashboard_path.name}:{panel.get('title')} {color_path} "
+                    f"must use a documented color token, got {value}"
+                )
+
+
+def test_threshold_ladders_have_no_unreachable_step():
+    """DASH-COLOR-002: a step repeating the color in force can never be reached."""
+    for dashboard_path in get_dashboard_files():
+        dashboard = load_dashboard(dashboard_path)
+        for panel in get_dashboard_panels(dashboard):
+            defaults = panel.get("fieldConfig", {}).get("defaults", {})
+            thresholds = defaults.get("thresholds", {})
+            steps = thresholds.get("steps") if isinstance(thresholds, dict) else None
+            if not isinstance(steps, list) or len(steps) < 2:
+                continue
+            effective = steps[0].get("color")
+            for step in steps[1:]:
+                assert step.get("color") != effective, (
+                    f"{dashboard_path.name}:{panel.get('title')} threshold step "
+                    f"{step.get('value')!r} repeats color {effective!r} and is unreachable"
+                )
+                effective = step.get("color")

@@ -472,8 +472,9 @@ entries:
   - density
   - render
   - operator
-  summary: Cyclic Grafana audit (v2.2) with per-UID palette, copy, data, and panel
-    roster; theme/zoom Tier-1 100% and Tier-2 200% against
+  summary: Cyclic Grafana audit (v2.3) with static evidence mode, cross-dashboard
+    consistency diff, design observations, and per-UID palette, copy, data, and
+    panel roster; theme/zoom Tier-1 100% and Tier-2 200% against
     docs/01-requirements/DASHBOARD_REQUIREMENTS.md
 - id: prompt.debug.isolate
   path: library/audit/debug.md

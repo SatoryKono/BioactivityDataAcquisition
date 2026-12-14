@@ -1520,11 +1520,11 @@
                 "value": null
               },
               {
-                "color": "#9a3412",
+                "color": "orange",
                 "value": 1
               },
               {
-                "color": "#9f1239",
+                "color": "red",
                 "value": 2
               }
             ]
@@ -1622,11 +1622,11 @@
                     "options": {
                       "firing": {
                         "text": "FIRING",
-                        "color": "#ff7383"
+                        "color": "red"
                       },
                       "pending": {
                         "text": "PENDING",
-                        "color": "#ffb357"
+                        "color": "dark-orange"
                       }
                     }
                   }
@@ -2145,19 +2145,19 @@
               "options": {
                 "0": {
                   "text": "OK",
-                  "color": "#14532d"
+                  "color": "green"
                 },
                 "1": {
                   "text": "UNKNOWN",
-                  "color": "#475569"
+                  "color": "gray"
                 },
                 "2": {
                   "text": "WARN",
-                  "color": "#9a3412"
+                  "color": "orange"
                 },
                 "3": {
                   "text": "CRIT",
-                  "color": "#9f1239"
+                  "color": "red"
                 }
               }
             },
@@ -2176,19 +2176,15 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#475569",
+                "color": "gray",
                 "value": null
               },
               {
-                "color": "#475569",
-                "value": 1
-              },
-              {
-                "color": "#9a3412",
+                "color": "orange",
                 "value": 2
               },
               {
-                "color": "#9f1239",
+                "color": "red",
                 "value": 3
               }
             ]
@@ -2354,7 +2350,7 @@
                     },
                     "2": {
                       "text": "PENDING",
-                      "color": "#bd5907"
+                      "color": "dark-orange"
                     },
                     "3": {
                       "text": "ALERT OBSERVED",
@@ -4511,10 +4507,6 @@
                   {
                     "color": "text",
                     "value": null
-                  },
-                  {
-                    "color": "text",
-                    "value": 1
                   },
                   {
                     "color": "orange",
@@ -12912,11 +12904,11 @@
                     "value": null
                   },
                   {
-                    "color": "#9a3412",
+                    "color": "orange",
                     "value": 1
                   },
                   {
-                    "color": "#9f1239",
+                    "color": "red",
                     "value": 2
                   }
                 ]
@@ -13014,11 +13006,11 @@
                         "options": {
                           "firing": {
                             "text": "FIRING",
-                            "color": "#ff7383"
+                            "color": "red"
                           },
                           "pending": {
                             "text": "PENDING",
-                            "color": "#ffb357"
+                            "color": "dark-orange"
                           }
                         }
                       }

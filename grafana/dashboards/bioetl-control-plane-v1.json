@@ -606,11 +606,11 @@
                 },
                 "UNSUPPORTED": {
                   "text": "UNSUPPORTED",
-                  "color": "#555555"
+                  "color": "gray"
                 },
                 "SELECT RUN": {
                   "text": "SELECT RUN",
-                  "color": "#555555"
+                  "color": "gray"
                 },
                 "QUERY ERROR": {
                   "text": "SOURCE ERROR",
@@ -618,11 +618,11 @@
                 },
                 "UNKNOWN": {
                   "text": "UNKNOWN",
-                  "color": "#555555"
+                  "color": "gray"
                 },
                 "INCOMPLETE": {
                   "text": "INCOMPLETE",
-                  "color": "#555555"
+                  "color": "gray"
                 },
                 "SOURCE TIMEOUT": {
                   "text": "SOURCE TIMEOUT",
@@ -652,7 +652,7 @@
                 "match": "null",
                 "result": {
                   "text": "UNKNOWN",
-                  "color": "#555555"
+                  "color": "gray"
                 }
               }
             }
@@ -664,7 +664,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#555555",
+                "color": "gray",
                 "value": null
               }
             ]
@@ -1366,14 +1366,14 @@
                       },
                       "SELECT RUN": {
                         "text": "SELECT RUN",
-                        "color": "#A3A3A3"
+                        "color": "gray"
                       },
                       "UNFINISHED": {
                         "text": "UNFINISHED",
-                        "color": "#A3A3A3"
+                        "color": "gray"
                       },
                       "UNKNOWN": {
-                        "color": "#A3A3A3",
+                        "color": "gray",
                         "text": "UNKNOWN"
                       },
                       "failed": {
@@ -1389,7 +1389,7 @@
                         "text": "success"
                       },
                       "unknown": {
-                        "color": "#A3A3A3",
+                        "color": "gray",
                         "text": "unknown"
                       },
                       "НЕТ ЗАПУСКОВ": {
@@ -1438,11 +1438,11 @@
                         "text": "ERROR"
                       },
                       "INCOMPLETE": {
-                        "color": "#A3A3A3",
+                        "color": "gray",
                         "text": "INCOMPLETE"
                       },
                       "N/A": {
-                        "color": "#A3A3A3",
+                        "color": "gray",
                         "text": "N/A"
                       },
                       "NO RUNS": {
@@ -1458,11 +1458,11 @@
                         "text": "QUERY ERROR"
                       },
                       "SELECT RUN": {
-                        "color": "#A3A3A3",
+                        "color": "gray",
                         "text": "SELECT RUN"
                       },
                       "UNKNOWN": {
-                        "color": "#A3A3A3",
+                        "color": "gray",
                         "text": "UNKNOWN"
                       },
                       "WARN": {

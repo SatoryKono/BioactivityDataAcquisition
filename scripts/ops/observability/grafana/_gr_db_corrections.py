@@ -259,7 +259,6 @@ def _correct_stat_unknown_color(panel: dict[str, Any]) -> None:
             }:
                 if mapping.get("type") == "special" and value.get("color") in {
                     "gray",
-                    "#555555",
                 }:
                     continue
                 value["color"] = "text"
@@ -859,21 +858,6 @@ def _apply_table_targets(uid: str, panels: dict[int, dict[str, Any]]) -> None:
         panel["options"]["cellHeight"] = "sm"
 
 
-def _lighten_mapping_value(value: dict[str, Any]) -> None:
-    if value.get("color") == "#555555":
-        value["color"] = "#A3A3A3"
-
-
-def _lighten_override_mappings(item: dict[str, Any]) -> None:
-    for prop in item["properties"]:
-        if prop["id"] != "mappings":
-            continue
-        for mapping in prop["value"]:
-            if mapping.get("type") == "value":
-                for value in mapping["options"].values():
-                    _lighten_mapping_value(value)
-
-
 def _organize_trust_reasons(trust: dict[str, Any]) -> None:
     for transform in trust.get("transformations", []):
         if transform.get("id") == "organize":
@@ -965,8 +949,6 @@ def _correct_control_plane_trust(uid: str, panels: dict[int, dict[str, Any]]) ->
         _organize_trust_details(details)
         _override(details, "Reason", _CELL, {"type": "auto", "wrapText": True})
         _override(details, "Reason", _INSPECT, True)
-    for item in trust["fieldConfig"]["overrides"]:
-        _lighten_override_mappings(item)
 
 
 def _dedupe_width_overrides(panels: dict[int, dict[str, Any]]) -> None:

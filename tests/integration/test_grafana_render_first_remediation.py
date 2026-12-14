@@ -166,7 +166,7 @@ def test_rf001_shared_headline_vocabulary_is_fail_closed() -> None:
         if panel.get("options", {}).get("colorMode") == "value":
             assert _mapping_result(panel, "3")["color"] == "text"
         else:
-            assert _mapping_result(panel, "3")["color"] in {"gray", "#555555"}
+            assert _mapping_result(panel, "3")["color"] in {"gray"}
 
     design_system = Path("docs/03-guides/dashboards/design-system.md").read_text(
         encoding="utf-8"
@@ -919,12 +919,13 @@ def test_incident_alert_history_has_readable_full_width_layout() -> None:
     )
     mappings = history["fieldConfig"]["defaults"]["mappings"][0]["options"]
     assert mappings["1"] == {"text": "FIRING", "color": "red"}
-    # Native orange measured 2.64:1 on Light; preserve the PENDING label and hue
-    # with the source-bound contrast remediation instead of the failing token.
-    assert mappings["2"] == {"text": "PENDING", "color": "#bd5907"}
+    # Named theme tokens resolve per Grafana theme: "dark-orange" is #FA6400 on
+    # Dark and #E55400 on Light. Both stay above the 3:1 floor, while the native
+    # "orange" token measures 2.64:1 on Light and fails it.
+    assert mappings["2"] == {"text": "PENDING", "color": "dark-orange"}
     assert all(
-        _contrast_ratio(mappings["2"]["color"], background) >= 3
-        for background in ("#ffffff", "#181b1f")
+        _contrast_ratio(shade, background) >= 3
+        for shade, background in (("#FA6400", "#181b1f"), ("#E55400", "#ffffff"))
     )
     assert history["options"]["mergeValues"] is True
     assert history["fieldConfig"]["defaults"]["custom"]["axisWidth"] >= 360

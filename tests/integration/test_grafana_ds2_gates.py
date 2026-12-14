@@ -239,8 +239,8 @@ def test_trust_primary_recovery_ssot_title_and_link() -> None:
     verdict = panels[9422]
     mappings = verdict["fieldConfig"]["defaults"]["mappings"][0]["options"]
     assert mappings["BLOCKED"]["color"] == "red"
-    assert mappings["UNKNOWN"]["color"] == "#555555"
-    assert mappings["INCOMPLETE"]["color"] == "#555555"
+    assert mappings["UNKNOWN"]["color"] == "gray"
+    assert mappings["INCOMPLETE"]["color"] == "gray"
     assert any("viewPanel=9423" in link["url"] for link in verdict["links"])
     assert all(link["includeVars"] is False for link in verdict["links"])
     # F-08: exact checks end at FIRST_WINDOW_Y (18).

@@ -1006,79 +1006,79 @@
                     "options": {
                       "OK": {
                         "text": "OK",
-                        "color": "#73BF69"
+                        "color": "green"
                       },
                       "WARN": {
                         "text": "warn",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "ERROR": {
                         "text": "ERROR",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "INCOMPLETE": {
                         "text": "incomplete",
-                        "color": "#FF9830"
+                        "color": "orange"
                       },
                       "IN PROGRESS": {
                         "text": "in progress",
-                        "color": "#5794F2"
+                        "color": "blue"
                       },
                       "N/A": {
                         "text": "N/A",
-                        "color": "#9CA3AF"
+                        "color": "gray"
                       },
                       "QUERY ERROR": {
                         "text": "query error",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "success": {
                         "text": "success",
-                        "color": "#73BF69"
+                        "color": "green"
                       },
                       "failed": {
                         "text": "failed",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "fail": {
                         "text": "fail",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "partial": {
                         "text": "partial",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "running": {
                         "text": "running",
-                        "color": "#5794F2"
+                        "color": "blue"
                       },
                       "unfinished": {
                         "text": "unfinished",
-                        "color": "#FF9830"
+                        "color": "orange"
                       },
                       "shutdown": {
                         "text": "shutdown",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "dry_run": {
                         "text": "dry_run",
-                        "color": "#B877D9"
+                        "color": "purple"
                       },
                       "unknown": {
                         "text": "unknown",
-                        "color": "#9CA3AF"
+                        "color": "gray"
                       },
                       "TREE_MISSING": {
                         "text": "tree_missing",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "LAYOUT_UNHEALTHY": {
                         "text": "layout_unhealthy",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "IDENTITY_UNHEALTHY": {
                         "text": "identity_unhealthy",
-                        "color": "#F2495C"
+                        "color": "red"
                       }
                     }
                   }
@@ -1124,79 +1124,79 @@
                     "options": {
                       "OK": {
                         "text": "OK",
-                        "color": "#73BF69"
+                        "color": "green"
                       },
                       "WARN": {
                         "text": "warn",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "ERROR": {
                         "text": "ERROR",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "INCOMPLETE": {
                         "text": "incomplete",
-                        "color": "#FF9830"
+                        "color": "orange"
                       },
                       "IN PROGRESS": {
                         "text": "in progress",
-                        "color": "#5794F2"
+                        "color": "blue"
                       },
                       "N/A": {
                         "text": "N/A",
-                        "color": "#9CA3AF"
+                        "color": "gray"
                       },
                       "QUERY ERROR": {
                         "text": "query error",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "success": {
                         "text": "success",
-                        "color": "#73BF69"
+                        "color": "green"
                       },
                       "failed": {
                         "text": "failed",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "fail": {
                         "text": "fail",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "partial": {
                         "text": "partial",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "running": {
                         "text": "running",
-                        "color": "#5794F2"
+                        "color": "blue"
                       },
                       "unfinished": {
                         "text": "unfinished",
-                        "color": "#FF9830"
+                        "color": "orange"
                       },
                       "shutdown": {
                         "text": "shutdown",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "dry_run": {
                         "text": "dry_run",
-                        "color": "#B877D9"
+                        "color": "purple"
                       },
                       "unknown": {
                         "text": "unknown",
-                        "color": "#9CA3AF"
+                        "color": "gray"
                       },
                       "TREE_MISSING": {
                         "text": "tree_missing",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "LAYOUT_UNHEALTHY": {
                         "text": "layout_unhealthy",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "IDENTITY_UNHEALTHY": {
                         "text": "identity_unhealthy",
-                        "color": "#F2495C"
+                        "color": "red"
                       }
                     }
                   }
@@ -1246,79 +1246,79 @@
                     "options": {
                       "OK": {
                         "text": "OK",
-                        "color": "#73BF69"
+                        "color": "green"
                       },
                       "WARN": {
                         "text": "warn",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "ERROR": {
                         "text": "ERROR",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "INCOMPLETE": {
                         "text": "incomplete",
-                        "color": "#FF9830"
+                        "color": "orange"
                       },
                       "IN PROGRESS": {
                         "text": "in progress",
-                        "color": "#5794F2"
+                        "color": "blue"
                       },
                       "N/A": {
                         "text": "N/A",
-                        "color": "#9CA3AF"
+                        "color": "gray"
                       },
                       "QUERY ERROR": {
                         "text": "query error",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "success": {
                         "text": "success",
-                        "color": "#73BF69"
+                        "color": "green"
                       },
                       "failed": {
                         "text": "failed",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "fail": {
                         "text": "fail",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "partial": {
                         "text": "partial",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "running": {
                         "text": "running",
-                        "color": "#5794F2"
+                        "color": "blue"
                       },
                       "unfinished": {
                         "text": "unfinished",
-                        "color": "#FF9830"
+                        "color": "orange"
                       },
                       "shutdown": {
                         "text": "shutdown",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "dry_run": {
                         "text": "dry_run",
-                        "color": "#B877D9"
+                        "color": "purple"
                       },
                       "unknown": {
                         "text": "unknown",
-                        "color": "#9CA3AF"
+                        "color": "gray"
                       },
                       "TREE_MISSING": {
                         "text": "tree_missing",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "LAYOUT_UNHEALTHY": {
                         "text": "layout_unhealthy",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "IDENTITY_UNHEALTHY": {
                         "text": "identity_unhealthy",
-                        "color": "#F2495C"
+                        "color": "red"
                       }
                     }
                   }
@@ -1379,79 +1379,79 @@
                     "options": {
                       "OK": {
                         "text": "OK",
-                        "color": "#73BF69"
+                        "color": "green"
                       },
                       "WARN": {
                         "text": "warn",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "ERROR": {
                         "text": "ERROR",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "INCOMPLETE": {
                         "text": "incomplete",
-                        "color": "#FF9830"
+                        "color": "orange"
                       },
                       "IN PROGRESS": {
                         "text": "in progress",
-                        "color": "#5794F2"
+                        "color": "blue"
                       },
                       "N/A": {
                         "text": "N/A",
-                        "color": "#9CA3AF"
+                        "color": "gray"
                       },
                       "QUERY ERROR": {
                         "text": "query error",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "success": {
                         "text": "success",
-                        "color": "#73BF69"
+                        "color": "green"
                       },
                       "failed": {
                         "text": "failed",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "fail": {
                         "text": "fail",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "partial": {
                         "text": "partial",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "running": {
                         "text": "running",
-                        "color": "#5794F2"
+                        "color": "blue"
                       },
                       "unfinished": {
                         "text": "unfinished",
-                        "color": "#FF9830"
+                        "color": "orange"
                       },
                       "shutdown": {
                         "text": "shutdown",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "dry_run": {
                         "text": "dry_run",
-                        "color": "#B877D9"
+                        "color": "purple"
                       },
                       "unknown": {
                         "text": "unknown",
-                        "color": "#9CA3AF"
+                        "color": "gray"
                       },
                       "TREE_MISSING": {
                         "text": "tree_missing",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "LAYOUT_UNHEALTHY": {
                         "text": "layout_unhealthy",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "IDENTITY_UNHEALTHY": {
                         "text": "identity_unhealthy",
-                        "color": "#F2495C"
+                        "color": "red"
                       }
                     }
                   }
@@ -1730,79 +1730,79 @@
                     "options": {
                       "OK": {
                         "text": "OK",
-                        "color": "#73BF69"
+                        "color": "green"
                       },
                       "WARN": {
                         "text": "WARN",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "ERROR": {
                         "text": "ERROR",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "INCOMPLETE": {
                         "text": "INCOMPLETE",
-                        "color": "#FF9830"
+                        "color": "orange"
                       },
                       "IN PROGRESS": {
                         "text": "IN PROGRESS",
-                        "color": "#5794F2"
+                        "color": "blue"
                       },
                       "N/A": {
                         "text": "N/A",
-                        "color": "#9CA3AF"
+                        "color": "gray"
                       },
                       "QUERY ERROR": {
                         "text": "QUERY ERROR",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "success": {
                         "text": "success",
-                        "color": "#73BF69"
+                        "color": "green"
                       },
                       "failed": {
                         "text": "failed",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "fail": {
                         "text": "fail",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "partial": {
                         "text": "partial",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "running": {
                         "text": "running",
-                        "color": "#5794F2"
+                        "color": "blue"
                       },
                       "unfinished": {
                         "text": "unfinished",
-                        "color": "#FF9830"
+                        "color": "orange"
                       },
                       "shutdown": {
                         "text": "shutdown",
-                        "color": "#F2CC0C"
+                        "color": "yellow"
                       },
                       "dry_run": {
                         "text": "dry_run",
-                        "color": "#B877D9"
+                        "color": "purple"
                       },
                       "unknown": {
                         "text": "unknown",
-                        "color": "#9CA3AF"
+                        "color": "gray"
                       },
                       "TREE_MISSING": {
                         "text": "TREE_MISSING",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "LAYOUT_UNHEALTHY": {
                         "text": "LAYOUT_UNHEALTHY",
-                        "color": "#F2495C"
+                        "color": "red"
                       },
                       "IDENTITY_UNHEALTHY": {
                         "text": "IDENTITY_UNHEALTHY",
-                        "color": "#F2495C"
+                        "color": "red"
                       }
                     }
                   }
