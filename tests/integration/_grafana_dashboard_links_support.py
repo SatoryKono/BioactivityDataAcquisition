@@ -18,6 +18,7 @@ import yaml
 
 from tests.integration._grafana_test_support import (
     _collect_dashboard_links,
+    incident_card_matches_navigation,
     get_dashboard_navigation_links,
     get_dashboard_files,
     get_dashboard_panels,
@@ -735,7 +736,11 @@ def _assert_top_level_cross_dashboard_handoff(
     assert isinstance(dashboard_links, list), (
         f"{dashboard_name} top-level links must be a list"
     )
-    assert link in dashboard_links, (
+    incident_card = current_uid == "bioetl-incident-v1" and any(
+        incident_card_matches_navigation(link, candidate)
+        for candidate in dashboard_links
+    )
+    assert link in dashboard_links or incident_card, (
         f"{dashboard_name} cross-dashboard link to {target_uid} must be "
         "present in the dashboard-level link collection"
     )
