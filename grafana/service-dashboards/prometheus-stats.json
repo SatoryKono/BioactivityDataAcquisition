@@ -809,7 +809,11 @@
     "list": [
       {
         "allValue": null,
-        "current": {},
+        "current": {
+          "selected": true,
+          "text": "localhost:9090",
+          "value": "localhost:9090"
+        },
         "datasource": "Prometheus",
         "definition": "",
         "description": null,
@@ -819,7 +823,13 @@
         "label": "HOST:",
         "multi": false,
         "name": "node",
-        "options": [],
+        "options": [
+          {
+            "selected": true,
+            "text": "localhost:9090",
+            "value": "localhost:9090"
+          }
+        ],
         "query": {
           "query": "label_values(prometheus_build_info, instance)",
           "refId": "gdev-prometheus-node-Variable-Query"
