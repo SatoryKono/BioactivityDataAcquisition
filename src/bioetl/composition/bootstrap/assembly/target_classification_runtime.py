@@ -198,6 +198,7 @@ def build_target_classification_session(
         classifier=classifier,
         evidence=store,
         mode=mode,
+        candidate_reference=None,
         occurrence_id_factory=lambda: create_runtime_occurrence_id(
             "target_classification_attempt"
         ),
