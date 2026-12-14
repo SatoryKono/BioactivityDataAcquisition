@@ -135,8 +135,9 @@ _CADENCE_CONDITIONS = {
         "needs.clock.outputs.month == '07' || needs.clock.outputs.month == '10')"
     ),
 }
+_DAILY_CRON = "0 3 * * *"
 _WORKFLOW_DRIFT_SNIPPETS = (
-    'cron: "0 3 * * *"',
+    f'cron: "{_DAILY_CRON}"',
     "fetch-depth: 0",
     "scripts.engineering.ci.generated_artifact_checks",
     "needs.clock.outputs.dow == 'Mon'",
@@ -1095,6 +1096,19 @@ def _conclusion_name(observation: Mapping[str, object]) -> str:
     return "unknown"
 
 
+def _observation_job_duty(name: str, observation: Mapping[str, object]) -> str:
+    """Account for Scorecard moving out of the full Monday run."""
+    if name == "scorecard" and observation.get("scorecard_scope") == "separate":
+        return "not_mandatory"
+    return job_duty(
+        name,
+        dow=observation.get("dow"),
+        dom=observation.get("dom"),
+        month=observation.get("month"),
+        force_weekly=observation.get("force_weekly", False),
+    )
+
+
 def _job_block_reason(observation: Mapping[str, object]) -> str | None:
     """Return why job evidence cannot count as success. None means no block."""
 
@@ -1105,21 +1119,11 @@ def _job_block_reason(observation: Mapping[str, object]) -> str | None:
         return None
     if not isinstance(results, Mapping) or not results:
         return "outcomes_missing"
-    force = observation["force_weekly"] if "force_weekly" in observation else False
     blocked: str | None = None
     for name, result in results.items():
         if not isinstance(name, str):
             return "outcomes_missing"
-        duty = job_duty(
-            name,
-            dow=observation.get("dow"),
-            dom=observation.get("dom"),
-            month=observation.get("month"),
-            force_weekly=force,
-        )
-        if name == "scorecard" and observation.get("scorecard_scope") == "separate":
-            duty = "not_mandatory"
-        judged = judge_job(result, duty)
+        judged = judge_job(result, _observation_job_duty(name, observation))
         if judged["reason"] == "mandatory_skipped":
             return "mandatory_skipped"
         if judged["status"] != "success" and blocked is None:
@@ -1737,7 +1741,7 @@ _SPLIT_CONDITIONS = {
 
 def _validate_scorecard_triggers(events: object) -> None:
     if not isinstance(events, Mapping) or events.get("schedule") != [
-        {"cron": "0 3 * * *"},
+        {"cron": _DAILY_CRON},
         {"cron": _SCORECARD_CRON},
     ]:
         raise ArchiveError("nightly schedule drifted")
@@ -1762,7 +1766,7 @@ def _validated_workflow_jobs(text: str, *, archived: bool = False) -> dict[str, 
         raise ArchiveError("JOB_KINDS drifted from nightly.yml")
     events = workflow.get("on", workflow.get(True))
     legacy = archived and events == {
-        "schedule": [{"cron": "0 3 * * *"}],
+        "schedule": [{"cron": _DAILY_CRON}],
         "workflow_dispatch": None,
     }
     if not legacy:
@@ -1872,7 +1876,7 @@ def nightly_check_inventory(repo_root: Path | None = None) -> dict[str, Any]:
         "called_workflows": called,
         "generated_artifact_checks": check_paths,
         "generated_artifact_modes": modes,
-        "cron": "0 3 * * *",
+        "cron": _DAILY_CRON,
         "fetch_depth": 0,
         "shallow_checkout": False,
         "security_and_external_jobs": sorted(external),
