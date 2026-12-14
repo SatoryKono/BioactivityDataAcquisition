@@ -34,6 +34,7 @@ _REVIEW_SOURCE = (
 )
 # Withdraw only these exact legacy assertions. A reference group is not a
 # family-wide rule, nor does withdrawal establish a replacement class.
+_ISOMERASE = "Enzyme.Isomerase"
 _DEFERRED_DECISIONS = frozenset(
     ReviewedClass(
         target,
@@ -44,32 +45,32 @@ _DEFERRED_DECISIONS = frozenset(
         f"{_REVIEW_SOURCE}#{target}/{group}",
     )
     for target, taxon, accession, label, group in (
-        ("CHEMBL1781866", "9031", "Q02440", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL2176819", "10116", "P37285", "Enzyme.Isomerase", "cluster"),
-        ("CHEMBL3694", "10116", "P38650", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL4105888", "9606", "Q7Z406", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL4295640", "10116", "F1MAB8", "Enzyme.Isomerase", "cluster"),
-        ("CHEMBL4295791", "9913", "P79114", "Enzyme.Isomerase", "cluster"),
-        ("CHEMBL4295803", "10116", "Q05096", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL4295870", "10090", "Q6URW6", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL4295928", "10090", "Q99104", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL4295979", "9606", "Q9UKN7", "Enzyme.Isomerase", "cluster"),
-        ("CHEMBL4295980", "9606", "Q9UKX2", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL4523160", "9606", "P02656", "Ion Channel", "cluster"),
-        ("CHEMBL4523403", "9606", "Q8NI77", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL4549", "9606", "P04114", "Ion Channel", "cluster"),
-        ("CHEMBL4680039", "9913", "Q9BE41", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL4680041", "9823", "Q9TV63", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL4879522", "10090", "Q9JMH9", "Enzyme.Isomerase", "cluster"),
-        ("CHEMBL5291576", "10090", "Q91WD7", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL5724621", "9606", "B0I1T2", "Enzyme.Isomerase", "cluster"),
-        ("CHEMBL5724913", "9606", "Q14204", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL5864", "9606", "P33176", "Enzyme.Isomerase", "cluster"),
-        ("CHEMBL5870", "9606", "Q02224", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL5984", "9606", "P02647", "Ion Channel", "cluster"),
-        ("CHEMBL6066183", "10090", "Q6RT24", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL6067031", "9606", "O43795", "Enzyme.Isomerase", "manual_469"),
-        ("CHEMBL6067061", "9606", "O00160", "Enzyme.Isomerase", "cluster"),
+        ("CHEMBL1781866", "9031", "Q02440", _ISOMERASE, "manual_469"),
+        ("CHEMBL2176819", "10116", "P37285", _ISOMERASE, "cluster"),
+        ("CHEMBL3694", "10116", "P38650", _ISOMERASE, "manual_469"),
+        ("CHEMBL4105888", "9606", "Q7Z406", _ISOMERASE, "manual_469"),
+        ("CHEMBL4295640", "10116", "F1MAB8", _ISOMERASE, "cluster"),
+        ("CHEMBL4295791", "9913", "P79114", _ISOMERASE, "cluster"),
+        ("CHEMBL4295803", "10116", "Q05096", _ISOMERASE, "manual_469"),
+        ("CHEMBL4295870", "10090", "Q6URW6", _ISOMERASE, "manual_469"),
+        ("CHEMBL4295928", "10090", "Q99104", _ISOMERASE, "manual_469"),
+        ("CHEMBL4295979", "9606", "Q9UKN7", _ISOMERASE, "cluster"),
+        ("CHEMBL4295980", "9606", "Q9UKX2", _ISOMERASE, "manual_469"),
+        ("CHEMBL4523160", "9606", "P02656", ION_CHANNEL, "cluster"),
+        ("CHEMBL4523403", "9606", "Q8NI77", _ISOMERASE, "manual_469"),
+        ("CHEMBL4549", "9606", "P04114", ION_CHANNEL, "cluster"),
+        ("CHEMBL4680039", "9913", "Q9BE41", _ISOMERASE, "manual_469"),
+        ("CHEMBL4680041", "9823", "Q9TV63", _ISOMERASE, "manual_469"),
+        ("CHEMBL4879522", "10090", "Q9JMH9", _ISOMERASE, "cluster"),
+        ("CHEMBL5291576", "10090", "Q91WD7", _ISOMERASE, "manual_469"),
+        ("CHEMBL5724621", "9606", "B0I1T2", _ISOMERASE, "cluster"),
+        ("CHEMBL5724913", "9606", "Q14204", _ISOMERASE, "manual_469"),
+        ("CHEMBL5864", "9606", "P33176", _ISOMERASE, "cluster"),
+        ("CHEMBL5870", "9606", "Q02224", _ISOMERASE, "manual_469"),
+        ("CHEMBL5984", "9606", "P02647", ION_CHANNEL, "cluster"),
+        ("CHEMBL6066183", "10090", "Q6RT24", _ISOMERASE, "manual_469"),
+        ("CHEMBL6067031", "9606", "O43795", _ISOMERASE, "manual_469"),
+        ("CHEMBL6067061", "9606", "O00160", _ISOMERASE, "cluster"),
     )
 )
 
@@ -81,7 +82,7 @@ _NAME_KEYWORDS = {
     "Enzyme.Oxidoreductase": r"oxidases?|dehydrogenases?|reductases?|oxidoreductases?",
     "Enzyme.Hydrolase": r"hydrolases?|phosphatases?|proteases?|peptidases?|esterases?|nucleases?",
     "Enzyme.Lyase": r"lyases?",
-    "Enzyme.Isomerase": r"isomerases?|racemases?|epimerases?",
+    _ISOMERASE: r"isomerases?|racemases?|epimerases?",
     "Enzyme.Ligase": r"ligases?",
     "Enzyme.Translocase": r"translocases?",
 }
@@ -141,6 +142,13 @@ def class_review_objection(
         return "class_review_receptor_relation", "relation to a receptor"
     if _RYANODINE.search(row.name or ""):
         return "class_review_channel", "ryanodine receptor"
+    return _channel_function_objection(row, business)
+
+
+def _channel_function_objection(
+    row: ValidatedInput, business: Mapping[str, object]
+) -> tuple[str, str] | None:
+    """Use only molecular functions bound to the identified primary component."""
     component = project_primary_component(business, taxon=row.taxon).features
     if (
         component is not None
