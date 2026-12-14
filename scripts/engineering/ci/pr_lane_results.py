@@ -1751,6 +1751,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/integration/test_grafana_dashboard_promql_reuse.py",
         "tests/integration/test_grafana_dashboard_query_governance.py",
     ),
+    "configs/quality/ci_coverage_surface_matrix.yaml": (
+        "tests/architecture/test_ci_coverage_surface_matrix.py",
+    ),
     "configs/quality/test_matrix.yaml": (
         "tests/architecture/test_ci_test_strategy.py",
         "tests/architecture/test_pytest_sharded_inventory.py",
