@@ -247,8 +247,12 @@ def test_committed_generated_artifact_commands_pass_argv_guard() -> None:
 def test_real_daily_caller_and_command_partition_are_complete() -> None:
     manifest = load_manifest()
     nightly = yaml.safe_load((ROOT / manifest["daily_workflow"]).read_text())
-    assert nightly[True]["schedule"] == [{"cron": "0 3 * * *"}]
-    assert "workflow_dispatch" in nightly[True]
+    assert nightly[True]["schedule"] == [{"cron": "0 3 * * *"}, {"cron": "17 3 * * 1"}]
+    inputs = nightly[True]["workflow_dispatch"]["inputs"]
+    assert inputs["scorecard_only"]["default"] is False
+    assert nightly["jobs"]["actions-health"]["if"] == (
+        "github.event.schedule != '17 3 * * 1' && !inputs.scorecard_only"
+    )
     assert nightly["jobs"]["tests"]["with"]["generated-artifacts"] is True
     daily = nightly["jobs"]["generated-artifact-daily"]
     assert daily["needs"] == "actions-health"
