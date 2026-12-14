@@ -55,6 +55,11 @@ This is the only document with lifecycle `active_backlog` in `docs/plans/`.
 
 ### Current implementation context
 
+- [Dashboard design audit plan](dashboard-design-audit-2026-12-14.md) records the
+  static design audit of the five shipped Grafana dashboards and the proposed
+  consistency-contract, roster, prompt, and panel workstreams as
+  `supporting_context`.
+
 - [Memory recovery implementation](memory-recovery-2026-11-17.md) records the
   approved recovery sequence and qualification checkpoints as `supporting_context`.
   Its dated receipts govern acceptance; the primary backlog remains the queue
