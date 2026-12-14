@@ -44,6 +44,7 @@ from tests.architecture.test_removed_surface_freeze_guards import (
     _iter_symbol_mentions,
     _iter_text_symbol_mentions,
 )
+from tests.helpers.compat_shim_guards import ImportNodeCache
 
 
 @pytest.mark.architecture
@@ -81,11 +82,11 @@ def test_datasource_registry_symbol_is_confined_to_compat_exports_in_src(
 
 @pytest.mark.architecture
 def test_datasource_registry_symbol_is_confined_to_compat_tests(
-    test_ast_cache: dict[Path, ast.Module],
+    test_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """Ordinary tests must not treat DataSourceRegistry as a normal factory API."""
     violations = _iter_imported_symbol_violations(
-        test_ast_cache,
+        test_freeze_import_node_cache,
         module_names=frozenset(
             {
                 "bioetl.composition.factories",
@@ -151,11 +152,11 @@ def test_register_default_provider_config_symbol_is_confined_to_provider_compat_
 
 @pytest.mark.architecture
 def test_registration_biblio_module_is_confined_to_provider_registration(
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """Private provider registration builders must not become ordinary src imports."""
     violations = _iter_module_import_violations(
-        source_ast_cache,
+        source_freeze_import_node_cache,
         module_name="bioetl.composition.providers.registration_biblio",
         allowed_files=ALLOWED_REGISTRATION_BIBLIO_SRC_FILES,
     )
@@ -223,11 +224,11 @@ def test_sanctioned_dead_code_exclusion_modules_remain_present() -> None:
 
 @pytest.mark.architecture
 def test_legacy_datasource_factory_module_is_not_used_in_src(
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """First-party src must use canonical datasource module paths."""
     violations = _iter_module_import_violations(
-        source_ast_cache,
+        source_freeze_import_node_cache,
         module_name=LEGACY_DATASOURCE_FACTORY_MODULE,
         allowed_files=ALLOWED_LEGACY_DATASOURCE_FACTORY_SRC_FILES,
     )
@@ -239,11 +240,11 @@ def test_legacy_datasource_factory_module_is_not_used_in_src(
 
 @pytest.mark.architecture
 def test_legacy_datasource_factory_module_is_only_used_by_compat_tests(
-    test_ast_cache: dict[Path, ast.Module],
+    test_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """Tests must not keep importing the removed legacy datasource module."""
     violations = _iter_module_import_violations(
-        test_ast_cache,
+        test_freeze_import_node_cache,
         module_name=LEGACY_DATASOURCE_FACTORY_MODULE,
         allowed_files=ALLOWED_LEGACY_DATASOURCE_FACTORY_TEST_FILES,
     )
@@ -282,15 +283,17 @@ def test_legacy_datasource_factory_module_string_mentions_are_confined_to_compat
 @pytest.mark.parametrize("module_name", INTERNAL_COMPOSITION_ENTRYPOINT_MODULES)
 def test_internal_composition_entrypoint_modules_are_not_imported_in_unit_tests(
     module_name: str,
-    test_ast_cache: dict[Path, ast.Module],
+    test_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """Unit tests must patch public composition.entrypoints instead of internals."""
     unit_root = ROOT / "tests" / "unit"
-    unit_ast_cache = {
-        p: t for p, t in test_ast_cache.items() if p.is_relative_to(unit_root)
+    unit_import_node_cache = {
+        p: t
+        for p, t in test_freeze_import_node_cache.items()
+        if p.is_relative_to(unit_root)
     }
     violations = _iter_module_import_violations(
-        unit_ast_cache,
+        unit_import_node_cache,
         module_name=module_name,
         allowed_files=ALLOWED_INTERNAL_ENTRYPOINT_TEST_FILES_BY_MODULE[module_name],
     )

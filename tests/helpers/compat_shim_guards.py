@@ -26,6 +26,21 @@ def find_lingering_files(*, root: Path, removed_files: Iterable[Path]) -> list[s
     )
 
 
+ImportNodeCache = dict[Path, tuple[ast.Import | ast.ImportFrom, ...]]
+
+
+def build_import_node_cache(ast_cache: Mapping[Path, ast.Module]) -> ImportNodeCache:
+    """Capture imports in AST walk order without losing statement identity."""
+    return {
+        path: tuple(
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+        )
+        for path, tree in ast_cache.items()
+    }
+
+
 def build_import_records(
     ast_cache: Mapping[Path, ast.Module],
 ) -> tuple[ImportRecord, ...]:
