@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "6288a56dbf75a9ac99f5a17eddce6fe522ce66bf",
+  "source_ref": "e7159215ca5b3227dfb5acb75b1b242f191f8e61",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_health_server_records_table.py": "The balance request checks workflow against the resolved manifest or the existing manifest port before reading ledger rows. The bounded asyncio.to_thread(operation) call moved from line 210 to 232. Its executor, acquisition boundary, cancellation and shutdown ownership are unchanged. No new resources or exclusions."
+  },
+  "line_updates": {
+    "src/bioetl/interfaces/http/_health_server_records_table.py": {
+      "210": 232
+    }
+  },
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [],
+  "reference_moves": []
+}

@@ -198,12 +198,14 @@
       "kind": "http",
       "panel_id": 9403,
       "panel_title": "Inspect Processed Records",
-      "query": "/ops/observability/processed-records?pipeline=${pipeline:percentencode}&run_type=${run_type:csv}&run_id=${run_id:percentencode}&view=balance",
+      "query": "/ops/observability/processed-records?pipeline=${pipeline:percentencode}&run_type=${run_type:csv}&run_id=${run_id:percentencode}&workflow=${workflow:csv}&require_exact_run=1&view=balance",
       "query_tokens": [
         "/ops/observability/processed-records",
         "pipeline",
         "run_type",
         "run_id",
+        "workflow",
+        "require_exact_run",
         "view"
       ],
       "ref_id": "A",

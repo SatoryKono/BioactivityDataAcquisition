@@ -49,7 +49,7 @@ current telemetry.
 - **Contract:** BioETL Ops HTTP (this is not a Prometheus panel). Before a Run ID is selected, this table is empty. UNKNOWN means the value was not recorded. N/A covers a zero Bronze denominator or an inapplicable loss category. Open stage details for the saved stage report. Open recorded losses for ledger exclusions, quarantine, filtering, deduplication and skips.
 
 
-Panel 9402 routes to Run Explorer before selection and to Overview 9300 for an exact Run ID. Panel 9403 reads ledger outcomes and verified report inputs in one exact-run request. Gold written is publication volume and is independent of the Silver valid count. A failed read shows QUERY ERROR. Missing verified inputs in a partial result show UNKNOWN · PARTIAL.
+Panel 9402 routes to Run Explorer before selection and to Overview 9300 for an exact Run ID. Panel 9403 reads ledger outcomes and verified report inputs in one exact-run request. It sends the same workflow and run type as panel 9406. A workflow mismatch blocks the balance for that Run ID. Gold written is publication volume and is independent of the Silver valid count. A failed read shows QUERY ERROR. Missing verified inputs in a partial result show UNKNOWN · PARTIAL.
 
 ### Inspect Saved Run Evidence
 - **Type:** Row

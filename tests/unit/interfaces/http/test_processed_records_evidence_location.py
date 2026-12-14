@@ -286,12 +286,17 @@ def route(monkeypatch):
     return host, seen
 
 
-async def _call(route):
+async def _call(route, **params):
     host, seen = route
     await subject.handle_processed_records_table(
         host,
         None,
-        {"pipeline": "chembl_activity", "run_id": str(RUN), "run_type": "backfill"},
+        {
+            "pipeline": "chembl_activity",
+            "run_id": str(RUN),
+            "run_type": "backfill",
+            **params,
+        },
     )
     assert seen["global_reads"] == 0
     return seen["responses"][-1]
@@ -535,3 +540,61 @@ async def test_dashboard_balance_projects_mismatched_scope_as_query_error(route)
     assert payload["status"] == "unavailable"
     assert payload["reason"] == "selector_context_mismatch"
     assert seen["bound_reads"] == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "workflow, expected_reason",
+    [
+        ("reference_pack", None),
+        ("other, reference_pack", None),
+        ("All", None),
+        ("$__all", None),
+        ("other", "selector_context_mismatch"),
+        ("reference, other", "selector_context_mismatch"),
+    ],
+)
+@pytest.mark.parametrize("bound", [True, False])
+async def test_dashboard_balance_checks_workflow_before_reading_records(
+    route, monkeypatch, workflow, expected_reason, bound
+):
+    from dataclasses import replace
+
+    host, seen = route
+    seen["manifest"] = replace(seen["manifest"], workflow_name="reference_pack")
+    if not bound:
+        host._evidence_location_resolver = None
+        host._run_manifest_port = SimpleNamespace(
+            get_by_run_id=lambda _: seen["manifest"]
+        )
+
+        def read_entries(run_id):
+            assert run_id == RUN
+            seen["bound_reads"] += 1
+            return seen["entries"]
+
+        host._run_ledger_port = SimpleNamespace(list_entries_by_run_id=read_entries)
+    monkeypatch.setattr(subject, "_verified_funnel", lambda *_: [])
+    status, payload = await _call(
+        route, view="balance", workflow=workflow, require_exact_run="1"
+    )
+    assert status == 200
+    if expected_reason:
+        assert payload["status"] == "unavailable"
+        assert payload["reason"] == expected_reason
+        assert "rows" not in payload
+        assert seen["bound_reads"] == 0
+    else:
+        assert payload["rows"]
+        assert seen["bound_reads"] == 1
+
+
+@pytest.mark.asyncio
+async def test_dashboard_balance_requires_manifest_to_prove_selected_workflow(route):
+    host, seen = route
+    host._evidence_location_resolver = None
+    host._run_manifest_port = None
+    status, payload = await _call(route, view="balance", workflow="reference_pack")
+    assert status == 200
+    assert payload["reason"] == "manifest_missing"
+    assert seen["global_reads"] == seen["bound_reads"] == 0

@@ -96,7 +96,8 @@ def _assert_processed_records_target_contract(processed: dict[str, object]) -> N
         "url": (
             "/ops/observability/processed-records?"
             "pipeline=${pipeline:percentencode}&run_type=${run_type:csv}"
-            "&run_id=${run_id:percentencode}&view=balance"
+            "&run_id=${run_id:percentencode}&workflow=${workflow:csv}"
+            "&require_exact_run=1&view=balance"
         ),
         "url_options": {"data": "", "method": "GET"},
     }
