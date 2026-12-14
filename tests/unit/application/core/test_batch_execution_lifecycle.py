@@ -191,10 +191,11 @@ async def test_run_service_finalizes_on_cancelled_error(
 
 
 @pytest.mark.asyncio
-async def test_run_service_finalizes_when_cancel_interrupts_shield(
+@pytest.mark.parametrize("cancel_count", [1, 2, 3])
+async def test_run_service_finalizes_after_repeated_cancellation(
     lifecycle_deps: tuple[MagicMock, MagicMock, MagicMock],
+    cancel_count: int,
 ) -> None:
-    """#9793: a second cancel during shielded finalize must still await persist."""
     progress, tracing, checkpoint = lifecycle_deps
     lifecycle_service = BatchExecutionLifecycleService(
         progress_service=progress,
@@ -205,32 +206,68 @@ async def test_run_service_finalizes_when_cancel_interrupts_shield(
         execution_lifecycle_service=lifecycle_service
     )
     execution_context = prepare_execution_context(limit=1, query=None, offset=0)
-    started = asyncio.Event()
-    original_finalize = run_service._finalize
+    extraction_started = asyncio.Event()
+    checkpoint_started = asyncio.Event()
+    checkpoint_can_finish = asyncio.Event()
 
-    async def _slow_finalize(*args: Any, **kwargs: Any) -> None:
-        started.set()
-        await asyncio.sleep(0.05)
-        await original_finalize(*args, **kwargs)
+    async def _run_loop(_execution_context: BatchExecutionContext) -> None:
+        extraction_started.set()
+        await asyncio.Future[None]()
 
-    run_service._finalize = _slow_finalize  # type: ignore[method-assign]
+    async def _save_checkpoint(**_kwargs: Any) -> None:
+        checkpoint_started.set()
+        await checkpoint_can_finish.wait()
 
-    async def _cancel_loop(execution_context: BatchExecutionContext) -> None:
-        _ = execution_context
-        raise asyncio.CancelledError()
-
+    checkpoint.save_checkpoint_on_shutdown.side_effect = _save_checkpoint
     task = asyncio.create_task(
         run_service.execute(
             execution_context=execution_context,
-            run_loop=_cancel_loop,
+            run_loop=_run_loop,
             execution_state=_Counters(),
             memory_state=_Memory(),
         )
     )
-    await started.wait()
-    task.cancel()
-    with pytest.raises(asyncio.CancelledError):
+    await extraction_started.wait()
+    task.cancel("run cancelled")
+    await checkpoint_started.wait()
+    for _ in range(cancel_count - 1):
+        task.cancel("repeated cancellation")
+        await asyncio.sleep(0)
+
+    checkpoint_can_finish.set()
+    with pytest.raises(asyncio.CancelledError) as caught:
         await task
+    checkpoint.save_checkpoint_on_shutdown.assert_awaited_once()
+    tracing.end_span_with_shutdown.assert_called_once()
+    assert str(caught.value) == "run cancelled"
+
+
+@pytest.mark.asyncio
+async def test_run_service_propagates_checkpoint_error_on_cancellation(
+    lifecycle_deps: tuple[MagicMock, MagicMock, MagicMock],
+) -> None:
+    progress, tracing, checkpoint = lifecycle_deps
+    checkpoint.save_checkpoint_on_shutdown.side_effect = RuntimeError(
+        "checkpoint failed"
+    )
+    run_service = BatchExecutionRunService(
+        execution_lifecycle_service=BatchExecutionLifecycleService(
+            progress_service=progress,
+            tracing_manager=tracing,
+            checkpoint_recovery_service=checkpoint,
+        )
+    )
+
+    async def _cancel_loop(_execution_context: BatchExecutionContext) -> None:
+        raise asyncio.CancelledError()
+
+    with pytest.raises(RuntimeError, match="^checkpoint failed$"):
+        await run_service.execute(
+            execution_context=prepare_execution_context(limit=1, query=None, offset=0),
+            run_loop=_cancel_loop,
+            execution_state=_Counters(),
+            memory_state=_Memory(),
+        )
     checkpoint.save_checkpoint_on_shutdown.assert_awaited_once()
 
 
