@@ -30,6 +30,7 @@ from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_V12_FIELDS,
     target_classification_fields_for_version,
 )
+from bioetl.domain.contracts.gold.composite import CompositeTargetGoldSchema
 from bioetl.domain.contracts.gold.composite_target_v120 import (
     CompositeTargetGoldSchemaV120,
 )
@@ -729,6 +730,32 @@ def test_v33_rejects_tampered_hash_inputs(v33_rows, field, value, message) -> No
     with pytest.raises(ValueError, match=message):
         validate_composite_target_v33_silver_hashes(
             [source], [_sealed(silver)], [{**silver, field: value}]
+        )
+
+
+def test_v33_checks_complete_null_padding_without_rehashing(v33_rows) -> None:
+    source, silver, _, _ = v33_rows
+    sealed = _sealed(silver)
+    padding = {
+        name: None
+        for name, column in CompositeTargetGoldSchema.to_schema().columns.items()
+        if column.nullable and not name.startswith("_") and name not in sealed
+    }
+    assert {"description", "taxonomy_id"} <= padding.keys()
+    padded = {**silver, **padding}
+    validate_composite_target_v33_silver_hashes([source], [sealed], [padded])
+    for invalid in (
+        {**silver, "description": None},
+        {**padded, "unknown_alias": None},
+        {**padded, "description": ""},
+        {**padded, "taxonomy_id": 0},
+        {key: value for key, value in padded.items() if key != "pref_name"},
+    ):
+        with pytest.raises(ValueError, match="hash inputs differ"):
+            validate_composite_target_v33_silver_hashes([source], [sealed], [invalid])
+    with pytest.raises(ValueError, match="content hash"):
+        validate_composite_target_v33_silver_hashes(
+            [source], [sealed], [_writer_hash(padded)]
         )
 
 

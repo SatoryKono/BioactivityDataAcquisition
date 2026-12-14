@@ -1688,7 +1688,8 @@ async def _assert_composite_rehearsal_candidates(
     monkeypatch.setattr(cli, "resolve_configs_root", lambda: workspace / "configs")
     monkeypatch.setattr(cli, "bind_target_rehearsal", lambda *args, **kwargs: binding)
     assert (
-        await asyncio.to_thread(
+        await asyncio.get_running_loop().run_in_executor(
+            None,
             cli.main,
             [
                 "rehearsal-build-composite",

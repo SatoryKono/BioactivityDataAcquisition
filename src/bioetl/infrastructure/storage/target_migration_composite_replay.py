@@ -6,6 +6,8 @@ from collections.abc import Mapping, Sequence
 
 import meteorjson as orjson
 
+from bioetl.domain.contracts.gold.composite import CompositeTargetGoldSchema
+
 _ERR_FEATURE_ORIGINS = "composite classifier feature origins are incomplete"
 _ERR_COMPLETENESS = "composite classifier completeness metadata differs"
 
@@ -77,3 +79,21 @@ def _validate_classifier_projection(
         expected = _normalize_projection_value(projection[field], field)
         if type(row[field]) is not type(expected) or row[field] != expected:
             raise ValueError(f"composite classifier replay differs: {field}")
+
+
+def _matches_silver_columns(
+    payload: Mapping[str, object], persisted: Mapping[str, object]
+) -> bool:
+    """Accept the sealed fields or the complete nullable padding of merged Silver."""
+    if payload.keys() == persisted.keys():
+        return True
+    # StorageBundle validates composite/target against the base schema. Pandera
+    # seeds its missing nullable columns after the writer has sealed the hash.
+    nullable = {
+        name
+        for name, column in CompositeTargetGoldSchema.to_schema().columns.items()
+        if column.nullable and not name.startswith("_") and name != "content_hash"
+    }
+    return persisted.keys() == payload.keys() | nullable and all(
+        persisted[name] is None for name in nullable - payload.keys()
+    )

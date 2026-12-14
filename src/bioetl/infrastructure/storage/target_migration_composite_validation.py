@@ -30,6 +30,7 @@ from bioetl.infrastructure.adapters.iuphar.adapter import (
 )
 from bioetl.infrastructure.adapters.iuphar.snapshot_loader import LoadedIupharProfile
 from bioetl.infrastructure.storage.target_migration_composite_replay import (
+    _matches_silver_columns,
     _validate_classifier_completeness,
     _validate_classifier_projection,
 )
@@ -382,7 +383,7 @@ def _validate_silver_hash_payload(
     persisted = {
         n: v for n, v in row.items() if n != "content_hash" and not n.startswith("_")
     }
-    if payload.keys() != persisted.keys() or any(
+    if not _matches_silver_columns(payload, persisted) or any(
         type(v) is not type(persisted[n]) or v != persisted[n]
         for n, v in payload.items()
     ):
