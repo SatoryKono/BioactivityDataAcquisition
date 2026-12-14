@@ -5,6 +5,8 @@ Aligned with RULES.md v5.24 and ChEMBL 34 schema.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 import pandas as pd
 import pandera.pandas as pa
 
@@ -13,6 +15,7 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
 )
 from bioetl.domain.schemas.base import ETLRecordSchema
 from bioetl.domain.schemas.chembl._target_classification_detail_fields import (
+    _check_target_rows,
     build_target_classification_detail_model,
     build_target_effective_subclass_model,
     build_target_enzyme_subclass_model,
@@ -22,6 +25,7 @@ from bioetl.domain.schemas.chembl._target_model_factories import (
     build_target_classification_scalar_model,
     build_target_classification_subclass_model,
     build_target_ec_model,
+    candidate_decision_predicate,
 )
 from bioetl.domain.schemas.constants import (
     CHEMBL_ID_PATTERN,
@@ -39,6 +43,7 @@ __all__ = [
     "TargetSchemaV34",
     "TargetSchemaV35",
     "TargetSchemaV36",
+    "build_candidate_decision_model",
     "build_target_classification_detail_model",
     "build_target_classification_scalar_model",
     "build_target_classification_subclass_model",
@@ -245,8 +250,25 @@ class TargetSchemaV31(TargetSchema):
     )
 
 
-register_canonical_classification_detail()
+def build_candidate_decision_model(
+    base: type[pa.DataFrameModel],
+    accepted: Mapping[str, Mapping[str, str | None]],
+) -> type[pa.DataFrameModel]:
+    """Bind an isolated V37 Silver or Gold schema to a reference replay."""
+    matches = candidate_decision_predicate(accepted)
 
+    @pa.dataframe_check
+    def candidate_decision(_cls: type, frame: pd.DataFrame) -> pd.Series:
+        return _check_target_rows(frame, matches)
+
+    return type(
+        f"{base.__name__}Candidate",
+        (base,),
+        {"__module__": __name__, "candidate_decision": candidate_decision},
+    )
+
+
+register_canonical_classification_detail()
 
 TargetSchemaV32 = build_target_classification_detail_model(
     TargetSchemaV31,
@@ -258,26 +280,16 @@ TargetSchemaV32 = build_target_classification_detail_model(
 TargetSchemaV33 = build_target_classification_scalar_model(
     TargetSchemaV32, "TargetSchemaV33", __name__
 )
-
-
 TargetSchemaV34 = build_target_classification_subclass_model(
     TargetSchemaV33, "TargetSchemaV34", __name__
 )
-
-
 TargetSchemaV35 = build_target_ec_model(TargetSchemaV34, "TargetSchemaV35", __name__)
-
-
 TargetSchemaV36 = build_target_enzyme_subclass_model(
     TargetSchemaV35, "TargetSchemaV36", __name__
 )
-
-
 TargetSchemaV37 = build_target_effective_subclass_model(
     TargetSchemaV35, "TargetSchemaV37", __name__
 )
-
-
 TargetSchemaV40 = build_target_effective_subclass_model(
     TargetSchemaV35,
     "TargetSchemaV40",

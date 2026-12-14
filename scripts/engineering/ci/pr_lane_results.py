@@ -286,6 +286,11 @@ ZED_WORKSPACE_CONFIG_TEST = (
 
 SCOPED_CHECKS_TEST = "tests/unit/scripts/repo/test_scoped_checks.py"
 HOOK_RECEIPTS_TEST = "tests/unit/scripts/repo/test_hook_receipts.py"
+IUPHAR_DECISION_TESTS = (
+    "tests/contract/test_target_candidate_decision.py",
+    "tests/contract/test_target_candidate_reference.py",
+    "tests/integration/composite/test_target_candidate_post_join.py",
+)
 IUPHAR_CLASS_REVIEW_TESTS = (
     "tests/unit/iuphar_target_class/test_candidate_class_review.py",
     "tests/unit/iuphar_target_class/test_class_review_cohort.py",
@@ -1408,6 +1413,18 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         ("tests/unit/infrastructure/adapters/iuphar/test_gold_family_policy.py",),
     ),
+    **dict.fromkeys(
+        (
+            "tests/contract/target_candidate_mutations.py",
+            "src/bioetl/domain/normalization/target_subclass_candidate.py",
+            "src/bioetl/domain/normalization/target_effective_subclass.py",
+            "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py",
+            "src/bioetl/application/composite/helpers/target_classification_decisions.py",
+            "src/bioetl/application/composite/helpers/target_classification_stage.py",
+            "src/bioetl/application/services/target_runtime/classification.py",
+        ),
+        IUPHAR_DECISION_TESTS,
+    ),
     "tests/unit/iuphar_target_class/class_review_helpers.py": IUPHAR_CLASS_REVIEW_TESTS,
     "src/iuphar_target_class/effective_policy.py": (
         *IUPHAR_CLASS_REVIEW_TESTS,
@@ -2081,6 +2098,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr14173_mypy_typearg_review.json",
             "configs/quality/external_resource_inventory_merged_silver_int64_review.json",
             "configs/quality/external_resource_inventory_issue14201_review.json",
+            "configs/quality/external_resource_inventory_iuphar_rf002_review.json",
             "configs/quality/external_resource_inventory_pr14235_review.json",
             "configs/quality/external_resource_inventory_pr14227_review.json",
             "configs/quality/external_resource_inventory_pr14226_review.json",
@@ -3655,6 +3673,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
 # governing tests; fail-closed semantics are unchanged for unmapped paths.
 AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "tests/fixtures/iuphar/target-classification-rf001/": IUPHAR_CLASS_REVIEW_TESTS,
+    "tests/fixtures/iuphar/target-classification-rf002/": IUPHAR_DECISION_TESTS,
     "tests/fixtures/agent-tools/": (
         "tests/unit/repo_backed/scripts/ai/agent_tools/test_install_contracts.py",
     ),

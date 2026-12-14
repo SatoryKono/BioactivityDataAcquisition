@@ -10,7 +10,10 @@ import pyarrow as pa
 
 from bioetl.infrastructure.schemas.silver_chembl_core import CHEMBL_TARGET_SCHEMA
 from iuphar_target_class.bioetl_input import project_target_fields
-from iuphar_target_class.identity_channels import _classifier_owned_field
+from iuphar_target_class.identity_channels import (
+    _classifier_owned_field,
+    candidate_business_fields,
+)
 from iuphar_target_class.stage0.io import (
     canonical_csv_bytes,
     canonical_json_bytes,
@@ -37,14 +40,18 @@ _SCHEMA_FIELDS = {field.name: field.type for field in CHEMBL_TARGET_SCHEMA}
 
 
 def render_canonical_target_rows(
-    rows: Sequence[Mapping[str, object]], *, request: CohortExportRequest
+    rows: Sequence[Mapping[str, object]],
+    *,
+    request: CohortExportRequest,
+    replay_version: str | None = None,
 ) -> tuple[bytes, tuple[str, ...], list[dict[str, object]]]:
     """Pure Arrow/Delta caller seam using the same runtime field projection.
 
+    CANDIDATE_REPLAY_V1 selects only standalone Silver business fields.
     Callers must freeze their whole source snapshot before using the published
-    file exporter; this projection alone is not a source/admission receipt.
+    file exporter. This projection does not attest to source admission.
     """
-    _validate_request(request)
+    _validate_request(request, replay_version=replay_version)
     columns = columns_for_input_contract(request.input_contract_version)
     if request.canonical_format_version != CANONICAL_FORMAT_V1:
         columns = tuple(
@@ -56,7 +63,8 @@ def render_canonical_target_rows(
     ledger: list[dict[str, object]] = []
     seen: set[str] = set()
     for index, row in enumerate(rows, 1):
-        projected = _canonical_row(row, request, columns, source_record=index)
+        source = candidate_business_fields(row) if replay_version is not None else row
+        projected = _canonical_row(source, request, columns, source_record=index)
         identity = projected["input_row_id"]
         if identity in seen:
             raise CohortConversionError(

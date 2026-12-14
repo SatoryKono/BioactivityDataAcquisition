@@ -1680,23 +1680,13 @@ async def test_v140_real_provider_subclasses_survive_standalone_and_composite_wr
     )
 
 
-@pytest.mark.asyncio
-async def test_transporter_fallback_reasons_read_back_on_controlled_source(
-    tmp_path: Path,
-) -> None:
-    """The pinned release has no human direct family outside the five branches."""
+def _transporter_fallback_profile():
     from dataclasses import replace
     from iuphar_target_class.hierarchy import FamilyNode
     from iuphar_target_class.matching import CatalogTarget
     from iuphar_target_class.models import ProviderAnnotation
     from iuphar_target_class.pipeline import IndexedSnapshot
-    from bioetl.infrastructure.adapters.iuphar import (
-        IupharTargetClassificationAdapter,
-        load_profile,
-    )
-    from bioetl.domain.contracts.gold.chembl_target_classification import (
-        ChEMBLTargetGoldSchemaV34,
-    )
+    from bioetl.infrastructure.adapters.iuphar import load_profile
 
     cases = (
         ("990001", "P12345", (), "transporter_class_only"),
@@ -1751,10 +1741,21 @@ async def test_transporter_fallback_reasons_read_back_on_controlled_source(
         "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
         require_acceptance=True,
     )
-    adapter = IupharTargetClassificationAdapter(
-        replace(profile, snapshot=replace(profile.snapshot, snapshot=snap)),
-        table_contract="3.4.0",
+    return replace(profile, snapshot=replace(profile.snapshot, snapshot=snap)), cases
+
+
+@pytest.mark.asyncio
+async def test_transporter_fallback_reasons_read_back_on_controlled_source(
+    tmp_path: Path,
+) -> None:
+    """The pinned release has no human direct family outside the five branches."""
+    from bioetl.infrastructure.adapters.iuphar import IupharTargetClassificationAdapter
+    from bioetl.domain.contracts.gold.chembl_target_classification import (
+        ChEMBLTargetGoldSchemaV34,
     )
+
+    profile, cases = _transporter_fallback_profile()
+    adapter = IupharTargetClassificationAdapter(profile, table_contract="3.4.0")
     schema = ChEMBLTargetGoldSchemaV34.to_schema()
     records = []
     for index, (provider, accession, leaves, reason) in enumerate(cases):

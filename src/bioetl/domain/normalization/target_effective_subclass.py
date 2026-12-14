@@ -281,11 +281,16 @@ def project_effective_subclass(
 
 
 def valid_effective_subclasses(
-    row: Mapping[str, object], *, projection_version: str = EFFECTIVE_SUBCLASS_VERSION
+    row: Mapping[str, object],
+    *,
+    projection_version: str = EFFECTIVE_SUBCLASS_VERSION,
+    accepted: Mapping[str, str | None] | None = None,
 ) -> bool:
     """Reproduce the projected decision before accepting a persisted row."""
     try:
-        return valid_subclass_decision(row) and matches_effective_projection(
+        return valid_subclass_decision(
+            row, accepted=accepted
+        ) and matches_effective_projection(
             row, project_effective_subclass(row, projection_version=projection_version)
         )
     except (KeyError, ValueError, TypeError):

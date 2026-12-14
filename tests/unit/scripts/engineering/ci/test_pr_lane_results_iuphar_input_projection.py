@@ -63,6 +63,25 @@ def test_review_inputs_select_their_consumers(changed: str) -> None:
     assert report["covers_full_suite"] is False
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        "tests/fixtures/iuphar/target-classification-rf002/business.jsonl",
+        "tests/contract/target_candidate_mutations.py",
+        "src/bioetl/domain/normalization/target_subclass_candidate.py",
+    ],
+)
+def test_candidate_inputs_select_both_writers_and_their_reference(path: str) -> None:
+    owners = {
+        "tests/contract/test_target_candidate_decision.py",
+        "tests/contract/test_target_candidate_reference.py",
+        "tests/integration/composite/test_target_candidate_post_join.py",
+    }
+    report = build_shadow_compare([path], repo_root=Path(__file__).resolve().parents[5])
+    assert owners.issubset(report["selected"])
+    assert report["covers_full_suite"] is False
+
+
 def test_reference_annotations_selects_its_resolution_tests():
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(
