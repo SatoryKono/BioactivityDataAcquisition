@@ -6,6 +6,7 @@ __all__ = ["BatchExecutionRunService"]
 
 import asyncio
 from collections.abc import Awaitable
+from contextlib import suppress
 from typing import Protocol
 
 from bioetl.application.core.batch_execution.contracts import (
@@ -84,8 +85,7 @@ class BatchExecutionRunService:
             )
             raise
         except asyncio.CancelledError:
-            # After start_execution, always finalize so spans/checkpoints close.
-            # Shield a separate task so a second cancel cannot abort persistence.
+            # Shield the checkpoint and span cleanup from every cancellation.
             finalize_task = asyncio.create_task(
                 self._finalize(
                     execution_state,
@@ -94,11 +94,10 @@ class BatchExecutionRunService:
                     shutdown=True,
                 )
             )
-            try:
-                await asyncio.shield(finalize_task)
-            except asyncio.CancelledError:
-                await finalize_task
-                raise
+            while not finalize_task.done():
+                with suppress(asyncio.CancelledError):
+                    await asyncio.shield(finalize_task)
+            finalize_task.result()
             raise
         except PIPELINE_EXECUTION_ERRORS as error:
             await self._finalize(
