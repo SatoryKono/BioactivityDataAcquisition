@@ -162,6 +162,7 @@ tracked_suite_inventory:
     - tests/integration/run_reports/test_writer.py
     - tests/integration/test_cross_pipeline_normalization.py
     - tests/integration/test_cross_provider_doi_normalization.py
+    - tests/integration/test_dashboard_audit_fragment_roster.py
     - tests/integration/test_dashboard_collapsed_rows.py
     - tests/integration/test_dashboard_content_contract.py
     - tests/integration/test_dashboard_critical_panels_have_actionable_links.py
