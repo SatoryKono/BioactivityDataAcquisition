@@ -3286,6 +3286,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         GRAFANA_DATASOURCE_PROVISIONING_TEST,
     ),
     "grafana/scripts/bootstrap-datasources.sh": (GRAFANA_DATASOURCE_PROVISIONING_TEST,),
+    "grafana/provisioning/dashboards/bioetl.yaml": (
+        ADAPTIVE_DASHBOARD_PROFILE_TEST,
+        GRAFANA_DASHBOARD_PROVISIONING_TEST,
+        GRAFANA_DATASOURCE_PROVISIONING_TEST,
+    ),
     "docs/00-project/ai/skills/README.md": (AI_RUNTIME_GOVERNANCE_LINKS_TEST,),
     "docs/00-project/ai/skills/COMBINED-CATALOG.md": (
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,

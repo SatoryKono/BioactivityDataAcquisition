@@ -1837,6 +1837,15 @@ def test_shadow_compare_routes_codex_launchers_and_guidance(changed_file: str) -
             "grafana/not-reviewed-adaptive/profile.json",
         ),
         (
+            "grafana/provisioning/dashboards/bioetl.yaml",
+            {
+                "tests/unit/scripts/test_adaptive_dashboard_profile.py",
+                "tests/integration/test_grafana_dashboard_provisioning.py",
+                "tests/integration/test_grafana_datasource_provisioning.py",
+            },
+            "grafana/provisioning/dashboards/not-reviewed.yaml",
+        ),
+        (
             "grafana/provisioning/dashboards-adaptive/bioetl.yaml",
             {
                 "tests/unit/scripts/test_adaptive_dashboard_profile.py",
