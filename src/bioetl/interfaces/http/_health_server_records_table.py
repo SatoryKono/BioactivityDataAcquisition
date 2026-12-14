@@ -21,6 +21,7 @@ from bioetl.interfaces.http._health_server_observability_protocols import (
     _HealthObservabilityRoutingHost,
 )
 from bioetl.interfaces.http._processed_records_value_support import _selector_tokens
+from bioetl.interfaces.http._selected_run_live import scope_matches
 from bioetl.interfaces.http._selected_run_report_assessment import (
     _IdentityMismatchError,
     _load_report_assessment,
@@ -41,7 +42,12 @@ __all__ = ["handle_processed_records_table"]
 
 
 def _validate_selected_manifest(
-    manifest: object, *, pipeline: str, run_id: RunID, run_type: str | None
+    manifest: object,
+    *,
+    pipeline: str,
+    run_id: RunID,
+    run_type: str | None,
+    workflow: str,
 ) -> None:
     """Reject missing evidence and mismatched selected identity before ledger reads."""
     if manifest is None:
@@ -51,6 +57,9 @@ def _validate_selected_manifest(
         not isinstance(manifest, RunManifest)
         or str(manifest.run_id) != str(run_id)
         or manifest.pipeline_name != pipeline
+        or not scope_matches(
+            {"workflow_id": manifest.workflow_name}, {"workflow": workflow}
+        )
         or (requested_types and manifest.run_type.value not in requested_types)
     ):
         raise ForensicEndpointUnavailable(
@@ -64,10 +73,21 @@ def _selected_ledger_entries(
     pipeline: str,
     run_id: RunID,
     run_type: str | None,
+    workflow: str,
 ) -> tuple[RunLedgerEntry, ...]:
     """Use the same identity-bound evidence root as the other run details."""
     resolver = getattr(host, "_evidence_location_resolver", None)
     if not isinstance(resolver, EvidenceLocationResolver):
+        # A ledger alone cannot establish a specific workflow on older hosts.
+        if not scope_matches({}, {"workflow": workflow}):
+            port = host._run_manifest_port
+            _validate_selected_manifest(
+                port.get_by_run_id(run_id) if port is not None else None,
+                pipeline=pipeline,
+                run_id=run_id,
+                run_type=run_type,
+                workflow=workflow,
+            )
         ledger = host._run_ledger_port
         return tuple(ledger.list_entries_by_run_id(run_id)) if ledger else ()
     resolved = resolver.resolve(
@@ -83,7 +103,7 @@ def _selected_ledger_entries(
         raise ForensicEndpointUnavailable(reason=resolved.code.value, status_code=409)
     manifest = resolved.context.get_manifest_by_run_id(run_id)
     _validate_selected_manifest(
-        manifest, pipeline=pipeline, run_id=run_id, run_type=run_type
+        manifest, pipeline=pipeline, run_id=run_id, run_type=run_type, workflow=workflow
     )
     entries = resolved.context.get_ledger_entries_by_run_id(run_id)
     if any(str(entry.run_id) != str(run_id) for entry in entries):
@@ -130,10 +150,11 @@ def _read_exact_records(
     run_id: RunID,
     *,
     balance: bool,
+    workflow: str,
 ) -> dict[str, object]:
     owner = _balance_pipeline(host, pipeline, run_id) if balance else pipeline
     ledger_entries = _selected_ledger_entries(
-        host, pipeline=owner, run_id=run_id, run_type=run_type
+        host, pipeline=owner, run_id=run_id, run_type=run_type, workflow=workflow
     )
     # Empty exact-run ledgers stay UNKNOWN; current Prometheus aggregates cannot
     # stand in for a saved run. Report fill is unused when the ledger is empty.
@@ -192,6 +213,7 @@ async def handle_processed_records_table(
             run_type,
             selected_run_id,
             balance=balance,
+            workflow=query.get("workflow", "") if balance else "",
         )
     elif balance:
         operation = _unavailable_balance

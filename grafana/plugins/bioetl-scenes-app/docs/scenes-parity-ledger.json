@@ -21,7 +21,7 @@
   },
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "53f24a452df4125849021dfc60895edbbb07d8306b448a86ef7cccd835506780",
-    "bioetl-dq-v2": "247f864f58769bc3f5b45335fa2c85cc2db0dbb3f95d6e9aa49130fa89650c6e",
+    "bioetl-dq-v2": "eedff2bd7768b975a1f398a1f4d253c862002b2424c98cd7bef470e40beca5ca",
     "bioetl-incident-v1": "5b3ba1683cff2946703dff442262a525b8efab9dc522e41d1fa2b883f91a38d6",
     "bioetl-overview-v2": "ca47993e59b1897b1d76186c02b40627bfdb147f05fd7702f87bf6e9ca80943d",
     "bioetl-run-explorer-v1": "aa463911caf32d42286037ed8f63510cd3a96b77304bfaaa12566444ebf5a09b"
@@ -312,7 +312,7 @@
         "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
         "expressions": [
-          "/ops/observability/processed-records?pipeline=${pipeline:percentencode}&run_type=${run_type:csv}&run_id=${run_id:percentencode}&view=balance"
+          "/ops/observability/processed-records?pipeline=${pipeline:percentencode}&run_type=${run_type:csv}&run_id=${run_id:percentencode}&workflow=${workflow:csv}&require_exact_run=1&view=balance"
         ],
         "target_count": 1
       }

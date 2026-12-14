@@ -1098,7 +1098,8 @@ def _dq_processed_records(panel: dict[str, Any]) -> None:
         url=(
             "/ops/observability/processed-records"
             "?pipeline=${pipeline:percentencode}&run_type=${run_type:csv}"
-            "&run_id=${run_id:percentencode}&view=balance"
+            "&run_id=${run_id:percentencode}&workflow=${workflow:csv}"
+            "&require_exact_run=1&view=balance"
         ),
     )
     target.pop("uql", None)
