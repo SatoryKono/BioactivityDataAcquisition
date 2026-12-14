@@ -43,6 +43,7 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
         "configs/quality/external_resource_inventory_pr13953_review.json",
         "configs/quality/external_resource_inventory_pr13954_review.json",
         "configs/quality/external_resource_inventory_pr14101_review.json",
+        "configs/quality/external_resource_inventory_pr14235_review.json",
         "configs/quality/external_resource_inventory_pr13571_review.json",
         "configs/quality/external_resource_inventory_pr13587_review.json",
         "configs/quality/external_resource_inventory_pr13690_review.json",

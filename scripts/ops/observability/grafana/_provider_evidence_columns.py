@@ -140,9 +140,10 @@ def _provider_evidence_columns(panel: dict) -> None:
         uql='parse-json | jsonata "' + panel["targets"][0]["root_selector"] + '"',
     )
     panel["description"] = (
-        "SELECTED RUN · Saved provider evidence for this Run ID. Cached Bronze means "
+        "SELECTED RUN · Table of saved provider evidence for this Run ID "
+        "(provider, data source, performed, result, reason, since completed, evidence). "
+        "Provider evidence is saved evidence, not live state. Cached Bronze means "
         "the provider API was not called: Check performed is No and Check result is —. "
-        "Provider check identifies saved preflight evidence, not the extraction transport. "
         "UNKNOWN means the performed state or result is unknown. Since completed "
         "is elapsed wall time from the saved completion timestamp, updated on refresh. "
         "Expand Provider HTTP details for recorded response time, "

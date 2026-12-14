@@ -479,8 +479,8 @@ def _run_duration_panel(grid: dict[str, int]) -> dict[str, object]:
 
 ROW_9450_DESCRIPTION = (
     "Expand for saved stage rows (Inspect Selected Run Stages), domain verdicts "
-    "(Inspect Selected Run Domains), and full identity (Inspect Selected Run "
-    "Identity) of the selected Run ID."
+    "(Inspect Selected Run Domains), full identity (Inspect Selected Run Identity), "
+    "and recorded losses (Inspect Recorded Losses) of the selected Run ID."
 )
 
 
@@ -709,7 +709,8 @@ def _style_provider_check(panels: list[dict]) -> None:
     review["gridPos"].update(x=15, y=2, w=9, h=3)
     review["type"] = "stat"
     review["description"] = (
-        "SELECTED RUN · Saved provider check result via check_result_display. "
+        "SELECTED RUN · Canvas visual check of saved provider evidence for this Run ID "
+        "(verdict via check_result_display). Provider evidence is saved evidence, not live state. "
         "Cached Bronze (provider API not called) shows NOT PROBED. Missing evidence stays "
         "UNKNOWN. OK/WARN/CRIT color the saved check verdict, not live fleet health."
         " SELECT RUN means no Run ID is selected. VALID EMPTY means no saved "
