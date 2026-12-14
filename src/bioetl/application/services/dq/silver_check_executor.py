@@ -137,7 +137,11 @@ class SilverCheckExecutor:
                 SilverDQCheckType.DEDUPLICATION_STATS,
                 "deduplication_stats",
                 lambda: stats.check_deduplication(
-                    df, primary_keys, input_record_count or len(df)
+                    df,
+                    primary_keys,
+                    len(df)
+                    if input_record_count is None
+                    else max(input_record_count - quarantined_count, 0),
                 ),
             ),
             (
