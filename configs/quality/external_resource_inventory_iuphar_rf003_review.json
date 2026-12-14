@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "a78fda0602bbdb642054b3e9c92b922cff3994bb",
-  "source_ref": "4b153a41f851e919cbe51ef21b433c09cc695177",
+  "catalog_ref": "71252458757744fa7c432cf0af9f247d989091c0",
+  "source_ref": "8e20f32477e8387ed1d4cbf6f9fe307b2744d7ba",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/_official_species_ledger.py": "Projects verified species variants and the excluded and unresolved records from existing immutable CSV rows in memory. There are no handles or background tasks.",
     "src/bioetl/infrastructure/adapters/iuphar/_official_target_projection.py": "The optional candidate ledger filters the reviewed output per species and provides evidence bytes. Existing in-memory source parsing remains the only input.",
@@ -11,6 +11,8 @@
     "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_base.py": "Bundle assembly validates supplied registry and supplemental bytes before creating the candidate profile and species references. No external handles are retained.",
     "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_source_verification.py": "Offline replay recomputes the species ledger and binds its review bytes to the snapshot identity. Reads still use checked local artifact helpers.",
     "src/bioetl/infrastructure/adapters/iuphar/snapshot_payload.py": "The snapshot entry point accepts explicit registry and species pins and resolves optional bytes with bounded-lifetime readers. It keeps output creation scoped to the existing exclusive local writer.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_species_review.py": "Validates pinned local TSV evidence and species ledger references, parses an in-memory CSV stream and replays each decision. No live provider request, session or persistent client is created."
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_species_review.py": "Validates pinned local TSV evidence and species ledger references, parses an in-memory CSV stream and replays each decision. No live provider request, session or persistent client is created.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_replay.py": "Isolated V3.3 replay derives the complete set of schema-padded nullable fields from the registered base Composite Target model. Only mapping keys and values are compared in memory. There are no external handles.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_validation.py": "The isolated verifier checks every sealed business field by type and value. Physical padding is validated separately and never enters the hash. No new reads, handles or services are introduced."
   }
 }

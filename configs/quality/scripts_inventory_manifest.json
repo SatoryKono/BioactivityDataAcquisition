@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-14T11:57:30.429484+00:00",
+  "generated_at": "2026-12-14T12:29:00.638253+00:00",
   "summary": {
     "total_scripts": 806,
     "status_counts": {
@@ -15431,7 +15431,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 381,
+      "reference_count": 382,
       "references": [
         {
           "path": ".github/workflows/contract-governance-fast-check.yml",
@@ -17817,7 +17817,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1688,
+          "line": 1755,
           "source_group": "docs",
           "text": "python -m scripts.engineering.qa.iuphar_ledger_report --check"
         }
@@ -17832,7 +17832,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 3,
+      "reference_count": 4,
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
@@ -17851,6 +17851,12 @@
           "line": 715,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.iuphar_snapshot_build import main"
+        },
+        {
+          "path": "tests/unit/infrastructure/adapters/iuphar/test_species_candidate_build.py",
+          "line": 16,
+          "source_group": "tests",
+          "text": "from scripts.engineering.qa.iuphar_snapshot_build import main"
         }
       ],
       "owner": "@bioetl-platform",
@@ -17867,7 +17873,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1661,
+          "line": 1728,
           "source_group": "docs",
           "text": "- Acceptance CLI: `scripts/engineering/qa/iuphar_target_acceptance.py`"
         },
@@ -27337,7 +27343,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3910,
+          "line": 3916,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -29068,7 +29074,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3937,
+          "line": 3943,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -30926,25 +30932,25 @@
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1662,
+          "line": 1729,
           "source_group": "docs",
           "text": "- Physical migration and journal: `src/bioetl/infrastructure/storage/target_classification_migration.py`"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1665,
+          "line": 1732,
           "source_group": "docs",
           "text": "- Physical migration CLI: `scripts/ops/target_classification_migration.py`"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1725,
+          "line": 1792,
           "source_group": "docs",
           "text": "Run the following actions with `python -m scripts.ops.target_classification_migration`."
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1998,
+          "line": 2065,
           "source_group": "docs",
           "text": "running the [recovery command](../../../scripts/ops/target_classification_migration.py)"
         },
@@ -30969,7 +30975,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1224,
+          "line": 1291,
           "source_group": "docs",
           "text": "`python -m scripts.ops.target_classification_rehearsal_receipt` is equivalent)."
         },
