@@ -10,6 +10,9 @@ import polars as pl
 import pytest
 
 from bioetl.application.composite.helpers import target_classification_stage as stages
+from bioetl.application.composite.helpers.target_classification_features import (
+    SOURCE_HASH_FIELD,
+)
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
@@ -131,7 +134,7 @@ def test_candidate_reorders_and_restores_explicit_nulls(controls):
         ("chembl.target.component_accessions", '["P11172"]'),
         ("uniprot.idmapping.uniprot_accession", "P11172"),
         ("target_type", "PROTEIN COMPLEX"),
-        (stages.SOURCE_HASH_FIELD, "changed"),
+        (SOURCE_HASH_FIELD, "changed"),
     ],
 )
 def test_candidate_refuses_rebound_scope(controls, column, value):

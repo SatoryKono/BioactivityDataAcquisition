@@ -19,6 +19,9 @@ from bioetl.application.composite.helpers.target_classification_values import te
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
+from bioetl.domain.composite.enriched_target_features import (
+    COMPOSITE_CLASSIFICATION_OWNER,
+)
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     valid_effective_enzyme_subclasses,
@@ -30,6 +33,28 @@ from bioetl.domain.normalization.target_effective_subclass import (
 from bioetl.domain.types import JsonDict
 
 _Decisions = Mapping[str, Mapping[str, str | None]]
+
+
+def with_source_hash(df: pl.DataFrame) -> pl.DataFrame:
+    """Preserve provenance when reclassifying and initialize it only on new rows."""
+    if SOURCE_HASH_FIELD in df.columns:
+        return df
+    if (
+        "target_classification_owner" in df.columns
+        and (df["target_classification_owner"] == COMPOSITE_CLASSIFICATION_OWNER).any()
+    ):
+        raise ValueError("classified target row lacks source hash provenance")
+    source = (
+        pl.col("content_hash")
+        if "content_hash" in df.columns
+        else pl.lit(None, dtype=pl.String)
+    )
+    return df.with_columns(source.alias(SOURCE_HASH_FIELD))
+
+
+def has_targets(df: pl.DataFrame) -> bool:
+    """Return whether a joined frame carries target identifiers."""
+    return not df.is_empty() and any(name in df.columns for name in TARGET_ID_COLUMNS)
 
 
 def collect(

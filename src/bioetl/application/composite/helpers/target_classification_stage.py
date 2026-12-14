@@ -10,14 +10,14 @@ import polars as pl
 from bioetl.application.composite.helpers.target_classification_decisions import (
     TargetDecisionSnapshot,
     collect,
+    has_targets,
     seal_decisions,
     snapshot_decisions,
+    with_source_hash,
 )
 from bioetl.application.composite.helpers.target_classification_features import (
     HASH_ANCHOR,
     METADATA_FIELDS,
-    SOURCE_HASH_FIELD,
-    TARGET_ID_COLUMNS,
     composite_classification_fields,
     row_hash,
     write_columns,
@@ -35,7 +35,6 @@ from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
 from bioetl.domain.composite.enriched_target_features import (
-    COMPOSITE_CLASSIFICATION_OWNER,
     composite_classification_run_id,
 )
 from bioetl.domain.normalization.target_effective_subclass import (
@@ -116,12 +115,12 @@ class CompositeTargetClassification:
             and self._session.candidate_reference is not self._candidate_reference
         ):
             raise ValueError("candidate target verifier changed")
-        if not _has_targets(df):
+        if not has_targets(df):
             return df
         anchor = HASH_ANCHOR if started_at is None else started_at.isoformat()
         if self._replay_capture is not None:
             self._replay_capture._begin(df, run_id, anchor)
-        df = _with_source_hash(df)
+        df = with_source_hash(df)
         updates, decisions = collect(
             df,
             session=self._session,
@@ -150,7 +149,7 @@ class CompositeTargetClassification:
             return self._accepted_rows().restore(
                 df, self._decisions, self._write_fields
             )
-        if df.is_empty() or not self._decisions or not _has_targets(df):
+        if df.is_empty() or not self._decisions or not has_targets(df):
             return df
         return seal_decisions(
             df,
@@ -240,27 +239,6 @@ def apply_joined_classification(
         started_at=started_at,
         dependency_frames=dependency_frames,
     )
-
-
-def _with_source_hash(df: pl.DataFrame) -> pl.DataFrame:
-    """Preserve provenance when reclassifying and initialize it only on new rows."""
-    if SOURCE_HASH_FIELD in df.columns:
-        return df
-    if (
-        "target_classification_owner" in df.columns
-        and (df["target_classification_owner"] == COMPOSITE_CLASSIFICATION_OWNER).any()
-    ):
-        raise ValueError("classified target row lacks source hash provenance")
-    source = (
-        pl.col("content_hash")
-        if "content_hash" in df.columns
-        else pl.lit(None, dtype=pl.String)
-    )
-    return df.with_columns(source.alias(SOURCE_HASH_FIELD))
-
-
-def _has_targets(df: pl.DataFrame) -> bool:
-    return not df.is_empty() and any(name in df.columns for name in TARGET_ID_COLUMNS)
 
 
 __all__ = [
