@@ -35,6 +35,8 @@ import pytest
 
 from bioetl.application.composite._coalesce_timestamp_support import (
     count_timestamp_companions,
+    is_timestamp_field,
+    order_field_groups_for_latest,
     pick_latest_timestamp_value,
     resolve_timestamp_companion,
     should_replace_latest_candidate,
@@ -52,6 +54,29 @@ def test_resolve_timestamp_companion_finds_updated_at() -> None:
         )
         == "chembl.activity.updated_at"
     )
+
+
+def test_is_timestamp_field_recognizes_known_suffixes() -> None:
+    assert is_timestamp_field("updated_at")
+    assert is_timestamp_field("publication.modified_at")
+    assert not is_timestamp_field("title")
+
+
+def test_order_field_groups_for_latest_puts_timestamps_last() -> None:
+    ordered = order_field_groups_for_latest(
+        {
+            "updated_at": ["chembl.publication.updated_at"],
+            "title": ["chembl.publication.title"],
+            "modified_at": ["crossref.publication.modified_at"],
+            "doi": ["chembl.publication.doi"],
+        }
+    )
+    assert [field for field, _ in ordered] == [
+        "doi",
+        "title",
+        "modified_at",
+        "updated_at",
+    ]
 
 
 def test_timestamp_sort_key_orders_datetime_above_string() -> None:
