@@ -107,6 +107,7 @@ def _normalize_hash_mapping(
             datetime_policy=datetime_policy,
         )
         for key, item in value.items()
+        if not (isinstance(key, str) and key.startswith("_"))
     }
 
 
