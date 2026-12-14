@@ -2720,7 +2720,7 @@ def apply_to_dashboard(
     elif current_uid == "bioetl-control-plane-v1":
         payload["description"] = (
             "Can the selected Run ID be exact-replayed from saved evidence? The "
-            "first window shows Review Exact Replay Readiness and Review Exact "
+            "first screen shows Review Exact Replay Readiness and Review Exact "
             "Replay Checks. Scroll down to Review Selected-Run Trust. Expand "
             "Inspect Manifest / Lineage / Retention to open Review Retention Compliance."
         )
