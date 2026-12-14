@@ -1,19 +1,22 @@
 {
   "schema_version": 1,
-  "catalog_ref": "a2ef65364c8fb9c433c3ca7a5392968a9032ff3e",
-  "source_ref": "e3962741976f5d2e6345d78f713139e8d3f3c06c",
+  "catalog_ref": "d8dd9e12fd450fb2f715d9f37b416f4dc4a03c48",
+  "source_ref": "4b563cc5ec605da8d3b6886d8add2c1f39fcab4c",
   "source_reviews": {
-    "src/bioetl/application/composite/helpers/target_classification_decisions.py": "AcceptedDecisions stores detached scalar mappings and source hashes in memory. Its frame verification opens no resource.",
+    "src/bioetl/application/composite/helpers/target_classification_decisions.py": "TargetDecisionSnapshot retains detached projections and source hashes. Frame validation and provenance checks operate on in-memory columns.",
     "src/bioetl/application/composite/helpers/target_classification_stage.py": "The post-join stage retains the accepted projection and checks it before hashing. The existing session still owns publication and abandonment.",
     "src/bioetl/application/services/target_runtime/classification.py": "The optional reference callback checks the frozen input before run-state changes. No additional persistence client or shutdown obligation.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Live composition explicitly leaves the candidate callback unbound. The evidence store and classifier lifecycle are unchanged.",
     "src/bioetl/domain/normalization/target_effective_subclass.py": "The predicate passes an optional accepted projection to the decision checker. It operates only on in-memory data.",
     "src/bioetl/domain/normalization/target_subclass_candidate.py": "New pure scope and evidence checks use mappings, JSON parsing and normalized identifiers. No file, service or process acquisition.",
     "src/bioetl/domain/normalization/target_subclass_decision.py": "Candidate checks consume the caller-supplied reference. Historical reads and resource ownership are unchanged.",
-    "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py": "The candidate Pandera model closes over copied decision values and runs only in-memory row checks.",
+    "src/bioetl/domain/schemas/chembl/_target_model_factories.py": "The candidate Pandera model closes over copied decision values and runs only in-memory row checks.",
     "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "A replay uses the already loaded IUPHAR reference and original business fields. It does not fetch a profile, open files or start a client.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter_inputs.py": "Candidate identity checks, field selection and EC input normalization reconstruct immutable rows in memory without opening resources.",
     "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": "The selected replay projection runs before in-memory serialization and creates no new file handle.",
     "src/bioetl/infrastructure/adapters/iuphar/cohort_contract.py": "Candidate request validation checks the version and disallows direct IDs. No external access.",
     "src/bioetl/infrastructure/storage/target_candidate_qualification.py": "The existing physical Silver reader and validation path retain their ownership. Only a replay version is forwarded to the pure row renderer.",
-    "src/bioetl/infrastructure/storage/target_migration_classification_checks.py": "The new option narrows input keys before reclassification. Existing migration and reader lifetimes are unchanged."
+    "src/bioetl/infrastructure/storage/target_migration_classification_checks.py": "The new option narrows input keys before reclassification. Existing migration and reader lifetimes are unchanged.",
+    "src/bioetl/infrastructure/storage/target_migration_row_ops.py": "Selection of candidate fields uses a business allowlist on the supplied mapping. No changes to Delta read lifetimes."
   }
 }
