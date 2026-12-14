@@ -7,8 +7,10 @@ from collections.abc import Mapping
 
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    EC_MULTIFUNCTIONAL_REASON,
     ENZYME_SUBCLASS_PROJECTION_VERSION,
-    MULTIFUNCTIONAL_ENZYME_SUBCLASS,
+    ENZYME_SUBCLASS_RULE_VERSION,
+    allows_ec_mixture,
     select_effective_enzyme_subclass,
 )
 from iuphar_target_class.enzyme_subclasses import (
@@ -40,6 +42,7 @@ def effective_enzyme_projection(
         raise ValueError("effective Enzyme subclass requires a complete EC decision")
     assert raw_groups is not None and raw_ec is not None
     assert raw_subclass is not None and status is not None
+    catalytic = json.loads(raw_ec)
     label, subclass_status, reason = select_effective_enzyme_subclass(
         status,
         json.loads(raw_groups),
@@ -47,23 +50,23 @@ def effective_enzyme_projection(
             status == "multiple_groups"
             and verified_multifunctional_form(business, proof)
         ),
+        allow_ec_mixture=allows_ec_mixture(catalytic),
     )
-    catalytic = json.loads(raw_ec)
     evidence = json.loads(raw_subclass)
     evidence.update(
         source="BioETL reviewed EC",
         release=evidence.get("release") or "validated_sources_v1",
         reason=reason,
-        rule_version=f"enzyme-ec-subclasses-{version}",
+        rule_version=ENZYME_SUBCLASS_RULE_VERSION,
         ec_assignment_status=status,
         ec_sources=catalytic["sources"],
     )
-    if label == MULTIFUNCTIONAL_ENZYME_SUBCLASS:
+    if reason == "same_protein_reviewed_form":
         evidence["form_review"] = {
             **UMPS_FORM_REVIEW,
             "source_hashes": dict(proof.source_hashes),
         }
-    elif status == "multiple_groups":
+    elif status == "multiple_groups" and reason != EC_MULTIFUNCTIONAL_REASON:
         evidence["form_review_reason"] = (
             "input_does_not_match_reviewed_form"
             if proof.form_verified

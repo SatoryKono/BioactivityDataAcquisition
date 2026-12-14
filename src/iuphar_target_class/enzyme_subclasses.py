@@ -13,7 +13,7 @@ from .reviewed_enzyme_evidence import (
     matches_reviewed_sequence,
 )
 
-ENZYME_SUBCLASS_RULE = "enzyme-ec-subclasses-1.1.0"
+ENZYME_SUBCLASS_RULE = "enzyme-ec-subclasses-1.2.0"
 _UMPS_NAME = "Uridine 5'-monophosphate synthase"
 # EC numbers are four-level reaction identifiers, not network addresses.
 _UMPS_REACTION_LEVELS = ((2, 4, 2, 10), (4, 1, 1, 23))

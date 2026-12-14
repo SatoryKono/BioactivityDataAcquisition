@@ -238,6 +238,69 @@ def test_disagreeing_scoped_providers_do_not_prove_multifunctionality(
     }
 
 
+@pytest.mark.parametrize("joined", [False, True])
+def test_mixed_bound_enzyme_uses_reconciled_groups_including_seven(classify, joined):
+    row = _protein(
+        "CHEMBL980016", "Q00006", 9016, "Synthetic enzyme", ("1.1.1.34", "7.1.1.1")
+    )
+    if joined:
+        row["target_ec_sources_v1"] = {}
+    result = classify(row)
+    assert result["effective_class"] == "Enzyme"
+    assert result["ec_assignment_status"] == "multiple_groups"
+    assert result["ec_top_level_categories"] == "[1,7]"
+    assert result["target_working_subclass"] == "Multifunctional"
+    evidence = json.loads(result["target_subclass_evidence"])
+    assert evidence["reason"] == "multiple_confirmed_ec_subclasses"
+    assert evidence["rule_version"] == "enzyme-ec-subclasses-1.2.0"
+    assert "form_review" not in evidence
+    assert "form_review_reason" not in evidence
+
+
+@pytest.mark.parametrize("joined", [False, True])
+def test_umps_component_with_another_target_abstains_from_subclass(classify, joined):
+    row = _umps()
+    row["target_id"] = "CHEMBL980016"
+    if joined:
+        row["target_ec_sources_v1"] = {}
+    result = classify(row)
+    assert result["ec_top_level_categories"] == "[2,4]"
+    assert result["target_working_subclass"] is None
+
+
+@pytest.mark.parametrize("joined", [False, True])
+def test_mixed_ec_with_invalid_token_does_not_prove_multifunctionality(
+    classify, joined
+):
+    row = _protein(
+        "CHEMBL980016",
+        "Q00006",
+        9016,
+        "Synthetic enzyme",
+        ("1.1.1.34", "7.1.1.1", "8.4.-.-"),
+    )
+    if joined:
+        row["target_ec_sources_v1"] = {}
+    result = classify(row)
+    assert result["effective_class"] is None
+    assert result["target_working_subclass"] is None
+
+
+@pytest.mark.parametrize(
+    ("codes", "label"),
+    [
+        (("2.-.1.-", "8.4.-.-"), None),
+        (("7.1.1.1", "8.4.-.-"), "Enzyme.Translocase"),
+    ],
+)
+def test_joined_ec_fallback_requires_recognized_categories(classify, codes, label):
+    row = _protein("CHEMBL980016", "Q00006", 9016, "Synthetic enzyme", codes)
+    row["target_ec_sources_v1"] = {}
+    result = classify(row)
+    assert result["effective_class"] == label
+    assert result["target_working_subclass"] != "Multifunctional"
+
+
 def test_two_leaf_codes_in_one_group_have_one_working_subclass(classify):
     row = _protein(
         "CHEMBL205", "P00918", 94, "Carbonic anhydrase 2", ("4.2.1.1", "4.2.1.69")

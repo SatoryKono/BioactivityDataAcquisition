@@ -11,7 +11,8 @@ from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_subclass_decision import valid_subclass_decision
 
-ENZYME_SUBCLASS_PROJECTION_VERSION = "2.1.0"
+ENZYME_SUBCLASS_PROJECTION_VERSION = "2.2.0"
+ENZYME_SUBCLASS_RULE_VERSION = "enzyme-ec-subclasses-1.2.0"
 EC_ENZYME_SUBCLASS_LABELS = (
     "Oxidoreductase",
     "Transferase",
@@ -22,6 +23,7 @@ EC_ENZYME_SUBCLASS_LABELS = (
     "Translocase",
 )
 MULTIFUNCTIONAL_ENZYME_SUBCLASS = "Multifunctional"
+EC_MULTIFUNCTIONAL_REASON = "multiple_confirmed_ec_subclasses"
 
 _ABSTENTIONS = {
     "multiple_groups": ("unassigned", "unverified_multifunctional_form"),
@@ -65,15 +67,80 @@ _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def select_effective_enzyme_subclass(
-    status: str, groups: list[int], *, verified_multifunctional: bool
+    status: str,
+    groups: list[int],
+    *,
+    verified_multifunctional: bool,
+    allow_ec_mixture: bool = False,
 ) -> tuple[str | None, str, str]:
     """Resolve a subclass within a previously confirmed Enzyme class."""
     if status == "single_group":
         return _single_group_label(groups), "local", "confirmed_ec_group"
-    if status == "multiple_groups" and groups == [2, 4] and verified_multifunctional:
-        return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "local", "same_protein_reviewed_form"
+    if status == "multiple_groups":
+        return _select_ec_mixture(groups, verified_multifunctional, allow_ec_mixture)
     subclass_status, reason = _ABSTENTIONS[status]
     return None, subclass_status, reason
+
+
+def _recognized_mixture(groups: list[int]) -> bool:
+    return len(set(groups)) >= 2 and all(
+        type(group) is int and 1 <= group <= 7 for group in groups
+    )
+
+
+def _select_ec_mixture(
+    groups: list[int], verified_multifunctional: bool, allow_ec_mixture: bool
+) -> tuple[str | None, str, str]:
+    if groups == [2, 4] and verified_multifunctional:
+        return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "local", "same_protein_reviewed_form"
+    if allow_ec_mixture and _recognized_mixture(groups):
+        return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "local", EC_MULTIFUNCTIONAL_REASON
+    subclass_status, reason = _ABSTENTIONS["multiple_groups"]
+    return None, subclass_status, reason
+
+
+def allows_ec_mixture(evidence: Mapping[str, object]) -> bool:
+    """Require clean EC evidence from one identified, non-UMPS protein."""
+    return (
+        _has_single_protein_scope(evidence)
+        and not _requires_umps_form_review(evidence)
+        and _has_only_valid_ec_observations(evidence)
+    )
+
+
+def _has_single_protein_scope(evidence: Mapping[str, object]) -> bool:
+    return (
+        evidence.get("entity") == "SINGLE PROTEIN"
+        and isinstance(evidence.get("target_id"), str)
+        and all(
+            evidence.get(field)
+            for field in ("target_id", "component_id", "accession", "taxon")
+        )
+    )
+
+
+def _requires_umps_form_review(evidence: Mapping[str, object]) -> bool:
+    return evidence.get("target_id") == _UMPS_SCOPE["target_id"] or _matches_evidence(
+        evidence, {field: _UMPS_SCOPE[field] for field in ("component_id", "accession")}
+    )
+
+
+def _has_only_valid_ec_observations(evidence: Mapping[str, object]) -> bool:
+    sources = evidence.get("sources")
+    return isinstance(sources, list) and all(
+        map(_source_has_only_valid_tokens, sources)
+    )
+
+
+def _source_has_only_valid_tokens(source: object) -> bool:
+    if not isinstance(source, Mapping):
+        return False
+    parsed = source.get("parsed")
+    if not isinstance(parsed, list):
+        return False
+    return all(
+        isinstance(token, Mapping) and token.get("valid") is True for token in parsed
+    )
 
 
 def _single_group_label(groups: list[int]) -> str:
@@ -142,12 +209,18 @@ def _expected_ec_label(
 ) -> str | None:
     if not isinstance(status, str):
         return None
-    verified_form = status == "multiple_groups" and _matches_reviewed_form(
-        evidence, ec_evidence
-    )
+    verified_form = _matches_reviewed_form(evidence, ec_evidence)
     label, _, reason = select_effective_enzyme_subclass(
-        status, groups, verified_multifunctional=verified_form
+        status,
+        groups,
+        verified_multifunctional=verified_form,
+        allow_ec_mixture=allows_ec_mixture(ec_evidence),
     )
+    if reason == EC_MULTIFUNCTIONAL_REASON and {
+        "form_review",
+        "form_review_reason",
+    }.intersection(evidence):
+        return None
     return label if evidence.get("reason") == reason else None
 
 
@@ -179,9 +252,12 @@ def _valid_subclass_output(
     ec_evidence: Mapping[str, object],
 ) -> bool:
     if row.get("effective_subclasses") == "[]":
+        status = str(row.get("ec_assignment_status"))
         abstention = (row.get("target_subclass_status"), evidence.get("reason"))
-        return row.get("target_working_subclass") is None and (
-            abstention == _ABSTENTIONS.get(str(row.get("ec_assignment_status")))
+        return (
+            row.get("target_working_subclass") is None
+            and (status != "multiple_groups" or not allows_ec_mixture(ec_evidence))
+            and abstention == _ABSTENTIONS.get(status)
         )
     return _valid_assigned_output(row, groups, evidence, ec_evidence)
 
@@ -206,7 +282,7 @@ def _valid_sealed_decision(row: Mapping[str, object]) -> bool:
     evidence = json.loads(str(row["target_subclass_evidence"]))
     ec_evidence = json.loads(str(row["ec_evidence"]))
     expected = {
-        "rule_version": f"enzyme-ec-subclasses-{ENZYME_SUBCLASS_PROJECTION_VERSION}",
+        "rule_version": ENZYME_SUBCLASS_RULE_VERSION,
         "ec_assignment_status": row["ec_assignment_status"],
         "ec_sources": ec_evidence["sources"],
     }

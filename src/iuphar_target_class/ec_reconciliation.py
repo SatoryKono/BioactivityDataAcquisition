@@ -123,3 +123,22 @@ def has_reported_ec_without_selection(business: Mapping[str, object]) -> bool:
         "conflicting_sources",
         "conflicting_activity_name",
     } and bool(observed.get("groups"))
+
+
+def reconciliation_has_only_valid_tokens(reconciled: Mapping[str, object]) -> bool:
+    """Reject mixtures whose reported groups omit invalid source tokens."""
+    sources = reconciled.get("sources")
+    return isinstance(sources, list) and all(
+        map(_source_has_only_valid_tokens, sources)
+    )
+
+
+def _source_has_only_valid_tokens(source: object) -> bool:
+    if not isinstance(source, Mapping):
+        return False
+    parsed = source.get("parsed")
+    if not isinstance(parsed, list):
+        return False
+    return all(
+        isinstance(token, Mapping) and token.get("valid") is True for token in parsed
+    )

@@ -6,9 +6,6 @@ from dataclasses import asdict
 import pandera.pandas as pa
 import pytest
 
-from bioetl.domain.normalization.target_effective_enzyme_subclass import (
-    ENZYME_SUBCLASS_PROJECTION_VERSION,
-)
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV36,
     TargetSchemaV36,
@@ -19,8 +16,11 @@ from bioetl.domain.contracts.gold.composite_target_v160 import (
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
+    ENZYME_SUBCLASS_PROJECTION_VERSION,
+    ENZYME_SUBCLASS_RULE_VERSION,
+    select_effective_enzyme_subclass,
 )
-from iuphar_target_class.enzyme_subclasses import UMPS_FORM_REVIEW
+from iuphar_target_class.enzyme_subclasses import ENZYME_SUBCLASS_RULE, UMPS_FORM_REVIEW
 from iuphar_target_class.normalization import parse_ec_numbers
 from iuphar_target_class.policy import EC_SINGULAR
 from tests.contract.test_target_ec_axis import EC_SCHEMAS, _synthetic_partial_ec_row
@@ -44,7 +44,7 @@ def _subclass_evidence(ec, *, reason, **extra):
             "scope": "component",
             "snapshot_id": "pinned-snapshot",
             "profile_sha256": "a" * 64,
-            "rule_version": "enzyme-ec-subclasses-2.1.0",
+            "rule_version": ENZYME_SUBCLASS_RULE_VERSION,
             "ec_assignment_status": ec["status"],
             "ec_sources": ec["sources"],
             "reason": reason,
@@ -68,6 +68,18 @@ def _classified(schema, group=2):
 
 def test_contract_and_classifier_use_the_same_seven_ec_labels():
     assert tuple(label for _, label in EC_SINGULAR) == EC_ENZYME_SUBCLASS_LABELS
+    assert (
+        ENZYME_SUBCLASS_RULE
+        == ENZYME_SUBCLASS_RULE_VERSION
+        == "enzyme-ec-subclasses-1.2.0"
+    )
+    assert ENZYME_SUBCLASS_PROJECTION_VERSION == "2.2.0"
+
+
+def test_independent_selector_leaves_a_mixture_unassigned_by_default():
+    assert select_effective_enzyme_subclass(
+        "multiple_groups", [1, 7], verified_multifunctional=False
+    ) == (None, "unassigned", "unverified_multifunctional_form")
 
 
 @pytest.mark.parametrize("schema", SCHEMAS)
@@ -97,6 +109,7 @@ def test_abstention_differs_from_missing_or_invalid_decision(schema):
     for overrides in (
         {"enzyme_subclass_projection_version": None},
         {"enzyme_subclass_projection_version": "1.0.0"},
+        {"enzyme_subclass_projection_version": "2.1.0"},
         {"effective_subclasses": None},
         {"effective_subclasses": ""},
         {"effective_subclasses": " [ ]"},
@@ -124,6 +137,46 @@ def test_abstention_differs_from_missing_or_invalid_decision(schema):
     for wrong in ("[]", '["Hydrolase"]', '["Multifunctional"]'):
         with pytest.raises(_SCHEMA_ERROR):
             schema.validate(row.assign(effective_subclasses=wrong))
+
+
+@pytest.mark.parametrize("schema", SCHEMAS)
+def test_bound_ec_mixture_accepts_category_seven_without_form_review(schema):
+    row, ec = _classified(schema, 1)
+    raw = "1.1.1.34|7.1.1.1"
+    source = {
+        **ec["sources"][0],
+        "raw": raw,
+        "parsed": [asdict(token) for token in parse_ec_numbers(raw)],
+        "groups": [1, 7],
+    }
+    ec = {
+        **ec,
+        "status": "multiple_groups",
+        "reported_groups": [1, 7],
+        "sources": [source],
+    }
+    assigned = row.assign(
+        target_working_subclass="Multifunctional",
+        effective_subclasses='["Multifunctional"]',
+        ec_top_level_categories="[1,7]",
+        ec_assignment_status="multiple_groups",
+        ec_evidence=serialize_json_canonical(ec),
+        target_subclass_evidence=_subclass_evidence(
+            ec, reason="multiple_confirmed_ec_subclasses"
+        ),
+    )
+    assert (
+        schema.validate(assigned).iloc[0]["target_working_subclass"]
+        == "Multifunctional"
+    )
+    with pytest.raises(_SCHEMA_ERROR):
+        schema.validate(
+            assigned.assign(
+                target_subclass_evidence=_subclass_evidence(
+                    ec, reason="multiple_confirmed_ec_subclasses", form_review={}
+                )
+            )
+        )
 
 
 def _multifunctional_row(schema):
@@ -205,6 +258,14 @@ def test_multifunctional_needs_scope_form_and_hashed_artifact_references(schema)
         ),
     )
     assert schema.validate(blocked).iloc[0]["effective_subclasses"] == "[]"
+    with pytest.raises(_SCHEMA_ERROR):
+        schema.validate(
+            row.assign(
+                target_subclass_evidence=_subclass_evidence(
+                    evidence, reason="multiple_confirmed_ec_subclasses"
+                )
+            )
+        )
 
 
 @pytest.mark.parametrize("schema", SCHEMAS)

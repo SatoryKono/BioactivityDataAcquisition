@@ -19,7 +19,7 @@ from bioetl.domain.context import PipelineRunContext
 from bioetl.domain.control_plane import RunInputSnapshotRef, RunManifest, RunSourceRef
 from bioetl.domain.control_plane.effective_config_artifact import ConfigSourceRef
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
-    ENZYME_SUBCLASS_PROJECTION_VERSION,
+    ENZYME_SUBCLASS_RULE_VERSION,
 )
 from bioetl.domain.config.target_classification import (
     resolve_physical_table_contract,
@@ -131,7 +131,7 @@ def apply_target_contract_identity(
         contract_ref=identity.contract_ref,
         dq_policy_ref=identity.dq_policy_ref,
         rule_bundle_version=(
-            f"enzyme-ec-subclasses-{ENZYME_SUBCLASS_PROJECTION_VERSION}"
+            ENZYME_SUBCLASS_RULE_VERSION
             if schema_identity[0] == "3.6.0"
             else identity.rule_bundle_version
         ),
@@ -252,7 +252,7 @@ def target_run_context_identity(
         *target_identity,
         contract_identity[3],
         (
-            f"enzyme-ec-subclasses-{ENZYME_SUBCLASS_PROJECTION_VERSION}"
+            ENZYME_SUBCLASS_RULE_VERSION
             if target_identity[0] == "3.6.0"
             else contract_identity[4]
         ),
