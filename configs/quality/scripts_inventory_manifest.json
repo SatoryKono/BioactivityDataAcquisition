@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-14T20:30:38.900993+00:00",
+  "generated_at": "2026-12-14T21:06:07.551098+00:00",
   "summary": {
     "total_scripts": 806,
     "status_counts": {
@@ -3114,7 +3114,7 @@
         },
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2046,
+          "line": 2048,
           "source_group": "ci",
           "text": "bash scripts/ai/junie/check_junie_mirror.sh --check >> \"$log\" 2>&1"
         },
@@ -11847,7 +11847,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1936,
+          "line": 1938,
           "source_group": "ci",
           "text": "python -m scripts.engineering.ci.junit_duration_summary"
         },
@@ -11883,7 +11883,7 @@
         },
         {
           "path": "tests/architecture/test_ci_test_strategy.py",
-          "line": 169,
+          "line": 170,
           "source_group": "tests",
           "text": "assert \"python -m scripts.engineering.ci.junit_duration_summary\\n\" in workflow, ("
         },
@@ -12436,7 +12436,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2138,
+          "line": 2140,
           "source_group": "ci",
           "text": "\"python -m scripts.engineering.ci.quality_integral_gate\" \\"
         },
@@ -13620,7 +13620,7 @@
         },
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2124,
+          "line": 2126,
           "source_group": "ci",
           "text": "\"bash scripts/engineering/dev/pretest_guardrails.sh\" \\"
         },
@@ -15431,7 +15431,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 381,
+      "reference_count": 382,
       "references": [
         {
           "path": ".github/workflows/contract-governance-fast-check.yml",
@@ -15773,7 +15773,7 @@
         },
         {
           "path": "tests/unit/scripts/qa/test_check_branch_coverage.py",
-          "line": 17,
+          "line": 18,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_branch_coverage import ("
         }
