@@ -3673,6 +3673,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
 AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "tests/fixtures/iuphar/target-classification-rf001/": IUPHAR_CLASS_REVIEW_TESTS,
     "tests/fixtures/iuphar/target-classification-rf002/": IUPHAR_DECISION_TESTS,
+    "tests/fixtures/iuphar/target-classification-rf003/": (
+        "tests/unit/infrastructure/adapters/iuphar/test_species_candidate_build.py",
+        "tests/unit/infrastructure/adapters/iuphar/test_species_identity_evidence.py",
+        "tests/unit/infrastructure/adapters/iuphar/test_official_species_projection.py",
+        "tests/unit/infrastructure/adapters/iuphar/test_gold_family_snapshot_build.py",
+    ),
     "tests/fixtures/agent-tools/": (
         "tests/unit/repo_backed/scripts/ai/agent_tools/test_install_contracts.py",
     ),

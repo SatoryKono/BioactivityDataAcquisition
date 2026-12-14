@@ -31,6 +31,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reviewed-inputs", type=Path)
     parser.add_argument("--reviewed-inputs-sha256")
     parser.add_argument("--supplemental-csv-dir", type=Path)
+    parser.add_argument("--gold-family-approvals", type=Path)
+    parser.add_argument("--gold-family-approvals-sha256")
+    parser.add_argument("--species-review", type=Path)
+    parser.add_argument("--species-review-sha256")
     parser.add_argument("--extended-candidate", action="store_true")
     parser.add_argument("--admission-policy", type=Path)
     parser.add_argument("--admission-policy-sha256")
@@ -42,6 +46,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     if args.extended_candidate:
+        if any(
+            value is not None
+            for value in (
+                args.gold_family_approvals,
+                args.gold_family_approvals_sha256,
+                args.species_review,
+                args.species_review_sha256,
+            )
+        ):
+            parser.error(
+                "Gold registry and species review require a non-extended profile"
+            )
         if not all(
             (
                 args.reviewed_inputs,
@@ -106,6 +122,10 @@ def main(argv: list[str] | None = None) -> int:
         reviewed_inputs=args.reviewed_inputs,
         reviewed_inputs_sha256=args.reviewed_inputs_sha256,
         supplemental_csv_dir=args.supplemental_csv_dir,
+        gold_family_approvals=args.gold_family_approvals,
+        gold_family_approvals_sha256=args.gold_family_approvals_sha256,
+        species_review=args.species_review,
+        species_review_sha256=args.species_review_sha256,
     )
     print(f"snapshot_sha256={bundle.snapshot_sha256}")
     print(f"profile_sha256={bundle.profile_sha256}")

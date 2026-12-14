@@ -7,6 +7,7 @@ from pathlib import Path
 from iuphar_target_class.identifier_roles import MATCHING_POLICY_VERSION
 
 from ._manifest import checked_bytes
+from .gold_family_approvals import read_gold_family_registry
 from .snapshot_candidate import (
     EXTENDED_SNAPSHOT_FORMAT as EXTENDED_SNAPSHOT_FORMAT,
 )
@@ -35,6 +36,14 @@ from .snapshot_evidence import load_source_evidence
 from .snapshot_reviewed_inputs import parse_reviewed_inputs
 
 
+def _optional_bytes(path: Path | None, digest: str | None, role: str) -> bytes | None:
+    if (path is None) != (digest is None):
+        raise ValueError(f"{role} require a path and SHA-256")
+    return (
+        checked_bytes(path, digest) if path is not None and digest is not None else None
+    )
+
+
 def build_snapshot_bundle(
     *,
     acquisition: Path,
@@ -46,18 +55,16 @@ def build_snapshot_bundle(
     reviewed_inputs: Path | None = None,
     reviewed_inputs_sha256: str | None = None,
     supplemental_csv_dir: Path | None = None,
+    gold_family_approvals: Path | None = None,
+    gold_family_approvals_sha256: str | None = None,
+    species_review: Path | None = None,
+    species_review_sha256: str | None = None,
 ) -> SnapshotBundle:
     """Write a new immutable bundle only after all input/source checks succeed."""
     evidence = load_source_evidence(
         acquisition, acquisition_sha256, coverage, coverage_sha256
     )
-    if (reviewed_inputs is None) != (reviewed_inputs_sha256 is None):
-        raise ValueError("reviewed inputs require a path and SHA-256")
-    review = (
-        checked_bytes(reviewed_inputs, reviewed_inputs_sha256)
-        if reviewed_inputs is not None and reviewed_inputs_sha256 is not None
-        else None
-    )
+    review = _optional_bytes(reviewed_inputs, reviewed_inputs_sha256, "reviewed inputs")
     if review is None and supplemental_csv_dir is not None:
         raise ValueError("supplemental CSV directory requires reviewed inputs")
     sources = (
@@ -73,6 +80,12 @@ def build_snapshot_bundle(
         matching_policy_version=matching_policy_version,
         reviewed_inputs=review,
         supplemental_csvs=sources,
+        gold_family_approvals=read_gold_family_registry(
+            gold_family_approvals, gold_family_approvals_sha256
+        ),
+        species_review=_optional_bytes(
+            species_review, species_review_sha256, "species review"
+        ),
     )
     output = output_dir.resolve()
     output.mkdir(parents=True, exist_ok=False)

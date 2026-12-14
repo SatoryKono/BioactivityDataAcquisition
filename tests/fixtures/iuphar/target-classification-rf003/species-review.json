@@ -1,0 +1,15 @@
+{
+  "artifact": "bioetl_iuphar_species_review",
+  "input_sha256": {
+    "acquisition": "bae61522358800cd2e090524fc2d5517fadcf9784418373cb736b479003b1d02",
+    "coverage": "b5b06e9679bf776dc3ae222ffa57df8661d11f31ab8baaf4c51e671f0a95fc6e",
+    "gold_family_approvals": "b172a2ed38ccdb32a5dbaca9c61d16d6694f3ca795fdfccf42f66cdc8b95eac8",
+    "reviewed_inputs": "18ebd722d13b7bee3db3397d356d9f414276e917ec87a8ef8a2cfe37a3b5f6a1"
+  },
+  "projection_version": "gtopdb_target_species_candidate_v1",
+  "schema_version": 1,
+  "uniprot_query": "https://rest.uniprot.org/uniprotkb/search?query=%28id%3AACLY_RAT+OR+id%3AARF6_RAT+OR+id%3AAXIN2_RAT+OR+id%3ACPT1B_RAT+OR+id%3ACPT1C_RAT+OR+id%3ADGKA_RAT+OR+id%3ADGKZ_RAT+OR+id%3ADPOG1_RAT+OR+id%3AENPP1_RAT+OR+id%3AGPX4_RAT+OR+id%3AKLDC2_RAT+OR+id%3ALYPA1_RAT+OR+id%3ALYPA2_RAT+OR+id%3AMICU1_RAT+OR+id%3AMICU2_RAT+OR+id%3ANEUR2_RAT+OR+id%3ANMT1_RAT+OR+id%3ANSDHL_RAT+OR+id%3ASGT1_MOUSE+OR+id%3ASGT1_RAT%29&format=tsv&fields=accession%2Cid%2Cgene_primary%2Corganism_id%2Creviewed&size=100",
+  "uniprot_release": "2026_04",
+  "uniprot_tsv": "Entry\tEntry Name\tGene Names (primary)\tOrganism (ID)\tReviewed\nO08560\tDGKZ_RAT\tDgkz\t10116\treviewed\nQ5PPL3\tNSDHL_RAT\tNsdhl\t10116\treviewed\nQ64627\tNEUR2_RAT\tNeu2\t10116\treviewed\nF1LN46\tCPT1C_RAT\tCpt1c\t10116\treviewed\nP70470\tLYPA1_RAT\tLypla1\t10116\treviewed\nQ9QYV8\tDPOG1_RAT\tPolg\t10116\treviewed\nP51556\tDGKA_RAT\tDgka\t10116\treviewed\nQ63704\tCPT1B_RAT\tCpt1b\t10116\treviewed\nO70240\tAXIN2_RAT\tAxin2\t10116\treviewed\nP62332\tARF6_RAT\tArf6\t10116\treviewed\nP36970\tGPX4_RAT\tGpx4\t10116\treviewed\nQ6P6Q9\tMICU1_RAT\tMicu1\t10116\treviewed\nQ9CX34\tSGT1_MOUSE\tSugt1\t10090\treviewed\nQ924C3\tENPP1_RAT\tEnpp1\t10116\treviewed\nP16638\tACLY_RAT\tAcly\t10116\treviewed\nQ8K1Q0\tNMT1_RAT\tNmt1\t10116\treviewed\nQ9CS74\tECD_MOUSE\tEcd\t10090\treviewed\nQ99P63\tMICU2_RAT\tMicu2\t10116\treviewed\nB0BN85\tSGT1_RAT\tSugt1\t10116\treviewed\nQ9QYL8\tLYPA2_RAT\tLypla2\t10116\treviewed\nQ3KRE6\tKLDC2_RAT\tKlhdc2\t10116\treviewed\n",
+  "uniprot_tsv_sha256": "15b753e8397195b309c047afd2747754a35994a6db4e22e011dbc228d7ace4f5"
+}

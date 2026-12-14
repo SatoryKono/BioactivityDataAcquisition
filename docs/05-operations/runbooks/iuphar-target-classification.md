@@ -399,6 +399,73 @@ with their original digests.
 The frozen inputs and native proof can be verified and replayed in another
 directory using the [bounded RF-008 replay bundle](../../../data/iuphar_target_class/gold-qualification/rf008/README.md).
 
+### Offline species candidate for 2026.3.1 (RF-003)
+
+Build in a fresh directory. This command pins the original coverage review,
+both supplemental CSVs, the Gold registry and the independent UniProtKB
+response. It leaves the active profile and acceptance receipt untouched.
+
+```bash
+ref=configs/reference/iuphar/2026.3.1
+python -m scripts.engineering.qa iuphar-snapshot-build \
+  --acquisition "$ref/sources/acquisition/acquisition.json" \
+  --acquisition-sha256 bae61522358800cd2e090524fc2d5517fadcf9784418373cb736b479003b1d02 \
+  --coverage "$ref/sources/coverage/coverage.json" \
+  --coverage-sha256 b5b06e9679bf776dc3ae222ffa57df8661d11f31ab8baaf4c51e671f0a95fc6e \
+  --matching-policy-version hgnc-uniprot-reviewed-target-class-v3 \
+  --reviewed-inputs "$ref/reviewed-inputs.json" \
+  --reviewed-inputs-sha256 18ebd722d13b7bee3db3397d356d9f414276e917ec87a8ef8a2cfe37a3b5f6a1 \
+  --supplemental-csv-dir "$ref/sources/reviewed" \
+  --gold-family-approvals "$ref/gold-family-approvals-v3.1.json" \
+  --gold-family-approvals-sha256 b172a2ed38ccdb32a5dbaca9c61d16d6694f3ca795fdfccf42f66cdc8b95eac8 \
+  --species-review tests/fixtures/iuphar/target-classification-rf003/species-review.json \
+  --species-review-sha256 c103223d20dca3405ebaea40ce5a848034b3e79971ea470026dd0ee7bfc5860c \
+  --output-dir reports/quality/iuphar-rf003-local/reproduction
+```
+
+Repeat with a second unused destination and compare each relative path and
+digest. Expect snapshot `43277c4291fdaa61bab219a513ed230a5ef99a809df701ab5cb3b288b2369342`
+and profile `296f0251c7d5ebf88159ed1a4fabd761b1c81b28ea3c62d7f0aeaadaa2801346`.
+For offline inspection call `load_profile` with the generated `profile.json`,
+that expected profile digest and `require_acceptance=False`. Reload recomputes
+the species ledger, targets and audit from the pinned inputs. Normal enrich
+rejects this candidate. Omitting both species options reproduces the original
+snapshot with a separate unaccepted profile. Both historical Gold registry
+names remain supported. Use the existing accepted v3.1 profile for rollback.
+
+The new projection rule is `gtopdb_target_species_candidate_v1`. The profile
+retains the existing classification catalog and all 324 Gold approvals.
+The RF-001 rules are a separate offline replay. No Gold schema, matching policy
+or reviewed scope changes in this build.
+
+| Scope | Candidate result |
+| --- | --- |
+| 3,390 CSV records, 3,304 objects | 9,912 object and taxon decisions in `variant-ledger.json` |
+| 3,154 included objects | 9,057 projected variants, 405 missing species identities |
+| 150 excluded objects | 450 excluded pairs, including 213 complex or subunit pairs |
+| UniProtKB 2026_04 | 20 entry names resolved. 7,779 exact accession and taxon keys, zero cross-object collisions. 1,283 variants still lack an accession. |
+
+UniProtKB responses and their request URLs are frozen in the two RF-003
+fixtures. Treat entry names as evidence only. Require an exact entry name,
+taxon, primary gene symbol and a unique reviewed primary accession. Retain
+the raw token and leave an unresolved identifier empty. A new review of
+the source scope is required before admitting new object and species pairs.
+
+- Object 34 has a unique human identity. CHEMBL227, CHEMBL263, CHEMBL329
+  and CHEMBL5741 have independent accession and GeneID support. Rodent
+  fields have multiple values. In rat the accession and gene symbol orders
+  differ, so positional pairing would invert the assignments.
+- Object 2997 has unique human and rat identities and two mouse candidates.
+  CHEMBL1649053 and CHEMBL4523182 remain outside the current review.
+- Object 803 has multiple genes for all three species. Object 3348 mixes
+  mouse and human symbols in the human record. All four objects retain
+  their exclusions, including the five individually unambiguous pairs.
+- The eight alternative matches remain auditable separately from exact raw
+  accession matches. In particular CHEMBL5139 has TSPO gene evidence but
+  B1AH88 differs from P30536. Two rat Adamts5 entries map to one object.
+  Preserve the reviewed BSG supplement, the JUN versus CDK5R2 ambiguity
+  and both TRPM6/7 family paths (78 and 471).
+
 ## Trigger
 
 Use this runbook to validate an offline IUPHAR classification dependency,

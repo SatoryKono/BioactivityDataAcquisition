@@ -12,6 +12,8 @@ from typing import cast
 
 from ._snapshot_payloads import identifier
 
+CANDIDATE_PROJECTION_VERSION = "gtopdb_target_species_candidate_v1"
+CandidateAccessions = Mapping[tuple[str, str, str], str]
 SOURCE_FORMAT = "gtopdb_targets_csv_v1"
 _FAMILY_ID = "Family id"
 _FAMILY_NAME = "Family name"
@@ -42,6 +44,7 @@ class OfficialProjection:
     targets: bytes
     audit: bytes
     allows_not_found: bool
+    variant_ledger: bytes | None = None
 
 
 def _read_export(raw: bytes, release: str) -> list[dict[str, str]]:
@@ -113,11 +116,16 @@ def _selection(
     return selected
 
 
-def _consistent(group: list[tuple[int, dict[str, str]]]) -> dict[str, str]:
+def _consistent_identity(group: list[tuple[int, dict[str, str]]]) -> dict[str, str]:
     first = group[0][1]
     identity_columns = set(first) - {"Type", _FAMILY_ID, _FAMILY_NAME}
     if any(any(row[key] != first[key] for key in identity_columns) for _, row in group):
         raise ValueError("conflicting provider identity columns across family rows")
+    return first
+
+
+def _consistent(group: list[tuple[int, dict[str, str]]]) -> dict[str, str]:
+    first = _consistent_identity(group)
     if first["Subunit id"]:
         raise ValueError("subunit/complex target needs explicit reviewed exclusion")
     return first
