@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "c69c06a866380a52c51ccbcab556c8d1e7dde3ed",
+  "source_ref": "7bfaaf8c0ee1b870d510dd560e599b190089fd19",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/silver/merged_operations.py": "Preserve nullable integer scalars from the source records before Pandera validation. The Delta write executor and its cancellation behavior are unchanged."
+  }
+}
