@@ -106,21 +106,32 @@ def _collect_panels(panels: Any) -> list[dict[str, Any]]:
     return collected
 
 
-def _panel_row(panel: dict[str, Any]) -> str:
+def _grid_coordinate(panel: dict[str, Any], axis: str) -> int:
     grid = panel.get("gridPos")
     grid = grid if isinstance(grid, dict) else {}
-    y = grid.get("y")
-    y = int(y) if isinstance(y, int) else 0
-    band = "first-window" if y < FIRST_WINDOW_Y else "first-load"
+    value = grid.get(axis)
+    return int(value) if isinstance(value, int) else 0
+
+
+def _panel_band(y: int) -> str:
+    return "first-window" if y < FIRST_WINDOW_Y else "first-load"
+
+
+def _panel_role(panel: dict[str, Any]) -> str:
+    if _has_enabled_target(panel):
+        return "data"
+    if _is_dashboard_datasource(panel.get("datasource")):
+        return "data"
+    return "chrome"
+
+
+def _panel_row(panel: dict[str, Any]) -> str:
+    y = _grid_coordinate(panel, "y")
+    band = _panel_band(y)
     title = panel.get("title")
     title = str(title) if title else EMPTY_TITLE
     datasource = _datasource_name(panel.get("datasource"))
-    role = (
-        "data"
-        if _has_enabled_target(panel)
-        or _is_dashboard_datasource(panel.get("datasource"))
-        else "chrome"
-    )
+    role = _panel_role(panel)
     panel_type = panel.get("type")
     panel_type = str(panel_type) if panel_type else ""
     return f"| {panel.get('id')} | {y} | {band} | {panel_type} | {title} | {datasource} | {role} |"
@@ -188,39 +199,61 @@ def _section_bounds(lines: list[str], uid: str) -> tuple[int, int]:
     return start, end
 
 
-def render_fragment(text: str) -> str:
-    lines = text.split("\n")
+def _replace_provenance(lines: list[str]) -> None:
     for index, line in enumerate(lines):
         if _PROVENANCE_RE.match(line):
             lines[index] = PROVENANCE_LINE
-            break
-    else:
-        raise ValueError("fragment has no roster provenance line")
-    for uid in _DASHBOARD_UIDS:
-        total, rows = _roster_for(uid)
-        start, end = _section_bounds(lines, uid)
-        snapshot_index = -1
-        table_index = -1
-        for index in range(start, end):
-            if snapshot_index < 0 and _SNAPSHOT_RE.match(lines[index]):
-                snapshot_index = index
-            if table_index < 0 and lines[index].strip() == TABLE_HEADER:
-                table_index = index
-        if snapshot_index < 0 or table_index < 0:
-            raise ValueError(
-                f"fragment section for {uid} lacks snapshot line or roster table"
-            )
-        payload = _dashboard_payload(uid)
-        lines[snapshot_index] = (
-            f"- Snapshot panels: {total}. Refresh "
-            f"`{_refresh_label(payload.get('refresh'))}`, timezone "
-            f"`{payload.get('timezone') or 'browser'}`."
+            return
+    raise ValueError("fragment has no roster provenance line")
+
+
+def _section_anchors(
+    lines: list[str], uid: str, start: int, end: int
+) -> tuple[int, int]:
+    snapshot_index = -1
+    table_index = -1
+    for index in range(start, end):
+        if snapshot_index < 0 and _SNAPSHOT_RE.match(lines[index]):
+            snapshot_index = index
+        if table_index < 0 and lines[index].strip() == TABLE_HEADER:
+            table_index = index
+    if snapshot_index < 0 or table_index < 0:
+        raise ValueError(
+            f"fragment section for {uid} lacks snapshot line or roster table"
         )
-        table_end = table_index + 1
-        while table_end < end and lines[table_end].lstrip().startswith("|"):
-            table_end += 1
-        block = [TABLE_HEADER, TABLE_SEPARATOR, *rows]
-        lines[table_index:table_end] = block
+    return snapshot_index, table_index
+
+
+def _snapshot_line(uid: str, total: int) -> str:
+    payload = _dashboard_payload(uid)
+    return (
+        f"- Snapshot panels: {total}. Refresh "
+        f"`{_refresh_label(payload.get('refresh'))}`, timezone "
+        f"`{payload.get('timezone') or 'browser'}`."
+    )
+
+
+def _table_end(lines: list[str], table_index: int, end: int) -> int:
+    table_end = table_index + 1
+    while table_end < end and lines[table_end].lstrip().startswith("|"):
+        table_end += 1
+    return table_end
+
+
+def _render_section(lines: list[str], uid: str) -> None:
+    total, rows = _roster_for(uid)
+    start, end = _section_bounds(lines, uid)
+    snapshot_index, table_index = _section_anchors(lines, uid, start, end)
+    lines[snapshot_index] = _snapshot_line(uid, total)
+    table_end = _table_end(lines, table_index, end)
+    lines[table_index:table_end] = [TABLE_HEADER, TABLE_SEPARATOR, *rows]
+
+
+def render_fragment(text: str) -> str:
+    lines = text.split("\n")
+    _replace_provenance(lines)
+    for uid in _DASHBOARD_UIDS:
+        _render_section(lines, uid)
     return "\n".join(lines)
 
 

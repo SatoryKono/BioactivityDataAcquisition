@@ -199,6 +199,7 @@ DOC_CROSSREF_INTEGRITY_TEST = "tests/architecture/test_doc_crossref_integrity.py
 DOCUMENTATION_CLEANUP_INVENTORY_TESTS: tuple[str, ...] = (
     DOCUMENTATION_CLEANUP_INVENTORY_TEST,
 )
+ROOT_GOVERNANCE_DOCS_TEST = "tests/unit/scripts/repo/test_check_root_governance_docs.py"
 FLAKY_BURNDOWN_REVIEW_TESTS: tuple[str, ...] = (
     "tests/architecture/test_tech_debt_issues_5514_5515_governance.py",
 )
@@ -2015,7 +2016,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (
             "tests/unit/scripts/repo/test_audit_root_cleanliness.py",
-            "tests/unit/scripts/repo/test_check_root_governance_docs.py",
+            ROOT_GOVERNANCE_DOCS_TEST,
             "tests/unit/scripts/repo/test_audit_structure.py",
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
         ),
@@ -2024,11 +2025,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
     ),
     "docs/plans/dashboard-design-audit-2026-12-14.md": (
-        "tests/unit/scripts/repo/test_check_root_governance_docs.py",
+        ROOT_GOVERNANCE_DOCS_TEST,
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
     ),
     "docs/plans/README.md": (
-        "tests/unit/scripts/repo/test_check_root_governance_docs.py",
+        ROOT_GOVERNANCE_DOCS_TEST,
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
     ),
     **dict.fromkeys(
