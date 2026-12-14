@@ -282,7 +282,7 @@
       ],
       "title": "UNSUPPORTED · Internal Storage Queue Length",
       "type": "stat",
-      "description": "Unsupported legacy local-storage metric; use Prometheus 2.0 Stats."
+      "description": "UNSUPPORTED · Legacy local-storage metric prometheus_local_storage_queue_length is not available on the current TSDB. This panel shows No data. Use Prometheus 2.0 Stats for storage telemetry."
     },
     {
       "datasource": "Prometheus",
