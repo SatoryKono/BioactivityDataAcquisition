@@ -426,7 +426,8 @@ purpose; the current catalog contains no allowed duplicate.
 | DQ consistency | `tests.yml / dq-consistency-gate` | `validate-dq-consistency` | coordinator PR, main push, call, manual | none | blocking |
 | root hygiene | `root-hygiene.yml / root-hygiene` | root policy scan | coordinator PR, main push, call, manual | none | blocking |
 | compiled artifacts | `compiled-artifacts-block.yml / no-pyc-check` | tracked bytecode scan | coordinator PR, main push, call | none | blocking |
-| security | `security.yml` scanner jobs | secrets/dependency/SAST scanners | coordinator PR, main push, call | security reports | blocking |
+| PR security | `pr-required.yml / class-lane` | secrets/dependency/SAST scanners | coordinator PR when classification requires security | security reports | blocking via `pr-gate-complete` |
+| Nightly and release security | `security.yml` scanner jobs | secrets/dependency/SAST scanners | reusable `workflow_call` from `nightly.yml` and `release.yml` | security reports | blocks caller security gate |
 | commit governance | `commit-lint.yml / commit-lint` | Conventional Commits | coordinator PR, call | none | blocking |
 | docs governance | `docs.yml` governance jobs | documentation, MkDocs, diagram drift | coordinator PR, main push, call | rendered diagrams | blocking |
 | canonical manifest hashes | `consolidation-gates.yml / canonical-manifest-hashes` | source/test SHA-256 manifests | manual | hash manifests | advisory evidence |
@@ -518,7 +519,8 @@ To remove drift between workflow-specific job names and governance language, Bio
 | `tests.yml` | `gate.tests-coverage` via `coverage-verify` | `.github/workflows/tests.yml` + this policy section |
 | `type-checking.yml` | `gate.types` via `type-check` | `.github/workflows/type-checking.yml` + this policy section |
 | `schema-governance.yml` | `gate.schema-contracts` via `schema-governance-status` | `.github/workflows/schema-governance.yml` + this policy section |
-| `security.yml` | `gate.security-secrets` via `detect-secrets` | `.github/workflows/security.yml` + this policy section |
+| `pr-required.yml` | PR `gate.security-secrets` via the path-scoped `class-lane` and `pr-gate-complete` | `.github/workflows/pr-required.yml` + change classification |
+| `security.yml` | Nightly and release `gate.security-secrets` via reusable scanner jobs | `.github/workflows/security.yml` and its callers |
 | `commit-lint.yml` | `gate.commit-policy` via `commit-lint` | `.github/workflows/commit-lint.yml` + this policy section |
 | `root-hygiene.yml` | `gate.repo-hygiene` via `root-hygiene` | `.github/workflows/root-hygiene.yml` + live GitHub ruleset state |
 | `docs.yml` | `gate.docs-governance` via `docs-governance` | `.github/workflows/docs.yml` + docs governance policy surfaces |
