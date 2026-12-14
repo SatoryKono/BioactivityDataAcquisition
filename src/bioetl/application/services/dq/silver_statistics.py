@@ -69,6 +69,14 @@ _SILVER_PROFILE_ERRORS = (
 )
 
 
+def _content_hash_column(df: pl.DataFrame) -> pl.Series | None:
+    """Prefer the Silver schema even when a legacy alias is also present."""
+    for name in ("content_hash", "_content_hash"):
+        if name in df.columns:
+            return df[name]
+    return None
+
+
 class SilverStatisticsCalculator:
     """Stateless calculator for Silver layer DQ check metrics.
 
@@ -214,12 +222,9 @@ class SilverStatisticsCalculator:
             DeduplicationStatsResult with duplicate and unique record counts.
         """
         del primary_keys
-        content_hash_unique_count: int | None = None
-        if "_content_hash" in df.columns:
-            content_hash_unique_count = df["_content_hash"].n_unique()
-        return _check_deduplication_stats(
-            len(df), input_count, content_hash_unique_count
-        )
+        hashes = _content_hash_column(df)
+        unique_count = hashes.n_unique() if hashes is not None else None
+        return _check_deduplication_stats(len(df), input_count, unique_count)
 
     def check_content_hash_integrity(
         self, df: pl.DataFrame
@@ -227,17 +232,16 @@ class SilverStatisticsCalculator:
         """Check content hash integrity.
 
         Args:
-            df: Input Polars DataFrame to check the '_content_hash' column on.
+            df: Silver records with content_hash or its legacy alias _content_hash.
 
         Returns:
             ContentHashIntegrityResult with hash column presence and uniqueness stats.
         """
-        hash_collision_count: int | None = None
-        if "_content_hash" in df.columns:
-            hash_counts = df["_content_hash"].value_counts()
-            duplicates = hash_counts.filter(pl.col("count") > 1)
-            hash_collision_count = len(duplicates)
-        return _check_content_hash_integrity_stats(len(df), hash_collision_count)
+        hashes = _content_hash_column(df)
+        if hashes is None:
+            return _check_content_hash_integrity_stats(len(df), None)
+        collisions = hashes.value_counts().filter(pl.col("count") > 1)
+        return _check_content_hash_integrity_stats(len(df), len(collisions))
 
     def distribution_to_dict(
         self, result: ValueDistributionResult

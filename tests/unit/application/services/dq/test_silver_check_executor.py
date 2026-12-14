@@ -36,6 +36,7 @@ from unittest.mock import MagicMock
 import polars as pl
 
 from bioetl.application.services.dq.silver_check_executor import SilverCheckExecutor
+from bioetl.application.services.dq.silver_statistics import SilverStatisticsCalculator
 from bioetl.domain.types import DriftLevel
 from bioetl.domain.value_objects.dq_report import (
     ContentHashIntegrityResult,
@@ -170,6 +171,31 @@ class TestSilverCheckExecutorDirect:
         statistics.check_deduplication.assert_called_once_with(df, ["id"], 3)
         assert checks["deduplication_stats"]["status"] == DQCheckStatus.PASS.value
         assert (passed, failed, warnings) == (1, 0, 0)
+
+    def test_report_separates_quarantine_and_hash_repeats(self) -> None:
+        executor = SilverCheckExecutor(
+            statistics=SilverStatisticsCalculator(), threshold_checker=MagicMock()
+        )
+        df = pl.DataFrame(
+            {"source_record_id": ["r1", "r2"], "content_hash": ["a" * 64] * 2}
+        )
+        checks, passed, failed, warnings = executor.execute_checks(
+            df=df,
+            enabled_checks={
+                SilverDQCheckType.DEDUPLICATION_STATS,
+                SilverDQCheckType.CONTENT_HASH_INTEGRITY,
+            },
+            primary_keys=["source_record_id"],
+            input_record_count=3,
+            quarantined_count=1,
+            previous_schema=None,
+            key_nullability_rules=None,
+        )
+        assert checks["content_hash_integrity"]["records_checked"] == 2
+        assert checks["content_hash_integrity"]["hash_collisions"] == 1
+        assert checks["deduplication_stats"]["input_before_dedupe"] == 2
+        assert checks["deduplication_stats"]["duplicates_by_business_key"] == 0
+        assert (passed, failed, warnings) == (1, 0, 1)
 
     def test_standard_checks_preserve_fail_and_warn_counts(self) -> None:
         executor, statistics, _threshold_checker = _build_executor()
