@@ -89,6 +89,13 @@ def _has_enabled_target(panel: dict[str, Any]) -> bool:
     )
 
 
+def _collect_row_children(panel: dict[str, Any]) -> list[dict[str, Any]]:
+    children = panel.get("panels")
+    if not isinstance(children, list):
+        return []
+    return [child for child in children if isinstance(child, dict)]
+
+
 def _collect_panels(panels: Any) -> list[dict[str, Any]]:
     collected: list[dict[str, Any]] = []
     if not isinstance(panels, list):
@@ -98,11 +105,7 @@ def _collect_panels(panels: Any) -> list[dict[str, Any]]:
             continue
         collected.append(panel)
         if panel.get("type") == "row":
-            children = panel.get("panels")
-            if isinstance(children, list):
-                for child in children:
-                    if isinstance(child, dict):
-                        collected.append(child)
+            collected.extend(_collect_row_children(panel))
     return collected
 
 
