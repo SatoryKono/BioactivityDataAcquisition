@@ -12,7 +12,6 @@
 
 from __future__ import annotations
 
-import ast
 from pathlib import Path
 
 import pytest
@@ -44,6 +43,7 @@ from tests.architecture.test_removed_surface_freeze_guards import (
     _iter_imported_symbol_violations,
     _iter_module_import_violations,
 )
+from tests.helpers.compat_shim_guards import ImportNodeCache
 
 
 @pytest.mark.architecture
@@ -57,11 +57,11 @@ def test_config_loader_compat_shim_file_has_been_removed() -> None:
 
 @pytest.mark.architecture
 def test_config_loader_module_is_absent_from_first_party_src_imports(
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """New first-party src imports must use canonical config modules, not config_loader."""
     violations = _iter_module_import_violations(
-        source_ast_cache,
+        source_freeze_import_node_cache,
         module_name=CONFIG_LOADER_MODULE,
         allowed_files=ALLOWED_CONFIG_LOADER_SRC_FILES,
     )
@@ -73,11 +73,11 @@ def test_config_loader_module_is_absent_from_first_party_src_imports(
 
 @pytest.mark.architecture
 def test_config_loader_module_is_confined_to_dedicated_tests(
-    test_ast_cache: dict[Path, ast.Module],
+    test_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """Tests must not keep importing the removed config_loader shim."""
     violations = _iter_module_import_violations(
-        test_ast_cache,
+        test_freeze_import_node_cache,
         module_name=CONFIG_LOADER_MODULE,
         allowed_files=ALLOWED_CONFIG_LOADER_TEST_FILES,
     )
@@ -98,11 +98,11 @@ def test_config_load_api_compat_shim_file_has_been_removed() -> None:
 
 @pytest.mark.architecture
 def test_config_load_api_module_is_absent_from_first_party_src_imports(
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """First-party src must import canonical config modules, not config_load_api."""
     violations = _iter_module_import_violations(
-        source_ast_cache,
+        source_freeze_import_node_cache,
         module_name=CONFIG_LOAD_API_MODULE,
         allowed_files=ALLOWED_CONFIG_LOAD_API_SRC_FILES,
     )
@@ -114,11 +114,11 @@ def test_config_load_api_module_is_absent_from_first_party_src_imports(
 
 @pytest.mark.architecture
 def test_config_load_api_module_is_confined_to_dedicated_tests(
-    test_ast_cache: dict[Path, ast.Module],
+    test_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """Tests must not keep importing the removed config_load_api shim."""
     violations = _iter_module_import_violations(
-        test_ast_cache,
+        test_freeze_import_node_cache,
         module_name=CONFIG_LOAD_API_MODULE,
         allowed_files=ALLOWED_CONFIG_LOAD_API_TEST_FILES,
     )
@@ -135,11 +135,11 @@ def test_config_load_api_module_is_confined_to_dedicated_tests(
 )
 def test_infrastructure_config_loader_symbols_are_confined_to_canonical_owner_imports_in_src(
     symbol: str,
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """First-party src must import config loader symbols from canonical owner modules."""
     violations = _iter_imported_symbol_violations(
-        source_ast_cache,
+        source_freeze_import_node_cache,
         module_names=frozenset({INFRASTRUCTURE_CONFIG_PUBLIC_MODULE}),
         symbol=symbol,
         allowed_files=ALLOWED_INFRASTRUCTURE_CONFIG_LOADER_SYMBOL_SRC_FILES,
@@ -161,11 +161,11 @@ def test_services_creation_api_compat_shim_file_has_been_removed() -> None:
 
 @pytest.mark.architecture
 def test_services_creation_api_compat_module_is_not_used_in_src(
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """First-party src must import canonical pipeline creation symbols directly."""
     violations = _iter_module_import_violations(
-        source_ast_cache,
+        source_freeze_import_node_cache,
         module_name=SERVICES_CREATION_API_COMPAT_MODULE,
         allowed_files=frozenset(),
     )
@@ -186,11 +186,11 @@ def test_pipeline_config_resolution_compat_shim_file_has_been_removed() -> None:
 
 @pytest.mark.architecture
 def test_pipeline_config_resolution_compat_module_is_not_used_in_src(
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """First-party src must keep the removed config_resolution shim absent."""
     violations = _iter_module_import_violations(
-        source_ast_cache,
+        source_freeze_import_node_cache,
         module_name=PIPELINE_CONFIG_RESOLUTION_COMPAT_MODULE,
         allowed_files=ALLOWED_PIPELINE_CONFIG_RESOLUTION_SRC_FILES,
     )
@@ -202,11 +202,11 @@ def test_pipeline_config_resolution_compat_module_is_not_used_in_src(
 
 @pytest.mark.architecture
 def test_pipeline_config_resolution_compat_module_is_confined_to_dedicated_tests(
-    test_ast_cache: dict[Path, ast.Module],
+    test_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """Tests must keep the removed config_resolution shim absent."""
     violations = _iter_module_import_violations(
-        test_ast_cache,
+        test_freeze_import_node_cache,
         module_name=PIPELINE_CONFIG_RESOLUTION_COMPAT_MODULE,
         allowed_files=ALLOWED_PIPELINE_CONFIG_RESOLUTION_TEST_FILES,
     )
@@ -227,11 +227,11 @@ def test_pipeline_configs_compat_shim_file_has_been_removed() -> None:
 
 @pytest.mark.architecture
 def test_pipeline_configs_compat_module_is_not_used_in_src(
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """First-party src must import the canonical pipeline registry manifest."""
     violations = _iter_module_import_violations(
-        source_ast_cache,
+        source_freeze_import_node_cache,
         module_name=PIPELINE_CONFIGS_COMPAT_MODULE,
         allowed_files=frozenset(),
     )
@@ -243,11 +243,11 @@ def test_pipeline_configs_compat_module_is_not_used_in_src(
 
 @pytest.mark.architecture
 def test_pipeline_configs_compat_module_is_confined_to_dedicated_tests(
-    test_ast_cache: dict[Path, ast.Module],
+    test_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """Tests must keep the removed pipeline.configs shim absent."""
     violations = _iter_module_import_violations(
-        test_ast_cache,
+        test_freeze_import_node_cache,
         module_name=PIPELINE_CONFIGS_COMPAT_MODULE,
         allowed_files=frozenset(),
     )
@@ -259,11 +259,11 @@ def test_pipeline_configs_compat_module_is_confined_to_dedicated_tests(
 
 @pytest.mark.architecture
 def test_services_creation_api_compat_module_is_confined_to_dedicated_tests(
-    test_ast_cache: dict[Path, ast.Module],
+    test_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """Tests must keep the removed services.creation_api shim absent."""
     violations = _iter_module_import_violations(
-        test_ast_cache,
+        test_freeze_import_node_cache,
         module_name=SERVICES_CREATION_API_COMPAT_MODULE,
         allowed_files=frozenset(),
     )
@@ -280,11 +280,11 @@ def test_services_creation_api_compat_module_is_confined_to_dedicated_tests(
 )
 def test_pipeline_runner_service_model_symbols_are_confined_to_package_re_exports_in_src(
     symbol: str,
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """First-party src must import runner models from their canonical owner module."""
     violations = _iter_imported_symbol_violations(
-        source_ast_cache,
+        source_freeze_import_node_cache,
         module_names=frozenset({PIPELINE_RUNNER_SERVICE_MODULE}),
         symbol=symbol,
         allowed_files=ALLOWED_PIPELINE_RUNNER_SERVICE_MODEL_IMPORT_SRC_FILES,
@@ -306,11 +306,11 @@ def test_metadata_builder_compat_module_file_has_been_removed() -> None:
 
 @pytest.mark.architecture
 def test_metadata_builder_compat_module_is_not_used_in_src(
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """First-party src must import composite metadata helpers from the domain seam."""
     violations = _iter_module_import_violations(
-        source_ast_cache,
+        source_freeze_import_node_cache,
         module_name=METADATA_BUILDER_COMPAT_MODULE,
         allowed_files=frozenset(),
     )
@@ -322,11 +322,11 @@ def test_metadata_builder_compat_module_is_not_used_in_src(
 
 @pytest.mark.architecture
 def test_metadata_builder_compat_module_is_confined_to_dedicated_tests(
-    test_ast_cache: dict[Path, ast.Module],
+    test_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """Tests must not keep importing the removed storage metadata compat wrapper."""
     violations = _iter_module_import_violations(
-        test_ast_cache,
+        test_freeze_import_node_cache,
         module_name=METADATA_BUILDER_COMPAT_MODULE,
         allowed_files=ALLOWED_METADATA_BUILDER_COMPAT_TEST_FILES,
     )
@@ -350,11 +350,11 @@ def test_metadata_builder_module_file_has_been_removed() -> None:
 
 @pytest.mark.architecture
 def test_metadata_builder_module_is_not_used_in_src(
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """First-party src must not import the removed metadata_builder module."""
     violations = _iter_module_import_violations(
-        source_ast_cache,
+        source_freeze_import_node_cache,
         module_name="bioetl.infrastructure.storage.metadata_builder",
         allowed_files=frozenset(),
     )
@@ -366,11 +366,11 @@ def test_metadata_builder_module_is_not_used_in_src(
 
 @pytest.mark.architecture
 def test_metadata_builder_module_is_not_used_in_tests(
-    test_ast_cache: dict[Path, ast.Module],
+    test_freeze_import_node_cache: ImportNodeCache,
 ) -> None:
     """Tests must not keep importing the removed metadata_builder module."""
     violations = _iter_module_import_violations(
-        test_ast_cache,
+        test_freeze_import_node_cache,
         module_name="bioetl.infrastructure.storage.metadata_builder",
         allowed_files=frozenset(),
     )
