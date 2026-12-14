@@ -70,9 +70,10 @@ def test_coverage_job_combines_shard_coverage_and_runs_serial_pass() -> None:
     assert "coverage combine --keep reports/coverage" in workflow, (
         "coverage-verify job must combine shard coverage instead of rerunning the full suite"
     )
-    assert "coverage report --show-missing --fail-under=85" in workflow, (
-        "coverage-verify job must enforce the 85% threshold on combined coverage"
-    )
+    assert (
+        "--metric line --coverage-xml reports/coverage/coverage.xml --min-percent 85"
+        in workflow
+    ), "coverage-verify job must enforce the independent 85% line threshold"
     assert "coverage-inventory-currentness:" in workflow
     assert "needs: coverage-verify" in workflow
 

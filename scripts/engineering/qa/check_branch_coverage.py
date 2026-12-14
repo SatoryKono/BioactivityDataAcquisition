@@ -1,12 +1,14 @@
-"""Enforce the repo-wide branch coverage threshold from Cobertura XML."""
+"""Enforce a repo-wide coverage threshold from Cobertura XML counts."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import math
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
+from typing import Literal
 from xml.etree import ElementTree
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -28,6 +30,18 @@ class BranchCoverageResult:
     threshold_margin: int
 
 
+@dataclass(frozen=True, slots=True)
+class _CoverageResult:
+    status: str
+    coverage_xml: str
+    rate_percent: float
+    covered: int
+    total: int
+    required: int
+    threshold_percent: float
+    threshold_margin: int
+
+
 def _parse_non_negative_int(value: str | None, *, field: str) -> int:
     if value is None:
         raise ValueError(f"coverage XML is missing {field!r}")
@@ -40,6 +54,50 @@ def _parse_non_negative_int(value: str | None, *, field: str) -> int:
     return parsed
 
 
+def _evaluate_coverage(
+    coverage_xml: Path,
+    *,
+    metric: Literal["line", "branch"],
+    min_percent: float,
+    repo_root: Path,
+) -> _CoverageResult:
+    if not coverage_xml.exists():
+        raise FileNotFoundError(f"missing coverage XML: {coverage_xml}")
+    if not 0 <= min_percent <= 100:
+        raise ValueError("--min-percent must be between 0 and 100")
+
+    root = ElementTree.parse(coverage_xml).getroot()
+    prefix = "lines" if metric == "line" else "branches"
+    total_field = f"{prefix}-valid"
+    covered_field = f"{prefix}-covered"
+    total = _parse_non_negative_int(root.attrib.get(total_field), field=total_field)
+    covered = _parse_non_negative_int(
+        root.attrib.get(covered_field), field=covered_field
+    )
+    if covered > total:
+        raise ValueError(f"coverage XML has {covered_field} greater than {total_field}")
+    if total == 0:
+        raise ValueError(f"coverage XML does not contain {metric} measurement data")
+
+    required = math.ceil(total * Fraction(str(min_percent)) / 100)
+    margin = covered - required
+    try:
+        display_path = coverage_xml.resolve().relative_to(repo_root.resolve())
+    except ValueError:
+        display_path = coverage_xml
+
+    return _CoverageResult(
+        status="pass" if margin >= 0 else "fail",
+        coverage_xml=str(display_path).replace("\\", "/"),
+        rate_percent=round((covered / total) * 100.0, 3),
+        covered=covered,
+        total=total,
+        required=required,
+        threshold_percent=float(min_percent),
+        threshold_margin=margin,
+    )
+
+
 def evaluate_branch_coverage(
     coverage_xml: Path,
     *,
@@ -47,53 +105,24 @@ def evaluate_branch_coverage(
     repo_root: Path = PROJECT_ROOT,
 ) -> BranchCoverageResult:
     """Evaluate branch coverage against ``min_percent`` using branch counts."""
-
-    if not coverage_xml.exists():
-        raise FileNotFoundError(f"missing coverage XML: {coverage_xml}")
-    if min_percent < 0 or min_percent > 100:
-        raise ValueError("--min-percent must be between 0 and 100")
-
-    root = ElementTree.parse(coverage_xml).getroot()
-    branch_total = _parse_non_negative_int(
-        root.attrib.get("branches-valid"),
-        field="branches-valid",
+    result = _evaluate_coverage(
+        coverage_xml, metric="branch", min_percent=min_percent, repo_root=repo_root
     )
-    branch_covered = _parse_non_negative_int(
-        root.attrib.get("branches-covered"),
-        field="branches-covered",
-    )
-    if branch_covered > branch_total:
-        raise ValueError(
-            "coverage XML has branches-covered greater than branches-valid"
-        )
-    if branch_total == 0:
-        raise ValueError("coverage XML does not contain branch measurement data")
-
-    required = math.ceil(branch_total * (min_percent / 100.0))
-    margin = branch_covered - required
-    rate_percent = round((branch_covered / branch_total) * 100.0, 3)
-    status = "pass" if margin >= 0 else "fail"
-
-    try:
-        display_path = coverage_xml.resolve().relative_to(repo_root.resolve())
-    except ValueError:
-        display_path = coverage_xml
-
     return BranchCoverageResult(
-        status=status,
-        coverage_xml=str(display_path).replace("\\", "/"),
-        branch_rate_percent=rate_percent,
-        branch_covered=branch_covered,
-        branch_total=branch_total,
-        required_branch_covered=required,
-        threshold_percent=float(min_percent),
-        threshold_margin=margin,
+        status=result.status,
+        coverage_xml=result.coverage_xml,
+        branch_rate_percent=result.rate_percent,
+        branch_covered=result.covered,
+        branch_total=result.total,
+        required_branch_covered=result.required,
+        threshold_percent=result.threshold_percent,
+        threshold_margin=result.threshold_margin,
     )
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Enforce branch coverage from reports/coverage/coverage.xml."
+        description="Enforce line or branch coverage from Cobertura XML."
     )
     parser.add_argument(
         "--coverage-xml",
@@ -102,10 +131,16 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Cobertura coverage XML to inspect.",
     )
     parser.add_argument(
+        "--metric",
+        choices=("branch", "line"),
+        default="branch",
+        help="Coverage metric to check (default: branch).",
+    )
+    parser.add_argument(
         "--min-percent",
         type=float,
         default=DEFAULT_MIN_PERCENT,
-        help="Minimum branch coverage percent.",
+        help="Minimum percent for the selected coverage metric.",
     )
     parser.add_argument(
         "--json-out",
@@ -119,24 +154,35 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
     try:
-        result = evaluate_branch_coverage(
+        result = _evaluate_coverage(
             args.coverage_xml,
+            metric=args.metric,
             min_percent=args.min_percent,
+            repo_root=PROJECT_ROOT,
         )
     except (FileNotFoundError, OSError, ElementTree.ParseError, ValueError) as exc:
-        print(f"[branch-coverage] error: {exc}")
+        print(f"[{args.metric}-coverage] error: {exc}")
         return 2
 
-    payload = asdict(result)
+    payload = {
+        "status": result.status,
+        "coverage_xml": result.coverage_xml,
+        f"{args.metric}_rate_percent": result.rate_percent,
+        f"{args.metric}_covered": result.covered,
+        f"{args.metric}_total": result.total,
+        f"required_{args.metric}_covered": result.required,
+        "threshold_percent": result.threshold_percent,
+        "threshold_margin": result.threshold_margin,
+    }
     rendered = json.dumps(payload, indent=2, sort_keys=True) + "\n"
     if args.json_out is not None:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
         args.json_out.write_text(rendered, encoding="utf-8")
 
     print(
-        "[branch-coverage] "
-        f"{result.status}: {result.branch_rate_percent:.3f}% "
-        f"({result.branch_covered}/{result.branch_total}); "
+        f"[{args.metric}-coverage] "
+        f"{result.status}: {result.rate_percent:.3f}% "
+        f"({result.covered}/{result.total}); "
         f"threshold={result.threshold_percent:g}%; "
         f"margin={result.threshold_margin}"
     )
