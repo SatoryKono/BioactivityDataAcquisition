@@ -5637,10 +5637,9 @@
       "trust_statement": "Verified live GitHub squash mapping for #14217: the reviewed source is an ancestor of the published head, the published and merged Git trees are identical, and the merge commit is an ancestor of the current tip."
     },
     {
-      "schema_version": 1,
       "verification_mode": "live_github",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14219",
-      "retrieved_at_utc": "2026-12-14T04:27:10Z",
+      "retrieved_at_utc": "2026-12-14T04:29:47Z",
       "github_pull_request": {
         "number": 14219,
         "merged": true,
