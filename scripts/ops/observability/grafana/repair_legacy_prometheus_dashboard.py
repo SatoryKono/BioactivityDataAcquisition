@@ -71,7 +71,7 @@ def collapse_historical_notes(source: dict[str, Any]) -> dict[str, Any]:
             "title": _HISTORICAL_NOTES_TITLE,
         }
     for index, panel in enumerate(notes):
-        _repair_text_note(panel)
+        _repair_text_note(panel, nested=index < len(nested_notes))
         panel["gridPos"] = {"x": 0, "y": row_y + 1 + index * 4, "w": 24, "h": 4}
 
     row.update(
@@ -124,22 +124,22 @@ def _repair_panel(panel: dict[str, Any]) -> None:
     _repair_text_note(panel)
     if panel.get("type") == "row" and panel.get("title") == _HISTORICAL_NOTES_TITLE:
         for note in panel.get("panels", []):
-            _repair_text_note(note)
+            _repair_text_note(note, nested=True)
     if panel_id == 12:
         _repair_rule_duration(panel)
     if panel_id == 14:
         _repair_scrape_interval(panel)
 
 
-def _repair_text_note(panel: dict[str, Any]) -> None:
+def _repair_text_note(panel: dict[str, Any], *, nested: bool = False) -> None:
     """Explain what each historical note covers without implying it runs a query."""
     if panel.get("type") != "text":
         return
     panel_id = panel.get("id")
     if panel_id == 8:
-        _explain_unavailable_ingestion(panel)
+        _explain_unavailable_ingestion(panel, nested=nested)
     elif panel_id == 11:
-        _explain_scrape_interval(panel)
+        _explain_scrape_interval(panel, nested=nested)
     elif panel_id == 15:
         _explain_rule_percentiles(panel)
 
@@ -164,11 +164,13 @@ def _mark_unsupported_storage(panel: dict[str, Any]) -> None:
     )
 
 
-def _explain_unavailable_ingestion(panel: dict[str, Any]) -> None:
+def _explain_unavailable_ingestion(panel: dict[str, Any], *, nested: bool) -> None:
     """Explain why legacy ingestion counts are unavailable."""
     panel["description"] = (
         "Historical note on why legacy sample counts cannot establish ingestion health."
     )
+    if nested:
+        return
     panel["options"] = {
         **panel.get("options", {}),
         "content": (
@@ -181,20 +183,41 @@ def _explain_unavailable_ingestion(panel: dict[str, Any]) -> None:
     }
 
 
-def _explain_scrape_interval(panel: dict[str, Any]) -> None:
+def _replace_note_prefix(panel: dict[str, Any], old: str, replacement: str) -> None:
+    """Keep operator annotations and custom text in existing historical notes."""
+    options = panel.get("options") or {}
+    content = options.get("content") or ""
+    if content.startswith(old):
+        options["content"] = replacement + content[len(old) :]
+
+
+def _explain_scrape_interval(panel: dict[str, Any], *, nested: bool) -> None:
     """Distinguish the scrape interval from execution duration."""
     panel["description"] = (
         "Historical note on the difference between scrape interval and scrape duration."
     )
-    panel["options"] = {
-        **panel.get("options", {}),
-        "content": (
-            "#### Scrape Interval\n"
-            "The scrape interval measures the time between consecutive scrapes of a target. "
-            "Use ``scrape_duration_seconds`` to check how long each scrape took."
-        ),
-        "mode": "markdown",
-    }
+    content = (
+        "#### Scrape Interval\n"
+        "The scrape interval measures the time between consecutive scrapes of a target. "
+        "Use ``scrape_duration_seconds`` to check how long each scrape took."
+    )
+    if nested:
+        _replace_note_prefix(
+            panel,
+            (
+                "#### Scrape Interval\n"
+                "This graph shows the observed scrape interval between target "
+                "scrapes. For scrape execution duration and percentiles, use "
+                "``scrape_duration_seconds``; this panel does not show duration."
+            ),
+            content,
+        )
+    else:
+        panel["options"] = {
+            **panel.get("options", {}),
+            "content": content,
+            "mode": "markdown",
+        }
 
 
 def _explain_rule_percentiles(panel: dict[str, Any]) -> None:
@@ -202,15 +225,20 @@ def _explain_rule_percentiles(panel: dict[str, Any]) -> None:
     panel["description"] = (
         "Historical note on interpreting rule evaluation percentiles."
     )
-    options = panel.get("options") or {}
-    if (options.get("content") or "").startswith(
-        "#### Rule Evaluation Duration\nThis graph panel plots the duration"
-    ):
-        options["content"] = (
+    _replace_note_prefix(
+        panel,
+        (
+            "#### Rule Evaluation Duration\n"
+            "This graph panel plots the duration for all evaluations to execute. "
+            "The 50th percentile, 90th percentile and 99th percentile are shown as "
+            "three separate series to help identify outliers that may be skewing the data."
+        ),
+        (
             "#### Rule Evaluation Duration\n"
             "The median describes a typical evaluation. Higher percentiles highlight slower evaluations. "
             "The available percentiles depend on the exporter and query filters."
-        )
+        ),
+    )
 
 
 def _describe_rule_duration(panel: dict[str, Any]) -> None:

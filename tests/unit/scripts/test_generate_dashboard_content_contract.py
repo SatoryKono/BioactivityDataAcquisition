@@ -253,6 +253,21 @@ def test_legacy_reference_keeps_notes_collapsed_and_the_absolute_range_link():
     assert collapse_historical_notes(model) == model
 
 
+_LEGACY_TEXT_11 = (
+    "#### Scrape Interval\n"
+    "This graph shows the observed scrape interval between target scrapes. For "
+    "scrape execution duration and percentiles, use "
+    "``scrape_duration_seconds``; this panel does not show duration."
+)
+
+_LEGACY_TEXT_15 = (
+    "#### Rule Evaluation Duration\n"
+    "This graph panel plots the duration for all evaluations to execute. The "
+    "50th percentile, 90th percentile and 99th percentile are shown as three "
+    "separate series to help identify outliers that may be skewing the data."
+)
+
+
 def test_legacy_notes_describe_text_and_keep_the_duration_query():
     path = (
         Path(__file__).resolve().parents[3]
@@ -281,9 +296,7 @@ def test_legacy_notes_describe_text_and_keep_the_duration_query():
     graph["targets"][0]["expr"] = (
         'prometheus_evaluator_duration_seconds{instance=~"$node"}'
     )
-    notes[15]["options"]["content"] = (
-        "#### Rule Evaluation Duration\nThis graph panel plots the duration for all evaluations to execute."
-    )
+    notes[15]["options"]["content"] = _LEGACY_TEXT_15
     restored = collapse_historical_notes(model)
     duration = next(p for p in restored["panels"] if p["id"] == 12)
     assert duration["targets"] == graph["targets"]
@@ -298,6 +311,34 @@ def test_legacy_notes_describe_text_and_keep_the_duration_query():
         "prometheus_rule_group_duration_seconds"
         in next(p for p in migrated["panels"] if p["id"] == 12)["description"]
     )
+
+
+@pytest.mark.parametrize("transform", [repair_dashboard, collapse_historical_notes])
+def test_nested_history_preserves_operator_notes(transform):
+    path = (
+        Path(__file__).resolve().parents[3]
+        / "grafana/service-dashboards/prometheus-stats.json"
+    )
+    source = json.loads(path.read_bytes())
+    children = {p["id"]: p for p in source["panels"][-1]["panels"]}
+    children[8]["options"]["content"] = "Custom ingestion notes"
+    children[11]["options"]["content"] = _LEGACY_TEXT_11
+    children[15]["options"]["content"] = _LEGACY_TEXT_15
+    suffix = "\n\nOperator note for case 123"
+    for key in (8, 11, 15):
+        children[key]["options"]["content"] += suffix
+    updated = transform(source)
+    notes = {p["id"]: p["options"]["content"] for p in updated["panels"][-1]["panels"]}
+    assert notes[8] == "Custom ingestion notes" + suffix
+    for key in (11, 15):
+        assert notes[key].endswith(suffix)
+        assert "This graph" not in notes[key]
+    assert transform(updated) == updated
+    children[11]["options"]["content"] = "Custom interval notes"
+    children[15]["options"]["content"] = "Custom percentiles"
+    result = transform(source)
+    for note in result["panels"][-1]["panels"]:
+        assert note["options"] == children[note["id"]]["options"]
 
 
 def test_shipped_prometheus_rule_duration_uses_seconds():
