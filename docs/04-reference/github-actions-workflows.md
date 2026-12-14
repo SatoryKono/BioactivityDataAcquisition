@@ -324,6 +324,16 @@ billing, and a billing lock can also prevent the health job from starting;
 monitor missing nightly runs independently. See the [Actions billing recovery
 runbook](../05-operations/runbooks/actions-quota.md).
 
+The check still fails on every other zero-step job. It skips a job only when
+every non-empty check-run annotation is an environment-protection refusal
+(`is not allowed to deploy` or `didn't satisfy other protection rules`), or
+when the run path ends with `main-ghcr-publish.yml`, the job name is
+`docker-push` or ends with `/ docker-push`, `runner_name` is missing or empty,
+and those annotations contain no message. A billing annotation
+(`account locked due to a billing issue`) remains a failure even beside an
+environment-protection message. A job without a check-run id is not skipped.
+An annotation API error fails the health job closed.
+
 The default scan overlaps the reporting window by 24 hours and searches one
 additional day for older runs, so adjacent scans can report the same failure.
 Runs created more than 72 hours before a scan are outside its search window.
