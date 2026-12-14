@@ -117,7 +117,8 @@ def _panel_row(panel: dict[str, Any]) -> str:
     datasource = _datasource_name(panel.get("datasource"))
     role = (
         "data"
-        if _has_enabled_target(panel) or _is_dashboard_datasource(panel.get("datasource"))
+        if _has_enabled_target(panel)
+        or _is_dashboard_datasource(panel.get("datasource"))
         else "chrome"
     )
     panel_type = panel.get("type")
@@ -206,7 +207,9 @@ def render_fragment(text: str) -> str:
             if table_index < 0 and lines[index].strip() == TABLE_HEADER:
                 table_index = index
         if snapshot_index < 0 or table_index < 0:
-            raise ValueError(f"fragment section for {uid} lacks snapshot line or roster table")
+            raise ValueError(
+                f"fragment section for {uid} lacks snapshot line or roster table"
+            )
         payload = _dashboard_payload(uid)
         lines[snapshot_index] = (
             f"- Snapshot panels: {total}. Refresh "
@@ -224,8 +227,12 @@ def render_fragment(text: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--check", action="store_true", help="fail when the fragment drifted")
-    mode.add_argument("--update", action="store_true", help="rewrite the fragment roster")
+    mode.add_argument(
+        "--check", action="store_true", help="fail when the fragment drifted"
+    )
+    mode.add_argument(
+        "--update", action="store_true", help="rewrite the fragment roster"
+    )
     args = parser.parse_args(argv)
 
     current = FRAGMENT_PATH.read_text(encoding="utf-8")
@@ -234,7 +241,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[dashboard-audit-roster] {FRAGMENT_PATH.name} is current")
         return 0
     if args.check:
-        print(f"[dashboard-audit-roster] {FRAGMENT_PATH} drifted from shipped dashboards")
+        print(
+            f"[dashboard-audit-roster] {FRAGMENT_PATH} drifted from shipped dashboards"
+        )
         return 1
     FRAGMENT_PATH.write_text(rendered, encoding="utf-8", newline="\n")
     print(f"[dashboard-audit-roster] updated {FRAGMENT_PATH}")

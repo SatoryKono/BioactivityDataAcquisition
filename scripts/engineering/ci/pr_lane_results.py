@@ -2023,6 +2023,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/plans/ci1-07-negative-merge-protection-plan.md": (
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
     ),
+    "docs/plans/dashboard-design-audit-2026-12-14.md": (
+        "tests/unit/scripts/repo/test_check_root_governance_docs.py",
+        DOCUMENTATION_CLEANUP_INVENTORY_TEST,
+    ),
     "docs/plans/README.md": (
         "tests/unit/scripts/repo/test_check_root_governance_docs.py",
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
@@ -2730,6 +2734,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
             DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
         ),
+    ),
+    "docs/00-project/ai/prompts/REGISTRY.yaml": (
+        "tests/unit/scripts/ai/test_prompt_library.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     **dict.fromkeys(
         (
