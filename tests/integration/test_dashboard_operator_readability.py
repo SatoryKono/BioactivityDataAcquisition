@@ -981,3 +981,15 @@ def test_source_failure_descriptions_match_operator_statuses(directory: str) -> 
                     and all(mapping[status]["text"] == status for status in statuses)
                     for mapping in source_maps
                 )
+
+
+@pytest.mark.parametrize("directory", ("dashboards", "dashboards-adaptive"))
+def test_processing_age_description_states_thresholds_once(directory: str) -> None:
+    dashboard = load_dashboard(Path("grafana", directory, "bioetl-overview-v2.json"))
+    panel = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 9606)
+    description = panel["description"]
+    sentences = description.removesuffix(".").casefold().split(". ")
+
+    assert description.count("WARN above 24h and CRIT above 72h") == 1
+    assert "Processing start age 24h WARN / 48h CRIT" not in description
+    assert len(sentences) == len(set(sentences))
