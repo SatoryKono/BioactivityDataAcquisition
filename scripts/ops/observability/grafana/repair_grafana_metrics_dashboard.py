@@ -116,10 +116,32 @@ def repair_dashboard(source: dict[str, Any]) -> dict[str, Any]:
         for name, color in group_colors.items()
     ]
     statuses["fieldConfig"]["defaults"]["unit"] = "suffix: req/s"
+    _configure_routing_groups(by_id[11])
     _configure_handler_ranking(by_id[12])
     for index, panel_id in enumerate((15, 11, 12)):
         by_id[panel_id]["gridPos"].update(x=index * 8, w=8)
     return dashboard
+
+
+def _configure_routing_groups(panel: dict[str, Any]) -> None:
+    """Scope the three distinct routing counters without replacing custom queries."""
+    groups = {"api": "api", "proxy": "proxy", "web": "page"}
+    targets = panel.get("targets", [])
+    if len(targets) != len(groups) or {t.get("legendFormat") for t in targets} != set(
+        groups
+    ):
+        raise ValueError("Grafana routing groups have changed")
+    for target in targets:
+        group = groups[target["legendFormat"]]
+        metric = f"grafana_{group}_response_status_total"
+        scoped = f'sum(irate({metric}{{job="grafana"}}[5m]))'
+        if target.get("expr") not in (f"sum(irate({metric}[5m]))", scoped):
+            raise ValueError("Grafana routing query has changed")
+        target["expr"] = scoped
+    panel["description"] = (
+        'Requests per second for job="grafana". Each line sums irate over a 5-minute '
+        "window for one response counter: api (API), proxy (proxy), web (page)."
+    )
 
 
 def _configure_handler_ranking(panel: dict[str, Any]) -> None:

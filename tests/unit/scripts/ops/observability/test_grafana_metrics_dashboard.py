@@ -34,6 +34,19 @@ def _model():
                 "fieldConfig": {"defaults": {}},
             }
         )
+    routing = next(panel for panel in panels if panel["id"] == 11)
+    routing["targets"] = [
+        {
+            "refId": ref,
+            "expr": f"sum(irate(grafana_{group}_response_status_total[5m]))",
+            "legendFormat": legend,
+        }
+        for ref, group, legend in (
+            ("A", "api", "api"),
+            ("B", "proxy", "proxy"),
+            ("C", "page", "web"),
+        )
+    ]
     return {
         "apiVersion": "dashboard.grafana.app/v1",
         "kind": "Dashboard",
@@ -71,6 +84,30 @@ def test_repair_preserves_the_plugin_resource_and_http_summary():
     assert "WebSocket (-1)" in WEBSOCKET
     assert '"${1}xx"' in HTTP_CLASSES
     assert repair_dashboard(repaired) == repaired
+
+
+def test_routing_groups_only_count_grafana_requests():
+    source = _model()
+    routing = next(p for p in source["spec"]["panels"] if p["id"] == 11)
+    routing["targets"].reverse()
+    repaired = repair_dashboard(source)
+    result = next(p for p in repaired["spec"]["panels"] if p["id"] == 11)
+    assert result["targets"] == [
+        {**target, "expr": target["expr"].replace("[5m]", '{job="grafana"}[5m]')}
+        for target in routing["targets"]
+    ]
+    assert 'job="grafana"' in result["description"]
+    assert "web" in result["description"]
+
+
+def test_routing_does_not_overwrite_an_unexpected_query():
+    source = _model()
+    routing = next(p for p in source["spec"]["panels"] if p["id"] == 11)
+    routing["targets"][1]["expr"] = (
+        'sum(irate(grafana_proxy_response_status_total{job="other"}[5m]))'
+    )
+    with pytest.raises(ValueError, match="routing"):
+        repair_dashboard(source)
 
 
 def test_handler_ranking_is_instant_and_uses_counter_increase():
