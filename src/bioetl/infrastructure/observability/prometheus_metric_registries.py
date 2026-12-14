@@ -56,6 +56,8 @@ PIPELINE_RUNTIME_REGISTRY = MetricRegistryFamily(
         "bioetl_shutdown_completed_total": _metrics.SHUTDOWN_COMPLETED,
         "bioetl_filter_combinations_loaded_total": _metrics.FILTER_COMBINATIONS_LOADED_TOTAL,
         "bioetl_transform_errors_total": _metrics.TRANSFORM_ERRORS_TOTAL,
+        "bioetl_parent_records_total": _metrics.PARENT_RECORDS_TOTAL,
+        "bioetl_parent_state_events_total": _metrics.PARENT_STATE_EVENTS_TOTAL,
         "bioetl_stereochemistry_records_total": _metrics.STEREOCHEMISTRY_RECORDS_TOTAL,
         "bioetl_stereochemistry_state_events_total": (
             _metrics.STEREOCHEMISTRY_STATE_EVENTS_TOTAL
@@ -148,6 +150,7 @@ PIPELINE_RUNTIME_REGISTRY = MetricRegistryFamily(
         "bioetl_phase_duration_seconds": _metrics.PHASE_DURATION_SECONDS,
         "bioetl_postrun_phase_duration_seconds": _metrics.POSTRUN_PHASE_DURATION_SECONDS,
         "bioetl_transform_duration_seconds": _metrics.TRANSFORM_DURATION_SECONDS,
+        "bioetl_parent_batch_duration_seconds": _metrics.PARENT_BATCH_DURATION_SECONDS,
         "bioetl_stereochemistry_batch_duration_seconds": (
             _metrics.STEREOCHEMISTRY_BATCH_DURATION_SECONDS
         ),
