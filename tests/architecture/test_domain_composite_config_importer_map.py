@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import ast
 from pathlib import Path
+from types import MappingProxyType
 
 import pytest
 
@@ -75,10 +76,20 @@ def _collect_importers(root: Path) -> dict[str, set[str]]:
     return result
 
 
+@pytest.fixture(scope="module")
+def composite_config_importers() -> MappingProxyType[str, frozenset[str]]:
+    """Share one read-only scan of the checkout between the two guards."""
+    return MappingProxyType(
+        {name: frozenset(paths) for name, paths in _collect_importers(ROOT).items()}
+    )
+
+
 @pytest.mark.architecture
-def test_domain_composite_config_importer_baseline_does_not_grow() -> None:
+def test_domain_composite_config_importer_baseline_does_not_grow(
+    composite_config_importers: MappingProxyType[str, frozenset[str]],
+) -> None:
     """The sanctioned public facade and split-internal burden must not grow."""
-    importers = _collect_importers(ROOT)
+    importers = composite_config_importers
 
     assert len(importers["public_src"]) <= BASELINE_PUBLIC_SRC_IMPORTERS
     assert len(importers["public_tests"]) <= BASELINE_PUBLIC_TEST_IMPORTERS
@@ -87,9 +98,11 @@ def test_domain_composite_config_importer_baseline_does_not_grow() -> None:
 
 
 @pytest.mark.architecture
-def test_split_internal_importers_stay_in_owner_or_reviewed_residuals() -> None:
+def test_split_internal_importers_stay_in_owner_or_reviewed_residuals(
+    composite_config_importers: MappingProxyType[str, frozenset[str]],
+) -> None:
     """Split composite config modules must not leak to new source owners."""
-    importers = _collect_importers(ROOT)
+    importers = composite_config_importers
     unexpected = sorted(
         path
         for path in importers["split_src"] | importers["split_tests"]
