@@ -2719,10 +2719,10 @@ def apply_to_dashboard(
         _retain_dq_selected_run_panels(payload)
     elif current_uid == "bioetl-control-plane-v1":
         payload["description"] = (
-            "Answers whether the selected Run ID can be exact-replayed from saved "
-            "evidence. The first screen shows exact replay readiness, the saved Trust "
-            "verdict, and retention. Collapsed rows hold checkpoint validation, "
-            "manifest validation, identity, run details, discovery, and saved domain reasons."
+            "Can the selected Run ID be exact-replayed from saved evidence? The "
+            "first window shows Review Exact Replay Readiness and Review Exact "
+            "Replay Checks. Scroll down to Review Selected-Run Trust. Expand "
+            "Inspect Manifest / Lineage / Retention to open Review Retention Compliance."
         )
         _stash_trust_range_panels(payload)
     elif current_uid == "bioetl-incident-v1":
