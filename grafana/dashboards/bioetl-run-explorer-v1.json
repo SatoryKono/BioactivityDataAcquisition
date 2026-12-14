@@ -438,7 +438,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "(state = \"unavailable\" ? $error(\"Selector catalog unavailable\") : items)",
+            "root_selector": "(state = \"unavailable\" ? $error(\"Selector catalog unavailable\") : $distinct([items.{\"text\": text, \"value\": value}]))",
             "type": "json",
             "source": "inline",
             "url": "",
