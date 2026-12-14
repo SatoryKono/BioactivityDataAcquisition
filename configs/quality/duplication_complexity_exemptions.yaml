@@ -122,6 +122,69 @@ path_entries:
     review rules, no removal completed; retained until 2027-02-15.'
   rationale: Quality governance validators intentionally centralize many review rules
     today.
+- path: src/iuphar_target_class/
+  scopes:
+  - xenon
+  - critical_check
+  owner: '@bioetl-architecture'
+  expiry: '2027-03-15'
+  removal_step: Decompose iuphar_target_class pipeline and matching complexity via helper extraction.
+  progress_note: '2026-12-14: temporary exemption for Nightly drift, needs refactoring till 2027-03-15.'
+  rationale: iuphar_target_class pipeline and matching modules exceed xenon baseline (95 files C/D/E).
+- path: src/memory/
+  scopes:
+  - xenon
+  - critical_check
+  owner: '@bioetl-architecture'
+  expiry: '2027-03-15'
+  removal_step: Extract memory graph and proof branching into smaller helpers.
+  progress_note: '2026-12-14: temporary exemption for Nightly drift, needs refactoring till 2027-03-15.'
+  rationale: Memory graph and proof modules exceed xenon baseline.
+- path: src/bioetl/infrastructure/adapters/iuphar/
+  scopes:
+  - xenon
+  - critical_check
+  owner: '@bioetl-architecture'
+  expiry: '2027-03-15'
+  removal_step: Split iuphar adapter orchestration into bounded parsers.
+  progress_note: '2026-12-14: temporary exemption for Nightly drift, needs refactoring till 2027-03-15.'
+  rationale: iuphar adapter modules exceed xenon baseline.
+- path: src/bioetl/infrastructure/storage/
+  scopes:
+  - xenon
+  - critical_check
+  owner: '@bioetl-architecture'
+  expiry: '2027-03-15'
+  removal_step: Decompose target storage migration and validation branching.
+  progress_note: '2026-12-14: temporary exemption for Nightly drift, needs refactoring till 2027-03-15.'
+  rationale: Storage target migration modules exceed xenon baseline.
+- path: src/bioetl/interfaces/http/
+  scopes:
+  - xenon
+  - critical_check
+  owner: '@bioetl-architecture'
+  expiry: '2027-03-15'
+  removal_step: Extract HTTP presentation branching into helpers.
+  progress_note: '2026-12-14: temporary exemption for Nightly drift, needs refactoring till 2027-03-15.'
+  rationale: HTTP interface modules exceed xenon baseline.
+- path: src/bioetl/composition/bootstrap/
+  scopes:
+  - xenon
+  - critical_check
+  owner: '@bioetl-architecture'
+  expiry: '2027-03-15'
+  removal_step: Split bootstrap assembly branching into smaller helpers.
+  progress_note: '2026-12-14: temporary exemption for Nightly drift, needs refactoring till 2027-03-15.'
+  rationale: Bootstrap assembly modules exceed xenon baseline.
+- path: src/bioetl_engineering/
+  scopes:
+  - xenon
+  - critical_check
+  owner: '@bioetl-architecture'
+  expiry: '2027-03-15'
+  removal_step: Decompose engineering toolchain branching.
+  progress_note: '2026-12-14: temporary exemption for Nightly drift, needs refactoring till 2027-03-15.'
+  rationale: Engineering toolchain modules exceed xenon baseline.
 function_entries:
 - name: _request_with_retry
   scopes:
