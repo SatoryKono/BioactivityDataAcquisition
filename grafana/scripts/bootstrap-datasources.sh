@@ -168,12 +168,14 @@ validate_dashboard_model_paths() (
       _relative="${_path#/var/lib/grafana/}"
       case "${_path}" in
         /var/lib/grafana/dashboards/*.json|/var/lib/grafana/dashboards-adaptive/*.json|/var/lib/grafana/dashboards-prometheus-only/*.json)
-          _directory="${_relative%%/*}"
-          _model="${_relative#*/}"
           case "${_relative}" in
             dashboards/service/*.json|dashboards-adaptive/service/*.json)
-              _directory="${_directory}/service"
+              _directory="${_relative%%/*}/service"
               _model="${_relative#*/service/}"
+              ;;
+            *)
+              _directory="${_relative%%/*}"
+              _model="${_relative#*/}"
               ;;
           esac
           case "${_model}" in
