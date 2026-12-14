@@ -3160,7 +3160,8 @@
           ],
           "links": []
         }
-      ]
+      ],
+      "description": "Inspect manifest validation, lineage validation, and retention compliance for the selected Run ID."
     },
     {
       "id": 9431,
