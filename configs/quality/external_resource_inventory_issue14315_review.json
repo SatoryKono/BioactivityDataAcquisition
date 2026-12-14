@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "b977c496c82d1bdcb94ee36de310e2e8fdeda6af",
-  "source_ref": "0ad7307ccee3fc75a18ded9fdd72ba5f25e5b820",
+  "source_ref": "4ef034ec62bcfb45ec05d1ff320ca23cb1f2f0b6",
   "source_reviews": {
     "src/bioetl/application/core/batch_execution/run_service.py": "Keeps the existing asyncio.create_task acquisition and its owner. Every wait during repeated asyncio cancellation remains shielded until the same task completes. The completed task result still propagates finalization failures before the original cancellation can be re-raised."
   }
