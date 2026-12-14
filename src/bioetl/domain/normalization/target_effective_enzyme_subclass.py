@@ -76,28 +76,38 @@ def select_effective_enzyme_subclass(
     """Resolve a subclass within a previously confirmed Enzyme class."""
     if status == "single_group":
         return _single_group_label(groups), "local", "confirmed_ec_group"
-    if status == "multiple_groups" and groups == [2, 4] and verified_multifunctional:
-        return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "local", "same_protein_reviewed_form"
-    if (
-        status == "multiple_groups"
-        and allow_ec_mixture
-        and len(set(groups)) >= 2
-        and all(type(group) is int and 1 <= group <= 7 for group in groups)
-    ):
-        return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "local", EC_MULTIFUNCTIONAL_REASON
+    if status == "multiple_groups":
+        return _select_ec_mixture(groups, verified_multifunctional, allow_ec_mixture)
     subclass_status, reason = _ABSTENTIONS[status]
+    return None, subclass_status, reason
+
+
+def _recognized_mixture(groups: list[int]) -> bool:
+    return len(set(groups)) >= 2 and all(
+        type(group) is int and 1 <= group <= 7 for group in groups
+    )
+
+
+def _select_ec_mixture(
+    groups: list[int], verified_multifunctional: bool, allow_ec_mixture: bool
+) -> tuple[str | None, str, str]:
+    if groups == [2, 4] and verified_multifunctional:
+        return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "local", "same_protein_reviewed_form"
+    if allow_ec_mixture and _recognized_mixture(groups):
+        return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "local", EC_MULTIFUNCTIONAL_REASON
+    subclass_status, reason = _ABSTENTIONS["multiple_groups"]
     return None, subclass_status, reason
 
 
 def allows_ec_mixture(evidence: Mapping[str, object]) -> bool:
     """Require one identified component and reserve the UMPS target for form review."""
-    target = evidence.get("target_id")
     return (
         evidence.get("entity") == "SINGLE PROTEIN"
-        and isinstance(target, str)
-        and bool(target)
-        and target != _UMPS_SCOPE["target_id"]
-        and all(evidence.get(field) for field in ("component_id", "accession", "taxon"))
+        and evidence.get("target_id") != _UMPS_SCOPE["target_id"]
+        and all(
+            evidence.get(field)
+            for field in ("target_id", "component_id", "accession", "taxon")
+        )
     )
 
 
@@ -167,18 +177,17 @@ def _expected_ec_label(
 ) -> str | None:
     if not isinstance(status, str):
         return None
-    verified_form = status == "multiple_groups" and _matches_reviewed_form(
-        evidence, ec_evidence
-    )
+    verified_form = _matches_reviewed_form(evidence, ec_evidence)
     label, _, reason = select_effective_enzyme_subclass(
         status,
         groups,
         verified_multifunctional=verified_form,
         allow_ec_mixture=allows_ec_mixture(ec_evidence),
     )
-    if reason == EC_MULTIFUNCTIONAL_REASON and (
-        "form_review" in evidence or "form_review_reason" in evidence
-    ):
+    if reason == EC_MULTIFUNCTIONAL_REASON and {
+        "form_review",
+        "form_review_reason",
+    }.intersection(evidence):
         return None
     return label if evidence.get("reason") == reason else None
 

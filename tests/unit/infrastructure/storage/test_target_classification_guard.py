@@ -14,6 +14,9 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
 )
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    ENZYME_SUBCLASS_PROJECTION_VERSION,
+)
 from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_MARKER,
     EFFECTIVE_SUBCLASS_VERSION,
@@ -387,7 +390,9 @@ def test_ec_contract_rejects_partial_columns_and_cross_version_writes(
             classification_profile_name(frozenset(current) - {name})
 
 
-def _v36_table(path: Path, marker: str | None = "2.1.0") -> None:
+def _v36_table(
+    path: Path, marker: str | None = ENZYME_SUBCLASS_PROJECTION_VERSION
+) -> None:
     from bioetl.domain.config.target_classification import (
         target_classification_fields_for_version,
     )
@@ -436,7 +441,7 @@ def test_v36_blocks_unbound_and_swapped_destinations(
     assert not any(path.exists() for path in (silver, gold))
 
 
-@pytest.mark.parametrize("marker", ["0.0.0", None])
+@pytest.mark.parametrize("marker", ["0.0.0", "2.1.0", None])
 def test_v36_rejects_unknown_and_unset_physical_marker(
     tmp_path: Path, v36_occurrence: Path, marker: str | None
 ) -> None:
