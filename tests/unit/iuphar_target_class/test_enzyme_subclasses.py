@@ -257,6 +257,35 @@ def test_mixed_bound_enzyme_uses_reconciled_groups_including_seven(classify, joi
     assert "form_review_reason" not in evidence
 
 
+@pytest.mark.parametrize("joined", [False, True])
+def test_umps_component_with_another_target_abstains_from_subclass(classify, joined):
+    row = _umps()
+    row["target_id"] = "CHEMBL980016"
+    if joined:
+        row["target_ec_sources_v1"] = {}
+    result = classify(row)
+    assert result["ec_top_level_categories"] == "[2,4]"
+    assert result["target_working_subclass"] is None
+
+
+@pytest.mark.parametrize("joined", [False, True])
+def test_mixed_ec_with_invalid_token_does_not_prove_multifunctionality(
+    classify, joined
+):
+    row = _protein(
+        "CHEMBL980016",
+        "Q00006",
+        9016,
+        "Synthetic enzyme",
+        ("1.1.1.34", "7.1.1.1", "8.4.-.-"),
+    )
+    if joined:
+        row["target_ec_sources_v1"] = {}
+    result = classify(row)
+    assert result["effective_class"] is None
+    assert result["target_working_subclass"] is None
+
+
 @pytest.mark.parametrize(
     ("codes", "label"),
     [

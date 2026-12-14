@@ -100,14 +100,46 @@ def _select_ec_mixture(
 
 
 def allows_ec_mixture(evidence: Mapping[str, object]) -> bool:
-    """Require one identified component and reserve the UMPS target for form review."""
+    """Require clean EC evidence from one identified, non-UMPS protein."""
+    return (
+        _has_single_protein_scope(evidence)
+        and not _requires_umps_form_review(evidence)
+        and _has_only_valid_ec_observations(evidence)
+    )
+
+
+def _has_single_protein_scope(evidence: Mapping[str, object]) -> bool:
     return (
         evidence.get("entity") == "SINGLE PROTEIN"
-        and evidence.get("target_id") != _UMPS_SCOPE["target_id"]
+        and isinstance(evidence.get("target_id"), str)
         and all(
             evidence.get(field)
             for field in ("target_id", "component_id", "accession", "taxon")
         )
+    )
+
+
+def _requires_umps_form_review(evidence: Mapping[str, object]) -> bool:
+    return evidence.get("target_id") == _UMPS_SCOPE["target_id"] or _matches_evidence(
+        evidence, {field: _UMPS_SCOPE[field] for field in ("component_id", "accession")}
+    )
+
+
+def _has_only_valid_ec_observations(evidence: Mapping[str, object]) -> bool:
+    sources = evidence.get("sources")
+    return isinstance(sources, list) and all(
+        map(_source_has_only_valid_tokens, sources)
+    )
+
+
+def _source_has_only_valid_tokens(source: object) -> bool:
+    if not isinstance(source, Mapping):
+        return False
+    parsed = source.get("parsed")
+    if not isinstance(parsed, list):
+        return False
+    return all(
+        isinstance(token, Mapping) and token.get("valid") is True for token in parsed
     )
 
 

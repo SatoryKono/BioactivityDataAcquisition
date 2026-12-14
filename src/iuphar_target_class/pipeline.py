@@ -12,7 +12,10 @@ from types import MappingProxyType
 from typing import Literal
 
 from .bioetl_input import target_gene_aliases
-from .ec_reconciliation import has_reported_ec_without_selection
+from .ec_reconciliation import (
+    has_reported_ec_without_selection,
+    reconciliation_has_only_valid_tokens,
+)
 from .effective_policy import (
     CHANNEL_PRIORITY_RULE,
     EXCHANGER_CLASS,
@@ -1457,6 +1460,7 @@ def _reconciled_ec_mixture(row: ValidatedInput) -> frozenset[int]:
         or not all(type(group) is int and 1 <= group <= 7 for group in groups)
         or len(set(groups)) < 2
         or activity_name_objection(business, groups)
+        or not reconciliation_has_only_valid_tokens(reconciled)
     ):
         return frozenset()
     return frozenset(groups)
