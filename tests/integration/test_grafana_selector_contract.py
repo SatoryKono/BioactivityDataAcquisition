@@ -713,5 +713,14 @@ def test_processed_record_balance_targets_use_visible_exact_run(profile: str) ->
                 "pipeline=${pipeline:percentencode}",
                 "run_type=${run_type:csv}",
                 "run_id=${run_id:percentencode}",
+                "workflow=${workflow:csv}",
+                "require_exact_run=1",
                 "view=balance",
             ]
+            links = panels[panel_id]["links"]
+            assert len(links) == 3
+            for link in links:
+                args = link["url"].partition("?")[2].split("&")
+                for variable in ("workflow", "pipeline", "run_type", "run_id"):
+                    assert args.count(f"${{{variable}:queryparam}}") == 1
+                assert "${__url_time_range}" in args
