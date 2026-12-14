@@ -1,0 +1,9 @@
+{
+  "dashboard": "Prometheus 2.0 Stats",
+  "uid": "UDdpyzz7z",
+  "fixes": {
+    "14244": "rate(_sum)/rate(_count) for 35/38",
+    "14243": "changes without 1796815537",
+    "14242": "panel 40 up+target_scrapes_*"
+  }
+}
