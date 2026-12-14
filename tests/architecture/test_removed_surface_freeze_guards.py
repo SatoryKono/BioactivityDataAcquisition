@@ -21,6 +21,7 @@ import subprocess
 import pytest
 
 from scripts.engineering.qa.file_discovery import discover_files
+from tests.helpers.compat_shim_guards import ImportNodeCache, build_import_node_cache
 
 ROOT = Path(__file__).resolve().parents[2]
 SUNSET_DATE = date(2026, 6, 30)
@@ -835,13 +836,13 @@ def _iter_text_mentions(
 
 
 def _iter_matching_import_nodes(
-    tree: ast.Module,
+    import_nodes: tuple[ast.Import | ast.ImportFrom, ...],
     *,
     py_file: Path,
     module_names: frozenset[str],
 ) -> list[tuple[int, str]]:
     matches: list[tuple[int, str]] = []
-    for node in ast.walk(tree):
+    for node in import_nodes:
         if isinstance(node, ast.ImportFrom) and node.module is not None:
             matched_module = _matching_imported_module(
                 py_file=py_file,
@@ -861,13 +862,13 @@ def _iter_matching_import_nodes(
 
 
 def _iter_imported_symbol_matches(
-    tree: ast.Module,
+    import_nodes: tuple[ast.Import | ast.ImportFrom, ...],
     *,
     module_names: frozenset[str],
     symbol: str,
 ) -> list[tuple[int, str]]:
     matches: list[tuple[int, str]] = []
-    for node in ast.walk(tree):
+    for node in import_nodes:
         if not isinstance(node, ast.ImportFrom) or node.module not in module_names:
             continue
         if any(alias.name == symbol for alias in node.names):
@@ -876,31 +877,31 @@ def _iter_imported_symbol_matches(
 
 
 def _iter_module_import_violations(
-    ast_cache: dict[Path, ast.Module],
+    import_cache: ImportNodeCache,
     *,
     module_name: str,
     allowed_files: frozenset[Path],
 ) -> list[str]:
     return _iter_module_import_violations_for_modules(
-        ast_cache,
+        import_cache,
         module_names=frozenset({module_name}),
         allowed_files=allowed_files,
     )
 
 
 def _iter_module_import_violations_for_modules(
-    ast_cache: dict[Path, ast.Module],
+    import_cache: ImportNodeCache,
     *,
     module_names: frozenset[str],
     allowed_files: frozenset[Path],
 ) -> list[str]:
-    """Collect module import violations for several modules in a single AST pass."""
+    """Collect module import violations in one pass over indexed imports."""
     violations: list[str] = []
-    for py_file, tree, rel_path in _iter_non_allowed_cache_items(
-        ast_cache, allowed_files=allowed_files
+    for py_file, import_nodes, rel_path in _iter_non_allowed_cache_items(
+        import_cache, allowed_files=allowed_files
     ):
         for lineno, matched_module in _iter_matching_import_nodes(
-            tree,
+            import_nodes,
             py_file=py_file,
             module_names=module_names,
         ):
@@ -957,18 +958,18 @@ def _iter_text_symbol_mentions(
 
 
 def _iter_imported_symbol_violations(
-    ast_cache: dict[Path, ast.Module],
+    import_cache: ImportNodeCache,
     *,
     module_names: frozenset[str],
     symbol: str,
     allowed_files: frozenset[Path],
 ) -> list[str]:
     violations: list[str] = []
-    for _py_file, tree, rel_path in _iter_non_allowed_cache_items(
-        ast_cache, allowed_files=allowed_files
+    for _py_file, import_nodes, rel_path in _iter_non_allowed_cache_items(
+        import_cache, allowed_files=allowed_files
     ):
         for lineno, module_name in _iter_imported_symbol_matches(
-            tree,
+            import_nodes,
             module_names=module_names,
             symbol=symbol,
         ):
@@ -1085,18 +1086,18 @@ def _literal_assignment_names(path: Path, assignment_name: str) -> frozenset[str
     raise AssertionError(f"{path} missing module-level {assignment_name}")
 
 
-def _resolve_cache_fixture(
+def _resolve_import_node_cache(
     request: pytest.FixtureRequest,
     cache_fixture_name: str,
-) -> dict[Path, ast.Module]:
-    """Resolve one AST cache fixture by name for parametrized seam checks."""
+) -> ImportNodeCache:
+    """Resolve the import-node cache for a parametrized seam check."""
     return request.getfixturevalue(cache_fixture_name)
 
 
 _MODULE_IMPORT_SCOPE_CASES = (
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         TRANSFORMER_DEPENDENCY_SHIM,
         frozenset(),
         "base_transformer dependency compatibility shim is still imported from src/:",
@@ -1104,7 +1105,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "tests",
-        "test_ast_cache",
+        "test_freeze_import_node_cache",
         TRANSFORMER_DEPENDENCY_SHIM,
         frozenset(),
         "base_transformer dependency compatibility shim must stay removed from tests:",
@@ -1112,7 +1113,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         CLI_REGISTRY_HELPER_MODULE,
         ALLOWED_CLI_REGISTRY_HELPER_SRC_FILES,
         "CLI registry helper compatibility seam leaked beyond the known CLI src entrypoints:",
@@ -1120,7 +1121,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         RUN_COMMAND_INTERNAL_MODULE,
         ALLOWED_RUN_COMMAND_INTERNAL_SRC_FILES,
         "Internal run command module leaked into first-party src imports:",
@@ -1128,7 +1129,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         RUN_ALL_COMMAND_INTERNAL_MODULE,
         ALLOWED_RUN_ALL_COMMAND_INTERNAL_SRC_FILES,
         "Internal run-all command module leaked into first-party src imports:",
@@ -1136,7 +1137,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         RUN_COMPOSITE_COMMAND_INTERNAL_MODULE,
         ALLOWED_RUN_COMPOSITE_COMMAND_INTERNAL_SRC_FILES,
         "Internal run-composite command module leaked into first-party src imports:",
@@ -1144,7 +1145,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         HEALTH_COMMAND_INTERNAL_MODULE,
         ALLOWED_HEALTH_COMMAND_INTERNAL_SRC_FILES,
         "Internal health command module leaked into first-party src imports:",
@@ -1152,7 +1153,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         QUARANTINE_COMMAND_INTERNAL_MODULE,
         ALLOWED_QUARANTINE_COMMAND_INTERNAL_SRC_FILES,
         "Internal quarantine command module leaked into first-party src imports:",
@@ -1160,7 +1161,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         MAINTENANCE_COMMAND_INTERNAL_MODULE,
         ALLOWED_MAINTENANCE_COMMAND_INTERNAL_SRC_FILES,
         "Internal maintenance command module leaked into first-party src imports:",
@@ -1168,7 +1169,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         ARCHIVE_COMMAND_INTERNAL_MODULE,
         ALLOWED_ARCHIVE_COMMAND_INTERNAL_SRC_FILES,
         "Internal archive command module leaked into first-party src imports:",
@@ -1176,7 +1177,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         CLEANUP_COMMAND_INTERNAL_MODULE,
         ALLOWED_CLEANUP_COMMAND_INTERNAL_SRC_FILES,
         "Internal cleanup command module leaked into first-party src imports:",
@@ -1184,7 +1185,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         VACUUM_COMMAND_INTERNAL_MODULE,
         ALLOWED_VACUUM_COMMAND_INTERNAL_SRC_FILES,
         "Internal vacuum command module leaked into first-party src imports:",
@@ -1192,7 +1193,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         APPLICATION_SERVICES_PACKAGE_ROOT_MODULE,
         frozenset({APPLICATION_SERVICES_PACKAGE_ROOT_PATH}),
         (
@@ -1204,7 +1205,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         "bioetl.composition.registry",
         ALLOWED_COMPOSITION_REGISTRY_MODULE_SRC_FILES,
         (
@@ -1215,7 +1216,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         COMPOSITION_BOOTSTRAP_FACADE_MODULE,
         frozenset(),
         (
@@ -1227,7 +1228,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         COMPOSITION_SERVICES_API_MODULE,
         frozenset(),
         (
@@ -1238,7 +1239,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         SERVICE_BOOTSTRAPS_COMPAT_MODULE,
         frozenset(),
         "_service_bootstraps compatibility wrapper imports must stay removed from src:",
@@ -1246,7 +1247,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "tests",
-        "test_ast_cache",
+        "test_freeze_import_node_cache",
         SERVICE_BOOTSTRAPS_COMPAT_MODULE,
         frozenset(),
         "_service_bootstraps compatibility wrapper imports must stay removed from tests:",
@@ -1254,7 +1255,7 @@ _MODULE_IMPORT_SCOPE_CASES = (
     ),
     pytest.param(
         "tests",
-        "test_ast_cache",
+        "test_freeze_import_node_cache",
         "bioetl.composition.registry",
         ALLOWED_COMPOSITION_REGISTRY_MODULE_TEST_FILES,
         (
@@ -1358,7 +1359,7 @@ _TEST_FACING_HELPER_SEAM_CASES = (
 _IMPORTED_SYMBOL_SCOPE_CASES = (
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         frozenset({CLI_REGISTRY_HELPER_MODULE}),
         "get_default_registry",
         frozenset(),
@@ -1367,7 +1368,7 @@ _IMPORTED_SYMBOL_SCOPE_CASES = (
     ),
     pytest.param(
         "tests",
-        "test_ast_cache",
+        "test_freeze_import_node_cache",
         frozenset({CLI_REGISTRY_HELPER_MODULE}),
         "get_default_registry",
         frozenset(),
@@ -1376,7 +1377,7 @@ _IMPORTED_SYMBOL_SCOPE_CASES = (
     ),
     pytest.param(
         "src",
-        "source_ast_cache",
+        "source_freeze_import_node_cache",
         frozenset({"bioetl.composition.registry"}),
         "get_default_registry",
         ALLOWED_COMPOSITION_DEFAULT_REGISTRY_SRC_FILES,
@@ -1385,7 +1386,7 @@ _IMPORTED_SYMBOL_SCOPE_CASES = (
     ),
     pytest.param(
         "tests",
-        "test_ast_cache",
+        "test_freeze_import_node_cache",
         frozenset({"bioetl.composition.registry"}),
         "get_default_registry",
         ALLOWED_COMPOSITION_DEFAULT_REGISTRY_TEST_FILES,
@@ -1481,9 +1482,9 @@ def test_module_import_seams_are_confined(
 ) -> None:
     """Module import seams must stay frozen to the known src and test call sites."""
     del scope_label
-    ast_cache = _resolve_cache_fixture(request, cache_fixture_name)
+    import_cache = _resolve_import_node_cache(request, cache_fixture_name)
     violations = _iter_module_import_violations(
-        ast_cache,
+        import_cache,
         module_name=module_name,
         allowed_files=allowed_files,
     )
@@ -1516,13 +1517,13 @@ def test_internal_cli_command_strings_are_confined_to_known_src_seams(
     _TEST_FACING_HELPER_SEAM_CASES,
 )
 def test_test_facing_helper_seams_are_not_imported_in_first_party_src(
-    source_ast_cache: dict[Path, ast.Module],
+    source_freeze_import_node_cache: ImportNodeCache,
     module_names: frozenset[str],
     failure_message: str,
 ) -> None:
     """First-party src should not accumulate imports of test-facing helper seams."""
     violations = _iter_module_import_violations_for_modules(
-        source_ast_cache,
+        source_freeze_import_node_cache,
         module_names=module_names,
         allowed_files=frozenset(),
     )
@@ -1552,9 +1553,9 @@ def test_imported_symbol_seams_are_confined(
 ) -> None:
     """Imported symbol seams must stay frozen to the known src and test sites."""
     del scope_label
-    ast_cache = _resolve_cache_fixture(request, cache_fixture_name)
+    import_cache = _resolve_import_node_cache(request, cache_fixture_name)
     violations = _iter_imported_symbol_violations(
-        ast_cache,
+        import_cache,
         module_names=module_names,
         symbol=symbol,
         allowed_files=allowed_files,
@@ -1714,3 +1715,34 @@ def test_removed_pipeline_base_yaml_fallback_surface_stays_absent() -> None:
     text = BASE_PIPELINE_CONFIG.read_text(encoding="utf-8")
     assert "configs/pipelines/_base.yaml" not in text
     assert not (ROOT / "configs" / "pipelines").exists()
+
+
+@pytest.mark.architecture
+def test_freeze_import_node_cache_preserves_diagnostics() -> None:
+    """Keep matching statement order, relative imports, aliases, and allowlists."""
+    file_path = ROOT / "bioetl" / "widgets" / "example.py"
+    allowed = ROOT / "bioetl" / "widgets" / "allowed.py"
+    tree = ast.parse(
+        "import old.module as old, old.module as alias\n"
+        "if enabled:\n"
+        "    from .adapter import decode as decoder\n"
+        "from old.module import decode as first; from old.module import decode as second\n"
+    )
+    cache = build_import_node_cache({file_path: tree, allowed: tree})
+    module_paths = frozenset({"old.module", "bioetl.widgets.adapter"})
+    excluded = frozenset({allowed})
+    assert _iter_module_import_violations_for_modules(
+        cache, module_names=module_paths, allowed_files=excluded
+    ) == [
+        "bioetl/widgets/example.py:1 imports old.module",
+        "bioetl/widgets/example.py:1 imports old.module",
+        "bioetl/widgets/example.py:4 imports old.module",
+        "bioetl/widgets/example.py:4 imports old.module",
+        "bioetl/widgets/example.py:3 imports bioetl.widgets.adapter",
+    ]
+    assert (
+        _iter_imported_symbol_violations(
+            cache, module_names=module_paths, symbol="decode", allowed_files=excluded
+        )
+        == ["bioetl/widgets/example.py:4 imports decode from old.module"] * 2
+    )
