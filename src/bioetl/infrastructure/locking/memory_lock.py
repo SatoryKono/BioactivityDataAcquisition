@@ -5,11 +5,12 @@ This lock is process-local and only coordinates tasks within one process.
 
 from __future__ import annotations
 
-__all__ = ["MemoryLock"]
+__all__ = ["MemoryLock", "MemoryLockRegistry"]
 
 
 import asyncio
 import contextlib
+import threading
 import time
 from typing import TYPE_CHECKING
 
@@ -45,21 +46,52 @@ def _renew_soft_expired_entry(
     return (owner, lock, now + original_ttl, original_ttl, sequence)
 
 
+class MemoryLockRegistry:
+    """Coordinate reservations across ports without sharing event-loop objects."""
+
+    def __init__(self) -> None:
+        self._mutex = threading.Lock()
+        self._held: set[str] = set()
+        self._sequence = 0
+
+    def reserve(self, key: str) -> int | None:
+        """Atomically claim both pipeline modes and issue a fencing sequence."""
+        with self._mutex:
+            if key in self._held or (
+                key.startswith("lock:") and _pipeline_peer_key(key) in self._held
+            ):
+                return None
+            self._held.add(key)
+            self._sequence += 1
+            return self._sequence
+
+    def discard(self, key: str) -> None:
+        """Forget the reservation after the owning port dropped its local entry."""
+        with self._mutex:
+            self._held.discard(key)
+
+
 class MemoryLock(LockPort):
     """Process-local lock with optional TTL and fencing tokens."""
 
-    def __init__(self, ttl_check_interval: float = _TTL_CHECK_INTERVAL) -> None:
+    def __init__(
+        self,
+        ttl_check_interval: float = _TTL_CHECK_INTERVAL,
+        *,
+        registry: MemoryLockRegistry | None = None,
+    ) -> None:
         """Initialize memory lock.
 
         Args:
             ttl_check_interval: Interval in seconds between TTL checks.
+            registry: Share reservations across ports, or isolate this instance.
         """
         self._locks: dict[str, _LockEntry] = {}
         self._global_lock = asyncio.Lock()
         self._ttl_check_interval = ttl_check_interval
         self._ttl_checker_task: asyncio.Task[None] | None = None
         self._closed = False
-        self._sequence: int = 0
+        self._registry = registry if registry is not None else MemoryLockRegistry()
 
     async def _start_ttl_checker(self) -> None:
         """Start the TTL checker background task if not already running."""
@@ -93,6 +125,7 @@ class MemoryLock(LockPort):
             ]
             for key in expired_keys:
                 del self._locks[key]
+                self._registry.discard(key)
 
     async def _try_acquire(
         self,
@@ -102,30 +135,23 @@ class MemoryLock(LockPort):
     ) -> FencingToken | None:
         """Attempt to acquire the lock once without waiting."""
         async with self._global_lock:
-            # Both acquisition paths (including wait retries) hold the same mutex.
-            if key.startswith("lock:") and _pipeline_peer_key(key) in self._locks:
+            if self._closed or key in self._locks:
                 return None
-            if key in self._locks:
-                _existing_owner, lock, _, _, _ = self._locks[key]
-                if lock.locked():
-                    # Strictly non-reentrant: cannot acquire if already locked
-                    return None
-            else:
-                lock = asyncio.Lock()
-
+            lock = asyncio.Lock()
+            await lock.acquire()
             expires_at = time.monotonic() + ttl if ttl is not None else None
-            if not lock.locked():
-                await lock.acquire()
-                self._sequence += 1
-                sequence = self._sequence
-                self._locks[key] = (str(owner_id), lock, expires_at, ttl, sequence)
-                return FencingToken(
-                    sequence=sequence,
-                    key=key,
-                    owner_id=owner_id,
-                    issued_at=time.monotonic(),
-                )
-            return None
+            # Never suspend between publishing the reservation and recording ownership.
+            sequence = self._registry.reserve(key)
+            if sequence is None:
+                lock.release()
+                return None
+            self._locks[key] = (str(owner_id), lock, expires_at, ttl, sequence)
+            return FencingToken(
+                sequence=sequence,
+                key=key,
+                owner_id=owner_id,
+                issued_at=time.monotonic(),
+            )
 
     async def acquire(
         self,
@@ -138,6 +164,8 @@ class MemoryLock(LockPort):
     ) -> FencingToken | None:
         """Acquire a lock, optionally waiting until available."""
         del exclusive  # LockConfig encodes the mode in the key.
+        if self._closed:
+            return None
         if ttl is not None:
             await self._start_ttl_checker()
 
@@ -146,7 +174,7 @@ class MemoryLock(LockPort):
             return token
 
         start = time.monotonic()
-        while time.monotonic() - start < wait_timeout:
+        while not self._closed and time.monotonic() - start < wait_timeout:
             token = await self._try_acquire(key, owner_id, ttl)
             if token is not None:
                 return token
@@ -170,6 +198,7 @@ class MemoryLock(LockPort):
             if lock.locked():
                 lock.release()
             del self._locks[key]
+            self._registry.discard(key)
             return True
 
     async def heartbeat(
@@ -237,7 +266,8 @@ class MemoryLock(LockPort):
             self._ttl_checker_task = None
 
         async with self._global_lock:
-            for _, lock, _, _, _ in self._locks.values():
+            for key, (_, lock, _, _, _) in self._locks.items():
                 if lock.locked():
                     lock.release()
+                self._registry.discard(key)
             self._locks.clear()

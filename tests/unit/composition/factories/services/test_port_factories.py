@@ -29,9 +29,11 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import MagicMock
+from uuid import UUID
 
 import pytest
 
@@ -43,6 +45,7 @@ from bioetl.composition.factories.services.port_factories import (
     is_metrics_port_like,
 )
 from bioetl.domain.ports import CheckpointPort, LockPort, MetricsPort, QuarantinePort
+from bioetl.domain.types import RunID
 from bioetl.infrastructure.config._base import Settings
 
 
@@ -61,6 +64,60 @@ def test_create_lock_returns_lock_port() -> None:
     """create_lock returns an instance satisfying LockPort."""
     lock = create_lock()
     assert isinstance(lock, LockPort)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("other_key", ["lock:p_e", "lock:p_e:exclusive"])
+async def test_pipeline_ports_share_claims_but_close_independently(
+    other_key: str,
+) -> None:
+    """REQ-BACKFILL-003: two service lifetimes share one exclusion domain."""
+    first, second, observer = create_lock(), create_lock(), create_lock()
+    key, independent = "lock:p_e", "lock:p_other"
+    a, b = RunID(UUID(int=1)), RunID(UUID(int=2))
+    try:
+        old = await first.acquire(key, a, ttl=30)
+        assert old is not None
+        assert await second.acquire(other_key, b) is None
+        assert not await second.release(key, a)
+        assert await second.acquire(independent, b, ttl=30) is not None
+        assert await first.release(key, a)
+        new = await second.acquire(other_key, a)
+        assert new is not None and new.sequence > old.sequence
+        assert not await second.validate_fencing_token(key, old)
+        await first.aclose()
+        assert await second.validate_fencing_token(other_key, new)
+        assert await second.validate_owner(independent, b)
+        assert await observer.acquire(key, b) is None
+        await second.aclose()
+        assert await observer.acquire(key, b) is not None
+        assert await observer.acquire(independent, a) is not None
+    finally:
+        await first.aclose()
+        await second.aclose()
+        await observer.aclose()
+
+
+@pytest.mark.asyncio
+async def test_closing_waiter_does_not_leave_an_orphan_claim() -> None:
+    """Closing a service also stops a pending retry from acquiring later."""
+    holder, waiter = create_lock(), create_lock()
+    key = "lock:waiting"
+    owner = RunID(UUID(int=7))
+    try:
+        assert await holder.acquire(key, owner) is not None
+        pending = asyncio.create_task(
+            waiter.acquire(key, owner, wait=True, wait_timeout=2)
+        )
+        await asyncio.sleep(0)
+        assert not pending.done()
+        await waiter.aclose()
+        assert await holder.release(key, owner)
+        assert await asyncio.wait_for(pending, timeout=1) is None
+        assert await holder.acquire(key, owner) is not None
+    finally:
+        await holder.aclose()
+        await waiter.aclose()
 
 
 @pytest.mark.unit
