@@ -697,7 +697,8 @@
       "timeFrom": null,
       "timeShift": null,
       "title": "Rule Eval Duration",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "Rule evaluation duration by quantile for the selected host (prometheus_rule_group_duration_seconds)."
     },
     {
       "id": 41,
@@ -751,7 +752,8 @@
           "pluginVersion": "8.1.0-pre",
           "style": {},
           "transparent": true,
-          "type": "text"
+          "type": "text",
+          "description": "Historical note on why legacy sample counts cannot establish ingestion health."
         },
         {
           "datasource": null,
@@ -766,13 +768,14 @@
           "id": 11,
           "links": [],
           "options": {
-            "content": "#### Scrape Interval\nThis graph shows the observed scrape interval between target scrapes. For scrape execution duration and percentiles, use ``scrape_duration_seconds``; this panel does not show duration.",
+            "content": "#### Scrape Interval\nThe scrape interval measures the time between consecutive scrapes of a target. Use ``scrape_duration_seconds`` to check how long each scrape took.",
             "mode": "markdown"
           },
           "pluginVersion": "8.1.0-pre",
           "style": {},
           "transparent": true,
-          "type": "text"
+          "type": "text",
+          "description": "Historical note on the difference between scrape interval and scrape duration."
         },
         {
           "datasource": null,
@@ -787,13 +790,14 @@
           "id": 15,
           "links": [],
           "options": {
-            "content": "#### Rule Evaluation Duration\nThis graph panel plots the duration for all evaluations to execute. The 50th percentile, 90th percentile and 99th percentile are shown as three separate series to help identify outliers that may be skewing the data.",
+            "content": "#### Rule Evaluation Duration\nThe median describes a typical evaluation. Higher percentiles highlight slower evaluations. The available percentiles depend on the exporter and query filters.",
             "mode": "markdown"
           },
           "pluginVersion": "8.1.0-pre",
           "style": {},
           "transparent": true,
-          "type": "text"
+          "type": "text",
+          "description": "Historical note on interpreting rule evaluation percentiles."
         }
       ]
     }
