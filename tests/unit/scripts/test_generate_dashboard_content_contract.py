@@ -182,6 +182,24 @@ def test_legacy_notes_preserve_live_target_queries_and_the_existing_link():
     assert collapse_historical_notes(result) == result
 
 
+def test_legacy_reference_has_one_selected_host_and_refreshes_on_load():
+    path = (
+        Path(__file__).resolve().parents[3]
+        / "grafana/service-dashboards/prometheus-stats.json"
+    )
+    dashboard = json.loads(path.read_text(encoding="utf-8"))
+    (node,) = [v for v in dashboard["templating"]["list"] if v["name"] == "node"]
+    assert node["query"]["query"] == "label_values(prometheus_build_info, instance)"
+    assert node["refresh"] == 1
+    assert node["multi"] is False and node["includeAll"] is False
+    hosts = [option["value"] for option in node["options"]]
+    assert hosts and all(hosts) and len(hosts) == len(set(hosts))
+    (selected,) = [option for option in node["options"] if option["selected"]]
+    assert selected["text"] == selected["value"]
+    assert node["current"]["value"] == selected["value"]
+    assert node["current"]["text"] == selected["text"]
+
+
 def test_legacy_reference_keeps_notes_collapsed_and_the_absolute_range_link():
     path = (
         Path(__file__).resolve().parents[3]
