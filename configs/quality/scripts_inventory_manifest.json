@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-14T21:48:37.934879+00:00",
+  "generated_at": "2026-12-14T22:08:48.460180+00:00",
   "summary": {
     "total_scripts": 807,
     "status_counts": {
@@ -17428,8 +17428,8 @@
           "text": "from scripts.engineering.qa import generate_dashboard_audit_roster as generator"
         },
         {
-          "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 2003,
+          "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_dashboard_routing.py",
+          "line": 75,
           "source_group": "tests",
           "text": "\"scripts/engineering/qa/generate_dashboard_audit_roster.py\","
         }
