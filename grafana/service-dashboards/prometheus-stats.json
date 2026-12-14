@@ -28,7 +28,7 @@
       "title": "Open Prometheus 2.0 Stats",
       "tooltip": "Open current scrape and storage diagnostics",
       "type": "link",
-      "url": "/d/UDdpyzz7z/prometheus-20-stats"
+      "url": "/d/UDdpyzz7z/prometheus-2-0-stats"
     },
     {
       "icon": "info",
@@ -60,7 +60,7 @@
         "h": 2
       },
       "options": {
-        "content": "**Legacy** · [Open Prometheus 2.0 Stats](/d/UDdpyzz7z/prometheus-20-stats?from=${__from}&to=${__to})",
+        "content": "**Legacy** · [Open Prometheus 2.0 Stats](/d/UDdpyzz7z/prometheus-2-0-stats?from=${__from}&to=${__to})",
         "mode": "markdown"
       }
     },
