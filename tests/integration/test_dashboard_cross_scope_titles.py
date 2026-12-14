@@ -10,6 +10,7 @@
 # PD5 test mock/fixture surface — product NewTypes/Ports stay strict (#6997+#6998+#6999+#7000).
 """Integration tests for cross-scope marker contract - required titles by transition."""
 
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,8 @@ from tests.integration._grafana_test_support import (
 
 pytestmark = pytest.mark.integration
 
+_DQ_STAGES_TITLE = "Open Inspect Selected Run Stages on Data Quality"
+
 
 def test_cross_scope_links_use_required_titles():
     """Cross-scope links must use canonical titles from navigation-contract."""
@@ -36,9 +39,8 @@ def test_cross_scope_links_use_required_titles():
         ],
         ("bioetl-overview-v2", "bioetl-dq-v2"): ["Open Data Quality"],
         ("bioetl-incident-v1", "bioetl-dq-v2"): [
-            "Open Data Quality",
-            "Inspect DQ",
-            "Open domain workspace",
+            DASHBOARD_TITLES["bioetl-dq-v2"],
+            _DQ_STAGES_TITLE,
         ],
     }
 
@@ -63,6 +65,96 @@ def test_cross_scope_links_use_required_titles():
                     f"Link from {source_uid} to {target_uid} must use canonical title. "
                     f"Expected one of: {allowed_titles}, Got: '{title}'"
                 )
+
+
+class _AnchorLabels(HTMLParser):
+    """Read visible labels, including nested bold text and escaped hrefs."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.links: list[tuple[str, str]] = []
+        self._href: str | None = None
+        self._text: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "a":
+            self._href = dict(attrs).get("href")
+            self._text.clear()
+
+    def handle_data(self, data: str) -> None:
+        if self._href is not None:
+            self._text.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "a" and self._href is not None:
+            self.links.append((self._href, "".join(self._text).strip()))
+            self._href = None
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_incident_links_share_one_title_per_exact_url(profile: str) -> None:
+    """Keep navigation, nested tables, field overrides and text panels in sync."""
+    dashboard = load_dashboard(Path("grafana") / profile / "bioetl-incident-v1.json")
+    panels = get_dashboard_panels(dashboard)
+    links = _collect_dashboard_links(dashboard)
+    anchors: dict[int, dict[str, str]] = {}
+    titles: dict[str, set[str]] = {}
+    for panel in panels:
+        options = panel.get("options", {})
+        # Adaptive stores the original data links in the embedded current view.
+        if "currentView" in options:
+            links.extend(_collect_dashboard_links({"panels": [options["currentView"]]}))
+        parser = _AnchorLabels()
+        parser.feed(options.get("content", ""))
+        parser.close()
+        if parser.links:
+            anchors[panel["id"]] = dict(parser.links)
+            for url, title in parser.links:
+                titles.setdefault(url, set()).add(title)
+
+    for link in links:
+        titles.setdefault(link["url"], set()).add(link["title"])
+
+    destinations = {
+        DASHBOARD_TITLES[uid]
+        for uid in ("bioetl-control-plane-v1", "bioetl-overview-v2", "bioetl-dq-v2")
+    }
+    for panel_id in (1000, 2542):
+        assert destinations <= set(anchors[panel_id].values())
+    assert any(
+        "var-run_id=-" in url and title == DASHBOARD_TITLES["bioetl-run-explorer-v1"]
+        for url, title in anchors[1000].items()
+    )
+    assert any(
+        "/d/bioetl-run-explorer-v1/" in url
+        and "${run_id:queryparam}" in url
+        and labels == {"Open Run Explorer"}
+        for url, labels in titles.items()
+    )
+    assert any(
+        "/d/bioetl-dq-v2/" in url
+        and "viewPanel=9460" in url
+        and title == _DQ_STAGES_TITLE
+        for url, title in anchors[9460].items()
+    )
+    for target in (
+        "checkpoint-debugging.md",
+        "incident-response.md",
+        "observability-checklist.md",
+        "pipeline-failure-dq.md",
+        "run-manifest-inspection.md",
+        "traceability-signal-ownership.md",
+        "viewPanel=242&",
+        "viewPanel=9101&",
+        "viewPanel=9701&",
+        "viewPanel=22005&",
+        "var-alert_history=${__data.fields.history_key:percentencode}",
+        "/${__data.fields.action_path}",
+    ):
+        assert any(target in url for url in titles), target
+    assert not {
+        url: names for url, names in titles.items() if len(names) != 1 or "" in names
+    }
 
 
 def test_cross_scope_links_have_required_tooltip_tokens():

@@ -466,6 +466,24 @@ def get_dashboard_navigation_links(dashboard: dict) -> list[dict]:
     return links
 
 
+def incident_card_matches_navigation(card: dict, navigation: dict) -> bool:
+    """Match the caption and destination independently of presentation metadata."""
+    if card.get("title") != navigation.get("title"):
+        return False
+    url, target = card.get("url"), navigation.get("url")
+    if not isinstance(url, str) or not isinstance(target, str):
+        return False
+    if url == target:
+        return True
+    # The DQ blocker action resets the run for its row's pipeline.
+    return (
+        url.startswith("/d/bioetl-dq-v2/")
+        and url.partition("?")[0] == target.partition("?")[0]
+        and "var-pipeline=${__data.fields.pipeline:percentencode}" in url
+        and "var-run_id=-" in url
+    )
+
+
 def require_dashboard_navigation_links(
     dashboard: dict,
     *,

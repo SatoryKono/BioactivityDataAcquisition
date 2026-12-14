@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from urllib.parse import parse_qs
 
 from scripts.ops.observability.grafana._incident_alert_history import (
     alert_history_key,
     scope_current_alerts,
 )
+from scripts.ops.observability.grafana.dashboard_context_links import DASHBOARD_TITLES
 
 _RECORDED_AT = "Recorded at"
 _EVENT_FRESHNESS = "Event freshness"
@@ -825,11 +827,68 @@ def apply_incident_evidence_clocks(payload, panels):
         "Neither this rank nor FIRING verifies a cause or an event timestamp."
     )
     preserve_evidence_rows(panels[2005])
-    panels[2005]["links"][0]["title"] = "Open all global alerts (no row truncation)"
     fleet = panels.get(8808)
     if fleet:
         _explain_missing_samples(fleet.get("panels", []))
     _configure_incident_detail_rows(payload["panels"])
+
+
+_INCIDENT_RUNBOOK_TITLES = {
+    "incident-response.md": "Open Incident Response Runbook",
+    "observability-checklist.md": "Open Observability Checklist",
+    "checkpoint-debugging.md": "Open Checkpoint Debugging Runbook",
+    "run-manifest-inspection.md": "Open Run Manifest Inspection",
+    "pipeline-failure-dq.md": "Open DQ Failure Runbook",
+    "traceability-signal-ownership.md": "Open Traceability Signal Ownership",
+}
+_INCIDENT_VIEW_TITLES = {
+    "242": "Inspect active blocker",
+    "9101": "Inspect top blockers",
+    "9701": "Inspect Current Workflow Evidence",
+    "22005": "Open all global alerts (no row truncation)",
+}
+_WORKSPACE_TARGETS = ("bioetl-control-plane-v1", "bioetl-overview-v2", "bioetl-dq-v2")
+
+
+def _incident_link_title(url: str) -> str | None:
+    """Keep drilldowns and the Run Explorer scope reset distinct from handoffs."""
+    path, _, query = url.partition("?")
+    if "/docs/05-operations/runbooks/" in path:
+        return _INCIDENT_RUNBOOK_TITLES.get(path.rsplit("/", 1)[-1])
+    if not path.startswith("/d/"):
+        return None
+    uid = path.split("/")[2]
+    params = parse_qs(query)
+    if "viewPanel" in params:
+        if uid == "bioetl-incident-v1":
+            return _INCIDENT_VIEW_TITLES.get(params["viewPanel"][0])
+        return None
+    if uid in _WORKSPACE_TARGETS:
+        return DASHBOARD_TITLES[uid]
+    if uid == "bioetl-run-explorer-v1" and "${run_id:queryparam}" in query:
+        return "Open Run Explorer"
+    return None
+
+
+def align_incident_link_titles(panels: list[dict]) -> None:
+    """Use the same destination names for nested cards, data links and navigation."""
+    for panel in _walk_panels(panels):
+        options = panel.get("options", {})
+        if panel.get("id") == 2542:
+            for uid in _WORKSPACE_TARGETS:
+                title = DASHBOARD_TITLES[uid]
+                options["content"] = options["content"].replace(
+                    f"<b>{title.partition('. ')[2]}</b>", f"<b>{title}</b>"
+                )
+        defaults = panel.get("fieldConfig", {}).get("defaults", {})
+        for links in (
+            panel.get("links", []),
+            defaults.get("links", []),
+            options.get("dataLinks", []),
+        ):
+            for link in links:
+                if title := _incident_link_title(link.get("url", "")):
+                    link["title"] = title
 
 
 def _walk_panels(items):
