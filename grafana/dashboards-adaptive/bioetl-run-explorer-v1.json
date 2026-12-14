@@ -15,7 +15,7 @@
       }
     ]
   },
-  "description": "Run Explorer: the selector shell shows up to 20 pipeline runs, newest first by start time, from reports and the control-plane catalog, not 20 parent workflow executions. The same panel shows Run ID, Workflow, Started, Processing and Provider. Defaults Workflow/Pipeline/Run Type=All, Run ID=-. Details open exact Ops HTTP evidence; run_id is never a Prometheus label. Saved refresh is 1m (60 seconds), matching the refresh selector. CURRENT managed panels use their own clock. Canonical presentation contract: dashboard-2.0; UID v1/v2 suffixes are stable compatibility identifiers. Shared selectors are Workflow, Pipeline, Run Type and Run ID; local lookup, derived selectors and diagnostic views have role-specific scope. Saved outcomes, current alert urgency, coverage and replay readiness are distinct state vocabularies.",
+  "description": "Run Explorer: the selector shell shows up to 20 pipeline runs, newest first by start time, from reports and the control-plane catalog, not 20 parent workflow executions. The same panel shows Run ID, Workflow, Started, and Processing. Defaults Workflow/Pipeline/Run Type=All, Run ID=-. Details open exact Ops HTTP evidence; run_id is never a Prometheus label. Saved refresh is 1m (60 seconds), matching the refresh selector. CURRENT managed panels use their own clock. Canonical presentation contract: dashboard-2.0; UID v1/v2 suffixes are stable compatibility identifiers. Shared selectors are Workflow, Pipeline, Run Type and Run ID; local lookup, derived selectors and diagnostic views have role-specific scope. Saved outcomes, current alert urgency, coverage and replay readiness are distinct state vocabularies.",
   "editable": true,
   "graphTooltip": 1,
   "id": null,
