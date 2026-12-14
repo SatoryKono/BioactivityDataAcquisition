@@ -182,6 +182,31 @@ def test_legacy_notes_preserve_live_target_queries_and_the_existing_link():
     assert collapse_historical_notes(result) == result
 
 
+@pytest.mark.parametrize(
+    ("panel_id", "metric"),
+    [
+        (6, "prometheus_local_storage_memory_series"),
+        (7, "prometheus_local_storage_indexing_queue_length"),
+    ],
+)
+def test_legacy_storage_description_matches_the_queried_metric(panel_id, metric):
+    path = (
+        Path(__file__).resolve().parents[3]
+        / "grafana/service-dashboards/prometheus-stats.json"
+    )
+    dashboard = json.loads(path.read_text(encoding="utf-8"))
+    panel = next(p for p in dashboard["panels"] if p["id"] == panel_id)
+    assert panel["targets"][0]["expr"].startswith(metric + "{")
+    original = {**panel, "description": "stale"}
+    repaired = repair_dashboard({"uid": dashboard["uid"], "panels": [original]})
+    assert repaired["panels"][0]["targets"] == panel["targets"]
+    description = repaired["panels"][0]["description"]
+    assert description.startswith("UNSUPPORTED")
+    assert metric in description and description.count("prometheus_local_storage_") == 1
+    assert "Prometheus 2.0 Stats" in description
+    assert panel["description"] == description
+
+
 def test_legacy_reference_has_one_selected_host_and_refreshes_on_load():
     path = (
         Path(__file__).resolve().parents[3]
