@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import PurePath
 
+from bioetl.domain.normalization.parent_structure_contract import ParentStructureStatus
 from bioetl.infrastructure.observability._prometheus_metric_label_vocab import (
     _ALLOWED_ADAPTER_OPERATION_LABELS,
     _ALLOWED_BATCH_LIFECYCLE_EVENT_LABELS,
@@ -265,7 +266,7 @@ def normalize_dq_check_type(check_type: str) -> str:
 
 
 def normalize_stereochemistry_provider(provider: str) -> str:
-    """Normalize stereochemistry provider label to a bounded label set."""
+    """Normalize the provider label shared by compound transformation metrics."""
     return _normalize_bounded_label(
         provider,
         _ALLOWED_STEREOCHEMISTRY_PROVIDER_LABELS,
@@ -288,6 +289,16 @@ def normalize_stereochemistry_state(state: str) -> str:
     )
 
 
+def normalize_parent_status(status: str) -> str:
+    """Normalize parent-structure outcome labels to the domain vocabulary."""
+    return _normalize_bounded_label(status, _PARENT_STATUS_LABELS)
+
+
+def normalize_parent_state(state: str) -> str:
+    """Normalize parent-structure runtime state labels to bounded values."""
+    return _normalize_bounded_label(state, _PARENT_STATE_LABELS)
+
+
 def normalize_structural_action(action: str) -> str:
     """Normalize structural action label to a bounded label set."""
     return _normalize_bounded_label(action, _ALLOWED_STRUCTURAL_ACTION_LABELS)
@@ -299,6 +310,18 @@ def normalize_structural_comparison(comparison: str) -> str:
         comparison,
         _ALLOWED_STRUCTURAL_COMPARISON_LABELS,
     )
+
+
+_PARENT_STATUS_LABELS = frozenset(status.value for status in ParentStructureStatus)
+_PARENT_STATE_LABELS = frozenset(
+    {
+        "disabled",
+        "enabled",
+        "dictionary_unavailable",
+        "toolkit_unavailable",
+        "adapter_error",
+    }
+)
 
 
 def _normalize_endpoint_segment(segment: str) -> str:

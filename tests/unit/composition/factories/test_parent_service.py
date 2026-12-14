@@ -14,6 +14,7 @@ from bioetl.composition.factories.transformer_dependencies import (
 from bioetl.domain.config.runtime import ParentStructurePolicy
 from bioetl.domain.normalization.parent_fragments import ParentFragmentCatalog
 from bioetl.domain.ports import MetricsPort
+from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMetrics
 
 pytestmark = pytest.mark.unit
 
@@ -38,6 +39,32 @@ def test_disabled_policy_builds_no_service() -> None:
         )
         is None
     )
+
+
+@pytest.mark.parametrize(
+    ("provider", "pipeline"),
+    [("chembl", "chembl_molecule"), ("pubchem", "pubchem_compound")],
+)
+@pytest.mark.parametrize(
+    ("enabled", "catalog", "expected_service"),
+    [(False, _CATALOG, False), (True, None, False), (True, _CATALOG, True)],
+)
+def test_compound_parent_factory_emits_to_prometheus(
+    provider: str,
+    pipeline: str,
+    enabled: bool,
+    catalog: ParentFragmentCatalog | None,
+    expected_service: bool,
+) -> None:
+    """The real adapter accepts state signals from each factory branch."""
+    service = build_parent_service(
+        provider=provider,
+        pipeline_name=pipeline,
+        policy=ParentStructurePolicy(enabled=enabled),
+        catalog=catalog,
+        metrics=PrometheusMetrics(),
+    )
+    assert isinstance(service, ParentService) is expected_service
 
 
 def test_non_compound_pipeline_builds_no_service() -> None:

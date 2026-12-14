@@ -25,6 +25,8 @@ from bioetl.domain.normalization.parent_structure_contract import (
 )
 from bioetl.domain.ports import LoggerPort, MetricsPort
 from bioetl.domain.types import BatchID
+from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMetrics
+from prometheus_client import REGISTRY
 
 pytestmark = pytest.mark.unit
 
@@ -68,6 +70,28 @@ def test_records_carry_only_provider_and_status_labels() -> None:
     )
     for call in metrics.increment_counter.call_args_list:
         assert "CC(=O)O" not in str(call)
+
+
+def test_batch_emits_registered_parent_metrics() -> None:
+    labels = {"provider": "chembl"}
+    records_labels = {**labels, "status": "cleaned"}
+    duration_count = f"{PARENT_BATCH_DURATION_METRIC}_count"
+    before_records = (
+        REGISTRY.get_sample_value(PARENT_RECORDS_METRIC, records_labels) or 0
+    )
+    before_batches = REGISTRY.get_sample_value(duration_count, labels) or 0
+    telemetry = ParentStructureTelemetryRecorder(
+        provider="chembl", metrics=PrometheusMetrics()
+    )
+    telemetry.stage_record(index=0, status="cleaned", duration_seconds=0.25)
+    batch_id = BatchID(UUID(int=1))
+    telemetry.commit_batch(batch_id)
+    telemetry.commit_batch(batch_id)
+    assert (
+        REGISTRY.get_sample_value(PARENT_RECORDS_METRIC, records_labels)
+        == before_records + 1
+    )
+    assert REGISTRY.get_sample_value(duration_count, labels) == before_batches + 1
 
 
 def test_mode_states_emit_bounded_events() -> None:

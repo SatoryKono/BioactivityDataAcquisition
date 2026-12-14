@@ -149,6 +149,20 @@ _STATIC_RUNTIME_EMITTERS: Final[dict[str, tuple[str, ...]]] = {
     "bioetl_metrics_publication_events_total": (
         "src/bioetl/infrastructure/observability/server.py",
     ),
+    # These recorders bind two metric names on each subclass. The shared batch
+    # helper emits both through MetricsPort after a successful batch.
+    "bioetl_parent_batch_duration_seconds": (
+        "src/bioetl/application/observability/parent_structure_telemetry.py",
+    ),
+    "bioetl_parent_records_total": (
+        "src/bioetl/application/observability/parent_structure_telemetry.py",
+    ),
+    "bioetl_stereochemistry_batch_duration_seconds": (
+        "src/bioetl/application/observability/stereochemistry_telemetry.py",
+    ),
+    "bioetl_stereochemistry_records_total": (
+        "src/bioetl/application/observability/stereochemistry_telemetry.py",
+    ),
     "bioetl_gold_lifecycle_state_total": (
         "src/bioetl/composition/factories/services/pipeline_batch_executor_builder.py",
     ),
