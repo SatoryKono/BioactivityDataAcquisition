@@ -137,7 +137,7 @@ def test_legacy_notes_preserve_live_target_queries_and_the_existing_link():
         "mode": "markdown",
         "content": (
             "[Open Prometheus 2.0 Stats]"
-            "(/d/UDdpyzz7z/prometheus-20-stats?from=${__from}&to=${__to})"
+            "(/d/UDdpyzz7z/prometheus-2-0-stats?from=${__from}&to=${__to})"
         ),
     }
     storage = panel(6, "stat", "Local Storage Memory Series")
@@ -210,7 +210,7 @@ def test_legacy_reference_keeps_notes_collapsed_and_the_absolute_range_link():
     assert not {8, 9, 11, 15}.intersection(panels)
     content = panels[40]["options"]["content"]
     assert "Open Prometheus 2.0 Stats" in content
-    assert "/d/UDdpyzz7z/prometheus-20-stats?from=${__from}&to=${__to}" in content
+    assert "/d/UDdpyzz7z/prometheus-2-0-stats?from=${__from}&to=${__to}" in content
     assert all(
         panels[panel_id]["title"].startswith("UNSUPPORTED") for panel_id in (3, 6, 7)
     )
