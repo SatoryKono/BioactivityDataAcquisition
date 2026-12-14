@@ -898,6 +898,18 @@ def test_run_explorer_pipeline_passport_uses_a_fixed_allowed_origin() -> None:
     )
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_incident_report_action_uses_the_exact_selection(profile: str) -> None:
+    dashboard = load_dashboard(Path("grafana") / profile / "bioetl-incident-v1.json")
+    panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
+    domains = panels[9451]
+    assert domains["targets"][0]["panelId"] == 2101
+    assert "require_exact_run=1" in panels[2101]["targets"][0]["url"]
+    assert "Choose a run" in domains["description"]
+    assert "Run Explorer" in domains["description"]
+    assert "/${__data.fields.action_path}" in json.dumps(domains)
+
+
 def test_incident_suspect_rank_uses_stable_tie_breakers() -> None:
     """Apply one Grafana sort key at a time before assigning a row rank."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))

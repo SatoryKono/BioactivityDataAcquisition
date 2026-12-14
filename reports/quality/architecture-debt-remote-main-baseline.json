@@ -1,12 +1,12 @@
 {
   "artifacts": [
     {
-      "blob_sha256": "92471d9ede296a13a4b9f4d3792dc2b38af69f7490920b324b7341778e94d191",
+      "blob_sha256": "e6a16a1c52a7aa16b5cec6cfac90802f5d7df7569b5207ce6c8854c8b714dd2c",
       "introduced_after_remote_main": false,
       "path": "reports/quality/architecture-quality-scorecard.json",
       "required": true,
       "required_on_remote": true,
-      "source_revision": "6288a56dbf75a9ac99f5a17eddce6fe522ce66bf",
+      "source_revision": "a78fda0602bbdb642054b3e9c92b922cff3994bb",
       "summary": {
         "available": true,
         "integral_score": 10.0,
@@ -15,19 +15,19 @@
       }
     },
     {
-      "blob_sha256": "edb35a82fe781c391681af0896982d5e2ee23d63f14306d8aaca65e44fb429ec",
+      "blob_sha256": "fc5fced73511b8593708fdf706968c23866082f0830bdf55b1ad22c9feebeeda",
       "introduced_after_remote_main": false,
       "path": "reports/quality/module-coverage-inventory.json",
       "required": true,
       "required_on_remote": true,
-      "source_revision": "6288a56dbf75a9ac99f5a17eddce6fe522ce66bf",
+      "source_revision": "a78fda0602bbdb642054b3e9c92b922cff3994bb",
       "summary": {
         "available": true,
         "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
         "schema_version": 1,
         "snapshot_date": "2026-11-20",
         "source_module_count": 2835,
-        "source_tree_sha256": "bbe742cb9765294f60e559c4e6d4a0c1210f6428b6589cbfc016241f09704c34",
+        "source_tree_sha256": "538e9a148fc15ab00a15c874de7ec7e8df766004c8003704b1b1b9fe7bbdaeb6",
         "unmeasured_module_count": 0
       }
     },
@@ -37,7 +37,7 @@
       "path": "reports/quality/compatibility-importer-census.json",
       "required": true,
       "required_on_remote": true,
-      "source_revision": "6288a56dbf75a9ac99f5a17eddce6fe522ce66bf",
+      "source_revision": "a78fda0602bbdb642054b3e9c92b922cff3994bb",
       "summary": {
         "available": true,
         "retained_entrypoint_count": 12,
@@ -50,7 +50,7 @@
       "path": "reports/quality/dead-code-inventory.json",
       "required": true,
       "required_on_remote": true,
-      "source_revision": "6288a56dbf75a9ac99f5a17eddce6fe522ce66bf",
+      "source_revision": "a78fda0602bbdb642054b3e9c92b922cff3994bb",
       "summary": {
         "available": true,
         "repo_wide_untriaged_zero_import_candidate_count": 0,
@@ -63,7 +63,7 @@
       "path": "reports/quality/contract-registry-diagnostics.json",
       "required": true,
       "required_on_remote": true,
-      "source_revision": "6288a56dbf75a9ac99f5a17eddce6fe522ce66bf",
+      "source_revision": "a78fda0602bbdb642054b3e9c92b922cff3994bb",
       "summary": {
         "available": true,
         "blocking_issue_count": 0,
@@ -76,13 +76,13 @@
       "path": "reports/observability/runtime_cardinality_inventory.json",
       "required": false,
       "required_on_remote": false,
-      "source_revision": "6288a56dbf75a9ac99f5a17eddce6fe522ce66bf",
+      "source_revision": "a78fda0602bbdb642054b3e9c92b922cff3994bb",
       "summary": {
         "available": true
       }
     }
   ],
-  "baseline_artifact_fingerprint": "cff47634bb4531e32f289955d2a84415bec83f7015f279094ab4b8563250fcca",
+  "baseline_artifact_fingerprint": "aa73451606675af72e99860e8fb3a92039c4d8f29fde30e6d534ca4b8511f44f",
   "branch": "main",
   "dirty_closeout_guard": {
     "command": "git status --porcelain --untracked-files=no",
@@ -102,9 +102,9 @@
   ],
   "local_tracking_ref": "origin/main",
   "local_tracking_ref_matches_remote": true,
-  "local_tracking_ref_sha": "6288a56dbf75a9ac99f5a17eddce6fe522ce66bf",
+  "local_tracking_ref_sha": "a78fda0602bbdb642054b3e9c92b922cff3994bb",
   "remote": "origin",
   "remote_main_ref": "refs/heads/main",
-  "remote_main_sha": "6288a56dbf75a9ac99f5a17eddce6fe522ce66bf",
+  "remote_main_sha": "a78fda0602bbdb642054b3e9c92b922cff3994bb",
   "schema_version": 1
 }

@@ -13451,7 +13451,7 @@
             "type": "datasource",
             "uid": "-- Dashboard --"
           },
-          "description": "SELECTED RUN · Domain verdicts of this Run ID; this is not the page status. Missing checks are INCOMPLETE; missing selection is SELECT RUN. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
+          "description": "SELECTED RUN · Domain verdicts of this Run ID; this is not the page status. Missing checks are INCOMPLETE; missing selection is SELECT RUN. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. The report requires one pipeline and one Run ID. Without them, Choose a run opens Run Explorer. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
           "options": {
             "showHeader": true,
             "cellHeight": "sm",

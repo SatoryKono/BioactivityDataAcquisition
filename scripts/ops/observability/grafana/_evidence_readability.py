@@ -559,6 +559,12 @@ def _incident(p: dict[int, dict]) -> None:
     p[2010]["gridPos"].update(y=7, h=5)
     p[2005]["gridPos"].update(y=12, h=5)
     _incident_row_limits(p)
+    if 9451 in p:
+        p[9451]["description"] = (
+            _DQ_DOMAINS_DESCRIPTION
+            + " The report requires one pipeline and one Run ID. Without them, "
+            "Choose a run opens Run Explorer."
+        )
     _override(p[2010], "Confidence", _CELL, {"type": "auto", "wrapText": False})
     for pid in (2010, 22010):
         _override(
