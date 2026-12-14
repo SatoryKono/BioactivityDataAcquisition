@@ -16,6 +16,7 @@ from bioetl.domain.normalization.target_classification_values import (
 from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_VERSION,
     project_effective_subclass,
+    valid_effective_subclasses,
 )
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
@@ -31,11 +32,10 @@ from iuphar_target_class.reviewed_enzyme_evidence import (
     verify_reviewed_enzyme_sources,
 )
 
-from .adapter_inputs import adapt_inputs
+from .adapter_inputs import adapt_inputs, candidate_replay_input, prepare_ec_inputs
 from .detail_projection import project_batch_metrics
 from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
-from .ec_projection import prepare_ec_input
 from .effective_enzyme_projection import add_enzyme_fields
 from .snapshot_loader import LoadedIupharProfile
 from .snapshot_models import (
@@ -108,6 +108,36 @@ class IupharTargetClassificationAdapter:
         )
         return batch.results[0]
 
+    def verify_candidate_decision(
+        self,
+        item: TargetClassificationInput,
+        result: TargetClassificationResult,
+        run_id: str,
+        run_started_at: str,
+    ) -> None:
+        """Replay against the loaded V37 profile before hashing or publishing.
+
+        Use only the original input. In particular the proposed provider id,
+        family paths, release and subgroup never select their own reference.
+        """
+        if (
+            not self._include_effective_subclass
+            or self._projection_version != EFFECTIVE_SUBCLASS_VERSION
+        ):
+            raise ValueError("candidate decision verification requires V37")
+        source = candidate_replay_input(
+            item,
+            result,
+            expected_fields=self._expected_fields,
+            joined=self._joined_ec_sources,
+        )
+        expected = self.classify_batch(
+            (source,), run_id=run_id, run_started_at=run_started_at
+        ).results[0]
+        row = {**item.business_data, **result.projection}
+        if not valid_effective_subclasses(row, accepted=expected.projection):
+            raise ValueError("invalid candidate target decision before write")
+
     def _add_subclass_fields(
         self,
         inputs: tuple[TargetClassificationInput, ...],
@@ -168,15 +198,7 @@ class IupharTargetClassificationAdapter:
         identities = request_classification_identities(inputs, run_id, run_started_at)
         profile = self._profile
         if self._include_ec:
-            inputs = tuple(
-                TargetClassificationInput(
-                    item.input_row_id,
-                    prepare_ec_input(
-                        item.business_data, joined=self._joined_ec_sources
-                    ),
-                )
-                for item in inputs
-            )
+            inputs = prepare_ec_inputs(inputs, joined=self._joined_ec_sources)
         eligible, results = adapt_inputs(
             inputs,
             profile,

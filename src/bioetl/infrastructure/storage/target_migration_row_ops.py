@@ -10,8 +10,15 @@ from pathlib import Path
 from typing import cast
 
 from bioetl.domain.behavior.identity_service import generate_content_hash
+from bioetl.domain.config.target_classification import (
+    target_classification_fields_for_version,
+)
 from bioetl.domain.normalization.profiles.base import NormalizationProfile
 from bioetl.domain.schemas.base import ISO8601_TIMESTAMP_REGEX
+from iuphar_target_class.identity_channels import (
+    candidate_business_fields,
+    candidate_replay_enabled,
+)
 
 META = frozenset({"entity_id", "content_hash"})
 GOLD_SCD_COLUMNS = frozenset({"_valid_from", "_valid_to", "_is_current", "_version"})
@@ -53,6 +60,19 @@ def business_fields(row: Mapping[str, object]) -> dict[str, object]:
         for key, value in row.items()
         if not key.startswith("_") and key not in META
     }
+
+
+def classification_input(
+    row: Mapping[str, object],
+    fields: tuple[str, ...],
+    *,
+    replay_version: str | None = None,
+) -> dict[str, object]:
+    """Use the Silver allowlist for candidates and preserve historical alias handling."""
+    if candidate_replay_enabled(replay_version):
+        return candidate_business_fields(row)
+    derived = set(fields) | set(target_classification_fields_for_version("3.3.0"))
+    return {key: value for key, value in hash_input(row).items() if key not in derived}
 
 
 def hash_input(row: Mapping[str, object]) -> dict[str, object]:
@@ -177,6 +197,7 @@ __all__ = [
     "META",
     "business_fields",
     "by_id",
+    "classification_input",
     "hash_input",
     "read_delta",
     "same_values",

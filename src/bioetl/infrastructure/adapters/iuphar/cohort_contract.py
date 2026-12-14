@@ -11,7 +11,10 @@ from typing import Final, Literal
 from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
-from iuphar_target_class.identity_channels import CLASSIFIER_OWNED_INPUT_FIELDS
+from iuphar_target_class.identity_channels import (
+    CLASSIFIER_OWNED_INPUT_FIELDS,
+    candidate_replay_enabled,
+)
 
 NORMALIZED_TARGET_SCHEMA = "chembl.target.normalized_silver.v1"
 CSV_SOURCE_FORMAT = "chembl_target_silver_csv_v1"
@@ -183,7 +186,16 @@ def _direct_identity(row: Mapping[str, object], column: str) -> str | None:
     return str(value)
 
 
-def _validate_request(request: CohortExportRequest) -> None:
+def _validate_request(
+    request: CohortExportRequest, *, replay_version: str | None = None
+) -> None:
+    if (
+        candidate_replay_enabled(replay_version)
+        and request.direct_iuphar_id_column is not None
+    ):
+        raise ValueError(
+            "candidate Silver replay cannot declare a direct IUPHAR identity"
+        )
     if (
         request.source_schema_version != NORMALIZED_TARGET_SCHEMA
         or request.target_kind != "protein"

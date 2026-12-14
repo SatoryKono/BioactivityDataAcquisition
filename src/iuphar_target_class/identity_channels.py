@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
-from typing import Literal
+from typing import Final, Literal
 
 from iuphar_target_class.identifier_normalization import (
     ParsedIdentifier,
@@ -64,6 +64,40 @@ CHEMBL_SILVER_CHANNEL_BINDINGS: Mapping[ChannelName, tuple[ChannelStatus, str]] 
         "target_gene_synonyms_are_aliases_not_primary_gene_name",
     ),
 }
+
+# The standalone Silver business contract excludes joined identity channels.
+# Exact keys only. Qualified aliases, classification outputs and future fields
+# must not become input to a new candidate via the saved business payload.
+CANDIDATE_REPLAY_V1: Final = "chembl_target_silver_business_v1"
+_CANDIDATE_BUSINESS_FIELDS = (
+    "target_id",
+    "target_type",
+    "pref_name",
+    "taxonomy_id",
+    "organism",
+    "organism_class",
+    "species_group_flag",
+    "target_description",
+    "target_protein_synonyms",
+    "target_gene_synonyms",
+    "target_ec_numbers",
+    "target_xref_pdb_ids",
+    "target_xref_go_component",
+    "target_xref_go_function",
+    "target_xref_go_process",
+    "target_xref_hgnc_ids",
+    "target_xref_reactome_ids",
+    "target_xref_uniprot_ids",
+    "primary_component_id",
+    "component_accessions",
+    "component_descriptions",
+    "component_ids",
+    "component_types",
+    "component_relationships",
+    "target_components",
+    "cross_references",
+    "target_component_synonyms",
+)
 CLASSIFIER_OWNED_INPUT_FIELDS: frozenset[str] = frozenset(
     {
         "iuphar_target_id",
@@ -162,6 +196,18 @@ def synonym_allowed_for_ec_state(
     if state == "absent":
         return True
     return not has_valid_ec
+
+
+def candidate_replay_enabled(version: str | None) -> bool:
+    """Keep historical inputs unchanged and reject unknown replay versions."""
+    if version not in (None, CANDIDATE_REPLAY_V1):
+        raise ValueError("unsupported candidate Silver replay version")
+    return version is not None
+
+
+def candidate_business_fields(row: Mapping[str, object]) -> dict[str, object]:
+    """Project present standalone ChEMBL fields before EC and identity parsing."""
+    return {key: row[key] for key in _CANDIDATE_BUSINESS_FIELDS if key in row}
 
 
 def strip_classifier_owned_fields(
@@ -366,6 +412,7 @@ def digest_source_payload(payload: object) -> str:
 
 
 __all__ = [
+    "CANDIDATE_REPLAY_V1",
     "CHANNEL_KERNEL_FIELDS",
     "CHEMBL_SILVER_CHANNEL_BINDINGS",
     "CLASSIFIER_OWNED_INPUT_FIELDS",
@@ -375,6 +422,8 @@ __all__ = [
     "EcInputState",
     "IdentityChannel",
     "build_scoped_identifiers",
+    "candidate_business_fields",
+    "candidate_replay_enabled",
     "channel_diagnostics",
     "channels_from_json",
     "channels_to_json",
