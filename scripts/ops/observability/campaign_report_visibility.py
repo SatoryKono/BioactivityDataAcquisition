@@ -201,9 +201,12 @@ def _query_url(query: dict, *, pipeline: str = ".*", lookup: str = "") -> str:
     url = query["url"]
     for key, value in {
         "pipeline": pipeline,
+        "pipeline:percentencode": pipeline,
         "workflow": ".*",
+        "workflow:percentencode": ".*",
         "run_type:csv": ".*",
         "run_id": "-",
+        "run_id:percentencode": "-",
         "lookup_run_id:percentencode": lookup,
     }.items():
         url = url.replace("${" + key + "}", quote(value, safe=""))

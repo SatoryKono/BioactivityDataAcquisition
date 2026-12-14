@@ -534,6 +534,42 @@ def test_failed_step_before_child_allocation_can_publish_workflow_report(tmp_pat
     ) == {WORKFLOW}
 
 
+@pytest.mark.parametrize(
+    ("workflow_run_id", "step_id", "matches"),
+    [
+        (WORKFLOW.run_id, "ingest", True),
+        ("another-run", "ingest", False),
+        (WORKFLOW.run_id, "another-step", False),
+    ],
+)
+def test_failed_step_can_publish_its_bound_child_without_child_run_id(
+    tmp_path, workflow_run_id, step_id, matches
+):
+    _stage(tmp_path, status="failed")
+    workflow = read_json(tmp_path / WORKFLOW.commit_file)
+    step = workflow["execution"][0]
+    step["step_id"] = "ingest"
+    del step["pipeline_run_id"]
+    _write_json(tmp_path / WORKFLOW.commit_file, workflow)
+    child = read_json(tmp_path / PIPELINE.commit_file)
+    child["identity"].update(workflow_run_id=workflow_run_id, workflow_step_id=step_id)
+    _write_json(tmp_path / PIPELINE.commit_file, child)
+
+    if matches:
+        reports = collect_reports(
+            tmp_path, kind="workflow", owner=WORKFLOW.owner, execution_status="failed"
+        )
+        assert set(reports) == {WORKFLOW, PIPELINE}
+    else:
+        with pytest.raises(ValueError, match="Unrelated reports"):
+            collect_reports(
+                tmp_path,
+                kind="workflow",
+                owner=WORKFLOW.owner,
+                execution_status="failed",
+            )
+
+
 def test_failed_receipt_cannot_publish_a_successful_report(tmp_path):
     _stage(tmp_path)
     with pytest.raises(ValueError, match="differs from execution outcome"):
@@ -648,8 +684,17 @@ def test_catalog_match_alone_does_not_verify_publication(monkeypatch, state):
 
 
 @pytest.mark.parametrize("status", [200, 502])
-def test_preflight_queries_grafana_before_launch(monkeypatch, attempt, status):
+@pytest.mark.parametrize("percentencode", [False, True])
+def test_preflight_queries_grafana_before_launch(
+    monkeypatch, attempt, status, percentencode
+):
     output, data, _ = attempt
+    panel_query = QUERY.copy()
+    if percentencode:
+        for name in ("pipeline", "workflow", "run_id"):
+            panel_query["url"] = panel_query["url"].replace(
+                "${" + name + "}", "${" + name + ":percentencode}"
+            )
     ready = {
         "status": "healthy",
         "source_identity_state": "aligned",
@@ -671,7 +716,7 @@ def test_preflight_queries_grafana_before_launch(monkeypatch, attempt, status):
                         {
                             "id": 3010,
                             "datasource": {"uid": "bioetl-ops-http"},
-                            "targets": [QUERY],
+                            "targets": [panel_query],
                         }
                     ]
                 }
@@ -681,6 +726,9 @@ def test_preflight_queries_grafana_before_launch(monkeypatch, attempt, status):
             urlsplit(body["queries"][0]["url"]).query, keep_blank_values=True
         )
         assert params["lookup_run_id"] == [""]
+        assert params["pipeline"] == [".*"]
+        assert params["workflow"] == [".*"]
+        assert params["run_id"] == ["-"]
         return {"results": {"A": {"status": status, "frames": []}}}
 
     monkeypatch.setattr(DashboardAccess, "request", request)
