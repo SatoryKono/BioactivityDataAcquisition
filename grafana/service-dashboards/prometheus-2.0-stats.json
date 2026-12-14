@@ -1,0 +1,84 @@
+{
+  "id": null,
+  "uid": "UDdpyzz7z",
+  "title": "Prometheus 2.0 Stats",
+  "tags": ["prometheus"],
+  "timezone": "browser",
+  "refresh": "1m",
+  "schemaVersion": 30,
+  "links": [
+    {
+      "title": "Prometheus Docs",
+      "type": "link",
+      "url": "https://prometheus.io/docs/introduction/overview/"
+    }
+  ],
+  "panels": [
+    {
+      "id": 32,
+      "title": "Config Reloads",
+      "type": "stat",
+      "description": "Number of Prometheus configuration reloads in the last hour.",
+      "targets": [
+        {
+          "expr": "changes(prometheus_config_last_reload_successful_timestamp_seconds{job=\"prometheus\"}[1h])",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "title": "Rule Group Duration",
+      "type": "timeseries",
+      "description": "Average rule group evaluation duration per evaluation.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(prometheus_rule_group_duration_seconds_sum{job=\"prometheus\"}[5m]) / rate(prometheus_rule_group_duration_seconds_count{job=\"prometheus\"}[5m])",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "title": "Query Durations",
+      "type": "timeseries",
+      "description": "Average Prometheus engine query duration per query.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(prometheus_engine_query_duration_seconds_sum{job=\"prometheus\"}[5m]) / rate(prometheus_engine_query_duration_seconds_count{job=\"prometheus\"}[5m])",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "title": "Scrape Targets",
+      "type": "stat",
+      "description": "Scrape targets by job, based on up and prometheus_target_scrapes_* metrics.",
+      "targets": [
+        {
+          "expr": "sum by (job) (up{job=\"prometheus\"})",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(prometheus_target_scrapes_exceeded_target_limit_total{job=\"prometheus\"}[5m])",
+          "refId": "B"
+        },
+        {
+          "expr": "rate(prometheus_target_scrapes_failed_total{job=\"prometheus\"}[5m])",
+          "refId": "C"
+        }
+      ]
+    }
+  ]
+}

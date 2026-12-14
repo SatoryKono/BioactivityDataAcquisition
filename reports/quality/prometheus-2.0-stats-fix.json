@@ -1,0 +1,23 @@
+{
+  "dashboard": "Prometheus 2.0 Stats",
+  "uid": "UDdpyzz7z",
+  "fixes": {
+    "14244": {
+      "panels": [35, 38],
+      "before": "rate(prometheus_*_duration_seconds_sum{job=\"prometheus\"}[5m])",
+      "after": "rate(prometheus_*_duration_seconds_sum{job=\"prometheus\"}[5m]) / rate(prometheus_*_duration_seconds_count{job=\"prometheus\"}[5m])",
+      "unit": "s"
+    },
+    "14243": {
+      "panel": 32,
+      "before": "changes(prometheus_config_last_reload_successful_timestamp_seconds{job=\"prometheus\"}[1h]) with nested changes and 1796815537.6714857",
+      "after": "changes(prometheus_config_last_reload_successful_timestamp_seconds{job=\"prometheus\"}[1h])"
+    },
+    "14242": {
+      "panel": 40,
+      "before": "Scrape targets by job, based on the scrape duration from prometheus_target_interval_length_seconds",
+      "after": "Scrape targets by job, based on up and prometheus_target_scrapes_*",
+      "queries": ["sum by (job) (up{job=\"prometheus\"})", "rate(prometheus_target_scrapes_*[5m])"]
+    }
+  }
+}
