@@ -139,9 +139,17 @@ def _repair_text_note(panel: dict[str, Any]) -> None:
 
 def _mark_unsupported_storage(panel: dict[str, Any]) -> None:
     """Mark removed local-storage metrics as unsupported."""
-    panel["description"] = (
-        "Unsupported legacy local-storage metric; use Prometheus 2.0 Stats."
-    )
+    description = "Unsupported legacy local-storage metric; use Prometheus 2.0 Stats."
+    if panel.get("id") in {6, 7}:
+        for target in panel.get("targets") or []:
+            metric = target.get("expr", "").partition("{")[0].strip()
+            if metric.startswith("prometheus_local_storage_") and metric.isidentifier():
+                description = (
+                    f"UNSUPPORTED · {metric} is unavailable on the current TSDB. "
+                    "Use Prometheus 2.0 Stats for storage telemetry."
+                )
+                break
+    panel["description"] = description
     defaults = panel.setdefault("fieldConfig", {}).setdefault("defaults", {})
     defaults.update(
         noValue="UNSUPPORTED · Legacy metric",
