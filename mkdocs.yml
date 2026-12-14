@@ -376,7 +376,6 @@ nav:
               - "Incident Workspace v1 Panels": 03-guides/dashboards/panels/bioetl-incident-v1-panels.md
               - "Provider Health v2 Panels (Retired)": 03-guides/dashboards/panels/bioetl-provider-health-v2-panels.md
               - "Runtime Panels (Retired)": 03-guides/dashboards/panels/bioetl-runtime-panels.md
-              - "Prometheus 2.0 Stats Panels Fix": 03-guides/dashboards/panels/prometheus-2.0-stats-panels-fix.md
           - "V3 Draft (non-shipping)":
               - "Overview": 03-guides/dashboards/v3.0/README.md
               - "1. Overview": 03-guides/dashboards/v3.0/1-overview.md
