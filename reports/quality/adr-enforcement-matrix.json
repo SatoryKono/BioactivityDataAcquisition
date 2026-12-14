@@ -977,6 +977,7 @@
         "scripts/schema/analysis/config_gap_analysis.py",
         "src/bioetl/application/composite/__init__.py",
         "src/bioetl/application/composite/aggregator.py",
+        "src/bioetl/application/composite/coalesce_policy.py",
         "src/bioetl/application/composite/column_renamer.py",
         "src/bioetl/application/composite/dependency_coordinator.py",
         "src/bioetl/application/composite/dependency_key_resolvers.py",
