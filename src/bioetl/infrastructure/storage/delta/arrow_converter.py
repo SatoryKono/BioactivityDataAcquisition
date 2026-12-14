@@ -231,7 +231,21 @@ class ArrowDataConverter:
         if not records:
             return pa.table({})
 
-        arrow_data = pa.Table.from_pylist(records)
+        return self.prepare_inferred_table(
+            pa.Table.from_pylist(records),
+            primary_keys=primary_keys,
+            column_order=column_order,
+            apply_column_order=apply_column_order,
+        )
+
+    def prepare_inferred_table(
+        self,
+        arrow_data: pa.Table,
+        primary_keys: list[str] | None = None,
+        column_order: list[str] | None = None,
+        apply_column_order: bool = True,
+    ) -> pa.Table:
+        """Order columns, normalize null types and sort a table for Delta writes."""
         if column_order is not None or apply_column_order:
             arrow_data = self._apply_column_order(arrow_data, column_order)
 
