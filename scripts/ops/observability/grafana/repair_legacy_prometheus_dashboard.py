@@ -17,7 +17,7 @@ _UNSUPPORTED_STORAGE_IDS = frozenset({3, 6, 7})
 _UNSUPPORTED_PREFIX = "UNSUPPORTED · "
 _MODERN_DASHBOARD_LINK = (
     "**Legacy** · [Open Prometheus 2.0 Stats]"
-    "(/d/UDdpyzz7z/prometheus-20-stats?from=${__from}&to=${__to})"
+    "(/d/UDdpyzz7z/prometheus-2-0-stats?from=${__from}&to=${__to})"
 )
 
 
