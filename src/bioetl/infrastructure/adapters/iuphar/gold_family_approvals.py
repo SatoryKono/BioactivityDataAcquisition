@@ -19,6 +19,7 @@ from iuphar_target_class.identifier_normalization import parse_uniprot_isoform
 from iuphar_target_class.identifier_roles import GOLD_FAMILY_POLICY_VERSION
 
 from ._manifest import (
+    checked_bytes,
     checked_document,
     object_document,
     referenced_path,
@@ -127,7 +128,9 @@ def read_gold_family_registry(
         raise ValueError("invalid Gold family registry path")
     if path.resolve() != path.absolute() or not path.is_file():
         raise ValueError("Gold family registry must be a regular, unredirected file")
-    return GoldFamilyRegistry(path.name, path.read_bytes(), expected_sha256)
+    return GoldFamilyRegistry(
+        path.name, checked_bytes(path, expected_sha256), expected_sha256
+    )
 
 
 def load_gold_family_approvals(
