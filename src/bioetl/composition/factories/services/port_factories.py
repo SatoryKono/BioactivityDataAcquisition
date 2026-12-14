@@ -23,7 +23,7 @@ from bioetl.application.ports.storage import (
     StorageContextProtocol as _StorageContextLike,
 )
 
-from bioetl.infrastructure.locking.memory_lock import MemoryLock
+from bioetl.infrastructure.locking.memory_lock import MemoryLock, MemoryLockRegistry
 from bioetl.infrastructure.checkpoint.local_checkpoint import LocalCheckpointAdapter
 from bioetl.infrastructure.quarantine import UnifiedQuarantineAdapter
 
@@ -37,10 +37,13 @@ __all__ = [
 ]
 
 
-def create_lock() -> LockPort:
-    """Create in-memory lock for local deployment."""
+_PIPELINE_LOCKS = MemoryLockRegistry()
 
-    lock = MemoryLock()
+
+def create_lock() -> LockPort:
+    """Create an independently closable port for the process-wide pipeline registry."""
+
+    lock = MemoryLock(registry=_PIPELINE_LOCKS)
     assert isinstance(lock, LockPort), (
         f"MemoryLock must implement LockPort, got {type(lock)}"
     )
