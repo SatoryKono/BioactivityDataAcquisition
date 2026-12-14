@@ -17,10 +17,10 @@
         "src/bioetl/application/core/"
       ],
       "duplication_clusters": 0,
-      "files": 209,
-      "total_loc": 26431,
+      "files": 211,
+      "total_loc": 26808,
       "files_ge_250_loc": 0,
-      "helper_function_ratio": 0.378,
+      "helper_function_ratio": 0.37,
       "max_internal_fan_in": 5,
       "max_internal_fan_in_module": "bioetl.application.core.record_processor_config",
       "bounded_growth_budgets": {
@@ -29,10 +29,10 @@
       },
       "internal_fan_in_census": {
         "distribution": {
-          "0": 18,
-          "1": 107,
-          "2": 46,
-          "3": 17,
+          "0": 19,
+          "1": 106,
+          "2": 47,
+          "3": 18,
           "4": 13,
           "5": 8
         },
@@ -310,6 +310,14 @@
               "bioetl.application.core._filtered_data_source_fetch_support",
               "bioetl.application.core.data_source_mixins",
               "bioetl.application.core.target_data_source_mixins"
+            ]
+          },
+          {
+            "module": "bioetl.application.core._tracked_calculation",
+            "fan_in": 2,
+            "runtime_importers": [
+              "bioetl.application.core.parent_structure",
+              "bioetl.application.core.stereochemistry"
             ]
           },
           {
@@ -1107,9 +1115,10 @@
           },
           {
             "module": "bioetl.application.core.normalization_fallbacks",
-            "fan_in": 2,
+            "fan_in": 3,
             "runtime_importers": [
               "bioetl.application.core._record_normalization_mapping",
+              "bioetl.application.core.parent_structure",
               "bioetl.application.core.stereochemistry"
             ]
           },
@@ -1121,6 +1130,11 @@
               "bioetl.application.core.record_normalization_processor",
               "bioetl.application.core.record_processor_config"
             ]
+          },
+          {
+            "module": "bioetl.application.core.parent_structure",
+            "fan_in": 0,
+            "runtime_importers": []
           },
           {
             "module": "bioetl.application.core.pipeline_aux_service_protocols",
@@ -1272,8 +1286,9 @@
           },
           {
             "module": "bioetl.application.core.pre_silver_adapter_mixin",
-            "fan_in": 1,
+            "fan_in": 2,
             "runtime_importers": [
+              "bioetl.application.core.parent_structure",
               "bioetl.application.core.stereochemistry"
             ]
           },
@@ -2044,11 +2059,11 @@
       ],
       "duplication_clusters": 0,
       "files": 32,
-      "total_loc": 3970,
+      "total_loc": 4042,
       "files_ge_250_loc": 0,
-      "helper_function_ratio": 0.3,
+      "helper_function_ratio": 0.314,
       "max_internal_fan_in": 2,
-      "max_internal_fan_in_module": "bioetl.composition.factories.pipeline.runner_constructor",
+      "max_internal_fan_in_module": "bioetl.composition.factories.pipeline.transformer_dependencies",
       "bounded_growth_budgets": {
         "files_ge_250_loc": 0,
         "max_internal_fan_in": 3
@@ -2056,8 +2071,8 @@
       "internal_fan_in_census": {
         "distribution": {
           "0": 4,
-          "1": 18,
-          "2": 10
+          "1": 17,
+          "2": 11
         },
         "modules": [
           {
@@ -2281,9 +2296,10 @@
           },
           {
             "module": "bioetl.composition.factories.pipeline.transformer_dependencies",
-            "fan_in": 1,
+            "fan_in": 2,
             "runtime_importers": [
-              "bioetl.composition.factories.pipeline.factory_method_helpers"
+              "bioetl.composition.factories.pipeline.factory_method_helpers",
+              "bioetl.composition.factories.pipeline.transformer_builder"
             ]
           }
         ],
@@ -2298,7 +2314,8 @@
           "bioetl.composition.factories.pipeline.postrun_assembly",
           "bioetl.composition.factories.pipeline.registry",
           "bioetl.composition.factories.pipeline.registry_manifest",
-          "bioetl.composition.factories.pipeline.runner_constructor"
+          "bioetl.composition.factories.pipeline.runner_constructor",
+          "bioetl.composition.factories.pipeline.transformer_dependencies"
         ]
       },
       "budget_warnings": [],

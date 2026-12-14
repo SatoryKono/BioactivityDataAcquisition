@@ -69,21 +69,21 @@
     },
     "scripts/ai/codex/mcp_http_probe.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain bounded HTTP transport used by mcp_probe_client; doctor owns the public CLI.",
+      "next_step": "Retain the bounded HTTP/SSE transport selected by mcp_probe_client.client_for. Reviewed 2026-12-13 against the streamable response test in test_mcp_readiness.py.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ai/codex/mcp_probe_client.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain the bounded stdio/HTTP diagnostic clients imported by doctor; keep supporting because doctor owns the public CLI.",
+      "next_step": "Retain the client factory imported by mcp_readiness and its per-route environment filtering. Reviewed 2026-12-13 against the declared process environment test.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ai/codex/mcp_probe_errors.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain sanitized shared MCP diagnostic outcomes; doctor owns the public CLI.",
+      "next_step": "Retain ProbeError and rpc_result for the two diagnostic transports. Reviewed 2026-12-13 against the sanitized RPC error test.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ai/codex/mcp_profile_contract.py": {
       "decision": "shared_helper_module",
@@ -93,21 +93,21 @@
     },
     "scripts/ai/codex/mcp_readiness.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain the effective-route protocol/control readiness model imported by doctor; keep supporting because doctor owns the public CLI.",
+      "next_step": "Retain readiness_report for the doctor's effective-route checks. Reviewed 2026-12-13 against the synthetic session and timeout tests.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ai/codex/mcp_routes.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the secret-minimized route projection imported by doctor; keep supporting because doctor owns the public CLI.",
+      "next_step": "Retain route_snapshot and changed_routes for doctor and readiness_report. Reviewed 2026-12-13 against native effective-value and affected-route tests.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ai/codex/native_mcp_config.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the bounded native config/read transport imported by doctor; keep supporting because doctor owns the public CLI.",
+      "next_step": "Retain NativeConfigClient and ConfigCapture for the doctor's effective configuration and skill discovery. Reviewed 2026-12-13 against the routes-mode native capture test.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ai/codex/native_runtime_contract.py": {
       "decision": "shared_helper_module",
@@ -495,9 +495,9 @@
     },
     "scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh": {
       "decision": "shared_helper_module",
-      "next_step": "Shared sourced Windows interop function for filesystem/fetch MCP launchers; no standalone command. Keep supporting behind the public wrappers.",
+      "next_step": "Retain the shell-to-PowerShell launcher sourced by the fetch and filesystem wrappers. Reviewed both wrapper call sites on 2026-12-13.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ai/mcp/support/github_project_transport.mjs": {
       "decision": "shared_helper_module",
@@ -549,9 +549,9 @@
     },
     "scripts/ai/mcp/support/run_owned_stdio.ps1": {
       "decision": "shared_helper_module",
-      "next_step": "Shared dot-sourced descriptor validation and stdio forwarding functions for filesystem/fetch MCP launchers; no standalone command. Keep supporting behind the public wrappers.",
+      "next_step": "Retain descriptor validation and stdio forwarding for the fetch, filesystem and Deja wrappers. Reviewed their dot-sourced calls on 2026-12-13.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ai/mcp/support/uv_resolver.ps1": {
       "decision": "shared_helper_module",
@@ -2227,6 +2227,12 @@
       "owner": "@bioetl-observability",
       "review_by": "2026-12-31"
     },
+    "scripts/ops/observability/grafana/_overview_quality.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep exclusion_quality_expression as a private builder of the Overview JSONata transform. Reviewed its sole import and call in _overview_identity.py on 2026-12-13.",
+      "owner": "@bioetl-observability",
+      "review_by": "2027-03-13"
+    },
     "scripts/ops/observability/grafana/_provider_evidence_columns.py": {
       "decision": "shared_helper_module",
       "next_step": "Keep the Overview transform called by render_nav_bus.py. Artifact checks and repeated application to an in-memory Overview copy confirmed stable panel identity and cached Bronze evidence text.",
@@ -2247,9 +2253,9 @@
     },
     "scripts/ops/observability/grafana/_run_selection_context.py": {
       "decision": "shared_helper_module",
-      "next_step": "Internal run-selection provenance transform imported by render_nav_bus and phase25; no standalone CLI. Keep supporting behind the dashboard generators.",
+      "next_step": "Retain the run-selection transform called by render_nav_bus and the phase-25 budget generator. Reviewed the call sites and projection contract on 2026-12-13.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ops/observability/grafana/_selected_run_panels.py": {
       "decision": "shared_helper_module",
@@ -2283,9 +2289,9 @@
     },
     "scripts/ops/observability/grafana/_workflow_freshness.py": {
       "decision": "shared_helper_module",
-      "next_step": "Internal workflow publication-age projection imported by _workflow_scope; no standalone CLI. Keep supporting behind the dashboard generators.",
+      "next_step": "Retain the publication-age projection applied by _workflow_scope. Reviewed its panel call and scoped freshness contract on 2026-12-13.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ops/observability/grafana/_workflow_scope.py": {
       "decision": "shared_helper_module",
@@ -2643,45 +2649,45 @@
     },
     "scripts/ops/runtime/mcp/shared-auth-probe.ps1": {
       "decision": "shared_helper_module",
-      "next_step": "Keep the dot-sourced cache and authenticated readiness functions behind start-shared.ps1 and its PowerShell fixture. The module defines functions and exposes no standalone operator command.",
+      "next_step": "Retain the readiness and argument builders sourced by start-shared.ps1 and the protected launchers. Reviewed their callers and PowerShell fixture on 2026-12-13.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ops/runtime/mcp/shared_deja_owner.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain the read-only attachment functions imported by the protected Deja wrapper while Deja is a registered shared route.",
+      "next_step": "Retain registered Deja attachment for mcp_deja_wrapper.ps1 and the route check imported by native_runtime_contract. Reviewed on 2026-12-13.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ops/runtime/mcp/shared_deja_v2.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain the release, workspace and private registry checks used by the registered Deja adapter.",
+      "next_step": "Retain the release, physical path and workspace checks called by shared_deja_owner. Reviewed those call sites and the attachment tests on 2026-12-13.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ops/runtime/mcp/shared_env_proxy.mjs": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the imported stdio proxy factory for the authenticated Windows launcher.",
+      "next_step": "Retain startProtectedStdioProxy for the PowerShell launcher. Reviewed the launcher import and synthetic Node test on 2026-12-13.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ops/runtime/mcp/shared_owner_binding.py": {
       "decision": "shared_helper_module",
-      "next_step": "Keep the verified owner connection factory behind the protected Windows shared launcher.",
+      "next_step": "Retain the connection factory called by shared-auth-probe.ps1. Reviewed the verified-owner call path and synthetic host fixture on 2026-12-13.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ops/runtime/mcp/shared_owner_http.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the imported HTTP server factory for the verified owner launcher and its tests.",
+      "next_step": "Retain the HTTP server factory called by the shared Windows launcher. Reviewed its call site and HTTP forwarding tests on 2026-12-13.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ops/runtime/mcp/shared_owner_tcp.py": {
       "decision": "shared_helper_module",
-      "next_step": "Keep native Windows TCP owner lookup as an importable verification helper for the owner connection factory.",
+      "next_step": "Retain tcp_owner_rows for the connection factory in shared_owner_binding.py. Reviewed its call site and IPv4/IPv6 table tests on 2026-12-13.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ops/runtime/mcp/start-shared.sh": {
       "decision": "shared_helper_module",
@@ -2697,9 +2703,9 @@
     },
     "scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs": {
       "decision": "shared_helper_module",
-      "next_step": "Keep the synthetic Node test fixture with the environment-authenticated Windows proxy.",
+      "next_step": "Retain the synthetic Node regression test for the stdio proxy. Reviewed its node:test registration and the operator command in OPERATOR.md on 2026-12-13.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-11"
+      "review_by": "2027-03-13"
     },
     "scripts/ops/runtime/mcp/windows_tcp_relay.ps1": {
       "decision": "shared_helper_module",
