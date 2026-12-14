@@ -606,7 +606,18 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     line_log = logs_dir / "line-gate.log"
     line_exit = _run_logged(
-        [sys.executable, "-m", "coverage", "report", "--fail-under=85"],
+        [
+            sys.executable,
+            "-m",
+            "scripts.engineering.qa",
+            "check-branch-coverage",
+            "--metric",
+            "line",
+            "--coverage-xml",
+            str(xml),
+            "--min-percent",
+            "85",
+        ],
         line_log,
         env=env,
     )
