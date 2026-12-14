@@ -3,17 +3,25 @@
 from __future__ import annotations
 
 from unittest.mock import create_autospec
+from uuid import UUID
 
 import pytest
+from prometheus_client import REGISTRY
 
 from bioetl.application.core.parent_structure import ParentService
+from bioetl.application.observability.parent_structure_telemetry import (
+    PARENT_BATCH_DURATION_METRIC,
+    PARENT_RECORDS_METRIC,
+)
 from bioetl.composition.factories.transformer_dependencies import (
     COMPOUND_STEREOCHEMISTRY_PIPELINES,
     build_parent_service,
 )
 from bioetl.domain.config.runtime import ParentStructurePolicy
 from bioetl.domain.normalization.parent_fragments import ParentFragmentCatalog
+from bioetl.domain.normalization.parent_structure_contract import ParentStructureStatus
 from bioetl.domain.ports import MetricsPort
+from bioetl.domain.types import BatchID
 from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMetrics
 
 pytestmark = pytest.mark.unit
@@ -65,6 +73,40 @@ def test_compound_parent_factory_emits_to_prometheus(
         metrics=PrometheusMetrics(),
     )
     assert isinstance(service, ParentService) is expected_service
+
+
+def test_registered_parent_metrics_are_emitted_once_per_batch() -> None:
+    service = build_parent_service(
+        provider="chembl",
+        pipeline_name="chembl_molecule",
+        policy=ParentStructurePolicy(enabled=True),
+        catalog=_CATALOG,
+        metrics=PrometheusMetrics(),
+    )
+    assert service is not None and service.telemetry is not None
+    labels = {"provider": "chembl"}
+    duration_count = f"{PARENT_BATCH_DURATION_METRIC}_count"
+    before_batches = REGISTRY.get_sample_value(duration_count, labels) or 0
+    before = {}
+    for index, status in enumerate(ParentStructureStatus):
+        record_labels = {**labels, "status": status.value}
+        before[status] = (
+            REGISTRY.get_sample_value(PARENT_RECORDS_METRIC, record_labels) or 0
+        )
+        service.telemetry.stage_record(
+            index=index, status=status.value, duration_seconds=0.25
+        )
+    batch_id = BatchID(UUID(int=1))
+    service.telemetry.commit_batch(batch_id)
+    service.telemetry.commit_batch(batch_id)
+    for status, count in before.items():
+        assert (
+            REGISTRY.get_sample_value(
+                PARENT_RECORDS_METRIC, {**labels, "status": status.value}
+            )
+            == count + 1
+        )
+    assert REGISTRY.get_sample_value(duration_count, labels) == before_batches + 1
 
 
 def test_non_compound_pipeline_builds_no_service() -> None:

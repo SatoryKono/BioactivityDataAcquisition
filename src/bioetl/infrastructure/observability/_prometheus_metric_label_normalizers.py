@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import PurePath
 
-from bioetl.domain.normalization.parent_structure_contract import ParentStructureStatus
 from bioetl.infrastructure.observability._prometheus_metric_label_vocab import (
     _ALLOWED_ADAPTER_OPERATION_LABELS,
     _ALLOWED_BATCH_LIFECYCLE_EVENT_LABELS,
@@ -312,7 +311,18 @@ def normalize_structural_comparison(comparison: str) -> str:
     )
 
 
-_PARENT_STATUS_LABELS = frozenset(status.value for status in ParentStructureStatus)
+_PARENT_STATUS_LABELS = frozenset(
+    {
+        "unchanged",
+        "cleaned",
+        "mixture_preserved",
+        "non_pharmaceutical_counterion",
+        "invalid_smiles",
+        "missing_structure",
+        "toolkit_unavailable",
+        "invalid_identifier",
+    }
+)
 _PARENT_STATE_LABELS = frozenset(
     {
         "disabled",
