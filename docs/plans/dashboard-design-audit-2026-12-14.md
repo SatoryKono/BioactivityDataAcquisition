@@ -153,8 +153,13 @@ overview, читает на метках времени разные часы и
 сохраняется — это формат значения, а не зона дашборда. Контракт
 `DASH-TIME-002` в `DASHBOARD_REQUIREMENTS.md` §6 запрещает индивидуальную зону
 на уровне дашборда; гейт `test_dashboard_timezone_is_browser` проверяет все пять
-JSON. Откат — одно поле `timezone` в `_incident_alert_history.py` плюс
-регенерация.
+JSON. Откат согласованный, а не только правка поля: значение `timezone` в
+`_incident_alert_history.py`, требование `DASH-TIME-002` в
+`DASHBOARD_REQUIREMENTS.md` §6 и его регистрация в
+`requirement-test-coverage.yaml`, правило в `design-system.md` §8 и ожидаемое
+значение в трёх проверках (`test_dashboard_json_metadata_contract.py`,
+`test_dashboard_scope_refactor.py`, `test_grafana_layout_and_metadata.py`),
+плюс регенерация адаптивной проекции и ledger'ов.
 
 ## 4. План улучшений
 
