@@ -27,6 +27,11 @@ _TRANSIENT_READ_ERRORS = (
     "http 503",
     "http 504",
 )
+_BILLING_ANNOTATION = "account locked due to a billing issue"
+_ENVIRONMENT_PROTECTION_ANNOTATIONS = (
+    "is not allowed to deploy",
+    "didn't satisfy other protection rules",
+)
 _FAILED_SUITES_QUERY = """
 query($ids: [ID!]!) {
   nodes(ids: $ids) {
@@ -125,16 +130,73 @@ def suites_without_failed_checks(suite_ids: tuple[str, ...]) -> set[str]:
     }
 
 
+def job_annotations(repo: str, job_id: int) -> list[dict]:
+    # `--paginate` merges annotation pages into one array. `--slurp` nests pages.
+    payload = github_read(
+        ["--paginate", f"repos/{repo}/check-runs/{job_id}/annotations"]
+    )
+    annotations = json.loads(payload)
+    if not isinstance(annotations, list):
+        raise ValueError("check-run annotations response is not a list")
+    return annotations
+
+
+def _annotation_messages(annotations: list[dict]) -> list[str]:
+    messages = []
+    for item in annotations:
+        if not isinstance(item, dict):
+            raise ValueError("check-run annotation is not an object")
+        messages.append(str(item.get("message") or ""))
+    return messages
+
+
+def _environment_protection_only(messages: list[str]) -> bool:
+    nonempty = [message for message in messages if message.strip()]
+    return bool(nonempty) and all(
+        any(marker in message for marker in _ENVIRONMENT_PROTECTION_ANNOTATIONS)
+        for message in nonempty
+    )
+
+
+def _ghcr_queue_overflow(run: dict, job: dict, messages: list[str]) -> bool:
+    name = str(job.get("name") or "")
+    docker_push = name == "docker-push" or name.endswith("/ docker-push")
+    return (
+        str(run.get("path") or "").endswith("main-ghcr-publish.yml")
+        and docker_push
+        and job.get("runner_name") in (None, "")
+        and not job.get("steps")
+        and not any(message.strip() for message in messages)
+    )
+
+
+def _expected_zero_step_noise(run: dict, job: dict, messages: list[str] | None) -> bool:
+    # A billing annotation remains a failure. Unread annotations are not noise.
+    if messages is None or any(_BILLING_ANNOTATION in message for message in messages):
+        return False
+    return _environment_protection_only(messages) or _ghcr_queue_overflow(
+        run, job, messages
+    )
+
+
 def run_has_failed_job(repo: str, start: datetime, end: datetime, run: dict) -> bool:
     created_at = parse_time(run["created_at"])
     jobs_pages = api_pages(
         f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100&filter=latest"
     )
-    return any(
-        is_failed_job(job, created_at, start, end)
-        for jobs_page in jobs_pages
-        for job in jobs_page["jobs"]
-    )
+    for jobs_page in jobs_pages:
+        for job in jobs_page["jobs"]:
+            if not is_failed_job(job, created_at, start, end):
+                continue
+            job_id = job.get("id")
+            messages = (
+                _annotation_messages(job_annotations(repo, job_id))
+                if job_id is not None
+                else None
+            )
+            if not _expected_zero_step_noise(run, job, messages):
+                return True
+    return False
 
 
 def failed_runs(
