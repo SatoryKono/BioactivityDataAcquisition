@@ -219,6 +219,145 @@ def test_api_error_returns_error_status(capsys):
     assert "API unavailable" in capsys.readouterr().err
 
 
+_HEALTH_ARGV = [
+    "health",
+    "--repo",
+    "o/r",
+    "--since",
+    "2026-10-03",
+    "--until",
+    "2026-10-05",
+]
+_SAMPLE_RUN = {"id": 7, "created_at": "2026-10-03T12:00:00Z"}
+_ENV_DEPLOY = (
+    'Branch "feat/example" is not allowed to deploy to copilot '
+    "due to environment protection rules."
+)
+_ENV_REJECTED = "The deployment was rejected or didn't satisfy other protection rules."
+
+
+def _zero_step_job(**fields):
+    job = {"conclusion": "failure", "steps": []}
+    job.update(fields)
+    return job
+
+
+def _one_run_pages(run, job):
+    def pages(endpoint):
+        if "/jobs?" in endpoint:
+            return [{"jobs": [job]}]
+        return [{"total_count": 1, "workflow_runs": [run]}]
+
+    return pages
+
+
+def _annotation_patch(annotations):
+    if isinstance(annotations, list):
+        return {"return_value": annotations}
+    return {
+        "side_effect": annotations
+        if annotations is not None
+        else AssertionError("unused")
+    }
+
+
+def _run_health(pages, annotations=None):
+    with (
+        patch.object(sys, "argv", _HEALTH_ARGV),
+        patch.object(check_actions_health, "api_pages", side_effect=pages),
+        patch.object(
+            check_actions_health,
+            "job_annotations",
+            **_annotation_patch(annotations),
+        ),
+    ):
+        return check_actions_health.main()
+
+
+def test_environment_protection_annotations_are_ignored():
+    run = {**_SAMPLE_RUN, "path": "dynamic/copilot-swe-agent/copilot"}
+    job = _zero_step_job(id=99, name="copilot")
+    notes = [{"message": _ENV_DEPLOY}, {"message": _ENV_REJECTED}]
+    assert _run_health(_one_run_pages(run, job), notes) == 0
+
+
+def test_billing_annotation_fails_with_environment_text(capsys):
+    job = _zero_step_job(id=99, name="copilot")
+    notes = [
+        {"message": "account locked due to a billing issue"},
+        {"message": _ENV_DEPLOY},
+    ]
+    assert _run_health(_one_run_pages(_SAMPLE_RUN, job), notes) == 1
+    assert "Failed runs with zero-step jobs: 7" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"name": "publish / docker-push", "runner_name": None},
+        {"name": "docker-push", "runner_name": ""},
+        {"name": "publish / docker-push"},
+    ],
+)
+def test_runnerless_ghcr_docker_push_without_annotations_is_ignored(fields):
+    run = {**_SAMPLE_RUN, "path": ".github/workflows/main-ghcr-publish.yml"}
+    job = _zero_step_job(id=99, **fields)
+    assert _run_health(_one_run_pages(run, job), []) == 0
+
+
+def test_ghcr_overflow_with_unexpected_annotation_fails():
+    run = {**_SAMPLE_RUN, "path": ".github/workflows/main-ghcr-publish.yml"}
+    job = _zero_step_job(id=99, name="publish / docker-push", runner_name=None)
+    notes = [{"message": "manifest push failed"}]
+    assert _run_health(_one_run_pages(run, job), notes) == 1
+
+
+def test_other_workflow_docker_push_zero_step_fails():
+    run = {**_SAMPLE_RUN, "path": ".github/workflows/docker-publish.yml"}
+    job = _zero_step_job(id=99, name="docker-push", runner_name=None)
+    assert _run_health(_one_run_pages(run, job), []) == 1
+
+
+def test_ghcr_docker_push_with_runner_fails():
+    run = {**_SAMPLE_RUN, "path": ".github/workflows/main-ghcr-publish.yml"}
+    job = _zero_step_job(
+        id=99, name="publish / docker-push", runner_name="hosted-runner"
+    )
+    assert _run_health(_one_run_pages(run, job), []) == 1
+
+
+def test_extra_annotation_keeps_environment_refusal():
+    job = _zero_step_job(id=99, name="copilot")
+    notes = [
+        {"message": _ENV_DEPLOY},
+        {"message": "timeout contacting the runner"},
+    ]
+    assert _run_health(_one_run_pages(_SAMPLE_RUN, job), notes) == 1
+
+
+def test_annotation_api_error_fails_closed(capsys):
+    job = _zero_step_job(id=99, name="copilot")
+    error = subprocess.CalledProcessError(1, "gh", stderr="annotations unavailable")
+    assert _run_health(_one_run_pages(_SAMPLE_RUN, job), error) == 2
+    assert "annotations unavailable" in capsys.readouterr().err
+
+
+def test_missing_job_id_is_not_treated_as_noise():
+    run = {**_SAMPLE_RUN, "path": ".github/workflows/main-ghcr-publish.yml"}
+    job = _zero_step_job(name="publish / docker-push", runner_name=None)
+
+    def forbid(*_args, **_kwargs):
+        raise AssertionError("job_annotations must not be called")
+
+    assert _run_health(_one_run_pages(run, job), forbid) == 1
+
+
+def test_ghcr_non_push_job_still_fails():
+    run = {**_SAMPLE_RUN, "path": ".github/workflows/main-ghcr-publish.yml"}
+    job = _zero_step_job(id=99, name="docker-publish-gate", runner_name=None)
+    assert _run_health(_one_run_pages(run, job), []) == 1
+
+
 @pytest.mark.parametrize(
     ("detail", "recoverable"),
     [

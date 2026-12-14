@@ -16,8 +16,12 @@ A burst of failed runs completing in seconds with zero job steps can indicate
 that GitHub never provisioned runners. Inspect the affected check-run annotations:
 `account locked due to a billing issue` confirms the billing-lock signature.
 A zero-step failure alone is not proof of a billing problem. The nightly Actions
-health job reports affected run IDs; it cannot run or send an alert if GitHub
-blocks that job too. Monitor failed or missing nightly runs independently.
+health job reports other affected run IDs. It omits environment-protection
+refusals and a runner-less `main-ghcr-publish.yml` `docker-push` job with no
+check-run annotation. A billing annotation still fails the check, including
+when environment-protection text is also present. The job cannot run or send
+an alert if GitHub blocks that job too. Monitor failed or missing nightly runs
+independently.
 
 ## Impact
 
@@ -64,7 +68,10 @@ Record evidence and resume merges only after the incident owner accepts recovery
 For retrospective inspection run
 `python -m scripts.engineering.ci actions-health --since 2026-10-03 --until 2026-10-05`.
 Dates are UTC; the end is exclusive. Authenticate `gh` with repository Actions
-read access. The check reports all failed zero-step jobs, not just billing locks.
+read access. The check reports failed zero-step jobs other than
+environment-protection refusals and a runner-less `main-ghcr-publish.yml`
+`docker-push` job with no check-run annotation. A billing annotation still
+fails the check.
 
 ## Compliance
 
