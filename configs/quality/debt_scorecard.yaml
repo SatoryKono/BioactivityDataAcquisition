@@ -470,7 +470,14 @@ hotspot_family_ratchets:
     metrics:
       duplication_clusters: 0
       files: 211
+<<<<<<< HEAD
       total_loc: 26807
+||||||| parent of bdacf86399b (fix: regenerate governance artifacts part 2)
+      files: 209
+      total_loc: 26431
+=======
+      total_loc: 26808
+>>>>>>> bdacf86399b (fix: regenerate governance artifacts part 2)
       files_ge_250_loc: 0
       helper_function_ratio: 0.37
       max_internal_fan_in: 5
