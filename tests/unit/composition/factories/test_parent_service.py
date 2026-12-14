@@ -12,6 +12,7 @@ from bioetl.application.core.parent_structure import ParentService
 from bioetl.application.observability.parent_structure_telemetry import (
     PARENT_BATCH_DURATION_METRIC,
     PARENT_RECORDS_METRIC,
+    PARENT_STATE_EVENTS_METRIC,
 )
 from bioetl.composition.factories.transformer_dependencies import (
     COMPOUND_STEREOCHEMISTRY_PIPELINES,
@@ -22,11 +23,27 @@ from bioetl.domain.normalization.parent_fragments import ParentFragmentCatalog
 from bioetl.domain.normalization.parent_structure_contract import ParentStructureStatus
 from bioetl.domain.ports import MetricsPort
 from bioetl.domain.types import BatchID
+from bioetl.infrastructure.observability.prometheus_metric_registries import (
+    COUNTERS,
+    HISTOGRAMS,
+)
 from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMetrics
 
 pytestmark = pytest.mark.unit
 
 _CATALOG = ParentFragmentCatalog(version="1.0.0", sha256="a" * 64, entries=())
+
+
+@pytest.fixture
+def parent_metrics(monkeypatch: pytest.MonkeyPatch) -> PrometheusMetrics:
+    """Preserve the real metric definitions without leaking test label series."""
+    for collector in (
+        COUNTERS[PARENT_STATE_EVENTS_METRIC],
+        COUNTERS[PARENT_RECORDS_METRIC],
+        HISTOGRAMS[PARENT_BATCH_DURATION_METRIC],
+    ):
+        monkeypatch.setattr(collector, "_metrics", {})
+    return PrometheusMetrics()
 
 
 def test_parent_applies_to_the_compound_pipelines() -> None:
@@ -63,6 +80,7 @@ def test_compound_parent_factory_emits_to_prometheus(
     enabled: bool,
     catalog: ParentFragmentCatalog | None,
     expected_service: bool,
+    parent_metrics: PrometheusMetrics,
 ) -> None:
     """The real adapter accepts state signals from each factory branch."""
     service = build_parent_service(
@@ -70,18 +88,20 @@ def test_compound_parent_factory_emits_to_prometheus(
         pipeline_name=pipeline,
         policy=ParentStructurePolicy(enabled=enabled),
         catalog=catalog,
-        metrics=PrometheusMetrics(),
+        metrics=parent_metrics,
     )
     assert isinstance(service, ParentService) is expected_service
 
 
-def test_registered_parent_metrics_are_emitted_once_per_batch() -> None:
+def test_registered_parent_metrics_are_emitted_once_per_batch(
+    parent_metrics: PrometheusMetrics,
+) -> None:
     service = build_parent_service(
         provider="chembl",
         pipeline_name="chembl_molecule",
         policy=ParentStructurePolicy(enabled=True),
         catalog=_CATALOG,
-        metrics=PrometheusMetrics(),
+        metrics=parent_metrics,
     )
     assert service is not None and service.telemetry is not None
     labels = {"provider": "chembl"}
