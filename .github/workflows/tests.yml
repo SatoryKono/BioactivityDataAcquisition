@@ -1694,7 +1694,9 @@ jobs:
 
       - name: Enforce hard coverage thresholds
         run: |
-          uv run --frozen --no-build python -m coverage report --show-missing --fail-under=85
+          uv run --frozen --no-build python -m coverage report --show-missing
+          uv run --frozen --no-build python -m scripts.engineering.qa check-branch-coverage \
+            --metric line --coverage-xml reports/coverage/coverage.xml --min-percent 85
           uv run --frozen --no-build python -m scripts.engineering.qa check-branch-coverage \
             --coverage-xml reports/coverage/coverage.xml \
             --min-percent 85

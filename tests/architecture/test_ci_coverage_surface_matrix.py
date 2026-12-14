@@ -156,7 +156,7 @@ class TestCiCoverageSurfaceMatrix:
         assert "name: coverage-data-memory" not in workflow
         assert "name: coverage-data-${{ matrix.test-group.name }}" in workflow
         assert "pattern: coverage-data-*" in workflow
-        assert "coverage report --show-missing --fail-under=85" in workflow
+        assert "coverage report --show-missing" in workflow
         assert "test-telemetry-memory" in workflow
         assert "junit-memory.xml" in workflow
         assert "test-telemetry-contract-confidence" in workflow
@@ -249,7 +249,7 @@ class TestCiCoverageSurfaceMatrix:
         assert "cmp --silent" not in producer
         assert producer.index("coverage xml") < producer.index("report-module-coverage")
         assert producer.index("report-module-coverage") < producer.index(
-            "coverage report --show-missing --fail-under=85"
+            "--metric line --coverage-xml reports/coverage/coverage.xml --min-percent 85"
         )
         assert producer.index("report-module-coverage") < producer.index(
             "check-branch-coverage"

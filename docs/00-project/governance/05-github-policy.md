@@ -113,7 +113,7 @@ from checks that run only for matching paths.
 | Workflow                        | File                | Key Jobs                                                                                                                              | What It Checks                                                                                                                                                                                                                                      |
 | ------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Lint and Architecture Gates** | `import-linter.yml` | `lint`, `c901-governance`, `arch-tests`, `checks-complete`                                                                            | Ruff lint+format, changed-file formatting enforcement, C901 baseline governance, architecture tests, import-linter, dependency boundary checks                                                                                                      |
-| **Tests**                       | `tests.yml`         | `smoke-check`, `governance-preflight`, `config-schema-preflight`, `test-fast`, `test-matrix`, `coverage-verify`, `duration-telemetry` | VCR cassettes, config validation, governance preflight, smoke tests, **3.12** fail-fast `test-fast` vs full test matrix (Python 3.13, 6 groups). The matrix is job `test-matrix` in workflow `Tests`; scoped pytest/Hypothesis cache fingerprints, final combined 85% coverage gate, slow-test telemetry artifact. Not a leaf required check: the `tests` gate is path-scoped, so docs-only changes do not run it; the nightly coordinator runs the full matrix and `pr-gate-complete` remains the PR aggregator. |
+| **Tests**                       | `tests.yml`         | `smoke-check`, `governance-preflight`, `config-schema-preflight`, `test-fast`, `test-matrix`, `coverage-verify`, `duration-telemetry` | VCR cassettes, config validation, governance preflight, smoke tests, **3.12** fail-fast `test-fast` vs full test matrix (Python 3.13, 6 groups). The matrix is job `test-matrix` in workflow `Tests`; scoped pytest/Hypothesis cache fingerprints, independent 85% line and branch gates over combined shards, slow-test telemetry artifact. Not a leaf required check: the `tests` gate is path-scoped, so docs-only changes do not run it; the nightly coordinator runs the full matrix and `pr-gate-complete` remains the PR aggregator. |
 | **Type Checking (Strict)**      | `type-checking.yml` | `type-check`                                                                                                                          | mypy strict, NewType/Protocol verification, `Any` usage analysis                                                                                                                                                                                    |
 | **Commit Lint**                 | `commit-lint.yml`   | `commit-lint`                                                                                                                         | Conventional Commits format enforcement                                                                                                                                                                                                             |
 
@@ -442,7 +442,7 @@ requiring `pr-gate-complete`; no additional leaf context is proposed.
 
 | Check Name                 | Workflow              | Purpose                                                       |
 | -------------------------- | --------------------- | ------------------------------------------------------------- |
-| `coverage-verify`          | tests.yml             | Combined 85% coverage threshold (matrix shards + serial pass). Not a leaf required check: the `tests` gate is path-scoped, so docs-only changes do not run it; the nightly coordinator runs coverage-verify and `pr-gate-complete` remains the PR aggregator. |
+| `coverage-verify`          | tests.yml             | Independent 85% line and branch thresholds over the matrix shards and serial pass. Not a leaf required check: the `tests` gate is path-scoped, so docs-only changes do not run it; the nightly coordinator runs coverage-verify and `pr-gate-complete` remains the PR aggregator. |
 | `schema-governance-status` | schema-governance.yml | Schema parity and contracts                                   |
 | `detect-secrets`           | security.yml          | No credential leaks                                           |
 | `commit-lint`              | commit-lint.yml       | Conventional Commits                                          |
@@ -472,7 +472,7 @@ independent unconditional GitHub required checks; their results are consumed by 
 | `test_matrix` slow lane | `architecture-slow-governance` | same as IDE slow | No (nightly / full audit; not PR `arch-tests`) |
 | `tests.yml` job `test-matrix` | 6 path groups on Python **3.13** | not architecture | Not a leaf required check. Gate `tests` is path-scoped, so docs-only does not run it. The nightly coordinator runs the full matrix. `pr-gate-complete` stays the PR aggregator |
 | `tests.yml` job `test-fast` | unit-fast on Python **3.12** | fail-fast compatibility, no coverage | No |
-| `coverage-verify` | combined 85% | `tests.yml` | Not a leaf required check. Gate `tests` is path-scoped, so docs-only does not run it. The nightly coordinator runs coverage-verify. `pr-gate-complete` stays the PR aggregator |
+| `coverage-verify` | 85% lines and 85% branches, checked independently | `tests.yml` | Not a leaf required check. Gate `tests` is path-scoped, so docs-only does not run it. The nightly coordinator runs coverage-verify. `pr-gate-complete` stays the PR aggregator |
 
 `test-fast` (3.12, no coverage) and `test-matrix` unit shards (3.13, coverage)
 share unit **paths** on purpose as a version split, not as two copies of the
@@ -493,7 +493,7 @@ To remove drift between workflow-specific job names and governance language, Bio
 | Canonical Gate | Required check job(s) | Fail/Warn rule |
 | --- | --- | --- |
 | `gate.lint-arch` | `checks-complete` | **FAIL** on any lint/C901/architecture/import-linter failure |
-| `gate.tests-coverage` | `coverage-verify` | **FAIL** when combined coverage threshold is not met |
+| `gate.tests-coverage` | `coverage-verify` | **FAIL** when either the line threshold or the branch threshold is not met |
 | `gate.types` | `type-check` | **FAIL** on mypy strict errors |
 | `gate.schema-contracts` | `schema-governance-status` | **FAIL** on schema parity/contract export drift |
 | `gate.security-secrets` | `detect-secrets` | **FAIL** on secret findings |
