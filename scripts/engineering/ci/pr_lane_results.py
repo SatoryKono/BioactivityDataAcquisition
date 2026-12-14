@@ -286,6 +286,10 @@ ZED_WORKSPACE_CONFIG_TEST = (
 
 SCOPED_CHECKS_TEST = "tests/unit/scripts/repo/test_scoped_checks.py"
 HOOK_RECEIPTS_TEST = "tests/unit/scripts/repo/test_hook_receipts.py"
+IUPHAR_CLASS_REVIEW_TESTS = (
+    "tests/unit/iuphar_target_class/test_candidate_class_review.py",
+    "tests/unit/iuphar_target_class/test_class_review_cohort.py",
+)
 IUPHAR_STAGE0_TEST = "tests/unit/iuphar_target_class/test_stage0_manifest.py"
 IUPHAR_GOLD_COHORT_TESTS = (
     "tests/unit/iuphar_target_class/test_gold_cohort.py",
@@ -341,6 +345,13 @@ IUPHAR_GENE_NAME_CASEFOLD_TEST = (
 )
 IUPHAR_HGNC_NAME_CASEFOLD_TEST = (
     "tests/unit/iuphar_target_class/test_hgnc_name_casefold.py"
+)
+IUPHAR_BATCH_PIPELINE_TESTS = (
+    IUPHAR_PIPELINE_TEST,
+    IUPHAR_ADAPTER_CLASSIFICATION_TEST,
+    IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
+    IUPHAR_GENE_NAME_CASEFOLD_TEST,
+    IUPHAR_HGNC_NAME_CASEFOLD_TEST,
 )
 IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST = "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py"
 IUPHAR_HIERARCHY_TEST = "tests/unit/iuphar_target_class/test_hierarchy.py"
@@ -1397,7 +1408,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         ("tests/unit/infrastructure/adapters/iuphar/test_gold_family_policy.py",),
     ),
+    "tests/unit/iuphar_target_class/class_review_helpers.py": IUPHAR_CLASS_REVIEW_TESTS,
     "src/iuphar_target_class/effective_policy.py": (
+        *IUPHAR_CLASS_REVIEW_TESTS,
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
         IUPHAR_PIPELINE_TEST,
         IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
@@ -1436,20 +1449,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         ("tests/unit/iuphar_target_class/test_rf000_target_classification.py",),
     ),
-    **dict.fromkeys(
-        (
-            "src/iuphar_target_class/pipeline.py",
-            "src/iuphar_target_class/pipeline_io.py",
-            "src/iuphar_target_class/pipeline_acceptance.py",
-        ),
-        (
-            IUPHAR_PIPELINE_TEST,
-            IUPHAR_ADAPTER_CLASSIFICATION_TEST,
-            IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
-            IUPHAR_GENE_NAME_CASEFOLD_TEST,
-            IUPHAR_HGNC_NAME_CASEFOLD_TEST,
-        ),
+    "src/iuphar_target_class/pipeline.py": (
+        *IUPHAR_BATCH_PIPELINE_TESTS,
+        *IUPHAR_CLASS_REVIEW_TESTS,
     ),
+    "src/iuphar_target_class/pipeline_io.py": IUPHAR_BATCH_PIPELINE_TESTS,
+    "src/iuphar_target_class/pipeline_acceptance.py": IUPHAR_BATCH_PIPELINE_TESTS,
     "src/iuphar_target_class/reference_annotations.py": (
         IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST,
         "tests/unit/iuphar_target_class/test_exact_scope_reference_resolution.py",
@@ -3648,6 +3653,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
 # file mapping would need hundreds of entries. Each prefix still maps to real
 # governing tests; fail-closed semantics are unchanged for unmapped paths.
 AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
+    "tests/fixtures/iuphar/target-classification-rf001/": IUPHAR_CLASS_REVIEW_TESTS,
     "tests/fixtures/agent-tools/": (
         "tests/unit/repo_backed/scripts/ai/agent_tools/test_install_contracts.py",
     ),
