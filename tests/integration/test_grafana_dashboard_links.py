@@ -147,6 +147,22 @@ def test_top_level_handoff_fails_closed_when_required_link_is_removed() -> None:
         )
 
 
+def test_matching_navigation_title_does_not_hide_a_different_destination() -> None:
+    link = {
+        "title": "2. Replay Readiness",
+        "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+        "includeVars": False,
+    }
+    wrong = {**link, "url": "/d/bioetl-dq-v2/4-data-quality"}
+    with pytest.raises(AssertionError, match="must be present"):
+        _assert_cross_dashboard_link_policy(
+            dashboard_name="bioetl-incident-v1.json",
+            current_uid="bioetl-incident-v1",
+            link=link,
+            dashboard_links=[wrong],
+        )
+
+
 def test_empty_navigation_bus_fails_closed_for_required_top_level_contract() -> None:
     """Empty panel id=1000 links must not satisfy required top-level navigation."""
     empty_bus = {
@@ -654,7 +670,11 @@ def test_overview_and_runtime_dashboards_expose_data_quality_handoff() -> None:
     for dashboard_name in ("bioetl-overview-v2.json", "bioetl-incident-v1.json"):
         _assert_named_dashboard_handoff(
             dashboard_name=dashboard_name,
-            expected_title="Open Data Quality",
+            expected_title=(
+                "4. Data Quality"
+                if dashboard_name == "bioetl-incident-v1.json"
+                else "Open Data Quality"
+            ),
             url_prefix="/d/bioetl-dq-v2",
         )
 

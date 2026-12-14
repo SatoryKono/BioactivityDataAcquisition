@@ -404,7 +404,13 @@ def _ensure_open_run_overview_link(status: dict[str, Any]) -> None:
     links = [
         link
         for link in status.get("links") or []
-        if not (isinstance(link, dict) and link.get("title") == "Open Run Overview")
+        if not (
+            isinstance(link, dict)
+            and (
+                link.get("url") == diagnostics_url
+                or link.get("title") == "Open Run Overview"
+            )
+        )
     ]
     links.append(
         {

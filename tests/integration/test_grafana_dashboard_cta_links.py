@@ -93,23 +93,21 @@ def test_runtime_first_screen_status_panels_expose_actionable_drilldowns() -> No
     current_status_urls = {
         str(link.get("title")): str(link.get("url")) for link in current_status_links
     }
-    assert "viewPanel=9101" in current_status_urls["Open Runtime Blockers"]
-    assert (
-        "viewPanel=242" in current_status_urls["Inspect Active Runtime Blocker Detail"]
-    )
+    assert "viewPanel=9101" in current_status_urls["Inspect top blockers"]
+    assert "viewPanel=242" in current_status_urls["Inspect active blocker"]
     assert (
         "docs/05-operations/runbooks/observability-checklist.md"
-        in current_status_urls["Open Runtime Troubleshooting Runbook"]
+        in current_status_urls["Open Observability Checklist"]
     )
 
     top_blocker_links = _iter_panel_data_links(panels_by_id[9101])
     top_blocker_urls = {
         str(link.get("title")): str(link.get("url")) for link in top_blocker_links
     }
-    assert "viewPanel=242" in top_blocker_urls["Inspect Active Runtime Blocker Detail"]
+    assert "viewPanel=242" in top_blocker_urls["Inspect active blocker"]
     assert (
         "docs/05-operations/runbooks/observability-checklist.md"
-        in top_blocker_urls["Open Runtime Troubleshooting Runbook"]
+        in top_blocker_urls["Open Observability Checklist"]
     )
 
     telemetry_links = _iter_panel_data_links(panels_by_id[9102])
@@ -125,10 +123,10 @@ def test_runtime_first_screen_status_panels_expose_actionable_drilldowns() -> No
         str(link.get("title")): str(link.get("url")) for link in detail_links
     }
     for link_title, expected_suffix in {
-        "Open Runtime Troubleshooting Runbook": "docs/05-operations/runbooks/observability-checklist.md",
+        "Open Observability Checklist": "docs/05-operations/runbooks/observability-checklist.md",
         "Open Pipeline Failure Runbook": "docs/05-operations/runbooks/pipeline-failure-critical.md",
         "Open Checkpoint Debugging Runbook": "docs/05-operations/runbooks/checkpoint-debugging.md",
-        "Open Run Manifest Runbook": "docs/05-operations/runbooks/run-manifest-inspection.md",
+        "Open Run Manifest Inspection": "docs/05-operations/runbooks/run-manifest-inspection.md",
     }.items():
         assert detail_urls[link_title].endswith(expected_suffix)
 
@@ -146,19 +144,19 @@ def test_incident_alert_condition_panels_expose_direct_runbook_links() -> None:
             "docs/05-operations/runbooks/pipeline-failure-dq.md",
         ),
         "Inspect Control Plane Alerts": (
-            "Open Run Manifest Runbook",
+            "Open Run Manifest Inspection",
             "docs/05-operations/runbooks/run-manifest-inspection.md",
         ),
         "Inspect Provider Alerts": (
-            "Open Provider Incident Runbook",
+            "Open Incident Response Runbook",
             "docs/05-operations/runbooks/incident-response.md",
         ),
         "Inspect Global Provider Alert Conditions": (
-            "Open Provider Incident Runbook",
+            "Open Incident Response Runbook",
             "docs/05-operations/runbooks/incident-response.md",
         ),
         "Inspect Entities Stale Over 24h": (
-            "Open DQ Freshness Runbook",
+            "Open DQ Failure Runbook",
             "docs/05-operations/runbooks/pipeline-failure-dq.md",
         ),
         "Monitor No-Records Runs": (
@@ -200,11 +198,11 @@ def test_runtime_alert_condition_panels_expose_dashboard_handoffs() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
     expectations = {
         "Monitor Pipeline Alerts": (
-            "Inspect active runtime blocker",
+            "Inspect active blocker",
             "bioetl-incident-v1",
         ),
         "Inspect DQ Alert Conditions": (
-            "Open Data Quality",
+            "4. Data Quality",
             "bioetl-dq-v2",
         ),
         "Inspect Provider Alerts": (
@@ -216,7 +214,7 @@ def test_runtime_alert_condition_panels_expose_dashboard_handoffs() -> None:
             "bioetl-overview-v2",
         ),
         "Inspect Entities Stale Over 24h": (
-            "Open Data Quality",
+            "4. Data Quality",
             "bioetl-dq-v2",
         ),
         "Monitor No-Records Runs": (
@@ -270,7 +268,7 @@ def test_provider_health_critical_panels_expose_incident_runbook_links() -> None
         link = next(
             candidate
             for candidate in links
-            if candidate["title"] == "Open Provider Incident Runbook"
+            if candidate["title"] == "Open Incident Response Runbook"
         )
         assert (
             link["url"]
@@ -338,23 +336,23 @@ def test_control_plane_replay_and_manifest_panels_route_to_expected_runbooks() -
             "docs/05-operations/runbooks/checkpoint-debugging.md",
         ),
         "Track Unreconstructable": (
-            "Open Checkpoint Debugging",
+            "Open Checkpoint Debugging Runbook",
             "docs/05-operations/runbooks/checkpoint-debugging.md",
         ),
         "Track Replay Drift": (
-            "Open Checkpoint Debugging",
+            "Open Checkpoint Debugging Runbook",
             "docs/05-operations/runbooks/checkpoint-debugging.md",
         ),
         "Track Peak Replay Lag": (
-            "Open Checkpoint Debugging",
+            "Open Checkpoint Debugging Runbook",
             "docs/05-operations/runbooks/checkpoint-debugging.md",
         ),
         "Track Replay Drift by Type": (
-            "Checkpoint Debugging",
+            "Open Checkpoint Debugging Runbook",
             "docs/05-operations/runbooks/checkpoint-debugging.md",
         ),
         "Track Replay Lag": (
-            "Checkpoint Debugging",
+            "Open Checkpoint Debugging Runbook",
             "docs/05-operations/runbooks/checkpoint-debugging.md",
         ),
     }
@@ -534,7 +532,7 @@ def test_runtime_contextual_handoffs_keep_single_top_level_dq_bus_link() -> None
         link = next(
             candidate
             for candidate in _iter_panel_data_links(_find_panel_by_id(dashboard, pid))
-            if candidate["title"] == "Open Data Quality"
+            if candidate["title"] == "4. Data Quality"
         )
         assert _extract_dashboard_uid(link["url"]) == "bioetl-dq-v2"
         assert "var-stage=" not in link["url"]

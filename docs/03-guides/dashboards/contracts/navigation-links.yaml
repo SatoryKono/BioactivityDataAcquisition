@@ -258,11 +258,11 @@ required_panel_links_by_uid:
   - panel_id: 2003
     target_uid: bioetl-overview-v2
     link_titles:
-    - Open domain workspace
+    - 3. Run Overview
   - panel_id: 2004
     target_uid: bioetl-dq-v2
     link_titles:
-    - Open domain workspace
+    - 4. Data Quality
   - panel_id: 2101
     target_uid: bioetl-run-explorer-v1
     link_titles:
@@ -270,7 +270,7 @@ required_panel_links_by_uid:
   - panel_id: 9101
     target_uid: bioetl-control-plane-v1
     link_titles:
-    - Open Trust
+    - 2. Replay Readiness
   bioetl-run-explorer-v1:
   - panel_id: 3010
     target_uid: bioetl-control-plane-v1

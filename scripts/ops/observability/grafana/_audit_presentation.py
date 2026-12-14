@@ -9,6 +9,7 @@ import yaml
 from typing import Any
 
 from scripts.ops.observability.grafana._incident_explanations import (
+    align_incident_link_titles,
     apply_incident_evidence_clocks,
 )
 from scripts.ops.observability.grafana._overview_identity import (
@@ -535,6 +536,7 @@ def align_native_incident_fold(dashboard: dict) -> None:
     panels[9401]["options"]["colorMode"] = "background"
     panels[2001]["gridPos"].update(x=9, y=18, w=15, h=2)
     apply_alert_history(dashboard, {panel["id"]: panel for panel in _walk_panels(root)})
+    align_incident_link_titles(root)
     root.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
 
 
