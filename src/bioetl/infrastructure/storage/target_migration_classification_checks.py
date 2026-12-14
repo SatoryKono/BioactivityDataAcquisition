@@ -37,15 +37,11 @@ from bioetl.infrastructure.storage.target_fk_restoration_plan import (
 )
 from bioetl.infrastructure.storage.target_migration_row_ops import (
     by_id,
-    hash_input,
+    classification_input,
     read_delta,
     scoped_target_hash,
 )
 from iuphar_target_class.bioetl_input import target_input_eligibility
-from iuphar_target_class.identity_channels import (
-    candidate_business_fields,
-    candidate_replay_enabled,
-)
 from iuphar_target_class.reference_annotations import (
     ExactScopeReference,
     resolve_reference_projection,
@@ -67,19 +63,6 @@ def verify_candidate_hashes(
 def classification_fields(contract: str) -> tuple[str, ...]:
     """Return the additive columns owned by the selected physical contract."""
     return target_classification_fields_for_version(contract)
-
-
-def classification_input(
-    row: Mapping[str, object],
-    fields: tuple[str, ...],
-    *,
-    replay_version: str | None = None,
-) -> dict[str, object]:
-    """Use the Silver allowlist for candidates and preserve historical alias handling."""
-    if candidate_replay_enabled(replay_version):
-        return candidate_business_fields(row)
-    derived = set(fields) | set(target_classification_fields_for_version("3.3.0"))
-    return {key: value for key, value in hash_input(row).items() if key not in derived}
 
 
 def candidate_input_row_id(target_id: str) -> str:

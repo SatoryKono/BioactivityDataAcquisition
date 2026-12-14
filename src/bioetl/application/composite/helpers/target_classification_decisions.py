@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from types import MappingProxyType
 
 import polars as pl
@@ -97,19 +98,12 @@ def _agreed_target(row: Mapping[str, object]) -> str:
     return target
 
 
-class AcceptedDecisions:
+@dataclass(frozen=True, slots=True)
+class TargetDecisionSnapshot:
     """Keep verified projections independent of the mutable post-join cache."""
 
-    def __init__(self, frame: pl.DataFrame, decisions: _Decisions) -> None:
-        self._rows = MappingProxyType(
-            {key: MappingProxyType(dict(value)) for key, value in decisions.items()}
-        )
-        self._sources = MappingProxyType(
-            {
-                _agreed_target(row): row[SOURCE_HASH_FIELD]
-                for row in frame.iter_rows(named=True)
-            }
-        )
+    _rows: _Decisions
+    _sources: Mapping[str, str | None]
 
     def restore(
         self, df: pl.DataFrame, decisions: _Decisions, fields: tuple[str, ...]
@@ -143,6 +137,18 @@ class AcceptedDecisions:
             # Candidate validation covers all persisted fields, aliases and EC.
             if not valid_effective_subclasses(row, accepted=accepted):
                 raise ValueError("invalid candidate target decision before hashing")
+
+
+def snapshot_decisions(
+    frame: pl.DataFrame, decisions: _Decisions
+) -> TargetDecisionSnapshot:
+    """Copy both mapping levels and bind each target to its original source hash."""
+    rows = {key: MappingProxyType(dict(value)) for key, value in decisions.items()}
+    sources = {
+        _agreed_target(row): row[SOURCE_HASH_FIELD]
+        for row in frame.iter_rows(named=True)
+    }
+    return TargetDecisionSnapshot(MappingProxyType(rows), MappingProxyType(sources))
 
 
 def seal_decisions(

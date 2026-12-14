@@ -8,9 +8,10 @@ from datetime import datetime
 import polars as pl
 
 from bioetl.application.composite.helpers.target_classification_decisions import (
-    AcceptedDecisions,
+    TargetDecisionSnapshot,
     collect,
     seal_decisions,
+    snapshot_decisions,
 )
 from bioetl.application.composite.helpers.target_classification_features import (
     HASH_ANCHOR,
@@ -90,7 +91,7 @@ class CompositeTargetClassification:
             table_contract != "3.7.0" or session.mode != "enrich"
         ):
             raise ValueError("candidate target verification requires V37 enrichment")
-        self._accepted: AcceptedDecisions | None = None
+        self._accepted: TargetDecisionSnapshot | None = None
         self._replay_capture = replay_capture
 
     def bind_destination_validator(
@@ -120,20 +121,7 @@ class CompositeTargetClassification:
         anchor = HASH_ANCHOR if started_at is None else started_at.isoformat()
         if self._replay_capture is not None:
             self._replay_capture._begin(df, run_id, anchor)
-        if SOURCE_HASH_FIELD not in df.columns:
-            if (
-                "target_classification_owner" in df.columns
-                and (
-                    df["target_classification_owner"] == COMPOSITE_CLASSIFICATION_OWNER
-                ).any()
-            ):
-                raise ValueError("classified target row lacks source hash provenance")
-            source = (
-                pl.col("content_hash")
-                if "content_hash" in df.columns
-                else pl.lit(None, dtype=pl.String)
-            )
-            df = df.with_columns(source.alias(SOURCE_HASH_FIELD))
+        df = _with_source_hash(df)
         updates, decisions = collect(
             df,
             session=self._session,
@@ -148,10 +136,10 @@ class CompositeTargetClassification:
         )
         self._decisions = decisions
         if self._candidate_reference is not None:
-            self._accepted = AcceptedDecisions(df, decisions)
+            self._accepted = snapshot_decisions(df, decisions)
         return write_columns(df, updates)
 
-    def _accepted_rows(self) -> AcceptedDecisions:
+    def _accepted_rows(self) -> TargetDecisionSnapshot:
         if self._accepted is None:
             raise ValueError("candidate targets have not been classified")
         return self._accepted
@@ -252,6 +240,23 @@ def apply_joined_classification(
         started_at=started_at,
         dependency_frames=dependency_frames,
     )
+
+
+def _with_source_hash(df: pl.DataFrame) -> pl.DataFrame:
+    """Preserve provenance when reclassifying and initialize it only on new rows."""
+    if SOURCE_HASH_FIELD in df.columns:
+        return df
+    if (
+        "target_classification_owner" in df.columns
+        and (df["target_classification_owner"] == COMPOSITE_CLASSIFICATION_OWNER).any()
+    ):
+        raise ValueError("classified target row lacks source hash provenance")
+    source = (
+        pl.col("content_hash")
+        if "content_hash" in df.columns
+        else pl.lit(None, dtype=pl.String)
+    )
+    return df.with_columns(source.alias(SOURCE_HASH_FIELD))
 
 
 def _has_targets(df: pl.DataFrame) -> bool:

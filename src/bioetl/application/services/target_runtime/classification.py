@@ -25,9 +25,7 @@ from bioetl.application.services.target_runtime.classification_support import (
     _FAILURE_STAGES,
     record_stage,
 )
-from bioetl.domain.entities.target_classification_boundary import (
-    TargetClassificationInput,
-)
+from bioetl.domain.ports import TargetClassificationInput
 from bioetl.domain.types import JsonDict
 from bioetl.domain.types.merged_transaction import (
     MergedTransactionIdentity,

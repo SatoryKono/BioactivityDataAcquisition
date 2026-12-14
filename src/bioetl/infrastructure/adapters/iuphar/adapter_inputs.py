@@ -11,10 +11,48 @@ from iuphar_target_class.bioetl_input import (
 )
 from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
 from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
+from iuphar_target_class.identity_channels import candidate_business_fields
 from iuphar_target_class.models import RawTargetRow
 
 from .detail_projection import unclassified_result
+from .ec_projection import prepare_ec_input
 from .snapshot_loader import LoadedIupharProfile
+
+
+def candidate_replay_input(
+    item: TargetClassificationInput,
+    result: TargetClassificationResult,
+    *,
+    expected_fields: frozenset[str],
+    joined: bool,
+) -> TargetClassificationInput:
+    """Bind a candidate to its input row and select the trusted replay channels."""
+    if (
+        item.input_row_id != result.input_row_id
+        or result.projection.keys() != expected_fields
+    ):
+        raise ValueError("candidate target projection identity mismatch")
+    # Only the joined feature builder supplies independently bound channels.
+    # Re-imported table columns must never supply their own evidence.
+    if joined:
+        return item
+    return TargetClassificationInput(
+        item.input_row_id, candidate_business_fields(item.business_data)
+    )
+
+
+def prepare_ec_inputs(
+    inputs: tuple[TargetClassificationInput, ...],
+    *,
+    joined: bool,
+) -> tuple[TargetClassificationInput, ...]:
+    """Prepare the EC evidence for each row without changing identity or order."""
+    return tuple(
+        TargetClassificationInput(
+            item.input_row_id, prepare_ec_input(item.business_data, joined=joined)
+        )
+        for item in inputs
+    )
 
 
 def adapt_inputs(

@@ -16,7 +16,7 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
 )
-from bioetl.domain.schemas.chembl._target_classification_detail_fields import (
+from bioetl.domain.schemas.chembl._target_model_factories import (
     build_candidate_decision_model,
 )
 from bioetl.infrastructure.adapters.iuphar import IupharTargetClassificationAdapter

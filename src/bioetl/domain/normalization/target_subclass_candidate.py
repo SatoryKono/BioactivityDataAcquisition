@@ -20,6 +20,8 @@ from bioetl.domain.normalization.target_effective_subclass_scope import (
     transporter_subgroup,
 )
 
+type _Record = Mapping[str, object]
+
 _FIELDS = frozenset(target_classification_fields_for_version("3.7.0"))
 _PROVIDER = "GtoPdb"
 _QUALIFIED = "chembl.target."
@@ -52,32 +54,34 @@ def _matches_field(row: Mapping[str, object], key: str, expected: str | None) ->
     )
 
 
-def _same_scope(row: Mapping[str, object], evidence: Mapping[str, object]) -> bool:
+def _same_target(row: _Record, evidence: _Record) -> bool:
     for name, key in (("target_id", "target_id"), ("target_type", "entity")):
         values = _scope_values(row, name)
         if not values or any(v != evidence[key] for v in values):
             return False
-    for name, key in (
-        ("primary_component_id", "component_id"),
-        ("taxonomy_id", "taxon"),
-    ):
-        ids = _scope_values(row, name)
-        expected = normalize_target_taxon_id(evidence[key])
-        if (
-            not ids
-            or not expected
-            or any(normalize_target_taxon_id(v) != expected for v in ids)
-        ):
-            return False
-    if any(
+    return True
+
+
+def _same_identifier(row: _Record, name: str, value: object) -> bool:
+    ids = _scope_values(row, name)
+    expected = normalize_target_taxon_id(value)
+    return bool(ids and expected) and all(
+        normalize_target_taxon_id(v) == expected for v in ids
+    )
+
+
+def _consistent_uniprot_links(row: _Record, evidence: _Record) -> bool:
+    return not any(
         _present(row.get(k)) and row[k] != evidence["accession"]
         for k in (
             "uniprot_accession",
             "uniprot.protein.accession",
             "uniprot.idmapping.uniprot_accession",
         )
-    ):
-        return False
+    )
+
+
+def _same_accession(row: _Record, evidence: _Record) -> bool:
     accessions = _scope_values(row, "component_accessions")
     return bool(accessions and evidence["accession"]) and all(
         row_accessions({"component_accessions": value}) == [evidence["accession"]]
@@ -85,14 +89,28 @@ def _same_scope(row: Mapping[str, object], evidence: Mapping[str, object]) -> bo
     )
 
 
-def _transport(row: Mapping[str, object], evidence: Mapping[str, object]) -> bool:
+def _same_scope(row: _Record, evidence: _Record) -> bool:
+    return (
+        _same_target(row, evidence)
+        and _same_identifier(row, "primary_component_id", evidence["component_id"])
+        and _same_identifier(row, "taxonomy_id", evidence["taxon"])
+        and _consistent_uniprot_links(row, evidence)
+        and _same_accession(row, evidence)
+    )
+
+
+def _transport_fallback(row: _Record, evidence: _Record) -> bool:
+    return (
+        row["target_working_subclass"] == "Other Transporter"
+        and row["target_subgroup"] is None
+        and evidence["reason"] in _FALLBACK_REASONS
+    )
+
+
+def _transport(row: _Record, evidence: _Record) -> bool:
     label = row["target_working_subclass"]
     if row["target_subclass_status"] == "fallback":
-        return (
-            label == "Other Transporter"
-            and row["target_subgroup"] is None
-            and evidence["reason"] in _FALLBACK_REASONS
-        )
+        return _transport_fallback(row, evidence)
     return (
         label in {"ABC", "SLC", "P-type ATPases", "F-type ATPases", "V-type ATPases"}
         and evidence["reason"] == "reviewed_transporter_branch"
@@ -101,41 +119,57 @@ def _transport(row: Mapping[str, object], evidence: Mapping[str, object]) -> boo
     )
 
 
-def _provider_local(row: Mapping[str, object], evidence: Mapping[str, object]) -> bool:
-    parent = row.get("effective_class")
-    if not (
+def _matched_provider(row: _Record, evidence: _Record) -> bool:
+    return (
         evidence.get("provider_source") == _PROVIDER
         and evidence["release"] == "2026.3.1"
         and row["iuphar_match_status"] == "matched"
-        and row["iuphar_class"] == parent
-    ):
-        return False
-    rule = evidence["rule_version"]
-    if rule == _TRANSPORT_RULE:
-        return parent == _TRANSPORT and _transport(row, evidence)
-    if rule != _LOCAL_RULE or evidence["taxon"] != "9606":
-        return False
-    if parent == _TRANSPORT:
-        return _transport(row, evidence)
+        and row["iuphar_class"] == row.get("effective_class")
+    )
+
+
+def _ion_channel(row: _Record, evidence: _Record) -> bool:
     return (
         row["target_subclass_status"] == "local"
-        and parent == "Ion Channel"
+        and row.get("effective_class") == "Ion Channel"
         and row["target_subgroup"] is None
         and evidence["reason"] == "family_consensus_ion_channel"
     )
 
 
-def _enzyme(row: Mapping[str, object], evidence: Mapping[str, object]) -> bool:
-    ec = json.loads(str(row["ec_evidence"]))
+def _human_subclass(row: _Record, evidence: _Record) -> bool:
+    if evidence["rule_version"] != _LOCAL_RULE or evidence["taxon"] != "9606":
+        return False
+    if row.get("effective_class") == _TRANSPORT:
+        return _transport(row, evidence)
+    return _ion_channel(row, evidence)
+
+
+def _provider_local(row: _Record, evidence: _Record) -> bool:
+    if not _matched_provider(row, evidence):
+        return False
+    if evidence["rule_version"] == _TRANSPORT_RULE:
+        return row.get("effective_class") == _TRANSPORT and _transport(row, evidence)
+    return _human_subclass(row, evidence)
+
+
+def _matches_ec_evidence(row: _Record, evidence: _Record, ec: _Record) -> bool:
     return (
-        row["effective_class"] == "Enzyme"
-        and evidence["rule_version"] == "enzyme-ec-subclasses-1.2.0"
-        and evidence.get("ec_assignment_status") == row["ec_assignment_status"]
+        evidence.get("ec_assignment_status") == row["ec_assignment_status"]
         and evidence.get("ec_sources") == ec["sources"]
         and all(
             ec[k] == evidence[k]
             for k in ("target_id", "component_id", "taxon", "accession", "entity")
         )
+    )
+
+
+def _enzyme(row: _Record, evidence: _Record) -> bool:
+    ec = json.loads(str(row["ec_evidence"]))
+    return (
+        row["effective_class"] == "Enzyme"
+        and evidence["rule_version"] == "enzyme-ec-subclasses-1.2.0"
+        and _matches_ec_evidence(row, evidence, ec)
         and evidence["reason"]
         in {
             "confirmed_ec_group",
@@ -145,25 +179,19 @@ def _enzyme(row: Mapping[str, object], evidence: Mapping[str, object]) -> bool:
     )
 
 
-def _assignment(row: Mapping[str, object], evidence: Mapping[str, object]) -> bool:
-    source = evidence["source"]
-    if row["target_subclass_status"] == "official":
-        return (
-            row["effective_class"] == row["iuphar_class"]
-            and row["iuphar_match_status"] == "matched"
-            and evidence["rule_version"] == "target-subclass-1.0.0"
-            and evidence["reason"]
-            in {"direct_provider_type", "direct_provider_family_type"}
-        )
-    if source == "BioETL":
-        return _provider_local(row, evidence)
-    if row["target_subclass_status"] != "local" or row["target_subgroup"] is not None:
-        return False
-    if source == "BioETL reviewed EC":
-        return _enzyme(row, evidence)
+def _official(row: _Record, evidence: _Record) -> bool:
     return (
-        source == "BioETL reviewed protein group"
-        and row["effective_class"] == "Other Protein Target"
+        row["effective_class"] == row["iuphar_class"]
+        and row["iuphar_match_status"] == "matched"
+        and evidence["rule_version"] == "target-subclass-1.0.0"
+        and evidence["reason"]
+        in {"direct_provider_type", "direct_provider_family_type"}
+    )
+
+
+def _reviewed_protein_group(row: _Record, evidence: _Record) -> bool:
+    return (
+        row["effective_class"] == "Other Protein Target"
         and evidence["rule_version"] == "other-protein-groups-1.0.0"
         and evidence["reason"] == "independent_exact_protein_review"
         and evidence.get("admission") == "candidate"
@@ -171,31 +199,64 @@ def _assignment(row: Mapping[str, object], evidence: Mapping[str, object]) -> bo
     )
 
 
-def matches_candidate(
-    row: Mapping[str, object], accepted: Mapping[str, str | None]
-) -> bool:
-    """Check the entire sealed decision and both forms of its business keys."""
-    if not _FIELDS.issubset(accepted) or not all(
-        _matches_field(row, name, value) for name, value in accepted.items()
-    ):
+def _reviewed_assignment(row: _Record, evidence: _Record) -> bool:
+    if row["target_subclass_status"] != "local" or row["target_subgroup"] is not None:
         return False
-    evidence = json.loads(str(row["target_subclass_evidence"]))
-    if not (
+    if evidence["source"] == "BioETL reviewed EC":
+        return _enzyme(row, evidence)
+    return evidence[
+        "source"
+    ] == "BioETL reviewed protein group" and _reviewed_protein_group(row, evidence)
+
+
+def _assignment(row: _Record, evidence: _Record) -> bool:
+    source = evidence["source"]
+    if row["target_subclass_status"] == "official":
+        return _official(row, evidence)
+    if source == "BioETL":
+        return _provider_local(row, evidence)
+    return _reviewed_assignment(row, evidence)
+
+
+def _sealed_projection(row: _Record, accepted: Mapping[str, str | None]) -> bool:
+    return _FIELDS.issubset(accepted) and all(
+        _matches_field(row, name, value) for name, value in accepted.items()
+    )
+
+
+def _bound_evidence(row: _Record, evidence: _Record) -> bool:
+    return (
         valid_ec_decision(row)
         and evidence["profile_sha256"] == row["target_class_profile_sha256"]
         and evidence["provider_target_id"] == row["iuphar_target_id"]
-        and evidence["snapshot_id"]
-    ):
-        return False
+        and bool(evidence["snapshot_id"])
+    )
+
+
+def _scoped_decision(row: _Record, evidence: _Record) -> bool:
     # An abstention on a fully identified protein still owns its scope.
     scoped = bool(evidence["component_id"] and evidence["accession"])
     if scoped and not _same_scope(row, evidence):
         return False
     if row["target_working_subclass"] is None:
         return True
+    return _admitted_assignment(row, evidence, scoped)
+
+
+def _admitted_assignment(row: _Record, evidence: _Record, scoped: bool) -> bool:
     return (
         scoped
         and evidence.get("admission") != "No-Go"
         and evidence["scope"] == "target"
         and _assignment(row, evidence)
     )
+
+
+def matches_candidate(
+    row: Mapping[str, object], accepted: Mapping[str, str | None]
+) -> bool:
+    """Check the entire sealed decision and both forms of its business keys."""
+    if not _sealed_projection(row, accepted):
+        return False
+    evidence = json.loads(str(row["target_subclass_evidence"]))
+    return _bound_evidence(row, evidence) and _scoped_decision(row, evidence)

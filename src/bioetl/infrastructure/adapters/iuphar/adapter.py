@@ -25,7 +25,6 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
-from iuphar_target_class.identity_channels import candidate_business_fields
 from iuphar_target_class.models import RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
 from iuphar_target_class.reviewed_enzyme_evidence import (
@@ -33,11 +32,10 @@ from iuphar_target_class.reviewed_enzyme_evidence import (
     verify_reviewed_enzyme_sources,
 )
 
-from .adapter_inputs import adapt_inputs
+from .adapter_inputs import adapt_inputs, candidate_replay_input, prepare_ec_inputs
 from .detail_projection import project_batch_metrics
 from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
-from .ec_projection import prepare_ec_input
 from .effective_enzyme_projection import add_enzyme_fields
 from .snapshot_loader import LoadedIupharProfile
 from .snapshot_models import (
@@ -127,19 +125,11 @@ class IupharTargetClassificationAdapter:
             or self._projection_version != EFFECTIVE_SUBCLASS_VERSION
         ):
             raise ValueError("candidate decision verification requires V37")
-        if (
-            item.input_row_id != result.input_row_id
-            or result.projection.keys() != self._expected_fields
-        ):
-            raise ValueError("candidate target projection identity mismatch")
-        # Only the joined feature builder may supply other independently
-        # bound channels. Re-imported table columns are never such channels.
-        source = (
-            item
-            if self._joined_ec_sources
-            else TargetClassificationInput(
-                item.input_row_id, candidate_business_fields(item.business_data)
-            )
+        source = candidate_replay_input(
+            item,
+            result,
+            expected_fields=self._expected_fields,
+            joined=self._joined_ec_sources,
         )
         expected = self.classify_batch(
             (source,), run_id=run_id, run_started_at=run_started_at
@@ -208,15 +198,7 @@ class IupharTargetClassificationAdapter:
         identities = request_classification_identities(inputs, run_id, run_started_at)
         profile = self._profile
         if self._include_ec:
-            inputs = tuple(
-                TargetClassificationInput(
-                    item.input_row_id,
-                    prepare_ec_input(
-                        item.business_data, joined=self._joined_ec_sources
-                    ),
-                )
-                for item in inputs
-            )
+            inputs = prepare_ec_inputs(inputs, joined=self._joined_ec_sources)
         eligible, results = adapt_inputs(
             inputs,
             profile,
