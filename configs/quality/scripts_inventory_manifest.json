@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-14T11:04:26.867288+00:00",
+  "generated_at": "2026-12-14T11:36:03.079653+00:00",
   "summary": {
     "total_scripts": 806,
     "status_counts": {
@@ -26360,7 +26360,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 1125,
+          "line": 1131,
           "source_group": "scripts",
           "text": "from ._incident_explanations import explain_incident"
         },
@@ -26601,7 +26601,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 1134,
+          "line": 1140,
           "source_group": "scripts",
           "text": "from ._replay_readiness_design import apply_replay_readiness_design"
         },
@@ -26787,7 +26787,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 746,
+          "line": 752,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         },
