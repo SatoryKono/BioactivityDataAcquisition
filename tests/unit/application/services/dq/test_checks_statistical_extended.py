@@ -29,7 +29,7 @@
 
 Tests covering gaps identified in coverage analysis:
 - check_statistical_profile: null_rate_ma30 ratio thresholds (WARN/FAIL), record_count thresholds
-- check_anomaly_detection: zscore > 3 triggers anomaly (non-cold-start path)
+- check_anomaly_detection: volume drops, growth and cold-start phases
 """
 
 from __future__ import annotations
@@ -37,6 +37,7 @@ from __future__ import annotations
 import polars as pl
 import pytest
 
+from bioetl.application.services.dq._checks_basic import check_record_count
 from bioetl.application.services.dq._checks_statistical import (
     check_anomaly_detection,
     check_statistical_profile,
@@ -148,8 +149,44 @@ class TestAnomalyDetectionExtended:
         assert "null_rate" in result.anomalies_detected
         assert result.status == DQCheckStatus.WARN
 
-    def test_record_count_anomaly_detected_zscore_above_3(self) -> None:
-        """record_count z-score > 3 → anomaly detected."""
+    @pytest.mark.parametrize(
+        ("day", "statuses"),
+        [
+            (7, ("pass", "pass", "pass", "pass", "pass")),
+            (8, ("warn", "warn", "warn", "pass", "pass")),
+            (15, ("warn", "warn", "warn", "pass", "pass")),
+            (29, ("warn", "warn", "warn", "pass", "pass")),
+            (30, ("fail", "warn", "warn", "pass", "pass")),
+            (31, ("fail", "warn", "warn", "pass", "pass")),
+        ],
+    )
+    def test_gold_volume_alerts_agree_across_checks(
+        self, day: int, statuses: tuple[str, ...]
+    ) -> None:
+        baseline = {"days_since_start": day, "record_count_ma30": 100}
+        for count, status in zip((40, 50, 60, 70, 100), statuses, strict=True):
+            df = pl.DataFrame({"id": range(count)})
+            result = check_anomaly_detection(df, baseline)
+            assert result.cold_start_mode is (day < 30)
+            assert result.status.value == status
+            assert result.anomalies_detected == (
+                () if status == "pass" else ("record_count",)
+            )
+            assert check_record_count(df, baseline).status == result.status
+            profile = check_statistical_profile(df, baseline)
+            assert profile.metrics["record_count_daily"].status == result.status
+            assert profile.status == result.status
+
+    def test_critical_drop_takes_priority_over_null_rate_warning(self) -> None:
+        result = check_anomaly_detection(
+            pl.DataFrame({"id": [None] * 40}),
+            {"days_since_start": 31, "record_count_ma30": 100, "null_rate_ma30": 0.01},
+        )
+        assert set(result.anomalies_detected) == {"null_rate", "record_count"}
+        assert result.status == DQCheckStatus.FAIL
+
+    def test_severe_drop_is_critical_even_with_small_relative_delta(self) -> None:
+        """A decrease cannot reach a relative change of three."""
         df = pl.DataFrame({"id": list(range(1))})
         baseline_stats = {
             "days_since_start": 45,
@@ -158,7 +195,8 @@ class TestAnomalyDetectionExtended:
         }
         result = check_anomaly_detection(df, baseline_stats)
         assert result.cold_start_mode is False
-        assert "record_count" not in result.anomalies_detected
+        assert result.anomalies_detected == ("record_count",)
+        assert result.status == DQCheckStatus.FAIL
 
     def test_record_count_anomaly_large_zscore(self) -> None:
         """Large record count deviation → anomaly."""
@@ -171,6 +209,7 @@ class TestAnomalyDetectionExtended:
         result = check_anomaly_detection(big_df, baseline_stats)
         assert result.cold_start_mode is False
         assert "record_count" in result.anomalies_detected
+        assert result.status == DQCheckStatus.WARN
 
     def test_all_metrics_normal_no_anomaly(self) -> None:
         """All metrics within bounds → no anomalies."""

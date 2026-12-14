@@ -12,6 +12,7 @@ __all__ = [
     "RECORD_COUNT_WARNING_THRESHOLD",
     "check_anomaly_detection",
     "check_statistical_profile",
+    "record_count_status",
 ]
 
 
@@ -32,6 +33,8 @@ NULL_RATE_CRITICAL_MULTIPLIER = 5.0
 RECORD_COUNT_WARNING_THRESHOLD = 0.70
 RECORD_COUNT_CRITICAL_THRESHOLD = 0.50
 ANOMALY_ZSCORE_THRESHOLD = 3.0
+_SILENT_DAYS = 7
+_FULL_ALERT_DAY = 30
 
 
 def _null_rate_status(ratio: float) -> DQCheckStatus:
@@ -42,8 +45,14 @@ def _null_rate_status(ratio: float) -> DQCheckStatus:
     return DQCheckStatus.PASS
 
 
-def _record_count_status(ratio: float) -> DQCheckStatus:
+def record_count_status(ratio: float, day: object) -> DQCheckStatus:
+    """Apply strict volume thresholds, limiting severity during known warm-up."""
+    age = day if isinstance(day, (int, float)) else _FULL_ALERT_DAY
+    if age <= _SILENT_DAYS:
+        return DQCheckStatus.PASS
     if ratio < RECORD_COUNT_CRITICAL_THRESHOLD:
+        if age < _FULL_ALERT_DAY:
+            return DQCheckStatus.WARN
         return DQCheckStatus.FAIL
     if ratio < RECORD_COUNT_WARNING_THRESHOLD:
         return DQCheckStatus.WARN
@@ -83,7 +92,7 @@ def _build_record_count_metric(
 
     current_count = len(df)
     ratio = current_count / baseline_count if baseline_count > 0 else 1.0
-    status = _record_count_status(ratio)
+    status = record_count_status(ratio, baseline_stats.get("days_since_start"))
     return StatisticalMetric(
         current=float(current_count),
         baseline=float(baseline_count),
@@ -161,19 +170,27 @@ def _build_null_rate_anomaly_metric(
 def _build_record_count_anomaly_metric(
     df: pl.DataFrame,
     baseline_stats: JsonDict,
-) -> AnomalyMetric:
-    """Build record-count anomaly metric."""
+) -> tuple[AnomalyMetric, DQCheckStatus]:
+    """Use MA30 ratios for decreases and keep the existing growth signal."""
     current_count = float(len(df))
     baseline_count = float(baseline_stats.get("record_count_ma30", current_count))
     zscore = (
         (current_count - baseline_count) / baseline_count if baseline_count > 0 else 0.0
     )
-    return _build_anomaly_metric(
+    ratio = current_count / baseline_count if baseline_count > 0 else 1.0
+    status = record_count_status(ratio, baseline_stats.get("days_since_start"))
+    if zscore > ANOMALY_ZSCORE_THRESHOLD:
+        status = DQCheckStatus.WARN
+    metric = AnomalyMetric(
         metric="record_count",
         current_value=current_count,
         baseline_value=baseline_count,
-        zscore=zscore,
+        zscore=round(zscore, 2),
+        threshold_warning=RECORD_COUNT_WARNING_THRESHOLD,
+        threshold_critical=RECORD_COUNT_CRITICAL_THRESHOLD,
+        status="normal" if status == DQCheckStatus.PASS else "anomaly",
     )
+    return metric, status
 
 
 def check_statistical_profile(
@@ -224,27 +241,25 @@ def check_anomaly_detection(
         df: Input DataFrame whose null-rate and record count are compared to baseline.
         baseline_stats: Baseline statistics dict with ``null_rate_ma30``,
             ``record_count_ma30``, and ``days_since_start`` keys. Cold-start mode
-            is activated when fewer than 30 days have elapsed. Pass None to force
-            cold-start mode immediately.
+            suppresses alerts through day 7 and caps them at WARN until day 30.
+            Pass None when no baseline is available.
 
     Returns:
         AnomalyDetectionResult with detected anomaly names, per-metric z-scores,
-        and overall PASS or WARN status.
+        and overall PASS, WARN or FAIL status.
     """
-    cold_start_days = 30
+    cold_start_days = _FULL_ALERT_DAY
     current_day = baseline_stats.get("days_since_start", 0) if baseline_stats else 0
     cold_start_mode = current_day < cold_start_days
 
-    if cold_start_mode or not baseline_stats:
+    if current_day <= _SILENT_DAYS or not baseline_stats:
         return _build_cold_start_anomaly_result(
             cold_start_days=cold_start_days,
             current_day=current_day,
         )
 
-    metrics_monitored = [
-        _build_null_rate_anomaly_metric(df, baseline_stats),
-        _build_record_count_anomaly_metric(df, baseline_stats),
-    ]
+    volume, status = _build_record_count_anomaly_metric(df, baseline_stats)
+    metrics_monitored = (_build_null_rate_anomaly_metric(df, baseline_stats), volume)
     anomalies = tuple(
         metric.metric for metric in metrics_monitored if metric.status == "anomaly"
     )
@@ -252,8 +267,10 @@ def check_anomaly_detection(
     return AnomalyDetectionResult(
         cold_start_days=cold_start_days,
         current_day=current_day,
-        cold_start_mode=False,
+        cold_start_mode=cold_start_mode,
         anomalies_detected=anomalies,
-        metrics_monitored=tuple(metrics_monitored),
-        status=DQCheckStatus.WARN if anomalies else DQCheckStatus.PASS,
+        metrics_monitored=metrics_monitored,
+        status=DQCheckStatus.WARN
+        if anomalies and status == DQCheckStatus.PASS
+        else status,
     )
