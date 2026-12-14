@@ -44,12 +44,12 @@ _ALERT_HISTORY_DESCRIPTION = (
     "No active alerts requires recent self-scrapes and successful evaluations "
     "across the configured alert groups. Telemetry missing marks coverage gaps. "
     "Query errors use Grafana's panel error indicator. The minimum query step "
-    "is 30 seconds and the dashboard uses UTC."
+    "is 30 seconds and the dashboard uses browser time."
 )
 _ALERT_TABLE_DESCRIPTION = (
     " Select an alert name to open its history with the same raw alert scope and period. "
     "Since shows the earliest active start in the matching state bucket using "
-    "the dashboard timezone (UTC by default). Source start time can be Unknown."
+    "the dashboard timezone (browser time). Source start time can be Unknown."
 )
 
 
@@ -376,9 +376,9 @@ def _stamp_alert_range(history: dict) -> None:
 
 def apply_alert_history(dashboard: dict, panels: dict[int, dict]) -> None:
     """Link alert rows to a scoped range with explicit coverage."""
-    # Incident Workspace keeps UTC as a documented exception (#14113/#14153):
-    # server logs and alerts are UTC-native; the dashboard labels the zone.
-    dashboard["timezone"] = "utc"
+    # The fleet reads one timezone (#14303): browser time, like the other four
+    # dashboards. UTC-native log and alert payloads keep their own field unit.
+    dashboard["timezone"] = "browser"
     variables = dashboard["templating"]["list"]
     if not any(variable["name"] == _SCOPE_VARIABLE for variable in variables):
         variables.append(
