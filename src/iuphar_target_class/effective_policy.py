@@ -27,9 +27,10 @@ _RECEPTOR_RELATION = re.compile(
 )
 _RYANODINE = re.compile(r"\bryanodine[\s-]+receptors?\b", re.IGNORECASE)
 _CHANNEL_FUNCTIONS = frozenset({"GO:0005219", "GO:0022848", "GO:0005230"})
+# Public content digest from the pinned reviewed-inputs.json references.
 _REVIEW_SOURCE = (
     "gold-class-decisions.csv@sha256:"
-    "893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a"
+    "893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a"  # pragma: allowlist secret
 )
 # Withdraw only these exact legacy assertions. A reference group is not a
 # family-wide rule, nor does withdrawal establish a replacement class.
