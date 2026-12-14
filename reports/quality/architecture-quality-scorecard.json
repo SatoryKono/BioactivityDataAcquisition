@@ -250,7 +250,7 @@
     },
     "dependency_map": {
       "path": "docs/02-architecture/generated/module-dependency-map.json",
-      "source_fingerprint": "cfec2a3e172cae6d6485038ff239c49504dfd359f608216d5fdf52eb2b486222"
+      "source_fingerprint": "3f1057732390e54f6f454b04e9459a53bbf95efd84b86ca42507279012dee1fa"
     },
     "diagnostic_policy": {
       "lazy_import_ratchet": "configs/quality/lazy_import_ratchet.yaml",
@@ -269,7 +269,7 @@
     "module_coverage_inventory": {
       "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
       "path": "reports/quality/module-coverage-inventory.json",
-      "source_tree_sha256": "0e652c32a73d8be5606871e406562c4f202d6a6eed5f1a4c8f35b3634eb73cdb"
+      "source_tree_sha256": "1e036b2747e1816cdd0434a43cc2fd2a2c01d7d278851ee9d98102c8c61a75d7"
     },
     "observability_runtime_cardinality_inventory": {
       "dashboarded_without_declaration_count": 0,
