@@ -9,7 +9,7 @@ Reviewers:
 - BioETL Team
   Priority: P2
   Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, MemoryLock.
-Last verified: '2026-12-10'
+Last verified: '2026-12-14'
 
 ______________________________________________________________________
 
@@ -44,6 +44,33 @@ requires `biological_accuracy_accepted: false`. The rollout authorization
 binds the exact receipt bytes and grants a narrower permission to operate the
 specified writers. A qualification receipt remains usable for qualification,
 including when its profile is deferred for live writes.
+
+## Offline review of disputed classes (RF-001)
+
+For an offline comparison, keep the accepted v3 identity policy and set
+`RunProvenance.rules_version` to `local-rules-2026.12.14-candidate` in the
+classification kernel only. The operational adapter rejects this combination.
+Replay the control with the original profile and its pinned rules. Do not
+change the acceptance receipt, the operating authorization or the source tables.
+
+The candidate keeps the original assertion in local evidence and reports
+`requires_review` before publishing a supported local class. The
+`class_review_*` conflict code distinguishes four reasons.
+
+| Reason | Evidence to review |
+| --- | --- |
+| `class_review_receptor_relation` | The name describes binding to a receptor. Verify the role of the protein itself. |
+| `class_review_channel` | Check a competing channel annotation, a primary-component GO function or the ryanodine receptor name against the exact subunit and species. |
+| `class_review_nuclear_receptor` | A transcription factor name or a legacy local label needs independent nuclear receptor evidence. |
+| `class_review_manual` | Reassess one of 26 disputed assertions against the exact accession, taxon, target and cited decision. Do not transfer a decision to every member of a cluster. |
+
+The fixture in `tests/fixtures/iuphar/target-classification-rf001/` pins 113
+manual and 20 keyword cases to their original component identities. Run
+`python -m pytest tests/unit/iuphar_target_class/test_class_review_cohort.py tests/unit/iuphar_target_class/test_candidate_class_review.py`.
+These cases test abstention pending independent review. They cannot establish
+biological accuracy. A missing GO term alone never establishes a replacement
+class. Preserve direct IUPHAR evidence and the V37 projection guard throughout
+qualification.
 
 ## Extended release: activation protocol (EX-015)
 
