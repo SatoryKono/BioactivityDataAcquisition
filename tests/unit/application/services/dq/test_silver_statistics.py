@@ -87,7 +87,45 @@ class TestSilverStatisticsCalculator:
         assert result.input_before_dedupe == 5
         assert result.output_after_dedupe == 3
         assert result.duplicates_by_content_hash == 1
-        assert result.duplicates_by_business_key == 1
+        # Both removed rows are independent of the remaining hash repeat.
+        assert result.duplicates_by_business_key == 2
+
+    @pytest.mark.parametrize(
+        ("columns", "repeats"),
+        [
+            ({"content_hash": ["a", "a"]}, 1),
+            ({"content_hash": ["a", "b"]}, 0),
+            ({"_content_hash": ["a", "a"]}, 1),
+            ({"_content_hash": ["a", "b"]}, 0),
+            ({"content_hash": ["a", "b"], "_content_hash": ["a", "a"]}, 0),
+            ({"content_hash": ["a", "a"], "_content_hash": ["a", "b"]}, 1),
+        ],
+    )
+    def test_silver_hash_precedence(
+        self, columns: dict[str, list[str]], repeats: int
+    ) -> None:
+        calculator = SilverStatisticsCalculator()
+        df = pl.DataFrame({"source_record_id": ["r1", "r2"], **columns})
+
+        integrity = calculator.check_content_hash_integrity(df)
+        dedupe = calculator.check_deduplication(df, ["source_record_id"], 2)
+
+        assert integrity.records_checked == 2
+        assert integrity.hash_collisions == repeats
+        assert integrity.status == (
+            DQCheckStatus.WARN if repeats else DQCheckStatus.PASS
+        )
+        assert dedupe.duplicates_by_content_hash == repeats
+        assert dedupe.duplicates_by_business_key == 0
+
+    def test_one_collision_group_can_have_multiple_surviving_repeats(self) -> None:
+        calculator = SilverStatisticsCalculator()
+        df = pl.DataFrame({"content_hash": ["a", "a", "a"]})
+
+        assert calculator.check_content_hash_integrity(df).hash_collisions == 1
+        dedupe = calculator.check_deduplication(df, [], 2)
+        assert dedupe.duplicates_by_content_hash == 2
+        assert dedupe.duplicates_by_business_key == 0
 
     def test_check_content_hash_integrity_warns_on_duplicate_hashes(self) -> None:
         calculator = SilverStatisticsCalculator()

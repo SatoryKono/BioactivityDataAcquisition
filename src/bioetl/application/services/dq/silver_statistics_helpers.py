@@ -151,7 +151,9 @@ def check_deduplication_stats(
         DeduplicationStatsResult with input, output, and duplicate breakdown.
     """
     output_count = df_len
-    dedupe_count = input_count - output_count
+    # Estimate removals from counts alone. Repeats still present in the
+    # output are independent of the rows removed before it was measured.
+    dedupe_count = max(input_count - output_count, 0)
 
     content_hash_dupes = 0
     if content_hash_unique_count is not None:
@@ -160,7 +162,7 @@ def check_deduplication_stats(
     return DeduplicationStatsResult(
         input_before_dedupe=input_count,
         duplicates_by_content_hash=content_hash_dupes,
-        duplicates_by_business_key=dedupe_count - content_hash_dupes,
+        duplicates_by_business_key=dedupe_count,
         output_after_dedupe=output_count,
         status=DQCheckStatus.PASS,
     )
@@ -175,7 +177,7 @@ def check_content_hash_integrity_stats(
     Args:
         df_len: Total number of records in the DataFrame.
         hash_collision_count: Number of duplicate content hash values, or None
-            if the '_content_hash' column is absent (returns zero-collision result).
+            if neither hash column is present (returns zero-collision result).
 
     Returns:
         ContentHashIntegrityResult with collision count and PASS or WARN status.
