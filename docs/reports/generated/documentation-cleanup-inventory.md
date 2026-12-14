@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4283 |
-| Tracked doc-like files | 4283 |
+| Doc-like files | 4284 |
+| Tracked doc-like files | 4284 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4283 |
+| tracked | 4284 |
 
 ## Lifecycle Counts
 
@@ -28,7 +28,7 @@
 | active_quality_baseline | 132 |
 | closeout_evidence | 168 |
 | docs_reports_curated_entrypoint | 2 |
-| docs_reports_curated_or_historical_report | 49 |
+| docs_reports_curated_or_historical_report | 50 |
 | docs_reports_generated_or_route_owned | 8 |
 | docs_reports_retention_sensitive_evidence | 29 |
 | generated_skill_reference_mirror | 19 |
@@ -56,7 +56,7 @@
 | Archived | 1554 |
 | Canonical | 80 |
 | Generated | 1076 |
-| Working | 768 |
+| Working | 769 |
 
 ## Surface Families
 
@@ -66,13 +66,13 @@
 | archive | 1554 |
 | canonical | 80 |
 | generated | 1076 |
-| working | 768 |
+| working | 769 |
 
 ## Recommended Actions
 
 | Action | Count |
 | --- | --- |
-| archive-after-migration | 468 |
+| archive-after-migration | 469 |
 | generate-automatically | 1076 |
 | keep | 2739 |
 
@@ -134,6 +134,7 @@
 | `docs/reports/dashboard-ux-checks/2026-12-08.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/2026-12-09.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/2026-12-11.md` | Working | 0 | archive-after-migration |
+| `docs/reports/dashboard-ux-checks/2026-12-14.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/README.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/assets/2026-09-23-vis-acceptance/accepted-event-age.json` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/assets/2026-09-23-vis-acceptance/accepted-final-tests.txt` | Working | 0 | archive-after-migration |
@@ -159,7 +160,6 @@
 | `reports/acceptance/receipt-13777.md` | Working | 0 | archive-after-migration |
 | `reports/acceptance/receipt-13834.md` | Working | 0 | archive-after-migration |
 | `reports/app-001-audit.md` | Working | 0 | archive-after-migration |
-| `reports/architecture/f-09-conformance-matrix-report.md` | Working | 0 | archive-after-migration |
 
 ## Generated Artifact Examples
 

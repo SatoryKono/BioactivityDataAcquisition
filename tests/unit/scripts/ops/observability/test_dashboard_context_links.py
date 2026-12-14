@@ -201,7 +201,7 @@ def test_late_links_are_finalized_without_rewriting_row_context() -> None:
     assert payload == first
 
 
-@pytest.mark.parametrize("color", ["text", "#A3A3A3", "#555555", "gray"])
+@pytest.mark.parametrize("color", ["text", "gray"])
 def test_neutral_status_colors_remain_neutral(color: str) -> None:
     from scripts.engineering.qa.check_dashboard_visual_semantics import (
         _semantic_palette,

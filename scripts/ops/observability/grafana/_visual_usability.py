@@ -518,8 +518,8 @@ def _incident(p: dict[int, dict]) -> None:
                     {
                         "type": "value",
                         "options": {
-                            "firing": {"text": "FIRING", "color": "#ff7383"},
-                            "pending": {"text": "PENDING", "color": "#ffb357"},
+                            "firing": {"text": "FIRING", "color": "red"},
+                            "pending": {"text": "PENDING", "color": "dark-orange"},
                         },
                     }
                 ],
@@ -614,16 +614,11 @@ def apply_accessible_status_colors(payload: dict) -> None:
             "background",
             "backgroundSolid",
         }
+        # DASH-COLOR-002: state colors stay named theme tokens. Grafana derives
+        # the foreground of a filled card from the resolved background color, so
+        # the frozen dark shades are no longer needed for text contrast.
         palette = (
-            {
-                "gray": "#475569",
-                "#555555": "#475569",
-                "green": "#14532d",
-                "orange": "#9a3412",
-                "red": "#9f1239",
-            }
-            if background
-            else {"gray": "text", "#555555": "text", "#9CA3AF": "text"}
+            {} if background else {"gray": "text", "#555555": "text", "#9CA3AF": "text"}
         )
 
         _adjust_status_colors(panel.get("fieldConfig", {}), palette)

@@ -53,7 +53,7 @@ _FIRST_ACTION_DESCRIPTION = (
 )
 _PRIORITIES = {
     "0": {"text": "OK", "color": "green"},
-    "1": {"text": "UNKNOWN", "color": "#555555"},
+    "1": {"text": "UNKNOWN", "color": "gray"},
     "2": {"text": "WARN", "color": "orange"},
     "3": {"text": "CRIT", "color": "red"},
 }

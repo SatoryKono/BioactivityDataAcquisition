@@ -202,11 +202,11 @@ def apply_replay_readiness_design(payload: dict) -> None:
         "READY": "green",
         "BLOCKED": "red",
         "INSUFFICIENT": "orange",
-        "UNSUPPORTED": "#555555",
-        "SELECT RUN": "#555555",
+        "UNSUPPORTED": "gray",
+        "SELECT RUN": "gray",
         "QUERY ERROR": "red",
-        "UNKNOWN": "#555555",
-        "INCOMPLETE": "#555555",
+        "UNKNOWN": "gray",
+        "INCOMPLETE": "gray",
     }
     value_options = {
         state: {
@@ -229,14 +229,14 @@ def apply_replay_readiness_design(payload: dict) -> None:
                     "type": "special",
                     "options": {
                         "match": "null",
-                        "result": {"text": "UNKNOWN", "color": "#555555"},
+                        "result": {"text": "UNKNOWN", "color": "gray"},
                     },
                 },
             ],
             "color": {"mode": "thresholds"},
             "thresholds": {
                 "mode": "absolute",
-                "steps": [{"color": "#555555", "value": None}],
+                "steps": [{"color": "gray", "value": None}],
             },
         },
     }

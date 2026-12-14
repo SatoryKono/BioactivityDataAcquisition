@@ -34,6 +34,22 @@ PANEL_MONITOR_MEMORY_PRESSURE = "Monitor Memory Pressure"
 PANEL_INSPECT_TELEMETRY_MISSING = "Monitor Telemetry"
 UNTITLED_PANEL_TITLE = "<untitled>"
 
+# DASH-COLOR-002: state color is expressed with named Grafana theme tokens only.
+# A hex literal is frozen to one theme's value and never follows a theme switch,
+# so a literal and a token for the same state can disagree on screen.
+NAMED_STATE_COLORS = (
+    "blue",
+    "dark-orange",
+    "gray",
+    "green",
+    "orange",
+    "purple",
+    "red",
+    "text",
+    "transparent",
+    "yellow",
+)
+
 EXPECTED_STEPS: list[JsonObject] = [
     {"color": "green", "value": None},
     {"color": "orange", "value": 1},
@@ -202,20 +218,70 @@ def _semantic_palette(value: object) -> object:
     if isinstance(value, dict):
         return {
             key: {
-                "#555555": "gray",
-                "#A3A3A3": "gray",
                 "text": "gray",
-                "#9CA3AF": "gray",
-                "#475569": "gray",
-                "#14532d": "green",
-                "#9a3412": "orange",
-                "#9f1239": "red",
             }.get(item, item)
             if key == "color" and isinstance(item, str)
             else _semantic_palette(item)
             for key, item in value.items()
         }
     return value
+
+
+def _iter_color_literals(node: Any, path: str = "panel") -> list[tuple[str, str]]:
+    """Collect every string color literal of a panel with its JSON path."""
+    found: list[tuple[str, str]] = []
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "color" and isinstance(value, str):
+                found.append((f"{path}.{key}", value))
+            found.extend(_iter_color_literals(value, f"{path}.{key}"))
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            found.extend(_iter_color_literals(value, f"{path}[{index}]"))
+    return found
+
+
+def _state_color_errors(dashboard_path: Path, panel: JsonObject) -> list[str]:
+    """State colors must be named theme tokens (DASH-COLOR-002)."""
+    title = str(panel.get("title", UNTITLED_PANEL_TITLE))
+    errors: list[str] = []
+    for color_path, value in _iter_color_literals(panel):
+        if value.startswith("#"):
+            errors.append(
+                f"{dashboard_path}: panel '{title}' must express state color as a "
+                f"named theme token, found literal {value!r} at {color_path}"
+            )
+        elif value not in NAMED_STATE_COLORS:
+            errors.append(
+                f"{dashboard_path}: panel '{title}' uses unknown color token "
+                f"{value!r} at {color_path}"
+            )
+    return errors
+
+
+def _redundant_threshold_step_errors(
+    dashboard_path: Path, panel: JsonObject
+) -> list[str]:
+    """A step that repeats the color already in force can never change the color."""
+    title = str(panel.get("title", UNTITLED_PANEL_TITLE))
+    defaults = panel.get("fieldConfig", {}).get("defaults", {})
+    thresholds = defaults.get("thresholds", {})
+    steps = thresholds.get("steps") if isinstance(thresholds, dict) else None
+    if not isinstance(steps, list) or len(steps) < 2:
+        return []
+
+    errors: list[str] = []
+    effective = steps[0].get("color")
+    for step in steps[1:]:
+        color = step.get("color")
+        if color == effective:
+            errors.append(
+                f"{dashboard_path}: panel '{title}' has an unreachable threshold "
+                f"step at value {step.get('value')!r} repeating color {color!r}"
+            )
+        else:
+            effective = color
+    return errors
 
 
 def _stat_color_mode_error(
@@ -593,6 +659,8 @@ def _panel_errors(dashboard_path: Path, panel: JsonObject) -> list[str]:
         + _panel_type_errors(dashboard_path, panel)
         + _fail_closed_panel_errors(dashboard_path, panel, expected_no_value)
         + _empty_state_hedge_errors(dashboard_path, panel)
+        + _state_color_errors(dashboard_path, panel)
+        + _redundant_threshold_step_errors(dashboard_path, panel)
     )
 
 

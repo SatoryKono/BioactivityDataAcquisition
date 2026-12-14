@@ -155,6 +155,20 @@ one oversized chart from masking a prose-heavy group.
 - No exception may be added merely to preserve a legacy screenshot. A necessary
   exception requires a documented operator rationale and a contract-test change.
 
+`DASH-COLOR-002` — one color mechanism for the whole fleet:
+
+- Every state color MUST be a named Grafana theme token (`green`, `orange`,
+  `red`, `gray`, `yellow`, `blue`, `purple`, `dark-orange`, `text`,
+  `transparent`). Hex literals in `thresholds.steps[].color`, in value
+  mappings (`mappings`, `valueMappings`, including field overrides) and in
+  any other state color position are forbidden: a literal keeps the value of
+  one theme, while a token is resolved against the active theme, so one state
+  would otherwise be painted differently in Dark and Light.
+- A threshold step MUST NOT repeat the color already in force for the
+  preceding range. Such a step can never change the color and is unreachable.
+- Replacing a color with a token MUST NOT change threshold values, `noValue`
+  text, or the meaning of a panel description.
+
 ### 5.4 Scalar information density in additional panel groups
 
 `REQ-DASH-004` / `DASH-DENSITY-002`:
@@ -268,6 +282,7 @@ Allowlist/operator-question contract: [requirement-gates.yaml](../03-guides/dash
 | Density, typography, and fill policy | `tests/integration/test_dashboard_presentation_requirements.py` |
 | Computed title/body font floors | `scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs` plus `check_grafana_dashboard_audit_preflight.py` and their unit tests |
 | State/threshold palette | `python -m scripts.engineering.qa check-dashboard-visual-semantics` |
+| Color mechanism and reachable steps (`DASH-COLOR-002`) | `python -m scripts.engineering.qa check-dashboard-visual-semantics` + `tests/integration/test_dashboard_visual_semantics.py` |
 | Inventory and metadata | `python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles` |
 | Query scope and duplication | `report-dashboard-promql-scope --check`; `report-dashboard-query-duplicates --check` |
 | Performance | `python -m scripts.engineering.qa check-dashboard-performance-budgets` |
