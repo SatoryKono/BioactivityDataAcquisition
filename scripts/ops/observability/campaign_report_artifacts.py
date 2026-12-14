@@ -5,9 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from tempfile import TemporaryDirectory
 from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from bioetl.domain.control_plane.run_evidence_location import (
     DEFAULT_EVIDENCE_ROOT_ALIAS,
@@ -103,9 +103,12 @@ def _check_children(
 ) -> set[RunReport]:
     children = set()
     for step in payload["execution"]:
-        if step.get("kind") != "pipeline" or not (
-            step.get("status") == "success" or step.get("pipeline_run_id")
-        ):
+        if step.get("kind") != "pipeline":
+            continue
+        if step.get("status") == "failed" and not step.get("pipeline_run_id"):
+            children.update(_failed_step_reports(parent, step, reports))
+            continue
+        if step.get("status") != "success" and not step.get("pipeline_run_id"):
             continue
         child = RunReport(
             "pipeline",
@@ -126,6 +129,29 @@ def _check_children(
             )
         children.add(child)
     return children
+
+
+def _failed_step_reports(
+    parent: RunReport, step: dict, reports: dict[RunReport, dict]
+) -> set[RunReport]:
+    """Find the committed child when an exception prevented returning its run ID."""
+    step_id = step.get("step_id")
+    if not step_id:
+        return set()
+    matches = set()
+    for run, report in reports.items():
+        if run.kind != "pipeline" or run.owner != step.get("pipeline_name"):
+            continue
+        identity = report["identity"]
+        if (
+            identity.get("workflow_run_id") == parent.run_id
+            and identity.get("workflow_step_id") == step_id
+            and identity.get("status") in {"failed", "shutdown"}
+        ):
+            matches.add(run)
+    if len(matches) > 1:
+        raise ValueError(f"Ambiguous failed child report for {parent.label}: {step_id}")
+    return matches
 
 
 def _check_source_path(path: Path, root: Path) -> None:
