@@ -109,6 +109,33 @@ def test_content_hash_service_matches_canonical_transform_contract() -> None:
     )
 
 
+def test_nested_metadata_is_excluded_at_every_depth() -> None:
+    service = EntityIdentityGenerator()
+    clean = {"details": {}, "items": [{"value": 1}, {"value": 2}]}
+    record = {
+        "details": {"_run_id": "A"},
+        "items": [
+            {"value": 1, "_run_id": "A"},
+            {"value": 2, "_future": {"value": 0}},
+        ],
+    }
+    expected = generate_content_hash(clean, "chembl")
+    assert service.compute_content_hash("chembl", record) == expected
+    assert record["details"] == {"_run_id": "A"}
+    changed = {"details": {}, "items": [{"value": 3}, {"value": 2}]}
+    reordered = {"details": {}, "items": [{"value": 2}, {"value": 1}]}
+    assert generate_content_hash(changed, "chembl") != expected
+    assert generate_content_hash(reordered, "chembl") != expected
+
+
+def test_nested_metadata_is_excluded_before_set_like_sorting() -> None:
+    records = {"items": [{"_index": 1, "id": "B"}, {"_index": 2, "id": "A"}]}
+    clean = {"items": [{"id": "A"}, {"id": "B"}]}
+    assert generate_content_hash(
+        records, "chembl", set_like_fields={"items"}
+    ) == generate_content_hash(clean, "chembl", set_like_fields={"items"})
+
+
 def test_content_hash_future_meta_field_contract() -> None:
     """Future underscore-prefixed technical fields MUST NOT alter content hash."""
     service = EntityIdentityGenerator()
