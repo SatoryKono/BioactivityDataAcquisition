@@ -16,9 +16,7 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
 )
-from bioetl.domain.schemas.chembl._target_model_factories import (
-    build_candidate_decision_model,
-)
+from bioetl.domain.schemas.chembl.target import build_candidate_decision_model
 from bioetl.infrastructure.adapters.iuphar import IupharTargetClassificationAdapter
 from tests.contract.schemas._schema_row_helpers import minimal_schema_dataframe
 from tests.contract.target_candidate_mutations import MUTATIONS, mutate
