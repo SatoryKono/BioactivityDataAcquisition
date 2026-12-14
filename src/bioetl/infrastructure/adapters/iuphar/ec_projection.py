@@ -7,6 +7,11 @@ from collections.abc import Mapping
 
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.reference_ids import normalize_target_taxon_id
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    MULTIFUNCTIONAL_ENZYME_SUBCLASS,
+    allows_ec_mixture,
+    select_effective_enzyme_subclass,
+)
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters.iuphar._ec_source import (
     source_component,
@@ -182,24 +187,33 @@ def enzyme_subclass_projection(
             "target_subclass_status": "conflicting",
             "target_subclass_evidence": serialize_json_canonical(evidence),
         }
-    label = enzyme_working_subclass(
-        parent_class, status, json.loads(raw_groups), business
+    groups = json.loads(raw_groups)
+    catalytic = json.loads(source_evidence)
+    label = enzyme_working_subclass(parent_class, status, groups, business)
+    reason = (
+        "same_protein_reviewed_form"
+        if label == MULTIFUNCTIONAL_ENZYME_SUBCLASS
+        else "confirmed_ec_group"
     )
+    if label is None and parent_class == "Enzyme" and status == "multiple_groups":
+        label, _, reason = select_effective_enzyme_subclass(
+            status,
+            groups,
+            verified_multifunctional=False,
+            allow_ec_mixture=allows_ec_mixture(catalytic),
+        )
     if label is None:
         return {}
     evidence = json.loads(base)
-    catalytic = json.loads(source_evidence)
     evidence.update(
         source="BioETL reviewed EC",
         release=evidence.get("release") or "validated_sources_v1",
-        reason="same_protein_reviewed_form"
-        if label == "Multifunctional"
-        else "confirmed_ec_group",
+        reason=reason,
         rule_version=ENZYME_SUBCLASS_RULE,
         ec_assignment_status=status,
         ec_sources=catalytic["sources"],
     )
-    if label == "Multifunctional":
+    if reason == "same_protein_reviewed_form":
         evidence["form_review"] = UMPS_FORM_REVIEW
     return {
         "target_working_subclass": label,

@@ -358,7 +358,7 @@ def test_explicit_standalone_version_binds_published_schema_and_profile(
     assert identity.contract_ref == dq.contract_ref
     assert identity.dq_policy_ref == base_identity.dq_policy_ref
     if version == "3.6.0":
-        assert identity.rule_bundle_version == "enzyme-ec-subclasses-2.1.0"
+        assert identity.rule_bundle_version == "enzyme-ec-subclasses-1.2.0"
         assert dq.rule_bundle_version == base_identity.rule_bundle_version
     else:
         assert identity.rule_bundle_version == dq.rule_bundle_version

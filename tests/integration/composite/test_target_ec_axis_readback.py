@@ -96,6 +96,7 @@ _CASES = (
     ("CHEMBL4829", "O00763", 3146, "6.4.1.2", "Enzyme", [6]),
     # Deliberately synthetic EC7 on an independently matched enzyme anchor.
     ("CHEMBL980007", "P04035", 7007, "7.1.1.1", "Enzyme", [7]),
+    ("CHEMBL980016", "Q00006", 9016, "1.1.1.34|7.1.1.1", "Enzyme", [1, 7]),
     ("CHEMBL980005", "Q00005", 5, "5.1.-.-", None, [5]),
     ("CHEMBL980006", "Q00006", 6, "6.1.-.-", None, [6]),
     ("CHEMBL980008", "Q00008", 8, None, None, []),
@@ -247,6 +248,7 @@ def _assert_enzyme_subclasses(records):
         "CHEMBL4411": "Isomerase",
         "CHEMBL4829": "Ligase",
         "CHEMBL980007": "Translocase",
+        "CHEMBL980016": "Multifunctional",
         "CHEMBL5216": "Multifunctional",
     }
     for record in records:
@@ -262,6 +264,12 @@ def _assert_enzyme_subclasses(records):
                 witness["component_id"] == "3516"
                 and witness["uniprot_entry_version"] == 249
             )
+        if target == "CHEMBL980016":
+            assert record["effective_class"] == "Enzyme"
+            evidence = json.loads(record["target_subclass_evidence"])
+            assert evidence["reason"] == "multiple_confirmed_ec_subclasses"
+            assert "form_review" not in evidence
+            assert "form_review_reason" not in evidence
         if target == "CHEMBL205":
             evidence = json.loads(record["ec_evidence"])
             assert evidence["component_codes"] == ["4.2.1.1", "4.2.1.69"]
@@ -410,6 +418,10 @@ async def test_catalytic_axis_survives_silver_gold_and_exports(
                 '["Oxidoreductase"]',
             )
             assert effective["CHEMBL5216"] == (
+                ENZYME_SUBCLASS_PROJECTION_VERSION,
+                '["Multifunctional"]',
+            )
+            assert effective["CHEMBL980016"] == (
                 ENZYME_SUBCLASS_PROJECTION_VERSION,
                 '["Multifunctional"]',
             )

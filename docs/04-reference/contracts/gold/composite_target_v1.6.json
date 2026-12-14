@@ -567,7 +567,7 @@
       ],
       "nullable": true,
       "description": "Version of the EC-derived effective Enzyme subclass projection.",
-      "const": "2.1.0"
+      "const": "2.2.0"
     }
   },
   "required": [

@@ -19,6 +19,7 @@ from .effective_policy import (
     ION_CHANNEL,
     REVIEWED_CLASS_RULE,
     TRANSCRIPTION_FACTOR_CLASS,
+    activity_name_objection,
     allows_catalytic_name_fallback,
     ec_categories,
     name_keyword_class,
@@ -1438,6 +1439,29 @@ def _has_channel_candidate(
     return False
 
 
+def _reconciled_ec_mixture(row: ValidatedInput) -> frozenset[int]:
+    business = _source_business(row)
+    reconciled = business.get("target_ec_reconciliation_v1")
+    if (
+        business.get("target_type") != "SINGLE PROTEIN"
+        or not business.get("target_id")
+        or not has_reported_ec_without_selection(business)
+        or not isinstance(reconciled, Mapping)
+        or reconciled.get("status") != "multiple_reported"
+        or project_primary_component(business, taxon=row.taxon).features is None
+    ):
+        return frozenset()
+    groups = reconciled.get("groups")
+    if (
+        not isinstance(groups, list)
+        or not all(type(group) is int and 1 <= group <= 7 for group in groups)
+        or len(set(groups)) < 2
+        or activity_name_objection(business, groups)
+    ):
+        return frozenset()
+    return frozenset(groups)
+
+
 def _fallback_effective_class(
     row: ValidatedInput,
     snapshot: IndexedSnapshot,
@@ -1449,7 +1473,8 @@ def _fallback_effective_class(
     ranked: bool,
 ) -> tuple[Resolution, str] | None:
     categories = ec_categories(row.ec_numbers)
-    if not categories:
+    reconciled = _reconciled_ec_mixture(row) if not categories else frozenset()
+    if not categories and not reconciled:
         return _fallback_keyword_class(row, match, outcome, ranked=ranked)
     if outcome.effective_class == ION_CHANNEL or outcome.iuphar_class == ION_CHANNEL:
         return None
@@ -1468,9 +1493,14 @@ def _fallback_effective_class(
     )
     if _has_channel_candidate(row, snapshot, outcome, candidate_ids):
         return None
+    categories = categories or reconciled
     if _keeps_effective_class(row, categories, outcome, match, local, ranked=ranked):
         return None
-    content = "|".join(sorted({item.raw for item in row.ec_numbers if item.valid}))
+    content = (
+        "EC groups " + ",".join(map(str, sorted(reconciled)))
+        if reconciled
+        else "|".join(sorted({item.raw for item in row.ec_numbers if item.valid}))
+    )
     return select_ec_class(outcome, categories), content
 
 

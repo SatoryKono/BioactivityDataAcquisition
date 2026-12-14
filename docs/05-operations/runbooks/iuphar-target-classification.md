@@ -2006,6 +2006,19 @@ decision status, evidence and EC fields in the export. For an `Enzyme`, the
 `effective_subclasses` array contains the confirmed EC-derived working label
 or an empty array when the decision abstains.
 
+Working-subclass rule `enzyme-ec-subclasses-1.2.0` publishes a clean mix of
+reconciled EC classes on one bound single-protein component as `Enzyme` and
+`Multifunctional`. Category 7 counts in a mixture. This case carries reason
+`multiple_confirmed_ec_subclasses` without form evidence. The reviewed UMPS
+form keeps `same_protein_reviewed_form` and hashed evidence. Other forms of
+that target keep an empty working subclass for a multiple-group decision.
+
+The standalone `3.6.0` and Composite `1.6.0` writer pair seals this decision
+with marker `2.2.0`. Use strategy B on a fresh storage root for existing
+`2.1.0` markers. Preserve the original Silver and Gold roots and their
+exports. Rebuild the candidate pair and verify the new marker and the
+working subclass on readback before changing the consumer destination.
+
 On a separate copy, simulate writing the candidate Silver while Gold still
 points at the baseline. Restore the original Silver version and check its table schema. Delta Restore
 can restore the data files while retaining newer classification columns. If

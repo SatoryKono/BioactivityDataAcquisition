@@ -214,10 +214,10 @@ def _functional_name_hit(
 def select_ec_class(outcome: Resolution, categories: frozenset[int]) -> Resolution:
     """Map confirmed EC top levels to an effective class without Multitarget.
 
-    Multiple distinct categories resolve to bare ``Enzyme`` (subclass stays
-    empty until a reviewed multifunctional form). A single recognized level
-    uses ``_EC_LABELS`` (including 7 → Translocase). Empty or unrecognized
-    categories leave the outcome unchanged.
+    Multiple distinct categories resolve to bare ``Enzyme``. The writers
+    separately assign the working subclass from scoped EC evidence or reviewed
+    form evidence. A single recognized level uses ``_EC_LABELS`` (including
+    7 → Translocase). Empty or unrecognized categories leave the outcome unchanged.
     """
     if len(categories) > 1:
         return _select_local_class(outcome, "Enzyme", "ec_rule", EC_CLASS_RULE)

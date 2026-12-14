@@ -11,7 +11,8 @@ from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_subclass_decision import valid_subclass_decision
 
-ENZYME_SUBCLASS_PROJECTION_VERSION = "2.1.0"
+ENZYME_SUBCLASS_PROJECTION_VERSION = "2.2.0"
+ENZYME_SUBCLASS_RULE_VERSION = "enzyme-ec-subclasses-1.2.0"
 EC_ENZYME_SUBCLASS_LABELS = (
     "Oxidoreductase",
     "Transferase",
@@ -22,6 +23,7 @@ EC_ENZYME_SUBCLASS_LABELS = (
     "Translocase",
 )
 MULTIFUNCTIONAL_ENZYME_SUBCLASS = "Multifunctional"
+EC_MULTIFUNCTIONAL_REASON = "multiple_confirmed_ec_subclasses"
 
 _ABSTENTIONS = {
     "multiple_groups": ("unassigned", "unverified_multifunctional_form"),
@@ -65,15 +67,38 @@ _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def select_effective_enzyme_subclass(
-    status: str, groups: list[int], *, verified_multifunctional: bool
+    status: str,
+    groups: list[int],
+    *,
+    verified_multifunctional: bool,
+    allow_ec_mixture: bool = False,
 ) -> tuple[str | None, str, str]:
     """Resolve a subclass within a previously confirmed Enzyme class."""
     if status == "single_group":
         return _single_group_label(groups), "local", "confirmed_ec_group"
     if status == "multiple_groups" and groups == [2, 4] and verified_multifunctional:
         return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "local", "same_protein_reviewed_form"
+    if (
+        status == "multiple_groups"
+        and allow_ec_mixture
+        and len(set(groups)) >= 2
+        and all(type(group) is int and 1 <= group <= 7 for group in groups)
+    ):
+        return MULTIFUNCTIONAL_ENZYME_SUBCLASS, "local", EC_MULTIFUNCTIONAL_REASON
     subclass_status, reason = _ABSTENTIONS[status]
     return None, subclass_status, reason
+
+
+def allows_ec_mixture(evidence: Mapping[str, object]) -> bool:
+    """Require one identified component and reserve the UMPS target for form review."""
+    target = evidence.get("target_id")
+    return (
+        evidence.get("entity") == "SINGLE PROTEIN"
+        and isinstance(target, str)
+        and bool(target)
+        and target != _UMPS_SCOPE["target_id"]
+        and all(evidence.get(field) for field in ("component_id", "accession", "taxon"))
+    )
 
 
 def _single_group_label(groups: list[int]) -> str:
@@ -146,8 +171,15 @@ def _expected_ec_label(
         evidence, ec_evidence
     )
     label, _, reason = select_effective_enzyme_subclass(
-        status, groups, verified_multifunctional=verified_form
+        status,
+        groups,
+        verified_multifunctional=verified_form,
+        allow_ec_mixture=allows_ec_mixture(ec_evidence),
     )
+    if reason == EC_MULTIFUNCTIONAL_REASON and (
+        "form_review" in evidence or "form_review_reason" in evidence
+    ):
+        return None
     return label if evidence.get("reason") == reason else None
 
 
@@ -179,9 +211,12 @@ def _valid_subclass_output(
     ec_evidence: Mapping[str, object],
 ) -> bool:
     if row.get("effective_subclasses") == "[]":
+        status = str(row.get("ec_assignment_status"))
         abstention = (row.get("target_subclass_status"), evidence.get("reason"))
-        return row.get("target_working_subclass") is None and (
-            abstention == _ABSTENTIONS.get(str(row.get("ec_assignment_status")))
+        return (
+            row.get("target_working_subclass") is None
+            and (status != "multiple_groups" or not allows_ec_mixture(ec_evidence))
+            and abstention == _ABSTENTIONS.get(status)
         )
     return _valid_assigned_output(row, groups, evidence, ec_evidence)
 
@@ -206,7 +241,7 @@ def _valid_sealed_decision(row: Mapping[str, object]) -> bool:
     evidence = json.loads(str(row["target_subclass_evidence"]))
     ec_evidence = json.loads(str(row["ec_evidence"]))
     expected = {
-        "rule_version": f"enzyme-ec-subclasses-{ENZYME_SUBCLASS_PROJECTION_VERSION}",
+        "rule_version": ENZYME_SUBCLASS_RULE_VERSION,
         "ec_assignment_status": row["ec_assignment_status"],
         "ec_sources": ec_evidence["sources"],
     }
