@@ -182,10 +182,13 @@ class TestCiCoverageSurfaceMatrix:
         assert "if: ${{ always() && !cancelled() }}" in coverage_block
         assert aggregation["artifact_pattern"] == "coverage-data-*"
         assert "pattern: coverage-data-*" in coverage_block
-        for job in aggregation["required_upstream_jobs"]:
-            assert f"- {job}" in coverage_block, (
-                f"coverage-verify must need required coverage producer {job}"
-            )
+        coverage_job = _load_yaml(ROOT / matrix["workflow_path"])["jobs"][
+            "coverage-verify"
+        ]
+        # test-fast is a completion dependency, but it emits no coverage data.
+        assert set(aggregation["required_upstream_jobs"]) == set(
+            coverage_job["needs"]
+        ) - {"test-fast"}
 
         for job in (
             "smoke-check",
@@ -205,10 +208,15 @@ class TestCiCoverageSurfaceMatrix:
             assert "include-hidden-files: true" in block
             assert "if-no-files-found: error" in block
 
-        for shard in aggregation["required_blocking_lane_shards"]:
-            assert shard in coverage_block, (
-                f"coverage-verify must fail closed when {shard} is unavailable"
-            )
+        required_shards = re.search(
+            r"(?ms)^[ ]+required_shards=\(\n(?P<paths>.*?)^[ ]+\)$",
+            coverage_block,
+        )
+        assert required_shards, "coverage-verify must declare its required shard array"
+        declared_paths = aggregation["required_blocking_lane_shards"]
+        workflow_paths = required_shards.group("paths").split()
+        assert len(declared_paths) == len(set(declared_paths))
+        assert set(declared_paths) == set(workflow_paths)
 
         matrix_entry = entries["test-matrix"]
         matrix_block = _job_block(workflow, "test-matrix")
