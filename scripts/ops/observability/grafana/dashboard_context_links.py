@@ -52,6 +52,20 @@ PATH_BY_UID: dict[str, str] = {
     uid: grafana_dashboard_slug(title) for uid, title in DASHBOARD_TITLES.items()
 }
 
+# Canonical board-level link labels (#14306). Every cross-dashboard link that
+# addresses a dashboard root carries exactly one label per addressee:
+# "Open " + the dashboard name without its portfolio number. The numbered
+# portfolio titles stay reserved for the navigation bus (panel 1000) and the
+# Incident cross-domain handoff strip (panel 2542).
+CANONICAL_LINK_LABELS: dict[str, str] = {
+    uid: "Open " + title.partition(". ")[2] for uid, title in DASHBOARD_TITLES.items()
+}
+
+
+def canonical_link_label(uid: str) -> str:
+    """Return the one canonical link label for a dashboard addressee."""
+    return CANONICAL_LINK_LABELS[uid]
+
 CORE_VAR_ORDER: tuple[str, ...] = ("workflow", "pipeline", "run_type", "run_id")
 TIME_TOKEN = "${__url_time_range}"
 RUN_EXPLORER_RESET_URL = (

@@ -670,11 +670,7 @@ def test_overview_and_runtime_dashboards_expose_data_quality_handoff() -> None:
     for dashboard_name in ("bioetl-overview-v2.json", "bioetl-incident-v1.json"):
         _assert_named_dashboard_handoff(
             dashboard_name=dashboard_name,
-            expected_title=(
-                "4. Data Quality"
-                if dashboard_name == "bioetl-incident-v1.json"
-                else "Open Data Quality"
-            ),
+            expected_title="Open Data Quality",
             url_prefix="/d/bioetl-dq-v2",
         )
 
@@ -684,7 +680,11 @@ def test_runtime_and_dq_dashboards_expose_control_plane_handoff() -> None:
     for dashboard_name in ("bioetl-incident-v1.json", "bioetl-dq-v2.json"):
         _assert_named_dashboard_handoff(
             dashboard_name=dashboard_name,
-            expected_title="2. Replay Readiness",
+            expected_title=(
+                "Open Replay Readiness"
+                if dashboard_name == "bioetl-incident-v1.json"
+                else "2. Replay Readiness"
+            ),
             url_prefix="/d/bioetl-control-plane-v1/2-replay-readiness",
         )
 

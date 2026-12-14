@@ -89,7 +89,11 @@ def test_provenance_panels_share_readability_contract() -> None:
         panels = {panel.get("id"): panel for panel in _walk(data.get("panels"))}
         provenance = panels[panel_id]
         if filename in {"bioetl-overview-v2.json", "bioetl-dq-v2.json"}:
-            assert provenance["title"] == "Review Run Context"
+            assert provenance["title"] == (
+                "Review Selected Run Context"
+                if filename == "bioetl-dq-v2.json"
+                else "Review Run Context"
+            )
             assert provenance["type"] == ("table" if panel_id == 99 else "stat")
             if panel_id == 9400:
                 assert provenance["options"]["textMode"] == "value_and_name"

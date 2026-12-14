@@ -9,7 +9,10 @@ from scripts.ops.observability.grafana._incident_alert_history import (
     alert_history_key,
     scope_current_alerts,
 )
-from scripts.ops.observability.grafana.dashboard_context_links import DASHBOARD_TITLES
+from scripts.ops.observability.grafana.dashboard_context_links import (
+    DASHBOARD_TITLES,
+    canonical_link_label,
+)
 
 _RECORDED_AT = "Recorded at"
 _EVENT_FRESHNESS = "Event freshness"
@@ -864,9 +867,10 @@ def _incident_link_title(url: str) -> str | None:
             return _INCIDENT_VIEW_TITLES.get(params["viewPanel"][0])
         return None
     if uid in _WORKSPACE_TARGETS:
-        return DASHBOARD_TITLES[uid]
+        # Canonical board-level label (#14306): one signature per addressee.
+        return canonical_link_label(uid)
     if uid == "bioetl-run-explorer-v1" and "${run_id:queryparam}" in query:
-        return "Open Run Explorer"
+        return canonical_link_label("bioetl-run-explorer-v1")
     return None
 
 
@@ -874,6 +878,9 @@ def align_incident_link_titles(panels: list[dict]) -> None:
     """Use the same destination names for nested cards, data links and navigation."""
     for panel in _walk_panels(panels):
         options = panel.get("options", {})
+        if panel.get("id") == 1000:
+            # The navigation bus keeps the numbered dashboard titles.
+            continue
         if panel.get("id") == 2542:
             for uid in _WORKSPACE_TARGETS:
                 title = DASHBOARD_TITLES[uid]

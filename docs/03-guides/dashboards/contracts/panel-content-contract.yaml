@@ -357,7 +357,7 @@ dashboards:
         - not_applicable
         render_profiles: *id001
       '9400':
-        title: Review Run Context
+        title: Review Selected Run Context
         role: identity_table
         tier: 3
         scope: selected_run
@@ -435,7 +435,7 @@ dashboards:
         - backend_error
         render_profiles: *id001
       '9406':
-        title: Review Selected Run Status
+        title: Review Selected Run Quality
         role: evidence_table
         tier: 3
         scope: selected_run
@@ -2281,7 +2281,7 @@ dashboards:
         - not_applicable
         render_profiles: *id005
       '2101':
-        title: Review Selected Run Status
+        title: Review Selected Run Verdict
         role: evidence_table
         tier: 3
         scope: selected_run
@@ -2673,7 +2673,7 @@ dashboards:
         - backend_error
         render_profiles: *id001
       '9450':
-        title: Inspect Saved Run Evidence
+        title: Inspect Saved Run Evidence · Data Quality
         role: row_group
         tier: 4
         scope: global
@@ -2688,7 +2688,7 @@ dashboards:
         - not_applicable
         render_profiles: *id003
       '9451':
-        title: Inspect Selected Run Domains
+        title: Inspect Selected Run Domains · Data Quality
         role: forensic_table
         tier: 3
         scope: selected_run
@@ -2710,7 +2710,7 @@ dashboards:
         - backend_error
         render_profiles: *id003
       '9452':
-        title: Inspect Selected Run Identity
+        title: Inspect Selected Run Identity · Run Overview
         role: guidance
         tier: 4
         scope: selected_run
@@ -2725,7 +2725,7 @@ dashboards:
         - not_applicable
         render_profiles: *id004
       '9460':
-        title: Inspect Selected Run Stages
+        title: Inspect Selected Run Stages · Data Quality
         role: guidance
         tier: 4
         scope: selected_run
@@ -3116,7 +3116,7 @@ dashboards:
         - first_window_light
         - zoom_200
       '2005':
-        title: Monitor Global Alerts
+        title: Monitor Global Alert Snapshot
         role: evidence_table
         tier: 3
         scope: time_range
@@ -3188,7 +3188,7 @@ dashboards:
         - Parameter
         - Value
       '9460':
-        title: Inspect Selected Run Stages
+        title: Review Selected Run Stages
         role: evidence_table
         tier: 3
         scope: selected_run

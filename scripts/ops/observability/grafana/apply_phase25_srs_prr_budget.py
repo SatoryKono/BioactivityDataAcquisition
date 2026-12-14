@@ -616,7 +616,7 @@ _DQ_IDENTITY_ACTION = (
     "$selected := $exists($id) and $contains($string($id), "
     "/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/); "
     "[{'_bioetl_frame': 'identity_action', "
-    "'action': $selected ? 'Open run identity' : 'Choose a run in Run Explorer', "
+    "'action': $selected ? 'Open run identity' : 'Open Run Explorer', "
     "'action_path': $selected ? '/d/bioetl-overview-v2/3-run-overview' "
     ": '/d/bioetl-run-explorer-v1/1-run-explorer', "
     "'action_query': $selected ? 'viewPanel=9300' : 'var-lookup_run_id='}])"
@@ -1566,7 +1566,7 @@ def apply_dq(data: dict[str, Any]) -> None:
     processed = _by_id(data, 9403)
     processed["links"] = [
         {
-            "title": "Choose a run in Run Explorer",
+            "title": "Open Run Explorer",
             "url": _RUN_EXPLORER_URL,
             "targetBlank": False,
             "includeVars": False,
@@ -1617,7 +1617,7 @@ def apply_incident(data: dict[str, Any]) -> None:
 
     _replace_with_handoff(
         _by_id(data, 9460),
-        title="Inspect Selected Run Stages",
+        title="Inspect Selected Run Stages · Data Quality",
         description=(
             "SELECTED RUN · Canonical stage table is DQ panel 9460 (rev7 §2.4)."
         ),
@@ -1628,7 +1628,7 @@ def apply_incident(data: dict[str, Any]) -> None:
     )
     _replace_with_handoff(
         _by_id(data, 9452),
-        title="Inspect Selected Run Identity",
+        title="Inspect Selected Run Identity · Run Overview",
         description=("SELECTED RUN · Canonical identity is Overview 9300 (rev7 §2.4)."),
         content=(
             "**Canonical identity:** [Open Review Run Identity on Overview]"

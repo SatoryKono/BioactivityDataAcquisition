@@ -150,7 +150,15 @@ def _walk_panels(panels):
             yield from _walk_panels(panel.get("panels", []))
 
 
+# Fleet-wide unique panel titles (#14306): the same saved-run status surface
+# is rendered on three boards, so every board names it in its own vocabulary.
 SELECTED_RUN_STATUS_TITLE = "Review Selected Run Status"
+SELECTED_RUN_STATUS_TITLES_BY_UID = {
+    "bioetl-overview-v2": "Review Selected Run Status",
+    "bioetl-dq-v2": "Review Selected Run Quality",
+    "bioetl-incident-v1": "Review Selected Run Verdict",
+}
+SELECTED_RUN_STATUS_TITLES = frozenset(SELECTED_RUN_STATUS_TITLES_BY_UID.values())
 _OVERVIEW_UID = "bioetl-overview-v2"
 _CONTROL_PLANE_UID = "bioetl-control-plane-v1"
 _CURRENT_PREFIX = "CURRENT · Fresh pipeline/run_type telemetry only. "
@@ -183,17 +191,20 @@ def _stamp_control_plane_copy(panel: dict[str, object], uid: object) -> None:
 
 def _rewrite_selected_run_tables(panel: dict[str, object], uid: object) -> None:
     title = panel.get("title")
+    status_title = SELECTED_RUN_STATUS_TITLES_BY_UID.get(
+        str(uid), SELECTED_RUN_STATUS_TITLE
+    )
     if title == "Review Selected Run Summary":
         panel.update(
             _panel(
                 panel["id"],
-                SELECTED_RUN_STATUS_TITLE,
+                status_title,
                 panel["gridPos"],
                 domains=False,
             )
         )
-    elif title == SELECTED_RUN_STATUS_TITLE:
-        panel.update(_panel(panel["id"], title, panel["gridPos"], domains=False))
+    elif title in SELECTED_RUN_STATUS_TITLES:
+        panel.update(_panel(panel["id"], status_title, panel["gridPos"], domains=False))
         panel["description"] = STATUS_DESCRIPTION
     if uid == _OVERVIEW_UID and panel.get("id") == 9002:
         panel.update(_panel(9002, "Review Run Domains", panel["gridPos"], domains=True))
@@ -206,7 +217,7 @@ def _preserve_existing_links(
 ) -> None:
     if (
         panel.get("id") not in {9406, 9603, 9402, 9002}
-        and panel.get("title") != SELECTED_RUN_STATUS_TITLE
+        and panel.get("title") not in SELECTED_RUN_STATUS_TITLES
     ):
         return
     panel["links"] = old_links
@@ -225,13 +236,13 @@ def _stamp_status_links(panel: dict[str, object], uid: object) -> None:
                 "includeVars": False,
             }
             for title, target in (
-                ("Open Control Plane", "bioetl-control-plane-v1"),
+                ("Open Replay Readiness", "bioetl-control-plane-v1"),
                 ("Open Data Quality", "bioetl-dq-v2"),
                 ("Open Provider Evidence", "bioetl-overview-v2"),
             )
         ]
         panel["fieldConfig"]["defaults"]["links"][-1]["url"] += "&viewPanel=9480"
-    if panel.get("title") != SELECTED_RUN_STATUS_TITLE:
+    if panel.get("title") not in SELECTED_RUN_STATUS_TITLES:
         return
     panel["fieldConfig"]["defaults"]["links"] = [
         {
@@ -302,12 +313,14 @@ _STAGE_DISPLAY_ORDER = [
 ]
 
 
-def _stage_panel(grid: dict[str, int]) -> dict[str, object]:
+def _stage_panel(
+    grid: dict[str, int], *, title: str = "Inspect Selected Run Stages"
+) -> dict[str, object]:
     """Saved stage rows for the selected Run ID. They precede domain evidence."""
     return {
         "id": 9460,
         "type": "table",
-        "title": "Inspect Selected Run Stages",
+        "title": title,
         "gridPos": grid,
         "datasource": "BioETL Ops HTTP",
         "description": (
@@ -483,12 +496,37 @@ ROW_9450_DESCRIPTION = (
     "and recorded losses (Inspect Recorded Losses) of the selected Run ID."
 )
 
+# Fleet-wide unique panel titles (#14306): the saved-run evidence block is
+# rendered on Data Quality and Incident Workspace. Each board names the block
+# and its children after the surface that owns the evidence.
+SAVED_RUN_EVIDENCE_TITLES_BY_UID = {
+    "bioetl-overview-v2": {
+        "row": "Review Saved Run Evidence",
+        "stages": "Review Selected Run Stages",
+        "domains": "Review Selected Run Domains",
+        "identity": "Review Saved Run Identity",
+    },
+    "bioetl-dq-v2": {
+        "row": "Inspect Saved Run Evidence",
+        "stages": "Inspect Selected Run Stages",
+        "domains": "Inspect Selected Run Domains",
+        "identity": "Inspect Selected Run Identity",
+    },
+    "bioetl-incident-v1": {
+        "row": "Inspect Saved Run Evidence · Data Quality",
+        "stages": "Inspect Selected Run Stages · Data Quality",
+        "domains": "Inspect Selected Run Domains · Data Quality",
+        "identity": "Inspect Selected Run Identity · Run Overview",
+    },
+}
+
 
 def _append_saved_run_evidence_row(
     panels: list[object],
     *,
     include_identity: bool = True,
     include_duration: bool = False,
+    uid: str = "",
 ) -> None:
     panels[:] = [
         panel
@@ -503,10 +541,14 @@ def _append_saved_run_evidence_row(
         default=0,
     )
     offset = 3 if include_duration else 0
-    stages = _stage_panel({"x": 0, "y": y + 1 + offset, "w": 24, "h": 8})
+    titles = SAVED_RUN_EVIDENCE_TITLES_BY_UID.get(uid, {})
+    stages = _stage_panel(
+        {"x": 0, "y": y + 1 + offset, "w": 24, "h": 8},
+        title=titles.get("stages", "Inspect Selected Run Stages"),
+    )
     details = _panel(
         9451,
-        "Inspect Selected Run Domains",
+        titles.get("domains", "Inspect Selected Run Domains"),
         {"x": 0, "y": y + 9 + offset, "w": 24, "h": 10},
         domains=True,
     )
@@ -517,7 +559,7 @@ def _append_saved_run_evidence_row(
     if include_identity:
         summary = _panel(
             9452,
-            "Inspect Selected Run Identity",
+            titles.get("identity", "Inspect Selected Run Identity"),
             {"x": 0, "y": y + 19 + offset, "w": 24, "h": 8},
             domains=False,
         )
@@ -548,7 +590,7 @@ def _append_saved_run_evidence_row(
         {
             "id": 9450,
             "type": "row",
-            "title": "Inspect Saved Run Evidence",
+            "title": titles.get("row", "Inspect Saved Run Evidence"),
             "collapsed": True,
             "description": ROW_9450_DESCRIPTION,
             "gridPos": {"x": 0, "y": y, "w": 24, "h": 1},
@@ -957,6 +999,7 @@ def stamp_selected_run_panels(payload: dict[str, object]) -> None:
             panels,
             include_identity=uid != _CONTROL_PLANE_UID,
             include_duration=uid == "bioetl-runtime",
+            uid=str(uid),
         )
 
 

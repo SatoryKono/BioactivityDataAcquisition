@@ -679,7 +679,7 @@ _GUIDANCE_NO_RESULT_OV = (
     "query without evidence from a source query error."
 )
 _GUIDANCE_NO_RESULT_DQ = (
-    "If this panel has no result, inspect Review Selected Run Status "
+    "If this panel has no result, inspect Review Selected Run Quality "
     "(panel 9406) and its query status. No result alone cannot "
     "distinguish a successful query without evidence from a source "
     "query error."

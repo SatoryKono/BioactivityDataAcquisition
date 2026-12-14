@@ -10,9 +10,18 @@
 # PD5 test mock/fixture surface — product NewTypes/Ports stay strict (#6997+#6998+#6999+#7000).
 """Integration tests for critical panel actionable links."""
 
-import pytest
+from pathlib import Path
 
+import pytest
+import yaml
+
+from scripts.ops.observability.grafana.dashboard_context_links import (
+    CANONICAL_LINK_LABELS,
+    DASHBOARD_TITLES,
+)
 from tests.integration._grafana_test_support import (
+    collect_cross_dashboard_links,
+    dashboard_target_uid,
     get_dashboard_files,
     get_dashboard_panels,
     load_dashboard,
@@ -115,3 +124,35 @@ def test_critical_panels_have_open_target_pattern():
                             f"{dashboard_path.name}:{title} dashboard link title "
                             f"must start with 'Open ', 'Inspect ', or 'Review ', got {link_title!r}"
                         )
+
+def test_cross_dashboard_links_use_one_canonical_label_per_addressee():
+    """#14306: every addressee has exactly one canonical signature."""
+    labels_by_target: dict[str, set[str]] = {}
+    for dashboard_path in get_dashboard_files():
+        dashboard = load_dashboard(dashboard_path)
+        for link in collect_cross_dashboard_links(dashboard):
+            target = dashboard_target_uid(str(link.get("url", "")))
+            assert target is not None
+            labels_by_target.setdefault(target, set()).add(str(link.get("title", "")))
+
+    assert labels_by_target, "fleet must expose cross-dashboard board links"
+    for target, titles in sorted(labels_by_target.items()):
+        expected = CANONICAL_LINK_LABELS.get(target)
+        assert expected is not None, f"unknown dashboard addressee {target!r}"
+        assert titles == {expected}, (
+            f"{target} must use only the canonical label {expected!r}, "
+            f"got {sorted(titles)}"
+        )
+
+
+def test_navigation_contract_declares_the_canonical_labels():
+    """The shipped contract must publish the canonical label dictionary."""
+    contract = yaml.safe_load(
+        Path("docs/03-guides/dashboards/contracts/navigation-links.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    declared = contract["canonical_dashboard_link_labels"]
+    assert declared == dict(CANONICAL_LINK_LABELS)
+    for uid, title in DASHBOARD_TITLES.items():
+        assert CANONICAL_LINK_LABELS[uid] == "Open " + title.partition(". ")[2]

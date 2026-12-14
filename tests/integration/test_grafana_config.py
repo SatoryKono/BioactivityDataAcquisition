@@ -1403,7 +1403,11 @@ def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
                 assert "overflow:hidden" not in panel["options"]["content"]
                 continue
             if panel["type"] in {"table", "stat"}:
-                assert panel["title"] == "Review Run Context"
+                assert panel["title"] == (
+                    "Review Selected Run Context"
+                    if filename == "bioetl-dq-v2.json"
+                    else "Review Run Context"
+                )
                 assert panel["targets"][0]["withTransforms"] is False
                 assert "selection_context" in json.dumps(panel["transformations"])
                 if panel["type"] == "table":
