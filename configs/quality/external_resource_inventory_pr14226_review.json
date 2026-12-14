@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "7676881bfc9b1c6370d56ed91aec4be6215f2a86",
+  "source_ref": "16bd619678f96379e747331d680aa10aa0a518a4",
+  "source_reviews": {
+    "src/bioetl/infrastructure/locking/memory_lock.py": "Checks the alternate pipeline key under the existing mutex before granting a lock. TTL checker creation, task ownership, cancellation and shutdown are unchanged."
+  }
+}
