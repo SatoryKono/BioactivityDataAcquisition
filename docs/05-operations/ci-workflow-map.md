@@ -316,14 +316,14 @@ acceptance gates; workflow deletion is no longer a completion criterion.
 | `dashboard-adaptive-profile.yml` | Dashboard adaptive profile | Path-filtered adaptive profile provenance and scenes-parity ledger gate (F-01) |
 | `dashboard-first-window-noscroll.yml` | Dashboard first-window no-scroll | First-window no-scroll gate for all seven shipped dashboard UIDs (DASH-FIT-004) |
 | `dependency-review.yml` | Dependency review | Dispatch-only; missing base/head refs prevent a successful manual run. PR-time HIGH/CRITICAL lockfile/manifest review in `runtime` scope runs in `pr-required.yml` / `fast-governance` |
-| `docker-publish.yml` | Docker GHCR Publish | Reusable checkout-free publication of the scanned Main Integrity image; `main-ghcr-publish.yml` supplies the source SHA and artifact run. Publication requires the current main HEAD |
+| `docker-publish.yml` | Docker GHCR Publish | Reusable checkout-free publication of the scanned Main Integrity image; `main-ghcr-publish.yml` supplies the source SHA and artifact run. Publication requires the current main HEAD and no other waiting or pending `main-ghcr-publish.yml` run |
 | `docker.yml` | Docker Build & Compose Validation | Optional Docker contract (ADR-010 adjunct), reproducible Trivy/SBOM baseline, and blocking CRITICAL+HIGH+MEDIUM image gate; no direct push trigger. GHCR publication is owned by `docker-publish.yml` |
 | `docs.yml` | Docs & Diagrams | MkDocs, links, Mermaid lint, targeted ChEMBL render, drift; `pr-required.yml` owner (re-enabled #10263) |
 | `duplication-complexity.yml` | Duplication and Complexity Checks | Dup/complexity quality gates |
 | `e2e-matrix-health.yml` | E2E Matrix Health | End-to-end matrix health |
 | `github-settings-quarterly-review.yml` | Quarterly GitHub Settings Review | Read-only quarterly GitHub settings review |
 | `import-linter.yml` | Lint and Architecture Gates | import-linter + layer architecture |
-| `main-ghcr-publish.yml` | Main GHCR Publish | After a successful Main Integrity push on main, publish the scanned image for current HEAD through `ghcr-publish`. A stale SHA does not open a deployment |
+| `main-ghcr-publish.yml` | Main GHCR Publish | After a successful Main Integrity push on main, publish the scanned image for current HEAD through `ghcr-publish`. A stale SHA, or an existing waiting or pending publish, does not open a deployment |
 | `main-integrity.yml` | Main Integrity | Post-merge smoke, root hygiene, and Docker validation through `docker-complete` |
 | `memory-freshness.yml` | Memory freshness | Manual dispatch-only freshness and contract checks; automatic PR coverage is not established |
 | `memory-retention.yml` | Memory Retention Policy | Manual dispatch-only, non-destructive retention check |

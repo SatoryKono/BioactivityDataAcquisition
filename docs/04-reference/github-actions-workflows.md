@@ -96,7 +96,7 @@ retired; a current schedule owner and automatic execution are not established
 | `duplication-complexity.yml` | `Duplication and Complexity Checks` | `workflow_call` | `active` | `active` | Duplication, constructor-args, and complexity gates |
 | `e2e-matrix-health.yml` | `E2E Matrix Health` | `workflow_call`, `workflow_dispatch` | `active` | `active` | Blocking and nightly E2E matrix smoke lanes |
 | `import-linter.yml` | `Lint and Architecture Gates` | `workflow_call`, `workflow_dispatch` | `active` | `active` | Ruff/import-linter/architecture fast gates |
-| `main-ghcr-publish.yml` | `Main GHCR Publish` | `workflow_run` | `active` | `active` | After a successful Main Integrity push on main, publish the scanned image for current HEAD through `ghcr-publish` |
+| `main-ghcr-publish.yml` | `Main GHCR Publish` | `workflow_run` | `active` | `active` | After a successful Main Integrity push on main, publish the scanned image for current HEAD through `ghcr-publish` when no other publish run is waiting or pending |
 | `main-integrity.yml` | `Main Integrity` | `push`, `workflow_dispatch` | `active` | `active` | Post-merge smoke, root hygiene, and Docker validation through `docker-complete` |
 | `no-partial-tree-commits.yml` | `No partial-tree commits` | `pull_request_target`, `push`, `workflow_dispatch` | `active` | `active` | Trusted-base checker inspects candidate history without executing candidate code; required-status deployment must be verified separately (#13037) |
 | `opencode-pr-review.yml` | `opencode-pr-review` | `workflow_dispatch` | `active` | `active` | Dispatch-only stub (#11012); remote OpenCode installer removed until a digest pin exists |
@@ -155,7 +155,7 @@ retired; a current schedule owner and automatic execution are not established
 | --- | --- | --- | --- | --- | --- |
 | `dashboard-render-host.yml` | `Dashboard render release evidence (host-only)` | `workflow_dispatch` | `disabled_manually` | `keep-disabled` | Dashboard rendering and release evidence generation on self-hosted runner |
 | `docker.yml` | `Docker Build & Compose Validation` | `workflow_call`, `workflow_dispatch` | `active` | `active` | Validation only. Checkout is `github.sha`. `main-integrity.yml` calls this workflow and stops at `docker-complete`. Pull requests use `docker-lane` |
-| `docker-publish.yml` | `Docker GHCR Publish` | `workflow_call` | `active` | `active` | No-checkout GHCR promotion of the already scanned image. `main-ghcr-publish.yml` calls it with `source-sha` and `artifact-run-id` |
+| `docker-publish.yml` | `Docker GHCR Publish` | `workflow_call` | `active` | `active` | No-checkout GHCR promotion of the already scanned image. `main-ghcr-publish.yml` calls it with `source-sha` and `artifact-run-id`. The gate skips the environment request for a stale SHA or while another publish run is waiting or pending |
 | `labeler.yml` | `Labeler` | `workflow_dispatch` | `disabled_manually` | `keep-disabled` | Applies repository labels to PRs |
 | `release.yml` | `Release` | `workflow_dispatch` | `disabled_manually` | `keep-disabled` | GitHub API GET 2026-12-08 confirms the keep-disabled policy from #11182. The workflow has no automatic release trigger and no production publication path. |
 
