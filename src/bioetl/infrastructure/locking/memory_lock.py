@@ -26,6 +26,13 @@ _TTL_CHECK_INTERVAL = 1.0
 type _LockEntry = tuple[str, asyncio.Lock, float | None, int | None, int | None]
 
 
+def _pipeline_peer_key(key: str) -> str:
+    """Map a pipeline key to the other run mode without changing token identity."""
+    if key.endswith(":exclusive"):
+        return key.removesuffix(":exclusive")
+    return f"{key}:exclusive"
+
+
 def _renew_soft_expired_entry(
     entry: _LockEntry,
     *,
@@ -95,6 +102,9 @@ class MemoryLock(LockPort):
     ) -> FencingToken | None:
         """Attempt to acquire the lock once without waiting."""
         async with self._global_lock:
+            # Both acquisition paths (including wait retries) hold the same mutex.
+            if key.startswith("lock:") and _pipeline_peer_key(key) in self._locks:
+                return None
             if key in self._locks:
                 _existing_owner, lock, _, _, _ = self._locks[key]
                 if lock.locked():
@@ -127,7 +137,7 @@ class MemoryLock(LockPort):
         exclusive: bool = False,
     ) -> FencingToken | None:
         """Acquire a lock, optionally waiting until available."""
-        del exclusive  # unused for process-local memory locks
+        del exclusive  # LockConfig encodes the mode in the key.
         if ttl is not None:
             await self._start_ttl_checker()
 

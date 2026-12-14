@@ -35,7 +35,8 @@ from uuid import UUID
 import pytest
 
 from bioetl.infrastructure.locking import MemoryLock
-from bioetl.domain.types import RunID
+from bioetl.application.core.config import LockConfig
+from bioetl.domain.types import RunID, RunType
 
 
 @pytest.mark.asyncio
@@ -150,3 +151,52 @@ async def test_memory_lock_ttl_acquire_starts_periodic_sweep(
     await asyncio.wait_for(swept.wait(), timeout=1.0)
 
     await lock.aclose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("first", list(RunType))
+@pytest.mark.parametrize("second", list(RunType))
+@pytest.mark.parametrize("wait", [False, True])
+async def test_pipeline_modes_contend_for_one_entity(
+    first: RunType, second: RunType, wait: bool
+) -> None:
+    """REQ-BACKFILL-002: shared and exclusive key forms serialize writers."""
+    lock = MemoryLock()
+    a, b = RunID(UUID(int=1)), RunID(UUID(int=2))
+    left = LockConfig.for_pipeline("chembl", "activity", first)
+    right = LockConfig.for_pipeline("chembl", "activity", second)
+    try:
+        previous = await lock.acquire(left.lock_key, a, exclusive=left.exclusive)
+        assert previous is not None
+        assert await lock.acquire("lock:chembl_assay", b) is not None
+        assert (
+            await lock.acquire(
+                right.lock_key, b, wait=wait, wait_timeout=0, exclusive=right.exclusive
+            )
+            is None
+        )
+        assert await lock.validate_fencing_token(left.lock_key, previous)
+        if wait:
+            pending = asyncio.create_task(
+                lock.acquire(
+                    right.lock_key,
+                    b,
+                    wait=True,
+                    wait_timeout=2,
+                    exclusive=right.exclusive,
+                )
+            )
+            await asyncio.sleep(0)
+            assert not pending.done()
+        assert await lock.release(left.lock_key, a, exclusive=left.exclusive)
+        current = (
+            await asyncio.wait_for(pending, timeout=1)
+            if wait
+            else await lock.acquire(right.lock_key, b, exclusive=right.exclusive)
+        )
+        assert current is not None
+        assert current.key == right.lock_key
+        assert await lock.validate_fencing_token(right.lock_key, current)
+        assert not await lock.validate_fencing_token(left.lock_key, previous)
+    finally:
+        await lock.aclose()
