@@ -733,30 +733,35 @@ def test_v33_rejects_tampered_hash_inputs(v33_rows, field, value, message) -> No
         )
 
 
-def test_v33_checks_complete_null_padding_without_rehashing(v33_rows) -> None:
+def test_v33_requires_nullable_columns_to_be_sealed_before_hashing(v33_rows) -> None:
     source, silver, _, _ = v33_rows
-    sealed = _sealed(silver)
     padding = {
         name: None
         for name, column in CompositeTargetGoldSchema.to_schema().columns.items()
-        if column.nullable and not name.startswith("_") and name not in sealed
+        if column.nullable and not name.startswith("_") and name not in silver
     }
     assert {"description", "taxonomy_id"} <= padding.keys()
     padded = {**silver, **padding}
-    validate_composite_target_v33_silver_hashes([source], [sealed], [padded])
+    for unsealed in (padded, _writer_hash(padded), {**silver, "description": None}):
+        with pytest.raises(ValueError, match="hash inputs differ"):
+            validate_composite_target_v33_silver_hashes(
+                [source], [_sealed(silver)], [unsealed]
+            )
+
+    materialized = {**padded, "taxonomy_id": 9606.0}
+    sealed = _sealed(materialized)
+    persisted = _writer_hash(materialized)
+    validate_composite_target_v33_silver_hashes([source], [sealed], [persisted])
     for invalid in (
-        {**silver, "description": None},
-        {**padded, "unknown_alias": None},
-        {**padded, "description": ""},
-        {**padded, "taxonomy_id": 0},
-        {key: value for key, value in padded.items() if key != "pref_name"},
+        {**persisted, "taxonomy_id": 9606},
+        {**persisted, "unknown_alias": None},
+        {**persisted, "description": ""},
+        {key: value for key, value in persisted.items() if key != "description"},
     ):
         with pytest.raises(ValueError, match="hash inputs differ"):
             validate_composite_target_v33_silver_hashes([source], [sealed], [invalid])
     with pytest.raises(ValueError, match="content hash"):
-        validate_composite_target_v33_silver_hashes(
-            [source], [sealed], [_writer_hash(padded)]
-        )
+        validate_composite_target_v33_silver_hashes([source], [sealed], [materialized])
 
 
 def test_v33_rejects_forged_but_rehashed_source_anchor(v33_rows) -> None:
