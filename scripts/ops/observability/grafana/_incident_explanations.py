@@ -55,7 +55,8 @@ def explain_incident(panels: dict[int, dict], override) -> None:
     panels[2001]["description"] = (
         "The ranked suspect is the first answer. Cause is not confirmed. "
         "PENDING has not fired. Fleet blockers and time-range charts are in "
-        "Pipeline fleet and range on this page, not on Pipeline Diagnostics."
+        "Fleet run accounting and stage progress on this page, not on "
+        "Pipeline Diagnostics."
     )
     panels[2001]["options"]["content"] = (
         '<div style="font-size:16px;line-height:1.2">Inspect ranked suspects. '

@@ -60,7 +60,7 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 9102 | Monitor Coverage |
 | bioetl-incident-v1.json | 907 | Monitor Telemetry |
 | bioetl-incident-v1.json | 9491 | Inspect Telemetry Coverage |
-| bioetl-incident-v1.json | 8808 | Pipeline fleet and range, not this Run ID |
+| bioetl-incident-v1.json | 8808 | Fleet run accounting and stage progress |
 | bioetl-incident-v1.json | 18940 | Monitor Pipeline Status |
 | bioetl-incident-v1.json | 9101 | Review Runtime Blockers |
 | bioetl-incident-v1.json | 2460 | Review Stage Progress |
@@ -79,57 +79,59 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 21 | Monitor Memory Pressure |
 | bioetl-incident-v1.json | 256 | Review Errors by Stage & Code |
 | bioetl-incident-v1.json | 241 | Compare Records by Stage & Run Type |
+| bioetl-incident-v1.json | 2542 | Review Cross-Domain Handoffs |
+| bioetl-incident-v1.json | 240 | Track Records by Stage / Interval |
+| bioetl-incident-v1.json | 9991 | Start Pipeline Triage |
+| bioetl-incident-v1.json | 9105 | Track Stage Lag |
+| bioetl-incident-v1.json | 243 | Inspect Stage Expectedness |
+| bioetl-incident-v1.json | 220 | Monitor Runtime Error Rate |
+| bioetl-incident-v1.json | 8811 | Fleet evidence chain: manifest, lineage, replay, ledger |
 | bioetl-incident-v1.json | 891 | Monitor Replay |
 | bioetl-incident-v1.json | 892 | Track Checkpoint |
 | bioetl-incident-v1.json | 893 | Monitor Ledger |
-| bioetl-incident-v1.json | 2542 | Review Cross-Domain Handoffs |
-| bioetl-incident-v1.json | 240 | Track Records by Stage / Interval |
-| bioetl-incident-v1.json | 4 | Inspect DQ Alert Conditions |
-| bioetl-incident-v1.json | 5 | Inspect Control Plane Alerts |
-| bioetl-incident-v1.json | 6 | Inspect Provider Alerts |
-| bioetl-incident-v1.json | 9991 | Start Pipeline Triage |
-| bioetl-incident-v1.json | 259 | Inspect Global Provider Alert Conditions |
-| bioetl-incident-v1.json | 908 | Review Observed Terminal Counters |
-| bioetl-incident-v1.json | 7 | Inspect Entities Stale Over 24h |
-| bioetl-incident-v1.json | 8804 | Track Global Read Failures |
-| bioetl-incident-v1.json | 136 | Monitor Global Read Failures (30m) |
 | bioetl-incident-v1.json | 122 | Track Missing Lineage |
 | bioetl-incident-v1.json | 137 | Track Lineage Failures |
 | bioetl-incident-v1.json | 2 | Track Ledger Failures |
 | bioetl-incident-v1.json | 130 | Track Replay Blockers |
-| bioetl-incident-v1.json | 242 | Inspect Active Runtime Blocker Detail |
-| bioetl-incident-v1.json | 2461 | Inspect Snapshot Missing Stage Signals |
-| bioetl-incident-v1.json | 2543 | Review Global Process Signals |
-| bioetl-incident-v1.json | 8806 | Compare Global Reads by Store |
 | bioetl-incident-v1.json | 1 | Track Manifest Failures |
 | bioetl-incident-v1.json | 3 | Track Incompatibilities |
 | bioetl-incident-v1.json | 104 | Track Unreconstructable |
 | bioetl-incident-v1.json | 138 | Review Missing Lineage by Layer |
 | bioetl-incident-v1.json | 120 | Track Replay Drift |
 | bioetl-incident-v1.json | 132 | Monitor Manifest (30m) |
+| bioetl-incident-v1.json | 133 | Monitor Ledger (30m) |
+| bioetl-incident-v1.json | 131 | Track Observed Manifest Write Increments |
+| bioetl-incident-v1.json | 121 | Track Peak Replay Lag |
+| bioetl-incident-v1.json | 134 | Track Replay Drift by Type |
+| bioetl-incident-v1.json | 8805 | Compare Checkpoint Outcomes |
+| bioetl-incident-v1.json | 135 | Track Replay Lag |
+| bioetl-incident-v1.json | 8807 | Compare Ledger Appends by Type & Status |
+| bioetl-incident-v1.json | 105 | Track Checkpoint Save Latency |
+| bioetl-incident-v1.json | 106 | Track Global Checkpoint Admin Latency |
+| bioetl-incident-v1.json | 112 | Compare Lineage Persistence Outcomes |
+| bioetl-incident-v1.json | 8812 | Fleet platform and provider signals |
+| bioetl-incident-v1.json | 4 | Inspect DQ Alert Conditions |
+| bioetl-incident-v1.json | 5 | Inspect Control Plane Alerts |
+| bioetl-incident-v1.json | 6 | Inspect Provider Alerts |
+| bioetl-incident-v1.json | 259 | Inspect Global Provider Alert Conditions |
+| bioetl-incident-v1.json | 908 | Review Observed Terminal Counters |
+| bioetl-incident-v1.json | 7 | Inspect Entities Stale Over 24h |
+| bioetl-incident-v1.json | 8804 | Track Global Read Failures |
+| bioetl-incident-v1.json | 136 | Monitor Global Read Failures (30m) |
+| bioetl-incident-v1.json | 242 | Inspect Active Runtime Blocker Detail |
+| bioetl-incident-v1.json | 2461 | Inspect Snapshot Missing Stage Signals |
+| bioetl-incident-v1.json | 2543 | Review Global Process Signals |
+| bioetl-incident-v1.json | 8806 | Compare Global Reads by Store |
 | bioetl-incident-v1.json | 209 | Track Global Shutdown Starts |
 | bioetl-incident-v1.json | 101 | Track Load Failures |
-| bioetl-incident-v1.json | 133 | Monitor Ledger (30m) |
 | bioetl-incident-v1.json | 210 | Track Global Shutdown Completions |
 | bioetl-incident-v1.json | 102 | Track Save Failures |
 | bioetl-incident-v1.json | 103 | Track Global Admin Failures |
 | bioetl-incident-v1.json | 111 | Track Global Read Latency |
-| bioetl-incident-v1.json | 131 | Track Observed Manifest Write Increments |
-| bioetl-incident-v1.json | 121 | Track Peak Replay Lag |
 | bioetl-incident-v1.json | 107 | Compare Global Audit Write Outcomes |
-| bioetl-incident-v1.json | 134 | Track Replay Drift by Type |
-| bioetl-incident-v1.json | 9105 | Track Stage Lag |
-| bioetl-incident-v1.json | 8805 | Compare Checkpoint Outcomes |
 | bioetl-incident-v1.json | 108 | Compare Global Audit Query Outcomes |
-| bioetl-incident-v1.json | 135 | Track Replay Lag |
-| bioetl-incident-v1.json | 8807 | Compare Ledger Appends by Type & Status |
-| bioetl-incident-v1.json | 243 | Inspect Stage Expectedness |
-| bioetl-incident-v1.json | 105 | Track Checkpoint Save Latency |
 | bioetl-incident-v1.json | 109 | Track Global Audit Write Latency |
-| bioetl-incident-v1.json | 106 | Track Global Checkpoint Admin Latency |
 | bioetl-incident-v1.json | 110 | Track Global Audit Query Latency |
-| bioetl-incident-v1.json | 220 | Monitor Runtime Error Rate |
-| bioetl-incident-v1.json | 112 | Compare Lineage Persistence Outcomes |
 | bioetl-incident-v1.json | 32010 | Browse Global Suspects |
 | bioetl-incident-v1.json | 22010 | Inspect Global Suspects (Full) |
 | bioetl-incident-v1.json | 32005 | Browse Global Alerts |
