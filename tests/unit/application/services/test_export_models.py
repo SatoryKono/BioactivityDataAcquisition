@@ -29,6 +29,7 @@
 
 from __future__ import annotations
 
+import pyarrow as pa
 import pytest
 
 from bioetl.application.services.export_lineage.export_models import (
@@ -37,12 +38,28 @@ from bioetl.application.services.export_lineage.export_models import (
     ExportResult,
     TableInfo,
     TablePreview,
+    extract_snapshot_provenance,
 )
 from tests.helpers.synthetic_paths import synthetic_test_root
 
 TEST_ROOT = synthetic_test_root("export-models")
 ACTIVITY_CSV_PATH = TEST_ROOT / "activity.csv"
 SILVER_ACTIVITY_PATH = TEST_ROOT / "silver" / "activity"
+
+
+@pytest.mark.unit
+def test_snapshot_provenance_rejects_negative_requested_version() -> None:
+    table = pa.table({"target_id": ["CHEMBL1"]}).replace_schema_metadata(
+        {b"bioetl.table_version": b"0"}
+    )
+    verified = extract_snapshot_provenance(table, requested_version=0)
+    assert verified.table_version == 0
+    assert verified.table_version_status == "verified"
+
+    with pytest.raises(
+        ValueError, match="Requested Delta table version must be non-negative"
+    ):
+        extract_snapshot_provenance(table, requested_version=-1)
 
 
 @pytest.mark.unit
