@@ -28,8 +28,8 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-control-plane-v1.json | 9413 | Review Checkpoint Validation |
 | bioetl-control-plane-v1.json | 9406 | Compare Checkpoint Anchors |
 | bioetl-dq-v2.json | 1000 | Navigate Dashboards |
-| bioetl-dq-v2.json | 9400 | Review Run Context |
-| bioetl-dq-v2.json | 9406 | Review Selected Run Status |
+| bioetl-dq-v2.json | 9400 | Review Selected Run Context |
+| bioetl-dq-v2.json | 9406 | Review Selected Run Quality |
 | bioetl-dq-v2.json | 9402 | Inspect Run Identity |
 | bioetl-dq-v2.json | 9403 | Inspect Processed Records |
 | bioetl-dq-v2.json | 9450 | Inspect Saved Run Evidence |
@@ -53,7 +53,7 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 22011 | Inspect Global Signal Measurements |
 | bioetl-incident-v1.json | 22012 | Inspect Stage Snapshot Clocks · period end |
 | bioetl-incident-v1.json | 2100 | Inspect Selected Run Summary |
-| bioetl-incident-v1.json | 2101 | Review Selected Run Status |
+| bioetl-incident-v1.json | 2101 | Review Selected Run Verdict |
 | bioetl-incident-v1.json | 8809 | Observability Signals |
 | bioetl-incident-v1.json | 8810 | Review Observability States |
 | bioetl-incident-v1.json | 894 | Review Coverage Limits |
@@ -134,12 +134,12 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 22010 | Inspect Global Suspects (Full) |
 | bioetl-incident-v1.json | 32005 | Browse Global Alerts |
 | bioetl-incident-v1.json | 22005 | Monitor Global Alerts (Full) |
-| bioetl-incident-v1.json | 9450 | Inspect Saved Run Evidence |
-| bioetl-incident-v1.json | 9451 | Inspect Selected Run Domains |
+| bioetl-incident-v1.json | 9450 | Inspect Saved Run Evidence · Data Quality |
+| bioetl-incident-v1.json | 9451 | Inspect Selected Run Domains · Data Quality |
 | bioetl-incident-v1.json | 9700 | Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h |
 | bioetl-incident-v1.json | 9701 | Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h |
-| bioetl-incident-v1.json | 9460 | Inspect Selected Run Stages |
-| bioetl-incident-v1.json | 9452 | Inspect Selected Run Identity |
+| bioetl-incident-v1.json | 9460 | Inspect Selected Run Stages · Data Quality |
+| bioetl-incident-v1.json | 9452 | Inspect Selected Run Identity · Run Overview |
 | bioetl-overview-v2.json | 9603 | Review Selected Run Status |
 | bioetl-overview-v2.json | 9604 | Inspect Run Details |
 | bioetl-overview-v2.json | 1000 | Navigate Dashboards |
@@ -148,10 +148,10 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-overview-v2.json | 9606 | Track Processing Start Age · Selected Period |
 | bioetl-overview-v2.json | 9002 | Review Run Domains |
 | bioetl-overview-v2.json | 9300 | Review Run Identity |
-| bioetl-overview-v2.json | 2005 | Monitor Global Alerts |
+| bioetl-overview-v2.json | 2005 | Monitor Global Alert Snapshot |
 | bioetl-overview-v2.json | 9480 | Review Provider Evidence |
 | bioetl-overview-v2.json | 9481 | Review Provider Check |
-| bioetl-overview-v2.json | 9460 | Inspect Selected Run Stages |
+| bioetl-overview-v2.json | 9460 | Review Selected Run Stages |
 | bioetl-overview-v2.json | 9482 | Review Contract Exclusions |
 | bioetl-overview-v2.json | 9483 | Review FK Comparison Scope |
 | bioetl-run-explorer-v1.json | 1000 | Navigate Dashboards |

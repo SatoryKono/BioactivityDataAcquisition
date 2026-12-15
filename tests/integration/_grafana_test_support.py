@@ -958,6 +958,64 @@ def _emit_sample_structured_log(*, pipeline: str, provider: str) -> str:
     return stream.getvalue().strip().splitlines()[-1]
 
 
+# #14306: navigation surfaces keep the numbered portfolio titles and are
+# outside the canonical board-level label rule.
+NAVIGATION_SURFACE_PANEL_IDS: frozenset[int] = frozenset({1000, 2542})
+
+
+def dashboard_target_uid(url: str) -> str | None:
+    """Return the dashboard uid addressed by a /d/<uid>/ URL."""
+    if "/d/" not in url:
+        return None
+    uid = url.split("/d/", 1)[1].split("/", 1)[0]
+    return uid or None
+
+
+def panel_links(panel: dict) -> list[dict]:
+    """Collect every link a panel exposes, including field overrides."""
+    links: list[dict] = []
+    links.extend(panel.get("links", []) or [])
+    options = panel.get("options", {})
+    if isinstance(options, dict):
+        links.extend(options.get("dataLinks", []) or [])
+    field_config = panel.get("fieldConfig", {})
+    if isinstance(field_config, dict):
+        defaults = field_config.get("defaults", {})
+        if isinstance(defaults, dict):
+            links.extend(defaults.get("links", []) or [])
+        for override in field_config.get("overrides", []) or []:
+            for prop in override.get("properties", []) or []:
+                if prop.get("id") == "links":
+                    links.extend(prop.get("value", []) or [])
+    return [link for link in links if isinstance(link, dict)]
+
+
+def collect_cross_dashboard_links(dashboard: dict) -> list[dict]:
+    """Collect board-level links that address another dashboard root.
+
+    Drilldown links (viewPanel=) address one panel, and navigation surfaces
+    (bus 1000, Incident handoff strip 2542) keep the numbered portfolio
+    titles. Both stay outside the canonical-label rule (#14306).
+    """
+    source_uid = str(dashboard.get("uid") or "")
+    collected: list[dict] = []
+    for panel in get_dashboard_panels(dashboard):
+        if panel.get("id") in NAVIGATION_SURFACE_PANEL_IDS:
+            continue
+        for link in panel_links(panel):
+            url = str(link.get("url", ""))
+            if "viewPanel=" in url:
+                continue
+            target = dashboard_target_uid(url)
+            if target is None or target == source_uid:
+                continue
+            if "${" in target:
+                # A dynamic target is resolved at runtime, not a fixed addressee.
+                continue
+            collected.append(link)
+    return collected
+
+
 def _assert_latency_panel_has_quantiles(panel_title: str, panel: dict | None) -> None:
     assert panel is not None, f"Control-plane dashboard missing {panel_title!r}"
     expressions = "\n".join(

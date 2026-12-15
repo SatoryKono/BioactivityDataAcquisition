@@ -572,7 +572,7 @@ def test_dq_9451_reason_uses_dq_mappings() -> None:
 def test_dq_9400_banner_names_time_range_limit() -> None:
     """#11572: the banner states that a time-range value never proves this run."""
     panels = _dq_panels_by_id()
-    assert panels[9400]["title"] == "Review Run Context"
+    assert panels[9400]["title"] == "Review Selected Run Context"
     assert panels[9400]["targets"][0]["panelId"] == 9406
     assert "selection_context" in json.dumps(panels[9400]["transformations"])
     assert "never proves this run" in str(panels[9400].get("description") or "")
@@ -905,7 +905,7 @@ def test_incident_report_action_uses_the_exact_selection(profile: str) -> None:
     domains = panels[9451]
     assert domains["targets"][0]["panelId"] == 2101
     assert "require_exact_run=1" in panels[2101]["targets"][0]["url"]
-    assert "Choose a run" in domains["description"]
+    assert "Open Run Explorer" in domains["description"]
     assert "Run Explorer" in domains["description"]
     assert "/${__data.fields.action_path}" in json.dumps(domains)
 

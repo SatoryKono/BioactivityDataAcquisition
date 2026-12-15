@@ -215,6 +215,8 @@ one oversized chart from masking a prose-heavy group.
 | `DASH-COPY-008` | Authored HTML on enrolled dashboards MUST use the five inline copy roles in design-system §9.1: numbered bold dashboard names, italic panel titles, CAPS status/scope without bold, `<code>` 16px field tokens, regular 16px body. Navigation-bus chips are exempt. |
 | `DASH-TIME-001` | Operator-facing date/time MUST render as `YYYY-MM-DD HH:mm`. Grafana custom units MUST be `time:YYYY-MM-DD HH:mm` (`mm` is minutes; `MM` is months and is forbidden). Run Explorer Started uses `time:YYYY-MM-DD HH:mm [UTC]Z` to show the full date and numeric UTC offset in browser time. Run Explorer Details preserves the source timestamp in ISO 8601 UTC, including fractional seconds when present. Run Overview uses the same offset unit for Read at, Saved at, and the Native processing-age evaluation clock. HTTP ISO timestamp strings MUST use `convertFieldType` to `time` before either unit. Compose `GF_DATE_FORMATS_*` retains the full-year pattern. |
 | `DASH-TIME-002` | The root `timezone` MUST be identical across all five shipped dashboards and MUST be `"browser"`. One fleet-wide zone keeps the same relative range (`now-12h → now`) comparable across dashboards without a manual offset; a per-dashboard zone is forbidden. |
+| `DASH-TITLE-001` | No panel title may appear on two shipped dashboards. A surface rendered on several boards MUST be renamed per board: the owner keeps the plain name, a mirror adds an aspect word or an owner qualifier (`· <owner dashboard>`), as defined in design-system §3.3. |
+| `DASH-LINK-003` | Every cross-dashboard link that addresses a dashboard root (a `/d/<uid>/<slug>` URL without a `viewPanel` drilldown) MUST carry the canonical label of its addressee published in `navigation-links.yaml`, and each addressee MUST have exactly one such label across the fleet. Navigation surfaces (bus `panel 1000`, Incident cross-domain handoff strip `panel 2542`) keep the numbered portfolio titles; a self-addressed row action and a `viewPanel=` drilldown are out of scope. |
 
 `DASH-TIME-002` supersedes the earlier `bioetl-incident-v1 = "utc"` exception
 (#14113 / #14153). That decision left the most loaded dashboard as the only one
@@ -223,6 +225,16 @@ the same absolute interval under different hour labels. The dashboard zone is a
 presentation choice, while UTC-native log and alert payloads keep their own unit
 in the field values. A field-level format such as `time:YYYY-MM-DD HH:mm [UTC]Z`
 stays explicit and is not a dashboard zone.
+
+`DASH-TITLE-001` and `DASH-LINK-003` close the fleet-wide name collisions found
+in the 2026-12-14 design audit (#14306). Six panel titles shipped on two
+dashboards each, and one addressee was named five ways (`1. Run Explorer`,
+`Open Run Explorer`, `Open run in Run Explorer`, `Choose a run in Run Explorer`,
+`Browse all pipelines`). A panel title is now a fleet-wide identifier, and every
+dashboard addressee has exactly one canonical signature: `Open <dashboard
+name>`. The numbered portfolio titles stay reserved for the navigation
+surfaces, and the retired `Open Control Plane` naming of the Replay Readiness
+board is forbidden.
 
 ### 6.1 Geometry & purpose regression locks (added 2026-08-14)
 
@@ -300,6 +312,8 @@ Allowlist/operator-question contract: [requirement-gates.yaml](../03-guides/dash
 | Structural & integrity invariants (`DASH-DATA-003/004`, `DASH-SEC-001`, `DASH-STATE-003`, `DASH-META-002`, `DASH-LAYOUT-002`, `DASH-LINK-001/002`, `DASH-VIZ-001/002`, `DASH-PERF-002`, `DASH-COPY-002`) | `tests/integration/test_dashboard_structural_invariants.py` |
 | Geometry & purpose regression locks (`DASH-LAYOUT-003/004`, `DASH-FIT-001/002/003/004/005`, `DASH-COPY-003/004/005/006/007`, `DASH-PERF-003`) | `tests/integration/test_dashboard_geometry_and_purpose_contracts.py` + `tests/integration/test_dashboard_first_window_containment.py` + [`layout-budgets.yaml`](../03-guides/dashboards/contracts/layout-budgets.yaml) |
 | Operator readability (`DASH-COPY-008`, `DASH-TIME-001`, static `DASH-FIT-004`) | `tests/integration/test_dashboard_operator_readability.py` — required on every `grafana/dashboards/**` change |
+| Fleet-wide panel title uniqueness (`DASH-TITLE-001`) | `tests/integration/test_dashboard_panel_titles.py` |
+| Canonical dashboard link labels (`DASH-LINK-003`) | `tests/integration/test_dashboard_critical_panels_have_actionable_links.py` + `tests/integration/test_dashboard_cross_scope_titles.py` |
 | First-window no-scroll (`DASH-FIT-004` all first-window panels) | `tests/integration/test_dashboard_first_window_noscroll.py` — required on every code, test, or documentation change (workflow `dashboard-first-window-noscroll.yml` is not path-filtered; also Tests semantic gate + pre-push) |
 | Scalar information density (`DASH-DENSITY-002`, §5.4) | `python -m scripts.engineering.qa report-dashboard-scalar-density --check` (survey/gate) + `tests/unit/scripts/qa/test_report_dashboard_scalar_density.py` (pure) + enforced-scope gate in `tests/integration/test_dashboard_geometry_and_purpose_contracts.py` |
 | Incomplete DASH-* static coverage (`DASH-ARCH-001`, `DASH-DATA-001`, `DASH-STATE-001/002/004`, `DASH-ZERO-001`, `DASH-FIRST-001/002`, `DASH-ACTION-001`, `DASH-COPY-001`, Infinity `parser: backend`) | `tests/integration/test_dashboard_requirement_coverage.py` + [`requirement-coverage.yaml`](../03-guides/dashboards/contracts/requirement-coverage.yaml) + [`synthetic-zero-policy.yaml`](../03-guides/dashboards/contracts/synthetic-zero-policy.yaml) |
