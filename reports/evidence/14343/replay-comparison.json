@@ -1,0 +1,237 @@
+{
+  "cohorts": {
+    "archive": {
+      "active_matched_targets": 3844,
+      "added_matched_targets": [
+        "CHEMBL2280",
+        "CHEMBL2745",
+        "CHEMBL3216",
+        "CHEMBL3784905",
+        "CHEMBL4295913",
+        "CHEMBL4523237"
+      ],
+      "candidate_matched_targets": 3850,
+      "changed_official_fields": {
+        "iuphar_annotation_status": 0,
+        "iuphar_class": 0,
+        "iuphar_family_id": 0,
+        "iuphar_family_ids": 0,
+        "iuphar_family_name": 0,
+        "iuphar_family_paths": 0,
+        "iuphar_match_status": 0,
+        "iuphar_source_completeness": 0,
+        "iuphar_subclasses": 0,
+        "iuphar_target_id": 0,
+        "iuphar_type_index": 0,
+        "iuphar_type_name": 0,
+        "iuphar_type_raw": 0
+      },
+      "lost_matched_targets": [],
+      "matched_with_iuphar_class": 3840,
+      "rows": 10714,
+      "same_matched_targets": 3844,
+      "status_transitions": {
+        "ambiguous -> ambiguous": 103,
+        "matched -> matched": 3844,
+        "source_unavailable -> matched": 6,
+        "source_unavailable -> source_unavailable": 6761
+      }
+    },
+    "control_gold": {
+      "active_matched_targets": 664,
+      "added_matched_targets": [],
+      "candidate_matched_targets": 664,
+      "changed_official_fields": {
+        "iuphar_annotation_status": 0,
+        "iuphar_class": 0,
+        "iuphar_family_id": 0,
+        "iuphar_family_ids": 0,
+        "iuphar_family_name": 0,
+        "iuphar_family_paths": 0,
+        "iuphar_match_status": 0,
+        "iuphar_source_completeness": 0,
+        "iuphar_subclasses": 0,
+        "iuphar_target_id": 0,
+        "iuphar_type_index": 0,
+        "iuphar_type_name": 0,
+        "iuphar_type_raw": 0
+      },
+      "lost_matched_targets": [],
+      "matched_with_iuphar_class": 664,
+      "rows": 922,
+      "same_matched_targets": 664,
+      "status_transitions": {
+        "ambiguous -> ambiguous": 3,
+        "matched -> matched": 664,
+        "source_unavailable -> source_unavailable": 255
+      }
+    },
+    "control_silver": {
+      "active_matched_targets": 664,
+      "added_matched_targets": [],
+      "candidate_matched_targets": 664,
+      "changed_official_fields": {
+        "iuphar_annotation_status": 0,
+        "iuphar_class": 0,
+        "iuphar_family_id": 0,
+        "iuphar_family_ids": 0,
+        "iuphar_family_name": 0,
+        "iuphar_family_paths": 0,
+        "iuphar_match_status": 0,
+        "iuphar_source_completeness": 0,
+        "iuphar_subclasses": 0,
+        "iuphar_target_id": 0,
+        "iuphar_type_index": 0,
+        "iuphar_type_name": 0,
+        "iuphar_type_raw": 0
+      },
+      "lost_matched_targets": [],
+      "matched_with_iuphar_class": 664,
+      "rows": 1000,
+      "same_matched_targets": 664,
+      "status_transitions": {
+        "ambiguous -> ambiguous": 3,
+        "matched -> matched": 664,
+        "source_unavailable -> source_unavailable": 333
+      }
+    },
+    "historical_gold": {
+      "active_matched_targets": 3844,
+      "added_matched_targets": [
+        "CHEMBL2280",
+        "CHEMBL2745",
+        "CHEMBL3216",
+        "CHEMBL3784905",
+        "CHEMBL4295913",
+        "CHEMBL4523237"
+      ],
+      "candidate_matched_targets": 3850,
+      "changed_official_fields": {
+        "iuphar_annotation_status": 0,
+        "iuphar_class": 0,
+        "iuphar_family_id": 0,
+        "iuphar_family_ids": 0,
+        "iuphar_family_name": 0,
+        "iuphar_family_paths": 0,
+        "iuphar_match_status": 0,
+        "iuphar_source_completeness": 0,
+        "iuphar_subclasses": 0,
+        "iuphar_target_id": 0,
+        "iuphar_type_index": 0,
+        "iuphar_type_name": 0,
+        "iuphar_type_raw": 0
+      },
+      "lost_matched_targets": [],
+      "matched_with_iuphar_class": 3840,
+      "rows": 9142,
+      "same_matched_targets": 3844,
+      "status_transitions": {
+        "ambiguous -> ambiguous": 103,
+        "matched -> matched": 3844,
+        "source_unavailable -> matched": 6,
+        "source_unavailable -> source_unavailable": 5189
+      }
+    }
+  },
+  "effective_class_transitions_by_runtime_cause": {
+    "emptied": {
+      "[\"ec_rule\", \"multiple_groups\", []]": 1,
+      "[\"ec_rule\", \"target_taxon_not_specific\", []]": 16,
+      "[\"keyword_rule\", \"unassigned\", [\"class_review_channel\", \"free_text_manual_review\"]]": 16,
+      "[\"keyword_rule\", \"unassigned\", [\"class_review_receptor_relation\", \"free_text_manual_review\"]]": 4,
+      "[\"local_rule\", \"unassigned\", [\"class_review_manual\", \"free_text_manual_review\"]]": 26
+    },
+    "filled": {
+      "[\"ec_rule\", \"single_group\", [\"ec_effective_class\"]]": 9
+    },
+    "reassigned": {}
+  },
+  "fields_checked": [
+    "classification_evidence_refs",
+    "conflict_codes",
+    "decision_status",
+    "ec_assignment_status",
+    "ec_evidence",
+    "ec_top_level_categories",
+    "effective_class",
+    "effective_source",
+    "effective_subclass_projection_version",
+    "effective_subclasses",
+    "iuphar_annotation_status",
+    "iuphar_class",
+    "iuphar_family_id",
+    "iuphar_family_ids",
+    "iuphar_family_name",
+    "iuphar_family_paths",
+    "iuphar_match_status",
+    "iuphar_source_completeness",
+    "iuphar_subclasses",
+    "iuphar_target_id",
+    "iuphar_type_index",
+    "iuphar_type_name",
+    "iuphar_type_raw",
+    "local_class",
+    "local_rule_ids",
+    "local_status",
+    "local_subclasses",
+    "target_class_profile_sha256",
+    "target_subclass_evidence",
+    "target_subclass_status",
+    "target_subgroup",
+    "target_working_subclass"
+  ],
+  "per_field_change_counts_active_to_candidate": {
+    "classification_evidence_refs": 219,
+    "conflict_codes": 202,
+    "decision_status": 66,
+    "ec_assignment_status": 44,
+    "ec_evidence": 45,
+    "ec_top_level_categories": 25,
+    "effective_class": 72,
+    "effective_source": 78,
+    "effective_subclass_projection_version": 0,
+    "effective_subclasses": 49,
+    "iuphar_annotation_status": 6,
+    "iuphar_class": 6,
+    "iuphar_family_id": 0,
+    "iuphar_family_ids": 6,
+    "iuphar_family_name": 0,
+    "iuphar_family_paths": 6,
+    "iuphar_match_status": 6,
+    "iuphar_source_completeness": 6,
+    "iuphar_subclasses": 6,
+    "iuphar_target_id": 6,
+    "iuphar_type_index": 0,
+    "iuphar_type_name": 0,
+    "iuphar_type_raw": 0,
+    "local_class": 210,
+    "local_rule_ids": 219,
+    "local_status": 210,
+    "local_subclasses": 0,
+    "target_class_profile_sha256": 10714,
+    "target_subclass_evidence": 10714,
+    "target_subclass_status": 28,
+    "target_subgroup": 1,
+    "target_working_subclass": 28
+  },
+  "per_target_ledger": {
+    "rows": 80,
+    "sha256": "a51a087b8807ec2d69e16b6dc8ea4c0626b726e5d3179c79f237819d7a918c4d"
+  },
+  "profiles": {
+    "active": {
+      "forward": "fbfb9078c4df173cfbe881f8d7be992e141278d76074f0ce0412a349d35c19c6",
+      "reverse": "ce0941118b16b8047fd5b42f5ec290b5e6a69675eaaaf02699fa16e3613b61a5",
+      "rf005_prior": "fbfb9078c4df173cfbe881f8d7be992e141278d76074f0ce0412a349d35c19c6"
+    },
+    "rf005-candidate": {
+      "forward": "393f0667d56ed44ec6d3eb34f6643b9785710cfa1f7cf4f200ca115e38f4327f",
+      "reverse": "f81a6b587513d830aec7ad020d40d56c25ba130e83f48f1fe1d27ee6dbe586db",
+      "rf005_prior": "393f0667d56ed44ec6d3eb34f6643b9785710cfa1f7cf4f200ca115e38f4327f"
+    }
+  },
+  "working_subclass_transitions": {
+    "emptied": 17,
+    "filled": 11
+  }
+}
