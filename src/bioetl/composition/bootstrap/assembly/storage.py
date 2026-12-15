@@ -4,10 +4,12 @@ CLI preview uses ``composition.bootstrap.cli.storage``.
 """
 
 from __future__ import annotations
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from bioetl.infrastructure.time import SystemClock
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
+
+import polars as pl
 from bioetl.application.services.lineage.metadata_coordinator import MetadataCoordinator
 from bioetl.composition.factories.storage import StorageBundle
 from bioetl.composition.lazy_exports import install_lazy_exports
@@ -26,6 +28,9 @@ from bioetl.infrastructure.storage.metadata_writer import MetadataWriter
 from bioetl.infrastructure.storage.silver.runtime_helpers import (
     SilverWriterRuntimeServicesRequest,
     build_silver_writer_runtime_services,
+)
+from bioetl.infrastructure.storage.silver.merged_operations import (
+    materialize_merged_silver_schema,
 )
 from bioetl.infrastructure.storage.silver_writer import SilverWriter
 from bioetl.application.services.target_runtime.classification import (
@@ -51,6 +56,7 @@ from bioetl.composition.runtime_builders.config_access import (
 from bioetl.composition.runtime_builders.input_snapshot_resolution import (
     resolve_replay_parent_manifest,
 )
+from bioetl.domain.composite.target_classification_hash import TARGET_ID_COLUMNS
 from bioetl.domain.filtering.silver_config import FORBIDDEN_SILVER_SEMANTIC_FILTER_KEYS
 from bioetl.infrastructure.adapters.iuphar import (
     LoadedIupharProfile,
@@ -76,6 +82,42 @@ __all__ = [
     "load_target_runtime_profile",
     "preflight_workflow_target_dependencies",
 ]
+
+
+def validate_composite_gold_version(gold: str | None, physical: str) -> None:
+    for g_ver, p_ver in (("2.0.0", "4.0.0"), ("1.7.0", "3.7.0"), ("1.6.0", "3.6.0")):
+        if (gold == g_ver) != (physical == p_ver):
+            raise ValueError(
+                f"Composite Gold {g_ver} and target contract {p_ver} must be paired"
+            )
+    if gold == "1.5.0" and physical != "3.5.0":
+        raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
+    if gold == "1.4.0" and physical != "3.4.0":
+        raise ValueError(
+            "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
+        )
+    if gold == "1.3.0" and physical not in {"3.2.0", "3.3.0", "3.4.0"}:
+        raise ValueError("Composite target Gold 1.3.0 requires a detail contract")
+
+
+def target_v33_silver_materializer(
+    table_name: str, *, contract: str, mode: str
+) -> Callable[[pl.DataFrame], pl.DataFrame] | None:
+    """Share the registered Silver schema with the V33 enrich hash input."""
+    if contract != "3.3.0" or mode != "enrich":
+        return None
+    schema = StorageBundle.composite_target_gold_schema()
+
+    def materialize(df: pl.DataFrame) -> pl.DataFrame:
+        target_id, qualified_id = TARGET_ID_COLUMNS
+        if target_id not in df.columns and qualified_id in df.columns:
+            df = df.with_columns(pl.col(qualified_id).alias(target_id))
+        table = materialize_merged_silver_schema(
+            df.to_dicts(), schema=schema, table_name=table_name
+        )
+        return cast(pl.DataFrame, pl.from_arrow(table))
+
+    return materialize
 
 
 def _create_composite_metadata_services(

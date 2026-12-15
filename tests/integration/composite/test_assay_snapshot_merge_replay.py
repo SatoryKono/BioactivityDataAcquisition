@@ -1269,6 +1269,17 @@ def _assert_target_v33_replay(
         trace.sealed_before_hash.to_dicts(),
         silver,
     )
+    assert "description" not in trace.pre_classification.columns
+    sealed = trace.sealed_before_hash.to_dicts()[0]
+    assert sealed["description"] is silver[0]["description"] is None
+    assert type(sealed["taxonomy_id"]) is type(silver[0]["taxonomy_id"]) is float
+    assert sealed["taxonomy_id"] == silver[0]["taxonomy_id"] == 9606.0
+    assert (
+        sealed["target_id"]
+        == silver[0]["target_id"]
+        == gold[0]["target_id"]
+        == "CHEMBL1"
+    )
     assert silver[0]["iuphar_family_id"] == gold[0]["iuphar_family_id"] == "1"
     assert (
         silver[0]["iuphar_family_name"]
@@ -1293,6 +1304,23 @@ def _assert_target_v33_replay(
         )
 
 
+def _target_v33_replay_config():
+    from dataclasses import replace
+
+    config = load_composite_config("target")
+    return replace(
+        config,
+        gold_contract_version="1.2.0",
+        merge=replace(
+            config.merge,
+            field_mappings={
+                **config.merge.field_mappings,
+                "chembl.target.taxonomy_id": "taxonomy_id",
+            },
+        ),
+    )
+
+
 async def test_target_v33_replay_validates_real_join_and_physical_outputs(
     tmp_path, monkeypatch
 ):
@@ -1301,7 +1329,6 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
     All data and the acceptance receipt are synthetic; this is not a migration
     admission, production rehearsal, or biological qualification.
     """
-    from dataclasses import replace
     from uuid import UUID
 
     from deltalake import DeltaTable, write_deltalake
@@ -1338,7 +1365,7 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         _fixture as synthetic_v33_fixture,
     )
 
-    config = replace(load_composite_config("target"), gold_contract_version="1.2.0")
+    config = _target_v33_replay_config()
     profile_root, _, profile_document, _ = synthetic_v33_fixture(
         tmp_path / "classifier"
     )
@@ -1506,6 +1533,7 @@ async def _assert_composite_rehearsal_candidates(
 ):
     """Materialize captured V33 rows without losing earlier Delta versions."""
     import asyncio
+    from contextvars import copy_context
     from dataclasses import asdict
 
     import yaml
@@ -1688,7 +1716,9 @@ async def _assert_composite_rehearsal_candidates(
     monkeypatch.setattr(cli, "resolve_configs_root", lambda: workspace / "configs")
     monkeypatch.setattr(cli, "bind_target_rehearsal", lambda *args, **kwargs: binding)
     assert (
-        await asyncio.to_thread(
+        await asyncio.get_running_loop().run_in_executor(
+            None,
+            copy_context().run,
             cli.main,
             [
                 "rehearsal-build-composite",

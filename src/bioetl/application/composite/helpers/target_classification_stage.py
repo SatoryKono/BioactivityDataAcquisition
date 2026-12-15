@@ -60,6 +60,7 @@ class CompositeTargetClassification:
         replay_capture: CompositeTargetReplayRecorder | None = None,
         gold_contract_version: str | None = None,
         target_ec_policy: str | None = None,
+        materialize_silver: Callable[[pl.DataFrame], pl.DataFrame] | None = None,
     ) -> None:
         self._ec_axis = table_contract in {"3.5.0", "3.6.0", "3.7.0", "4.0.0"}
         self._effective_subclass = table_contract in {"3.7.0", "4.0.0"}
@@ -92,6 +93,7 @@ class CompositeTargetClassification:
             raise ValueError("candidate target verification requires V37 enrichment")
         self._accepted: TargetDecisionSnapshot | None = None
         self._replay_capture = replay_capture
+        self._materialize_silver = materialize_silver
 
     def bind_destination_validator(
         self, validator: Callable[[MergedTransactionTargets], None]
@@ -167,13 +169,10 @@ class CompositeTargetClassification:
             self._accepted_rows().validate(df, self._decisions)
         if df.is_empty() or "target_classification_owner" not in df.columns:
             return df
-        result = df.with_columns(
-            pl.Series(
-                name="content_hash",
-                values=[row_hash(row) for row in df.iter_rows(named=True)],
-                dtype=pl.Utf8,
-            )
-        )
+        if self._materialize_silver is not None:
+            df = self._materialize_silver(df)
+        hashes = [row_hash(row) for row in df.iter_rows(named=True)]
+        result = write_columns(df, {"content_hash": hashes})
         if self._replay_capture is not None:
             self._replay_capture._record_sealed(df)
         return result

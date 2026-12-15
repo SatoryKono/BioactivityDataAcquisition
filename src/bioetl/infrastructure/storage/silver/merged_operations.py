@@ -45,6 +45,7 @@ __all__ = [
     "_export_silver_merged_csv",
     "_prepare_merged_silver_write",
     "_write_silver_merged_delta",
+    "materialize_merged_silver_schema",
 ]
 
 
@@ -162,7 +163,9 @@ def _prepare_merged_silver_write(
             apply_column_order=not request.preserve_column_order,
         )
     else:
-        validated_table = _build_merged_silver_arrow_table(request)
+        validated_table = materialize_merged_silver_schema(
+            request.records, schema=request.schema, table_name=request.table_name
+        )
         arrow_table = host._arrow_converter.prepare_inferred_table(
             validated_table,
             primary_keys=request.primary_keys,
@@ -175,15 +178,17 @@ def _prepare_merged_silver_write(
     )
 
 
-def _build_merged_silver_arrow_table(request: _MergedSilverWriteRequest) -> pa.Table:
-    schema = request.schema
+def materialize_merged_silver_schema(
+    records: list[BronzeRecord], *, schema: object, table_name: str
+) -> pa.Table:
+    """Validate and materialize business values for a merged Silver write."""
     to_schema = getattr(schema, "to_schema", None)
     if callable(to_schema):
         schema = to_schema()
     if not isinstance(schema, pandera_pandas.DataFrameSchema):
         raise TypeError("Merged Silver schema must resolve to DataFrameSchema")
 
-    frame = pd.DataFrame(request.records)
+    frame = pd.DataFrame(records)
     columns = frame.columns.to_list()
     # A missing integer can make pandas infer float64 and round values above
     # 2**53. Give the validator the original values for those contract fields.
@@ -194,18 +199,16 @@ def _build_merged_silver_arrow_table(request: _MergedSilverWriteRequest) -> pa.T
             and column.nullable
             and pd.api.types.is_integer_dtype(getattr(column.dtype, "type", None))
         ):
-            frame[name] = pd.Series(
-                [row.get(name) for row in request.records], dtype=object
-            )
+            frame[name] = pd.Series([row.get(name) for row in records], dtype=object)
     try:
         validated = PanderaSilverValidator(schema=schema, strict=False).validate_frame(
             frame
         )
     except (SchemaError, SchemaErrors, KeyError, TypeError, ValueError) as error:
-        raise SchemaViolationError(request.table_name, [str(error)]) from error
+        raise SchemaViolationError(table_name, [str(error)]) from error
     if not validated.index.equals(frame.index):
         raise SchemaViolationError(
-            request.table_name, ["Merged Silver validation must preserve record order"]
+            table_name, ["Merged Silver validation must preserve record order"]
         )
 
     # Infer extras from the original Python values so nullable integer data does
@@ -213,9 +216,7 @@ def _build_merged_silver_arrow_table(request: _MergedSilverWriteRequest) -> pa.T
     table = pa.Table.from_pandas(validated, preserve_index=False)
     extras = [name for name in columns if name not in validated.columns]
     for name in extras:
-        table = table.append_column(
-            name, pa.array([row.get(name) for row in request.records])
-        )
+        table = table.append_column(name, pa.array([row.get(name) for row in records]))
     return table.select(
         list(dict.fromkeys([*columns, *table.column_names]))
     ).replace_schema_metadata()

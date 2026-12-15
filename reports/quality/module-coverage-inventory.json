@@ -56713,7 +56713,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "09c7a505eef1527427496801a4fe6998096e8763f95bbba91c86279c4532b502",
+  "source_tree_sha256": "18de87eec76073d7565d9f79a523cd14e159b5567ba2fb71cff0305d89122aca",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

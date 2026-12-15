@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "d35180e3925f01c64aec44aa0b7e4a9a5fbdbe7b",
+  "source_ref": "886a93597436775e2a98052a9dcc1ac3cca68287",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Injects an in-memory frame transformation before hashing and capture. The existing evidence commit and abandonment own the same resources.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Builds the existing classification stage with the storage-owned frame materializer. Runtime destinations, evidence callbacks and their ownership are unchanged.",
+    "src/bioetl/infrastructure/storage/silver/merged_operations.py": "Shares the existing Pandera and Arrow materialization. Delta write, executor, metadata and CSV resource owners and close paths stay the same.",
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "Owns the V33-enrich materializer and existing Gold-version validation. The in-memory materializer uses the already registered Silver schema and leaves resource owners unchanged."
+  }
+}
