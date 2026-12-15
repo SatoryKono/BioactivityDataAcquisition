@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T16:21:31.883629+00:00",
+  "generated_at": "2026-12-15T17:04:05.451040+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -15956,7 +15956,7 @@
         },
         {
           "path": "tests/integration/test_grafana_render_first_remediation.py",
-          "line": 1480,
+          "line": 1487,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_dashboard_visual_semantics import ("
         },
@@ -26287,7 +26287,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
-          "line": 521,
+          "line": 526,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import _table"
         },
@@ -26366,13 +26366,13 @@
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 753,
+          "line": 786,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 786,
+          "line": 819,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
@@ -26399,7 +26399,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
-          "line": 522,
+          "line": 527,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._incident_alert_history import ("
         },
@@ -27214,7 +27214,7 @@
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 733,
+          "line": 766,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         }

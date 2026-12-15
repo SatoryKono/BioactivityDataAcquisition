@@ -565,19 +565,52 @@ def test_workflow_failure_is_readable_without_changing_the_error_verdict(reason)
     assert failure["meaning"] == payload["reconciliation_display"][0]["meaning"]
 
 
-@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
-def test_recent_projection_requires_complete_identity_for_actions(profile: str) -> None:
+def _recent_selector(profile: str) -> str:
     root = Path(__file__).resolve().parents[3]
     model = json.loads(
         (root / "grafana" / profile / "bioetl-run-explorer-v1.json").read_bytes()
     )
     panel = next(panel for panel in model["panels"] if panel["id"] == 3010)
+    return panel["targets"][0]["root_selector"]
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_recent_projection_preserves_provider_prefixes_and_raw_identity(
+    profile: str,
+) -> None:
+    pipelines = (
+        "chembl_publication",
+        "pubmed_publication",
+        "openalex_publication",
+        "crossref_publication",
+        "chembl_publication_similarity",
+    )
+    # Colliding short run labels must still resolve to distinct full UUIDs.
+    items = [
+        {
+            "pipeline": pipeline,
+            "provider": pipeline.partition("_")[0],
+            "run_id": f"6d772e1f-13f7-59d3-8f08-{index:012x}",
+        }
+        for index, pipeline in enumerate(pipelines)
+    ]
+    rows = evaluate_donor(
+        {"index_state": "ok", "items": items}, _recent_selector(profile)
+    )
+    for row, item in zip(rows, items, strict=True):
+        assert row["pipeline_label"] == item["pipeline"]
+        assert row["pipeline"] == item["pipeline"]
+        assert row["run_id"] == item["run_id"]
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_recent_projection_requires_complete_identity_for_actions(profile: str) -> None:
     run_id = "6d772e1f-13f7-59d3-8f08-0acb8cb609fd"
     valid = {"pipeline": "chembl_target", "provider": "chembl", "run_id": run_id}
     invalid = [dict(valid, run_id="invalid-id"), dict(valid, pipeline="")]
     rows = evaluate_donor(
         {"index_state": "ok", "items": [valid, *invalid]},
-        panel["targets"][0]["root_selector"],
+        _recent_selector(profile),
     )
     assert rows[0]["run_id"] == run_id
     for row in rows[1:]:

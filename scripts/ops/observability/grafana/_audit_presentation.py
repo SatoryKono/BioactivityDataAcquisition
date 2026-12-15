@@ -48,6 +48,7 @@ def enable_adaptive_catalog(dashboard: dict[str, Any]) -> None:
         raise ValueError("Adaptive catalog is only applicable to Run Explorer")
     panel = next(p for p in dashboard["panels"] if p.get("id") == 3010)
     panel["type"] = "bioetl-selectorshell-panel"
+    panel["options"].pop("maxRowHeight", None)
     panel["options"].update(
         viewMode="runs",
         compactFields=["Overview", "Started (browser time)", "Pipeline", _RUN_ID],
@@ -133,6 +134,9 @@ def _set_wrap(properties: list[dict[str, Any]], *, enabled: bool) -> None:
 def _stamp_run_explorer_wrap(panel: dict[str, Any]) -> None:
     """Keep twenty native rows stable; full identity stays available in Inspect."""
     panel["options"].setdefault("footer", {})["enablePagination"] = False
+    # TableNG adds 12 px padding per row. At h=30 the usable grid is
+    # 1082 px, including a 50 px header and twenty 51 px rows at 2x.
+    panel["options"]["maxRowHeight"] = 39
     custom = panel["fieldConfig"]["defaults"]["custom"]
     custom.update(
         wrapText=False,
@@ -142,12 +146,13 @@ def _stamp_run_explorer_wrap(panel: dict[str, Any]) -> None:
     overrides = panel["fieldConfig"].get("overrides", [])
     for override in overrides:
         properties = override.get("properties", [])
-        # TableRT can apply one field's wrap option to every cell in a row.
+        # Legacy TableRT applies cellOptions.wrapText to the whole row.
+        # TableNG supports a separate, field-specific custom.wrapText.
         _set_wrap(properties, enabled=False)
-    run_id = next(
-        item for item in overrides if item.get("matcher", {}).get("options") == _RUN_ID
-    )
-    _set_wrap(run_id["properties"], enabled=False)
+        if override.get("matcher", {}).get("options") in {"Pipeline", "Started"}:
+            for prop in properties:
+                if prop.get("id") == _WRAP_TEXT:
+                    prop["value"] = True
 
 
 def _stamp_overview_widths(panel: dict[str, Any]) -> None:
@@ -678,7 +683,14 @@ def _restore_catalog_field(override: dict, actions: list[dict]) -> None:
         _DATA_QUALITY: canonical_link_label("bioetl-dq-v2"),
     }
     name = override.get("matcher", {}).get("options")
-    for prop in override.get("properties", []):
+    restored = name in {"Workflow", "Duration", "Replay Readiness", _DATA_QUALITY}
+    props = override.get("properties", [])
+    if restored:
+        props[:] = [prop for prop in props if prop["id"] != "custom.hideFrom.viz"]
+    if name == "Pipeline":
+        # The Adaptive renderer supplies <wbr> without changing copied text.
+        props[:] = [prop for prop in props if prop["id"] != "mappings"]
+    for prop in props:
         if name in restored_actions and prop["id"] == "links":
             prop["value"] = deepcopy(
                 [
@@ -687,10 +699,7 @@ def _restore_catalog_field(override: dict, actions: list[dict]) -> None:
                     if action.get("title") == restored_actions[name]
                 ]
             )
-        if (
-            name in {"Workflow", "Duration", "Replay Readiness", _DATA_QUALITY}
-            and prop.get("id") == "custom.hidden"
-        ):
+        if restored and prop.get("id") == "custom.hidden":
             prop["value"] = False
 
 

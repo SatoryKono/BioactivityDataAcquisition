@@ -95,7 +95,9 @@ it('compares twenty recent runs at the audit width with exact row actions', () =
   const table = screen.getByRole('table', { name: 'Compare recent runs' });
   const rows = within(table).getAllByRole('row').slice(1);
   expect(rows).toHaveLength(20);
-  expect(rows[0]).toHaveTextContent('chembl_pipeline_19');
+  const pipelineCell = within(rows[0]).getAllByRole('cell')[1];
+  expect(pipelineCell.textContent).toBe('chembl_pipeline_19');
+  expect(pipelineCell.querySelectorAll('wbr')).toHaveLength(2);
   expect(rows[19]).toHaveTextContent('chembl_pipeline_0');
   expect(rows[4]).toHaveTextContent('1015');
   expect(rows[4]).toHaveTextContent('success');
@@ -230,6 +232,50 @@ it.each([683, 960])('keeps compact row actions bound to the displayed run at %i 
     }
     fireEvent.click(dialog.getByRole('button', { name: 'Close' }));
   }
+});
+
+it('keeps complete provider-qualified pipelines and links across compact catalog pages', () => {
+  viewport(683);
+  const panel = props();
+  panel.options.compactFields = ['Pipeline', 'Run ID', 'Overview'];
+  const pipelines = ['chembl_publication', 'pubmed_publication', 'openalex_publication',
+    'crossref_publication', 'chembl_publication_similarity'];
+  const frame = panel.data.series[0];
+  const uuids = pipelines.map((_, row) => `0000000${row}-c5e4-5d67-ad8c-37b492404fde`);
+  const overviewUrl = (row: number) =>
+    `/d/bioetl-overview-v2/3-run-overview?var-pipeline=${pipelines[row]}&var-run_id=${uuids[row]}`;
+  frame.length = pipelines.length;
+  for (const field of frame.fields) {
+    field.getLinks = undefined;
+    field.values = pipelines.map((pipeline, row) => {
+      if (field.name === 'pipeline' || field.name === 'Pipeline') { return pipeline; }
+      if (field.name === 'run_id') { return uuids[row]; }
+      if (field.name === 'Run ID') { return uuids[row].slice(0, 8); }
+      return 'success';
+    });
+    if (field.name === 'Pipeline') {
+      field.name = 'pipeline_label';
+      field.config.displayName = 'Pipeline';
+    }
+    if (field.name === 'Overview') {
+      field.getLinks = (({ valueRowIndex }: { valueRowIndex: number }) => [
+        { href: overviewUrl(valueRowIndex), title: 'Open Run Overview', target: '_self' },
+      ]) as Field['getLinks'];
+    }
+  }
+  render(<AdaptiveTable {...panel} width={567} />);
+  for (const [index, pipeline] of pipelines.entries()) {
+    if (index > 0) { fireEvent.click(screen.getByRole('button', { name: 'Next run' })); }
+    const cell = screen.getByRole('rowheader', { name: 'Pipeline' }).nextElementSibling!;
+    expect(cell.textContent).toBe(pipeline);
+    expect(cell.querySelectorAll('wbr')).toHaveLength(pipeline.split('_').length - 1);
+    for (const br of cell.querySelectorAll('wbr')) {
+      expect(br.previousSibling?.textContent).toMatch(/_$/);
+    }
+    expect(screen.getByRole('link', { name: 'Open Overview' })).toHaveAttribute('href', overviewUrl(index));
+  }
+  expect(screen.getByRole('button', { name: 'Next run' })).toBeDisabled();
+  expect(frame.fields.find(field => field.name === 'pipeline')!.values).toEqual(pipelines);
 });
 
 it('keeps all ten fields and every returned run accessible without widening the compact view', () => {
