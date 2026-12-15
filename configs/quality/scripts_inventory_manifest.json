@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T13:05:13.965364+00:00",
+  "generated_at": "2026-12-15T15:22:15.538580+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -17854,7 +17854,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1831,
+          "line": 1837,
           "source_group": "docs",
           "text": "python -m scripts.engineering.qa.iuphar_ledger_report --check"
         }
@@ -17910,7 +17910,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1804,
+          "line": 1810,
           "source_group": "docs",
           "text": "- Acceptance CLI: `scripts/engineering/qa/iuphar_target_acceptance.py`"
         },
@@ -18984,7 +18984,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 7,
+      "reference_count": 8,
       "references": [
         {
           "path": "scripts/engineering/qa/README.md",
@@ -19006,7 +19006,13 @@
         },
         {
           "path": "tests/integration/_dashboard_layout_budgets.py",
-          "line": 181,
+          "line": 208,
+          "source_group": "tests",
+          "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
+        },
+        {
+          "path": "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
+          "line": 692,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
         },
@@ -19136,7 +19142,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
-          "line": 68,
+          "line": 72,
           "source_group": "tests",
           "text": "from scripts.engineering.qa import report_dashboard_scalar_density as scalar_report"
         },
@@ -26195,7 +26201,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3111,
+          "line": 3118,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26330,7 +26336,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3111,
+          "line": 3118,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26522,7 +26528,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3111,
+          "line": 3118,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26714,7 +26720,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3111,
+          "line": 3118,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26765,7 +26771,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3111,
+          "line": 3118,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -27221,7 +27227,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3111,
+          "line": 3118,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -28984,7 +28990,7 @@
         },
         {
           "path": "tests/integration/_dashboard_layout_budgets.py",
-          "line": 184,
+          "line": 211,
           "source_group": "tests",
           "text": "from scripts.ops.observability.validate_live_observability import ("
         },
@@ -31045,25 +31051,25 @@
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1805,
+          "line": 1811,
           "source_group": "docs",
           "text": "- Physical migration and journal: `src/bioetl/infrastructure/storage/target_classification_migration.py`"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1808,
+          "line": 1814,
           "source_group": "docs",
           "text": "- Physical migration CLI: `scripts/ops/target_classification_migration.py`"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1868,
+          "line": 1874,
           "source_group": "docs",
           "text": "Run the following actions with `python -m scripts.ops.target_classification_migration`."
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 2141,
+          "line": 2147,
           "source_group": "docs",
           "text": "running the [recovery command](../../../scripts/ops/target_classification_migration.py)"
         },
@@ -31088,7 +31094,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1367,
+          "line": 1373,
           "source_group": "docs",
           "text": "`python -m scripts.ops.target_classification_rehearsal_receipt` is equivalent)."
         },

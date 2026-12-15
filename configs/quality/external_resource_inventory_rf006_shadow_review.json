@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "6e2c3994a1406209f387a9da822ee46fa73310f8",
+  "source_ref": "f36e3ab2f18c0107f75d797ec2b007eb84d25aed",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "Selects the projected V37 columns for a pinned review profile in shadow mode. Evidence and physical table resource owners use the existing path and lifetime.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Passes the resolved adapter projection to the existing classifier. The evidence store still opens at the same resolved data path with the same lifecycle."
+  }
+}
