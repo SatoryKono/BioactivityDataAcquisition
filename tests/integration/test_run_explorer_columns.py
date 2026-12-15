@@ -82,7 +82,7 @@ def test_ten_columns_keep_full_identity_for_handoffs():
     hidden_action_titles = {
         "Provider": "Provider Evidence",
         "Saved Evidence": "Saved Evidence",
-        "Data Quality": "Data Quality",
+        "Data Quality": "Open Data Quality",
     }
     for column in (
         "Overview",
@@ -146,14 +146,14 @@ def test_compact_view_keeps_ten_data_fields_and_every_handoff():
         "Workflow passport",
         "Provider Evidence",
         "Saved Evidence",
-        "Data Quality",
+        "Open Data Quality",
     ]
     actions_by_title = {link["title"]: link for link in menu}
     for name, title in (
         ("Workflow", "Workflow passport"),
         ("Provider", "Provider Evidence"),
         ("Saved Evidence", "Saved Evidence"),
-        ("Data Quality", "Data Quality"),
+        ("Data Quality", "Open Data Quality"),
     ):
         assert overrides[name]["custom.hidden"] is True
         assert overrides[name]["links"] == []
