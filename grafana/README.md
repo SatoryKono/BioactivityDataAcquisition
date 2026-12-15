@@ -3009,6 +3009,13 @@ Prometheus computes increases per counter before summing by handler, which
 accounts for independent instance restarts. Displayed counts are estimates from
 scraped samples. The WebSocket series is outside this ranking.
 
+Panel 6 reads the active alert gauge directly from
+`grafana_alerting_active_alerts{job="grafana"}`.
+Compare instances separately. Replicas can hold the same
+alerts, so adding their counts would inflate the total. A stable level of
+three stays at three. Missing samples are gaps, while a reported zero is
+a measured zero. This is distinct from the Prometheus ALERTS series in panel 18.
+
 Native and Adaptive load this UID from the matching Git file provider.
 The browser supplies the timezone. Refresh is manual. Verify the provisioned
 model with `GET /api/dashboards/uid/isFoa0z7k` after deploying a Git revision.
