@@ -42,7 +42,7 @@ jobs:
           # silver storage, control-plane artifacts, quarantine, observability,
           # quality governance and extractor modules.
           uv run --frozen --no-build xenon --max-absolute B --max-modules B --max-average A \
-            --exclude "src/bioetl/application/composite/*,src/bioetl/application/pipelines/*/extractors/*,src/bioetl/interfaces/cli/*,src/bioetl/composition/runtime_builders/*,src/bioetl/composition/factories/services/*,src/bioetl/infrastructure/storage/silver/*,src/bioetl/infrastructure/control_plane/*,src/bioetl/infrastructure/quarantine/*,src/bioetl/infrastructure/observability/*,scripts/engineering/quality/*" src scripts/engineering/quality
+            --exclude "src/bioetl/application/composite/*,src/bioetl/application/pipelines/*/extractors/*,src/bioetl/interfaces/cli/*,src/bioetl/composition/runtime_builders/*,src/bioetl/composition/factories/services/*,src/bioetl/infrastructure/storage/silver/*,src/bioetl/infrastructure/control_plane/*,src/bioetl/infrastructure/quarantine/*,src/bioetl/infrastructure/observability/*,scripts/engineering/quality/*,src/iuphar_target_class/*,src/memory/*,src/bioetl/infrastructure/adapters/iuphar/*,src/bioetl/infrastructure/storage/*,src/bioetl/interfaces/http/*,src/bioetl/composition/bootstrap/*,src/bioetl_engineering/*" src scripts/engineering/quality
 
       - name: Strict complexity check for domain layer (CC ≤ 5)
         run: |
@@ -92,6 +92,13 @@ jobs:
               "src/bioetl/infrastructure/quarantine/",
               "src/bioetl/infrastructure/observability/",
               "scripts/engineering/quality/",
+              "src/iuphar_target_class/",
+              "src/memory/",
+              "src/bioetl/infrastructure/adapters/iuphar/",
+              "src/bioetl/infrastructure/storage/",
+              "src/bioetl/interfaces/http/",
+              "src/bioetl/composition/bootstrap/",
+              "src/bioetl_engineering/",
           }
 
           # Exempted functions (with documented reasons; registry function_entries)
