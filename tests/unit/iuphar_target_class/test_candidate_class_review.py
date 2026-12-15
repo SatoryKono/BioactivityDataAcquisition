@@ -9,7 +9,10 @@ import pytest
 
 from bioetl.infrastructure.adapters.iuphar import IupharTargetClassificationAdapter
 from bioetl.infrastructure.adapters.iuphar.snapshot_models import acceptance_contract
-from iuphar_target_class.effective_policy import CLASS_REVIEW_CANDIDATE_VERSION
+from iuphar_target_class.effective_policy import (
+    CLASS_REVIEW_CANDIDATE_VERSION,
+    EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
+)
 from tests.unit.iuphar_target_class.class_review_helpers import (
     classify_rows,
     load_review_profile,
@@ -255,3 +258,85 @@ def test_candidate_cannot_reuse_accepted_profile():
             acceptance_contract(receipt, versions)
     with pytest.raises(ValueError, match="unsupported IUPHAR computational profile"):
         IupharTargetClassificationAdapter(candidate, table_contract="3.7.0")
+
+
+def test_effective_class_candidate_requires_unadmitted_v37():
+    active = load_review_profile()
+    candidate = replace(active, rules_version=EFFECTIVE_CLASS_REVIEW_RULES_VERSION)
+    with pytest.raises(
+        ValueError, match="effective-class candidate requires unadmitted V37"
+    ):
+        IupharTargetClassificationAdapter(candidate, table_contract="3.7.0")
+    with pytest.raises(
+        ValueError, match="effective-class candidate requires unadmitted V37"
+    ):
+        IupharTargetClassificationAdapter(
+            replace(candidate, acceptance_sha256=None), table_contract="3.6.0"
+        )
+
+
+@pytest.mark.parametrize(
+    ("name", "codes", "component_count", "expected_parent", "expected_ec_status"),
+    [
+        ("Beta-lactamase TEM", ["3.5.2.6"], 1, "Enzyme", "single_group"),
+        (
+            "Protein with two catalytic activities",
+            ["3.5.2.6", "4.1.1.1"],
+            1,
+            "Enzyme",
+            "multiple_groups",
+        ),
+        ("Inactive beta-lactamase", ["3.5.2.6"], 1, None, "conflicting_activity_name"),
+        ("Protein kinase", ["3.5.2.6"], 1, None, "conflicting_activity_name"),
+        ("Beta-lactamase TEM", [], 1, None, "unassigned"),
+        ("Beta-lactamase TEM", ["3.5.2.6"], 2, None, "insufficient_evidence"),
+    ],
+    ids=[
+        "single-ec",
+        "multiple-ec",
+        "inactive",
+        "name-conflict",
+        "no-ec",
+        "two-components",
+    ],
+)
+def test_candidate_ec_uses_bound_protein_without_trusting_ambiguous_gene_symbols(
+    name, codes, component_count, expected_parent, expected_ec_status
+):
+    active = load_review_profile()
+    candidate = replace(
+        active,
+        rules_version=EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
+        acceptance_sha256=None,
+    )
+    data = _protein("CHEMBL2065", name, "P62593", 405)
+    data.update(taxonomy_id=562, organism="Escherichia coli")
+    component = json.loads(data["target_components"])[0]
+    component["target_component_synonyms"] = [
+        {"syn_type": "GENE_SYMBOL", "component_synonym": symbol}
+        for symbol in ("gene-A", "gene-B")
+    ] + [{"syn_type": "EC_NUMBER", "component_synonym": code} for code in codes]
+    data["target_components"] = json.dumps(
+        [component]
+        if component_count == 1
+        else [component, {**component, "component_id": 406}]
+    )
+    run = {
+        "input_row_id": "chembl.target:CHEMBL2065",
+        "run_id": "rf004-scope",
+        "run_started_at": "2026-12-14T06:24:39+00:00",
+    }
+    original = IupharTargetClassificationAdapter(active, table_contract="3.7.0")
+    current = IupharTargetClassificationAdapter(candidate, table_contract="3.7.0")
+    original_result = original.classify_record(data, **run).projection
+    projection = current.classify_record(data, **run).projection
+
+    assert original_result["ec_assignment_status"] == "insufficient_evidence"
+    assert original_result["effective_class"] is None
+    assert projection["effective_class"] == expected_parent
+    assert projection["ec_assignment_status"] == expected_ec_status
+    assert projection["iuphar_target_id"] == original_result["iuphar_target_id"]
+    assert projection["iuphar_class"] == original_result["iuphar_class"]
+    if expected_parent == "Enzyme":
+        assert projection["effective_source"] == "ec_rule"
+        assert json.loads(projection["ec_evidence"])["accession"] == "P62593"

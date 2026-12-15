@@ -54,11 +54,18 @@ def _bind_uniprot(
     records["uniprot"] = {**observed, "bound": same_owner}
 
 
-def prepare_ec_input(business: Mapping[str, object], *, joined: bool) -> JsonDict:
+def prepare_ec_input(
+    business: Mapping[str, object],
+    *,
+    joined: bool,
+    component_identity_only: bool = False,
+) -> JsonDict:
     """Specify the source surface before the kernel selects any matching evidence."""
     taxon = normalize_target_taxon_id(business.get("taxonomy_id"))
     business = {**business, "taxonomy_id": taxon}
-    primary = project_primary_component(business, taxon=taxon)
+    primary = project_primary_component(
+        business, taxon=taxon, include_annotations=not component_identity_only
+    )
     component = primary.features
     supplied = business.get("target_ec_sources_v1") if joined else None
     sources = supplied if isinstance(supplied, Mapping) else {}
@@ -111,7 +118,10 @@ def prepare_ec_input(business: Mapping[str, object], *, joined: bool) -> JsonDic
 
 
 def ec_projection(
-    business: Mapping[str, object], *, allow_preliminary: bool = False
+    business: Mapping[str, object],
+    *,
+    allow_preliminary: bool = False,
+    component_identity_only: bool = False,
 ) -> dict[str, str]:
     """Store the distinction between reported and independently assignable groups."""
     _, raw = reconciled_target_ec(business, allow_preliminary=allow_preliminary)
@@ -122,7 +132,9 @@ def ec_projection(
         raise ValueError("invalid source reconciliation")
     target = source_id(business.get("target_id"))
     component = project_primary_component(
-        business, taxon=source_id(business.get("taxonomy_id"))
+        business,
+        taxon=source_id(business.get("taxonomy_id")),
+        include_annotations=not component_identity_only,
     ).features
     if business.get("target_type") != "SINGLE PROTEIN":
         status = "out_of_scope"

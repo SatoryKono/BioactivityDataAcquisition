@@ -34,6 +34,7 @@ from .gold_family_approvals import (
 from .snapshot_loader import load_reference_bundle, load_snapshot_manifest
 from .snapshot_models import (
     CLASSIFICATION_SCHEMA_VERSION,
+    EFFECTIVE_CLASS_CANDIDATE_PROFILE_VERSIONS,
     EXTENDED_PROFILE_VERSIONS,
     NORMALIZATION_VERSION,
     LoadedIupharProfile,
@@ -174,6 +175,13 @@ def load_profile(
     versions = tuple(text(document, key) for key in _VERSION_KEYS)
     if is_extended != (versions == EXTENDED_PROFILE_VERSIONS):
         raise ValueError("IUPHAR profile versions differ from the executing adapter")
+    is_effective_class_candidate = (
+        versions == EFFECTIVE_CLASS_CANDIDATE_PROFILE_VERSIONS
+    )
+    if is_effective_class_candidate and (
+        require_acceptance or document.get("acceptance") is not None
+    ):
+        raise ValueError("effective-class candidate requires an unadmitted profile")
     pins, uris = optional_reference_pins(document, path.parent)
     registry = load_gold_family_approvals(document, path.parent, versions[-1])
     if registry is not None:
@@ -210,7 +218,11 @@ def load_profile(
         raise ValueError(
             "HGNC anchor priority requires source-verified snapshot schema 2"
         )
-    if versions not in _ADMITTED_PROFILE_VERSIONS and not is_extended:
+    if (
+        versions not in _ADMITTED_PROFILE_VERSIONS
+        and not is_extended
+        and not is_effective_class_candidate
+    ):
         raise ValueError("IUPHAR profile versions differ from the executing adapter")
     acceptance_hash = None
     acceptance_uri = None

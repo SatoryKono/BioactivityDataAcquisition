@@ -91,9 +91,16 @@ def add_enzyme_fields(
     *,
     allow_preliminary: bool,
     proof: ReviewedEnzymeEvidence | None,
+    component_identity_only: bool = False,
 ) -> None:
     """Attach the EC evidence and the version-appropriate Enzyme projection."""
-    fields.update(ec_projection(business, allow_preliminary=allow_preliminary))
+    fields.update(
+        ec_projection(
+            business,
+            allow_preliminary=allow_preliminary,
+            component_identity_only=component_identity_only,
+        )
+    )
     projection = (
         effective_enzyme_projection(business, parent_class, fields, proof)
         if proof is not None

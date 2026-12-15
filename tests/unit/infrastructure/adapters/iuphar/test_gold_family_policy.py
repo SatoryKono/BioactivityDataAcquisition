@@ -346,3 +346,23 @@ def test_native_v3_abstains_on_conflicting_symbol_with_trace(tmp_path):
         item["source_id"] == "gold_family:ambiguous_component_gene_symbol"
         for item in evidence
     )
+
+
+def test_catalytic_component_requires_a_valid_accession():
+    data = row()
+    protein = {**component(), "accession": "G6PD_HUMAN"}
+    data.update(
+        component_accessions='["G6PD_HUMAN"]',
+        target_components=json.dumps([protein]),
+    )
+    result = project_primary_component(data, taxon="9606", include_annotations=False)
+    assert result.features is None
+    assert result.reason == "invalid_primary_component_accession"
+
+
+@pytest.mark.parametrize(("taxon", "group"), [("2", False), ("9606", True)])
+def test_catalytic_component_rejects_taxonomy_without_an_organism(taxon, group):
+    data = {**row(), "taxonomy_id": int(taxon), "species_group_flag": group}
+    result = project_primary_component(data, taxon=taxon, include_annotations=False)
+    assert result.features is None
+    assert result.reason == "target_taxon_not_specific"

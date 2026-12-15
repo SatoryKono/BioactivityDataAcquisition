@@ -25,6 +25,7 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
+from iuphar_target_class.effective_policy import EFFECTIVE_CLASS_REVIEW_RULES_VERSION
 from iuphar_target_class.models import RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
 from iuphar_target_class.reviewed_enzyme_evidence import (
@@ -82,6 +83,9 @@ class IupharTargetClassificationAdapter:
             else EFFECTIVE_SUBCLASS_VERSION
         )
         self._joined_ec_sources = joined_ec_sources
+        self._component_identity_only_ec = (
+            profile.rules_version == EFFECTIVE_CLASS_REVIEW_RULES_VERSION
+        )
         # 3.0 retains the historical adapter projection used by shadow mode.
         self._expected_fields = frozenset(
             target_classification_fields_for_version(
@@ -176,6 +180,7 @@ class IupharTargetClassificationAdapter:
                         profile.matching_policy_version
                     ),
                     proof=self._reviewed_enzyme_evidence,
+                    component_identity_only=self._component_identity_only_ec,
                 )
             if self._include_effective_subclass:
                 extra.update(
@@ -198,7 +203,11 @@ class IupharTargetClassificationAdapter:
         identities = request_classification_identities(inputs, run_id, run_started_at)
         profile = self._profile
         if self._include_ec:
-            inputs = prepare_ec_inputs(inputs, joined=self._joined_ec_sources)
+            inputs = prepare_ec_inputs(
+                inputs,
+                joined=self._joined_ec_sources,
+                component_identity_only=self._component_identity_only_ec,
+            )
         eligible, results = adapt_inputs(
             inputs,
             profile,
