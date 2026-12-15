@@ -172,6 +172,53 @@ def test_fragment_multiplicity_must_stay_positive() -> None:
         _fragment(multiplicity=0)
 
 
+@pytest.mark.parametrize(
+    ("field", "value", "error"),
+    (
+        ("formal_charge", True, TypeError),
+        ("effective_charge", 0.5, TypeError),
+        ("carbon_atoms", -1, ValueError),
+        ("dictionary_warnings", [], TypeError),
+    ),
+)
+def test_fragment_evidence_rejects_invalid_metadata(
+    field: str, value: object, error: type[Exception]
+) -> None:
+    fields: dict[str, object] = {"smiles": "CCN", "formal_charge": 0}
+    fields[field] = value
+    with pytest.raises(error, match=field):
+        FragmentEvidence(**fields)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    (("formal_charge", True), ("warnings", ["retention_uncertain"])),
+)
+def test_resolved_fragment_requires_typed_metadata(field: str, value: object) -> None:
+    with pytest.raises(TypeError, match=field):
+        _fragment(**{field: value})
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "error", "match"),
+    (
+        ("status", "resolved", TypeError, "status"),
+        ("policy_version", " ", ValueError, "policy_version"),
+        ("source_smiles", None, TypeError, "source_smiles"),
+        ("input_component_count", -1, ValueError, "input_component_count"),
+        ("warnings", [], TypeError, "warnings"),
+        ("fragments", [], TypeError, "fragments"),
+        ("fragments", ("CCN",), TypeError, "fragments"),
+        ("toolkit_available", False, ValueError, "toolkit_available=False"),
+    ),
+)
+def test_fragment_resolution_rejects_inconsistent_decision_fields(
+    field: str, value: object, error: type[Exception], match: str
+) -> None:
+    with pytest.raises(error, match=match):
+        _result(**{field: value})
+
+
 def test_evidence_requires_a_nonempty_smiles() -> None:
     """Chemical evidence without a component identity cannot drive a decision."""
     with pytest.raises(ValueError, match="nonempty SMILES"):
