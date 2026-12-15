@@ -185,3 +185,25 @@ def test_grafana_active_alerts_preserve_gauge_and_replica_identity() -> None:
     assert defaults["custom"]["stacking"]["mode"] == "none"
     assert defaults["custom"]["spanNulls"] is False
     assert defaults["noValue"] == "UNKNOWN"
+
+
+def test_grafana_runtime_axes_preserve_query_resolution() -> None:
+    source = Path("grafana/dashboards/service/grafana-metrics.json")
+    panel = next(p for p in json.loads(source.read_bytes())["panels"] if p["id"] == 7)
+    count, memory = panel["targets"]
+    assert count["expr"] == 'sum(go_goroutines{job="grafana"})'
+    assert memory["expr"] == 'sum(process_resident_memory_bytes{job="grafana"})'
+    for target in (count, memory):
+        assert target["intervalFactor"] == 4
+        assert target["step"] == 8
+    config = panel["fieldConfig"]
+    assert config["defaults"]["unit"] == "short"
+    assert config["defaults"]["custom"]["axisPlacement"] == "left"
+    assert config["defaults"]["custom"]["axisLabel"] == "Goroutines (count)"
+    (override,) = config["overrides"]
+    assert override["matcher"] == {"id": "byName", "options": memory["legendFormat"]}
+    props = {item["id"]: item["value"] for item in override["properties"]}
+    assert props["unit"] == "decbytes"
+    assert props["custom.axisPlacement"] == "right"
+    assert props["custom.axisLabel"] == "Resident memory (bytes)"
+    assert props["custom.lineStyle"]["fill"] == "dash"
