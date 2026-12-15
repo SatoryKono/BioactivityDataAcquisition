@@ -26,8 +26,8 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
         (236, "gf01-panel-236-empty", "empty", 0),
         (236, "gf01-panel-236-absent", "absent", 0),
         (236, "gf01-panel-236-mixed", "mixed", 0),
+        (230, "gf02-volume-and-ratio-boundary-five", "five", 2),
     ]
-    cases += [(230, "gf02-volume-and-ratio-boundary-five", "five", 2)]
     for panel_id, fixture_name, pipeline, expr_index in cases:
         panel = panels[panel_id]
         expr = (
@@ -40,7 +40,8 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
 
     groups = panels[236]
     target = groups["targets"][0]
-    assert target["instant"] and not target["range"]
+    assert target.get("instant") is True
+    assert target.get("range", False) is False
     assert "sum by (pipeline, run_type)" in target["expr"]
     assert groups["title"] == "Monitor Groups Without Records"
     assert groups["fieldConfig"]["defaults"]["displayName"] == groups["title"]
