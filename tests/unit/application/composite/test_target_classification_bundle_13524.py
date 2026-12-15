@@ -11,6 +11,9 @@ from iuphar_target_class.bioetl_input import project_target_fields
 from bioetl.application.composite.helpers.target_classification_bundle import (
     feature_bundle,
 )
+from bioetl.application.composite.helpers.target_classification_contract import (
+    composite_classification_fields,
+)
 from bioetl.application.composite.helpers.target_classification_decisions import (
     with_source_hash,
 )
@@ -25,6 +28,7 @@ from bioetl.domain.composite.enriched_target_features import (
     composite_classification_fields_for_version,
     composite_classification_row_id,
     composite_classification_run_id,
+    target_classification_fields_for_version,
 )
 
 pytestmark = pytest.mark.unit
@@ -136,6 +140,41 @@ def test_composite_selector_is_versioned_and_ids_unchanged() -> None:
     assert composite_classification_row_id("CHEMBL1") == "composite.target:CHEMBL1"
     assert (
         composite_classification_run_id("run") == "run.composite-target-classification"
+    )
+
+
+@pytest.mark.parametrize(
+    ("gold_version", "target_version", "reason"),
+    [
+        ("1.4.0", "3.4.0", "requires the target subclass contract 3.4.0"),
+        ("1.5.0", "3.5.0", "requires the catalytic contract 3.5.0"),
+    ],
+)
+def test_post_join_rejects_an_older_target_contract_for_gold(
+    gold_version: str, target_version: str, reason: str
+) -> None:
+    assert composite_classification_fields(target_version, gold_version) == (
+        target_classification_fields_for_version(target_version)
+    )
+    with pytest.raises(ValueError) as caught:
+        composite_classification_fields("3.2.0", gold_version)
+    assert str(caught.value) == f"Composite Gold {gold_version} {reason}"
+
+
+@pytest.mark.parametrize(
+    ("gold_version", "target_version"),
+    [("2.0.0", "3.5.0"), ("1.5.0", "4.0.0")],
+)
+def test_post_join_requires_the_current_gold_and_target_contract_to_be_paired(
+    gold_version: str, target_version: str
+) -> None:
+    assert composite_classification_fields("4.0.0", "2.0.0") == (
+        target_classification_fields_for_version("4.0.0")
+    )
+    with pytest.raises(ValueError) as caught:
+        composite_classification_fields(target_version, gold_version)
+    assert str(caught.value) == (
+        "Composite Gold 2.0.0 and target contract 4.0.0 must be paired"
     )
 
 
