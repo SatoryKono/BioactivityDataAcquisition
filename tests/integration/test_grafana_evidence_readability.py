@@ -108,7 +108,14 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
     )
     panels = {p["id"]: p for p in _panels(dashboard["panels"])}
     summary = next(
-        p for p in panels.values() if p.get("title") == "Review Selected Run Status"
+        p
+        for p in panels.values()
+        if p.get("title")
+        == {
+            "bioetl-overview-v2": "Review Selected Run Status",
+            "bioetl-dq-v2": "Review Selected Run Quality",
+            "bioetl-incident-v1": "Review Selected Run Verdict",
+        }[uid]
     )
     target = summary["targets"][0]
     if uid == "bioetl-overview-v2":
@@ -233,7 +240,7 @@ def test_run_cell_inspection_and_links_use_full_identity():
         ("Workflow", "Workflow passport"),
         ("Provider", "Provider Evidence"),
         ("Saved Evidence", "Saved Evidence"),
-        ("Data Quality", "Data Quality"),
+        ("Data Quality", "Open Data Quality"),
     ):
         assert rules[name]["custom.hidden"] is True
         assert rules[name]["links"] == []
@@ -252,7 +259,7 @@ def test_run_cell_inspection_and_links_use_full_identity():
             "var-run_id=${__data.fields.run_id:percentencode}" in link["url"]
             for link in rules[field]["links"]
         )
-    for title in ("Saved Evidence", "Data Quality"):
+    for title in ("Saved Evidence", "Open Data Quality"):
         assert (
             "var-run_id=${__data.fields.run_id:percentencode}"
             in menu_by_title[title]["url"]

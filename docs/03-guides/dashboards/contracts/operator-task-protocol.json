@@ -663,7 +663,7 @@
       "target_panels": [
         {
           "panel_id": 9406,
-          "title": "Review Selected Run Status"
+          "title": "Review Selected Run Quality"
         },
         {
           "panel_id": 9451,
@@ -754,7 +754,7 @@
         },
         {
           "panel_id": 9400,
-          "title": "Review Run Context"
+          "title": "Review Selected Run Context"
         },
         {
           "panel_id": 9402,
@@ -783,7 +783,7 @@
           "title": "Inspect Aggregate Control-Plane Issues",
           "status": "not_applicable",
           "replacement_panel_id": 9400,
-          "replacement_title": "Review Run Context"
+          "replacement_title": "Review Selected Run Context"
         }
       ],
       "initial_context": {
@@ -995,14 +995,14 @@
       "target_panels": [
         {
           "panel_id": 9460,
-          "title": "Inspect Selected Run Stages"
+          "title": "Review Selected Run Stages"
         },
         {
           "panel_id": 3011,
           "title": "Inspect Stage Funnel",
           "status": "not_applicable",
           "replacement_panel_id": 9460,
-          "replacement_title": "Inspect Selected Run Stages"
+          "replacement_title": "Review Selected Run Stages"
         }
       ],
       "initial_context": {

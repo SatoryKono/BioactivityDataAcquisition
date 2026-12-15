@@ -597,7 +597,7 @@ def test_runtime_row_sequence_is_fixed_detect_localize_escalate() -> None:
         (8808, "Pipeline fleet and range, not this Run ID"),
         (32010, "Browse Global Suspects"),
         (32005, "Browse Global Alerts"),
-        (9450, "Inspect Saved Run Evidence"),
+        (9450, "Inspect Saved Run Evidence · Data Quality"),
         (
             9700,
             "Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h",

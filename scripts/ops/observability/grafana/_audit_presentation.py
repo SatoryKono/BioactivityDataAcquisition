@@ -16,6 +16,9 @@ from scripts.ops.observability.grafana._overview_identity import (
     _PROCESSING_EVALUATION_LABEL,
     apply_overview_evidence_clocks,
 )
+from scripts.ops.observability.grafana.dashboard_context_links import (
+    canonical_link_label,
+)
 
 _RUN_ID = "Run ID"
 _DATA_QUALITY = "Data Quality"
@@ -653,7 +656,10 @@ def apply_portfolio_evidence_contract(payload: dict) -> None:
 
 
 def _restore_catalog_field(override: dict, actions: list[dict]) -> None:
-    restored_actions = {"Workflow": "Workflow passport", _DATA_QUALITY: _DATA_QUALITY}
+    restored_actions = {
+        "Workflow": "Workflow passport",
+        _DATA_QUALITY: canonical_link_label("bioetl-dq-v2"),
+    }
     name = override.get("matcher", {}).get("options")
     for prop in override.get("properties", []):
         if name in restored_actions and prop["id"] == "links":
@@ -679,7 +685,7 @@ _GUIDANCE_NO_RESULT_OV = (
     "query without evidence from a source query error."
 )
 _GUIDANCE_NO_RESULT_DQ = (
-    "If this panel has no result, inspect Review Selected Run Status "
+    "If this panel has no result, inspect Review Selected Run Quality "
     "(panel 9406) and its query status. No result alone cannot "
     "distinguish a successful query without evidence from a source "
     "query error."

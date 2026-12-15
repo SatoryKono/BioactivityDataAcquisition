@@ -88,7 +88,7 @@ def test_overview_and_dq_lower_handoffs_are_explicit_links() -> None:
     panel = _panel(overview, 9002)
     links = panel["fieldConfig"]["defaults"]["links"]
     assert {link["title"] for link in links} == {
-        "Open Control Plane",
+        "Open Replay Readiness",
         "Open Data Quality",
         "Open Provider Evidence",
     }

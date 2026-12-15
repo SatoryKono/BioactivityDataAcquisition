@@ -7,6 +7,9 @@ from scripts.ops.observability.grafana._gr_db_corrections import (
     _override,
     _panels,
 )
+from scripts.ops.observability.grafana._selected_run_panels import (
+    SELECTED_RUN_STATUS_TITLES,
+)
 from scripts.ops.observability.grafana._source_ui_states import (
     SOURCE_FAILURE_COPY,
     stamp_source_ui_value_map,
@@ -563,7 +566,7 @@ def _incident(p: dict[int, dict]) -> None:
         p[9451]["description"] = (
             _DQ_DOMAINS_DESCRIPTION
             + " The report requires one pipeline and one Run ID. Without them, "
-            "Choose a run opens Run Explorer."
+            "Open Run Explorer selects the Run ID."
         )
     _override(p[2010], "Confidence", _CELL, {"type": "auto", "wrapText": False})
     for pid in (2010, 22010):
@@ -677,7 +680,7 @@ def _stamp_legacy_rules_evidence_overrides(panel: dict, rename: dict[str, str]) 
 
 def _selection_summary(panel: dict) -> None:
     """Present one selection action; preserve the selected-run verdict values."""
-    if panel.get("title") != "Review Selected Run Status":
+    if panel.get("title") not in SELECTED_RUN_STATUS_TITLES:
         return
     rename = _status_panel_rename_targets(panel)
     processing, verdict, trust = _status_panel_display_titles(rename)
@@ -897,7 +900,7 @@ def _stamp_reason_field_overrides(panel: dict) -> None:
     _override(panel, "Reason", _CELL, {"type": "auto", "wrapText": wrap_reason})
     _override(panel, "Reason", "custom.inspect", True)
     _override(panel, "Reason", "displayName", "Reason")
-    if panel.get("title") == "Review Selected Run Status":
+    if panel.get("title") in SELECTED_RUN_STATUS_TITLES:
         # Keep the panel-header Run Explorer link.
         _override(panel, "Reason", "links", [])
         panel["options"]["cellHeight"] = "sm"

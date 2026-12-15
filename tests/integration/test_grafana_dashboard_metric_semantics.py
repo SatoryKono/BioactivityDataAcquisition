@@ -221,7 +221,7 @@ def test_operator_context_shell_panels_preserve_canonical_semantics(
     assert "SELECTED RUN" in panels[9400]["description"]
     assert panels[9400]["type"] == "stat"
     assert panels[9400]["options"]["textMode"] == "value_and_name"
-    assert panels[9400]["title"] == "Review Run Context"
+    assert panels[9400]["title"] == "Review Selected Run Context"
     assert "TIME RANGE telemetry never proves this run" in panels[9400]["description"]
     identity = panels[9402]
     assert identity["type"] == "stat"
@@ -534,7 +534,7 @@ def _assert_retired_from_dq(*titles: str) -> None:
     retired = set(titles)
     overlap = sorted(retired & present)
     assert not overlap, f"retired DQ panels still shipped: {overlap}"
-    assert "Review Selected Run Status" in present
+    assert "Review Selected Run Quality" in present
 
 
 def test_worst_entity_dq_score_preserves_no_data_state() -> None:

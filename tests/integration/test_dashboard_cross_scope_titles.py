@@ -17,10 +17,12 @@ import pytest
 
 from scripts.ops.observability.grafana.dashboard_context_links import DASHBOARD_TITLES
 from tests.integration._grafana_test_support import (
+    NAVIGATION_SURFACE_PANEL_IDS,
     _collect_dashboard_links,
     get_dashboard_navigation_links,
     get_dashboard_panels,
     load_dashboard,
+    panel_links,
 )
 
 pytestmark = pytest.mark.integration
@@ -29,42 +31,44 @@ _DQ_STAGES_TITLE = "Open Inspect Selected Run Stages on Data Quality"
 
 
 def test_cross_scope_links_use_required_titles():
-    """Cross-scope links must use canonical titles from navigation-contract."""
-    # Define required title patterns for specific dashboard transitions
-    # Based on dashboard-audit-checklist.md section 17.2
+    """Cross-scope links must use the canonical label of their addressee."""
+    # #14306: one canonical signature per addressee across the fleet. The
+    # navigation bus keeps the numbered portfolio titles.
     required_transitions = {
-        ("bioetl-overview-v2", "bioetl-control-plane-v1"): [
-            "Replay Readiness",
-            "Open Control Plane",
-        ],
-        ("bioetl-overview-v2", "bioetl-dq-v2"): ["Open Data Quality"],
-        ("bioetl-incident-v1", "bioetl-dq-v2"): [
-            DASHBOARD_TITLES["bioetl-dq-v2"],
-            _DQ_STAGES_TITLE,
-        ],
+        ("bioetl-overview-v2", "bioetl-control-plane-v1"): "Open Replay Readiness",
+        ("bioetl-overview-v2", "bioetl-dq-v2"): "Open Data Quality",
+        ("bioetl-incident-v1", "bioetl-dq-v2"): "Open Data Quality",
     }
 
-    for (source_uid, target_uid), allowed_titles in required_transitions.items():
+    for (source_uid, target_uid), canonical_title in required_transitions.items():
         dashboard = load_dashboard(Path("grafana/dashboards") / f"{source_uid}.json")
         links = _collect_dashboard_links(dashboard)
         nav_ids = {id(link) for link in get_dashboard_navigation_links(dashboard)}
+        board_titles: list[str] = []
 
         for link in links:
             url = str(link.get("url", ""))
             title = str(link.get("title", ""))
 
             # Check if this link targets the expected dashboard
-            if f"/d/{target_uid}/" in url:
-                if id(link) in nav_ids:
-                    assert title == DASHBOARD_TITLES[target_uid]
-                    assert "${run_id:queryparam}" in url
-                    continue
-                # Check if title matches one of the allowed patterns
-                title_matches = any(allowed in title for allowed in allowed_titles)
-                assert title_matches, (
-                    f"Link from {source_uid} to {target_uid} must use canonical title. "
-                    f"Expected one of: {allowed_titles}, Got: '{title}'"
-                )
+            if f"/d/{target_uid}/" not in url:
+                continue
+            if id(link) in nav_ids:
+                assert title == DASHBOARD_TITLES[target_uid]
+                assert "${run_id:queryparam}" in url
+                continue
+            if "viewPanel=" in url:
+                # A drilldown addresses one panel, not the dashboard root.
+                continue
+            board_titles.append(title)
+
+        assert board_titles, (
+            f"{source_uid} must expose a board-level link to {target_uid}"
+        )
+        assert set(board_titles) == {canonical_title}, (
+            f"Links from {source_uid} to {target_uid} must use the canonical "
+            f"title {canonical_title!r}, got {sorted(set(board_titles))}"
+        )
 
 
 class _AnchorLabels(HTMLParser):
@@ -96,7 +100,7 @@ def test_incident_links_share_one_title_per_exact_url(profile: str) -> None:
     """Keep navigation, nested tables, field overrides and text panels in sync."""
     dashboard = load_dashboard(Path("grafana") / profile / "bioetl-incident-v1.json")
     panels = get_dashboard_panels(dashboard)
-    links = _collect_dashboard_links(dashboard)
+    links: list[dict] = list(dashboard.get("links", []) or [])
     anchors: dict[int, dict[str, str]] = {}
     titles: dict[str, set[str]] = {}
     for panel in panels:
@@ -104,11 +108,19 @@ def test_incident_links_share_one_title_per_exact_url(profile: str) -> None:
         # Adaptive stores the original data links in the embedded current view.
         if "currentView" in options:
             links.extend(_collect_dashboard_links({"panels": [options["currentView"]]}))
+        if panel.get("id") not in NAVIGATION_SURFACE_PANEL_IDS:
+            links.extend(panel_links(panel))
+        # The navigation bus keeps the numbered portfolio titles (#14306), so
+        # its machine-readable links stay out of the per-URL title map.
         parser = _AnchorLabels()
         parser.feed(options.get("content", ""))
         parser.close()
         if parser.links:
             anchors[panel["id"]] = dict(parser.links)
+            if panel.get("id") in NAVIGATION_SURFACE_PANEL_IDS:
+                # Navigation surfaces address the same URLs with the numbered
+                # portfolio titles; they are checked per panel below.
+                continue
             for url, title in parser.links:
                 titles.setdefault(url, set()).add(title)
 

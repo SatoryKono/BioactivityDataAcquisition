@@ -89,7 +89,11 @@ def test_provenance_panels_share_readability_contract() -> None:
         panels = {panel.get("id"): panel for panel in _walk(data.get("panels"))}
         provenance = panels[panel_id]
         if filename in {"bioetl-overview-v2.json", "bioetl-dq-v2.json"}:
-            assert provenance["title"] == "Review Run Context"
+            assert provenance["title"] == (
+                "Review Selected Run Context"
+                if filename == "bioetl-dq-v2.json"
+                else "Review Run Context"
+            )
             assert provenance["type"] == ("table" if panel_id == 99 else "stat")
             if panel_id == 9400:
                 assert provenance["options"]["textMode"] == "value_and_name"
@@ -212,7 +216,7 @@ def test_pfill_12_browse_explains_artifact_backing_and_backend_failure() -> None
     handoffs = {
         "Overview": ("Overview", "bioetl-overview-v2"),
         "Saved Evidence": ("Saved Evidence", "bioetl-control-plane-v1"),
-        "Data Quality": ("Data Quality", "bioetl-dq-v2"),
+        "Data Quality": ("Open Data Quality", "bioetl-dq-v2"),
         "Replay Readiness": ("Replay Readiness", "bioetl-control-plane-v1"),
     }
     overrides = {

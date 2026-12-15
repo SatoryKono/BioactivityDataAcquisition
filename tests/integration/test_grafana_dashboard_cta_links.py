@@ -202,7 +202,7 @@ def test_runtime_alert_condition_panels_expose_dashboard_handoffs() -> None:
             "bioetl-incident-v1",
         ),
         "Inspect DQ Alert Conditions": (
-            "4. Data Quality",
+            "Open Data Quality",
             "bioetl-dq-v2",
         ),
         "Inspect Provider Alerts": (
@@ -214,7 +214,7 @@ def test_runtime_alert_condition_panels_expose_dashboard_handoffs() -> None:
             "bioetl-overview-v2",
         ),
         "Inspect Entities Stale Over 24h": (
-            "4. Data Quality",
+            "Open Data Quality",
             "bioetl-dq-v2",
         ),
         "Monitor No-Records Runs": (
@@ -532,7 +532,7 @@ def test_runtime_contextual_handoffs_keep_single_top_level_dq_bus_link() -> None
         link = next(
             candidate
             for candidate in _iter_panel_data_links(_find_panel_by_id(dashboard, pid))
-            if candidate["title"] == "4. Data Quality"
+            if candidate["title"] == "Open Data Quality"
         )
         assert _extract_dashboard_uid(link["url"]) == "bioetl-dq-v2"
         assert "var-stage=" not in link["url"]
@@ -937,7 +937,7 @@ def test_provider_health_first_action_cta_contract() -> None:
     links = _find_panel_by_id(overview, 9002)["links"]
     assert len(links) == 3
     assert {candidate["title"] for candidate in links} == {
-        "Open Control Plane",
+        "Open Replay Readiness",
         "Open Data Quality",
         "Open Provider Evidence",
     }

@@ -31,7 +31,7 @@ def test_overview_dashboard_required_panel_links():
     assert 214 not in panels and 215 not in panels
     links = panels[9002]["links"]
     assert {link["title"] for link in links} == {
-        "Open Control Plane",
+        "Open Replay Readiness",
         "Open Data Quality",
         "Open Provider Evidence",
     }

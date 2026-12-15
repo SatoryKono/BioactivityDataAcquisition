@@ -158,6 +158,12 @@ requirements:
   gate: pytest
   tests:
   - tests/integration/test_dashboard_structural_invariants.py::test_internal_dashboard_links_resolve_to_shipped_uids
+- id: DASH-LINK-003
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_critical_panels_have_actionable_links.py::test_cross_dashboard_links_use_one_canonical_label_per_addressee
+  - tests/integration/test_dashboard_critical_panels_have_actionable_links.py::test_navigation_contract_declares_the_canonical_labels
+  - tests/integration/test_dashboard_cross_scope_titles.py::test_cross_scope_links_use_required_titles
 - id: DASH-META-001
   gate: qa-check
   tests:
@@ -244,6 +250,10 @@ requirements:
   gate: pytest
   tests:
   - tests/integration/test_dashboard_json_metadata_contract.py::test_dashboard_timezone_is_browser
+- id: DASH-TITLE-001
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_panel_titles.py::test_panel_titles_are_unique_across_the_fleet
 - id: DASH-TYPOGRAPHY-001
   gate: pytest+manual
   tests:

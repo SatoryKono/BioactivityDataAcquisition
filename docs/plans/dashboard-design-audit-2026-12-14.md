@@ -82,8 +82,8 @@ fold-контракт 18/28, no-scroll гейт, обязательные опи
 | DES-004 | P1 | фрагмент ростера | Фрагмент аудита разошёлся с кораблём: «Inspect Recent Runs (last 10)» при `y=3` против фактических «last 20» при `y=2` (`limit=20`); панель 1 указан в первом окне, фактически `y=32` | `docs/00-project/ai/prompts/fragments/dashboard-requirements-audit.md` §0 против `bioetl-run-explorer-v1.json` |
 | DES-005 | P1 | incident | Часовой пояс `utc` против `browser` у остальных четырёх — при одном `now` относительный диапазон `now-12h → now` охватывает одинаковые абсолютные моменты, но отображается разными часами, и оператор не может свести метки incident и overview в одну хронологию. **Закрыто #14303**: единый `browser` во всех пяти дашбордах, закреплён `DASH-TIME-002` | `timezone` во всех пяти JSON |
 | DES-006 | P2 | incident 9401 / 18940 | Недостижимые ступени порогов: у 9401 шаг `#475569` @1 повторял базовый цвет `#475569` @null, у 18940 шаг `text` @1 повторял базовый `text` @null — ступень не могла изменить цвет. **Закрыто #14302**: обе ступени сняты, осталось gray@null → orange@2 → red@3 | `fieldConfig.defaults.thresholds.steps` |
-| DES-007 | P2 | весь флот | 6 названий панелей повторяются между дашбордами: «Review Selected Run Status» (overview 9603, dq 9406, incident 2101), «Monitor Global Alerts» (overview 2005 и incident 2005 — один и тот же id в двух дашбордах), «Inspect Selected Run Stages» (9460 в трёх), «Review Run Context» (overview 99, dq 9400), «Inspect Selected Run Domains» (9451), «Inspect Selected Run Identity» (9452) | `title` всех панелей |
-| DES-008 | P2 | весь флот | Словарь действий не сходится: один и тот же Run Explorer назван пятью способами («1. Run Explorer», «Open Run Explorer», «Open run in Run Explorer», «Choose a run in Run Explorer», «Browse all pipelines»); control-plane на overview назван «Open Control Plane», хотя его собственный заголовок — «2. Replay Readiness» | `links[].title` |
+| DES-007 | P2 | весь флот | 6 названий панелей повторяются между дашбордами: «Review Selected Run Status» (overview 9603, dq 9406, incident 2101), «Monitor Global Alerts» (overview 2005 и incident 2005 — один и тот же id в двух дашбордах), «Inspect Selected Run Stages» (9460 в трёх), «Review Run Context» (overview 99, dq 9400), «Inspect Selected Run Domains» (9451), «Inspect Selected Run Identity» (9452). **Закрыто #14306**: каждая доска называет поверхность по-своему — `Review Selected Run Status` (overview 9603) / `Review Selected Run Quality` (dq 9406) / `Review Selected Run Verdict` (incident 2101), `Review Run Context` (overview 99) против `Review Selected Run Context` (dq 9400), `Monitor Global Alerts` (incident 2005) против `Monitor Global Alert Snapshot` (overview 2005), `Inspect Selected Run Stages` (dq 9460) / `· Data Quality` (incident 9460) / `Review Selected Run Stages` (overview 9460), `Inspect Selected Run Domains` / `· Data Quality`, `Inspect Selected Run Identity` / `· Run Overview`, `Inspect Saved Run Evidence` / `· Data Quality` | `title` всех панелей |
+| DES-008 | P2 | весь флот | Словарь действий не сходится: один и тот же Run Explorer назван пятью способами («1. Run Explorer», «Open Run Explorer», «Open run in Run Explorer», «Choose a run in Run Explorer», «Browse all pipelines»); control-plane на overview назван «Open Control Plane», хотя его собственный заголовок — «2. Replay Readiness». **Закрыто #14306**: у каждого адресата одна каноническая подпись (`Open Run Explorer`, `Open Replay Readiness`, `Open Run Overview`, `Open Data Quality`, `Open Incident Workspace`); нумерованные названия портфеля остались только на навигационной шине и на полосе cross-domain handoff, legacy-подписи `Open run in Run Explorer`, `Choose a run in Run Explorer`, `Browse all pipelines` и `Open Control Plane` убраны | `links[].title` |
 | DES-009 | P2 | весь флот | 21 панель начинает описание одной и той же фразой «TIME RANGE SNAPSHOT · Evaluated at the selected period end…» — метка области повторяется прозой вместо чипа; самые длинные описания: 3010 (2037 симв.), overview 99 (1537), incident 8810 (1479) | `description` |
 | DES-010 | P2 | overview | Незаполненная полоса первого окна `y=3, x=16..23` (панель 9604 `h=3` рядом с 9603 `h=4`); при этом overview держит ровно 8 панелей первого экрана — потолок `first_screen_max_panels` | `gridPos` |
 | DES-011 | P2 | incident | Информационная архитектура: 103 панели (17 корневых, из них 9 строк, плюс 86 вложенных), одна свёрнутая строка 8808 «Pipeline fleet and range, not this Run ID» прячет 69 дочерних панелей на `y=62..356` (~300 grid-строк, ~9000 px). Первое окно — корневые панели с `y < 18`: всего 4 панели, из них 0 stat; все 39 stat-панелей дашборда (38 вложенных) лежат ниже первого окна | `panels[].panels[]` |
@@ -161,6 +161,40 @@ JSON. Откат согласованный, а не только правка �
 `test_dashboard_scope_refactor.py`, `test_grafana_layout_and_metadata.py`),
 плюс регенерация адаптивной проекции и ledger'ов.
 
+**DES-007.** Шесть названий панелей повторялись между дашбордами, причём часть
+повторов делила и `id`: 2005, 9451, 9452 и 9460 стоят на двух-трёх досках.
+Ссылка «по id» переставала быть однозначным дескриптором: «Review Selected Run
+Status» на overview 9603 и на dq 9406 — разные источники (`-- Dashboard --`
+против `bioetl-ops-http`), а «Monitor Global Alerts» на overview 2005 —
+встроенный снимок флота, на incident 2005 — таблица с историей. Оператор,
+переходя по скриншоту или ссылке, не мог определить, куда попал.
+
+**Закрыто #14306.** Заголовок стал идентификатором поверхности во всём флоте:
+владелец сохраняет plain-имя, зеркало получает аспект
+(`Review Selected Run Quality`, `Review Selected Run Verdict`) или
+квалификатора владельца (`· Data Quality`, `· Run Overview`). Глаголы и
+scope-метки не менялись. Контракт `DASH-TITLE-001` в
+`DASHBOARD_REQUIREMENTS.md` §6, правило в `design-system.md` §3.3 и гейт
+`test_panel_titles_are_unique_across_the_fleet` запрещают повтор заголовка
+между досками.
+
+**DES-008.** Один адресат Run Explorer был назван пятью способами, а
+control-plane на overview — «Open Control Plane», хотя его собственный
+заголовок «2. Replay Readiness». Подпись перестала быть однозначным
+указанием адресата: «Open run in Run Explorer» и «Choose a run in Run
+Explorer» не сказали, что это тот же каталог, что и «1. Run Explorer» на шине.
+
+**Закрыто #14306.** У каждого адресата одна каноническая подпись —
+`Open <имя дашборда без номера портфеля>`: `Open Run Explorer`,
+`Open Replay Readiness`, `Open Run Overview`, `Open Data Quality`,
+`Open Incident Workspace`. Словарь опубликован в `navigation-links.yaml`
+(`canonical_dashboard_link_labels`), контракт `DASH-LINK-003` закрепляет
+правило, гейт
+`test_cross_dashboard_links_use_one_canonical_label_per_addressee` проверяет
+флот. Нумерованные названия портфеля остались на навигационной шине
+(`panel 1000`) и на полосе cross-domain handoff incident (`panel 2542`) —
+явное исключение из правила подписей.
+
 ## 4. План улучшений
 
 ### W1. Контракт когерентности и гейт (P1, основная работа) — issue #14308
@@ -231,8 +265,8 @@ JSON. Откат согласованный, а не только правка �
 | DES-003 | Видимые CTA-чипы у ответных панелей 2010 и 9406; сократить описания до «вердикт + действие» | Средний: затрагивает текст, нужны новые UX-отчёты |
 | DES-005 | `timezone: browser` в incident | Низкий; изменит отображаемые часы на метках времени, абсолютные моменты не сдвинутся — выполнено в #14303 (единый `browser` во всех пяти, `DASH-TIME-002`) |
 | DES-006 | Убрать недостижимые ступени в 9401 и 18940 | Низкий — выполнено в #14302 |
-| DES-007 | Уточнить 6 совпадающих заголовков (в пределах правил глаголов) | Низкий; ломает ссылки в runbook → нужен поиск по репозиторию |
-| DES-008 | Свести CTA к одному словарю («Open <Dashboard title>») | Низкий |
+| DES-007 | Уточнить 6 совпадающих заголовков (в пределах правил глаголов) | Низкий; ломает ссылки в runbook → нужен поиск по репозиторию — выполнено в #14306 (7 коллизий, 0 междашбордовых совпадений) |
+| DES-008 | Свести CTA к одному словарю («Open <Dashboard title>») | Низкий — выполнено в #14306 (канонические подписи; шина осталась нумерованной) |
 | DES-009 | Заменить повторяющуюся фразу области на метку-чип; сократить описания | Средний |
 | DES-010 | Выровнять 9604 по нижней кромке 9603 | Низкий; проверить no-scroll |
 | DES-011 | Разбить строку 8808 на 2–3 тематические строки с лимитом дочерних панелей | Высокий: затрагивает 69 панелей и все связанные гейты |

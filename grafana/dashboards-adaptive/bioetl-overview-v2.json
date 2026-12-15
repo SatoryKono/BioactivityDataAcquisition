@@ -1115,7 +1115,7 @@
       ],
       "links": [
         {
-          "title": "Open run in Run Explorer",
+          "title": "Open Run Explorer",
           "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
           "targetBlank": false,
           "includeVars": false
@@ -1988,7 +1988,7 @@
           },
           "links": [
             {
-              "title": "Open Control Plane",
+              "title": "Open Replay Readiness",
               "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
               "targetBlank": false,
               "includeVars": false
@@ -2243,7 +2243,7 @@
       "description": "SELECTED RUN · Saved evidence for this Run ID. Missing checks are INCOMPLETE; missing selection is SELECT RUN. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. Reason explains the saved assessment; missing archive evidence remains INCOMPLETE. Evidence completeness remains available in the saved report. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Reason shows the complete operator-facing explanation; Inspect Data retains the raw Reason details. QUERY ERROR means the request or query evaluation failed; use Query Inspector for the cause. A failed expression does not establish a backend outage.",
       "links": [
         {
-          "title": "Open Control Plane",
+          "title": "Open Replay Readiness",
           "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
           "targetBlank": false,
           "includeVars": false
@@ -2392,7 +2392,7 @@
     {
       "id": 2005,
       "type": "bioetl-selectorshell-panel",
-      "title": "Monitor Global Alerts",
+      "title": "Monitor Global Alert Snapshot",
       "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
       "gridPos": {
         "x": 0,
@@ -3236,7 +3236,7 @@
     {
       "id": 9460,
       "type": "table",
-      "title": "Inspect Selected Run Stages",
+      "title": "Review Selected Run Stages",
       "gridPos": {
         "x": 0,
         "y": 30,
