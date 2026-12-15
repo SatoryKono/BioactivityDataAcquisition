@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import ast
 import re
+from collections import deque
 from pathlib import Path
 
 import pytest
@@ -186,39 +187,26 @@ _GUARD_ANCESTORS = (ast.If, ast.IfExp, ast.ExceptHandler, ast.Assert)
 _UNCONDITIONAL_SKIP_NAMES = frozenset({"pytest.skip", "pytest.mark.skip"})
 
 
-def _parent_map(tree: ast.AST) -> dict[ast.AST, ast.AST]:
-    parents: dict[ast.AST, ast.AST] = {}
-    for parent in ast.walk(tree):
-        for child in ast.iter_child_nodes(parent):
-            parents[child] = parent
-    return parents
-
-
-def _has_guard_ancestor(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> bool:
-    current = node
-    while current in parents:
-        current = parents[current]
-        if isinstance(current, _GUARD_ANCESTORS):
-            return True
-    return False
-
-
 def _unconditional_skip_lines(source: str) -> list[int]:
     """Line numbers of pytest.skip / pytest.mark.skip that are not guarded."""
     return _unconditional_skip_lines_from_tree(ast.parse(source))
 
 
 def _unconditional_skip_lines_from_tree(tree: ast.AST) -> list[int]:
-    parents = _parent_map(tree)
+    pending: deque[ast.AST] = deque([tree])
     lines: list[int] = []
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
+    while pending:
+        node = pending.popleft()
+        # Any descendant of a guard was already excluded by the ancestor rule.
+        if isinstance(node, _GUARD_ANCESTORS):
             continue
-        if _qualified_name(node.func) not in _UNCONDITIONAL_SKIP_NAMES:
-            continue
-        if _has_guard_ancestor(node, parents):
-            continue
-        lines.append(node.lineno)
+        if (
+            isinstance(node, ast.Call)
+            and _qualified_name(node.func) in _UNCONDITIONAL_SKIP_NAMES
+        ):
+            lines.append(node.lineno)
+        # Keep the previous breadth-first order for reported lines.
+        pending.extend(ast.iter_child_nodes(node))
     return lines
 
 
@@ -249,6 +237,24 @@ def _unit_unconditional_skip_paths(test_ast_cache: dict[Path, ast.Module]) -> se
             [],
         ),
         ("pytestmark = pytest.mark.skip(reason='module')\n", [1]),
+        (
+            "if pytest.skip('condition'):\n    pytest.skip('body')\n"
+            "pytest.skip('outside')\n",
+            [3],
+        ),
+        (
+            "assert pytest.skip('assertion')\n"
+            "value = pytest.skip('left') if True else pytest.skip('right')\n",
+            [],
+        ),
+        (
+            "try:\n    pytest.skip('try')\n"
+            "except OSError:\n    pytest.skip('guarded')\n"
+            "else:\n    pytest.skip('else')\n"
+            "finally:\n    pytest.skip('finally')\n",
+            [2, 6, 8],
+        ),
+        ("def f():\n    pytest.skip('inner')\npytest.skip('outer')\n", [3, 2]),
     ],
 )
 def test_unconditional_skip_classifier_ignores_skipif_and_guards(
