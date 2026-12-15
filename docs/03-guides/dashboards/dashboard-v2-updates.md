@@ -24,6 +24,14 @@ declares its reducer, so the Grafana 12.2.5 footer migration cannot raise a
 footer of the fleet, so no shipped panel is left exposed; and bounded lists
 nested in a row are checked like root panels.
 
+## Incident fleet information architecture, 2026-12-15
+
+The collapsed fleet shelf of Incident Workspace is split into three themed
+rows (8808/8811/8812) with 24/23/22 child panels, the fleet panel set is
+unchanged at 69, and the information-architecture budget is shipped in
+`layout-budgets.yaml` as `ia_budget`. The measurement and the gate evidence
+are recorded in `docs/reports/dashboard-ux-checks/2026-12-15.md`.
+
 ## Fleet timezone unification, 2026-12-14
 
 All five shipped boards now read one dashboard timezone, `browser`; the

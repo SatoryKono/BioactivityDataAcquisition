@@ -142,6 +142,12 @@ requirements:
   gate: pytest
   tests:
   - tests/integration/test_dashboard_first_window_containment.py::test_every_first_window_table_owns_a_row_cap
+- id: DASH-IA-001
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_incident_ia_budget.py::test_no_row_hides_more_panels_than_the_ia_budget
+  - tests/integration/test_dashboard_incident_ia_budget.py::test_no_row_expands_beyond_the_ia_budget
+  - tests/integration/test_dashboard_incident_ia_budget.py::test_incident_fleet_keeps_every_panel_across_the_themed_rows
 - id: DASH-LAYOUT-001
   gate: pytest
   tests:

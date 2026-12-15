@@ -232,6 +232,11 @@ BANNED_TITLE_TOKENS = frozenset(
 )
 DATA_PANEL_TYPES = _string_set(_PAYLOAD, "data_panel_types")
 
+# DASH-IA-001: collapsed-row information architecture budget (#14307).
+IA_BUDGET = _PAYLOAD["ia_budget"]
+IA_ROW_CHILDREN_ALLOWLIST = _allowlist(_PAYLOAD, "ia_row_children")
+IA_ROW_HEIGHT_ALLOWLIST = _allowlist(_PAYLOAD, "ia_row_height")
+
 STRADDLE_ALLOWLIST = _allowlist(_PAYLOAD, "straddle")
 MIN_HEIGHT_ALLOWLIST = _allowlist(_PAYLOAD, "min_height")
 FIRST_WINDOW_OVERFLOW_ALLOWLIST = _allowlist(_PAYLOAD, "first_window_overflow")
@@ -246,6 +251,21 @@ SCALAR_DENSITY_TYPES = _string_set(_PAYLOAD, "scalar_density_types")
 SCALAR_DENSITY_ENFORCED_UIDS = _string_set(_PAYLOAD, "scalar_density_enforced_uids")
 SCALAR_DENSITY_ALLOWLIST = _allowlist(_PAYLOAD, "scalar_density")
 SYNTHETIC_ZERO_ALLOWLIST = _allowlist(_PAYLOAD, "synthetic_zero")
+
+
+def ia_budget() -> dict[str, int]:
+    """Return the collapsed-row IA budget (children per row, expanded height)."""
+    if not isinstance(IA_BUDGET, dict):
+        raise ValueError(f"{LAYOUT_BUDGETS_PATH}:ia_budget must be a mapping")
+    budget: dict[str, int] = {}
+    for key in ("max_children_per_row", "max_expanded_row_height"):
+        value = IA_BUDGET.get(key)
+        if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+            raise ValueError(
+                f"{LAYOUT_BUDGETS_PATH}:ia_budget.{key} must be a positive int"
+            )
+        budget[key] = value
+    return budget
 
 
 def min_height_for(panel_type: str, *, nested: bool) -> int | None:

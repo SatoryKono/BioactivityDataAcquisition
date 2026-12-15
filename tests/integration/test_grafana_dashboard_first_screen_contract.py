@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from scripts.ops.observability.grafana._incident_fleet_rows import FLEET_ROW_IDS
 from tests.integration._dashboard_layout_budgets import (
     FIRST_WINDOW_Y,
     LAYOUT_PROFILES,
@@ -453,9 +454,11 @@ def test_control_plane_exact_readiness_shares_selected_run_row() -> None:
 def test_provider_and_dq_range_evidence_panels_are_below_first_screen() -> None:
     assert not (_DASHBOARD_DIR / "bioetl-provider-health-v2.json").exists()
     incident = load_dashboard(_DASHBOARD_DIR / "bioetl-incident-v1.json")
-    row = next(p for p in incident["panels"] if p["id"] == 8808)
-    assert row["collapsed"] and row["gridPos"]["y"] >= FIRST_WINDOW_Y
-    ids = {p["id"] for p in get_dashboard_panels(row)}
+    rows = [p for p in incident["panels"] if p["id"] in FLEET_ROW_IDS]
+    assert len(rows) == len(FLEET_ROW_IDS)
+    for row in rows:
+        assert row["collapsed"] and row["gridPos"]["y"] >= FIRST_WINDOW_Y
+    ids = {p["id"] for row in rows for p in get_dashboard_panels(row)}
     assert {111, 205, 9101, 9996, 9997}.issubset(ids)
     assert 9102 not in ids
     visibility = next(p for p in incident["panels"] if p["id"] == 8809)
