@@ -59,7 +59,6 @@ def update_fraction_record(
 def ingest_fraction_assay(
     assay: JsonDict,
     records: dict[str, JsonDict],
-    seen_fractions: set[str],
     *,
     limit: int | None,
     continue_after_limit: bool,
@@ -75,7 +74,6 @@ def ingest_fraction_assay(
     if limit is not None and len(records) >= limit:
         return continue_after_limit
     records[key] = create_fraction_record(assay, fraction)
-    seen_fractions.add(key)
     return continue_after_limit or limit is None or len(records) < limit
 
 
@@ -94,7 +92,6 @@ async def extract_unique_fraction_records(
             if not ingest_fraction_assay(
                 assay,
                 records,
-                seen_fractions,
                 limit=limit,
                 continue_after_limit=continue_after_limit,
             ):
@@ -107,5 +104,8 @@ async def extract_unique_fraction_records(
 
             aclose_fn = cast(Callable[[], Awaitable[object]], aclose)
             await aclose_fn()
+    # Live assay pages have no snapshot or stable order. A retry must rebuild
+    # the whole window. Publish its keys only after a successful scan and close.
+    seen_fractions.update(records)
     for record in records.values():
         yield record

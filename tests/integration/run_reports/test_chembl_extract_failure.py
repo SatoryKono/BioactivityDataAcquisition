@@ -15,6 +15,9 @@ from bioetl.application.core.batch_execution import BatchExecutionContext
 from bioetl.application.core.batch_extraction_loop_service import (
     BatchExtractionLoopService,
 )
+from bioetl.application.core.data_sources.subcellular_fraction import (
+    SubcellularFractionDataSource,
+)
 from bioetl.application.core.lifecycle.shutdown import ShutdownSignal
 from bioetl.application.services.execution._pipeline_runner_support import (
     build_pipeline_run_result,
@@ -41,6 +44,7 @@ from tests.helpers.clock import FIXED_TEST_TIME, fixed_test_clock
     ("scenario", "primed", "page", "sent", "status", "reason", "fetched", "bronze"),
     [
         ("first_page", 2, 0, 1, 500, "circuit_open", 0, 0),
+        ("fraction", 0, 500, 3, 504, "circuit_open", 0, 0),
         ("second_page", 0, 500, 3, 500, "circuit_open", 500, 300),
         ("mixed", 1, 0, 2, 500, "circuit_open", 0, 0),
         ("before_send", 0, 0, 0, None, "circuit_open", 0, 0),
@@ -78,6 +82,13 @@ async def test_page_failure_reaches_disk_and_cli(
             return httpx.Response(500)
         offset = int(request.url.params["offset"])
         offsets.append(offset)
+        if scenario == "fraction":
+            if offset:
+                return httpx.Response(504)
+            assays = [{"assay_subcellular_fraction": "cytosol"}] * 500
+            return httpx.Response(
+                200, json={"assays": assays, "page_meta": {"next": "/next"}}
+            )
         if scenario in {"second_page", "persist_failure"} and offset == 0:
             rows = [{"target_chembl_id": f"CHEMBL{i}"} for i in range(500)]
             return httpx.Response(
@@ -94,9 +105,13 @@ async def test_page_failure_reaches_disk_and_cli(
     memory.get_check_interval.return_value = 100
     memory.check_pressure.side_effect = lambda size, *_: size
     memory.maybe_recover.side_effect = lambda size: size
+    entity = "subcellular_fraction" if scenario == "fraction" else "target"
+    source = (
+        SubcellularFractionDataSource(adapter) if scenario == "fraction" else adapter
+    )
     loop = BatchExtractionLoopService(
         batch_processing_service=SimpleNamespace(
-            extract_records=partial(adapter.fetch, "target")
+            extract_records=partial(source.fetch, entity)
         ),
         shutdown_signal=ShutdownSignal(),
         memory_manager=memory,
@@ -133,7 +148,7 @@ async def test_page_failure_reaches_disk_and_cli(
     result = build_pipeline_run_result(
         outcome=outcome,
         runner=runner,
-        pipeline_name="chembl_target",
+        pipeline_name=f"chembl_{entity}",
         run_id="test-target",
         run_type="backfill",
         started_at=FIXED_TEST_TIME,
@@ -192,6 +207,11 @@ async def test_page_failure_reaches_disk_and_cli(
 
     echo_run_result(result)
     captured = capsys.readouterr()
+    if scenario == "fraction":
+        for output in (failure["exit_hint"], captured.out):
+            assert "restart the assay scan from the beginning" in output
+            assert "snapshot or row order" in output
+            assert "Resume the pending request" not in output
     assert f"Requests sent: {sent}" in captured.out
     assert f"Terminal reason: {reason}" in captured.out
     assert ("Earliest probe delay" in captured.out) == (reason == "circuit_open")

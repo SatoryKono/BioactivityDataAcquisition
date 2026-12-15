@@ -146,8 +146,8 @@ async def bounded_source_records[T](
 ) -> AsyncGenerator[T, None]:
     """Fail explicitly on record-budget exhaustion; close the iterator on every exit.
 
-    ``stop_on_exhaustion`` ends the sample instead of raising when the record
-    ceiling is passed. A stalled upstream read still raises.
+    ``stop_on_exhaustion`` ends the sample at the ceiling without a look-ahead
+    read. A full scan still needs look-ahead to detect truncation.
 
     ``timeout_seconds`` is hang detection for a single upstream ``anext``, not a
     cumulative I/O cap. One in-flight ``anext`` may use a second hang window
@@ -163,7 +163,7 @@ async def bounded_source_records[T](
     hang_retries = 0
     pending: asyncio.Task[T] | None = None
     try:
-        while True:
+        while not stop_on_exhaustion or consumed < max_records:
             if pending is None:
                 pending = asyncio.create_task(_anext_source_record(source))
             try:
@@ -185,8 +185,6 @@ async def bounded_source_records[T](
             consumed += 1
             hang_retries = 0
             if consumed > max_records:
-                if stop_on_exhaustion:
-                    return
                 _raise_scan_budget_exceeded(max_records)
             yield record
     finally:
