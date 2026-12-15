@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T17:53:13.752703+00:00",
+  "generated_at": "2026-12-15T18:35:00.597750+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -26293,7 +26293,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1517,
+          "line": 1518,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
@@ -26707,7 +26707,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_replay_layout.py",
-          "line": 113,
+          "line": 116,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._replay_layout import ("
         }
@@ -26738,7 +26738,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_replay_layout.py",
-          "line": 150,
+          "line": 146,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
@@ -26869,7 +26869,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1998,
+          "line": 1999,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
@@ -26930,7 +26930,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_replay_readiness_design.py",
-          "line": 175,
+          "line": 177,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         },
@@ -26954,7 +26954,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1308,
+          "line": 1309,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         }

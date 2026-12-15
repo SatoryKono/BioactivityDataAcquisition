@@ -155,6 +155,12 @@ at eight series per page while preserving complete alert and scope labels.
 
 GLOBAL / TIME RANGE. Runtime lag and non-validation backlog operands with thresholds, window and evaluation time. Missing observed/published timestamps leave freshness unverified.
 
+Panel 236 counts each Pipeline × Run Type pair once when it has runs and no
+increase in processed records in the 30 minutes ending at the selected period
+end. A measured zero requires complete telemetry. Incomplete telemetry stays
+UNKNOWN. Panel 256 counts errors over the selected period, grouped by Stage
+and error code across all run types for the selected Pipeline.
+
 <!-- BEGIN SHIPPED PANEL INVENTORY -->
 ## Current shipped panel inventory
 
@@ -198,7 +204,7 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 205 | Monitor Failed Runs | stat |
 | 230 | Monitor Pipeline Alerts | stat |
 | 9996 | Track Failed Workflow Runs | stat |
-| 236 | Monitor No-Records Runs | stat |
+| 236 | Monitor Groups Without Records | stat |
 | 9997 | Track Failed Workflow Steps | stat |
 | 21 | Monitor Memory Pressure | stat |
 | 256 | Review Errors by Stage & Code | table |

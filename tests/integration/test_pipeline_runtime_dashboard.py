@@ -240,7 +240,7 @@ def test_pipeline_runtime_count_panels_have_window_in_title_or_description() -> 
     titles = {
         "Monitor Active Blocker Count",
         "Monitor Monitor Failed Runs",
-        "Monitor No-Records Runs",
+        "Monitor Groups Without Records",
         "Monitor Monitor Runtime Error Rate",
         "Monitor Monitor Worst Stage Lag",
         "Monitor Memory Pressure",
