@@ -103,9 +103,7 @@ def _has_visible_link(panel: dict[str, Any]) -> bool:
 
 def _panel_level_links(panel: dict[str, Any]) -> list[dict[str, Any]]:
     """The panel-level next steps, rendered next to the panel title."""
-    return [
-        link for link in panel.get("links") or [] if isinstance(link, dict)
-    ]
+    return [link for link in panel.get("links") or [] if isinstance(link, dict)]
 
 
 @pytest.mark.parametrize(("profile", "paths", "loader"), _profiles())
@@ -165,16 +163,14 @@ def test_long_description_panels_expose_a_visible_next_step(
                 continue
             if key not in allowlist:
                 offenders.append(
-                    f"{path.name}:id={panel.get('id')} "
-                    f"title={panel.get('title')!r}"
+                    f"{path.name}:id={panel.get('id')} title={panel.get('title')!r}"
                 )
     assert not offenders, (
         "panels with a long description must expose a visible link:\n"
         + "\n".join(offenders)
     )
     assert not stale, (
-        "allowlist entries whose panel already exposes a link:\n"
-        + "\n".join(stale)
+        "allowlist entries whose panel already exposes a link:\n" + "\n".join(stale)
     )
 
 
@@ -271,23 +267,16 @@ def test_bounded_lists_show_the_row_counter_and_the_disclosure() -> None:
             elif disclosure == "link":
                 label = str(entry.get("disclosure_label") or "")
                 assert any(
-                    str(link.get("title") or "") == label
-                    for link in panel_links(panel)
-                ), (
-                    f"{path.name}:id={panel.get('id')} must expose {label!r}"
-                )
+                    str(link.get("title") or "") == label for link in panel_links(panel)
+                ), f"{path.name}:id={panel.get('id')} must expose {label!r}"
             elif disclosure == "pagination":
                 assert options.get("enablePagination") or footer.get(
                     "enablePagination"
-                ), (
-                    f"{path.name}:id={panel.get('id')} must keep pagination visible"
-                )
-    assert not missing, (
-        "bounded lists missing from the contract:\n" + "\n".join(missing)
+                ), f"{path.name}:id={panel.get('id')} must keep pagination visible"
+    assert not missing, "bounded lists missing from the contract:\n" + "\n".join(
+        missing
     )
-    assert not offenders, (
-        "bounded list affordance violations:\n" + "\n".join(offenders)
-    )
+    assert not offenders, "bounded list affordance violations:\n" + "\n".join(offenders)
 
 
 def test_contract_is_loadable_by_the_generator() -> None:
