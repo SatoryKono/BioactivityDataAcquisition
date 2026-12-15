@@ -469,10 +469,10 @@ hotspot_family_ratchets:
       max_internal_fan_in: 7
     metrics:
       duplication_clusters: 0
-      files: 209
-      total_loc: 26431
+      files: 211
+      total_loc: 26807
       files_ge_250_loc: 0
-      helper_function_ratio: 0.378
+      helper_function_ratio: 0.37
       max_internal_fan_in: 5
       max_internal_fan_in_module: bioetl.application.core.record_processor_config
     trend:
@@ -525,11 +525,11 @@ hotspot_family_ratchets:
     metrics:
       duplication_clusters: 0
       files: 32
-      total_loc: 3970
+      total_loc: 4042
       files_ge_250_loc: 0
-      helper_function_ratio: 0.3
+      helper_function_ratio: 0.314
       max_internal_fan_in: 2
-      max_internal_fan_in_module: bioetl.composition.factories.pipeline.runner_constructor
+      max_internal_fan_in_module: bioetl.composition.factories.pipeline.transformer_dependencies
     trend:
       status: reduced_2026-07-28_issue_6787_helper_ratio
       next_action: '2026-07-28 issue 6787: helper-heavy modules remain under composition/factories/pipeline_support/
