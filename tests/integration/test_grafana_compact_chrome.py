@@ -14,7 +14,8 @@ pytestmark = pytest.mark.integration
 _PLUGIN = Path("grafana/plugins/bioetl-compactchrome-app/module.js")
 
 
-def test_open_navigation_keeps_the_dashboard_in_the_compact_viewport() -> None:
+@pytest.fixture(scope="module")
+def browser_runtime() -> tuple[str, dict[str, str]]:
     node = rerender._resolve_node_executable()
     if node is None:
         pytest.skip("Browser integration requires Node.js")
@@ -29,7 +30,11 @@ def test_open_navigation_keeps_the_dashboard_in_the_compact_viewport() -> None:
     )
     if probe.returncode:
         pytest.skip("Browser integration requires the optional Playwright runtime")
+    return str(node), env
 
+
+def test_open_navigation_keeps_the_dashboard_in_the_compact_viewport(browser_runtime):
+    node, env = browser_runtime
     program = """
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
@@ -82,6 +87,102 @@ const source = readFileSync(process.argv[1], 'utf8');
 """
     completed = subprocess.run(
         [node, "-e", program, str(_PLUGIN.resolve())],
+        capture_output=True,
+        env=env,
+        timeout=60,
+        check=False,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+
+
+def test_catalog_text_and_keyboard_retry_fit_each_clip_ancestor(browser_runtime):
+    """#14370: exercise the live capture gate at both browser scales and themes."""
+    node, env = browser_runtime
+    program = r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const {chromium} = require("playwright");
+const renderer = require("./scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs");
+const models = ["dashboards", "dashboards-adaptive"].flatMap(profile =>
+  fs.readdirSync("grafana/" + profile).filter(name => /^bioetl-.*\.json$/.test(name))
+    .map(name => JSON.parse(fs.readFileSync("grafana/" + profile + "/" + name, "utf8"))));
+assert.equal(models.length, 10);
+(async () => {
+  const browser = await chromium.launch({headless:true,
+    executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined});
+  try {
+    for (const colorScheme of ["light", "dark"]) for (const zoom of [100, 200]) {
+      const viewport = renderer.layoutViewportForZoom({width:1366, height:768}, zoom);
+      const page = await browser.newPage({viewport, deviceScaleFactor:zoom/100, colorScheme});
+      // Panel 1000 content box with the standard Grafana chrome and menu.
+      const width = zoom === 100 ? 930 : 567;
+      await page.setContent('<style>html{color-scheme:light dark}body{margin:0}</style>' +
+        '<div data-panelid="1000" style="height:50px;width:' + width + 'px;overflow:hidden"></div>' +
+        '<div style="position:absolute;top:0;left:' + (width-100) +
+        'px;width:100px;height:25px;background:gray">Toolbar</div>');
+      await page.evaluate("globalThis.__bioetlProbeEllipsis=(" + renderer.probeEllipsis + ")");
+      for (const model of models) {
+        const {navigationHtml:html} = renderer.dashboardEntryFromPayload(model);
+        await page.locator("[data-panelid]").evaluate((panel, html) => {
+          panel.innerHTML = html;
+          // Grafana drops these declarations on the shipped text panel.
+          for (const el of panel.querySelectorAll("[style]")) {
+            el.style.removeProperty("white-space");
+            el.style.removeProperty("overflow");
+            if (el.style.flex === "1 1 9.5rem") el.style.removeProperty("flex");
+          }
+        }, html);
+        const retry = page.locator(".bioetl-run-catalog-retry");
+        const check = () => page.evaluate(renderer.navigationValidationFromDom,
+          {expectedNavigationHtml:html});
+        for (const state of ["FRESH", "N/A", "UNAVAILABLE", "STALE · 2026-12-15 10:12 UTC"]) {
+          await page.locator(".bioetl-run-catalog-status").evaluate((el,s) => el.textContent=s, state);
+          // The floating Grafana toolbar covers the top right on focus.
+          await retry.focus();
+          assert.ok(await page.locator(".bioetl-nav a").evaluateAll(anchors =>
+            anchors.every(el => {
+              const r = el.getBoundingClientRect();
+              return [r.left + 2, r.right - 2].every(x =>
+                document.elementFromPoint(x, r.top + r.height/2) === el);
+            })), model.uid + " " + state);
+          const result = await check();
+          const context = JSON.stringify({uid:model.uid, colorScheme, zoom, state, result});
+          assert.equal(result.catalogVisible, true, context);
+          assert.equal(result.status, "ok", context);
+        }
+        await page.locator("a.bioetl-nav-link").last().focus();
+        await page.keyboard.press("Tab");
+        assert.ok(await retry.evaluate(el => el === document.activeElement));
+        await retry.evaluate(el => {
+          window.activated = null;
+          el.addEventListener("click", e => {
+            e.preventDefault(); window.activated = el.getAttribute("href");
+          }, {once:true});
+        });
+        await page.keyboard.press("Enter");
+        assert.equal(await page.evaluate(() => window.activated), await retry.getAttribute("href"));
+        // The outer scroll measurements still pass when a nested box clips Retry.
+        await retry.evaluate(el => {
+          const clip = document.createElement("span");
+          clip.style.cssText = "height:8px;overflow:hidden;align-self:center";
+          el.replaceWith(clip);
+          clip.append(el);
+        });
+        const clipped = await check();
+        assert.equal(clipped.busFits, true);
+        assert.equal(clipped.catalogVisible, false);
+        assert.equal(clipped.status, "error");
+      }
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });
+"""
+    completed = subprocess.run(
+        [node, "-e", program],
         capture_output=True,
         env=env,
         timeout=60,

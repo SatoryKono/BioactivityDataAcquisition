@@ -22,6 +22,7 @@ import re
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
+from xml.etree import ElementTree
 
 import pytest
 
@@ -174,6 +175,21 @@ def test_first_window_has_no_internal_scroll(dashboard_path: Path) -> None:
     assert all(is_first_window_panel(panel) for panel in first_window)
     violations = _first_window_scroll_violations(dashboard_path, dashboard)
     assert not violations, "first-window scroll:\n" + "\n".join(violations)
+
+
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_catalog_retry_wraps_with_status_and_preserves_scope(profile: str) -> None:
+    """#14370: keep the timestamp and its action together even without a browser."""
+    for path in layout_dashboard_files(profile):
+        dashboard = load_layout_dashboard(path)
+        panel = next(p for p in dashboard["panels"] if p.get("id") == 1000)
+        nav = ElementTree.fromstring(_html_content(panel))
+        (group,) = nav.findall("./*[@class='bioetl-run-catalog']")
+        (badge,) = group.findall("./*[@class='bioetl-run-catalog-status']")
+        (retry,) = group.findall("./a[@class='bioetl-run-catalog-retry']")
+        assert badge.text == "${selector_catalog_availability:text}", path.name
+        assert retry.text == "Retry" and retry.get("tabindex", "0") == "0", path.name
+        assert "min-width:44%" in group.attrib["style"], path.name
 
 
 def test_first_window_overflow_allowlists_stay_empty() -> None:

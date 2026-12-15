@@ -2020,6 +2020,39 @@ function navigationValidationFromDom({
       Boolean(panel) &&
       !busProbe.verticalOverflow &&
       !busProbe.horizontalOverflow;
+    // A clean outer panel can hide a clipped date or Retry inside a nested
+    // Grafana scroller. Check each rendered line against its actual clip chain.
+    const textVisible = element => {
+      if (!element || !name(element) ||
+          !element.checkVisibility({opacityProperty: true, visibilityProperty: true})) return false;
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const lines = Array.from(range.getClientRects());
+      if (!lines.length || !lines.every(line => rectInside(line, panelRect))) return false;
+      for (let node = element; node && node !== panel; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (style.overflowX === "visible" && style.overflowY === "visible") continue;
+        const box = node.getBoundingClientRect();
+        const left = box.left + node.clientLeft;
+        const top = box.top + node.clientTop;
+        if (lines.some(line =>
+          (style.overflowX !== "visible" &&
+            (line.left < left - tolerance || line.right > left + node.clientWidth + tolerance)) ||
+          (style.overflowY !== "visible" &&
+            (line.top < top - tolerance || line.bottom > top + node.clientHeight + tolerance))
+        )) return false;
+      }
+      return true;
+    };
+    const badge = nav?.querySelector(".bioetl-run-catalog-status");
+    const retry = nav?.querySelector("a.bioetl-run-catalog-retry[href]");
+    const badgeRect = badge?.getBoundingClientRect();
+    const retryRect = retry?.getBoundingClientRect();
+    const catalogVisible = Boolean(badgeRect && retryRect &&
+      textVisible(badge) && textVisible(retry) && name(retry) === "Retry" &&
+      retry.tabIndex >= 0 && rectInside(retryRect, panelRect) &&
+      (badgeRect.right <= retryRect.left || retryRect.right <= badgeRect.left ||
+       badgeRect.bottom <= retryRect.top || retryRect.bottom <= badgeRect.top));
     const measureSubtitle = () => {
       const subtitle =
         document.querySelector('[data-panelid="1001"] .bioetl-nav-subtitle') ||
@@ -2092,6 +2125,7 @@ function navigationValidationFromDom({
         evidence.contentInsidePanel &&
         evidence.linksInsidePanel &&
         evidence.linkTextFits &&
+        evidence.catalogVisible &&
         evidence.busFits &&
         evidence.subtitleVisible &&
         evidence.focusTargetFound &&
@@ -2115,6 +2149,7 @@ function navigationValidationFromDom({
       contentInsidePanel,
       linksInsidePanel,
       linkTextFits,
+      catalogVisible,
       busFits,
       busProbe,
       linkEllipsis,
