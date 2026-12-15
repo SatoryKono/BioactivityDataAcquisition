@@ -374,3 +374,15 @@ async def test_competing_recovery_has_no_upstream_status_or_retry_delay():
     finally:
         release.set()
         await owner
+
+
+def test_transport_failure_retains_attempt_counts_without_a_response_status() -> None:
+    state = _RetryRequestState(retries=1, requests_sent=2)
+
+    failure = state.failure(httpx.ConnectError("connection refused"))
+
+    assert failure == ProviderRequestFailure(
+        terminal_reason="transport_error",
+        requests_sent=2,
+        retries_scheduled=1,
+    )
