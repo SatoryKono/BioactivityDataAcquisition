@@ -6,10 +6,10 @@
 ## Summary
 
 - Scanned modules: `2834`
-- Internal import edges (raw): `9777`
+- Internal import edges (raw): `9780`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
-- Cross-layer module-group edges (total): `330`
+- Cross-layer module-group edges (total): `331`
 - Cross-layer module-group edges (top 55): `55`
 
 ## Layer Dependency Graph
@@ -25,8 +25,8 @@ flowchart LR
     application -->|1216 OK| domain
     composition -->|280 OK| application
     composition -->|705 OK| composition
-    composition -->|347 OK| domain
-    composition -->|403 OK| infrastructure
+    composition -->|349 OK| domain
+    composition -->|404 OK| infrastructure
     domain -->|1454 OK| domain
     infrastructure -->|943 OK| domain
     infrastructure -->|1909 OK| infrastructure
@@ -44,8 +44,8 @@ flowchart LR
 | `application`    | `domain`         |    1216 | allowed |
 | `composition`    | `application`    |     280 | allowed |
 | `composition`    | `composition`    |     705 | allowed |
-| `composition`    | `domain`         |     347 | allowed |
-| `composition`    | `infrastructure` |     403 | allowed |
+| `composition`    | `domain`         |     349 | allowed |
+| `composition`    | `infrastructure` |     404 | allowed |
 | `domain`         | `domain`         |    1454 | allowed |
 | `infrastructure` | `domain`         |     943 | allowed |
 | `infrastructure` | `infrastructure` |    1909 | allowed |
@@ -72,7 +72,7 @@ flowchart LR
 | `composition.factories`        | `application.core`             |      55 |
 | `infrastructure.storage`       | `domain.value_objects`         |      44 |
 | `composition.bootstrap`        | `infrastructure.config`        |      43 |
-| `composition.bootstrap`        | `infrastructure.storage`       |      42 |
+| `composition.bootstrap`        | `infrastructure.storage`       |      43 |
 | `composition.factories`        | `infrastructure.config`        |      42 |
 | `composition.runtime_builders` | `domain.control_plane`         |      42 |
 | `application.composite`        | `domain.exceptions`            |      39 |

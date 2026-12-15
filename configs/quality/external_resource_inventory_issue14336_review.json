@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "d883887cc00e8689787212a562635b9deb1d67c9",
+  "source_ref": "39477835beacb0f659c76768a079af7003d9b8ba",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Injects an in-memory frame transformation before hashing and capture. The existing evidence commit and abandonment own the same resources.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Wires V33 enrich to the registered Silver schema without changing the resource owners, write destinations, or evidence store.",
+    "src/bioetl/infrastructure/storage/silver/merged_operations.py": "Shares the existing Pandera and Arrow materialization. Delta write, executor, metadata and CSV resource owners and close paths stay the same."
+  }
+}
