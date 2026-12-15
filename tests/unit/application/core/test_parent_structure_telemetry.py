@@ -16,6 +16,7 @@ from bioetl.application.observability.parent_structure_telemetry import (
     PARENT_BATCH_DURATION_METRIC,
     PARENT_RECORDS_METRIC,
     PARENT_STATE_EVENTS_METRIC,
+    ParentModeState,
     ParentStructureTelemetryRecorder,
     record_parent_mode_state,
 )
@@ -89,6 +90,83 @@ def test_mode_states_emit_bounded_events() -> None:
     metrics.increment_counter.assert_any_call(
         PARENT_STATE_EVENTS_METRIC, 1, {"provider": "pubchem", "state": "enabled"}
     )
+
+
+@pytest.mark.parametrize(
+    ("state", "policy", "level", "event", "fields"),
+    (
+        ("disabled", None, "debug", "parent_policy_disabled", {}),
+        (
+            "enabled",
+            _POLICY,
+            "info",
+            "parent_policy_active",
+            {"policy_version": _POLICY.policy_version},
+        ),
+        (
+            "toolkit_unavailable",
+            None,
+            "warning",
+            "parent_toolkit_unavailable",
+            {"policy_version": None},
+        ),
+        (
+            "adapter_error",
+            _POLICY,
+            "error",
+            "parent_adapter_failure",
+            {"policy_version": _POLICY.policy_version, "error_type": "unknown"},
+        ),
+    ),
+)
+def test_parent_mode_state_emits_the_operator_diagnostic(
+    state: ParentModeState,
+    policy: ParentStructurePolicy | None,
+    level: str,
+    event: str,
+    fields: dict[str, object],
+) -> None:
+    logger = create_autospec(LoggerPort, instance=True)
+    record_parent_mode_state(
+        provider="chembl", state=state, metrics=None, logger=logger, policy=policy
+    )
+
+    getattr(logger, level).assert_called_once_with(
+        event, provider="chembl", state=state, **fields
+    )
+
+
+def test_parent_policy_logs_once_after_logger_attachment() -> None:
+    metrics = create_autospec(MetricsPort, instance=True)
+    logger = create_autospec(LoggerPort, instance=True)
+    telemetry = ParentStructureTelemetryRecorder(provider="chembl", policy=_POLICY)
+
+    telemetry.attach_runtime(metrics=metrics)
+    telemetry.attach_runtime(logger=logger)
+    telemetry.attach_runtime(logger=logger, metrics=metrics)
+
+    assert telemetry.metrics is metrics
+    logger.info.assert_called_once_with(
+        "parent_policy_active",
+        provider="chembl",
+        state="enabled",
+        policy_version=_POLICY.policy_version,
+    )
+
+
+def test_parent_adapter_error_increments_the_bounded_state_counter() -> None:
+    metrics = create_autospec(MetricsPort, instance=True)
+    logger = create_autospec(LoggerPort, instance=True)
+    telemetry = ParentStructureTelemetryRecorder(
+        provider="chembl", metrics=metrics, logger=logger
+    )
+
+    telemetry.emit_adapter_error(policy=_POLICY, error_type="RuntimeError")
+
+    metrics.increment_counter.assert_called_once_with(
+        PARENT_STATE_EVENTS_METRIC, 1, {"provider": "chembl", "state": "adapter_error"}
+    )
+    assert logger.mock_calls == []
 
 
 def test_warnings_log_provenance_without_structures() -> None:
