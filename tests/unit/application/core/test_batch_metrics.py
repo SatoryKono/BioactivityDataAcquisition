@@ -890,3 +890,13 @@ def test_terminal_exposure_pairs_equal_bronze_from_separate_runs(mock_metrics) -
         ("bioetl_terminal_run_bronze_records", 50, labels),
         ("bioetl_terminal_run_exposure_timestamp_seconds", 0.0, labels),
     ]
+
+
+def test_terminal_exposure_can_be_recorded_without_a_metrics_port() -> None:
+    recorder = BatchMetricsRecorderService(None, "chembl_activity", "incremental")
+    recorder.track_processed_records("bronze", 4)
+    recorder.track_error("extraction", ErrorType.DATA_QUALITY)
+
+    recorder.record_terminal_exposure(1500.0)
+
+    assert recorder.terminal_exposure() == (1, 4)
