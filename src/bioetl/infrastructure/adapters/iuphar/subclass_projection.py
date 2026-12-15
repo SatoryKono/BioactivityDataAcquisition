@@ -19,6 +19,7 @@ from iuphar_target_class.pipeline import IndexedSnapshot, RowResult
 from iuphar_target_class.primary_component import project_primary_component
 from iuphar_target_class.receptor_groups import RECEPTOR_RULE, receptor_group
 from iuphar_target_class.subclass_locals import (
+    reviewed_working_membership,
     working_channel_membership,
     working_unassigned_transport_membership,
 )
@@ -127,7 +128,7 @@ def _other_protein_membership(
     family_snapshot: IndexedSnapshot | None,
     *,
     allow_local: bool,
-) -> tuple[str | None, str] | None:
+) -> tuple[str | None, str, str | None] | None:
     if (
         row
         and family_snapshot
@@ -144,7 +145,7 @@ def _other_protein_membership(
         if reviewed is not None:
             working, facts = reviewed
             evidence.update(facts)
-            return working, "local" if working else "unassigned"
+            return working, "local" if working else "unassigned", None
     return None
 
 
@@ -234,9 +235,9 @@ def subclass_projection(
         )
     local = _other_protein_membership(
         business, row, evidence, status, family_snapshot, allow_local=not rejected
-    )
+    ) or reviewed_working_membership(business, row, evidence, status)
     if local is not None:
-        working, status = local
+        working, status, subgroup = local
     subgroup = _receptor_subgroup(row, evidence, label, status, release) or subgroup
     return {
         "iuphar_subclasses": _official_subclasses(row, label),

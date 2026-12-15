@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import NamedTuple
 
 
@@ -153,3 +154,65 @@ TRANSPORTER_ROLE_REVIEWS = {
         "P18598", "3087", "10116", "Non-catalytic beta subunit", ("UniProt:P18598",)
     ),
 }
+
+
+WORKING_REVIEW_SOURCE = "BioETL exact working subclass review"
+WORKING_REVIEW_RULE = "reviewed-working-subclass-1.0.0"
+WORKING_REVIEW_REASON = "independent_exact_protein_review"
+
+_REVIEWS = {
+    "CHEMBL3041": (
+        "Receptor",
+        SubclassReview(
+            "P79350",
+            "1368",
+            "9913",
+            "G protein-coupled receptors",
+            ("UniProt:P79350", "PMID:10581406"),
+            form="Mu-type opioid receptor",
+        ),
+    ),
+    "CHEMBL4271": (
+        "Transporter",
+        TRANSPORTER_REVIEWS["CHEMBL4271"]._replace(
+            form="Synaptic vesicular amine transporter"
+        ),
+    ),
+}
+
+
+def reviewed_working_subclass(
+    evidence: Mapping[str, object], parent: object
+) -> SubclassReview | None:
+    """Resolve a reviewed family using the parent and exact component identity."""
+    target = evidence.get("target_id")
+    scoped = _REVIEWS.get(target) if isinstance(target, str) else None
+    if scoped is None or evidence.get("entity") != "SINGLE PROTEIN":
+        return None
+    expected_parent, review = scoped
+    identity = tuple(
+        evidence.get(key) for key in ("accession", "component_id", "taxon")
+    )
+    if parent != expected_parent or identity != review[:3]:
+        return None
+    return review
+
+
+def valid_reviewed_working_subclass(
+    row: Mapping[str, object], evidence: Mapping[str, object]
+) -> bool:
+    """Reject a local assignment whose exact review does not match the row."""
+    review = reviewed_working_subclass(evidence, row.get("effective_class"))
+    return (
+        review is not None
+        and row.get("target_subclass_status") == "local"
+        and row.get("decision_status") == "resolved"
+        and row.get("target_working_subclass") == review.label
+        and row.get("target_subgroup") == review.subgroup
+        and evidence.get("source") == WORKING_REVIEW_SOURCE
+        and evidence.get("rule_version") == WORKING_REVIEW_RULE
+        and evidence.get("reason") == WORKING_REVIEW_REASON
+        and evidence.get("admission") == "candidate"
+        and evidence.get("form") == review.form
+        and evidence.get("references") == list(review.references)
+    )

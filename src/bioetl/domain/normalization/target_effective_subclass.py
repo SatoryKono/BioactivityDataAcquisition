@@ -38,6 +38,7 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     TRANSPORTER_REVIEWS,
     TRANSPORTER_ROLE_REVIEWS,
     SubclassReview,
+    valid_reviewed_working_subclass,
 )
 
 EFFECTIVE_SUBCLASS_VERSION = "1.1.0"
@@ -165,7 +166,10 @@ def _transporter_decision(
     if branch := _transporter_branch(row, evidence):
         return branch
     review = scoped_subclass_review(row, evidence, TRANSPORTER_REVIEWS)
-    if review and evidence.get("reason") in {"source_unavailable", "not_found"}:
+    if review and (
+        evidence.get("reason") in {"source_unavailable", "not_found"}
+        or valid_reviewed_working_subclass(row, evidence)
+    ):
         return _Decision(
             review.label,
             "family",

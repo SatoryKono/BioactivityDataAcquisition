@@ -19,6 +19,10 @@ from bioetl.domain.normalization.target_effective_subclass_scope import (
     row_accessions,
     transporter_subgroup,
 )
+from bioetl.domain.normalization.target_subclass_reviews import (
+    WORKING_REVIEW_SOURCE,
+    valid_reviewed_working_subclass,
+)
 
 type _Record = Mapping[str, object]
 
@@ -215,6 +219,8 @@ def _assignment(row: _Record, evidence: _Record) -> bool:
         return _official(row, evidence)
     if source == "BioETL":
         return _provider_local(row, evidence)
+    if source == WORKING_REVIEW_SOURCE:
+        return valid_reviewed_working_subclass(row, evidence)
     return _reviewed_assignment(row, evidence)
 
 

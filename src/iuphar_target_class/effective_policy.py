@@ -23,6 +23,13 @@ REVIEWED_CLASS_RULE = "reviewed_target_effective_class"
 # Explicit kernel-only candidate. The production snapshot keeps its pinned rules.
 CLASS_REVIEW_CANDIDATE_VERSION = "local-rules-2026.12.14-candidate"
 EFFECTIVE_CLASS_REVIEW_RULES_VERSION = "local-rules-2026.12.15-rf004-candidate"
+WORKING_SUBCLASS_REVIEW_RULES_VERSION = "local-rules-2026.12.15-rf005-candidate"
+EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS = frozenset(
+    {EFFECTIVE_CLASS_REVIEW_RULES_VERSION, WORKING_SUBCLASS_REVIEW_RULES_VERSION}
+)
+CLASS_REVIEW_RULES_VERSIONS = EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS | {
+    CLASS_REVIEW_CANDIDATE_VERSION
+}
 _RECEPTOR_RELATION = re.compile(
     r"\breceptors?[\s\u2010-\u2014-]+(?:bound|binding|associated)\b", re.IGNORECASE
 )
