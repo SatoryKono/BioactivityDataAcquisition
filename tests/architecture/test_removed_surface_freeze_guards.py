@@ -1753,6 +1753,7 @@ from outside import final
         ] == [ast.dump(node, include_attributes=True) for node in nodes]
 
 
+@pytest.mark.architecture
 def test_freeze_import_node_cache_preserves_diagnostics() -> None:
     """Keep matching statement order, relative imports, aliases, and allowlists."""
     file_path = ROOT / "bioetl" / "widgets" / "example.py"
