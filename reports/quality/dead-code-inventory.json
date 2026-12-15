@@ -1,12 +1,12 @@
 {
-  "snapshot_date": "2026-09-11",
+  "snapshot_date": "2026-12-15",
   "triage_source": "configs/quality/retirement_candidate_triage.yaml",
   "static_inventory_scope": "src/bioetl",
   "review_window": {
     "linked_issue": "#4541",
     "mode": "fail-fast-zero-untriaged",
-    "last_reviewed": "2026-09-11",
-    "next_review_by": "2026-12-10",
+    "last_reviewed": "2026-12-15",
+    "next_review_by": "2027-03-15",
     "review_cycle_days": 90,
     "max_untriaged_zero_import_candidates": 0,
     "snapshot_matches_last_reviewed": true,
