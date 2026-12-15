@@ -7,6 +7,7 @@ quarantine verdicts: parent-only statuses cannot quarantine a record alone.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from unittest.mock import create_autospec
 
 import pytest
@@ -342,3 +343,20 @@ def test_parent_telemetry_carries_no_structures() -> None:
     for call in logger.warning.call_args_list:
         assert "CC(=O)O" not in str(call)
     metrics.increment_counter.assert_not_called()
+
+
+def test_no_parent_decision_preserves_absence_in_projection_and_counting() -> None:
+    assert ParentService.project(None, None) == {}
+    assert not is_stereo_safe_parent(None)
+
+
+def test_parent_with_lost_stereochemistry_is_not_a_counting_input() -> None:
+    parent = replace(_cleaned(), warnings=("stereo_lost_during_neutralization",))
+
+    assert not is_stereo_safe_parent(parent)
+    assert resolve_stereo_input(
+        standardized="CCO",
+        fallback=None,
+        fallback_source="canonical_smiles",
+        parent=parent,
+    ) == ("CCO", "standardized_isomeric_smiles")
