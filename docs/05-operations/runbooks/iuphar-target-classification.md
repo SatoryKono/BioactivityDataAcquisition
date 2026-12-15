@@ -983,6 +983,12 @@ approval for production use.
    using that same snapshot.
    Preserve its completed evidence manifest and successful run report. A
    standalone kernel invocation does not prove pipeline integration.
+   When inspecting the RF-004 or RF-005 review profile, keep the shadow
+   physical table at `3.0.0`. The adapter computes the `3.7.0` projection for
+   the evidence store while shadow writes only the legacy business fields.
+   Use a fresh local data root and the profile's pinned SHA-256. This run
+   gives native evidence for the exact offline profile. Operational enrich
+   still requires an admitted profile, including its own accepted receipt.
 5. Run the following command after replacing every uppercase placeholder with
    an approved value. Choose a new output directory; acceptance does not
    overwrite an earlier occurrence.

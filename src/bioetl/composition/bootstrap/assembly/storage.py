@@ -62,7 +62,10 @@ from bioetl.infrastructure.adapters.iuphar import (
     LoadedIupharProfile,
     load_profile,
 )
-from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
+from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
+    resolve_adapter_contract,
+    validate_adapter_compatibility,
+)
 from bioetl.infrastructure.validation.pandera_validator import PanderaSilverValidator
 from bioetl.infrastructure.config.config_root import resolve_repo_relative_path
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
@@ -280,7 +283,12 @@ def load_target_runtime_profile(
         require_acceptance=classification.mode == "enrich" and require_new_admission,
     )
     validate_adapter_compatibility(
-        profile, table_contract=classification.contract_version
+        profile,
+        table_contract=resolve_adapter_contract(
+            profile,
+            table_contract=classification.contract_version,
+            shadow=classification.mode == "shadow",
+        ),
     )
     return profile
 

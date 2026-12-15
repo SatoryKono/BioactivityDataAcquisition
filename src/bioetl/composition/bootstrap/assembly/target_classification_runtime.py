@@ -42,6 +42,9 @@ from bioetl.infrastructure.adapters import iuphar
 from bioetl.infrastructure.adapters.iuphar import (
     reviewed_enzyme_sources as enzyme_sources,
 )
+from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
+    resolve_adapter_contract,
+)
 from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.storage import target_classification_guard
 from bioetl.infrastructure.config.target_classification_profile import (
@@ -179,7 +182,9 @@ def build_target_classification_session(
         )
     classifier = iuphar.IupharTargetClassificationAdapter(
         profile,
-        table_contract=table_contract,
+        table_contract=resolve_adapter_contract(
+            profile, table_contract=table_contract, shadow=mode == "shadow"
+        ),
         joined_ec_sources=joined_ec_sources,
         reviewed_enzyme_evidence=proof,
     )
