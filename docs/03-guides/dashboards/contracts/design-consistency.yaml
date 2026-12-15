@@ -1,0 +1,91 @@
+version: 1
+owner: '@bioetl-observability'
+source: grafana/dashboards/*.json
+note: Cross-board design-coherence contract (#14308). Every invariant compares the five shipped
+  boards with each other, so a divergence cannot hide behind a single-board gate. Exceptions live
+  in allowlists with owner, rationale and retire_when.
+fleet_uids:
+- bioetl-control-plane-v1
+- bioetl-dq-v2
+- bioetl-incident-v1
+- bioetl-overview-v2
+- bioetl-run-explorer-v1
+invariants:
+  state_color_tokens:
+    id: DASH-DC-001
+    rule: A state color is expressed only as a named Grafana theme token; a hex literal is frozen
+      to one theme and never follows a theme switch.
+    source_gate: scripts/engineering/qa/check_dashboard_visual_semantics.py
+  verdict_scale:
+    id: DASH-DC-002
+    rule: A verdict card declares its complete state scale; a missing state leaves the operator
+      without a value for that verdict.
+    panels:
+    - dashboard: bioetl-control-plane-v1.json
+      id: 9422
+      required_states:
+      - READY
+      - BLOCKED
+      - INSUFFICIENT
+      - UNSUPPORTED
+      - SELECT RUN
+      - UNKNOWN
+    - dashboard: bioetl-incident-v1.json
+      id: 9401
+      required_states:
+      - OK
+      - WARN
+      - CRIT
+      - UNKNOWN
+  fleet_timezone:
+    id: DASH-DC-003
+    rule: The root timezone is identical across the fleet, so the same relative range is comparable
+      between boards without a manual offset.
+    timezone: browser
+  unique_panel_titles:
+    id: DASH-DC-004
+    rule: A panel title is owned by exactly one board of the fleet; two boards never publish the
+      same name for two different surfaces.
+  canonical_link_labels:
+    id: DASH-DC-005
+    rule: One addressee carries one canonical link label inside a board.
+    navigation_surface_panel_ids:
+    - 1000
+    - 2542
+  first_window_grid:
+    id: DASH-DC-006
+    rule: The first window has no empty grid band; an unfilled cell reads as a missing panel.
+  row_ia_budget:
+    id: DASH-DC-007
+    rule: A collapsed row stays inside the information-architecture budget of child panels and
+      expanded height.
+    contract: docs/03-guides/dashboards/contracts/layout-budgets.yaml
+  visible_next_step:
+    id: DASH-DC-008
+    rule: An answer panel exposes a visible next step; the operator never has to read a
+      hover-only description to learn what to do.
+    contract: docs/03-guides/dashboards/contracts/action-affordances.yaml
+allowlists:
+  link_label_addressees:
+  - dashboard: bioetl-control-plane-v1.json
+    uid: bioetl-control-plane-v1
+    panel: 9423
+    labels:
+    - Open Replay Safety Diagnostics
+    - View replay checks
+    owner: '@bioetl-observability'
+    rationale: 'The replay-checks addressee carries two inherited labels from before the canonical
+      vocabulary shipped in issue 14306. The addressee is the same panel in both cases, so the drift
+      is a naming defect and not two different destinations.'
+    retire_when: 'One label wins for the replay-checks addressee on the Replay Readiness board.'
+  - dashboard: bioetl-control-plane-v1.json
+    uid: bioetl-control-plane-v1
+    panel: 9418
+    labels:
+    - Inspect all trust reasons
+    - Open Selected-Run Trust
+    - View trust reasons
+    owner: '@bioetl-observability'
+    rationale: 'The trust addressee carries three inherited labels for one panel. Every label points
+      at the same trust-reasons table, so the drift is a naming defect and not two destinations.'
+    retire_when: 'One label wins for the trust addressee on the Replay Readiness board.'

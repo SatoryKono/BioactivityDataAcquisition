@@ -125,6 +125,7 @@ DASHBOARD_LAYOUT_CONTRACT_TESTS = (
     "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
     "tests/integration/test_dashboard_static_fill_gates.py",
     "tests/integration/test_grafana_dashboard_first_screen_contract.py",
+    "tests/integration/test_dashboard_design_consistency.py",
 )
 GRAFANA_METRIC_SEMANTICS_TEST = (
     "tests/integration/test_grafana_dashboard_metric_semantics.py"

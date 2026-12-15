@@ -36,6 +36,9 @@ on:
       - "tests/integration/test_dashboard_geometry_and_purpose_contracts.py"
       - "tests/integration/test_dashboard_static_fill_gates.py"
       - "tests/integration/test_grafana_dashboard_first_screen_contract.py"
+      - "tests/integration/test_dashboard_design_consistency.py"
+      - "tests/integration/_dashboard_design_consistency.py"
+      - "docs/03-guides/dashboards/contracts/design-consistency.yaml"
       - "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py"
       - "tests/architecture/test_dashboard_scenes_contract.py"
   pull_request:
@@ -63,6 +66,9 @@ on:
       - "tests/integration/test_dashboard_geometry_and_purpose_contracts.py"
       - "tests/integration/test_dashboard_static_fill_gates.py"
       - "tests/integration/test_grafana_dashboard_first_screen_contract.py"
+      - "tests/integration/test_dashboard_design_consistency.py"
+      - "tests/integration/_dashboard_design_consistency.py"
+      - "docs/03-guides/dashboards/contracts/design-consistency.yaml"
       - "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py"
       - "tests/architecture/test_dashboard_scenes_contract.py"
   workflow_dispatch:
@@ -378,4 +384,5 @@ jobs:
             tests/integration/test_dashboard_geometry_and_purpose_contracts.py \
             tests/integration/test_dashboard_static_fill_gates.py::test_navigation_bus_uses_full_width_short_band \
             tests/integration/test_grafana_dashboard_first_screen_contract.py \
+            tests/integration/test_dashboard_design_consistency.py \
             -q --tb=short

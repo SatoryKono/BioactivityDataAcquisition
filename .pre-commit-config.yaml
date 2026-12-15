@@ -380,6 +380,16 @@ repos:
         files: ^(src/|tests/|docs/|grafana/|scripts/|\.github/)
         stages: [pre-push]
 
+      - id: check-dashboard-design-consistency
+        name: Check cross-board design coherence (DASH-DC-001…DASH-DC-008)
+        entry: >
+          python scripts/engineering/dev/run_project_python.py -m pytest
+          tests/integration/test_dashboard_design_consistency.py -q --tb=short
+        language: python
+        pass_filenames: false
+        files: ^(src/|tests/|docs/|grafana/|scripts/|\.github/)
+        stages: [pre-push]
+
       - id: check-dashboard-qa-check-gates
         name: Check dashboard PromQL duplicate, performance, inventory, and scope gates
         entry: >

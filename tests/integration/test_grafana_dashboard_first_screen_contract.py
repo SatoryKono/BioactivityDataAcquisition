@@ -29,6 +29,7 @@ from tests.integration._dashboard_layout_budgets import (
     layout_dashboard_files,
     load_layout_dashboard,
     panel_declared_row_cap,
+    root_empty_segments,
 )
 from tests.integration._grafana_test_support import (
     get_dashboard_files,
@@ -70,53 +71,8 @@ def _panels_overlap(
 
 
 def _root_empty_segments(panels: list[dict[str, object]]) -> list[tuple[int, int]]:
-    spans: list[tuple[int, int]] = []
-    for panel in panels:
-        grid_pos = panel.get("gridPos", {})
-        assert isinstance(grid_pos, dict)
-        y = int(grid_pos.get("y", 0))
-        h = int(grid_pos.get("h", 0))
-        if h <= 0:
-            continue
-        end = y + h - 1
-        nested = panel.get("panels")
-        if panel.get("type") == "row" and isinstance(nested, list):
-            nested_ends = []
-            for child in nested:
-                if not isinstance(child, dict):
-                    continue
-                child_grid = child.get("gridPos")
-                if not isinstance(child_grid, dict):
-                    continue
-                child_y = int(child_grid.get("y", 0))
-                child_h = int(child_grid.get("h", 0))
-                if child_h > 0:
-                    nested_ends.append(child_y + child_h - 1)
-            if nested_ends:
-                end = max(end, max(nested_ends))
-        spans.append((y, end))
-
-    if not spans:
-        return []
-
-    occupied: set[int] = set()
-    for start, end in spans:
-        occupied.update(range(start, end + 1))
-
-    min_y = min(start for start, _ in spans)
-    max_y = max(end for _, end in spans)
-    gaps: list[tuple[int, int]] = []
-    gap_start: int | None = None
-    for row in range(min_y, max_y + 1):
-        if row not in occupied:
-            if gap_start is None:
-                gap_start = row
-        elif gap_start is not None:
-            gaps.append((gap_start, row - 1))
-            gap_start = None
-    if gap_start is not None:
-        gaps.append((gap_start, max_y))
-    return gaps
+    """Shared with the cross-board design-coherence gate (#14308)."""
+    return root_empty_segments(panels)
 
 
 def test_design_system_defines_first_screen_decision_matrix() -> None:
