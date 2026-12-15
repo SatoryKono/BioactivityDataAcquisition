@@ -13,6 +13,7 @@ from typing import cast
 from ._snapshot_payloads import identifier
 
 CANDIDATE_PROJECTION_VERSION = "gtopdb_target_species_candidate_v1"
+# Keyed by target, taxon and the original entry name or competing CSV field.
 CandidateAccessions = Mapping[tuple[str, str, str], str]
 SOURCE_FORMAT = "gtopdb_targets_csv_v1"
 _FAMILY_ID = "Family id"

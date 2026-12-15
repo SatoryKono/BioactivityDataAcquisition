@@ -42,10 +42,10 @@ _KEYS = {
 }
 
 
-def _reviewed_entries(
-    document: Mapping[str, object],
-) -> dict[tuple[str, str], tuple[str, str]]:
-    """Keep only unique, reviewed primary accessions for an exact entry name and species."""
+def _response(
+    document: Mapping[str, object], fields: tuple[str, ...]
+) -> list[list[str]]:
+    """Validate frozen UniProtKB metadata before interpreting any row."""
     raw = text(document, "uniprot_tsv")
     if sha256(raw.encode()) != require_sha256(document.get("uniprot_tsv_sha256")):
         raise ValueError("UniProtKB response digest mismatch")
@@ -54,19 +54,72 @@ def _reviewed_entries(
     ) or not re.fullmatch(r"[0-9]{4}_[0-9]{2}", text(document, "uniprot_release")):
         raise ValueError("missing UniProtKB release or search provenance")
     reader = csv.reader(io.StringIO(raw), delimiter="\t", strict=True)
-    if tuple(next(reader, [])) != _FIELDS:
+    if tuple(next(reader, [])) != fields:
         raise ValueError("unexpected UniProtKB identity columns")
+    rows = list(reader)
+    if any(len(row) != len(fields) for row in rows):
+        raise ValueError("unexpected UniProtKB identity row")
+    return rows
+
+
+def _reviewed_entries(
+    document: Mapping[str, object],
+) -> dict[tuple[str, str], tuple[str, str]]:
+    """Keep only unique reviewed primary accessions per entry name and species."""
     matches: dict[tuple[str, str], set[tuple[str, str]]] = defaultdict(set)
-    for accession, name, gene, taxon, status in reader:
+    for accession, name, gene, taxon, status in _response(document, _FIELDS):
         if status == "reviewed":
             matches[name, taxon].add((accession, gene))
     return {key: next(iter(rows)) for key, rows in matches.items() if len(rows) == 1}
+
+
+def _competition(document: Mapping[str, object]) -> dict[str, list[str]]:
+    """Account for every competing token, including inactive entries."""
+    evidence = document.get("competing_accessions")
+    if (
+        not isinstance(evidence, dict)
+        or evidence.get("uniprot_release") != document["uniprot_release"]
+    ):
+        raise ValueError("missing or inconsistent UniProtKB competition evidence")
+    fields = (*_FIELDS[:3], "Gene Names (synonym)", *_FIELDS[3:], "GeneID")
+    records: dict[str, list[str]] = {}
+    for row in _response(evidence, fields):
+        if row[0] in records:
+            raise ValueError("duplicate UniProtKB competition evidence")
+        records[row[0]] = row
+    return records
+
+
+def _supports(row: list[str], taxon: str, symbol: str, gene_id: str) -> bool:
+    """Synonyms require independent GeneID support. Conflicting IDs veto a name."""
+    accession, _, gene, aliases, species, status, gene_ids = row
+    if status != "reviewed" or taxon != species or not symbol:
+        return False
+    identifiers = {item for item in gene_ids.split(";") if item}
+    if identifiers and gene_id and identifiers != {gene_id}:
+        return False
+    supported_alias = symbol in aliases.split() and identifiers == {gene_id}
+    return bool(gene) and _primary(accession) and (gene == symbol or supported_alias)
+
+
+def _resolve_competition(
+    raw: str, records: dict[str, list[str]], taxon: str, symbol: str, gene_id: str
+) -> str | None:
+    """Never pick the first accession or infer a winner from an incomplete export."""
+    tokens = _tokens(raw)
+    if len(tokens) < 2 or not records.keys() >= set(tokens):
+        return None
+    hits = [
+        token for token in tokens if _supports(records[token], taxon, symbol, gene_id)
+    ]
+    return hits[0] if len(hits) == 1 else None
 
 
 def _accessions(
     evidence: SourceEvidence, document: Mapping[str, object]
 ) -> dict[tuple[str, str, str], str]:
     entries = _reviewed_entries(document)
+    records = _competition(document)
     result: dict[tuple[str, str, str], str] = {}
     rows = _read_export(
         evidence.raw_artifacts["targets_csv"], evidence.provider_release
@@ -78,7 +131,13 @@ def _accessions(
     }
     for row in rows:
         for taxon, (prefix, symbol) in columns.items():
-            for token in _tokens(row[prefix + " SwissProt"]):
+            raw = row[prefix + " SwissProt"]
+            winner = _resolve_competition(
+                raw, records, taxon, row[symbol], row[prefix + " Entrez Gene"]
+            )
+            if winner is not None:
+                result[row["Target id"], taxon, raw] = winner
+            for token in _tokens(raw):
                 if parse_uniprot_isoform(token).valid:
                     continue
                 accession, gene = entries.get((token, taxon), ("", ""))
@@ -88,10 +147,12 @@ def _accessions(
 
 
 def _confirmed(accession: str, gene: str, symbol: str) -> bool:
+    return bool(gene) and gene == symbol and _primary(accession)
+
+
+def _primary(accession: str) -> bool:
     return (
-        bool(gene)
-        and gene == symbol
-        and accession.isupper()
+        accession.isupper()
         and accession == accession.strip()
         and "-" not in accession
         and parse_uniprot_isoform(accession).valid

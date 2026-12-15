@@ -419,13 +419,13 @@ python -m scripts.engineering.qa iuphar-snapshot-build \
   --gold-family-approvals "$ref/gold-family-approvals-v3.1.json" \
   --gold-family-approvals-sha256 b172a2ed38ccdb32a5dbaca9c61d16d6694f3ca795fdfccf42f66cdc8b95eac8 \
   --species-review tests/fixtures/iuphar/target-classification-rf003/species-review.json \
-  --species-review-sha256 c103223d20dca3405ebaea40ce5a848034b3e79971ea470026dd0ee7bfc5860c \
+  --species-review-sha256 357a84021eb6210f00812f293055837c11854ee176337d4e854405f5cf1a52d3 \
   --output-dir reports/quality/iuphar-rf003-local/reproduction
 ```
 
 Repeat with a second unused destination and compare each relative path and
-digest. Expect snapshot `43277c4291fdaa61bab219a513ed230a5ef99a809df701ab5cb3b288b2369342`
-and profile `296f0251c7d5ebf88159ed1a4fabd761b1c81b28ea3c62d7f0aeaadaa2801346`.
+digest. Expect snapshot `de4d881283e127f48ec25dc61b805e6af0c3f36fa321a325ab99a155b254b745`
+and profile `1b72295f4914416f11f7f9c9f4bf22114b87cc94b5ebf44e4ab5c13e00b117a1`.
 For offline inspection call `load_profile` with the generated `profile.json`,
 that expected profile digest and `require_acceptance=False`. Reload recomputes
 the species ledger, targets and audit from the pinned inputs. Normal enrich
@@ -443,7 +443,7 @@ or reviewed scope changes in this build.
 | 3,390 CSV records, 3,304 objects | 9,912 object and taxon decisions in `variant-ledger.json` |
 | 3,154 included objects | 9,057 projected variants, 405 missing species identities |
 | 150 excluded objects | 450 excluded pairs, including 213 complex or subunit pairs |
-| UniProtKB 2026_04 | 20 entry names resolved. 7,779 exact accession and taxon keys, zero cross-object collisions. 1,283 variants still lack an accession. |
+| UniProtKB 2026_04 | 20 entry names resolved and three competing accession sets narrowed. 7,776 exact accession and taxon keys, zero cross-object collisions. 1,283 variants still lack an accession. |
 
 UniProtKB responses and their request URLs are frozen in the two RF-003
 fixtures. Treat entry names as evidence only. Require an exact entry name,
@@ -451,6 +451,17 @@ taxon, primary gene symbol and a unique reviewed primary accession. Retain
 the raw token and leave an unresolved identifier empty. A new review of
 the source scope is required before admitting new object and species pairs.
 
+For distinct primary accessions under one symbol, require a complete
+response and one reviewed match for the taxon and gene. A synonym requires
+a matching GeneID. A conflicting GeneID vetoes a symbol match. Preserve
+the original list in the ledger. Without a unique supported record, keep
+the independently supported gene and leave the accession list empty.
+Forms of one primary accession remain together for objects 322 and 2903.
+
+- Rat object 1360 retains P30099. P30100 belongs to Cyp11b3.
+- Mouse object 1425 retains P0C871. P0C872 identifies Jmjd7.
+- Mouse object 3229 retains P62838 by Ube2d2a and GeneID 56550.
+  The P51669 response lacks independent species and gene evidence.
 - Object 34 has a unique human identity. CHEMBL227, CHEMBL263, CHEMBL329
   and CHEMBL5741 have independent accession and GeneID support. Rodent
   fields have multiple values. In rat the accession and gene symbol orders
@@ -461,7 +472,10 @@ the source scope is required before admitting new object and species pairs.
   mouse and human symbols in the human record. All four objects retain
   their exclusions, including the five individually unambiguous pairs.
 - The eight alternative matches remain auditable separately from exact raw
-  accession matches. In particular CHEMBL5139 has TSPO gene evidence but
+  accession matches. The frozen ChEMBL Silver version 22 extract binds
+  all 14 examples to a component, taxon and accession. The three unreviewed
+  alternative entries A6IZR3, Q6TY19 and G3V673 do not qualify as corrections
+  for raw entry names. In particular CHEMBL5139 has TSPO gene evidence but
   B1AH88 differs from P30536. Two rat Adamts5 entries map to one object.
   Preserve the reviewed BSG supplement, the JUN versus CDK5R2 ambiguity
   and both TRPM6/7 family paths (78 and 471).

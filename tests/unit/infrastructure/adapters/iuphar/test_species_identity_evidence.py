@@ -34,6 +34,20 @@ def entries():
 
 
 @pytest.fixture(scope="module")
+def chembl():
+    raw = _FIXTURE.read_bytes()
+    assert (
+        sha256(raw).hexdigest()
+        == "f8d3f7b253d2fbbded9f63ae2139ad46d602b122ee0f1cf4fae1e2eaadeeb06b"
+    )
+    silver = json.loads(raw)["chembl_silver"]
+    assert silver["table_id"] == "d264cd57-3d67-4b21-b5cb-7edaaa49ae55"
+    assert silver["version"] == 22
+    assert len(silver["targets"]) == 14
+    return silver["targets"]
+
+
+@pytest.fixture(scope="module")
 def official():
     raw = _REFERENCE / "sources/acquisition/raw/targets_and_families.csv"
     with raw.open(encoding="utf-8-sig", newline="") as stream:
@@ -64,7 +78,7 @@ def official():
     ],
 )
 def test_check_genes_by_accession_without_zipping_species_arrays(
-    target, object_id, accession, entries, official
+    target, object_id, accession, entries, official, chembl
 ):
     rows, excluded = official
     assert object_id in excluded, target
@@ -72,6 +86,8 @@ def test_check_genes_by_accession_without_zipping_species_arrays(
     species = {"9606": "Human", "10116": "Rat", "10090": "Mouse"}[
         identity["Organism (ID)"]
     ]
+    assert chembl[target]["accession"] == accession
+    assert chembl[target]["taxon"] == identity["Organism (ID)"]
     assert identity["Reviewed"] == "reviewed"
     assert accession in rows[object_id][species + " SwissProt"].split("|")
     assert identity["GeneID"].rstrip(";") in rows[object_id][
@@ -93,12 +109,13 @@ def test_check_genes_by_accession_without_zipping_species_arrays(
     ],
 )
 def test_alternative_gene_evidence_is_not_a_direct_raw_accession(
-    target, provider, taxon, accession, entries, official
+    target, provider, taxon, accession, entries, official, chembl
 ):
     rows, excluded = official
     assert provider not in excluded, target
     identity = entries[accession]
-    assert identity["Organism (ID)"] == taxon
+    assert chembl[target]["accession"] == accession
+    assert chembl[target]["taxon"] == identity["Organism (ID)"] == taxon
     species, symbol = {
         "9606": ("Human", "HGNC"),
         "10116": ("Rat", "RGD"),

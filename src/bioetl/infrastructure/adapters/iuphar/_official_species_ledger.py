@@ -92,6 +92,22 @@ def _decision(
     swissprot = row[prefix + " SwissProt"]
     ids, tokens = _accessions(swissprot, (row[_TARGET_ID], taxon), pending)
     status, reason = _identity(row, taxon, ids)
+    # Multiple isoforms of one accession are distinct from multiple primary
+    # accessions. A single gene symbol alone cannot validate all of the latter.
+    conflict = (
+        status == "unambiguous"
+        and len({parse_uniprot_isoform(a).value for a in ids}) > 1
+    )
+    if conflict:
+        winner = pending.pop((row[_TARGET_ID], taxon, swissprot), None)
+        if winner is not None and winner not in ids:
+            raise ValueError("verified accession not among competing identifiers")
+        ids = [winner] if winner else []
+        reason = (
+            "verified_competing_accession"
+            if winner
+            else "unresolved_competing_accessions"
+        )
     disposition = "projected" if status == "unambiguous" else "uncovered"
     # Separate arrays are evidence sets. Their order never establishes a
     # relationship between an accession, an Entrez identifier and a symbol.
@@ -110,7 +126,8 @@ def _decision(
         "accessions": ids,
         "accession_decisions": tokens,
     }
-    return entry, ids, any(item["status"] == "unresolved" for item in tokens)
+    unresolved = any(item["status"] == "unresolved" for item in tokens)
+    return entry, ids, unresolved or (conflict and not ids)
 
 
 def build_species_ledger(

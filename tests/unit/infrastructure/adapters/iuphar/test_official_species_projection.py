@@ -216,3 +216,16 @@ def test_complex_cannot_be_admitted_by_species_projection(tmp_path):
     evidence = load_source_evidence(*synthetic_snapshot_sources(tmp_path, rows=[row]))
     with pytest.raises(ValueError, match="subunit/complex"):
         project_official_export(evidence, candidate_accessions={})
+
+
+@pytest.mark.parametrize(
+    "target,taxon", [("1360", "10116"), ("1425", "10090"), ("3229", "10090")]
+)
+def test_no_accession_from_a_shared_symbol_without_competition_review(
+    ledger_entries, target, taxon
+):
+    item = ledger_entries[target, taxon]
+    assert item["disposition"] == "projected"
+    assert item["raw_gene_symbol"] and "|" in item["raw_swissprot"]
+    assert item["reason"] == "unresolved_competing_accessions"
+    assert not item["accessions"]

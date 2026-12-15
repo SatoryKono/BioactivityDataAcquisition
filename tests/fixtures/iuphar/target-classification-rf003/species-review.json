@@ -1,5 +1,11 @@
 {
   "artifact": "bioetl_iuphar_species_review",
+  "competing_accessions": {
+    "uniprot_query": "https://rest.uniprot.org/uniprotkb/search?query=%28accession%3AP30099+OR+accession%3AP30100+OR+accession%3AP0C871+OR+accession%3AP0C872+OR+accession%3AP62838+OR+accession%3AP51669%29&format=tsv&fields=accession,id,gene_primary,gene_synonym,organism_id,reviewed,xref_geneid",
+    "uniprot_release": "2026_04",
+    "uniprot_tsv": "Entry\tEntry Name\tGene Names (primary)\tGene Names (synonym)\tOrganism (ID)\tReviewed\tGeneID\nP0C871\tPA24B_MOUSE\tPla2g4b\t\t10090\treviewed\t211429;\nP62838\tUB2D2_MOUSE\tUbe2d2\tUbc4 Ubch4 Ubch5b Ube2d2a\t10090\treviewed\t56550;\nP30099\tC11B2_RAT\tCyp11b2\tCyp11b-2\t10116\treviewed\t\nP30100\tC11B3_RAT\tCyp11b3\tCyp11b-3\t10116\treviewed\t\nP0C872\tJMJD7_MOUSE\tJmjd7\t\t10090\treviewed\t433466;\nP51669\tUB5B_HUMAN\t\t\t\t\t\n",
+    "uniprot_tsv_sha256": "718551cf6137480e25dbaddf0b6856bb31764575f70bc87d0eef18faec9b7bb6"
+  },
   "input_sha256": {
     "acquisition": "bae61522358800cd2e090524fc2d5517fadcf9784418373cb736b479003b1d02",
     "coverage": "b5b06e9679bf776dc3ae222ffa57df8661d11f31ab8baaf4c51e671f0a95fc6e",
