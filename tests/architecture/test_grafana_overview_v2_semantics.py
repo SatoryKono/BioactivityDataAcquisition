@@ -37,7 +37,7 @@ def test_overview_v2_semantics_contract():
     assert titles.count("Review Run Domains") == 1
     by_id = {p["id"]: p for p in panels}
     assert by_id[9300]["title"] == "Review Run Identity"
-    assert by_id[9460]["title"] == "Inspect Selected Run Stages"
+    assert by_id[9460]["title"] == "Review Selected Run Stages"
     assert by_id[9480]["title"] == "Review Provider Evidence"
     # Phase 2.5: 9002 is the SRS donor; consumers reuse it via Dashboard DS.
     donor_urls = [target.get("url", "") for target in by_id[9002].get("targets", [])]
