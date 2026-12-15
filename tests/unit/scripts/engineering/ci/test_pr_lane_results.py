@@ -66,6 +66,46 @@ unrelated = [call(x) for x in items]
     assert set(actual) == expected
 
 
+@pytest.mark.parametrize("shadow", [False, True])
+def test_script_import_cache_is_scoped_to_one_selection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shadow: bool
+) -> None:
+    """Overlapping script scans reuse parses but fresh calls see source edits."""
+    from scripts.engineering.ci import pr_lane_results as lane
+
+    test_dir = tmp_path / "tests/unit/scripts"
+    test_dir.mkdir(parents=True)
+    shared = test_dir / "test_shared.py"
+    replacement = test_dir / "test_replacement.py"
+    shared.write_text("from scripts import alpha, beta\n", encoding="utf-8")
+    replacement.write_text("value = 1\n", encoding="utf-8")
+    paths = ["scripts/alpha.py", "scripts/beta.py"]
+
+    calls: list[Path] = []
+    original = lane._read_import_nodes
+
+    def counted(path: Path) -> tuple[ast.Import | ast.ImportFrom, ...]:
+        calls.append(path)
+        return original(path)
+
+    monkeypatch.setattr(lane, "_read_import_nodes", counted)
+
+    def select() -> list[str]:
+        if shadow:
+            return list(build_shadow_compare(paths, repo_root=tmp_path)["selected"])
+        return affected_pytest_targets(paths, repo_root=tmp_path)
+
+    assert select() == ["tests/unit/scripts/test_shared.py"]
+    assert sorted(calls) == [replacement, shared]
+
+    calls.clear()
+    shared.write_text("value = 1\n", encoding="utf-8")
+    replacement.write_text("from scripts import alpha, beta\n", encoding="utf-8")
+
+    assert select() == ["tests/unit/scripts/test_replacement.py"]
+    assert sorted(calls) == [replacement, shared]
+
+
 def test_not_applicable_gate_does_not_inherit_job_success() -> None:
     """Keep a nonapplicable gate skipped even when its owner job succeeds."""
     results = build_results(
