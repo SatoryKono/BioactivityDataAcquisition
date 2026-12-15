@@ -142,7 +142,9 @@ async def handle_response_attempt(
             request=response.request,
             response=response,
         )
-        return _RequestAttemptOutcome(False, response.status_code, 0, error)
+        return _RequestAttemptOutcome(
+            False, response.status_code, 0, error, exhausted_budget="wait"
+        )
     if should_retry_response(
         retry_config,
         can_retry,
@@ -205,4 +207,5 @@ async def handle_request_exception(
         context.status_code_from_error(exc),
         0,
         exc,
+        exhausted_budget="attempts",
     )

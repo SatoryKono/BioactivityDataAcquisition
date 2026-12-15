@@ -61,6 +61,7 @@ def _echo_extract_failure(result: RunResult) -> None:
         "circuit_state": "Circuit state",
         "provider_retry_after_seconds": "Provider Retry-After (s)",
         "circuit_cooldown_seconds": "Local circuit cooldown (s)",
+        "probe_delay_seconds": "Earliest probe delay at failure (s)",
     }
     for key, label in labels.items():
         if block.get(key) is not None:

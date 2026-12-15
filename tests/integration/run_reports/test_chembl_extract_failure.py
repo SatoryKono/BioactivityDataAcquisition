@@ -175,6 +175,9 @@ async def test_page_failure_reaches_disk_and_cli(
     assert acquire.await_count == primed + len(offsets) + (scenario == "before_send")
     if reason == "circuit_open":
         assert failure["circuit_cooldown_seconds"] > 0
+        assert failure["probe_delay_seconds"] == failure["circuit_cooldown_seconds"]
+        assert "single recovery probe" in failure["exit_hint"]
+        assert "Retry-After (if present)" in failure["exit_hint"]
     assert failure["provider_retry_after_seconds"] is None
     assert failure["records_fetched"] == fetched
     assert failure["records_bronze"] == bronze
@@ -191,6 +194,7 @@ async def test_page_failure_reaches_disk_and_cli(
     captured = capsys.readouterr()
     assert f"Requests sent: {sent}" in captured.out
     assert f"Terminal reason: {reason}" in captured.out
+    assert ("Earliest probe delay" in captured.out) == (reason == "circuit_open")
     assert f"Bronze={bronze}" in captured.out
     assert ("Page offset:" in captured.out) == (page is not None)
     assert ("Last HTTP status:" in captured.out) == (status is not None)
