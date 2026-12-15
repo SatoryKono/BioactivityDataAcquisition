@@ -117,6 +117,7 @@ async def _run(
     field="component_id",
     limit=_LIMIT,
     query=None,
+    start_offset=None,
     interrupt=None,
     drift=None,
 ):
@@ -134,13 +135,16 @@ async def _run(
                 records_processed=0,
                 pipeline_name=_PIPELINE,
                 execution_fingerprint="stable-execution",
+                run_context={"source": "preserve-context"},
             ),
         ),
         checkpoint_compatibility_service=CheckpointCompatibilityService(logger=log),
     )
     async with _source(ids, field, interrupt=interrupt, drift=drift) as source:
         host = SimpleNamespace(
-            _runtime=SimpleNamespace(limit=limit, query=query, start_offset=None),
+            _runtime=SimpleNamespace(
+                limit=limit, query=query, start_offset=start_offset
+            ),
             _services=SimpleNamespace(data_source=source),
             _checkpoint_manager=manager,
             _logger=log,
@@ -250,12 +254,21 @@ async def test_filtered_checkpoint_refuses_input_or_confirmed_prefix_drift(chang
     assert storage.rows == _EXPECTED
 
 
+async def test_manual_offset_cannot_skip_the_filtered_prefix():
+    storage = _Storage()
+    with pytest.raises(ValueError, match="Manual offsets cannot resume"):
+        await _run(storage, 3, start_offset=3)
+    assert storage.rows == []
+    assert storage.checkpoint is None
+
+
 async def test_filtered_checkpoint_rejects_missing_identity():
     storage = _Storage()
     with pytest.raises(RuntimeError, match="group interrupted"):
         await _run(storage, 3, interrupt="group")
     prior = list(storage.rows)
     context = storage.checkpoint[1]["run_context"]
+    assert context["source"] == "preserve-context"
     cursor = context.pop("filtered_id_cursor")
     assert cursor["confirmed"] == len(prior)
     with pytest.raises(ValueError, match="incompatible filtered ID checkpoint"):

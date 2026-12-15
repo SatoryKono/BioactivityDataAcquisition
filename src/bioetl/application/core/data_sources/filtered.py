@@ -60,7 +60,10 @@ class FilteredResumeCursor:
                 or saved.get("confirmed") != offset
                 or not isinstance(saved.get("prefix_sha256"), str)
             ):
-                raise ValueError("Missing or incompatible filtered ID checkpoint")
+                raise ValueError(
+                    "Missing or incompatible filtered ID checkpoint. "
+                    "Manual offsets cannot resume a filtered ID stream."
+                )
             self._expected = saved["prefix_sha256"]
             self._digests[offset] = self._expected
 

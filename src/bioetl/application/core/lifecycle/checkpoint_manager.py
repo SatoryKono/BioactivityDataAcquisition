@@ -214,7 +214,7 @@ class CheckpointRuntimeService:
         )
         if self._filtered_checkpoint is not None:
             metadata_payload["run_context"] = {
-                **(metadata.run_context or {}),
+                **(metadata_payload.get("run_context") or {}),
                 "filtered_id_cursor": self._filtered_checkpoint(
                     metadata.records_processed
                 ),
