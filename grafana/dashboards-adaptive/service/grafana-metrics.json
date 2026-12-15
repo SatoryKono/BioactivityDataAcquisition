@@ -50,7 +50,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Completed HTTP codes 100–599 for job=grafana. 5xx is a percentage of the same requests. No telemetry includes an undefined ratio with zero traffic. The raw -1 label is outside the HTTP denominator.",
+      "description": "Use Refresh to request a new snapshot. The 5m window applies to HTTP rates only. Completed HTTP codes 100–599 for job=grafana. 5xx is a percentage of the same requests. No telemetry includes an undefined ratio with zero traffic. The raw -1 label is outside the HTTP denominator.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -161,7 +161,7 @@
           "refId": "C"
         }
       ],
-      "title": "Grafana health and HTTP traffic · 5m",
+      "title": "Manual refresh · Grafana health · HTTP window 5m",
       "type": "stat"
     },
     {
