@@ -196,6 +196,7 @@ def test_triage_points_at_the_fleet_row_on_this_page() -> None:
         "Fleet run accounting and stage progress on this page"
         in panels[2001]["description"]
     )
+    assert "Fleet platform and provider signals" in panels[2001]["description"]
     for panel_id in (2020, 32010, 32005, 9700):
         assert panels[panel_id]["description"]
 

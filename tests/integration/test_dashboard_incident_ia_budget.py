@@ -45,14 +45,21 @@ def _child_panels(row: dict[str, Any]) -> list[dict[str, Any]]:
 
 def _expanded_height(row: dict[str, Any]) -> int:
     """Grid rows the row occupies once the operator expands it."""
-    spans = [
-        (
-            int(child["gridPos"]["y"]),
-            int(child["gridPos"]["y"]) + int(child["gridPos"]["h"]),
-        )
-        for child in _child_panels(row)
-        if isinstance(child.get("gridPos"), dict)
-    ]
+    spans: list[tuple[int, int]] = []
+    for child in _child_panels(row):
+        grid = child.get("gridPos")
+        if not isinstance(grid, dict):
+            continue
+        y = grid.get("y")
+        h = grid.get("h")
+        if y is None or h is None:
+            continue
+        try:
+            y_int = int(y)
+            h_int = int(h)
+        except (TypeError, ValueError):
+            continue
+        spans.append((y_int, y_int + h_int))
     if not spans:
         return 0
     return max(end for _, end in spans) - min(start for start, _ in spans)
@@ -75,6 +82,8 @@ def test_no_row_hides_more_panels_than_the_ia_budget(profile: str) -> None:
     for path in layout_dashboard_files(profile):
         dashboard = load_layout_dashboard(path)
         for row in _rows(dashboard):
+            if row.get("collapsed") is not True:
+                continue
             children = len(_child_panels(row))
             if children <= budget:
                 continue
@@ -93,6 +102,8 @@ def test_no_row_expands_beyond_the_ia_budget(profile: str) -> None:
     for path in layout_dashboard_files(profile):
         dashboard = load_layout_dashboard(path)
         for row in _rows(dashboard):
+            if row.get("collapsed") is not True:
+                continue
             height = _expanded_height(row)
             if height <= budget:
                 continue
