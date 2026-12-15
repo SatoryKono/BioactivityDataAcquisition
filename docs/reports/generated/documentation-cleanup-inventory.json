@@ -37457,6 +37457,34 @@
       "lifecycle": null,
       "outbound_links": 0,
       "owner": "BioETL Team",
+      "path": "docs/03-guides/dashboards/contracts/action-affordances.yaml",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "03-guides",
+      "status": "Active",
+      "surface_family": "active",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".yaml",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": null,
+      "outbound_links": 0,
+      "owner": "BioETL Team",
       "path": "docs/03-guides/dashboards/contracts/adaptive-title-deltas.yaml",
       "recommended_action": "keep",
       "root_doc_kind": null,
@@ -98217,6 +98245,34 @@
       "lifecycle": "docs_reports_curated_or_historical_report",
       "outbound_links": 0,
       "owner": "BioETL Team",
+      "path": "docs/reports/dashboard-ux-checks/2026-12-15.md",
+      "recommended_action": "archive-after-migration",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "review-required",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "docs_reports_curated_or_historical_report",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
       "path": "docs/reports/dashboard-ux-checks/README.md",
       "recommended_action": "archive-after-migration",
       "root_doc_kind": null,
@@ -120817,7 +120873,7 @@
       "active_quality_baseline": 132,
       "closeout_evidence": 168,
       "docs_reports_curated_entrypoint": 2,
-      "docs_reports_curated_or_historical_report": 50,
+      "docs_reports_curated_or_historical_report": 51,
       "docs_reports_generated_or_route_owned": 8,
       "docs_reports_retention_sensitive_evidence": 29,
       "generated_skill_reference_mirror": 19,
@@ -120831,9 +120887,9 @@
       "working_report": 419
     },
     "by_recommended_action": {
-      "archive-after-migration": 469,
+      "archive-after-migration": 470,
       "generate-automatically": 1076,
-      "keep": 2739
+      "keep": 2740
     },
     "by_section": {
       ".github": 6,
@@ -120841,7 +120897,7 @@
       "01-requirements": 6,
       "02-architecture": 1005,
       "03-data-model": 2,
-      "03-guides": 130,
+      "03-guides": 131,
       "04-reference": 353,
       "05-engineering": 3,
       "05-operations": 107,
@@ -120858,27 +120914,27 @@
       "filters": 4,
       "mkdocs.yml": 1,
       "plans": 4,
-      "reports": 815,
+      "reports": 816,
       "security": 2
     },
     "by_status": {
-      "Active": 805,
+      "Active": 806,
       "Archived": 1554,
       "Canonical": 80,
       "Generated": 1076,
-      "Working": 769
+      "Working": 770
     },
     "by_surface_family": {
-      "active": 805,
+      "active": 806,
       "archive": 1554,
       "canonical": 80,
       "generated": 1076,
-      "working": 769
+      "working": 770
     },
     "by_tracking_state": {
-      "tracked": 4284
+      "tracked": 4286
     },
-    "docs_reports_local_count": 89,
+    "docs_reports_local_count": 90,
     "duplicate_group_count": 80,
     "generated_route_count": 77,
     "generated_without_route_count": 214,
@@ -120889,8 +120945,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4284,
+    "total_doc_like": 4286,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4284
+    "total_doc_like_tracked": 4286
   }
 }

@@ -3130,6 +3130,11 @@ def apply_to_dashboard(
         for variable in payload.get("templating", {}).get("list", []):
             if variable.get("name") in secondary and variable.get("hide", 0) != 2:
                 variable["hide"] = _CONTROLS_MENU
+    from scripts.ops.observability.grafana._action_affordances import (
+        apply_action_affordances,
+    )
+
+    apply_action_affordances(payload, dashboard_name=safe_path.name)
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     current = safe_path.read_text(encoding="utf-8")
     if check:
