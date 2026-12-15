@@ -249,23 +249,27 @@ def test_registry_rejects_nonlocal_or_disguised_paths(tmp_path, prefix):
         load_gold_family_approvals(profile, tmp_path, GOLD_FAMILY_POLICY_VERSION)
 
 
-def test_registry_rejects_a_redirect_even_when_the_payload_is_pinned(tmp_path):
+@pytest.mark.parametrize("outside", [False, True])
+def test_registry_rejects_a_redirect_even_when_the_payload_is_pinned(tmp_path, outside):
     from tests.helpers.synthetic_paths import symlink_for_test
 
     raw = canonical_json_bytes({"schema_version": 1, "approved": [entry()]})
     digest = sha256(raw).hexdigest()
-    source = tmp_path / "different.json"
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    source = (tmp_path if outside else bundle) / "different.json"
     source.write_bytes(raw)
-    link = tmp_path / GOLD_FAMILY_FILENAME
-    symlink_for_test(link, source.name)
+    link = bundle / GOLD_FAMILY_FILENAME
+    symlink_for_test(link, source)
     with pytest.raises(ValueError, match="unredirected"):
         read_gold_family_registry(link, digest)
     profile = {
         "schema_version": 2,
         "gold_family_approvals": {"path": link.name, "sha256": digest},
     }
-    with pytest.raises(ValueError, match="cannot be redirected"):
-        load_gold_family_approvals(profile, tmp_path, GOLD_FAMILY_POLICY_VERSION)
+    reason = "escapes its manifest directory" if outside else "cannot be redirected"
+    with pytest.raises(ValueError, match=reason):
+        load_gold_family_approvals(profile, bundle, GOLD_FAMILY_POLICY_VERSION)
 
 
 def test_pinned_registry_cannot_bypass_semantic_or_duplicate_key_checks(tmp_path):

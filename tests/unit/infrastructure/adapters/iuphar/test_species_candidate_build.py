@@ -83,7 +83,26 @@ def _inventory(directory):
 def test_cli_builds_identical_loadable_gold_candidates(candidate, tmp_path):
     second = tmp_path / "second"
     assert main(_args(second)) == 0
-    assert _inventory(second) == _inventory(candidate)
+    inventory = _inventory(second)
+    assert inventory == _inventory(candidate)
+    assert len(inventory) == 15
+    assert {path.as_posix() for path in inventory} == {
+        "gold-family-approvals-v3.1.json",
+        "profile.json",
+        "projection-audit.json",
+        "reviewed-inputs.json",
+        "snapshot.json",
+        "sources/acquisition/acquisition.json",
+        "sources/acquisition/raw/targets_and_families.csv",
+        "sources/coverage/coverage.json",
+        "sources/coverage/independent-evidence.json",
+        "sources/coverage/scope-review.json",
+        "sources/reviewed/_IUPHAR_family.csv",
+        "sources/reviewed/_IUPHAR_target.csv",
+        "species-review.json",
+        "targets.json",
+        "variant-ledger.json",
+    }
     profile = second / "profile.json"
     digest = _digest(profile)
     assert digest == "1b72295f4914416f11f7f9c9f4bf22114b87cc94b5ebf44e4ab5c13e00b117a1"
@@ -100,6 +119,37 @@ def test_cli_builds_identical_loadable_gold_candidates(candidate, tmp_path):
         load_profile(profile, digest)
     with pytest.raises(FileExistsError):
         main(_args(second))
+
+
+def test_supplemental_csv_must_remain_inside_source_directory(tmp_path):
+    from tests.helpers.synthetic_paths import symlink_for_test
+
+    output = tmp_path / "output"
+    sources = tmp_path / "reviewed"
+    sources.mkdir()
+    for name in ("_IUPHAR_target.csv", "_IUPHAR_family.csv"):
+        content = (_RELEASE / "sources/reviewed" / name).read_bytes()
+        if name == "_IUPHAR_target.csv":
+            (tmp_path / name).write_bytes(content)
+            symlink_for_test(sources / name, tmp_path / name)
+        else:
+            (sources / name).write_bytes(content)
+    args = _args(output)
+    args[args.index("--supplemental-csv-dir") + 1] = str(sources)
+    with pytest.raises(ValueError, match="escapes its manifest directory"):
+        main(args)
+    assert not output.exists()
+
+
+def test_output_must_not_follow_a_dangling_symlink(tmp_path):
+    from tests.helpers.synthetic_paths import symlink_for_test
+
+    output = tmp_path / "output"
+    destination = tmp_path / "elsewhere"
+    symlink_for_test(output, destination)
+    with pytest.raises(ValueError, match="redirected"):
+        main(_args(output))
+    assert not destination.exists()
 
 
 def test_all_variants_reconcile_and_only_verified_accessions_change(candidate):

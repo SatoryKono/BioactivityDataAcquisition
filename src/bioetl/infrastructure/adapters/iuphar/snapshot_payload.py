@@ -6,7 +6,7 @@ from pathlib import Path
 
 from iuphar_target_class.identifier_roles import MATCHING_POLICY_VERSION
 
-from ._manifest import checked_bytes
+from ._manifest import checked_bytes, referenced_path
 from .gold_family_approvals import read_gold_family_registry
 from .snapshot_candidate import (
     EXTENDED_SNAPSHOT_FORMAT as EXTENDED_SNAPSHOT_FORMAT,
@@ -69,7 +69,9 @@ def build_snapshot_bundle(
         raise ValueError("supplemental CSV directory requires reviewed inputs")
     sources = (
         {
-            name: checked_bytes(supplemental_csv_dir / name, digest)
+            name: checked_bytes(
+                *referenced_path(supplemental_csv_dir, {"path": name, "sha256": digest})
+            )
             for name, digest in parse_reviewed_inputs(review).source_hashes.items()
         }
         if review is not None and supplemental_csv_dir is not None
@@ -87,6 +89,8 @@ def build_snapshot_bundle(
             species_review, species_review_sha256, "species review"
         ),
     )
+    if output_dir.is_symlink():
+        raise ValueError("snapshot output directory cannot be redirected")
     output = output_dir.resolve()
     output.mkdir(parents=True, exist_ok=False)
     for relative, content in sorted(bundle.files.items()):
