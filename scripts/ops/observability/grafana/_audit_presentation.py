@@ -539,14 +539,22 @@ def align_native_incident_fold(dashboard: dict) -> None:
     )
     detail_start = panels[2020]["gridPos"]["y"]
     _move_detail_rows(root, detail_start, 20)
-    panels[9400]["gridPos"].update(x=0, y=0, w=24, h=3)
-    panels[2010]["gridPos"].update(x=0, y=3, w=24, h=6)
-    panels[2005]["gridPos"].update(x=0, y=9, w=24, h=7)
-    panels[1000]["gridPos"].update(y=16)
-    panels[9401]["gridPos"].update(x=0, y=18, w=9, h=2)
+    # Pair provider counts like their DQ/control-plane neighbours. This keeps
+    # the fleet section denser than the visible scope status (DASH-DENSITY-002).
+    fleet = panels[8812]["panels"]
+    positions = {child["id"]: child["gridPos"] for child in fleet}
+    provider_y = positions[6]["y"]
+    _move_detail_rows(fleet, positions[908]["y"], provider_y + 4)
+    positions[6].update(x=0, w=12)
+    positions[259].update(x=12, y=provider_y, w=12)
+    panels[9400]["gridPos"].update(x=0, y=0, w=6, h=3)
+    panels[2010]["gridPos"].update(x=0, y=5, w=24, h=6)
+    panels[2005]["gridPos"].update(x=0, y=11, w=24, h=7)
+    panels[1000]["gridPos"].update(x=0, y=3, w=24, h=2)
+    panels[9401]["gridPos"].update(x=6, y=0, w=18, h=3)
     # Severity status card: background fill matches visual-semantics allowlist.
     panels[9401]["options"]["colorMode"] = "background"
-    panels[2001]["gridPos"].update(x=9, y=18, w=15, h=2)
+    panels[2001]["gridPos"].update(x=0, y=18, w=24, h=2)
     apply_alert_history(dashboard, {panel["id"]: panel for panel in _walk_panels(root)})
     align_incident_link_titles(root)
     root.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))

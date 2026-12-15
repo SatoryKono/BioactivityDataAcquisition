@@ -603,8 +603,9 @@ def test_incident_alert_evidence_is_collapsed_below_the_fold() -> None:
     assert row.get("collapsed") is True
     assert alerts["gridPos"]["y"] + alerts["gridPos"]["h"] <= row["gridPos"]["y"]
     scope_status = next(panel for panel in root if panel.get("id") == 9401)
-    assert row["gridPos"]["y"] == (
-        scope_status["gridPos"]["y"] + scope_status["gridPos"]["h"]
-    )
+    assert scope_status["gridPos"]["y"] == 0
+    actions = next(panel["gridPos"] for panel in root if panel["id"] == 2001)
+    assert actions["y"] == alerts["gridPos"]["y"] + alerts["gridPos"]["h"]
+    assert row["gridPos"]["y"] == actions["y"] + actions["h"]
     nested_ids = {child.get("id") for child in (row.get("panels") or [])}
     assert nested_ids == {2006, 2007}

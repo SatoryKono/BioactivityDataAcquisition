@@ -449,7 +449,12 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     alerts = after[2005]
     scope = after[9400]["gridPos"]
     assert scope["y"] == 0
-    assert ranked["gridPos"]["y"] == scope["y"] + scope["h"]
+    status = after[9401]["gridPos"]
+    nav = after[1000]["gridPos"]
+    assert status["y"] == scope["y"] and status["h"] == scope["h"]
+    assert status["x"] == scope["w"] and status["x"] + status["w"] == 24
+    assert nav["y"] == scope["y"] + scope["h"]
+    assert ranked["gridPos"]["y"] == nav["y"] + nav["h"]
     assert alerts["gridPos"]["y"] == ranked["gridPos"]["y"] + ranked["gridPos"]["h"]
     for panel in (ranked, alerts):
         assert panel["gridPos"]["w"] == 24
