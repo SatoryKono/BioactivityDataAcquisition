@@ -344,7 +344,7 @@ by storage technology. Current owner boundaries:
 - Accepted coverage inventory: `2838` modules
 - Accepted inventory: `2575` fully covered
 - Accepted inventory: `262` partially covered
-- Test inventory: `assertless_total_candidates=72`
+- Test inventory: `assertless_total_candidates=69`
 
 Derived by scripts/engineering/qa/report_topology_source_binding.py from
 the verified source tree and accepted inventory. This is a source-only projection, not a

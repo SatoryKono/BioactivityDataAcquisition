@@ -58,10 +58,13 @@ def contract(request, replay):
     return base, build_candidate_decision_model(base, accepted), frame
 
 
-def _reject(model, frame) -> None:
+def _reject(model, frame) -> set[int]:
     with pytest.raises(pa.errors.SchemaErrors) as exc:
         model.validate(frame, lazy=True)
-    assert "candidate_decision" in set(exc.value.failure_cases["check"])
+    failures = exc.value.failure_cases
+    rejected = set(failures.loc[failures["check"] == "candidate_decision", "index"])
+    assert rejected
+    return rejected
 
 
 def test_candidate_preserves_reviewed_controls_and_abstention(contract) -> None:
@@ -86,7 +89,7 @@ def test_candidate_rejects_changed_decision(contract, target_id, mutation) -> No
     _, candidate, frame = contract
     control = frame[frame["target_id"] == target_id]
     changed = mutate(control.iloc[0].to_dict(), mutation)
-    _reject(candidate, pd.DataFrame([changed], columns=frame.columns))
+    assert _reject(candidate, pd.DataFrame([changed], columns=frame.columns)) == {0}
 
 
 @pytest.mark.parametrize(
@@ -100,7 +103,7 @@ def test_candidate_rejects_changed_decision(contract, target_id, mutation) -> No
 def test_abstention_still_binds_the_component(contract, column, value) -> None:
     _, candidate, frame = contract
     control = frame[frame["target_id"] == _NO_GO]
-    _reject(candidate, control.assign(**{column: value}))
+    assert _reject(candidate, control.assign(**{column: value})) == set(control.index)
 
 
 def test_candidate_requires_the_original_key_in_the_reference(contract, replay) -> None:
@@ -109,7 +112,7 @@ def test_candidate_requires_the_original_key_in_the_reference(contract, replay) 
     moved = dict(accepted)
     moved["CHEMBL999999"] = moved.pop(_NO_GO)
     candidate = build_candidate_decision_model(base, moved)
-    _reject(candidate, frame)
+    assert _reject(candidate, frame) == set(frame.index[frame["target_id"] == _NO_GO])
 
 
 def test_candidate_freezes_each_reference_decision(contract, replay) -> None:
