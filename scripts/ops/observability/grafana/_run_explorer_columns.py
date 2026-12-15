@@ -57,17 +57,17 @@ _COLORS = {
 }
 _RUN_ID_LABEL = "Run ID"
 _COLUMNS = {
-    "workflow_id": ("Workflow", None, 100),
-    "pipeline_label": ("Pipeline", None, 80),
+    "workflow_id": ("Workflow", None, 80),
+    "pipeline_label": ("Pipeline", None, 151),
     "provider": ("Provider", 60, 50),
     # Full UUID stays in the hidden identity field and Inspect; keep the preview bounded.
-    "run_label": (_RUN_ID_LABEL, 110, 50),
-    "started_at": ("Started", 224, 50),
+    "run_label": (_RUN_ID_LABEL, 96, 50),
+    "started_at": ("Started", None, 134),
     "duration_display": ("Duration", 70, 50),
     "status": ("Overview", 80, 80),
     "saved_evidence_status": ("Saved Evidence", None, 80),
     "data_quality_status": (_DATA_QUALITY, None, 80),
-    "replay_readiness_status": (_REPLAY_READINESS, 125, 80),
+    "replay_readiness_status": (_REPLAY_READINESS, 88, 80),
 }
 _CONTEXT = "var-workflow=${__data.fields.workflow_scope:percentencode}&var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=${__data.fields.run_type:percentencode}&var-run_id=${__data.fields.run_id:percentencode}&${__url_time_range}"
 _SELECT_RUN_URL = (
@@ -198,6 +198,15 @@ def _rename_text(value: Any) -> Any:
     return value
 
 
+def _hidden_catalog_properties() -> list[dict[str, Any]]:
+    """Keep raw fields in the frame for row links across both table renderers."""
+    return [
+        {"id": "custom.hidden", "value": True},
+        # TableNG registers the leaf path, not the whole hideFrom object.
+        {"id": "custom.hideFrom.viz", "value": True},
+    ]
+
+
 def _compact_recent_run_columns(panel: dict, overrides: list[dict]) -> None:
     """Keep detail fields in Inspect and their exact-row actions in Run ID."""
     detail_fields = {
@@ -213,7 +222,7 @@ def _compact_recent_run_columns(panel: dict, overrides: list[dict]) -> None:
         if override["matcher"]["options"] not in detail_fields:
             continue
         properties = override["properties"]
-        properties.append({"id": "custom.hidden", "value": True})
+        properties.extend(_hidden_catalog_properties())
         links: list[dict[str, Any]] = next(
             (p["value"] for p in properties if p["id"] == "links"), []
         )
@@ -278,8 +287,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         "All twenty rows fit the wide table without pagination or internal scrolling; "
         "scroll the page to see the complete catalog. "
         "Workflow and Pipeline open passports. Run ID opens the persisted Report. "
-        "Pipeline shows the entity component beside Provider; the full canonical "
-        "pipeline is retained for tooltips and every handoff. "
+        "Pipeline shows the full canonical name, including the provider prefix. "
         "The full UUID is available in the cell tooltip "
         "and cell inspection without widening the column or wrapping the row. "
         "Overview is processing status, not replay readiness. "
@@ -429,6 +437,22 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
             )
         if name == "Pipeline":
             properties.append({"id": "custom.tooltip.field", "value": "pipeline"})
+            # Native TableNG needs a line-break opportunity inside identifiers.
+            # Only the display processor sees this mapping. Links use raw fields.
+            properties.append(
+                {
+                    "id": "mappings",
+                    "value": [
+                        {
+                            "type": "regex",
+                            "options": {
+                                "pattern": "/_/g",
+                                "result": {"text": "_\u200b"},
+                            },
+                        }
+                    ],
+                }
+            )
         if name in {"Overview", "Saved Evidence", _DATA_QUALITY, _REPLAY_READINESS}:
             properties.extend(
                 [
@@ -486,7 +510,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         overrides.append(
             {
                 "matcher": {"id": "byName", "options": name},
-                "properties": [{"id": "custom.hidden", "value": True}],
+                "properties": _hidden_catalog_properties(),
             }
         )
     overrides.append(
