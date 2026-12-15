@@ -48,13 +48,18 @@ invariants:
       same name for two different surfaces.
   canonical_link_labels:
     id: DASH-DC-005
-    rule: One addressee carries one canonical link label inside a board.
+    rule: One link destination carries one canonical label inside a board. The destination identity
+      is the target board, the drilldown panel and the link URL, so two links that reach the same
+      panel with a different variable scope stay two distinct actions. A board-root link that
+      addresses its own board is a row action, not navigation.
     navigation_surface_panel_ids:
     - 1000
     - 2542
   first_window_grid:
     id: DASH-DC-006
-    rule: The first window has no empty grid band; an unfilled cell reads as a missing panel.
+    rule: The first window has no unfilled cell band; an empty cell reads as a missing panel.
+    first_window_y: 18
+    grid_columns: 24
   row_ia_budget:
     id: DASH-DC-007
     rule: A collapsed row stays inside the information-architecture budget of child panels and
@@ -89,3 +94,19 @@ allowlists:
     rationale: 'The trust addressee carries three inherited labels for one panel. Every label points
       at the same trust-reasons table, so the drift is a naming defect and not two destinations.'
     retire_when: 'One label wins for the trust addressee on the Replay Readiness board.'
+  first_window_cell_gaps:
+  - dashboard: bioetl-overview-v2.json
+    profiles:
+    - canonical
+    - adaptive
+    row: 3
+    columns:
+    - 16
+    - 24
+    owner: '@bioetl-observability'
+    rationale: 'The Overview answer band pairs the 16-column status table 9603 (h=4) with the
+      8-column stat card 9604 (h=3), so the fourth row of the band carries only the table half.
+      The first window holds exactly eight panels, the documented first_screen_max_panels ceiling,
+      so no extra panel may be added to fill the free columns.'
+    retire_when: 'The Overview answer band is re-laid out without an unfilled cell, or the operator
+      records a new first-screen panel ceiling.'

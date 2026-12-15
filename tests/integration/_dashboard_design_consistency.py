@@ -129,3 +129,83 @@ def addressee_of(url: str) -> tuple[str, int] | None:
         if raw.isdigit():
             panel = int(raw)
     return uid, panel
+
+
+def first_window_cell_gaps(
+    panels: list[Any],
+    *,
+    first_window_y: int,
+    grid_columns: int,
+) -> list[tuple[int, int, int]]:
+    """Return the unfilled cell bands of the first window.
+
+    A band is ``(row, first_column, last_column)``. A collapsed row keeps
+    no cells of its own, so a row never fills a band.
+    """
+    occupied: dict[int, list[tuple[int, int]]] = {}
+    for panel in panels:
+        if not isinstance(panel, dict) or panel.get("type") == "row":
+            continue
+        grid_pos = panel.get("gridPos")
+        if not isinstance(grid_pos, dict):
+            continue
+        y = int(grid_pos.get("y", 0))
+        h = int(grid_pos.get("h", 0))
+        x = int(grid_pos.get("x", 0))
+        w = int(grid_pos.get("w", 0))
+        if h <= 0 or w <= 0 or y >= first_window_y:
+            continue
+        for row in range(y, min(y + h, first_window_y)):
+            occupied.setdefault(row, []).append((x, x + w))
+    gaps: list[tuple[int, int, int]] = []
+    for row in sorted(occupied):
+        cursor = 0
+        for start, end in sorted(occupied[row]):
+            if start > cursor:
+                gaps.append((row, cursor, start))
+            cursor = max(cursor, end)
+        if cursor < grid_columns:
+            gaps.append((row, cursor, grid_columns))
+    return gaps
+
+
+def allowed_first_window_cell_gaps(
+    profile: str,
+    dashboard: str,
+) -> set[tuple[int, int, int]]:
+    """Return the unfilled first-window bands the contract allows."""
+    allowlists = load_design_consistency().get("allowlists")
+    if not isinstance(allowlists, dict):
+        raise ValueError(f"{CONTRACT_PATH}:allowlists must be a mapping")
+    entries = allowlists.get("first_window_cell_gaps")
+    if not isinstance(entries, list):
+        raise ValueError(
+            f"{CONTRACT_PATH}:allowlists.first_window_cell_gaps must be a list"
+        )
+    allowed: set[tuple[int, int, int]] = set()
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError(f"{CONTRACT_PATH}:allowlists entries must be maps")
+        if entry.get("dashboard") != dashboard:
+            continue
+        if profile not in (entry.get("profiles") or []):
+            continue
+        row = entry.get("row")
+        columns = entry.get("columns")
+        if not isinstance(row, int) or isinstance(row, bool):
+            raise ValueError(f"{CONTRACT_PATH}:allowlists entries need an int row")
+        if (
+            not isinstance(columns, list)
+            or len(columns) != 2
+            or not all(isinstance(value, int) for value in columns)
+        ):
+            raise ValueError(
+                f"{CONTRACT_PATH}:allowlists entries need a column interval"
+            )
+        for key in _REQUIRED_ALLOWLIST_KEYS:
+            if not str(entry.get(key) or "").strip():
+                raise ValueError(
+                    f"{CONTRACT_PATH}:allowlists {dashboard}:{row} needs {key}"
+                )
+        allowed.add((row, int(columns[0]), int(columns[1])))
+    return allowed

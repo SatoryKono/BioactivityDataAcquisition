@@ -14,6 +14,8 @@ import pytest
 
 from tests.integration._dashboard_design_consistency import (
     addressee_of,
+    allowed_first_window_cell_gaps,
+    first_window_cell_gaps,
     fleet_uids,
     invariant,
     iter_panels,
@@ -21,9 +23,9 @@ from tests.integration._dashboard_design_consistency import (
     panel_links,
 )
 from tests.integration._dashboard_layout_budgets import (
+    FIRST_WINDOW_Y,
     LAYOUT_PROFILES,
     allowed_root_gaps,
-    ia_budget,
     layout_dashboard_files,
     load_layout_dashboard,
     mapping_texts,
@@ -151,16 +153,25 @@ def test_one_addressee_has_one_canonical_label(profile: str) -> None:
     allowed = link_label_allowlist()
     problems: list[str] = []
     for name, dashboard in _fleet_dashboards(profile):
-        labels: dict[tuple[str, int], set[str]] = {}
+        own_uid = name.removesuffix(".json")
+        labels: dict[tuple[str, int, str], set[str]] = {}
         for panel in iter_panels(dashboard.get("panels")):
             if panel.get("id") in navigation_ids:
                 continue
             for link in panel_links(panel):
-                addressee = addressee_of(str(link.get("url") or ""))
+                url = str(link.get("url") or "")
+                addressee = addressee_of(url)
                 if addressee is None or addressee[0] not in uids:
                     continue
-                labels.setdefault(addressee, set()).add(str(link.get("title") or ""))
-        for (uid, panel_id), titles in sorted(labels.items()):
+                uid, panel_id = addressee
+                if panel_id == 0 and uid == own_uid:
+                    # A board-root link to its own board is a row action.
+                    continue
+                destination = (uid, panel_id, url)
+                labels.setdefault(destination, set()).add(str(link.get("title") or ""))
+        for (uid, panel_id, url), titles in sorted(labels.items()):
+            if len(titles) <= 1:
+                continue
             key = (name, uid, panel_id)
             if key in allowed:
                 if sorted(titles) != allowed[key]:
@@ -169,14 +180,16 @@ def test_one_addressee_has_one_canonical_label(profile: str) -> None:
                         f"differ from the declared {allowed[key]}"
                     )
                 continue
-            if len(titles) > 1:
-                problems.append(f"{name} -> {uid}:{panel_id} carries {sorted(titles)}")
+            problems.append(f"{name} -> {uid}:{panel_id} carries {sorted(titles)}")
     assert not problems, "addressees with more than one label:\n" + "\n".join(problems)
 
 
 @pytest.mark.parametrize("profile", LAYOUT_PROFILES)
 def test_first_window_has_no_empty_grid_band(profile: str) -> None:
-    """DASH-DC-006: the first window has no empty grid band."""
+    """DASH-DC-006: the first window has no unfilled cell band."""
+    spec = invariant("first_window_grid")
+    first_window_y = int(spec.get("first_window_y") or FIRST_WINDOW_Y)
+    grid_columns = int(spec.get("grid_columns") or 24)
     problems: list[str] = []
     for name, dashboard in _fleet_dashboards(profile):
         panels = [
@@ -188,12 +201,25 @@ def test_first_window_has_no_empty_grid_band(profile: str) -> None:
         expected = allowed_root_gaps(profile, name)
         if gaps != expected:
             problems.append(f"{name}: empty root rows {gaps} differ from {expected}")
+        allowed = allowed_first_window_cell_gaps(profile, name)
+        for band in first_window_cell_gaps(
+            panels,
+            first_window_y=first_window_y,
+            grid_columns=grid_columns,
+        ):
+            if band in allowed:
+                continue
+            problems.append(
+                f"{name}: unfilled cells row={band[0]} x={band[1]}..{band[2]}"
+            )
     assert not problems, "empty first-window bands:\n" + "\n".join(problems)
 
 
 @pytest.mark.parametrize("profile", LAYOUT_PROFILES)
 def test_row_stays_inside_the_ia_budget(profile: str) -> None:
     """DASH-DC-007: a collapsed row stays inside the IA budget."""
+    from tests.integration._dashboard_layout_budgets import ia_budget
+
     budget = ia_budget()
     problems: list[str] = []
     for name, dashboard in _fleet_dashboards(profile):

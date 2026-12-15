@@ -749,6 +749,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/01-requirements/DASHBOARD_REQUIREMENTS.md": (
         DASHBOARD_OPERATOR_READABILITY_TEST,
         DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
+        "tests/integration/test_dashboard_design_consistency.py",
     ),
     "docs/01-requirements/REQUIREMENTS.md": (
         REQUIREMENTS_TRACEABILITY_CATALOG_TEST,
@@ -824,8 +825,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "docs/03-guides/dashboards/contracts/design-consistency.yaml",
             "docs/03-guides/dashboards/contracts/layout-budgets.yaml",
             "docs/03-guides/dashboards/contracts/navigation-links.yaml",
+            "tests/integration/_dashboard_design_consistency.py",
             "tests/integration/_dashboard_layout_budgets.py",
             "scripts/ops/observability/grafana/_audit_presentation.py",
             "scripts/ops/observability/grafana/_incident_explanations.py",
