@@ -843,7 +843,8 @@ def test_replay_check_order_preserves_all_twenty_rows(profile: str, last: str) -
         for i in range(20)
     ]
     rows = evaluate_donor(
-        {"replay_checks": checks}, donor["targets"][0]["root_selector"]
+        {"presentation_trust": [], "replay_readiness": [], "replay_checks": checks},
+        donor["targets"][0]["root_selector"],
     )
     actual = [row["code"] for row in rows if row["_bioetl_frame"] == "replay_checks"]
     expected_codes = [check["code"] for check in checks]

@@ -40,9 +40,7 @@ def apply_replay_layout(payload: dict) -> None:
     # The final panel order below puts the verdict first on narrow screens.
     # Page through checks and anchors without truncating either source.
     checks = place(9423, 0, 5, 24, 7)
-    checks["options"].update(
-        cellHeight="sm", sortBy=[{"displayName": "Result", "desc": False}]
-    )
+    checks["options"]["cellHeight"] = "sm"
     # Alphabetic order is fail, n/a, pass, unknown; explicit sorting puts unknown
     # immediately after fail while preserving every check and evidence reference.
     target = checks["targets"][0]
