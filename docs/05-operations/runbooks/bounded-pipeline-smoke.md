@@ -32,6 +32,15 @@ The report records the local cooldown and the provider's `Retry-After` separatel
 Use `probe_delay_seconds` from the time of failure as the earliest opportunity
 to check admission. An absent delay does not grant permission to send.
 
+Read `last_http_status` as the latest response headers for this request.
+Check `last_attempt_outcome` for the final physical send. For example,
+two 504s followed by a broken HTTP exchange can show `504` together with
+`remote_protocol_error`. Three complete 504 responses show `504` with
+`http_response`. Other categories are `timeout`, `network_error` and
+`transport_error`. A locally blocked retry leaves the prior outcome intact.
+With zero sends it is null. Older reports omit it, so the final outcome
+cannot be inferred from the HTTP status alone.
+
 Allow the client to admit one recovery probe. While it is pending, wait for its
 outcome. If it fails, respect the new cooldown. If it succeeds, continue from
 confirmed progress with the same input. Keep the pending group intact while

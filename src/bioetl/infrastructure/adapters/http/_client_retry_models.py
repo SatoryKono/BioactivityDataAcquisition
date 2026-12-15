@@ -24,7 +24,10 @@ from bioetl.domain.exceptions.network.service import ProviderRequestFailure
 from bioetl.infrastructure.adapters.http.client_retry_policy import parse_retry_after
 
 if TYPE_CHECKING:
-    from bioetl.domain.exceptions.network.service import RequestFailureReason
+    from bioetl.domain.exceptions.network.service import (
+        RequestAttemptOutcome,
+        RequestFailureReason,
+    )
     from bioetl.domain.ports import LoggerPort, TracingPort
     from bioetl.domain.resilience import RetryConfig
     from bioetl.domain.types import JsonDict, RunID
@@ -68,18 +71,32 @@ class _RetryRequestState:
 
     requests_sent: int = 0
     last_http_status: int | None = None
+    last_attempt_outcome: RequestAttemptOutcome | None = None
     provider_retry_after_seconds: float | None = None
 
     def record_dispatch(self) -> None:
         """Count a physical send after request construction and local admission."""
         self.requests_sent += 1
+        self.last_attempt_outcome = None
 
     def record_headers(self, response: httpx.Response) -> None:
         """Remember the last headers for this request even when body reading fails."""
+        self.last_attempt_outcome = "http_response"
         self.last_http_status = response.status_code
         self.provider_retry_after_seconds = parse_retry_after(
             response.headers.get("Retry-After", "")
         )
+
+    def record_transport_error(self, error: Exception) -> None:
+        """Keep only bounded categories, including for failures after headers."""
+        if isinstance(error, httpx.RemoteProtocolError):
+            self.last_attempt_outcome = "remote_protocol_error"
+        elif isinstance(error, (httpx.TimeoutException, TimeoutError)):
+            self.last_attempt_outcome = "timeout"
+        elif isinstance(error, (httpx.NetworkError, ConnectionError)):
+            self.last_attempt_outcome = "network_error"
+        else:
+            self.last_attempt_outcome = "transport_error"
 
     def failure(self, error: Exception) -> ProviderRequestFailure:
         """Build public evidence without carrying request material or a response body."""
@@ -103,6 +120,7 @@ class _RetryRequestState:
             requests_sent=self.requests_sent,
             retries_scheduled=self.retries,
             last_http_status=self.last_http_status,
+            last_attempt_outcome=self.last_attempt_outcome,
             provider_retry_after_seconds=self.provider_retry_after_seconds,
             circuit_state=circuit_state,
             circuit_cooldown_seconds=cooldown,

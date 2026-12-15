@@ -31,9 +31,19 @@ __all__ = [
     "ProviderRequestFailure",
     "RateLimitError",
     "RateLimitExceededError",
+    "RequestAttemptOutcome",
     "RequestFailureReason",
     "ServiceAuthenticationError",
     "ServiceUnavailableError",
+]
+
+
+type RequestAttemptOutcome = Literal[
+    "http_response",
+    "remote_protocol_error",
+    "timeout",
+    "network_error",
+    "transport_error",
 ]
 
 
@@ -59,6 +69,8 @@ class ProviderRequestFailure:
     circuit_state: str | None = None
     provider_retry_after_seconds: float | None = None
     circuit_cooldown_seconds: float | None = None
+    # A later send can fail before headers while last_http_status stays populated.
+    last_attempt_outcome: RequestAttemptOutcome | None = None
 
     @property
     def probe_delay_seconds(self) -> float | None:

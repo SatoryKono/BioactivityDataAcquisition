@@ -55,6 +55,7 @@ def _echo_extract_failure(result: RunResult) -> None:
         "failed_stage": "Failed stage",
         "page_offset": "Page offset",
         "last_http_status": "Last HTTP status",
+        "last_attempt_outcome": "Last attempt outcome",
         "requests_sent": "Requests sent",
         "retries_scheduled": "Retries scheduled",
         "terminal_reason": "Terminal reason",

@@ -288,6 +288,7 @@ async def test_report_tracks_page_scoped_headers_through_timeout_and_local_rejec
         failure = captured.value.request_failure
         assert isinstance(failure, ProviderRequestFailure)
         assert (failure.page_offset, failure.last_http_status) == (500, 500)
+        assert failure.last_attempt_outcome == "timeout"
         assert (failure.requests_sent, failure.retries_scheduled) == (2, 1)
         assert (failure.terminal_reason, failure.circuit_state) == (
             "circuit_open",
@@ -304,6 +305,7 @@ async def test_report_tracks_page_scoped_headers_through_timeout_and_local_rejec
         assert next_failure.requests_sent == next_failure.retries_scheduled == 0
         assert client.rate_limiter.acquire.await_count == 3
         assert next_failure.last_http_status is None
+        assert next_failure.last_attempt_outcome is None
         assert next_failure.provider_retry_after_seconds is None
 
         with pytest.raises(CriticalError) as early:
@@ -339,8 +341,54 @@ async def test_failure_after_response_headers_reports_status_before_body_timeout
 
     failure = captured.value.request_failure
     assert (failure.requests_sent, failure.last_http_status) == (1, 503)
+    assert failure.last_attempt_outcome == "timeout"
     assert failure.provider_retry_after_seconds == 0
     assert failure.terminal_reason == "circuit_open"
+
+
+@pytest.mark.asyncio
+async def test_local_block_before_retry_keeps_the_previous_physical_send():
+    client, adapter = _chembl_page_client(threshold=3)
+
+    async def admit():
+        if client.rate_limiter.acquire.await_count == 2:
+            client.circuit_breaker.force_open()
+
+    client.rate_limiter.acquire.side_effect = admit
+    sent = []
+
+    def respond(request):
+        sent.append(request)
+        raise httpx.ConnectError("private connection detail")
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        with pytest.raises(ServiceUnavailableError) as captured:
+            await adapter._fetch_page(
+                "https://chembl.example.test/target", {"offset": 0}, "target"
+            )
+    failure = captured.value.request_failure
+    assert failure.terminal_reason == "circuit_open"
+    assert failure.requests_sent == len(sent) == 1
+    assert failure.retries_scheduled == 1
+    assert failure.last_http_status is None
+    assert failure.last_attempt_outcome == "network_error"
+
+
+def test_unknown_error_is_redacted_and_later_headers_replace_the_outcome():
+    class PrivateTransportError(httpx.TransportError):
+        pass
+
+    state = _RetryRequestState()
+    error = PrivateTransportError("private details")
+    state.record_dispatch()
+    state.record_transport_error(error)
+    failure = state.failure(error)
+    assert failure.last_attempt_outcome == "transport_error"
+    assert "private" not in repr(failure).lower()
+    state.record_dispatch()
+    state.record_headers(httpx.Response(504))
+    assert state.last_attempt_outcome == "http_response"
 
 
 @pytest.mark.asyncio
