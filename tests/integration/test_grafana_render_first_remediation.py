@@ -828,15 +828,22 @@ def test_incident_scope_precedes_ranked_signals_when_stacked() -> None:
         ordered = sorted(
             panels, key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
         )
-        assert [panel["id"] for panel in ordered[:3]] == [9400, 2010, 2005]
+        assert [panel["id"] for panel in ordered[:6]] == [
+            9400,
+            9401,
+            1000,
+            2010,
+            2005,
+            2001,
+        ]
         assert "Unverified signals" in ordered[0]["options"]["content"]
         if folder == "dashboards-adaptive":
-            view = ordered[1]["options"]["currentView"]
+            view = ordered[3]["options"]["currentView"]
             assert view["pluginId"] == "table"
             assert view["compactFields"][0] == "Action"
             assert (
                 "history_key"
-                in ordered[2]["options"]["currentView"]["options"]["hiddenDetailFields"]
+                in ordered[4]["options"]["currentView"]["options"]["hiddenDetailFields"]
             )
 
 

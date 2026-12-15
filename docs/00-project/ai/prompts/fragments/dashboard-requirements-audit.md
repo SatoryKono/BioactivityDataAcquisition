@@ -143,11 +143,11 @@ Below-fold: walk the shipped JSON, not this fragment.
 
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
-| 9406 | 0 | first-window | table | Review Selected Run Quality | BioETL Ops HTTP | data |
-| 1000 | 6 | first-window | text | (empty in JSON) |  | chrome |
-| 9403 | 8 | first-window | table | Inspect Processed Records | BioETL Ops HTTP | data |
-| 9400 | 14 | first-window | stat | Review Selected Run Context | -- Dashboard -- | data |
-| 9402 | 16 | first-window | stat | Inspect Run Identity | -- Dashboard -- | data |
+| 9400 | 0 | first-window | stat | Review Selected Run Context | -- Dashboard -- | data |
+| 9402 | 0 | first-window | stat | Inspect Run Identity | -- Dashboard -- | data |
+| 1000 | 3 | first-window | text | (empty in JSON) |  | chrome |
+| 9406 | 5 | first-window | table | Review Selected Run Quality | BioETL Ops HTTP | data |
+| 9403 | 11 | first-window | table | Inspect Processed Records | BioETL Ops HTTP | data |
 | 9450 | 18 | first-load | row | Inspect Saved Run Evidence |  | chrome |
 | 9460 | 19 | first-load | table | Inspect Selected Run Stages | -- Dashboard -- | data |
 | 9451 | 27 | first-load | table | Inspect Selected Run Domains | -- Dashboard -- | data |
@@ -165,10 +165,10 @@ Below-fold: walk the shipped JSON, not this fragment.
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 9400 | 0 | first-window | text | (empty in JSON) |  | chrome |
-| 2010 | 3 | first-window | table | Inspect Ranked Suspects | prometheus | data |
-| 2005 | 9 | first-window | table | Monitor Global Alerts | prometheus | data |
-| 1000 | 16 | first-window | text | (empty in JSON) |  | chrome |
-| 9401 | 18 | first-load | stat | Monitor Scope Status | prometheus | data |
+| 9401 | 0 | first-window | stat | Monitor Scope Status | prometheus | data |
+| 1000 | 3 | first-window | text | (empty in JSON) |  | chrome |
+| 2010 | 5 | first-window | table | Inspect Ranked Suspects | prometheus | data |
+| 2005 | 11 | first-window | table | Monitor Global Alerts | prometheus | data |
 | 2001 | 18 | first-load | text | (empty in JSON) |  | chrome |
 | 2020 | 20 | first-load | row | Review Alert Evidence |  | chrome |
 | 2006 | 21 | first-load | state-timeline | Track ${alert_history_caption} | prometheus | data |

@@ -465,14 +465,14 @@ def apply_workflow_scope(payload: dict) -> None:
                         'step_kind="pipeline",pipeline_context=~"$pipeline",run_type_context=~"$run_type",',
                     )
         if panel.get("type") == "text" and panel.get("id") in {99, 9400}:
-            # Keep the scope concise and let it wrap in the full-width banner.
+            # Keep the scope concise and let it wrap in the banner.
             if payload["uid"] == "bioetl-incident-v1":
                 panel["options"]["content"] = (
                     '<div style="max-width:96ch;white-space:normal;padding:4px 10px;'
                     "border-left:4px solid #6b7280;font-size:16px;line-height:1.2;"
                     'overflow-wrap:anywhere">'
-                    "GLOBAL · CURRENT: Unverified signals across all pipelines. "
-                    "Independent of Run ID. Run ID does not filter this card.</div>"
+                    "GLOBAL · CURRENT: Unverified signals. "
+                    "Independent of Run ID.</div>"
                 )
                 cause_note = "Suspects are not verified causes."
                 description = panel.get("description", "")
