@@ -559,3 +559,38 @@ tests:
         exp_samples:
           - labels: '{__name__="bioetl_runtime_alert_condition_runtime_error_rate_high_30m",pipeline="p"}'
             value: 1
+  - name: service-panel-18-firing-and-pending
+    interval: 1m
+    input_series:
+      # Supply healthy probes so the production absence alerts stay inactive.
+      - series: bioetl_health_server_scrape_up
+        values: 1x5
+      - series: up{job="bioetl"}
+        values: 1x5
+      - series: bioetl_pipeline_runs_total{pipeline="panel18",run_type="incremental",status="success"}
+        values: 1x5
+      - series: bioetl_docker_runtime_probe_success
+        values: 1x5
+      - series: ALERTS{alertname="TestFiringOne",alertstate="firing"}
+        values: 1 1 stale
+      - series: ALERTS{alertname="TestFiringTwo",alertstate="firing"}
+        values: 1 1 stale
+      - series: ALERTS{alertname="TestPendingOne",alertstate="pending"}
+        values: 1 1 stale
+    promql_expr_test:
+      - expr: sum(ALERTS{alertstate="firing"})
+        eval_time: 1m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: sum(ALERTS{alertstate="pending"})
+        eval_time: 1m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: sum(ALERTS{alertstate="firing"})
+        eval_time: 3m
+        exp_samples: []
+      - expr: sum(ALERTS{alertstate="pending"})
+        eval_time: 3m
+        exp_samples: []

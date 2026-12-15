@@ -222,3 +222,50 @@ def test_grafana_health_separates_manual_refresh_from_http_window() -> None:
         assert "[5m]" in target["expr"]
         assert target["instant"] is True
         assert target["range"] is False
+
+
+@pytest.mark.parametrize("directory", ["dashboards", "dashboards-adaptive"])
+def test_grafana_prometheus_alert_states_follow_acceptance_vectors(
+    directory: str,
+) -> None:
+    path = Path("grafana", directory, "service", "grafana-metrics.json")
+    panel = next(p for p in json.loads(path.read_bytes())["panels"] if p["id"] == 18)
+    targets = {target["refId"]: target for target in panel["targets"]}
+    assert set(targets) == {"A", "B"}
+    firing, pending = targets["A"], targets["B"]
+    assert firing["expr"] == 'sum(ALERTS{alertstate="firing"})'
+    assert pending["expr"] == 'sum(ALERTS{alertstate="pending"})'
+    assert [firing["legendFormat"], pending["legendFormat"]] == ["FIRING", "PENDING"]
+    assert panel["options"]["tooltip"]["mode"] == "multi"
+    config = panel["fieldConfig"]
+    assert config["defaults"]["custom"]["spanNulls"] is False
+    assert config["defaults"]["custom"]["stacking"]["mode"] == "none"
+    assert config["defaults"]["noValue"] == "UNKNOWN"
+    overrides = {
+        override["matcher"]["options"]: {
+            prop["id"]: prop["value"] for prop in override["properties"]
+        }
+        for override in config["overrides"]
+        if override["matcher"]["id"] == "byName"
+    }
+    assert set(overrides) == {firing["legendFormat"], pending["legendFormat"]}
+    assert "custom.lineStyle" not in overrides["FIRING"]
+    assert overrides["PENDING"]["custom.lineStyle"]["fill"] == "dash"
+
+    cases = yaml.safe_load(
+        Path(
+            "grafana/prometheus-rules/tests/grafana_runtime_acceptance.test.yml"
+        ).read_bytes()
+    )["tests"]
+    vectors = next(
+        case["promql_expr_test"]
+        for case in cases
+        if case["name"] == "service-panel-18-firing-and-pending"
+    )
+    assert [test["expr"] for test in vectors] == [firing["expr"], pending["expr"]] * 2
+    assert [test["exp_samples"] for test in vectors] == [
+        [{"labels": "{}", "value": 2}],
+        [{"labels": "{}", "value": 1}],
+        [],
+        [],
+    ]

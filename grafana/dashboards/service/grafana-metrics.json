@@ -1047,13 +1047,14 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "description": "Counts active Prometheus alert instances by state over the selected range. FIRING uses a solid line and PENDING uses a dashed line. Missing samples leave gaps. No data means neither state reported a sample or Prometheus is unavailable. Check the datasource before concluding there are no alerts.",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
-            "axisLabel": "",
+            "axisLabel": "Alert instances",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
@@ -1071,7 +1072,7 @@
               "type": "linear"
             },
             "showPoints": "never",
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "group": "A",
               "mode": "none"
@@ -1094,19 +1095,22 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "noValue": "UNKNOWN",
+          "decimals": 0,
+          "min": 0
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "alerting"
+              "options": "FIRING"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "#890F02",
+                  "fixedColor": "red",
                   "mode": "fixed"
                 }
               }
@@ -1115,44 +1119,20 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "alertname"
+              "options": "PENDING"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "#BF1B00",
+                  "fixedColor": "orange",
                   "mode": "fixed"
                 }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "firing alerts"
-            },
-            "properties": [
+              },
               {
-                "id": "color",
+                "id": "custom.lineStyle",
                 "value": {
-                  "fixedColor": "#BF1B00",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "ok"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#7EB26D",
-                  "mode": "fixed"
+                  "fill": "dash"
                 }
               }
             ]
@@ -1174,7 +1154,8 @@
           "showLegend": true
         },
         "tooltip": {
-          "mode": "single"
+          "mode": "multi",
+          "sort": "none"
         }
       },
       "pluginVersion": "8.1.0-pre",
@@ -1184,11 +1165,23 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": " sum (ALERTS)",
+          "expr": "sum(ALERTS{alertstate=\"firing\"})",
           "format": "time_series",
           "intervalFactor": 3,
-          "legendFormat": "firing alerts",
+          "legendFormat": "FIRING",
           "refId": "A",
+          "step": 15
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(ALERTS{alertstate=\"pending\"})",
+          "format": "time_series",
+          "intervalFactor": 3,
+          "legendFormat": "PENDING",
+          "refId": "B",
           "step": 15
         }
       ],
