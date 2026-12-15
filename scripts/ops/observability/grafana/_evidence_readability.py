@@ -925,7 +925,15 @@ def _stamp_reason_field_overrides(panel: dict) -> None:
 
 
 def _append_reason_description(panel: dict) -> None:
-    if "Reason explains the saved assessment" not in panel["description"]:
+    if "DQ reason" in panel["description"]:
+        # DQ already describes both explanation columns in its own summary.
+        note = (
+            " Missing archive evidence remains INCOMPLETE. "
+            "Evidence completeness remains available in the saved report."
+        )
+        if note not in panel["description"]:
+            panel["description"] += note
+    elif "Reason explains the saved assessment" not in panel["description"]:
         panel["description"] += _REASON_DESCRIPTION
 
 

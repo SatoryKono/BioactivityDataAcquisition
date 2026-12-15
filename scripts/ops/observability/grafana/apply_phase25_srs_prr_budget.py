@@ -592,7 +592,7 @@ _DQ_STATUS = (
     "$mismatch := presentation_summary[0].reason = 'selector_context_mismatch'; "
     "$assessed := $type($d.verdict) = 'string' and $trim($d.verdict) != ''; "
     "[$merge([presentation_summary[0], {"
-    "'dq_status_display': $selection or $failure ? $run : "
+    "'dq_status_display': $selection or $failure or $mismatch ? $run : "
     f"($assessed ? {jsonata_status_display_expr()} : 'INCOMPLETE'), "
     "'dq_reason_display': $mismatch ? 'Not assessed: selection mismatch' : "
     "$selection ? ($run = 'SELECT RUN' ? 'Choose a run' : "
@@ -1010,12 +1010,14 @@ def _status_donor_transforms(
     columns: dict[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     """Select a single status row, retaining the source-aware run verdict."""
-    names = columns or {
-        "execution_state": _COL_PROCESSING,
-        "status_display": _COL_OVERALL_VERDICT,
-        "saved_trust": _COL_TRUST,
-        "reason_display": _COL_REASON,
-    }
+    names = columns
+    if names is None:
+        names = {
+            "execution_state": _COL_PROCESSING,
+            "status_display": _COL_OVERALL_VERDICT,
+            "saved_trust": _COL_TRUST,
+            "reason_display": _COL_REASON,
+        }
     return [
         _filter_frame("status"),
         {"id": "limit", "options": {"limitField": 1}},

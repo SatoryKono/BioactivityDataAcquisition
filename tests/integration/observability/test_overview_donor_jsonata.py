@@ -656,7 +656,8 @@ def test_dq_verdict_and_reason_are_independent_of_provider(provider: str) -> Non
     assert status["saved_trust"] == "OK"
 
 
-def test_dq_marks_a_selector_error_as_unassessed() -> None:
+@pytest.mark.parametrize("with_domains", [True, False])
+def test_dq_marks_a_selector_error_as_unassessed(with_domains: bool) -> None:
     from bioetl.interfaces.http._selected_run_unavailable import unavailable_status
 
     payload = unavailable_status(
@@ -665,6 +666,8 @@ def test_dq_marks_a_selector_error_as_unassessed() -> None:
         "ERROR",
         "selector_context_mismatch",
     )
+    if not with_domains:
+        payload["presentation_domains"] = []
     status = _dq_status(payload)
     assert status["dq_status_display"] == status["status_display"] == "ERROR"
     assert status["dq_reason_display"] == "Not assessed: selection mismatch"

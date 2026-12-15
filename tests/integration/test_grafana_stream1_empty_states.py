@@ -158,6 +158,9 @@ def test_dq_10253_selected_run_summary_is_first_window(profile: str) -> None:
     dashboard = load_dashboard(Path("grafana") / profile / "bioetl-dq-v2.json")
     root = {panel.get("id"): panel for panel in dashboard.get("panels") or []}
     summary = root[9406]
+    assert "DQ reason" in summary["description"]
+    assert "Run reason" in summary["description"]
+    assert "Reason explains the saved assessment" not in summary["description"]
     assert summary["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-dq-v2.json"][9406]
     organize = next(
         item
