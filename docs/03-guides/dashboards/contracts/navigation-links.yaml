@@ -521,6 +521,10 @@ navigation_surfaces:
       Saved Evidence: Saved Evidence
       Data Quality: Open Data Quality
       Replay Readiness: Open Replay Readiness
+    run_id_menu:
+      Provider Evidence: {uid: bioetl-overview-v2, view_panel: 9480}
+      Saved Evidence: {uid: bioetl-control-plane-v1, view_panel: 9418}
+      Open Data Quality: {uid: bioetl-dq-v2, view_panel: null}
     identity: row_run_id
     time: selected_dashboard_range
   contextual_destinations: []

@@ -17,13 +17,20 @@ URL slugs are the Grafana title slugs (`1-run-explorer`,
 (`aria-current="page"`) when it is a bus item; machine-readable links on
 panel `1000` omit that self-link.
 
-Run Explorer keeps the exact-run actions in table `3010` in addition to the
-header bus. Its Overview, Saved Evidence, Data Quality and Replay Readiness
-columns pass the clicked row's Run ID, pipeline, workflow and run type. The
-Run ID cell wraps the full UUID and repeats it on the cell tooltip and in
-cell inspection; column width is not the way to read it. A page-level Run ID
-must not replace the row identity. Returning through the Run Explorer header
-link clears the selectors and search field while preserving time.
+Run Explorer table `3010` uses the clicked row's UUID, pipeline, workflow,
+run type and selected time range. A page-level Run ID must not replace the
+row identity. Returning through the Run Explorer header link clears the
+selectors and search field while preserving time.
+
+- **Native** — select Run ID to open Saved Evidence (Replay Readiness,
+  panel `9418`), Open Data Quality or Provider Evidence (Run Overview,
+  panel `9480`). Saved Evidence and Data Quality are hidden fields. Overview
+  and Replay Readiness have direct links. Inspect the cell or use its
+  tooltip to read the full UUID when the display is shortened.
+- **Adaptive** — the wide table also offers a direct Data Quality action.
+  In compact and comparison views open Details on the desired row to
+  access its actions.
+
 Every cross-dashboard link that addresses a board root carries exactly one
 canonical signature, published as `canonical_dashboard_link_labels` in the
 YAML contract: `Open Run Explorer`, `Open Replay Readiness`, `Open Run

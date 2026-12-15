@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import json
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import yaml
@@ -166,4 +167,32 @@ def test_replay_verdict_link_must_open_the_checks_panel() -> None:
             uid=dashboard["uid"],
             panels_by_id={9422: panel},
             entry=entry,
+        )
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_run_id_menu_uses_clicked_row(profile: str) -> None:
+    rows = _load_contract()["navigation_surfaces"]["selected_run_rows"]
+    path = Path("grafana") / profile / f"{rows['uid']}.json"
+    dashboard = json.loads(path.read_text(encoding="utf-8"))
+    panel = next(p for p in dashboard["panels"] if p["id"] == rows["panel_id"])
+    links = [
+        link
+        for override in panel["fieldConfig"]["overrides"]
+        if override["matcher"] == {"id": "byName", "options": "Run ID"}
+        for prop in override["properties"]
+        if prop["id"] == "links"
+        for link in prop["value"]
+    ]
+    menu = rows["run_id_menu"]
+    assert set(menu) == {"Provider Evidence", "Saved Evidence", "Open Data Quality"}
+    for title, target in menu.items():
+        (url,) = [urlsplit(link["url"]) for link in links if link["title"] == title]
+        assert url.path.startswith(f"/d/{target['uid']}/")
+        query = parse_qs(url.query, keep_blank_values=True)
+        assert query["var-run_id"] == ["${__data.fields.run_id:percentencode}"]
+        assert "${__url_time_range}" in query
+        panel_id = target["view_panel"]
+        assert query.get("viewPanel", []) == (
+            [] if panel_id is None else [str(panel_id)]
         )
