@@ -98,7 +98,7 @@ def test_unavailable_toolkit_result_is_accepted() -> None:
     assert result.to_payload()["toolkit_available"] is False
 
 
-def test_result_is_immutable() -> None:
+def test_parent_normalization_result_is_immutable() -> None:
     """The recorded decision cannot be edited after the fact."""
     result = _result()
     with pytest.raises(FrozenInstanceError):

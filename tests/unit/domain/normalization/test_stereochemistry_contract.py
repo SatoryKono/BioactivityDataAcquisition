@@ -148,7 +148,7 @@ def test_result_requires_a_typed_status_and_nonempty_policy_version() -> None:
         )
 
 
-def test_noop_implements_the_public_protocol() -> None:
+def test_stereochemistry_noop_implements_the_public_protocol() -> None:
     calculator: StereochemistryPort = NoOpStereochemistry()
     assert isinstance(calculator, StereochemistryPort)
 
