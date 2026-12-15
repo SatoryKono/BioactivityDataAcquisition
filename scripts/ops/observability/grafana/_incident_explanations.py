@@ -878,28 +878,38 @@ def _incident_link_title(url: str) -> str | None:
     return _canonical_board_label(uid, query)
 
 
+def _align_handoff_strip(panel: dict) -> None:
+    """Keep the numbered portfolio titles on the Incident handoff strip."""
+    options = panel.get("options", {})
+    for uid in _WORKSPACE_TARGETS:
+        title = DASHBOARD_TITLES[uid]
+        options["content"] = options["content"].replace(
+            f"<b>{title.partition('. ')[2]}</b>", f"<b>{title}</b>"
+        )
+
+
+def _align_panel_links(panel: dict) -> None:
+    """Align the link titles of one panel with the canonical destination names."""
+    defaults = panel.get("fieldConfig", {}).get("defaults", {})
+    for links in (
+        panel.get("links", []),
+        defaults.get("links", []),
+        panel.get("options", {}).get("dataLinks", []),
+    ):
+        for link in links:
+            if title := _incident_link_title(link.get("url", "")):
+                link["title"] = title
+
+
 def align_incident_link_titles(panels: list[dict]) -> None:
     """Use the same destination names for nested cards, data links and navigation."""
     for panel in _walk_panels(panels):
-        options = panel.get("options", {})
         if panel.get("id") == 1000:
             # The navigation bus keeps the numbered dashboard titles.
             continue
         if panel.get("id") == 2542:
-            for uid in _WORKSPACE_TARGETS:
-                title = DASHBOARD_TITLES[uid]
-                options["content"] = options["content"].replace(
-                    f"<b>{title.partition('. ')[2]}</b>", f"<b>{title}</b>"
-                )
-        defaults = panel.get("fieldConfig", {}).get("defaults", {})
-        for links in (
-            panel.get("links", []),
-            defaults.get("links", []),
-            options.get("dataLinks", []),
-        ):
-            for link in links:
-                if title := _incident_link_title(link.get("url", "")):
-                    link["title"] = title
+            _align_handoff_strip(panel)
+        _align_panel_links(panel)
 
 
 def _walk_panels(items):
