@@ -981,3 +981,72 @@ async def test_workflow_runner_transform_fingerprint_skip_still_emits_callbacks(
     assert events[2][0:2] == ("started", "normalize")
     assert isinstance(events[2][2], str)
     assert events[3] == ("completed", "normalize", "skipped")
+
+
+@pytest.mark.asyncio
+async def test_classification_resumes_only_after_target_component_recovers(
+    tmp_path: Path,
+) -> None:
+    from uuid import UUID
+
+    from bioetl.application.services.control_plane.workflow.manifest_service import (
+        WorkflowManifestService,
+    )
+    from bioetl.application.services.workflow.control_plane.execution_service import (
+        WorkflowExecutionService,
+    )
+    from bioetl.domain.types import RunID
+    from tests.unit.application.services.control_plane.test_workflow_execution_service import (
+        _create_workflow_ledger_service,
+        _FakeLockPort,
+        _InMemoryWorkflowLedgerPort,
+        _InMemoryWorkflowManifestPort,
+        _InMemoryWorkflowStatePort,
+    )
+
+    component = "chembl_target_component"
+    classification = "chembl_target_protein_classification"
+    config = load_workflow_config(classification, config_dir=Path("configs/workflows"))
+    runner = _SelectiveFailingPipelineRunner(component)
+    service = WorkflowExecutionService(
+        workflow_runner=WorkflowRunnerService(
+            pipeline_runner=runner,
+            transform_service=_RecordingTransformService(),
+            metrics=_RecordingMetrics(),
+            report_store=FileRunReportStoreAdapter(),
+            report_root=tmp_path,
+        ),
+        manifest_service=WorkflowManifestService(
+            manifest_port=_InMemoryWorkflowManifestPort(),
+            created_at_factory=lambda: FIXED_TEST_TIME,
+            _manifest_id_factory=lambda: "classification-recovery",
+        ),
+        workflow_ledger_port=_InMemoryWorkflowLedgerPort(),
+        workflow_ledger_factory=_create_workflow_ledger_service,
+        workflow_state_port=_InMemoryWorkflowStatePort(),
+        workflow_lock_port=_FakeLockPort(),
+        now_factory=lambda: FIXED_TEST_TIME,
+        run_id_factory=lambda: RunID(UUID(int=14414)),
+    )
+
+    failed = await service.run_workflow(config)
+    assert failed.status == "failed"
+    steps = {step.step_id: step for step in failed.steps}
+    assert steps[f"run_{component}"].status == "failed"
+    blocked = steps[f"run_{classification}"]
+    assert blocked.status == "skipped"
+    assert blocked.error_type == "UpstreamStepFailed"
+    assert f"run_{component}" in (blocked.error_message or "")
+    assert classification not in [name for name, _ in runner.calls]
+
+    runner.calls.clear()
+    runner.failing_pipeline_name = ""
+    resumed = await service.run_workflow(config, resume_last=True)
+    assert resumed.resumed and resumed.status == "success"
+    assert [name for name, _ in runner.calls] == [component, classification]
+    assert {step.step_id: step.status for step in resumed.steps} == {
+        "run_chembl_target": "skipped",
+        "run_chembl_protein_class": "skipped",
+        f"run_{component}": "success",
+        f"run_{classification}": "success",
+    }

@@ -6,6 +6,10 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Protocol, cast
 
+from bioetl.application.core._runner_dependency_support import (
+    bind_filtered_checkpoint,
+    extract_checkpoint_offset,
+)
 from bioetl.application.core.batch_operation_errors import (
     OPERATION_ERRORS,
     OperationErrorTypes,
@@ -104,22 +108,13 @@ async def resolve_execution_offset(
     start_offset = getattr(host._runtime, "start_offset", None)
     if start_offset is not None:
         host._logger.info("Using manual start offset", offset=start_offset)
+        bind_filtered_checkpoint(host, None, int(start_offset))
         return int(start_offset)
 
     checkpoint_meta = await load_checkpoint(host._checkpoint_manager)
-    return extract_checkpoint_offset(checkpoint_meta)
-
-
-def extract_checkpoint_offset(
-    checkpoint_meta: CheckpointMetadata | dict[str, object] | None,
-) -> int | None:
-    """Extract persisted record offset from checkpoint metadata."""
-    if checkpoint_meta is None:
-        return None
-    if hasattr(checkpoint_meta, "records_processed"):
-        return int(cast("CheckpointMetadata", checkpoint_meta).records_processed)
-    raw_records = checkpoint_meta.get("records_processed")  # pyright: ignore[reportAttributeAccessIssue]
-    return raw_records if isinstance(raw_records, int) else None
+    offset = extract_checkpoint_offset(checkpoint_meta)
+    bind_filtered_checkpoint(host, checkpoint_meta, offset or 0)
+    return offset
 
 
 def emit_pipeline_start(host: _PipelineRunnerFlowHostProtocol) -> None:

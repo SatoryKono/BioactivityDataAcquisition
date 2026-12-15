@@ -54,16 +54,25 @@ class ChemblFetchAdapterMixin(
         Returns:
             Async iterator of deduplicated BronzeRecord dicts.
         """
+        if limit is not None and limit <= 0:
+            return
+
+        # Rebuild the cross-batch deduplication set by replaying the same ID groups.
+        # Raw page offsets include duplicates, so only count the resulting rows.
+        position = 0
         host = cast(FilteredBatchRecoveryHost, self)  # pyright: ignore[reportInvalidCast]
         async for record in iter_deduplicated_filtered_id_batches(
             host,
             entity_type=entity_type,
-            limit=limit,
+            limit=None,
             filter_ids=filter_ids,
             filter_field=filter_field,
             batch_size=self._filter_batch_size,  # pyright: ignore[reportAttributeAccessIssue]
         ):
+            position += 1
             yield record
+            if limit is not None and position >= limit:
+                return
 
     async def _fetch_standard(
         self,
@@ -124,17 +133,26 @@ class ChemblFetchAdapterMixin(
             filter_ids: List of IDs for filtered fetch, or None for all records.
             filter_field: API field to apply the ID filter on; required when
                 filter_ids is provided.
-            offset: Starting pagination offset, or None to start from 0.
+            offset: Starting pagination offset for unfiltered requests. With ID
+                filters, skip this many deduplicated rows within the total limit.
 
         Returns:
             Async iterator of BronzeRecord dicts.
         """
         _ = query
 
-        if filter_ids and filter_field:
+        if filter_ids is not None and filter_field:
+            remaining = offset or 0
+            if remaining < 0:
+                raise ValueError("Filtered row offset must be non-negative")
+            if limit is not None and remaining >= limit:
+                return
             async for record in self._fetch_filtered(
                 entity_type, limit, filter_ids, filter_field
             ):
+                if remaining:
+                    remaining -= 1
+                    continue
                 yield record
             return
 
