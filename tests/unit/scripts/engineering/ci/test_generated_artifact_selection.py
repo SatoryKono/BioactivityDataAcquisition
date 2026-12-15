@@ -1132,3 +1132,13 @@ def test_runner_runs_serial_marker_and_accepts_only_proven_deferral(
     )
     assert code == 5
     assert [name for name, _args in seen] == ["parallel"]
+
+
+def test_main_integration_checkout_keeps_the_head_and_its_parent():
+    workflow = yaml.safe_load((ROOT / ".github/workflows/tests.yml").read_text())
+    steps = workflow["jobs"]["test-matrix"]["steps"]
+    checkout = next(s for s in steps if s["name"] == "Checkout code")
+    assert checkout["with"]["fetch-depth"] == (
+        "${{ matrix.test-group.name == 'integration' && "
+        "(github.ref == 'refs/heads/main' && '2' || '0') || '1' }}"
+    )
