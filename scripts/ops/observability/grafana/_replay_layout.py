@@ -38,11 +38,9 @@ def apply_replay_layout(payload: dict) -> None:
         return panel
 
     # The final panel order below puts the verdict first on narrow screens.
-    # Fit the standard nine checks at browser zoom without truncating extra checks.
-    checks = place(9423, 0, 5, 24, 13)
-    checks["options"].update(
-        cellHeight="sm", sortBy=[{"displayName": "Result", "desc": False}]
-    )
+    # Page through checks and anchors without truncating either source.
+    checks = place(9423, 0, 5, 24, 7)
+    checks["options"]["cellHeight"] = "sm"
     # Alphabetic order is fail, n/a, pass, unknown; explicit sorting puts unknown
     # immediately after fail while preserving every check and evidence reference.
     target = checks["targets"][0]
@@ -56,7 +54,7 @@ def apply_replay_layout(payload: dict) -> None:
     )
     checks["options"].pop("sortBy", None)
     # Keep evidence directly below the checks without overlap.
-    evidence = place(9408, 0, 18, 24, 10)
+    evidence = place(9408, 0, 12, 24, 6)
     evidence["title"] = "Review Replay Evidence"
     evidence["description"] = (
         "SELECTED RUN · All identity anchors, missing first. Presence is not verification. VALID EMPTY means the successful response contains no anchors. "
@@ -113,11 +111,9 @@ def apply_replay_layout(payload: dict) -> None:
                 "properties": [{"id": "custom.width", "value": width}],
             }
             for name, width in (
-                ("Parameter", 230),
                 ("Priority", 75),
                 ("Present", 80),
                 ("Result", 100),
-                ("Value", 310),
             )
         ],
     }
@@ -152,7 +148,7 @@ def apply_replay_layout(payload: dict) -> None:
     )
 
     configure_replay_verdict_display(verdict)
-    trust = place(9418, 0, 28, 24, 5)
+    trust = place(9418, 0, 18, 24, 5)
     trust["fieldConfig"]["defaults"]["links"] = [
         {
             "title": "Open Run Explorer",
@@ -178,7 +174,7 @@ def apply_replay_layout(payload: dict) -> None:
         }
 
     validation_row = row(
-        9430, "Inspect Manifest / Lineage / Retention", 33, (9414, 9415, 9416)
+        9430, "Inspect Manifest / Lineage / Retention", 23, (9414, 9415, 9416)
     )
     validation_row["description"] = (
         "Inspect manifest validation, lineage validation, and retention compliance "
@@ -192,5 +188,5 @@ def apply_replay_layout(payload: dict) -> None:
         evidence,
         trust,
         validation_row,
-        row(9431, "Inspect Resume / Checkpoint", 34, (9413, 9406)),
+        row(9431, "Inspect Resume / Checkpoint", 24, (9413, 9406)),
     ]

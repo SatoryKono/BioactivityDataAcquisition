@@ -334,10 +334,11 @@ def test_control_plane_first_evidence_panel_stays_close_to_answer_row() -> None:
     assert nav["y"] == answer["gridPos"]["y"] + answer["gridPos"]["h"]
     assert checks["gridPos"]["y"] == nav["y"] + nav["h"]
     checks_bottom = checks["gridPos"]["y"] + checks["gridPos"]["h"]
-    # F-08: fold is FIRST_WINDOW_Y (18); exact checks fill the first window.
-    assert checks_bottom <= FIRST_WINDOW_Y
-    assert checks_bottom <= evidence["gridPos"]["y"]
-    assert evidence["gridPos"]["y"] == FIRST_WINDOW_Y
+    assert checks_bottom == evidence["gridPos"]["y"]
+    assert checks_bottom + evidence["gridPos"]["h"] == FIRST_WINDOW_Y
+    for panel in (checks, evidence):
+        assert panel["options"]["footer"]["enablePagination"] is True
+        assert all(t["id"] != "limit" for t in panel["transformations"])
     assert checks["gridPos"]["w"] == 24
 
 

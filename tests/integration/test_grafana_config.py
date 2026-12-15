@@ -1198,10 +1198,11 @@ def test_control_plane_dashboard_has_primary_question() -> None:
     assert "first screen" in description
 
 
-def test_control_plane_l1_triage_row_has_3_to_5_kpis_and_one_next_step() -> None:
+def test_control_plane_first_window_panel_ids_types_and_bounds() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
     first = {p["id"]: p for p in dashboard["panels"] if p["gridPos"]["y"] < 18}
-    assert set(first) == {1000, 9400, 9422, 9423}
+    assert set(first) == {1000, 9400, 9408, 9422, 9423}
+    assert first[9408]["type"] == "table"
     assert first[9422]["type"] == "stat"
     assert first[9423]["type"] == "table"
     assert all(p["gridPos"]["y"] + p["gridPos"]["h"] <= 18 for p in first.values())
