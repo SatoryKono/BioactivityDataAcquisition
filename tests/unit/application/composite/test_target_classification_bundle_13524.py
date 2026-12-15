@@ -4,13 +4,21 @@ from __future__ import annotations
 
 import json
 
+import polars as pl
 import pytest
 from iuphar_target_class.bioetl_input import project_target_fields
 
 from bioetl.application.composite.helpers.target_classification_bundle import (
     feature_bundle,
 )
+from bioetl.application.composite.helpers.target_classification_decisions import (
+    with_source_hash,
+)
+from bioetl.application.composite.helpers.target_classification_values import (
+    source_hashes,
+)
 from bioetl.domain.composite.enriched_target_features import (
+    COMPOSITE_CLASSIFICATION_OWNER,
     COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
@@ -129,3 +137,20 @@ def test_composite_selector_is_versioned_and_ids_unchanged() -> None:
     assert (
         composite_classification_run_id("run") == "run.composite-target-classification"
     )
+
+
+def test_classified_target_requires_the_original_content_hash() -> None:
+    classified = pl.DataFrame(
+        {
+            "target_classification_owner": [COMPOSITE_CLASSIFICATION_OWNER],
+            "content_hash": ["a" * 64],
+        }
+    )
+    with pytest.raises(ValueError, match="classified target row lacks source hash"):
+        with_source_hash(classified)
+
+
+def test_dependency_without_a_business_key_does_not_supply_target_hashes() -> None:
+    unkeyed = pl.DataFrame({"content_hash": ["a" * 64]})
+
+    assert source_hashes({"uniprot_protein": unkeyed}) == {}
