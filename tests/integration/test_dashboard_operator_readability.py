@@ -522,12 +522,13 @@ def test_dq_9403_help_names_bronze_denominator() -> None:
 
 
 def test_dq_9406_description_names_verdict_columns() -> None:
-    """#11570: the verdict description names Overall verdict/Processing/Trust."""
+    """#14369: distinguish saved Data Quality, Run verdict, Processing and Trust."""
     panels = _dq_panels_by_id()
     description = str(panels[9406].get("description") or "")
     assert description.startswith(
-        "SELECTED RUN · Overall verdict is the data quality assessment"
+        "SELECTED RUN · Data Quality is the saved verdict of the Data Quality domain."
     )
+    assert "Run verdict is the overall assessment of this Run ID" in description
     assert "Processing is the ETL outcome" in description
     assert (
         "Trust is the saved Trust verdict and does not authorize replay" in description

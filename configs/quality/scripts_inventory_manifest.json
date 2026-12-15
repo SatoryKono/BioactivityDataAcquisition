@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T13:05:13.965364+00:00",
+  "generated_at": "2026-12-15T15:41:03.741689+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -15956,7 +15956,7 @@
         },
         {
           "path": "tests/integration/test_grafana_render_first_remediation.py",
-          "line": 1479,
+          "line": 1480,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_dashboard_visual_semantics import ("
         },
@@ -17448,7 +17448,7 @@
       "references": [
         {
           "path": "docs/03-guides/dashboards/design-system.md",
-          "line": 441,
+          "line": 442,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.qa.generate_dashboard_content_contract --check"
         },
@@ -18984,7 +18984,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 7,
+      "reference_count": 8,
       "references": [
         {
           "path": "scripts/engineering/qa/README.md",
@@ -19006,7 +19006,13 @@
         },
         {
           "path": "tests/integration/_dashboard_layout_budgets.py",
-          "line": 181,
+          "line": 208,
+          "source_group": "tests",
+          "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
+        },
+        {
+          "path": "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
+          "line": 692,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
         },
@@ -19136,7 +19142,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
-          "line": 68,
+          "line": 72,
           "source_group": "tests",
           "text": "from scripts.engineering.qa import report_dashboard_scalar_density as scalar_report"
         },
@@ -20778,7 +20784,7 @@
       "references": [
         {
           "path": "docs/03-guides/dashboards/design-system.md",
-          "line": 442,
+          "line": 443,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.qa.validate_dashboard_content_contract"
         },
@@ -26195,7 +26201,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3111,
+          "line": 3118,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26277,13 +26283,19 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 6,
+      "reference_count": 7,
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
-          "line": 512,
+          "line": 521,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import _table"
+        },
+        {
+          "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
+          "line": 1517,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
@@ -26299,7 +26311,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_operator_readability.py",
-          "line": 779,
+          "line": 780,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
@@ -26311,7 +26323,7 @@
         },
         {
           "path": "tests/integration/test_grafana_evidence_readability.py",
-          "line": 273,
+          "line": 280,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._evidence_readability import _stage_colors"
         }
@@ -26330,7 +26342,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3111,
+          "line": 3118,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26344,7 +26356,7 @@
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
           "line": 27,
           "source_group": "scripts",
-          "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_ACCOUNTING_INPUTS"
+          "text": "from scripts.ops.observability.grafana._gr_db_corrections import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
@@ -26354,19 +26366,19 @@
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 655,
+          "line": 753,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 688,
+          "line": 786,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
         {
           "path": "tests/integration/test_dashboard_operator_readability.py",
-          "line": 783,
+          "line": 784,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import ("
         },
@@ -26387,7 +26399,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
-          "line": 513,
+          "line": 522,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._incident_alert_history import ("
         },
@@ -26430,7 +26442,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 1134,
+          "line": 1151,
           "source_group": "scripts",
           "text": "from ._incident_explanations import explain_incident"
         },
@@ -26522,7 +26534,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3111,
+          "line": 3118,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26714,13 +26726,13 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3111,
+          "line": 3118,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 1143,
+          "line": 1160,
           "source_group": "scripts",
           "text": "from ._replay_readiness_design import apply_replay_readiness_design"
         },
@@ -26750,7 +26762,7 @@
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 365,
+          "line": 368,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         }
@@ -26765,7 +26777,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3111,
+          "line": 3118,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26802,7 +26814,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 28,
+          "line": 31,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._run_selection_context import ("
         },
@@ -26857,7 +26869,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1932,
+          "line": 1998,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
@@ -26906,7 +26918,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 755,
+          "line": 760,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         },
@@ -26930,19 +26942,19 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 32,
+          "line": 35,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 207,
+          "line": 213,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1282,
+          "line": 1308,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         }
@@ -27192,17 +27204,17 @@
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
           "line": 22,
           "source_group": "tests",
-          "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import _OV_DONOR"
+          "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 368,
+          "line": 371,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 635,
+          "line": 733,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         }
@@ -27221,7 +27233,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3111,
+          "line": 3118,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -28188,7 +28200,7 @@
         },
         {
           "path": "docs/03-guides/dashboards/design-system.md",
-          "line": 449,
+          "line": 450,
           "source_group": "docs",
           "text": "`rerender_grafana_screenshots.py --fixture-manifest tests/fixtures/grafana/dashboard_states/INDEX.json`."
         },
@@ -28859,37 +28871,37 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 469,
+          "line": 479,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import ("
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 508,
+          "line": 518,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import main"
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 540,
+          "line": 550,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import ("
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 598,
+          "line": 608,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import ("
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 637,
+          "line": 647,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import ("
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 678,
+          "line": 688,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import ("
         }
@@ -28984,7 +28996,7 @@
         },
         {
           "path": "tests/integration/_dashboard_layout_budgets.py",
-          "line": 184,
+          "line": 211,
           "source_group": "tests",
           "text": "from scripts.ops.observability.validate_live_observability import ("
         },

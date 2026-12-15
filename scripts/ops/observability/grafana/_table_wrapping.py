@@ -12,6 +12,8 @@ WIDTH = "custom.width"
 _VALUE_WRAP_FIELDS = frozenset(
     {
         "Reason",
+        "DQ reason",
+        "Run reason",
         "reason",
         "value_full",
         "Provider",
