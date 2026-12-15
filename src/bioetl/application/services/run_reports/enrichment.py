@@ -101,7 +101,18 @@ def build_failure_block(
             records_gold=result.records_gold,
         )
         if result.request_failure is not None:
-            block.update(asdict(result.request_failure))
+            failure = result.request_failure
+            block.update(asdict(failure))
+            if failure.probe_delay_seconds is not None:
+                block.update(
+                    probe_delay_seconds=failure.probe_delay_seconds,
+                    exit_hint=(
+                        "Wait for both cooldowns before a single recovery probe. "
+                        "Resume the pending request only after admission."
+                    ),
+                )
+            elif failure.terminal_reason == "recovery_in_progress":
+                block["exit_hint"] = "Wait for the active recovery probe to finish."
     return block
 
 

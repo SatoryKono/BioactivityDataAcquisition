@@ -28,6 +28,7 @@
 """Unit tests for HTTP client retry mixin refactoring."""
 
 import asyncio
+from dataclasses import replace
 from datetime import datetime, UTC
 from unittest.mock import AsyncMock, MagicMock
 
@@ -242,7 +243,7 @@ async def test_retry_after_supports_seconds_and_http_date_deterministically(
 
 
 def _chembl_page_client(
-    threshold: int, recovery_timeout: float = 60
+    threshold: int, recovery_timeout: float = 60, *, max_attempts: int = 4
 ) -> tuple[UnifiedHTTPClient, ChemblAdapter]:
     client = UnifiedHTTPClient(
         provider="chembl",
@@ -252,7 +253,9 @@ def _chembl_page_client(
             failure_threshold=threshold,
             recovery_timeout=recovery_timeout,
         ),
-        retry_config=RetryConfig(max_attempts=4, base_delay=0, jitter_range=(0, 0)),
+        retry_config=RetryConfig(
+            max_attempts=max_attempts, base_delay=0, jitter_range=(0, 0)
+        ),
     )
     return client, ChemblAdapter(http_client=client, logger=MagicMock())
 
@@ -364,6 +367,7 @@ async def test_competing_recovery_has_no_upstream_status_or_retry_delay():
                 await adapter._fetch_page(
                     "https://chembl.example.test/target", {"offset": 500}, "target"
                 )
+        assert blocked.value.request_failure.probe_delay_seconds is None
         assert blocked.value.request_failure == ProviderRequestFailure(
             terminal_reason="recovery_in_progress",
             requests_sent=0,
@@ -386,3 +390,146 @@ def test_transport_failure_retains_attempt_counts_without_a_response_status() ->
         requests_sent=2,
         retries_scheduled=1,
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("attempts", [3, 8])
+@pytest.mark.parametrize("disconnect", [False, True])
+async def test_chembl_open_prevents_filtered_batch_reduction(
+    monkeypatch: pytest.MonkeyPatch, attempts: int, disconnect: bool
+) -> None:
+    """The third failed send can open the circuit on the final budgeted attempt."""
+    from bioetl.infrastructure.adapters.http import circuit_breaker
+
+    monkeypatch.setattr(circuit_breaker, "_now", lambda: 100.0)
+    client, adapter = _chembl_page_client(
+        threshold=3, recovery_timeout=3000, max_attempts=attempts
+    )
+    sent: list[httpx.URL] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        sent.append(request.url)
+        if disconnect and len(sent) == 3:
+            raise httpx.RemoteProtocolError("connection closed", request=request)
+        headers = {"Retry-After": "12"} if len(sent) == 3 else {}
+        return httpx.Response(504, headers=headers)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        with pytest.raises(ServiceUnavailableError) as error:
+            await anext(
+                adapter.fetch_filtered("target_component", ["1", "2"], "component_id")
+            )
+
+        failure = error.value.request_failure
+        assert isinstance(failure, ProviderRequestFailure)
+        assert (failure.requests_sent, failure.retries_scheduled) == (3, 2)
+        assert (failure.terminal_reason, failure.circuit_state) == (
+            "circuit_open",
+            "OPEN",
+        )
+        assert failure.circuit_cooldown_seconds == 3000
+        assert failure.probe_delay_seconds == 3000
+        longer_wait = replace(failure, provider_retry_after_seconds=3600)
+        assert longer_wait.probe_delay_seconds == 3600
+        assert failure.provider_retry_after_seconds == (None if disconnect else 12)
+        assert failure.last_http_status == 504
+        assert isinstance(error.value.__cause__, CircuitBreakerOpenError)
+        assert not adapter._is_retry_exhausted_error(error.value)
+        assert len(sent) == 3 and len(set(sent)) == 1
+        assert sent[0].params["component_id__in"] == "1,2"
+        assert not any(
+            call.args[0] == "batch_reduction_retry"
+            for call in adapter.logger.warning.call_args_list
+        )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("probe_status", [200, 504])
+async def test_chembl_single_recovery_probe_after_local_cooldown(
+    monkeypatch: pytest.MonkeyPatch, probe_status: int
+) -> None:
+    from bioetl.infrastructure.adapters.http import circuit_breaker
+
+    now = 100.0
+    monkeypatch.setattr(circuit_breaker, "_now", lambda: now)
+    client, adapter = _chembl_page_client(threshold=3, recovery_timeout=3000)
+    guard = client.circuit_breaker
+    sent: list[str] = []
+    endpoint = "https://chembl.example.test/target"
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        sent.append(guard.get_state().value)
+        status = 504 if len(sent) <= 3 else probe_status
+        return httpx.Response(status, json={"targets": [], "page_meta": {"next": None}})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        with pytest.raises(ServiceUnavailableError):
+            await adapter._fetch_page(endpoint, {"offset": 0}, "target")
+        now += 2999
+        with pytest.raises(ServiceUnavailableError) as blocked:
+            await adapter._fetch_page(endpoint, {"offset": 0}, "target")
+        assert blocked.value.request_failure.requests_sent == 0
+        assert blocked.value.request_failure.circuit_cooldown_seconds == 1
+        assert sent == ["CLOSED"] * 3
+        now += 1
+        if probe_status == 200:
+            await adapter._fetch_page(endpoint, {"offset": 0}, "target")
+            assert guard.get_state().value == "CLOSED"
+            assert guard.get_failure_count() == 0
+        else:
+            with pytest.raises(ServiceUnavailableError) as reopened:
+                await adapter._fetch_page(endpoint, {"offset": 0}, "target")
+            assert reopened.value.request_failure.requests_sent == 1
+            assert reopened.value.request_failure.circuit_cooldown_seconds == 3000
+            assert guard.get_state().value == "OPEN"
+        assert sent == ["CLOSED"] * 3 + ["HALF_OPEN"]
+
+
+@pytest.mark.asyncio
+async def test_chembl_success_on_third_attempt_resets_failure_count() -> None:
+    client, adapter = _chembl_page_client(threshold=3, max_attempts=3)
+    statuses = iter([504, 504, 200])
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            next(statuses), json={"targets": [], "page_meta": {"next": None}}
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        await adapter._fetch_page(
+            "https://chembl.example.test/target", {"offset": 0}, "target"
+        )
+    assert client.rate_limiter.acquire.await_count == 3
+    assert client.circuit_breaker.get_state().value == "CLOSED"
+    assert client.circuit_breaker.get_failure_count() == 0
+
+
+@pytest.mark.asyncio
+async def test_chembl_retry_exhaustion_with_closed_circuit_still_splits_ids() -> None:
+    client, adapter = _chembl_page_client(threshold=3, max_attempts=2)
+    batches: list[str] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        batch = request.url.params["component_id__in"]
+        batches.append(batch)
+        if batch == "1,2,3,4":
+            return httpx.Response(504)
+        records = [{"component_id": int(key)} for key in batch.split(",")]
+        return httpx.Response(
+            200, json={"target_components": records, "page_meta": {"next": None}}
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        records = [
+            record
+            async for record in adapter.fetch_filtered(
+                "target_component", ["1", "2", "3", "4"], "component_id"
+            )
+        ]
+    assert batches == ["1,2,3,4", "1,2,3,4", "1,2", "3,4"]
+    assert [record["component_id"] for record in records] == [1, 2, 3, 4]
+    assert client.circuit_breaker.get_state().value == "CLOSED"

@@ -191,5 +191,9 @@ class HTTPClientRetryMixin(HTTPClientRetryRequestFlow):
             retry_state.status_code = result.status_code
             return False  # Success - return the response
 
-        # Apply retry outcome logic
-        return retry_state.apply_attempt_outcome(result)
+        retry = retry_state.apply_attempt_outcome(result)
+        if not retry and self.provider == "chembl":
+            # The final send can trip the guard just as the attempt budget ends.
+            # Reporting exhaustion would let the adapter split a blocked batch.
+            require_circuit_attempt(self.circuit_breaker)
+        return retry
