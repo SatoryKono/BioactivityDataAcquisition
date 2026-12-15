@@ -1,9 +1,13 @@
 """Keep candidate write admission separate from live target delivery."""
 
+from contextlib import ExitStack
 from pathlib import Path
 
 import pytest
 
+from bioetl.infrastructure.storage.composite_target_replay_destinations import (
+    bind_target_replay_destinations,
+)
 from bioetl.infrastructure.storage.target_v40_qualification import (
     assert_target_v40_qualification_pair,
     isolated_target_v40_destinations,
@@ -90,7 +94,10 @@ def test_v4_replay_is_bound_only_inside_parent_qualification(tmp_path):
         composite=composite,
     ):
         assert_target_v40_qualification_pair(composite, composite=True)
-        with isolated_target_v40_replay_destinations(*replay, destination=destination):
+        with ExitStack() as scope:
+            bind_target_replay_destinations(
+                scope, root, destination, "2.0.0", replay, {}
+            )
             assert_target_v40_qualification_pair(replay, composite=True)
             assert_target_v40_qualification_pair(standalone, composite=False)
             with pytest.raises(ValueError, match="bound pair"):
