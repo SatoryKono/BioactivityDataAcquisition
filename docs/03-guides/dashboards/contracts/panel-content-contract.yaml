@@ -1647,7 +1647,7 @@ dashboards:
         render_profiles:
         - desktop_dark
       '236':
-        title: Monitor No-Records Runs
+        title: Monitor Groups Without Records
         role: indicator
         tier: 3
         scope: time_range

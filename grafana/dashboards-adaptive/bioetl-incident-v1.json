@@ -6385,7 +6385,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Pipeline and Run Type, not a single Run ID. Group-level signal over the last 30 minutes: counts (pipeline, run_type) groups with runs but no records increase. A mixed group (some runs with records, some without) reads as healthy; exact per-run totals come only from RunLedger because run_id is not a Prometheus label. Zero is valid only when runs and records telemetry exist for the scope. UNKNOWN when no scope matches or any selected expected group lacks a computable runs or records increase, including idle groups; partial or delayed telemetry is inconclusive. Inspect checkpoint/resume and stage expectedness next",
+          "description": "TIME RANGE · Counts Pipeline × Run Type pairs with runs and no increase in processed records in the 30 minutes ending at the selected period end. Each pair counts once even when several runs match. A pair with any records increase is excluded. Use RunLedger for per-run evidence. Zero requires computable runs and records telemetry for all selected expected pairs. UNKNOWN means the scope is absent or telemetry is incomplete, including for idle pairs. Inspect checkpoint/resume and stage expectedness next.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6422,7 +6422,7 @@
                 ]
               },
               "unit": "short",
-              "displayName": "Monitor No-Records Runs"
+              "displayName": "Monitor Groups Without Records"
             },
             "overrides": []
           },
@@ -6475,7 +6475,7 @@
               }
             }
           ],
-          "title": "Monitor No-Records Runs",
+          "title": "Monitor Groups Without Records",
           "type": "stat",
           "links": [
             {
@@ -6707,7 +6707,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Lists selected-range error samples grouped by Stage and error code for Pipeline and Run Type. An empty table means no matching samples, not guaranteed Pipeline Health. Check Metrics Coverage before treating it as valid empty evidence TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Counts errors over the selected time range for the selected Pipeline, across all run types. Groups by Stage × error_code and excludes stages matching none.*. The Run Type and Run ID selectors do not filter this table. An empty table means no matching samples were returned. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
           "fieldConfig": {
             "defaults": {
               "color": {
