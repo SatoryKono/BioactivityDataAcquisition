@@ -77,6 +77,21 @@ def test_dq_v2_exposes_current_silver_reject_evidence_panels() -> None:
     assert losses["targets"][0]["withTransforms"] is False
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_context_and_balance_follow_the_same_exact_run(profile: str) -> None:
+    model = load_dashboard(Path("grafana") / profile / _DQ.name)
+    panels = {p["id"]: p for p in model["panels"]}
+    for pid in (9400, 9402):
+        assert panels[pid]["targets"][0]["panelId"] == 9406
+        assert panels[pid]["gridPos"]["y"] == 0
+    for pid, token in ((9406, "${run_id}"), (9403, "${run_id:percentencode}")):
+        (target,) = panels[pid]["targets"]
+        params = target["url"].split("?", 1)[1].split("&")
+        assert [p for p in params if p.startswith("run_id=")] == [f"run_id={token}"]
+        assert "require_exact_run=1" in params
+    assert panels[9406]["gridPos"]["y"] < panels[9403]["gridPos"]["y"]
+
+
 def test_dq_v2_silver_reject_mismatch_is_background_stat() -> None:
     dashboard = load_dashboard(_DQ)
     assert not any(

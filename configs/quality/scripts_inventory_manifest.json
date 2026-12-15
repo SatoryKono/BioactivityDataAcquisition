@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T17:04:05.451040+00:00",
+  "generated_at": "2026-12-15T17:41:18.993556+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -26384,7 +26384,7 @@
         },
         {
           "path": "tests/integration/test_grafana_dashboard_metric_semantics.py",
-          "line": 80,
+          "line": 81,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         }
