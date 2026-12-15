@@ -11,6 +11,10 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from scripts.ops.observability.grafana._audit_presentation import (
+    PERIOD_END_TITLE_SUFFIX,
+)
+
 _DASHBOARDS_DIR = Path("grafana/dashboards")
 _DEFAULT_ALLOWLIST = Path("configs/quality/dashboard_query_duplicate_allowlist.yaml")
 _METRIC_RE = re.compile(r"\bbioetl_[a-z0-9_]+\b")
@@ -156,7 +160,7 @@ def _panel_query_uses_for_dashboard(
         for index, target in enumerate(panel.get("targets", []), start=1):
             use = _query_use_from_target(
                 dashboard_name=dashboard_path.name,
-                title=title,
+                title=title.removesuffix(PERIOD_END_TITLE_SUFFIX),
                 index=index,
                 target=target,
             )
@@ -189,7 +193,7 @@ def _dashboard_panels(dashboards_dir: Path) -> list[tuple[Path, list[dict[str, A
 
 def _active_panel_refs(dashboards_dir: Path) -> set[str]:
     return {
-        f"{path.name} :: {panel['title']}"
+        f"{path.name} :: {panel['title'].removesuffix(PERIOD_END_TITLE_SUFFIX)}"
         for path, panels in _dashboard_panels(dashboards_dir)
         for panel in panels
         if isinstance(panel.get("title"), str)

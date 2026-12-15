@@ -196,6 +196,12 @@ cta_links:
     target:
       uid: bioetl-run-explorer-v1
   - dashboard: bioetl-incident-v1.json
+    id: 2101
+    label: Return to selected run
+    target:
+      uid: bioetl-overview-v2
+      panel: 9002
+  - dashboard: bioetl-incident-v1.json
     id: 2541
     label: Open Run Explorer
     target:

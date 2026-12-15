@@ -23,6 +23,7 @@ from tests.integration._grafana_test_support import (
     get_dashboard_files,
     get_dashboard_panels,
     load_dashboard,
+    matches_global_suspect_handoff,
     panel_display_title,
     require_dashboard_navigation_links,
 )
@@ -919,6 +920,8 @@ def _assert_cross_dashboard_link_policy(
             _assert_required_time_tokens(
                 url, tokens=_DASHBOARD_TIME_HANDOFF_TOKENS, context="global alert reset"
             )
+        elif matches_global_suspect_handoff(current_uid, link):
+            assert link.get("includeVars") is False
         elif current_uid == "bioetl-run-explorer-v1" and "${__data.fields." in url:
             values = _extract_link_var_values(url)
             assert values["run_id"] == "${__data.fields.run_id:percentencode}"
