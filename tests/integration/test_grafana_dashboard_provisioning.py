@@ -222,3 +222,44 @@ def test_grafana_health_separates_manual_refresh_from_http_window() -> None:
         assert "[5m]" in target["expr"]
         assert target["instant"] is True
         assert target["range"] is False
+
+
+@pytest.mark.parametrize("directory", ["dashboards", "dashboards-adaptive"])
+def test_grafana_prometheus_alert_states_follow_acceptance_vectors(
+    directory: str,
+) -> None:
+    path = Path("grafana", directory, "service", "grafana-metrics.json")
+    panel = next(p for p in json.loads(path.read_bytes())["panels"] if p["id"] == 18)
+    firing, pending = panel["targets"]
+    assert firing["expr"] == 'sum(ALERTS{alertstate="firing"})'
+    assert pending["expr"] == 'sum(ALERTS{alertstate="pending"})'
+    assert [firing["legendFormat"], pending["legendFormat"]] == ["FIRING", "PENDING"]
+    assert panel["options"]["tooltip"]["mode"] == "multi"
+    config = panel["fieldConfig"]
+    assert config["defaults"]["custom"]["spanNulls"] is False
+    assert config["defaults"]["custom"]["stacking"]["mode"] == "none"
+    assert config["defaults"]["noValue"] == "UNKNOWN"
+    firing_style, pending_style = config["overrides"]
+    assert firing_style["matcher"]["options"] == firing["legendFormat"]
+    assert pending_style["matcher"]["options"] == pending["legendFormat"]
+    assert {"id": "custom.lineStyle", "value": {"fill": "dash"}} in pending_style[
+        "properties"
+    ]
+
+    cases = yaml.safe_load(
+        Path(
+            "grafana/prometheus-rules/tests/grafana_runtime_acceptance.test.yml"
+        ).read_bytes()
+    )["tests"]
+    vectors = next(
+        case["promql_expr_test"]
+        for case in cases
+        if case["name"] == "service-panel-18-firing-and-pending"
+    )
+    assert [test["expr"] for test in vectors] == [firing["expr"], pending["expr"]] * 2
+    assert [test["exp_samples"] for test in vectors] == [
+        [{"labels": "{}", "value": 2}],
+        [{"labels": "{}", "value": 1}],
+        [],
+        [],
+    ]
