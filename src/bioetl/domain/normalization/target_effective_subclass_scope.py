@@ -6,7 +6,11 @@ import json
 from collections.abc import Mapping
 
 from bioetl.domain.normalization._reference_id_support import _parse_json_array
-from bioetl.domain.normalization.target_subclass_reviews import SubclassReview
+from bioetl.domain.normalization.target_subclass_reviews import (
+    TRANSPORTER_REVIEWS,
+    SubclassReview,
+    valid_reviewed_working_subclass,
+)
 
 # Reviewed GtoPdb 2026.3.1 family IDs, including narrower subfamilies.
 _TRANSPORTER_SUBGROUPS = {
@@ -92,3 +96,14 @@ def scoped_subclass_review(
     ):
         return review
     return None
+
+
+def verified_transporter_review(
+    row: Mapping[str, object], evidence: Mapping[str, object]
+) -> SubclassReview | None:
+    if evidence.get("reason") not in {
+        "source_unavailable",
+        "not_found",
+    } and not valid_reviewed_working_subclass(row, evidence):
+        return None
+    return scoped_subclass_review(row, evidence, TRANSPORTER_REVIEWS)
