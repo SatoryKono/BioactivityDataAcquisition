@@ -853,6 +853,15 @@ _INCIDENT_VIEW_TITLES = {
 _WORKSPACE_TARGETS = ("bioetl-control-plane-v1", "bioetl-overview-v2", "bioetl-dq-v2")
 
 
+def _canonical_board_label(uid: str, query: str) -> str | None:
+    """Return the one canonical board-level label for an addressee (#14306)."""
+    if uid in _WORKSPACE_TARGETS:
+        return canonical_link_label(uid)
+    if uid == "bioetl-run-explorer-v1" and "${run_id:queryparam}" in query:
+        return canonical_link_label("bioetl-run-explorer-v1")
+    return None
+
+
 def _incident_link_title(url: str) -> str | None:
     """Keep drilldowns and the Run Explorer scope reset distinct from handoffs."""
     path, _, query = url.partition("?")
@@ -863,15 +872,10 @@ def _incident_link_title(url: str) -> str | None:
     uid = path.split("/")[2]
     params = parse_qs(query)
     if "viewPanel" in params:
-        if uid == "bioetl-incident-v1":
-            return _INCIDENT_VIEW_TITLES.get(params["viewPanel"][0])
-        return None
-    if uid in _WORKSPACE_TARGETS:
-        # Canonical board-level label (#14306): one signature per addressee.
-        return canonical_link_label(uid)
-    if uid == "bioetl-run-explorer-v1" and "${run_id:queryparam}" in query:
-        return canonical_link_label("bioetl-run-explorer-v1")
-    return None
+        if uid != "bioetl-incident-v1":
+            return None
+        return _INCIDENT_VIEW_TITLES.get(params["viewPanel"][0])
+    return _canonical_board_label(uid, query)
 
 
 def align_incident_link_titles(panels: list[dict]) -> None:

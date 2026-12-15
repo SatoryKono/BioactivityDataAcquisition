@@ -16,6 +16,8 @@ STATUS_URL = (
     "&run_type=${run_type:csv}&workflow=${workflow:csv}"
 )
 
+_SELECTED_RUN_STAGES_TITLE = "Inspect Selected Run Stages"
+
 DESCRIPTION = (
     "SELECTED RUN · Saved evidence for this Run ID. Missing checks are INCOMPLETE; "
     "missing selection is SELECT RUN. "
@@ -314,7 +316,7 @@ _STAGE_DISPLAY_ORDER = [
 
 
 def _stage_panel(
-    grid: dict[str, int], *, title: str = "Inspect Selected Run Stages"
+    grid: dict[str, int], *, title: str = _SELECTED_RUN_STAGES_TITLE
 ) -> dict[str, object]:
     """Saved stage rows for the selected Run ID. They precede domain evidence."""
     return {
@@ -491,7 +493,7 @@ def _run_duration_panel(grid: dict[str, int]) -> dict[str, object]:
 
 
 ROW_9450_DESCRIPTION = (
-    "Expand for saved stage rows (Inspect Selected Run Stages), domain verdicts "
+    f"Expand for saved stage rows ({_SELECTED_RUN_STAGES_TITLE}), domain verdicts "
     "(Inspect Selected Run Domains), full identity (Inspect Selected Run Identity), "
     "and recorded losses (Inspect Recorded Losses) of the selected Run ID."
 )
@@ -508,13 +510,13 @@ SAVED_RUN_EVIDENCE_TITLES_BY_UID = {
     },
     "bioetl-dq-v2": {
         "row": "Inspect Saved Run Evidence",
-        "stages": "Inspect Selected Run Stages",
+        "stages": _SELECTED_RUN_STAGES_TITLE,
         "domains": "Inspect Selected Run Domains",
         "identity": "Inspect Selected Run Identity",
     },
     "bioetl-incident-v1": {
         "row": "Inspect Saved Run Evidence · Data Quality",
-        "stages": "Inspect Selected Run Stages · Data Quality",
+        "stages": f"{_SELECTED_RUN_STAGES_TITLE} · Data Quality",
         "domains": "Inspect Selected Run Domains · Data Quality",
         "identity": "Inspect Selected Run Identity · Run Overview",
     },
@@ -544,7 +546,7 @@ def _append_saved_run_evidence_row(
     titles = SAVED_RUN_EVIDENCE_TITLES_BY_UID.get(uid, {})
     stages = _stage_panel(
         {"x": 0, "y": y + 1 + offset, "w": 24, "h": 8},
-        title=titles.get("stages", "Inspect Selected Run Stages"),
+        title=titles.get("stages", _SELECTED_RUN_STAGES_TITLE),
     )
     details = _panel(
         9451,
