@@ -5826,6 +5826,31 @@
       ],
       "merged_tree": "5ec332eccb8d17041a46f8881180c443121a9cd1",
       "trust_statement": "GitHub PR #14279 published the pinned catalog source. The reviewed PR head and squash commit have identical trees; source and publication ancestry were verified."
+    },
+    {
+      "schema_version": 1,
+      "verification_mode": "live_github",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14339",
+      "retrieved_at_utc": "2026-12-15T07:02:14.500275Z",
+      "github_pull_request": {
+        "number": 14339,
+        "merged": true,
+        "merged_at": "2026-12-15T06:56:26Z",
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "e39c7524e9d0ba3c5d80b32a637d955f5047ceae"
+        },
+        "merge_commit_sha": "25fc6519918a22dbbfbb4f6ac6e5051778fb2269"
+      },
+      "reviewed_source_commits": [
+        "886a93597436775e2a98052a9dcc1ac3cca68287"
+      ],
+      "merged_tree": "26ebb8a449bd699c7906c3a94b6bd3d437bd0755",
+      "trust_statement": "GitHub PR #14339 published the external resource catalog source for V33 materialization. The catalog source precedes the PR head, the PR and squash trees are equal, and the squash commit is an ancestor of the current branch."
     }
   ],
   "schema_version": 1,
