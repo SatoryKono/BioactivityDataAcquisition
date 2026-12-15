@@ -230,7 +230,9 @@ def test_grafana_prometheus_alert_states_follow_acceptance_vectors(
 ) -> None:
     path = Path("grafana", directory, "service", "grafana-metrics.json")
     panel = next(p for p in json.loads(path.read_bytes())["panels"] if p["id"] == 18)
-    firing, pending = panel["targets"]
+    targets = {target["refId"]: target for target in panel["targets"]}
+    assert set(targets) == {"A", "B"}
+    firing, pending = targets["A"], targets["B"]
     assert firing["expr"] == 'sum(ALERTS{alertstate="firing"})'
     assert pending["expr"] == 'sum(ALERTS{alertstate="pending"})'
     assert [firing["legendFormat"], pending["legendFormat"]] == ["FIRING", "PENDING"]
@@ -239,12 +241,16 @@ def test_grafana_prometheus_alert_states_follow_acceptance_vectors(
     assert config["defaults"]["custom"]["spanNulls"] is False
     assert config["defaults"]["custom"]["stacking"]["mode"] == "none"
     assert config["defaults"]["noValue"] == "UNKNOWN"
-    firing_style, pending_style = config["overrides"]
-    assert firing_style["matcher"]["options"] == firing["legendFormat"]
-    assert pending_style["matcher"]["options"] == pending["legendFormat"]
-    assert {"id": "custom.lineStyle", "value": {"fill": "dash"}} in pending_style[
-        "properties"
-    ]
+    overrides = {
+        override["matcher"]["options"]: {
+            prop["id"]: prop["value"] for prop in override["properties"]
+        }
+        for override in config["overrides"]
+        if override["matcher"]["id"] == "byName"
+    }
+    assert set(overrides) == {firing["legendFormat"], pending["legendFormat"]}
+    assert "custom.lineStyle" not in overrides["FIRING"]
+    assert overrides["PENDING"]["custom.lineStyle"]["fill"] == "dash"
 
     cases = yaml.safe_load(
         Path(
