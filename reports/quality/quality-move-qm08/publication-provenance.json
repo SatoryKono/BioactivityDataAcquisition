@@ -6001,6 +6001,31 @@
       "trust_statement": "GitHub PR #14428 published the reviewed external resource catalog source. The source is an ancestor of its head and the PR and squash trees match.",
       "verification_mode": "live_github",
       "merged_tree": "e4fdf2df1a6ad345a5c6fa2c4e70eb4a110dbc38"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "4a37fafcaf338243528b5e11a8db64523535a876"
+        },
+        "merge_commit_sha": "073a3f89640009e5b07e8456b8c5f8cdcd9485db",
+        "merged": true,
+        "number": 14432,
+        "merged_at": "2026-12-15T22:17:44Z"
+      },
+      "retrieved_at_utc": "2026-12-15T22:23:18.071141+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14432",
+      "reviewed_source_commits": [
+        "3892b324b90621c0de767e7c072af27b36340faa"
+      ],
+      "schema_version": 1,
+      "trust_statement": "GitHub PR #14432 published the reviewed external resource catalog source. The source is an ancestor of its head and the PR and squash trees match.",
+      "verification_mode": "live_github",
+      "merged_tree": "f4cc214f9c68cd0b9d44af3e0908a5d5c2c6dabc"
     }
   ],
   "schema_version": 1,
