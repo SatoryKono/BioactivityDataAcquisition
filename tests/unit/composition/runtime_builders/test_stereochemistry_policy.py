@@ -326,3 +326,13 @@ def test_runtime_stereo_provenance_is_persisted(
     assert (
         snapshots[True].execution_fingerprint != snapshots[False].execution_fingerprint
     )
+
+
+def test_enabled_stereochemistry_rejects_a_toolkit_without_a_version(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        settings_api, "import_module", lambda _name: SimpleNamespace(rdkitVersion=" ")
+    )
+    with pytest.raises(ValueError, match="RDKit did not report its runtime version"):
+        _resolve(["--stereo-enabled"], settings, PipelineConfigLoader(None))
