@@ -340,6 +340,20 @@ class TestCiCoverageSurfaceMatrix:
                 assert "if-no-files-found: error" in block
                 assert "::error::" in block
 
+    def test_infrastructure_coverage_shard_installs_chemistry_extra(self) -> None:
+        """Run the RDKit-dependent cases in the canonical coverage producer."""
+        matrix = _load_yaml(MATRIX_PATH)
+        workflow = _load_yaml(ROOT / matrix["workflow_path"])
+        setup = next(
+            step
+            for step in workflow["jobs"]["test-matrix"]["steps"]
+            if step.get("uses") == "./.github/actions/setup-python-uv"
+        )
+        assert setup["with"].get("uv-extras") == (
+            "${{ matrix.test-group.name == 'unit-infrastructure' "
+            "&& 'dev tracing chemistry' || 'dev tracing' }}"
+        )
+
     def test_coverage_shard_python_versions_match_workflow(self) -> None:
         matrix = _load_yaml(MATRIX_PATH)
         workflow = _read_workflow(ROOT / matrix["workflow_path"])
