@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "073a3f89640009e5b07e8456b8c5f8cdcd9485db",
-  "source_ref": "43007367f690bc4da6f40adbb2afc932fbd161bd",
+  "catalog_ref": "48c757a59050036c410b866302d3a32c900ee041",
+  "source_ref": "709f002d0fc570e11f7a77e8c5a298771b863063",
   "source_reviews": {
     "src/bioetl/domain/exceptions/network/service.py": "The immutable failure snapshot now carries an optional literal for a physical send outcome. This domain value creates no external resources.",
     "src/bioetl/infrastructure/adapters/http/_client_retry_models.py": "The per-request state classifies already raised errors using a fixed vocabulary. Its protocol still delegates I/O to the timed HTTP client. No acquisition or cleanup changes.",
