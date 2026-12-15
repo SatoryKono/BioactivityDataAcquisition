@@ -25,7 +25,7 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
-from iuphar_target_class.effective_policy import EFFECTIVE_CLASS_REVIEW_RULES_VERSION
+from iuphar_target_class.effective_policy import EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
 from iuphar_target_class.models import RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
 from iuphar_target_class.reviewed_enzyme_evidence import (
@@ -79,7 +79,7 @@ class IupharTargetClassificationAdapter:
         )
         self._joined_ec_sources = joined_ec_sources
         self._component_identity_only_ec = (
-            profile.rules_version == EFFECTIVE_CLASS_REVIEW_RULES_VERSION
+            profile.rules_version in EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
         )
         field_contract = "3.1.0" if table_contract == "3.0.0" else table_contract
         self._expected_fields = frozenset(

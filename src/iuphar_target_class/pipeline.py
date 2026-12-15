@@ -18,8 +18,8 @@ from .ec_reconciliation import (
 )
 from .effective_policy import (
     CHANNEL_PRIORITY_RULE,
-    CLASS_REVIEW_CANDIDATE_VERSION,
-    EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
+    CLASS_REVIEW_RULES_VERSIONS,
+    EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS,
     EXCHANGER_CLASS,
     ION_CHANNEL,
     KEYWORD_CLASS_RULE,
@@ -1459,7 +1459,8 @@ def _reconciled_ec_mixture(row: ValidatedInput) -> frozenset[int]:
             business,
             taxon=row.taxon,
             include_annotations=(
-                row.provenance.rules_version != EFFECTIVE_CLASS_REVIEW_RULES_VERSION
+                row.provenance.rules_version
+                not in EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
             ),
         ).features
         is None
@@ -1510,7 +1511,7 @@ def _fallback_effective_class(
         outcome.effective_class == ION_CHANNEL
         or outcome.iuphar_class == ION_CHANNEL
         or (
-            row.provenance.rules_version == EFFECTIVE_CLASS_REVIEW_RULES_VERSION
+            row.provenance.rules_version in EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
             and match.match_status in {"ambiguous", "identity_conflict"}
         )
     ):
@@ -1569,7 +1570,7 @@ def _keeps_effective_class(
 ) -> bool:
     if (
         len(categories) != 1
-        and row.provenance.rules_version != EFFECTIVE_CLASS_REVIEW_RULES_VERSION
+        and row.provenance.rules_version not in EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
     ):
         return False
     if row.provenance.matching_policy_version in REVIEWED_CLASS_POLICIES:
@@ -1680,8 +1681,7 @@ def _candidate_objection(
     """Gate the candidate independently of the accepted identity policy."""
     if (
         row.provenance.matching_policy_version != GOLD_FAMILY_POLICY_VERSION
-        or row.provenance.rules_version
-        not in {CLASS_REVIEW_CANDIDATE_VERSION, EFFECTIVE_CLASS_REVIEW_RULES_VERSION}
+        or row.provenance.rules_version not in CLASS_REVIEW_RULES_VERSIONS
         or selected.rule_id not in {KEYWORD_CLASS_RULE, REVIEWED_CLASS_RULE}
     ):
         return None

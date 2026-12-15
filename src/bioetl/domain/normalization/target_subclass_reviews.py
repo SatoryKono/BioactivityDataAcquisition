@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import NamedTuple
 
 
@@ -153,3 +154,90 @@ TRANSPORTER_ROLE_REVIEWS = {
         "P18598", "3087", "10116", "Non-catalytic beta subunit", ("UniProt:P18598",)
     ),
 }
+
+
+WORKING_REVIEW_SOURCE = "BioETL exact working subclass review"
+WORKING_REVIEW_RULE = "reviewed-working-subclass-1.0.0"
+WORKING_REVIEW_REASON = "independent_exact_protein_review"
+
+_REVIEWS = {
+    "CHEMBL3041": (
+        "Receptor",
+        SubclassReview(
+            "P79350",
+            "1368",
+            "9913",
+            "G protein-coupled receptors",
+            ("UniProt:P79350", "PMID:10581406"),
+            form="Mu-type opioid receptor",
+        ),
+    ),
+    "CHEMBL4271": (
+        "Transporter",
+        TRANSPORTER_REVIEWS["CHEMBL4271"]._replace(
+            form="Synaptic vesicular amine transporter"
+        ),
+    ),
+}
+
+
+def reviewed_working_subclass(
+    evidence: Mapping[str, object], parent: object
+) -> SubclassReview | None:
+    """Resolve a reviewed family using the parent and exact component identity."""
+    target = evidence.get("target_id")
+    if not isinstance(target, str):
+        return None
+    scoped = _REVIEWS.get(target)
+    if scoped is None:
+        return None
+    expected_parent, review = scoped
+    actual = (
+        parent,
+        evidence.get("entity"),
+        evidence.get("accession"),
+        evidence.get("component_id"),
+        evidence.get("taxon"),
+    )
+    expected = (
+        expected_parent,
+        "SINGLE PROTEIN",
+        review.accession,
+        review.component_id,
+        review.taxon,
+    )
+    return review if actual == expected else None
+
+
+def valid_reviewed_working_subclass(
+    row: Mapping[str, object], evidence: Mapping[str, object]
+) -> bool:
+    """Reject a local assignment whose exact review does not match the row."""
+    review = reviewed_working_subclass(evidence, row.get("effective_class"))
+    if review is None:
+        return False
+    actual = (
+        row.get("target_subclass_status"),
+        row.get("decision_status"),
+        row.get("target_working_subclass"),
+        row.get("target_subgroup"),
+        evidence.get("source"),
+        evidence.get("rule_version"),
+        evidence.get("reason"),
+        evidence.get("admission"),
+        evidence.get("form"),
+        evidence.get("references"),
+    )
+    expected = (
+        "local",
+        "resolved",
+        review.label,
+        review.subgroup,
+        WORKING_REVIEW_SOURCE,
+        WORKING_REVIEW_RULE,
+        WORKING_REVIEW_REASON,
+        "candidate",
+        review.form,
+        list(review.references),
+    )
+    return actual == expected

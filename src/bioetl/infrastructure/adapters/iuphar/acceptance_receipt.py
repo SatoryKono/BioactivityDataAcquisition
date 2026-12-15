@@ -27,8 +27,8 @@ from .gold_family_approvals import (
 )
 from .snapshot_loader import load_reference_bundle, load_snapshot_manifest
 from .snapshot_models import (
-    EFFECTIVE_CLASS_CANDIDATE_PROFILE_VERSIONS,
     EXTENDED_PROFILE_VERSIONS,
+    REVIEW_CANDIDATE_PROFILE_VERSIONS,
     LoadedIupharProfile,
     LoadedIupharSnapshot,
 )
@@ -133,7 +133,7 @@ def _validate_candidate_admission(
     require_acceptance: bool,
     acceptance: object,
 ) -> bool:
-    is_candidate = versions == EFFECTIVE_CLASS_CANDIDATE_PROFILE_VERSIONS
+    is_candidate = versions in REVIEW_CANDIDATE_PROFILE_VERSIONS
     if is_candidate and (require_acceptance or acceptance is not None):
         raise ValueError("effective-class candidate requires an unadmitted profile")
     return is_candidate

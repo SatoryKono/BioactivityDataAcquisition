@@ -124,6 +124,45 @@ membership independently. Keep unresolved rows and revoked classes in the
 review ledger with a next action. A provider annotation for a complex or a
 gene alone is insufficient to lift a hold on a specific form.
 
+## Offline working-subclass evidence review (RF-005)
+
+Use `local-rules-2026.12.15-rf005-candidate` on a copy of the RF-004
+reference profile and recalculate its digest. The loader admits this candidate
+only for an unadmitted V37 replay. Use the prior profile and dictionary from
+the same capture together when testing rollback.
+
+RF-005 uses the same effective-class decision as RF-004. It fills a working
+subclass only for a resolved parent and a reviewed target, primary component,
+accession and taxon. The fallback applies when the official source supplied no
+bound target. Identity conflicts, existing working assignments and protected
+rows retain their earlier results. The working assignment carries the
+reviewed sources and its candidate status.
+
+The bovine CHEMBL3041 record P79350 is a G protein-coupled receptor.
+The exact-protein functional study supports that classification when GO
+annotations also mention channels.
+The bovine CHEMBL4271 record Q27963 belongs to SLC18, so the working values
+are `SLC` and `SLC18`. CHEMBL3313 retains the recorded limitation on working
+subgroup evidence. Compare `target_working_subclass`, `target_subgroup`,
+`effective_subclasses` and `iuphar_subclasses` independently.
+See [the bovine receptor study](https://pubmed.ncbi.nlm.nih.gov/10581406/)
+and [the bovine transporter study](https://pubmed.ncbi.nlm.nih.gov/8307150/).
+
+For Other Protein Target reviews, record the exact form and the established
+parent before assigning a working group. A cyclin requires evidence for the
+regulatory cyclin protein. Review cytokines and growth factors as ligands
+with the appropriate active form. Verify the role of a regulatory subunit
+on the component itself. For carriers, distinguish soluble ligand binding
+from transmembrane transport. Preserve a reason for abstention when the
+review cannot establish the group. A gene name, GO term or parent class
+alone is insufficient.
+
+Repeat the comparison by target ID. Keep the original missing rows, the
+newly missing rows and the control Silver and Gold rows in distinct reports.
+Record the rule, provider identity, component scope and source for each
+candidate assignment. Report unresolved values in the effective array
+separately from missing working subclasses.
+
 ## Extended release: activation protocol (EX-015)
 
 This section describes the required future release, not an executed cutover.

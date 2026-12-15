@@ -17,6 +17,7 @@ from bioetl.domain.normalization.target_effective_subclass_scope import (
     row_component_id,
     scoped_subclass_review,
     transporter_subgroup,
+    verified_transporter_review,
 )
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
@@ -35,7 +36,6 @@ from bioetl.domain.normalization.target_subclass_decision import (
 )
 from bioetl.domain.normalization.target_subclass_reviews import (
     ENZYME_REVIEWS,
-    TRANSPORTER_REVIEWS,
     TRANSPORTER_ROLE_REVIEWS,
     SubclassReview,
 )
@@ -164,8 +164,7 @@ def _transporter_decision(
 ) -> _Decision:
     if branch := _transporter_branch(row, evidence):
         return branch
-    review = scoped_subclass_review(row, evidence, TRANSPORTER_REVIEWS)
-    if review and evidence.get("reason") in {"source_unavailable", "not_found"}:
+    if review := verified_transporter_review(row, evidence):
         return _Decision(
             review.label,
             "family",

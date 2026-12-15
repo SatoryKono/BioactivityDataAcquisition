@@ -173,6 +173,21 @@ def _bound_taxon(
     return taxon, "component" if taxon_keys else "single_protein_target"
 
 
+def primary_component_form(business: Mapping[str, object]) -> str | None:
+    raw = business.get("target_components")
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            return None
+    if isinstance(raw, list) and len(raw) == 1:
+        raw = raw[0]
+    if not isinstance(raw, Mapping):
+        return None
+    form = raw.get("component_description")
+    return form if isinstance(form, str) else None
+
+
 def project_primary_component(
     business: Mapping[str, object],
     *,
