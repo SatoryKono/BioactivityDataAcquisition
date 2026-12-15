@@ -178,10 +178,8 @@ def test_grafana_active_alerts_preserve_gauge_and_replica_identity() -> None:
     model = json.loads(source.read_bytes())
     panel = next(item for item in model["panels"] if item["id"] == 6)
     (target,) = panel["targets"]
-    assert target["expr"] == (
-        'grafana_alerting_alertmanager_alerts{job="grafana",state="active"}'
-    )
-    assert target["legendFormat"] == "{{instance}} · org {{org}}"
+    assert target["expr"] == 'grafana_alerting_active_alerts{job="grafana"}'
+    assert target["legendFormat"] == "{{instance}}"
     assert not panel.get("transformations")
     defaults = panel["fieldConfig"]["defaults"]
     assert defaults["custom"]["stacking"]["mode"] == "none"

@@ -1030,17 +1030,17 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "grafana_alerting_alertmanager_alerts{job=\"grafana\",state=\"active\"}",
+          "expr": "grafana_alerting_active_alerts{job=\"grafana\"}",
           "format": "time_series",
           "intervalFactor": 3,
-          "legendFormat": "{{instance}} · org {{org}}",
+          "legendFormat": "{{instance}}",
           "refId": "A",
           "step": 15
         }
       ],
-      "title": "Grafana Alertmanager · active alerts",
+      "title": "Grafana active alerts",
       "type": "timeseries",
-      "description": "Active alerts per Grafana instance and organization. Replicas may hold the same alerts. Compare lines separately. Gaps indicate missing telemetry, not zero."
+      "description": "Active alerts per Grafana instance. Replicas may hold the same alerts. Compare lines separately. Gaps indicate missing telemetry, not zero."
     },
     {
       "datasource": {
