@@ -1,9 +1,10 @@
 {
   "schema_version": 1,
-  "catalog_ref": "6e2c3994a1406209f387a9da822ee46fa73310f8",
-  "source_ref": "f36e3ab2f18c0107f75d797ec2b007eb84d25aed",
+  "catalog_ref": "123921e9f8bd18b58da093899d0ad4e3e723900e",
+  "source_ref": "36588961f1729a4bc9b81685839e28c32b1c3c35",
   "source_reviews": {
-    "src/bioetl/composition/bootstrap/assembly/storage.py": "Selects the projected V37 columns for a pinned review profile in shadow mode. Evidence and physical table resource owners use the existing path and lifetime.",
-    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Passes the resolved adapter projection to the existing classifier. The evidence store still opens at the same resolved data path with the same lifecycle."
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "Delegates the already validated shadow projection selection to the existing configuration seam. The storage constructors and resource paths keep their existing lifecycle.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Imports the same shadow projection selection from the config seam. Classifier and evidence store constructors and paths are unchanged.",
+    "src/bioetl/composition/runtime_builders/config_access.py": "Selects an in-memory adapter projection from the pinned profile and execution mode. It opens no new resources."
   }
 }

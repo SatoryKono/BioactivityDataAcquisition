@@ -46,8 +46,8 @@
       "status": "pass"
     },
     {
-      "current": "461876256c7cfb584ee62dc612355c689a21a238cd5a6dbfaf2ee68c6cf26ccd",
-      "limit": "461876256c7cfb584ee62dc612355c689a21a238cd5a6dbfaf2ee68c6cf26ccd",
+      "current": "ca5e3e64916d4b6c696e06e70baafc6f2a563392d772abd4dd4feabb5d3d8d93",
+      "limit": "ca5e3e64916d4b6c696e06e70baafc6f2a563392d772abd4dd4feabb5d3d8d93",
       "metric": "source_tree_sha256",
       "name": "module_coverage_source_tree_hash_current",
       "remediation": "Regenerate module coverage inventory before release gate closeout.",
@@ -57,13 +57,13 @@
     {
       "current": {
         "source_module_count": 2838,
-        "source_tree_sha256": "461876256c7cfb584ee62dc612355c689a21a238cd5a6dbfaf2ee68c6cf26ccd",
+        "source_tree_sha256": "ca5e3e64916d4b6c696e06e70baafc6f2a563392d772abd4dd4feabb5d3d8d93",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
       "limit": {
         "source_module_count": 2838,
-        "source_tree_sha256": "461876256c7cfb584ee62dc612355c689a21a238cd5a6dbfaf2ee68c6cf26ccd",
+        "source_tree_sha256": "ca5e3e64916d4b6c696e06e70baafc6f2a563392d772abd4dd4feabb5d3d8d93",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
@@ -437,15 +437,17 @@
     },
     {
       "current": {
-        "artifacts": [],
-        "count": 0
+        "artifacts": [
+          "hotspot_family_baseline"
+        ],
+        "count": 1
       },
       "limit": 0,
       "metric": "stale_artifact_count",
       "name": "generated_artifact_drift",
-      "remediation": "Regenerate stale quality artifacts with their canonical QA commands: none",
+      "remediation": "Regenerate stale quality artifacts with their canonical QA commands: hotspot_family_baseline",
       "source_artifact": "reports/quality/*.json",
-      "status": "pass"
+      "status": "fail"
     }
   ],
   "generated_by": "scripts.engineering.qa.report_debt_governance_gates",
@@ -475,23 +477,25 @@
     "architecture_quality_scorecard": false,
     "config_surface_backlog": false,
     "dq_contract_registry_diagnostics": false,
-    "hotspot_family_baseline": false,
+    "hotspot_family_baseline": true,
     "module_coverage_inventory": false,
     "remote_main_baseline": false
   },
   "status_counts": {
-    "fail": 0,
-    "pass": 47,
+    "fail": 1,
+    "pass": 46,
     "warn": 0
   },
   "summary": {
     "architecture_quality_scorecard_integral_score": 10.0,
     "architecture_quality_scorecard_interpretation": "excellent",
-    "fail_count": 0,
-    "failing_gates": [],
+    "fail_count": 1,
+    "failing_gates": [
+      "generated_artifact_drift"
+    ],
     "gate_count": 47,
-    "pass_count": 47,
-    "release_gate_status": "passing",
+    "pass_count": 46,
+    "release_gate_status": "failing",
     "warn_count": 0,
     "warning_gates": []
   }
