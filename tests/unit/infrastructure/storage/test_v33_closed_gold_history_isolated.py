@@ -152,3 +152,8 @@ def test_layer_validates_source_and_destination_hashes(
 def test_v33_transition_remains_blocked(version):
     with pytest.raises(ValueError, match="unsupported target migration transition"):
         resolve_target_migration_transition(version, "V33")
+
+
+def test_closed_gold_history_requires_a_frozen_legacy_policy() -> None:
+    with pytest.raises(ValueError, match="requires a frozen V31 or V32 policy"):
+        _verify_v33_closed_gold_history([], [], ("target_id",), "V33")
