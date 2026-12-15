@@ -983,7 +983,7 @@ approval for production use.
    using that same snapshot.
    Preserve its completed evidence manifest and successful run report. A
    standalone kernel invocation does not prove pipeline integration.
-   When inspecting the RF-004 or RF-005 review profile, keep the shadow
+   For RF-006, rehearse the RF-004 or RF-005 review profile. Keep the shadow
    physical table at `3.0.0`. The adapter computes the `3.7.0` projection for
    the evidence store while shadow writes only the legacy business fields.
    Use a fresh local data root and the profile's pinned SHA-256. This run

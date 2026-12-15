@@ -96,7 +96,7 @@ def test_candidate_shadow_runs_v37_projection_without_publishing_it(tmp_path):
             "target_components": '[{"accession":"P79350","component_id":123}]',
         },
         input_row_id="chembl.target:CHEMBL3041",
-        run_id="rf006-shadow",
+        run_id="rf005-profile-shadow",
         run_started_at="2026-12-15T00:00:00+00:00",
     )
     assert "target_working_subclass" in classified.projection
