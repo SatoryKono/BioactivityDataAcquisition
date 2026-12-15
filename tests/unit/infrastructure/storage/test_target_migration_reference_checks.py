@@ -114,3 +114,16 @@ def test_closed_gold_is_skipped_only_when_explicitly_preserved(
     )
     with pytest.raises(ValueError, match="differs in Gold"):
         verify_v33_reference_projections(layers, reference_profile)
+
+
+def test_independent_verifier_requires_every_family_and_type_field(
+    reference_profile, matched_row
+) -> None:
+    incomplete = dict(matched_row)
+    del incomplete["iuphar_type_index"]
+    with pytest.raises(
+        ValueError, match="independent reference projection fields are missing"
+    ):
+        verify_v33_reference_projections(
+            {"silver": [incomplete], "gold": [matched_row]}, reference_profile
+        )
