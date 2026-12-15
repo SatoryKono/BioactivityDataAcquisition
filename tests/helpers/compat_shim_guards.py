@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import ast
-from collections.abc import Iterable, Mapping
+from collections import deque
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,6 +40,37 @@ def build_import_node_cache(ast_cache: Mapping[Path, ast.Module]) -> ImportNodeC
         )
         for path, tree in ast_cache.items()
     }
+
+
+def _iter_import_nodes_in_walk_order(
+    tree: ast.Module,
+) -> Iterator[ast.Import | ast.ImportFrom]:
+    """Traverse statement-bearing nodes in the same order as ast.walk."""
+    pending: deque[ast.AST] = deque([tree])
+    while pending:
+        node = pending.popleft()
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            yield node
+        elif isinstance(
+            node, (ast.Module, ast.stmt, ast.ExceptHandler, ast.match_case)
+        ):
+            # Except handlers and match cases can wrap statement bodies.
+            pending.extend(ast.iter_child_nodes(node))
+
+
+def build_import_node_cache_from_text(
+    text_cache: Mapping[Path, str],
+) -> ImportNodeCache:
+    """Index imports one file at a time without retaining full ASTs."""
+    result: ImportNodeCache = {}
+    for path, content in text_cache.items():
+        try:
+            tree = ast.parse(content)
+        except SyntaxError:
+            # Match the architecture AST fixture, including invalid source.
+            continue
+        result[path] = tuple(_iter_import_nodes_in_walk_order(tree))
+    return result
 
 
 def build_import_records(
