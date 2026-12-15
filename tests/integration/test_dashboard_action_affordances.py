@@ -56,6 +56,17 @@ def _profiles() -> list[tuple[str, list[Path], Any]]:
     ]
 
 
+def _walk_panels(items: object):
+    """Yield every panel of a dashboard, nested rows included."""
+    if not isinstance(items, list):
+        return
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        yield item
+        yield from _walk_panels(item.get("panels"))
+
+
 def _description(panel: dict[str, Any]) -> str:
     return str(panel.get("description") or "").strip()
 
@@ -90,6 +101,13 @@ def _has_visible_link(panel: dict[str, Any]) -> bool:
     return any(str(link.get("title") or "").strip() for link in panel_links(panel))
 
 
+def _panel_level_links(panel: dict[str, Any]) -> list[dict[str, Any]]:
+    """The panel-level next steps, rendered next to the panel title."""
+    return [
+        link for link in panel.get("links") or [] if isinstance(link, dict)
+    ]
+
+
 @pytest.mark.parametrize(("profile", "paths", "loader"), _profiles())
 def test_answer_panels_expose_a_visible_next_step(
     profile: str, paths: list[Path], loader: Any
@@ -100,10 +118,8 @@ def test_answer_panels_expose_a_visible_next_step(
     assert answer_panels, "the contract must declare the answer panels"
     for path in paths:
         dashboard = loader(path)
-        for panel in dashboard.get("panels") or []:
-            if not isinstance(panel, dict):
-                continue
-            expected = answer_panels.get(path.name) or []
+        expected = answer_panels.get(path.name) or []
+        for panel in _walk_panels(dashboard.get("panels")):
             if panel.get("id") not in expected:
                 continue
             assert _has_visible_link(panel), (
@@ -136,8 +152,9 @@ def test_long_description_panels_expose_a_visible_next_step(
     stale: list[str] = []
     for path in paths:
         dashboard = loader(path)
-        for panel in dashboard.get("panels") or []:
-            if not isinstance(panel, dict):
+        for panel in _walk_panels(dashboard.get("panels")):
+            if panel.get("type") == "row":
+                # A collapsed row header carries its own expansion hint.
                 continue
             if len(_description(panel)) <= budget:
                 continue
@@ -176,8 +193,8 @@ def test_contracted_next_steps_are_shipped(
         dashboard = loader(path)
         panels = {
             int(panel["id"]): panel
-            for panel in dashboard.get("panels") or []
-            if isinstance(panel, dict) and isinstance(panel.get("id"), int)
+            for panel in _walk_panels(dashboard.get("panels"))
+            if isinstance(panel.get("id"), int)
         }
         for entry in by_dashboard.get(path.name, []):
             panel = panels.get(int(entry["id"]))
@@ -187,7 +204,7 @@ def test_contracted_next_steps_are_shipped(
             label = str(entry["label"])
             links = [
                 link
-                for link in panel_links(panel)
+                for link in _panel_level_links(panel)
                 if str(link.get("title") or "") == label
             ]
             assert links, (

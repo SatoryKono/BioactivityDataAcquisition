@@ -1,10 +1,11 @@
 version: 1
 owner: '@bioetl-observability'
 source: grafana/dashboards/*.json
-note: Visible next-step affordances for the shipped fleet (#14304). Every panel with a
-  description longer than description_budget_chars MUST expose a visible link, unless it
-  is listed in allowlists.long_description_without_link with owner, rationale and
-  retire_when. Answer panels MUST always expose a visible link.
+note: 'Visible next-step affordances for the shipped fleet (#14304). Every content panel with
+  a description longer than description_budget_chars MUST expose a visible link, unless it is
+  listed in allowlists.long_description_without_link with owner, rationale and retire_when.
+  Answer panels MUST always expose a visible link. A collapsed row header is not a content
+  panel; its description names what the operator gets by expanding the row.'
 description_budget_chars: 200
 answer_panels:
   bioetl-control-plane-v1.json: [9422]
