@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from typing import TYPE_CHECKING, Protocol, cast
 
 from bioetl.application.core._target_data_source_fetch_support import (
@@ -16,9 +18,73 @@ if TYPE_CHECKING:
     from bioetl.domain.ports import DataSourcePort, FilterableDataSourcePort
 
 
+def _digest(value: object) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+class FilteredResumeCursor:
+    """Verify the ordered prefix before continuing a ChEMBL ID stream.
+
+    Keep only digests after the last checkpoint. The batch writer can confirm
+    fewer rows than the adapter has yielded when extraction is interrupted.
+    """
+
+    def __init__(self, identity: str, offset: int, saved: object) -> None:
+        if offset < 0:
+            raise ValueError("Filtered checkpoint position must be non-negative")
+        self._identity = identity
+        self._offset = offset
+        self._prefix = identity
+        self._position = 0
+        self._digests: dict[int, str] = {}
+        self._expected: str | None = None
+        if offset:
+            if (
+                not isinstance(saved, dict)
+                or saved.get("input_sha256") != identity
+                or saved.get("confirmed") != offset
+                or not isinstance(saved.get("prefix_sha256"), str)
+            ):
+                raise ValueError("Missing or incompatible filtered ID checkpoint")
+            self._expected = saved["prefix_sha256"]
+            self._digests[offset] = self._expected
+
+    def checkpoint(self, confirmed: int) -> JsonDict:
+        """Bind exactly the Bronze watermark, even during a failed replay."""
+        prefix = self._digests[confirmed] if confirmed else self._identity
+        self._digests = {
+            n: value for n, value in self._digests.items() if n >= confirmed
+        }
+        return {
+            "input_sha256": self._identity,
+            "confirmed": confirmed,
+            "prefix_sha256": prefix,
+        }
+
+    async def replay(
+        self, records: AsyncIterator[JsonDict], offset: int
+    ) -> AsyncIterator[JsonDict]:
+        """Skip only verified output rows, preserving the adapter's total limit."""
+        if offset != self._offset or self._position:
+            raise ValueError("Filtered checkpoint does not match this extraction")
+        async for record in records:
+            self._prefix = _digest((self._prefix, record))
+            self._position += 1
+            if self._position <= self._offset:
+                if self._position == self._offset and self._prefix != self._expected:
+                    raise ValueError("Filtered checkpoint prefix changed during replay")
+                continue
+            self._digests[self._position] = self._prefix
+            yield record
+        if self._position < self._offset:
+            raise ValueError("Filtered checkpoint prefix is shorter than expected")
+
+
 class _FilteredFetchState(Protocol):
     """Structural contract for FilteredDataSource fetch helpers."""
 
+    _filter_cursor: FilteredResumeCursor | None
     _data_source: DataSourcePort
     _filter_config: InputFilterConfig
     _filter_ids: list[str] | None
@@ -30,6 +96,39 @@ class _FilteredFetchState(Protocol):
     def _ensure_filterable_adapter(self, mode: str) -> None:
         """Check adapter supports the requested filtering mode."""
         ...
+
+
+def prepare_filter_cursor(
+    state: _FilteredFetchState,
+    *,
+    offset: int,
+    saved: object,
+    limit: int | None,
+    query: str | None,
+) -> FilteredResumeCursor | None:
+    """Fingerprint effective input order and filter options without storing IDs."""
+    config = state._filter_config
+    if not (
+        config.enabled
+        and state._filter_ids
+        and state._data_source.provider_name == "chembl"
+    ):
+        return None
+    identity = _digest(
+        (
+            "chembl-single-id-v1",
+            state._filter_ids,
+            config.filter_field,
+            config.column_name,
+            config.source_path,
+            config.batch_size,
+            config.fallback_column,
+            state._fallback_mapping,
+            limit,
+            query,
+        )
+    )
+    return FilteredResumeCursor(identity, offset, saved)
 
 
 def matches_valid_combination(
@@ -124,6 +223,21 @@ def fetch_without_internal_filters(
     )
 
 
+def _single_column_stream(
+    state: _FilteredFetchState,
+    entity_type: str,
+    limit: int | None,
+    offset: int | None,
+) -> AsyncIterator[JsonDict]:
+    """Apply a cursor only to its original single-column stream."""
+    records = fetch_single_column(state, entity_type, limit)
+    if state._filter_cursor is not None:
+        return state._filter_cursor.replay(records, offset or 0)
+    if offset and state._data_source.provider_name == "chembl":
+        raise ValueError("A filtered ID offset requires a verified checkpoint")
+    return records
+
+
 def fetch_records(
     state: _FilteredFetchState,
     entity_type: str,
@@ -142,10 +256,11 @@ def fetch_records(
             "FilteredDataSource.fetch; filtering is driven by preloaded "
             "InputFilterConfig state."
         )
-    if state._filter_config.enabled and state._multi_filter_ids:
+    enabled = state._filter_config.enabled
+    if enabled and state._multi_filter_ids:
         return fetch_multi_column(state, entity_type, limit)
-    if state._filter_config.enabled and state._filter_ids:
-        return fetch_single_column(state, entity_type, limit)
+    if enabled and state._filter_ids:
+        return _single_column_stream(state, entity_type, limit, offset)
     return fetch_without_internal_filters(
         state,
         entity_type,

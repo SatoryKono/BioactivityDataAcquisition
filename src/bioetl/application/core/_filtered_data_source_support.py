@@ -7,6 +7,9 @@ from typing import TYPE_CHECKING, Protocol
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from bioetl.application.core._filtered_data_source_fetch_support import (
+        FilteredResumeCursor,
+    )
     from bioetl.domain.filtering import (
         FilterColumn,
         FilterLoadResult,
@@ -23,6 +26,7 @@ if TYPE_CHECKING:
 class _FilteredDataSourceState(Protocol):
     """Structural state contract for FilteredDataSource support helpers."""
 
+    _filter_cursor: FilteredResumeCursor | None
     _data_source: DataSourcePort
     _filter_reader: InputFilterPort | None
     _filter_config: InputFilterConfig
@@ -43,6 +47,7 @@ CSV_MULTI_COLUMN_SOURCE_KIND = "csv_multi_column"
 
 async def enter_filtered_data_source(state: _FilteredDataSourceState) -> None:
     """Enter the wrapped adapter and preload any configured filters."""
+    state._filter_cursor = None
     await state._data_source.__aenter__()
     if not state._filter_config.enabled:
         return

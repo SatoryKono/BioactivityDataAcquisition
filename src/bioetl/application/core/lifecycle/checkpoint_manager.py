@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from bioetl.application.core.lifecycle._checkpoint_types import (
@@ -79,6 +80,7 @@ class CheckpointRuntimeService:
         self._clock = clock
         self._compatibility_service = checkpoint_compatibility_service
         self._current_metadata = identity.current_metadata
+        self._filtered_checkpoint: Callable[[int], JsonDict] | None = None
         self._manifest_predecessor_ids: set[str] = set()
         self._compatibility_policy = validate_compatibility_policy(
             identity.compatibility_policy
@@ -188,6 +190,12 @@ class CheckpointRuntimeService:
             self._emit_checkpoint_load_status("loaded")
         return compatible_checkpoint
 
+    def bind_filtered_checkpoint(
+        self, checkpoint: Callable[[int], JsonDict] | None
+    ) -> None:
+        """Bind a filtered source to the confirmed row count for this run."""
+        self._filtered_checkpoint = checkpoint
+
     async def save_checkpoint(self, metadata: CheckpointMetadata | int) -> None:
         """Save checkpoint metadata, accepting the legacy integer shorthand."""
         if isinstance(metadata, int):
@@ -204,6 +212,13 @@ class CheckpointRuntimeService:
         metadata_payload = metadata_with_checkpoint_saved_at(
             metadata, clock=self._clock
         )
+        if self._filtered_checkpoint is not None:
+            metadata_payload["run_context"] = {
+                **(metadata.run_context or {}),
+                "filtered_id_cursor": self._filtered_checkpoint(
+                    metadata.records_processed
+                ),
+            }
         await self._checkpoint.save(
             pipeline=self._pipeline_name,
             run_id=self._run_id,
