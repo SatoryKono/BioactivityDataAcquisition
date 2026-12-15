@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "48c757a59050036c410b866302d3a32c900ee041",
+  "source_ref": "709f002d0fc570e11f7a77e8c5a298771b863063",
+  "source_reviews": {
+    "src/bioetl/domain/exceptions/network/service.py": "The immutable failure snapshot now carries an optional literal for a physical send outcome. This domain value creates no external resources.",
+    "src/bioetl/infrastructure/adapters/http/_client_retry_models.py": "The per-request state classifies already raised errors using a fixed vocabulary. Its protocol still delegates I/O to the timed HTTP client. No acquisition or cleanup changes.",
+    "src/bioetl/infrastructure/adapters/http/_client_retry_request_flow.py": "The attempt orchestration records transport evidence only when the send counter increases before an exception. HTTP client, dispatch and response cleanup remain delegated to the existing mixin and timing owners.",
+    "src/bioetl/interfaces/cli/commands/domains/run/result_presenter.py": "The CLI displays the bounded last send outcome through existing echo calls. This introduces no new I/O owner or external handle."
+  },
+  "line_updates": {},
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [],
+  "reference_moves": []
+}

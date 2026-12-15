@@ -31,9 +31,19 @@ __all__ = [
     "ProviderRequestFailure",
     "RateLimitError",
     "RateLimitExceededError",
+    "RequestAttemptOutcome",
     "RequestFailureReason",
     "ServiceAuthenticationError",
     "ServiceUnavailableError",
+]
+
+
+type RequestAttemptOutcome = Literal[
+    "http_response",
+    "remote_protocol_error",
+    "timeout",
+    "network_error",
+    "transport_error",
 ]
 
 
@@ -59,6 +69,8 @@ class ProviderRequestFailure:
     circuit_state: str | None = None
     provider_retry_after_seconds: float | None = None
     circuit_cooldown_seconds: float | None = None
+    # A later send can fail before headers while last_http_status stays populated.
+    last_attempt_outcome: RequestAttemptOutcome | None = None
 
     @property
     def probe_delay_seconds(self) -> float | None:
@@ -102,16 +114,6 @@ class ApiError(RecoverableError):
         if status_code:
             msg = f"[{status_code}] {message}"
         super().__init__(msg)
-
-
-# =============================================================================
-# External Service Exceptions (RULES.md §7.2)
-# =============================================================================
-#
-# These exceptions provide abstract error types for external data sources.
-# Domain/application layers should catch these abstract exceptions, not
-# provider-specific ones. Infrastructure adapters MUST translate provider-specific
-# errors into this hierarchy at the adapter boundary.
 
 
 class ExternalServiceError(RecoverableError):

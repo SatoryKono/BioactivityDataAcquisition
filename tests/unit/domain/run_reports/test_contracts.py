@@ -64,6 +64,25 @@ def test_pipeline_run_report_golden_matches_v1_schema() -> None:
     assert payload["identity"]["run_type"] == "incremental"
 
 
+def test_request_outcome_is_optional_and_bounded() -> None:
+    from typing import get_args
+
+    from bioetl.domain.exceptions.network.service import RequestAttemptOutcome
+
+    schema = json.loads((CONTRACT_ROOT / "pipeline_run_report.v1.json").read_text())
+    validator = validator_for(schema)(schema["properties"]["failure"])
+    legacy = {"last_http_status": 504, "terminal_reason": "circuit_open"}
+    validator.validate(legacy)
+    outcomes = get_args(RequestAttemptOutcome.__value__)
+    assert set(validator.schema["properties"]["last_attempt_outcome"]["enum"]) == {
+        None,
+        *outcomes,
+    }
+    for outcome in (*outcomes, None):
+        validator.validate({**legacy, "last_attempt_outcome": outcome})
+    assert not validator.is_valid({**legacy, "last_attempt_outcome": "arbitrary text"})
+
+
 def test_chembl_assay_backfill_run_report_golden_matches_v1_schema() -> None:
     payload = validate_fixture(
         schema_name="pipeline_run_report.v1.json",

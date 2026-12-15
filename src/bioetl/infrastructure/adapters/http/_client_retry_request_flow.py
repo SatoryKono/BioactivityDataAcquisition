@@ -116,6 +116,8 @@ class HTTPClientRetryRequestFlow(_RetryRequestBase):
         retry_state: _RetryRequestState | None = None,
     ) -> httpx.Response | _RequestAttemptOutcome:
         """Execute one request attempt and return response or retry decision."""
+        sends_before = retry_state.requests_sent if retry_state is not None else 0
+        response = None
         try:
             try:
                 response = await self._execute_single_attempt(
@@ -147,6 +149,13 @@ class HTTPClientRetryRequestFlow(_RetryRequestBase):
                 ValueError,
                 httpx.HTTPError,
             ) as exc:
+                # Ignore pre-dispatch rejections and post-response retry policy errors.
+                if (
+                    response is None
+                    and retry_state is not None
+                    and retry_state.requests_sent > sends_before
+                ):
+                    retry_state.record_transport_error(exc)
                 outcome = await self._handle_request_exception(
                     exc,
                     method=method,
