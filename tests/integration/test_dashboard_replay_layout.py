@@ -40,8 +40,8 @@ def test_replay_layout_preserves_checks_and_identity_scope():
         in anchors["root_selector"]
     )
     readiness_query = by_id[9418]["targets"][0]["root_selector"]
-    assert "$map(replay_checks^(" in readiness_query
-    assert "result='fail' ? 0 : result='unknown' ? 1" in readiness_query
+    assert "3, ordinal).check" in readiness_query
+    assert "check.result='fail' ? 0 : check.result='unknown' ? 1" in readiness_query
     assert "First blocker: " in readiness_query
     for panel in by_id.values():
         for target in panel.get("targets", []):
