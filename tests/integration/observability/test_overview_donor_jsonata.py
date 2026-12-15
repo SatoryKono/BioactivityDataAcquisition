@@ -656,6 +656,21 @@ def test_dq_verdict_and_reason_are_independent_of_provider(provider: str) -> Non
     assert status["saved_trust"] == "OK"
 
 
+def test_dq_marks_a_selector_error_as_unassessed() -> None:
+    from bioetl.interfaces.http._selected_run_unavailable import unavailable_status
+
+    payload = unavailable_status(
+        "chembl_assay",
+        "6d772e1f-13f7-59d3-8f08-0acb8cb609fd",
+        "ERROR",
+        "selector_context_mismatch",
+    )
+    status = _dq_status(payload)
+    assert status["dq_status_display"] == status["status_display"] == "ERROR"
+    assert status["dq_reason_display"] == "Not assessed: selection mismatch"
+    assert status["reason_display"] == "Run does not match filters"
+
+
 @pytest.mark.parametrize("domains", [[], [{"domain": "Data Quality", "verdict": None}]])
 def test_missing_dq_never_inherits_a_successful_run(domains) -> None:
     payload = donor_payload("2026-12-04T18:24:00Z", "2026-12-04T18:24:08Z")

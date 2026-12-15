@@ -17,6 +17,7 @@ STATUS_URL = (
 )
 
 _SELECTED_RUN_STAGES_TITLE = "Inspect Selected Run Stages"
+_SAVED_PREFIX = "SELECTED RUN · "
 
 DESCRIPTION = (
     "SELECTED RUN · Saved evidence for this Run ID. Missing checks are INCOMPLETE; "
@@ -30,12 +31,12 @@ STATUS_DESCRIPTION = (
     "Run verdict is the overall assessment of this Run ID. "
     "Processing is the ETL outcome. Trust is the saved Trust verdict and does not "
     "authorize replay. DQ reason explains the domain. Run reason covers the run. "
-    + DESCRIPTION.removeprefix("SELECTED RUN · ")
+    + DESCRIPTION.removeprefix(_SAVED_PREFIX)
 )
 _INCIDENT_STATUS_DESCRIPTION = (
     "SELECTED RUN · Overall verdict is the data quality assessment of this Run ID. "
     "Processing is the ETL outcome. Trust is the saved Trust verdict and does not "
-    "authorize replay. " + DESCRIPTION.removeprefix("SELECTED RUN · ")
+    "authorize replay. " + DESCRIPTION.removeprefix(_SAVED_PREFIX)
 )
 
 
@@ -189,7 +190,7 @@ def _stamp_control_plane_copy(panel: dict[str, object], uid: object) -> None:
     if panel.get("id") == 9403:
         description = str(panel.get("description") or "")
         panel["description"] = description.replace(
-            "SELECTED RUN · CURRENT · ", "SELECTED RUN · "
+            "SELECTED RUN · CURRENT · ", _SAVED_PREFIX
         ).replace("Inspect Recent Runs", "Run Explorer")
     if panel.get("id") == 9421:
         panel["description"] = (

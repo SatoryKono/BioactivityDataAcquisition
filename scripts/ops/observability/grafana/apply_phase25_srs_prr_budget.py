@@ -70,6 +70,7 @@ _NO_RECORDS = "NO RECORDS"
 _COL_REASON_DETAILS = "Reason details"
 _CUSTOM_HIDDEN = "custom.hidden"
 _CUSTOM_WIDTH = "custom.width"
+_CELL_OPTIONS = "custom.cellOptions"
 
 OV_IDENTITY = (
     "/d/bioetl-overview-v2/3-run-overview"
@@ -588,17 +589,20 @@ _DQ_STATUS = (
     "$selection := $run in ['SELECT RUN', 'NO RUNS']; "
     "$failure := $run in ['QUERY ERROR', 'SOURCE TIMEOUT', 'SOURCE QUEUE', "
     "'SOURCE ERROR', 'Source unavailable']; "
+    "$mismatch := presentation_summary[0].reason = 'selector_context_mismatch'; "
     "$assessed := $type($d.verdict) = 'string' and $trim($d.verdict) != ''; "
     "[$merge([presentation_summary[0], {"
     "'dq_status_display': $selection or $failure ? $run : "
     f"($assessed ? {jsonata_status_display_expr()} : 'INCOMPLETE'), "
-    "'dq_reason_display': $selection ? ($run = 'SELECT RUN' ? 'Choose a run' : "
+    "'dq_reason_display': $mismatch ? 'Not assessed: selection mismatch' : "
+    "$selection ? ($run = 'SELECT RUN' ? 'Choose a run' : "
     "'No runs in the selected scope') : ($failure ? presentation_summary[0].reason : "
     "($assessed ? ($d.reason_display ? $d.reason_display : $d.reason) : "
     "'Data Quality assessment not recorded')), "
     "'status_display': $run, "
     "'saved_trust': presentation_trust[0].trust_status, "
-    "'reason_display': ($issues := presentation_domains[verdict != 'OK' and "
+    "'reason_display': $mismatch ? 'Run does not match filters' : "
+    "($issues := presentation_domains[verdict != 'OK' and "
     "verdict != 'N/A' and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; "
     "$count($issues) > 0 ? $join($map($issues, function($d) { "
     "$d.domain & ': ' & ($d.reason = 'run_observation_missing' ? "
@@ -1244,7 +1248,7 @@ def _configure_overview_summary(summary: dict[str, Any]) -> None:
                 {"id": "links", "value": []},
                 {"id": _CUSTOM_WIDTH, "value": 104},
                 {
-                    "id": "custom.cellOptions",
+                    "id": _CELL_OPTIONS,
                     "value": {"type": "markdown", "wrapText": False},
                 },
             ],
@@ -1531,7 +1535,7 @@ def _dq_status_overrides(panel: dict[str, Any]) -> None:
     stamp_source_ui_value_map(states)
     for field in ("Data Quality", "Run verdict"):
         _override(panel, field, _CUSTOM_WIDTH, 138)
-        _override(panel, field, "custom.cellOptions", {"type": "color-text"})
+        _override(panel, field, _CELL_OPTIONS, {"type": "color-text"})
         _override(panel, field, "mappings", [{"type": "value", "options": states}])
         _override(panel, field, "links", [])
     for field, mappings in (
@@ -1546,9 +1550,7 @@ def _dq_status_overrides(panel: dict[str, Any]) -> None:
             },
         ),
     ):
-        _override(
-            panel, field, "custom.cellOptions", {"type": "auto", "wrapText": True}
-        )
+        _override(panel, field, _CELL_OPTIONS, {"type": "auto", "wrapText": True})
         _override(panel, field, "custom.wrapText", True)
         _override(panel, field, "custom.inspect", True)
         _override(panel, field, "mappings", [{"type": "value", "options": mappings}])
