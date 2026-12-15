@@ -1,7 +1,7 @@
 {
   "schema_version": "architecture-suite-burndown-inventory-v1",
   "linked_issue": "#8331",
-  "generated_at_utc": "2026-10-17T21:34:08.150384+00:00",
+  "generated_at_utc": "2026-12-15T07:11:16.273449+00:00",
   "local_lane_recommendation": {
     "pr_default": "architecture-fast-boundary",
     "full_audit": "architecture or architecture-slow-governance",
@@ -12,111 +12,111 @@
     ]
   },
   "scan": {
-    "file_count": 541,
-    "approx_loc": 109007,
-    "skip_xfail_pattern_hits": 141,
-    "multi_file_families_count": 0,
+    "file_count": 573,
+    "approx_loc": 125105,
+    "skip_xfail_pattern_hits": 153,
+    "multi_file_families_count": 1,
     "duplicate_ratchet_candidates": {},
     "largest_files": [
       {
-        "path": "tests/architecture/test_removed_surface_freeze_guards.py",
-        "loc": 1717
+        "path": "tests/architecture/ci/test_event_journal.py",
+        "loc": 1997
       },
       {
         "path": "tests/architecture/test_docker_runtime_contracts.py",
-        "loc": 1666
+        "loc": 1936
+      },
+      {
+        "path": "tests/architecture/test_removed_surface_freeze_guards.py",
+        "loc": 1784
       },
       {
         "path": "tests/architecture/test_config_ci_invariants.py",
-        "loc": 1504
-      },
-      {
-        "path": "tests/architecture/test_test_governance_audit.py",
-        "loc": 1398
+        "loc": 1568
       },
       {
         "path": "tests/architecture/test_github_actions_runtime_policy.py",
-        "loc": 1287
+        "loc": 1563
+      },
+      {
+        "path": "tests/architecture/test_test_governance_audit.py",
+        "loc": 1499
+      },
+      {
+        "path": "tests/architecture/test_reduce_benchmark_evidence.py",
+        "loc": 1361
+      },
+      {
+        "path": "tests/architecture/ci/test_event_journal_damage.py",
+        "loc": 1274
       },
       {
         "path": "tests/architecture/test_quality_debt_scorecard.py",
-        "loc": 1221
-      },
-      {
-        "path": "tests/architecture/test_port_contracts.py",
-        "loc": 1132
+        "loc": 1227
       },
       {
         "path": "tests/architecture/test_layer_dependencies.py",
-        "loc": 1078
+        "loc": 1190
+      },
+      {
+        "path": "tests/architecture/test_port_contracts.py",
+        "loc": 1136
       },
       {
         "path": "tests/architecture/test_strict_architecture_contracts.py",
-        "loc": 1051
+        "loc": 1053
+      },
+      {
+        "path": "tests/architecture/test_pytest_benchmark_caller_contract.py",
+        "loc": 1012
       },
       {
         "path": "tests/architecture/test_regression_metrics.py",
         "loc": 992
       },
       {
-        "path": "tests/architecture/test_reduce_benchmark_evidence.py",
-        "loc": 971
-      },
-      {
         "path": "tests/architecture/test_adapter_contracts.py",
         "loc": 961
       },
       {
+        "path": "tests/architecture/test_forbidden_imports.py",
+        "loc": 947
+      },
+      {
+        "path": "tests/architecture/test_layer_aware_suffix_policy.py",
+        "loc": 920
+      },
+      {
+        "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
+        "loc": 891
+      },
+      {
         "path": "tests/architecture/test_module_coverage_inventory.py",
-        "loc": 859
+        "loc": 864
       },
       {
         "path": "tests/architecture/test_port_contracts_hypothesis.py",
         "loc": 859
       },
       {
-        "path": "tests/architecture/test_forbidden_imports.py",
-        "loc": 839
-      },
-      {
         "path": "tests/architecture/test_public_facade_inventory.py",
-        "loc": 802
-      },
-      {
-        "path": "tests/architecture/test_layer_aware_suffix_policy.py",
-        "loc": 703
-      },
-      {
-        "path": "tests/architecture/test_documentation_sync.py",
-        "loc": 697
-      },
-      {
-        "path": "tests/architecture/test_observability_metric_governance.py",
-        "loc": 694
+        "loc": 803
       },
       {
         "path": "tests/architecture/test_required_checks_prose_consistency.py",
-        "loc": 691
+        "loc": 794
       },
       {
-        "path": "tests/architecture/test_root_hygiene_review_registry.py",
-        "loc": 689
+        "path": "tests/architecture/test_junie_runtime_ci_contract.py",
+        "loc": 743
       },
       {
-        "path": "tests/architecture/test_circleci_migration_contract.py",
-        "loc": 688
+        "path": "tests/architecture/test_observability_metric_governance.py",
+        "loc": 737
       },
       {
-        "path": "tests/architecture/test_port_contracts_resilience_concurrency.py",
-        "loc": 676
-      },
-      {
-        "path": "tests/architecture/test_di_compliance.py",
-        "loc": 653
-      },
-      {
-        "path": "tests/architecture/test_interfaces_no_infrastructure.py",
-        "loc": 615
+        "path": "tests/architecture/test_issue_12029_remaining_parity_gates.py",
+        "loc": 728
       }
     ]
   },
