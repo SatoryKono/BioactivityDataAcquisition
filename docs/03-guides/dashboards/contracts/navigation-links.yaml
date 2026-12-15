@@ -156,6 +156,7 @@ allowed_dashboard_link_vars:
   - run_id
   - provider
   - alert_history
+  - read_latency_quantile
   bioetl-run-explorer-v1:
   - workflow
   - pipeline

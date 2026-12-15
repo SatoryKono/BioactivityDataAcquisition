@@ -66,6 +66,7 @@ def test_run_explorer_has_explicit_header_reset(profile: str) -> None:
     assert query["var-run_id"] == ["-"]
     assert query["var-lookup_run_id"] == [""]
     assert "${__url_time_range}" in url
+    assert "Run ID / Details for evidence and quality" in html
     assert "Last 20 launches" in html
     assert "independent of the time range" in html
 

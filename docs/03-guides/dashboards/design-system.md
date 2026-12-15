@@ -525,12 +525,14 @@ Implementation guardrails:
 Источник фиксированного словаря для `links[].title`: `docs/03-guides/dashboards/navigation-contract.md`.
 
 Правила:
-- Названия top-level ссылок MUST совпадать с каноническими строками из navigation contract: `Run Explorer`, `Replay Readiness`, `Run Overview`, `Incident Workspace` (visible bus; Data Quality is contextual; **no** `Silver Reject Explorer` / `Explore Logs` / `Explore Traces`).
+- Названия top-level ссылок MUST совпадать с каноническими строками из navigation contract: `Run Explorer`, `Replay Readiness`, `Run Overview`, `Data Quality`, `Incident Workspace` (visible bus; **no** `Silver Reject Explorer` / `Explore Logs` / `Explore Traces`).
 - Формулировки вида `Back to Overview`, `5. Control Plane`, `6. Workflow Overview`, `Explore Logs (Loki, tracing profile)`, `Explore Traces (Tempo, tracing profile)`, `Next Recommended Drilldown`, and reintroduced adjunct titles, считаются legacy-лексикой и не допускаются в shipped top navigation.
 
-Navigation panel 1000 renders the same four-chip composition on Replay Readiness,
-Run Overview, Data Quality and Incident Workspace. Run Explorer uses row actions. It MUST use theme-safe contrast, a visible
-focus state, and wrapping responsive layout at `1024px`.
+Navigation panel 1000 uses five destinations on all five operator dashboards.
+The current dashboard is a non-interactive label. The catalog state, its UTC
+timestamp when stale and the keyboard-focusable Retry link must remain fully
+visible after wrapping in either theme, including at 200% zoom. Retry retains
+the current selection and time range. Run Explorer also exposes row actions.
 
 ### 7.1) Link title style-guide: Back / Open / Investigate
 
@@ -734,9 +736,10 @@ but its former smaller floors are superseded.
 
 Operator-facing HTML in text panels MUST distinguish five inline roles so
 dashboard names, panel titles, and status tokens do not share one bold style.
-Color MUST NOT be the only carrier of the role. Navigation-bus chips stay on
-the existing theme-safe chip contract (`gap:8px`, chip `padding:0 8px`) and are
-not this inline rule.
+Color MUST NOT be the only carrier of the role. Navigation uses 16 px text and 4 px gaps.
+Data Quality and Incident Workspace wrap together. The catalog group
+reserves at least 44% of the line to keep Retry clear of the floating
+Grafana toolbar even when the status is short.
 
 | Role | Visible form | HTML | Example |
 | --- | --- | --- | --- |

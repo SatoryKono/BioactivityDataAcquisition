@@ -75,13 +75,17 @@ accepts the selected pipeline, run ID, and the JSON/Markdown format only.
 Adjunct Explore handoffs for Loki/Tempo and the Silver Reject Explorer dashboard
 were **removed 2026-07-23** (see
 [monitoring-surface-reduction](../../05-operations/runbooks/monitoring-surface-reduction-2026-07-23.md)).
-Links use solid contrast-safe colors and wrap at `1024px` via
-`flex-wrap:wrap` + `flex:1 1 9.5rem` chips (not fixed `19.5%`/`nowrap`);
-horizontal clipping and light-theme white-on-white states are defects. On Run
-Overview the saved-vs-fleet subtitle lives **inside** the nav bus chrome
-(`id=1000`, `header_bus.by_uid.bioetl-overview-v2.height=3`); legacy panel
-`id=1001` was removed. Per-UID bus geometry is authoritative in
-`navigation-links.yaml` `navigation_surfaces.header_bus.by_uid`.
+Panel 1000 wraps the five destinations and keeps the catalog status and
+Retry together. Check the entire timestamp and the focused Retry link against
+each clipping ancestor. The outer panel can fit while a nested line is hidden.
+Per-UID bus geometry is defined in `navigation-links.yaml` under
+`navigation_surfaces.header_bus.by_uid`.
+
+Retry reopens the same dashboard with its current time range, Workflow,
+Pipeline, Run Type and Run ID. It also retains the Run Explorer lookup or
+the Incident provider, alert history and read latency quantile. The global
+reset applies only to navigation into Run Explorer from a different screen.
+Tab from the last destination to Retry and press Enter to repeat the request.
 
 YAML также фиксирует time handoff policy в `time_handoff_requirements`:
 - `dashboard_links.required_tokens`: `${__url_time_range}`
