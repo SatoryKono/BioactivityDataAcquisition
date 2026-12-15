@@ -198,3 +198,35 @@ def test_run_id_menu_uses_clicked_row(profile: str) -> None:
         assert query.get("viewPanel", []) == (
             [] if panel_id is None else [str(panel_id)]
         )
+
+
+def _in_navigation_zone(uid: str, grid: dict, contract: dict) -> bool:
+    zone = contract["visual_bus_zone"]
+    explorer = contract["global_explorer_reset"]["target_uid"]
+    allowed = [zone["explorer_y"]] if uid == explorer else zone["details_y"]
+    return (
+        grid["x"] == 0
+        and grid["w"] == zone["width"]
+        and grid["h"] == zone["height"]
+        and grid["y"] in allowed
+    )
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_navigation_zone_and_destination_order(profile: str) -> None:
+    contract = _load_contract()
+    uids = contract["visual_bus_uids_ordered"]
+    titles = contract["visual_bus_titles_ordered"]
+    assert len(uids) == len(titles) == 5
+    for uid in uids:
+        path = Path("grafana") / profile / f"{uid}.json"
+        model = json.loads(path.read_bytes())
+        (bus,) = [p for p in model["panels"] if p["id"] == 1000]
+        grid = bus["gridPos"]
+        assert _in_navigation_zone(uid, grid, contract), path
+        assert not _in_navigation_zone(uid, {**grid, "y": 5}, contract)
+        expected = [
+            title for key, title in zip(uids, titles, strict=True) if key != uid
+        ]
+        assert [link["title"] for link in bus["links"]] == expected
+        assert bus["options"]["content"].count('aria-current="page"') == 1
