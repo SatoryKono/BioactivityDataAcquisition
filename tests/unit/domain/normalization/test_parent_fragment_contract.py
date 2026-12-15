@@ -178,7 +178,7 @@ def test_evidence_requires_a_nonempty_smiles() -> None:
         FragmentEvidence(smiles=" ", formal_charge=0)
 
 
-def test_payload_has_stable_keys_and_keeps_the_source_verbatim() -> None:
+def test_fragment_payload_preserves_keys_and_verbatim_source() -> None:
     """The payload separates the source from the decision with stable keys."""
     payload = _result(source_smiles="CCN.Cl ").to_payload()
     assert payload["source_smiles"] == "CCN.Cl "
@@ -189,14 +189,14 @@ def test_payload_has_stable_keys_and_keeps_the_source_verbatim() -> None:
     assert json.loads(json.dumps(payload))["fragments"][0]["smiles"] == "CCN"
 
 
-def test_result_is_immutable() -> None:
+def test_fragment_result_is_immutable() -> None:
     """The recorded decision cannot be edited after the fact."""
     result = _result()
     with pytest.raises(FrozenInstanceError):
         result.status = ParentFragmentStatus.RESOLVED
 
 
-def test_noop_implements_the_public_protocol() -> None:
+def test_fragment_noop_implements_the_public_protocol() -> None:
     """The no-op port satisfies the runtime-checkable protocol."""
     port: ParentFragmentPort = NoOpParentFragmentPort()
     assert isinstance(port, ParentFragmentPort)

@@ -146,7 +146,7 @@ def test_two_different_apis_are_preserved_as_a_mixture(
     assert result.retained_count == 2
 
 
-def test_tetrafluoroborate_is_retained_by_policy(
+def test_fragment_resolver_retains_tetrafluoroborate_by_policy(
     resolver: RdkitParentFragmentResolution,
 ) -> None:
     """BF4- next to an amine is retained; a non-pharmaceutical ion is not removed."""
@@ -159,7 +159,7 @@ def test_tetrafluoroborate_is_retained_by_policy(
     assert "protected_fragment_retained_by_policy" in reasons
 
 
-def test_tfa_is_retained_with_its_pending_decision_warning(
+def test_fragment_resolver_retains_tfa_with_pending_decision_warning(
     resolver: RdkitParentFragmentResolution,
 ) -> None:
     """TFA stays retained with TFA_RETAIN_PENDING_SIGNED_DECISION."""
@@ -190,7 +190,7 @@ def test_enhanced_stereo_groups_survive_perception(
     assert "&1:1" in result.parent_smiles
 
 
-def test_invalid_smiles_is_refused_with_a_reason(
+def test_fragment_resolver_refuses_invalid_smiles_with_a_reason(
     resolver: RdkitParentFragmentResolution,
 ) -> None:
     """A malformed structure is refused, never guessed."""
@@ -200,7 +200,7 @@ def test_invalid_smiles_is_refused_with_a_reason(
     assert "smiles_parse_failed" in result.warnings
 
 
-def test_missing_structure_is_refused(
+def test_fragment_resolver_refuses_missing_structure(
     resolver: RdkitParentFragmentResolution,
 ) -> None:
     """A blank structure is refused without a fragment decision."""

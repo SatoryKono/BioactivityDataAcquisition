@@ -179,7 +179,7 @@ def test_result_records_removals_audit_and_dictionary() -> None:
     assert json.loads(json.dumps(payload))["status"] == "cleaned"
 
 
-def test_result_is_immutable() -> None:
+def test_structure_result_is_immutable() -> None:
     result = ParentStructureResult(
         status=ParentStructureStatus.UNCHANGED, policy_version="1.0.0"
     )
@@ -187,7 +187,7 @@ def test_result_is_immutable() -> None:
         result.status = ParentStructureStatus.CLEANED
 
 
-def test_noop_implements_the_public_protocol() -> None:
+def test_structure_noop_implements_the_public_protocol() -> None:
     port: ParentStructurePort = NoOpParentStructurePort()
     assert isinstance(port, ParentStructurePort)
 
@@ -204,7 +204,7 @@ def test_noop_reports_toolkit_absence_without_inventing_a_parent() -> None:
     assert result.warnings == ("toolkit_unavailable",)
 
 
-def test_toolkit_unavailable_status_requires_an_unavailable_toolkit() -> None:
+def test_structure_unavailable_status_requires_an_unavailable_toolkit() -> None:
     """A toolkit_unavailable status must not claim that the toolkit is available."""
     with pytest.raises(ValueError, match="toolkit_available=False"):
         ParentStructureResult(

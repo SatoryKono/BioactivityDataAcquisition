@@ -846,20 +846,7 @@
     }
   },
   "assertless_total_candidates": 72,
-  "budget_violations": [
-    {
-      "actual": 8,
-      "budget": "duplicate_test_names_max",
-      "expected_max": 0,
-      "metric": "duplicate_test_names"
-    },
-    {
-      "actual": 21,
-      "budget": "duplicate_test_name_occurrences_max",
-      "expected_max": 0,
-      "metric": "duplicate_test_name_occurrences"
-    }
-  ],
+  "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
   "compatibility_test_files": 0,
@@ -1005,126 +992,16 @@
     }
   },
   "date_today_call_sites": 0,
-  "duplicate_test_name_inventory": [
-    {
-      "classification": "cross_file",
-      "count": 4,
-      "lane_counts": {
-        "unit": 4
-      },
-      "locations": [
-        "tests/unit/domain/normalization/test_parent_fragment_contract.py:199",
-        "tests/unit/domain/normalization/test_parent_structure_contract.py:190",
-        "tests/unit/domain/normalization/test_stereochemistry_contract.py:151",
-        "tests/unit/infrastructure/adapters/test_parent_normalization.py:31"
-      ],
-      "name": "test_noop_implements_the_public_protocol",
-      "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-    },
-    {
-      "classification": "cross_file",
-      "count": 4,
-      "lane_counts": {
-        "unit": 4
-      },
-      "locations": [
-        "tests/unit/domain/normalization/test_parent_fragment_contract.py:192",
-        "tests/unit/domain/normalization/test_parent_normalization_contract.py:101",
-        "tests/unit/domain/normalization/test_parent_structure_contract.py:182",
-        "tests/unit/domain/value_objects/test_silver_result.py:62"
-      ],
-      "name": "test_result_is_immutable",
-      "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-    },
-    {
-      "classification": "cross_file",
-      "count": 3,
-      "lane_counts": {
-        "unit": 3
-      },
-      "locations": [
-        "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:203",
-        "tests/unit/infrastructure/adapters/test_parent_normalization.py:137",
-        "tests/unit/infrastructure/adapters/test_parent_structure.py:270"
-      ],
-      "name": "test_missing_structure_is_refused",
-      "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-    },
-    {
-      "classification": "cross_file",
-      "count": 2,
-      "lane_counts": {
-        "unit": 2
-      },
-      "locations": [
-        "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:193",
-        "tests/unit/infrastructure/adapters/test_parent_normalization.py:125"
-      ],
-      "name": "test_invalid_smiles_is_refused_with_a_reason",
-      "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-    },
-    {
-      "classification": "cross_file",
-      "count": 2,
-      "lane_counts": {
-        "unit": 2
-      },
-      "locations": [
-        "tests/unit/domain/normalization/test_parent_fragment_contract.py:181",
-        "tests/unit/domain/normalization/test_parent_normalization_contract.py:46"
-      ],
-      "name": "test_payload_has_stable_keys_and_keeps_the_source_verbatim",
-      "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-    },
-    {
-      "classification": "cross_file",
-      "count": 2,
-      "lane_counts": {
-        "unit": 2
-      },
-      "locations": [
-        "tests/unit/domain/normalization/test_parent_fragment_decision.py:289",
-        "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:149"
-      ],
-      "name": "test_tetrafluoroborate_is_retained_by_policy",
-      "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-    },
-    {
-      "classification": "cross_file",
-      "count": 2,
-      "lane_counts": {
-        "unit": 2
-      },
-      "locations": [
-        "tests/unit/domain/normalization/test_parent_fragment_decision.py:302",
-        "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:162"
-      ],
-      "name": "test_tfa_is_retained_with_its_pending_decision_warning",
-      "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-    },
-    {
-      "classification": "cross_file",
-      "count": 2,
-      "lane_counts": {
-        "unit": 2
-      },
-      "locations": [
-        "tests/unit/domain/normalization/test_parent_normalization_contract.py:82",
-        "tests/unit/domain/normalization/test_parent_structure_contract.py:207"
-      ],
-      "name": "test_toolkit_unavailable_status_requires_an_unavailable_toolkit",
-      "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-    }
-  ],
+  "duplicate_test_name_inventory": [],
   "duplicate_test_name_inventory_summary": {
-    "cross_file_groups": 8,
-    "duplicate_occurrences": 21,
+    "cross_file_groups": 0,
+    "duplicate_occurrences": 0,
     "mixed_groups": 0,
     "same_file_groups": 0,
-    "total_duplicate_names": 8
+    "total_duplicate_names": 0
   },
-  "duplicate_test_name_occurrences": 21,
-  "duplicate_test_names": 8,
+  "duplicate_test_name_occurrences": 0,
+  "duplicate_test_names": 0,
   "fixture_asset_duplication": {
     "duplicate_files": 0,
     "duplicate_groups": 0,
@@ -1132,11 +1009,11 @@
     "max_group_size": 0,
     "scan_root": "tests/fixtures",
     "scope_file_counts": {
-      "fixture": 90,
+      "fixture": 92,
       "golden": 33,
       "vcr": 344
     },
-    "total_files": 467,
+    "total_files": 469,
     "tracked_extensions": [
       ".json",
       ".yaml",
@@ -1876,126 +1753,16 @@
       }
     },
     "date_today_call_sites": 0,
-    "duplicate_test_name_inventory": [
-      {
-        "classification": "cross_file",
-        "count": 4,
-        "lane_counts": {
-          "unit": 4
-        },
-        "locations": [
-          "tests/unit/domain/normalization/test_parent_fragment_contract.py:199",
-          "tests/unit/domain/normalization/test_parent_structure_contract.py:190",
-          "tests/unit/domain/normalization/test_stereochemistry_contract.py:151",
-          "tests/unit/infrastructure/adapters/test_parent_normalization.py:31"
-        ],
-        "name": "test_noop_implements_the_public_protocol",
-        "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-      },
-      {
-        "classification": "cross_file",
-        "count": 4,
-        "lane_counts": {
-          "unit": 4
-        },
-        "locations": [
-          "tests/unit/domain/normalization/test_parent_fragment_contract.py:192",
-          "tests/unit/domain/normalization/test_parent_normalization_contract.py:101",
-          "tests/unit/domain/normalization/test_parent_structure_contract.py:182",
-          "tests/unit/domain/value_objects/test_silver_result.py:62"
-        ],
-        "name": "test_result_is_immutable",
-        "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-      },
-      {
-        "classification": "cross_file",
-        "count": 3,
-        "lane_counts": {
-          "unit": 3
-        },
-        "locations": [
-          "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:203",
-          "tests/unit/infrastructure/adapters/test_parent_normalization.py:137",
-          "tests/unit/infrastructure/adapters/test_parent_structure.py:270"
-        ],
-        "name": "test_missing_structure_is_refused",
-        "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-      },
-      {
-        "classification": "cross_file",
-        "count": 2,
-        "lane_counts": {
-          "unit": 2
-        },
-        "locations": [
-          "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:193",
-          "tests/unit/infrastructure/adapters/test_parent_normalization.py:125"
-        ],
-        "name": "test_invalid_smiles_is_refused_with_a_reason",
-        "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-      },
-      {
-        "classification": "cross_file",
-        "count": 2,
-        "lane_counts": {
-          "unit": 2
-        },
-        "locations": [
-          "tests/unit/domain/normalization/test_parent_fragment_contract.py:181",
-          "tests/unit/domain/normalization/test_parent_normalization_contract.py:46"
-        ],
-        "name": "test_payload_has_stable_keys_and_keeps_the_source_verbatim",
-        "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-      },
-      {
-        "classification": "cross_file",
-        "count": 2,
-        "lane_counts": {
-          "unit": 2
-        },
-        "locations": [
-          "tests/unit/domain/normalization/test_parent_fragment_decision.py:289",
-          "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:149"
-        ],
-        "name": "test_tetrafluoroborate_is_retained_by_policy",
-        "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-      },
-      {
-        "classification": "cross_file",
-        "count": 2,
-        "lane_counts": {
-          "unit": 2
-        },
-        "locations": [
-          "tests/unit/domain/normalization/test_parent_fragment_decision.py:302",
-          "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:162"
-        ],
-        "name": "test_tfa_is_retained_with_its_pending_decision_warning",
-        "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-      },
-      {
-        "classification": "cross_file",
-        "count": 2,
-        "lane_counts": {
-          "unit": 2
-        },
-        "locations": [
-          "tests/unit/domain/normalization/test_parent_normalization_contract.py:82",
-          "tests/unit/domain/normalization/test_parent_structure_contract.py:207"
-        ],
-        "name": "test_toolkit_unavailable_status_requires_an_unavailable_toolkit",
-        "suggested_pattern": "test_<subject>__<condition>__<expected_behavior>"
-      }
-    ],
+    "duplicate_test_name_inventory": [],
     "duplicate_test_name_inventory_summary": {
-      "cross_file_groups": 8,
-      "duplicate_occurrences": 21,
+      "cross_file_groups": 0,
+      "duplicate_occurrences": 0,
       "mixed_groups": 0,
       "same_file_groups": 0,
-      "total_duplicate_names": 8
+      "total_duplicate_names": 0
     },
-    "duplicate_test_name_occurrences": 21,
-    "duplicate_test_names": 8,
+    "duplicate_test_name_occurrences": 0,
+    "duplicate_test_names": 0,
     "fixture_asset_duplication": {
       "duplicate_files": 0,
       "duplicate_groups": 0,
@@ -2003,11 +1770,11 @@
       "max_group_size": 0,
       "scan_root": "tests/fixtures",
       "scope_file_counts": {
-        "fixture": 90,
+        "fixture": 92,
         "golden": 33,
         "vcr": 344
       },
-      "total_files": 467,
+      "total_files": 469,
       "tracked_extensions": [
         ".json",
         ".yaml",
@@ -2033,8 +1800,8 @@
         "test_*.py"
       ],
       "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-      "test_glob_file_count": 3612,
-      "test_python_file_count": 3875,
+      "test_glob_file_count": 3618,
+      "test_python_file_count": 3881,
       "top_level_directories": [
         "tests/architecture/",
         "tests/benchmarks/",
@@ -2074,91 +1841,21 @@
       "top_level_directory_count": 16,
       "top_level_directory_count_including_pycache": 16
     },
-    "top_duplicate_test_names": [
-      {
-        "count": 4,
-        "examples": [
-          "tests/unit/domain/normalization/test_parent_fragment_contract.py:199",
-          "tests/unit/domain/normalization/test_parent_structure_contract.py:190",
-          "tests/unit/domain/normalization/test_stereochemistry_contract.py:151",
-          "tests/unit/infrastructure/adapters/test_parent_normalization.py:31"
-        ],
-        "name": "test_noop_implements_the_public_protocol"
-      },
-      {
-        "count": 4,
-        "examples": [
-          "tests/unit/domain/normalization/test_parent_fragment_contract.py:192",
-          "tests/unit/domain/normalization/test_parent_normalization_contract.py:101",
-          "tests/unit/domain/normalization/test_parent_structure_contract.py:182",
-          "tests/unit/domain/value_objects/test_silver_result.py:62"
-        ],
-        "name": "test_result_is_immutable"
-      },
-      {
-        "count": 3,
-        "examples": [
-          "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:203",
-          "tests/unit/infrastructure/adapters/test_parent_normalization.py:137",
-          "tests/unit/infrastructure/adapters/test_parent_structure.py:270"
-        ],
-        "name": "test_missing_structure_is_refused"
-      },
-      {
-        "count": 2,
-        "examples": [
-          "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:193",
-          "tests/unit/infrastructure/adapters/test_parent_normalization.py:125"
-        ],
-        "name": "test_invalid_smiles_is_refused_with_a_reason"
-      },
-      {
-        "count": 2,
-        "examples": [
-          "tests/unit/domain/normalization/test_parent_fragment_contract.py:181",
-          "tests/unit/domain/normalization/test_parent_normalization_contract.py:46"
-        ],
-        "name": "test_payload_has_stable_keys_and_keeps_the_source_verbatim"
-      },
-      {
-        "count": 2,
-        "examples": [
-          "tests/unit/domain/normalization/test_parent_fragment_decision.py:289",
-          "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:149"
-        ],
-        "name": "test_tetrafluoroborate_is_retained_by_policy"
-      },
-      {
-        "count": 2,
-        "examples": [
-          "tests/unit/domain/normalization/test_parent_fragment_decision.py:302",
-          "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:162"
-        ],
-        "name": "test_tfa_is_retained_with_its_pending_decision_warning"
-      },
-      {
-        "count": 2,
-        "examples": [
-          "tests/unit/domain/normalization/test_parent_normalization_contract.py:82",
-          "tests/unit/domain/normalization/test_parent_structure_contract.py:207"
-        ],
-        "name": "test_toolkit_unavailable_status_requires_an_unavailable_toolkit"
-      }
-    ],
-    "total_test_files": 3612,
-    "total_test_functions": 36840,
+    "top_duplicate_test_names": [],
+    "total_test_files": 3618,
+    "total_test_functions": 36900,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "bac41b3661a9e1bc5b85c290bb24d3d3f4a511e2719bbce31d1ad171d99be9ae",
+  "source_tree_sha256": "d372a34eab4c0c95a35eb7dc0c2018cb057b3db5503a732cb3bb6d8c0539f463",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
     "compatibility_test_files": 0,
     "date_today_call_sites": 0,
-    "duplicate_test_name_occurrences": 21,
-    "duplicate_test_names": 8,
+    "duplicate_test_name_occurrences": 0,
+    "duplicate_test_names": 0,
     "intentional_no_exception_contract": 67,
     "markerless_examples": [],
     "markerless_test_functions": 0,
@@ -2171,8 +1868,8 @@
       "test_*.py"
     ],
     "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-    "test_glob_file_count": 3612,
-    "test_python_file_count": 3875,
+    "test_glob_file_count": 3618,
+    "test_python_file_count": 3881,
     "top_level_directories": [
       "tests/architecture/",
       "tests/benchmarks/",
@@ -2212,80 +1909,9 @@
     "top_level_directory_count": 16,
     "top_level_directory_count_including_pycache": 16
   },
-  "top_duplicate_test_names": [
-    {
-      "count": 4,
-      "examples": [
-        "tests/unit/domain/normalization/test_parent_fragment_contract.py:199",
-        "tests/unit/domain/normalization/test_parent_structure_contract.py:190",
-        "tests/unit/domain/normalization/test_stereochemistry_contract.py:151",
-        "tests/unit/infrastructure/adapters/test_parent_normalization.py:31"
-      ],
-      "name": "test_noop_implements_the_public_protocol"
-    },
-    {
-      "count": 4,
-      "examples": [
-        "tests/unit/domain/normalization/test_parent_fragment_contract.py:192",
-        "tests/unit/domain/normalization/test_parent_normalization_contract.py:101",
-        "tests/unit/domain/normalization/test_parent_structure_contract.py:182",
-        "tests/unit/domain/value_objects/test_silver_result.py:62"
-      ],
-      "name": "test_result_is_immutable"
-    },
-    {
-      "count": 3,
-      "examples": [
-        "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:203",
-        "tests/unit/infrastructure/adapters/test_parent_normalization.py:137",
-        "tests/unit/infrastructure/adapters/test_parent_structure.py:270"
-      ],
-      "name": "test_missing_structure_is_refused"
-    },
-    {
-      "count": 2,
-      "examples": [
-        "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:193",
-        "tests/unit/infrastructure/adapters/test_parent_normalization.py:125"
-      ],
-      "name": "test_invalid_smiles_is_refused_with_a_reason"
-    },
-    {
-      "count": 2,
-      "examples": [
-        "tests/unit/domain/normalization/test_parent_fragment_contract.py:181",
-        "tests/unit/domain/normalization/test_parent_normalization_contract.py:46"
-      ],
-      "name": "test_payload_has_stable_keys_and_keeps_the_source_verbatim"
-    },
-    {
-      "count": 2,
-      "examples": [
-        "tests/unit/domain/normalization/test_parent_fragment_decision.py:289",
-        "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:149"
-      ],
-      "name": "test_tetrafluoroborate_is_retained_by_policy"
-    },
-    {
-      "count": 2,
-      "examples": [
-        "tests/unit/domain/normalization/test_parent_fragment_decision.py:302",
-        "tests/unit/infrastructure/adapters/test_parent_fragment_resolution.py:162"
-      ],
-      "name": "test_tfa_is_retained_with_its_pending_decision_warning"
-    },
-    {
-      "count": 2,
-      "examples": [
-        "tests/unit/domain/normalization/test_parent_normalization_contract.py:82",
-        "tests/unit/domain/normalization/test_parent_structure_contract.py:207"
-      ],
-      "name": "test_toolkit_unavailable_status_requires_an_unavailable_toolkit"
-    }
-  ],
-  "total_test_files": 3612,
-  "total_test_functions": 36840,
+  "top_duplicate_test_names": [],
+  "total_test_files": 3618,
+  "total_test_functions": 36900,
   "unreviewed_assertion_bypass_count": 0,
-  "uuid4_call_sites": 0,
-  "source_tree": "18de87eec76073d7565d9f79a523cd14e159b5567ba2fb71cff0305d89122aca"
+  "uuid4_call_sites": 0
 }

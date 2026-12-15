@@ -267,7 +267,9 @@ def test_invalid_smiles_is_refused(extractor: RdkitParentStructure) -> None:
     assert result.parent_isomeric_smiles is None
 
 
-def test_missing_structure_is_refused(extractor: RdkitParentStructure) -> None:
+def test_structure_extractor_refuses_missing_structure(
+    extractor: RdkitParentStructure,
+) -> None:
     """A blank structure is refused without identifiers."""
     result = extractor.extract_parent("   ", policy=_POLICY)
     assert result.status is ParentStructureStatus.MISSING_STRUCTURE
