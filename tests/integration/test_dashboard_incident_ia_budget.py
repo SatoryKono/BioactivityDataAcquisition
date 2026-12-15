@@ -21,6 +21,8 @@ from tests.integration._dashboard_layout_budgets import (
     ia_budget,
     layout_dashboard_files,
     load_layout_dashboard,
+    row_children,
+    row_expanded_height,
 )
 
 pytestmark = pytest.mark.integration
@@ -39,23 +41,17 @@ def _rows(dashboard: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
-def _child_panels(row: dict[str, Any]) -> list[dict[str, Any]]:
-    return [child for child in row.get("panels") or [] if isinstance(child, dict)]
+def _collapsed_rows(dashboard: dict[str, Any]) -> list[dict[str, Any]]:
+    return [row for row in _rows(dashboard) if row.get("collapsed") is True]
 
 
-def _expanded_height(row: dict[str, Any]) -> int:
-    """Grid rows the row occupies once the operator expands it."""
-    spans = [
-        (
-            int(child["gridPos"]["y"]),
-            int(child["gridPos"]["y"]) + int(child["gridPos"]["h"]),
-        )
-        for child in _child_panels(row)
-        if isinstance(child.get("gridPos"), dict)
-    ]
-    if not spans:
-        return 0
-    return max(end for _, end in spans) - min(start for start, _ in spans)
+@pytest.mark.parametrize("grid", [None, {"h": 3}, {"y": 1}, {"y": 1, "h": 0}])
+def test_expanded_height_reports_missing_or_invalid_geometry(
+    grid: dict[str, int] | None,
+) -> None:
+    row = {"id": 8808, "panels": [{"id": 8217, "gridPos": grid}]}
+    with pytest.raises(AssertionError, match="row id=8808, panel id=8217"):
+        row_expanded_height(row)
 
 
 def _incident_dashboard(profile: str) -> dict[str, Any]:
@@ -74,8 +70,8 @@ def test_no_row_hides_more_panels_than_the_ia_budget(profile: str) -> None:
     offenders: list[str] = []
     for path in layout_dashboard_files(profile):
         dashboard = load_layout_dashboard(path)
-        for row in _rows(dashboard):
-            children = len(_child_panels(row))
+        for row in _collapsed_rows(dashboard):
+            children = len(row_children(row))
             if children <= budget:
                 continue
             key = (path.name, int(row.get("id") or -1))
@@ -92,8 +88,8 @@ def test_no_row_expands_beyond_the_ia_budget(profile: str) -> None:
     offenders: list[str] = []
     for path in layout_dashboard_files(profile):
         dashboard = load_layout_dashboard(path)
-        for row in _rows(dashboard):
-            height = _expanded_height(row)
+        for row in _collapsed_rows(dashboard):
+            height = row_expanded_height(row)
             if height <= budget:
                 continue
             key = (path.name, int(row.get("id") or -1))
@@ -112,14 +108,14 @@ def test_ia_allowlist_entries_are_still_needed(profile: str) -> None:
     stale: list[str] = []
     for path in layout_dashboard_files(profile):
         dashboard = load_layout_dashboard(path)
-        for row in _rows(dashboard):
+        for row in _collapsed_rows(dashboard):
             key = (path.name, int(row.get("id") or -1))
             if key in IA_ROW_CHILDREN_ALLOWLIST and (
-                len(_child_panels(row)) <= budget["max_children_per_row"]
+                len(row_children(row)) <= budget["max_children_per_row"]
             ):
                 stale.append(f"{path.name}:id={row.get('id')} children")
             if key in IA_ROW_HEIGHT_ALLOWLIST and (
-                _expanded_height(row) <= budget["max_expanded_row_height"]
+                row_expanded_height(row) <= budget["max_expanded_row_height"]
             ):
                 stale.append(f"{path.name}:id={row.get('id')} height")
     assert not stale, "stale IA allowlist entries:\n" + "\n".join(stale)
@@ -131,7 +127,7 @@ def test_ia_allowlist_entries_name_existing_rows(profile: str) -> None:
     known = {
         (path.name, int(row.get("id") or -1))
         for path in layout_dashboard_files(profile)
-        for row in _rows(load_layout_dashboard(path))
+        for row in _collapsed_rows(load_layout_dashboard(path))
     }
     orphans = sorted(
         (IA_ROW_CHILDREN_ALLOWLIST.keys() | IA_ROW_HEIGHT_ALLOWLIST.keys()) - known
@@ -150,7 +146,8 @@ def test_incident_fleet_keeps_every_panel_across_the_themed_rows(
     for theme in FLEET_ROW_THEMES:
         row = rows.get(theme.row_id)
         assert row is not None, f"row {theme.row_id} is missing"
-        children = _child_panels(row)
+        assert row.get("collapsed") is True, f"row {theme.row_id} must be collapsed"
+        children = row_children(row)
         owned = {int(child["id"]) for child in children}
         assert owned == set(theme.panel_ids), (
             f"row {theme.row_id} owns {sorted(owned)} "
@@ -171,7 +168,7 @@ def test_incident_fleet_bands_fill_the_24_column_grid(profile: str) -> None:
         row = rows.get(theme.row_id)
         assert row is not None, f"row {theme.row_id} is missing"
         bands: dict[int, int] = defaultdict(int)
-        for child in _child_panels(row):
+        for child in row_children(row):
             grid = child.get("gridPos") or {}
             bands[int(grid.get("y") or 0)] += int(grid.get("w") or 0)
         assert bands, f"row {theme.row_id} has no children"
