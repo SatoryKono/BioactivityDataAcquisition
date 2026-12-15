@@ -21,7 +21,11 @@ import subprocess
 import pytest
 
 from scripts.engineering.qa.file_discovery import discover_files
-from tests.helpers.compat_shim_guards import ImportNodeCache, build_import_node_cache
+from tests.helpers.compat_shim_guards import (
+    ImportNodeCache,
+    build_import_node_cache,
+    build_import_node_cache_from_text,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 SUNSET_DATE = date(2026, 6, 30)
@@ -1718,6 +1722,37 @@ def test_removed_pipeline_base_yaml_fallback_surface_stays_absent() -> None:
 
 
 @pytest.mark.architecture
+def test_streamed_freeze_import_index_preserves_order_and_locations() -> None:
+    """Nested imports, invalid syntax and empty modules match the AST fixture."""
+    nested = Path("nested.py")
+    empty = Path("empty.py")
+    cache = {
+        nested: """import root
+if condition:
+    from .local import value as alias
+try:
+    pass
+except* RuntimeError:
+    import handler
+match subject:
+    case 0 if predicate():
+        import match_body
+from outside import final
+""",
+        Path("invalid.py"): "def :",
+        empty: "value = 1",
+    }
+    expected = build_import_node_cache(
+        {path: ast.parse(cache[path]) for path in (nested, empty)}
+    )
+    candidate = build_import_node_cache_from_text(cache)
+    assert list(candidate) == list(expected)
+    for path, nodes in expected.items():
+        assert [
+            ast.dump(node, include_attributes=True) for node in candidate[path]
+        ] == [ast.dump(node, include_attributes=True) for node in nodes]
+
+
 def test_freeze_import_node_cache_preserves_diagnostics() -> None:
     """Keep matching statement order, relative imports, aliases, and allowlists."""
     file_path = ROOT / "bioetl" / "widgets" / "example.py"
