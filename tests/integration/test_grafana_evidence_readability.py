@@ -256,7 +256,7 @@ def test_run_cell_inspection_and_links_use_full_identity():
     assert links[1]["url"] == "${__data.fields.report_url:raw}"
     assert rules["Run ID"]["custom.inspect"] is True
     assert rules["Run ID"]["custom.wrapText"] is False
-    assert rules["Run ID"]["custom.width"] == 110
+    assert rules["Run ID"]["custom.width"] == 96
     # The original identity/report actions must not invent a tooltip field.
     # Handoff actions retain their source metadata when copied into the menu.
     assert all("tooltip" not in link for link in links[:2])

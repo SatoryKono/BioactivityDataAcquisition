@@ -1206,7 +1206,7 @@ def test_run_explorer_recent_runs_selected_column_fits_first_window() -> None:
     assert _override_width(recent, "Workflow") is None
     assert _override_width(recent, "Pipeline") is None
     assert _override_min_width(recent, "Workflow") == 80
-    assert _override_min_width(recent, "Pipeline") == 80
+    assert _override_min_width(recent, "Pipeline") == 151
     assert recent["fieldConfig"]["defaults"]["custom"]["minWidth"] == 50
     assert recent["options"]["footer"]["enablePagination"] is False
     assert (_override_width(recent, "Run ID") or 0) <= 340

@@ -84,7 +84,7 @@ def _pipeline_widths(overrides: list[dict]) -> None:
     # Underscored identifiers need a readable floor, but must stay flex columns:
     # custom.width on Workflow/Pipeline blows the first-window 200% CSS budget.
     min_width = "custom.minWidth"
-    for name, width in (("Pipeline", 80), ("Workflow", 80)):
+    for name in ("Pipeline", "Workflow"):
         override = next(
             (
                 o
@@ -95,6 +95,15 @@ def _pipeline_widths(overrides: list[dict]) -> None:
         )
         if override is None:
             continue
+        # Respect the catalog's measured minimum instead of resetting it.
+        width = max(
+            [80]
+            + [
+                prop["value"]
+                for prop in override["properties"]
+                if prop["id"] == min_width
+            ]
+        )
         override["properties"] = [
             p for p in override["properties"] if p["id"] not in {WIDTH, min_width}
         ]

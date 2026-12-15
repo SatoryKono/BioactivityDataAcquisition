@@ -251,10 +251,20 @@ def test_wide_recent_run_table_exposes_decision_fields_without_changing_data():
         strict=True,
     ):
         assert before["matcher"] == after["matcher"]
-        if after["matcher"].get("options") not in required:
+        name = after["matcher"].get("options")
+        if name == "Pipeline":
+            # Only Native needs a regex mapping for breaks at underscores.
+            assert after["properties"] == [
+                p for p in before["properties"] if p["id"] != "mappings"
+            ]
+            continue
+        if name not in required:
             assert after == before
             continue
-        changed = {"custom.hidden"}
+        changed = {"custom.hidden", "custom.hideFrom.viz"}
+        assert not any(
+            p["id"] == "custom.hideFrom.viz" and p["value"] for p in after["properties"]
+        )
         if after["matcher"].get("options") in {"Workflow", "Data Quality"}:
             changed.add("links")
         assert [p for p in after["properties"] if p["id"] not in changed] == [
