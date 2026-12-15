@@ -546,7 +546,7 @@ def render_html(*, current_uid: str) -> str:
     # At 200% the floating toolbar would cover the fourth destination.
     # Wrap the last two together, preserving the same reading and tab order.
     parts.extend(chips[:-2])
-    parts.append('<div style="display:flex;gap:4px">' + "".join(chips[-2:]) + "</div>")
+    parts.append(f'<div style="display:flex;gap:4px">{"".join(chips[-2:])}</div>')
     extras = None
     if current_uid == _RUN_EXPLORER_UID:
         extras = {"lookup_run_id": "$lookup_run_id"}
