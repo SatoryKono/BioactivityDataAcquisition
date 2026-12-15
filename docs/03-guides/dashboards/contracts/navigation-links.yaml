@@ -47,6 +47,37 @@ selection_serialization:
       runtime: bioetl-run-explorer-v1
       provider: bioetl-run-explorer-v1
       dq: bioetl-run-explorer-v1
+  global_suspect_handoffs:
+    source_uid: bioetl-incident-v1
+    reset:
+      workflow: $__all
+      pipeline: $__all
+      run_type: $__all
+      run_id: '-'
+    rows:
+      '2002':
+        field: pipeline
+        scope: pipeline
+        target_uid: bioetl-run-explorer-v1
+        target_panel: 3010
+        label: Choose a run for this pipeline
+      '2003':
+        field: provider
+        scope: provider
+        target_uid: bioetl-incident-v1
+        target_panel: 6
+        label: Inspect this provider
+      '2004':
+        field: Pipeline
+        scope: pipeline
+        target_uid: bioetl-run-explorer-v1
+        target_panel: 3010
+        label: Choose a run for this pipeline
+    return_to_selected_run:
+      source_panel: 2101
+      target_uid: bioetl-overview-v2
+      target_panel: 9002
+      retain: [workflow, pipeline, run_type, run_id]
 required_top_level_links_by_uid:
   bioetl-run-explorer-v1:
   - 2. Replay Readiness
@@ -282,22 +313,38 @@ required_panel_links_by_uid:
     link_titles:
     - Open Run Explorer
   bioetl-incident-v1:
+  - panel_id: 4
+    target_uid: bioetl-dq-v2
+    link_titles:
+    - Open Data Quality
   - panel_id: 2010
     target_uid: ${__value.raw}
     link_titles:
     - Open suspect diagnostics
+  - panel_id: 2002
+    target_uid: bioetl-run-explorer-v1
+    link_titles:
+    - Choose a run for this pipeline
+    required_view_panel: 3010
   - panel_id: 2003
-    target_uid: bioetl-overview-v2
+    target_uid: bioetl-incident-v1
     link_titles:
-    - Open Run Overview
+    - Inspect this provider
+    required_view_panel: 6
   - panel_id: 2004
-    target_uid: bioetl-dq-v2
+    target_uid: bioetl-run-explorer-v1
     link_titles:
-    - Open Data Quality
+    - Choose a run for this pipeline
+    required_view_panel: 3010
   - panel_id: 2101
     target_uid: bioetl-run-explorer-v1
     link_titles:
     - Open Run Explorer
+  - panel_id: 2101
+    target_uid: bioetl-overview-v2
+    link_titles:
+    - Return to selected run
+    required_view_panel: 9002
   - panel_id: 9101
     target_uid: bioetl-control-plane-v1
     link_titles:

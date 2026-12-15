@@ -32,11 +32,7 @@ def test_scope_is_idempotent_and_does_not_rewrite_saved_run(uid, saved_run_panel
         assert "Monitor Scope Health" not in titles
         assert "Review First Action" not in titles
         return
-    card = next(
-        p
-        for p in payload["panels"]
-        if p.get("title") in {"Monitor Scope Health", "Monitor Scope Status"}
-    )
+    card = next(p for p in payload["panels"] if p["id"] == 9401)
     expr = card["targets"][0]["expr"]
     assert 'workflow=~"$workflow"' in expr
     assert "$run_id" not in expr

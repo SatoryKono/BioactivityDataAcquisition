@@ -2082,8 +2082,8 @@ dashboards:
         title: Inspect Runtime Suspects
         role: forensic_table
         tier: 3
-        scope: global
-        scope_class: global
+        scope: time_range
+        scope_class: time_range
         evidence_source: prometheus
         empty_state_class: telemetry_missing
         state_model:
@@ -2104,8 +2104,8 @@ dashboards:
         title: Inspect Provider Suspects
         role: forensic_table
         tier: 3
-        scope: global
-        scope_class: global
+        scope: time_range
+        scope_class: time_range
         evidence_source: prometheus
         empty_state_class: telemetry_missing
         state_model:
@@ -2126,8 +2126,8 @@ dashboards:
         title: Inspect DQ Suspects
         role: forensic_table
         tier: 3
-        scope: global
-        scope_class: global
+        scope: time_range
+        scope_class: time_range
         evidence_source: prometheus
         empty_state_class: telemetry_missing
         state_model:

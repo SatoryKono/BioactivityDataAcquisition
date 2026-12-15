@@ -3245,6 +3245,12 @@ def apply_to_dashboard(
     )
 
     apply_action_affordances(payload, dashboard_name=safe_path.name)
+    if current_uid == "bioetl-incident-v1":
+        from scripts.ops.observability.grafana._incident_explanations import (
+            apply_global_suspect_handoffs,
+        )
+
+        apply_global_suspect_handoffs(payload)
     mark_native_snapshot_clocks(payload)
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     current = safe_path.read_text(encoding="utf-8")

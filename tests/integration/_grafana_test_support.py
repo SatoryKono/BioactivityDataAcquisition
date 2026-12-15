@@ -28,6 +28,7 @@ import logging
 import re
 from functools import cache
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from scripts.ops.observability.grafana._selected_run_panels import (
     CATALOG_OPTIONS_ROWS,
@@ -78,6 +79,39 @@ __all__ = [
     "require_dashboard_navigation_links",
     "strip_scope_title_prefix",
 ]
+
+
+@cache
+def load_global_suspect_handoff_contract() -> dict[str, Any]:
+    """Return the reviewed routing contract for global Incident signals."""
+    path = Path("docs/03-guides/dashboards/contracts/navigation-links.yaml")
+    return yaml.safe_load(path.read_bytes())["selection_serialization"][
+        "global_suspect_handoffs"
+    ]
+
+
+def matches_global_suspect_handoff(source_uid: str, link: dict[str, object]) -> bool:
+    contract = load_global_suspect_handoff_contract()
+    if source_uid != contract["source_uid"]:
+        return False
+    url = urlsplit(str(link.get("url", "")))
+    query = parse_qs(url.query, keep_blank_values=True)
+    for route in contract["rows"].values():
+        if link.get("title") != route["label"] or not url.path.startswith(
+            f"/d/{route['target_uid']}/"
+        ):
+            continue
+        expected = {f"var-{key}": [value] for key, value in contract["reset"].items()}
+        expected[f"var-{route['scope']}"] = [
+            "${__data.fields." + route["field"] + ":percentencode}"
+        ]
+        expected["viewPanel"] = [str(route["target_panel"])]
+        expected["${__url_time_range}"] = [""]
+        if route["scope"] == "pipeline":
+            expected["var-lookup_run_id"] = [""]
+        if query == expected:
+            return True
+    return False
 
 
 def strip_scope_title_prefix(title: str) -> str:
