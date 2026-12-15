@@ -84,7 +84,7 @@ EXTENDED_PROFILE_VERSIONS = (
     "3.3.0",
     EXTENDED_POLICY_VERSION,
 )
-_PROFILE_VERSIONS = frozenset(
+PROFILE_VERSIONS = frozenset(
     {
         (
             NORMALIZATION_VERSION,
@@ -120,7 +120,7 @@ ACCEPTANCE_CONTRACTS = MappingProxyType(
         **{
             (receipt, *versions): _HISTORICAL_CONTRACT
             for receipt in (1, 2)
-            for versions in _PROFILE_VERSIONS
+            for versions in PROFILE_VERSIONS
         },
         (2, *EXTENDED_PROFILE_VERSIONS): _EXTENDED_CONTRACT,
     }
@@ -177,13 +177,9 @@ class LoadedIupharProfile:
 def validate_adapter_compatibility(
     profile: LoadedIupharProfile, *, table_contract: str
 ) -> None:
-    """Validate supported computational and physical versions without executing.
+    """Check profile and table compatibility for shadow, replay and enrich.
 
-    Historical profiles remain usable for shadow, qualification and replay,
-    including profiles loaded without admission. Live admission is separately
-    enforced by the profile loader and composition. Extended matching-policy
-    tuples require a verified reference; live admission additionally requires
-    the bound acceptance receipt. Historical profiles may use a shadow overlay.
+    The loader and composition enforce live admission independently.
     """
     if table_contract not in {
         "3.0.0",
