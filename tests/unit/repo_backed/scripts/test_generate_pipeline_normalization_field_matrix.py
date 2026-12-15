@@ -81,6 +81,18 @@ from tests.helpers import (
 pytestmark = pytest.mark.repo_backed
 
 
+@pytest.fixture(scope="module")
+def field_matrix_snapshot() -> list[dict[str, str]]:
+    return build_field_matrix_rows()
+
+
+@pytest.fixture
+def field_matrix_rows(
+    field_matrix_snapshot: list[dict[str, str]],
+) -> list[dict[str, str]]:
+    return [row.copy() for row in field_matrix_snapshot]
+
+
 def _row(
     rows: list[dict[str, str]], pipeline_name: str, field_name: str
 ) -> dict[str, str]:
@@ -593,10 +605,10 @@ def test_build_field_matrix_rows_covers_entity_profile_and_generic_rules() -> No
     assert chembl_publication_similarity_pmid["normalizer"] == "normalize_profile_pmid"
 
 
-def test_build_field_matrix_rows_marks_composite_join_keys_and_inherited_fields() -> (
-    None
-):
-    rows = build_field_matrix_rows()
+def test_build_field_matrix_rows_marks_composite_join_keys_and_inherited_fields(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
 
     assay_id = _row(rows, "composite_activity", "assay_id")
     assert assay_id["field_type"] == "string"
@@ -654,8 +666,10 @@ def test_build_field_matrix_rows_marks_composite_join_keys_and_inherited_fields(
     )
 
 
-def test_build_field_matrix_rows_exposes_dq_schema_and_vocab_governance() -> None:
-    rows = build_field_matrix_rows()
+def test_build_field_matrix_rows_exposes_dq_schema_and_vocab_governance(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
     _assert_activity_governance_rows(rows)
     _assert_activity_ontology_rows(rows)
     _assert_assay_parameter_rows(rows)
@@ -665,9 +679,10 @@ def test_build_field_matrix_rows_exposes_dq_schema_and_vocab_governance() -> Non
 
 @pytest.mark.parametrize("policy", CHEMBL_JSON_ORDERING_POLICY)
 def test_build_field_matrix_rows_exposes_reviewed_chembl_json_ordering(
+    field_matrix_rows: list[dict[str, str]],
     policy,
 ) -> None:
-    rows = build_field_matrix_rows()
+    rows = field_matrix_rows
     row = _row(rows, policy.pipeline_name, policy.field_name)
 
     assert row["semantic_category"] in {
@@ -679,8 +694,10 @@ def test_build_field_matrix_rows_exposes_reviewed_chembl_json_ordering(
     assert row["hash_ordering"] == policy.order_semantics
 
 
-def test_build_field_matrix_rows_exposes_non_chembl_governance_sources() -> None:
-    rows = build_field_matrix_rows()
+def test_build_field_matrix_rows_exposes_non_chembl_governance_sources(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
 
     pubchem_standardization_status = _row(
         rows, "pubchem_compound", "chemical_standardization_status"
@@ -783,7 +800,9 @@ def test_build_field_matrix_rows_exposes_non_chembl_governance_sources() -> None
     assert pubchem_cid["identifier_family"] == "pubchem_cid"
 
 
-def test_non_chembl_offline_fixture_cases_are_visible_in_matrix() -> None:
+def test_non_chembl_offline_fixture_cases_are_visible_in_matrix(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
     fixture_path = (
         Path(__file__).resolve().parents[3]
         / "fixtures"
@@ -791,7 +810,7 @@ def test_non_chembl_offline_fixture_cases_are_visible_in_matrix() -> None:
         / "non_chembl_identifier_cases.yaml"
     )
     cases = yaml.safe_load(fixture_path.read_text(encoding="utf-8"))
-    rows = build_field_matrix_rows()
+    rows = field_matrix_rows
 
     for case in cases["publication_raw_type_policy"].values():
         row = _row(rows, case["profile"].replace(".", "_"), case["field"])
@@ -847,10 +866,10 @@ def test_non_chembl_offline_fixture_cases_are_visible_in_matrix() -> None:
             assert row["strictness"] == "join_key_policy"
 
 
-def test_build_field_matrix_rows_exposes_non_chembl_composite_join_key_contracts() -> (
-    None
-):
-    rows = build_field_matrix_rows()
+def test_build_field_matrix_rows_exposes_non_chembl_composite_join_key_contracts(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
 
     composite_publication_doi = _row(rows, "composite_publication", "doi")
     assert composite_publication_doi["normalization_summary"] == (
@@ -883,10 +902,10 @@ def test_build_field_matrix_rows_exposes_non_chembl_composite_join_key_contracts
     )
 
 
-def test_build_field_matrix_rows_exposes_publication_structured_field_registry() -> (
-    None
-):
-    rows = build_field_matrix_rows()
+def test_build_field_matrix_rows_exposes_publication_structured_field_registry(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
     rows_by_key = {
         (row["provider"], row["entity"], row["field_name"]): row for row in rows
     }
@@ -912,10 +931,10 @@ def test_build_field_matrix_rows_exposes_publication_structured_field_registry()
     assert matched_policies > 0
 
 
-def test_build_field_matrix_rows_documents_structured_payload_governance_modes() -> (
-    None
-):
-    rows = build_field_matrix_rows()
+def test_build_field_matrix_rows_documents_structured_payload_governance_modes(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
 
     for policy in semantic_sensitive_structured_payload_policies():
         pipeline_name = policy.profile_name.replace(".", "_")
@@ -943,8 +962,10 @@ def test_build_field_matrix_rows_documents_structured_payload_governance_modes()
             assert "ratified evidence surface" in row["notes"]
 
 
-def test_build_field_matrix_rows_keeps_chembl_cell_line_policy_fields_visible() -> None:
-    rows = build_field_matrix_rows()
+def test_build_field_matrix_rows_keeps_chembl_cell_line_policy_fields_visible(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
 
     cell_type = _row(rows, "chembl_cell_line", "cell_type")
     assert cell_type["normalization_source"] == "profile"
@@ -967,10 +988,10 @@ def test_build_field_matrix_rows_keeps_chembl_cell_line_policy_fields_visible() 
     assert efo_id["dq_coverage"] == "pattern:error"
 
 
-def test_build_field_matrix_rows_exposes_target_cross_reference_source_registry() -> (
-    None
-):
-    rows = build_field_matrix_rows()
+def test_build_field_matrix_rows_exposes_target_cross_reference_source_registry(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
 
     cross_references = _row(rows, "chembl_target", "cross_references")
     assert cross_references["controlled_vocabulary_source"] == (
@@ -989,10 +1010,10 @@ def test_build_field_matrix_rows_exposes_target_cross_reference_source_registry(
     assert target_component_xrefs["dq_coverage"] == "custom:error"
 
 
-def test_build_field_matrix_rows_explicitly_shows_no_governed_fields_for_audit_gap_pipelines() -> (
-    None
-):
-    rows = build_field_matrix_rows()
+def test_build_field_matrix_rows_explicitly_shows_no_governed_fields_for_audit_gap_pipelines(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
     governed_sources = {
         row["pipeline_name"]: row["controlled_vocabulary_source"]
         for row in rows
@@ -1006,8 +1027,10 @@ def test_build_field_matrix_rows_explicitly_shows_no_governed_fields_for_audit_g
     }
 
 
-def test_build_field_matrix_rows_surfaces_reviewed_molecule_provider_codes() -> None:
-    rows = build_field_matrix_rows()
+def test_build_field_matrix_rows_surfaces_reviewed_molecule_provider_codes(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
 
     availability_type = _row(rows, "chembl_molecule", "availability_type")
     assert (
@@ -1022,10 +1045,10 @@ def test_build_field_matrix_rows_surfaces_reviewed_molecule_provider_codes() -> 
     assert chirality["dq_coverage"] == "enum:error"
 
 
-def test_build_field_matrix_rows_aligns_chembl_taxonomy_fields_to_integer_contract() -> (
-    None
-):
-    rows = build_field_matrix_rows()
+def test_build_field_matrix_rows_aligns_chembl_taxonomy_fields_to_integer_contract(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
 
     for pipeline_name, field_name in [
         ("chembl_activity", "target_taxonomy_id"),
@@ -1046,9 +1069,11 @@ def test_build_field_matrix_rows_aligns_chembl_taxonomy_fields_to_integer_contra
         assert row["field_type"] == "int64"
 
 
-def test_chembl_policy_bearing_fields_do_not_silently_stay_dq_not_configured() -> None:
+def test_chembl_policy_bearing_fields_do_not_silently_stay_dq_not_configured(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
     """Policy-bearing ChEMBL fields must carry an explicit DQ decision in the matrix."""
-    rows = build_field_matrix_rows()
+    rows = field_matrix_rows
     governed_strictness = {
         "strict_enum",
         "strict_json",
@@ -1259,8 +1284,10 @@ def test_pipeline_normalization_field_matrix_1223__c8b0b2c2(
     )
 
 
-def test_non_chembl_rows_include_inventory_evidence_columns() -> None:
-    rows = build_field_matrix_rows()
+def test_non_chembl_rows_include_inventory_evidence_columns(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
 
     openalex_type = _row(rows, "openalex_publication", "publication_type")
     assert openalex_type["classification"] == "raw_provider_value"
@@ -1284,8 +1311,10 @@ def test_non_chembl_rows_include_inventory_evidence_columns() -> None:
     assert crossref_references["canonical_sidecar"] == "references_canonical_json"
 
 
-def test_non_chembl_taxonomy_rows_use_shared_ncbi_identifier_normalizer() -> None:
-    rows = build_field_matrix_rows()
+def test_non_chembl_taxonomy_rows_use_shared_ncbi_identifier_normalizer(
+    field_matrix_rows: list[dict[str, str]],
+) -> None:
+    rows = field_matrix_rows
 
     for pipeline_name in ("uniprot_protein", "uniprot_idmapping"):
         row = _row(rows, pipeline_name, "taxonomy_id")

@@ -46,8 +46,8 @@
       "status": "pass"
     },
     {
-      "current": "6a90b2f988e050ad3f70ab2762ef4234f1281815cfe6a1d3516d1f13c1f4bc3a",
-      "limit": "6a90b2f988e050ad3f70ab2762ef4234f1281815cfe6a1d3516d1f13c1f4bc3a",
+      "current": "1db4004532da88376745dc3f596e77418e828a66f4330edd08ca01267fc2e3cf",
+      "limit": "1db4004532da88376745dc3f596e77418e828a66f4330edd08ca01267fc2e3cf",
       "metric": "source_tree_sha256",
       "name": "module_coverage_source_tree_hash_current",
       "remediation": "Regenerate module coverage inventory before release gate closeout.",
@@ -56,14 +56,14 @@
     },
     {
       "current": {
-        "source_module_count": 2835,
-        "source_tree_sha256": "6a90b2f988e050ad3f70ab2762ef4234f1281815cfe6a1d3516d1f13c1f4bc3a",
+        "source_module_count": 2838,
+        "source_tree_sha256": "1db4004532da88376745dc3f596e77418e828a66f4330edd08ca01267fc2e3cf",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
       "limit": {
-        "source_module_count": 2835,
-        "source_tree_sha256": "6a90b2f988e050ad3f70ab2762ef4234f1281815cfe6a1d3516d1f13c1f4bc3a",
+        "source_module_count": 2838,
+        "source_tree_sha256": "1db4004532da88376745dc3f596e77418e828a66f4330edd08ca01267fc2e3cf",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
@@ -391,7 +391,7 @@
       "status": "pass"
     },
     {
-      "current": 15,
+      "current": 16,
       "limit": 21,
       "metric": "generated_at_age_days",
       "name": "observability_release_review_freshness",
@@ -427,7 +427,7 @@
       "status": "pass"
     },
     {
-      "current": "edf8a7c5fa1791397c94d20ed07a7403017841df012b13d0f5eeba64186db72b",
+      "current": "a05659aa172f3f914425123dee5206e88c7999ba4f8bc96cc10fb3e02232a9c2",
       "limit": "clean remote-main artifact blobs",
       "metric": "baseline_artifact_fingerprint",
       "name": "remote_main_architecture_debt_baseline",

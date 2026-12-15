@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import subprocess
 from pathlib import Path
@@ -11,6 +12,7 @@ from scripts.engineering.ci.pr_gate import classify_changes, load_catalog
 from scripts.engineering.ci.pr_lane_results import (
     NIGHTLY_SHADOW_ARCHIVE_TEST,
     REQUIREMENTS_TRACEABILITY_CATALOG_TEST,
+    _iter_import_nodes,
     affected_pytest_targets,
     assert_step_outcomes,
     build_results,
@@ -21,6 +23,87 @@ from scripts.engineering.ci.pr_lane_results import (
 pytestmark = pytest.mark.unit
 
 HEAD = "a" * 40
+
+
+def test_pruned_import_scan_matches_full_ast_walk() -> None:
+    """Imports in nested statements and non-statement body wrappers stay visible."""
+    tree = ast.parse(
+        """
+import top_level
+if typing.TYPE_CHECKING:
+    from .relative import name
+class Example:
+    def method(self):
+        with context():
+            import nested
+        try:
+            pass
+        except ValueError:
+            import on_error
+        else:
+            import on_success
+        finally:
+            import on_exit
+        try:
+            pass
+        except* ValueError:
+            import on_group_error
+        match subject:
+            case 1 if predicate():
+                import in_case
+unrelated = [call(x) for x in items]
+"""
+    )
+    expected = {
+        ast.dump(node, include_attributes=True)
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+    }
+    actual = [
+        ast.dump(node, include_attributes=True) for node in _iter_import_nodes(tree)
+    ]
+    assert len(actual) == len(expected) == 8
+    assert set(actual) == expected
+
+
+@pytest.mark.parametrize("shadow", [False, True])
+def test_script_import_cache_is_scoped_to_one_selection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shadow: bool
+) -> None:
+    """Overlapping script scans reuse parses but fresh calls see source edits."""
+    from scripts.engineering.ci import pr_lane_results as lane
+
+    test_dir = tmp_path / "tests/unit/scripts"
+    test_dir.mkdir(parents=True)
+    shared = test_dir / "test_shared.py"
+    replacement = test_dir / "test_replacement.py"
+    shared.write_text("from scripts import alpha, beta\n", encoding="utf-8")
+    replacement.write_text("value = 1\n", encoding="utf-8")
+    paths = ["scripts/alpha.py", "scripts/beta.py"]
+
+    calls: list[Path] = []
+    original = lane._read_import_nodes
+
+    def counted(path: Path) -> tuple[ast.Import | ast.ImportFrom, ...]:
+        calls.append(path)
+        return original(path)
+
+    monkeypatch.setattr(lane, "_read_import_nodes", counted)
+
+    def select() -> list[str]:
+        if shadow:
+            return list(build_shadow_compare(paths, repo_root=tmp_path)["selected"])
+        return affected_pytest_targets(paths, repo_root=tmp_path)
+
+    assert select() == ["tests/unit/scripts/test_shared.py"]
+    assert sorted(calls) == [replacement, shared]
+
+    calls.clear()
+    shared.write_text("value = 1\n", encoding="utf-8")
+    replacement.write_text("from scripts import alpha, beta\n", encoding="utf-8")
+
+    assert select() == ["tests/unit/scripts/test_replacement.py"]
+    assert sorted(calls) == [replacement, shared]
 
 
 def test_not_applicable_gate_does_not_inherit_job_success() -> None:

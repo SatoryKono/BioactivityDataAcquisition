@@ -15,8 +15,9 @@ import os
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from typing import Any, cast
 
@@ -50,6 +51,8 @@ SCRIPTS_PREFIX = "scripts/"
 PYPROJECT_TOML = "pyproject.toml"
 UV_LOCK = "uv.lock"
 PYTHON_DEPENDENCY_FILES = frozenset({PYPROJECT_TOML, UV_LOCK})
+
+_ReadImportNodes = Callable[[Path], tuple[ast.Import | ast.ImportFrom, ...]]
 TEST_FILE_GLOB = "test_*.py"
 DASHBOARD_UX_REPORT_FRESHNESS_TEST = (
     "tests/integration/test_dashboard_ux_report_freshness.py"
@@ -4163,7 +4166,24 @@ def affected_pytest_targets(
     An empty diff has no path mapping. Classification still requires the tests
     gate (``fail_closed_empty_diff``), so the full Python suite is the target.
     """
-    paths = [path for raw in changed_files if (path := raw.strip().replace("\\", "/"))]
+    return _affected_pytest_targets(
+        changed_files,
+        repo_root=repo_root,
+        changed_python_dependencies=changed_python_dependencies,
+        require_all_python_tests=require_all_python_tests,
+        read_script_imports=cache(_read_import_nodes),
+    )
+
+
+def _affected_pytest_targets(
+    changed_files: list[str],
+    *,
+    repo_root: Path,
+    changed_python_dependencies: set[str] | None,
+    require_all_python_tests: bool,
+    read_script_imports: _ReadImportNodes,
+) -> list[str]:
+    paths = _changed_paths(changed_files)
     if not paths:
         return [_python_suite_root(repo_root)]
     mapped = {path: _mapped_targets(path, repo_root) for path in paths}
@@ -4184,7 +4204,7 @@ def affected_pytest_targets(
             targets.extend(_dependency_targets(repo_root, changed_python_dependencies))
     for path in paths:
         targets.extend(mapped[path])
-        targets.extend(_path_targets(path, repo_root))
+        targets.extend(_path_targets(path, repo_root, read_script_imports))
     return _deduplicate_targets(targets, repo_root)
 
 
@@ -4341,7 +4361,9 @@ def _require_targets(targets: list[str], root: Path) -> None:
         raise ValueError("Missing mandatory mapped test targets: " + ", ".join(missing))
 
 
-def _path_targets(path: str, root: Path) -> list[str]:
+def _path_targets(
+    path: str, root: Path, read_script_imports: _ReadImportNodes
+) -> list[str]:
     """Return the test path or unit directory implied by one changed path."""
     if path.startswith("tests/helpers/") and path.endswith(".py"):
         return _helper_path_targets(path, root)
@@ -4354,7 +4376,7 @@ def _path_targets(path: str, root: Path) -> list[str]:
         candidate = root / "tests" / "unit" / first
         return [candidate.relative_to(root).as_posix()] if candidate.is_dir() else []
     if path.startswith(SCRIPTS_PREFIX) and path.endswith(".py"):
-        return _script_targets(path, root)
+        return _script_targets(path, root, read_script_imports)
     return []
 
 
@@ -4412,7 +4434,9 @@ def _helper_consumer_tests(
     return consumers
 
 
-def _script_targets(path: str, root: Path) -> list[str]:
+def _script_targets(
+    path: str, root: Path, read_script_imports: _ReadImportNodes
+) -> list[str]:
     """Return direct or importing tests for one scripts path."""
     relative = Path(path.removeprefix(SCRIPTS_PREFIX))
     test_roots = (root / "tests/unit/scripts", root / "tests/unit/repo_backed/scripts")
@@ -4426,7 +4450,9 @@ def _script_targets(path: str, root: Path) -> list[str]:
         if (candidate := directory / direct_name).is_file()
     }
     module = ".".join(("scripts", *relative.with_suffix("").parts))
-    importing_tests = _importing_script_tests(test_roots, module, root)
+    importing_tests = _importing_script_tests(
+        test_roots, module, root, read_import_nodes=read_script_imports
+    )
     selected = direct | {
         test.parent if test.name == CONFTEST_FILENAME else test
         for test in importing_tests
@@ -4448,7 +4474,11 @@ def _script_targets(path: str, root: Path) -> list[str]:
 
 
 def _importing_script_tests(
-    roots: tuple[Path, ...], module: str, repo_root: Path
+    roots: tuple[Path, ...],
+    module: str,
+    repo_root: Path,
+    *,
+    read_import_nodes: _ReadImportNodes | None = None,
 ) -> set[Path]:
     """Return tests and conftest files that statically import a module."""
     return {
@@ -4457,7 +4487,7 @@ def _importing_script_tests(
         if root.is_dir()
         for pattern in (TEST_FILE_GLOB, CONFTEST_FILENAME)
         for test in root.rglob(pattern)
-        if _imports_module(test, module, repo_root)
+        if _imports_module(test, module, repo_root, read_import_nodes=read_import_nodes)
     }
 
 
@@ -4513,9 +4543,36 @@ def _helper_suite(consumer: str, root: Path) -> list[str]:
     return [suite.as_posix()]
 
 
-def _imports_module(test_path: Path, module_name: str, repo_root: Path) -> bool:
-    """Return whether a test statically imports the selected script module."""
+def _iter_import_nodes(tree: ast.Module) -> Iterator[ast.Import | ast.ImportFrom]:
+    """Find imports without walking subtrees that cannot hold statements."""
+    pending: list[ast.AST] = [tree]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            yield node
+        elif isinstance(
+            node, (ast.Module, ast.stmt, ast.ExceptHandler, ast.match_case)
+        ):
+            # Except handlers and match cases are the non-statement wrappers
+            # that can contain bodies. Expressions cannot contain imports.
+            pending.extend(reversed(tuple(ast.iter_child_nodes(node))))
+
+
+def _read_import_nodes(test_path: Path) -> tuple[ast.Import | ast.ImportFrom, ...]:
+    """Parse a test file and keep only its import statements."""
     tree = ast.parse(test_path.read_text(encoding="utf-8"), filename=str(test_path))
+    return tuple(_iter_import_nodes(tree))
+
+
+def _imports_module(
+    test_path: Path,
+    module_name: str,
+    repo_root: Path,
+    *,
+    read_import_nodes: _ReadImportNodes | None = None,
+) -> bool:
+    """Return whether a test statically imports the selected script module."""
+    nodes = (read_import_nodes or _read_import_nodes)(test_path)
     parent_module, _, leaf_name = module_name.rpartition(".")
     return any(
         _matches_module_import(
@@ -4526,7 +4583,7 @@ def _imports_module(test_path: Path, module_name: str, repo_root: Path) -> bool:
             test_path=test_path,
             repo_root=repo_root,
         )
-        for node in ast.walk(tree)
+        for node in nodes
     )
 
 
@@ -4653,13 +4710,15 @@ def _changed_paths(changed_files: list[str]) -> list[str]:
     return [path for raw in changed_files if (path := raw.strip().replace("\\", "/"))]
 
 
-def _has_selection_route(path: str, root: Path) -> bool:
+def _has_selection_route(
+    path: str, root: Path, read_script_imports: _ReadImportNodes
+) -> bool:
     """Return whether one path has an explicit impact-selection route."""
     if path in PYTHON_DEPENDENCY_FILES or _mapped_targets(path, root):
         return True
     if path.startswith(TESTS_PREFIX) and path.endswith(".py"):
         return True
-    return bool(_path_targets(path, root))
+    return bool(_path_targets(path, root, read_script_imports))
 
 
 def build_shadow_compare(
@@ -4675,20 +4734,23 @@ def build_shadow_compare(
     calling ``shadow-compare``. An empty selection or any path without a
     route fails closed.
     """
+    # Reuse parsed imports for this checkout only, across both route passes.
+    read_script_imports = cache(_read_import_nodes)
     unmapped = sorted(
         path
         for path in _changed_paths(changed_files)
-        if not _has_selection_route(path, repo_root)
+        if not _has_selection_route(path, repo_root, read_script_imports)
     )
     if unmapped:
         raise ValueError(
             "shadow compare refused unmapped paths: " + ", ".join(unmapped)
         )
-    selected = affected_pytest_targets(
+    selected = _affected_pytest_targets(
         changed_files,
         repo_root=repo_root,
         changed_python_dependencies=changed_python_dependencies,
         require_all_python_tests=require_all_python_tests,
+        read_script_imports=read_script_imports,
     )
     if not selected:
         raise ValueError("shadow compare refused an empty selection")
