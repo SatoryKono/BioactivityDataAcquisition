@@ -8,50 +8,59 @@ import type { AdaptiveTableOptions } from '../adaptive-types';
 const REFRESH_MS = 30_000;
 const TIMEOUT_MS = 15_000;
 const HEADER_HEIGHT = 20;
-const INLINE_CLOCK_WIDTH = 190;
-const COMPACT_CLOCK_WIDTH = 80;
+const INLINE_CLOCK_WIDTH = 288;
+const INLINE_CLOCK_MIN_PANEL_WIDTH = 416;
+const FULL_CLOCK_MIN_WIDTH = 324;
+const CLOCK_LINE_HEIGHT = 13;
+const COMPACT_CLOCK_WIDTH = 142;
 
 function currentPanelLayout(pluginId: string, width: number, height: number) {
   // A narrow, short stat shows the date and time on two lines beside the value.
-  const inlineClock = pluginId === 'stat' && height < 2 * HEADER_HEIGHT + 8 && width >= 2 * COMPACT_CLOCK_WIDTH;
-  const compactClock = inlineClock && width < 2 * INLINE_CLOCK_WIDTH;
-  const inlineClockWidth = compactClock ? COMPACT_CLOCK_WIDTH : INLINE_CLOCK_WIDTH;
-  const clockWidth = inlineClock ? inlineClockWidth : undefined;
+  const inlineClock = pluginId === 'stat' && height < 2 * HEADER_HEIGHT + 8 && width >= COMPACT_CLOCK_WIDTH + 52;
+  const compactInline = inlineClock && width < INLINE_CLOCK_MIN_PANEL_WIDTH;
+  const wrap = compactInline || (!inlineClock && width < FULL_CLOCK_MIN_WIDTH);
+  const splitTime = !inlineClock && width < COMPACT_CLOCK_WIDTH;
+  const clockWidth = inlineClock ? (compactInline ? COMPACT_CLOCK_WIDTH : INLINE_CLOCK_WIDTH) : undefined;
+  const clockHeight = wrap ? (splitTime ? 3 : 2) * CLOCK_LINE_HEIGHT : HEADER_HEIGHT;
   return {
     direction: inlineClock ? 'row' as const : 'column' as const,
-    compactClock,
+    wrap,
+    splitTime,
     clockWidth,
+    clockHeight,
     panelWidth: width - (clockWidth ?? 0),
-    panelHeight: inlineClock ? height : Math.max(0, height - HEADER_HEIGHT),
+    panelHeight: inlineClock ? height : Math.max(0, height - clockHeight),
   };
 }
 
-function CurrentClock({ evaluatedAt, rowCount, compact, width }: Readonly<{
+function CurrentClock({ evaluatedAt, rowCount, scope, layout }: Readonly<{
   evaluatedAt: number;
   rowCount?: number;
-  compact: boolean;
-  width?: number;
+  scope: 'GLOBAL NOW' | 'CURRENT';
+  layout: ReturnType<typeof currentPanelLayout>;
 }>) {
   const clock = new Date(evaluatedAt).toISOString();
   const rowUnit = rowCount === 1 ? 'row' : 'rows';
   const rowSummary = rowCount === undefined ? null : ` · ${rowCount} ${rowUnit}`;
   return (
     <div
-      title={'Query evaluated at ' + clock + (rowSummary ?? '') + '; publication time is separate'}
+      title={'Query evaluated at ' + clock + ' · ' + scope + (rowSummary ?? '') + '. Publication time is separate.'}
+      data-bioetl-query-clock={scope}
       style={{
-        width,
-        fontSize: compact ? 12 : 16,
-        lineHeight: compact ? '13px' : `${HEADER_HEIGHT}px`,
-        height: compact ? 26 : HEADER_HEIGHT,
+        width: layout.clockWidth,
+        fontSize: layout.wrap ? 12 : 14,
+        lineHeight: layout.wrap ? `${CLOCK_LINE_HEIGHT}px` : `${HEADER_HEIGHT}px`,
+        height: layout.clockHeight,
         flexShrink: 0,
-        overflow: 'hidden',
         whiteSpace: 'nowrap',
-        textOverflow: 'ellipsis',
       }}
     >
-      {compact ? <>{clock.slice(0, 10)}<br />{clock.slice(11, 16)} UTC</>
-        : clock.slice(0, 16).replace('T', ' ') + ' UTC'}
-      {rowSummary}
+      {scope}{layout.wrap ? <br /> : ' · '}
+      <time dateTime={clock}>
+        {layout.splitTime ? <>{clock.slice(0, 10)}<br />{clock.slice(11, 16)} UTC</>
+          : clock.slice(0, 16).replace('T', ' ') + ' UTC'}
+      </time>
+      {!layout.wrap && rowSummary}
     </div>
   );
 }
@@ -178,11 +187,9 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
 
   if (!view) { return <div role="alert">UNKNOWN — current view is not configured</div>; }
   if (snapshot.error) { return <div role="alert">{snapshot.error}</div>; }
-  if (!snapshot.data) { return <output>Loading CURRENT observations…</output>; }
-  if (!snapshot.data.series.some((frame) => frame.length > 0)) {
-    return <div>UNKNOWN — no current observations</div>;
-  }
-  if (!PanelRenderer) { return <div role="alert">CURRENT source unavailable — renderer unavailable</div>; }
+  if (!snapshot.data || snapshot.evaluatedAt === undefined) { return <output>Loading CURRENT observations…</output>; }
+  const empty = !snapshot.data.series.some((frame) => frame.length > 0);
+  if (!empty && !PanelRenderer) { return <div role="alert">CURRENT source unavailable — renderer unavailable</div>; }
   const rowCount = view.pluginId === 'table' && snapshot.data.series.length === 1
     ? snapshot.data.series[0].length : undefined;
   const layout = currentPanelLayout(view.pluginId, props.width, props.height);
@@ -192,13 +199,13 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
       style={{ width: '100%', height: '100%', display: 'flex', flexDirection: layout.direction, minHeight: 0 }}
     >
       <CurrentClock
-        evaluatedAt={snapshot.evaluatedAt ?? 0}
+        evaluatedAt={snapshot.evaluatedAt}
         rowCount={rowCount}
-        compact={layout.compactClock}
-        width={layout.clockWidth}
+        scope={view.clockScope === 'global' ? 'GLOBAL NOW' : 'CURRENT'}
+        layout={layout}
       />
       <div style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
-        <PanelRenderer
+        {empty ? <div>UNKNOWN — no current observations</div> : <PanelRenderer
           pluginId={view.pluginId === 'table' && view.compactFields ? 'bioetl-selectorshell-panel' : view.pluginId}
           data={snapshot.data}
           title={props.title}
@@ -209,7 +216,7 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
           timeZone={props.timeZone}
           width={layout.panelWidth}
           height={layout.panelHeight}
-        />
+        />}
       </div>
     </div>
   );

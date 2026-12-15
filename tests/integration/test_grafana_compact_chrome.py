@@ -190,3 +190,57 @@ assert.equal(models.length, 10);
         text=True,
     )
     assert completed.returncode == 0, completed.stderr
+
+
+def test_native_period_clock_wraps_without_covering_panel_action(browser_runtime):
+    node, env = browser_runtime
+    program = """
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const {chromium} = require('playwright');
+const source = readFileSync(process.argv[1], 'utf8');
+(async () => {
+  const browser = await chromium.launch({
+    headless: true, executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined,
+  });
+  try {
+    for (const colorScheme of ['light','dark']) {
+      const page = await browser.newPage({colorScheme});
+      await page.setContent('<style>section{display:flex;width:290px;align-items:flex-start;gap:6px}'
+        + 'h2{font:14px Arial;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
+        + 'a{flex:none}</style>'
+        + '<section data-testid="Panel header"><h2 title="Monitor Telemetry · Period End · 2026-12-14 22:00 UTC+03:00">'
+        + 'Monitor Telemetry · Period End · 2026-12-14 22:00 UTC+03:00</h2><a href="#evidence">Open evidence</a></section>');
+      await page.addScriptTag({content: [
+        '(function (define) {', source, '})((deps,factory)=>{',
+        'factory({AppPlugin: class {}}, {locationService: {',
+        'getLocation:()=>({pathname:"/d/bioetl-incident-v1/5-incident-workspace"}),',
+        'getLocationObservable:()=>({subscribe:()=>{}})}}).plugin.init();',
+        '});',
+      ].join(String.fromCharCode(10))});
+      const coords = await page.locator('h2').evaluate(el=>{
+        const r=el.getBoundingClientRect(), range=document.createRange();
+        range.selectNodeContents(el);
+        return {height:r.height, right:r.right,text:[...range.getClientRects()].every(x=>x.right<=r.right+1)};
+      });
+      assert.ok(coords.height >= 30);
+      assert.ok(coords.text);
+      const link = page.getByRole('link', {name:'Open evidence'});
+      assert.ok(coords.right <= (await link.boundingBox()).x);
+      await link.focus();
+      await page.keyboard.press('Enter');
+      assert.match(page.url(), /#evidence$/);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });
+"""
+    completed = subprocess.run(
+        [node, "-e", program, str(_PLUGIN.resolve())],
+        env=env,
+        capture_output=True,
+        timeout=60,
+        check=False,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr

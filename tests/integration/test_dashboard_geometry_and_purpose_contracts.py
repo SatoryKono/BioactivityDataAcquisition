@@ -63,6 +63,7 @@ from tests.integration._dashboard_requirement_coverage import (
     section_71_title_parity_violations,
 )
 from tests.integration._grafana_test_support import (
+    panel_title_without_clock,
     get_dashboard_files,
     get_dashboard_panels,
     load_dashboard,
@@ -353,7 +354,7 @@ def test_canonical_answer_panels_are_root_first_window(profile: str) -> None:
             assert panel.get("type") != "row", (
                 f"{dashboard_path.name}: answer panel id={panel_id} must not be a row"
             )
-            assert panel.get("title") == title, (
+            assert panel_title_without_clock(panel) == title, (
                 f"{dashboard_path.name}: answer panel id={panel_id} title "
                 f"{panel.get('title')!r} != {title!r}"
             )

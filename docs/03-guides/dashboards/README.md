@@ -76,11 +76,17 @@ UIDs, expressions, transformations, units, thresholds and row identities are
 preserved. This profile does not change historical acceptance results.
 
 Managed CURRENT panels query now on their own 30-second clock, including when
-the dashboard uses an absolute historical interval. The visible UTC clock is
-query evaluation time; it is not event or publication time. CURRENT trends
-retain the selected duration and end at now. Explicit TIME RANGE panels retain
-the dashboard interval. The native fallback still uses Grafana's dashboard
-clock and does not provide this independent-clock guarantee.
+the dashboard uses an absolute historical interval. GLOBAL NOW identifies
+fleet queries. CURRENT identifies queries in the selected filter scope. The
+visible UTC clock is the verified query evaluation time. Event and publication
+times are separate fields. CURRENT trends retain the selected duration and
+end at now.
+
+Native counterparts show Period End in the heading with the selected end in
+browser time and its numeric UTC offset. Keep the time picker fixed to
+compare these snapshots. The saved Run Overview verdict belongs to the
+selected Run ID. Its saved evidence and read times remain in the run context
+even when the fleet alert panels update.
 
 `refresh=off` disables the dashboard timer, while the managed CURRENT clock
 continues to run. A capture pack records one browser occurrence, not an atomic

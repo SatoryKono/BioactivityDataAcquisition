@@ -38,10 +38,10 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-dq-v2.json | 9452 | Inspect Selected Run Identity |
 | bioetl-dq-v2.json | 9473 | Inspect Recorded Losses |
 | bioetl-incident-v1.json | 9400 | Understand Incident Scope |
-| bioetl-incident-v1.json | 9401 | Monitor Scope Status |
+| bioetl-incident-v1.json | 9401 | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 1000 | Navigate Dashboards |
-| bioetl-incident-v1.json | 2010 | Inspect Ranked Suspects |
-| bioetl-incident-v1.json | 2005 | Monitor Global Alerts |
+| bioetl-incident-v1.json | 2010 | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
+| bioetl-incident-v1.json | 2005 | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 2001 | Start Incident Triage |
 | bioetl-incident-v1.json | 2020 | Review Alert Evidence |
 | bioetl-incident-v1.json | 2006 | Track ${alert_history_caption} |
@@ -50,27 +50,27 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 2002 | Inspect Runtime Suspects |
 | bioetl-incident-v1.json | 2003 | Inspect Provider Suspects |
 | bioetl-incident-v1.json | 2004 | Inspect DQ Suspects |
-| bioetl-incident-v1.json | 22011 | Inspect Global Signal Measurements |
-| bioetl-incident-v1.json | 22012 | Inspect Stage Snapshot Clocks · period end |
+| bioetl-incident-v1.json | 22011 | Inspect Global Signal Measurements · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
+| bioetl-incident-v1.json | 22012 | Inspect Stage Snapshot Clocks · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 2100 | Inspect Selected Run Summary |
 | bioetl-incident-v1.json | 2101 | Review Selected Run Verdict |
 | bioetl-incident-v1.json | 8809 | Observability Signals |
 | bioetl-incident-v1.json | 8810 | Review Observability States |
 | bioetl-incident-v1.json | 894 | Review Coverage Limits |
-| bioetl-incident-v1.json | 9102 | Monitor Coverage |
-| bioetl-incident-v1.json | 907 | Monitor Telemetry |
-| bioetl-incident-v1.json | 9491 | Inspect Telemetry Coverage |
+| bioetl-incident-v1.json | 9102 | Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
+| bioetl-incident-v1.json | 907 | Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
+| bioetl-incident-v1.json | 9491 | Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 8808 | Fleet run accounting and stage progress |
-| bioetl-incident-v1.json | 18940 | Monitor Pipeline Status |
-| bioetl-incident-v1.json | 9101 | Review Runtime Blockers |
-| bioetl-incident-v1.json | 2460 | Review Stage Progress |
+| bioetl-incident-v1.json | 18940 | Monitor Pipeline Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
+| bioetl-incident-v1.json | 9101 | Review Runtime Blockers · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
+| bioetl-incident-v1.json | 2460 | Review Stage Progress · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 9463 | Review Total Run Duration |
 | bioetl-incident-v1.json | 238 | Track Stage Backlog Trend |
 | bioetl-incident-v1.json | 207 | Track Phase Duration |
 | bioetl-incident-v1.json | 239 | Track Pipeline Duration |
 | bioetl-incident-v1.json | 2541 | Review Runtime Escalation |
 | bioetl-incident-v1.json | 237 | Monitor Worst Stage Lag |
-| bioetl-incident-v1.json | 16 | Monitor Active Blocker Count |
+| bioetl-incident-v1.json | 16 | Monitor Active Blocker Count · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 205 | Monitor Failed Runs |
 | bioetl-incident-v1.json | 230 | Monitor Pipeline Alerts |
 | bioetl-incident-v1.json | 9996 | Track Failed Workflow Runs |
@@ -86,9 +86,9 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 243 | Inspect Stage Expectedness |
 | bioetl-incident-v1.json | 220 | Monitor Runtime Error Rate |
 | bioetl-incident-v1.json | 8811 | Fleet evidence chain: manifest, lineage, replay, ledger |
-| bioetl-incident-v1.json | 891 | Monitor Replay |
-| bioetl-incident-v1.json | 892 | Track Checkpoint |
-| bioetl-incident-v1.json | 893 | Monitor Ledger |
+| bioetl-incident-v1.json | 891 | Monitor Replay · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
+| bioetl-incident-v1.json | 892 | Track Checkpoint · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
+| bioetl-incident-v1.json | 893 | Monitor Ledger · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 122 | Track Missing Lineage |
 | bioetl-incident-v1.json | 137 | Track Lineage Failures |
 | bioetl-incident-v1.json | 2 | Track Ledger Failures |
@@ -119,7 +119,7 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 8804 | Track Global Read Failures |
 | bioetl-incident-v1.json | 136 | Monitor Global Read Failures (30m) |
 | bioetl-incident-v1.json | 242 | Inspect Active Runtime Blocker Detail |
-| bioetl-incident-v1.json | 2461 | Inspect Snapshot Missing Stage Signals |
+| bioetl-incident-v1.json | 2461 | Inspect Snapshot Missing Stage Signals · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 2543 | Review Global Process Signals |
 | bioetl-incident-v1.json | 8806 | Compare Global Reads by Store |
 | bioetl-incident-v1.json | 209 | Track Global Shutdown Starts |
@@ -133,24 +133,24 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 109 | Track Global Audit Write Latency |
 | bioetl-incident-v1.json | 110 | Track Global Audit Query Latency |
 | bioetl-incident-v1.json | 32010 | Browse Global Suspects |
-| bioetl-incident-v1.json | 22010 | Inspect Global Suspects (Full) |
+| bioetl-incident-v1.json | 22010 | Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 32005 | Browse Global Alerts |
-| bioetl-incident-v1.json | 22005 | Monitor Global Alerts (Full) |
+| bioetl-incident-v1.json | 22005 | Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 9450 | Inspect Saved Run Evidence · Data Quality |
 | bioetl-incident-v1.json | 9451 | Inspect Selected Run Domains · Data Quality |
 | bioetl-incident-v1.json | 9700 | Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h |
-| bioetl-incident-v1.json | 9701 | Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h |
+| bioetl-incident-v1.json | 9701 | Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 9460 | Inspect Selected Run Stages · Data Quality |
 | bioetl-incident-v1.json | 9452 | Inspect Selected Run Identity · Run Overview |
 | bioetl-overview-v2.json | 9603 | Review Selected Run Status |
 | bioetl-overview-v2.json | 9604 | Inspect Run Details |
 | bioetl-overview-v2.json | 1000 | Navigate Dashboards |
-| bioetl-overview-v2.json | 9605 | Review Fleet Alerts · Period End |
+| bioetl-overview-v2.json | 9605 | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-overview-v2.json | 99 | Review Run Context |
-| bioetl-overview-v2.json | 9606 | Track Processing Start Age · Selected Period |
+| bioetl-overview-v2.json | 9606 | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-overview-v2.json | 9002 | Review Run Domains |
 | bioetl-overview-v2.json | 9300 | Review Run Identity |
-| bioetl-overview-v2.json | 2005 | Monitor Global Alert Snapshot |
+| bioetl-overview-v2.json | 2005 | Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-overview-v2.json | 9480 | Review Provider Evidence |
 | bioetl-overview-v2.json | 9481 | Review Provider Check |
 | bioetl-overview-v2.json | 9460 | Review Selected Run Stages |

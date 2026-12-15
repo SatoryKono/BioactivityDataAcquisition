@@ -13,6 +13,7 @@ from scripts.ops.observability.grafana.lint_dashboard_phase2 import (
     _nav_chip_width_findings,
     _nav_chips,
 )
+from tests.integration._grafana_test_support import panel_title_without_clock
 
 ROOT = Path(__file__).resolve().parents[2]
 DASH = ROOT / "grafana" / "dashboards"
@@ -92,7 +93,7 @@ def test_value_columns_have_operator_display_names_on_suspect_tables() -> None:
     suspects = next(
         p
         for p in _walk(incident.get("panels"))
-        if p.get("title") == "Inspect Ranked Suspects"
+        if panel_title_without_clock(p) == "Inspect Ranked Suspects"
     )
     overrides = (suspects.get("fieldConfig") or {}).get("overrides") or []
     display_names = [

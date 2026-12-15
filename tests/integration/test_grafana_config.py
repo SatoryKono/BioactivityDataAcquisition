@@ -27,6 +27,7 @@ import pytest
 import yaml
 from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
 from tests.integration._grafana_test_support import (
+    panel_title_without_clock,
     _PROMQL_METRIC_SELECTOR_RE,
     _assert_latency_panel_has_quantiles,
     _assert_operator_context_shell_contract,
@@ -979,7 +980,7 @@ def test_overview_exposes_actual_alert_state_triage_surface() -> None:
     alert_panel = panels.get(2005)
 
     assert alert_panel is not None
-    assert alert_panel["title"] == "Monitor Global Alerts"
+    assert panel_title_without_clock(alert_panel) == "Monitor Global Alerts"
     expressions = [target.get("expr", "") for target in alert_panel.get("targets", [])]
     assert any("bioetl_incident_alert_priority" in expr for expr in expressions)
     rules = yaml.safe_load(
@@ -1316,9 +1317,9 @@ def test_control_plane_no_missing_metric_promql() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
     expressions = "\n".join(get_panel_expressions(dashboard))
     panels = {
-        panel.get("title"): panel
+        panel_title_without_clock(panel): panel
         for panel in get_dashboard_panels(dashboard)
-        if panel.get("title")
+        if panel_title_without_clock(panel)
     }
 
     assert "bioetl_replay_duplicate_records_total" not in expressions

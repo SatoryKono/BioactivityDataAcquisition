@@ -22,8 +22,8 @@
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "5267fcd2fe6e01428db08e144b5570a08f144b76cfa5d2b4c2d9f78fa184426b",
     "bioetl-dq-v2": "9321f06bed07709a09ff8d2226d04d2c58f9132bb5057a9e134405a9ee83a869",
-    "bioetl-incident-v1": "731bb58d90350c071fb3f2f52cc9ebb8ce86004ecae3a74a82ca8e19d08f6411",
-    "bioetl-overview-v2": "c37211b14ccd8f4c507e08fa5a42b933b37ad4927d7c60ad9979f7cdb218f0bd",
+    "bioetl-incident-v1": "89eb7cf733f63ea7f8727031b3585e6e90178e30e62e974376986b92d1340cef",
+    "bioetl-overview-v2": "63a7a596920fc1be50a6d25645fec86c15eb34b23d8f1d2629c79dc48823722a",
     "bioetl-run-explorer-v1": "8071b8752fec6ff193be758244838723a9c9ef20cc6a3358af8db5db7931f259"
   },
   "panels": [
@@ -410,7 +410,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9401,
-      "panel_title": "Monitor Scope Status",
+      "panel_title": "Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -446,7 +446,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2010,
-      "panel_title": "Inspect Ranked Suspects",
+      "panel_title": "Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -465,7 +465,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2005,
-      "panel_title": "Monitor Global Alerts",
+      "panel_title": "Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -596,7 +596,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22011,
-      "panel_title": "Inspect Global Signal Measurements",
+      "panel_title": "Inspect Global Signal Measurements · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -615,7 +615,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22012,
-      "panel_title": "Inspect Stage Snapshot Clocks · period end",
+      "panel_title": "Inspect Stage Snapshot Clocks · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -687,7 +687,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9102,
-      "panel_title": "Monitor Coverage",
+      "panel_title": "Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -708,7 +708,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 907,
-      "panel_title": "Monitor Telemetry",
+      "panel_title": "Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -727,7 +727,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9491,
-      "panel_title": "Inspect Telemetry Coverage",
+      "panel_title": "Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -750,7 +750,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 18940,
-      "panel_title": "Monitor Pipeline Status",
+      "panel_title": "Monitor Pipeline Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -769,7 +769,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9101,
-      "panel_title": "Review Runtime Blockers",
+      "panel_title": "Review Runtime Blockers · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -788,7 +788,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2460,
-      "panel_title": "Review Stage Progress",
+      "panel_title": "Review Stage Progress · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -921,7 +921,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 16,
-      "panel_title": "Monitor Active Blocker Count",
+      "panel_title": "Monitor Active Blocker Count · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -1203,7 +1203,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 891,
-      "panel_title": "Monitor Replay",
+      "panel_title": "Monitor Replay · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -1222,7 +1222,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 892,
-      "panel_title": "Track Checkpoint",
+      "panel_title": "Track Checkpoint · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -1241,7 +1241,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 893,
-      "panel_title": "Monitor Ledger",
+      "panel_title": "Monitor Ledger · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -1824,7 +1824,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2461,
-      "panel_title": "Inspect Snapshot Missing Stage Signals",
+      "panel_title": "Inspect Snapshot Missing Stage Signals · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -2073,7 +2073,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22010,
-      "panel_title": "Inspect Global Suspects (Full)",
+      "panel_title": "Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "datasource",
@@ -2090,7 +2090,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 22005,
-      "panel_title": "Monitor Global Alerts (Full)",
+      "panel_title": "Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "datasource",
@@ -2124,7 +2124,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9701,
-      "panel_title": "Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h",
+      "panel_title": "Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
       "source": {
         "datasource_type": "prometheus",
@@ -2232,7 +2232,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9605,
-      "panel_title": "Review Fleet Alerts · Period End",
+      "panel_title": "Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "dependency-health",
       "source": {
         "datasource_type": "prometheus",
@@ -2269,7 +2269,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9606,
-      "panel_title": "Track Processing Start Age · Selected Period",
+      "panel_title": "Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "dependency-health",
       "source": {
         "datasource_type": "prometheus",
@@ -2324,7 +2324,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 2005,
-      "panel_title": "Monitor Global Alert Snapshot",
+      "panel_title": "Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "dependency-health",
       "source": {
         "datasource_type": "prometheus",

@@ -7,6 +7,7 @@ export interface AdaptiveTableOptions extends SelectorShellOptions {
   replayVerdict?: { requestHref: string; catalogHref: string; checksHref: string };
   currentView?: {
     pluginId: 'stat' | 'table' | 'timeseries';
+    clockScope?: 'global' | 'selected';
     queries: DataQuery[];
     transformations: DataTransformerConfig[];
     options: Record<string, unknown>;
