@@ -1,6 +1,6 @@
 # Pipeline Config Contract Ownership Map
 
-- snapshot_date: 2026-10-09
+- snapshot_date: 2026-12-15
 - row_count: 27
 
 | pipeline_name | contract_ref | config_path | registry_status | contract_config_path | published_artifact_path | gold_schema_title | pipeline_code_owner | gold_enabled | coverage_status |
@@ -24,7 +24,7 @@
 | `composite_assay` | `composite.assay` | `configs/entities/composite/assay.yaml` | `active` | `configs/contracts/composite/assay.yaml` | `docs/04-reference/contracts/gold/composite_assay_v1.0.json` | `CompositeAssayGoldSchema Contract` | `src/bioetl/application/composite/runner_pkg/runner.py` | True | `covered` |
 | `composite_molecule` | `composite.molecule` | `configs/entities/composite/molecule.yaml` | `active` | `configs/contracts/composite/molecule.yaml` | `docs/04-reference/contracts/gold/composite_molecule_v1.0.json` | `CompositeMoleculeGoldSchema Contract` | `src/bioetl/application/composite/runner_pkg/runner.py` | True | `covered` |
 | `composite_publication` | `composite.publication` | `configs/entities/composite/publication.yaml` | `active` | `configs/contracts/composite/publication.yaml` | `docs/04-reference/contracts/gold/composite_publication_v1.0.json` | `CompositePublicationGoldSchema Contract` | `src/bioetl/application/composite/runner_pkg/runner.py` | True | `covered` |
-| `composite_target` | `composite.target` | `configs/entities/composite/target.yaml` | `active` | `configs/contracts/composite/target.yaml` | `docs/04-reference/contracts/gold/composite_target_v1.0.json` | `CompositeTargetGoldSchema Contract` | `src/bioetl/application/composite/runner_pkg/runner.py` | True | `covered` |
+| `composite_target` | `composite.target` | `configs/entities/composite/target.yaml` | `active` | `configs/contracts/composite/target.yaml` | `docs/04-reference/contracts/gold/composite_target_v1.1.json` | `CompositeTargetGoldSchema Contract` | `src/bioetl/application/composite/runner_pkg/runner.py` | True | `covered` |
 | `crossref_publication` | `crossref.publication` | `configs/entities/crossref/publication.yaml` | `active` | `configs/contracts/crossref/publication.yaml` | `docs/04-reference/contracts/gold/crossref_publication_v1.0.json` | `CrossRefPublicationGoldSchema Contract` | `src/bioetl/application/pipelines/crossref/transformer.py` | True | `covered` |
 | `openalex_publication` | `openalex.publication` | `configs/entities/openalex/publication.yaml` | `active` | `configs/contracts/openalex/publication.yaml` | `docs/04-reference/contracts/gold/openalex_publication_v1.0.json` | `OpenAlexPublicationGoldSchema Contract` | `src/bioetl/application/pipelines/openalex/transformer.py` | True | `covered` |
 | `pubchem_compound` | `pubchem.compound` | `configs/entities/pubchem/compound.yaml` | `active` | `configs/contracts/pubchem/compound.yaml` | `docs/04-reference/contracts/gold/pubchem_compound_v1.0.json` | `PubChemCompoundGoldSchema Contract` | `src/bioetl/application/pipelines/pubchem/transformer.py` | True | `covered` |

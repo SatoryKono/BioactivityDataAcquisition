@@ -342,8 +342,8 @@
       "pipeline_code_owner": "src/bioetl/application/composite/runner_pkg/runner.py",
       "pipeline_name": "composite_target",
       "provider": "composite",
-      "published_artifact_path": "docs/04-reference/contracts/gold/composite_target_v1.0.json",
-      "registry_contract_version": "1.0.0",
+      "published_artifact_path": "docs/04-reference/contracts/gold/composite_target_v1.1.json",
+      "registry_contract_version": "1.1.0",
       "registry_source_path": "src/bioetl/domain/contracts/gold/composite_bioassay.py",
       "registry_status": "active"
     },
@@ -467,5 +467,5 @@
       "registry_status": "active"
     }
   ],
-  "snapshot_date": "2026-10-09"
+  "snapshot_date": "2026-12-15"
 }
