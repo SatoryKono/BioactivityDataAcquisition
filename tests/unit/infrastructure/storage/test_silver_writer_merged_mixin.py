@@ -38,6 +38,9 @@ import pytest
 from bioetl.domain.schemas.column_order import canonical_column_order
 from bioetl.domain.exceptions import SchemaViolationError
 from bioetl.infrastructure.storage.delta.arrow_converter import ArrowDataConverter
+from bioetl.infrastructure.storage.silver.merged_operations import (
+    materialize_merged_silver_schema,
+)
 from bioetl.infrastructure.storage.silver.merged_mixin import (
     _MergedSilverWriteRequest,
     SilverWriterMergedMixin,
@@ -301,3 +304,17 @@ class TestSilverWriterMergedMixin:
 
         assert pyarrow.types.is_integer(prepared.arrow_table.schema.field("id").type)
         assert prepared.arrow_table.to_pylist() == [{"id": large_id, "score": 1.5}]
+
+
+@pytest.mark.unit
+def test_merged_silver_rejects_a_schema_parser_that_reorders_rows() -> None:
+    schema = pa.DataFrameSchema(
+        {"id": pa.Column(int)},
+        parsers=[pa.Parser(lambda frame: frame.iloc[::-1])],
+    )
+    records = [{"id": 1}, {"id": 2}]
+
+    with pytest.raises(SchemaViolationError, match="preserve record order"):
+        materialize_merged_silver_schema(
+            records, schema=schema, table_name="test.table"
+        )
