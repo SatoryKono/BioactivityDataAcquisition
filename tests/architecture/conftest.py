@@ -33,7 +33,7 @@ from tests.helpers.deterministic_ids import deterministic_uuid_from_callsite
 from tests.helpers.compat_shim_guards import (
     ImportNodeCache,
     ImportRecord,
-    build_import_node_cache,
+    build_import_node_cache_from_text,
     build_import_records,
 )
 
@@ -558,10 +558,10 @@ def source_ast_cache(
 
 @pytest.fixture(scope="session")
 def source_freeze_import_node_cache(
-    source_ast_cache: dict[Path, ast.Module],
+    source_content_cache: dict[Path, str],
 ) -> ImportNodeCache:
-    """Index import statements used by compatibility freeze checks."""
-    return build_import_node_cache(source_ast_cache)
+    """Index compatibility imports without building the full source AST fixture."""
+    return build_import_node_cache_from_text(source_content_cache)
 
 
 @pytest.fixture(scope="session")
@@ -602,10 +602,10 @@ def test_ast_cache(
 
 @pytest.fixture(scope="session")
 def test_freeze_import_node_cache(
-    test_ast_cache: dict[Path, ast.Module],
+    test_content_cache: dict[Path, str],
 ) -> ImportNodeCache:
-    """Index import statements used by compatibility freeze checks."""
-    return build_import_node_cache(test_ast_cache)
+    """Index compatibility imports without building the full test AST fixture."""
+    return build_import_node_cache_from_text(test_content_cache)
 
 
 @pytest.fixture(scope="session")
