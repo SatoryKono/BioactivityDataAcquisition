@@ -301,13 +301,15 @@ def test_named_source_symbols_reject_malformed_selector(
         test_named_source_symbols_resolve()
 
 
-def _collect_selector(selector: str) -> subprocess.CompletedProcess[str]:
+def _collect_selectors(*selectors: str) -> subprocess.CompletedProcess[str]:
+    if not selectors:
+        raise ValueError("an explicit pytest selector is required")
     return subprocess.run(
         [
             sys.executable,
             "-m",
             "pytest",
-            selector,
+            *selectors,
             "--collect-only",
             "--artifact-selection=all",
             "--no-cov",
@@ -338,18 +340,35 @@ def test_named_pytest_selectors_resolve() -> None:
             ),
         )
     ]
-    failures = []
-    for req_id, selector in selectors:
-        result = _collect_selector(selector)
-        if result.returncode:
-            failures.append(f"{req_id}: {selector}\n{result.stdout}{result.stderr}")
-    assert not failures, "unresolvable pytest selectors:\n" + "\n".join(failures)
+    unique_selectors = tuple(dict.fromkeys(selector for _, selector in selectors))
+    if not unique_selectors:
+        return
+
+    batch = _collect_selectors(*unique_selectors)
+    if batch.returncode == 0:
+        return
+
+    # Keep requirement IDs and isolate each failed selector on the rare error path.
+    results = {selector: _collect_selectors(selector) for selector in unique_selectors}
+    failures = [
+        f"{req_id}: {selector}\n{results[selector].stdout}{results[selector].stderr}"
+        for req_id, selector in selectors
+        if results[selector].returncode != 0
+    ]
+    pytest.fail(
+        "unresolvable pytest selectors:\n" + "\n".join(failures)
+        if failures
+        else f"batch selector collection failed:\n{batch.stdout}{batch.stderr}"
+    )
 
 
 def test_selector_collection_rejects_missing_nodes() -> None:
-    """An existing file must not make a nonexistent test selector valid."""
-    result = _collect_selector(
-        "tests/architecture/test_domain_purity.py::test_nonexistent_selector"
+    """A valid selector in the same batch must not hide a missing test."""
+    module = Path(__file__).resolve().relative_to(_ROOT).as_posix()
+    result = _collect_selectors(
+        f"{module}::test_named_pytest_selectors_resolve",
+        "tests/architecture/test_domain_purity.py::test_nonexistent_selector",
     )
     assert result.returncode != 0
+    assert "test_nonexistent_selector" in result.stderr
     assert "not found" in result.stderr
