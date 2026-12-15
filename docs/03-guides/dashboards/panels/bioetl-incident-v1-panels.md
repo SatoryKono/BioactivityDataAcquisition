@@ -163,9 +163,9 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | ID | Title | Type |
 | --- | --- | --- |
 | 9400 | Understand Incident Scope | text |
+| 9401 | Monitor Scope Status | stat |
 | 2010 | Inspect Ranked Suspects | table |
 | 2005 | Monitor Global Alerts | table |
-| 9401 | Monitor Scope Status | stat |
 | 2001 | Start Incident Triage | text |
 | 2020 | Review Alert Evidence | row |
 | 2006 | Track ${alert_history_caption} | state-timeline |
