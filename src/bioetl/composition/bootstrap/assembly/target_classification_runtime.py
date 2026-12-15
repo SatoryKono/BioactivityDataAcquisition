@@ -170,7 +170,11 @@ def build_target_classification_session(
     mode = config.target_classification.mode
     if mode not in ("shadow", "enrich"):
         raise ValueError("enabled target classification requires shadow or enrich mode")
-    table_contract = config.target_classification.to_domain().contract_version
+    table_contract = (
+        iuphar.shadow_adapter_contract(profile)
+        if mode == "shadow"
+        else config.target_classification.to_domain().contract_version
+    )
     proof = None
     if table_contract == "3.6.0":
         root = target_classification_guard.isolated_target_v36_source_root()

@@ -61,6 +61,7 @@ from bioetl.domain.filtering.silver_config import FORBIDDEN_SILVER_SEMANTIC_FILT
 from bioetl.infrastructure.adapters.iuphar import (
     LoadedIupharProfile,
     load_profile,
+    shadow_adapter_contract,
 )
 from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from bioetl.infrastructure.validation.pandera_validator import PanderaSilverValidator
@@ -279,9 +280,10 @@ def load_target_runtime_profile(
         classification.snapshot_manifest_sha256 or "",
         require_acceptance=classification.mode == "enrich" and require_new_admission,
     )
-    validate_adapter_compatibility(
-        profile, table_contract=classification.contract_version
-    )
+    table_contract = classification.contract_version
+    if classification.mode == "shadow":
+        table_contract = shadow_adapter_contract(profile)
+    validate_adapter_compatibility(profile, table_contract=table_contract)
     return profile
 
 

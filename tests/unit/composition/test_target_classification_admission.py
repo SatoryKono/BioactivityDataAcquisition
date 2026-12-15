@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import replace
 from pathlib import Path
 from shutil import copytree
 
 import pytest
+
+from iuphar_target_class.effective_policy import WORKING_SUBCLASS_REVIEW_RULES_VERSION
 
 from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
@@ -56,6 +59,54 @@ def test_shipped_profile_loads_from_only_versioned_configuration(tmp_path):
         "b172a2ed38ccdb32a5dbaca9c61d16d6694f3ca795fdfccf42f66cdc8b95eac8"
     )
     assert len(profile.snapshot.snapshot.gold_family_approvals) == 324
+
+
+def test_candidate_shadow_runs_v37_projection_without_publishing_it(tmp_path):
+    current = load_pipeline_config("chembl_target")
+    source = resolve_repo_relative_path(current.target_classification.snapshot_manifest)
+    candidate = tmp_path / "candidate"
+    copytree(source.parent, candidate)
+    document = json.loads(source.read_bytes())
+    document.update(
+        rules_version=WORKING_SUBCLASS_REVIEW_RULES_VERSION, acceptance=None
+    )
+    pinned = candidate / "profile-rf005-shadow.json"
+    payload = json.dumps(document).encode()
+    pinned.write_bytes(payload)
+    classification = TargetClassificationYamlConfig(
+        mode="shadow",
+        snapshot_manifest=str(pinned),
+        snapshot_manifest_sha256=hashlib.sha256(payload).hexdigest(),
+    )
+    config = current.model_copy(update={"target_classification": classification})
+    config = target_classification_runtime.resolve_target_runtime_config(config)
+    settings = Settings(test_mode=True, data_dir=tmp_path / "data", _env_file=None)
+
+    assert config.target_classification.to_domain().contract_version == "3.0.0"
+    target_classification_runtime.validate_target_runtime_dependency(config)
+    state = target_classification_runtime.build_target_classification_session(
+        config, settings
+    )
+    assert state is not None and state.mode == "shadow"
+    classified = state.classifier.classify_record(
+        {
+            "target_id": "CHEMBL3041",
+            "target_type": "SINGLE PROTEIN",
+            "taxonomy_id": "9913",
+            "target_components": '[{"accession":"P79350","component_id":123}]',
+        },
+        input_row_id="chembl.target:CHEMBL3041",
+        run_id="rf005-profile-shadow",
+        run_started_at="2026-12-15T00:00:00+00:00",
+    )
+    assert "target_working_subclass" in classified.projection
+    enrich = classification.model_copy(
+        update={"mode": "enrich", "table_contract": "3.7.0"}
+    )
+    with pytest.raises(ValueError, match="candidate requires an unadmitted profile"):
+        storage.load_target_runtime_profile(
+            config.model_copy(update={"target_classification": enrich})
+        )
 
 
 @pytest.mark.parametrize(

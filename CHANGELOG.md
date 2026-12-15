@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **IUPHAR shadow qualification (#14343):** capture the RF-004 and RF-005
+  candidate projections in the native evidence store while the shadow
+  table uses contract `3.0.0`.
+
 - **Run Explorer panel 3010 (#14116):** Infinity `pipeline-run-reports` target
   now percent-encodes `pipeline`, `workflow`, and `run_id` (same as
   `lookup_run_id`). Catalog reset link «Browse all pipelines» stays the
