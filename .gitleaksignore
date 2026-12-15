@@ -301,3 +301,7 @@ b07a3cf4d9be870a98f507b2a7f0b4794157c3ee:configs/quality/external_resource_inven
 # PR #14173: verified Git blob OID for settings_api.py in source_files (false-positive generic-api-key).
 4321b1b82ee57c6e76207ed41ae17ce61a518e57:configs/quality/external_resource_inventory.json:generic-api-key:4371
 8fc2c4d8c1e6f2f08df9ba724e475555105f0267:configs/quality/external_resource_inventory.json:generic-api-key:4371
+
+# PR #14404: verified historical Git blob ID for config_access.py in source_files.
+51b3cd7f7b79429eb73bac4f0b144ea50d49e75b:configs/quality/external_resource_inventory.json:generic-api-key:3297
+0bc4a41e4e36e68177c978426b3e1b3709fe2002:configs/quality/external_resource_inventory.json:generic-api-key:3297
