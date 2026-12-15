@@ -172,6 +172,7 @@ tracked_suite_inventory:
     - tests/integration/test_dashboard_first_window_containment.py
     - tests/integration/test_dashboard_first_window_noscroll.py
     - tests/integration/test_dashboard_geometry_and_purpose_contracts.py
+    - tests/integration/test_dashboard_incident_ia_budget.py
     - tests/integration/test_dashboard_json_metadata_contract.py
     - tests/integration/test_dashboard_no_data_policy.py
     - tests/integration/test_dashboard_operator_readability.py
