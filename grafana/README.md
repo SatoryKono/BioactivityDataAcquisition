@@ -3014,7 +3014,9 @@ Panel 6 reads the active alert gauge directly from
 Compare instances separately. Replicas can hold the same
 alerts, so adding their counts would inflate the total. A stable level of
 three stays at three. Missing samples are gaps, while a reported zero is
-a measured zero. This is distinct from the Prometheus ALERTS series in panel 18.
+a measured zero. Prometheus alert instances are shown separately in panel 18.
+FIRING has a solid line and PENDING has a dashed line. When neither query
+returns samples, check Prometheus availability before interpreting the gap.
 
 Native and Adaptive load this UID from the matching Git file provider.
 The browser supplies the timezone. Refresh is manual. Verify the provisioned
