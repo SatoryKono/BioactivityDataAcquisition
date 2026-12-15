@@ -167,6 +167,31 @@ def layout_dashboard_files(profile: str) -> tuple[Path, ...]:
 
 
 @cache
+def service_files(profile: str) -> tuple[Path, ...]:
+    """Keep file-provisioned service models outside the operator portfolio."""
+    config = _PAYLOAD["profiles"][profile]
+    service = Path(config["directory"]) / "service"
+    providers = yaml.safe_load(Path(config["provider"]).read_text(encoding="utf-8"))
+    paths: list[Path] = []
+    for filename in ("grafana-metrics.json", "prometheus-2-0-stats.json"):
+        path = service / filename
+        mounted = (Path("/var/lib") / path).as_posix()
+        matches = [
+            item for item in providers["providers"] if item["options"]["path"] == mounted
+        ]
+        assert len(matches) == 1, (profile, mounted)
+        provider = matches[0]
+        assert provider["name"] == f"BioETL-Service-{path.stem}"
+        assert provider["type"] == "file"
+        assert provider["folderUid"] == "bioetl-details"
+        assert provider["disableDeletion"] is True
+        assert provider["allowUiUpdates"] is False
+        paths.append(path)
+    assert set(paths) == set(service.glob("*.json"))
+    return tuple(paths)
+
+
+@cache
 def load_layout_dashboard(path: Path) -> dict[str, Any]:
     """Read shipped JSON or the served Grafana model with exact source parity."""
     from tests.integration._grafana_test_support import load_dashboard
@@ -176,7 +201,7 @@ def load_layout_dashboard(path: Path) -> dict[str, Any]:
     if not url:
         return source
     profile = os.environ["BIOETL_GRAFANA_LAYOUT_PROFILE"]
-    if path not in layout_dashboard_files(profile):
+    if path not in layout_dashboard_files(profile) and path not in service_files(profile):
         return source
     from scripts.engineering.qa.report_dashboard_inventory import (
         _normalize_dashboard_payload,
@@ -196,6 +221,8 @@ def load_layout_dashboard(path: Path) -> dict[str, Any]:
     }
     response = _fetch_json(f"{url.rstrip('/')}/api/dashboards/uid/{uid}", 10, headers)
     assert response["meta"]["provisioned"] is True, f"{profile}:{uid}"
+    if path in service_files(profile):
+        assert response["meta"]["folderUid"] == "bioetl-details", f"{profile}:{uid}"
     dashboard = response["dashboard"]
     assert _normalize_dashboard_payload(source) == _normalize_dashboard_payload(
         dashboard
