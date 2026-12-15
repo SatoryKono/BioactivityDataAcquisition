@@ -1356,7 +1356,11 @@ def test_pinned_replay_classification_uses_supplied_settings(
     try:
         assert (
             runtime.build_composite_target_classification_stage(
-                SimpleNamespace(name="composite_target"), settings=settings
+                SimpleNamespace(
+                    name="composite_target",
+                    merge=SimpleNamespace(output_silver_path="silver/composite/target"),
+                ),
+                settings=settings,
             )
             is not None
         )
