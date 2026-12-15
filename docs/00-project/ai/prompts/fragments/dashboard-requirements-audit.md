@@ -165,10 +165,10 @@ Below-fold: walk the shipped JSON, not this fragment.
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 9400 | 0 | first-window | text | (empty in JSON) |  | chrome |
-| 2010 | 3 | first-window | table | Inspect Ranked Suspects | prometheus | data |
-| 2005 | 9 | first-window | table | Monitor Global Alerts | prometheus | data |
-| 1000 | 16 | first-window | text | (empty in JSON) |  | chrome |
-| 9401 | 18 | first-load | stat | Monitor Scope Status | prometheus | data |
+| 9401 | 0 | first-window | stat | Monitor Scope Status | prometheus | data |
+| 1000 | 3 | first-window | text | (empty in JSON) |  | chrome |
+| 2010 | 5 | first-window | table | Inspect Ranked Suspects | prometheus | data |
+| 2005 | 11 | first-window | table | Monitor Global Alerts | prometheus | data |
 | 2001 | 18 | first-load | text | (empty in JSON) |  | chrome |
 | 2020 | 20 | first-load | row | Review Alert Evidence |  | chrome |
 | 2006 | 21 | first-load | state-timeline | Track ${alert_history_caption} | prometheus | data |
