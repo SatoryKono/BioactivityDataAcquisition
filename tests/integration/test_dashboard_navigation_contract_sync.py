@@ -225,6 +225,8 @@ def test_navigation_zone_and_destination_order(profile: str) -> None:
         grid = bus["gridPos"]
         assert _in_navigation_zone(uid, grid, contract), path
         assert not _in_navigation_zone(uid, {**grid, "y": 5}, contract)
-        expected = [title for key, title in zip(uids, titles, strict=True) if key != uid]
+        expected = [
+            title for key, title in zip(uids, titles, strict=True) if key != uid
+        ]
         assert [link["title"] for link in bus["links"]] == expected
         assert bus["options"]["content"].count('aria-current="page"') == 1
