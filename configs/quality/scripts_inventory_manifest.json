@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T04:51:59.233211+00:00",
+  "generated_at": "2026-12-15T05:02:40.872572+00:00",
   "summary": {
     "total_scripts": 807,
     "status_counts": {
@@ -20589,8 +20589,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-14",
-      "next_step": "Retain as the issue-12553 runtime-acceptance capture CLI behind the dedicated workflow; keep it supporting so active_script_count_max does not grow, and retire with the 12553 acceptance bundle once the closeout lands."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Retain verify() and the evidence readers for the sealed #12553 archive checked by test_runtime_acceptance_12553.py. Retire with the archive verifier and its branch-specific workflow."
     },
     {
       "path": "scripts/engineering/qa/runtime_acceptance_12553_coverage.py",
@@ -20626,8 +20626,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-14",
-      "next_step": "Retain as the issue-12553 coverage companion for the runtime-acceptance capture CLI; keep it supporting so active_script_count_max does not grow, and retire with the 12553 acceptance bundle once the closeout lands."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Retain build() to reconstruct the coverage register from saved #12553 observations for test_runtime_acceptance_12553.py. Migrate the register checks before retiring this CLI."
     },
     {
       "path": "scripts/engineering/qa/snapshot_sonarcloud_open.py",
@@ -26187,8 +26187,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Internal transformations invoked by render_nav_bus --state-followup; no standalone CLI. Keep the public command in render_nav_bus."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep apply_dashboard and clean_links behind render_nav_bus. The visual usability pass also imports walk and override. Keep the command in the generator."
     },
     {
       "path": "scripts/ops/observability/grafana/_empty_observation_contract.py",
@@ -26236,8 +26236,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep empty-state witness contracts internal to the live auditor and dashboard generator. This module has no standalone CLI or deployment entrypoint."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep empty-state labels and witness checks shared by render_nav_bus and audit_live_grafana_panels so generated messages and live qualification stay consistent."
     },
     {
       "path": "scripts/ops/observability/grafana/_evidence_readability.py",
@@ -26428,8 +26428,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep incident explanation copy internal to the readability pass. This module has no standalone CLI or deployment entrypoint."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Retain explain_incident for _evidence_readability, link and clock rules for _audit_presentation, and preserve_evidence_rows for _overview_identity."
     },
     {
       "path": "scripts/ops/observability/grafana/_latest_complete_run_panel.py",
@@ -26496,8 +26496,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep overview global-alert donor transforms internal to render_nav_bus. This module has no standalone CLI or deployment entrypoint; keep it supporting so active_script_count_max does not grow."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep embed_global_alerts in the overview generation pass that reads the incident dashboard. Preserve the shared alert card used by _overview_identity."
     },
     {
       "path": "scripts/ops/observability/grafana/_overview_identity.py",
@@ -26867,8 +26867,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep source status labels, value mappings, and JSONata fragments as an internal library for selected-run panel transformations. This module has no standalone command."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep source verdict mappings and JSONata display expressions shared by _selected_run_panels and _evidence_readability. Recheck these consumers when source states change."
     },
     {
       "path": "scripts/ops/observability/grafana/_table_wrapping.py",
@@ -26892,8 +26892,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep table-wrapping transforms internal to render_nav_bus. This module has no standalone CLI or deployment entrypoint; keep it supporting so active_script_count_max does not grow."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep recursive header wrapping behind render_nav_bus. Verify access to full incident evidence rows in test_grafana_nav_bus.py when changing table defaults."
     },
     {
       "path": "scripts/ops/observability/grafana/_v2_model_parity.py",
@@ -26917,8 +26917,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep v2 model parity checks internal to capture_provenance. This module has no standalone CLI or deployment entrypoint; keep it supporting so active_script_count_max does not grow."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Retain semantic_errors for capture_provenance to compare dashboard models. Keep parity diagnostics with capture and cover differences in test_dashboard_audit_plan_remediation.py."
     },
     {
       "path": "scripts/ops/observability/grafana/_visual_usability.py",
@@ -26948,8 +26948,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep the visual-audit transformations internal to render_nav_bus. This module has no standalone CLI or deployment entrypoint."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep apply_visual_usability in render_nav_bus and the band layout helper shared with _evidence_readability. Recheck both passes before moving layout rules."
     },
     {
       "path": "scripts/ops/observability/grafana/_workflow_freshness.py",
@@ -26992,8 +26992,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep workflow-scope transformations internal to render_nav_bus. This module has no standalone CLI or deployment entrypoint."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep apply_workflow_scope behind render_nav_bus. Verify the separation of current status and saved-run evidence in test_workflow_scope.py."
     },
     {
       "path": "scripts/ops/observability/grafana/action_target_routes.py",
