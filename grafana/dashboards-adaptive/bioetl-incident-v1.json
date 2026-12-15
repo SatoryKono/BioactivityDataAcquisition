@@ -2468,7 +2468,7 @@
           "id": 2002,
           "type": "table",
           "title": "Inspect Runtime Suspects",
-          "description": "GLOBAL · CURRENT at query evaluation time (range end). Same fleet scope as Ranked Suspects; pipeline and run selectors do not filter this table. Active signals only. VALID EMPTY is not TELEMETRY MISSING or a healthy-fleet verdict. TIME RANGE · Selected pipeline may differ from row pipeline (blast radius). Runtime blockers (current topk by domain). VALID EMPTY when none. Handoff: Run Overview. Not cross-domain ranking ",
+          "description": "TIME RANGE · GLOBAL signals at the selected period end. The selected pipeline and Run ID do not filter these rows. Open the pipeline cell to choose a run. The signal does not identify an exact Run ID. Inspect the selected run verdict separately to return to that run. Empty signals require telemetry coverage verification.",
           "gridPos": {
             "h": 7,
             "w": 24,
@@ -2529,14 +2529,6 @@
                   }
                 ]
               },
-              "links": [
-                {
-                  "title": "Open Run Overview",
-                  "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-                  "includeVars": false,
-                  "targetBlank": false
-                }
-              ],
               "mappings": [
                 {
                   "type": "special",
@@ -2653,6 +2645,17 @@
                 },
                 "properties": [
                   {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Choose a run for this pipeline",
+                        "url": "/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=$__all&var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=$__all&var-run_id=-&viewPanel=3010&var-lookup_run_id=&${__url_time_range}",
+                        "includeVars": false,
+                        "targetBlank": false
+                      }
+                    ]
+                  },
+                  {
                     "id": "custom.width",
                     "value": 230
                   }
@@ -2698,7 +2701,7 @@
           "id": 2003,
           "type": "table",
           "title": "Inspect Provider Suspects",
-          "description": "GLOBAL · CURRENT at query evaluation time (range end). Same fleet scope as Ranked Suspects; pipeline and run selectors do not filter this table. Active signals only. VALID EMPTY is not TELEMETRY MISSING or a healthy-fleet verdict. TIME RANGE · Do not put full UUIDs into Prometheus labels. Selected pipeline may differ from row pipeline (blast radius). Provider causes (current fleet topk). Empty + non-OK Status is an explainability gap. Handoff: CURRENT provider signals in the Fleet platform and provider signals row on this page; saved Provider Evidence is in Run Overview. ",
+          "description": "TIME RANGE · GLOBAL signals at the selected period end. The selected pipeline and Run ID do not filter these rows. Open the provider cell for provider diagnostics. The signal has no pipeline or Run ID. Inspect the selected run verdict separately to return to that run. Empty signals require telemetry coverage verification.",
           "gridPos": {
             "h": 4,
             "w": 24,
@@ -2774,14 +2777,6 @@
                   }
                 ]
               },
-              "links": [
-                {
-                  "title": "Open Run Overview",
-                  "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-                  "includeVars": false,
-                  "targetBlank": false
-                }
-              ],
               "mappings": [
                 {
                   "type": "special",
@@ -2864,6 +2859,17 @@
                       "type": "auto",
                       "wrapText": false
                     }
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Inspect this provider",
+                        "url": "/d/bioetl-incident-v1/5-incident-workspace?var-workflow=$__all&var-pipeline=$__all&var-run_type=$__all&var-run_id=-&viewPanel=6&var-provider=${__data.fields.provider:percentencode}&${__url_time_range}",
+                        "includeVars": false,
+                        "targetBlank": false
+                      }
+                    ]
                   }
                 ]
               },
@@ -2900,7 +2906,7 @@
           "id": 2004,
           "type": "table",
           "title": "Inspect DQ Suspects",
-          "description": "GLOBAL · CURRENT at query evaluation time (range end). Same fleet scope as Ranked Suspects; pipeline and run selectors do not filter this table. Active signals only. VALID EMPTY is not TELEMETRY MISSING or a healthy-fleet verdict. TIME RANGE · Selected pipeline may differ from row pipeline (blast radius). DQ current reasons (NOW topk). VALID EMPTY when none. Handoff: Data Quality. Not a persistent incident record ",
+          "description": "TIME RANGE · GLOBAL signals at the selected period end. The selected pipeline and Run ID do not filter these rows. Open the pipeline cell to choose a run. The signal does not identify an exact Run ID. Inspect the selected run verdict separately to return to that run. Empty signals require telemetry coverage verification.",
           "gridPos": {
             "h": 7,
             "w": 24,
@@ -2982,14 +2988,6 @@
                   }
                 ]
               },
-              "links": [
-                {
-                  "title": "Open Data Quality",
-                  "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-                  "includeVars": false,
-                  "targetBlank": false
-                }
-              ],
               "mappings": [
                 {
                   "type": "special",
@@ -3012,6 +3010,17 @@
                   "options": "Pipeline"
                 },
                 "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Choose a run for this pipeline",
+                        "url": "/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=$__all&var-pipeline=${__data.fields.Pipeline:percentencode}&var-run_type=$__all&var-run_id=-&viewPanel=3010&var-lookup_run_id=&${__url_time_range}",
+                        "includeVars": false,
+                        "targetBlank": false
+                      }
+                    ]
+                  },
                   {
                     "id": "custom.width",
                     "value": 250
@@ -3904,6 +3913,12 @@
               "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
               "targetBlank": false,
               "includeVars": false
+            },
+            {
+              "title": "Return to selected run",
+              "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9002&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
             }
           ]
         }

@@ -17,6 +17,10 @@ from typing import Any
 
 import yaml
 
+from scripts.ops.observability.grafana._audit_presentation import (
+    PERIOD_END_TITLE_SUFFIX,
+)
+
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 PROTOCOL_PATH = (
     _REPO_ROOT / "docs/03-guides/dashboards/contracts/operator-task-protocol.json"
@@ -237,7 +241,10 @@ def _collect_panel_drift(
     if panel_id not in shipped:
         return f"{task_id}: panel {panel_id} missing on {uid}", None
     actual_title = shipped[panel_id]
-    if expected_title == actual_title:
+    native_title = (
+        expected_title.removesuffix(" · Period End") + PERIOD_END_TITLE_SUFFIX
+    )
+    if actual_title in (expected_title, native_title):
         return None, None
     return None, (
         f"{task_id}: panel {panel_id} title {expected_title!r} != "

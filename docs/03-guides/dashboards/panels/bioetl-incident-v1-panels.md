@@ -161,6 +161,14 @@ end. A measured zero requires complete telemetry. Incomplete telemetry stays
 UNKNOWN. Panel 256 counts errors over the selected period, grouped by Stage
 and error code across all run types for the selected Pipeline.
 
+Global runtime and data-quality suspect rows offer **Choose a run for this
+pipeline**. The catalog starts with the pipeline from that row and no selected
+Run ID. Provider-only rows open provider diagnostics with no selected pipeline
+or Run ID. Use **Return to selected run** on Review Selected Run Verdict to
+carry the saved-run selectors and period back to Run Overview. The domains and
+duration panels still read the raw response from panel 2101, including while
+its row is collapsed.
+
 <!-- BEGIN SHIPPED PANEL INVENTORY -->
 ## Current shipped panel inventory
 

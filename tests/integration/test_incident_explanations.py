@@ -3,6 +3,7 @@
 import json
 import re
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -329,3 +330,66 @@ def test_ranked_suspect_capture_reaches_prometheus() -> None:
         _prometheus_expand(_grafana_leave_unknown("$$1"), {1: "chembl_activity"})
         == "$1"
     )
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_global_suspects_route_to_row_scope_without_reusing_a_saved_run(profile):
+    from tests.integration._grafana_test_support import (
+        get_dashboard_panels,
+        load_dashboard,
+        load_global_suspect_handoff_contract,
+        matches_global_suspect_handoff,
+    )
+
+    def model(uid):
+        dashboard = load_dashboard(Path("grafana", profile, f"{uid}.json"))
+        return {p["id"]: p for p in get_dashboard_panels(dashboard)}
+
+    panels = model("bioetl-incident-v1")
+    contract = load_global_suspect_handoff_contract()
+    assert set(contract["rows"]) == {"2002", "2003", "2004"}
+    assert set(contract["reset"]) == {"workflow", "pipeline", "run_type", "run_id"}
+    for panel_id, route in contract["rows"].items():
+        panel = panels[int(panel_id)]
+        config = panel["fieldConfig"]
+        assert not config["defaults"].get("links")
+        (override,) = (
+            override
+            for override in config["overrides"]
+            if override["matcher"] == {"id": "byName", "options": route["field"]}
+        )
+        (link,) = next(p["value"] for p in override["properties"] if p["id"] == "links")
+        assert link["title"] == route["label"]
+        assert link["includeVars"] is False
+        assert matches_global_suspect_handoff(contract["source_uid"], link)
+        query = parse_qs(urlsplit(link["url"]).query, keep_blank_values=True)
+        assert query["var-run_id"] == ["-"]
+        assert "${run_id" not in link["url"]
+        if route["scope"] == "provider":
+            target = model(route["target_uid"])[route["target_panel"]]
+            assert 'provider=~"$provider"' in target["targets"][0]["expr"]
+            assert query["var-pipeline"] == ["$__all"]
+        else:
+            assert query["var-lookup_run_id"] == [""]
+            assert route["target_uid"] == "bioetl-run-explorer-v1"
+
+    route = contract["return_to_selected_run"]
+    donor = panels[route["source_panel"]]
+    link = next(
+        link for link in donor["links"] if link["title"] == "Return to selected run"
+    )
+    assert urlsplit(link["url"]).path.split("/")[2] == route["target_uid"]
+    assert f"viewPanel={route['target_panel']}" in link["url"]
+    for var in route["retain"]:
+        assert "${" + var + ":queryparam}" in link["url"]
+    target = model(route["target_uid"])[route["target_panel"]]
+    assert "require_exact_run=1" in target["targets"][0]["url"]
+    assert "require_exact_run=1" in donor["targets"][0]["url"]
+    for panel_id, frame in ((9451, "domains"), (9463, "duration")):
+        panel = panels[panel_id]
+        (query,) = panel["targets"]
+        assert query["panelId"] == donor["id"]
+        assert query.get("withTransforms", False) is False
+        selected = panel["transformations"][0]["options"]["filters"][0]
+        assert selected["fieldName"] == "_bioetl_frame"
+        assert selected["config"]["options"]["value"] == frame
