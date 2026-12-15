@@ -63,7 +63,7 @@ from bioetl.infrastructure.adapters.iuphar import (
     load_profile,
 )
 from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
-    resolve_adapter_contract,
+    REVIEW_CANDIDATE_PROFILE_VERSIONS,
     validate_adapter_compatibility,
 )
 from bioetl.infrastructure.validation.pandera_validator import PanderaSilverValidator
@@ -265,6 +265,25 @@ def hydrate_target_runtime_config(payload: Mapping[str, object]) -> PipelineYaml
     return PipelineYamlConfig.model_validate(restored)
 
 
+def target_adapter_contract(
+    config: PipelineYamlConfig, profile: LoadedIupharProfile
+) -> str:
+    """Use the candidate projection for shadow evidence on the V30 writer."""
+    classification = config.target_classification.to_domain()
+    versions = (
+        profile.normalization_version,
+        profile.rules_version,
+        profile.classification_schema_version,
+        profile.matching_policy_version,
+    )
+    if (
+        classification.mode == "shadow"
+        and versions in REVIEW_CANDIDATE_PROFILE_VERSIONS
+    ):
+        return "3.7.0"
+    return classification.contract_version
+
+
 def load_target_runtime_profile(
     config: PipelineYamlConfig,
     *,
@@ -283,12 +302,7 @@ def load_target_runtime_profile(
         require_acceptance=classification.mode == "enrich" and require_new_admission,
     )
     validate_adapter_compatibility(
-        profile,
-        table_contract=resolve_adapter_contract(
-            profile,
-            table_contract=classification.contract_version,
-            shadow=classification.mode == "shadow",
-        ),
+        profile, table_contract=target_adapter_contract(config, profile)
     )
     return profile
 

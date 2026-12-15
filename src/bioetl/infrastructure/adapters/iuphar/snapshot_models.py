@@ -176,24 +176,6 @@ class LoadedIupharProfile:
             self, "reference_uris", MappingProxyType(dict(self.reference_uris))
         )
 
-    @property
-    def versions(self) -> tuple[str, str, str, str]:
-        return (
-            self.normalization_version,
-            self.rules_version,
-            self.classification_schema_version,
-            self.matching_policy_version,
-        )
-
-
-def resolve_adapter_contract(
-    profile: LoadedIupharProfile, *, table_contract: str, shadow: bool
-) -> str:
-    """Select the projection independently of the physical shadow table."""
-    if shadow and profile.versions in REVIEW_CANDIDATE_PROFILE_VERSIONS:
-        return "3.7.0"
-    return table_contract
-
 
 def validate_adapter_compatibility(
     profile: LoadedIupharProfile, *, table_contract: str
@@ -229,7 +211,12 @@ def validate_adapter_compatibility(
         != profile.snapshot.snapshot.snapshot_id
     ):
         raise ValueError("exact-scope reference belongs to a different IUPHAR snapshot")
-    versions = profile.versions
+    versions = (
+        profile.normalization_version,
+        profile.rules_version,
+        profile.classification_schema_version,
+        profile.matching_policy_version,
+    )
     if versions in REVIEW_CANDIDATE_PROFILE_VERSIONS:
         if table_contract != "3.7.0" or profile.acceptance_sha256 is not None:
             raise ValueError("effective-class candidate requires unadmitted V37")

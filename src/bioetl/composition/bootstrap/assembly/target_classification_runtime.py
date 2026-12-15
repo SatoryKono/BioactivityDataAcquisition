@@ -21,6 +21,7 @@ from bioetl.application.services.target_runtime.scope import (
 from bioetl.composition.bootstrap.assembly.storage import (
     hydrate_target_runtime_config,
     load_target_runtime_profile,
+    target_adapter_contract,
     target_v33_silver_materializer,
     validate_composite_gold_version,
 )
@@ -41,9 +42,6 @@ from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters import iuphar
 from bioetl.infrastructure.adapters.iuphar import (
     reviewed_enzyme_sources as enzyme_sources,
-)
-from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
-    resolve_adapter_contract,
 )
 from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.storage import target_classification_guard
@@ -173,7 +171,7 @@ def build_target_classification_session(
     mode = config.target_classification.mode
     if mode not in ("shadow", "enrich"):
         raise ValueError("enabled target classification requires shadow or enrich mode")
-    table_contract = config.target_classification.to_domain().contract_version
+    table_contract = target_adapter_contract(config, profile)
     proof = None
     if table_contract == "3.6.0":
         root = target_classification_guard.isolated_target_v36_source_root()
@@ -182,9 +180,7 @@ def build_target_classification_session(
         )
     classifier = iuphar.IupharTargetClassificationAdapter(
         profile,
-        table_contract=resolve_adapter_contract(
-            profile, table_contract=table_contract, shadow=mode == "shadow"
-        ),
+        table_contract=table_contract,
         joined_ec_sources=joined_ec_sources,
         reviewed_enzyme_evidence=proof,
     )
