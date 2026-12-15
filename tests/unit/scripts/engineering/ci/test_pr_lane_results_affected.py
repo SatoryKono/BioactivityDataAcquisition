@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 from collections.abc import Sequence
 from pathlib import Path
@@ -9,6 +10,7 @@ from pathlib import Path
 import pytest
 from scripts.engineering.ci.pr_lane_results import (
     OWNER_STEPS,
+    _iter_import_nodes,
     affected_pytest_targets,
     assert_step_outcomes,
     build_results,
@@ -20,6 +22,47 @@ from scripts.engineering.ci.pr_lane_results import (
 pytestmark = pytest.mark.unit
 
 HEAD = "a" * 40
+
+
+def test_pruned_import_scan_matches_full_ast_walk() -> None:
+    """Imports in nested statements and non-statement body wrappers stay visible."""
+    tree = ast.parse(
+        """
+import top_level
+if typing.TYPE_CHECKING:
+    from .relative import name
+class Example:
+    def method(self):
+        with context():
+            import nested
+        try:
+            pass
+        except ValueError:
+            import on_error
+        else:
+            import on_success
+        finally:
+            import on_exit
+        try:
+            pass
+        except* ValueError:
+            import on_group_error
+        match subject:
+            case 1 if predicate():
+                import in_case
+unrelated = [call(x) for x in items]
+"""
+    )
+    expected = {
+        ast.dump(node, include_attributes=True)
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+    }
+    actual = [
+        ast.dump(node, include_attributes=True) for node in _iter_import_nodes(tree)
+    ]
+    assert len(actual) == len(expected) == 8
+    assert set(actual) == expected
 
 
 def test_rules_version_mirrors_select_their_governance_checks() -> None:

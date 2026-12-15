@@ -15,7 +15,7 @@ import os
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -4506,6 +4506,21 @@ def _helper_suite(consumer: str, root: Path) -> list[str]:
     return [suite.as_posix()]
 
 
+def _iter_import_nodes(tree: ast.Module) -> Iterator[ast.Import | ast.ImportFrom]:
+    """Find imports without walking subtrees that cannot hold statements."""
+    pending: list[ast.AST] = [tree]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            yield node
+        elif isinstance(
+            node, (ast.Module, ast.stmt, ast.ExceptHandler, ast.match_case)
+        ):
+            # Except handlers and match cases are the non-statement wrappers
+            # that can contain bodies. Expressions cannot contain imports.
+            pending.extend(reversed(tuple(ast.iter_child_nodes(node))))
+
+
 def _imports_module(test_path: Path, module_name: str, repo_root: Path) -> bool:
     """Return whether a test statically imports the selected script module."""
     tree = ast.parse(test_path.read_text(encoding="utf-8"), filename=str(test_path))
@@ -4519,7 +4534,7 @@ def _imports_module(test_path: Path, module_name: str, repo_root: Path) -> bool:
             test_path=test_path,
             repo_root=repo_root,
         )
-        for node in ast.walk(tree)
+        for node in _iter_import_nodes(tree)
     )
 
 
