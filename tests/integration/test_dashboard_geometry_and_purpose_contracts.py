@@ -16,6 +16,9 @@ DASH-PERF-003.
 
 from __future__ import annotations
 
+import hashlib
+import json
+import os
 import re
 from typing import Any
 
@@ -50,6 +53,7 @@ from tests.integration._dashboard_layout_budgets import (
     root_panel_geometry,
     min_height_for,
     select_first_screen_budget_panels,
+    service_files,
     title_leading_verb,
     trust_gate_keys,
 )
@@ -673,3 +677,42 @@ def test_group_scalar_density_exceeds_first_screen_where_enforced() -> None:
         "DASH-DENSITY-002 group scalar density below first screen:\n"
         + "\n".join(violations)
     )
+
+
+@pytest.mark.parametrize(
+    "profile",
+    [os.environ["BIOETL_GRAFANA_LAYOUT_PROFILE"]]
+    if os.getenv("BIOETL_GRAFANA_LAYOUT_URL")
+    else LAYOUT_PROFILES,
+)
+def test_service_models_follow_file_providers(
+    profile: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Check both service UIDs on the same Grafana instance as the operator grid."""
+    from scripts.engineering.qa.report_dashboard_inventory import (
+        _normalize_dashboard_payload,
+    )
+
+    live = bool(os.getenv("BIOETL_GRAFANA_LAYOUT_URL"))
+    expected = {
+        "grafana-metrics.json": "isFoa0z7k",
+        "prometheus-2-0-stats.json": "UDdpyzz7z",
+    }
+    for path in service_files(profile):
+        dashboard = load_layout_dashboard(path)
+        uid = dashboard["uid"]
+        assert uid == expected[path.name]
+        normalized = json.dumps(
+            _normalize_dashboard_payload(dashboard),
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        )
+        if live:
+            digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+            with capsys.disabled():
+                print(
+                    f"service profile={profile} uid={uid} version={dashboard['version']} "
+                    f"provider=BioETL-Service-{path.stem} folder=bioetl-details "
+                    f"provisioned=true sha256={digest}"
+                )
