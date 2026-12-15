@@ -386,6 +386,160 @@ class TestSubcellularFractionDataSourceFetch:
 
 
 @pytest.mark.unit
+@pytest.mark.asyncio
+async def test_fraction_scan_restarts_after_two_interrupted_assay_pages() -> None:
+    """Repeated failures must leave no published or cached partial aggregates."""
+    observations = {
+        499: ASSAY_WITH_FRACTION,
+        500: ASSAY_CANONICAL_VARIANT_FRACTION,
+        1_499: ASSAY_WITH_FRACTION_2,
+        49_999: ASSAY_DUPLICATE_FRACTION,
+    }
+
+    class PagedAssays(MockDataSource):
+        fail_at: int | None = None
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.closed: list[int] = []
+
+        async def fetch(self, entity_type: str, **kwargs):
+            self.fetch_calls.append({"entity_type": entity_type, **kwargs})
+            start = kwargs.get("offset") or 0
+            count = 0
+            try:
+                for page in range(start, kwargs["limit"], 500):
+                    await asyncio.sleep(0)
+                    for index in range(page, min(page + 500, kwargs["limit"])):
+                        if index == self.fail_at:
+                            raise ConnectionError("interrupted assay page")
+                        count += 1
+                        yield observations.get(index, ASSAY_WITHOUT_FRACTION)
+            finally:
+                self.closed.append(count)
+
+    source = PagedAssays()
+    wrapper = SubcellularFractionDataSource(source)
+    for failure in (2_000, 49_999):
+        source.fail_at = failure
+        emitted = []
+        with pytest.raises(ConnectionError, match="interrupted assay page"):
+            async for row in wrapper.fetch("subcellular_fraction", limit=1_000):
+                emitted.append(row)
+        assert emitted == []
+        assert wrapper._seen_fractions == set()
+        assert source.closed[-1] == failure
+
+    source.fail_at = None
+    recovered = await _collect_async(wrapper.fetch("subcellular_fraction", limit=1_000))
+    uninterrupted = SubcellularFractionDataSource(PagedAssays())
+    expected = await _collect_async(
+        uninterrupted.fetch("subcellular_fraction", limit=1_000)
+    )
+    assert recovered == expected
+    assert [
+        (row["subcellular_fraction"], row["assay_count"], row["example_assay_id"])
+        for row in recovered
+    ] == [("Microsomes", 3, "CHEMBL1000"), ("Cytosol", 1, "CHEMBL1001")]
+    assert source.closed == [2_000, 49_999, 50_000]
+    assert [
+        (call["entity_type"], call["limit"], call.get("offset") or 0)
+        for call in source.fetch_calls
+    ] == [("assay", 50_000, 0)] * 3
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("retry_ids", "retry_field", "expected"),
+    [
+        (["CHEMBL1002"], "assay_id", [("Microsomes", 1, "CHEMBL1002")]),
+        (
+            ["CHEMBL1001", "CHEMBL1000"],
+            "assay_id",
+            [("Cytosol", 1, "CHEMBL1001"), ("Microsomes", 1, "CHEMBL1000")],
+        ),
+        (
+            ["CHEMBL1000", "CHEMBL1001"],
+            "assay_chembl_id",
+            [("Microsomes", 1, "CHEMBL1000"), ("Cytosol", 1, "CHEMBL1001")],
+        ),
+    ],
+)
+async def test_fraction_retry_uses_current_selection_and_first_seen_order(
+    retry_ids: list[str], retry_field: str, expected: list[tuple[str, int, str]]
+) -> None:
+    lookup = {
+        assay["assay_id"]: assay
+        for assay in (
+            ASSAY_WITH_FRACTION,
+            ASSAY_WITH_FRACTION_2,
+            ASSAY_DUPLICATE_FRACTION,
+        )
+    }
+
+    class SelectedAssays(MockDataSource):
+        async def fetch(self, entity_type: str, **kwargs):
+            self.fetch_calls.append({"entity_type": entity_type, **kwargs})
+            for assay_id in kwargs["filter_ids"]:
+                yield lookup[assay_id]
+            if len(self.fetch_calls) == 1:
+                raise ConnectionError("incomplete assay selection")
+
+    source = SelectedAssays()
+    wrapper = SubcellularFractionDataSource(source)
+    with pytest.raises(ConnectionError, match="incomplete assay selection"):
+        await _collect_async(
+            wrapper.fetch(
+                "subcellular_fraction",
+                limit=1_000,
+                filter_field="assay_id",
+                filter_ids=["CHEMBL1000", "CHEMBL1001"],
+            )
+        )
+
+    rows = await _collect_async(
+        wrapper.fetch(
+            "subcellular_fraction",
+            limit=1_000,
+            filter_field=retry_field,
+            filter_ids=retry_ids,
+        )
+    )
+    assert [
+        (row["subcellular_fraction"], row["assay_count"], row["example_assay_id"])
+        for row in rows
+    ] == expected
+    assert source.fetch_calls[-1]["filter_field"] == retry_field
+    assert source.fetch_calls[-1]["limit"] == len(retry_ids) + 1
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_empty_fraction_window_does_not_read_past_its_budget() -> None:
+    class SparseAssays(MockDataSource):
+        consumed = 0
+        closed = False
+
+        async def fetch(self, entity_type: str, **kwargs):
+            assert entity_type == "assay"
+            assert kwargs["limit"] == 201
+            try:
+                for _ in range(201):
+                    self.consumed += 1
+                    yield ASSAY_WITHOUT_FRACTION
+                raise AssertionError("unexpected read of assay 202")
+            finally:
+                self.closed = True
+
+    source = SparseAssays()
+    wrapper = SubcellularFractionDataSource(source)
+    assert await _collect_async(wrapper.fetch("subcellular_fraction", limit=1)) == []
+    assert source.consumed == 201
+    assert source.closed
+
+
+@pytest.mark.unit
 class TestSubcellularFractionRecordFormat:
     """Tests for record format and entity_id computation."""
 

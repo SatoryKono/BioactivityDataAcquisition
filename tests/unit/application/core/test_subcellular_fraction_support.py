@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 
 from bioetl.domain.types import JsonDict
@@ -94,6 +95,21 @@ async def test_extract_unique_fraction_records_can_stop_after_limit() -> None:
     assert records[0]["subcellular_fraction"].lower() == "cytosol"
     assert records[0]["assay_count"] == 1
     assert emitted == 1
+
+
+@pytest.mark.asyncio
+async def test_cancelled_scan_does_not_publish_partial_keys() -> None:
+    seen = {"stale"}
+
+    async def assays() -> AsyncIterator[JsonDict]:
+        yield {"assay_subcellular_fraction": "cytosol"}
+        assert not seen
+        raise asyncio.CancelledError
+
+    stream = extract_unique_fraction_records(assays(), limit=None, seen_fractions=seen)
+    with pytest.raises(asyncio.CancelledError):
+        await anext(stream)
+    assert not seen
 
 
 def test_normalize_fraction_accepts_object_and_returns_str_or_none() -> None:

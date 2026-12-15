@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "36cad24df614a710c0e74ab2be2a87b55066dd36",
+  "source_ref": "3892b324b90621c0de767e7c072af27b36340faa",
+  "source_reviews": {
+    "src/bioetl/application/core/subcellular_fraction_support.py": "Assay keys now become visible only after the stream closes successfully. The caller retains the existing asynchronous iterator ownership and close path. No resources added.",
+    "src/bioetl/application/core/derived_scan_budget.py": "The limited loop stops before scheduling an extra read. The existing task creation site, hang cancellation and finally-based upstream close keep their owners and lines. Unlimited scans still check for overflow.",
+    "src/bioetl/application/services/run_reports/enrichment.py": "The failure hint now explains a fresh assay scan after admission. Existing artifact digest and file access sites keep their ownership and lines. No new I/O."
+  },
+  "line_updates": {},
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [],
+  "reference_moves": []
+}

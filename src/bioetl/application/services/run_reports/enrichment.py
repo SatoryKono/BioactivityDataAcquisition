@@ -88,7 +88,7 @@ def build_failure_block(
     }
     if result.failed_during_extract:
         block.update(
-            exit_hint="Inspect source availability and extract request diagnostics before resuming.",
+            exit_hint=_extract_hint(result),
             records_fetched=result.records_fetched,
             records_bronze=result.records_bronze,
             records_silver=result.records_silver,
@@ -98,17 +98,31 @@ def build_failure_block(
             failure = result.request_failure
             block.update(asdict(failure))
             if (probe_delay := failure.probe_delay_seconds) is not None:
-                block.update(
-                    probe_delay_seconds=probe_delay,
-                    exit_hint=(
-                        "Before a single recovery probe, wait for the longer of "
-                        "the local cooldown and Retry-After (if present). "
-                        "Resume the pending request only after admission."
-                    ),
-                )
-            elif failure.terminal_reason == "recovery_in_progress":
-                block["exit_hint"] = "Wait for the active recovery probe to finish."
+                block["probe_delay_seconds"] = probe_delay
     return block
+
+
+def _extract_hint(result: RunResult) -> str:
+    failure = result.request_failure
+    restart = result.pipeline_name == "chembl_subcellular_fraction"
+    if failure is not None and failure.probe_delay_seconds is not None:
+        hint = (
+            "Before a single recovery probe, wait for the longer of "
+            "the local cooldown and Retry-After (if present)."
+        )
+        if not restart:
+            return f"{hint} Resume the pending request only after admission."
+    elif failure is not None and failure.terminal_reason == "recovery_in_progress":
+        hint = "Wait for the active recovery probe to finish."
+    else:
+        hint = "Inspect source availability and extract request diagnostics."
+    if restart:
+        return (
+            f"{hint} Once admitted, restart the assay scan from the beginning "
+            "with the same limit. The source does not pin a snapshot or row order. "
+            "The failed page offset is diagnostic only."
+        )
+    return hint
 
 
 def _exit_hint(status: str, error_type: str | None) -> str:
