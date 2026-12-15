@@ -107,7 +107,8 @@ def build_failure_block(
                 block.update(
                     probe_delay_seconds=failure.probe_delay_seconds,
                     exit_hint=(
-                        "Wait for both cooldowns before a single recovery probe. "
+                        "Before a single recovery probe, wait for the longer of "
+                        "the local cooldown and Retry-After (if present). "
                         "Resume the pending request only after admission."
                     ),
                 )

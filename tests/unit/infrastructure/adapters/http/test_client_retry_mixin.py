@@ -28,7 +28,6 @@
 """Unit tests for HTTP client retry mixin refactoring."""
 
 import asyncio
-from dataclasses import replace
 from datetime import datetime, UTC
 from unittest.mock import AsyncMock, MagicMock
 
@@ -103,6 +102,7 @@ class TestHTTPClientRetryRefactoring:
         """Test that non-retryable outcome stops retry loop."""
         retry_state = _RetryRequestState()
 
+        self.mixin.provider = "chembl"
         # Create a non-retryable outcome
         outcome = _RequestAttemptOutcome(
             should_retry=False, status_code=404, retries_increment=0, last_error=None
@@ -111,6 +111,7 @@ class TestHTTPClientRetryRefactoring:
         result = self.mixin._should_continue_retry(outcome, retry_state)
 
         assert result is False  # Should not continue retry
+        self.mixin.circuit_breaker.require_attempt.assert_not_called()
 
     def test_should_continue_retry_edge_cases(self):
         """Test edge cases in retry continuation logic."""
@@ -394,9 +395,9 @@ def test_transport_failure_retains_attempt_counts_without_a_response_status() ->
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("attempts", [3, 8])
-@pytest.mark.parametrize("disconnect", [False, True])
+@pytest.mark.parametrize("retry_after", [None, 12, 3600])
 async def test_chembl_open_prevents_filtered_batch_reduction(
-    monkeypatch: pytest.MonkeyPatch, attempts: int, disconnect: bool
+    monkeypatch: pytest.MonkeyPatch, attempts: int, retry_after: int | None
 ) -> None:
     """The third failed send can open the circuit on the final budgeted attempt."""
     from bioetl.infrastructure.adapters.http import circuit_breaker
@@ -409,9 +410,9 @@ async def test_chembl_open_prevents_filtered_batch_reduction(
 
     def respond(request: httpx.Request) -> httpx.Response:
         sent.append(request.url)
-        if disconnect and len(sent) == 3:
+        if retry_after is None and len(sent) == 3:
             raise httpx.RemoteProtocolError("connection closed", request=request)
-        headers = {"Retry-After": "12"} if len(sent) == 3 else {}
+        headers = {"Retry-After": str(retry_after)} if len(sent) == 3 else {}
         return httpx.Response(504, headers=headers)
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
@@ -429,10 +430,8 @@ async def test_chembl_open_prevents_filtered_batch_reduction(
             "OPEN",
         )
         assert failure.circuit_cooldown_seconds == 3000
-        assert failure.probe_delay_seconds == 3000
-        longer_wait = replace(failure, provider_retry_after_seconds=3600)
-        assert longer_wait.probe_delay_seconds == 3600
-        assert failure.provider_retry_after_seconds == (None if disconnect else 12)
+        assert failure.probe_delay_seconds == max(3000, retry_after or 0)
+        assert failure.provider_retry_after_seconds == retry_after
         assert failure.last_http_status == 504
         assert isinstance(error.value.__cause__, CircuitBreakerOpenError)
         assert not adapter._is_retry_exhausted_error(error.value)

@@ -27,6 +27,7 @@ from bioetl.infrastructure.adapters.http._client_retry_request_flow import (
 from bioetl.infrastructure.adapters.http.client_retry_policy import (
     _record_request_metrics,
     can_retry,
+    check_circuit_on_exhaustion,
     parse_retry_after,
 )
 from bioetl.infrastructure.adapters.http.request_timing import (
@@ -192,8 +193,6 @@ class HTTPClientRetryMixin(HTTPClientRetryRequestFlow):
             return False  # Success - return the response
 
         retry = retry_state.apply_attempt_outcome(result)
-        if not retry and self.provider == "chembl":
-            # The final send can trip the guard just as the attempt budget ends.
-            # Reporting exhaustion would let the adapter split a blocked batch.
+        if result.exhausted_budget and check_circuit_on_exhaustion(self.provider):
             require_circuit_attempt(self.circuit_breaker)
         return retry
