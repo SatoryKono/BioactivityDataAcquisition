@@ -32,7 +32,9 @@ BASELINE_SHA = "c41cd6f7b7e4f1cb841358837fec6c6d30625106"
         ("codeql", "'Mon'", "'M on'"),
         ("codeql", "'Mon'", "'Mon '"),
         ("codeql", "'Mon'", "' Mon'"),
-        ("scorecard", "'Mon'", "'Fri'"),
+        ("scorecard", "17 3 * * 1", "17 3 * * 5"),
+        ("actions-health", "!inputs.scorecard_only", "inputs.scorecard_only"),
+        ("codeql-freshness", "!cancelled()", "always()"),
         ("branch-hygiene", "'Mon'", "'Fri'"),
         ("mutation", "'Sun'", "'Fri'"),
         ("github-settings", "dom == '01'", "dom == '02'"),
@@ -72,6 +74,38 @@ def test_nightly_workflow_rejects_duplicate_yaml_keys(location: str) -> None:
         text += "\npermissions:\n  contents: read\n"
     with pytest.raises(ArchiveError, match="malformed nightly workflow"):
         archive_module._validated_workflow_jobs(text)
+
+
+def test_scorecard_schedule_cannot_replace_full_nightly_evidence() -> None:
+    text = (REPO_ROOT / archive_module.WORKFLOW_PATH).read_text(encoding="utf-8")
+    with pytest.raises(ArchiveError, match="schedule drifted"):
+        archive_module._validated_workflow_jobs(
+            text.replace("17 3 * * 1", "17 3 * * 2")
+        )
+    with pytest.raises(ArchiveError, match="dispatch drifted"):
+        archive_module._validated_workflow_jobs(
+            text.replace("default: false", "default: true")
+        )
+    assert (
+        archive_module._job_block_reason(
+            {"scorecard_scope": "only", "conclusion": "success"}
+        )
+        == "scorecard_only_run"
+    )
+
+
+def test_full_monday_run_checks_all_in_scope_jobs_and_retains_legacy_rules() -> None:
+    run = {
+        "dow": "Mon",
+        "job_conclusions": {"scorecard": "skipped", "tests": "success"},
+    }
+    assert archive_module._job_block_reason(run) == "mandatory_skipped"
+    separate = {**run, "scorecard_scope": "separate"}
+    assert archive_module._job_block_reason(separate) is None
+    separate["job_conclusions"] = {"tests": "skipped"}
+    assert archive_module._job_block_reason(separate) == "mandatory_skipped"
+    separate["job_conclusions"] = {"scorecard": "failure"}
+    assert archive_module._job_block_reason(separate) == "job_failure"
 
 
 def test_nightly_job_condition_keeps_literal_spaces_and_escaped_quotes() -> None:

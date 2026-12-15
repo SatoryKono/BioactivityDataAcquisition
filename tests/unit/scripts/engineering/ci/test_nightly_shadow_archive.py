@@ -1494,6 +1494,27 @@ def _archived_pilot_pair(root: Path) -> dict[str, object]:
     return _archived_pilot_assessment(root)
 
 
+@pytest.mark.parametrize(
+    "title,scope", [("Nightly", "separate"), ("Nightly / Scorecard only", "only")]
+)
+def test_scorecard_run_scope_survives_archive_binding(
+    tmp_path: Path, title: str, scope: str
+) -> None:
+    run = {**_pilot_api_runs()[0], "display_title": title}
+    raw, outcomes, manifest = build_attempt_archive(
+        _PilotApiClient(), "owner/repository", run, pilot=True
+    )
+    write_snapshot(tmp_path, raw=raw, outcomes=outcomes, manifest=manifest)
+    _seal_index(tmp_path)
+    observation = pilot_observation_from_archive(
+        tmp_path, run_id=130, run_attempt=1, arm="baseline"
+    )
+    assert observation["scorecard_scope"] == scope
+    assert archive_module._job_block_reason(observation) == (
+        "scorecard_only_run" if scope == "only" else None
+    )
+
+
 def test_pilot_archive_runs_binds_real_api_configuration_and_job_names(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

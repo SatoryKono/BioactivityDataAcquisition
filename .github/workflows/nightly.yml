@@ -1,19 +1,28 @@
 name: Nightly
+run-name: ${{ (github.event.schedule == '17 3 * * 1' || inputs.scorecard_only) && 'Nightly / Scorecard only' || 'Nightly' }}
 
 on:
   schedule:
     - cron: "0 3 * * *"
+    # Keep the existing Code Scanning identity but give Scorecard its own run.
+    - cron: "17 3 * * 1"
   workflow_dispatch:
+    inputs:
+      scorecard_only:
+        description: Run only OpenSSF Scorecard on the default branch
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: nightly-${{ github.workflow }}-${{ github.ref }}
+  group: nightly-${{ github.workflow }}-${{ github.ref }}-${{ (github.event.schedule == '17 3 * * 1' || inputs.scorecard_only) && 'scorecard' || 'full' }}
   cancel-in-progress: false
 
 jobs:
   actions-health:
+    if: github.event.schedule != '17 3 * * 1' && !inputs.scorecard_only
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -44,8 +53,15 @@ jobs:
     steps:
       - name: Read UTC calendar
         id: clock
+        env:
+          SCORECARD_ONLY: ${{ inputs.scorecard_only }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
+          if [[ "$SCORECARD_ONLY" == "true" && "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo "::error::Scorecard publication requires the default branch."
+            exit 1
+          fi
           echo "dow=$(LC_ALL=C date -u +%a)" >> "$GITHUB_OUTPUT"
           echo "dom=$(LC_ALL=C date -u +%d)" >> "$GITHUB_OUTPUT"
           echo "month=$(LC_ALL=C date -u +%m)" >> "$GITHUB_OUTPUT"
@@ -91,7 +107,7 @@ jobs:
 
   codeql-freshness:
     needs: codeql
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && github.event.schedule != '17 3 * * 1' && !inputs.scorecard_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -116,8 +132,8 @@ jobs:
       security-events: write
 
   scorecard:
-    needs: [clock, actions-health]
-    if: needs.clock.outputs.dow == 'Mon'
+    needs: clock
+    if: github.event.schedule == '17 3 * * 1' || inputs.scorecard_only
     uses: ./.github/workflows/scorecard.yml
     permissions:
       contents: read
