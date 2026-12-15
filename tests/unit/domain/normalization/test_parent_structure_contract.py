@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import FrozenInstanceError
+from typing import cast
 
 import pytest
 
@@ -211,4 +212,35 @@ def test_structure_unavailable_status_requires_an_unavailable_toolkit() -> None:
             status=ParentStructureStatus.TOOLKIT_UNAVAILABLE,
             policy_version="1.0.0",
             toolkit_available=True,
+        )
+
+
+def test_primary_parent_status_rejects_an_unknown_signal() -> None:
+    with pytest.raises(ValueError, match="Unknown parent-structure status signal"):
+        primary_status(cast(ParentStructureStatus, "not-a-parent-status"))
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "error", "message"),
+    (
+        ("warnings", [], TypeError, "warnings"),
+        ("warnings", (1,), TypeError, "warnings"),
+        ("removed_counterions", [], TypeError, "removed_counterions"),
+        ("removed_solvents", ("water",), TypeError, "removed_solvents"),
+        ("removed_water_count", -1, ValueError, "removed_water_count"),
+        ("was_neutralized", "yes", TypeError, "was_neutralized"),
+        ("toolkit_available", 1, TypeError, "toolkit_available"),
+        ("dictionary_version", " ", ValueError, "dictionary_version"),
+        ("parent_inchi", 123, TypeError, "Parent identifiers"),
+    ),
+)
+def test_parent_structure_rejects_malformed_metadata_and_identifiers(
+    field: str, value: object, error: type[Exception], message: str
+) -> None:
+    changes = {field: value}
+    with pytest.raises(error, match=message):
+        ParentStructureResult(
+            status=ParentStructureStatus.UNCHANGED,
+            policy_version="1.0.0",
+            **changes,  # type: ignore[arg-type]
         )

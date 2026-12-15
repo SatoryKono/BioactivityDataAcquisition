@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -9,6 +10,7 @@ from unittest.mock import Mock
 import pyarrow as pa
 import pytest
 from deltalake import write_deltalake
+from iuphar_target_class.reviewed_enzyme_evidence import REVIEWED_ENZYME_SOURCE_FILES
 
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
@@ -21,13 +23,22 @@ from bioetl.domain.normalization.target_effective_subclass import (
     EFFECTIVE_SUBCLASS_MARKER,
     EFFECTIVE_SUBCLASS_VERSION,
 )
+from bioetl.domain.normalization.target_effective_subclass_v4 import (
+    EFFECTIVE_SUBCLASS_V4_POLICY_FIELD,
+    EFFECTIVE_SUBCLASS_V4_POLICY_SHA256,
+    EFFECTIVE_SUBCLASS_V4_VERSION,
+)
 from bioetl.infrastructure.storage import target_classification_guard as guard
+from bioetl.infrastructure.storage.composite_target_replay_destinations import (
+    bind_target_replay_destinations,
+)
 from bioetl.infrastructure.storage.target_classification_guard import (
     assert_target_table_compatibility,
     classification_profile_name,
     contract_version_for_profile,
     get_target_table_profile,
 )
+from bioetl.infrastructure.storage.target_classification_table import open_target_table
 
 pytestmark = pytest.mark.unit
 
@@ -703,9 +714,26 @@ def test_v36_composite_replay_binds_only_child_outputs_and_bundle_evidence(
             )
             with pytest.raises(ValueError, match="differ from the bound pair"):
                 check(parent)
-        with guard.isolated_target_v36_replay_destinations(
-            *replay, destination=destination, reviewed_source_root=artifacts
+        artifacts.mkdir(parents=True, exist_ok=True)
+        reviewed_file = REVIEWED_ENZYME_SOURCE_FILES[0]
+        (artifacts / reviewed_file).write_text("fixture", encoding="utf-8")
+        targets = (replay[0], replay[1])
+        with (
+            pytest.raises(ValueError, match="missing or unbound"),
+            ExitStack() as rejected_scope,
         ):
+            bind_target_replay_destinations(
+                rejected_scope, bundle, destination, "1.6.0", targets, {}
+            )
+        with ExitStack() as scope:
+            bind_target_replay_destinations(
+                scope,
+                bundle,
+                destination,
+                "1.6.0",
+                targets,
+                {f"reviewed-enzyme-sources/{reviewed_file}": {}},
+            )
             check(replay)
             assert guard.isolated_target_v36_source_root() == artifacts
         check(parent)
@@ -830,3 +858,30 @@ def test_empty_delta_tables_validate_schema_marker_and_partial_pair(
             gold_contract_version="1.7.0",
         )
     assert any("silver" in note.lower() for note in corrupt_exc.value.__notes__)
+
+
+@pytest.mark.parametrize("policy_matches", (True, False))
+def test_composite_v40_projection_requires_effective_subclass_v4_policy(
+    tmp_path: Path, policy_matches: bool
+) -> None:
+    table_path = tmp_path / "composite"
+    policy = (
+        EFFECTIVE_SUBCLASS_V4_POLICY_SHA256 if policy_matches else "different-policy"
+    )
+    write_deltalake(
+        str(table_path),
+        pa.table(
+            {
+                "target_id": ["fixture"],
+                EFFECTIVE_SUBCLASS_MARKER: [EFFECTIVE_SUBCLASS_V4_VERSION],
+                EFFECTIVE_SUBCLASS_V4_POLICY_FIELD: [policy],
+            }
+        ),
+    )
+    opened = open_target_table(table_path)
+    assert opened is not None
+    if policy_matches:
+        opened.validate_composite_projection_version("2.0.0")
+    else:
+        with pytest.raises(ValueError, match="V40 target table contains an unknown"):
+            opened.validate_composite_projection_version("2.0.0")
