@@ -1272,8 +1272,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # Integration verifies the immutable host-image source commit, not just HEAD.
-          fetch-depth: ${{ matrix.test-group.name == 'integration' && '0' || '1' }}
+          # Main keeps the parent commit for UX checks. Host commits are fetched below.
+          fetch-depth: ${{ matrix.test-group.name == 'integration' && (github.ref == 'refs/heads/main' && '2' || '0') || '1' }}
 
       - name: Fetch immutable integration source
         if: matrix.test-group.name == 'integration'
