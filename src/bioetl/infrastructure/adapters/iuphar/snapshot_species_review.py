@@ -51,7 +51,7 @@ def _response(
         raise ValueError("UniProtKB response digest mismatch")
     if not text(document, "uniprot_query").startswith(
         "https://rest.uniprot.org/uniprotkb/search?"
-    ) or not re.fullmatch(r"[0-9]{4}_[0-9]{2}", text(document, "uniprot_release")):
+    ) or not re.fullmatch(r"\d{4}_\d{2}", text(document, "uniprot_release"), re.ASCII):
         raise ValueError("missing UniProtKB release or search provenance")
     reader = csv.reader(io.StringIO(raw), delimiter="\t", strict=True)
     if tuple(next(reader, [])) != fields:
@@ -68,7 +68,8 @@ def _reviewed_entries(
     """Keep only unique reviewed primary accessions per entry name and species."""
     matches: dict[tuple[str, str], set[tuple[str, str]]] = defaultdict(set)
     for accession, name, gene, taxon, status in _response(document, _FIELDS):
-        if status == "reviewed":
+        # An existing accession must never be reinterpreted as an entry name.
+        if status == "reviewed" and not parse_uniprot_isoform(name).valid:
             matches[name, taxon].add((accession, gene))
     return {key: next(iter(rows)) for key, rows in matches.items() if len(rows) == 1}
 
@@ -138,8 +139,6 @@ def _accessions(
             if winner is not None:
                 result[row["Target id"], taxon, raw] = winner
             for token in _tokens(raw):
-                if parse_uniprot_isoform(token).valid:
-                    continue
                 accession, gene = entries.get((token, taxon), ("", ""))
                 if _confirmed(accession, gene, row[symbol]):
                     result[row["Target id"], taxon, token] = accession

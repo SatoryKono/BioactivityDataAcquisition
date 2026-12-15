@@ -26,7 +26,11 @@ from ._receipt_validation import (
 from ._receipt_validation import (
     validate_profile_snapshot,
 )
-from .gold_family_approvals import GOLD_FAMILY_ROLE, load_gold_family_approvals
+from .gold_family_approvals import (
+    GOLD_FAMILY_ROLE,
+    load_gold_family_approvals,
+    validate_species_registry,
+)
 from .snapshot_loader import load_reference_bundle, load_snapshot_manifest
 from .snapshot_models import (
     CLASSIFICATION_SCHEMA_VERSION,
@@ -61,15 +65,7 @@ _ADMITTED_PROFILE_VERSIONS = frozenset(
             MATCHING_POLICY_VERSION,
         ),
         _ADAPTER_VERSIONS,
-        *(
-            (
-                NORMALIZATION_VERSION,
-                LOCAL_CATALOG_VERSION,
-                CLASSIFICATION_SCHEMA_VERSION,
-                policy,
-            )
-            for policy in ANCHOR_PRIORITY_POLICIES
-        ),
+        *((*_ADAPTER_VERSIONS[:3], policy) for policy in ANCHOR_PRIORITY_POLICIES),
         (
             NORMALIZATION_VERSION,
             LOCAL_RULE_CATALOG_VERSION,
@@ -161,22 +157,6 @@ def _validate_profile_fields(document: Mapping[str, object], is_extended: bool) 
         raise ValueError("invalid extended profile fields")
 
 
-def _check_species_candidate(
-    manifest: Mapping[str, object],
-    pins: Mapping[str, str],
-    required: bool,
-    profile: Mapping[str, object],
-) -> None:
-    if "species_review" not in manifest:
-        return
-    if manifest.get("species_registry_sha256") != pins.get(GOLD_FAMILY_ROLE):
-        raise ValueError("species projection requires its pinned Gold family registry")
-    if required or profile.get("acceptance") is not None:
-        raise ValueError(
-            "species projection is restricted to offline candidate verification"
-        )
-
-
 def load_profile(
     path: Path, expected_sha256: str, *, require_acceptance: bool = True
 ) -> LoadedIupharProfile:
@@ -204,7 +184,7 @@ def load_profile(
             snapshot,
             snapshot=replace(snapshot.snapshot, gold_family_approvals=approvals),
         )
-    _check_species_candidate(snapshot.manifest, pins, require_acceptance, document)
+    validate_species_registry(snapshot.manifest, pins, require_acceptance, document)
     reference = None
     if is_extended:
         reference_path, reference_hash = referenced_path(

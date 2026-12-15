@@ -133,6 +133,23 @@ def read_gold_family_registry(
     )
 
 
+def validate_species_registry(
+    manifest: Mapping[str, object],
+    pins: Mapping[str, str],
+    required: bool,
+    profile: Mapping[str, object],
+) -> None:
+    """Bind offline species projections to the reviewed Gold registry."""
+    if "species_review" not in manifest:
+        return
+    if manifest.get("species_registry_sha256") != pins.get(GOLD_FAMILY_ROLE):
+        raise ValueError("species projection requires its pinned Gold family registry")
+    if required or profile.get("acceptance") is not None:
+        raise ValueError(
+            "species projection is restricted to offline candidate verification"
+        )
+
+
 def load_gold_family_approvals(
     document: Mapping[str, object],
     root: Path,

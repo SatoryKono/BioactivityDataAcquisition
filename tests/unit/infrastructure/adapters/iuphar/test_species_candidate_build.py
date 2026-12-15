@@ -319,6 +319,17 @@ def test_no_position_or_synonym_only_choice_from_competing_identifiers():
     assert choose("P30099|P30100", records, "10116", "Cyp11b2", "24294") is None
 
 
+@pytest.mark.parametrize(
+    "release", ["\uff12\uff10\uff12\uff16_01", "2026_\u0660\u0661"]
+)
+def test_uniprot_release_requires_ascii_digits(release):
+    doc = json.loads(_REVIEW.read_bytes())
+    doc["uniprot_release"] = release
+    doc["competing_accessions"]["uniprot_release"] = release
+    with pytest.raises(ValueError, match="missing UniProtKB release"):
+        _competition(doc)
+
+
 def test_competing_accession_response_digest_and_release_are_bound():
     doc = json.loads(_REVIEW.read_bytes())
     evidence = doc["competing_accessions"]

@@ -6,7 +6,6 @@ from pathlib import Path
 
 from iuphar_target_class.identifier_roles import MATCHING_POLICY_VERSION
 
-from ._manifest import checked_bytes, referenced_path
 from .gold_family_approvals import read_gold_family_registry
 from .snapshot_candidate import (
     EXTENDED_SNAPSHOT_FORMAT as EXTENDED_SNAPSHOT_FORMAT,
@@ -30,18 +29,13 @@ from .snapshot_candidate_base import (
     compile_snapshot_bundle as compile_snapshot_bundle,
 )
 from .snapshot_candidate_source_verification import (
+    read_optional_inputs,
+    read_supplemental_files,
+)
+from .snapshot_candidate_source_verification import (
     verify_snapshot_sources as verify_snapshot_sources,
 )
 from .snapshot_evidence import load_source_evidence
-from .snapshot_reviewed_inputs import parse_reviewed_inputs
-
-
-def _optional_bytes(path: Path | None, digest: str | None, role: str) -> bytes | None:
-    if (path is None) != (digest is None):
-        raise ValueError(f"{role} require a path and SHA-256")
-    return (
-        checked_bytes(path, digest) if path is not None and digest is not None else None
-    )
 
 
 def build_snapshot_bundle(
@@ -64,19 +58,10 @@ def build_snapshot_bundle(
     evidence = load_source_evidence(
         acquisition, acquisition_sha256, coverage, coverage_sha256
     )
-    review = _optional_bytes(reviewed_inputs, reviewed_inputs_sha256, "reviewed inputs")
-    if review is None and supplemental_csv_dir is not None:
-        raise ValueError("supplemental CSV directory requires reviewed inputs")
-    sources = (
-        {
-            name: checked_bytes(
-                *referenced_path(supplemental_csv_dir, {"path": name, "sha256": digest})
-            )
-            for name, digest in parse_reviewed_inputs(review).source_hashes.items()
-        }
-        if review is not None and supplemental_csv_dir is not None
-        else None
+    review = read_optional_inputs(
+        reviewed_inputs, reviewed_inputs_sha256, "reviewed inputs"
     )
+    sources = read_supplemental_files(review, supplemental_csv_dir)
     bundle = compile_snapshot_bundle(
         evidence,
         matching_policy_version=matching_policy_version,
@@ -85,7 +70,7 @@ def build_snapshot_bundle(
         gold_family_approvals=read_gold_family_registry(
             gold_family_approvals, gold_family_approvals_sha256
         ),
-        species_review=_optional_bytes(
+        species_review=read_optional_inputs(
             species_review, species_review_sha256, "species review"
         ),
     )

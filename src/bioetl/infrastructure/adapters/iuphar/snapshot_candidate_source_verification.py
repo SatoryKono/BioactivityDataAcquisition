@@ -12,6 +12,35 @@ from .snapshot_reviewed_inputs import parse_reviewed_inputs
 from .snapshot_species_review import verify_species_projection
 
 
+def read_optional_inputs(
+    path: Path | None, digest: str | None, role: str
+) -> bytes | None:
+    """Verify both halves of an optional path and digest pair before use."""
+    if (path is None) != (digest is None):
+        raise ValueError(f"{role} require a path and SHA-256")
+    return (
+        checked_bytes(path, digest) if path is not None and digest is not None else None
+    )
+
+
+def read_supplemental_files(
+    review: bytes | None, supplemental_csv_dir: Path | None
+) -> dict[str, bytes] | None:
+    """Read only CSVs pinned by the review and confined to its source directory."""
+    if review is None and supplemental_csv_dir is not None:
+        raise ValueError("supplemental CSV directory requires reviewed inputs")
+    return (
+        {
+            name: checked_bytes(
+                *referenced_path(supplemental_csv_dir, {"path": name, "sha256": digest})
+            )
+            for name, digest in parse_reviewed_inputs(review).source_hashes.items()
+        }
+        if review is not None and supplemental_csv_dir is not None
+        else None
+    )
+
+
 def verify_snapshot_sources(
     document: Mapping[str, object], root: Path, targets: bytes
 ) -> tuple[SourceEvidence, OfficialProjection, bytes | None]:
