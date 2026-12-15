@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T21:31:08.282345+00:00",
+  "generated_at": "2026-12-15T21:45:38.541798+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -28690,13 +28690,13 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/bounded-pipeline-smoke.md",
-          "line": 86,
+          "line": 93,
           "source_group": "docs",
           "text": "run `python -m scripts.ops.observability.green_acceptance --runtime-policy` (entry point:"
         },
         {
           "path": "docs/05-operations/runbooks/bounded-pipeline-smoke.md",
-          "line": 87,
+          "line": 94,
           "source_group": "docs",
           "text": "`scripts/ops/observability/green_acceptance.py`)."
         },

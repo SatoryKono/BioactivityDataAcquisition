@@ -48,6 +48,13 @@ fresh run in a separate output root. A manual row offset cannot verify a
 filtered checkpoint. Workflow resume selects the steps to retry separately
 from pipeline checkpoint recovery.
 
+After an extract failure, compare `records_fetched` and `records_bronze`
+with the saved checkpoint. The extract funnel's `unaccounted` count can
+include an unwritten batch tail. Check `removed_total`, filter exclusions
+and quarantine counts separately. Resume from the confirmed Bronze boundary
+and compare the stored keys and content hashes against the source before
+declaring any loss. The Silver `_index` restarts with each pipeline run.
+
 ## Impact
 
 - Priority: P2.
