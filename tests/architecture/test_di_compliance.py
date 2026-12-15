@@ -22,6 +22,8 @@ from __future__ import annotations
 
 import ast
 import re
+from collections import deque
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -299,14 +301,42 @@ def test_composition_package_child_import_is_not_a_self_loop(tmp_path: Path) -> 
     assert _simple_composition_cycles(_composition_module_imports(tmp_path)) == []
 
 
+def _iter_class_definitions(tree: ast.AST) -> Iterator[ast.ClassDef]:
+    """Yield class statements in ast.walk order without traversing expressions."""
+    pending = deque([tree])
+    while pending:
+        node = pending.popleft()
+        if isinstance(node, ast.ClassDef):
+            yield node
+        # Exception handlers and match cases also contain statement lists.
+        pending.extend(
+            child
+            for child in ast.iter_child_nodes(node)
+            if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case))
+        )
+
+
+def test_class_scan_preserves_nested_definitions_and_breadth_first_order() -> None:
+    tree = ast.parse(
+        "async def outer():\n"
+        "    try:\n        pass\n"
+        "    except Exception:\n        class HandlerFactory: pass\n"
+        "    match value:\n"
+        "        case 1:\n"
+        "            class CaseFactory:\n                class NestedFactory: pass\n"
+        "    class LocalFactory: pass\n"
+        "class TopFactory: pass\n"
+    )
+    expected = [node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)]
+    assert list(_iter_class_definitions(tree)) == expected
+
+
 def _class_init_segments(
     content: str,
     tree: ast.AST,
 ) -> list[tuple[str, int, str]]:
     segments: list[tuple[str, int, str]] = []
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.ClassDef):
-            continue
+    for node in _iter_class_definitions(tree):
         for item in node.body:
             if not isinstance(item, ast.FunctionDef) or item.name != "__init__":
                 continue
@@ -441,8 +471,8 @@ class TestDICompliance:
         for py_file, _content, tree in _iter_parsed_files(
             _files_for_layers(src_dir, forbidden_layers)
         ):
-            for node in ast.walk(tree):
-                if isinstance(node, ast.ClassDef) and node.name.endswith("Factory"):
+            for node in _iter_class_definitions(tree):
+                if node.name.endswith("Factory"):
                     violations.append(
                         f"{_relative_to_src(src_dir, py_file)}:{node.lineno} - "
                         f"class {node.name}"
