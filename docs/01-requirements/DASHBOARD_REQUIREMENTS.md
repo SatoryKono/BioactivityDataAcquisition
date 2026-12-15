@@ -270,6 +270,30 @@ Named constants and governed exception allowlists (`owner + rationale + retire_w
 live in [`layout-budgets.yaml`](../03-guides/dashboards/contracts/layout-budgets.yaml)
 and are loaded by `tests/integration/_dashboard_layout_budgets.py`.
 
+### 6.2 Cross-board design coherence (added 2026-12-15)
+
+The gates above inspect one panel in isolation. The invariants below compare
+the five shipped boards with each other, so a divergence between boards cannot
+hide behind a single-board gate. The contract is
+[`design-consistency.yaml`](../03-guides/dashboards/contracts/design-consistency.yaml),
+loaded by `tests/integration/_dashboard_design_consistency.py`, and asserted by
+`tests/integration/test_dashboard_design_consistency.py` against both the
+canonical and the adaptive profile.
+
+| ID | Requirement |
+| --- | --- |
+| `DASH-DC-001` | A state color MUST be expressed only as a named Grafana theme token. A hex literal is frozen to one theme and never follows a theme switch. |
+| `DASH-DC-002` | A verdict card MUST declare its complete state scale; a missing state leaves the operator without a value for that verdict. |
+| `DASH-DC-003` | The root `timezone` MUST be identical across the five shipped dashboards, so the same relative range is comparable between boards without a manual offset. |
+| `DASH-DC-004` | A panel title MUST be owned by exactly one board of the fleet; two boards MUST NOT publish the same name for two different surfaces. |
+| `DASH-DC-005` | One link destination MUST carry one canonical label inside a board. The destination identity is the target board, the drilldown panel and the link URL, so two links that reach the same panel with a different variable scope stay two distinct actions. A board-root link that addresses its own board is a row action, not navigation. Navigation surfaces (bus `panel 1000`, Incident handoff strip `panel 2542`) keep the numbered portfolio titles. |
+| `DASH-DC-006` | The first window MUST NOT contain an unfilled cell band; an empty cell reads as a missing panel. The inherited Overview band `y=3, x=16..23` is the only allowed exception and stays in the contract allowlist with owner, rationale and retire_when. |
+| `DASH-DC-007` | A collapsed row MUST stay inside the information-architecture budget of child panels and expanded height (`layout-budgets.yaml:ia_budget`). |
+| `DASH-DC-008` | An answer panel MUST expose a visible next step; the operator MUST NOT have to read a hover-only description to learn what to do. |
+
+Exceptions live in the governed allowlists of the coherence contract
+(`owner + rationale + retire_when`).
+
 ## 7. Per-dashboard responsibility
 
 | UID | Required answer |
