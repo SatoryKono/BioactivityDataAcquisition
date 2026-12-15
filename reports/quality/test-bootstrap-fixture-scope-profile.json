@@ -1001,7 +1001,7 @@
   ],
   "current_source_binding": {
     "kind": "source_topology_only",
-    "source_tree_sha256": "efbe491dfa50b48d4919f7763fe91e1c2180a4fcfa752def3b4498d71ddf1a99",
+    "source_tree_sha256": "7f54646a9e30364815e26990d1355f15bf7aafbabf75324178cd9516d7c644de",
     "test_governance_source_tree_sha256": "96cdc8a58476d9944e89041806e4f1615123374d66e5fd0e6ae4dc84e75db249",
     "test_file_count": 50,
     "test_files": [
