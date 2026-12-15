@@ -125,6 +125,9 @@ def _load_navigation_links_contract() -> dict[str, object]:
             "preserved_identity_handoff", {}
         ),
         "global_explorer_reset": raw_contract["global_explorer_reset"],
+        "global_suspect_handoffs": raw_contract["selection_serialization"][
+            "global_suspect_handoffs"
+        ],
         "navigation_transition_contract": raw_contract.get(
             "navigation_transition_contract", {}
         ),
@@ -919,6 +922,8 @@ def _assert_cross_dashboard_link_policy(
             _assert_required_time_tokens(
                 url, tokens=_DASHBOARD_TIME_HANDOFF_TOKENS, context="global alert reset"
             )
+        elif _is_contract_global_suspect_handoff(link, current_uid):
+            _assert_contract_global_suspect_handoff(link, target_uid, url)
         elif current_uid == "bioetl-run-explorer-v1" and "${__data.fields." in url:
             values = _extract_link_var_values(url)
             assert values["run_id"] == "${__data.fields.run_id:percentencode}"
@@ -947,6 +952,40 @@ def _assert_cross_dashboard_link_policy(
             url=url,
             dashboard_links=dashboard_links,
         )
+
+
+def _global_suspect_contract() -> dict:
+    return _NAV_LINK_CONTRACT["global_suspect_handoffs"]
+
+
+def _is_contract_global_suspect_handoff(link: dict, current_uid: str) -> bool:
+    contract = _global_suspect_contract()
+    return current_uid == contract["source_uid"] and any(
+        route["label"] == link.get("title") for route in contract["rows"].values()
+    )
+
+
+def _assert_contract_global_suspect_handoff(
+    link: dict, target_uid: str, url: str
+) -> None:
+    contract = _global_suspect_contract()
+    values = _extract_link_var_values(url)
+    expected_routes = []
+    for route in contract["rows"].values():
+        if route["label"] != link["title"] or route["target_uid"] != target_uid:
+            continue
+        expected = dict(contract["reset"])
+        expected[route["scope"]] = (
+            "${__data.fields." + route["field"] + ":percentencode}"
+        )
+        if target_uid == "bioetl-run-explorer-v1":
+            expected["lookup_run_id"] = ""
+        expected_routes.append(expected)
+        assert f"&viewPanel={route['target_panel']}&" in url
+    assert values in expected_routes, f"global suspect action has wrong scope: {url}"
+    _assert_required_time_tokens(
+        url, tokens=_DASHBOARD_TIME_HANDOFF_TOKENS, context="global suspect action"
+    )
 
 
 def _assert_cross_scope_matched_links(

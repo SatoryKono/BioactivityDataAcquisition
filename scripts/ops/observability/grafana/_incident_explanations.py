@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from pathlib import Path
 from urllib.parse import parse_qs
+
+import yaml
 
 from scripts.ops.observability.grafana._incident_alert_history import (
     alert_history_key,
@@ -11,6 +14,8 @@ from scripts.ops.observability.grafana._incident_alert_history import (
 )
 from scripts.ops.observability.grafana.dashboard_context_links import (
     DASHBOARD_TITLES,
+    DashboardContext,
+    build_handoff_url,
     canonical_link_label,
 )
 
@@ -793,6 +798,67 @@ def _urgency_label(panel: dict) -> None:
             item["options"]["indexByName"] = {
                 name: index for index, name in enumerate(fields)
             }
+
+
+def apply_global_suspect_handoffs(payload: dict) -> None:
+    """Route global rows using their attributed scope, never the page Run ID."""
+    from scripts.ops.observability.grafana._dashboard_state_followup import override
+
+    contract_path = (
+        Path(__file__).resolve().parents[4]
+        / "docs/03-guides/dashboards/contracts/navigation-links.yaml"
+    )
+    with contract_path.open(encoding="utf-8") as stream:
+        config = yaml.safe_load(stream)["selection_serialization"][
+            "global_suspect_handoffs"
+        ]
+    if payload["uid"] != config["source_uid"]:
+        return
+    for panel in _walk_panels(payload["panels"]):
+        route = config["rows"].get(str(panel["id"]))
+        if route is None:
+            continue
+        field = route["field"]
+        row_value = "${__data.fields." + field + ":percentencode}"
+        scope = route["scope"]
+        context = dict(config["reset"])
+        extras = {"viewPanel": str(route["target_panel"])}
+        if scope == "pipeline":
+            context["pipeline"] = row_value
+            extras["lookup_run_id"] = ""
+            guidance = "Open the pipeline cell to choose a run. The signal does not identify an exact Run ID."
+        elif scope == "provider":
+            extras["provider"] = row_value
+            guidance = "Open the provider cell for provider diagnostics. The signal has no pipeline or Run ID."
+        else:
+            raise ValueError(f"Unsupported global suspect scope: {scope}")
+        url = build_handoff_url(
+            route["target_uid"],
+            source_uid=config["source_uid"],
+            context=DashboardContext(**context),
+            template=False,
+            extras=extras,
+        )
+        panel["fieldConfig"]["defaults"].pop("links", None)
+        override(
+            panel,
+            field,
+            links=[
+                {
+                    "title": route["label"],
+                    "url": url,
+                    "includeVars": False,
+                    "targetBlank": False,
+                }
+            ],
+        )
+        panel["description"] = (
+            "TIME RANGE · GLOBAL signals at the selected period end. "
+            "The selected pipeline and Run ID do not filter these rows. "
+            + guidance
+            + " Inspect the selected run verdict separately to return to that run. "
+            "Empty signals require telemetry coverage verification."
+        )
 
 
 def apply_incident_evidence_clocks(payload, panels):
