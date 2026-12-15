@@ -86,6 +86,52 @@ def test_collect_batch_keeps_chunk_observations_until_outer_scope() -> None:
     )
 
 
+def test_nested_collection_leaves_the_outer_batch_intact() -> None:
+    metrics = create_autospec(MetricsPort, instance=True)
+    telemetry = StereochemistryTelemetryRecorder(provider="chembl", metrics=metrics)
+    batch_id = BatchID(UUID(int=10))
+
+    with telemetry.collect_batch(batch_id):
+        telemetry.stage_record(index=0, status="computed", duration_seconds=0.25)
+        with pytest.raises(
+            RuntimeError, match="Stereochemistry batch collection is already active"
+        ):
+            with telemetry.collect_batch(batch_id):
+                pytest.fail("nested collection must fail before starting")
+
+    metrics.increment_counter.assert_called_once_with(
+        STEREOCHEMISTRY_RECORDS_METRIC, 1, {"provider": "chembl", "status": "computed"}
+    )
+    metrics.observe_histogram.assert_called_once_with(
+        STEREOCHEMISTRY_BATCH_DURATION_METRIC, 0.25, {"provider": "chembl"}
+    )
+
+
+def test_failed_collection_discards_staged_metrics_before_retry() -> None:
+    metrics = create_autospec(MetricsPort, instance=True)
+    telemetry = StereochemistryTelemetryRecorder(provider="chembl", metrics=metrics)
+    batch_id = BatchID(UUID(int=11))
+
+    with pytest.raises(OSError, match="chunk failed"):
+        with telemetry.collect_batch(batch_id):
+            telemetry.stage_record(index=0, status="invalid_smiles", duration_seconds=2)
+            raise OSError("chunk failed")
+
+    telemetry.commit_batch(batch_id)
+    metrics.increment_counter.assert_not_called()
+    metrics.observe_histogram.assert_not_called()
+
+    with telemetry.collect_batch(batch_id):
+        telemetry.stage_record(index=0, status="computed", duration_seconds=0.25)
+
+    metrics.increment_counter.assert_called_once_with(
+        STEREOCHEMISTRY_RECORDS_METRIC, 1, {"provider": "chembl", "status": "computed"}
+    )
+    metrics.observe_histogram.assert_called_once_with(
+        STEREOCHEMISTRY_BATCH_DURATION_METRIC, 0.25, {"provider": "chembl"}
+    )
+
+
 def test_recent_batches_deduplicate_and_old_ids_expire() -> None:
     metrics = create_autospec(MetricsPort, instance=True)
     telemetry = StereochemistryTelemetryRecorder(provider="pubchem", metrics=metrics)
