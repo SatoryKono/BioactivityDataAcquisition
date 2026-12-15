@@ -169,7 +169,7 @@ def test_one_addressee_has_one_canonical_label(profile: str) -> None:
                     continue
                 destination = (uid, panel_id, url)
                 labels.setdefault(destination, set()).add(str(link.get("title") or ""))
-        for (uid, panel_id, _url), titles in sorted(labels.items()):
+        for (uid, panel_id, url), titles in sorted(labels.items()):
             if len(titles) <= 1:
                 continue
             key = (name, uid, panel_id)
