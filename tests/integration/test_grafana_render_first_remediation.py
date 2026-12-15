@@ -238,7 +238,7 @@ def test_dq_duplicate_validation_fact_is_removed_and_grid_is_compacted() -> None
 
 @pytest.mark.parametrize("directory", ["dashboards", "dashboards-adaptive"])
 def test_dq_selected_status_leaves_remaining_width_for_reason(directory: str) -> None:
-    """The full failure reason wraps in the first-window status panel."""
+    """Domain and aggregate explanations wrap independently on the first screen."""
     path = Path("grafana") / directory / "bioetl-dq-v2.json"
     panel = _panel(json.loads(path.read_text(encoding="utf-8")), 9406)
     overrides = {
@@ -250,14 +250,15 @@ def test_dq_selected_status_leaves_remaining_width_for_reason(directory: str) ->
     }
     assert {
         field: overrides[field]["custom.width"]
-        for field in ("Processing", "Overall verdict", "Trust")
-    } == {"Processing": 112, "Overall verdict": 138, "Trust": 140}
-    assert "custom.width" not in overrides["Reason"]
-    assert overrides["Reason"]["custom.cellOptions"] == {
-        "type": "auto",
-        "wrapText": True,
-    }
-    assert overrides["Reason"]["custom.inspect"] is True
+        for field in ("Data Quality", "Run verdict", "Processing", "Trust")
+    } == {"Data Quality": 138, "Run verdict": 138, "Processing": 112, "Trust": 140}
+    for field in ("DQ reason", "Run reason"):
+        assert "custom.width" not in overrides[field]
+        assert overrides[field]["custom.cellOptions"] == {
+            "type": "auto",
+            "wrapText": True,
+        }
+        assert overrides[field]["custom.inspect"] is True
 
 
 def test_iteration_2_active_alert_severity_is_not_overridden_by_count() -> None:

@@ -4,7 +4,7 @@
 
 ## Overview
 
-Dashboard `4. Data Quality` assesses the selected Run ID from saved HTTP evidence. Run ID is always set on this page. Prometheus CURRENT status and TIME RANGE scores are not panels on this dashboard. Shipped dashboard JSON is the source of truth.
+Dashboard `4. Data Quality` assesses the selected Run ID from saved HTTP evidence. Choose an exact Run ID to see its saved evidence. Prometheus CURRENT status and TIME RANGE scores are not panels on this dashboard. Shipped dashboard JSON is the source of truth.
 
 The page answer is `SELECTED RUN`. A TIME RANGE value is not shown here and never proves this run.
 
@@ -32,7 +32,15 @@ current telemetry.
 
 ### Review Selected Run Quality
 - **Type:** Table
-- **Purpose:** Saved verdict for the exact Run ID. Overall verdict is the data-quality assessment; Processing is the ETL outcome; Trust is the saved Trust verdict and does not authorize replay.
+- **Purpose:** Read Data Quality and DQ reason from the saved Data Quality domain.
+  Run verdict aggregates all domains. If Provider warns while Data Quality passes,
+  this panel shows Data Quality OK and Run verdict WARN. Check the run reason
+  and the domain breakdown in panel 9451 to identify the warning.
+  Processing shows the ETL outcome. Trust shows the saved trust decision.
+  Consult Replay Readiness before replaying a run.
+- **Missing evidence:** For a selected run with a successful response but no
+  Data Quality domain, show INCOMPLETE. Preserve source failures and selection
+  prompts as distinct states.
 - **Data sources:** `/ops/observability/selected-run-status` with `run_id`.
 - **Empty:** `QUERY ERROR` when the request fails. `SELECT RUN` is not a successful empty run.
 

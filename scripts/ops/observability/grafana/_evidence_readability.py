@@ -622,7 +622,12 @@ def _status_panel_display_titles(rename: dict[str, str]) -> tuple[str, str, str 
     processing = (
         rename.get("run_execution") or rename.get("execution_state") or _COL_PROCESSING
     )
-    verdict = rename.get("run_verdict") or rename.get("verdict") or _COL_OVERALL_VERDICT
+    verdict = (
+        rename.get("run_verdict")
+        or rename.get("status_display")
+        or rename.get("verdict")
+        or _COL_OVERALL_VERDICT
+    )
     return processing, verdict, rename.get("saved_trust")
 
 
@@ -920,7 +925,15 @@ def _stamp_reason_field_overrides(panel: dict) -> None:
 
 
 def _append_reason_description(panel: dict) -> None:
-    if "Reason explains the saved assessment" not in panel["description"]:
+    if "DQ reason" in panel["description"]:
+        # DQ already describes both explanation columns in its own summary.
+        note = (
+            " Missing archive evidence remains INCOMPLETE. "
+            "Evidence completeness remains available in the saved report."
+        )
+        if note not in panel["description"]:
+            panel["description"] += note
+    elif "Reason explains the saved assessment" not in panel["description"]:
         panel["description"] += _REASON_DESCRIPTION
 
 
@@ -1014,6 +1027,10 @@ def _selected_verdict_reasons(p: dict[int, dict], *, overview: bool) -> None:
     """Expose explanations without replacing the aggregate saved-run verdict."""
     summary = p[9603 if overview else 9406]
     source = p[9002] if overview else p[9451]
+    # After Phase 2.5, 9451 consumes 9406. Rebinding the donor to its own
+    # consumer would discard the domain projection and create a self-link.
+    if not overview and _is_dashboard_ds_target(source["targets"][0]):
+        return
     _bind_selected_run_envelope(summary, source)
     summary_fields = ["execution_state", "verdict", "saved_trust", "reason_display"]
     if overview:

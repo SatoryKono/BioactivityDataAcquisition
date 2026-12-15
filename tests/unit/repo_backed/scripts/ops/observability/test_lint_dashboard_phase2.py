@@ -377,7 +377,7 @@ def _organize_rename(panel: dict) -> dict[str, str]:
 
 
 def test_f15_status_columns_unified_on_overview_dq_incident() -> None:
-    """F-15: Review Selected Run Status titles match across OV/DQ/Incident."""
+    """F-15 and #14369: distinguish run and domain verdicts on Data Quality."""
     expected = {
         "Processing",
         "Overall verdict",
@@ -394,7 +394,17 @@ def test_f15_status_columns_unified_on_overview_dq_incident() -> None:
             json.loads(Path(path).read_text(encoding="utf-8")), panel_id
         )
         titles = set(_organize_rename(panel).values())
-        assert expected <= titles, f"{path}:{panel_id} titles={titles}"
+        if panel_id == 9406:
+            assert titles == {
+                "Data Quality",
+                "DQ reason",
+                "Run verdict",
+                "Processing",
+                "Trust",
+                "Run reason",
+            }
+        else:
+            assert expected <= titles, f"{path}:{panel_id} titles={titles}"
 
 
 def test_f03_overview_provider_check_maps_query_error() -> None:
@@ -737,14 +747,15 @@ def test_dq_verdicts_display_source_ui_states_without_changing_raw_state() -> No
     assert overview_opts["QUERY ERROR"] == expected_error
     assert overview_opts["SOURCE TIMEOUT"] == expected_timeout
     assert overview_opts["SOURCE QUEUE"] == expected_queue
-    verdict = next(
-        item
-        for item in dq["fieldConfig"]["overrides"]
-        if item["matcher"] == {"id": "byName", "options": "Overall verdict"}
-    )
-    mappings = next(
-        item["value"] for item in verdict["properties"] if item["id"] == "mappings"
-    )
-    assert mappings[0]["options"]["QUERY ERROR"] == expected_error
-    assert mappings[0]["options"]["SOURCE TIMEOUT"] == expected_timeout
-    assert mappings[0]["options"]["SOURCE QUEUE"] == expected_queue
+    for column in ("Data Quality", "Run verdict"):
+        verdict = next(
+            item
+            for item in dq["fieldConfig"]["overrides"]
+            if item["matcher"] == {"id": "byName", "options": column}
+        )
+        mappings = next(
+            item["value"] for item in verdict["properties"] if item["id"] == "mappings"
+        )
+        assert mappings[0]["options"]["QUERY ERROR"] == expected_error
+        assert mappings[0]["options"]["SOURCE TIMEOUT"] == expected_timeout
+        assert mappings[0]["options"]["SOURCE QUEUE"] == expected_queue

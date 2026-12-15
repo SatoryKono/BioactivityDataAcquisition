@@ -168,18 +168,20 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
             assert "status_display" in fields
             assert "domain_reason_brief" in fields
         else:
-            # DQ/Incident Overall verdict projects status_display (F-03), not
-            # canonical verdict, so TIMEOUT/QUEUE stay distinct from SOURCE ERROR.
+            # F-03 keeps source failure states distinct on the saved run verdict.
             assert "status_display" in fields
+            if uid == "bioetl-dq-v2":
+                assert {"dq_status_display", "dq_reason_display"} <= set(fields)
         if not (panel is summary and uid == "bioetl-overview-v2") and not (
             panel is not summary and uid == "bioetl-overview-v2"
         ):
             assert "reason_display" in fields
         assert "evidence_completeness" not in fields
+        reason_column = "Run reason" if uid == "bioetl-dq-v2" else "Reason"
         reason = next(
             o
             for o in panel["fieldConfig"]["overrides"]
-            if o["matcher"]["options"] == "Reason"
+            if o["matcher"]["options"] == reason_column
         )
         props = {p["id"]: p["value"] for p in reason["properties"]}
         if uid == "bioetl-overview-v2":
@@ -190,6 +192,11 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
             assert panel["options"]["footer"]["enablePagination"] is expect_page
         else:
             assert props["custom.cellOptions"]["wrapText"] is True
+        if uid == "bioetl-dq-v2":
+            assert props["custom.wrapText"] is True
+            assert props["mappings"][0]["options"][
+                "Provider: run_preflight_provider_observation"
+            ] == {"text": "Provider preflight check"}
         assert (
             props["mappings"][0]["options"]["Archive missing"]["text"]
             == "No verified archive"
