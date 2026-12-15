@@ -208,7 +208,7 @@ class ParentStructureResult:
         published = self._published_identifier_present()
         self._validate_publishing_status(published)
         self._validate_mixture_status()
-        self._validate_toolkit_status(published)
+        self._validate_toolkit_status()
 
     def _published_identifier_present(self) -> bool:
         """Return whether the decision publishes at least one parent identifier."""
@@ -236,20 +236,14 @@ class ParentStructureResult:
             or self.removed_water_count
         )
 
-    def _validate_toolkit_status(self, published: bool) -> None:
-        """Reject a decision that contradicts the toolkit availability."""
-        if not self.toolkit_available:
-            self._reject_unavailable_toolkit_decision(published)
-        elif self.status is ParentStructureStatus.TOOLKIT_UNAVAILABLE:
+    def _validate_toolkit_status(self) -> None:
+        """Reject a decision whose status contradicts toolkit availability."""
+        unavailable = self.status is ParentStructureStatus.TOOLKIT_UNAVAILABLE
+        if self.toolkit_available and unavailable:
             raise ValueError(
                 "The toolkit_unavailable status requires toolkit_available=False"
             )
-
-    def _reject_unavailable_toolkit_decision(self, published: bool) -> None:
-        """Reject a decision that was made without an available toolkit."""
-        if self.status is not ParentStructureStatus.TOOLKIT_UNAVAILABLE:
-            raise ValueError("An unavailable toolkit cannot publish a parent structure")
-        if published:
+        if not self.toolkit_available and not unavailable:
             raise ValueError("An unavailable toolkit cannot publish a parent structure")
 
     def to_payload(self) -> JsonDict:
