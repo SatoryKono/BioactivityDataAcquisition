@@ -206,6 +206,12 @@ answer_panels:
   - id: 3010
     title: Inspect Recent Runs (last 20)
 trust_gate_panels: []
+# DASH-IA-001: information architecture budget for collapsed rows (#14307).
+# A row may not hide more panels or more grid rows than the operator can scan
+# in one theme. Exceptions live in allowlists.ia_row_children / .ia_row_height.
+ia_budget:
+  max_children_per_row: 24
+  max_expanded_row_height: 112
 allowlists:
   straddle:
   - dashboard: bioetl-run-explorer-v1.json
@@ -221,6 +227,8 @@ allowlists:
   synthetic_zero: []
   horizontal_scroll: []
   min_height: []
+  ia_row_children: []
+  ia_row_height: []
   scalar_density:
   - dashboard: bioetl-incident-v1.json
     id: 8808

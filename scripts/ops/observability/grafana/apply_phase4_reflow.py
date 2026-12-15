@@ -95,8 +95,12 @@ def _redistribute_widths(items: list[dict[str, Any]]) -> bool:
     return _apply_widths(ordered, _scaled_widths(widths))
 
 
-def reflow_fleet_row(row: dict[str, Any]) -> int:
-    """Reflow collapsed 8808 children; return number of y-bands adjusted."""
+def reflow_fleet_row(row: dict[str, Any], *, description: str | None = None) -> int:
+    """Reflow collapsed fleet children; return number of y-bands adjusted.
+
+    The fleet shelf is split into themed rows (#14307), so each row keeps
+    its own description while the width-fill rule stays documented.
+    """
     children = [p for p in (row.get("panels") or []) if isinstance(p, dict)]
     by_y: dict[int, list[dict[str, Any]]] = defaultdict(list)
     for panel in children:
@@ -106,7 +110,7 @@ def reflow_fleet_row(row: dict[str, Any]) -> int:
     for y in sorted(by_y):
         if _redistribute_widths(by_y[y]):
             adjusted += 1
-    row["description"] = _ROW_DESCRIPTION
+    row["description"] = description or _ROW_DESCRIPTION
     return adjusted
 
 

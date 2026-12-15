@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from pathlib import Path
 
 import pytest
 
+from scripts.ops.observability.grafana._incident_fleet_rows import FLEET_ROW_THEMES
 from scripts.ops.observability.grafana.apply_phase4_reflow import (
     DOMAINS_HEIGHT,
     DOMAINS_PANEL_ID,
@@ -26,6 +28,20 @@ def test_incident_fleet_bands_sum_to_24() -> None:
     assert incomplete_bands(data) == []
     row = next(p for p in data["panels"] if p.get("id") == FLEET_ROW_ID)
     assert "sum to 24" in (row.get("description") or "")
+
+
+def test_every_themed_fleet_row_keeps_the_width_fill_rule() -> None:
+    """The shelf is split into themed rows (#14307); each keeps the F-24 rule."""
+    data = json.loads(INCIDENT.read_text(encoding="utf-8"))
+    for theme in FLEET_ROW_THEMES:
+        row = next(p for p in data["panels"] if p.get("id") == theme.row_id)
+        assert "sum to 24" in (row.get("description") or ""), theme.row_id
+        bands: dict[int, int] = defaultdict(int)
+        for child in row.get("panels") or []:
+            grid = child.get("gridPos") or {}
+            bands[int(grid.get("y") or 0)] += int(grid.get("w") or 0)
+        assert bands, theme.row_id
+        assert set(bands.values()) == {24}, (theme.row_id, dict(bands))
 
 
 def test_incident_domains_height_matches_limit_field_budget() -> None:
