@@ -239,7 +239,7 @@ it('keeps complete provider-qualified pipelines and links across compact catalog
   const panel = props();
   panel.options.compactFields = ['Pipeline', 'Run ID', 'Overview'];
   const pipelines = ['chembl_publication', 'pubmed_publication', 'openalex_publication',
-    'crossref_publication', 'chembl_publication_similarity'];
+    'crossref_publication', 'chembl_publication_publication', 'chembl_publication_similarity'];
   const frame = panel.data.series[0];
   const uuids = pipelines.map((_, row) => `0000000${row}-c5e4-5d67-ad8c-37b492404fde`);
   const overviewUrl = (row: number) =>

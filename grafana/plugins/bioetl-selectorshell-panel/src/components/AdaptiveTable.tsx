@@ -129,9 +129,14 @@ function safeField(field: Field): Field {
 
 // A soft break preserves the canonical identifier in copied text and links.
 function pipelineText(value: string) {
-  return value.split('_').map((part, index) =>
-    index === 0 ? part : <React.Fragment key={index}>_<wbr />{part}</React.Fragment>
-  );
+  const [first, ...rest] = value.split('_');
+  let prefix = first;
+  const text: React.ReactNode[] = [first];
+  for (const part of rest) {
+    prefix += `_${part}`;
+    text.push(<React.Fragment key={prefix}>_<wbr />{part}</React.Fragment>);
+  }
+  return text;
 }
 
 function Value({ field, row, preview = false, allLinks = false, wrapPipeline = false }: Readonly<{
