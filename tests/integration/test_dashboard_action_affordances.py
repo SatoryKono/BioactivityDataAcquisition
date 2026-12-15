@@ -3,8 +3,13 @@
 1. Every answer panel exposes a visible next step (DASH-CTA-001).
 2. No panel hides its next step behind a long hover-only description
    (DASH-CTA-002).
-3. Every list that can be cut shows its row counter and its disclosure
-   (DASH-LIST-001).
+3. A contracted panel keeps exactly one panel-level link, so Grafana
+   renders the label as the accessible name of the always-visible icon
+   next to the panel title (DASH-CTA-003).
+4. Every list that can be cut shows its row counter and its disclosure,
+   rows included (DASH-LIST-001).
+5. A table footer declares its reducer, so the Grafana 12.2.5 footer
+   migration cannot crash the panel (DASH-LIST-002).
 """
 
 from __future__ import annotations
@@ -104,6 +109,75 @@ def _has_visible_link(panel: dict[str, Any]) -> bool:
 def _panel_level_links(panel: dict[str, Any]) -> list[dict[str, Any]]:
     """The panel-level next steps, rendered next to the panel title."""
     return [link for link in panel.get("links") or [] if isinstance(link, dict)]
+
+
+def _list_completeness_violations(
+    panel: dict[str, Any],
+    key: tuple[str, int],
+    contracted: dict[tuple[str, int], dict[str, Any]],
+) -> list[str]:
+    """Return the list-completeness violations of one bounded panel."""
+    violations: list[str] = []
+    options = panel.get("options") or {}
+    footer = options.get("footer") or {}
+    if not footer.get("countRows") or not footer.get("show"):
+        violations.append(f"{key[0]}:id={panel.get('id')} must show the row counter")
+        return violations
+    if not footer.get("reducer"):
+        violations.append(
+            f"{key[0]}:id={panel.get('id')} must declare a footer reducer so "
+            "the Grafana 12.2.5 footer migration cannot crash"
+        )
+        return violations
+    entry = contracted.get(key) or {}
+    disclosure = entry.get("disclosure")
+    if disclosure == "title":
+        limit = str(entry.get("limit") or "")
+        if not limit or limit not in str(panel.get("title") or ""):
+            violations.append(
+                f"{key[0]}:id={panel.get('id')} title must state {limit!r}"
+            )
+    elif disclosure == "link":
+        label = str(entry.get("disclosure_label") or "")
+        if not any(
+            str(link.get("title") or "") == label for link in panel_links(panel)
+        ):
+            violations.append(f"{key[0]}:id={panel.get('id')} must expose {label!r}")
+    elif disclosure == "pagination":
+        if not (options.get("enablePagination") or footer.get("enablePagination")):
+            violations.append(
+                f"{key[0]}:id={panel.get('id')} must keep pagination visible"
+            )
+    return violations
+
+
+def _list_completeness_report(
+    dashboard_name: str,
+    dashboard: dict[str, Any],
+    contracted: dict[tuple[str, int], dict[str, Any]],
+) -> tuple[list[str], list[str]]:
+    """Return (missing, offenders) for one dashboard payload.
+
+    Every panel of the board is visited, rows included, so a bounded
+    table nested in a row is checked like a root panel.
+    """
+    missing: list[str] = []
+    offenders: list[str] = []
+    for panel in _walk_panels(dashboard.get("panels")):
+        if not isinstance(panel, dict) or panel.get("type") == "row":
+            continue
+        key = (dashboard_name, int(panel.get("id") or -1))
+        if not _is_bounded_list(panel):
+            if key in contracted:
+                offenders.append(
+                    f"{dashboard_name}:id={panel.get('id')} is contracted but not bounded"
+                )
+            continue
+        if key not in contracted:
+            missing.append(f"{dashboard_name}:id={panel.get('id')}")
+            continue
+        offenders.extend(_list_completeness_violations(panel, key, contracted))
+    return missing, offenders
 
 
 @pytest.mark.parametrize(("profile", "paths", "loader"), _profiles())
@@ -237,46 +311,105 @@ def test_bounded_lists_show_the_row_counter_and_the_disclosure() -> None:
     missing: list[str] = []
     for path in get_dashboard_files():
         dashboard = load_dashboard(path)
-        for panel in dashboard.get("panels") or []:
-            if not isinstance(panel, dict):
-                continue
-            key = (path.name, int(panel.get("id") or -1))
-            if not _is_bounded_list(panel):
-                if key in contracted:
-                    offenders.append(
-                        f"{path.name}:id={panel.get('id')} is contracted but not bounded"
-                    )
-                continue
-            entry = contracted.get(key)
-            if entry is None:
-                missing.append(f"{path.name}:id={panel.get('id')}")
-                continue
-            options = panel.get("options") or {}
-            footer = options.get("footer") or {}
-            if not footer.get("countRows") or not footer.get("show"):
-                offenders.append(
-                    f"{path.name}:id={panel.get('id')} must show the row counter"
-                )
-                continue
-            disclosure = entry.get("disclosure")
-            if disclosure == "title":
-                limit = str(entry.get("limit") or "")
-                assert limit and limit in str(panel.get("title") or ""), (
-                    f"{path.name}:id={panel.get('id')} title must state {limit!r}"
-                )
-            elif disclosure == "link":
-                label = str(entry.get("disclosure_label") or "")
-                assert any(
-                    str(link.get("title") or "") == label for link in panel_links(panel)
-                ), f"{path.name}:id={panel.get('id')} must expose {label!r}"
-            elif disclosure == "pagination":
-                assert options.get("enablePagination") or footer.get(
-                    "enablePagination"
-                ), f"{path.name}:id={panel.get('id')} must keep pagination visible"
+        board_missing, board_offenders = _list_completeness_report(
+            path.name, dashboard, contracted
+        )
+        missing.extend(board_missing)
+        offenders.extend(board_offenders)
     assert not missing, "bounded lists missing from the contract:\n" + "\n".join(
         missing
     )
     assert not offenders, "bounded list affordance violations:\n" + "\n".join(offenders)
+
+
+def test_bounded_lists_inside_rows_are_checked() -> None:
+    """DASH-LIST-001: a bounded table nested in a row is checked too.
+
+    A row hides its children until the operator expands it, so a bounded
+    table inside a row must disclose the cut as strictly as a root table.
+    """
+    entry = {"dashboard": "bioetl-demo-v1.json", "id": 7, "disclosure": "pagination"}
+    contracted = {("bioetl-demo-v1.json", 7): entry}
+    nested_table = {
+        "id": 7,
+        "type": "table",
+        "title": "Bounded list",
+        "options": {
+            "footer": {"show": True, "countRows": True, "reducer": ["count"]},
+            "enablePagination": True,
+        },
+        "transformations": [{"id": "limit", "options": {"limitField": 20}}],
+    }
+    dashboard = {
+        "panels": [
+            {
+                "id": 5,
+                "type": "row",
+                "title": "Collapsed shelf",
+                "panels": [nested_table],
+            }
+        ]
+    }
+    missing, offenders = _list_completeness_report(
+        "bioetl-demo-v1.json", dashboard, contracted
+    )
+    assert not missing, "the nested bounded list must be contracted"
+    assert not offenders, "a nested bounded list with a counter must pass"
+
+    without_counter = {
+        **nested_table,
+        "options": {"footer": {"show": True, "reducer": ["count"]}},
+    }
+    nested = {
+        **dashboard,
+        "panels": [
+            {
+                "id": 5,
+                "type": "row",
+                "title": "Collapsed shelf",
+                "panels": [without_counter],
+            }
+        ],
+    }
+    _, offenders = _list_completeness_report("bioetl-demo-v1.json", nested, contracted)
+    assert offenders, "a nested bounded list without the row counter must fail"
+
+
+def test_contracted_next_steps_keep_one_panel_link() -> None:
+    """DASH-CTA-003: a contracted panel keeps exactly one panel link.
+
+    Grafana renders a single panel-level link next to the panel title as
+    an always-visible icon whose accessible name is the link label. Several
+    panel links collapse into a menu, so every label disappears behind a
+    click and the next step is no longer visible.
+    """
+    contract = _contract()
+    entries = contract.get("cta_links") or []
+    assert entries, "the contract must declare the visible next steps"
+    by_dashboard: dict[str, list[dict[str, Any]]] = {}
+    for entry in entries:
+        by_dashboard.setdefault(str(entry["dashboard"]), []).append(entry)
+    offenders: list[str] = []
+    for path in get_dashboard_files():
+        dashboard = load_dashboard(path)
+        panels = {
+            int(panel["id"]): panel
+            for panel in _walk_panels(dashboard.get("panels"))
+            if isinstance(panel.get("id"), int)
+        }
+        for entry in by_dashboard.get(path.name, []):
+            panel = panels.get(int(entry["id"]))
+            assert panel is not None, (
+                f"{path.name}:id={entry['id']} contracted panel is missing"
+            )
+            links = _panel_level_links(panel)
+            if len(links) != 1:
+                offenders.append(
+                    f"{path.name}:id={entry['id']} keeps {len(links)} panel links"
+                )
+    assert not offenders, "contracted panels must keep one panel link:\n" + "\n".join(
+        offenders
+    )
 
 
 def test_contract_is_loadable_by_the_generator() -> None:

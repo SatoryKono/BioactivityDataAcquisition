@@ -1441,7 +1441,10 @@
         "footer": {
           "show": true,
           "enablePagination": false,
-          "countRows": true
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         },
         "sortBy": [
           {
@@ -1916,7 +1919,10 @@
         "footer": {
           "show": true,
           "enablePagination": false,
-          "countRows": true
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         },
         "cellHeight": "sm",
         "bioetlCurrentPresentation": {
@@ -2664,7 +2670,10 @@
             "showHeader": true,
             "footer": {
               "show": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             }
           },
           "transformations": [
@@ -2873,7 +2882,10 @@
             "showHeader": true,
             "footer": {
               "show": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             }
           }
         },
@@ -3099,7 +3111,10 @@
             "showHeader": true,
             "footer": {
               "show": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             }
           }
         },
@@ -3356,7 +3371,10 @@
             "footer": {
               "enablePagination": true,
               "show": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             },
             "bioetlCurrentPresentation": {
               "title": "Inspect Global Signal Measurements",
@@ -3526,7 +3544,10 @@
             "footer": {
               "enablePagination": true,
               "show": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             },
             "bioetlCurrentPresentation": {
               "title": "Inspect Stage Snapshot Clocks",
@@ -5013,7 +5034,7 @@
               "countRows": true,
               "fields": "",
               "reducer": [
-                "sum"
+                "count"
               ],
               "show": true
             },
@@ -5266,7 +5287,10 @@
             "footer": {
               "show": true,
               "enablePagination": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             },
             "showHeader": true,
             "sortBy": [
@@ -6783,7 +6807,7 @@
             "footer": {
               "show": true,
               "reducer": [
-                "sum"
+                "count"
               ],
               "countRows": true,
               "fields": "",
@@ -6934,7 +6958,10 @@
             "footer": {
               "show": true,
               "enablePagination": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             },
             "cellHeight": "sm",
             "dataLinks": [
@@ -8023,7 +8050,7 @@
             "footer": {
               "show": true,
               "reducer": [
-                "sum"
+                "count"
               ],
               "countRows": true,
               "fields": "",
@@ -8892,7 +8919,7 @@
               "countRows": true,
               "fields": "",
               "reducer": [
-                "sum"
+                "count"
               ],
               "show": true
             },
@@ -9170,7 +9197,10 @@
             "footer": {
               "show": true,
               "enablePagination": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             },
             "bioetlCurrentPresentation": {
               "title": "Inspect Current Missing Stage Signals",
@@ -9754,7 +9784,7 @@
             "footer": {
               "show": true,
               "reducer": [
-                "sum"
+                "count"
               ],
               "countRows": true,
               "fields": "",
@@ -11660,7 +11690,7 @@
               "countRows": true,
               "fields": "",
               "reducer": [
-                "sum"
+                "count"
               ],
               "show": true,
               "enablePagination": true
@@ -13107,7 +13137,10 @@
             "footer": {
               "show": true,
               "enablePagination": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             },
             "sortBy": [
               {
@@ -13593,7 +13626,10 @@
             "footer": {
               "show": true,
               "enablePagination": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             },
             "cellHeight": "sm",
             "bioetlCurrentPresentation": {
@@ -13737,7 +13773,10 @@
             "footer": {
               "show": true,
               "enablePagination": false,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             }
           },
           "fieldConfig": {
@@ -14251,7 +14290,10 @@
             "footer": {
               "show": true,
               "enablePagination": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             },
             "bioetlCurrentPresentation": {
               "title": "Review Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h",

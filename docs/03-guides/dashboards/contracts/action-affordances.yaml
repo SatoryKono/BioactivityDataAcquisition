@@ -5,7 +5,10 @@ note: 'Visible next-step affordances for the shipped fleet (#14304). Every conte
   a description longer than description_budget_chars MUST expose a visible link, unless it is
   listed in allowlists.long_description_without_link with owner, rationale and retire_when.
   Answer panels MUST always expose a visible link. A collapsed row header is not a content
-  panel; its description names what the operator gets by expanding the row.'
+  panel; its description names what the operator gets by expanding the row. A contracted panel
+  keeps exactly one panel-level link, so Grafana renders the label as the accessible name of
+  the always-visible icon next to the panel title. A table footer that shows the row counter
+  declares its reducer, so the Grafana 12.2.5 footer migration cannot crash the panel.'
 description_budget_chars: 200
 answer_panels:
   bioetl-control-plane-v1.json: [9422]

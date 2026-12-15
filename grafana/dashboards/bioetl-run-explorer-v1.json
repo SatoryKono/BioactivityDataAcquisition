@@ -1828,7 +1828,10 @@
         "footer": {
           "show": true,
           "enablePagination": false,
-          "countRows": true
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         },
         "cellHeight": "sm",
         "sortBy": [

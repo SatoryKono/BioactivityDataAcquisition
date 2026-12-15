@@ -42,6 +42,10 @@ requirements:
   gate: pytest
   tests:
   - tests/integration/test_dashboard_action_affordances.py::test_long_description_panels_expose_a_visible_next_step
+- id: DASH-CTA-003
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_action_affordances.py::test_contracted_next_steps_keep_one_panel_link
 - id: DASH-COPY-001
   gate: pytest
   tests:
@@ -162,6 +166,12 @@ requirements:
   gate: pytest
   tests:
   - tests/integration/test_dashboard_action_affordances.py::test_bounded_lists_show_the_row_counter_and_the_disclosure
+  - tests/integration/test_dashboard_action_affordances.py::test_bounded_lists_inside_rows_are_checked
+- id: DASH-LIST-002
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_action_affordances.py::test_bounded_lists_show_the_row_counter_and_the_disclosure
+  - tests/integration/test_dashboard_action_affordances.py::test_bounded_lists_inside_rows_are_checked
 - id: DASH-LINK-001
   gate: pytest
   tests:

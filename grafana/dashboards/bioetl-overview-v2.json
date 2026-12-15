@@ -2195,7 +2195,10 @@
         "footer": {
           "show": true,
           "enablePagination": true,
-          "countRows": true
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         },
         "enablePagination": true
       },
@@ -2348,7 +2351,10 @@
         "footer": {
           "show": true,
           "enablePagination": false,
-          "countRows": true
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         }
       },
       "transformations": [
@@ -2739,7 +2745,10 @@
         "footer": {
           "show": true,
           "enablePagination": true,
-          "countRows": true
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         },
         "cellHeight": "sm",
         "bioetlCurrentPresentation": {
@@ -2813,7 +2822,10 @@
         "footer": {
           "show": true,
           "enablePagination": true,
-          "countRows": true
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         }
       },
       "fieldConfig": {
@@ -3279,7 +3291,10 @@
         "cellHeight": "sm",
         "footer": {
           "show": true,
-          "countRows": true
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         }
       },
       "fieldConfig": {
@@ -4082,7 +4097,10 @@
         "footer": {
           "show": true,
           "enablePagination": true,
-          "countRows": true
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         }
       },
       "transformations": [

@@ -820,7 +820,10 @@
         "footer": {
           "show": true,
           "enablePagination": true,
-          "countRows": true
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         }
       },
       "transformations": [
@@ -1066,7 +1069,10 @@
         "footer": {
           "show": true,
           "enablePagination": true,
-          "countRows": true
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         },
         "showHeader": true,
         "cellHeight": "sm"
@@ -3071,7 +3077,10 @@
           "options": {
             "footer": {
               "show": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             },
             "showHeader": true,
             "cellHeight": "sm",
@@ -4171,7 +4180,10 @@
             "footer": {
               "show": true,
               "enablePagination": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             },
             "showHeader": true,
             "cellHeight": "sm"

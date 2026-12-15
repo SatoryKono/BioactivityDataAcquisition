@@ -124,3 +124,10 @@ def apply_action_affordances(
         footer = options.setdefault("footer", {})
         footer["show"] = True
         footer["countRows"] = True
+        # Grafana 12.2.5 migrates the legacy footer in
+        # `migrateFooterV2`: it reads `oldFooter.reducer` and dereferences
+        # `reducers[0]` without a guard, so a footer without a reducer makes
+        # the panel migration raise a TypeError. The legacy slot carries the
+        # reducer list, and `count` is migrated into the `countAll` row
+        # counter of the modern `fieldConfig.defaults.custom.footer`.
+        footer["reducer"] = ["count"]
