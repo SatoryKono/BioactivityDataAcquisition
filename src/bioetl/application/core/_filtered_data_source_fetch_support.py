@@ -12,7 +12,7 @@ from bioetl.domain.types import JsonDict
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Mapping
 
-    from bioetl.application.core.data_sources.filtered import FilteredResumeCursor
+    from bioetl.application.core.data_sources.filtered import FilteredResumeState
     from bioetl.domain.filtering import InputFilterConfig
     from bioetl.domain.ports import DataSourcePort, FilterableDataSourcePort
 
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 class _FilteredFetchState(Protocol):
     """Structural contract for FilteredDataSource fetch helpers."""
 
-    _filter_cursor: FilteredResumeCursor | None
+    _filter_cursor: FilteredResumeState | None
     _data_source: DataSourcePort
     _filter_config: InputFilterConfig
     _filter_ids: list[str] | None
@@ -134,8 +134,9 @@ def _single_column_stream(
 ) -> AsyncIterator[JsonDict]:
     """Apply a cursor only to its original single-column stream."""
     records = fetch_single_column(state, entity_type, limit)
-    if state._filter_cursor is not None:
-        return state._filter_cursor.replay(records, offset or 0)
+    cursor: FilteredResumeState | None = getattr(state, "_filter_cursor", None)
+    if cursor is not None:
+        return cursor.replay(records, offset or 0)
     if offset and state._data_source.provider_name == "chembl":
         raise ValueError("A filtered ID offset requires a verified checkpoint")
     return records

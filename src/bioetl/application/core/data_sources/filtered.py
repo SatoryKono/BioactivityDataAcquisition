@@ -37,22 +37,29 @@ def _digest(value: object) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-class FilteredResumeCursor:
+class FilteredResumeState:
     """Verify the ordered prefix before continuing a ChEMBL ID stream.
 
     Keep only digests after the last checkpoint. The batch writer can confirm
     fewer rows than the adapter has yielded when extraction is interrupted.
     """
 
-    def __init__(self, identity: str, offset: int, saved: object) -> None:
-        if offset < 0:
-            raise ValueError("Filtered checkpoint position must be non-negative")
+    def __init__(self, identity: str, offset: int, expected: str | None) -> None:
         self._identity = identity
         self._offset = offset
         self._prefix = identity
         self._position = 0
         self._digests: dict[int, str] = {}
-        self._expected: str | None = None
+        self._expected = expected
+        if expected is not None:
+            self._digests[offset] = expected
+
+    @classmethod
+    def restore(cls, identity: str, offset: int, saved: object) -> FilteredResumeState:
+        """Validate checkpoint ownership before creating the per-run state."""
+        if offset < 0:
+            raise ValueError("Filtered checkpoint position must be non-negative")
+        expected = None
         if offset:
             if (
                 not isinstance(saved, dict)
@@ -64,8 +71,8 @@ class FilteredResumeCursor:
                     "Missing or incompatible filtered ID checkpoint. "
                     "Manual offsets cannot resume a filtered ID stream."
                 )
-            self._expected = saved["prefix_sha256"]
-            self._digests[offset] = self._expected
+            expected = saved["prefix_sha256"]
+        return cls(identity, offset, expected)
 
     def checkpoint(self, confirmed: int) -> JsonDict:
         """Bind exactly the Bronze watermark, even during a failed replay."""
@@ -125,7 +132,7 @@ class FilteredDataSource(
         self._metrics = metrics
         self._pipeline_name = pipeline_name
         self._logger = logger
-        self._filter_cursor: FilteredResumeCursor | None = None
+        self._filter_cursor: FilteredResumeState | None = None
         self._filter_ids: list[str] | None = None
         self._filter_result: FilterLoadResult | None = None
         self._multi_filter_ids: Mapping[str, list[str]] | None = None
@@ -151,7 +158,7 @@ class FilteredDataSource(
         saved: object,
         limit: int | None,
         query: str | None,
-    ) -> FilteredResumeCursor | None:
+    ) -> FilteredResumeState | None:
         """Fingerprint effective input order and filter options without storing IDs."""
         self._filter_cursor = None
         config = self._filter_config
@@ -175,7 +182,7 @@ class FilteredDataSource(
                 query,
             )
         )
-        self._filter_cursor = FilteredResumeCursor(identity, offset, saved)
+        self._filter_cursor = FilteredResumeState.restore(identity, offset, saved)
         return self._filter_cursor
 
     def _ensure_filterable_adapter(self, mode: str) -> None:

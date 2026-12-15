@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from bioetl.application.core.data_sources.filtered import (
-        FilteredResumeCursor,
+        FilteredResumeState,
     )
     from bioetl.domain.filtering import (
         FilterColumn,
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 class _FilteredDataSourceState(Protocol):
     """Structural state contract for FilteredDataSource support helpers."""
 
-    _filter_cursor: FilteredResumeCursor | None
+    _filter_cursor: FilteredResumeState | None
     _data_source: DataSourcePort
     _filter_reader: InputFilterPort | None
     _filter_config: InputFilterConfig

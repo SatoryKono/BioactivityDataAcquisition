@@ -42,8 +42,6 @@ class ChemblFetchAdapterMixin(
         limit: int | None,
         filter_ids: list[str],
         filter_field: str,
-        *,
-        offset: int = 0,
     ) -> AsyncIterator[BronzeRecord]:
         """Perform filtered fetch using ID batches with client-side deduplication.
 
@@ -52,14 +50,11 @@ class ChemblFetchAdapterMixin(
             limit: Maximum number of records to yield, or None for no limit.
             filter_ids: List of IDs to filter by in the API query.
             filter_field: API field name to apply the ID filter on.
-            offset: Confirmed unique rows already counted toward the total limit.
 
         Returns:
             Async iterator of deduplicated BronzeRecord dicts.
         """
-        if offset < 0:
-            raise ValueError("Filtered row offset must be non-negative")
-        if limit is not None and offset >= limit:
+        if limit is not None and limit <= 0:
             return
 
         # Rebuild the cross-batch deduplication set by replaying the same ID groups.
@@ -75,8 +70,7 @@ class ChemblFetchAdapterMixin(
             batch_size=self._filter_batch_size,  # pyright: ignore[reportAttributeAccessIssue]
         ):
             position += 1
-            if position > offset:
-                yield record
+            yield record
             if limit is not None and position >= limit:
                 return
 
@@ -148,9 +142,17 @@ class ChemblFetchAdapterMixin(
         _ = query
 
         if filter_ids is not None and filter_field:
+            remaining = offset or 0
+            if remaining < 0:
+                raise ValueError("Filtered row offset must be non-negative")
+            if limit is not None and remaining >= limit:
+                return
             async for record in self._fetch_filtered(
-                entity_type, limit, filter_ids, filter_field, offset=offset or 0
+                entity_type, limit, filter_ids, filter_field
             ):
+                if remaining:
+                    remaining -= 1
+                    continue
                 yield record
             return
 
