@@ -4,9 +4,16 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-14'
+Last verified: '2026-12-15'
 
 ______________________________________________________________________
+## Visible next steps and list completeness, 2026-12-15
+
+Every answer panel of the shipped fleet exposes a visible next step, and
+every bounded list shows its row counter or an explicit truncation
+disclosure. The contract `action-affordances.yaml` and the gate evidence are
+recorded in `docs/reports/dashboard-ux-checks/2026-12-15.md`.
+
 ## Fleet timezone unification, 2026-12-14
 
 All five shipped boards now read one dashboard timezone, `browser`; the

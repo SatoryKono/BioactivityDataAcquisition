@@ -34,6 +34,14 @@ requirements:
   tests:
   - tests/integration/test_dashboard_visual_semantics.py::test_state_colors_use_named_theme_tokens
   - tests/integration/test_dashboard_visual_semantics.py::test_threshold_ladders_have_no_unreachable_step
+- id: DASH-CTA-001
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_action_affordances.py::test_answer_panels_expose_a_visible_next_step
+- id: DASH-CTA-002
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_action_affordances.py::test_long_description_panels_expose_a_visible_next_step
 - id: DASH-COPY-001
   gate: pytest
   tests:
@@ -150,6 +158,10 @@ requirements:
   gate: pytest
   tests:
   - tests/integration/test_dashboard_geometry_and_purpose_contracts.py::test_panels_meet_type_aware_minimum_height
+- id: DASH-LIST-001
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_action_affordances.py::test_bounded_lists_show_the_row_counter_and_the_disclosure
 - id: DASH-LINK-001
   gate: pytest
   tests:
