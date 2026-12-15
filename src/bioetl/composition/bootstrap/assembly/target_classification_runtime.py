@@ -5,11 +5,8 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar, Token
-from functools import partial
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
-
-import polars as pl
+from typing import TYPE_CHECKING
 
 from bioetl.application.composite.helpers.target_classification_replay import (
     CompositeTargetReplayRecorder,
@@ -24,6 +21,8 @@ from bioetl.application.services.target_runtime.scope import (
 from bioetl.composition.bootstrap.assembly.storage import (
     hydrate_target_runtime_config,
     load_target_runtime_profile,
+    target_v33_silver_materializer,
+    validate_composite_gold_version,
 )
 from bioetl.composition.bootstrap.runtime.composite_merge_dependency_builder import (
     build_composite_candidates as build_composite_candidates,
@@ -38,8 +37,6 @@ from bioetl.composition.runtime_builders.config_access import (
     validate_target_write_admission,
 )
 from bioetl.domain.composite import CompositeConfig
-from bioetl.domain.composite.target_classification_hash import TARGET_ID_COLUMNS
-from bioetl.domain.contracts.gold import CompositeTargetGoldSchema
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters import iuphar
 from bioetl.infrastructure.adapters.iuphar import (
@@ -47,9 +44,6 @@ from bioetl.infrastructure.adapters.iuphar import (
 )
 from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.storage import target_classification_guard
-from bioetl.infrastructure.storage.silver.merged_operations import (
-    materialize_merged_silver_schema,
-)
 from bioetl.infrastructure.config.target_classification_profile import (
     resolve_target_classification_profile,
     select_target_classification_versions as select_target_classification_versions,
@@ -214,22 +208,6 @@ def build_target_classification_session(
     )
 
 
-def _validate_composite_gold_version(gold: str | None, physical: str) -> None:
-    for g_ver, p_ver in (("2.0.0", "4.0.0"), ("1.7.0", "3.7.0"), ("1.6.0", "3.6.0")):
-        if (gold == g_ver) != (physical == p_ver):
-            raise ValueError(
-                f"Composite Gold {g_ver} and target contract {p_ver} must be paired"
-            )
-    if gold == "1.5.0" and physical != "3.5.0":
-        raise ValueError("Composite Gold 1.5.0 requires the catalytic contract 3.5.0")
-    if gold == "1.4.0" and physical != "3.4.0":
-        raise ValueError(
-            "Composite Gold 1.4.0 requires the target subclass contract 3.4.0"
-        )
-    if gold == "1.3.0" and physical not in {"3.2.0", "3.3.0", "3.4.0"}:
-        raise ValueError("Composite target Gold 1.3.0 requires a detail contract")
-
-
 def _resolve_composite_target_stage_config(
     config: CompositeConfig, binding: Mapping[str, object] | None
 ) -> tuple[PipelineYamlConfig | None, bool]:
@@ -263,18 +241,6 @@ def _resolve_composite_target_stage_config(
     return yaml_config, historical
 
 
-def _materialize_v33_silver(df: pl.DataFrame, *, table_name: str) -> pl.DataFrame:
-    """Prepare the registered Silver values before recording the V33 seal."""
-    target_id, qualified_id = TARGET_ID_COLUMNS
-    if target_id not in df.columns and qualified_id in df.columns:
-        # Typed nullable columns would otherwise mask the seed ID in Gold.
-        df = df.with_columns(pl.col(qualified_id).alias(target_id))
-    normalized = materialize_merged_silver_schema(
-        df.to_dicts(), schema=CompositeTargetGoldSchema, table_name=table_name
-    )
-    return cast(pl.DataFrame, pl.from_arrow(normalized))
-
-
 def build_composite_target_classification_stage(
     config: CompositeConfig,
     *,
@@ -294,7 +260,7 @@ def build_composite_target_classification_stage(
     yaml_config.target_classification.to_domain().require_active()
     versions = select_target_classification_versions(yaml_config, None)
     gold_contract_version = getattr(config, "gold_contract_version", None)
-    _validate_composite_gold_version(gold_contract_version, versions.composite_physical)
+    validate_composite_gold_version(gold_contract_version, versions.composite_physical)
     runtime_settings = settings or get_settings()
     session = build_target_classification_session(
         yaml_config,
@@ -313,21 +279,17 @@ def build_composite_target_classification_stage(
     )
     if session is None:
         raise ValueError("composite_target requires a target classification session")
-    materialize_silver = None
-    if versions.composite_physical == "3.3.0" and session.mode == "enrich":
-        materialize_silver = partial(
-            _materialize_v33_silver,
-            table_name=MergeService._path_to_table_name(
-                config.merge.output_silver_path
-            ),
-        )
     return target_classification_stage.CompositeTargetClassification(
         session,
         table_contract=versions.composite_physical,
         replay_capture=replay_capture,
         gold_contract_version=gold_contract_version,
         target_ec_policy=getattr(config, "target_ec_policy", None),
-        materialize_silver=materialize_silver,
+        materialize_silver=target_v33_silver_materializer(
+            MergeService._path_to_table_name(config.merge.output_silver_path),
+            contract=versions.composite_physical,
+            mode=session.mode,
+        ),
     )
 
 

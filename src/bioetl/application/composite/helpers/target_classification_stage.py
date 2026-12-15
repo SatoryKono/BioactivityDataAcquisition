@@ -171,13 +171,8 @@ class CompositeTargetClassification:
             return df
         if self._materialize_silver is not None:
             df = self._materialize_silver(df)
-        result = df.with_columns(
-            pl.Series(
-                name="content_hash",
-                values=[row_hash(row) for row in df.iter_rows(named=True)],
-                dtype=pl.Utf8,
-            )
-        )
+        hashes = [row_hash(row) for row in df.iter_rows(named=True)]
+        result = write_columns(df, {"content_hash": hashes})
         if self._replay_capture is not None:
             self._replay_capture._record_sealed(df)
         return result

@@ -1304,6 +1304,23 @@ def _assert_target_v33_replay(
         )
 
 
+def _target_v33_replay_config():
+    from dataclasses import replace
+
+    config = load_composite_config("target")
+    return replace(
+        config,
+        gold_contract_version="1.2.0",
+        merge=replace(
+            config.merge,
+            field_mappings={
+                **config.merge.field_mappings,
+                "chembl.target.taxonomy_id": "taxonomy_id",
+            },
+        ),
+    )
+
+
 async def test_target_v33_replay_validates_real_join_and_physical_outputs(
     tmp_path, monkeypatch
 ):
@@ -1312,7 +1329,6 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
     All data and the acceptance receipt are synthetic; this is not a migration
     admission, production rehearsal, or biological qualification.
     """
-    from dataclasses import replace
     from uuid import UUID
 
     from deltalake import DeltaTable, write_deltalake
@@ -1349,18 +1365,7 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         _fixture as synthetic_v33_fixture,
     )
 
-    config = load_composite_config("target")
-    config = replace(
-        config,
-        gold_contract_version="1.2.0",
-        merge=replace(
-            config.merge,
-            field_mappings={
-                **config.merge.field_mappings,
-                "chembl.target.taxonomy_id": "taxonomy_id",
-            },
-        ),
-    )
+    config = _target_v33_replay_config()
     profile_root, _, profile_document, _ = synthetic_v33_fixture(
         tmp_path / "classifier"
     )
