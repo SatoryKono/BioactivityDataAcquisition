@@ -120,7 +120,7 @@ def _working_transport_membership(
     return label, None, status
 
 
-def _other_protein_membership(
+def _local_protein_membership(
     business: Mapping[str, object],
     row: RowResult | None,
     evidence: JsonDict,
@@ -129,11 +129,12 @@ def _other_protein_membership(
     *,
     allow_local: bool,
 ) -> tuple[str | None, str, str | None] | None:
+    if not allow_local:
+        return None
     if (
         row
         and family_snapshot
         and status == "unassigned"
-        and allow_local
         and evidence.get("release") == "2026.3.1"
     ):
         reviewed = reviewed_other_group(
@@ -146,7 +147,7 @@ def _other_protein_membership(
             working, facts = reviewed
             evidence.update(facts)
             return working, "local" if working else "unassigned", None
-    return None
+    return reviewed_working_membership(business, row, evidence, status)
 
 
 def _receptor_subgroup(
@@ -233,9 +234,9 @@ def subclass_projection(
         working, subgroup, status = _working_transport_membership(
             row, evidence, working, status
         )
-    local = _other_protein_membership(
+    local = _local_protein_membership(
         business, row, evidence, status, family_snapshot, allow_local=not rejected
-    ) or reviewed_working_membership(business, row, evidence, status)
+    )
     if local is not None:
         working, status, subgroup = local
     subgroup = _receptor_subgroup(row, evidence, label, status, release) or subgroup

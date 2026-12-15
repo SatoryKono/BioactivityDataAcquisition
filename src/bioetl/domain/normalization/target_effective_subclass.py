@@ -160,16 +160,23 @@ def _other_transporter(row: Mapping[str, object]) -> _Decision:
     )
 
 
+def _verified_transporter_review(
+    row: Mapping[str, object], evidence: Mapping[str, object]
+) -> SubclassReview | None:
+    if evidence.get("reason") not in {
+        "source_unavailable",
+        "not_found",
+    } and not valid_reviewed_working_subclass(row, evidence):
+        return None
+    return scoped_subclass_review(row, evidence, TRANSPORTER_REVIEWS)
+
+
 def _transporter_decision(
     row: Mapping[str, object], evidence: Mapping[str, object]
 ) -> _Decision:
     if branch := _transporter_branch(row, evidence):
         return branch
-    review = scoped_subclass_review(row, evidence, TRANSPORTER_REVIEWS)
-    if review and (
-        evidence.get("reason") in {"source_unavailable", "not_found"}
-        or valid_reviewed_working_subclass(row, evidence)
-    ):
+    if review := _verified_transporter_review(row, evidence):
         return _Decision(
             review.label,
             "family",
