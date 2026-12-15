@@ -19,6 +19,7 @@ import yaml
 
 from bioetl.infrastructure.observability.prometheus_metric_registries import COUNTERS
 
+from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
 from tests.integration._grafana_test_support import (
     get_dashboard_files,
     get_dashboard_panels,
@@ -1053,9 +1054,11 @@ def test_processed_records_parameter_rows_sort_and_display_cleanly(
     dashboard = load_dashboard(_require_dashboard(dashboard_name))
     panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
     identity, processed = panels[9402], panels[9403]
-    assert identity["gridPos"]["w"] == processed["gridPos"]["w"] == 24
-    assert identity["gridPos"]["y"] == 16
-    assert processed["gridPos"]["y"] == 8
+    expected = ROOT_PANEL_GEOMETRY[dashboard_name]
+    assert identity["gridPos"] == expected[9402]
+    assert processed["gridPos"] == expected[9403]
+    assert processed["gridPos"]["w"] == 24
+    assert identity["gridPos"]["y"] < processed["gridPos"]["y"]
     assert processed["options"]["footer"]["enablePagination"] is False
     assert processed["options"]["cellHeight"] == "sm"
     assert {"id": "limit", "options": {"limitField": 3}} in processed["transformations"]
