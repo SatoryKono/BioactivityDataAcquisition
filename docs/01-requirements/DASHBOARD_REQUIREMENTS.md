@@ -264,6 +264,7 @@ Derived from the geometry-grounded proposal
 | `DASH-COPY-007` | Data-typed panels MUST declare ≥1 live target (non-empty PromQL `expr` or Infinity `url`, `hide != true`). | enforced |
 | `DASH-PERF-003` | The answer fold (`FIRST_WINDOW_Y=18`) and the first-load budget window (`FIRST_LOAD_Y_MAX=28`) MUST stay distinct, named constants. | enforced |
 | `DASH-DENSITY-002` | Every additional panel group with ≥1 scalar panel MUST have scalar density (values / `w×h`, `stat`/`gauge`/`bargauge` only) greater than the dashboard's first-screen scalar density (§5.4). | enforced (all 5 uids in scalar_density_enforced_uids) |
+| `DASH-IA-001` | A collapsed row MUST NOT hide more child panels than `layout-budgets.yaml:ia_budget.max_children_per_row` and MUST NOT expand beyond `ia_budget.max_expanded_row_height` grid rows. A row that groups panels by operator question keeps the expansion cost of one theme instead of the whole fleet. Exceptions live in the governed `ia_row_children` / `ia_row_height` allowlists. | enforced |
 
 Named constants and governed exception allowlists (`owner + rationale + retire_when`)
 live in [`layout-budgets.yaml`](../03-guides/dashboards/contracts/layout-budgets.yaml)

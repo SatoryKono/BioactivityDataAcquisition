@@ -15,6 +15,7 @@ import re
 
 import pytest
 import yaml
+from scripts.ops.observability.grafana._incident_fleet_rows import FLEET_ROW_IDS
 from tests.integration._dashboard_layout_budgets import (
     FIRST_WINDOW_Y,
     ROOT_PANEL_GEOMETRY,
@@ -144,10 +145,14 @@ def test_root_panels_including_rows_do_not_overlap(dashboard_path: Path) -> None
 def test_runtime_detect_row_stays_below_first_window_tables() -> None:
     """Fleet diagnostics remain below the current suspect answer."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
-    row = next(p for p in dashboard["panels"] if p["id"] == 8808)
-    assert row["collapsed"] is True
-    assert row["gridPos"]["y"] >= FIRST_WINDOW_Y
-    ids = {p["id"] for p in get_dashboard_panels({"panels": row["panels"]})}
+    rows = [p for p in dashboard["panels"] if p["id"] in FLEET_ROW_IDS]
+    assert len(rows) == len(FLEET_ROW_IDS)
+    for row in rows:
+        assert row["collapsed"] is True
+        assert row["gridPos"]["y"] >= FIRST_WINDOW_Y
+    ids = {
+        p["id"] for row in rows for p in get_dashboard_panels({"panels": row["panels"]})
+    }
     assert {9101, 242, 205, 9996, 9997} <= ids
     assert not {9102, 907, 894, 9491} & ids
     assert (
@@ -158,7 +163,7 @@ def test_runtime_detect_row_stays_below_first_window_tables() -> None:
 
 def test_runtime_redundant_guidance_panels_stay_out_of_root_layout() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
-    row = next(p for p in dashboard["panels"] if p["id"] == 8808)
+    row = next(p for p in dashboard["panels"] if p["id"] == 8812)
     detail = next(p for p in row["panels"] if p["id"] == 242)
     assert row["collapsed"] is True
     assert detail["title"] == "Inspect Active Runtime Blocker Detail"

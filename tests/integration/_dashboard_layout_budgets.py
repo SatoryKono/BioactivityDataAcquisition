@@ -232,6 +232,11 @@ BANNED_TITLE_TOKENS = frozenset(
 )
 DATA_PANEL_TYPES = _string_set(_PAYLOAD, "data_panel_types")
 
+# DASH-IA-001: collapsed-row information architecture budget (#14307).
+IA_BUDGET = _PAYLOAD["ia_budget"]
+IA_ROW_CHILDREN_ALLOWLIST = _allowlist(_PAYLOAD, "ia_row_children")
+IA_ROW_HEIGHT_ALLOWLIST = _allowlist(_PAYLOAD, "ia_row_height")
+
 STRADDLE_ALLOWLIST = _allowlist(_PAYLOAD, "straddle")
 MIN_HEIGHT_ALLOWLIST = _allowlist(_PAYLOAD, "min_height")
 FIRST_WINDOW_OVERFLOW_ALLOWLIST = _allowlist(_PAYLOAD, "first_window_overflow")
@@ -313,18 +318,35 @@ def row_children(row: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def row_expanded_height(row: dict[str, Any]) -> int:
-    """Return the grid rows a collapsed row occupies once it is expanded."""
-    spans = [
-        (
-            int(child["gridPos"]["y"]),
-            int(child["gridPos"]["y"]) + int(child["gridPos"]["h"]),
+    """Grid rows the row occupies once the operator expands it."""
+    spans: list[tuple[int, int]] = []
+    for child in row_children(row):
+        grid = child.get("gridPos")
+        y = grid.get("y") if isinstance(grid, dict) else None
+        height = grid.get("h") if isinstance(grid, dict) else None
+        assert type(y) is int and type(height) is int and height > 0, (
+            f"row id={row.get('id')}, panel id={child.get('id')}: "
+            "gridPos requires integer y and positive integer h"
         )
-        for child in row_children(row)
-        if isinstance(child.get("gridPos"), dict)
-    ]
+        spans.append((y, y + height))
     if not spans:
         return 0
     return max(end for _, end in spans) - min(start for start, _ in spans)
+
+
+def ia_budget() -> dict[str, int]:
+    """Return the collapsed-row IA budget (children per row, expanded height)."""
+    if not isinstance(IA_BUDGET, dict):
+        raise ValueError(f"{LAYOUT_BUDGETS_PATH}:ia_budget must be a mapping")
+    budget: dict[str, int] = {}
+    for key in ("max_children_per_row", "max_expanded_row_height"):
+        value = IA_BUDGET.get(key)
+        if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+            raise ValueError(
+                f"{LAYOUT_BUDGETS_PATH}:ia_budget.{key} must be a positive int"
+            )
+        budget[key] = value
+    return budget
 
 
 def min_height_for(panel_type: str, *, nested: bool) -> int | None:
