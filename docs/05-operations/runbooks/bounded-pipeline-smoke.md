@@ -48,6 +48,16 @@ fresh run in a separate output root. A manual row offset cannot verify a
 filtered checkpoint. Workflow resume selects the steps to retry separately
 from pipeline checkpoint recovery.
 
+For `chembl_subcellular_fraction`, wait for admission, then restart the
+step from the beginning with the same selection and limit. Live assay pages
+have no pinned snapshot or guaranteed order. The failed page offset is
+diagnostic only. Do not pass it as `--start-offset`, which counts output
+fractions. The pipeline uses `full_scan_only`. Each attempt rebuilds the
+counts from scratch and publishes them only after the scan window completes
+or the fraction quota is reached. A failed scan with zero output says
+nothing about the presence of fractions. A successful empty scan found
+none within its window.
+
 After an extract failure, compare `records_fetched` and `records_bronze`
 with the saved checkpoint. The extract funnel's `unaccounted` count can
 include an unwritten batch tail. Check `removed_total`, filter exclusions
