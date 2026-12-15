@@ -182,6 +182,52 @@ function props(): PanelProps<AdaptiveTableOptions> {
   } as unknown as PanelProps<AdaptiveTableOptions>;
 }
 
+it.each([683, 960])('keeps compact row actions bound to the displayed run at %i CSS pixels', (width) => {
+  viewport(width);
+  const panel = props();
+  panel.replaceVariables = () => `workflow|chembl_assay|backfill|${ids[2]}`;
+  panel.options.compactFields = ['Overview', 'Started (browser time)', 'Pipeline', 'Run ID'];
+  const fields = panel.data.series[0].fields;
+  fields.find((field) => field.name === 'Started')!.config.displayName = 'Started (browser time)';
+  const destinations: Record<string, string[]> = {
+    'Run ID': ['bioetl-run-explorer-v1', 'bioetl-control-plane-v1', 'bioetl-dq-v2'],
+    Overview: ['bioetl-overview-v2'],
+    'Replay Readiness': ['bioetl-control-plane-v1'],
+  };
+  for (const [name, targets] of Object.entries(destinations)) {
+    const field = fields.find((item) => item.name === name)!;
+    field.getLinks = (({ valueRowIndex }: { valueRowIndex: number }) => targets.map((uid, index) => ({
+      title: ['Open', 'Saved Evidence', 'Open Data Quality'][index],
+      href: `/d/${uid}?var-run_id=${ids[valueRowIndex]}&var-pipeline=chembl_assay&var-workflow=workflow&var-run_type=backfill&from=now-5m&to=now${index === 1 ? '&viewPanel=9418' : ''}`,
+      target: '_self',
+    }))) as Field['getLinks'];
+  }
+  render(<AdaptiveTable {...panel} width={width - 40} />);
+  for (const [index, suffix] of ['one', 'two'].entries()) {
+    if (index) {
+      fireEvent.click(screen.getByRole('button', { name: 'Next run' }));
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    const dialog = within(screen.getByRole('dialog'));
+    for (const [name, uid] of [
+      [`Overview ${suffix}`, 'bioetl-overview-v2'],
+      ['Saved Evidence', 'bioetl-control-plane-v1'],
+      ['Open Data Quality', 'bioetl-dq-v2'],
+      [`Replay Readiness ${suffix}`, 'bioetl-control-plane-v1'],
+    ]) {
+      const link = dialog.getByRole('link', { name });
+      const url = new URL(link.getAttribute('href')!, 'https://example.org');
+      expect(url.pathname).toBe(`/d/${uid}`);
+      expect(url.searchParams.getAll('var-run_id')).toEqual([ids[index]]);
+      expect(url.searchParams.get('viewPanel')).toBe(name === 'Saved Evidence' ? '9418' : null);
+      expect(link.tabIndex).toBe(0);
+      link.focus();
+      expect(link).toHaveFocus();
+    }
+    fireEvent.click(dialog.getByRole('button', { name: 'Close' }));
+  }
+});
+
 it('keeps all ten fields and every returned run accessible without widening the compact view', () => {
   render(<AdaptiveTable {...props()} />);
   const table = screen.getByRole('table', { name: 'Selected catalog row' });
