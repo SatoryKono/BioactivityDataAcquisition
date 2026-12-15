@@ -1269,6 +1269,17 @@ def _assert_target_v33_replay(
         trace.sealed_before_hash.to_dicts(),
         silver,
     )
+    assert "description" not in trace.pre_classification.columns
+    sealed = trace.sealed_before_hash.to_dicts()[0]
+    assert sealed["description"] is silver[0]["description"] is None
+    assert type(sealed["taxonomy_id"]) is type(silver[0]["taxonomy_id"]) is float
+    assert sealed["taxonomy_id"] == silver[0]["taxonomy_id"] == 9606.0
+    assert (
+        sealed["target_id"]
+        == silver[0]["target_id"]
+        == gold[0]["target_id"]
+        == "CHEMBL1"
+    )
     assert silver[0]["iuphar_family_id"] == gold[0]["iuphar_family_id"] == "1"
     assert (
         silver[0]["iuphar_family_name"]
@@ -1338,7 +1349,18 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         _fixture as synthetic_v33_fixture,
     )
 
-    config = replace(load_composite_config("target"), gold_contract_version="1.2.0")
+    config = load_composite_config("target")
+    config = replace(
+        config,
+        gold_contract_version="1.2.0",
+        merge=replace(
+            config.merge,
+            field_mappings={
+                **config.merge.field_mappings,
+                "chembl.target.taxonomy_id": "taxonomy_id",
+            },
+        ),
+    )
     profile_root, _, profile_document, _ = synthetic_v33_fixture(
         tmp_path / "classifier"
     )
