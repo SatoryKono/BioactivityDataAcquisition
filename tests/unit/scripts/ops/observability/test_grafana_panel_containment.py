@@ -106,7 +106,13 @@ const canonical = [...html.matchAll(/<(?:a|span)\b([^>]*)>([^<]*)<\/(?:a|span)>/
   .filter(match => match[1].includes('bioetl-nav-link') || match[1].includes('bioetl-nav-current'))
   .map(match => link(match[2], match[1].match(/title="([^"]*)"/)[1], match[1].includes('bioetl-nav-current')));
 let actual = canonical;
-const nav = {querySelectorAll:() => actual,querySelector:() => actual[0],getBoundingClientRect:() => rect};
+const badge = {textContent:'STALE · 2026-12-15 10:12 UTC', checkVisibility:() => true,
+  getBoundingClientRect:() => ({left:600,right:850,top:40,bottom:60})};
+const retry = {textContent:'Retry', tabIndex:0, checkVisibility:() => true,
+  getBoundingClientRect:() => ({left:860,right:910,top:40,bottom:60})};
+const nav = {querySelectorAll:() => actual, getBoundingClientRect:() => rect,
+  querySelector:selector => selector.includes('catalog-retry') ? retry :
+    selector.includes('catalog-status') ? badge : actual[0]};
 const panel = {querySelector:selector => selector === '.bioetl-nav' ? nav : null,
   getBoundingClientRect:() => panelRect};
 global.document = {querySelector:selector => {
@@ -115,12 +121,19 @@ global.document = {querySelector:selector => {
     if (key.includes('1001') || key.includes('bioetl-nav-subtitle')) return null;
     return panel;
   },activeElement:null,
+  createRange:() => ({selectNodeContents(node) {this.node=node;},
+    getClientRects() {return [this.node.getBoundingClientRect()];}}),
   createElement:() => ({set innerHTML(value) {this.html = value;},
     querySelector() {return this.html ? {querySelectorAll:() => canonical} : null;}})};
-global.getComputedStyle = () => ({outlineStyle:'solid',outlineWidth:'2px',
+global.getComputedStyle = node => ({overflowX:'visible',overflowY:node.overflowY || 'visible',
+  outlineStyle:'solid',outlineWidth:'2px',
   outlineColor:focusVisible ? 'rgb(255,255,255)' : 'rgba(255,255,255,0)',boxShadow:'none'});
 const check = (extra = {}) => validate({expectedNavigationHtml:html, ...extra});
 const good = check();
+retry.parentElement = {overflowY:'hidden',clientTop:0,clientHeight:50,
+  getBoundingClientRect:() => rect};
+const clipped = check();
+delete retry.parentElement;
 actual = canonical.map(item => item.matches('span.bioetl-nav-current')
   ? link(item.textContent, null, true) : item);
 const sanitizedCurrent = check();
@@ -143,10 +156,14 @@ panelRect = {...rect,right:900};
 const overflow = check();
 panelRect = rect;
 const absentContract = validate({});
-console.log(JSON.stringify({good,sanitizedCurrent,explicitCount,wrongCount,missing,extra,foreign,wrongTitle,invisibleFocus,overflow,absentContract}));
+console.log(JSON.stringify({good,clipped,sanitizedCurrent,explicitCount,wrongCount,missing,extra,foreign,wrongTitle,invisibleFocus,overflow,absentContract}));
 """)
     result = json.loads(output)
     assert result["good"]["status"] == "ok"
+    assert result["good"]["catalogVisible"] is True
+    assert result["clipped"]["busFits"] is True
+    assert result["clipped"]["catalogVisible"] is False
+    assert result["clipped"]["status"] == "error"
     assert result["sanitizedCurrent"]["status"] == "ok"
     assert result["explicitCount"]["status"] == "ok"
     assert result["wrongCount"]["status"] == "error"

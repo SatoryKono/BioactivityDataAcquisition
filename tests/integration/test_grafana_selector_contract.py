@@ -12,8 +12,10 @@
 
 from __future__ import annotations
 
+from html import unescape
 import json
 from pathlib import Path
+import re
 
 from scripts.ops.observability.grafana._selected_run_panels import (
     RUN_CATALOG_INLINE_DATA,
@@ -680,6 +682,52 @@ def test_run_catalog_badge_and_choices_use_one_scoped_snapshot(profile: str) -> 
             retry = content.split('class="bioetl-run-catalog-retry"', 1)[1]
             assert "${provider:queryparam}" in retry
             assert "${alert_history:queryparam}" in retry
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize(
+    ("uid", "extras"),
+    [
+        ("bioetl-run-explorer-v1", ("lookup_run_id",)),
+        ("bioetl-control-plane-v1", ()),
+        ("bioetl-overview-v2", ()),
+        ("bioetl-dq-v2", ()),
+        ("bioetl-incident-v1", ("provider", "read_latency_quantile", "alert_history")),
+    ],
+)
+def test_catalog_retry_preserves_scope_instead_of_resetting_explorer(
+    profile: str, uid: str, extras: tuple[str, ...]
+) -> None:
+    dashboard = load_dashboard(Path("grafana") / profile / f"{uid}.json")
+    nav = next(panel for panel in dashboard["panels"] if panel["id"] == 1000)
+    anchors = re.findall(r"<a\b[^>]*>", nav["options"]["content"])
+    (retry,) = [tag for tag in anchors if 'class="bioetl-run-catalog-retry"' in tag]
+    (href,) = re.findall(r'href="([^"]+)"', retry)
+    path, _, query = unescape(href).partition("?")
+    assert path.startswith(f"/d/{uid}/")
+    assert 'target="_top"' in retry
+
+    core = ("workflow", "pipeline", "run_type", "run_id")
+    assert {
+        var["name"]
+        for var in dashboard["templating"]["list"]
+        if not var.get("skipUrlSync")
+    } == {*core, *extras}
+    params = query.split("&")
+    assert params[: len(core)] == [f"${{{name}:queryparam}}" for name in core]
+    assert sorted(params[len(core) : -1]) == sorted(
+        f"${{{name}:queryparam}}" for name in extras
+    )
+    assert params[-1] == "${__url_time_range}"
+
+    reset = (
+        "/d/bioetl-run-explorer-v1/1-run-explorer?"
+        "var-workflow=.*&var-pipeline=.*&var-run_type=.*&var-run_id=-&"
+        "var-lookup_run_id=&${__url_time_range}"
+    )
+    # Only an inbound Explorer chip clears the selection, never Retry.
+    reset_links = [tag for tag in anchors if f'href="{reset}"' in unescape(tag)]
+    assert len(reset_links) == (0 if uid == "bioetl-run-explorer-v1" else 1)
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
