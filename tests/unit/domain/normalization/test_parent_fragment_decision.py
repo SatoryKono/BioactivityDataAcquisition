@@ -337,3 +337,30 @@ def test_charge_mismatch_is_retained_despite_a_structural_match() -> None:
     assert result.removed_count == 0
     reasons = {fragment.reason for fragment in result.fragments}
     assert "dictionary_form_charge_mismatch_retained" in reasons
+
+
+def test_no_fragment_components_preserves_the_missing_structure_status() -> None:
+    result = _resolve()
+
+    assert result.status is ParentFragmentStatus.MISSING_STRUCTURE
+    assert result.input_component_count == result.removed_count == 0
+    assert result.parent_smiles is None
+
+
+def test_charge_confirmed_but_unclassified_component_stays_a_candidate() -> None:
+    organic = _evidence(
+        "[O-]C(=O)C(=O)[O-]",
+        charge=-2,
+        carbons=2,
+        category=FragmentCategory.RETAINED_COUNTERIONS,
+        role=FragmentRole.PROTECTED,
+    )
+    sodium = _counterion("[Na+]", charge=1, effective=1)
+    result = _resolve(organic, sodium, sodium)
+
+    assert result.status is ParentFragmentStatus.AMBIGUOUS_RETAINED
+    assert result.parent_smiles is None
+    assert result.removed_count == 0
+    retained = [item for item in result.fragments if item.smiles == organic.smiles]
+    assert len(retained) == 1
+    assert retained[0].disposition is FragmentDisposition.RETAINED_CANDIDATE
