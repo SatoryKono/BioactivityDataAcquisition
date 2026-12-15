@@ -45,11 +45,17 @@ def prepare_ec_inputs(
     inputs: tuple[TargetClassificationInput, ...],
     *,
     joined: bool,
+    component_identity_only: bool = False,
 ) -> tuple[TargetClassificationInput, ...]:
     """Prepare the EC evidence for each row without changing identity or order."""
     return tuple(
         TargetClassificationInput(
-            item.input_row_id, prepare_ec_input(item.business_data, joined=joined)
+            item.input_row_id,
+            prepare_ec_input(
+                item.business_data,
+                joined=joined,
+                component_identity_only=component_identity_only,
+            ),
         )
         for item in inputs
     )

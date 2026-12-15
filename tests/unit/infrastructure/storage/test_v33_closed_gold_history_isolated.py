@@ -154,6 +154,7 @@ def test_v33_transition_remains_blocked(version):
         resolve_target_migration_transition(version, "V33")
 
 
+@pytest.mark.unit
 def test_closed_gold_history_requires_a_frozen_legacy_policy() -> None:
     with pytest.raises(ValueError, match="requires a frozen V31 or V32 policy"):
         _verify_v33_closed_gold_history([], [], ("target_id",), "V33")

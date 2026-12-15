@@ -8,7 +8,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal
 
+from .identifier_normalization import parse_uniprot_isoform
+
 Aspect = Literal["MF", "CC", "BP"]
+# NCBI root, domains, cellular root and viral root provide no organism binding.
+_TAXON_ROOTS = frozenset({"1", "2", "2157", "2759", "10239", "131567"})
 _ASPECTS: dict[str, Aspect] = {
     "GOFUNCTION": "MF",
     "GOCOMPONENT": "CC",
@@ -108,12 +112,16 @@ def _gene_symbol(component: Mapping[str, object]) -> str | None:
     return next(iter(symbols), None)
 
 
-def _single_protein_component(business: Mapping[str, object]) -> Mapping[str, object]:
+def _single_protein_component(
+    business: Mapping[str, object], *, allow_frozen_components: bool
+) -> Mapping[str, object]:
     if business.get("target_type") != "SINGLE PROTEIN":
         raise ValueError("unsupported_target_type")
     parts = _decode(business.get("target_components"))
     if isinstance(parts, Mapping):
         parts = [parts]
+    if allow_frozen_components and isinstance(parts, tuple):
+        parts = list(parts)
     if (
         not isinstance(parts, list)
         or len(parts) != 1
@@ -166,20 +174,31 @@ def _bound_taxon(
 
 
 def project_primary_component(
-    business: Mapping[str, object], *, taxon: str | None
+    business: Mapping[str, object],
+    *,
+    taxon: str | None,
+    include_annotations: bool = True,
 ) -> PrimaryComponentProjection:
-    """Read only one identified primary ChEMBL protein component and its children."""
+    """Bind one ChEMBL protein; gene symbols and GO terms serve family decisions."""
     try:
-        component = _single_protein_component(business)
+        component = _single_protein_component(
+            business, allow_frozen_components=not include_annotations
+        )
         key, accession = _primary_identity(business, component)
+        if not include_annotations and not parse_uniprot_isoform(accession).valid:
+            raise ValueError("invalid_primary_component_accession")
         bound_taxon, source = _bound_taxon(business, component, taxon)
+        if not include_annotations and (
+            bound_taxon in _TAXON_ROOTS or business.get("species_group_flag") is True
+        ):
+            raise ValueError("target_taxon_not_specific")
         features = PrimaryComponentFeatures(
             key,
             accession,
             bound_taxon,
             source,
-            _gene_symbol(component),
-            _raw_terms(component),
+            _gene_symbol(component) if include_annotations else None,
+            _raw_terms(component) if include_annotations else (),
         )
     except ValueError as exc:
         return PrimaryComponentProjection(None, str(exc))
