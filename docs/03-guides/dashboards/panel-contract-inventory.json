@@ -527,7 +527,9 @@
         "bioetl_memory_pressure_state"
       ],
       "ref_id": "A",
-      "runbook_urls": [],
+      "runbook_urls": [
+        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
+      ],
       "thresholds": [
         {
           "color": "text",
@@ -3356,7 +3358,9 @@
         "bioetl_control_plane_run_type_universe"
       ],
       "ref_id": "A",
-      "runbook_urls": [],
+      "runbook_urls": [
+        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
+      ],
       "thresholds": [
         {
           "color": "text",
@@ -3390,7 +3394,9 @@
         "bioetl_control_plane_run_type_universe"
       ],
       "ref_id": "B",
-      "runbook_urls": [],
+      "runbook_urls": [
+        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
+      ],
       "thresholds": [
         {
           "color": "text",
@@ -3424,7 +3430,9 @@
         "bioetl_replay_duplicate_overwrite_risk_total"
       ],
       "ref_id": "C",
-      "runbook_urls": [],
+      "runbook_urls": [
+        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
+      ],
       "thresholds": [
         {
           "color": "text",
@@ -3458,7 +3466,9 @@
         "bioetl_manifest_ledger_integrity_ratio"
       ],
       "ref_id": "D",
-      "runbook_urls": [],
+      "runbook_urls": [
+        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
+      ],
       "thresholds": [
         {
           "color": "text",
@@ -3491,7 +3501,9 @@
         "bioetl_control_plane_run_type_universe"
       ],
       "ref_id": "E",
-      "runbook_urls": [],
+      "runbook_urls": [
+        "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
+      ],
       "thresholds": [
         {
           "color": "text",

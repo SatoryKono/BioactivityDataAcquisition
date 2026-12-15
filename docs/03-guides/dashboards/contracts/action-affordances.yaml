@@ -1,0 +1,413 @@
+version: 1
+owner: '@bioetl-observability'
+source: grafana/dashboards/*.json
+note: 'Visible next-step affordances for the shipped fleet (#14304). Every content panel with
+  a description longer than description_budget_chars MUST expose a visible link, unless it is
+  listed in allowlists.long_description_without_link with owner, rationale and retire_when.
+  Answer panels MUST always expose a visible link. A collapsed row header is not a content
+  panel; its description names what the operator gets by expanding the row. A contracted panel
+  keeps exactly one panel-level link, so Grafana renders the label as the accessible name of
+  the always-visible icon next to the panel title. A table footer that shows the row counter
+  declares its reducer, so the Grafana 12.2.5 footer migration cannot crash the panel.'
+description_budget_chars: 200
+answer_panels:
+  bioetl-control-plane-v1.json: [9422]
+  bioetl-overview-v2.json: [9603, 9002]
+  bioetl-dq-v2.json: [9406]
+  bioetl-incident-v1.json: [2010]
+  bioetl-run-explorer-v1.json: [3010]
+cta_links:
+  - dashboard: bioetl-control-plane-v1.json
+    id: 9406
+    label: View replay checks
+    target:
+      uid: bioetl-control-plane-v1
+      panel: 9423
+  - dashboard: bioetl-control-plane-v1.json
+    id: 9413
+    label: View replay checks
+    target:
+      uid: bioetl-control-plane-v1
+      panel: 9423
+  - dashboard: bioetl-control-plane-v1.json
+    id: 9414
+    label: View replay checks
+    target:
+      uid: bioetl-control-plane-v1
+      panel: 9423
+  - dashboard: bioetl-control-plane-v1.json
+    id: 9415
+    label: View replay checks
+    target:
+      uid: bioetl-control-plane-v1
+      panel: 9423
+  - dashboard: bioetl-control-plane-v1.json
+    id: 9416
+    label: View replay checks
+    target:
+      uid: bioetl-control-plane-v1
+      panel: 9423
+  - dashboard: bioetl-control-plane-v1.json
+    id: 9423
+    label: Open Run Explorer
+    target:
+      uid: bioetl-run-explorer-v1
+  - dashboard: bioetl-dq-v2.json
+    id: 9400
+    label: Open Run Explorer
+    target:
+      uid: bioetl-run-explorer-v1
+  - dashboard: bioetl-dq-v2.json
+    id: 9473
+    label: Open stage details
+    target:
+      uid: bioetl-dq-v2
+      panel: 9460
+  - dashboard: bioetl-overview-v2.json
+    id: 99
+    label: Open Run Explorer
+    target:
+      uid: bioetl-run-explorer-v1
+  - dashboard: bioetl-overview-v2.json
+    id: 9300
+    label: Open Run Domains
+    target:
+      uid: bioetl-overview-v2
+      panel: 9002
+  - dashboard: bioetl-overview-v2.json
+    id: 9481
+    label: Open Provider Evidence
+    target:
+      uid: bioetl-overview-v2
+      panel: 9480
+  - dashboard: bioetl-overview-v2.json
+    id: 9482
+    label: Open Data Quality
+    target:
+      uid: bioetl-dq-v2
+  - dashboard: bioetl-overview-v2.json
+    id: 9483
+    label: Open Replay Readiness
+    target:
+      uid: bioetl-control-plane-v1
+  - dashboard: bioetl-incident-v1.json
+    id: 4
+    label: Open Data Quality
+    target:
+      uid: bioetl-dq-v2
+  - dashboard: bioetl-incident-v1.json
+    id: 5
+    label: Open Replay Readiness
+    target:
+      uid: bioetl-control-plane-v1
+  - dashboard: bioetl-incident-v1.json
+    id: 6
+    label: Open Provider Evidence
+    target:
+      uid: bioetl-overview-v2
+      panel: 9480
+  - dashboard: bioetl-incident-v1.json
+    id: 7
+    label: Open Data Quality
+    target:
+      uid: bioetl-dq-v2
+  - dashboard: bioetl-incident-v1.json
+    id: 16
+    label: Inspect top blockers
+    target:
+      uid: bioetl-incident-v1
+      panel: 9101
+  - dashboard: bioetl-incident-v1.json
+    id: 21
+    label: Open Checkpoint Debugging Runbook
+    url: https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md
+  - dashboard: bioetl-incident-v1.json
+    id: 130
+    label: Open Replay Readiness
+    target:
+      uid: bioetl-control-plane-v1
+  - dashboard: bioetl-incident-v1.json
+    id: 205
+    label: Open Run Explorer
+    target:
+      uid: bioetl-run-explorer-v1
+  - dashboard: bioetl-incident-v1.json
+    id: 207
+    label: Check Monitor Metrics Coverage
+    target:
+      uid: bioetl-incident-v1
+      panel: 9102
+  - dashboard: bioetl-incident-v1.json
+    id: 209
+    label: Check Monitor Metrics Coverage
+    target:
+      uid: bioetl-incident-v1
+      panel: 9102
+  - dashboard: bioetl-incident-v1.json
+    id: 210
+    label: Check Monitor Metrics Coverage
+    target:
+      uid: bioetl-incident-v1
+      panel: 9102
+  - dashboard: bioetl-incident-v1.json
+    id: 220
+    label: Review Errors by Stage and Code
+    target:
+      uid: bioetl-incident-v1
+      panel: 256
+  - dashboard: bioetl-incident-v1.json
+    id: 230
+    label: Inspect active blocker
+    target:
+      uid: bioetl-incident-v1
+      panel: 242
+  - dashboard: bioetl-incident-v1.json
+    id: 236
+    label: Inspect Stage Expectedness
+    target:
+      uid: bioetl-incident-v1
+      panel: 243
+  - dashboard: bioetl-incident-v1.json
+    id: 238
+    label: Check Monitor Metrics Coverage
+    target:
+      uid: bioetl-incident-v1
+      panel: 9102
+  - dashboard: bioetl-incident-v1.json
+    id: 239
+    label: Check Monitor Metrics Coverage
+    target:
+      uid: bioetl-incident-v1
+      panel: 9102
+  - dashboard: bioetl-incident-v1.json
+    id: 240
+    label: Open Run Explorer
+    target:
+      uid: bioetl-run-explorer-v1
+  - dashboard: bioetl-incident-v1.json
+    id: 242
+    label: Inspect top blockers
+    target:
+      uid: bioetl-incident-v1
+      panel: 9101
+  - dashboard: bioetl-incident-v1.json
+    id: 243
+    label: Open Run Explorer
+    target:
+      uid: bioetl-run-explorer-v1
+  - dashboard: bioetl-incident-v1.json
+    id: 2541
+    label: Open Run Explorer
+    target:
+      uid: bioetl-run-explorer-v1
+  - dashboard: bioetl-incident-v1.json
+    id: 259
+    label: Inspect Provider Alerts
+    target:
+      uid: bioetl-incident-v1
+      panel: 6
+  - dashboard: bioetl-incident-v1.json
+    id: 891
+    label: Inspect Telemetry Coverage
+    target:
+      uid: bioetl-incident-v1
+      panel: 9491
+  - dashboard: bioetl-incident-v1.json
+    id: 893
+    label: Inspect Telemetry Coverage
+    target:
+      uid: bioetl-incident-v1
+      panel: 9491
+  - dashboard: bioetl-incident-v1.json
+    id: 907
+    label: Inspect Telemetry Coverage
+    target:
+      uid: bioetl-incident-v1
+      panel: 9491
+  - dashboard: bioetl-incident-v1.json
+    id: 9400
+    label: Inspect ranked suspects
+    target:
+      uid: bioetl-incident-v1
+      panel: 2010
+  - dashboard: bioetl-incident-v1.json
+    id: 9463
+    label: Open Run Explorer
+    target:
+      uid: bioetl-run-explorer-v1
+  - dashboard: bioetl-incident-v1.json
+    id: 9491
+    label: Open Observability Checklist
+    url: https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md
+  - dashboard: bioetl-incident-v1.json
+    id: 9996
+    label: Open Selected-Run Trust
+    target:
+      uid: bioetl-control-plane-v1
+      panel: 9418
+  - dashboard: bioetl-incident-v1.json
+    id: 9997
+    label: Open Selected-Run Trust
+    target:
+      uid: bioetl-control-plane-v1
+      panel: 9418
+  - dashboard: bioetl-incident-v1.json
+    id: 8810
+    label: Open Observability Checklist
+    url: https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md
+  - dashboard: bioetl-incident-v1.json
+    id: 9105
+    label: Review Worst Stage Lag
+    target:
+      uid: bioetl-incident-v1
+      panel: 237
+  - dashboard: bioetl-incident-v1.json
+    id: 22012
+    label: Check Monitor Metrics Coverage
+    target:
+      uid: bioetl-incident-v1
+      panel: 9102
+  - dashboard: bioetl-incident-v1.json
+    id: 237
+    label: Inspect Stage Lag
+    target:
+      uid: bioetl-incident-v1
+      panel: 9105
+  - dashboard: bioetl-incident-v1.json
+    id: 2460
+    label: Open Run Overview
+    target:
+      uid: bioetl-overview-v2
+  - dashboard: bioetl-incident-v1.json
+    id: 2461
+    label: Check Monitor Metrics Coverage
+    target:
+      uid: bioetl-incident-v1
+      panel: 9102
+list_completeness:
+  - dashboard: bioetl-control-plane-v1.json
+    id: 9406
+    mode: paginated
+  - dashboard: bioetl-control-plane-v1.json
+    id: 9408
+    mode: paginated
+  - dashboard: bioetl-control-plane-v1.json
+    id: 9416
+    mode: limited
+    limit: 5
+  - dashboard: bioetl-control-plane-v1.json
+    id: 9423
+    mode: paginated
+  - dashboard: bioetl-dq-v2.json
+    id: 9403
+    mode: limited
+    limit: 3
+  - dashboard: bioetl-dq-v2.json
+    id: 9451
+    mode: limited
+    limit: 6
+  - dashboard: bioetl-dq-v2.json
+    id: 9460
+    mode: limited
+    limit: 12
+  - dashboard: bioetl-incident-v1.json
+    id: 138
+    mode: paginated
+  - dashboard: bioetl-incident-v1.json
+    id: 2010
+    mode: limited
+    limit: 3
+    disclosure: link
+    disclosure_label: Open all suspects (no row truncation)
+  - dashboard: bioetl-incident-v1.json
+    id: 2002
+    mode: limited
+    limit: 10
+  - dashboard: bioetl-incident-v1.json
+    id: 2003
+    mode: limited
+    limit: 10
+  - dashboard: bioetl-incident-v1.json
+    id: 2004
+    mode: limited
+    limit: 10
+  - dashboard: bioetl-incident-v1.json
+    id: 2005
+    mode: limited
+    limit: 3
+    disclosure: link
+    disclosure_label: Open all global alerts (no row truncation)
+  - dashboard: bioetl-incident-v1.json
+    id: 22005
+    mode: paginated
+  - dashboard: bioetl-incident-v1.json
+    id: 22010
+    mode: paginated
+  - dashboard: bioetl-incident-v1.json
+    id: 22011
+    mode: paginated
+  - dashboard: bioetl-incident-v1.json
+    id: 22012
+    mode: paginated
+  - dashboard: bioetl-incident-v1.json
+    id: 241
+    mode: paginated
+  - dashboard: bioetl-incident-v1.json
+    id: 242
+    mode: limited
+    limit: 20
+  - dashboard: bioetl-incident-v1.json
+    id: 243
+    mode: paginated
+  - dashboard: bioetl-incident-v1.json
+    id: 2460
+    mode: paginated
+  - dashboard: bioetl-incident-v1.json
+    id: 2461
+    mode: paginated
+  - dashboard: bioetl-incident-v1.json
+    id: 256
+    mode: paginated
+  - dashboard: bioetl-incident-v1.json
+    id: 908
+    mode: paginated
+  - dashboard: bioetl-incident-v1.json
+    id: 9101
+    mode: limited
+    limit: 3
+  - dashboard: bioetl-incident-v1.json
+    id: 9451
+    mode: limited
+    limit: 6
+  - dashboard: bioetl-incident-v1.json
+    id: 9701
+    mode: paginated
+  - dashboard: bioetl-overview-v2.json
+    id: 2005
+    mode: paginated
+  - dashboard: bioetl-overview-v2.json
+    id: 9002
+    mode: limited
+    limit: 6
+    disclosure: pagination
+  - dashboard: bioetl-overview-v2.json
+    id: 9300
+    mode: limited
+    limit: 5
+  - dashboard: bioetl-overview-v2.json
+    id: 9460
+    mode: limited
+    limit: 12
+  - dashboard: bioetl-overview-v2.json
+    id: 9480
+    mode: paginated
+  - dashboard: bioetl-overview-v2.json
+    id: 9483
+    mode: paginated
+  - dashboard: bioetl-run-explorer-v1.json
+    id: 3010
+    mode: limited
+    limit: 20
+    disclosure: title
+allowlists:
+  long_description_without_link: []
