@@ -529,6 +529,11 @@ Implementation guardrails:
 - Формулировки вида `Back to Overview`, `5. Control Plane`, `6. Workflow Overview`, `Explore Logs (Loki, tracing profile)`, `Explore Traces (Tempo, tracing profile)`, `Next Recommended Drilldown`, and reintroduced adjunct titles, считаются legacy-лексикой и не допускаются в shipped top navigation.
 
 Navigation panel 1000 uses five destinations on all five operator dashboards.
+In Native and Adaptive, reserve all 24 columns and two grid rows for the bus.
+Start at y=0 above the Explorer catalog or directly after the primary answer
+on the four detail dashboards (y=3 or y=4). Keep the first-window (y<18)
+and first-load (y<28) budgets separate. Use the numbered destination order
+for keyboard traversal and skip the current dashboard.
 The current dashboard is a non-interactive label. The catalog state, its UTC
 timestamp when stale and the keyboard-focusable Retry link must remain fully
 visible after wrapping in either theme, including at 200% zoom. Retry retains

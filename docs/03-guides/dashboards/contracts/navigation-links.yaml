@@ -454,6 +454,11 @@ navigation_transition_contract:
     worst_backlog_stage:
       canonical_uid: bioetl-incident-v1
       mirror_panels: []
+visual_bus_zone:
+  explorer_y: 0
+  details_y: [3, 4]
+  width: 24
+  height: 2
 visual_bus_titles_ordered:
 - 1. Run Explorer
 - 2. Replay Readiness
