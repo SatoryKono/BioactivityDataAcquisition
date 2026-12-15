@@ -9,7 +9,7 @@ Reviewers:
 - BioETL Team
   Priority: P2
   Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, MemoryLock.
-Last verified: '2026-09-30'
+Last verified: '2026-12-15'
 
 ______________________________________________________________________
 
@@ -22,6 +22,21 @@ ______________________________________________________________________
 - Use it after a runtime/schema/config change that can break extract, transform,
   Gold write, DQ, or run-report persistence.
 - Do **not** use this as a full rebuild, backfill, or exact-replay drill.
+
+## ChEMBL recovery after an extract failure
+
+For `circuit_open`, retain the failing page or ID group and the last confirmed
+Bronze checkpoint. The eight-attempt budget is an upper bound. Three consecutive
+failures open the local guard for 3000 seconds, including on the final attempt.
+The report records the local cooldown and the provider's `Retry-After` separately.
+Use `probe_delay_seconds` from the time of failure as the earliest opportunity
+to check admission. An absent delay does not grant permission to send.
+
+Allow the client to admit one recovery probe. While it is pending, wait for its
+outcome. If it fails, respect the new cooldown. If it succeeds, continue from
+confirmed progress with the same input. Keep the pending group intact while
+the circuit is open. Only a subsequent `retry_exhausted` with an admitting
+guard can trigger the normal filtered batch reduction policy.
 
 ## Impact
 

@@ -75,12 +75,6 @@ def build_failure_block(
 ) -> dict[str, Any] | None:  # Any: failure block
     """Surface failure details when the run did not complete cleanly."""
     status = result.status.value
-    if (
-        status in {"success", "dry_run"}
-        and not result.error_type
-        and not result.error_message
-    ):
-        return None
     if status in {"success", "dry_run"}:
         return None
     message = result.error_message
@@ -101,7 +95,19 @@ def build_failure_block(
             records_gold=result.records_gold,
         )
         if result.request_failure is not None:
-            block.update(asdict(result.request_failure))
+            failure = result.request_failure
+            block.update(asdict(failure))
+            if (probe_delay := failure.probe_delay_seconds) is not None:
+                block.update(
+                    probe_delay_seconds=probe_delay,
+                    exit_hint=(
+                        "Before a single recovery probe, wait for the longer of "
+                        "the local cooldown and Retry-After (if present). "
+                        "Resume the pending request only after admission."
+                    ),
+                )
+            elif failure.terminal_reason == "recovery_in_progress":
+                block["exit_hint"] = "Wait for the active recovery probe to finish."
     return block
 
 

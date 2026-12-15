@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Protocol, TypedDict
+from typing import TYPE_CHECKING, Literal, Protocol, TypedDict
 
 import httpx
 from httpx._client import UseClientDefault
@@ -54,6 +54,7 @@ class _RequestAttemptOutcome:
     status_code: int
     retries_increment: int
     last_error: Exception | None
+    exhausted_budget: Literal["attempts", "wait"] | None = None
 
 
 @dataclass(slots=True)

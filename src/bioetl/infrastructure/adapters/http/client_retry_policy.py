@@ -39,6 +39,11 @@ def parse_retry_after(value: str, *, now: float | None = None) -> float | None:
         return None
 
 
+def check_circuit_on_exhaustion(provider: str) -> bool:
+    """ChEMBL may split exhausted batches, so report blocked admission first."""
+    return provider == "chembl"
+
+
 def can_retry(
     retry_config: RetryConfig,
     attempt: int,

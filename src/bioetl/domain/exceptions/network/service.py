@@ -60,6 +60,18 @@ class ProviderRequestFailure:
     provider_retry_after_seconds: float | None = None
     circuit_cooldown_seconds: float | None = None
 
+    @property
+    def probe_delay_seconds(self) -> float | None:
+        """Earliest probe delay at failure, subject to a fresh admission check."""
+        if (
+            self.terminal_reason != "circuit_open"
+            or self.circuit_cooldown_seconds is None
+        ):
+            return None
+        return max(
+            self.circuit_cooldown_seconds, self.provider_retry_after_seconds or 0.0
+        )
+
 
 class ApiError(RecoverableError):
     """Raised when external API returns an error.

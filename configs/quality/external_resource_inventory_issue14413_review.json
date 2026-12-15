@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "b874969c7792506a34585dfed64894618371924b",
+  "source_ref": "8f089ed9d3e726e6af561fff0dfdf21e63c1b2eb",
+  "source_reviews": {
+    "src/bioetl/application/services/run_reports/enrichment.py": "Only failure metadata and operator guidance changed. The cached Bronze directory enumeration at line 60 and digest calls at lines 35 and 67 retain their original ownership, scope and shutdown behavior.",
+    "src/bioetl/domain/exceptions/network/service.py": "Pure calculation over existing numeric failure fields. No acquisition or lifetime changes.",
+    "src/bioetl/infrastructure/adapters/http/_client_retry_flow.py": "Tags existing terminal outcomes with the exhausted budget. No new I/O or retry ownership.",
+    "src/bioetl/infrastructure/adapters/http/_client_retry_models.py": "Adds optional immutable budget metadata without acquiring resources.",
+    "src/bioetl/infrastructure/adapters/http/client_retry_mixin.py": "Rechecks admission on the existing circuit breaker after exhaustion. Does not dispatch, acquire a new client or change cleanup.",
+    "src/bioetl/infrastructure/adapters/http/client_retry_policy.py": "Pure provider policy predicate. Resource lifecycle unchanged.",
+    "src/bioetl/interfaces/cli/commands/domains/run/result_presenter.py": "Adds a scalar to the existing failure summary. Output ownership is unchanged."
+  },
+  "line_updates": {},
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [],
+  "reference_moves": []
+}
