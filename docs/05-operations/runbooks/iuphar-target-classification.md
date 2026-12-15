@@ -101,6 +101,29 @@ CHEMBL3610 come from Silver version 0 of the 1,000-row control on 2026-12-14.
 CHEMBL5216 comes from Silver version 22 of the 2026-12-07 cohort.
 Run `python -m pytest tests/contract/test_target_candidate_decision.py tests/contract/test_target_candidate_reference.py tests/integration/composite/test_target_candidate_post_join.py tests/unit/infrastructure/adapters/iuphar/test_candidate_silver_replay.py`.
 
+## Offline effective-class evidence review (RF-004)
+
+Use `local-rules-2026.12.15-rf004-candidate` with a copy of the RF-003
+Gold family candidate catalog and a freshly pinned profile digest. The adapter
+accepts this profile for V37 replay without an acceptance receipt. Keep the
+operating profile pinned to its existing version and use the original
+catalog and profile together for the rollback control.
+
+A catalytic source requires one protein with matching component ID, accession
+and taxon. Symbols and GO annotations still undergo the existing family
+checks. A single bound EC category can supply an enzyme class. Keep the
+catalytic evidence separate from an established pharmacological class and
+hold decisions with ambiguous or conflicting identity. Preserve the original
+observed EC when the selected form is inactive or qualified names conflict
+with the EC category.
+
+Audit the result by target ID. Record the prior and candidate effective class,
+the direct and local decisions, the EC and review reasons, and the source
+versions. Count kernel decisions, projected Silver rows, and historical Gold
+membership independently. Keep unresolved rows and revoked classes in the
+review ledger with a next action. A provider annotation for a complex or a
+gene alone is insufficient to lift a hold on a specific form.
+
 ## Extended release: activation protocol (EX-015)
 
 This section describes the required future release, not an executed cutover.

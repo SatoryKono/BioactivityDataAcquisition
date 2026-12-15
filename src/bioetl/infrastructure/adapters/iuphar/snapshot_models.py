@@ -9,10 +9,12 @@ from types import MappingProxyType
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
 )
+from iuphar_target_class.effective_policy import EFFECTIVE_CLASS_REVIEW_RULES_VERSION
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EXTENDED_POLICY_CAPABILITIES,
     EXTENDED_POLICY_VERSION,
+    GOLD_FAMILY_POLICY_VERSION,
     MATCHING_POLICY_VERSION,
 )
 from iuphar_target_class.pipeline import IndexedSnapshot
@@ -47,6 +49,12 @@ OUTPUT_NAMES = frozenset(
 )
 NORMALIZATION_VERSION = "bioetl-iuphar-input-v1"
 CLASSIFICATION_SCHEMA_VERSION = "3.1.0"
+EFFECTIVE_CLASS_CANDIDATE_PROFILE_VERSIONS = (
+    NORMALIZATION_VERSION,
+    EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
+    CLASSIFICATION_SCHEMA_VERSION,
+    GOLD_FAMILY_POLICY_VERSION,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,7 +84,7 @@ EXTENDED_PROFILE_VERSIONS = (
     "3.3.0",
     EXTENDED_POLICY_VERSION,
 )
-_PROFILE_VERSIONS = frozenset(
+PROFILE_VERSIONS = frozenset(
     {
         (
             NORMALIZATION_VERSION,
@@ -112,7 +120,7 @@ ACCEPTANCE_CONTRACTS = MappingProxyType(
         **{
             (receipt, *versions): _HISTORICAL_CONTRACT
             for receipt in (1, 2)
-            for versions in _PROFILE_VERSIONS
+            for versions in PROFILE_VERSIONS
         },
         (2, *EXTENDED_PROFILE_VERSIONS): _EXTENDED_CONTRACT,
     }
@@ -169,13 +177,9 @@ class LoadedIupharProfile:
 def validate_adapter_compatibility(
     profile: LoadedIupharProfile, *, table_contract: str
 ) -> None:
-    """Validate supported computational and physical versions without executing.
+    """Check profile and table compatibility for shadow, replay and enrich.
 
-    Historical profiles remain usable for shadow, qualification and replay,
-    including profiles loaded without admission. Live admission is separately
-    enforced by the profile loader and composition. Extended matching-policy
-    tuples require a verified reference; live admission additionally requires
-    the bound acceptance receipt. Historical profiles may use a shadow overlay.
+    The loader and composition enforce live admission independently.
     """
     if table_contract not in {
         "3.0.0",
@@ -210,6 +214,10 @@ def validate_adapter_compatibility(
         profile.classification_schema_version,
         profile.matching_policy_version,
     )
+    if versions == EFFECTIVE_CLASS_CANDIDATE_PROFILE_VERSIONS:
+        if table_contract != "3.7.0" or profile.acceptance_sha256 is not None:
+            raise ValueError("effective-class candidate requires unadmitted V37")
+        return
     if versions == EXTENDED_PROFILE_VERSIONS:
         if (
             table_contract not in {"3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0", "4.0.0"}

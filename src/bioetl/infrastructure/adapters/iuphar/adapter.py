@@ -25,6 +25,7 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
 from iuphar_target_class.bioetl_input import allows_preliminary_ec
+from iuphar_target_class.effective_policy import EFFECTIVE_CLASS_REVIEW_RULES_VERSION
 from iuphar_target_class.models import RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
 from iuphar_target_class.reviewed_enzyme_evidence import (
@@ -56,37 +57,33 @@ class IupharTargetClassificationAdapter:
         joined_ec_sources: bool = False,
         reviewed_enzyme_evidence: ReviewedEnzymeEvidence | None = None,
     ) -> None:
-        # Historical physical contracts remain usable. Extended policy and
-        # shadow overlays require a snapshot-bound V33 reference.
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
-        self._include_subclass = table_contract in {
-            "3.4.0",
+        self._include_effective_subclass = table_contract in {"3.7.0", "4.0.0"}
+        self._include_ec = self._include_effective_subclass or table_contract in {
             "3.5.0",
             "3.6.0",
-            "3.7.0",
-            "4.0.0",
         }
+        self._include_subclass = self._include_ec or table_contract == "3.4.0"
         self._include_extended = self._include_subclass or table_contract == "3.3.0"
         self._include_detail = self._include_extended or table_contract == "3.2.0"
-        self._include_ec = table_contract in {"3.5.0", "3.6.0", "3.7.0", "4.0.0"}
         self._reviewed_enzyme_evidence = (
             reviewed_enzyme_evidence or verify_reviewed_enzyme_sources({})
             if table_contract == "3.6.0"
             else None
         )
-        self._include_effective_subclass = table_contract in {"3.7.0", "4.0.0"}
         self._projection_version = (
             EFFECTIVE_SUBCLASS_V4_VERSION
             if table_contract == "4.0.0"
             else EFFECTIVE_SUBCLASS_VERSION
         )
         self._joined_ec_sources = joined_ec_sources
-        # 3.0 retains the historical adapter projection used by shadow mode.
+        self._component_identity_only_ec = (
+            profile.rules_version == EFFECTIVE_CLASS_REVIEW_RULES_VERSION
+        )
+        field_contract = "3.1.0" if table_contract == "3.0.0" else table_contract
         self._expected_fields = frozenset(
-            target_classification_fields_for_version(
-                "3.1.0" if table_contract == "3.0.0" else table_contract
-            )
+            target_classification_fields_for_version(field_contract)
         )
         self.profile_sha256 = profile.profile_sha256
         self.snapshot_id = profile.snapshot.snapshot.snapshot_id
@@ -115,11 +112,7 @@ class IupharTargetClassificationAdapter:
         run_id: str,
         run_started_at: str,
     ) -> None:
-        """Replay against the loaded V37 profile before hashing or publishing.
-
-        Use only the original input. In particular the proposed provider id,
-        family paths, release and subgroup never select their own reference.
-        """
+        """Verify the V37 projection from the original input before writing."""
         if (
             not self._include_effective_subclass
             or self._projection_version != EFFECTIVE_SUBCLASS_VERSION
@@ -176,6 +169,7 @@ class IupharTargetClassificationAdapter:
                         profile.matching_policy_version
                     ),
                     proof=self._reviewed_enzyme_evidence,
+                    component_identity_only=self._component_identity_only_ec,
                 )
             if self._include_effective_subclass:
                 extra.update(
@@ -198,7 +192,11 @@ class IupharTargetClassificationAdapter:
         identities = request_classification_identities(inputs, run_id, run_started_at)
         profile = self._profile
         if self._include_ec:
-            inputs = prepare_ec_inputs(inputs, joined=self._joined_ec_sources)
+            inputs = prepare_ec_inputs(
+                inputs,
+                joined=self._joined_ec_sources,
+                component_identity_only=self._component_identity_only_ec,
+            )
         eligible, results = adapt_inputs(
             inputs,
             profile,

@@ -9,13 +9,7 @@ from pathlib import Path
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EXTENDED_POLICY_VERSION,
-    MATCHING_POLICY_VERSION,
     REVIEWED_CLASS_POLICIES,
-)
-from iuphar_target_class.policy import (
-    LOCAL_CATALOG_VERSION,
-    LOCAL_RULE_CATALOG_VERSION,
-    PLAN_VERSION,
 )
 from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_bytes
 
@@ -33,46 +27,22 @@ from .gold_family_approvals import (
 )
 from .snapshot_loader import load_reference_bundle, load_snapshot_manifest
 from .snapshot_models import (
-    CLASSIFICATION_SCHEMA_VERSION,
+    EFFECTIVE_CLASS_CANDIDATE_PROFILE_VERSIONS,
     EXTENDED_PROFILE_VERSIONS,
-    NORMALIZATION_VERSION,
     LoadedIupharProfile,
     LoadedIupharSnapshot,
 )
+from .snapshot_models import PROFILE_VERSIONS as _ADMITTED_PROFILE_VERSIONS
 from .snapshot_reviewed_inputs import (
     optional_exact_scope_overlay,
     optional_reference_pins,
 )
 
-_ADAPTER_VERSIONS = (
-    NORMALIZATION_VERSION,
-    LOCAL_CATALOG_VERSION,
-    CLASSIFICATION_SCHEMA_VERSION,
-    MATCHING_POLICY_VERSION,
-)
 _VERSION_KEYS = (
     "normalization_version",
     "rules_version",
     "classification_schema_version",
     "matching_policy_version",
-)
-_ADMITTED_PROFILE_VERSIONS = frozenset(
-    {
-        (
-            NORMALIZATION_VERSION,
-            PLAN_VERSION,
-            CLASSIFICATION_SCHEMA_VERSION,
-            MATCHING_POLICY_VERSION,
-        ),
-        _ADAPTER_VERSIONS,
-        *((*_ADAPTER_VERSIONS[:3], policy) for policy in ANCHOR_PRIORITY_POLICIES),
-        (
-            NORMALIZATION_VERSION,
-            LOCAL_RULE_CATALOG_VERSION,
-            "3.2.0",
-            MATCHING_POLICY_VERSION,
-        ),
-    }
 )
 
 
@@ -157,6 +127,18 @@ def _validate_profile_fields(document: Mapping[str, object], is_extended: bool) 
         raise ValueError("invalid extended profile fields")
 
 
+def _validate_candidate_admission(
+    versions: tuple[str, ...],
+    *,
+    require_acceptance: bool,
+    acceptance: object,
+) -> bool:
+    is_candidate = versions == EFFECTIVE_CLASS_CANDIDATE_PROFILE_VERSIONS
+    if is_candidate and (require_acceptance or acceptance is not None):
+        raise ValueError("effective-class candidate requires an unadmitted profile")
+    return is_candidate
+
+
 def load_profile(
     path: Path, expected_sha256: str, *, require_acceptance: bool = True
 ) -> LoadedIupharProfile:
@@ -174,6 +156,11 @@ def load_profile(
     versions = tuple(text(document, key) for key in _VERSION_KEYS)
     if is_extended != (versions == EXTENDED_PROFILE_VERSIONS):
         raise ValueError("IUPHAR profile versions differ from the executing adapter")
+    is_effective_class_candidate = _validate_candidate_admission(
+        versions,
+        require_acceptance=require_acceptance,
+        acceptance=document.get("acceptance"),
+    )
     pins, uris = optional_reference_pins(document, path.parent)
     registry = load_gold_family_approvals(document, path.parent, versions[-1])
     if registry is not None:
@@ -210,7 +197,11 @@ def load_profile(
         raise ValueError(
             "HGNC anchor priority requires source-verified snapshot schema 2"
         )
-    if versions not in _ADMITTED_PROFILE_VERSIONS and not is_extended:
+    if (
+        versions not in _ADMITTED_PROFILE_VERSIONS
+        and not is_extended
+        and not is_effective_class_candidate
+    ):
         raise ValueError("IUPHAR profile versions differ from the executing adapter")
     acceptance_hash = None
     acceptance_uri = None
