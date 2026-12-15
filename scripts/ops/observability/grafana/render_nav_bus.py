@@ -1233,7 +1233,7 @@ def _shift_panel_tree(panel: dict[str, Any], *, delta: int) -> None:
             grid["y"] = int(grid["y"]) + delta
 
 
-_INCIDENT_TAIL_ROW_ORDER = (8809, 8808, 32010, 32005, 9450, 9700)
+_INCIDENT_TAIL_ROW_ORDER = (8809, 8808, 8811, 8812, 32010, 32005, 9450, 9700)
 _INCIDENT_TAIL_CARD_IDS = frozenset({9460, 9452})
 
 
@@ -2612,6 +2612,7 @@ def _attach_runtime_fleet_row(payload: dict[str, Any]) -> None:
                 if isinstance(child, dict):
                     _stamp_runtime_fleet_panel(child)
             _pack_fleet_children(existing)
+        _apply_fleet_row_themes(payload)
         return
     incoming: list[dict[str, Any]] = []
     seen: set[object] = set()
@@ -2665,6 +2666,96 @@ def _attach_runtime_fleet_row(payload: dict[str, Any]) -> None:
         if isinstance(child, dict):
             _stamp_runtime_fleet_panel(child)
     if isinstance(row, dict):
+        _pack_fleet_children(row)
+    _apply_fleet_row_themes(payload)
+
+
+def _apply_fleet_row_themes(payload: dict[str, Any]) -> None:
+    """Split the fleet shelf into themed rows (#14307, DES-011).
+
+    One collapsed row used to hide 69 child panels behind a single
+    header. The shelf keeps every panel but is regrouped by the operator
+    question, so expanding one theme never walks the whole fleet.
+    """
+    from scripts.ops.observability.grafana._incident_fleet_rows import (
+        FLEET_PARENT_ROW_ID,
+        FLEET_ROW_THEMES,
+        partition_fleet_children,
+    )
+
+    panels = payload.get("panels")
+    if not isinstance(panels, list):
+        return
+    parent = next(
+        (
+            panel
+            for panel in panels
+            if isinstance(panel, dict) and panel.get("id") == FLEET_PARENT_ROW_ID
+        ),
+        None,
+    )
+    if not isinstance(parent, dict):
+        return
+    themed_rows = {
+        theme.row_id: next(
+            (
+                panel
+                for panel in panels
+                if isinstance(panel, dict) and panel.get("id") == theme.row_id
+            ),
+            None,
+        )
+        for theme in FLEET_ROW_THEMES
+    }
+    # A regenerated shelf already carries the themed rows, so collect the
+    # fleet panels from every themed row before regrouping them.
+    fleet_children: list[dict[str, Any]] = []
+    for themed in themed_rows.values():
+        if not isinstance(themed, dict):
+            continue
+        fleet_children.extend(
+            child for child in themed.get("panels") or [] if isinstance(child, dict)
+        )
+    fleet_children.sort(
+        key=lambda child: (
+            int((child.get("gridPos") or {}).get("y") or 0),
+            int((child.get("gridPos") or {}).get("x") or 0),
+            int(child.get("id") or 0),
+        )
+    )
+    buckets = partition_fleet_children(fleet_children)
+    index = panels.index(parent)
+    parent_grid = parent.get("gridPos") or {"x": 0, "y": 0, "w": 24, "h": 1}
+    for offset, theme in enumerate(FLEET_ROW_THEMES):
+        row = (
+            parent if theme.row_id == FLEET_PARENT_ROW_ID else themed_rows[theme.row_id]
+        )
+        if theme.row_id != FLEET_PARENT_ROW_ID:
+            if not isinstance(row, dict):
+                row = {
+                    "id": theme.row_id,
+                    "type": "row",
+                    "title": theme.title,
+                    "collapsed": True,
+                    "gridPos": {
+                        "x": int(parent_grid.get("x") or 0),
+                        "y": int(parent_grid.get("y") or 0),
+                        "w": 24,
+                        "h": 1,
+                    },
+                    "description": theme.description,
+                    "panels": [],
+                }
+                panels.insert(index + offset, row)
+        row["type"] = "row"
+        row["title"] = theme.title
+        row["collapsed"] = True
+        row["description"] = theme.description
+        grid = row.setdefault("gridPos", {})
+        grid["x"] = 0
+        grid["w"] = 24
+        grid["h"] = 1
+        row["panels"] = buckets.get(theme.row_id, [])
         _pack_fleet_children(row)
 
 
@@ -3071,10 +3162,20 @@ def apply_to_dashboard(
             reflow_fleet_row,
         )
 
+        from scripts.ops.observability.grafana._incident_fleet_rows import (
+            FLEET_ROW_THEMES,
+        )
+
         apply_observability_states(payload)
-        fleet = next(p for p in payload["panels"] if p.get("id") == 8808)
-        _pack_fleet_children(fleet)
-        reflow_fleet_row(fleet)
+        for theme in FLEET_ROW_THEMES:
+            fleet = next(
+                (p for p in payload["panels"] if p.get("id") == theme.row_id),
+                None,
+            )
+            if fleet is None:
+                continue
+            _pack_fleet_children(fleet)
+            reflow_fleet_row(fleet, description=theme.description)
         _pack_incident_tail_rows(payload)
     if current_uid == "bioetl-overview-v2":
         from scripts.ops.observability.grafana._overview_global_alerts import (
