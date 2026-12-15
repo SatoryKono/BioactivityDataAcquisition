@@ -169,9 +169,9 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | ID | Title | Type |
 | --- | --- | --- |
 | 9400 | Understand Incident Scope | text |
-| 9401 | Monitor Scope Status | stat |
-| 2010 | Inspect Ranked Suspects | table |
-| 2005 | Monitor Global Alerts | table |
+| 9401 | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
+| 2010 | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
+| 2005 | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 2001 | Start Incident Triage | text |
 | 2020 | Review Alert Evidence | row |
 | 2006 | Track ${alert_history_caption} | state-timeline |
@@ -180,27 +180,27 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 2002 | Inspect Runtime Suspects | table |
 | 2003 | Inspect Provider Suspects | table |
 | 2004 | Inspect DQ Suspects | table |
-| 22011 | Inspect Global Signal Measurements | table |
-| 22012 | Inspect Stage Snapshot Clocks · period end | table |
+| 22011 | Inspect Global Signal Measurements · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
+| 22012 | Inspect Stage Snapshot Clocks · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 2100 | Inspect Selected Run Summary | row |
 | 2101 | Review Selected Run Verdict | table |
 | 8809 | Observability Signals | row |
 | 8810 | Review Observability States | text |
 | 894 | Review Coverage Limits | text |
-| 9102 | Monitor Coverage | stat |
-| 907 | Monitor Telemetry | stat |
-| 9491 | Inspect Telemetry Coverage | stat |
+| 9102 | Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
+| 907 | Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
+| 9491 | Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
 | 8808 | Fleet run accounting and stage progress | row |
-| 18940 | Monitor Pipeline Status | stat |
-| 9101 | Review Runtime Blockers | table |
-| 2460 | Review Stage Progress | table |
+| 18940 | Monitor Pipeline Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
+| 9101 | Review Runtime Blockers · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
+| 2460 | Review Stage Progress · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 9463 | Review Total Run Duration | stat |
 | 238 | Track Stage Backlog Trend | timeseries |
 | 207 | Track Phase Duration | timeseries |
 | 239 | Track Pipeline Duration | timeseries |
 | 2541 | Review Runtime Escalation | text |
 | 237 | Monitor Worst Stage Lag | stat |
-| 16 | Monitor Active Blocker Count | stat |
+| 16 | Monitor Active Blocker Count · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
 | 205 | Monitor Failed Runs | stat |
 | 230 | Monitor Pipeline Alerts | stat |
 | 9996 | Track Failed Workflow Runs | stat |
@@ -216,9 +216,9 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 243 | Inspect Stage Expectedness | table |
 | 220 | Monitor Runtime Error Rate | stat |
 | 8811 | Fleet evidence chain: manifest, lineage, replay, ledger | row |
-| 891 | Monitor Replay | stat |
-| 892 | Track Checkpoint | stat |
-| 893 | Monitor Ledger | stat |
+| 891 | Monitor Replay · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
+| 892 | Track Checkpoint · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
+| 893 | Monitor Ledger · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
 | 122 | Track Missing Lineage | stat |
 | 137 | Track Lineage Failures | stat |
 | 2 | Track Ledger Failures | stat |
@@ -249,7 +249,7 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 8804 | Track Global Read Failures | stat |
 | 136 | Monitor Global Read Failures (30m) | stat |
 | 242 | Inspect Active Runtime Blocker Detail | table |
-| 2461 | Inspect Snapshot Missing Stage Signals | table |
+| 2461 | Inspect Snapshot Missing Stage Signals · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 2543 | Review Global Process Signals | text |
 | 8806 | Compare Global Reads by Store | timeseries |
 | 209 | Track Global Shutdown Starts | timeseries |
@@ -263,13 +263,13 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 109 | Track Global Audit Write Latency | timeseries |
 | 110 | Track Global Audit Query Latency | timeseries |
 | 32010 | Browse Global Suspects | row |
-| 22010 | Inspect Global Suspects (Full) | table |
+| 22010 | Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 32005 | Browse Global Alerts | row |
-| 22005 | Monitor Global Alerts (Full) | table |
+| 22005 | Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 9450 | Inspect Saved Run Evidence · Data Quality | row |
 | 9451 | Inspect Selected Run Domains · Data Quality | table |
 | 9700 | Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h | row |
-| 9701 | Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h | table |
+| 9701 | Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 9460 | Inspect Selected Run Stages · Data Quality | text |
 | 9452 | Inspect Selected Run Identity · Run Overview | text |
 <!-- END SHIPPED PANEL INVENTORY -->

@@ -686,8 +686,15 @@ def _trust_marker_panel_errors(
     required_panels = REQUIRED_TRUST_MARKER_PANELS.get(dashboard_path.name, set())
     if not required_panels:
         return []
-    top_level_panels = {str(panel.get("title", "")): panel for panel in panels}
-    all_panels = {str(panel.get("title", "")): panel for panel in iter_panels(panels)}
+    from scripts.ops.observability.grafana._audit_presentation import (
+        PERIOD_END_TITLE_SUFFIX,
+    )
+
+    def marker_title(panel: JsonObject) -> str:
+        return str(panel.get("title", "")).removesuffix(PERIOD_END_TITLE_SUFFIX)
+
+    top_level_panels = {marker_title(panel): panel for panel in panels}
+    all_panels = {marker_title(panel): panel for panel in iter_panels(panels)}
     errors: list[str] = []
     for title in required_panels:
         panel = all_panels.get(title)

@@ -117,6 +117,7 @@ def test_historical_native_snapshot_and_independent_current_are_distinct(uid, pa
     import json
     from pathlib import Path
     from scripts.ops.observability.grafana._audit_presentation import (
+        PERIOD_END_TITLE_SUFFIX,
         mark_native_snapshot_clocks,
     )
 
@@ -132,21 +133,23 @@ def test_historical_native_snapshot_and_independent_current_are_distinct(uid, pa
     assert native["type"] in {"stat", "table"}
     assert native["description"].startswith("TIME RANGE SNAPSHOT")
     assert "selected period end" in native["description"]
+    assert native["title"].endswith(PERIOD_END_TITLE_SUFFIX)
+    base_title = native["title"].removesuffix(PERIOD_END_TITLE_SUFFIX)
     presentation = native["options"]["bioetlCurrentPresentation"]
     if panel_id == 9605:
-        assert native["title"] == "Review Fleet Alerts · Period End"
+        assert base_title == "Review Fleet Alerts"
         assert presentation["title"] == "Review Fleet Alerts · Global Now"
         assert "CURRENT" in presentation["description"]
         assert "SNAPSHOT" in native["description"]
     elif panel_id == 9606:
-        assert native["title"] == "Track Processing Start Age · Selected Period"
+        assert base_title == "Track Processing Start Age"
         assert presentation["title"] == "Track Processing Start Age"
         assert any(
             transform["options"].get("alias") == "Evaluated at"
             for transform in native["transformations"]
         )
     else:
-        assert "Snapshot" in native["title"] or "period end" in native["title"]
+        assert "Snapshot" in base_title
     queries = deepcopy(native["targets"])
     transforms = deepcopy(native["transformations"])
     if panel_id == 9606:
@@ -471,8 +474,12 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
 
 
 def test_adaptive_title_deltas_match_allowlist_exactly() -> None:
-    """RF-004: only contracted native↔adaptive title deltas are permitted."""
+    """RF-004: only the shared clock suffix and contracted title deltas are permitted."""
     import yaml
+
+    from scripts.ops.observability.grafana._audit_presentation import (
+        PERIOD_END_TITLE_SUFFIX,
+    )
 
     contract = yaml.safe_load(
         (
@@ -501,7 +508,9 @@ def test_adaptive_title_deltas_match_allowlist_exactly() -> None:
         uid = str(native_dash.get("uid") or path.stem)
         adaptive_dash = project(native_dash)
         native_titles = {
-            int(panel["id"]): str(panel.get("title") or "")
+            int(panel["id"]): str(panel.get("title") or "").removesuffix(
+                PERIOD_END_TITLE_SUFFIX
+            )
             for panel in walk(native_dash.get("panels", []))
             if "id" in panel
         }
@@ -528,3 +537,81 @@ def test_adaptive_title_deltas_match_allowlist_exactly() -> None:
         f"missing={sorted(set(expected) - set(observed))}\n"
         f"changed={changed}"
     )
+
+
+def test_all_native_period_clocks_and_adaptive_current_queries_match_scope() -> None:
+    snapshot_clock = (
+        " · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}"
+    )
+    expected = {
+        "bioetl-incident-v1": {
+            16,
+            891,
+            892,
+            893,
+            907,
+            2005,
+            2010,
+            2460,
+            2461,
+            9101,
+            9102,
+            9401,
+            9491,
+            9701,
+            18940,
+            22005,
+            22010,
+            22011,
+            22012,
+        },
+        "bioetl-overview-v2": {2005, 9605, 9606},
+    }
+    global_scope = {
+        "bioetl-incident-v1": {2005, 2010, 22005, 22010, 22011, 22012},
+        "bioetl-overview-v2": {2005, 9605},
+    }
+
+    def flatten(items) -> dict:
+        result = {p["id"]: p for p in items}
+        for p in items:
+            result.update(flatten(p.get("panels", [])))
+        return result
+
+    for uid, ids in expected.items():
+        native, adaptive = (
+            flatten(
+                json.loads(
+                    (_REPO_ROOT / "grafana" / folder / f"{uid}.json").read_bytes()
+                )["panels"]
+            )
+            for folder in ("dashboards", "dashboards-adaptive")
+        )
+        native_clock_ids = {
+            i for i, panel in native.items() if panel["title"].endswith(snapshot_clock)
+        }
+        current_views = {
+            i: view
+            for i, panel in adaptive.items()
+            if (view := panel.get("options", {}).get("currentView"))
+        }
+        assert native_clock_ids == current_views.keys() == ids
+        for i in ids:
+            first, second = native[i], adaptive[i]
+            original = first["targets"]
+            if len(original) == 1 and "panelId" in original[0]:
+                original = native[original[0]["panelId"]]["targets"]
+            assert second["targets"] == []
+            assert current_views[i]["queries"] == original
+            expected_scope = "global" if i in global_scope[uid] else "selected"
+            assert current_views[i]["clockScope"] == expected_scope
+            assert first["gridPos"] == second["gridPos"]
+            assert [link["url"] for link in first.get("links", [])] == [
+                link["url"] for link in second.get("links", [])
+            ]
+            assert "Period End" not in second["title"]
+        if uid == "bioetl-overview-v2":
+            assert "period end" in native[9605]["links"][0]["title"]
+            assert "current" in adaptive[9605]["links"][0]["title"]
+            assert 9603 not in current_views
+            assert "SELECTED RUN" in native[9603]["description"]

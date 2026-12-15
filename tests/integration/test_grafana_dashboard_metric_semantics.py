@@ -21,6 +21,7 @@ from bioetl.infrastructure.observability.prometheus_metric_registries import COU
 
 from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
 from tests.integration._grafana_test_support import (
+    panel_title_without_clock,
     get_dashboard_files,
     get_dashboard_panels,
     get_panel_expressions,
@@ -612,9 +613,9 @@ def test_runtime_diagnostic_panels_preserve_unknown_no_data_state() -> None:
         "Monitor Memory Pressure",
     }
     panels = {
-        panel.get("title"): panel
+        panel_title_without_clock(panel): panel
         for panel in get_dashboard_panels(dashboard)
-        if panel.get("title") in expected_panels
+        if panel_title_without_clock(panel) in expected_panels
     }
     assert set(panels) == expected_panels
 
@@ -640,7 +641,7 @@ def test_runtime_telemetry_gap_checks_scrape_and_rule_health() -> None:
         (
             item
             for item in get_dashboard_panels(dashboard)
-            if item.get("title") == "Monitor Coverage"
+            if panel_title_without_clock(item) == "Monitor Coverage"
         ),
         None,
     )
@@ -694,9 +695,9 @@ def test_runtime_domain_thresholds_match_alert_rule_policy() -> None:
         ],
     }
     panels = {
-        panel.get("title"): panel
+        panel_title_without_clock(panel): panel
         for panel in get_dashboard_panels(dashboard)
-        if panel.get("title") in expected_steps
+        if panel_title_without_clock(panel) in expected_steps
     }
     assert set(panels) == set(expected_steps)
     for panel_title, steps in expected_steps.items():

@@ -2,21 +2,22 @@
 # Native boards use Snapshot / period-end wording for dashboard-time evaluation.
 # Adaptive CURRENT panels restore live-clock titles and drop period-end / freshness
 # template tokens after `_project_current_time` removes `$workflow_evidence_freshness`.
-# Exact title equality is NOT required for these panels; unexpected diffs FAIL closed.
+# The common Native Period End clock suffix is verified separately.
+# These title deltas describe the remaining wording differences.
 version: 1
 owner: "@bioetl-observability"
 generator: scripts/ops/observability/grafana/_audit_presentation.py::_project_current_time
 expected_deltas:
   - uid: bioetl-overview-v2
     panel_id: 9605
-    native_title: "Review Fleet Alerts · Period End"
+    native_title: "Review Fleet Alerts"
     adaptive_title: "Review Fleet Alerts · Global Now"
     reason: native values are sampled at period end; Adaptive uses an independent live clock
   - uid: bioetl-overview-v2
-    panel_id: 9606
-    native_title: "Track Processing Start Age · Selected Period"
-    adaptive_title: "Track Processing Start Age"
-    reason: adaptive CURRENT clock restores the live processing age without a period-end evaluation
+    panel_id: 2005
+    native_title: "Monitor Global Alert Snapshot"
+    adaptive_title: "Monitor Global Alert State"
+    reason: Native shows a period-end snapshot while Adaptive reads global alert state now
   - uid: bioetl-incident-v1
     panel_id: 2461
     native_title: "Inspect Snapshot Missing Stage Signals"
@@ -32,8 +33,3 @@ expected_deltas:
     native_title: "Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h"
     adaptive_title: "Review Current Workflow Evidence · threshold 24h"
     reason: Snapshot→Current plus freshness token strip; hardcoded adaptive CURRENT title
-  - uid: bioetl-incident-v1
-    panel_id: 22012
-    native_title: "Inspect Stage Snapshot Clocks · period end"
-    adaptive_title: "Inspect Stage Snapshot Clocks"
-    reason: adaptive CURRENT restores pre-period-end title

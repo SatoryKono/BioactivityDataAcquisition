@@ -26,6 +26,7 @@ from tests.integration._grafana_dashboard_links_support import (
     _ranked_action_routes,
 )
 from tests.integration._grafana_test_support import (
+    panel_title_without_clock,
     _PROMQL_METRIC_SELECTOR_RE,
     _collect_dashboard_links,
     _extract_selector_labels,
@@ -435,7 +436,7 @@ def test_runtime_blockers_panel_does_not_filter_by_stage() -> None:
     The stage variable filter was the root cause of L0/L2 desync: Overview
     saw output backlog but Runtime Blockers filtered it out via stage=~"$stage".
     """
-    panels = {p.get("title"): p for p in _runtime_data_panels()}
+    panels = {panel_title_without_clock(p): p for p in _runtime_data_panels()}
     blockers_panel = panels.get("Monitor Active Blocker Count")
     assert blockers_panel is not None, "Monitor Active Blocker Count panel is missing"
     expr = blockers_panel["targets"][0]["expr"]
@@ -448,7 +449,7 @@ def test_runtime_blockers_panel_does_not_filter_by_stage() -> None:
 
 def test_runtime_blockers_includes_gold_write_missing() -> None:
     """Runtime Blockers must consume canonical runtime blocker reasons."""
-    panels = {p.get("title"): p for p in _runtime_data_panels()}
+    panels = {panel_title_without_clock(p): p for p in _runtime_data_panels()}
     blockers_panel = panels.get("Monitor Active Blocker Count")
     assert blockers_panel is not None
     expr = blockers_panel["targets"][0]["expr"]
@@ -459,7 +460,7 @@ def test_runtime_blockers_includes_gold_write_missing() -> None:
 
 def test_runtime_blockers_preserves_unknown_without_inline_conditions() -> None:
     """Runtime Blockers must not turn missing current telemetry into false OK."""
-    panels = {p.get("title"): p for p in _runtime_data_panels()}
+    panels = {panel_title_without_clock(p): p for p in _runtime_data_panels()}
     blockers_panel = panels.get("Monitor Active Blocker Count")
     assert blockers_panel is not None
     expr = blockers_panel["targets"][0]["expr"]
@@ -475,7 +476,7 @@ def test_runtime_current_panels_use_scoped_recording_rules_for_workflow_aliases(
     None
 ):
     """Runtime current-triage panels must delegate workflow_<pipeline> selectors to rules."""
-    panels = {p.get("title"): p for p in _runtime_data_panels()}
+    panels = {panel_title_without_clock(p): p for p in _runtime_data_panels()}
     expected_rules = {
         "Review Runtime Blockers": ("bioetl_runtime_current_blocker_reason_scoped",),
         "Monitor Active Blocker Count": (
@@ -499,7 +500,7 @@ def test_runtime_current_panels_use_scoped_recording_rules_for_workflow_aliases(
 
 def test_top_runtime_blockers_hides_prometheus_metric_name_column() -> None:
     """Top blocker table must not expose the Prometheus __name__ service column."""
-    panels = {p.get("title"): p for p in _runtime_data_panels()}
+    panels = {panel_title_without_clock(p): p for p in _runtime_data_panels()}
     panel = panels.get("Review Runtime Blockers")
     assert panel is not None
 

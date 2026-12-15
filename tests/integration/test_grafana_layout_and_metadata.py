@@ -22,6 +22,7 @@ from tests.integration._dashboard_layout_budgets import (
     panel_declared_row_cap,
 )
 from tests.integration._grafana_test_support import (
+    panel_title_without_clock,
     get_dashboard_files,
     get_dashboard_panels,
     load_dashboard,
@@ -194,7 +195,7 @@ def test_runtime_telemetry_gap_panel_keeps_readable_first_screen_width() -> None
     panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
     assert row["collapsed"] is True
     assert panels[9102]["gridPos"]["w"] >= 4
-    assert panels[9102]["title"] == "Monitor Coverage"
+    assert panel_title_without_clock(panels[9102]) == "Monitor Coverage"
     assert "bioetl_pipeline_runs_total" in str(panels[205]["targets"])
     assert panels[9102]["gridPos"]["y"] > row["gridPos"]["y"]
 
@@ -513,9 +514,9 @@ def test_control_plane_trust_panels_preserve_missing_telemetry() -> None:
     """Control-plane trust-state panels must not mask missing telemetry as zero."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
     panels = {
-        panel.get("title"): panel
+        panel_title_without_clock(panel): panel
         for panel in get_dashboard_panels(dashboard)
-        if panel.get("title")
+        if panel_title_without_clock(panel)
     }
 
     for title in (
@@ -593,9 +594,9 @@ def test_control_plane_exposes_terminal_events_and_telemetry_gap() -> None:
     """Control-plane must expose terminal ledger evidence and missing telemetry risk."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
     panels = {
-        panel.get("title"): panel
+        panel_title_without_clock(panel): panel
         for panel in get_dashboard_panels(dashboard)
-        if panel.get("title")
+        if panel_title_without_clock(panel)
     }
 
     expected = {
@@ -649,9 +650,9 @@ def test_control_plane_first_screen_normalizes_workflow_pipeline_aliases() -> No
     """Trust first-screen cards use thin pipeline selectors (#6574; no mega-expr glue)."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
     panels = {
-        panel.get("title"): panel
+        panel_title_without_clock(panel): panel
         for panel in get_dashboard_panels(dashboard)
-        if panel.get("title")
+        if panel_title_without_clock(panel)
     }
 
     for title in (
