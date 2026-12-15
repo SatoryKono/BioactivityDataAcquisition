@@ -723,7 +723,7 @@ _CP_REPLAY_READY = (
     "}]))})]"
 )
 _CP_REPLAY_CHECKS = (
-    "$map(replay_checks[$not(reason = 'exact_run_required')]"
+    "$map(replay_checks"
     "^(result='fail' ? 0 : result='unknown' ? 1 : "
     "result='pass' ? 2 : 3), function($row){"
     f"$merge([$row, {{'{FRAME}': 'replay_checks'}}])}})"

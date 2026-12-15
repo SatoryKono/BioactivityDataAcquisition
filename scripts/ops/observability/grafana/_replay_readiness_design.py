@@ -34,8 +34,7 @@ def stamp_exact_replay_queries(payload: dict) -> None:
 
     panels = {panel["id"]: panel for panel in payload["panels"]}
     checks = panels[9423]
-    # Fixed-height data rows fit all nine standard checks at 1280×720. Full
-    # values remain inspectable, and pagination still exposes extra checks.
+    # Fixed-height rows keep blockers visible. Pagination retains every check.
     checks["fieldConfig"]["defaults"]["custom"].update(
         wrapText=False, cellOptions={"type": "auto", "wrapText": False}
     )
@@ -44,7 +43,8 @@ def stamp_exact_replay_queries(payload: dict) -> None:
         checks,
         "Reason",
         {
-            "source_run_not_a_replay": "Source run is not a replay (source_run_not_a_replay)"
+            "exact_run_required": "Choose a Run ID in Run Explorer",
+            "source_run_not_a_replay": "Source run is not a replay (source_run_not_a_replay)",
         },
     )
     evidence = panels[9408]
@@ -71,7 +71,9 @@ def stamp_exact_replay_queries(payload: dict) -> None:
             "or status = 'QUERY ERROR' or summary.overall_status = 'QUERY ERROR') ? "
             "[{'status':'QUERY ERROR','label':'Run selection',"
             "'value_full':'Exact-run evidence unavailable','present':false}] : "
-            "(summary.overall_status = 'SELECT RUN' ? [] : "
+            "(summary.overall_status = 'SELECT RUN' ? "
+            "[{'status':'SELECT RUN','label':'Run selection','present':false,"
+            "'value_full':'Choose a Run ID in Run Explorer','why':'Exact run required'}] : "
             "($count(rows) > 0 ? [$map(rows^(present ? 1 : 0, priority, name), "
             "function($row){$merge([$row, {'why': $row.status = 'N/A' ? "
             "($row.name in ['replay_of_run_id','replay_of_manifest_id'] ? "
