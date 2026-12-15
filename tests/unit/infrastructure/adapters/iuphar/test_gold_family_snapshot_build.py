@@ -118,6 +118,32 @@ def test_unbound_registry_fails_before_output(tmp_path, inputs, changes, message
     assert not root.exists()
 
 
+def test_reviewed_inputs_require_a_digest_before_output(tmp_path, inputs):
+    root = tmp_path / "rejected"
+    inputs["reviewed_inputs_sha256"] = None
+    with pytest.raises(
+        ValueError, match="^reviewed inputs require a path and SHA-256$"
+    ):
+        build_snapshot_bundle(output_dir=root, **inputs)
+    assert not root.exists()
+
+
+def test_supplemental_csv_directory_requires_review_before_output(tmp_path, inputs):
+    root = tmp_path / "rejected"
+    sources = tmp_path / "supplemental"
+    sources.mkdir()
+    inputs.update(
+        reviewed_inputs=None,
+        reviewed_inputs_sha256=None,
+        supplemental_csv_dir=sources,
+    )
+    with pytest.raises(
+        ValueError, match="^supplemental CSV directory requires reviewed inputs$"
+    ):
+        build_snapshot_bundle(output_dir=root, **inputs)
+    assert not root.exists()
+
+
 @pytest.mark.parametrize("damage", ["registry", "digest", "escape", "missing"])
 def test_shadow_load_rejects_registry_damage_even_with_a_fresh_profile_hash(
     tmp_path, inputs, damage

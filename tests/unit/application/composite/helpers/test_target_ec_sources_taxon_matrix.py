@@ -12,6 +12,7 @@ from bioetl.application.composite.helpers.target_ec_sources import (
     _matching_taxon,
     _normalize_taxon,
     bound_ec_sources,
+    retain_target_ec_scope,
 )
 from bioetl.domain.normalization.target_effective_subclass_scope import (
     transporter_subgroup,
@@ -164,6 +165,21 @@ def test_ec_token_passes_with_valid_taxon_binding() -> None:
     sources = bound_ec_sources(row, {}, "CHEMBL1", "P12345")
     assert sources["uniprot"]["raw"] == "1.1.1.1"
     assert sources["uniprot"]["bound"] is True
+
+
+def test_review_scope_preserves_only_the_agreed_provider_revision() -> None:
+    row = {
+        "chembl.target.chembl_release": "CHEMBL_35",
+        "chembl_release": "CHEMBL_36",
+        "uniprot.protein.entry_version": 7,
+        "uniprot.protein.uniprot_entry_version": "7",
+    }
+    business = {}
+    retain_target_ec_scope(row, business, ("enzyme_subclass_projection_version",), None)
+    assert business == {
+        "chembl_release": "conflicting_revisions",
+        "uniprot_entry_version": "7",
+    }
 
 
 def test_transporter_subgroup_nan_and_empty_are_none() -> None:

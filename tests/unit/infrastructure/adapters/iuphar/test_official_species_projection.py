@@ -172,6 +172,20 @@ def test_reject_unbound_or_invalid_confirmations(entry_evidence, bad):
         project_official_export(entry_evidence, candidate_accessions=bad)
 
 
+def test_verified_accession_must_be_among_competing_identifiers(tmp_path):
+    row = synthetic_export_row()
+    competitors = "Q12345|Q98765"
+    row["Rat SwissProt"] = competitors
+    sources = synthetic_snapshot_sources(tmp_path, rows=[row], species=("10116",))
+    evidence = load_source_evidence(*sources)
+    with pytest.raises(
+        ValueError, match="^verified accession not among competing identifiers$"
+    ):
+        project_official_export(
+            evidence, candidate_accessions={("1", "10116", competitors): "P12345"}
+        )
+
+
 @pytest.mark.parametrize(
     ("fields", "reason"),
     [

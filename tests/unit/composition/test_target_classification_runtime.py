@@ -18,6 +18,7 @@ from bioetl.application.core.batch_transformer_attempt_success import (
 from bioetl.application.core.record_normalization_processor import (
     RecordNormalizationProcessor,
 )
+from bioetl.application.pipelines.chembl.assay_transformer import AssayTransformer
 from bioetl.application.pipelines.chembl.target_transformer import TargetTransformer
 from bioetl.application.services.target_runtime.scope import (
     TARGET_CLASSIFICATION_DEPENDENCY_KEY,
@@ -148,6 +149,24 @@ def _transformer(config: PipelineYamlConfig, root: Path):
         metrics=None,
         settings=SimpleNamespace(data_dir=root),
     )
+
+
+def test_shadow_target_classification_requires_target_transformer(
+    shadow_config, tmp_path
+):
+    builder = TransformerBuilder("chembl", "chembl_target", lambda _: "target")
+    with pytest.raises(
+        TypeError, match="^target classification requires a TargetTransformer$"
+    ):
+        builder.build(
+            transformer_class=AssayTransformer,
+            yaml_config=shadow_config,
+            domain_config=yaml_config_to_domain(shadow_config),
+            pandera_silver_schema=None,
+            tracer=None,
+            metrics=None,
+            settings=SimpleNamespace(data_dir=tmp_path / "evidence"),
+        )
 
 
 def _context() -> PipelineContext:

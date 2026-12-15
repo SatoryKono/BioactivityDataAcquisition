@@ -151,6 +151,25 @@ def test_late_runtime_attachment_preserves_bindings_and_policy() -> None:
     )
 
 
+def test_metrics_attachment_waits_for_logger_before_reporting_policy() -> None:
+    metrics = create_autospec(MetricsPort, instance=True)
+    logger = create_autospec(LoggerPort, instance=True)
+    policy = StereoPolicy(enabled=True)
+    telemetry = StereochemistryTelemetryRecorder(provider="pubchem", policy=policy)
+
+    telemetry.attach_runtime(metrics=metrics)
+    assert telemetry.metrics is metrics
+    assert telemetry.logger is None
+
+    telemetry.attach_runtime(logger=logger)
+    telemetry.attach_runtime(logger=logger, metrics=metrics)
+    assert telemetry.metrics is metrics
+    assert telemetry.logger is logger
+    logger.info.assert_called_once()
+    assert logger.info.call_args.args == ("stereochemistry_policy_active",)
+    assert logger.info.call_args.kwargs["policy_version"] == policy.policy_version
+
+
 def test_disabled_service_does_not_call_adapter_or_stage_metrics() -> None:
     calculator = create_autospec(StereochemistryPort, instance=True)
     metrics = create_autospec(MetricsPort, instance=True)
