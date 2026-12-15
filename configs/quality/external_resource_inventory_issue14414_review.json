@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "2e6323338b65188e508a12a609e68d3801556d71",
-  "source_ref": "394bf3b6624a25837cc7dd0ffc27444bab4b4ac4",
+  "catalog_ref": "832829473ff94894332a41fb8e0312144e56d7ed",
+  "source_ref": "383089bac90696750f92548c2bf49173bc68d923",
   "source_reviews": {
     "src/bioetl/application/core/_filtered_data_source_fetch_support.py": "Applies the cursor to the existing single-column filtered generator. I/O and cleanup still belong to the wrapped adapter.",
     "src/bioetl/application/core/_filtered_data_source_support.py": "Clears the in-memory cursor on entry. The source still owns the async context and input reader.",
