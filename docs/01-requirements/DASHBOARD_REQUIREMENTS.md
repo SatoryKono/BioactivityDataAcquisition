@@ -4,7 +4,7 @@ Version: 1.0.0
 Status: active
 Class: normative
 Owner: BioETL Team
-Last verified: 2026-11-30
+Last verified: 2026-12-15
 
 ______________________________________________________________________
 
@@ -315,7 +315,7 @@ are locked by `DASH-FIT-003` against the shipped JSON and
 | --- | --- | --- |
 | `bioetl-control-plane-v1` | `Review Exact Replay Readiness` (`9422`) | exact-run readiness from saved inputs; CURRENT `9401` is not this answer |
 | `bioetl-overview-v2` | `Review Selected Run Status` (`9603`) + `Review Run Domains` (`9002`) | Saved HTTP evidence for the selected Run ID. Provider evidence/check remains available at `9480` / `9481`. |
-| `bioetl-dq-v2` | `Review Selected Run Status` (`9406`) | saved HTTP evidence for the selected Run ID |
+| `bioetl-dq-v2` | `Review Selected Run Quality` (`9406`) | Show the saved Data Quality domain verdict and reason separately from the aggregate Run verdict, Processing and Trust for the same Run ID. |
 | `bioetl-incident-v1` | `Inspect Ranked Suspects` (`2010`) | highest-confidence suspect matrix |
 | `bioetl-run-explorer-v1` | `Inspect Recent Runs (last 20)` (`3010`) | Browse/select the exact run via picker `3010` only. Identity and processed records are on destination dashboards, not this UID. |
 

@@ -275,7 +275,8 @@ Normative rules:
 Each owner shows scope and selection; panel IDs are local to that dashboard.
 Overview uses `99`, Replay Readiness/DQ/Incident use `9400`; Run Explorer uses `1`.
 Incident `9401` is CURRENT; Overview `9604` reuses saved domain response `9002`.
-DQ `9406` is saved assessment. There is no mandatory duplicate Status/ID/Records
+DQ `9406` separates the saved Data Quality domain and its reason from the aggregate
+Run verdict. There is no mandatory duplicate Status/ID/Records
 shell on every dashboard.
 
 - Run ID options use the local `/ops/control-plane/filter-options` catalog.
