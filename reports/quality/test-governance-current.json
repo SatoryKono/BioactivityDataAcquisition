@@ -27,7 +27,7 @@
       "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py",
       "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py"
     ],
-    "scanned_test_count": 387,
+    "scanned_test_count": 388,
     "unreviewed_count": 0
   },
   "assertion_branch_reachability_percent": 100.0,
@@ -321,28 +321,28 @@
     },
     {
       "category": "intentional_no_exception_contract",
-      "line": "71",
+      "line": "72",
       "path": "tests/unit/infrastructure/storage/test_gold_writer_validation_mixin.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
       "test_name": "test_validate_records_non_empty"
     },
     {
       "category": "intentional_no_exception_contract",
-      "line": "82",
+      "line": "83",
       "path": "tests/unit/infrastructure/storage/test_gold_writer_validation_mixin.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
       "test_name": "test_validate_scd2_requirements_non_scd2_mode_skips"
     },
     {
       "category": "intentional_no_exception_contract",
-      "line": "120",
+      "line": "121",
       "path": "tests/unit/infrastructure/storage/test_gold_writer_validation_mixin.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
       "test_name": "test_validate_schema_strict_passes"
     },
     {
       "category": "intentional_no_exception_contract",
-      "line": "149",
+      "line": "150",
       "path": "tests/unit/infrastructure/storage/test_gold_writer_validation_mixin.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
       "test_name": "test_validate_schema_accepts_strict_config"
@@ -875,18 +875,18 @@
       "test_count": 16
     },
     "medallion_storage": {
-      "assertion_backed_tests": 13,
+      "assertion_backed_tests": 14,
       "assertion_examples": [
         "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py:69",
         "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py:120",
         "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py:157",
         "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py:217",
-        "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:66",
-        "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:95",
-        "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:113",
-        "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:132",
-        "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:158",
-        "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:187"
+        "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:69",
+        "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:98",
+        "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:116",
+        "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:135",
+        "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:161",
+        "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:190"
       ],
       "assertless_tests": [],
       "intentional_no_exception_tests": 0,
@@ -894,7 +894,7 @@
         "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py",
         "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py"
       ],
-      "test_count": 13
+      "test_count": 14
     },
     "pipeline_run_fsm": {
       "assertion_backed_tests": 81,
@@ -1036,7 +1036,7 @@
         "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py",
         "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py"
       ],
-      "scanned_test_count": 387,
+      "scanned_test_count": 388,
       "unreviewed_count": 0
     },
     "assertion_branch_reachability_percent": 100.0,
@@ -1330,28 +1330,28 @@
       },
       {
         "category": "intentional_no_exception_contract",
-        "line": "71",
+        "line": "72",
         "path": "tests/unit/infrastructure/storage/test_gold_writer_validation_mixin.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
         "test_name": "test_validate_records_non_empty"
       },
       {
         "category": "intentional_no_exception_contract",
-        "line": "82",
+        "line": "83",
         "path": "tests/unit/infrastructure/storage/test_gold_writer_validation_mixin.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
         "test_name": "test_validate_scd2_requirements_non_scd2_mode_skips"
       },
       {
         "category": "intentional_no_exception_contract",
-        "line": "120",
+        "line": "121",
         "path": "tests/unit/infrastructure/storage/test_gold_writer_validation_mixin.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
         "test_name": "test_validate_schema_strict_passes"
       },
       {
         "category": "intentional_no_exception_contract",
-        "line": "149",
+        "line": "150",
         "path": "tests/unit/infrastructure/storage/test_gold_writer_validation_mixin.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
         "test_name": "test_validate_schema_accepts_strict_config"
@@ -1615,18 +1615,18 @@
         "test_count": 16
       },
       "medallion_storage": {
-        "assertion_backed_tests": 13,
+        "assertion_backed_tests": 14,
         "assertion_examples": [
           "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py:69",
           "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py:120",
           "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py:157",
           "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py:217",
-          "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:66",
-          "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:95",
-          "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:113",
-          "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:132",
-          "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:158",
-          "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:187"
+          "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:69",
+          "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:98",
+          "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:116",
+          "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:135",
+          "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:161",
+          "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py:190"
         ],
         "assertless_tests": [],
         "intentional_no_exception_tests": 0,
@@ -1634,7 +1634,7 @@
           "tests/unit/infrastructure/storage/test_medallion_regression_envelope.py",
           "tests/unit/infrastructure/storage/test_silver_writer_merged_mixin.py"
         ],
-        "test_count": 13
+        "test_count": 14
       },
       "pipeline_run_fsm": {
         "assertion_backed_tests": 81,
@@ -1795,12 +1795,12 @@
     },
     "top_duplicate_test_names": [],
     "total_test_files": 3619,
-    "total_test_functions": 36954,
+    "total_test_functions": 36958,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "531c470b9eb73261f60fc30818831a64e2a74d4ecf2741e4051ca5ccf0807b58",
+  "source_tree_sha256": "b5aae82c9277f339728877d97b65b3150865a68d6f675254dc93c2789ad0155d",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 69,
@@ -1863,7 +1863,7 @@
   },
   "top_duplicate_test_names": [],
   "total_test_files": 3619,
-  "total_test_functions": 36954,
+  "total_test_functions": 36958,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }
