@@ -7,6 +7,8 @@ mapping is proven on realistic resolutions.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from bioetl.domain.config.runtime import ParentStructurePolicy
@@ -284,6 +286,16 @@ def test_publishing_without_neutralization_is_rejected() -> None:
     fragment = _resolve(_api("CCN", cation_sites=1), _chloride())
     with pytest.raises(ValueError, match="requires neutralization"):
         assemble_parent_structure(fragment, neutralized=None, policy_version="1.0.0")
+
+
+def test_publishing_without_parent_smiles_is_rejected() -> None:
+    fragment = replace(_resolve(_api("CCO")), parent_smiles=None)
+    with pytest.raises(
+        ValueError, match="^A publishing fragment decision requires a parent SMILES$"
+    ):
+        assemble_parent_structure(
+            fragment, neutralized=_neutralized("CCO"), policy_version="1.0.0"
+        )
 
 
 def test_removed_name_falls_back_to_smiles() -> None:

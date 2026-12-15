@@ -10,6 +10,11 @@ import pytest
 from bioetl.domain.mapping.protein_class_target_type import (
     derive_protein_class_target_type,
 )
+from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
+from bioetl.domain.normalization.target_effective_enzyme_subclass import (
+    valid_effective_enzyme_subclasses,
+)
 from bioetl.infrastructure.adapters.iuphar import (
     IupharTargetClassificationAdapter,
     load_profile,
@@ -299,6 +304,58 @@ def test_joined_ec_fallback_requires_recognized_categories(classify, codes, labe
     result = classify(row)
     assert result["effective_class"] == label
     assert result["target_working_subclass"] != "Multifunctional"
+
+
+def test_effective_subclasses_reject_missing_parse_on_unbound_ec_source():
+    profile = load_profile(_PROFILE, _PROFILE_SHA256, require_acceptance=True)
+    adapter = IupharTargetClassificationAdapter(
+        profile, table_contract="3.6.0", joined_ec_sources=True
+    )
+    row = _protein(
+        "CHEMBL980016", "Q00006", 9016, "Synthetic enzyme", ("1.1.1.34", "7.1.1.1")
+    )
+    inputs = {
+        **row,
+        "target_components": json.dumps(row["target_components"]),
+        "component_accessions": json.dumps(row["component_accessions"]),
+        "target_ec_sources_v1": {
+            "uniprot": {
+                "column": "protein_ec_numbers",
+                "raw": "1.1.1.34",
+                "accession": "Q00001",
+                "target_id": row["target_id"],
+                "primary_component_id": row["primary_component_id"],
+                "taxonomy_id": row["taxonomy_id"],
+                "bound": True,
+            }
+        },
+    }
+    projection = adapter.classify_record(
+        inputs,
+        input_row_id=row["target_id"],
+        run_id="3b7ed7fc-6377-47c3-b266-8e5e13de3f75",
+        run_started_at="2026-12-07T00:00:00+00:00",
+    ).projection
+    baseline = {**inputs, **projection}
+    assert valid_ec_decision(baseline)
+    assert valid_effective_enzyme_subclasses(baseline)
+
+    ec_evidence = json.loads(baseline["ec_evidence"])
+    [uniprot] = [
+        source for source in ec_evidence["sources"] if source["provider"] == "uniprot"
+    ]
+    assert uniprot["component_bound"] is False
+    assert isinstance(uniprot["parsed"], list)
+    uniprot["parsed"] = None
+    subclass_evidence = json.loads(baseline["target_subclass_evidence"])
+    subclass_evidence["ec_sources"] = ec_evidence["sources"]
+    incomplete = {
+        **baseline,
+        "ec_evidence": serialize_json_canonical(ec_evidence),
+        "target_subclass_evidence": serialize_json_canonical(subclass_evidence),
+    }
+    assert valid_ec_decision(incomplete)
+    assert not valid_effective_enzyme_subclasses(incomplete)
 
 
 def test_two_leaf_codes_in_one_group_have_one_working_subclass(classify):

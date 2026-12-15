@@ -86,6 +86,31 @@ def test_current_projection_does_not_consume_scoped_gene_names() -> None:
     )
 
 
+def test_only_validated_activity_retains_the_ec_policy_in_business_data() -> None:
+    row = {
+        "target_id": "CHEMBL1",
+        "chembl.target.target_type": "SINGLE PROTEIN",
+        "chembl.target.taxonomy_id": 9606,
+        "chembl.target.target_ec_numbers": "1.1.1.1",
+        "uniprot.idmapping.uniprot_accession": "P12345",
+        "uniprot.protein.accession": "P12345",
+        "uniprot.protein.taxonomy_id": 9606,
+        "uniprot.protein.protein_ec_numbers": "1.1.1.1",
+    }
+    validated = feature_bundle(row, {}, target_ec_policy="validated_activity_v1")[
+        "business"
+    ]
+    complete = feature_bundle(row, {}, target_ec_policy="complete_subclass_ec_v1")[
+        "business"
+    ]
+    sources = validated["target_ec_sources_v1"]
+    assert sources == complete["target_ec_sources_v1"]
+    assert sources["chembl"]["bound"] is True
+    assert sources["uniprot"]["bound"] is True
+    assert validated["target_ec_policy"] == "validated_activity_v1"
+    assert "target_ec_policy" not in complete
+
+
 def test_composite_selector_is_versioned_and_ids_unchanged() -> None:
     assert (
         composite_classification_fields_for_version("1.1.0")

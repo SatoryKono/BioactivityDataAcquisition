@@ -27,6 +27,7 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV40,
 )
 from bioetl.domain.exceptions.gold_write import GoldWriteValidationFailure
+from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     ENZYME_SUBCLASS_PROJECTION_VERSION,
@@ -681,6 +682,11 @@ def test_ec_axis_matches_ranked_policy_and_ignores_unbound_enrichment(raw, expec
             "2.7.11",
         ]
         assert evidence["sources"][1]["groups"] == []
+        assert evidence["reported_groups"] == [2]
+        evidence["reported_groups"] = [1]
+        assert not valid_ec_decision(
+            {**inputs, **result, "ec_evidence": serialize_json_canonical(evidence)}
+        )
 
 
 @pytest.mark.parametrize("form_field", ["pref_name", "ec_component_form"])

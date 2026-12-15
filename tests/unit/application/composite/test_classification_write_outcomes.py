@@ -28,6 +28,24 @@ def targets(tmp_path):
 
 
 @pytest.mark.asyncio
+async def test_classified_write_requires_targets_before_any_effect() -> None:
+    stage = Mock(spec=CompositeTargetClassification)
+    write = AsyncMock()
+    on_seal = Mock()
+
+    with pytest.raises(
+        ValueError, match="^classified merge requires physical output targets$"
+    ):
+        await commit_joined_classification(
+            stage, "run", write, targets=None, on_seal=on_seal
+        )
+
+    assert stage.mock_calls == []
+    write.assert_not_awaited()
+    on_seal.assert_not_called()
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("error", [OSError("ambiguous"), asyncio.CancelledError()])
 async def test_write_failure_retains_sealed_evidence(
     error: BaseException, targets

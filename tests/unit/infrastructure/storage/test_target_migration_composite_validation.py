@@ -654,6 +654,18 @@ def test_v33_replay_rejects_each_tampered_projection(replay_rows, field):
         )
 
 
+def test_v33_replay_rejects_missing_saved_effective_class(replay_rows):
+    silver, inputs, profile, started = replay_rows
+    del silver[0]["effective_class"]
+    with pytest.raises(
+        ValueError,
+        match="^composite classifier projection is incomplete: effective_class$",
+    ):
+        validate_composite_target_v33_classifier_replay(
+            silver, inputs, profile=profile, run_id="fixture", run_started_at=started
+        )
+
+
 @pytest.mark.parametrize(
     ("field", "value"),
     [

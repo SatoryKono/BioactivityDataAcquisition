@@ -76,6 +76,21 @@ def test_published_successor_accepts_logical_and_stored_fragment_ids(
     )
 
 
+def test_attested_gold_writes_preserve_silver_path_conflicts() -> None:
+    first, first_event = _write("previous")
+    last, last_event = _write("head")
+    silver = DatasetRef("silver", "chembl.cell_line", path="silver/cell_line")
+    conflicting_silver = replace(silver, path="silver/alternate")
+    fragments = (
+        replace(first, nodes=(*first.nodes, silver.to_node_ref())),
+        replace(last, nodes=(*last.nodes, conflicting_silver.to_node_ref())),
+    )
+
+    assert identity_gaps(
+        manifest=_HEAD, fragments=fragments, ledger_entries=(first_event, last_event)
+    ) == ["node_definition_conflict:silver:chembl.cell_line"]
+
+
 @pytest.mark.parametrize(
     "change",
     [

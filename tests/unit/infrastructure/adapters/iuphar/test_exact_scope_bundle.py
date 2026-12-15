@@ -183,6 +183,14 @@ def test_extended_receipt_binds_additional_reference_pin(tmp_path):
     )
 
 
+def test_rehashed_extended_profile_rejects_an_unexpected_field(tmp_path):
+    root, _, profile, _ = _fixture(tmp_path)
+    assert _load(root, profile).extended_reference is not None
+    profile["unexpected_field"] = "synthetic"
+    with pytest.raises(ValueError, match="^invalid extended profile fields$"):
+        _load(root, profile)
+
+
 def test_pinned_synthetic_bundle_resolves_and_admission_requires_receipt(tmp_path):
     root, _, profile, _ = _fixture(tmp_path)
     loaded = _load(root, profile)

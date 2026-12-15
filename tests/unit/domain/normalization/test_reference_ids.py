@@ -37,6 +37,7 @@ from bioetl.domain.normalization._reference_id_registry import (
     build_reference_identifier_families,
 )
 from bioetl.domain.normalization.reference_ids import (
+    normalize_target_taxon_id,
     reference_identifier_families,
     reference_identifier_family,
 )
@@ -47,6 +48,11 @@ pytestmark = pytest.mark.unit
 
 def _legacy_transport_url(secure_url: str) -> str:
     return "http" + secure_url.removeprefix("https")
+
+
+def test_target_taxon_normalization_preserves_fractional_value() -> None:
+    assert normalize_target_taxon_id(" 9606.5 ") == "9606.5"
+    assert normalize_target_taxon_id(9606.0) == "9606"
 
 
 def test_reference_identifier_registry_covers_non_chembl_provider_families() -> None:
