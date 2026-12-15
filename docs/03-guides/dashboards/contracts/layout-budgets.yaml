@@ -124,6 +124,7 @@ first_window_containment_types:
 - stat
 - table
 - bioetl-selectorshell-panel
+# Each table declares its own bind mode. Pagination preserves the full result.
 first_window_summary_tables:
 - dashboard: bioetl-overview-v2.json
   id: 99

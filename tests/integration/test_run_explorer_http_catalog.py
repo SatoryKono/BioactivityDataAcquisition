@@ -99,9 +99,17 @@ def test_panel_3010_variable_params_use_percentencode_or_csv() -> None:
             assert ":percentencode" in url or ":queryparam" in url
 
 
-def test_recent_report_link_preserves_row_url_through_transforms() -> None:
-    dashboard = load_dashboard(Path("grafana/dashboards/bioetl-run-explorer-v1.json"))
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_recent_report_link_preserves_row_url_through_transforms(profile: str) -> None:
+    dashboard = load_dashboard(
+        Path("grafana") / profile / "bioetl-run-explorer-v1.json"
+    )
     panel = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 3010)
+    assert panel["gridPos"]["h"] == 30
+    target = panel["targets"][0]
+    assert target["url"] == _PANEL_3010_ENCODED_URL
+    # Keep the label contract covered even where the JSONata engine is optional.
+    assert re.search(r'"pipeline_label"\s*:\s*pipeline\s*[,}]', target["root_selector"])
     overrides = {
         item["matcher"]["options"]: {
             prop["id"]: prop["value"] for prop in item["properties"]
@@ -120,7 +128,56 @@ def test_recent_report_link_preserves_row_url_through_transforms() -> None:
     organize = next(
         t["options"] for t in panel["transformations"] if t["id"] == "organize"
     )
-    assert "report_url" not in organize["excludeByName"]
+    fields = next(
+        t["options"]["include"]["names"]
+        for t in panel["transformations"]
+        if t["id"] == "filterFieldsByName"
+    )
+    required = {
+        "pipeline",
+        "pipeline_label",
+        "run_id",
+        "report_url",
+        "pipeline_passport_path",
+        "workflow_passport_path",
+    }
+    assert required.issubset(fields)
+    assert required.isdisjoint(organize["excludeByName"])
+    assert organize["renameByName"]["pipeline_label"] == "Pipeline"
+    assert overrides["Pipeline"].get("custom.hidden") is not True
+    for name, props in overrides.items():
+        assert bool(props.get("custom.hideFrom.viz")) == bool(
+            props.get("custom.hidden")
+        ), name
+    assert overrides["Pipeline"]["custom.wrapText"] is True
+    assert overrides["Started"]["custom.wrapText"] is True
+    if profile == "dashboards-adaptive":
+        assert "Pipeline" in panel["options"]["compactFields"]
+        assert "mappings" not in overrides["Pipeline"]
+        assert "maxRowHeight" not in panel["options"]
+        for name in ("Workflow", "Duration", "Data Quality"):
+            assert not overrides[name].get("custom.hidden")
+    else:
+        assert panel["options"]["maxRowHeight"] == 39
+        assert overrides["Pipeline"]["mappings"] == [
+            {
+                "type": "regex",
+                "options": {"pattern": "/_/g", "result": {"text": "_\u200b"}},
+            }
+        ]
+    assert overrides["Pipeline"]["links"][0]["url"].endswith(
+        "/${__data.fields.pipeline_passport_path:raw}"
+    )
+    assert any(
+        link["url"].endswith("/${__data.fields.workflow_passport_path:raw}")
+        for link in links
+    )
+    overview = urlparse(overrides["Overview"]["links"][0]["url"])
+    assert overview.path.startswith("/d/bioetl-overview-v2/")
+    for destination in (overview, urlparse(links[0]["url"])):
+        params = parse_qs(destination.query)
+        assert params["var-pipeline"] == ["${__data.fields.pipeline:percentencode}"]
+        assert params["var-run_id"] == ["${__data.fields.run_id:percentencode}"]
     assert "report_label" not in organize["renameByName"]
     assert overrides["report_label"]["custom.hidden"] is True
 
@@ -409,11 +466,14 @@ def test_run_explorer_flex_columns_omit_custom_width() -> None:
     for field in ("Workflow", "Pipeline", "Saved Evidence", "Data Quality"):
         assert field not in widths
         assert min_widths[field] >= 80
-    assert widths["Replay Readiness"] == 125
-    assert widths["Run ID"] == 110
+    assert widths["Replay Readiness"] == 88
+    assert widths["Run ID"] == 96
     assert min_widths["Run ID"] == 50
-    assert widths["Started"] == 224
+    assert "Started" not in widths
+    assert min_widths["Started"] == 134
+    assert min_widths["Pipeline"] == 151
     assert widths["Overview"] == min_widths["Overview"] == 80
     visible_width = _visible_table_width(widths, min_widths, hidden)
-    budget = (1366 // 2) * panel["gridPos"]["w"] // 24 - 40
+    # Native Grafana 13.2.3 reserves 116 px for side controls and gutters.
+    budget = (1366 // 2) * panel["gridPos"]["w"] // 24 - 116
     assert visible_width <= budget

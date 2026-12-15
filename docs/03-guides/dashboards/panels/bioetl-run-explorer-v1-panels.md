@@ -19,12 +19,17 @@ menu leaves at least 800 CSS pixels for the panel. Each row offers **Open Overvi
 and **Details**. Scroll the page to reach the last launch. The narrow card puts
 **Open Overview** first and offers **Previous** and **Next** for all twenty runs.
 
+The Pipeline column and the compact card keep the canonical provider prefix.
+For example, `chembl_publication` and `pubmed_publication` identify distinct
+pipelines. Wrapping is visual. Overview and passport actions keep the original
+pipeline identifier and Overview receives the full UUID of the selected row.
+
 ## Columns and links
 
 | Column | Value | Destination |
 | --- | --- | --- |
 | Workflow | Workflow name; — when absent | Workflow passport |
-| Pipeline | Pipeline name | Pipeline passport |
+| Pipeline | Full pipeline name including the provider prefix | Pipeline passport |
 | Provider | Recorded provider; N/A when absent | Overview Provider Evidence (`9480`) / Incident |
 | Run ID | Short UUID; Select this run writes `$run_id`; full UUID in report link title | Same dashboard Selected Run, then persisted Report |
 | Started | YYYY-MM-DD HH:mm with browser UTC offset. Adaptive Details includes the source time in ISO UTC. | Descending sort |

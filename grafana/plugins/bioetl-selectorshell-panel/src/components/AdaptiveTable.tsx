@@ -127,10 +127,24 @@ function safeField(field: Field): Field {
   return getLinks ? { ...field, getLinks: (options) => getLinks(options).filter(usableLink) } : field;
 }
 
-function Value({ field, row, preview = false, allLinks = false }: Readonly<{ field: Field; row: number; preview?: boolean; allLinks?: boolean }>) {
+// A soft break preserves the canonical identifier in copied text and links.
+function pipelineText(value: string) {
+  const [first, ...rest] = value.split('_');
+  let prefix = first;
+  const text: React.ReactNode[] = [first];
+  for (const part of rest) {
+    prefix += `_${part}`;
+    text.push(<React.Fragment key={prefix}>_<wbr />{part}</React.Fragment>);
+  }
+  return text;
+}
+
+function Value({ field, row, preview = false, allLinks = false, wrapPipeline = false }: Readonly<{
+  field: Field; row: number; preview?: boolean; allLinks?: boolean; wrapPipeline?: boolean;
+}>) {
   const full = valueText(field, row);
   // The full value remains in the explicit details view. Do not CSS-clip data.
-  const text = previewText(label(field), full, preview);
+  const text = wrapPipeline ? pipelineText(full) : previewText(label(field), full, preview);
   const colored = ['color-text', 'color-background'].includes(field.config.custom?.cellOptions?.type);
   const color = colored ? field.display?.(field.values[row])?.color : undefined;
   const links = field.getLinks?.({ valueRowIndex: row })?.filter(usableLink) ?? [];
@@ -181,7 +195,7 @@ function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount
                 ) : null}</th>
                 <td>{isRuns && label(field) === 'Overview'
                   ? <div className={compactResult}><span>{valueText(field, row)}</span><OverviewAction field={field} row={row} /></div>
-                  : <Value field={field} row={row} preview={!isRuns} />}</td>
+                  : <Value field={field} row={row} preview={!isRuns} wrapPipeline={isRuns && label(field) === 'Pipeline'} />}</td>
               </tr>
             ))}</tbody>
           </table>
@@ -226,7 +240,7 @@ function RunComparison({ frame, rows, onDetails }: Readonly<{
         return (
           <tr key={row}>
             <td>{display(started, row)}</td>
-            <td>{display(pipeline, row)}</td>
+            <td>{pipelineText(display(pipeline, row))}</td>
             <td>{id ? <Value field={id} row={row} /> : runLabel}</td>
             <td style={{ color: resultColor }}>{display(overview, row)}</td>
             <td><OverviewAction field={overview} row={row} /></td>
