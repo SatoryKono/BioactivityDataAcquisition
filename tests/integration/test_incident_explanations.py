@@ -6,7 +6,6 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-import yaml
 
 # Grafana 12 / scenes VARIABLE_REGEX. An unknown name is returned unchanged.
 _GRAFANA_VARIABLE = re.compile(
@@ -338,6 +337,8 @@ def test_global_suspects_route_to_row_scope_without_reusing_a_saved_run(profile)
     from tests.integration._grafana_test_support import (
         get_dashboard_panels,
         load_dashboard,
+        load_global_suspect_handoff_contract,
+        matches_global_suspect_handoff,
     )
 
     def model(uid):
@@ -345,9 +346,7 @@ def test_global_suspects_route_to_row_scope_without_reusing_a_saved_run(profile)
         return {p["id"]: p for p in get_dashboard_panels(dashboard)}
 
     panels = model("bioetl-incident-v1")
-    contract = yaml.safe_load(
-        Path("docs/03-guides/dashboards/contracts/navigation-links.yaml").read_bytes()
-    )["selection_serialization"]["global_suspect_handoffs"]
+    contract = load_global_suspect_handoff_contract()
     assert set(contract["rows"]) == {"2002", "2003", "2004"}
     assert set(contract["reset"]) == {"workflow", "pipeline", "run_type", "run_id"}
     for panel_id, route in contract["rows"].items():
@@ -362,15 +361,8 @@ def test_global_suspects_route_to_row_scope_without_reusing_a_saved_run(profile)
         (link,) = next(p["value"] for p in override["properties"] if p["id"] == "links")
         assert link["title"] == route["label"]
         assert link["includeVars"] is False
-        assert "${__url_time_range}" in link["url"]
+        assert matches_global_suspect_handoff(contract["source_uid"], link)
         query = parse_qs(urlsplit(link["url"]).query, keep_blank_values=True)
-        assert query["viewPanel"] == [str(route["target_panel"])]
-        assert urlsplit(link["url"]).path.split("/")[2] == route["target_uid"]
-        token = "${__data.fields." + route["field"] + ":percentencode}"
-        assert query[f"var-{route['scope']}"] == [token]
-        for k, v in contract["reset"].items():
-            if k != route["scope"]:
-                assert query["var-" + k] == [v]
         assert query["var-run_id"] == ["-"]
         assert "${run_id" not in link["url"]
         if route["scope"] == "provider":
