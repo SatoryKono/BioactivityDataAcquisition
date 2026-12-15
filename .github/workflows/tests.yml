@@ -1300,10 +1300,11 @@ jobs:
         uses: ./.github/actions/setup-python-uv
         with:
           python-version: ${{ matrix.python-version }}
+          uv-extras: ${{ matrix.test-group.name == 'unit-infrastructure' && 'dev tracing chemistry' || 'dev tracing' }}
           enable-pytest-cache: "true"
           pytest-cache-prefix: "pytest-${{ matrix.python-version }}-${{ matrix.test-group.name }}"
           pytest-cache-fingerprint: ${{ hashFiles(matrix.test-group.cache_glob, 'tests/conftest.py', 'pyproject.toml') }}
-          uv-extras: ${{ matrix.test-group.name == 'unit-infrastructure' && 'dev tracing chemistry' || 'dev tracing' }}
+
       - name: Run Tests (${{ matrix.test-group.name }} on Python ${{ matrix.python-version }})
         id: run-tests
         env:
