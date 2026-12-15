@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Protocol
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from bioetl.application.core._filtered_data_source_fetch_support import (
+    from bioetl.application.core.data_sources.filtered import (
         FilteredResumeCursor,
     )
     from bioetl.domain.filtering import (

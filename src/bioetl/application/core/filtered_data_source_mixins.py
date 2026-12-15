@@ -60,22 +60,6 @@ class _FilteredDataSourceFetchMixin(
 ):
     """Fetch and filtering behavior for FilteredDataSource."""
 
-    _filter_cursor: fetch_support.FilteredResumeCursor | None = None
-
-    def prepare_filter_resume(
-        self,
-        *,
-        offset: int,
-        saved: object,
-        limit: int | None,
-        query: str | None,
-    ) -> fetch_support.FilteredResumeCursor | None:
-        """Start an execution after the effective ID list has been loaded."""
-        self._filter_cursor = fetch_support.prepare_filter_cursor(
-            self, offset=offset, saved=saved, limit=limit, query=query
-        )
-        return self._filter_cursor
-
     def _matches_valid_combination(
         self,
         record: JsonDict,  # Any: filter record values vary (str|int|float|list)

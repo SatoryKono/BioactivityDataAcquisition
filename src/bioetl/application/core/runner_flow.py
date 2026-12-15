@@ -6,11 +6,14 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Protocol, cast
 
+from bioetl.application.core._runner_dependency_support import (
+    bind_filtered_checkpoint,
+    extract_checkpoint_offset,
+)
 from bioetl.application.core.batch_operation_errors import (
     OPERATION_ERRORS,
     OperationErrorTypes,
 )
-from bioetl.application.core.data_sources.filtered import FilteredDataSource
 from bioetl.application.core.runner_flow_metrics import (
     record_flow_invariants as _record_flow_invariants_impl,
 )
@@ -105,55 +108,13 @@ async def resolve_execution_offset(
     start_offset = getattr(host._runtime, "start_offset", None)
     if start_offset is not None:
         host._logger.info("Using manual start offset", offset=start_offset)
-        _bind_filtered_checkpoint(host, None, int(start_offset))
+        bind_filtered_checkpoint(host, None, int(start_offset))
         return int(start_offset)
 
     checkpoint_meta = await load_checkpoint(host._checkpoint_manager)
     offset = extract_checkpoint_offset(checkpoint_meta)
-    _bind_filtered_checkpoint(host, checkpoint_meta, offset or 0)
+    bind_filtered_checkpoint(host, checkpoint_meta, offset or 0)
     return offset
-
-
-def _bind_filtered_checkpoint(
-    host: _PipelineRunnerFlowHostProtocol,
-    metadata: CheckpointMetadata | dict[str, object] | None,
-    offset: int,
-) -> None:
-    """Keep a persisted filtered offset out of incompatible or unfiltered runs."""
-    context = (
-        metadata.get("run_context")
-        if isinstance(metadata, dict)
-        else getattr(metadata, "run_context", None)
-    )
-    saved = context.get("filtered_id_cursor") if isinstance(context, dict) else None
-    source = getattr(host._services, "data_source", None)
-    cursor = None
-    if isinstance(source, FilteredDataSource):
-        cursor = source.prepare_filter_resume(
-            offset=offset,
-            saved=saved,
-            limit=host._runtime.limit,
-            query=host._runtime.query,
-        )
-        host._checkpoint_manager.bind_filtered_checkpoint(
-            cursor.checkpoint if cursor else None
-        )
-    if saved is not None and cursor is None:
-        raise ValueError(
-            "Filtered checkpoint cannot resume without its original ID filter"
-        )
-
-
-def extract_checkpoint_offset(
-    checkpoint_meta: CheckpointMetadata | dict[str, object] | None,
-) -> int | None:
-    """Extract persisted record offset from checkpoint metadata."""
-    if checkpoint_meta is None:
-        return None
-    if hasattr(checkpoint_meta, "records_processed"):
-        return int(cast("CheckpointMetadata", checkpoint_meta).records_processed)
-    raw_records = checkpoint_meta.get("records_processed")  # pyright: ignore[reportAttributeAccessIssue]
-    return raw_records if isinstance(raw_records, int) else None
 
 
 def emit_pipeline_start(host: _PipelineRunnerFlowHostProtocol) -> None:
