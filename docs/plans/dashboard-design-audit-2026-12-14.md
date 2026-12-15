@@ -219,6 +219,18 @@ Explorer» не сказали, что это тот же каталог, что
 4. Новый контракт не может поднять `performance-budgets.yaml` и бюджеты
    техдолга — ограничение из корневого контракта сохраняется.
 
+**Закрыто #14308.** Контракт
+`docs/03-guides/dashboards/contracts/design-consistency.yaml` публикует восемь
+инвариантов `DASH-DC-001`…`DASH-DC-008`, гейт
+`tests/integration/test_dashboard_design_consistency.py` проверяет их на обеих
+раскладках (канонической и адаптивной), а исключения живут только в
+allowlist с `owner`/`rationale`/`retire_when`. DES-010 стал правилом, а не
+правкой JSON: единственный незаполненный участок первого окна
+(`overview y=3, x=16..23`) внесён в allowlist как наследуемое исключение.
+Два унаследованных дубля подписей на Replay Readiness (панели 9423 и 9418)
+тоже живут в allowlist контракта. Бюджеты `performance-budgets.yaml` и
+техдолга не подняты, JSON досок не менялся.
+
 ### W2. Ростер и фрагмент (P1) — issue #14305
 
 1. Фрагмент `dashboard-requirements-audit.md` перестаёт хранить рукописный

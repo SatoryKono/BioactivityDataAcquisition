@@ -550,6 +550,7 @@ jobs:
             tests/integration/test_dashboard_geometry_and_purpose_contracts.py \
             tests/integration/test_dashboard_static_fill_gates.py::test_navigation_bus_uses_full_width_short_band \
             tests/integration/test_grafana_dashboard_first_screen_contract.py \
+            tests/integration/test_dashboard_design_consistency.py \
             tests/integration/test_dashboard_qa_check_gates.py \
             tests/integration/test_dashboard_requirement_coverage.py \
             tests/integration/test_dashboard_requirement_gates.py \
@@ -1272,8 +1273,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # Main keeps the parent commit for UX checks. Host commits are fetched below.
-          fetch-depth: ${{ matrix.test-group.name == 'integration' && (github.ref == 'refs/heads/main' && '2' || '0') || '1' }}
+          # Integration verifies the immutable host-image source commit, not just HEAD.
+          fetch-depth: ${{ matrix.test-group.name == 'integration' && '0' || '1' }}
 
       - name: Fetch immutable integration source
         if: matrix.test-group.name == 'integration'
@@ -1300,7 +1301,6 @@ jobs:
         uses: ./.github/actions/setup-python-uv
         with:
           python-version: ${{ matrix.python-version }}
-          uv-extras: ${{ matrix.test-group.name == 'unit-infrastructure' && 'dev tracing chemistry' || 'dev tracing' }}
           enable-pytest-cache: "true"
           pytest-cache-prefix: "pytest-${{ matrix.python-version }}-${{ matrix.test-group.name }}"
           pytest-cache-fingerprint: ${{ hashFiles(matrix.test-group.cache_glob, 'tests/conftest.py', 'pyproject.toml') }}
