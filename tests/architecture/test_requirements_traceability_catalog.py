@@ -364,9 +364,9 @@ def test_named_pytest_selectors_resolve() -> None:
 
 def test_selector_collection_rejects_missing_nodes() -> None:
     """A valid selector in the same batch must not hide a missing test."""
+    module = Path(__file__).resolve().relative_to(_ROOT).as_posix()
     result = _collect_selectors(
-        "tests/architecture/test_requirements_traceability_catalog.py"
-        "::test_named_pytest_selectors_resolve",
+        f"{module}::test_named_pytest_selectors_resolve",
         "tests/architecture/test_domain_purity.py::test_nonexistent_selector",
     )
     assert result.returncode != 0
