@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from tests.integration._grafana_test_support import (
+    panel_title_without_clock,
     get_dashboard_panels,
     get_panel_expressions,
     load_dashboard,
@@ -402,7 +403,7 @@ def test_runtime_alert_condition_panels_use_recording_rules(
         (
             item
             for item in get_dashboard_panels(dashboard)
-            if item.get("title") == panel_title
+            if panel_title_without_clock(item) == panel_title
         ),
         None,
     )

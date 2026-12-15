@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 from tests.integration._grafana_test_support import (
+    panel_title_without_clock,
     _collect_dashboard_links,
     get_dashboard_files,
     get_dashboard_navigation_links,
@@ -362,7 +363,7 @@ def test_control_plane_replay_and_manifest_panels_route_to_expected_runbooks() -
             (
                 item
                 for item in get_dashboard_panels(dashboard)
-                if item.get("title") == panel_title
+                if panel_title_without_clock(item) == panel_title
             ),
             None,
         )
@@ -440,7 +441,7 @@ def test_control_plane_first_screen_stat_panels_do_not_duplicate_runbook_ctas() 
             (
                 item
                 for item in get_dashboard_panels(dashboard)
-                if item.get("title") == panel_title
+                if panel_title_without_clock(item) == panel_title
             ),
             None,
         )

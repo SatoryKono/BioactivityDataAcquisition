@@ -129,12 +129,12 @@ Below-fold: walk the shipped JSON, not this fragment.
 | 9603 | 0 | first-window | table | Review Selected Run Status | -- Dashboard -- | data |
 | 9604 | 0 | first-window | stat | Inspect Run Details | -- Dashboard -- | data |
 | 1000 | 4 | first-window | text | (empty in JSON) |  | chrome |
-| 9605 | 6 | first-window | stat | Review Fleet Alerts · Period End | prometheus | data |
+| 9605 | 6 | first-window | stat | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 | 99 | 6 | first-window | table | Review Run Context | -- Dashboard -- | data |
-| 9606 | 9 | first-window | stat | Track Processing Start Age · Selected Period | prometheus | data |
+| 9606 | 9 | first-window | stat | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 | 9002 | 10 | first-window | table | Review Run Domains | BioETL Ops HTTP | data |
 | 9300 | 12 | first-window | table | Review Run Identity | -- Dashboard -- | data |
-| 2005 | 18 | first-load | table | Monitor Global Alert Snapshot | prometheus | data |
+| 2005 | 18 | first-load | table | Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 | 9480 | 25 | first-load | table | Review Provider Evidence | -- Dashboard -- | data |
 | 9481 | 25 | first-load | canvas | Review Provider Check | -- Dashboard -- | data |
 
@@ -170,10 +170,10 @@ Below-fold: walk the shipped JSON, not this fragment.
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 9400 | 0 | first-window | text | (empty in JSON) |  | chrome |
-| 9401 | 0 | first-window | stat | Monitor Scope Status | prometheus | data |
+| 9401 | 0 | first-window | stat | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 | 1000 | 3 | first-window | text | (empty in JSON) |  | chrome |
-| 2010 | 5 | first-window | table | Inspect Ranked Suspects | prometheus | data |
-| 2005 | 11 | first-window | table | Monitor Global Alerts | prometheus | data |
+| 2010 | 5 | first-window | table | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 2005 | 11 | first-window | table | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 | 2001 | 18 | first-load | text | (empty in JSON) |  | chrome |
 | 2020 | 20 | first-load | row | Review Alert Evidence |  | chrome |
 | 2006 | 21 | first-load | state-timeline | Track ${alert_history_caption} | prometheus | data |

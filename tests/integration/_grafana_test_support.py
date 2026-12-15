@@ -356,6 +356,15 @@ def get_dashboard_panels(dashboard: dict) -> list[dict]:
     return panels
 
 
+def panel_title_without_clock(panel: dict) -> str:
+    """Use the stable part of a PERIOD END heading for panel lookups."""
+    from scripts.ops.observability.grafana._audit_presentation import (
+        PERIOD_END_TITLE_SUFFIX,
+    )
+
+    return str(panel.get("title") or "").removesuffix(PERIOD_END_TITLE_SUFFIX)
+
+
 def resolve_dashboard_target(panels: dict[int, dict], target: dict) -> dict:
     """Resolve a Dashboard datasource reference to its exact source query."""
     if "panelId" not in target:
