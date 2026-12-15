@@ -134,6 +134,24 @@ class TestProcessedRecordsTable:
                 == "UNKNOWN"
             )
 
+    def test_stage_outputs_share_bronze_base(self) -> None:
+        payload = build_processed_records_table_payload(
+            metric_values={
+                **dict.fromkeys(self._SAMPLE_VALUES, 0),
+                "bioetl_processed_records_bronze_current": 1000,
+                "bioetl_processed_records_silver_valid_current": 997,
+                "bioetl_processed_records_silver_filtered_out_current": 3,
+                "bioetl_processed_records_gold_written_current": 993,
+                "bioetl_processed_records_gold_excluded_by_contract_current": 4,
+            },
+            pipeline="chembl_activity",
+            run_type="backfill",
+        )
+        rows = {row["parameter"]: row["percentage"] for row in payload["rows"]}
+        assert rows["01 bronze_records"] == "100.0%"
+        assert rows["02 silver_valid_records"] == "99.7%"
+        assert rows["07 gold_written_records"] == "99.3%"
+
     def test_payload_formats_consistent_percentage_precision(self) -> None:
         """All rows use the same precision while zero-valued outcomes stay visible."""
         payload = build_processed_records_table_payload(
