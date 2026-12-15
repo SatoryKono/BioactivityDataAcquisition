@@ -417,7 +417,7 @@ _RECOVERY_ACTION_HTML = (
 _RUN_EXPLORER_UID = "bioetl-run-explorer-v1"
 CHIP_BASE = (
     "box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;"
-    "text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;"
+    "text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial,Liberation Sans,sans-serif;"
     "font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal"
 )
 # Theme-safe chips: slate link surface works on dark and light Grafana themes.
@@ -431,12 +431,10 @@ CURRENT_STYLE = (
     f"{CHIP_BASE};color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;"
     "cursor:default;text-decoration:underline;pointer-events:none;display:block"
 )
-# Wrap at narrow/200% CSS budgets (≤1024px / 683px@200%). Fixed 19.5%+nowrap
-# clipped chip labels; flex-basis lets chips share a row or wrap without
-# horizontal scroll.
+# At 200% zoom two 22px rows and a 4px gap fit the 50px content area.
 CONTAINER_STYLE = (
-    "display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;"
-    "padding:0 2px;overflow:visible;white-space:normal;font-size:16px"
+    "display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;"
+    "padding:0 2px;overflow:visible;white-space:normal;font-size:16px;letter-spacing:-0.5px"
 )
 _PROVIDER_SELECTOR = "$provider"
 _PROVIDER_VARIABLE_UIDS = {"bioetl-provider-health-v2", "bioetl-incident-v1"}
@@ -537,15 +535,27 @@ def render_html(*, current_uid: str) -> str:
         f'aria-label="BioETL dashboards" '
         f'style="{CONTAINER_STYLE}">',
     ]
-    for item in BUS:
-        if item["uid"] in _NAV_HIDDEN_UIDS:
-            continue
-        parts.append(_chip_html(item, current_uid=current_uid, source_uid=current_uid))
+    # Use intrinsic widths even when Grafana strips the chip's flex rule.
+    chips = [
+        '<div style="display:flex">'
+        + _chip_html(item, current_uid=current_uid, source_uid=current_uid)
+        + "</div>"
+        for item in BUS
+        if item["uid"] not in _NAV_HIDDEN_UIDS
+    ]
+    # At 200% the floating toolbar would cover the fourth destination.
+    # Wrap the last two together, preserving the same reading and tab order.
+    parts.extend(chips[:-2])
+    parts.append('<div style="display:flex;gap:4px">' + "".join(chips[-2:]) + "</div>")
     extras = None
     if current_uid == _RUN_EXPLORER_UID:
         extras = {"lookup_run_id": "$lookup_run_id"}
     elif current_uid == "bioetl-incident-v1":
-        extras = {"provider": _PROVIDER_SELECTOR, "alert_history": "$alert_history"}
+        extras = {
+            "provider": _PROVIDER_SELECTOR,
+            "alert_history": "$alert_history",
+            "read_latency_quantile": "$read_latency_quantile",
+        }
     retry_url = build_handoff_url(current_uid, source_uid=current_uid, extras=extras)
     parts.extend((render_run_catalog_badge(retry_href=_html_href(retry_url)), "</div>"))
     return "".join(parts)
