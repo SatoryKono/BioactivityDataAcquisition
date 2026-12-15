@@ -6,10 +6,39 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from ._manifest import checked_bytes, referenced_path, sha256
-from ._official_target_projection import project_official_export
 from ._official_targets_csv import OfficialProjection
 from .snapshot_evidence import SourceEvidence, load_source_evidence
 from .snapshot_reviewed_inputs import parse_reviewed_inputs
+from .snapshot_species_review import verify_species_projection
+
+
+def read_optional_inputs(
+    path: Path | None, digest: str | None, role: str
+) -> bytes | None:
+    """Verify both halves of an optional path and digest pair before use."""
+    if (path is None) != (digest is None):
+        raise ValueError(f"{role} require a path and SHA-256")
+    return (
+        checked_bytes(path, digest) if path is not None and digest is not None else None
+    )
+
+
+def read_supplemental_files(
+    review: bytes | None, supplemental_csv_dir: Path | None
+) -> dict[str, bytes] | None:
+    """Read only CSVs pinned by the review and confined to its source directory."""
+    if review is None and supplemental_csv_dir is not None:
+        raise ValueError("supplemental CSV directory requires reviewed inputs")
+    return (
+        {
+            name: checked_bytes(
+                *referenced_path(supplemental_csv_dir, {"path": name, "sha256": digest})
+            )
+            for name, digest in parse_reviewed_inputs(review).source_hashes.items()
+        }
+        if review is not None and supplemental_csv_dir is not None
+        else None
+    )
 
 
 def verify_snapshot_sources(
@@ -21,11 +50,6 @@ def verify_snapshot_sources(
     evidence = load_source_evidence(
         acquisition, acquisition_hash, coverage, coverage_hash
     )
-    projection = project_official_export(evidence)
-    if targets != projection.targets:
-        raise ValueError(
-            "snapshot targets differ from the verified official source projection"
-        )
     if (
         document.get("provider_release") != evidence.provider_release
         or document.get("retrieved_at") != evidence.retrieved_at
@@ -40,7 +64,16 @@ def verify_snapshot_sources(
         review, review_hash = referenced_path(root, document["reviewed_inputs"])
         reviewed_inputs = checked_bytes(review, review_hash)
         _verify_supplemental_files(document, root, reviewed_inputs)
-    identity = _snapshot_identity(evidence, projection.targets, reviewed_inputs)
+    projection, species_review = verify_species_projection(
+        evidence, document, root, reviewed_inputs
+    )
+    if targets != projection.targets:
+        raise ValueError(
+            "snapshot targets differ from the verified official source projection"
+        )
+    identity = _snapshot_identity(
+        evidence, projection.targets, reviewed_inputs, species_review
+    )
     if (
         document.get("snapshot_id")
         != "gtopdb:" + evidence.provider_release + ":" + identity
@@ -64,11 +97,18 @@ def _verify_supplemental_files(
 
 
 def _snapshot_identity(
-    evidence: SourceEvidence, targets: bytes, reviewed_inputs: bytes | None
+    evidence: SourceEvidence,
+    targets: bytes,
+    reviewed_inputs: bytes | None,
+    species_review: bytes | None = None,
 ) -> str:
     source_bytes = evidence.acquisition_bytes + evidence.coverage_bytes + targets
     if reviewed_inputs is not None:
         source_bytes += b"\x00reviewed-inputs\x00" + bytes.fromhex(
             sha256(reviewed_inputs)
+        )
+    if species_review is not None:
+        source_bytes += b"\x00species-review\x00" + bytes.fromhex(
+            sha256(species_review)
         )
     return sha256(source_bytes)
