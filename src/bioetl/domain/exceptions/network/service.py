@@ -116,16 +116,6 @@ class ApiError(RecoverableError):
         super().__init__(msg)
 
 
-# =============================================================================
-# External Service Exceptions (RULES.md §7.2)
-# =============================================================================
-#
-# These exceptions provide abstract error types for external data sources.
-# Domain/application layers should catch these abstract exceptions, not
-# provider-specific ones. Infrastructure adapters MUST translate provider-specific
-# errors into this hierarchy at the adapter boundary.
-
-
 class ExternalServiceError(RecoverableError):
     """Base exception for all external service errors.
 
