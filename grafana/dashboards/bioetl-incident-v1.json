@@ -622,7 +622,14 @@
           "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">GLOBAL · CURRENT: Unverified signals across all pipelines. Independent of Run ID. Run ID does not filter this card.</div>"
         }
       },
-      "links": []
+      "links": [
+        {
+          "title": "Inspect ranked suspects",
+          "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=2010&${__url_time_range}",
+          "includeVars": false,
+          "targetBlank": false
+        }
+      ]
     },
     {
       "id": 2010,
@@ -1432,8 +1439,9 @@
         "showHeader": true,
         "cellHeight": "sm",
         "footer": {
-          "show": false,
-          "enablePagination": false
+          "show": true,
+          "enablePagination": false,
+          "countRows": true
         },
         "sortBy": [
           {
@@ -1906,8 +1914,9 @@
       "options": {
         "showHeader": true,
         "footer": {
-          "show": false,
-          "enablePagination": false
+          "show": true,
+          "enablePagination": false,
+          "countRows": true
         },
         "cellHeight": "sm",
         "bioetlCurrentPresentation": {
@@ -2654,7 +2663,8 @@
             "cellHeight": "sm",
             "showHeader": true,
             "footer": {
-              "show": false
+              "show": true,
+              "countRows": true
             }
           },
           "transformations": [
@@ -2862,7 +2872,8 @@
             "cellHeight": "sm",
             "showHeader": true,
             "footer": {
-              "show": false
+              "show": true,
+              "countRows": true
             }
           }
         },
@@ -3087,7 +3098,8 @@
             "cellHeight": "sm",
             "showHeader": true,
             "footer": {
-              "show": false
+              "show": true,
+              "countRows": true
             }
           }
         },
@@ -3342,7 +3354,9 @@
             "showHeader": true,
             "cellHeight": "lg",
             "footer": {
-              "enablePagination": true
+              "enablePagination": true,
+              "show": true,
+              "countRows": true
             },
             "bioetlCurrentPresentation": {
               "title": "Inspect Global Signal Measurements",
@@ -3510,13 +3524,23 @@
             "cellHeight": "lg",
             "enablePagination": true,
             "footer": {
-              "enablePagination": true
+              "enablePagination": true,
+              "show": true,
+              "countRows": true
             },
             "bioetlCurrentPresentation": {
               "title": "Inspect Stage Snapshot Clocks",
               "description": "GLOBAL / CURRENT · Same threshold-crossing pipeline / run type / stage scope as Signal Measurements. Stage lag is elapsed run time sampled when backlog is nonzero, not the age of the oldest source record; retained lag does not keep increasing. Latest stage projection is the application's latest snapshot clock, only when emitted; it does not date the selected 15m maximum, which may belong to an earlier projection. Gateway publication is the retained job=bioetl push time, not event, scrape or run-start time. Input-record event time is not instrumented. Missing, zero or future clocks remain UNKNOWN; a recent publication never fills a missing observation. Do not associate a newer backfill or an entity-level processing anchor with an old incremental stage snapshot. Dates use dashboard timezone. Legacy snapshots cannot establish their producing run or input-event freshness. Cause verification remains separate."
             }
-          }
+          },
+          "links": [
+            {
+              "title": "Check Monitor Metrics Coverage",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9102&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         }
       ]
     },
@@ -3865,7 +3889,14 @@
           "options": {
             "mode": "html",
             "content": "<div style=\"font-size:16px;line-height:1.2\">OK · WARN · CRIT / FIRING · UNKNOWN · NO OBSERVATIONS · TELEMETRY MISSING · Not verified · Blank / No data — never assume zero. Sources and actions: panel info.</div>"
-          }
+          },
+          "links": [
+            {
+              "title": "Open Observability Checklist",
+              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "gridPos": {
@@ -4276,7 +4307,15 @@
             }
           ],
           "title": "Monitor Telemetry",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Inspect Telemetry Coverage",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9491&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -4419,6 +4458,13 @@
                 ],
                 "mode": "reduceFields"
               }
+            }
+          ],
+          "links": [
+            {
+              "title": "Open Observability Checklist",
+              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
+              "targetBlank": true
             }
           ]
         }
@@ -4964,12 +5010,12 @@
           "options": {
             "cellHeight": "sm",
             "footer": {
-              "countRows": false,
+              "countRows": true,
               "fields": "",
               "reducer": [
                 "sum"
               ],
-              "show": false
+              "show": true
             },
             "showHeader": true,
             "dataLinks": [
@@ -5218,8 +5264,9 @@
           "options": {
             "cellHeight": "sm",
             "footer": {
-              "show": false,
-              "enablePagination": true
+              "show": true,
+              "enablePagination": true,
+              "countRows": true
             },
             "showHeader": true,
             "sortBy": [
@@ -5259,7 +5306,14 @@
               }
             }
           ],
-          "links": []
+          "links": [
+            {
+              "title": "Open Run Overview",
+              "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "id": 9463,
@@ -5341,6 +5395,14 @@
                   }
                 ]
               }
+            }
+          ],
+          "links": [
+            {
+              "title": "Open Run Explorer",
+              "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
             }
           ]
         },
@@ -5485,7 +5547,15 @@
           "title": "Track Stage Backlog Trend",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Check Monitor Metrics Coverage",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9102&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -5581,7 +5651,15 @@
           "title": "Track Phase Duration",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Check Monitor Metrics Coverage",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9102&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -5677,7 +5755,15 @@
           "title": "Track Pipeline Duration",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Check Monitor Metrics Coverage",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9102&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "id": 2541,
@@ -5694,7 +5780,15 @@
             "content": "<div style=\"font-size:16px;line-height:1.2\"><b>INCOMPLETE / UNKNOWN:</b> verify Stage Expectedness and Telemetry first. <b>None observed</b> means no observed blocker, not complete coverage. Use the Stage Progress panel links for the complete evidence table.</div>"
           },
           "transparent": true,
-          "description": "Contains Runtime-owned failure, no-records, and memory-pressure signals. A zero is conclusive only when Metrics Coverage is complete; otherwise verify telemetry before following the relevant runbook or Run Explorer path"
+          "description": "Contains Runtime-owned failure, no-records, and memory-pressure signals. A zero is conclusive only when Metrics Coverage is complete; otherwise verify telemetry before following the relevant runbook or Run Explorer path",
+          "links": [
+            {
+              "title": "Open Run Explorer",
+              "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -5778,7 +5872,15 @@
             }
           ],
           "title": "Monitor Worst Stage Lag",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Inspect Stage Lag",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9105&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -5893,7 +5995,15 @@
             }
           ],
           "title": "Monitor Active Blocker Count",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Inspect top blockers",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9101&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -5985,7 +6095,15 @@
             }
           ],
           "title": "Monitor Failed Runs",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Run Explorer",
+              "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -6083,7 +6201,15 @@
             }
           ],
           "title": "Monitor Pipeline Alerts",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Inspect active blocker",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=242&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -6177,7 +6303,15 @@
           ],
           "title": "Track Failed Workflow Runs",
           "type": "stat",
-          "description": "TIME RANGE · Workflow only, not a single Run ID. Counts failed Workflow runs in the selected range for Workflow. Pipeline does not filter this count. Zero means no matching failures in the selected range in observed counter samples; missing samples remain UNKNOWN; it is neutral range evidence, not current Workflow or Pipeline Health. Use runtime localization or Trust evidence when non-zero, and use Metrics Evidence to assess telemetry confidence. TELEMETRY MISSING is not a zero and not VALID EMPTY."
+          "description": "TIME RANGE · Workflow only, not a single Run ID. Counts failed Workflow runs in the selected range for Workflow. Pipeline does not filter this count. Zero means no matching failures in the selected range in observed counter samples; missing samples remain UNKNOWN; it is neutral range evidence, not current Workflow or Pipeline Health. Use runtime localization or Trust evidence when non-zero, and use Metrics Evidence to assess telemetry confidence. TELEMETRY MISSING is not a zero and not VALID EMPTY.",
+          "links": [
+            {
+              "title": "Open Selected-Run Trust",
+              "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9418&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -6275,7 +6409,15 @@
             }
           ],
           "title": "Monitor No-Records Runs",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Inspect Stage Expectedness",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=243&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -6369,7 +6511,15 @@
           ],
           "title": "Track Failed Workflow Steps",
           "type": "stat",
-          "description": "TIME RANGE · Counts failed Workflow pipeline steps in the selected range for Workflow and Pipeline. The metric has no Stage label. Zero means no matching failures in the selected range in observed counter samples; missing samples remain UNKNOWN; it is neutral range evidence, not stage success or current Pipeline Health. Use runtime localization or Trust evidence when non-zero, and use Metrics Evidence to assess telemetry confidence. TELEMETRY MISSING is not a zero and not VALID EMPTY."
+          "description": "TIME RANGE · Counts failed Workflow pipeline steps in the selected range for Workflow and Pipeline. The metric has no Stage label. Zero means no matching failures in the selected range in observed counter samples; missing samples remain UNKNOWN; it is neutral range evidence, not stage success or current Pipeline Health. Use runtime localization or Trust evidence when non-zero, and use Metrics Evidence to assess telemetry confidence. TELEMETRY MISSING is not a zero and not VALID EMPTY.",
+          "links": [
+            {
+              "title": "Open Selected-Run Trust",
+              "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9418&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -6476,7 +6626,14 @@
             }
           ],
           "title": "Monitor Memory Pressure",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Checkpoint Debugging Runbook",
+              "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "datasource": {
@@ -6624,11 +6781,11 @@
             "showHeader": true,
             "cellHeight": "sm",
             "footer": {
-              "show": false,
+              "show": true,
               "reducer": [
                 "sum"
               ],
-              "countRows": false,
+              "countRows": true,
               "fields": "",
               "enablePagination": true
             },
@@ -6775,8 +6932,9 @@
           "options": {
             "showHeader": true,
             "footer": {
-              "show": false,
-              "enablePagination": true
+              "show": true,
+              "enablePagination": true,
+              "countRows": true
             },
             "cellHeight": "sm",
             "dataLinks": [
@@ -6938,7 +7096,15 @@
             }
           ],
           "title": "Monitor Replay",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Inspect Telemetry Coverage",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9491&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -7167,7 +7333,15 @@
             }
           ],
           "title": "Monitor Ledger",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Inspect Telemetry Coverage",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9491&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "id": 2542,
@@ -7327,7 +7501,15 @@
           "title": "Track Records by Stage / Interval",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Open Run Explorer",
+              "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -7423,7 +7605,15 @@
             }
           ],
           "title": "Inspect DQ Alert Conditions",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Data Quality",
+              "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -7513,7 +7703,15 @@
             }
           ],
           "title": "Inspect Control Plane Alerts",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Replay Readiness",
+              "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -7610,7 +7808,15 @@
             }
           ],
           "title": "Inspect Provider Alerts",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Provider Evidence",
+              "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9480&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "id": 9991,
@@ -7752,7 +7958,15 @@
             }
           ],
           "title": "Inspect Global Provider Alert Conditions",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Inspect Provider Alerts",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=6&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -7807,11 +8021,11 @@
             ],
             "cellHeight": "sm",
             "footer": {
-              "show": false,
+              "show": true,
               "reducer": [
                 "sum"
               ],
-              "countRows": false,
+              "countRows": true,
               "fields": "",
               "enablePagination": true
             },
@@ -7945,7 +8159,15 @@
             }
           ],
           "title": "Inspect Entities Stale Over 24h",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Data Quality",
+              "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -8555,7 +8777,15 @@
             }
           ],
           "title": "Track Replay Blockers",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Open Replay Readiness",
+              "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -8659,12 +8889,12 @@
               }
             ],
             "footer": {
-              "countRows": false,
+              "countRows": true,
               "fields": "",
               "reducer": [
                 "sum"
               ],
-              "show": false
+              "show": true
             },
             "showHeader": true
           },
@@ -8819,6 +9049,14 @@
                 "renameByName": {}
               }
             }
+          ],
+          "links": [
+            {
+              "title": "Inspect top blockers",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9101&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
           ]
         },
         {
@@ -8930,8 +9168,9 @@
             "showHeader": true,
             "cellHeight": "sm",
             "footer": {
-              "show": false,
-              "enablePagination": true
+              "show": true,
+              "enablePagination": true,
+              "countRows": true
             },
             "bioetlCurrentPresentation": {
               "title": "Inspect Current Missing Stage Signals",
@@ -8954,6 +9193,14 @@
                   "signal": "Evidence"
                 }
               }
+            }
+          ],
+          "links": [
+            {
+              "title": "Check Monitor Metrics Coverage",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9102&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
             }
           ]
         },
@@ -9505,11 +9752,11 @@
             ],
             "cellHeight": "sm",
             "footer": {
-              "show": false,
+              "show": true,
               "reducer": [
                 "sum"
               ],
-              "countRows": false,
+              "countRows": true,
               "fields": "",
               "enablePagination": true
             },
@@ -9840,7 +10087,15 @@
           "title": "Track Global Shutdown Starts",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Check Monitor Metrics Coverage",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9102&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -10141,7 +10396,15 @@
           "title": "Track Global Shutdown Completions",
           "type": "timeseries",
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Check Monitor Metrics Coverage",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9102&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -10865,7 +11128,15 @@
             }
           },
           "maxDataPoints": 400,
-          "interval": "1m"
+          "interval": "1m",
+          "links": [
+            {
+              "title": "Review Worst Stage Lag",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=237&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -11386,12 +11657,12 @@
           "options": {
             "cellHeight": "sm",
             "footer": {
-              "countRows": false,
+              "countRows": true,
               "fields": "",
               "reducer": [
                 "sum"
               ],
-              "show": false,
+              "show": true,
               "enablePagination": true
             },
             "showHeader": true,
@@ -11451,6 +11722,14 @@
                   "Value #B": "Observed Records"
                 }
               }
+            }
+          ],
+          "links": [
+            {
+              "title": "Open Run Explorer",
+              "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
             }
           ]
         },
@@ -11936,7 +12215,15 @@
             }
           ],
           "title": "Monitor Runtime Error Rate",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Review Errors by Stage and Code",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=256&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         },
         {
           "datasource": {
@@ -12818,9 +13105,9 @@
             "showHeader": true,
             "cellHeight": "sm",
             "footer": {
-              "show": false,
+              "show": true,
               "enablePagination": true,
-              "countRows": false
+              "countRows": true
             },
             "sortBy": [
               {
@@ -13304,7 +13591,7 @@
           "options": {
             "showHeader": true,
             "footer": {
-              "show": false,
+              "show": true,
               "enablePagination": true,
               "countRows": true
             },
@@ -13448,8 +13735,9 @@
             "showHeader": true,
             "cellHeight": "sm",
             "footer": {
-              "show": false,
-              "enablePagination": false
+              "show": true,
+              "enablePagination": false,
+              "countRows": true
             }
           },
           "fieldConfig": {
@@ -13961,8 +14249,9 @@
             "showHeader": true,
             "cellHeight": "sm",
             "footer": {
-              "show": false,
-              "enablePagination": true
+              "show": true,
+              "enablePagination": true,
+              "countRows": true
             },
             "bioetlCurrentPresentation": {
               "title": "Review Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h",

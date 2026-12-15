@@ -1738,7 +1738,14 @@
           }
         }
       ],
-      "links": []
+      "links": [
+        {
+          "title": "Open Run Explorer",
+          "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "includeVars": false,
+          "targetBlank": false
+        }
+      ]
     },
     {
       "id": 9606,
@@ -2182,8 +2189,9 @@
         "showHeader": true,
         "cellHeight": "sm",
         "footer": {
-          "show": false,
-          "enablePagination": true
+          "show": true,
+          "enablePagination": true,
+          "countRows": true
         },
         "enablePagination": true
       },
@@ -2334,8 +2342,9 @@
         "showHeader": false,
         "cellHeight": "sm",
         "footer": {
-          "show": false,
-          "enablePagination": false
+          "show": true,
+          "enablePagination": false,
+          "countRows": true
         }
       },
       "transformations": [
@@ -2386,6 +2395,14 @@
               "value": "Value"
             }
           }
+        }
+      ],
+      "links": [
+        {
+          "title": "Open Run Domains",
+          "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9002&${__url_time_range}",
+          "includeVars": false,
+          "targetBlank": false
         }
       ]
     },
@@ -2756,8 +2773,9 @@
           "options": {
             "showHeader": true,
             "footer": {
-              "show": false,
-              "enablePagination": true
+              "show": true,
+              "enablePagination": true,
+              "countRows": true
             },
             "cellHeight": "sm",
             "enablePagination": true
@@ -2793,8 +2811,9 @@
         "showHeader": true,
         "cellHeight": "sm",
         "footer": {
-          "show": false,
-          "enablePagination": true
+          "show": true,
+          "enablePagination": true,
+          "countRows": true
         }
       },
       "fieldConfig": {
@@ -3231,7 +3250,14 @@
           }
         }
       ],
-      "links": []
+      "links": [
+        {
+          "title": "Open Provider Evidence",
+          "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9480&${__url_time_range}",
+          "includeVars": false,
+          "targetBlank": false
+        }
+      ]
     },
     {
       "id": 9460,
@@ -3252,7 +3278,8 @@
         "showHeader": true,
         "cellHeight": "sm",
         "footer": {
-          "show": false
+          "show": true,
+          "countRows": true
         }
       },
       "fieldConfig": {
@@ -3912,7 +3939,14 @@
           }
         }
       ],
-      "links": []
+      "links": [
+        {
+          "title": "Open Data Quality",
+          "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "includeVars": false,
+          "targetBlank": false
+        }
+      ]
     },
     {
       "id": 9483,
@@ -4046,8 +4080,9 @@
         "showHeader": true,
         "cellHeight": "sm",
         "footer": {
-          "show": false,
-          "enablePagination": true
+          "show": true,
+          "enablePagination": true,
+          "countRows": true
         }
       },
       "transformations": [
@@ -4107,6 +4142,14 @@
               "meaning": "Interpretation"
             }
           }
+        }
+      ],
+      "links": [
+        {
+          "title": "Open Replay Readiness",
+          "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "includeVars": false,
+          "targetBlank": false
         }
       ]
     }
