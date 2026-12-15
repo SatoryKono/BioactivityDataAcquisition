@@ -75,12 +75,6 @@ def build_failure_block(
 ) -> dict[str, Any] | None:  # Any: failure block
     """Surface failure details when the run did not complete cleanly."""
     status = result.status.value
-    if (
-        status in {"success", "dry_run"}
-        and not result.error_type
-        and not result.error_message
-    ):
-        return None
     if status in {"success", "dry_run"}:
         return None
     message = result.error_message
