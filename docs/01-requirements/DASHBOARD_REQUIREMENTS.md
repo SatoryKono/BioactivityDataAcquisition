@@ -214,6 +214,15 @@ one oversized chart from masking a prose-heavy group.
 | `DASH-COPY-002` | Verdict severity cards MUST carry a non-empty `description` and explicit value `mappings` (state encoding; no bare numbers). |
 | `DASH-COPY-008` | Authored HTML on enrolled dashboards MUST use the five inline copy roles in design-system §9.1: numbered bold dashboard names, italic panel titles, CAPS status/scope without bold, `<code>` 16px field tokens, regular 16px body. Navigation-bus chips are exempt. |
 | `DASH-TIME-001` | Operator-facing date/time MUST render as `YYYY-MM-DD HH:mm`. Grafana custom units MUST be `time:YYYY-MM-DD HH:mm` (`mm` is minutes; `MM` is months and is forbidden). Run Explorer Started uses `time:YYYY-MM-DD HH:mm [UTC]Z` to show the full date and numeric UTC offset in browser time. Run Explorer Details preserves the source timestamp in ISO 8601 UTC, including fractional seconds when present. Run Overview uses the same offset unit for Read at, Saved at, and the Native processing-age evaluation clock. HTTP ISO timestamp strings MUST use `convertFieldType` to `time` before either unit. Compose `GF_DATE_FORMATS_*` retains the full-year pattern. |
+| `DASH-TIME-002` | The root `timezone` MUST be identical across all five shipped dashboards and MUST be `"browser"`. One fleet-wide zone keeps the same relative range (`now-12h → now`) comparable across dashboards without a manual offset; a per-dashboard zone is forbidden. |
+
+`DASH-TIME-002` supersedes the earlier `bioetl-incident-v1 = "utc"` exception
+(#14113 / #14153). That decision left the most loaded dashboard as the only one
+reading a different zone, so "last 12 hours" on Incident and on Overview covered
+the same absolute interval under different hour labels. The dashboard zone is a
+presentation choice, while UTC-native log and alert payloads keep their own unit
+in the field values. A field-level format such as `time:YYYY-MM-DD HH:mm [UTC]Z`
+stays explicit and is not a dashboard zone.
 
 ### 6.1 Geometry & purpose regression locks (added 2026-08-14)
 

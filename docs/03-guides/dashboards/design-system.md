@@ -576,24 +576,21 @@ dashboard: для первичной навигации используется
 
 Для shipped dashboards в `grafana/dashboards/*.json` применяется JSON-invariant:
 
-- корневое поле `timezone` MUST быть `"browser"`, **кроме** `bioetl-incident-v1`
-  (Incident Workspace), где MUST быть `"utc"` как осознанное исключение
-  (#14113 / #14153): серверные журналы и алерты UTC-native, дашборд явно
-  подписывает пояс в description.
+- корневое поле `timezone` MUST быть `"browser"` во всех пяти дашбордах флота
+  (`bioetl-run-explorer-v1`, `bioetl-control-plane-v1`, `bioetl-overview-v2`,
+  `bioetl-dq-v2`, `bioetl-incident-v1`): флот читает один часовой пояс, и
+  одинаковое «последние 12 ч» показывается одинаково на всех дашбордах (#14303).
+- Исключение `bioetl-incident-v1 = "utc"` (#14113 / #14153) пересмотрено
+  (#14303). UTC-native журналы и алерты несут свою единицу времени в полях, а не
+  в зоне дашборда, поэтому единая зона флота важнее прежнего исключения.
+- Формат уровня поля `time:YYYY-MM-DD HH:mm [UTC]Z` — это явная подпись
+  значения, а не зона дашборда; путать их запрещено (`DASH-TIME-001`).
 
-Пример (общий suite):
+Пример (единственный suite):
 
 ```json
 {
   "timezone": "browser"
-}
-```
-
-Пример (Incident exception):
-
-```json
-{
-  "timezone": "utc"
 }
 ```
 
