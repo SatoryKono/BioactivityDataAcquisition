@@ -34,7 +34,6 @@ from bioetl.composition.runtime_builders.config_access import (
     build_target_dependency_binding,
     get_settings,
     load_pipeline_config,
-    target_adapter_contract,
     validate_target_write_admission,
 )
 from bioetl.domain.composite import CompositeConfig
@@ -171,7 +170,11 @@ def build_target_classification_session(
     mode = config.target_classification.mode
     if mode not in ("shadow", "enrich"):
         raise ValueError("enabled target classification requires shadow or enrich mode")
-    table_contract = target_adapter_contract(config, profile)
+    table_contract = (
+        iuphar.shadow_adapter_contract(profile)
+        if mode == "shadow"
+        else config.target_classification.to_domain().contract_version
+    )
     proof = None
     if table_contract == "3.6.0":
         root = target_classification_guard.isolated_target_v36_source_root()

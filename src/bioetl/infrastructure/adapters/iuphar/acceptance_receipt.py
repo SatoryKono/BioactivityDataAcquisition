@@ -127,6 +127,17 @@ def _validate_profile_fields(document: Mapping[str, object], is_extended: bool) 
         raise ValueError("invalid extended profile fields")
 
 
+def shadow_adapter_contract(profile: LoadedIupharProfile) -> str:
+    """Use V37 for unadmitted review evidence on a V30 writer."""
+    versions = (
+        profile.normalization_version,
+        profile.rules_version,
+        profile.classification_schema_version,
+        profile.matching_policy_version,
+    )
+    return "3.7.0" if versions in REVIEW_CANDIDATE_PROFILE_VERSIONS else "3.0.0"
+
+
 def _validate_candidate_admission(
     versions: tuple[str, ...],
     *,

@@ -51,7 +51,6 @@ from bioetl.composition.bootstrap.cli.lock import (
 from bioetl.composition.runtime_builders.config_access import (
     build_target_dependency_binding,
     load_pipeline_config,
-    target_adapter_contract,
     validate_target_write_admission,
 )
 from bioetl.composition.runtime_builders.input_snapshot_resolution import (
@@ -62,6 +61,7 @@ from bioetl.domain.filtering.silver_config import FORBIDDEN_SILVER_SEMANTIC_FILT
 from bioetl.infrastructure.adapters.iuphar import (
     LoadedIupharProfile,
     load_profile,
+    shadow_adapter_contract,
 )
 from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from bioetl.infrastructure.validation.pandera_validator import PanderaSilverValidator
@@ -280,9 +280,10 @@ def load_target_runtime_profile(
         classification.snapshot_manifest_sha256 or "",
         require_acceptance=classification.mode == "enrich" and require_new_admission,
     )
-    validate_adapter_compatibility(
-        profile, table_contract=target_adapter_contract(config, profile)
-    )
+    table_contract = classification.contract_version
+    if classification.mode == "shadow":
+        table_contract = shadow_adapter_contract(profile)
+    validate_adapter_compatibility(profile, table_contract=table_contract)
     return profile
 
 

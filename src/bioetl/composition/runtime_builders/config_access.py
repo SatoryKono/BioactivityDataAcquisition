@@ -23,10 +23,6 @@ import bioetl.infrastructure.config.pipeline_config_api as _pipeline_config_api
 import bioetl.infrastructure.config.settings_api as _settings_api
 import bioetl.infrastructure.config.source_config_loader as _source_config_loader
 
-from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
-    REVIEW_CANDIDATE_PROFILE_VERSIONS,
-)
-
 if TYPE_CHECKING:
     from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
     from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
@@ -154,25 +150,6 @@ def build_target_dependency_binding(
             }
         )
     return binding
-
-
-def target_adapter_contract(
-    config: PipelineYamlConfig, profile: LoadedIupharProfile
-) -> str:
-    """Use the candidate projection for shadow evidence on the V30 writer."""
-    classification = config.target_classification.to_domain()
-    versions = (
-        profile.normalization_version,
-        profile.rules_version,
-        profile.classification_schema_version,
-        profile.matching_policy_version,
-    )
-    if (
-        classification.mode == "shadow"
-        and versions in REVIEW_CANDIDATE_PROFILE_VERSIONS
-    ):
-        return "3.7.0"
-    return classification.contract_version
 
 
 def validate_target_write_admission(
