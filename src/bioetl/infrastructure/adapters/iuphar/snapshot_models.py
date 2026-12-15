@@ -9,7 +9,7 @@ from types import MappingProxyType
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
 )
-from iuphar_target_class.effective_policy import EFFECTIVE_CLASS_REVIEW_RULES_VERSION
+from iuphar_target_class.effective_policy import EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EXTENDED_POLICY_CAPABILITIES,
@@ -49,11 +49,14 @@ OUTPUT_NAMES = frozenset(
 )
 NORMALIZATION_VERSION = "bioetl-iuphar-input-v1"
 CLASSIFICATION_SCHEMA_VERSION = "3.1.0"
-EFFECTIVE_CLASS_CANDIDATE_PROFILE_VERSIONS = (
-    NORMALIZATION_VERSION,
-    EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
-    CLASSIFICATION_SCHEMA_VERSION,
-    GOLD_FAMILY_POLICY_VERSION,
+REVIEW_CANDIDATE_PROFILE_VERSIONS = frozenset(
+    (
+        NORMALIZATION_VERSION,
+        version,
+        CLASSIFICATION_SCHEMA_VERSION,
+        GOLD_FAMILY_POLICY_VERSION,
+    )
+    for version in EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
 )
 
 
@@ -214,7 +217,7 @@ def validate_adapter_compatibility(
         profile.classification_schema_version,
         profile.matching_policy_version,
     )
-    if versions == EFFECTIVE_CLASS_CANDIDATE_PROFILE_VERSIONS:
+    if versions in REVIEW_CANDIDATE_PROFILE_VERSIONS:
         if table_contract != "3.7.0" or profile.acceptance_sha256 is not None:
             raise ValueError("effective-class candidate requires unadmitted V37")
         return
