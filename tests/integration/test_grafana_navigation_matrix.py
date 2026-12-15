@@ -45,7 +45,9 @@ def _navigation_routes(payload: dict) -> list[dict]:
     assert len(tables) == 1 and tables[0].get("type") == "table", (
         "Run Explorer must expose one run table id=3010"
     )
-    expected = _load_contract()["navigation_surfaces"]["selected_run_rows"]["fields"]
+    surfaces = _load_contract()["navigation_surfaces"]["selected_run_rows"]
+    expected = surfaces["fields"]
+    expected_titles = surfaces["link_titles"]
     links = []
     for field, target_uid in expected.items():
         overrides = [
@@ -77,7 +79,8 @@ def _navigation_routes(payload: dict) -> list[dict]:
             field_links = [
                 link
                 for link in menu_properties[0]["value"]
-                if isinstance(link, dict) and link.get("title") == field
+                if isinstance(link, dict)
+                and link.get("title") == expected_titles[field]
             ]
         assert isinstance(field_links, list) and len(field_links) == 1
         link = field_links[0]
@@ -365,7 +368,12 @@ def test_explorer_row_navigation_fails_closed(damage: str) -> None:
             if o["matcher"] == {"id": "byName", "options": "Run ID"}
         )
         menu = next(p["value"] for p in field["properties"] if p["id"] == "links")
-        action = next(link for link in menu if link["title"] == "Data Quality")
+        canonical = _load_contract()["navigation_surfaces"]["selected_run_rows"][
+            "link_titles"
+        ]
+        action = next(
+            link for link in menu if link["title"] == canonical["Data Quality"]
+        )
         if damage == "missing_hidden_action":
             menu.remove(action)
         elif damage == "duplicate_hidden_action":

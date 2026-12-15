@@ -217,7 +217,7 @@ def test_first_screen_layout_matches_reviewed_progressive_disclosure_baseline() 
     assert identity["gridPos"]["y"] + identity["gridPos"]["h"] <= 18
     # Provider and stage evidence remain accessible below the primary verdict.
     assert panels["Review Provider Evidence"]["id"] == 9480
-    assert panels["Inspect Selected Run Stages"]["id"] == 9460
+    assert panels["Review Selected Run Stages"]["id"] == 9460
     rows = [panel for panel in _dashboard()["panels"] if panel.get("type") == "row"]
     assert rows == []
 

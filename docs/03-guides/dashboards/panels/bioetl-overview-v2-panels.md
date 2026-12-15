@@ -101,7 +101,7 @@ Stat `9481` reduces `check_result_display` from the shared selected-run donor
 shows —. Missing performed checks are UNKNOWN. No API check is distinct from a
 successful remote probe.
 
-## Inspect Selected Run Stages
+## Review Selected Run Stages
 
 Table `9460` reuses Review Run Domains (`9002`) through the Dashboard datasource
 and filters the shared `stages` frame. The donor JSONata joins HTTP stage
@@ -144,10 +144,10 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 9606 | Track Processing Start Age · Selected Period | stat |
 | 9002 | Review Run Domains | table |
 | 9300 | Review Run Identity | table |
-| 2005 | Monitor Global Alerts | table |
+| 2005 | Monitor Global Alert Snapshot | table |
 | 9480 | Review Provider Evidence | table |
 | 9481 | Review Provider Check | canvas |
-| 9460 | Inspect Selected Run Stages | table |
+| 9460 | Review Selected Run Stages | table |
 | 9482 | Review Contract Exclusions | canvas |
 | 9483 | Review FK Comparison Scope | table |
 <!-- END SHIPPED PANEL INVENTORY -->

@@ -467,7 +467,7 @@ Panel-level dashboard handoffs и `First Action` dashboard CTAs намеренн
 Compact evidence ниже первого экрана:
 - `Runtime Blockers Trend` (`id=9018`): selected-range L1 runtime evidence over
   `bioetl_l1_runtime_blocker_status`; no-data/gaps остаются diagnostic, а не
-  OK; handoff `Open Runtime`.
+  OK; handoff `Open Run Overview`.
 - `DQ Status Trend` (`id=9019`): selected-range L1 Data Quality evidence over
   `bioetl_l1_dq_status`; missing series не доказывает green state; handoff
   `Open Data Quality`.
@@ -476,14 +476,14 @@ Compact evidence ниже первого экрана:
   `lifecycle_state`; disabled Gold stage may be OK, but missing series is still
   diagnostic. Contract-excluded Gold records (`outcome="excluded_by_contract"`)
   are terminal lifecycle evidence via `lifecycle_state="terminal_contract_excluded"`;
-  handoffs `Open Runtime` and `Open Control Plane`.
+  handoffs `Open Run Overview` and `Open Replay Readiness`.
 - `Historical Failures` (`id=9010`): selected-range historical failure table
   over `bioetl_pipeline_runs_total`; zero matching rows only means no failed-run
-  samples in the selected range, not current OK; handoff `Open Runtime`.
+  samples in the selected range, not current OK; handoff `Open Run Overview`.
 - `Recent Non-success Terminal Runs` (`id=9011`): selected-range non-success
   terminal-run table over `bioetl_pipeline_runs_total`; no rows means no
   matching non-success terminal evidence, not proof of current OK; handoffs
-  `Open Control Plane` and `Open Runtime`.
+  `Open Replay Readiness` and `Open Run Overview`.
 
 Эти пять panels retained intentionally. Current verdict по-прежнему определяется
 только first-screen `Status`, `Inputs` и current L1 cards (`First Action`

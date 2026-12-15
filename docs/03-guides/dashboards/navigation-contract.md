@@ -24,6 +24,15 @@ Run ID cell wraps the full UUID and repeats it on the cell tooltip and in
 cell inspection; column width is not the way to read it. A page-level Run ID
 must not replace the row identity. Returning through the Run Explorer header
 link clears the selectors and search field while preserving time.
+Every cross-dashboard link that addresses a board root carries exactly one
+canonical signature, published as `canonical_dashboard_link_labels` in the
+YAML contract: `Open Run Explorer`, `Open Replay Readiness`, `Open Run
+Overview`, `Open Data Quality`, `Open Incident Workspace`. The numbered
+portfolio titles stay reserved for the navigation surfaces (bus `panel 1000`
+and the Incident cross-domain handoff strip `panel 2542`). Legacy names
+(`Open run in Run Explorer`, `Choose a run in Run Explorer`, `Browse all
+pipelines`, `Open Control Plane`) are forbidden.
+
 
 `navigation_surfaces` and `navigation_transition_contract` in the YAML define
 these two navigation surfaces and the required paths. Data Quality is on the

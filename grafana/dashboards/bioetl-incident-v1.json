@@ -2230,7 +2230,7 @@
       },
       "links": [
         {
-          "title": "3. Run Overview",
+          "title": "Open Run Overview",
           "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
           "includeVars": false,
           "targetBlank": false
@@ -2509,7 +2509,7 @@
               },
               "links": [
                 {
-                  "title": "3. Run Overview",
+                  "title": "Open Run Overview",
                   "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                   "includeVars": false,
                   "targetBlank": false
@@ -2750,7 +2750,7 @@
               },
               "links": [
                 {
-                  "title": "3. Run Overview",
+                  "title": "Open Run Overview",
                   "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                   "includeVars": false,
                   "targetBlank": false
@@ -2954,7 +2954,7 @@
               },
               "links": [
                 {
-                  "title": "4. Data Quality",
+                  "title": "Open Data Quality",
                   "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                   "includeVars": false,
                   "targetBlank": false
@@ -3536,7 +3536,7 @@
         {
           "id": 2101,
           "type": "table",
-          "title": "Review Selected Run Status",
+          "title": "Review Selected Run Verdict",
           "gridPos": {
             "x": 0,
             "y": 23,
@@ -4644,19 +4644,19 @@
               "noValue": "None observed",
               "links": [
                 {
-                  "title": "Open Runtime",
+                  "title": "Open Incident Workspace",
                   "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                   "targetBlank": false,
                   "includeVars": false
                 },
                 {
-                  "title": "2. Replay Readiness",
+                  "title": "Open Replay Readiness",
                   "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                   "targetBlank": false,
                   "includeVars": false
                 },
                 {
-                  "title": "4. Data Quality",
+                  "title": "Open Data Quality",
                   "url": "/d/bioetl-dq-v2/4-data-quality?var-workflow=${__data.fields.workflow:percentencode}&var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=${__data.fields.run_type:percentencode}&var-run_id=-&${__url_time_range}",
                   "targetBlank": false,
                   "includeVars": false
@@ -7401,7 +7401,7 @@
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/pipeline-failure-dq.md"
               },
               {
-                "title": "4. Data Quality",
+                "title": "Open Data Quality",
                 "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                 "targetBlank": false,
                 "includeVars": false
@@ -7921,7 +7921,7 @@
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/pipeline-failure-dq.md"
               },
               {
-                "title": "4. Data Quality",
+                "title": "Open Data Quality",
                 "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                 "targetBlank": false,
                 "includeVars": false
@@ -13419,7 +13419,7 @@
     {
       "id": 9450,
       "type": "row",
-      "title": "Inspect Saved Run Evidence",
+      "title": "Inspect Saved Run Evidence · Data Quality",
       "collapsed": true,
       "description": "Expand for saved domain trust reasons for the selected Run ID.",
       "gridPos": {
@@ -13432,7 +13432,7 @@
         {
           "id": 9451,
           "type": "table",
-          "title": "Inspect Selected Run Domains",
+          "title": "Inspect Selected Run Domains · Data Quality",
           "gridPos": {
             "x": 0,
             "y": 65,
@@ -13443,7 +13443,7 @@
             "type": "datasource",
             "uid": "-- Dashboard --"
           },
-          "description": "SELECTED RUN · Domain verdicts of this Run ID; this is not the page status. Missing checks are INCOMPLETE; missing selection is SELECT RUN. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. The report requires one pipeline and one Run ID. Without them, Choose a run opens Run Explorer. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
+          "description": "SELECTED RUN · Domain verdicts of this Run ID; this is not the page status. Missing checks are INCOMPLETE; missing selection is SELECT RUN. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. The report requires one pipeline and one Run ID. Without them, Open Run Explorer selects the Run ID. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
           "options": {
             "showHeader": true,
             "cellHeight": "sm",
@@ -13984,7 +13984,7 @@
     {
       "id": 9460,
       "type": "text",
-      "title": "Inspect Selected Run Stages",
+      "title": "Inspect Selected Run Stages · Data Quality",
       "description": "SELECTED RUN · Canonical stage table is DQ panel 9460 (rev7 §2.4).",
       "gridPos": {
         "x": 0,
@@ -14001,7 +14001,7 @@
     {
       "id": 9452,
       "type": "text",
-      "title": "Inspect Selected Run Identity",
+      "title": "Inspect Selected Run Identity · Run Overview",
       "description": "SELECTED RUN · Canonical identity is Overview 9300 (rev7 §2.4).",
       "gridPos": {
         "x": 12,

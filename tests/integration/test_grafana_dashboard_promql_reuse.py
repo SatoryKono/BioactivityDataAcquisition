@@ -66,7 +66,7 @@ def _assert_dq_score_time_semantics() -> None:
     }
     assert "Monitor Weighted DQ" not in titles
     assert "Track Volume-Weighted DQ Score" not in titles
-    assert "Review Selected Run Status" in titles
+    assert "Review Selected Run Quality" in titles
 
 
 def _assert_lineage_control_plane_ownership_handoff() -> None:

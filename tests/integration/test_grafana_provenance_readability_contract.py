@@ -93,7 +93,11 @@ def test_provenance_panel_readability_contract(
     panel = next(item for item in dashboard["panels"] if item.get("id") == panel_id)
     if filename in {"bioetl-overview-v2.json", "bioetl-dq-v2.json"}:
         # LA-12 replaces static copy with evidence from the shared saved-run frame.
-        assert panel["title"] == "Review Run Context"
+        assert panel["title"] == (
+            "Review Selected Run Context"
+            if filename == "bioetl-dq-v2.json"
+            else "Review Run Context"
+        )
         assert panel["type"] == ("table" if panel_id == 99 else "stat")
         if panel_id == 9400:
             assert panel["options"]["textMode"] == "value_and_name"

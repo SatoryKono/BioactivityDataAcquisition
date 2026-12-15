@@ -24,6 +24,7 @@ _INCIDENT_URL = build_handoff_url(
 )
 
 OVERVIEW_ALERT_SUBTITLE_ID = 1001  # legacy id; panel is removed on rebuild
+OVERVIEW_ALERT_TABLE_TITLE = "Monitor Global Alert Snapshot"
 OVERVIEW_NAV_HEIGHT = 2
 _OVERVIEW_ALERT_GUIDANCE = (
     "Choose a Run ID to inspect its saved assessment. "
@@ -104,6 +105,9 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
     """
     donors = {panel["id"]: panel for panel in incident["panels"]}
     summary = deepcopy(donors[2005])
+    # Fleet-wide unique panel titles (#14306): Incident owns the global alert
+    # surface; the Overview copy is the embedded fleet snapshot.
+    summary["title"] = OVERVIEW_ALERT_TABLE_TITLE
     panels = overview["panels"]
     _ensure_alert_subtitle(panels)
     panels[:] = [panel for panel in panels if panel["id"] not in {2005, 32005}]
@@ -120,6 +124,7 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
     )
     current = summary["options"].get("bioetlCurrentPresentation")
     if current:
+        current["title"] = OVERVIEW_ALERT_TABLE_TITLE
         current["description"] = current["description"].removesuffix(
             _ALERT_TABLE_DESCRIPTION
         )
