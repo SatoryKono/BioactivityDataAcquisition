@@ -20,6 +20,7 @@ from typing import Any
 import pytest
 import yaml
 
+from scripts.engineering.qa import report_cast_any_typing_census as census
 from scripts.engineering.qa.report_cast_any_typing_census import (
     JUSTIFICATION_CATEGORIES,
     UNJUSTIFIED_CATEGORY,
@@ -97,6 +98,36 @@ def test_issue_10596_classification_rules(
     assert (category != UNJUSTIFIED_CATEGORY) is expected_justified
     if expected_justified and "as_mixin_host" not in window:
         assert category in {name for name, _ in JUSTIFICATION_CATEGORIES}
+
+
+def test_cast_census_parses_only_files_with_candidates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "no_matches.py").write_text("value = cast(str, raw)\n", encoding="utf-8")
+    content = (
+        '"""cast(Any, documented)"""\n'
+        "# cast(Any, example)\n"
+        "a = cast(Any, obj); b = cast(Any, obj)\n"
+        "raw = cast(\n    Any, obj\n)  # Any: JSON\n"
+    )
+    (src / "matches.py").write_text(content, encoding="utf-8")
+    calls: list[str] = []
+    classify = census._docstring_line_numbers
+
+    def collect_docstrings(text: str) -> set[int]:
+        calls.append(text)
+        return classify(text)
+
+    monkeypatch.setattr(census, "_docstring_line_numbers", collect_docstrings)
+    findings = census.scan_cast_any_findings(tmp_path, src_root=Path("src"))
+
+    assert calls == [content]
+    assert [(row["path"], row["line"], row["category"]) for row in findings] == [
+        ("src/matches.py", 3, UNJUSTIFIED_CATEGORY),
+        ("src/matches.py", 4, "any_json"),
+    ]
 
 
 def _protocol_class_names(tree: ast.Module) -> set[str]:

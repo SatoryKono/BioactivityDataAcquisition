@@ -28,6 +28,7 @@ import json
 import os
 import re
 from collections import Counter
+from itertools import chain
 from pathlib import Path
 from typing import Any
 
@@ -150,11 +151,16 @@ def scan_cast_any_findings(
     findings: list[dict[str, Any]] = []
     for path in _iter_source_files(absolute_src_root):
         text = path.read_text(encoding="utf-8")
+        matches = _CAST_ANY_RE.finditer(text)
+        first_match = next(matches, None)
+        if first_match is None:
+            # Docstring classification matters only when the file has a match.
+            continue
         lines = text.splitlines()
         rel_path = path.relative_to(repo_root).as_posix()
         docstring_lines = _docstring_line_numbers(text)
         seen_lines: set[int] = set()
-        for match in _CAST_ANY_RE.finditer(text):
+        for match in chain((first_match,), matches):
             lineno = text.count("\n", 0, match.start()) + 1
             if lineno in seen_lines or lineno in docstring_lines:
                 continue
