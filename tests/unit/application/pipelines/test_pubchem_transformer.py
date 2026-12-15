@@ -30,17 +30,24 @@
 from __future__ import annotations
 
 import json
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, create_autospec
 from tests.helpers.deterministic_ids import deterministic_uuid_from_callsite
 
 import pytest
 
+from bioetl.application.core.parent_structure import ParentService
 from bioetl.application.core.pre_silver_record import PreSilverRecord
 from bioetl.application.core.record_normalization_processor import (
     RecordNormalizationProcessor,
 )
 from bioetl.application.pipelines.pubchem.transformer import PubChemCompoundTransformer
+from bioetl.domain.config.runtime import ParentStructurePolicy
 from bioetl.domain.context import PipelineContext
+from bioetl.domain.normalization.parent_structure_contract import (
+    ParentStructureResult,
+    ParentStructureStatus,
+)
+from bioetl.domain.ports import ParentStructurePort
 from bioetl.domain.transformations import safe_float
 from bioetl.domain.types import RunType
 from tests.helpers.transformer_dependencies import instantiate_test_transformer
@@ -70,6 +77,38 @@ class TestPubChemCompoundTransformer:
             PubChemCompoundTransformer,
             provider="pubchem",
         )
+
+    @pytest.mark.asyncio
+    async def test_transform_projects_parent_from_normalized_pubchem_smiles(
+        self, transformer, mock_context
+    ) -> None:
+        policy = ParentStructurePolicy(enabled=True)
+        extractor = create_autospec(ParentStructurePort, instance=True)
+        smiles = "C[C@H](O)CC"
+        extractor.extract_parent.return_value = ParentStructureResult(
+            status=ParentStructureStatus.UNCHANGED,
+            policy_version=policy.policy_version,
+            parent_isomeric_smiles=smiles,
+            parent_canonical_smiles="CCC(C)O",
+        )
+        transformer.configure_parent(ParentService(policy, extractor))
+
+        result = await transformer.transform(
+            mock_context,
+            {
+                "molecule_id": 123,
+                "canonical_smiles": "CCC(C)O",
+                "isomeric_smiles": smiles,
+            },
+            index=0,
+        )
+
+        extractor.extract_parent.assert_called_once_with(smiles, policy=policy)
+        assert result is not None
+        assert result["isomeric_smiles"] == smiles
+        assert result["parent_isomeric_smiles"] == smiles
+        assert result["parent_status"] == "unchanged"
+        assert result["parent_input_source"] == "standardized_isomeric_smiles"
 
     @pytest.mark.asyncio
     async def test_compound_transformer__valid_record__a1346563(
