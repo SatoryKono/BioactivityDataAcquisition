@@ -177,7 +177,9 @@ def service_files(profile: str) -> tuple[Path, ...]:
         path = service / filename
         mounted = (Path("/var/lib") / path).as_posix()
         matches = [
-            item for item in providers["providers"] if item["options"]["path"] == mounted
+            item
+            for item in providers["providers"]
+            if item["options"]["path"] == mounted
         ]
         assert len(matches) == 1, (profile, mounted)
         provider = matches[0]
@@ -201,7 +203,7 @@ def load_layout_dashboard(path: Path) -> dict[str, Any]:
     if not url:
         return source
     profile = os.environ["BIOETL_GRAFANA_LAYOUT_PROFILE"]
-    if path not in layout_dashboard_files(profile) and path not in service_files(profile):
+    if path not in (*layout_dashboard_files(profile), *service_files(profile)):
         return source
     from scripts.engineering.qa.report_dashboard_inventory import (
         _normalize_dashboard_payload,
