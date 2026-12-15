@@ -1528,6 +1528,7 @@ async def _assert_composite_rehearsal_candidates(
 ):
     """Materialize captured V33 rows without losing earlier Delta versions."""
     import asyncio
+    from contextvars import copy_context
     from dataclasses import asdict
 
     import yaml
@@ -1710,7 +1711,9 @@ async def _assert_composite_rehearsal_candidates(
     monkeypatch.setattr(cli, "resolve_configs_root", lambda: workspace / "configs")
     monkeypatch.setattr(cli, "bind_target_rehearsal", lambda *args, **kwargs: binding)
     assert (
-        await asyncio.to_thread(
+        await asyncio.get_running_loop().run_in_executor(
+            None,
+            copy_context().run,
             cli.main,
             [
                 "rehearsal-build-composite",
