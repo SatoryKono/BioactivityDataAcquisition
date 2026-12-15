@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-14T22:08:48.460180+00:00",
+  "generated_at": "2026-12-15T04:39:56.436172+00:00",
   "summary": {
     "total_scripts": 807,
     "status_counts": {
@@ -3302,7 +3302,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1765,
+          "line": 1808,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/amp_memory_wrapper.sh\"], repo_root=root"
         }
@@ -5136,7 +5136,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1791,
+          "line": 1834,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
         }
@@ -5320,7 +5320,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1792,
+          "line": 1835,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
         }
@@ -5925,7 +5925,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1795,
+          "line": 1838,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         }
@@ -5980,7 +5980,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1793,
+          "line": 1836,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         }
@@ -6017,7 +6017,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1794,
+          "line": 1837,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         }
@@ -6229,7 +6229,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1261,
+          "line": 1304,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/support/uv_resolver.ps1\"], repo_root=repo_root"
         }
@@ -9989,13 +9989,13 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py",
-          "line": 332,
+          "line": 336,
           "source_group": "tests",
           "text": "from scripts.docs.checks import verify"
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py",
-          "line": 755,
+          "line": 759,
           "source_group": "tests",
           "text": "from scripts.docs.checks import verify"
         },
@@ -11274,13 +11274,13 @@
         },
         {
           "path": ".github/workflows/nightly.yml",
-          "line": 33,
+          "line": 42,
           "source_group": "ci",
           "text": "python -m scripts.engineering.ci actions-health 2>&1 | tee -a \"$GITHUB_STEP_SUMMARY\""
         },
         {
           "path": ".github/workflows/nightly.yml",
-          "line": 189,
+          "line": 205,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.ci"
         },
@@ -11364,7 +11364,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 8,
+      "reference_count": 9,
       "references": [
         {
           "path": "scripts/engineering/ci/README.md",
@@ -11404,15 +11404,15 @@
         },
         {
           "path": "tests/architecture/test_debt_governance_telemetry_reporting.py",
-          "line": 47,
+          "line": 30,
           "source_group": "tests",
-          "text": "ROOT / \"scripts\" / \"engineering\" / \"ci\" / \"_compatibility_telemetry.py\","
+          "text": "from scripts.engineering.ci._compatibility_telemetry import DebtGovernanceSnapshot"
         },
         {
-          "path": "tests/unit/scripts/ci/test_ci_telemetry_snapshot.py",
-          "line": 21,
+          "path": "tests/architecture/test_debt_governance_telemetry_reporting.py",
+          "line": 51,
           "source_group": "tests",
-          "text": "from scripts.engineering.ci._compatibility_telemetry import ("
+          "text": "ROOT / \"scripts\" / \"engineering\" / \"ci\" / \"_compatibility_telemetry.py\","
         }
       ],
       "owner": "@bioetl-platform",
@@ -11786,13 +11786,13 @@
       "references": [
         {
           "path": ".github/workflows/nightly.yml",
-          "line": 177,
+          "line": 193,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.ci.generated_artifact_checks"
         },
         {
           "path": ".github/workflows/nightly.yml",
-          "line": 183,
+          "line": 199,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.ci.generated_artifact_checks"
         },
@@ -11828,7 +11828,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py",
-          "line": 353,
+          "line": 357,
           "source_group": "tests",
           "text": "from scripts.engineering.ci import generated_artifact_checks as checks"
         }
@@ -11976,7 +11976,7 @@
       "references": [
         {
           "path": ".github/workflows/nightly.yml",
-          "line": 190,
+          "line": 206,
           "source_group": "ci",
           "text": "nightly-shadow partition"
         },
@@ -14698,13 +14698,13 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 808,
+          "line": 851,
           "source_group": "tests",
           "text": "\"scripts/engineering/dev/zed_mypy.py\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 821,
+          "line": 864,
           "source_group": "tests",
           "text": "if path == \"scripts/engineering/dev/zed_mypy.py\":"
         }
@@ -15431,7 +15431,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 382,
+      "reference_count": 383,
       "references": [
         {
           "path": ".github/workflows/contract-governance-fast-check.yml",
@@ -15845,7 +15845,7 @@
       "references": [
         {
           "path": ".github/workflows/nightly.yml",
-          "line": 108,
+          "line": 124,
           "source_group": "ci",
           "text": "run: python scripts/engineering/qa/check_codeql_freshness.py --ref main --max-age-days 7"
         }
@@ -15944,7 +15944,7 @@
         },
         {
           "path": "tests/integration/test_grafana_render_first_remediation.py",
-          "line": 1478,
+          "line": 1479,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_dashboard_visual_semantics import ("
         },
@@ -16620,13 +16620,13 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py",
-          "line": 422,
+          "line": 426,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.debt_governance_gate_evaluators import ("
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py",
-          "line": 443,
+          "line": 447,
           "source_group": "tests",
           "text": "from scripts.engineering.qa import debt_governance_gate_evaluators as evaluators"
         },
@@ -16663,7 +16663,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py",
-          "line": 442,
+          "line": 446,
           "source_group": "tests",
           "text": "from scripts.engineering.qa import debt_governance_gate_report as cli"
         },
@@ -17448,7 +17448,7 @@
       "references": [
         {
           "path": "docs/03-guides/dashboards/design-system.md",
-          "line": 411,
+          "line": 424,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.qa.generate_dashboard_content_contract --check"
         },
@@ -19240,7 +19240,7 @@
         },
         {
           "path": "tests/architecture/test_debt_governance_telemetry_reporting.py",
-          "line": 23,
+          "line": 24,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dead_code_inventory import build_dead_code_inventory"
         },
@@ -20589,8 +20589,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-14",
-      "next_step": "Retain as the issue-12553 runtime-acceptance capture CLI behind the dedicated workflow; keep it supporting so active_script_count_max does not grow, and retire with the 12553 acceptance bundle once the closeout lands."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Retain verify() and the evidence readers for the sealed #12553 archive checked by test_runtime_acceptance_12553.py. Retire with the archive verifier and its branch-specific workflow."
     },
     {
       "path": "scripts/engineering/qa/runtime_acceptance_12553_coverage.py",
@@ -20626,8 +20626,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-14",
-      "next_step": "Retain as the issue-12553 coverage companion for the runtime-acceptance capture CLI; keep it supporting so active_script_count_max does not grow, and retire with the 12553 acceptance bundle once the closeout lands."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Retain build() to reconstruct the coverage register from saved #12553 observations for test_runtime_acceptance_12553.py. Migrate the register checks before retiring this CLI."
     },
     {
       "path": "scripts/engineering/qa/snapshot_sonarcloud_open.py",
@@ -20772,7 +20772,7 @@
       "references": [
         {
           "path": "docs/03-guides/dashboards/design-system.md",
-          "line": 412,
+          "line": 425,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.qa.validate_dashboard_content_contract"
         },
@@ -22435,13 +22435,13 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1109,
+          "line": 1152,
           "source_group": "tests",
           "text": "\"src/bioetl/infrastructure/quality/scoring.py\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1110,
+          "line": 1153,
           "source_group": "tests",
           "text": "\"scripts/engineering/quality/scoring.py\","
         },
@@ -24318,7 +24318,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1643,
+          "line": 1686,
           "source_group": "tests",
           "text": "\"scripts/memory/run_workflow.sh\","
         }
@@ -26024,7 +26024,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 212,
+          "line": 255,
           "source_group": "tests",
           "text": "\"scripts/ops/observability/check_published_observability_endpoints.py\","
         },
@@ -26187,8 +26187,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Internal transformations invoked by render_nav_bus --state-followup; no standalone CLI. Keep the public command in render_nav_bus."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep apply_dashboard and clean_links behind render_nav_bus. The visual usability pass also imports walk and override. Keep the command in the generator."
     },
     {
       "path": "scripts/ops/observability/grafana/_empty_observation_contract.py",
@@ -26236,8 +26236,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep empty-state witness contracts internal to the live auditor and dashboard generator. This module has no standalone CLI or deployment entrypoint."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep empty-state labels and witness checks shared by render_nav_bus and audit_live_grafana_panels so generated messages and live qualification stay consistent."
     },
     {
       "path": "scripts/ops/observability/grafana/_evidence_readability.py",
@@ -26428,8 +26428,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep incident explanation copy internal to the readability pass. This module has no standalone CLI or deployment entrypoint."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Retain explain_incident for _evidence_readability, link and clock rules for _audit_presentation, and preserve_evidence_rows for _overview_identity."
     },
     {
       "path": "scripts/ops/observability/grafana/_latest_complete_run_panel.py",
@@ -26496,8 +26496,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep overview global-alert donor transforms internal to render_nav_bus. This module has no standalone CLI or deployment entrypoint; keep it supporting so active_script_count_max does not grow."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep embed_global_alerts in the overview generation pass that reads the incident dashboard. Preserve the shared alert card used by _overview_identity."
     },
     {
       "path": "scripts/ops/observability/grafana/_overview_identity.py",
@@ -26867,8 +26867,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep source status labels, value mappings, and JSONata fragments as an internal library for selected-run panel transformations. This module has no standalone command."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep source verdict mappings and JSONata display expressions shared by _selected_run_panels and _evidence_readability. Recheck these consumers when source states change."
     },
     {
       "path": "scripts/ops/observability/grafana/_table_wrapping.py",
@@ -26892,8 +26892,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep table-wrapping transforms internal to render_nav_bus. This module has no standalone CLI or deployment entrypoint; keep it supporting so active_script_count_max does not grow."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep recursive header wrapping behind render_nav_bus. Verify access to full incident evidence rows in test_grafana_nav_bus.py when changing table defaults."
     },
     {
       "path": "scripts/ops/observability/grafana/_v2_model_parity.py",
@@ -26917,8 +26917,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep v2 model parity checks internal to capture_provenance. This module has no standalone CLI or deployment entrypoint; keep it supporting so active_script_count_max does not grow."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Retain semantic_errors for capture_provenance to compare dashboard models. Keep parity diagnostics with capture and cover differences in test_dashboard_audit_plan_remediation.py."
     },
     {
       "path": "scripts/ops/observability/grafana/_visual_usability.py",
@@ -26948,8 +26948,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep the visual-audit transformations internal to render_nav_bus. This module has no standalone CLI or deployment entrypoint."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep apply_visual_usability in render_nav_bus and the band layout helper shared with _evidence_readability. Recheck both passes before moving layout rules."
     },
     {
       "path": "scripts/ops/observability/grafana/_workflow_freshness.py",
@@ -26992,8 +26992,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-14",
-      "next_step": "Keep workflow-scope transformations internal to render_nav_bus. This module has no standalone CLI or deployment entrypoint."
+      "review_by": "2027-03-15",
+      "next_step": "Reviewed 2026-12-15. Keep apply_workflow_scope behind render_nav_bus. Verify the separation of current status and saved-run evidence in test_workflow_scope.py."
     },
     {
       "path": "scripts/ops/observability/grafana/action_target_routes.py",
@@ -27491,7 +27491,7 @@
       "references": [
         {
           "path": "docs/01-requirements/DASHBOARD_REQUIREMENTS.md",
-          "line": 269,
+          "line": 292,
           "source_group": "docs",
           "text": "| Computed title/body font floors | `scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs` plus `check_grafana_dashboard_audit_preflight.py` and their unit tests |"
         },
@@ -28106,7 +28106,7 @@
         },
         {
           "path": "docs/03-guides/dashboards/design-system.md",
-          "line": 419,
+          "line": 432,
           "source_group": "docs",
           "text": "`rerender_grafana_screenshots.py --fixture-manifest tests/fixtures/grafana/dashboard_states/INDEX.json`."
         },
