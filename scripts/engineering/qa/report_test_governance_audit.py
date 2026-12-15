@@ -623,6 +623,19 @@ class _TestBodyVisitor(ast.NodeVisitor):
             visited_helpers if visited_helpers is not None else set()
         )
 
+    def visit(self, node: ast.AST) -> None:
+        # Dispatch only the nodes observed by this visitor. Keep generic_visit
+        # for every other node so descendants and traversal order are unchanged.
+        match node:
+            case ast.Call():
+                self.visit_Call(node)
+            case ast.Assert():
+                self.visit_Assert(node)
+            case ast.With():
+                self.visit_With(node)
+            case _:
+                self.generic_visit(node)
+
     def visit_Assert(self, node: ast.Assert) -> None:
         self.has_assertion_signal = True
         self.generic_visit(node)
