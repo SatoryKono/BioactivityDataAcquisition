@@ -38,6 +38,7 @@ from bioetl.domain.medallion import GoldWriteMode
 from bioetl.domain.types import GoldContractValidationError
 from bioetl.infrastructure.storage.gold.validation_mixin import (
     GoldWriterValidationMixin,
+    _numeric_column_error,
 )
 
 
@@ -168,3 +169,16 @@ class TestGoldWriterValidationMixin:
             exc_info.value.reject_reason.reason_code == "gold_contract_schema_failure"
         )
         assert exc_info.value.reject_reason.rule_id == "gold.contract.strict_schema"
+
+
+@pytest.mark.unit
+def test_integer_coercion_rejects_values_outside_the_gold_dtype() -> None:
+    outside_int64 = 2**70
+    records = [{"value": outside_int64}]
+
+    assert (
+        _numeric_column_error(
+            "value", [outside_int64], records, validated_dtype="int64"
+        )
+        == "Integer column 'value' requires lossless values"
+    )
