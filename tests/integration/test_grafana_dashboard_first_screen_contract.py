@@ -33,6 +33,7 @@ from tests.integration._dashboard_layout_budgets import (
     root_empty_segments,
 )
 from tests.integration._grafana_test_support import (
+    panel_title_without_clock,
     get_dashboard_files,
     get_dashboard_navigation_links,
     get_dashboard_panels,
@@ -292,9 +293,9 @@ def test_current_status_and_current_cause_panels_do_not_use_zero_fallback() -> N
     for dashboard_name, panel_titles in expectations.items():
         dashboard = load_dashboard(Path("grafana/dashboards") / dashboard_name)
         panels = {
-            panel.get("title"): panel
+            panel_title_without_clock(panel): panel
             for panel in get_dashboard_panels(dashboard)
-            if panel.get("title")
+            if panel_title_without_clock(panel)
         }
         for panel_title in panel_titles:
             panel = panels.get(panel_title)
@@ -326,9 +327,9 @@ def test_required_trust_markers_stay_visible_on_target_dashboards() -> None:
     for dashboard_name, (panel_title, required_tokens) in expectations.items():
         dashboard = load_dashboard(Path("grafana/dashboards") / dashboard_name)
         panels = {
-            panel.get("title"): panel
+            panel_title_without_clock(panel): panel
             for panel in get_dashboard_panels(dashboard)
-            if panel.get("title")
+            if panel_title_without_clock(panel)
         }
         panel = panels.get(panel_title)
         assert panel is not None, (

@@ -66,7 +66,9 @@ it('queries now without historical input and retains units and the original quer
   act(() => done(0, 42));
   expect(screen.getByTestId('current-native')).toHaveTextContent('"values":[42]');
   expect(screen.getByTestId('current-native')).toHaveTextContent('"unit":"s"');
-  expect(screen.getByText('2026-11-13 20:00 UTC · 1 row')).toBeInTheDocument();
+  const time = screen.getByText('2026-11-13 20:00 UTC');
+  expect(time).toHaveAttribute('datetime', '2026-11-13T20:00:00.000Z');
+  expect(time.parentElement).toHaveTextContent('CURRENT · 2026-11-13 20:00 UTC · 1 row');
 });
 it('keeps the evaluation clock and value inline in a short stat card', () => {
   const panel = props();
@@ -75,9 +77,9 @@ it('keeps the evaluation clock and value inline in a short stat card', () => {
   panel.options.currentView!.pluginId = 'stat';
   render(<CurrentPanel {...panel} />);
   act(() => done(0, 42));
-  const clock = screen.getByText('2026-11-13 20:00 UTC');
+  const clock = screen.getByText('2026-11-13 20:00 UTC').parentElement!;
   expect(clock.parentElement).toHaveStyle({ flexDirection: 'row' });
-  expect(clock).toHaveStyle({ width: '190px' });
+  expect(clock).toHaveStyle({ width: '288px' });
   expect(screen.getByTestId('current-native')).toHaveTextContent('"values":[42]');
 });
 it('retains the full evaluation clock and value in a 200 px short stat card', () => {
@@ -92,7 +94,8 @@ it('retains the full evaluation clock and value in a 200 px short stat card', ()
   expect(clock).toHaveTextContent('2026-11-13');
   expect(clock).toHaveTextContent('20:00 UTC');
   expect(clock.querySelector('br')).toBeInTheDocument();
-  expect(clock).toHaveStyle({ width: '80px', height: '26px' });
+  expect(clock).toHaveStyle({ width: '142px', height: '26px' });
+  expect(clock).toHaveTextContent('CURRENT');
   expect(screen.getByTestId('current-native')).toHaveTextContent('"values":[42]');
 });
 it('keeps the current clock when only the historical period changes', () => {
@@ -134,11 +137,16 @@ it('clears a previous scope before accepting the replacement scope', () => {
   act(() => done(1, 7));
   expect(screen.getByTestId('current-native')).toHaveTextContent('"values":[7]');
 });
-it('keeps empty data unknown', () => {
-  render(<CurrentPanel {...props()} />);
+it('keeps an empty fleet response unknown and displays its verified UTC clock', () => {
+  const panel = props();
+  panel.options.currentView!.clockScope = 'global';
+  render(<CurrentPanel {...panel} />);
   const range = (runners[0].run.mock.calls[0][0] as QueryRunnerOptions).timeRange;
   act(() => runners[0].events.next({ state: LoadingState.Done, series: [], timeRange: range }));
   expect(screen.getByText('UNKNOWN — no current observations')).toBeInTheDocument();
+  const time = screen.getByText('2026-11-13 20:00 UTC');
+  expect(time.parentElement).toHaveTextContent('GLOBAL NOW');
+  expect(time).toHaveAttribute('datetime', '2026-11-13T20:00:00.000Z');
 });
 it('clears an error without exposing backend details or accepting late data', () => {
   render(<CurrentPanel {...props()} />);
@@ -195,6 +203,6 @@ it('shows the full returned row count and retains the third signal for the rende
         values: ['throughput', 'backlog', 'stage-lag'], config: {}}]}],
     } as PanelData);
   });
-  expect(screen.getByText('2026-11-13 20:00 UTC · 3 rows')).toBeInTheDocument();
+  expect(screen.getByText('2026-11-13 20:00 UTC').parentElement).toHaveTextContent('CURRENT · 2026-11-13 20:00 UTC · 3 rows');
   expect(screen.getByTestId('current-native')).toHaveTextContent('stage-lag');
 });

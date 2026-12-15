@@ -3217,7 +3217,6 @@ def apply_to_dashboard(
         stamp_overview_query_diagnostics,
     )
 
-    mark_native_snapshot_clocks(payload)
     stamp_overview_query_diagnostics(payload)
     from scripts.ops.observability.grafana._replay_readiness_design import (
         stamp_exact_replay_queries,
@@ -3246,6 +3245,7 @@ def apply_to_dashboard(
     )
 
     apply_action_affordances(payload, dashboard_name=safe_path.name)
+    mark_native_snapshot_clocks(payload)
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     current = safe_path.read_text(encoding="utf-8")
     if check:

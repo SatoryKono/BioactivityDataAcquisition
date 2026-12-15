@@ -1379,7 +1379,7 @@
     {
       "id": 9605,
       "type": "stat",
-      "title": "Review Fleet Alerts · Period End",
+      "title": "Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "gridPos": {
         "x": 0,
         "y": 6,
@@ -1506,7 +1506,7 @@
       },
       "links": [
         {
-          "title": "Inspect current alert evidence",
+          "title": "Inspect alerts at period end",
           "url": "/d/bioetl-overview-v2/3-run-overview?viewPanel=2005&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
           "includeVars": false,
           "targetBlank": false
@@ -1746,7 +1746,7 @@
     {
       "id": 9606,
       "type": "stat",
-      "title": "Track Processing Start Age · Selected Period",
+      "title": "Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "gridPos": {
         "x": 0,
         "y": 9,
@@ -2419,7 +2419,7 @@
     {
       "id": 2005,
       "type": "table",
-      "title": "Monitor Global Alert Snapshot",
+      "title": "Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state.",
       "gridPos": {
         "x": 0,

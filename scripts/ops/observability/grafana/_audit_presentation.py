@@ -28,6 +28,11 @@ _CELL_OPTIONS = "custom.cellOptions"
 _CUSTOM_WIDTH = "custom.width"
 _CURRENT_PRESENTATION = "bioetlCurrentPresentation"
 _SNAPSHOT_PREFIX = "TIME RANGE SNAPSHOT · "
+# Grafana's custom date format uses the dashboard timezone. Split hours and
+# minutes because ':' is also the template syntax separator.
+PERIOD_END_TITLE_SUFFIX = (
+    " · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}"
+)
 
 _LABEL_TRANSLATIONS = {
     "НЕТ ЗАПУСКОВ": "NO RUNS",
@@ -408,19 +413,47 @@ def mark_native_snapshot_clocks(dashboard: dict) -> None:
                 "no active alerts at that time. Missing Prometheus telemetry is "
                 "UNKNOWN. The managed adaptive profile evaluates its fleet card at Global Now."
             )
-            panel["title"] = "Review Fleet Alerts · Period End"
-            continue
-        if panel["id"] == 9606:
-            title += " · Selected Period"
-        elif panel["id"] == 22012:
-            title += " · period end"
-        panel["title"] = title
-        panel["description"] = (
-            _SNAPSHOT_PREFIX
-            + "Evaluated at the selected period end, including absolute historical periods; not live data. "
-            "Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. "
-            + panel["description"]
-        )
+            title = "Review Fleet Alerts"
+        else:
+            panel["description"] = (
+                _SNAPSHOT_PREFIX
+                + "Evaluated at the selected period end, including absolute historical periods; not live data. "
+                "Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. "
+                + panel["description"]
+            )
+        panel["title"] = title + PERIOD_END_TITLE_SUFFIX
+    _rename_clock_actions(dashboard, period_end=True)
+
+
+def _rename_clock_actions(value: object, *, period_end: bool) -> None:
+    """Keep data and panel action captions aligned with the destination clock."""
+    if isinstance(value, list):
+        for child in value:
+            _rename_clock_actions(child, period_end=period_end)
+    elif isinstance(value, dict):
+        label, url = value.get("title"), value.get("url")
+        for panel_id, current_title, snapshot_title in (
+            (2005, "Inspect current alert evidence", "Inspect alerts at period end"),
+            (
+                9701,
+                "Inspect Current Workflow Evidence",
+                "Inspect workflow evidence at period end",
+            ),
+        ):
+            source, destination = (
+                (current_title, snapshot_title)
+                if period_end
+                else (snapshot_title, current_title)
+            )
+            if (
+                label == source
+                and isinstance(url, str)
+                and f"viewPanel={panel_id}" in url
+            ):
+                value["title"] = destination
+                return
+        for child in value.values():
+            _rename_clock_actions(child, period_end=period_end)
 
 
 def _current_queries(panel: dict, native_panels: dict) -> list[dict]:
@@ -447,6 +480,9 @@ def _wrap_current_panel(panel: dict, queries: list[dict]) -> None:
         ]
     view = {
         "pluginId": panel["type"],
+        "clockScope": "global"
+        if "GLOBAL" in panel["description"].split("·", 1)[0]
+        else "selected",
         "queries": deepcopy(queries),
         "transformations": deepcopy(transforms),
         "options": deepcopy(panel.get("options", {})),
@@ -496,6 +532,9 @@ def _project_current_time(dashboard: dict) -> None:
         panel.get("options", {}).pop(_CURRENT_PRESENTATION, None)
         if current:
             _wrap_current_panel(panel, _current_queries(panel, native_panels))
+            if dashboard.get("uid") == "bioetl-overview-v2" and panel_id == 2005:
+                panel["title"] = "Monitor Global Alert State"
+    _rename_clock_actions(dashboard, period_end=False)
     _verify_current_donors(panels)
     if "templating" in dashboard:
         dashboard["templating"]["list"] = [

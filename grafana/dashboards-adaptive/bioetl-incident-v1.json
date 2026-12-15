@@ -690,6 +690,7 @@
         "viewMode": "current",
         "currentView": {
           "pluginId": "stat",
+          "clockScope": "selected",
           "queries": [
             {
               "refId": "A",
@@ -1429,6 +1430,7 @@
         "viewMode": "current",
         "currentView": {
           "pluginId": "table",
+          "clockScope": "global",
           "queries": [
             {
               "refId": "A",
@@ -2081,6 +2083,7 @@
         "viewMode": "current",
         "currentView": {
           "pluginId": "table",
+          "clockScope": "global",
           "queries": [
             {
               "expr": "label_join(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace((label_replace(label_join((label_join(bioetl_incident_alert_priority{provider!=\"\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") or (label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") * on(pipeline) group_left(provider) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or (label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") unless on(pipeline) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or label_replace(label_join(bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"provider\",\"N/A — Infrastructure\",\"\",\"\")),\"pipeline_context\",\";\",\"alertname\",\"pipeline\"),\"pipeline\",\"N/A — Docker infrastructure\",\"pipeline_context\",\"BioETLDockerRuntimeProbeMissing;\")),\"pipeline\",\"Not provided\",\"pipeline\",\"^$\"),\"provider\",\"Not provided\",\"provider\",\"^$\"),\"alert_runbook\",\"incident-response\",\"\",\"\"),\"alert_runbook\",\"docker-stability\",\"alertname\",\"BioETLDockerRuntimeProbeMissing\"),\"alert_runbook\",\"pipeline-failure-critical\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"alert_runbook\",\"pipeline-failure-dq\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"owner\",\"BioETL Team\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed|BioETLDataFreshnessLagCritical\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"next_step\",\"Open pipeline-failure-dq.md\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"scope_object\",\" / \",\"pipeline\",\"provider\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")",
@@ -3319,6 +3322,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "table",
+              "clockScope": "global",
               "queries": [
                 {
                   "refId": "A",
@@ -3512,6 +3516,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "table",
+              "clockScope": "global",
               "queries": [
                 {
                   "refId": "A",
@@ -4156,6 +4161,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "stat",
+              "clockScope": "selected",
               "queries": [
                 {
                   "expr": "max(up{job=\"bioetl\"})",
@@ -4306,6 +4312,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "stat",
+              "clockScope": "selected",
               "queries": [
                 {
                   "expr": "clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}), 2)",
@@ -4418,6 +4425,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "stat",
+              "clockScope": "selected",
               "queries": [
                 {
                   "refId": "A",
@@ -4626,6 +4634,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "stat",
+              "clockScope": "selected",
               "queries": [
                 {
                   "refId": "A",
@@ -5062,6 +5071,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "table",
+              "clockScope": "selected",
               "queries": [
                 {
                   "expr": "topk(3, bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0)",
@@ -5320,6 +5330,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "table",
+              "clockScope": "selected",
               "queries": [
                 {
                   "refId": "A",
@@ -6021,6 +6032,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "stat",
+              "clockScope": "selected",
               "queries": [
                 {
                   "expr": "sum((bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0) or ((max(bioetl_runtime_current_status_trusted{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 0) * 0))",
@@ -7964,6 +7976,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "stat",
+              "clockScope": "selected",
               "queries": [
                 {
                   "expr": "clamp_max(max(bioetl_replay_safety_blockers_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_control_plane_telemetry_missing_5m == 0)), 2)",
@@ -8074,6 +8087,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "stat",
+              "clockScope": "selected",
               "queries": [
                 {
                   "expr": "max(bioetl_checkpoint_age_seconds{pipeline=~\"$pipeline\"})",
@@ -8210,6 +8224,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "stat",
+              "clockScope": "selected",
               "queries": [
                 {
                   "expr": "clamp_max(max(bioetl_manifest_ledger_failures_15m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_control_plane_telemetry_missing_5m == 0)), 2)",
@@ -11369,6 +11384,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "table",
+              "clockScope": "selected",
               "queries": [
                 {
                   "refId": "A",
@@ -13063,6 +13079,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "table",
+              "clockScope": "global",
               "queries": [
                 {
                   "refId": "A",
@@ -13712,6 +13729,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "table",
+              "clockScope": "global",
               "queries": [
                 {
                   "expr": "label_join(label_join(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace((label_replace(label_join((label_join(bioetl_incident_alert_priority{provider!=\"\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") or (label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") * on(pipeline) group_left(provider) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or (label_join((bioetl_incident_alert_priority{provider=\"\"} unless bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"}),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\") unless on(pipeline) (group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0) and on(pipeline) (count by(pipeline)(group by(pipeline,provider)(bioetl_workflow_pipeline_expected{pipeline!=\"\",provider!=\"\",provider!=\"unknown\"} > 0)) == 1))) or label_replace(label_join(bioetl_incident_alert_priority{provider=\"\",pipeline=\"\",alertname=\"BioETLDockerRuntimeProbeMissing\"},\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"provider\",\"N/A — Infrastructure\",\"\",\"\")),\"pipeline_context\",\";\",\"alertname\",\"pipeline\"),\"pipeline\",\"N/A — Docker infrastructure\",\"pipeline_context\",\"BioETLDockerRuntimeProbeMissing;\")),\"pipeline\",\"Not provided\",\"pipeline\",\"^$\"),\"provider\",\"Not provided\",\"provider\",\"^$\"),\"alert_runbook\",\"incident-response\",\"\",\"\"),\"alert_runbook\",\"docker-stability\",\"alertname\",\"BioETLDockerRuntimeProbeMissing\"),\"alert_runbook\",\"pipeline-failure-critical\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"alert_runbook\",\"pipeline-failure-dq\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"owner\",\"BioETL Team\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed|BioETLDataFreshnessLagCritical\"),\"next_step\",\"Open pipeline-failure-critical.md\",\"alertname\",\"BioETLPipelineInfrastructureValidationFailed\"),\"next_step\",\"Open pipeline-failure-dq.md\",\"alertname\",\"BioETLDataFreshnessLagCritical\"),\"scope_object\",\" / \",\"pipeline\",\"provider\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")",
@@ -14307,6 +14325,7 @@
             "viewMode": "current",
             "currentView": {
               "pluginId": "table",
+              "clockScope": "selected",
               "queries": [
                 {
                   "refId": "A",

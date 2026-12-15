@@ -12,6 +12,13 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
       const style = document.createElement('style');
       style.id = styleId;
       style.textContent = `
+        /* The native period clock is part of the Grafana panel heading. */
+        html.bioetl-compact-dashboard section[data-testid*="Panel header"]
+          h2[title*=" · Period End · "] {
+          white-space: normal;
+          line-height: 15px;
+          text-overflow: clip;
+        }
         @media (min-width: 560px) and (max-width: 767px) and (max-height: 480px) {
           html.bioetl-compact-dashboard { --bioetl-compact-menu-width: 208px; }
           html.bioetl-compact-dashboard [data-testid="data-testid navigation mega-menu"] {
