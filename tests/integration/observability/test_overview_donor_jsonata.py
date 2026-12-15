@@ -801,7 +801,7 @@ def test_processed_balance_preserves_query_error_in_recorded_losses() -> None:
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 @pytest.mark.parametrize("last", ["fail", "pass"])
-def test_replay_check_order_preserves_all_twenty_rows(profile, last):
+def test_replay_check_order_preserves_all_twenty_rows(profile: str, last: str) -> None:
     path = Path("grafana") / profile / "bioetl-control-plane-v1.json"
     panels = json.loads(path.read_text(encoding="utf-8"))["panels"]
     donor = next(p for p in panels if p["id"] == 9418)
