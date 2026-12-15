@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T08:13:03.740596+00:00",
+  "generated_at": "2026-12-15T08:28:04.152902+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -26463,7 +26463,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 5,
+      "reference_count": 6,
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
@@ -26479,7 +26479,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_incident_ia_budget.py",
-          "line": 15,
+          "line": 16,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._incident_fleet_rows import FLEET_ROW_THEMES"
         },
@@ -26494,6 +26494,12 @@
           "line": 18,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._incident_fleet_rows import FLEET_ROW_IDS"
+        },
+        {
+          "path": "tests/unit/scripts/ops/observability/test_apply_phase4_reflow.py",
+          "line": 11,
+          "source_group": "tests",
+          "text": "from scripts.ops.observability.grafana._incident_fleet_rows import FLEET_ROW_THEMES"
         }
       ]
     },
@@ -27297,7 +27303,7 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_apply_phase4_reflow.py",
-          "line": 10,
+          "line": 12,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.apply_phase4_reflow import ("
         }

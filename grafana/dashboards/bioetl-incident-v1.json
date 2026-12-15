@@ -4511,7 +4511,7 @@
         "w": 24,
         "h": 1
       },
-      "description": "CURRENT and TIME RANGE fleet signals about run accounting and stage progress — not this Run ID. Expand for run status, stage progress, durations, blockers, errors, records, and workflow outcomes. Each expanded band fills the 24-column grid.",
+      "description": "CURRENT and TIME RANGE fleet signals about run accounting and stage progress — not this Run ID. Expand for run status, stage progress, durations, blockers, errors, records, and workflow outcomes. Each expanded band's gridPos widths sum to 24 (rev7 §4.2 / F-24).",
       "panels": [
         {
           "id": 18940,
@@ -7845,7 +7845,7 @@
         "w": 24,
         "h": 1
       },
-      "description": "CURRENT and TIME RANGE evidence chain across manifest, lineage, replay, checkpoint, and ledger — not this Run ID. Expand to see why a run cannot be reconstructed or resumed. Each expanded band fills the 24-column grid.",
+      "description": "CURRENT and TIME RANGE evidence chain across manifest, lineage, replay, checkpoint, and ledger — not this Run ID. Expand to see why a run cannot be reconstructed or resumed. Each expanded band's gridPos widths sum to 24 (rev7 §4.2 / F-24).",
       "panels": [
         {
           "datasource": {
@@ -10110,7 +10110,7 @@
         "w": 24,
         "h": 1
       },
-      "description": "CURRENT and TIME RANGE platform and provider signals — not this Run ID. Expand for provider, control-plane, storage, and audit health across the whole fleet. Each expanded band fills the 24-column grid.",
+      "description": "CURRENT and TIME RANGE platform and provider signals — not this Run ID. Expand for provider, control-plane, storage, and audit health across the whole fleet. Each expanded band's gridPos widths sum to 24 (rev7 §4.2 / F-24).",
       "panels": [
         {
           "datasource": {
