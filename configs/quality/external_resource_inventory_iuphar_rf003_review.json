@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "71252458757744fa7c432cf0af9f247d989091c0",
-  "source_ref": "8e20f32477e8387ed1d4cbf6f9fe307b2744d7ba",
+  "catalog_ref": "7855cf91ec2e6e87a260cc0d0b43a99a0a7ee9b5",
+  "source_ref": "12c0f304c4813faf12db3fcbecc897260c0bf741",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/_official_species_ledger.py": "Projects verified species variants and the excluded and unresolved records from existing immutable CSV rows in memory. There are no handles or background tasks.",
     "src/bioetl/infrastructure/adapters/iuphar/_official_target_projection.py": "The optional candidate ledger filters the reviewed output per species and provides evidence bytes. Existing in-memory source parsing remains the only input.",
