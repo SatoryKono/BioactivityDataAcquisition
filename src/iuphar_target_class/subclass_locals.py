@@ -2,9 +2,19 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
+from bioetl.domain.normalization.target_subclass_reviews import (
+    WORKING_REVIEW_REASON,
+    WORKING_REVIEW_RULE,
+    WORKING_REVIEW_SOURCE,
+    reviewed_working_subclass,
+)
 from bioetl.domain.types import JsonDict
+from iuphar_target_class.effective_policy import WORKING_SUBCLASS_REVIEW_RULES_VERSION
 from iuphar_target_class.gtopdb_2026_3_1 import FAMILY_ROWS, TYPE_SUBCLASS_PAIRS
 from iuphar_target_class.pipeline import RowResult
+from iuphar_target_class.primary_component import primary_component_form
 from iuphar_target_class.transporter_groups import transporter_group
 
 LOCAL_SUBCLASS_RULE = "target-subclass-1.1.0"
@@ -105,3 +115,37 @@ def working_unassigned_transport_membership(
         reason=transport_reason,
     )
     return working, subgroup, next_status
+
+
+def reviewed_working_membership(
+    business: Mapping[str, object],
+    row: RowResult | None,
+    evidence: JsonDict,
+    status: str,
+) -> tuple[str | None, str, str | None] | None:
+    """Project a confirmed subclass while retaining the stored official fields."""
+    if (
+        row is None
+        or row.result.provenance.rules_version != WORKING_SUBCLASS_REVIEW_RULES_VERSION
+        or row.result.decision_status != "resolved"
+        or status != "unassigned"
+        or evidence.get("release") != "2026.3.1"
+        or evidence.get("reason") not in {"source_unavailable", "not_found"}
+    ):
+        return None
+    review = reviewed_working_subclass(evidence, row.result.effective_class)
+    if (
+        review is None
+        or business.get("pref_name") != review.form
+        or primary_component_form(business) != review.form
+    ):
+        return None
+    evidence.update(
+        source=WORKING_REVIEW_SOURCE,
+        rule_version=WORKING_REVIEW_RULE,
+        reason=WORKING_REVIEW_REASON,
+        references=list(review.references),
+        form=review.form,
+        admission="candidate",
+    )
+    return review.label, "local", review.subgroup

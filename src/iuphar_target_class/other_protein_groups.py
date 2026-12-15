@@ -2,27 +2,12 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
 
 from .other_protein_review import REVIEWED_PROTEINS
+from .primary_component import primary_component_form
 
 _RULE_VERSION = "other-protein-groups-1.0.0"
-
-
-def _component_form(business: Mapping[str, object]) -> str | None:
-    raw = business.get("target_components")
-    if isinstance(raw, str):
-        try:
-            raw = json.loads(raw)
-        except ValueError:
-            return None
-    if isinstance(raw, list) and len(raw) == 1:
-        raw = raw[0]
-    if not isinstance(raw, Mapping):
-        return None
-    form = raw.get("component_description")
-    return form if isinstance(form, str) else None
 
 
 def reviewed_other_group(
@@ -41,7 +26,7 @@ def reviewed_other_group(
         evidence.get("accession"),
         evidence.get("component_id"),
         evidence.get("entity"),
-        _component_form(business),
+        primary_component_form(business),
         business.get("pref_name"),
     )
     if scope != (
