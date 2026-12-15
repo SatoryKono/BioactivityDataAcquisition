@@ -30,8 +30,8 @@ root_panel_geometry:
     9422: {x: 0, y: 0, w: 11, h: 3}
     9400: {x: 11, y: 0, w: 13, h: 3}
     1000: {x: 0, y: 3, w: 24, h: 2}
-    9423: {x: 0, y: 5, w: 24, h: 13}
-    9408: {x: 0, y: 18, w: 24, h: 10}
+    9423: {x: 0, y: 5, w: 24, h: 7}
+    9408: {x: 0, y: 12, w: 24, h: 6}
   bioetl-overview-v2.json:
     99: {x: 10, y: 6, w: 14, h: 4}
     9002: {x: 10, y: 10, w: 14, h: 8}
@@ -133,7 +133,12 @@ first_window_summary_tables:
   bind: limit
 - dashboard: bioetl-control-plane-v1.json
   id: 9423
-  max_rows: 9
+  max_rows: 4
+  owner: '@bioetl-observability'
+  bind: paginate
+- dashboard: bioetl-control-plane-v1.json
+  id: 9408
+  max_rows: 3
   owner: '@bioetl-observability'
   bind: paginate
 - dashboard: bioetl-overview-v2.json

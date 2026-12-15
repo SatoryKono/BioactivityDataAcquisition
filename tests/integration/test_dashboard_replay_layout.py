@@ -35,10 +35,13 @@ def test_replay_layout_preserves_checks_and_identity_scope():
     assert anchors["parser"] == "backend"
     assert "uql" not in anchors
     assert "present ? 1 : 0" in anchors["root_selector"]
-    assert "summary.overall_status = 'SELECT RUN' ? []" in anchors["root_selector"]
+    assert (
+        "summary.overall_status = 'SELECT RUN' ? [{'status':'SELECT RUN'"
+        in anchors["root_selector"]
+    )
     readiness_query = by_id[9418]["targets"][0]["root_selector"]
-    assert "replay_checks[$not(reason = 'exact_run_required')]" in readiness_query
-    assert "result='fail' ? 0 : result='unknown' ? 1" in readiness_query
+    assert "3, ordinal).check" in readiness_query
+    assert "check.result='fail' ? 0 : check.result='unknown' ? 1" in readiness_query
     assert "First blocker: " in readiness_query
     for panel in by_id.values():
         for target in panel.get("targets", []):
