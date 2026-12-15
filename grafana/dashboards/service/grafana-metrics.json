@@ -957,7 +957,7 @@
             "mode": "palette-classic"
           },
           "custom": {
-            "axisLabel": "",
+            "axisLabel": "Active alerts",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
@@ -968,17 +968,17 @@
               "tooltip": false,
               "viz": false
             },
-            "lineInterpolation": "linear",
+            "lineInterpolation": "stepAfter",
             "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
             },
             "showPoints": "never",
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "group": "A",
-              "mode": "normal"
+              "mode": "none"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -998,40 +998,12 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "none",
+          "noValue": "UNKNOWN",
+          "decimals": 0,
+          "min": 0
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "alerting"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#890F02",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "ok"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#7EB26D",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "gridPos": {
         "h": 5,
@@ -1058,16 +1030,17 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "increase(grafana_alerting_active_alerts[1m])",
+          "expr": "grafana_alerting_alertmanager_alerts{job=\"grafana\",state=\"active\"}",
           "format": "time_series",
           "intervalFactor": 3,
-          "legendFormat": "{{state}}",
+          "legendFormat": "{{instance}} · org {{org}}",
           "refId": "A",
           "step": 15
         }
       ],
-      "title": "Grafana active alerts",
-      "type": "timeseries"
+      "title": "Grafana Alertmanager · active alerts",
+      "type": "timeseries",
+      "description": "Active alerts per Grafana instance and organization. Replicas may hold the same alerts. Compare lines separately. Gaps indicate missing telemetry, not zero."
     },
     {
       "datasource": {
