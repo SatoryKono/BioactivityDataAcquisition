@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import warnings
 
+import pandas as pd
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
@@ -582,3 +583,14 @@ def test_nullable_normalization_preserves_invalid_lexemes_for_schema_rejection(
     original = pd.DataFrame({"value": ["invalid-lexeme", None]}, dtype=object)
     result = getattr(validator, method)(original)
     pd.testing.assert_frame_equal(result, original)
+
+
+@pytest.mark.unit
+def test_silver_materialization_requires_a_schema() -> None:
+    validator = PanderaSilverValidator(schema=None, strict=False)
+    frame = pd.DataFrame([{"entity_id": "CHEMBL123"}])
+
+    with pytest.raises(
+        ValueError, match="Silver schema is required to validate a frame"
+    ):
+        validator.validate_frame(frame)

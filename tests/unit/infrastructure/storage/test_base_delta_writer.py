@@ -334,6 +334,7 @@ class TestBaseDeltaWriterAsync:
         """Test _get_table_schema returns None for nonexistent table."""
         result = await writer._get_table_schema("nonexistent_table")
         assert result is None
+        assert writer._get_table_schema_sync("nonexistent_table") is None
 
     async def test_read_table_raises_file_not_found_for_missing_table(
         self,
