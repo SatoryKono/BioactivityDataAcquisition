@@ -103,9 +103,9 @@ def build_failure_block(
         if result.request_failure is not None:
             failure = result.request_failure
             block.update(asdict(failure))
-            if failure.probe_delay_seconds is not None:
+            if (probe_delay := failure.probe_delay_seconds) is not None:
                 block.update(
-                    probe_delay_seconds=failure.probe_delay_seconds,
+                    probe_delay_seconds=probe_delay,
                     exit_hint=(
                         "Before a single recovery probe, wait for the longer of "
                         "the local cooldown and Retry-After (if present). "
