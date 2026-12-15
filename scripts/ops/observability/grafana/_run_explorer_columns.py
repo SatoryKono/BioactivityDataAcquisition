@@ -363,7 +363,8 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
             "/d/bioetl-overview-v2/3-run-overview?" + _CONTEXT + "&viewPanel=9480",
         ),
         "Overview": (
-            "Run Overview",
+            # Canonical board-level label (#14306): one signature per addressee.
+            "Open Run Overview",
             "/d/bioetl-overview-v2/3-run-overview?" + _CONTEXT,
         ),
         "Saved Evidence": (
@@ -372,9 +373,12 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
             + _CONTEXT
             + "&viewPanel=9418",
         ),
-        _DATA_QUALITY: (_DATA_QUALITY, "/d/bioetl-dq-v2/4-data-quality?" + _CONTEXT),
+        _DATA_QUALITY: (
+            "Open Data Quality",
+            "/d/bioetl-dq-v2/4-data-quality?" + _CONTEXT,
+        ),
         _REPLAY_READINESS: (
-            _REPLAY_READINESS,
+            "Open Replay Readiness",
             "/d/bioetl-control-plane-v1/2-replay-readiness?" + _CONTEXT,
         ),
     }
@@ -508,7 +512,7 @@ def apply_run_explorer_columns(payload: dict[str, Any]) -> None:
         {"displayName": "Started (browser time)", "desc": True}
     ]
     for item in panel.get("links") or []:
-        if item.get("title") == "Browse all pipelines":
+        if item.get("title") == "Open Run Explorer":
             item["url"] = RUN_EXPLORER_RESET_URL
 
 

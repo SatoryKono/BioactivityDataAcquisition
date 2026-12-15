@@ -97,7 +97,7 @@ dashboards:
     panel_count: 10
     key_panels:
       - id: 9406
-        title: Review Selected Run Status
+        title: Review Selected Run Quality
         type: table
         description: Saved HTTP evidence for the selected Run ID
       - id: 9402

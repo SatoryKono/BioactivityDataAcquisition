@@ -56,7 +56,7 @@ def test_panel_3010_browse_reset_stays_catalog_reset() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-run-explorer-v1.json"))
     panel = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 3010)
     browse = next(
-        link for link in panel["links"] if link["title"] == "Browse all pipelines"
+        link for link in panel["links"] if link["title"] == "Open Run Explorer"
     )
     assert browse["url"] == RUN_EXPLORER_RESET_URL
     assert browse["includeVars"] is False

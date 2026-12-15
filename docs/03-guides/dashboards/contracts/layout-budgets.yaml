@@ -198,7 +198,7 @@ answer_panels:
     title: Review Run Domains
   bioetl-dq-v2.json:
   - id: 9406
-    title: Review Selected Run Status
+    title: Review Selected Run Quality
   bioetl-incident-v1.json:
   - id: 2010
     title: Inspect Ranked Suspects

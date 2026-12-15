@@ -592,3 +592,19 @@ future runner integration. Existing retained snapshots cannot be retrospectively
 assigned a producing run or primary event clock. Local visual evidence covers
 pinned runtime overlays (Overview 241 / Incident 165), rather than deployment of
 the whole PR candidate. Existing acceptance statuses remain unchanged.
+
+## 2026-12-14 — единый словарь заголовков и подписей флота
+
+Заголовок панели стал идентификатором поверхности во всём флоте: ни один
+заголовок не повторяется на двух досках. Владелец поверхности сохраняет
+plain-имя, зеркало получает аспект (`Review Selected Run Quality`,
+`Review Selected Run Verdict`) или квалификатора владельца (`· Data Quality`,
+`· Run Overview`). У каждого адресата ссылок одна каноническая подпись —
+`Open Run Explorer`, `Open Replay Readiness`, `Open Run Overview`,
+`Open Data Quality`, `Open Incident Workspace`; нумерованные названия портфеля
+остались только на навигационной шине и на полосе cross-domain handoff в
+Incident Workspace. Контракты `DASH-TITLE-001` и `DASH-LINK-003` закреплены в
+`DASHBOARD_REQUIREMENTS.md` §6, словарь подписей опубликован в
+`navigation-links.yaml`. UX-отчёт:
+`docs/reports/dashboard-ux-checks/2026-12-14.md`.
+

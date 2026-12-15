@@ -25,6 +25,7 @@ from scripts.ops.observability.grafana._latest_complete_run_panel import (
     stamp_latest_complete_run_panel,
 )
 from scripts.ops.observability.grafana._selected_run_panels import (
+    SELECTED_RUN_STATUS_TITLES,
     render_run_catalog_badge,
     stamp_selected_run_panels,
     stamp_selector_columns,
@@ -2842,7 +2843,9 @@ def apply_to_dashboard(
             _append_saved_run_evidence_row,
         )
 
-        _append_saved_run_evidence_row(payload["panels"], include_duration=False)
+        _append_saved_run_evidence_row(
+            payload["panels"], include_duration=False, uid=current_uid
+        )
         apply_stage_removal_columns(payload)
     elif current_uid == "bioetl-runtime":
         payload["panels"] = [p for p in payload["panels"] if p.get("id") != 9450]
@@ -3193,7 +3196,7 @@ def _apply_phase25_srs_prr_budget(payload: dict[str, Any], *, current_uid: str) 
     )
 
     for panel in _walk_remainder_panels(payload.get("panels", [])):
-        if panel.get("title") == "Review Selected Run Status":
+        if panel.get("title") in SELECTED_RUN_STATUS_TITLES:
             _selection_summary(panel)
     # A2 empty-catalog maps live in phase25 main(); keep them on every regenerate.
     _stamp_no_runs_value_maps(payload)

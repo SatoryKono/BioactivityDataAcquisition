@@ -86,7 +86,8 @@ Runtime and Provider Health are retired. Their legacy URLs redirect to Run Overv
 
 ### Explicit Run ID context (LA-12)
 
-Overview and Data Quality show Review Run Context on the first screen.
+Overview shows Review Run Context and Data Quality shows Review Selected Run
+Context on the first screen.
 SELECT RUN prompts for an exact Run ID. Choosing an ID changes the context
 to EXPLICIT and keeps that exact request. Execution and Verdict remain distinct.
 Context checked at records the Grafana query evaluation. The navigation badge

@@ -129,7 +129,7 @@ Below-fold: walk the shipped JSON, not this fragment.
 | 9606 | 9 | first-window | stat | Track Processing Start Age · Selected Period | prometheus | data |
 | 9002 | 10 | first-window | table | Review Run Domains | BioETL Ops HTTP | data |
 | 9300 | 12 | first-window | table | Review Run Identity | -- Dashboard -- | data |
-| 2005 | 18 | first-load | table | Monitor Global Alerts | prometheus | data |
+| 2005 | 18 | first-load | table | Monitor Global Alert Snapshot | prometheus | data |
 | 9480 | 25 | first-load | table | Review Provider Evidence | -- Dashboard -- | data |
 | 9481 | 25 | first-load | canvas | Review Provider Check | -- Dashboard -- | data |
 
@@ -143,10 +143,10 @@ Below-fold: walk the shipped JSON, not this fragment.
 
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
-| 9406 | 0 | first-window | table | Review Selected Run Status | BioETL Ops HTTP | data |
+| 9406 | 0 | first-window | table | Review Selected Run Quality | BioETL Ops HTTP | data |
 | 1000 | 6 | first-window | text | (empty in JSON) |  | chrome |
 | 9403 | 8 | first-window | table | Inspect Processed Records | BioETL Ops HTTP | data |
-| 9400 | 14 | first-window | stat | Review Run Context | -- Dashboard -- | data |
+| 9400 | 14 | first-window | stat | Review Selected Run Context | -- Dashboard -- | data |
 | 9402 | 16 | first-window | stat | Inspect Run Identity | -- Dashboard -- | data |
 | 9450 | 18 | first-load | row | Inspect Saved Run Evidence |  | chrome |
 | 9460 | 19 | first-load | table | Inspect Selected Run Stages | -- Dashboard -- | data |
@@ -175,6 +175,6 @@ Below-fold: walk the shipped JSON, not this fragment.
 | 2099 | 21 | first-load | row | Domain Suspect Details · GLOBAL / CURRENT |  | chrome |
 | 2002 | 22 | first-load | table | Inspect Runtime Suspects | prometheus | data |
 | 2100 | 22 | first-load | row | Inspect Selected Run Summary |  | chrome |
-| 2101 | 23 | first-load | table | Review Selected Run Status | BioETL Ops HTTP | data |
+| 2101 | 23 | first-load | table | Review Selected Run Verdict | BioETL Ops HTTP | data |
 
 Below-fold: walk the shipped JSON, not this fragment.

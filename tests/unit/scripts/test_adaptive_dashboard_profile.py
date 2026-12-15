@@ -273,7 +273,7 @@ def test_wide_recent_run_table_exposes_decision_fields_without_changing_data():
     # hidden identity fields. Neither action may inherit the global selector.
     for name, title in (
         ("Workflow", "Workflow passport"),
-        ("Data Quality", "Data Quality"),
+        ("Data Quality", "Open Data Quality"),
     ):
         action = next(
             link for link in links(native, "Run ID") if link["title"] == title

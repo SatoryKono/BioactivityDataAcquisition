@@ -95,7 +95,11 @@ def stamp_run_selection_context(payload: dict) -> None:
     panel.update(
         {
             "id": panel_id,
-            "title": "Review Run Context",
+            "title": (
+                "Review Selected Run Context"
+                if payload["uid"] == "bioetl-dq-v2"
+                else "Review Run Context"
+            ),
             "type": "table",
             "gridPos": grid,
             "datasource": {"type": "datasource", "uid": "-- Dashboard --"},

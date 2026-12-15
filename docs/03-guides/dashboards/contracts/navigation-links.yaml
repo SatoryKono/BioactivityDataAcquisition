@@ -79,6 +79,36 @@ top_level_link_priority_by_uid:
     target_uid: bioetl-control-plane-v1
     priority: secondary
     semantics: scoped_control_plane_handoff
+# Canonical board-level link labels (#14306). One signature per addressee:
+# every cross-dashboard link that addresses a dashboard root (no viewPanel
+# drilldown) carries exactly one label fleet-wide, derived from the target
+# dashboard name. The numbered portfolio titles stay reserved for the
+# navigation surfaces listed below.
+canonical_dashboard_link_labels:
+  bioetl-run-explorer-v1: Open Run Explorer
+  bioetl-control-plane-v1: Open Replay Readiness
+  bioetl-overview-v2: Open Run Overview
+  bioetl-dq-v2: Open Data Quality
+  bioetl-incident-v1: Open Incident Workspace
+canonical_dashboard_link_label_rules:
+  scope: panel_links_and_html_anchors
+  applies_to: cross-dashboard links that address a dashboard root without a
+    viewPanel drilldown
+  one_label_per_addressee: true
+  navigation_surface_exceptions:
+  - panel_id: 1000
+    reason: The shared navigation bus keeps the numbered portfolio titles.
+  - panel_id: 2542
+    uid: bioetl-incident-v1
+    reason: The cross-domain handoff strip keeps the numbered portfolio titles.
+  self_addressed_exception:
+    reason: A link that addresses its own dashboard is a row action, not navigation.
+    examples:
+    - Select this run
+    - Reset filters
+  drilldown_exception:
+    reason: A link carrying a viewPanel query addresses one panel, not the dashboard
+      root.
 required_link_vars_by_target_uid:
   bioetl-overview-v2:
   - workflow
@@ -174,7 +204,7 @@ preserved_identity_handoff:
     target_uid: bioetl-run-explorer-v1
     titles:
     - Reset filters
-    - Browse all pipelines
+    - Open Run Explorer
     required_values:
       workflow: .*
       pipeline: .*
@@ -222,7 +252,7 @@ required_panel_links_by_uid:
   - panel_id: 9002
     target_uid: bioetl-control-plane-v1
     link_titles:
-    - Open Control Plane
+    - Open Replay Readiness
   - panel_id: 9002
     target_uid: bioetl-dq-v2
     link_titles:
@@ -258,11 +288,11 @@ required_panel_links_by_uid:
   - panel_id: 2003
     target_uid: bioetl-overview-v2
     link_titles:
-    - 3. Run Overview
+    - Open Run Overview
   - panel_id: 2004
     target_uid: bioetl-dq-v2
     link_titles:
-    - 4. Data Quality
+    - Open Data Quality
   - panel_id: 2101
     target_uid: bioetl-run-explorer-v1
     link_titles:
@@ -270,12 +300,12 @@ required_panel_links_by_uid:
   - panel_id: 9101
     target_uid: bioetl-control-plane-v1
     link_titles:
-    - 2. Replay Readiness
+    - Open Replay Readiness
   bioetl-run-explorer-v1:
   - panel_id: 3010
     target_uid: bioetl-control-plane-v1
     link_titles:
-    - Replay Readiness
+    - Open Replay Readiness
 default_time_refresh_policy:
   L0:
     dashboards:
@@ -370,7 +400,7 @@ navigation_transition_contract:
       min_cta: 3
       max_cta: 3
       ctas:
-      - title: Open Control Plane
+      - title: Open Replay Readiness
         expected_target_uid: bioetl-control-plane-v1
       - title: Open Data Quality
         expected_target_uid: bioetl-dq-v2
@@ -486,6 +516,11 @@ navigation_surfaces:
       Saved Evidence: bioetl-control-plane-v1
       Data Quality: bioetl-dq-v2
       Replay Readiness: bioetl-control-plane-v1
+    link_titles:
+      Overview: Open Run Overview
+      Saved Evidence: Saved Evidence
+      Data Quality: Open Data Quality
+      Replay Readiness: Open Replay Readiness
     identity: row_run_id
     time: selected_dashboard_range
   contextual_destinations: []

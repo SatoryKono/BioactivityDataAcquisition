@@ -41,3 +41,20 @@ def test_range_panels_include_window_in_title_or_description():
                     f"{dashboard_path.name}:{title} should mention time window concepts "
                     "in title or description when using $__range"
                 )
+
+
+def test_panel_titles_are_unique_across_the_fleet():
+    """#14306: a panel title must identify one surface in the whole fleet."""
+    owners: dict[str, set[str]] = {}
+    for dashboard_path in get_dashboard_files():
+        dashboard = load_dashboard(dashboard_path)
+        uid = str(dashboard.get("uid") or dashboard_path.stem)
+        for panel in get_dashboard_panels(dashboard):
+            title = panel.get("title")
+            if not isinstance(title, str) or not title.strip():
+                continue
+            owners.setdefault(title, set()).add(uid)
+    collisions = {
+        title: sorted(uids) for title, uids in owners.items() if len(uids) > 1
+    }
+    assert not collisions, f"panel titles reused across dashboards: {collisions}"

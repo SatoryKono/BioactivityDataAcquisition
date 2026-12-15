@@ -20,17 +20,17 @@ by stage ID. Excluded means contract exclusions. A recorded zero stays zero;
 a stage without tracked removals stays UNKNOWN. These columns do not use
 current telemetry.
 
-### Review Run Context
+### Review Selected Run Context
 - **Type:** Stat
 - **Panel ID:** `9400`
 - Shows SELECT RUN until an exact Run ID is chosen. EXPLICIT shows the
   requested Run ID, execution, verdict and Context checked at.
-- Uses the same donor frame as Review Selected Run Status, without an extra
+- Uses the same donor frame as Review Selected Run Quality, without an extra
   HTTP request. The clock records the Grafana query evaluation, not run start,
   browser click, server cache load or catalog freshness. TIME RANGE telemetry
   never proves this run.
 
-### Review Selected Run Status
+### Review Selected Run Quality
 - **Type:** Table
 - **Purpose:** Saved verdict for the exact Run ID. Overall verdict is the data-quality assessment; Processing is the ETL outcome; Trust is the saved Trust verdict and does not authorize replay.
 - **Data sources:** `/ops/observability/selected-run-status` with `run_id`.
@@ -64,8 +64,8 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 
 | ID | Title | Type |
 | --- | --- | --- |
-| 9400 | Review Run Context | stat |
-| 9406 | Review Selected Run Status | table |
+| 9400 | Review Selected Run Context | stat |
+| 9406 | Review Selected Run Quality | table |
 | 9402 | Inspect Run Identity | stat |
 | 9403 | Inspect Processed Records | table |
 | 9450 | Inspect Saved Run Evidence | row |
