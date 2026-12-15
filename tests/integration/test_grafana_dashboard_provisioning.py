@@ -170,3 +170,18 @@ def test_provisioned_service_models_match_across_full_profiles(
     assert model["timezone"] == "browser"
     assert model["refresh"] == refresh
     assert json.loads(adaptive.read_bytes()) == model
+
+
+def test_grafana_active_alerts_preserve_gauge_and_replica_identity() -> None:
+    """Keep stable levels, replica labels and gaps intact through rendering."""
+    source = Path("grafana/dashboards/service/grafana-metrics.json")
+    model = json.loads(source.read_bytes())
+    panel = next(item for item in model["panels"] if item["id"] == 6)
+    (target,) = panel["targets"]
+    assert target["expr"] == 'grafana_alerting_active_alerts{job="grafana"}'
+    assert target["legendFormat"] == "{{instance}}"
+    assert not panel.get("transformations")
+    defaults = panel["fieldConfig"]["defaults"]
+    assert defaults["custom"]["stacking"]["mode"] == "none"
+    assert defaults["custom"]["spanNulls"] is False
+    assert defaults["noValue"] == "UNKNOWN"
