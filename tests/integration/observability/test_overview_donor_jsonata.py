@@ -814,12 +814,11 @@ def test_replay_check_order_preserves_all_twenty_rows(profile, last):
     )
     actual = [row["code"] for row in rows if row["_bioetl_frame"] == "replay_checks"]
     expected_codes = [check["code"] for check in checks]
-
-    # The selector may only guarantee ordering by `result` (e.g., fail before pass),
-    # not a stable order among rows with the same `result` value across JSONata engines.
     assert len(actual) == len(expected_codes) == 20
     assert set(actual) == set(expected_codes)
-
+    # The donor explicitly uses the input ordinal for equal priority.
     if last == "fail":
-        # The only non-pass row is check-19; it must be promoted ahead of the pass rows.
-        assert actual[0] == "check-19"
+        assert actual[0] == expected_codes[-1]
+        assert actual[1:] == expected_codes[:-1]
+    else:
+        assert actual == expected_codes

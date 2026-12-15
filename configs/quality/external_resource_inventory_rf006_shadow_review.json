@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "51b3cd7f7b79429eb73bac4f0b144ea50d49e75b",
+  "source_ref": "65c0f07c19715c5feee7442cebc32bcbe053eaf2",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "Selects the adapter contract through the already used IUPHAR package. No storage lifecycle change.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Resolves shadow projection through the existing IUPHAR package. The same paths, classifier and evidence store remain bound.",
+    "src/bioetl/composition/runtime_builders/config_access.py": "Returns to the main-branch configuration seam, removing a cross-group projection dependency.",
+    "src/bioetl/infrastructure/adapters/iuphar/__init__.py": "Exposes the pure shadow projection selector through the existing public IUPHAR surface.",
+    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "Reads a verified profile tuple to select the projection. It acquires no additional resources and adds no enrich admission path."
+  }
+}
