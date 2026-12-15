@@ -33,27 +33,6 @@
   "assertion_branch_reachability_percent": 100.0,
   "assertless_candidates": [
     {
-      "category": "helper_asserted",
-      "line": "85",
-      "path": "tests/contract/test_target_candidate_decision.py",
-      "rationale": "tests that delegate verification to check/validate/verify helper calls",
-      "test_name": "test_candidate_rejects_changed_decision"
-    },
-    {
-      "category": "helper_asserted",
-      "line": "100",
-      "path": "tests/contract/test_target_candidate_decision.py",
-      "rationale": "tests that delegate verification to check/validate/verify helper calls",
-      "test_name": "test_abstention_still_binds_the_component"
-    },
-    {
-      "category": "helper_asserted",
-      "line": "106",
-      "path": "tests/contract/test_target_candidate_decision.py",
-      "rationale": "tests that delegate verification to check/validate/verify helper calls",
-      "test_name": "test_candidate_requires_the_original_key_in_the_reference"
-    },
-    {
       "category": "intentional_no_exception_contract",
       "line": "586",
       "path": "tests/integration/infrastructure/storage/test_delta_reader.py",
@@ -540,14 +519,11 @@
   "assertless_category_counts": {
     "architecture_helper_guard": 0,
     "benchmark_or_performance": 0,
-    "helper_asserted": 5,
+    "helper_asserted": 2,
     "intentional_no_exception_contract": 67,
     "weak_no_value": 0
   },
   "assertless_examples": [
-    "tests/contract/test_target_candidate_decision.py:85",
-    "tests/contract/test_target_candidate_decision.py:100",
-    "tests/contract/test_target_candidate_decision.py:106",
     "tests/integration/infrastructure/storage/test_delta_reader.py:586",
     "tests/unit/application/test_issue_10518_app_leftovers_branches.py:100",
     "tests/unit/application/test_issue_10518_application_coreobs_b.py:43",
@@ -569,15 +545,12 @@
     "tests/unit/infrastructure/test_checkpoint.py:189",
     "tests/unit/infrastructure/test_issue_10469_stream_a_infra_fifteen.py:44",
     "tests/unit/infrastructure/test_issue_10469_stream_a_infra_l12_silver.py:221",
-    "tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty_one.py:507"
+    "tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty_one.py:507",
+    "tests/unit/infrastructure/test_storage_factory.py:820",
+    "tests/unit/infrastructure/test_storage_factory.py:832",
+    "tests/unit/infrastructure/adapters/test_cached_bronze_support.py:145"
   ],
   "assertless_families": {
-    "tests/contract/test_target_candidate_decision.py": {
-      "assertless_tests": 3,
-      "categories": {
-        "helper_asserted": 3
-      }
-    },
     "tests/integration/infrastructure/storage/test_delta_reader.py": {
       "assertless_tests": 1,
       "categories": {
@@ -845,7 +818,7 @@
       }
     }
   },
-  "assertless_total_candidates": 72,
+  "assertless_total_candidates": 69,
   "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
@@ -1068,27 +1041,6 @@
     },
     "assertion_branch_reachability_percent": 100.0,
     "assertless_candidates": [
-      {
-        "category": "helper_asserted",
-        "line": "85",
-        "path": "tests/contract/test_target_candidate_decision.py",
-        "rationale": "tests that delegate verification to check/validate/verify helper calls",
-        "test_name": "test_candidate_rejects_changed_decision"
-      },
-      {
-        "category": "helper_asserted",
-        "line": "100",
-        "path": "tests/contract/test_target_candidate_decision.py",
-        "rationale": "tests that delegate verification to check/validate/verify helper calls",
-        "test_name": "test_abstention_still_binds_the_component"
-      },
-      {
-        "category": "helper_asserted",
-        "line": "106",
-        "path": "tests/contract/test_target_candidate_decision.py",
-        "rationale": "tests that delegate verification to check/validate/verify helper calls",
-        "test_name": "test_candidate_requires_the_original_key_in_the_reference"
-      },
       {
         "category": "intentional_no_exception_contract",
         "line": "586",
@@ -1576,14 +1528,11 @@
     "assertless_category_counts": {
       "architecture_helper_guard": 0,
       "benchmark_or_performance": 0,
-      "helper_asserted": 5,
+      "helper_asserted": 2,
       "intentional_no_exception_contract": 67,
       "weak_no_value": 0
     },
     "assertless_examples": [
-      "tests/contract/test_target_candidate_decision.py:85",
-      "tests/contract/test_target_candidate_decision.py:100",
-      "tests/contract/test_target_candidate_decision.py:106",
       "tests/integration/infrastructure/storage/test_delta_reader.py:586",
       "tests/unit/application/test_issue_10518_app_leftovers_branches.py:100",
       "tests/unit/application/test_issue_10518_application_coreobs_b.py:43",
@@ -1605,9 +1554,12 @@
       "tests/unit/infrastructure/test_checkpoint.py:189",
       "tests/unit/infrastructure/test_issue_10469_stream_a_infra_fifteen.py:44",
       "tests/unit/infrastructure/test_issue_10469_stream_a_infra_l12_silver.py:221",
-      "tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty_one.py:507"
+      "tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty_one.py:507",
+      "tests/unit/infrastructure/test_storage_factory.py:820",
+      "tests/unit/infrastructure/test_storage_factory.py:832",
+      "tests/unit/infrastructure/adapters/test_cached_bronze_support.py:145"
     ],
-    "assertless_total_candidates": 72,
+    "assertless_total_candidates": 69,
     "compatibility_examples": [],
     "compatibility_files": [],
     "compatibility_test_files": 0,
@@ -1843,15 +1795,15 @@
     },
     "top_duplicate_test_names": [],
     "total_test_files": 3618,
-    "total_test_functions": 36900,
+    "total_test_functions": 36942,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "d372a34eab4c0c95a35eb7dc0c2018cb057b3db5503a732cb3bb6d8c0539f463",
+  "source_tree_sha256": "073dd9751db030f2a21e8e14a9fffe34e84604bf03139f8bade2f170dc5b9c38",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
-    "assertless_total_candidates": 72,
+    "assertless_total_candidates": 69,
     "compatibility_test_files": 0,
     "date_today_call_sites": 0,
     "duplicate_test_name_occurrences": 0,
@@ -1911,7 +1863,7 @@
   },
   "top_duplicate_test_names": [],
   "total_test_files": 3618,
-  "total_test_functions": 36900,
+  "total_test_functions": 36942,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }

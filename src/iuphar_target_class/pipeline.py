@@ -19,6 +19,7 @@ from .ec_reconciliation import (
 from .effective_policy import (
     CHANNEL_PRIORITY_RULE,
     CLASS_REVIEW_CANDIDATE_VERSION,
+    EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
     EXCHANGER_CLASS,
     ION_CHANNEL,
     KEYWORD_CLASS_RULE,
@@ -1454,7 +1455,14 @@ def _reconciled_ec_mixture(row: ValidatedInput) -> frozenset[int]:
         or not has_reported_ec_without_selection(business)
         or not isinstance(reconciled, Mapping)
         or reconciled.get("status") != "multiple_reported"
-        or project_primary_component(business, taxon=row.taxon).features is None
+        or project_primary_component(
+            business,
+            taxon=row.taxon,
+            include_annotations=(
+                row.provenance.rules_version != EFFECTIVE_CLASS_REVIEW_RULES_VERSION
+            ),
+        ).features
+        is None
     ):
         return frozenset()
     groups = reconciled.get("groups")
@@ -1498,7 +1506,14 @@ def _fallback_effective_class(
     reconciled = _reconciled_ec_mixture(row) if not categories else frozenset()
     if not categories and not reconciled:
         return _fallback_keyword_class(row, match, outcome, ranked=ranked)
-    if outcome.effective_class == ION_CHANNEL or outcome.iuphar_class == ION_CHANNEL:
+    if (
+        outcome.effective_class == ION_CHANNEL
+        or outcome.iuphar_class == ION_CHANNEL
+        or (
+            row.provenance.rules_version == EFFECTIVE_CLASS_REVIEW_RULES_VERSION
+            and match.match_status in {"ambiguous", "identity_conflict"}
+        )
+    ):
         return None
     candidate_ids = (
         match.candidate_target_ids if ranked else outcome.candidate_target_ids
@@ -1552,7 +1567,10 @@ def _keeps_effective_class(
     *,
     ranked: bool,
 ) -> bool:
-    if len(categories) != 1:
+    if (
+        len(categories) != 1
+        and row.provenance.rules_version != EFFECTIVE_CLASS_REVIEW_RULES_VERSION
+    ):
         return False
     if row.provenance.matching_policy_version in REVIEWED_CLASS_POLICIES:
         generic_ec = (
@@ -1662,7 +1680,8 @@ def _candidate_objection(
     """Gate the candidate independently of the accepted identity policy."""
     if (
         row.provenance.matching_policy_version != GOLD_FAMILY_POLICY_VERSION
-        or row.provenance.rules_version != CLASS_REVIEW_CANDIDATE_VERSION
+        or row.provenance.rules_version
+        not in {CLASS_REVIEW_CANDIDATE_VERSION, EFFECTIVE_CLASS_REVIEW_RULES_VERSION}
         or selected.rule_id not in {KEYWORD_CLASS_RULE, REVIEWED_CLASS_RULE}
     ):
         return None
