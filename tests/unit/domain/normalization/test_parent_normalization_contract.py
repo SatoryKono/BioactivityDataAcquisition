@@ -103,3 +103,17 @@ def test_parent_normalization_result_is_immutable() -> None:
     result = _result()
     with pytest.raises(FrozenInstanceError):
         result.status = ParentNormalizationStatus.UNCHANGED
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    (
+        ("source_smiles", None, "source_smiles must be a string"),
+        ("warnings", (1,), "warnings must be a tuple of strings"),
+    ),
+)
+def test_normalization_rejects_malformed_source_or_warning(
+    field: str, value: object, message: str
+) -> None:
+    with pytest.raises(TypeError, match=message):
+        _result(**{field: value})
