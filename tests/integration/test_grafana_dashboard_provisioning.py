@@ -207,3 +207,18 @@ def test_grafana_runtime_axes_preserve_query_resolution() -> None:
     assert props["custom.axisPlacement"] == "right"
     assert props["custom.axisLabel"] == "Resident memory (bytes)"
     assert props["custom.lineStyle"]["fill"] == "dash"
+
+
+def test_grafana_health_separates_manual_refresh_from_http_window() -> None:
+    source = Path("grafana/dashboards/service/grafana-metrics.json")
+    model = json.loads(source.read_bytes())
+    health = next(panel for panel in model["panels"] if panel["id"] == 40)
+    assert model["refresh"] == ""
+    assert health["title"].startswith("Manual refresh")
+    assert "HTTP window 5m" in health["title"]
+    instances, requests, errors = health["targets"]
+    assert "[5m]" not in instances["expr"]
+    for target in (requests, errors):
+        assert "[5m]" in target["expr"]
+        assert target["instant"] is True
+        assert target["range"] is False
