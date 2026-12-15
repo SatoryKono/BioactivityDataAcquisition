@@ -26,7 +26,11 @@ from ._receipt_validation import (
 from ._receipt_validation import (
     validate_profile_snapshot,
 )
-from .gold_family_approvals import GOLD_FAMILY_ROLE, load_gold_family_approvals
+from .gold_family_approvals import (
+    GOLD_FAMILY_ROLE,
+    load_gold_family_approvals,
+    validate_species_registry,
+)
 from .snapshot_loader import load_reference_bundle, load_snapshot_manifest
 from .snapshot_models import (
     CLASSIFICATION_SCHEMA_VERSION,
@@ -61,15 +65,7 @@ _ADMITTED_PROFILE_VERSIONS = frozenset(
             MATCHING_POLICY_VERSION,
         ),
         _ADAPTER_VERSIONS,
-        *(
-            (
-                NORMALIZATION_VERSION,
-                LOCAL_CATALOG_VERSION,
-                CLASSIFICATION_SCHEMA_VERSION,
-                policy,
-            )
-            for policy in ANCHOR_PRIORITY_POLICIES
-        ),
+        *((*_ADAPTER_VERSIONS[:3], policy) for policy in ANCHOR_PRIORITY_POLICIES),
         (
             NORMALIZATION_VERSION,
             LOCAL_RULE_CATALOG_VERSION,
@@ -188,6 +184,7 @@ def load_profile(
             snapshot,
             snapshot=replace(snapshot.snapshot, gold_family_approvals=approvals),
         )
+    validate_species_registry(snapshot.manifest, pins, require_acceptance, document)
     reference = None
     if is_extended:
         reference_path, reference_hash = referenced_path(

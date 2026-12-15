@@ -183,3 +183,19 @@ def test_gpcr_class_evidence_selects_the_receptor_rule_tests():
         "tests/unit/iuphar_target_class/test_receptor_groups.py",
     ]
     assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize("name", ["identity-check.json", "species-review.json"])
+def test_species_review_selects_reproducible_build_and_identity_checks(
+    name: str,
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    path = f"tests/fixtures/iuphar/target-classification-rf003/{name}"
+    report = build_shadow_compare([path], repo_root=root)
+    assert report["covers_full_suite"] is False
+    assert {Path(test).name for test in report["selected"]} == {
+        "test_species_candidate_build.py",
+        "test_species_identity_evidence.py",
+        "test_official_species_projection.py",
+        "test_gold_family_snapshot_build.py",
+    }

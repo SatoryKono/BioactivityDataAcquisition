@@ -11,6 +11,7 @@ from bioetl.infrastructure.adapters.iuphar.gold_family_approvals import (
     GOLD_FAMILY_FILENAME,
     load_gold_family_approvals,
     parse_approved_gold_families,
+    read_gold_family_registry,
 )
 from bioetl.infrastructure.control_plane.evidence_location_path_safety import (
     IUPHAR_PROFILE_REFERENCE,
@@ -233,3 +234,50 @@ def test_shipped_replay_preserves_all_receipt_objects(version, directory):
                 sha256(bundle.read(reference["path"])).hexdigest()
                 == reference["sha256"]
             )
+
+
+@pytest.mark.parametrize("prefix", ("../", "nested/", "nested/../", "..\\", "/"))
+def test_registry_rejects_nonlocal_or_disguised_paths(tmp_path, prefix):
+    profile = {
+        "schema_version": 2,
+        "gold_family_approvals": {
+            "path": prefix + GOLD_FAMILY_FILENAME,
+            "sha256": "a" * 64,
+        },
+    }
+    with pytest.raises(ValueError, match="relative registry"):
+        load_gold_family_approvals(profile, tmp_path, GOLD_FAMILY_POLICY_VERSION)
+
+
+@pytest.mark.parametrize("outside", [False, True])
+def test_registry_rejects_a_redirect_even_when_the_payload_is_pinned(tmp_path, outside):
+    from tests.helpers.synthetic_paths import symlink_for_test
+
+    raw = canonical_json_bytes({"schema_version": 1, "approved": [entry()]})
+    digest = sha256(raw).hexdigest()
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    source = (tmp_path if outside else bundle) / "different.json"
+    source.write_bytes(raw)
+    link = bundle / GOLD_FAMILY_FILENAME
+    symlink_for_test(link, source)
+    with pytest.raises(ValueError, match="unredirected"):
+        read_gold_family_registry(link, digest)
+    profile = {
+        "schema_version": 2,
+        "gold_family_approvals": {"path": link.name, "sha256": digest},
+    }
+    reason = "escapes its manifest directory" if outside else "cannot be redirected"
+    with pytest.raises(ValueError, match=reason):
+        load_gold_family_approvals(profile, bundle, GOLD_FAMILY_POLICY_VERSION)
+
+
+def test_pinned_registry_cannot_bypass_semantic_or_duplicate_key_checks(tmp_path):
+    path = tmp_path / GOLD_FAMILY_FILENAME
+    for raw in (
+        canonical_json_bytes({"schema_version": 1, "approved": [entry(), entry()]}),
+        b'{"schema_version":1,"approved":[],"approved":[]}',
+    ):
+        path.write_bytes(raw)
+        with pytest.raises(ValueError, match="distinct sorted|duplicate JSON key"):
+            read_gold_family_registry(path, sha256(raw).hexdigest())
