@@ -723,9 +723,10 @@ _CP_REPLAY_READY = (
     "}]))})]"
 )
 _CP_REPLAY_CHECKS = (
-    "$map(replay_checks[$not(reason = 'exact_run_required')]"
-    "^(result='fail' ? 0 : result='unknown' ? 1 : "
-    "result='pass' ? 2 : 3), function($row){"
+    "$map($map(replay_checks, function($check,$index){"
+    "{'check':$check,'ordinal':$index}})"
+    "^(check.result='fail' ? 0 : check.result='unknown' ? 1 : "
+    "check.result='pass' ? 2 : 3, ordinal).check, function($row){"
     f"$merge([$row, {{'{FRAME}': 'replay_checks'}}])}})"
 )
 _CP_DONOR = _normalized_donor(_CP_TRUST, _CP_REPLAY_READY, _CP_REPLAY_CHECKS)

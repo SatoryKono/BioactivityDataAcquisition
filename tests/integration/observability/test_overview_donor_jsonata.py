@@ -830,3 +830,29 @@ def test_processed_balance_preserves_query_error_in_recorded_losses() -> None:
             "skipped",
         ):
             assert row[field] == "QUERY ERROR"
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize("last", ["fail", "pass"])
+def test_replay_check_order_preserves_all_twenty_rows(profile: str, last: str) -> None:
+    path = Path("grafana") / profile / "bioetl-control-plane-v1.json"
+    panels = json.loads(path.read_text(encoding="utf-8"))["panels"]
+    donor = next(p for p in panels if p["id"] == 9418)
+    checks = [
+        {"code": f"check-{i}", "result": last if i == 19 else "pass", "reason": "test"}
+        for i in range(20)
+    ]
+    rows = evaluate_donor(
+        {"presentation_trust": [], "replay_readiness": [], "replay_checks": checks},
+        donor["targets"][0]["root_selector"],
+    )
+    actual = [row["code"] for row in rows if row["_bioetl_frame"] == "replay_checks"]
+    expected_codes = [check["code"] for check in checks]
+    assert len(actual) == len(expected_codes) == 20
+    assert set(actual) == set(expected_codes)
+    # The donor explicitly uses the input ordinal for equal priority.
+    if last == "fail":
+        assert actual[0] == expected_codes[-1]
+        assert actual[1:] == expected_codes[:-1]
+    else:
+        assert actual == expected_codes
