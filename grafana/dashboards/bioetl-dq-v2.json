@@ -978,7 +978,14 @@
           }
         }
       ],
-      "links": []
+      "links": [
+        {
+          "title": "Open Run Explorer",
+          "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "includeVars": false,
+          "targetBlank": false
+        }
+      ]
     },
     {
       "id": 9406,
@@ -1549,8 +1556,12 @@
           }
         ],
         "footer": {
-          "show": false,
-          "enablePagination": false
+          "show": true,
+          "enablePagination": false,
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         },
         "cellHeight": "sm"
       },
@@ -1661,7 +1672,11 @@
             "showHeader": true,
             "cellHeight": "sm",
             "footer": {
-              "show": false
+              "show": true,
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             }
           },
           "fieldConfig": {
@@ -2009,8 +2024,12 @@
             "showHeader": true,
             "cellHeight": "sm",
             "footer": {
-              "show": false,
-              "enablePagination": false
+              "show": true,
+              "enablePagination": false,
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             }
           },
           "fieldConfig": {
@@ -2350,7 +2369,15 @@
             "footer": {
               "show": false
             }
-          }
+          },
+          "links": [
+            {
+              "title": "Open stage details",
+              "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9460&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         }
       ]
     }

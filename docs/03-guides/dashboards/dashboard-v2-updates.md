@@ -4,9 +4,26 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-14'
+Last verified: '2026-12-15'
 
 ______________________________________________________________________
+## Visible next steps and list completeness, 2026-12-15
+
+Every answer panel of the shipped fleet exposes a visible next step, and
+every bounded list shows its row counter or an explicit truncation
+disclosure. The contract `action-affordances.yaml` and the gate evidence are
+recorded in `docs/reports/dashboard-ux-checks/2026-12-15.md`.
+
+The review round on the pull request tightened the contract with the Grafana
+12.2.5 rendering and migration sources: a contracted panel keeps exactly one
+panel-level link, so Grafana renders the label as the accessible name of the
+always-visible icon next to the panel title instead of collapsing several
+links into a menu (`DASH-CTA-003`); a table footer that shows the row counter
+declares its reducer, so the Grafana 12.2.5 footer migration cannot raise a
+`TypeError` while the panel loads (`DASH-LIST-002`) — the contract covers every
+footer of the fleet, so no shipped panel is left exposed; and bounded lists
+nested in a row are checked like root panels.
+
 ## Fleet timezone unification, 2026-12-14
 
 All five shipped boards now read one dashboard timezone, `browser`; the

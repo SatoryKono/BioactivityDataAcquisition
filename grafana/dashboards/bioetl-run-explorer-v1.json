@@ -1826,9 +1826,12 @@
       "options": {
         "showHeader": true,
         "footer": {
-          "show": false,
+          "show": true,
           "enablePagination": false,
-          "countRows": false
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         },
         "cellHeight": "sm",
         "sortBy": [

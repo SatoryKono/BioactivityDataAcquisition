@@ -818,8 +818,12 @@
         "showHeader": true,
         "cellHeight": "sm",
         "footer": {
-          "show": false,
-          "enablePagination": true
+          "show": true,
+          "enablePagination": true,
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         }
       },
       "transformations": [
@@ -952,7 +956,15 @@
             ]
           }
         ]
-      }
+      },
+      "links": [
+        {
+          "title": "Open Run Explorer",
+          "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "includeVars": false,
+          "targetBlank": false
+        }
+      ]
     },
     {
       "datasource": {
@@ -1055,9 +1067,12 @@
       "id": 9408,
       "options": {
         "footer": {
-          "show": false,
+          "show": true,
           "enablePagination": true,
-          "countRows": true
+          "countRows": true,
+          "reducer": [
+            "count"
+          ]
         },
         "showHeader": true,
         "cellHeight": "sm"
@@ -2000,6 +2015,14 @@
                 }
               }
             }
+          ],
+          "links": [
+            {
+              "title": "View replay checks",
+              "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
           ]
         },
         {
@@ -2376,6 +2399,14 @@
                   "Time": true
                 }
               }
+            }
+          ],
+          "links": [
+            {
+              "title": "View replay checks",
+              "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
             }
           ]
         },
@@ -3045,7 +3076,11 @@
           "id": 9416,
           "options": {
             "footer": {
-              "show": false
+              "show": true,
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             },
             "showHeader": true,
             "cellHeight": "sm",
@@ -3158,7 +3193,14 @@
               }
             }
           ],
-          "links": []
+          "links": [
+            {
+              "title": "View replay checks",
+              "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         }
       ],
       "description": "Inspect manifest validation, lineage validation, and retention compliance for the selected Run ID."
@@ -3531,6 +3573,14 @@
                   "Time": true
                 }
               }
+            }
+          ],
+          "links": [
+            {
+              "title": "View replay checks",
+              "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
             }
           ]
         },
@@ -4128,9 +4178,12 @@
           "id": 9406,
           "options": {
             "footer": {
-              "show": false,
+              "show": true,
               "enablePagination": true,
-              "countRows": true
+              "countRows": true,
+              "reducer": [
+                "count"
+              ]
             },
             "showHeader": true,
             "cellHeight": "sm"
@@ -4199,7 +4252,14 @@
               }
             }
           ],
-          "links": []
+          "links": [
+            {
+              "title": "View replay checks",
+              "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
+              "includeVars": false,
+              "targetBlank": false
+            }
+          ]
         }
       ]
     }
