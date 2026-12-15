@@ -2500,11 +2500,11 @@ dashboards:
         render_profiles:
         - desktop_dark
       '8808':
-        title: Pipeline fleet and range, not this Run ID
+        title: Fleet run accounting and stage progress
         role: row_group
         tier: 4
-        scope: global
-        scope_class: global
+        scope: current
+        scope_class: current
         evidence_source: grafana_builtin
         empty_state_class: unsupported
         state_model:
@@ -2548,6 +2548,39 @@ dashboards:
         fixture_cases:
         - not_applicable
         render_profiles: *id006
+      '8811':
+        title: 'Fleet evidence chain: manifest, lineage, replay, ledger'
+        role: row_group
+        tier: 4
+        scope: current
+        scope_class: current
+        evidence_source: grafana_builtin
+        empty_state_class: unsupported
+        state_model:
+        - N/A
+        required_copy:
+        - operator_guidance
+        fixture_cases:
+        - not_applicable
+        render_profiles: &id007
+        - full_dark
+        - full_light
+        - zoom_200
+      '8812':
+        title: Fleet platform and provider signals
+        role: row_group
+        tier: 4
+        scope: current
+        scope_class: current
+        evidence_source: grafana_builtin
+        empty_state_class: unsupported
+        state_model:
+        - N/A
+        required_copy:
+        - operator_guidance
+        fixture_cases:
+        - not_applicable
+        render_profiles: *id007
       '9101':
         title: Review Runtime Blockers
         role: severity_table
@@ -2766,7 +2799,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: &id011
+        render_profiles: &id012
         - full_dark
         - full_light
         - zoom_200
@@ -2812,7 +2845,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: &id007
+        render_profiles: &id008
         - full_dark
         - full_light
         - zoom_200
@@ -2837,7 +2870,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id007
+        render_profiles: *id008
       '9991':
         title: ''
         role: guidance
@@ -2959,7 +2992,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: &id008
+        render_profiles: &id009
         - full_dark
         - full_light
         - zoom_200
@@ -2984,7 +3017,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id008
+        render_profiles: *id009
       '22011':
         title: Inspect Global Signal Measurements
         role: forensic_table
@@ -3049,7 +3082,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: &id009
+        render_profiles: &id010
         - full_dark
         - full_light
         - zoom_200
@@ -3067,7 +3100,7 @@ dashboards:
         - operator_guidance
         fixture_cases:
         - not_applicable
-        render_profiles: *id009
+        render_profiles: *id010
   bioetl-overview-v2:
     panels:
       '99':
@@ -3233,7 +3266,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: &id010
+        render_profiles: &id011
         - full_dark
         - full_light
         - zoom_200
@@ -3264,7 +3297,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: *id010
+        render_profiles: *id011
       '9482':
         title: Review Contract Exclusions
         role: indicator
@@ -3370,7 +3403,7 @@ dashboards:
         - crit
         - telemetry_absent
         - backend_error
-        render_profiles: *id011
+        render_profiles: *id012
       '9605':
         title: Review Fleet Alerts · Period End
         role: indicator
@@ -3397,7 +3430,7 @@ dashboards:
         - valid_empty
         - telemetry_absent
         - backend_error
-        render_profiles: *id011
+        render_profiles: *id012
       '9606':
         title: Track Processing Start Age · Selected Period
         role: freshness
@@ -3423,7 +3456,7 @@ dashboards:
         - populated
         - telemetry_absent
         - backend_error
-        render_profiles: *id011
+        render_profiles: *id012
   bioetl-run-explorer-v1:
     panels:
       '1':
