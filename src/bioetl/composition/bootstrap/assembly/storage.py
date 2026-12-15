@@ -51,6 +51,7 @@ from bioetl.composition.bootstrap.cli.lock import (
 from bioetl.composition.runtime_builders.config_access import (
     build_target_dependency_binding,
     load_pipeline_config,
+    target_adapter_contract,
     validate_target_write_admission,
 )
 from bioetl.composition.runtime_builders.input_snapshot_resolution import (
@@ -62,10 +63,7 @@ from bioetl.infrastructure.adapters.iuphar import (
     LoadedIupharProfile,
     load_profile,
 )
-from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
-    REVIEW_CANDIDATE_PROFILE_VERSIONS,
-    validate_adapter_compatibility,
-)
+from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from bioetl.infrastructure.validation.pandera_validator import PanderaSilverValidator
 from bioetl.infrastructure.config.config_root import resolve_repo_relative_path
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
@@ -263,25 +261,6 @@ def hydrate_target_runtime_config(payload: Mapping[str, object]) -> PipelineYaml
             if key not in FORBIDDEN_SILVER_SEMANTIC_FILTER_KEYS or value
         }
     return PipelineYamlConfig.model_validate(restored)
-
-
-def target_adapter_contract(
-    config: PipelineYamlConfig, profile: LoadedIupharProfile
-) -> str:
-    """Use the candidate projection for shadow evidence on the V30 writer."""
-    classification = config.target_classification.to_domain()
-    versions = (
-        profile.normalization_version,
-        profile.rules_version,
-        profile.classification_schema_version,
-        profile.matching_policy_version,
-    )
-    if (
-        classification.mode == "shadow"
-        and versions in REVIEW_CANDIDATE_PROFILE_VERSIONS
-    ):
-        return "3.7.0"
-    return classification.contract_version
 
 
 def load_target_runtime_profile(

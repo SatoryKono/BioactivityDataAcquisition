@@ -21,7 +21,6 @@ from bioetl.application.services.target_runtime.scope import (
 from bioetl.composition.bootstrap.assembly.storage import (
     hydrate_target_runtime_config,
     load_target_runtime_profile,
-    target_adapter_contract,
     target_v33_silver_materializer,
     validate_composite_gold_version,
 )
@@ -35,6 +34,7 @@ from bioetl.composition.runtime_builders.config_access import (
     build_target_dependency_binding,
     get_settings,
     load_pipeline_config,
+    target_adapter_contract,
     validate_target_write_admission,
 )
 from bioetl.domain.composite import CompositeConfig
