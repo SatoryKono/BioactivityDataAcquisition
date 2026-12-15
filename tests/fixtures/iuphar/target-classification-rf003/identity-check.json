@@ -1,0 +1,82 @@
+{
+  "chembl_silver": {
+    "table_id": "d264cd57-3d67-4b21-b5cb-7edaaa49ae55",
+    "targets": {
+      "CHEMBL1649053": {
+        "accession": "P15813",
+        "component_id": "5100",
+        "taxon": "9606"
+      },
+      "CHEMBL2073675": {
+        "accession": "Q8VCA0",
+        "component_id": "5896",
+        "taxon": "10090"
+      },
+      "CHEMBL227": {
+        "accession": "P30556",
+        "component_id": "132",
+        "taxon": "9606"
+      },
+      "CHEMBL263": {
+        "accession": "P29089",
+        "component_id": "1661",
+        "taxon": "10116"
+      },
+      "CHEMBL3108631": {
+        "accession": "E9Q4Z2",
+        "component_id": "8277",
+        "taxon": "10090"
+      },
+      "CHEMBL329": {
+        "accession": "P25095",
+        "component_id": "1921",
+        "taxon": "10116"
+      },
+      "CHEMBL3580492": {
+        "accession": "P35613",
+        "component_id": "9963",
+        "taxon": "9606"
+      },
+      "CHEMBL3875": {
+        "accession": "A6IZR3",
+        "component_id": "2195",
+        "taxon": "10116"
+      },
+      "CHEMBL3988600": {
+        "accession": "G3V673",
+        "component_id": "17415",
+        "taxon": "10116"
+      },
+      "CHEMBL4523182": {
+        "accession": "P11609",
+        "component_id": "18680",
+        "taxon": "10090"
+      },
+      "CHEMBL4523351": {
+        "accession": "Q6TY19",
+        "component_id": "18855",
+        "taxon": "10116"
+      },
+      "CHEMBL5139": {
+        "accession": "B1AH88",
+        "component_id": "3443",
+        "taxon": "9606"
+      },
+      "CHEMBL5741": {
+        "accession": "P29754",
+        "component_id": "4096",
+        "taxon": "10090"
+      },
+      "CHEMBL6067356": {
+        "accession": "Q8NE86",
+        "component_id": "24213",
+        "taxon": "9606"
+      }
+    },
+    "version": 22
+  },
+  "release": "2026_04",
+  "sha256": "524dea8580b44c536bc25cd1f36c9af514d6c0e07c947c00f9bc5218c0f7b23e",
+  "source": "https://rest.uniprot.org/uniprotkb/search?query=%28accession%3AA6IZR3+OR+accession%3AB1AH88+OR+accession%3AE9Q4Z2+OR+accession%3AG3V673+OR+accession%3AP05412+OR+accession%3AP11609+OR+accession%3AP11610+OR+accession%3AP15813+OR+accession%3AP25095+OR+accession%3AP29089+OR+accession%3AP29754+OR+accession%3AP29755+OR+accession%3AP30536+OR+accession%3AP30556+OR+accession%3AP32442+OR+accession%3AP35613+OR+accession%3AP50221+OR+accession%3AQ13319+OR+accession%3AQ63493+OR+accession%3AQ6TY19+OR+accession%3AQ8NE86+OR+accession%3AQ8VCA0%29&format=tsv&fields=accession%2Cid%2Cgene_primary%2Corganism_id%2Creviewed%2Cxref_geneid&size=100",
+  "tsv": "Entry\tEntry Name\tGene Names (primary)\tOrganism (ID)\tReviewed\tGeneID\nQ13319\tCD5R2_HUMAN\tCDK5R2\t9606\treviewed\t8941;\nP50221\tMEOX1_HUMAN\tMEOX1\t9606\treviewed\t4222;\nP05412\tJUN_HUMAN\tJUN\t9606\treviewed\t3725;\nP15813\tCD1D_HUMAN\tCD1D\t9606\treviewed\t912;\nP30536\tTSPO_HUMAN\tTSPO\t9606\treviewed\t706;\nP30556\tAGTR1_HUMAN\tAGTR1\t9606\treviewed\t185;\nP35613\tBASI_HUMAN\tBSG\t9606\treviewed\t682;\nQ8NE86\tMCU_HUMAN\tMCU\t9606\treviewed\t90550;\nE9Q4Z2\tACACB_MOUSE\tAcacb\t10090\treviewed\t100705;\nP29754\tAGTRA_MOUSE\tAgtr1a\t10090\treviewed\t11607;\nP11610\tCD1D2_MOUSE\tCd1d2\t10090\treviewed\t12480;\nP25095\tAGTRA_RAT\tAgtr1\t10116\treviewed\t24180;\nP29089\tAGTRB_RAT\tAgtr1b\t10116\treviewed\t81638;\nQ63493\tCD1D_RAT\tCd1d\t10116\treviewed\t25109;\nP11609\tCD1D1_MOUSE\tCd1d1\t10090\treviewed\t12479;\nP29755\tAGTRB_MOUSE\tAgtr1b\t10090\treviewed\t11608;\nP32442\tMEOX1_MOUSE\tMeox1\t10090\treviewed\t17285;\nQ8VCA0\tS22AJ_MOUSE\tSlc22a19\t10090\treviewed\t207151;\nB1AH88\tTSPOB_HUMAN\tTSPO\t9606\treviewed\t\nG3V673\tG3V673_RAT\tAdamts5\t10116\tunreviewed\t304135;\nQ6TY19\tQ6TY19_RAT\tAdamts5\t10116\tunreviewed\t304135;\nA6IZR3\tA6IZR3_RAT\tMlnr\t10116\tunreviewed\t252859;\n"
+}

@@ -121,7 +121,9 @@ def test_pair_lock_does_not_starve_default_executor(tmp_path: Path) -> None:
         )
         mixin.gold.get_table_path.side_effect = lambda name: tmp_path / "gold" / name
         async with mixin.merged_write_pair_lock("one", "two"):
-            return await asyncio.wait_for(asyncio.to_thread(get_ident), timeout=1)
+            # WSL can inline to_thread. Exercise the default executor directly.
+            worker = asyncio.get_running_loop().run_in_executor(None, get_ident)
+            return await asyncio.wait_for(worker, timeout=1)
 
     loop = asyncio.new_event_loop()
     loop.set_default_executor(ThreadPoolExecutor(max_workers=1))

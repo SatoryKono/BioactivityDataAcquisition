@@ -9,13 +9,16 @@ from iuphar_target_class.iuphar_mapping import approved_class_mappings
 from iuphar_target_class.stage0.io import canonical_json_bytes
 from iuphar_target_class.stage0.io import sha256_bytes as sha256
 
+from ._official_species_ledger import SpeciesLedger, build_species_ledger
 from ._official_targets_csv import (
     _FAMILY_ID,
     _FAMILY_NAME,
     _TARGET_ID,
     _TARGET_NAME,
+    CANDIDATE_PROJECTION_VERSION,
     SOURCE_FORMAT,
     SPECIES_COLUMNS,
+    CandidateAccessions,
     OfficialProjection,
     _consistent,
     _groups,
@@ -29,9 +32,17 @@ from ._snapshot_payloads import identifier
 from .snapshot_evidence import SourceEvidence
 
 
-def _variant(row: Mapping[str, str], taxon: str) -> dict[str, object] | None:
+def _variant(
+    row: Mapping[str, str], taxon: str, ledger: SpeciesLedger | None
+) -> dict[str, object] | None:
     prefix, symbol = SPECIES_COLUMNS[taxon]
-    accessions = _tokens(row[prefix + " SwissProt"])
+    if ledger is None:
+        accessions = _tokens(row[prefix + " SwissProt"])
+    else:
+        pair = (row[_TARGET_ID], taxon)
+        if pair not in ledger.admitted:
+            return None
+        accessions = ledger.admitted[pair]
     gene_id, gene_symbol = _one(row[prefix + " Entrez Gene"]), _one(row[symbol])
     if not accessions and gene_id is None and gene_symbol is None:
         return None
@@ -79,13 +90,14 @@ def _project_group(
     species: list[str],
     release: str,
     raw_hash: str,
+    ledger: SpeciesLedger | None,
 ) -> tuple[list[dict[str, object]], list[dict[str, str]]]:
     row = _consistent(group)
     families = _family_rows(group, release)
     outputs: list[dict[str, object]] = []
     gaps: list[dict[str, str]] = []
     for taxon in species:
-        variant = _variant(row, taxon)
+        variant = _variant(row, taxon, ledger)
         if variant is None:
             gaps.append({"target_id": row[_TARGET_ID], "taxon_id": taxon})
             continue
@@ -136,27 +148,43 @@ def _raw_scope(
     return raw, rows, groups, selected, species
 
 
-def project_official_export(evidence: SourceEvidence) -> OfficialProjection:
-    """Preserve all raw rows; CSV Type is family evidence, never target type."""
-    raw, rows, groups, selected, species = _raw_scope(evidence)
-    scope = evidence.scope
-    raw_hash = sha256(raw)
-    projected: list[dict[str, object]] = []
-    uncovered: list[dict[str, str]] = []
-    for target in sorted(selected, key=int):
-        outputs, gaps = _project_group(
-            groups[target], species, evidence.provider_release, raw_hash
-        )
-        projected.extend(outputs)
-        uncovered.extend(gaps)
-    if len(projected) != scope["expected_variant_count"]:
+def _require_projection_scope(
+    scope: Mapping[str, object],
+    groups: Mapping[str, list[tuple[int, dict[str, str]]]],
+    selected: set[str],
+    variant_count: int,
+) -> None:
+    if variant_count != scope["expected_variant_count"]:
         raise ValueError("species variant count differs from reviewed scope")
     loaded_types = {row["Type"] for target in selected for _, row in groups[target]}
     if not set(cast(_StringList, scope["required_family_types"])).issubset(
         loaded_types
     ):
         raise ValueError("required reviewed family types are missing")
-    audit = {
+
+
+def project_official_export(
+    evidence: SourceEvidence, *, candidate_accessions: CandidateAccessions | None = None
+) -> OfficialProjection:
+    """Preserve all raw rows; CSV Type is family evidence, never target type."""
+    raw, rows, groups, selected, species = _raw_scope(evidence)
+    scope = evidence.scope
+    raw_hash = sha256(raw)
+    ledger = (
+        build_species_ledger(evidence, groups, species, raw_hash, candidate_accessions)
+        if candidate_accessions is not None
+        else None
+    )
+    projected: list[dict[str, object]] = []
+    uncovered: list[dict[str, str]] = []
+    for target in sorted(selected, key=int):
+        outputs, gaps = _project_group(
+            groups[target], species, evidence.provider_release, raw_hash, ledger
+        )
+        projected.extend(outputs)
+        uncovered.extend(gaps)
+    _require_projection_scope(scope, groups, selected, len(projected))
+    audit: dict[str, object] = {
         "artifact": "bioetl_iuphar_projection_audit",
         "schema_version": 2,
         "annotation_capability": "family_only",
@@ -171,8 +199,17 @@ def project_official_export(evidence: SourceEvidence) -> OfficialProjection:
         },
         "excluded_targets": scope["excluded_targets"],
     }
+    if ledger is not None:
+        audit.update(
+            schema_version=3,
+            projection_version=CANDIDATE_PROJECTION_VERSION,
+            variant_ledger_sha256=sha256(ledger.payload),
+        )
     return OfficialProjection(
         canonical_json_bytes(projected),
         canonical_json_bytes(audit),
-        not uncovered and not scope["excluded_targets"],
+        not uncovered
+        and not scope["excluded_targets"]
+        and (ledger is None or not ledger.has_unresolved_accessions),
+        ledger.payload if ledger is not None else None,
     )
