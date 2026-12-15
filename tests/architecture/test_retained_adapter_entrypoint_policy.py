@@ -147,14 +147,18 @@ def _iter_python_file_mentions_fallback(
 ) -> list[str]:
     violations: list[str] = []
     allowed_resolved = {path.resolve() for path in allowed_files}
+    patterns = tuple(
+        (module_path, re.compile(re.escape(module_path) + r"\b"))
+        for module_path in module_paths
+    )
     for py_file in search_root.rglob("*.py"):
         if py_file.resolve() in allowed_resolved or "__pycache__" in py_file.parts:
             continue
         rel_path = py_file.relative_to(ROOT).as_posix()
         with py_file.open(encoding="utf-8") as handle:
             for lineno, line in enumerate(handle, start=1):
-                for module_path in module_paths:
-                    if re.search(re.escape(module_path) + r"\b", line):
+                for module_path, pattern in patterns:
+                    if pattern.search(line):
                         violations.append(f"{rel_path}:{lineno} mentions {module_path}")
     return violations
 
@@ -327,3 +331,38 @@ def test_public_adapter_entrypoints_are_confined_to_dedicated_tests() -> None:
         "Retained adapter client entrypoints gained new non-compat test usages:\n"
         + "\n".join(violations)
     )
+
+
+@pytest.mark.architecture
+def test_module_mentions_fallback_preserves_boundaries_and_exclusions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The no-rg scanner keeps its suffix-only boundary and per-module matches."""
+    monkeypatch.setitem(
+        _iter_python_file_mentions_fallback.__globals__, "ROOT", tmp_path
+    )
+    source = tmp_path / "src"
+    source.mkdir()
+    cache = source / "__pycache__"
+    cache.mkdir()
+    allowed = source / "allowed.py"
+    allowed.write_text("alpha.beta", encoding="utf-8")
+    (cache / "ignored.py").write_text("alpha.beta", encoding="utf-8")
+    (source / "ignore.txt").write_text("alpha.beta", encoding="utf-8")
+    (source / "example.py").write_text(
+        "prefixalpha.beta\nalpha.beta_tail\nalpha.beta\u00e9\n"
+        "alpha.beta.gamma alpha.beta.gamma\n",
+        encoding="utf-8",
+    )
+
+    violations = _iter_python_file_mentions_fallback(
+        source,
+        allowed_files=frozenset({allowed}),
+        module_paths=frozenset({"alpha.beta", "alpha.beta.gamma"}),
+    )
+
+    assert sorted(violations) == [
+        "src/example.py:1 mentions alpha.beta",
+        "src/example.py:4 mentions alpha.beta",
+        "src/example.py:4 mentions alpha.beta.gamma",
+    ]

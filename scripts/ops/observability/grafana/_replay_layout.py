@@ -177,6 +177,13 @@ def apply_replay_layout(payload: dict) -> None:
             ],
         }
 
+    validation_row = row(
+        9430, "Inspect Manifest / Lineage / Retention", 33, (9414, 9415, 9416)
+    )
+    validation_row["description"] = (
+        "Inspect manifest validation, lineage validation, and retention compliance "
+        "for the selected Run ID."
+    )
     payload["panels"] = [
         verdict,
         place(9400, 11, 0, 13, 3),
@@ -184,6 +191,6 @@ def apply_replay_layout(payload: dict) -> None:
         checks,
         evidence,
         trust,
-        row(9430, "Inspect Manifest / Lineage / Retention", 33, (9414, 9415, 9416)),
+        validation_row,
         row(9431, "Inspect Resume / Checkpoint", 34, (9413, 9406)),
     ]

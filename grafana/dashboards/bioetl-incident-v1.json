@@ -15,7 +15,7 @@
       }
     ]
   },
-  "description": "Incident Workspace — read-only triage. First screen answers the highest-confidence active suspect. Monitor Current Alerts is on the first screen; deeper alert history and impact notes sit in collapsed Review Alert Evidence. Not a lifecycle/working record. Saved refresh is 1m (60 seconds), matching the refresh selector. CURRENT managed panels use their own clock. Canonical presentation contract: dashboard-2.0; UID v1/v2 suffixes are stable compatibility identifiers. Shared selectors are Workflow, Pipeline, Run Type and Run ID; local lookup, derived selectors and diagnostic views have role-specific scope. Saved outcomes, current alert urgency, coverage and replay readiness are distinct state vocabularies. Dashboard timezone: UTC (incident investigation); other BioETL dashboards use browser time.",
+  "description": "Incident Workspace — read-only triage. First screen answers the highest-confidence active suspect. Monitor Current Alerts is on the first screen; deeper alert history and impact notes sit in collapsed Review Alert Evidence. Not a lifecycle/working record. Saved refresh is 1m (60 seconds), matching the refresh selector. CURRENT managed panels use their own clock. Canonical presentation contract: dashboard-2.0; UID v1/v2 suffixes are stable compatibility identifiers. Shared selectors are Workflow, Pipeline, Run Type and Run ID; local lookup, derived selectors and diagnostic views have role-specific scope. Saved outcomes, current alert urgency, coverage and replay readiness are distinct state vocabularies. Dashboard timezone: browser time, shared with the rest of the BioETL fleet.",
   "editable": true,
   "graphTooltip": 1,
   "id": null,
@@ -595,7 +595,7 @@
       "1d"
     ]
   },
-  "timezone": "utc",
+  "timezone": "browser",
   "title": "5. Incident Workspace",
   "uid": "bioetl-incident-v1",
   "version": 3,
@@ -605,7 +605,7 @@
       "id": 9400,
       "type": "text",
       "title": "",
-      "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. PERIOD END SNAPSHOT ranks suspects from fleet telemetry at the selected period end in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the selected period-end scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: utc. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
+      "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. PERIOD END SNAPSHOT ranks suspects from fleet telemetry at the selected period end in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the selected period-end scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
       "gridPos": {
         "h": 3,
         "w": 24,
@@ -618,7 +618,7 @@
         "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">GLOBAL · PERIOD END SNAPSHOT: Unverified signals across all pipelines. Independent of Run ID. Run ID does not filter this card.</div>",
         "bioetlCurrentPresentation": {
           "title": "",
-          "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. CURRENT ranks suspects from current fleet telemetry in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the current scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: utc. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
+          "description": "Explains the incident-triage question and the evidence scopes used on this read-only dashboard. CURRENT ranks suspects from current fleet telemetry in GLOBAL scope; Pipeline and Run ID do not filter suspects. SELECTED RUN uses HTTP-backed evidence for one exact run; run_id never filters Prometheus. No suspects means none were found in the current scope and does not prove the fleet is healthy Run coverage: IN RANGE / OUT OF RANGE / UNKNOWN. Set range to run when OUT OF RANGE. Effective refresh: 60s · timezone: browser. Effective filters: provider=${provider}. VALID EMPTY is an empty suspect list, not a healthy fleet. Suspects are not verified causes.",
           "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">GLOBAL · CURRENT: Unverified signals across all pipelines. Independent of Run ID. Run ID does not filter this card.</div>"
         }
       },
@@ -1460,7 +1460,7 @@
       "id": 2005,
       "type": "table",
       "title": "Monitor Global Alerts",
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (UTC by default). Source start time can be Unknown.",
+      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown.",
       "gridPos": {
         "h": 7,
         "w": 24,
@@ -1520,18 +1520,18 @@
                 "value": null
               },
               {
-                "color": "#9a3412",
+                "color": "orange",
                 "value": 1
               },
               {
-                "color": "#9f1239",
+                "color": "red",
                 "value": 2
               }
             ]
           },
           "links": [
             {
-              "title": "Open incident-response runbook",
+              "title": "Open Incident Response Runbook",
               "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/incident-response.md",
               "targetBlank": true
             }
@@ -1622,11 +1622,11 @@
                     "options": {
                       "firing": {
                         "text": "FIRING",
-                        "color": "#ff7383"
+                        "color": "red"
                       },
                       "pending": {
                         "text": "PENDING",
-                        "color": "#ffb357"
+                        "color": "dark-orange"
                       }
                     }
                   }
@@ -1912,7 +1912,7 @@
         "cellHeight": "sm",
         "bioetlCurrentPresentation": {
           "title": "Monitor Global Alerts",
-          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (UTC by default). Source start time can be Unknown."
+          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown."
         },
         "enablePagination": false
       },
@@ -2037,7 +2037,7 @@
         },
         {
           "includeVars": false,
-          "title": "Show all rows and total (summary: up to 2)",
+          "title": "Open all global alerts (no row truncation)",
           "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=22005&${__url_time_range}",
           "targetBlank": false
         }
@@ -2145,19 +2145,19 @@
               "options": {
                 "0": {
                   "text": "OK",
-                  "color": "#14532d"
+                  "color": "green"
                 },
                 "1": {
                   "text": "UNKNOWN",
-                  "color": "#475569"
+                  "color": "gray"
                 },
                 "2": {
                   "text": "WARN",
-                  "color": "#9a3412"
+                  "color": "orange"
                 },
                 "3": {
                   "text": "CRIT",
-                  "color": "#9f1239"
+                  "color": "red"
                 }
               }
             },
@@ -2176,19 +2176,15 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#475569",
+                "color": "gray",
                 "value": null
               },
               {
-                "color": "#475569",
-                "value": 1
-              },
-              {
-                "color": "#9a3412",
+                "color": "orange",
                 "value": 2
               },
               {
-                "color": "#9f1239",
+                "color": "red",
                 "value": 3
               }
             ]
@@ -2200,7 +2196,7 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Inspect Current Workflow Evidence and Publication Time",
+              "title": "Inspect Current Workflow Evidence",
               "url": "/d/bioetl-incident-v1/?viewPanel=9701&var-workflow=${__field.labels.workflow:percentencode}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
               "targetBlank": false,
               "includeVars": false
@@ -2217,7 +2213,7 @@
         "textMode": "value_and_name",
         "dataLinks": [
           {
-            "title": "Open Runtime Troubleshooting Runbook",
+            "title": "Open Observability Checklist",
             "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
             "targetBlank": true,
             "includeVars": false
@@ -2234,7 +2230,7 @@
       },
       "links": [
         {
-          "title": "Open Run Overview",
+          "title": "3. Run Overview",
           "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
           "includeVars": false,
           "targetBlank": false
@@ -2282,7 +2278,7 @@
           "id": 2006,
           "type": "state-timeline",
           "title": "Track ${alert_history_caption}",
-          "description": "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. The heading shows the alert rule and the object recorded in its scope. FIRING and PENDING show observed alert samples. No alert sample in either row refers to that state; use the coverage row to interpret the interval. No active alerts requires recent self-scrapes and successful evaluations across the configured alert groups. Telemetry missing marks coverage gaps. Query errors use Grafana's panel error indicator. The minimum query step is 30 seconds and the dashboard uses UTC.",
+          "description": "TIME RANGE · Alert states in the selected raw alert scope, or all alerts. The heading shows the alert rule and the object recorded in its scope. FIRING and PENDING show observed alert samples. No alert sample in either row refers to that state; use the coverage row to interpret the interval. No active alerts requires recent self-scrapes and successful evaluations across the configured alert groups. Telemetry missing marks coverage gaps. Query errors use Grafana's panel error indicator. The minimum query step is 30 seconds and the dashboard uses browser time.",
           "gridPos": {
             "h": 14,
             "w": 24,
@@ -2354,7 +2350,7 @@
                     },
                     "2": {
                       "text": "PENDING",
-                      "color": "#bd5907"
+                      "color": "dark-orange"
                     },
                     "3": {
                       "text": "ALERT OBSERVED",
@@ -2513,7 +2509,7 @@
               },
               "links": [
                 {
-                  "title": "Open domain workspace",
+                  "title": "3. Run Overview",
                   "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                   "includeVars": false,
                   "targetBlank": false
@@ -2754,7 +2750,7 @@
               },
               "links": [
                 {
-                  "title": "Open domain workspace",
+                  "title": "3. Run Overview",
                   "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                   "includeVars": false,
                   "targetBlank": false
@@ -2958,7 +2954,7 @@
               },
               "links": [
                 {
-                  "title": "Open domain workspace",
+                  "title": "4. Data Quality",
                   "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                   "includeVars": false,
                   "targetBlank": false
@@ -3842,7 +3838,7 @@
           ],
           "links": [
             {
-              "title": "Open run in Run Explorer",
+              "title": "Open Run Explorer",
               "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
               "targetBlank": false,
               "includeVars": false
@@ -3891,7 +3887,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Open Instrumentation Plan",
+                  "title": "Open Observability Checklist",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
                 }
               ]
@@ -4151,7 +4147,7 @@
           "type": "stat",
           "links": [
             {
-              "title": "Open observability runbook",
+              "title": "Open Observability Checklist",
               "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
               "targetBlank": true
             }
@@ -4243,7 +4239,7 @@
             "dataLinks": [
               {
                 "targetBlank": true,
-                "title": "Open Control-Plane Observability Checklist",
+                "title": "Open Observability Checklist",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
               }
             ],
@@ -4513,10 +4509,6 @@
                     "value": null
                   },
                   {
-                    "color": "text",
-                    "value": 1
-                  },
-                  {
                     "color": "orange",
                     "value": 2
                   },
@@ -4531,7 +4523,7 @@
                 {
                   "includeVars": false,
                   "targetBlank": false,
-                  "title": "Inspect Current Workflow Evidence and Publication Time",
+                  "title": "Inspect Current Workflow Evidence",
                   "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&var-workflow=${__field.labels.workflow:percentencode}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}"
                 }
               ]
@@ -4542,19 +4534,19 @@
             "colorMode": "value",
             "dataLinks": [
               {
-                "title": "Open Runtime Blockers",
+                "title": "Inspect top blockers",
                 "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&viewPanel=9101&${__url_time_range}",
                 "targetBlank": false,
                 "includeVars": false
               },
               {
-                "title": "Inspect Active Runtime Blocker Detail",
+                "title": "Inspect active blocker",
                 "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&viewPanel=242&${__url_time_range}",
                 "targetBlank": false,
                 "includeVars": false
               },
               {
-                "title": "Open Runtime Troubleshooting Runbook",
+                "title": "Open Observability Checklist",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
                 "targetBlank": true,
                 "includeVars": false
@@ -4658,13 +4650,13 @@
                   "includeVars": false
                 },
                 {
-                  "title": "Open Trust",
+                  "title": "2. Replay Readiness",
                   "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                   "targetBlank": false,
                   "includeVars": false
                 },
                 {
-                  "title": "Open Data Quality",
+                  "title": "4. Data Quality",
                   "url": "/d/bioetl-dq-v2/4-data-quality?var-workflow=${__data.fields.workflow:percentencode}&var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=${__data.fields.run_type:percentencode}&var-run_id=-&${__url_time_range}",
                   "targetBlank": false,
                   "includeVars": false
@@ -4982,13 +4974,13 @@
             "showHeader": true,
             "dataLinks": [
               {
-                "title": "Inspect Active Runtime Blocker Detail",
+                "title": "Inspect active blocker",
                 "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&viewPanel=242&${__url_time_range}",
                 "targetBlank": false,
                 "includeVars": false
               },
               {
-                "title": "Open Runtime Troubleshooting Runbook",
+                "title": "Open Observability Checklist",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
                 "targetBlank": true
               }
@@ -5876,7 +5868,7 @@
             "textMode": "value",
             "dataLinks": [
               {
-                "title": "Open Runtime Troubleshooting Runbook",
+                "title": "Open Observability Checklist",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
               }
             ],
@@ -6067,7 +6059,7 @@
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/pipeline-failure-critical.md"
               },
               {
-                "title": "Inspect active runtime blocker",
+                "title": "Inspect active blocker",
                 "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&viewPanel=242&${__url_time_range}",
                 "targetBlank": false,
                 "includeVars": false
@@ -6463,7 +6455,7 @@
             "textMode": "value",
             "dataLinks": [
               {
-                "title": "Open Runtime Troubleshooting Runbook",
+                "title": "Open Observability Checklist",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
               }
             ],
@@ -7189,7 +7181,7 @@
           },
           "options": {
             "mode": "html",
-            "content": "<div style=\"font-size:16px;line-height:1.25;padding:0;white-space:normal;overflow-wrap:anywhere\">Cross-domain action: inspect dependencies in <a href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\"><b>Run Overview</b></a>, rejects in <a href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\"><b>Data Quality</b></a>, replay in <a href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\"><b>Replay Readiness</b></a>.</div>"
+            "content": "<div style=\"font-size:16px;line-height:1.25;padding:0;white-space:normal;overflow-wrap:anywhere\">Cross-domain action: inspect dependencies in <a href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\"><b>3. Run Overview</b></a>, rejects in <a href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\"><b>4. Data Quality</b></a>, replay in <a href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\"><b>2. Replay Readiness</b></a>.</div>"
           },
           "transparent": true,
           "description": "Contains handoff evidence for Data Quality, Trust, Provider Health, and freshness. These panels do not diagnose the target domain; zero is conclusive only when its telemetry anchor is present"
@@ -7409,7 +7401,7 @@
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/pipeline-failure-dq.md"
               },
               {
-                "title": "Open Data Quality",
+                "title": "4. Data Quality",
                 "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                 "targetBlank": false,
                 "includeVars": false
@@ -7501,7 +7493,7 @@
             "textMode": "value",
             "dataLinks": [
               {
-                "title": "Open Run Manifest Runbook",
+                "title": "Open Run Manifest Inspection",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
               }
             ],
@@ -7591,7 +7583,7 @@
             "textMode": "value",
             "dataLinks": [
               {
-                "title": "Open Provider Incident Runbook",
+                "title": "Open Incident Response Runbook",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/incident-response.md"
               },
               {
@@ -7733,7 +7725,7 @@
             "textMode": "value",
             "dataLinks": [
               {
-                "title": "Open Provider Incident Runbook",
+                "title": "Open Incident Response Runbook",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/incident-response.md"
               },
               {
@@ -7925,11 +7917,11 @@
             "textMode": "value",
             "dataLinks": [
               {
-                "title": "Open DQ Freshness Runbook",
+                "title": "Open DQ Failure Runbook",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/pipeline-failure-dq.md"
               },
               {
-                "title": "Open Data Quality",
+                "title": "4. Data Quality",
                 "url": "/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                 "targetBlank": false,
                 "includeVars": false
@@ -7969,7 +7961,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Observability Checklist",
+                  "title": "Open Observability Checklist",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
                 }
               ],
@@ -8069,7 +8061,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Observability Checklist",
+                  "title": "Open Observability Checklist",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
                 }
               ],
@@ -8186,7 +8178,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Traceability Signal Ownership",
+                  "title": "Open Traceability Signal Ownership",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
                 }
               ],
@@ -8287,7 +8279,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Traceability Signal Ownership",
+                  "title": "Open Traceability Signal Ownership",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
                 }
               ],
@@ -8387,7 +8379,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Run Manifest Inspection",
+                  "title": "Open Run Manifest Inspection",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
                 }
               ],
@@ -8646,7 +8638,7 @@
             "cellHeight": "sm",
             "dataLinks": [
               {
-                "title": "Open Runtime Troubleshooting Runbook",
+                "title": "Open Observability Checklist",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md",
                 "targetBlank": true
               },
@@ -8661,7 +8653,7 @@
                 "targetBlank": true
               },
               {
-                "title": "Open Run Manifest Runbook",
+                "title": "Open Run Manifest Inspection",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md",
                 "targetBlank": true
               }
@@ -8996,7 +8988,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Observability Checklist",
+                  "title": "Open Observability Checklist",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
                 }
               ],
@@ -9092,7 +9084,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Run Manifest Inspection",
+                  "title": "Open Run Manifest Inspection",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
                 }
               ],
@@ -9192,7 +9184,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Checkpoint Debugging",
+                  "title": "Open Checkpoint Debugging Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
                 }
               ],
@@ -9244,7 +9236,7 @@
             "dataLinks": [
               {
                 "targetBlank": true,
-                "title": "Open Checkpoint Debugging",
+                "title": "Open Checkpoint Debugging Runbook",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
               }
             ],
@@ -9293,7 +9285,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Checkpoint Debugging",
+                  "title": "Open Checkpoint Debugging Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
                 }
               ],
@@ -9344,7 +9336,7 @@
             "dataLinks": [
               {
                 "targetBlank": true,
-                "title": "Open Checkpoint Debugging",
+                "title": "Open Checkpoint Debugging Runbook",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
               }
             ],
@@ -9393,7 +9385,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Traceability Signal Ownership",
+                  "title": "Open Traceability Signal Ownership",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
                 }
               ],
@@ -9563,7 +9555,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Checkpoint Debugging",
+                  "title": "Open Checkpoint Debugging Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
                 }
               ],
@@ -9614,7 +9606,7 @@
             "dataLinks": [
               {
                 "targetBlank": true,
-                "title": "Open Checkpoint Debugging",
+                "title": "Open Checkpoint Debugging Runbook",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
               }
             ],
@@ -9663,7 +9655,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Run Manifest Inspection",
+                  "title": "Open Run Manifest Inspection",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
                 }
               ],
@@ -9829,7 +9821,7 @@
             },
             "dataLinks": [
               {
-                "title": "Open Runtime Troubleshooting Runbook",
+                "title": "Open Observability Checklist",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
               }
             ]
@@ -9864,7 +9856,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Checkpoint Debugging",
+                  "title": "Open Checkpoint Debugging Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
                 }
               ],
@@ -9915,7 +9907,7 @@
             "dataLinks": [
               {
                 "targetBlank": true,
-                "title": "Open Checkpoint Debugging",
+                "title": "Open Checkpoint Debugging Runbook",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
               }
             ],
@@ -9964,7 +9956,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Run Manifest Inspection",
+                  "title": "Open Run Manifest Inspection",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
                 }
               ],
@@ -10130,7 +10122,7 @@
             },
             "dataLinks": [
               {
-                "title": "Open Runtime Troubleshooting Runbook",
+                "title": "Open Observability Checklist",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
               }
             ]
@@ -10165,7 +10157,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Checkpoint Debugging",
+                  "title": "Open Checkpoint Debugging Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
                 }
               ],
@@ -10216,7 +10208,7 @@
             "dataLinks": [
               {
                 "targetBlank": true,
-                "title": "Open Checkpoint Debugging",
+                "title": "Open Checkpoint Debugging Runbook",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
               }
             ],
@@ -10265,7 +10257,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Checkpoint Debugging",
+                  "title": "Open Checkpoint Debugging Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
                 }
               ],
@@ -10316,7 +10308,7 @@
             "dataLinks": [
               {
                 "targetBlank": true,
-                "title": "Open Checkpoint Debugging",
+                "title": "Open Checkpoint Debugging Runbook",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
               }
             ],
@@ -10365,7 +10357,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Observability Checklist",
+                  "title": "Open Observability Checklist",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
                 }
               ],
@@ -10441,7 +10433,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Run Manifest Inspection",
+                  "title": "Open Run Manifest Inspection",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
                 }
               ],
@@ -10508,7 +10500,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Checkpoint Debugging",
+                  "title": "Open Checkpoint Debugging Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
                 }
               ],
@@ -10559,7 +10551,7 @@
             "dataLinks": [
               {
                 "targetBlank": true,
-                "title": "Open Checkpoint Debugging",
+                "title": "Open Checkpoint Debugging Runbook",
                 "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
               }
             ],
@@ -10608,7 +10600,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Observability Checklist",
+                  "title": "Open Observability Checklist",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
                 }
               ],
@@ -10666,7 +10658,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Checkpoint Debugging",
+                  "title": "Open Checkpoint Debugging Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
                 }
               ],
@@ -10889,7 +10881,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Checkpoint Debugging",
+                  "title": "Open Checkpoint Debugging Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
                 }
               ],
@@ -10947,7 +10939,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Observability Checklist",
+                  "title": "Open Observability Checklist",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
                 }
               ],
@@ -11005,7 +10997,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Checkpoint Debugging",
+                  "title": "Open Checkpoint Debugging Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
                 }
               ],
@@ -11080,7 +11072,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Run Manifest Inspection",
+                  "title": "Open Run Manifest Inspection",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/run-manifest-inspection.md"
                 }
               ],
@@ -11476,7 +11468,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Checkpoint Debugging",
+                  "title": "Open Checkpoint Debugging Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
                 }
               ],
@@ -11573,7 +11565,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Observability Checklist",
+                  "title": "Open Observability Checklist",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
                 }
               ],
@@ -11669,7 +11661,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Checkpoint Debugging",
+                  "title": "Open Checkpoint Debugging Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/checkpoint-debugging.md"
                 }
               ],
@@ -11766,7 +11758,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Observability Checklist",
+                  "title": "Open Observability Checklist",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/observability-checklist.md"
                 }
               ],
@@ -11960,7 +11952,7 @@
               "links": [
                 {
                   "targetBlank": true,
-                  "title": "Traceability Signal Ownership",
+                  "title": "Open Traceability Signal Ownership",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/traceability-signal-ownership.md"
                 }
               ],
@@ -12863,7 +12855,7 @@
           "id": 22005,
           "type": "table",
           "title": "Monitor Global Alerts (Full)",
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (UTC by default). Source start time can be Unknown.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown.",
           "gridPos": {
             "x": 0,
             "y": 64,
@@ -12912,18 +12904,18 @@
                     "value": null
                   },
                   {
-                    "color": "#9a3412",
+                    "color": "orange",
                     "value": 1
                   },
                   {
-                    "color": "#9f1239",
+                    "color": "red",
                     "value": 2
                   }
                 ]
               },
               "links": [
                 {
-                  "title": "Open incident-response runbook",
+                  "title": "Open Incident Response Runbook",
                   "url": "https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/incident-response.md",
                   "targetBlank": true
                 }
@@ -13014,11 +13006,11 @@
                         "options": {
                           "firing": {
                             "text": "FIRING",
-                            "color": "#ff7383"
+                            "color": "red"
                           },
                           "pending": {
                             "text": "PENDING",
-                            "color": "#ffb357"
+                            "color": "dark-orange"
                           }
                         }
                       }
@@ -13319,7 +13311,7 @@
             "cellHeight": "sm",
             "bioetlCurrentPresentation": {
               "title": "Monitor Global Alerts (Full)",
-              "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (UTC by default). Source start time can be Unknown."
+              "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown."
             },
             "enablePagination": true
           },

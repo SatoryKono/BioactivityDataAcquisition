@@ -53,6 +53,25 @@ def test_replay_layout_preserves_checks_and_identity_scope():
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_replay_validation_row_describes_all_three_checks(profile):
+    root = Path(__file__).resolve().parents[2]
+    path = root / "grafana" / profile / "bioetl-control-plane-v1.json"
+    dashboard = json.loads(path.read_bytes())
+    row = next(panel for panel in dashboard["panels"] if panel["id"] == 9430)
+    assert row["type"] == "row" and row["collapsed"]
+    checks = {
+        9414: "manifest validation",
+        9415: "lineage validation",
+        9416: "retention compliance",
+    }
+    assert [child["id"] for child in row["panels"]] == list(checks)
+    description = row["description"].casefold()
+    assert "selected run id" in description
+    for check in checks.values():
+        assert check in description
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 def test_identity_evidence_does_not_use_catalog_flags(profile):
     root = Path(__file__).resolve().parents[2]
     dashboard = json.loads(

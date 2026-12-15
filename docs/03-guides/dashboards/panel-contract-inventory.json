@@ -2812,11 +2812,11 @@
           "value": null
         },
         {
-          "color": "#9a3412",
+          "color": "orange",
           "value": 1
         },
         {
-          "color": "#9f1239",
+          "color": "red",
           "value": 2
         }
       ],
@@ -2850,11 +2850,11 @@
           "value": null
         },
         {
-          "color": "#9a3412",
+          "color": "orange",
           "value": 1
         },
         {
-          "color": "#9f1239",
+          "color": "red",
           "value": 2
         }
       ],
@@ -3325,19 +3325,15 @@
       "runbook_urls": [],
       "thresholds": [
         {
-          "color": "#475569",
+          "color": "gray",
           "value": null
         },
         {
-          "color": "#475569",
-          "value": 1
-        },
-        {
-          "color": "#9a3412",
+          "color": "orange",
           "value": 2
         },
         {
-          "color": "#9f1239",
+          "color": "red",
           "value": 3
         }
       ],
@@ -3704,10 +3700,6 @@
           "value": null
         },
         {
-          "color": "text",
-          "value": 1
-        },
-        {
           "color": "orange",
           "value": 2
         },
@@ -3784,11 +3776,11 @@
           "value": null
         },
         {
-          "color": "#9a3412",
+          "color": "orange",
           "value": 1
         },
         {
-          "color": "#9f1239",
+          "color": "red",
           "value": 2
         }
       ],

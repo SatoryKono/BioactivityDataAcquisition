@@ -9,6 +9,7 @@ import yaml
 from typing import Any
 
 from scripts.ops.observability.grafana._incident_explanations import (
+    align_incident_link_titles,
     apply_incident_evidence_clocks,
 )
 from scripts.ops.observability.grafana._overview_identity import (
@@ -535,6 +536,7 @@ def align_native_incident_fold(dashboard: dict) -> None:
     panels[9401]["options"]["colorMode"] = "background"
     panels[2001]["gridPos"].update(x=9, y=18, w=15, h=2)
     apply_alert_history(dashboard, {panel["id"]: panel for panel in _walk_panels(root)})
+    align_incident_link_titles(root)
     root.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
 
 
@@ -553,12 +555,18 @@ def _adapt_incident(dashboard: dict) -> None:
         ],
         2005: ["history_key", "alert_clock_key", "pipeline_context"],
     }
-    for panel in dashboard["panels"]:
+    for panel in _walk_panels(dashboard["panels"]):
         panel_id = panel["id"]
         if panel_id in compact_fields:
             view = panel["options"]["currentView"]
             view["compactFields"] = compact_fields[panel_id]
             view["options"]["hiddenDetailFields"] = routing_fields[panel_id]
+        elif panel_id == 22011:
+            panel["description"] = panel["description"].replace(
+                "Empty successful result means no matching threshold crossings; query failures are errors.",
+                "A verified response with no observation rows shows UNKNOWN — no current observations. "
+                "Query failures are errors.",
+            )
 
 
 def _adapt_replay_verdict(dashboard: dict) -> None:

@@ -266,6 +266,13 @@ def test_github_publish_requires_successful_main_integrity_and_current_main():
     gate = workflow["jobs"]["docker-publish-gate"]
     push = workflow["jobs"]["docker-push"]
     assert gate["if"] == "github.ref == 'refs/heads/main'"
+    assert gate["permissions"]["actions"] == "read"
+    assert gate["steps"][0]["env"]["RUN_ID"] == "${{ github.run_id }}"
+    gate_script = gate["steps"][0]["run"]
+    assert "--status waiting" in gate_script
+    assert "--status pending" in gate_script
+    assert "--limit 100" in gate_script
+    assert "main-ghcr-publish.yml" in gate_script
     assert push["needs"] == ["docker-publish-gate"]
     assert "needs.docker-publish-gate.outputs.current == 'true'" in push["if"]
     assert push["environment"] == "ghcr-publish"

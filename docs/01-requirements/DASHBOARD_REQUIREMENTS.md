@@ -86,7 +86,7 @@ size option.
 | `DASH-STATE-002` | Operator states MUST use the canonical `OK/WARN/CRIT/UNKNOWN` palette; documented trust gates MAY add `INCOMPLETE`. Color MUST NOT be the only carrier of meaning. |
 | `DASH-NAV-001` | Every dashboard MUST expose its declared navigation surface in `navigation-links.yaml`: the ordered header bus on all five active dashboards, with additional exact-run table actions on Run Explorer. Header links omit self-links; all routes preserve time, explicitly serialize target-allowlisted variables, and disable implicit variable copying. Each inbound header link titled `1. Run Explorer` MUST apply `global_explorer_reset` to clear the selectors and exact-ID search. Row actions MUST carry the clicked row identity. |
 | `DASH-SCOPE-001` | A data-bearing panel with `scope=selected_run` MUST use `evidence_source=ops_http`. Prometheus MUST NOT claim exact UUID scope (`DASH-DATA-002`). |
-| `DASH-SCOPE-002` | `bioetl-overview-v2` first window MUST show `Review Selected Run Status` (`9603`) and `Review Run Domains` (`9002`). `-` resolves AUTO; an explicit UUID retains that exact run. Saved verdicts MUST remain separate from labelled CURRENT fleet alert counts and processing-anchor age; those signals never attest the selected run. |
+| `DASH-SCOPE-002` | `bioetl-overview-v2` first window MUST show `Review Selected Run Status` (`9603`) and `Review Run Domains` (`9002`). An unresolved Run ID (`-`) shows `SELECT RUN`; an explicit UUID retains that exact run. Saved verdicts MUST remain separate from labelled CURRENT fleet alert counts and processing-anchor age; those signals never attest the selected run. |
 | `DASH-ACTION-001` | Critical operator panels MUST expose an actionable dashboard or runbook CTA without duplicate or conflicting handoffs. |
 | `DASH-LAYOUT-001` | Top-level panels MUST NOT overlap or leave unexplained gaps. Additional diagnostics MUST use progressive disclosure. |
 
@@ -155,6 +155,20 @@ one oversized chart from masking a prose-heavy group.
 - No exception may be added merely to preserve a legacy screenshot. A necessary
   exception requires a documented operator rationale and a contract-test change.
 
+`DASH-COLOR-002` — one color mechanism for the whole fleet:
+
+- Every state color MUST be a named Grafana theme token (`green`, `orange`,
+  `red`, `gray`, `yellow`, `blue`, `purple`, `dark-orange`, `text`,
+  `transparent`). Hex literals in `thresholds.steps[].color`, in value
+  mappings (`mappings`, `valueMappings`, including field overrides) and in
+  any other state color position are forbidden: a literal keeps the value of
+  one theme, while a token is resolved against the active theme, so one state
+  would otherwise be painted differently in Dark and Light.
+- A threshold step MUST NOT repeat the color already in force for the
+  preceding range. Such a step can never change the color and is unreachable.
+- Replacing a color with a token MUST NOT change threshold values, `noValue`
+  text, or the meaning of a panel description.
+
 ### 5.4 Scalar information density in additional panel groups
 
 `REQ-DASH-004` / `DASH-DENSITY-002`:
@@ -199,7 +213,16 @@ one oversized chart from masking a prose-heavy group.
 | `DASH-PERF-002` | `maxDataPoints`, when set on a panel, MUST be a positive integer within `[1, 5000]`. |
 | `DASH-COPY-002` | Verdict severity cards MUST carry a non-empty `description` and explicit value `mappings` (state encoding; no bare numbers). |
 | `DASH-COPY-008` | Authored HTML on enrolled dashboards MUST use the five inline copy roles in design-system §9.1: numbered bold dashboard names, italic panel titles, CAPS status/scope without bold, `<code>` 16px field tokens, regular 16px body. Navigation-bus chips are exempt. |
-| `DASH-TIME-001` | Operator-facing date/time MUST render as `YYYY-MM-DD HH:MM`. Grafana custom units MUST be `time:YYYY-MM-DD HH:mm` (`mm` is minutes; `MM` is months and is forbidden). The Run Explorer recent-launch table uses the explicitly requested compact `time:YY-MM-DD:HH:mm` format for Started only. Run Overview appends a numeric UTC offset for Read at, Saved at, and the Native processing-age evaluation clock with `time:YYYY-MM-DD HH:mm [UTC]Z`. HTTP ISO timestamp strings MUST use `convertFieldType` to `time` before either unit. Compose `GF_DATE_FORMATS_*` retains the full-year pattern. |
+| `DASH-TIME-001` | Operator-facing date/time MUST render as `YYYY-MM-DD HH:mm`. Grafana custom units MUST be `time:YYYY-MM-DD HH:mm` (`mm` is minutes; `MM` is months and is forbidden). Run Explorer Started uses `time:YYYY-MM-DD HH:mm [UTC]Z` to show the full date and numeric UTC offset in browser time. Run Explorer Details preserves the source timestamp in ISO 8601 UTC, including fractional seconds when present. Run Overview uses the same offset unit for Read at, Saved at, and the Native processing-age evaluation clock. HTTP ISO timestamp strings MUST use `convertFieldType` to `time` before either unit. Compose `GF_DATE_FORMATS_*` retains the full-year pattern. |
+| `DASH-TIME-002` | The root `timezone` MUST be identical across all five shipped dashboards and MUST be `"browser"`. One fleet-wide zone keeps the same relative range (`now-12h → now`) comparable across dashboards without a manual offset; a per-dashboard zone is forbidden. |
+
+`DASH-TIME-002` supersedes the earlier `bioetl-incident-v1 = "utc"` exception
+(#14113 / #14153). That decision left the most loaded dashboard as the only one
+reading a different zone, so "last 12 hours" on Incident and on Overview covered
+the same absolute interval under different hour labels. The dashboard zone is a
+presentation choice, while UTC-native log and alert payloads keep their own unit
+in the field values. A field-level format such as `time:YYYY-MM-DD HH:mm [UTC]Z`
+stays explicit and is not a dashboard zone.
 
 ### 6.1 Geometry & purpose regression locks (added 2026-08-14)
 
@@ -268,6 +291,7 @@ Allowlist/operator-question contract: [requirement-gates.yaml](../03-guides/dash
 | Density, typography, and fill policy | `tests/integration/test_dashboard_presentation_requirements.py` |
 | Computed title/body font floors | `scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs` plus `check_grafana_dashboard_audit_preflight.py` and their unit tests |
 | State/threshold palette | `python -m scripts.engineering.qa check-dashboard-visual-semantics` |
+| Color mechanism and reachable steps (`DASH-COLOR-002`) | `python -m scripts.engineering.qa check-dashboard-visual-semantics` + `tests/integration/test_dashboard_visual_semantics.py` |
 | Inventory and metadata | `python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles` |
 | Query scope and duplication | `report-dashboard-promql-scope --check`; `report-dashboard-query-duplicates --check` |
 | Performance | `python -m scripts.engineering.qa check-dashboard-performance-budgets` |

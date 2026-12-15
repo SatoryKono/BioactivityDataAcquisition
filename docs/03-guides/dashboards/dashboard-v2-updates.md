@@ -4,9 +4,23 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-11'
+Last verified: '2026-12-14'
 
 ______________________________________________________________________
+## Fleet timezone unification, 2026-12-14
+
+All five shipped boards now read one dashboard timezone, `browser`; the
+`bioetl-incident-v1 = "utc"` exception from #14113 / #14153 is retired. The
+decision, the `DASH-TIME-002` contract and the gate evidence are recorded in
+`docs/reports/dashboard-ux-checks/2026-12-14.md`.
+
+## Fleet color mechanism, 2026-12-14
+
+Every state color of the five shipped boards is a named Grafana theme token
+again; the hardcoded hex literals, the two unreachable threshold steps and the
+single-color replay verdict card are recorded in
+`docs/reports/dashboard-ux-checks/2026-12-14.md`.
+
 ## Class-lane dashboard contract remediation, 2026-12-11
 
 Timezone, scope-copy, status palette, thresholds and link-dedupe edits for the

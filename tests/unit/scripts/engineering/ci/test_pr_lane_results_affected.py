@@ -42,6 +42,17 @@ def test_rules_version_mirrors_select_their_governance_checks() -> None:
     )
 
 
+def test_ci_coverage_surface_matrix_routes_to_shard_parity() -> None:
+    repo_root = Path(__file__).resolve().parents[5]
+    path = "configs/quality/ci_coverage_surface_matrix.yaml"
+    owning_test = "tests/architecture/test_ci_coverage_surface_matrix.py"
+
+    assert affected_pytest_targets([path], repo_root=repo_root) == [owning_test]
+    report = build_shadow_compare([path], repo_root=repo_root)
+    assert report["selected"] == [owning_test]
+    assert report["covers_full_suite"] is False
+
+
 def test_scripts_catalog_routes_to_governance_checks() -> None:
     repo_root = Path(__file__).resolve().parents[5]
     path = "scripts/engineering/repo/catalog.yaml"
@@ -1835,6 +1846,15 @@ def test_shadow_compare_routes_codex_launchers_and_guidance(changed_file: str) -
                 "tests/integration/test_dashboard_variable_dependencies.py",
             },
             "grafana/not-reviewed-adaptive/profile.json",
+        ),
+        (
+            "grafana/provisioning/dashboards/bioetl.yaml",
+            {
+                "tests/unit/scripts/test_adaptive_dashboard_profile.py",
+                "tests/integration/test_grafana_dashboard_provisioning.py",
+                "tests/integration/test_grafana_datasource_provisioning.py",
+            },
+            "grafana/provisioning/dashboards/not-reviewed.yaml",
         ),
         (
             "grafana/provisioning/dashboards-adaptive/bioetl.yaml",

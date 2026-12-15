@@ -135,8 +135,9 @@ _CADENCE_CONDITIONS = {
         "needs.clock.outputs.month == '07' || needs.clock.outputs.month == '10')"
     ),
 }
+_DAILY_CRON = "0 3 * * *"
 _WORKFLOW_DRIFT_SNIPPETS = (
-    'cron: "0 3 * * *"',
+    f'cron: "{_DAILY_CRON}"',
     "fetch-depth: 0",
     "scripts.engineering.ci.generated_artifact_checks",
     "needs.clock.outputs.dow == 'Mon'",
@@ -305,18 +306,14 @@ def judge_job(result: object, duty: str) -> dict[str, str]:
         return {"status": "failure", "reason": "job_failure"}
     if token in _CANCELLED_TOKENS:
         return {"status": "cancelled", "reason": "job_cancelled"}
+    if token in _SUCCESS_TOKENS:
+        return {"status": "success", "reason": "ran"}
     if duty == "unknown":
-        if token in _SKIPPED_TOKENS:
-            return {"status": "unknown", "reason": "duty_unknown"}
-        if token in _SUCCESS_TOKENS:
-            return {"status": "success", "reason": "ran"}
         return {"status": "unknown", "reason": "duty_unknown"}
     if duty == "not_mandatory" and token in _SKIPPED_TOKENS:
         return {"status": "success", "reason": "expected_skip"}
     if duty == "mandatory" and token in _SKIPPED_TOKENS:
         return {"status": "failure", "reason": "mandatory_skipped"}
-    if token in _SUCCESS_TOKENS:
-        return {"status": "success", "reason": "ran"}
     return {"status": "unknown", "reason": "result_unknown"}
 
 
@@ -528,7 +525,7 @@ def _pilot_configuration_jobs(
     ).hexdigest()
     if blob != configuration.get("workflow_blob_sha"):
         raise ArchiveError("pilot workflow source checksum mismatch")
-    jobs = _validated_workflow_jobs(source)
+    jobs = _validated_workflow_jobs(source, archived=True)
     if any(snippet not in source for snippet in _WORKFLOW_DRIFT_SNIPPETS):
         raise ArchiveError("pilot workflow configuration drifted")
     return jobs
@@ -1099,27 +1096,34 @@ def _conclusion_name(observation: Mapping[str, object]) -> str:
     return "unknown"
 
 
+def _observation_job_duty(name: str, observation: Mapping[str, object]) -> str:
+    """Account for Scorecard moving out of the full Monday run."""
+    if name == "scorecard" and observation.get("scorecard_scope") == "separate":
+        return "not_mandatory"
+    return job_duty(
+        name,
+        dow=observation.get("dow"),
+        dom=observation.get("dom"),
+        month=observation.get("month"),
+        force_weekly=observation.get("force_weekly", False),
+    )
+
+
 def _job_block_reason(observation: Mapping[str, object]) -> str | None:
     """Return why job evidence cannot count as success. None means no block."""
 
+    if observation.get("scorecard_scope") == "only":
+        return "scorecard_only_run"
     results = observation.get("job_conclusions")
     if results is None:
         return None
     if not isinstance(results, Mapping) or not results:
         return "outcomes_missing"
-    force = observation["force_weekly"] if "force_weekly" in observation else False
     blocked: str | None = None
     for name, result in results.items():
         if not isinstance(name, str):
             return "outcomes_missing"
-        duty = job_duty(
-            name,
-            dow=observation.get("dow"),
-            dom=observation.get("dom"),
-            month=observation.get("month"),
-            force_weekly=force,
-        )
-        judged = judge_job(result, duty)
+        judged = judge_job(result, _observation_job_duty(name, observation))
         if judged["reason"] == "mandatory_skipped":
             return "mandatory_skipped"
         if judged["status"] != "success" and blocked is None:
@@ -1462,6 +1466,8 @@ def _pilot_observation_binding(observation: Mapping[str, object]) -> dict[str, A
         "outcomes_sha256",
     )
     binding = {key: observation.get(key) for key in fields}
+    if "scorecard_scope" in observation:
+        binding["scorecard_scope"] = observation["scorecard_scope"]
     binding["run_id"] = _observation_run_id(observation)
     binding["tested_sha"] = _observation_sha(observation)
     binding["force_weekly"] = parse_force(observation.get("force_weekly"))
@@ -1709,25 +1715,68 @@ def _validate_job_dependencies(
 ) -> None:
     needs = job.get("needs", [])
     dependencies = [needs] if isinstance(needs, str) else needs
-    if JOB_KINDS[name] == "security_daily_after_codeql":
+    if name == "actions-health":
+        if dependencies:
+            raise ArchiveError("nightly health check must be independent")
+    elif name == "scorecard" and expected == _SPLIT_CONDITIONS[name]:
+        if dependencies != ["clock"]:
+            raise ArchiveError("nightly Scorecard dependency drifted")
+    elif JOB_KINDS[name] == "security_daily_after_codeql":
         if dependencies != ["codeql"]:
             raise ArchiveError(f"nightly CodeQL dependency drifted: {name}")
     elif expected and "clock" not in dependencies:
         raise ArchiveError(f"nightly clock dependency drifted: {name}")
 
 
-def _validated_workflow_jobs(text: str) -> dict[str, Any]:
+# The original N1 pilot snapshots predate the independent Scorecard run.
+# Validate their original conditions only when reading archived evidence.
+_SCORECARD_CRON = "17 3 * * 1"
+_FULL_RUN = f"github.event.schedule != '{_SCORECARD_CRON}' && !inputs.scorecard_only"
+_SPLIT_CONDITIONS = {
+    "actions-health": _FULL_RUN,
+    "codeql-freshness": f"!cancelled() && {_FULL_RUN}",
+    "scorecard": f"github.event.schedule == '{_SCORECARD_CRON}' || inputs.scorecard_only",
+}
+
+
+def _validate_scorecard_triggers(events: object) -> None:
+    if not isinstance(events, Mapping) or events.get("schedule") != [
+        {"cron": _DAILY_CRON},
+        {"cron": _SCORECARD_CRON},
+    ]:
+        raise ArchiveError("nightly schedule drifted")
+    dispatch = events.get("workflow_dispatch")
+    inputs = dispatch.get("inputs") if isinstance(dispatch, Mapping) else None
+    flag = inputs.get("scorecard_only") if isinstance(inputs, Mapping) else None
+    if not isinstance(flag, Mapping) or (
+        flag.get("type") != "boolean" or flag.get("default") is not False
+    ):
+        raise ArchiveError("nightly Scorecard dispatch drifted")
+
+
+def _validated_workflow_jobs(text: str, *, archived: bool = False) -> dict[str, Any]:
     try:
         workflow = _load_unique_workflow(text)
     except yaml.YAMLError as exc:
         raise ArchiveError("malformed nightly workflow") from exc
-    jobs = workflow.get("jobs") if isinstance(workflow, Mapping) else None
+    if not isinstance(workflow, Mapping):
+        raise ArchiveError("malformed nightly workflow")
+    jobs = workflow.get("jobs")
     if not isinstance(jobs, dict) or set(jobs) != set(JOB_KINDS):
         raise ArchiveError("JOB_KINDS drifted from nightly.yml")
+    events = workflow.get("on", workflow.get(True))
+    legacy = archived and events == {
+        "schedule": [{"cron": _DAILY_CRON}],
+        "workflow_dispatch": None,
+    }
+    if not legacy:
+        _validate_scorecard_triggers(events)
     for name, job in jobs.items():
         if not isinstance(job, Mapping):
             raise ArchiveError(f"nightly job is not a mapping: {name}")
         expected = _CADENCE_CONDITIONS.get(JOB_KINDS[name], "")
+        if not legacy:
+            expected = _SPLIT_CONDITIONS.get(name, expected)
         if _normalized_job_condition(job.get("if")) != _normalized_job_condition(
             expected
         ):
@@ -1827,7 +1876,7 @@ def nightly_check_inventory(repo_root: Path | None = None) -> dict[str, Any]:
         "called_workflows": called,
         "generated_artifact_checks": check_paths,
         "generated_artifact_modes": modes,
-        "cron": "0 3 * * *",
+        "cron": _DAILY_CRON,
         "fetch_depth": 0,
         "shallow_checkout": False,
         "security_and_external_jobs": sorted(external),
@@ -2171,6 +2220,16 @@ def _pilot_archive_binding(
         "raw_sha256": oracle_sha256(raw_bytes),
         "outcomes_sha256": oracle_sha256(outcomes_bytes),
     }
+    # Bind the scope to both the verified workflow and the raw run. The UTC
+    # weekday alone cannot distinguish a delayed weekly scan from a full run.
+    if _normalized_job_condition(
+        jobs["scorecard"].get("if")
+    ) == _normalized_job_condition(_SPLIT_CONDITIONS["scorecard"]):
+        observation["scorecard_scope"] = (
+            "only"
+            if raw.get("display_title") == "Nightly / Scorecard only"
+            else "separate"
+        )
     return _pilot_observation_binding(observation)
 
 

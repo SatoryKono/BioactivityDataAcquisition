@@ -16,6 +16,7 @@ import importlib.util
 from pathlib import Path
 import sys
 from types import ModuleType
+from typing import TYPE_CHECKING, NamedTuple
 
 import pytest
 import yaml
@@ -24,6 +25,9 @@ from scripts.engineering.qa.report_dead_code_inventory import build_dead_code_in
 from scripts.engineering.qa.report_test_governance_audit import (
     collect_test_governance_report,
 )
+
+if TYPE_CHECKING:
+    from scripts.engineering.ci._compatibility_telemetry import DebtGovernanceSnapshot
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME_UUID_YAML = ROOT / "configs" / "quality" / "runtime_uuid_seams.yaml"
@@ -49,9 +53,16 @@ def _load_compatibility_telemetry_module() -> ModuleType:
     )
 
 
-@pytest.mark.architecture
-def test_debt_governance_snapshot_matches_live_sources() -> None:
-    """Unified debt-governance snapshot should stay aligned with live inventories."""
+class _LiveGovernanceEvidence(NamedTuple):
+    telemetry: ModuleType
+    snapshot: DebtGovernanceSnapshot
+    dead_code_summary: dict[str, object]
+    test_governance_summary: dict[str, object]
+
+
+@pytest.fixture(scope="module")
+def live_governance_evidence() -> _LiveGovernanceEvidence:
+    """Collect the immutable live snapshot once for both checks."""
     telemetry = _load_compatibility_telemetry_module()
 
     # Warm the shared import-graph cache before the unified collector so this
@@ -63,8 +74,20 @@ def test_debt_governance_snapshot_matches_live_sources() -> None:
     test_governance = collect_test_governance_report(ROOT)
     test_governance_summary = test_governance["summary"]
 
-    snapshot = telemetry.collect_debt_governance_snapshot()
+    return _LiveGovernanceEvidence(
+        telemetry,
+        telemetry.collect_debt_governance_snapshot(),
+        dead_code_summary,
+        test_governance_summary,
+    )
 
+
+@pytest.mark.architecture
+def test_debt_governance_snapshot_matches_live_sources(
+    live_governance_evidence: _LiveGovernanceEvidence,
+) -> None:
+    """Unified debt-governance snapshot should stay aligned with live inventories."""
+    _, snapshot, dead_code_summary, test_governance_summary = live_governance_evidence
     runtime_uuid_inventory = yaml.safe_load(
         RUNTIME_UUID_YAML.read_text(encoding="utf-8")
     )
@@ -129,10 +152,12 @@ def test_debt_governance_snapshot_matches_live_sources() -> None:
 
 
 @pytest.mark.architecture
-def test_debt_governance_summary_section_lists_required_metrics() -> None:
+def test_debt_governance_summary_section_lists_required_metrics(
+    live_governance_evidence: _LiveGovernanceEvidence,
+) -> None:
     """Rendered telemetry section should expose stable unified debt metric names."""
-    telemetry = _load_compatibility_telemetry_module()
-    snapshot = telemetry.collect_debt_governance_snapshot()
+    telemetry = live_governance_evidence.telemetry
+    snapshot = live_governance_evidence.snapshot
     section = telemetry.render_debt_governance_section(
         snapshot, heading="## Debt Governance Surface Snapshot"
     )

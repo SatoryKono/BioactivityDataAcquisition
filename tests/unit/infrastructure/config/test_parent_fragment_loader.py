@@ -6,6 +6,7 @@ import hashlib
 import json
 import shutil
 from pathlib import Path
+from urllib.parse import urlparse
 
 import pytest
 
@@ -30,6 +31,19 @@ COMMIT = "d252cd22d67674da4fa607b761c5b5a144cfdf07"
 @pytest.fixture(scope="module")
 def catalog() -> ParentFragmentCatalog:
     return load_parent_fragment_catalog(BUNDLE, expected_sha256=DIGEST)
+
+
+def _has_host(url: str, host: str) -> bool:
+    """Check that URL hostname equals host or is a subdomain of host.
+
+    Uses urlparse to avoid substring bypass (CWE-020):
+    "dailymed.nlm.nih.gov" in url would match https://evil.com/dailymed.nlm.nih.gov
+    or https://evil-dailymed.nlm.nih.gov.evil.com.
+    """
+
+    hostname = (urlparse(url).hostname or "").lower()
+    host = host.lower()
+    return hostname == host or hostname.endswith("." + host)
 
 
 def _repin(bundle: Path, filename: str) -> str:
@@ -188,10 +202,12 @@ def test_usage_evidence_is_not_removal_authority(
 ) -> None:
     for entry in catalog.entries:
         if entry.category == FragmentCategory.PHARMACEUTICAL_SALTS:
-            assert any("dailymed.nlm.nih.gov" in ref.url for ref in entry.provenance)
+            assert any(
+                _has_host(ref.url, "dailymed.nlm.nih.gov") for ref in entry.provenance
+            )
             assert entry.removal_policy == RemovalPolicy.REQUIRES_ROLE_PROOF
         if entry.category == FragmentCategory.SOLVENTS:
-            assert any("ich.org" in ref.url for ref in entry.provenance)
+            assert any(_has_host(ref.url, "ich.org") for ref in entry.provenance)
         if entry.category in (
             FragmentCategory.SOLVENTS,
             FragmentCategory.PHARMACEUTICAL_SALTS,

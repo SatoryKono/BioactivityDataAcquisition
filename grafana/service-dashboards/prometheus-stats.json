@@ -28,7 +28,7 @@
       "title": "Open Prometheus 2.0 Stats",
       "tooltip": "Open current scrape and storage diagnostics",
       "type": "link",
-      "url": "/d/UDdpyzz7z/prometheus-20-stats"
+      "url": "/d/UDdpyzz7z/prometheus-2-0-stats"
     },
     {
       "icon": "info",
@@ -60,7 +60,7 @@
         "h": 2
       },
       "options": {
-        "content": "**Legacy** · [Open Prometheus 2.0 Stats](/d/UDdpyzz7z/prometheus-20-stats?from=${__from}&to=${__to})",
+        "content": "**Legacy** · [Open Prometheus 2.0 Stats](/d/UDdpyzz7z/prometheus-2-0-stats?from=${__from}&to=${__to})",
         "mode": "markdown"
       }
     },
@@ -204,7 +204,7 @@
       ],
       "title": "UNSUPPORTED · Local Storage Memory Series",
       "type": "stat",
-      "description": "Unsupported legacy local-storage metric; use Prometheus 2.0 Stats."
+      "description": "UNSUPPORTED · prometheus_local_storage_memory_series is unavailable on the current TSDB. Use Prometheus 2.0 Stats for storage telemetry."
     },
     {
       "cacheTimeout": null,
@@ -282,7 +282,7 @@
       ],
       "title": "UNSUPPORTED · Internal Storage Queue Length",
       "type": "stat",
-      "description": "Unsupported legacy local-storage metric; use Prometheus 2.0 Stats."
+      "description": "UNSUPPORTED · prometheus_local_storage_indexing_queue_length is unavailable on the current TSDB. Use Prometheus 2.0 Stats for storage telemetry."
     },
     {
       "datasource": "Prometheus",
@@ -697,7 +697,8 @@
       "timeFrom": null,
       "timeShift": null,
       "title": "Rule Eval Duration",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "Rule evaluation duration by quantile for the selected host (prometheus_rule_group_duration_seconds)."
     },
     {
       "id": 41,
@@ -724,7 +725,7 @@
           "id": 9,
           "links": [],
           "options": {
-            "content": "<span style=\"font-family: 'Open Sans', 'Helvetica Neue', Helvetica; font-size: 25px;vertical-align: text-top;color: #bbbfc2;margin-left: 10px;\">Prometheus</span>\n\n<p style=\"margin-top: 10px;\">You're using Prometheus, an open-source systems monitoring and alerting toolkit originally built at SoundCloud. For more information, check out the <a href=\"https://grafana.com/\">Grafana</a> and <a href=\"http://prometheus.io/\">Prometheus</a> projects.</p>",
+            "content": "<span style=\"font-family: 'Open Sans', 'Helvetica Neue', Helvetica; font-size: 25px;vertical-align: text-top;color: #bbbfc2;margin-left: 10px;\">Prometheus</span>\n\n<p style=\"margin-top: 10px;\">You're using Prometheus, an open-source systems monitoring and alerting toolkit originally built at SoundCloud. For more information, check out the <a href=\"https://grafana.com/\">Grafana</a> and <a href=\"https://prometheus.io/\">Prometheus</a> projects.</p>",
             "mode": "html"
           },
           "pluginVersion": "8.1.0-pre",
@@ -751,7 +752,8 @@
           "pluginVersion": "8.1.0-pre",
           "style": {},
           "transparent": true,
-          "type": "text"
+          "type": "text",
+          "description": "Historical note on why legacy sample counts cannot establish ingestion health."
         },
         {
           "datasource": null,
@@ -766,13 +768,14 @@
           "id": 11,
           "links": [],
           "options": {
-            "content": "#### Scrape Interval\nThis graph shows the observed scrape interval between target scrapes. For scrape execution duration and percentiles, use ``scrape_duration_seconds``; this panel does not show duration.",
+            "content": "#### Scrape Interval\nThe scrape interval measures the time between consecutive scrapes of a target. Use ``scrape_duration_seconds`` to check how long each scrape took.",
             "mode": "markdown"
           },
           "pluginVersion": "8.1.0-pre",
           "style": {},
           "transparent": true,
-          "type": "text"
+          "type": "text",
+          "description": "Historical note on the difference between scrape interval and scrape duration."
         },
         {
           "datasource": null,
@@ -787,13 +790,14 @@
           "id": 15,
           "links": [],
           "options": {
-            "content": "#### Rule Evaluation Duration\nThis graph panel plots the duration for all evaluations to execute. The 50th percentile, 90th percentile and 99th percentile are shown as three separate series to help identify outliers that may be skewing the data.",
+            "content": "#### Rule Evaluation Duration\nThe median describes a typical evaluation. Higher percentiles highlight slower evaluations. The available percentiles depend on the exporter and query filters.",
             "mode": "markdown"
           },
           "pluginVersion": "8.1.0-pre",
           "style": {},
           "transparent": true,
-          "type": "text"
+          "type": "text",
+          "description": "Historical note on interpreting rule evaluation percentiles."
         }
       ]
     }

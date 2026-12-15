@@ -42,11 +42,16 @@ coverage_aggregation:
     - unit-filesystem-contracts
     - unit-subprocess-backed
     - test-matrix
+    - serial-coverage
   required_blocking_lane_shards:
     - reports/coverage/.coverage.smoke
     - reports/coverage/.coverage.contract-confidence
-    - reports/coverage/.coverage.repo-backed-unit
-    - reports/coverage/.coverage.unit-scripts-tooling
+    - reports/coverage/.coverage.repo-backed-unit-product
+    - reports/coverage/.coverage.repo-backed-unit-tooling
+    - reports/coverage/.coverage.repo-backed-unit-ops
+    - reports/coverage/.coverage.unit-scripts-tooling-passport
+    - reports/coverage/.coverage.unit-scripts-tooling-debt-governance
+    - reports/coverage/.coverage.unit-scripts-tooling-other
     - reports/coverage/.coverage.unit-filesystem-contracts
     - reports/coverage/.coverage.unit-subprocess-backed
     - reports/coverage/.coverage.unit-domain
@@ -55,6 +60,7 @@ coverage_aggregation:
     - reports/coverage/.coverage.unit-other
     - reports/coverage/.coverage.integration
     - reports/coverage/.coverage.security
+    - reports/coverage/.coverage.serial
   excluded_execution_surfaces:
     - live-provider-contracts
     - control-plane-e2e

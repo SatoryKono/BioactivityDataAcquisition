@@ -61,7 +61,7 @@ def test_unfinished_run_never_inherits_the_success_color() -> None:
                     if mapping["type"] == "value":
                         mappings.update(mapping["options"])
     assert mappings["unfinished"]["text"] == "unfinished"
-    assert mappings["unfinished"]["color"] == "#FF9830"
+    assert mappings["unfinished"]["color"] == "orange"
     assert mappings["unfinished"]["color"] != mappings["success"]["color"]
 
 
