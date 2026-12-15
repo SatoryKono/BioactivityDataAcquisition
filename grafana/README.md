@@ -1554,7 +1554,7 @@ the canonical current status recording rule. `Runtime Error Rate`,
 instead of coercing missing metrics to `0`.
 `Monitor Failed Runs` shows `0` only when
 `bioetl_runtime_pipeline_run_type_universe` confirms the selected scope;
-`Monitor No-Records Runs` additionally requires runs and records counter
+`Monitor Groups Without Records` additionally requires runs and records counter
 telemetry for every selected expected group, including idle groups. It
 shows `UNKNOWN` when the selected scope is missing or any expected group
 lacks a computable runs or records increase. If telemetry is complete, an
@@ -1662,7 +1662,7 @@ matching trace spans were exported.
 - Cross-dashboard panel-level handoffs intentionally absent; only canonical navigation bus
   links route to other dashboards. Same-dashboard first-screen drilldowns are
   allowed for blocker inspection.
-- `Inspect Control-plane Alert Conditions` и `Monitor No-Records Runs` локализуют
+- `Inspect Control-plane Alert Conditions` и `Monitor Groups Without Records` локализуют
   symptoms. Переход в Control Plane (CP handoff) осуществляется строго через навигационную шину
   (`0. Control Plane` panel 1000) для избежания дублирования ссылок (Вариант А). Панели 5 и 236 используют `dataLinks` только для runbooks и same-dashboard drilldowns.
 - action-first Runtime condition panels дополнительно ведут в canonical runbooks
