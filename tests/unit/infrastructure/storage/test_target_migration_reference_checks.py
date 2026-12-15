@@ -116,11 +116,15 @@ def test_closed_gold_is_skipped_only_when_explicitly_preserved(
         verify_v33_reference_projections(layers, reference_profile)
 
 
-def test_independent_verifier_requires_every_family_and_type_field(
-    reference_profile, matched_row
+@pytest.mark.parametrize(
+    "missing_field",
+    ("iuphar_family_name", "iuphar_family_id", "iuphar_type_name", "iuphar_type_index"),
+)
+def test_independent_verifier_rejects_each_missing_family_or_type_field(
+    reference_profile, matched_row, missing_field: str
 ) -> None:
     incomplete = dict(matched_row)
-    del incomplete["iuphar_type_index"]
+    del incomplete[missing_field]
     with pytest.raises(
         ValueError, match="independent reference projection fields are missing"
     ):

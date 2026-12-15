@@ -10,6 +10,7 @@ from unittest.mock import Mock
 import pyarrow as pa
 import pytest
 from deltalake import write_deltalake
+from iuphar_target_class.reviewed_enzyme_evidence import REVIEWED_ENZYME_SOURCE_FILES
 
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
@@ -31,14 +32,13 @@ from bioetl.infrastructure.storage import target_classification_guard as guard
 from bioetl.infrastructure.storage.composite_target_replay_destinations import (
     bind_target_replay_destinations,
 )
-from bioetl.infrastructure.storage.target_classification_table import open_target_table
-from iuphar_target_class.reviewed_enzyme_evidence import REVIEWED_ENZYME_SOURCE_FILES
 from bioetl.infrastructure.storage.target_classification_guard import (
     assert_target_table_compatibility,
     classification_profile_name,
     contract_version_for_profile,
     get_target_table_profile,
 )
+from bioetl.infrastructure.storage.target_classification_table import open_target_table
 
 pytestmark = pytest.mark.unit
 
@@ -861,7 +861,7 @@ def test_empty_delta_tables_validate_schema_marker_and_partial_pair(
 
 
 @pytest.mark.parametrize("policy_matches", (True, False))
-def test_composite_v40_projection_requires_the_declared_policy(
+def test_composite_v40_projection_requires_effective_subclass_v4_policy(
     tmp_path: Path, policy_matches: bool
 ) -> None:
     table_path = tmp_path / "composite"
