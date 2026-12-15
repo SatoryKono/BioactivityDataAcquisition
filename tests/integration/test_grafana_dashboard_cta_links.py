@@ -52,7 +52,7 @@ def test_incident_panels_do_not_duplicate_control_plane_dashboard_link() -> None
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
     panel_titles = {
         "Inspect Control Plane Alerts",
-        "Monitor No-Records Runs",
+        "Monitor Groups Without Records",
     }
 
     for panel_title in panel_titles:
@@ -159,7 +159,7 @@ def test_incident_alert_condition_panels_expose_direct_runbook_links() -> None:
             "Open DQ Failure Runbook",
             "docs/05-operations/runbooks/pipeline-failure-dq.md",
         ),
-        "Monitor No-Records Runs": (
+        "Monitor Groups Without Records": (
             "Open Checkpoint Debugging Runbook",
             "docs/05-operations/runbooks/checkpoint-debugging.md",
         ),
@@ -217,7 +217,7 @@ def test_runtime_alert_condition_panels_expose_dashboard_handoffs() -> None:
             "Open Data Quality",
             "bioetl-dq-v2",
         ),
-        "Monitor No-Records Runs": (
+        "Monitor Groups Without Records": (
             "Inspect stage expectedness",
             "bioetl-incident-v1",
         ),

@@ -22,8 +22,12 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
     )["tests"]
     by_name = {fixture["name"]: fixture for fixture in fixtures}
 
-    cases = [(236, "gf01-panel-236-empty", "empty", 0)]
-    cases += [(230, "gf02-volume-and-ratio-boundary-five", "five", 2)]
+    cases = [
+        (236, "gf01-panel-236-empty", "empty", 0),
+        (236, "gf01-panel-236-absent", "absent", 0),
+        (236, "gf01-panel-236-mixed", "mixed", 0),
+        (230, "gf02-volume-and-ratio-boundary-five", "five", 2),
+    ]
     for panel_id, fixture_name, pipeline, expr_index in cases:
         panel = panels[panel_id]
         expr = (
@@ -33,6 +37,35 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
         )
         assert by_name[fixture_name]["promql_expr_test"][expr_index]["expr"] == expr
         assert panel["fieldConfig"]["defaults"]["noValue"].startswith("UNKNOWN")
+
+    groups = panels[236]
+    target = groups["targets"][0]
+    assert target.get("instant") is True
+    assert target.get("range", False) is False
+    assert "sum by (pipeline, run_type)" in target["expr"]
+    assert groups["title"] == "Monitor Groups Without Records"
+    assert groups["fieldConfig"]["defaults"]["displayName"] == groups["title"]
+    assert "Pipeline × Run Type pairs" in groups["description"]
+    assert "Each pair counts once" in groups["description"]
+    assert "30 minutes ending at the selected period end" in groups["description"]
+    assert by_name["gf01-panel-236-empty"]["promql_expr_test"][0]["exp_samples"] == [
+        {"labels": "{}", "value": 1}
+    ]
+    assert by_name["gf01-panel-236-mixed"]["promql_expr_test"][0]["exp_samples"] == [
+        {"labels": "{}", "value": 0}
+    ]
+    assert by_name["gf01-panel-236-absent"]["promql_expr_test"][0]["exp_samples"] == []
+    assert groups["fieldConfig"]["defaults"]["noValue"] == "UNKNOWN · no samples"
+
+    errors = panels[256]
+    assert errors["targets"][0]["expr"] == (
+        "sum by(stage, error_code) (increase("
+        'bioetl_errors_total{pipeline=~"$pipeline",stage!~"none.*"}[$__range]))'
+    )
+    assert "selected Pipeline, across all run types" in errors["description"]
+    assert "Stage × error_code" in errors["description"]
+    assert "Run Type and Run ID selectors do not filter" in errors["description"]
+    assert errors["fieldConfig"]["defaults"]["noValue"] == "UNKNOWN"
 
     snapshot_panel = panels[230]
     target = snapshot_panel["targets"][0]

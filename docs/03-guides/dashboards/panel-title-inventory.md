@@ -74,7 +74,7 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 205 | Monitor Failed Runs |
 | bioetl-incident-v1.json | 230 | Monitor Pipeline Alerts |
 | bioetl-incident-v1.json | 9996 | Track Failed Workflow Runs |
-| bioetl-incident-v1.json | 236 | Monitor No-Records Runs |
+| bioetl-incident-v1.json | 236 | Monitor Groups Without Records |
 | bioetl-incident-v1.json | 9997 | Track Failed Workflow Steps |
 | bioetl-incident-v1.json | 21 | Monitor Memory Pressure |
 | bioetl-incident-v1.json | 256 | Review Errors by Stage & Code |
