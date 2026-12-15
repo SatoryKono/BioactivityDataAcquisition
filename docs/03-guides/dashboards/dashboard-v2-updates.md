@@ -24,13 +24,21 @@ declares its reducer, so the Grafana 12.2.5 footer migration cannot raise a
 footer of the fleet, so no shipped panel is left exposed; and bounded lists
 nested in a row are checked like root panels.
 
-## Incident fleet information architecture, 2026-12-15
+## Cross-board design coherence, 2026-12-15
 
-The collapsed fleet shelf of Incident Workspace is split into three themed
-rows (8808/8811/8812) with 24/23/22 child panels, the fleet panel set is
-unchanged at 69, and the information-architecture budget is shipped in
-`layout-budgets.yaml` as `ia_budget`. The measurement and the gate evidence
-are recorded in `docs/reports/dashboard-ux-checks/2026-12-15.md`.
+The five shipped boards are now compared with each other by a machine contract,
+`docs/03-guides/dashboards/contracts/design-consistency.yaml`, and the gate
+`tests/integration/test_dashboard_design_consistency.py`. Eight invariants
+(`DASH-DC-001`…`DASH-DC-008`) cover named state-color tokens, the complete
+verdict scale, one fleet timezone, one owner per panel title, one canonical
+label per link addressee, an unfilled-free first window, the
+information-architecture budget of a collapsed row, and a visible next step
+on every answer panel.
+
+Three inherited exceptions stay in the contract allowlist with owner,
+rationale and retire_when: the two label duplications on the Replay Readiness
+board (panels 9423 and 9418) and the unfilled Overview first-window band
+`y=3, x=16..23`. No panel JSON and no performance budget changed.
 
 ## Fleet timezone unification, 2026-12-14
 

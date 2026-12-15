@@ -125,6 +125,7 @@ DASHBOARD_LAYOUT_CONTRACT_TESTS = (
     "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
     "tests/integration/test_dashboard_static_fill_gates.py",
     "tests/integration/test_grafana_dashboard_first_screen_contract.py",
+    "tests/integration/test_dashboard_design_consistency.py",
 )
 GRAFANA_METRIC_SEMANTICS_TEST = (
     "tests/integration/test_grafana_dashboard_metric_semantics.py"
@@ -748,6 +749,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/01-requirements/DASHBOARD_REQUIREMENTS.md": (
         DASHBOARD_OPERATOR_READABILITY_TEST,
         DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
+        "tests/integration/test_dashboard_design_consistency.py",
     ),
     "docs/01-requirements/REQUIREMENTS.md": (
         REQUIREMENTS_TRACEABILITY_CATALOG_TEST,
@@ -823,8 +825,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "docs/03-guides/dashboards/contracts/design-consistency.yaml",
             "docs/03-guides/dashboards/contracts/layout-budgets.yaml",
             "docs/03-guides/dashboards/contracts/navigation-links.yaml",
+            "tests/integration/_dashboard_design_consistency.py",
             "tests/integration/_dashboard_layout_budgets.py",
             "scripts/ops/observability/grafana/_audit_presentation.py",
             "scripts/ops/observability/grafana/_incident_explanations.py",

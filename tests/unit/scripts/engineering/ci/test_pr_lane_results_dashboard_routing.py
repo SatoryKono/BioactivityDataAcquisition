@@ -215,3 +215,21 @@ def test_unknown_observability_peers_still_fail_closed(unknown):
     assert affected_pytest_targets([unknown], repo_root=repo_root) == []
     with pytest.raises(ValueError, match="unmapped paths"):
         build_shadow_compare([unknown], repo_root=repo_root)
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        "docs/03-guides/dashboards/contracts/design-consistency.yaml",
+        "tests/integration/_dashboard_design_consistency.py",
+        "docs/01-requirements/DASHBOARD_REQUIREMENTS.md",
+    ],
+)
+def test_design_coherence_contract_routes_to_its_owning_gate(changed):
+    """The coherence contract and its owners select the coherence gate."""
+    repo_root = Path(__file__).resolve().parents[5]
+    owner = "tests/integration/test_dashboard_design_consistency.py"
+    assert owner in affected_pytest_targets([changed], repo_root=repo_root), changed
+    report = build_shadow_compare([changed], repo_root=repo_root)
+    assert owner in report["selected"], changed
+    assert not report["covers_full_suite"]

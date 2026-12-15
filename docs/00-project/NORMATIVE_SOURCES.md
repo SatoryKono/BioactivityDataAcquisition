@@ -38,6 +38,12 @@ BioETL не использует один монолитный файл «все
   [`layout-budgets.yaml`](../03-guides/dashboards/contracts/layout-budgets.yaml)
   `answer_panels` (DASH-FIT-003; F-11 locks Overview `9603`/`9002` and Run
   Explorer `3010`)
+- [`design-consistency.yaml`](../03-guides/dashboards/contracts/design-consistency.yaml) —
+  cross-board design-coherence contract delegated by `DASHBOARD_REQUIREMENTS.md`
+  §6.2: the eight invariants that compare the five shipped boards with each
+  other (named state colors, verdict scale, fleet timezone, unique panel
+  titles, canonical link labels, first-window grid, row IA budget, visible
+  next step)
 - [rules-summary.md](rules-summary.md) — краткая выжимка RULES
 - [00-map.md](00-map.md) — навигатор документации
 - [architecture-index.md](architecture-index.md) — архитектурные entry points

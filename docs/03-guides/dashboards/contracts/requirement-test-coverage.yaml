@@ -97,6 +97,38 @@ requirements:
   gate: pytest
   tests:
   - tests/integration/test_dashboard_structural_invariants.py::test_panel_datasources_use_allowed_identities
+- id: DASH-DC-001
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_design_consistency.py::test_state_color_is_a_named_theme_token
+- id: DASH-DC-002
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_design_consistency.py::test_verdict_card_declares_its_complete_scale
+- id: DASH-DC-003
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_design_consistency.py::test_fleet_shares_one_timezone
+- id: DASH-DC-004
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_design_consistency.py::test_panel_title_is_owned_by_one_board
+- id: DASH-DC-005
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_design_consistency.py::test_one_addressee_has_one_canonical_label
+- id: DASH-DC-006
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_design_consistency.py::test_first_window_has_no_empty_grid_band
+- id: DASH-DC-007
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_design_consistency.py::test_row_stays_inside_the_ia_budget
+- id: DASH-DC-008
+  gate: pytest
+  tests:
+  - tests/integration/test_dashboard_design_consistency.py::test_answer_panel_has_a_visible_next_step
 - id: DASH-DENSITY-001
   gate: pytest
   tests:
