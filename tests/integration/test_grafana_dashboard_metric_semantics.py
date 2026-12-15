@@ -294,7 +294,7 @@ def test_runtime_selected_count_zeroes_are_scope_anchored() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
     expected_panels = {
         "Monitor Failed Runs": "bioetl_pipeline_runs_total",
-        "Monitor No-Records Runs": "bioetl_runtime_pipeline_run_type_universe",
+        "Monitor Groups Without Records": "bioetl_runtime_pipeline_run_type_universe",
     }
     panels = {
         panel.get("title"): panel
