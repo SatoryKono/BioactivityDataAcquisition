@@ -28,12 +28,16 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
+import httpx
 import pytest
 
 from tests.async_utils import collect_async_iterator
 
+from bioetl.domain.resilience import AdapterConfig
+from bioetl.domain.types import CircuitBreakerState
+from bioetl.infrastructure.adapters.chembl import ChemblAdapter
 from bioetl.infrastructure.adapters.chembl._fetch_paging_filtered import (
     _ChemblFetchPagingFilteredMixin,
 )
@@ -251,3 +255,118 @@ async def test_fetch_with_filter_returns_early_when_first_page_is_empty() -> Non
     )
 
     assert rows == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("offset", "limit", "expected", "pages"),
+    [
+        (None, 2, [1, 3], 2),
+        (1, 2, [3], 2),
+        (2, 3, [5], 3),
+        (2, None, [5, 6], 4),
+        (2, 2, [], 0),
+        (3, 2, [], 0),
+        (0, 0, [], 0),
+    ],
+)
+async def test_filtered_resume_counts_unique_rows_across_pages_and_batches(
+    offset: int | None, limit: int | None, expected: list[int], pages: int
+) -> None:
+    """IDs 2 and 4 are absent. IDs 1 and 3 repeat within and across batches."""
+    client = MagicMock()
+    client.circuit_breaker.get_state.return_value = CircuitBreakerState.CLOSED
+    client.circuit_breaker.get_failure_count.return_value = 0
+    client.get = AsyncMock(
+        side_effect=[
+            httpx.Response(
+                200,
+                json={
+                    "target_components": [{"component_id": key} for key in keys],
+                    "page_meta": {"next": next_page},
+                },
+            )
+            for keys, next_page in [
+                ([1, 1], "/next"),
+                ([3], None),
+                ([3, 5], None),
+                ([6], None),
+            ]
+        ]
+    )
+    adapter = ChemblAdapter(
+        http_client=client,
+        logger=MagicMock(),
+        adapter_config=AdapterConfig(batch_size=3),
+    )
+    ids = ["1", "2", "3", "3", "4", "5", "6"]
+    if offset is None:
+        stream = adapter.fetch_filtered("target_component", ids, "component_id", limit)
+    else:
+        stream = adapter.fetch(
+            "target_component",
+            filter_ids=ids,
+            filter_field="component_id",
+            limit=limit,
+            offset=offset,
+        )
+
+    assert await collect_async_iterator(stream) == [
+        {"component_id": key} for key in expected
+    ]
+    requests = [call.kwargs["params"] for call in client.get.await_args_list]
+    assert [(p["component_id__in"], p.get("offset", 0)) for p in requests] == [
+        ("1,2,3", 0),
+        ("1,2,3", 2),
+        ("3,4,5", 0),
+        ("6", 0),
+    ][:pages]
+
+
+@pytest.mark.asyncio
+async def test_filtered_resume_validates_inputs_before_sending() -> None:
+    client = MagicMock()
+    client.get = AsyncMock()
+    adapter = ChemblAdapter(http_client=client, logger=MagicMock())
+
+    with pytest.raises(ValueError, match="offset"):
+        await collect_async_iterator(
+            adapter.fetch(
+                "target_component",
+                filter_ids=["1"],
+                filter_field="component_id",
+                offset=-1,
+            )
+        )
+    assert (
+        await collect_async_iterator(
+            adapter.fetch(
+                "target_component", filter_ids=[], filter_field="component_id"
+            )
+        )
+        == []
+    )
+    client.get.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_unfiltered_fetch_keeps_page_offset_and_count_limit() -> None:
+    client = MagicMock()
+    client.circuit_breaker.get_state.return_value = CircuitBreakerState.CLOSED
+    client.circuit_breaker.get_failure_count.return_value = 0
+    client.get = AsyncMock(
+        return_value=httpx.Response(
+            200, json={"target_components": [{"component_id": 9}]}
+        )
+    )
+    adapter = ChemblAdapter(http_client=client, logger=MagicMock())
+
+    rows = await collect_async_iterator(
+        adapter.fetch("target_component", offset=8, limit=1)
+    )
+
+    assert rows == [{"component_id": 9}]
+    client.get.assert_awaited_once()
+    params = client.get.await_args.kwargs["params"]
+    assert (params["offset"], params["limit"]) == (8, 1)
+    assert "component_id__in" not in params

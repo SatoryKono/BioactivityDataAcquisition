@@ -38,6 +38,16 @@ confirmed progress with the same input. Keep the pending group intact while
 the circuit is open. Only a subsequent `retry_exhausted` with an admitting
 guard can trigger the normal filtered batch reduction policy.
 
+For a single ChEMBL ID column, resume the pipeline with the same ordered
+input, filter settings, query and total limit. The checkpoint counts unique
+output rows confirmed in Bronze. Some IDs return no rows. The client rereads
+the groups from the start and verifies the confirmed rows before emitting the
+remainder. Allow for these extra HTTP requests. If the input or confirmed
+rows changed, or an older checkpoint lacks the filter fingerprint, start a
+fresh run in a separate output root. A manual row offset cannot verify a
+filtered checkpoint. Workflow resume selects the steps to retry separately
+from pipeline checkpoint recovery.
+
 ## Impact
 
 - Priority: P2.

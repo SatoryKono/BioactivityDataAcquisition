@@ -12,6 +12,7 @@ from bioetl.domain.types import JsonDict
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Mapping
 
+    from bioetl.application.core.data_sources.filtered import FilteredResumeState
     from bioetl.domain.filtering import InputFilterConfig
     from bioetl.domain.ports import DataSourcePort, FilterableDataSourcePort
 
@@ -19,6 +20,7 @@ if TYPE_CHECKING:
 class _FilteredFetchState(Protocol):
     """Structural contract for FilteredDataSource fetch helpers."""
 
+    _filter_cursor: FilteredResumeState | None
     _data_source: DataSourcePort
     _filter_config: InputFilterConfig
     _filter_ids: list[str] | None
@@ -124,6 +126,22 @@ def fetch_without_internal_filters(
     )
 
 
+def _single_column_stream(
+    state: _FilteredFetchState,
+    entity_type: str,
+    limit: int | None,
+    offset: int | None,
+) -> AsyncIterator[JsonDict]:
+    """Apply a cursor only to its original single-column stream."""
+    records = fetch_single_column(state, entity_type, limit)
+    cursor: FilteredResumeState | None = getattr(state, "_filter_cursor", None)
+    if cursor is not None:
+        return cursor.replay(records, offset or 0)
+    if offset and state._data_source.provider_name == "chembl":
+        raise ValueError("A filtered ID offset requires a verified checkpoint")
+    return records
+
+
 def fetch_records(
     state: _FilteredFetchState,
     entity_type: str,
@@ -142,10 +160,11 @@ def fetch_records(
             "FilteredDataSource.fetch; filtering is driven by preloaded "
             "InputFilterConfig state."
         )
-    if state._filter_config.enabled and state._multi_filter_ids:
+    enabled = state._filter_config.enabled
+    if enabled and state._multi_filter_ids:
         return fetch_multi_column(state, entity_type, limit)
-    if state._filter_config.enabled and state._filter_ids:
-        return fetch_single_column(state, entity_type, limit)
+    if enabled and state._filter_ids:
+        return _single_column_stream(state, entity_type, limit, offset)
     return fetch_without_internal_filters(
         state,
         entity_type,

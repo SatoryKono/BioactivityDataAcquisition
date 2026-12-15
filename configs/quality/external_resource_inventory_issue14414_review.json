@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "832829473ff94894332a41fb8e0312144e56d7ed",
+  "source_ref": "383089bac90696750f92548c2bf49173bc68d923",
+  "source_reviews": {
+    "src/bioetl/application/core/_filtered_data_source_fetch_support.py": "Applies the cursor to the existing single-column filtered generator. I/O and cleanup still belong to the wrapped adapter.",
+    "src/bioetl/application/core/_filtered_data_source_support.py": "Clears the in-memory cursor on entry. The source still owns the async context and input reader.",
+    "src/bioetl/application/core/lifecycle/checkpoint_manager.py": "Merges the cursor into the serialized run context. The same delegated checkpoint save moves from line 207 to line 222 with unchanged port, lifetime and ownership.",
+    "src/bioetl/application/core/runner_flow.py": "Binds a per-run in-memory callback after reading the existing checkpoint and checking the effective ID filter. No new resources.",
+    "src/bioetl/infrastructure/adapters/chembl/fetch_adapter_mixin.py": "Counts output after cross-batch deduplication. Reuses the existing guarded transport and the same bounded pagination machinery. Client lifetime and cleanup are unchanged.",
+    "src/bioetl/application/core/data_sources/filtered.py": "Keeps filter and confirmed-row hashes in memory. No persistent handles or independent acquisition.",
+    "src/bioetl/application/core/_runner_dependency_support.py": "Restores a verified cursor and registers a per-run in-memory checkpoint callback. No new I/O or source lifetime changes."
+  },
+  "line_updates": {
+    "src/bioetl/application/core/lifecycle/checkpoint_manager.py": {
+      "207": 222
+    }
+  },
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [],
+  "reference_moves": []
+}
