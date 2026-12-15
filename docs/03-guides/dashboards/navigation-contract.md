@@ -23,7 +23,7 @@ row identity. Returning through the Run Explorer header link clears the
 selectors and search field while preserving time.
 
 - **Native** — select Run ID to open Saved Evidence (Replay Readiness,
-  panel `9418`), Open Data Quality or Provider Evidence (Run Overview,
+  `bioetl-control-plane-v1`, panel `9418`), Open Data Quality or Provider Evidence (Run Overview,
   panel `9480`). Saved Evidence and Data Quality are hidden fields. Overview
   and Replay Readiness have direct links. Inspect the cell or use its
   tooltip to read the full UUID when the display is shortened.

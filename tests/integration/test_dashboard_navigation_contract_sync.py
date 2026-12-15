@@ -187,7 +187,9 @@ def test_run_id_menu_uses_clicked_row(profile: str) -> None:
     menu = rows["run_id_menu"]
     assert set(menu) == {"Provider Evidence", "Saved Evidence", "Open Data Quality"}
     for title, target in menu.items():
-        (url,) = [urlsplit(link["url"]) for link in links if link["title"] == title]
+        matches = [link["url"] for link in links if link["title"] == title]
+        assert len(matches) == 1, f"{profile} expected one {title!r}, got {matches}"
+        url = urlsplit(matches[0])
         assert url.path.startswith(f"/d/{target['uid']}/")
         query = parse_qs(url.query, keep_blank_values=True)
         assert query["var-run_id"] == ["${__data.fields.run_id:percentencode}"]
