@@ -5876,6 +5876,31 @@
       "trust_statement": "GitHub PR #14355 published this external resource catalog source. The source precedes the PR head, the PR and squash trees match, and the squash commit precedes RF-005.",
       "verification_mode": "live_github",
       "merged_tree": "36fdff744038d3c38c91178a8bb67fbfe2527ea6"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "373163ecdffabd51ab74391f304c970ee55f6dfc"
+        },
+        "merge_commit_sha": "f12c6fbfb2ff8b03af6121f1dad1c687dbcda266",
+        "merged": true,
+        "number": 14363,
+        "merged_at": "2026-12-15T12:31:59Z"
+      },
+      "retrieved_at_utc": "2026-12-15T12:39:10.135172+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14363",
+      "reviewed_source_commits": [
+        "9e0b0ecdf0e80957fb092eaaaa206fbfcf12f517"
+      ],
+      "schema_version": 1,
+      "trust_statement": "GitHub PR #14363 published this external resource catalog source. The source precedes the PR head and the PR and squash trees match.",
+      "verification_mode": "live_github",
+      "merged_tree": "7478a2e584b13adfe4fe5dac1662c6cbc177a842"
     }
   ],
   "schema_version": 1,
