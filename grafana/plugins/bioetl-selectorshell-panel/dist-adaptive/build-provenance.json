@@ -5,7 +5,7 @@
     "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-build-provenance.test.js": "3557511b506bc3ec432c6e63c078c239e216ec4541d89aa52a7f0ef343a3a0e6",
     "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-module.ts": "7e3fa8ee54847be944ec8134e68e6bfc253bc15d00ad031cfbc0e89669e00ccc",
     "grafana/plugins/bioetl-selectorshell-panel/src/adaptive-types.ts": "932da5a076b29c05282f6d42ca7bcc56028fa6d6a1d9dbd932e713e87fb96b38",
-    "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.test.tsx": "2b4771f76ff408e9ce8f0f56d20225dc99f2d5c258ee128073aaecb4d37a7dda",
+    "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.test.tsx": "27099650b43ab074c89f9bd05de673150bf4ab932873afd7865999514f207861",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.tsx": "7ca0db2ca246970c4c7967b3634911baa84a20d098ec38e56de8bb0004b54c4b",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.test.tsx": "ee53f1c7090412210f6f066a30562e3c80f41aa7697771b2d71e26b1aa409653",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.tsx": "b5442a42f9c56e907f619d7fe534cbd5e79de49a009d3d1b448fa381cfd9ccbf",
