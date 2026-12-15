@@ -32,6 +32,7 @@ from __future__ import annotations
 from collections import OrderedDict
 from types import SimpleNamespace
 
+import pyarrow as pa
 import pytest
 
 from bioetl.domain.types import GoldSchemaPolicyByVersion, GoldSchemaVersionPolicy
@@ -39,6 +40,7 @@ from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
     _project_records_for_gold_schema,
     _resolve_active_gold_schema,
     _schema_column_names,
+    apply_gold_null_types,
 )
 
 
@@ -140,3 +142,11 @@ class TestGoldWriterSchemaHelpers:
 
         assert _resolve_active_gold_schema(policy) is active_schema
         assert _resolve_active_gold_schema(active_schema) is active_schema
+
+
+@pytest.mark.unit
+def test_gold_null_typing_preserves_fields_without_a_declared_type() -> None:
+    table = pa.table({"value": pa.array([3], type=pa.int64())})
+    declared = pa.schema([("value", pa.null()), ("absent", pa.float64())])
+
+    assert apply_gold_null_types(table, declared) is table

@@ -200,3 +200,13 @@ async def test_pipeline_modes_contend_for_one_entity(
         assert not await lock.validate_fencing_token(left.lock_key, previous)
     finally:
         await lock.aclose()
+
+
+@pytest.mark.asyncio
+async def test_closed_memory_lock_refuses_a_new_ttl_lease() -> None:
+    lock = MemoryLock()
+    owner = RunID(UUID(int=1))
+    await lock.aclose()
+
+    assert await lock.acquire("workflow:closed", owner, ttl=1) is None
+    assert not await lock.release("workflow:closed", owner)
