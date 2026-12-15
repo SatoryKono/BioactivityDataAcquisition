@@ -714,15 +714,18 @@ def test_v36_composite_replay_binds_only_child_outputs_and_bundle_evidence(
             )
             with pytest.raises(ValueError, match="differ from the bound pair"):
                 check(parent)
-        artifacts.mkdir(parents=True)
+        artifacts.mkdir(parents=True, exist_ok=True)
         reviewed_file = REVIEWED_ENZYME_SOURCE_FILES[0]
         (artifacts / reviewed_file).write_text("fixture", encoding="utf-8")
         targets = (replay[0], replay[1])
+        with (
+            pytest.raises(ValueError, match="missing or unbound"),
+            ExitStack() as rejected_scope,
+        ):
+            bind_target_replay_destinations(
+                rejected_scope, bundle, destination, "1.6.0", targets, {}
+            )
         with ExitStack() as scope:
-            with pytest.raises(ValueError, match="missing or unbound"):
-                bind_target_replay_destinations(
-                    scope, bundle, destination, "1.6.0", targets, {}
-                )
             bind_target_replay_destinations(
                 scope,
                 bundle,
