@@ -26,6 +26,13 @@ DESCRIPTION = (
     "This saved verdict does not authorize replay."
 )
 STATUS_DESCRIPTION = (
+    "SELECTED RUN · Data Quality is the saved verdict of the Data Quality domain. "
+    "Run verdict is the overall assessment of this Run ID. "
+    "Processing is the ETL outcome. Trust is the saved Trust verdict and does not "
+    "authorize replay. DQ reason explains the domain. Run reason covers the run. "
+    + DESCRIPTION.removeprefix("SELECTED RUN · ")
+)
+_INCIDENT_STATUS_DESCRIPTION = (
     "SELECTED RUN · Overall verdict is the data quality assessment of this Run ID. "
     "Processing is the ETL outcome. Trust is the saved Trust verdict and does not "
     "authorize replay. " + DESCRIPTION.removeprefix("SELECTED RUN · ")
@@ -207,7 +214,11 @@ def _rewrite_selected_run_tables(panel: dict[str, object], uid: object) -> None:
         )
     elif title in SELECTED_RUN_STATUS_TITLES:
         panel.update(_panel(panel["id"], status_title, panel["gridPos"], domains=False))
-        panel["description"] = STATUS_DESCRIPTION
+        panel["description"] = (
+            STATUS_DESCRIPTION
+            if uid == "bioetl-dq-v2"
+            else _INCIDENT_STATUS_DESCRIPTION
+        )
     if uid == _OVERVIEW_UID and panel.get("id") == 9002:
         panel.update(_panel(9002, "Review Run Domains", panel["gridPos"], domains=True))
 

@@ -24,7 +24,10 @@ import re
 from pathlib import Path
 from typing import Any
 
-from scripts.ops.observability.grafana._gr_db_corrections import _DQ_ACCOUNTING_INPUTS
+from scripts.ops.observability.grafana._gr_db_corrections import (
+    _DQ_ACCOUNTING_INPUTS,
+    _override,
+)
 from scripts.ops.observability.grafana._run_selection_context import (
     RUN_SELECTION_CONTEXT,
     _TIMESTAMP_SECONDS,
@@ -33,6 +36,8 @@ from scripts.ops.observability.grafana._source_ui_states import (
     SOURCE_ERROR,
     SOURCE_QUEUE,
     SOURCE_TIMEOUT,
+    jsonata_status_display_expr,
+    stamp_source_ui_value_map,
 )
 from scripts.ops.observability.grafana.render_nav_bus import (
     _RUN_EXPLORER_URL,
@@ -575,9 +580,23 @@ def _status_frame_display_expr(summary_expr: str = "presentation_summary[0]") ->
     )
 
 
+# Only an explicit Data Quality row can attest to the domain. Selection and
+# source failures describe the whole request and can arrive without that row.
 _DQ_STATUS = (
+    "($d := presentation_domains[domain = 'Data Quality'][0]; "
+    f"$run := {_status_frame_display_expr()}; "
+    "$selection := $run in ['SELECT RUN', 'NO RUNS']; "
+    "$failure := $run in ['QUERY ERROR', 'SOURCE TIMEOUT', 'SOURCE QUEUE', "
+    "'SOURCE ERROR', 'Source unavailable']; "
+    "$assessed := $type($d.verdict) = 'string' and $trim($d.verdict) != ''; "
     "[$merge([presentation_summary[0], {"
-    f"'status_display': {_status_frame_display_expr()}, "
+    "'dq_status_display': $selection or $failure ? $run : "
+    f"($assessed ? {jsonata_status_display_expr()} : 'INCOMPLETE'), "
+    "'dq_reason_display': $selection ? ($run = 'SELECT RUN' ? 'Choose a run' : "
+    "'No runs in the selected scope') : ($failure ? presentation_summary[0].reason : "
+    "($assessed ? ($d.reason_display ? $d.reason_display : $d.reason) : "
+    "'Data Quality assessment not recorded')), "
+    "'status_display': $run, "
     "'saved_trust': presentation_trust[0].trust_status, "
     "'reason_display': ($issues := presentation_domains[verdict != 'OK' and "
     "verdict != 'N/A' and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; "
@@ -589,7 +608,7 @@ _DQ_STATUS = (
     "presentation_summary[0].verdict = 'NO RUNS') ? "
     "(presentation_trust[0].reasons_display ? "
     "presentation_trust[0].reasons_display : presentation_summary[0].reason) : "
-    f"presentation_summary[0].reason)), '{FRAME}': 'status'}}])]"
+    f"presentation_summary[0].reason)), '{FRAME}': 'status'}}])])"
 )
 
 _DQ_DOMAINS = _tag_rows("presentation_domains", "domains")
@@ -628,7 +647,13 @@ _DQ_DONOR = _normalized_donor(
     _DQ_STAGEINPUT,
     _DQ_IDENTITY_ACTION,
     selection_context=True,
-    extra_fields=("action", "action_path", "action_query"),
+    extra_fields=(
+        "action",
+        "action_path",
+        "action_query",
+        "dq_status_display",
+        "dq_reason_display",
+    ),
 )
 
 # --- Incident donor -------------------------------------------------------
@@ -967,44 +992,39 @@ def _stamp_removal_counter_unknown(panel: dict[str, Any]) -> None:
         props.append({"id": "noValue", "value": "UNKNOWN"})
 
 
-def _status_donor_transforms() -> list[dict[str, Any]]:
-    """Shared Review Selected Run Status organize chain (DQ + Incident donors).
+_DQ_STATUS_COLUMNS = {
+    "dq_status_display": "Data Quality",
+    "dq_reason_display": "DQ reason",
+    "status_display": "Run verdict",
+    "execution_state": _COL_PROCESSING,
+    "saved_trust": _COL_TRUST,
+    "reason_display": "Run reason",
+}
 
-    Overall verdict reads ``status_display`` (F-03 TIMEOUT/QUEUE/ERROR) so
-    QUERY ERROR is not collapsed to SOURCE ERROR by value maps alone.
-    """
+
+def _status_donor_transforms(
+    columns: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
+    """Select a single status row, retaining the source-aware run verdict."""
+    names = columns or {
+        "execution_state": _COL_PROCESSING,
+        "status_display": _COL_OVERALL_VERDICT,
+        "saved_trust": _COL_TRUST,
+        "reason_display": _COL_REASON,
+    }
     return [
         _filter_frame("status"),
         {"id": "limit", "options": {"limitField": 1}},
         {
             "id": "filterFieldsByName",
-            "options": {
-                "include": {
-                    "names": [
-                        "execution_state",
-                        "status_display",
-                        "saved_trust",
-                        "reason_display",
-                    ]
-                }
-            },
+            "options": {"include": {"names": list(names)}},
         },
         {
             "id": "organize",
             "options": {
                 "excludeByName": {},
-                "indexByName": {
-                    "execution_state": 0,
-                    "status_display": 1,
-                    "saved_trust": 2,
-                    "reason_display": 3,
-                },
-                "renameByName": {
-                    "execution_state": _COL_PROCESSING,
-                    "status_display": _COL_OVERALL_VERDICT,
-                    "saved_trust": _COL_TRUST,
-                    "reason_display": _COL_REASON,
-                },
+                "indexByName": {name: i for i, name in enumerate(names)},
+                "renameByName": dict(names),
             },
         },
     ]
@@ -1486,21 +1506,63 @@ def _configure_dq_identity_action(panel: dict[str, Any]) -> None:
     )
 
 
+def _dq_status_overrides(panel: dict[str, Any]) -> None:
+    """Use separate verdict mappings and flexible, inspectable explanations."""
+    from scripts.ops.observability.grafana._evidence_readability import (
+        _DQ_REASON_MAPPINGS,
+        _REASON_MAPPINGS,
+    )
+
+    config = panel.setdefault("fieldConfig", {})
+    config["overrides"] = [
+        item
+        for item in config.get("overrides", [])
+        if item.get("matcher", {}).get("options") in {_COL_PROCESSING, _COL_TRUST}
+    ]
+    states = {
+        "OK": {"text": "OK", "color": "green"},
+        "WARN": {"text": "WARN", "color": "orange"},
+        "ERROR": {"text": "ERROR", "color": "red"},
+        "INCOMPLETE": {"text": "INCOMPLETE", "color": "gray"},
+        "UNKNOWN": {"text": "UNKNOWN", "color": "gray"},
+        "N/A": {"text": "N/A", "color": "gray"},
+        _SELECT_RUN: {"text": _SELECT_RUN, "color": "gray"},
+    }
+    stamp_source_ui_value_map(states)
+    for field in ("Data Quality", "Run verdict"):
+        _override(panel, field, _CUSTOM_WIDTH, 138)
+        _override(panel, field, "custom.cellOptions", {"type": "color-text"})
+        _override(panel, field, "mappings", [{"type": "value", "options": states}])
+        _override(panel, field, "links", [])
+    for field, mappings in (
+        ("DQ reason", _DQ_REASON_MAPPINGS),
+        (
+            "Run reason",
+            {
+                **_REASON_MAPPINGS,
+                "Provider: run_preflight_provider_observation": _REASON_MAPPINGS[
+                    "run_preflight_provider_observation"
+                ],
+            },
+        ),
+    ):
+        _override(
+            panel, field, "custom.cellOptions", {"type": "auto", "wrapText": True}
+        )
+        _override(panel, field, "custom.wrapText", True)
+        _override(panel, field, "custom.inspect", True)
+        _override(panel, field, "mappings", [{"type": "value", "options": mappings}])
+        _override(panel, field, "links", [])
+
+
 def apply_dq(data: dict[str, Any]) -> None:
     donor = _by_id(data, 9406)
     donor["datasource"] = dict(OPS)
     donor["targets"] = [_infinity_uql(_DQ_DONOR, parser="backend", url=EXACT_SRS_URL)]
     donor["targets"][0].pop("uql", None)
-    donor["transformations"] = _status_donor_transforms()
+    donor["transformations"] = _status_donor_transforms(_DQ_STATUS_COLUMNS)
     _align_status_donor_overrides(donor)
-    # The single-row first-window verdict must fit at 200% browser zoom.
-    # Give the wrapping explanation most of the width; status fields remain
-    # short, while Inspect retains every source value.
-    for override in donor["fieldConfig"]["overrides"]:
-        if override["matcher"] == {"id": "byName", "options": "Reason"}:
-            override["properties"] = [
-                prop for prop in override["properties"] if prop["id"] != _CUSTOM_WIDTH
-            ] + [{"id": _CUSTOM_WIDTH, "value": 480}]
+    _dq_status_overrides(donor)
 
     stages = _by_id(data, 9460)
     stages["datasource"] = dict(DASH_DS)

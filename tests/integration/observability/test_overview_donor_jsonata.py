@@ -19,7 +19,10 @@ from scripts.ops.observability.grafana._selected_run_panels import (
     RUN_CATALOG_SNAPSHOT_ROWS,
     RUN_EXPLORER_OPTIONS_ROWS,
 )
-from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import _OV_DONOR
+from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import (
+    _DQ_DONOR,
+    _OV_DONOR,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -614,6 +617,83 @@ def test_parent_workflow_status_links_only_to_a_recorded_report():
     rows = evaluate_donor(payload)
     domain = next(row for row in rows if row["_bioetl_frame"] == "domains")
     assert domain["run_parent_workflow"] == "UNKNOWN"
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_dq_ships_the_exercised_domain_selector(profile: str) -> None:
+    path = Path("grafana") / profile / "bioetl-dq-v2.json"
+    panels = json.loads(path.read_bytes())["panels"]
+    donor = next(panel for panel in panels if panel["id"] == 9406)
+    assert donor["targets"][0]["root_selector"] == _DQ_DONOR
+    assert "presentation_domains[domain = 'Data Quality']" in _DQ_DONOR
+
+
+def _dq_status(payload):
+    """Exercise the full shared donor with the same selection as the HTTP response."""
+    query = _DQ_DONOR.replace("${run_id:percentencode}", payload["run_id"])
+    rows = evaluate_donor(payload, query)
+    (status,) = [row for row in rows if row["_bioetl_frame"] == "status"]
+    return status
+
+
+@pytest.mark.parametrize("provider", ["WARN", "ERROR"])
+def test_dq_verdict_and_reason_are_independent_of_provider(provider: str) -> None:
+    payload = donor_payload("2026-12-04T18:24:00Z", "2026-12-04T18:24:08Z")
+    run_id = "6d772e1f-13f7-59d3-8f08-0acb8cb609fd"
+    payload.update(run_id=run_id, verdict=provider)
+    payload["presentation_summary"][0].update(run_id=run_id, verdict=provider)
+    payload["presentation_trust"][0]["trust_status"] = "OK"
+    payload["presentation_domains"] = [
+        {"domain": "Provider", "verdict": provider, "reason_display": "Probe failed"},
+        {"domain": "Data Quality", "verdict": "OK", "reason_display": "Checks passed"},
+    ]
+    status = _dq_status(payload)
+    assert status["dq_status_display"] == "OK"
+    assert status["dq_reason_display"] == "Checks passed"
+    assert status["status_display"] == provider
+    assert status["reason_display"] == "Provider: Probe failed"
+    assert status["execution_state"] == "SUCCESS"
+    assert status["saved_trust"] == "OK"
+
+
+@pytest.mark.parametrize("domains", [[], [{"domain": "Data Quality", "verdict": None}]])
+def test_missing_dq_never_inherits_a_successful_run(domains) -> None:
+    payload = donor_payload("2026-12-04T18:24:00Z", "2026-12-04T18:24:08Z")
+    run_id = "6d772e1f-13f7-59d3-8f08-0acb8cb609fd"
+    payload["run_id"] = run_id
+    payload["presentation_summary"][0]["run_id"] = run_id
+    payload["presentation_domains"] = [{"domain": "Data Validation", "verdict": "OK"}]
+    payload["presentation_domains"].extend(domains)
+    status = _dq_status(payload)
+    assert status["status_display"] == "OK"
+    assert status["dq_status_display"] == "INCOMPLETE"
+    assert status["dq_reason_display"] == "Data Quality assessment not recorded"
+
+
+@pytest.mark.parametrize(
+    ("state", "reason", "expected"),
+    [
+        ("SELECT RUN", "exact_run_required", "SELECT RUN"),
+        ("NO RUNS", "no_runs_in_scope", "NO RUNS"),
+        ("QUERY ERROR", "deadline_exceeded", "SOURCE TIMEOUT"),
+        ("QUERY ERROR", "capacity_exhausted", "SOURCE QUEUE"),
+        ("QUERY ERROR", "request_failed", "SOURCE ERROR"),
+    ],
+)
+def test_dq_keeps_selection_and_source_states_without_a_domain(
+    state: str, reason: str, expected: str
+) -> None:
+    from bioetl.interfaces.http._selected_run_unavailable import unavailable_status
+
+    payload = unavailable_status(".*", "-", state, reason)
+    payload["presentation_domains"] = []
+    status = _dq_status(payload)
+    assert status["dq_status_display"] == status["status_display"] == expected
+    expected_reason = {
+        "SELECT RUN": "Choose a run",
+        "NO RUNS": "No runs in the selected scope",
+    }.get(state, reason)
+    assert status["dq_reason_display"] == expected_reason
 
 
 @pytest.mark.parametrize(

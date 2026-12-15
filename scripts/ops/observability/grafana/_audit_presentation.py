@@ -210,7 +210,10 @@ def _stamp_panel_presentation(dashboard: dict[str, Any], panel: dict[str, Any]) 
         return
     if uid == "bioetl-dq-v2" and panel_id == 9406:
         for override in panel.get("fieldConfig", {}).get("overrides", []):
-            if override.get("matcher", {}).get("options") == "Reason":
+            if override.get("matcher", {}).get("options") in {
+                "DQ reason",
+                "Run reason",
+            }:
                 override["properties"][:] = [
                     prop
                     for prop in override["properties"]
@@ -503,7 +506,13 @@ def _adapt_dq(dashboard: dict) -> None:
             panel["type"] = "bioetl-selectorshell-panel"
             panel["options"].update(
                 viewMode="record",
-                compactFields=["Processing", "Overall verdict", "Trust"],
+                compactFields=[
+                    _DATA_QUALITY,
+                    "DQ reason",
+                    "Run verdict",
+                    "Processing",
+                    "Trust",
+                ],
             )
 
 

@@ -152,9 +152,10 @@ def test_runtime_10251_select_run_novalue_drops_hedge_tails() -> None:
     assert not Path("grafana/dashboards/bioetl-runtime.json").exists()
 
 
-def test_dq_10253_selected_run_summary_is_first_window() -> None:
-    """#10253 D1: compact selected-run summary sits on the first screen."""
-    dashboard = load_dashboard(Path("grafana/dashboards/bioetl-dq-v2.json"))
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_dq_10253_selected_run_summary_is_first_window(profile: str) -> None:
+    """#14369: the first screen gives the domain verdict and its own reason first."""
+    dashboard = load_dashboard(Path("grafana") / profile / "bioetl-dq-v2.json")
     root = {panel.get("id"): panel for panel in dashboard.get("panels") or []}
     summary = root[9406]
     assert summary["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-dq-v2.json"][9406]
@@ -163,13 +164,31 @@ def test_dq_10253_selected_run_summary_is_first_window() -> None:
         for item in summary.get("transformations") or []
         if item.get("id") == "organize"
     )
-    assert organize["options"]["indexByName"] == {
-        "execution_state": 0,
-        "status_display": 1,
-        "saved_trust": 2,
-        "reason_display": 3,
+    columns = {
+        "dq_status_display": "Data Quality",
+        "dq_reason_display": "DQ reason",
+        "status_display": "Run verdict",
+        "execution_state": "Processing",
+        "saved_trust": "Trust",
+        "reason_display": "Run reason",
     }
-    assert "presentation_summary[0]" in summary["targets"][0]["root_selector"]
+    assert organize["options"]["indexByName"] == {
+        field: index for index, field in enumerate(columns)
+    }
+    assert organize["options"]["renameByName"] == columns
+    included = next(
+        item["options"]["include"]["names"]
+        for item in summary["transformations"]
+        if item["id"] == "filterFieldsByName"
+    )
+    assert set(included) == set(columns)
+    if profile == "dashboards-adaptive":
+        assert summary["options"]["compactFields"] == list(columns.values())[:-1]
+    selector = summary["targets"][0]["root_selector"]
+    assert "presentation_summary[0]" in selector
+    assert "presentation_domains" in selector
+    assert "dq_status_display" in selector and "dq_reason_display" in selector
+    assert "require_exact_run=1" in summary["targets"][0]["url"]
     assert "/selected-run-status?" in summary["targets"][0]["url"]
     no_value = str(summary.get("fieldConfig", {}).get("defaults", {}).get("noValue"))
     assert (
