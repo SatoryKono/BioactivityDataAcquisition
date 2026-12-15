@@ -783,7 +783,7 @@
           "title": "Inspect Aggregate Control-Plane Issues",
           "status": "not_applicable",
           "replacement_panel_id": 9400,
-          "replacement_title": "Review Run Context"
+          "replacement_title": "Review Selected Run Context"
         }
       ],
       "initial_context": {
@@ -1002,7 +1002,7 @@
           "title": "Inspect Stage Funnel",
           "status": "not_applicable",
           "replacement_panel_id": 9460,
-          "replacement_title": "Inspect Selected Run Stages"
+          "replacement_title": "Review Selected Run Stages"
         }
       ],
       "initial_context": {

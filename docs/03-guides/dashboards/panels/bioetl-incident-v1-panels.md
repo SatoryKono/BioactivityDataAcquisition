@@ -118,7 +118,7 @@ rules only. Not a persistent working record. Not Grafana Drilldown Investigation
 ### 11. Inspect Selected Run Summary
 
 Shipped in `bioetl-incident-v1.json`.
-### 12. Review Selected Run Status
+### 12. Review Selected Run Verdict
 
 Shipped in `bioetl-incident-v1.json`.
 
@@ -142,10 +142,10 @@ Complete evidence is available in the collapsed detail group. The table reuses t
 
 | ID | Title | Purpose |
 | --- | --- | --- |
-| 9450 | Inspect Saved Run Evidence | Saved exact-run evidence; expand for identity, version, reasons and actions. |
-| 9460 | Inspect Selected Run Stages | Text handoff to Data Quality `Inspect Selected Run Stages` (9460); Incident no longer hosts a local stages table copy. |
-| 9451 | Inspect Selected Run Domains | Saved exact-run evidence; expand for identity, version, reasons and actions. |
-| 9452 | Inspect Selected Run Identity | Text handoff to Overview `Review Run Identity` (9300); Incident no longer hosts a local identity table copy. |
+| 9450 | Inspect Saved Run Evidence · Data Quality | Saved exact-run evidence; expand for identity, version, reasons and actions. |
+| 9460 | Inspect Selected Run Stages · Data Quality | Text handoff to Data Quality `Inspect Selected Run Stages` (9460); Incident no longer hosts a local stages table copy. |
+| 9451 | Inspect Selected Run Domains · Data Quality | Saved exact-run evidence; expand for identity, version, reasons and actions. |
+| 9452 | Inspect Selected Run Identity · Run Overview | Text handoff to Overview `Review Run Identity` (9300); Incident no longer hosts a local identity table copy. |
 
 The first-window ranked-suspect and current-alert tables show up to three rows;
 the panel links open the unrestricted full lists. Alert history paginates
@@ -177,7 +177,7 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 22011 | Inspect Global Signal Measurements | table |
 | 22012 | Inspect Stage Snapshot Clocks · period end | table |
 | 2100 | Inspect Selected Run Summary | row |
-| 2101 | Review Selected Run Status | table |
+| 2101 | Review Selected Run Verdict | table |
 | 8809 | Observability Signals | row |
 | 8810 | Review Observability States | text |
 | 894 | Review Coverage Limits | text |
@@ -258,10 +258,10 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 22010 | Inspect Global Suspects (Full) | table |
 | 32005 | Browse Global Alerts | row |
 | 22005 | Monitor Global Alerts (Full) | table |
-| 9450 | Inspect Saved Run Evidence | row |
-| 9451 | Inspect Selected Run Domains | table |
+| 9450 | Inspect Saved Run Evidence · Data Quality | row |
+| 9451 | Inspect Selected Run Domains · Data Quality | table |
 | 9700 | Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h | row |
 | 9701 | Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h | table |
-| 9460 | Inspect Selected Run Stages | text |
-| 9452 | Inspect Selected Run Identity | text |
+| 9460 | Inspect Selected Run Stages · Data Quality | text |
+| 9452 | Inspect Selected Run Identity · Run Overview | text |
 <!-- END SHIPPED PANEL INVENTORY -->

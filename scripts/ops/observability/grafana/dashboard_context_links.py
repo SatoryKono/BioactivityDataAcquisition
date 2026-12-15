@@ -66,6 +66,7 @@ def canonical_link_label(uid: str) -> str:
     """Return the one canonical link label for a dashboard addressee."""
     return CANONICAL_LINK_LABELS[uid]
 
+
 CORE_VAR_ORDER: tuple[str, ...] = ("workflow", "pipeline", "run_type", "run_id")
 TIME_TOKEN = "${__url_time_range}"
 RUN_EXPLORER_RESET_URL = (

@@ -199,6 +199,23 @@ Text/row/shell titles MAY keep `Navigate` / `Understand` / `Start` / `Assess` /
 - `Status mapping: 0=OK, 1=WARN, >=2=CRIT, null=UNKNOWN.`
 - `Use <dashboard/link> for drilldown.`
 
+### 3.3 Fleet-wide title uniqueness (#14306)
+
+Заголовок панели — идентификатор поверхности во всём флоте: один и тот же
+заголовок не может стоять на двух дашбордах. Когда одна и та же сохранённая
+поверхность рендерится на нескольких досках, каждая доска называет её по-своему:
+
+- владелец поверхности сохраняет plain-имя (`Review Selected Run Status` на
+  Run Overview, `Inspect Saved Run Evidence` на Data Quality);
+- зеркало добавляет либо аспект (`Review Selected Run Quality` на Data Quality,
+  `Review Selected Run Verdict` на Incident Workspace), либо квалификатор
+  владельца (`· Data Quality`, `· Run Overview`).
+
+Набор глаголов (`Monitor|Inspect|Track|Compare|Review|Investigate`) и scope-метки
+(`SELECTED RUN`, `TIME RANGE`, `CURRENT`) не меняются.
+
+Гейт: `tests/integration/test_dashboard_panel_titles.py::test_panel_titles_are_unique_across_the_fleet`.
+
 ## 4) Правило no-data/unknown (обязательно)
 
 - Нельзя молча трактовать no-data как OK для status-панелей.
@@ -557,6 +574,40 @@ focus state, and wrapping responsive layout at `1024px`.
   `https://github.com/SatoryKono/BioactivityDataAcquisition/blob/main/docs/05-operations/runbooks/<name>.md`.
 - Dynamic alert runbooks are restricted to tracked literal runbook stems in the
   canonical query. Links preserve exact identity where applicable and time range.
+
+### 7.4) Canonical dashboard link labels (#14306)
+
+Каждая кросс-дашбордная ссылка на корень дашборда (URL `/d/<uid>/<slug>` без
+drilldown-параметра `viewPanel`) несёт ровно одну подпись на адресата во всём
+флоте. Словарь опубликован в `navigation-links.yaml`
+(`canonical_dashboard_link_labels`):
+
+| Адресат | Каноническая подпись |
+| --- | --- |
+| `bioetl-run-explorer-v1` | `Open Run Explorer` |
+| `bioetl-control-plane-v1` | `Open Replay Readiness` |
+| `bioetl-overview-v2` | `Open Run Overview` |
+| `bioetl-dq-v2` | `Open Data Quality` |
+| `bioetl-incident-v1` | `Open Incident Workspace` |
+
+Подпись строится как `Open ` + имя дашборда без номера портфеля, поэтому всегда
+совпадает с заголовком доски назначения.
+
+Документированные исключения:
+
+- навигационная шина (`panel id=1000`) и полоса cross-domain handoff
+  (`panel id=2542` в Incident Workspace) сохраняют нумерованные названия
+  портфеля (`1. Run Explorer` … `5. Incident Workspace`) — явное исключение
+  из правила подписей;
+- ссылка на собственную доску — это действие строки, а не навигация
+  (`Select this run`, `Reset filters`);
+- ссылка с `viewPanel=` адресует одну панель, а не корень дашборда, и сохраняет
+  собственную подпись.
+
+Legacy-подписи `Open run in Run Explorer`, `Choose a run in Run Explorer`,
+`Browse all pipelines` и `Open Control Plane` не допускаются.
+
+Гейт: `tests/integration/test_dashboard_critical_panels_have_actionable_links.py::test_cross_dashboard_links_use_one_canonical_label_per_addressee`.
 
 ## 7.1) L1 layout rule: answer-first above fold (обязательно)
 

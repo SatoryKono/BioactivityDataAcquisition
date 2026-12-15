@@ -125,6 +125,7 @@ def test_critical_panels_have_open_target_pattern():
                             f"must start with 'Open ', 'Inspect ', or 'Review ', got {link_title!r}"
                         )
 
+
 def test_cross_dashboard_links_use_one_canonical_label_per_addressee():
     """#14306: every addressee has exactly one canonical signature."""
     labels_by_target: dict[str, set[str]] = {}
