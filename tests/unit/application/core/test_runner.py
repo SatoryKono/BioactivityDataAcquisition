@@ -586,6 +586,26 @@ class TestPipelineRunnerRun:
         mock_checkpoint_manager.delete_checkpoint.assert_called_once()
 
     @pytest.mark.asyncio
+    async def test_terminal_exposure_failure_preserves_successful_debug_export(
+        self, runner, mock_executor, mock_logger
+    ) -> None:
+        mock_executor.record_terminal_exposure = MagicMock(
+            side_effect=RuntimeError("metrics backend unavailable")
+        )
+        mock_executor.finalize_debug_export = AsyncMock(return_value=None)
+
+        await runner.run()
+
+        mock_executor.record_terminal_exposure.assert_called_once()
+        assert mock_executor.record_terminal_exposure.call_args.args[0] > 0
+        mock_logger.warning.assert_any_call(
+            "terminal_exposure_unavailable", error_type="RuntimeError"
+        )
+        mock_executor.finalize_debug_export.assert_awaited_once_with(
+            status="success", manifest_id=runner.manifest_id
+        )
+
+    @pytest.mark.asyncio
     async def test_run_logs_start_message(self, runner, mock_logger):
         """Test run logs start message using PipelineEvent.START constant."""
         await runner.run()
