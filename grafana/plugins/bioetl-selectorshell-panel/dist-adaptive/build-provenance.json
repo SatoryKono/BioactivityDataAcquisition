@@ -8,7 +8,7 @@
     "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.test.tsx": "7f039715d03e6e93be8af9f836d3daa50f66b606e72b7e5187fd496fb063dd3f",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.tsx": "674aa6d926947492622d5e88234138d2500565a0b31255e11a60d9ff4df85e06",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.test.tsx": "5529b8f496048ce839871d676df475c0b6e0b6fd0c1405387eb957ed5735d7e0",
-    "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.tsx": "d47fdd5aa6fc39c22da41cd92e60903fc0cfbd4791f79a54bcbce4369b56d949",
+    "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.tsx": "e86cb8fcef3e1586db59000b0247608264afc6a9607f3553a8b9204135fcfa56",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/ReplayVerdict.test.tsx": "9b28c8cfa7e71002120e81fc5741656b92f35cd000ee8fb4433bdf6cd8421d13",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/ReplayVerdict.tsx": "7ff487adf2ce3afaf0a0c9aa10afaea2556f5b8c828312bfcfa5d762452b6ad3",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/SimplePanel.test.tsx": "124229d28dced94a525ef31452e0252716a71cb6293a2431b38d1266716fd0d1",
@@ -57,7 +57,7 @@
     "README.md": "21cbe16d6e1b1efb90b085f59b265d5bef9e5f55ac39a80639645245a860a672",
     "img/logo.svg": "1defc6f7e585c67657bcfd8fddc599ee7dfa82f8674413f49fa274c2cd453ec6",
     "module.js": "414e0fd9dd76865a640d476994cde0ace023d067fb1b550e0cf3a1d2c4a3c955",
-    "module.js.map": "9faec2c4dd42c522e149f6463357b88e142fed48970a472b7bae9c02ad698828",
+    "module.js.map": "87c3e488d7c8151828b8382a351b3edc4d4f8cd9c620207f621015565d7877a0",
     "plugin.json": "babb71602f98b3c4d682ba60a4239b38bbc245867b9afdcbfb58a4504a8381cb"
   }
 }

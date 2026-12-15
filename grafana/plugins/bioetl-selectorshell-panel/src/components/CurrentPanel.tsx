@@ -20,8 +20,10 @@ function currentPanelLayout(pluginId: string, width: number, height: number) {
   const compactInline = inlineClock && width < INLINE_CLOCK_MIN_PANEL_WIDTH;
   const wrap = compactInline || (!inlineClock && width < FULL_CLOCK_MIN_WIDTH);
   const splitTime = !inlineClock && width < COMPACT_CLOCK_WIDTH;
-  const clockWidth = inlineClock ? (compactInline ? COMPACT_CLOCK_WIDTH : INLINE_CLOCK_WIDTH) : undefined;
-  const clockHeight = wrap ? (splitTime ? 3 : 2) * CLOCK_LINE_HEIGHT : HEADER_HEIGHT;
+  const inlineClockWidth = compactInline ? COMPACT_CLOCK_WIDTH : INLINE_CLOCK_WIDTH;
+  const clockWidth = inlineClock ? inlineClockWidth : undefined;
+  const wrappedLines = splitTime ? 3 : 2;
+  const clockHeight = wrap ? wrappedLines * CLOCK_LINE_HEIGHT : HEADER_HEIGHT;
   return {
     direction: inlineClock ? 'row' as const : 'column' as const,
     wrap,
