@@ -241,7 +241,9 @@ def _collect_panel_drift(
     if panel_id not in shipped:
         return f"{task_id}: panel {panel_id} missing on {uid}", None
     actual_title = shipped[panel_id]
-    native_title = expected_title.removesuffix(" · Period End") + PERIOD_END_TITLE_SUFFIX
+    native_title = (
+        expected_title.removesuffix(" · Period End") + PERIOD_END_TITLE_SUFFIX
+    )
     if actual_title in (expected_title, native_title):
         return None, None
     return None, (
