@@ -20,7 +20,7 @@ supporting internal artifacts.
 ## Surface Types
 
 - **Runtime source**: live orchestration, agent registries и runtime-specific
-  instructions живут в equal-peer `.codex/**` и `.junie/**`, plus `.devin/**`
+  instructions живут в `.codex/**` и `.devin/**`. JetBrains Junie retired.
   for Devin sessions.
 - **Published mirrors and guides**: `docs/00-project/ai/agents/` хранит
   discoverable docs mirrors, guides и runtime-facing helper docs.
@@ -33,8 +33,7 @@ supporting internal artifacts.
 
 ## Ownership Contract
 
-- `.codex/**` and `.junie/**` are equal-peer runtime sources of truth
-  (parity: `bash scripts/ai/junie/check_junie_mirror.sh --check`).
+- `.codex/**` is the Codex runtime source of truth. Shared skills stay there.
 - `.devin/agents/**` and `.devin/skills/**` are the Devin runtime source.
 - No active `ai/claude/**` runtime tree is retained in the local workflow
   surface; historical Claude references should be read only as migration
@@ -49,8 +48,7 @@ See [AI Runtime Mirror Ownership](agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md).
 
 При чтении AI docs используй такой приоритет:
 
-1. runtime source в `.codex/agents/`, `.codex/skills/`, `.junie/agents/`,
-   `.junie/skills/` (equal peers) и `.devin/agents/**` / `.devin/skills/**`
+1. runtime source в `.codex/agents/`, `.codex/skills/` и `.devin/agents/**` / `.devin/skills/**`
    for Devin sessions
 1. canonical governance docs:
    - `docs/00-project/NORMATIVE_SOURCES.md`

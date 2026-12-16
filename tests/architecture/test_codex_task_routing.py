@@ -44,11 +44,11 @@ def test_codex_runtime_owns_task_routing_and_validation_matrix() -> None:
     assert "never increase debt" in mirror
 
 
-@pytest.mark.parametrize("runtime", [".codex", ".junie", ".devin"])
+@pytest.mark.parametrize("runtime", [".codex", ".devin"])
 def test_context_entrypoints_delegate_to_one_matrix(runtime: str) -> None:
     """Role entrypoints must not reintroduce their own bootstrap matrix."""
     root = Path(__file__).resolve().parents[2]
-    name = {".codex": "CODEX", ".junie": "JUNIE", ".devin": "DEVIN"}[runtime]
+    name = {".codex": "CODEX", ".devin": "DEVIN"}[runtime]
     text = (root / runtime / "agents" / f"{name}-RUNTIME.md").read_text(
         encoding="utf-8"
     )
@@ -75,7 +75,7 @@ def test_context_entrypoints_delegate_to_one_matrix(runtime: str) -> None:
 
 def test_root_context_preserves_tiers_and_strict_no_write_controls() -> None:
     root = Path(__file__).resolve().parents[2]
-    for relative in ("AGENTS.md", ".junie/guidelines.md"):
+    for relative in ("AGENTS.md",):
         text = (root / relative).read_text(encoding="utf-8")
         assert "| V1 docs/prompt |" in text and "read-only optional" in text
         assert "| V2 focused code |" in text

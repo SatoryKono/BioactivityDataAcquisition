@@ -76,7 +76,7 @@ bash scripts/engineering/dev/run_mypy.sh
 **Главные ресурсы:**
 
 1. `AGENTS.md` — runtime entry. При противоречии он и активный runtime map выше остальных документов.
-1. Runtime maps: `.codex/agents/CODEX-RUNTIME.md`, `.junie/agents/JUNIE-RUNTIME.md`, `.devin/agents/` — равные peers, как в `guides/AGENT.md`.
+1. Runtime maps: `.codex/agents/CODEX-RUNTIME.md` and `.devin/agents/` for Devin sessions, as in `guides/AGENT.md`. JetBrains Junie is retired.
 1. `docs/00-project/RULES.md` — конституция продуктовых правил (RFC 2119 keywords)
 1. `docs/00-project/ai/memory/agent-memory.md` — Компактный контекст
 1. `AGENT.md` — Детальные инструкции для агента

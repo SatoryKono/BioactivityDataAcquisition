@@ -53,30 +53,6 @@ surfaces:
     runtime_usage_proven: false
     evidence: [AGENTS.md, .codex/agents/CODEX-RUNTIME.md]
     status: NOT_PROVEN
-  - memory_id: MEM-JUNIE-RUNTIME
-    <<: *surface_defaults
-    agent_or_runtime: junie
-    memory_type: procedural
-    subtype: runtime-instructions-and-skills
-    path_or_backend: .junie
-    format: markdown-yaml
-    scope: repository
-    owner: ai-runtime-governance
-    canonicality: canonical
-    source_of_truth: .junie
-    readers: [junie]
-    writers: [ai-runtime-governance]
-    lifetime: durable
-    retention_policy: git-history
-    cleanup_policy: reviewed-retirement
-    runtime_usage_proven: false
-    evidence:
-      - AGENTS.md
-      - .junie/agents/JUNIE-RUNTIME.md
-      - .junie/guidelines.md
-      - scripts/ai/junie/check_junie_mirror.sh
-      - docs/00-project/ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md
-    status: NOT_PROVEN
   - memory_id: MEM-DEVIN-RUNTIME
     <<: *surface_defaults
     agent_or_runtime: devin
@@ -112,7 +88,7 @@ surfaces:
     scope: repository
     owner: ai-runtime-governance
     canonicality: mirror
-    source_of_truth: AGENTS.md;.codex;.junie
+    source_of_truth: AGENTS.md;.codex;.devin
     readers: [all-agents, contributors]
     writers: [ai-runtime-governance]
     lifetime: durable
@@ -292,7 +268,7 @@ surfaces:
     status: NOT_PROVEN
   - memory_id: MEM-IDE-LOCAL
     <<: *surface_defaults
-    # Machine-local IDE/vendor state only. Tracked Junie runtime is MEM-JUNIE-RUNTIME.
+    # Machine-local IDE/vendor state only. JetBrains Junie has no tracked runtime.
     agent_or_runtime: cursor-gemini-idea
     memory_type: cache
     subtype: vendor-local-state

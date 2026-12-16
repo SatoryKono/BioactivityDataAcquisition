@@ -375,7 +375,7 @@ def test_shared_catalog_daily_flag_matches_stable_local_inventory() -> None:
     assert daily == stable_local
 
 
-@pytest.mark.parametrize("runtime", [".codex", ".junie", ".devin"])
+@pytest.mark.parametrize("runtime", [".codex", ".devin"])
 @pytest.mark.parametrize("suffix", [".md", ".toml"])
 def test_skill_allowlists_reject_unresolved_routes(
     tmp_path: Path, runtime: str, suffix: str
@@ -407,7 +407,7 @@ def test_project_agent_skill_allowlists_resolve() -> None:
     assert native_runtime_contract.validate_skill_routes(ROOT) == []
 
 
-@pytest.mark.parametrize("runtime", [".codex", ".junie", ".devin"])
+@pytest.mark.parametrize("runtime", [".codex", ".devin"])
 def test_research_skill_uses_portable_current_agent_workflow(runtime: str) -> None:
     text = (ROOT / runtime / "skills/research-workflow/SKILL.md").read_text(
         encoding="utf-8"
@@ -435,7 +435,6 @@ def test_rule_inventory_never_promotes_present_sources_to_loaded(
     assert report["runtime_process_started"] is False
     assert {item["runtime"] for item in report["runtimes"]} == {
         "codex",
-        "junie",
         "devin",
         "opencode",
     }

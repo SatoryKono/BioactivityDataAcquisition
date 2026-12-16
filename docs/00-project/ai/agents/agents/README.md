@@ -22,8 +22,7 @@ Consolidated agent registry for published docs navigation.
 - This page is a **published mirror index**, not a canonical runtime registry.
 - `.claude/**` is not an active runtime source until a local checkout proves
   otherwise (`AGENTS.md`). Do not treat Claude mirrors as live SSOT.
-- Equal-peer runtime trees: `.codex/agents/**` and `.junie/agents/**`
-  (parity via `scripts/ai/junie/check_junie_mirror.sh`). Devin uses
+- Runtime trees: `.codex/agents/**`. Devin uses
   `.devin/agents/**`.
 - Use this catalog for discoverability; verify live runtime behavior in the
   relevant runtime tree before treating any profile note as authoritative.
@@ -32,7 +31,7 @@ Consolidated agent registry for published docs navigation.
 
 `docs/00-project/ai/agents/agents/**` is a published/internal mirror surface.
 It must not define runtime behavior independently from tracked runtime trees
-such as `.codex/agents/**` and `.junie/agents/**`. Edit the active runtime
+such as `.codex/agents/**`. Edit the active runtime
 profile first, then refresh this mirror when behavior or contributor guidance
 changes.
 

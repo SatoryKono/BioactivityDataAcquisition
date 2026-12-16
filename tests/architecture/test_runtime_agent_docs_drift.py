@@ -25,7 +25,7 @@ pytestmark = pytest.mark.architecture
 
 def test_local_worktree_guard_is_owned_by_both_root_entrypoints() -> None:
     """Workstation placement, env consent and full-tree gates stay coupled."""
-    for path in (Path("AGENTS.md"), Path(".junie/guidelines.md")):
+    for path in (Path("AGENTS.md"),):
         content = path.read_text(encoding="utf-8")
         section = content.split("## Local Git Tree Placement", 1)[1].split("\n## ", 1)[
             0
@@ -88,12 +88,11 @@ def test_runtime_doc_freshness_check_passes_current_repo() -> None:
 
 def test_runtime_ownership_covers_tracked_devin_profiles() -> None:
     root_contract = Path("AGENTS.md").read_text(encoding="utf-8")
-    junie_contract = Path(".junie/guidelines.md").read_text(encoding="utf-8")
     ownership = Path(
         "docs/00-project/ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md"
     ).read_text(encoding="utf-8")
 
-    for content in (root_contract, junie_contract, ownership):
+    for content in (root_contract, ownership):
         assert ".devin/agents/DEVIN-RUNTIME.md" in content
         assert ".devin/agents/*/AGENT.md" in content
 
@@ -134,7 +133,6 @@ def test_no_tracked_devin_atomic_temp_config_duplicates() -> None:
 def test_active_runtime_maps_require_explicit_memory_actor_provenance() -> None:
     runtime_maps = (
         Path(".codex/agents/CODEX-RUNTIME.md"),
-        Path(".junie/agents/JUNIE-RUNTIME.md"),
         Path(".devin/agents/DEVIN-RUNTIME.md"),
     )
     for runtime_map in runtime_maps:

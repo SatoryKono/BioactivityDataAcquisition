@@ -97,5 +97,5 @@ Use explicit opt-ins for review-only local roots:
 
 - `--include-local-cache-roots` adds `.cache/`, `.coverage-sharded-current-main/`,
   `.import_linter_cache/`, and `.npm-cache/`.
-- `--include-local-vendor` adds `.junie/`, `.qodo/`, `.sonarlint/`, and
-  `.windsurf/`.
+- `--include-local-vendor` adds leftover `.junie/`, `.qodo/`, `.sonarlint/`, and
+  `.windsurf/`. `.junie/` is a retired runtime, not a tracked root.

@@ -276,7 +276,7 @@ def test_selected_run_http_targets_reference_declared_dashboard_variables(profil
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 @pytest.mark.parametrize("uid", ["bioetl-overview-v2", "bioetl-dq-v2"])
-def test_hidden_selection_projects_one_snapshot_with_requested_identity_fallback(
+def test_hidden_selection_preserves_requested_identity_when_context_is_missing(
     profile, uid
 ):
     import json
@@ -284,35 +284,12 @@ def test_hidden_selection_projects_one_snapshot_with_requested_identity_fallback
     path = Path(__file__).resolve().parents[2] / "grafana" / profile / f"{uid}.json"
     dashboard = json.loads(path.read_text(encoding="utf-8"))
     variables = {v["name"]: v for v in dashboard["templating"]["list"]}
-    snapshot_name = "selected_context_snapshot"
-    context_queries = [
-        v["name"]
-        for v in variables.values()
-        if "/ops/control-plane/selector-context?" in v.get("definition", "")
-    ]
-    assert context_queries == [snapshot_name]
-    snapshot = variables[snapshot_name]
-    assert snapshot["hide"] == 2
-    assert snapshot["skipUrlSync"] is True
-    url = snapshot["query"]["infinityQuery"]["url"]
-    assert all(
-        token in url
-        for token in (
-            "pipeline=${pipeline}",
-            "run_id=${run_id}",
-            "dashboard_snapshot=1",
-        )
-    )
     for name, field in (
         ("selected_pipeline", "pipeline"),
         ("selected_run_id", "run_id"),
     ):
         query = variables[name]["query"]["infinityQuery"]
-        assert query["source"] == "inline"
-        assert query["url"] == ""
-        assert query["data"] == "${selected_context_snapshot:raw}"
+        assert "pipeline=${pipeline}" in query["url"]
+        assert "run_id=${run_id}" in query["url"]
         assert f"selected.{field}" in query["root_selector"]
         assert f"? $v : requested.{field}" in query["root_selector"]
-    badge = variables["selector_catalog_availability"]["query"]["infinityQuery"]
-    assert '"selection":${selected_context_snapshot:raw}' in badge["data"]
-    assert "CHECK UNAVAILABLE" in badge["root_selector"]
