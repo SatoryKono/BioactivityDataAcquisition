@@ -33,16 +33,14 @@ from iuphar_target_class.reviewed_enzyme_evidence import (
     verify_reviewed_enzyme_sources,
 )
 
+from ._receipt_validation import validate_adapter_compatibility
 from .adapter_inputs import adapt_inputs, candidate_replay_input, prepare_ec_inputs
 from .detail_projection import project_batch_metrics
 from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
 from .effective_enzyme_projection import add_enzyme_fields
 from .snapshot_loader import LoadedIupharProfile
-from .snapshot_models import (
-    request_classification_identities,
-    validate_adapter_compatibility,
-)
+from .snapshot_models import request_classification_identities
 from .subclass_projection import subclass_projection
 
 
