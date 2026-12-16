@@ -42,7 +42,7 @@ jobs:
 
       - name: Run pip-audit
         run: |
-          # Residual OSV #9853/#9859/#13605 (expiry 2026-12-15): Mermaid/Grafana qualification.
+          # Residual OSV #9853/#9859/#13605/#14441 (expiry 2027-01-05): Mermaid/Grafana qualification.
           # picomatch GHSA-fc5q-39xc-vjpf is remediated via
           # .github/tooling/picomatch-backport (4.0.8-bioetl.17); no gate allowlist.
           # ws/minimatch/websocket-driver (2026-12-01 GHSAs) remediated via npm
