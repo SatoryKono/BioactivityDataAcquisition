@@ -560,7 +560,9 @@ const page={
   },
   waitForURL:async matches=>{
     assert.equal(matches(new URL('https://example.test/?kiosk=1&refresh=1m')),false);
+    assert.equal(matches(new URL('https://example.test/?kiosk=1&refresh=30s')),false);
     assert.ok(matches(new URL('https://example.test/?kiosk=1')));
+    assert.ok(matches(new URL('https://example.test/?kiosk=1&refresh=off')));
   },
 };
 (async()=>{
