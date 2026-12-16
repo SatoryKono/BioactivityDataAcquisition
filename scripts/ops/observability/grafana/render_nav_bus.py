@@ -1268,29 +1268,56 @@ _INCIDENT_TAIL_ROW_ORDER = (
     8816,
 )
 _INCIDENT_SAVED_RUN_ACTION_IDS = (9460, 9452)
+_INCIDENT_SUMMARY_ROW_ID = 2100
+_INCIDENT_SUMMARY_ACTION_IDS = (9452,)
 
 
 def _group_incident_saved_run_actions(panels: list[dict[str, Any]]) -> None:
-    """Keep the stage and identity actions in the saved-run evidence row."""
+    """Keep the stage action in the saved-run row and the identity action in the run summary row.
+
+    Every additional row keeps one data panel next to one canonical handoff, so
+    the count density floor of REQ-DASH-001 stays satisfied without an
+    exemption: the saved-run row hosts the domains table and the stages
+    handoff, the run-summary row hosts the summary table and the identity
+    handoff.
+    """
     row = next((panel for panel in panels if panel.get("id") == 9450), None)
     if row is None:
         return
+    summary_row = next(
+        (panel for panel in panels if panel.get("id") == _INCIDENT_SUMMARY_ROW_ID), None
+    )
     children = row.get("panels", [])
+    summary_children = summary_row.get("panels", []) if summary_row else []
     actions = {
         panel["id"]: panel
-        for panel in [*children, *panels]
+        for panel in [*children, *summary_children, *panels]
         if panel.get("id") in _INCIDENT_SAVED_RUN_ACTION_IDS
     }
     evidence = [child for child in children if child.get("id") not in actions]
+    summary = [child for child in summary_children if child.get("id") not in actions]
     y = max(
         (child["gridPos"]["y"] + child["gridPos"]["h"] for child in evidence),
         default=row["gridPos"]["y"] + 1,
     )
     for x, panel_id in enumerate(_INCIDENT_SAVED_RUN_ACTION_IDS):
         if action := actions.get(panel_id):
+            if summary_row is not None and panel_id in _INCIDENT_SUMMARY_ACTION_IDS:
+                summary_y = max(
+                    (
+                        child["gridPos"]["y"] + child["gridPos"]["h"]
+                        for child in summary
+                    ),
+                    default=summary_row["gridPos"]["y"] + 1,
+                )
+                action["gridPos"].update(x=0, y=summary_y, w=12, h=3)
+                summary.append(action)
+                continue
             action["gridPos"].update(x=x * 12, y=y, w=12, h=3)
             evidence.append(action)
     row["panels"] = evidence
+    if summary_row is not None:
+        summary_row["panels"] = summary
     panels[:] = [panel for panel in panels if panel.get("id") not in actions]
 
 
