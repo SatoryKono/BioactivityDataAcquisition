@@ -3079,7 +3079,7 @@ query returned no series. The reference query uses
 rule group and is a separate diagnostic in Explore. Storage panels 3, 6 and 7
 retain their `UNSUPPORTED` labels. Historical notes remain collapsed.
 
-Grafana accepted the update with `dryRun=All` and saved generation 9.
+On 2026-12-16 UTC, Grafana accepted the update with `dryRun=All` and saved generation 9.
 The exported queries, units, links and text matched the reference for all
 13 panels. In the live browser, panel 12 returned three series and the link
 in panel 40 opened `UDdpyzz7z` with both time bounds at 1280 × 720 and
@@ -3089,7 +3089,8 @@ Save the Native API GET response from
 `/apis/dashboard.grafana.app/v1/namespaces/default/dashboards/rpfmFFz7z` as
 `reports/local/grafana-legacy-review/api.json`. The comparison below accepts
 the Native API envelope, the older `/api/dashboards/uid` envelope and a plain
-Git model. It compares panel IDs, executable PromQL, units, links and text.
+Git model. It compares panel IDs, executable PromQL, units and overrides, links, text,
+and the unsupported storage panels’ labels.
 
 ```bash
 review=reports/local/grafana-legacy-review
@@ -3099,6 +3100,11 @@ filter='(.spec // .dashboard // .) |
   links: [.links[]? | {url, keepTime: (.keepTime == true)}],
   panels: ([.. | objects | select(has("id") and has("gridPos")) |
     {id, type, unit: .fieldConfig.defaults.unit,
+     unitOverrides: [.fieldConfig.overrides[]? |
+       {matcher, units: [.properties[]? | select(.id == "unit") | .value]} |
+       select(.units | length > 0)],
+     unsupported: (if .id == 3 or .id == 6 or .id == 7 then
+       {title, description, noValue: .fieldConfig.defaults.noValue} else null end),
      queries: [.targets[]? | select((.expr | type) == "string" and .expr != "")
        | {refId, expr, legendFormat}],
      links: [.links[]?.url, .fieldConfig.defaults.links[]?.url,

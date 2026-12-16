@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T22:22:50.683766+00:00",
+  "generated_at": "2026-12-16T07:11:03.274024+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -18750,7 +18750,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 4,
+      "reference_count": 5,
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
@@ -18768,11 +18768,17 @@
           "path": "tests/architecture/test_issue_10596_cast_any_census.py",
           "line": 23,
           "source_group": "tests",
+          "text": "from scripts.engineering.qa import report_cast_any_typing_census as census"
+        },
+        {
+          "path": "tests/architecture/test_issue_10596_cast_any_census.py",
+          "line": 24,
+          "source_group": "tests",
           "text": "from scripts.engineering.qa.report_cast_any_typing_census import ("
         },
         {
           "path": "tests/architecture/test_issue_10596_cast_any_census.py",
-          "line": 35,
+          "line": 36,
           "source_group": "tests",
           "text": "GENERATOR = ROOT / \"scripts\" / \"engineering\" / \"qa\" / \"report_cast_any_typing_census.py\""
         }
@@ -26201,7 +26207,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3120,
+          "line": 3167,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26348,7 +26354,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3120,
+          "line": 3167,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26546,7 +26552,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3120,
+          "line": 3167,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26738,7 +26744,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3120,
+          "line": 3167,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26789,7 +26795,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3120,
+          "line": 3167,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -27245,7 +27251,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3120,
+          "line": 3167,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
