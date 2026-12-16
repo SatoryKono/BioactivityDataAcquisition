@@ -3068,6 +3068,44 @@ backup before accepting the restore. To roll back a model revision within
 Native or Adaptive, keep the same provider names and load the prior Git
 models.
 
+#### Built-in Prometheus manager conflict (verified 2026-12-16)
+
+The two service UIDs are also the built-in dashboards of the Prometheus
+plugin. An instance that started before the BioETL service providers existed
+keeps them in unified storage under the plugin manager
+(`grafana.app/managedBy=plugin`, `grafana.app/managerId=prometheus`). The
+file provider then fails every 30 seconds with `Cannot change resource
+manager kind; remove the existing manager first, then add the new one`, and
+the instance keeps `meta.provisioned: false` in General with the plugin
+model instead of the Git model.
+
+Verified release sequence on Grafana 13.2.3:
+
+1. Export `GET /api/dashboards/uid/isFoa0z7k` and
+   `GET /api/dashboards/uid/UDdpyzz7z`, and record the version list and the
+   permissions. Neither UID carries direct `dashboard_acl` rows; access comes
+   from the folder and org roles.
+2. Stop Grafana and copy the `grafana-data` volume outside the live volume.
+3. Restore that copy into an isolated Grafana and confirm it starts and
+   returns the recorded versions. Restore the volume **together with** the
+   provider mounts: a volume restored without the providers drops the
+   provisioned dashboards, because Grafana deletes the records of a provider
+   that disappeared.
+4. Delete the two dashboards through `DELETE /api/dashboards/uid/{uid}` and
+   wait one provisioning cycle (30 s). The file provider recreates them with
+   `meta.provisioned: true` in `bioetl-details`.
+5. Compare the served model with the Git model of the active profile through
+   the project normalizer
+   (`scripts.engineering.qa.report_dashboard_inventory._normalize_dashboard_payload`)
+   and SHA-256. The Native and Adaptive service models are byte-identical, so
+   a profile switch does not change these two dashboards.
+
+A profile switch also needs the provider set of the target profile in the
+snapshot. A snapshot that ships only the Adaptive provider set cannot serve
+the Native profile, and the bootstrap then refuses to start Grafana with
+`dashboard model snapshot failed`. Keep `rpfmFFz7z` out of the rollout:
+the archive stays a plugin-managed dashboard in General.
+
 
 ### Prometheus Stats Dashboard (UID: rpfmFFz7z) - No Data Incident (LA-08)
 *   **Ownership:** Grafana 13.2.3 reported `grafana.app/managedBy=plugin` and `grafana.app/managerId=prometheus` for the historical import in General. The live model is stored in the Grafana instance database. The [reference JSON](service-dashboards/prometheus-stats.json) has status `not_provisioned` in BioETL.
