@@ -6229,15 +6229,15 @@
           }
         },
         "head": {
-          "sha": "626ef7aba2420a7a069737d05abedf9728e18f41"
+          "sha": "3be0cd3b9b2d7e2922e842704e2c09d2d2eef512"
         },
         "merged": false,
         "number": 14484
       },
-      "retrieved_at_utc": "2026-12-16T22:43:55.018315+00:00",
+      "retrieved_at_utc": "2026-12-16T23:03:19.917134+00:00",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14484",
       "reviewed_source_commits": [
-        "4323286c28589395fba16999bd894b9a3b5fabb6"
+        "010278c5e11d822941e1ec567a13b52ff3530853"
       ],
       "schema_version": 1,
       "trust_statement": "The reviewed source is an ancestor of the current PR head. The verifier checks the published squash, source ancestry and matching trees.",
