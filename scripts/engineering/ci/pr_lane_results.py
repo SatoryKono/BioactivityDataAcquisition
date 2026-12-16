@@ -3845,7 +3845,6 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
             "scripts/ai/junie/",
             ".devin/agents/",
             ".devin/prompts/",
-            "docs/00-project/ai/",
             "docs/00-project/ai/agents/agents/",
         ),
         (

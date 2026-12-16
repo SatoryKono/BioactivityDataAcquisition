@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-16T21:33:52.803286+00:00",
+  "generated_at": "2026-12-16T22:14:41.718084+00:00",
   "summary": {
     "total_scripts": 807,
     "status_counts": {
@@ -27386,7 +27386,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 4003,
+          "line": 4002,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -29117,7 +29117,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 4030,
+          "line": 4029,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
