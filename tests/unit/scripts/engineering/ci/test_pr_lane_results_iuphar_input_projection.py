@@ -209,6 +209,9 @@ def test_species_review_selects_reproducible_build_and_identity_checks(
         "configs/reference/iuphar/v37-offline/gold-family-approvals-v3.1.json",
         "configs/reference/iuphar/v37-offline/profile-offline.template.json",
         "configs/reference/iuphar/v37-offline/reviewed-inputs.json",
+        "configs/reference/iuphar/v37-offline-005/evidence-005.json",
+        "configs/reference/iuphar/v37-offline-005/profile-offline.template.json",
+        "configs/reference/iuphar/v37-offline-005/reviewed-inputs.json",
     ],
 )
 def test_offline_profile_selects_evidence_and_candidate_checks(path: str) -> None:
