@@ -39,13 +39,11 @@ Every operator-facing **verdict** is a 4-tuple:
 
 | Board | uid | Primary verdict source | Extra states |
 | --- | --- | --- | --- |
-| Trust / Control Plane | `bioetl-control-plane-v1` | Evidence-aware Status; replay safety cards | **INCOMPLETE** when required checkpoint/scrape evidence missing |
-| Overview / Fleet | `bioetl-overview-v2` | `bioetl_l0_status` | UNKNOWN when scope universe missing |
-| Pipeline Diagnostics (retired board, surface merged into Incident row 8808) | `bioetl-runtime` | `bioetl_runtime_current_status_trusted` | INCOMPLETE via telemetry gap / scrape trust |
-| Provider Health (retired board, surface merged into Overview panel 9480) | `bioetl-provider-health-v2` | `bioetl_provider_current_status` (GLOBAL matrix) | Selected provider may disagree with fleet — must be labeled |
-| Data Quality | `bioetl-dq-v2` | `bioetl_dq_current_status` | Now / Run / Range are **not** peer badges |
-| Incident Workspace | `bioetl-incident-v1` | `bioetl_l0_status` worst-of for scope | `0/1/2` + **labelled** `3/null=UNKNOWN` (never bare numeric); confidence from missing-telemetry / VALID_EMPTY suspects |
-| Run Explorer | `bioetl-run-explorer-v1` | HTTP identity + processed records | N/A when no run_id selected |
+| 1. Run Explorer | `bioetl-run-explorer-v1` | Recent run catalog (3010) | Browse matching runs before selecting a Run ID |
+| 2. Replay Readiness | `bioetl-control-plane-v1` | Saved replay verdict and checks (9422, 9423) | SELECT RUN before selection. Missing evidence cannot establish readiness. |
+| 3. Run Overview | `bioetl-overview-v2` | Saved status, domains and identity (9603, 9002, 9300) | Provider evidence (9480) belongs to the run. Fleet alerts remain independent. |
+| 4. Data Quality | `bioetl-dq-v2` | Review Selected Run Quality (9406) and processed records (9403) | Separate the quality verdict from processing, trust and the overall run verdict. |
+| 5. Incident Workspace | `bioetl-incident-v1` | Fleet alerts and pipeline diagnostics | Missing telemetry requires verification before treating an empty result as valid. |
 
 ## First-screen cell contract (DSA-03)
 

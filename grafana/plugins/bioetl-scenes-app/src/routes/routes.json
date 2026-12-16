@@ -52,7 +52,7 @@
     {
       "slug": "run-explorer",
       "title": "Run Explorer",
-      "subtitle": "Latest ten saved runs with exact-run evidence actions.",
+      "subtitle": "Open Run Explorer to select a recent run and inspect its saved evidence.",
       "dominantLocalization": "run",
       "decisionObjects": ["Context Bar", "Verdict Strip", "Evidence Confidence", "Status Matrix", "Action Rail"],
       "compatibilityUids": ["bioetl-run-explorer-v1"],

@@ -75,6 +75,25 @@ def test_six_routes_keep_five_current_json_fallback_uids() -> None:
         assert route["dominantLocalization"]  # type: ignore[index]
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_routes_reference_existing_panels_on_their_own_boards(profile: str) -> None:
+    def panel_ids(items: list[JsonObject]) -> set[int]:
+        ids = set()
+        for item in items:
+            ids.add(item["id"])
+            ids.update(panel_ids(item.get("panels", [])))
+        return ids
+
+    boards = {}
+    for path in (ROOT / "grafana" / profile).glob("bioetl-*.json"):
+        board = _json(path)
+        boards[board["uid"]] = panel_ids(board["panels"])
+    for route in _json(ROUTES)["routes"]:
+        available = set().union(*(boards[uid] for uid in route["compatibilityUids"]))
+        assert route["primaryPanelIds"]
+        assert set(route["primaryPanelIds"]) <= available, route["slug"]
+
+
 def test_committed_scenes_parity_ledger_matches_live_dashboards() -> None:
     assert _json(PARITY) == build_payload()
     summary = _json(PARITY)["summary"]

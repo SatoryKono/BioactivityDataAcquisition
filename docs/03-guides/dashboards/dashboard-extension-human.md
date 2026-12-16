@@ -8,128 +8,90 @@ Reviewers:
 
 - BioETL Team
 
-Last verified: '2026-09-25'
+Last verified: '2026-12-16'
 
 ______________________________________________________________________
 
 # Dashboard Extension Guide (Human)
 
-> **Removed 2026-07-23:** Silver Reject Explorer dashboard, Loki/Tempo Explore adjuncts, Quarantine Explorer datasource (replaced by BioETL Ops HTTP on :8000).
-> Use CLI ioetl quarantine inspect for record-level forensics. See [monitoring-surface-reduction](../../05-operations/runbooks/monitoring-surface-reduction-2026-07-23.md).
+## 1. Shipped dashboards
 
+Use the [dashboard inventory](contracts/dashboard-inventory.yaml) for panel IDs
+and [navigation contract](navigation-contract.md) for handoffs. The operator
+bus has five destinations in this order.
 
+| Dashboard | UID | Operator task |
+| --- | --- | --- |
+| 1. Run Explorer | `bioetl-run-explorer-v1` | Select a Run ID from the recent catalog (3010). Workflow, Pipeline and Run Type filter the catalog independently of the time range. |
+| 2. Replay Readiness | `bioetl-control-plane-v1` | Read the replay verdict (9422) and inspect its saved checks (9423). |
+| 3. Run Overview | `bioetl-overview-v2` | Review saved status (9603), domains (9002), identity (9300) and provider evidence (9480). Fleet alerts have separate scope. |
+| 4. Data Quality | `bioetl-dq-v2` | Review Selected Run Quality (9406) and inspect processed records (9403). |
+| 5. Incident Workspace | `bioetl-incident-v1` | Triage alerts, suspects and pipeline diagnostics. Distinguish fleet signals from the selected run. |
 
-Дата сверки: **2026-07-13**
-Источник истины: `grafana/dashboards/*.json`
+Pipeline Diagnostics and Provider Health are retired as standalone dashboards.
+See the [operator checklist](operator-ux-v2.md) before extending a workflow.
 
-Короткий guide для инженера, который вручную расширяет shipped Grafana dashboards
-в BioETL.
+## 2. Optional Scenes routes
 
-## 1. Текущая карта дашбордов
+The [Scenes registry](../../../grafana/plugins/bioetl-scenes-app/src/routes/routes.json)
+lists primary evidence by panel ID. An **Open JSON** link opens the corresponding
+dashboard with the route context. It does not execute a check or select a
+particular panel. Inspect the named panels on the destination.
 
-Dashboard System 2.0 checklist: [operator-ux-v2.md](operator-ux-v2.md).
+| Route | Destination and primary evidence |
+| --- | --- |
+| Operations Home | Run Overview actions, domains and identity (9604, 9002, 9300) |
+| Pipeline Flow | Incident Workspace pipeline diagnostics (9101, 9102, 9105, 9991) |
+| Dependency Health | Run Overview saved provider evidence (9480, 9481) |
+| Incident Console | Incident Workspace suspects and alerts (2001, 2005, 2006, 2010) |
+| Data Trust & Recovery | Replay Readiness verdict and checks (9422, 9423) and Data Quality processed records (9403) |
+| Run Explorer | Recent run catalog (3010). Read the current limit on the panel. |
 
-- `1. Trust` (`bioetl-control-plane-v1`) — Control Plane Explorer / resume safety.
-- `2. Overview` (`bioetl-overview-v2`) — Fleet Command Center / L0 answer-first hub.
-- `3. Pipeline Diagnostics` (`bioetl-runtime`) — Pipeline Explorer.
-- `4. Provider Health` (`bioetl-provider-health-v2`) — Provider Explorer (population-first).
-- `5. Data Quality` (`bioetl-dq-v2`) — Data Trust Explorer (Now/Run/Range lanes).
-- `Incident Workspace` (`bioetl-incident-v1`) — thin suspects + alert entry.
-- `Run Explorer` (`bioetl-run-explorer-v1`) — single-run identity (HTTP only).
+The optional Scenes app needs its own build and deployment. JSON parity checks
+validate the references only. In the `prometheus_only` profile each of the five
+UIDs opens a static notice. These pages perform no queries. Verify runtime
+identity, Ops HTTP readiness and Infinity before selecting the full profile.
 
-## 2. Когда расширять существующий дашборд, а когда создавать новый
+## 3. Edit a dashboard
 
-- Расширяйте существующий dashboard, если новая панель логически продолжает его текущую роль.
-- Создавайте новый dashboard только если появляется отдельный operator workflow, который плохо помещается в `Overview` / `Runtime` / `Provider Health` / `Data Quality`.
-- Не используйте docs как источник истины для panel IDs, links и query. Сначала откройте сам JSON.
+Start with the canonical JSON in `grafana/dashboards/` and its generator.
+Preserve the UID, variables, refresh policy and time range unless the migration
+explicitly changes them. Regenerate Adaptive and verify both models.
 
-## 3. Что менять безопасно
+The shared navigation panel (1000) keeps the current board as a non-interactive
+item with `aria-current="page"`. Keep one same-tab link per other destination.
+Check keyboard focus, contrast in both themes and wrapping at 1024 px.
 
-1. Откройте целевой JSON в `grafana/dashboards/`.
-1. Сохраните `uid`, `templating`, `refresh`, `time` и общую роль dashboard, если изменение не требует отдельного migration decision.
-1. Добавляйте панели с низкой кардинальностью.
-1. Для event-driven stat panels используйте явный zero-fallback, если отсутствие серии означает “0”, а не “ошибка данных”.
-1. Не добавляйте Loki/Tempo/Explore Logs/Traces drilldowns — monitoring surface reduction (2026-07-23); use Prometheus panels and Ops HTTP (:8000) only.
+Keep the answer and scope in the first window, followed by current context,
+selected-range evidence and collapsed diagnostic rows. Expand those rows when
+auditing. Use action-first titles and visible links to the next step.
 
-## 4. Рабочие конвенции
+## 4. Evidence and visual checks
 
-### Навигация
+- Follow the [design system](design-system.md) for thresholds, labels and colors.
+  Use OK, WARN, CRIT and UNKNOWN for top-level status. Explain any diagnostic aliases.
+- Check stat and gauge threshold colors, including green at the base, orange at
+  1 and red at 2 for the standard status scale. Map missing status to gray UNKNOWN.
+- Show units and precision explicitly for counts and timestamps. Avoid
+  high-cardinality labels on summary panels.
+- Distinguish a measured zero from missing telemetry. A zero fallback requires
+  evidence of source coverage. Never fill current status or cause gaps with zero.
+- Distinguish an empty response from invalid filters and backend failure.
+  Use Ops HTTP on port 8000 and Prometheus for evidence.
+- Keep retired Loki, Tempo, Explore Logs, Explore Traces and Silver Reject Explorer
+  links out of navigation. Use `bioetl quarantine inspect` for record details.
+  See [monitoring surface reduction](../../05-operations/runbooks/monitoring-surface-reduction-2026-07-23.md).
 
-- Top-level шина: `1. Trust` / `2. Overview` / `3. Pipeline Diagnostics` / `4. Provider Health` / `5. Data Quality` / `6. Incident Workspace` / `Run Explorer`.
-- На текущей странице текущий dashboard остаётся видимым в navigation panel
-  `id=1000` как disabled theme-safe item; machine-readable `panel.links`
-  по-прежнему не содержат self-link. Полная навигация читаема в dark/light
-  themes и переносится без обрезки на viewport `1024px`.
-- Любые дубли dashboard-to-dashboard links из одного dashboard в один target
-  dashboard запрещены.
-- Во всех **семи** shipped navigation panels `id=1000` после bus `0..6`
-  **не** добавляйте removed adjuncts (`Silver Reject Explorer`,
-  `Explore Logs`, `Explore Traces` — removed 2026-07-23).
-- Navigation panel links должны открываться в том же окне; не используйте
-  `target="_blank"` в HTML top navigation.
-- Иерархия layout следует design system tiers:
-  `Tier 1` answer row,
-  `Tier 2` current-context support,
-  `Tier 3` selected-range evidence below fold,
-  `Tier 4` diagnostic/detail rows below fold. Tier 4 row-группы шиппятся
-  collapsed by default; полный render/audit явно раскрывает их, когда нужно
-  проверить secondary/noisy detail.
-
-### Prometheus
-
-- Если пустая серия означает отсутствие события, а не деградацию источника, используйте:
-
-```promql
-sum(increase(metric_name[24h])) or vector(0)
-```
-
-- Не добавляйте high-cardinality labels в summary/stat panels без необходимости.
-
-### Removed: Loki / Tempo (historical)
-
-Loki, Tempo, Explore Logs, and Explore Traces were removed from the default monitoring surface on **2026-07-23** (ADR-010 / monitoring-surface-reduction). Do **not** add LogQL/TraceQL drilldowns or related navigation. Use Prometheus + Grafana + BioETL Ops HTTP on `:8000`.
-
-
-## 5. Минимальная проверка после изменений
+## 5. Validation
 
 ```bash
-uv run python -m json.tool grafana/dashboards/<dashboard>.json
-uv run python -m pytest -q tests/integration/test_grafana_config.py
-```
-
-Если менялись названия, порядок дашбордов, links, time ranges или operator flow,
-обновите минимум:
-
-- `docs/03-guides/dashboards/README.md`
-- `docs/03-guides/dashboards/monitoring-index.md`
-- `docs/03-guides/dashboards/dashboard-v2-usage.md`
-- `docs/05-operations/01-monitoring-guide.md`
-- `grafana/README.md`
-
-## 6. Definition of Done
-
-- JSON валиден.
-- Навигация соответствует текущему shipped flow.
-- Панели не вводят оператора в заблуждение `No data`, если корректное состояние — `0`.
-- `tests/integration/test_grafana_config.py` проходит.
-- Документация синхронизирована, если operator surface изменился.
-
-## 8. Visual consistency gates
-
-Перед merge каждый изменённый dashboard MUST пройти чеклист:
-
-- [ ] Для всех `stat`/`gauge` панелей используется единый `color.mode=thresholds`.
-- [ ] Для всех `stat`/`gauge` панелей используется единый `thresholds.steps`: green/null, orange/1, red/2.
-- [ ] Для всех status-панелей задано единое no-data поведение: `null -> UNKNOWN (gray)`.
-- [ ] Для терминов статусов применяется единая таблица mapping из `docs/03-guides/dashboards/design-system.md` (раздел **1.1 Canonical mapping: L0 vs diagnostic dashboards**).
-- [ ] В L0 dashboards используется только `OK/WARN/CRIT/UNKNOWN`; alias-термины (`DEGRADED/BROKEN/HEALTHY`) допустимы только в диагностических deep-dive поверхностях и с явным alias mapping в description.
-- [ ] Для Prometheus current-status/current-cause panels не используется invalid `or vector(0)`; missing telemetry остаётся `UNKNOWN`.
-- [ ] Для HTTP-backed forensic panels copy различает empty result, invalid filter chain и backend failure.
-- [ ] Для схожих KPI в разных dashboards совпадают `unit` и `decimals` (например, event counts = `short/0`, timestamps = `time:YYYY-MM-DD HH:mm/0`).
-- [ ] Заголовки новых/переименованных панелей соответствуют action-first шаблону (`Monitor/Inspect/Track/...: ...`).
-- [ ] Заголовки и описания новых панелей соответствуют шаблонам из design system.
-- [ ] Пройдена автоматическая проверка:
-
-```bash
+uv run python -m scripts.ops.observability.grafana.render_nav_bus --check
+uv run python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile --check
 uv run python -m scripts.engineering.qa check-dashboard-visual-semantics
+uv run python -m pytest -q tests/integration/test_grafana_dashboard_provisioning.py tests/architecture/test_dashboard_scenes_contract.py
+uv run python -m pytest -q tests/integration/test_dashboard_operator_readability.py tests/integration/test_dashboard_first_window_noscroll.py
 ```
+
+Check the rendered workflow with a selected run and without one. Keep the
+[dashboard index](README.md), [usage guide](dashboard-v2-usage.md), monitoring
+guide and Grafana README aligned with any operator-visible change.
