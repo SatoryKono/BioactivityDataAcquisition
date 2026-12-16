@@ -998,6 +998,11 @@ approval for production use.
    The RF-006 release profile supports `enrich` on `3.7.0` after
    its own schema-2 acceptance receipt passes validation against the exact
    qualification profile, snapshot and Gold family registry.
+   Build the release snapshot from the official acquisition and coverage review.
+   The RF-003 species projection stays offline. Add individually approved
+   species and accession anchors through the reviewed supplemental records.
+   Preserve the source evidence for each such record and re-run RF-008 after
+   any change to the profile, snapshot or reference bindings.
 5. Run the following command after replacing every uppercase placeholder with
    an approved value. Choose a new output directory; acceptance does not
    overwrite an earlier occurrence.
