@@ -28,6 +28,10 @@ from scripts.ops.observability.grafana._gr_db_corrections import (
     _DQ_ACCOUNTING_INPUTS,
     _override,
 )
+from scripts.ops.observability.grafana._replay_readiness_design import (
+    REPLAY_NEXT_ACTION,
+    REPLAY_SELECT_RUN,
+)
 from scripts.ops.observability.grafana._run_selection_context import (
     RUN_SELECTION_CONTEXT,
     _TIMESTAMP_SECONDS,
@@ -705,20 +709,21 @@ _CP_TRUST = (
     "[presentation_trust.($base := $sift($, function($v,$k)"
     "{$k != 'trust_reasons_action'}); $merge([$base, "
     "($type(reasons_count)='number' ? reasons_count > 0 : false) ? {'trust_reasons_action':'View trust reasons'} : "
-    "{'trust_action_note': reasons_count = 0 ? 'No trust issues' : 'Not assessed'}"
+    "{'trust_action_note': trust_status = 'SELECT RUN' "
+    f"? '{REPLAY_NEXT_ACTION[REPLAY_SELECT_RUN]}' "
+    ": (reasons_count = 0 ? 'No trust issues' : 'Not assessed')}"
     f", {{'{FRAME}': 'trust'}}]))]"
 )
 _CP_REPLAY_READY = (
     "[$map(replay_readiness, function($row) {"
     "($first := $split($row.blockers ? $row.blockers : '', ', ')[0]; "
-    "$explanation := $row.verdict = 'SELECT RUN' "
-    "? 'Choose a Run ID in Run Explorer' : "
-    "($row.verdict = 'BLOCKED' and $first and $first != '—' "
-    "? 'First blocker: ' & $replace($first, '_', ' ') : $row.explanation); "
+    f"$actions := {json.dumps(REPLAY_NEXT_ACTION)}; "
+    "$action := $lookup($actions, $row.verdict); "
+    "$explanation := $row.verdict = 'BLOCKED' and $first and $first != '—' "
+    "? 'First blocker: ' & $replace($first, '_', ' ') & ' · ' & $action "
+    ": ($action ? $action : $row.explanation); "
     "$merge([$row, {'explanation': $explanation, "
-    "'detail': $row.verdict = 'SELECT RUN' ? 'Choose a Run ID in Run Explorer' : "
-    "($row.verdict = 'READY' ? 'Required replay checks passed' : "
-    "($explanation ? $explanation : 'Open replay checks for details')), "
+    "'detail': $explanation ? $explanation : 'Open replay checks for details', "
     f"'{FRAME}': 'replay_readiness'"
     "}]))})]"
 )

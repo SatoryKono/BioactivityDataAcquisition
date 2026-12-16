@@ -7,10 +7,11 @@ const messageStyle: React.CSSProperties = {
   alignItems: 'center',
   display: 'flex',
   flexDirection: 'column',
-  fontSize: 16,
-  gap: 4,
+  fontSize: 14,
+  gap: 2,
   height: '100%',
-  justifyContent: 'center',
+  justifyContent: 'safe center',
+  overflowY: 'auto',
   padding: '0 8px',
   textAlign: 'center',
 };
@@ -18,12 +19,13 @@ const messageStyle: React.CSSProperties = {
 type SavedVerdict = {
   verdict?: string;
   status_display?: string;
+  blockers?: string;
 };
 
 type VerdictState =
-  | { status: 'ready'; value: string }
+  | { status: 'ready'; value: string; verdict?: string; firstBlocker?: string }
   | { status: 'empty' }
-  | { status: 'error' }
+  | { status: 'error'; timedOut?: true }
   | { status: 'loading' };
 
 type VerdictProps = PanelProps<AdaptiveTableOptions>;
@@ -32,7 +34,8 @@ const SavedReadiness: React.FC<{
   requestHref: string;
   checksHref: string;
   eventBus: VerdictProps['eventBus'];
-}> = ({ requestHref, checksHref, eventBus }) => {
+  nextActions?: Readonly<Record<string, string>>;
+}> = ({ requestHref, checksHref, eventBus, nextActions }) => {
   const [result, setResult] = useState<VerdictState>({ status: 'loading' });
 
   useEffect(() => {
@@ -44,7 +47,7 @@ const SavedReadiness: React.FC<{
       setResult({ status: 'loading' });
       const deadline = setTimeout(() => {
         controller.abort();
-        setResult({ status: 'error' });
+        setResult({ status: 'error', timedOut: true });
       }, 30_000);
       cancel = () => {
         clearTimeout(deadline);
@@ -56,8 +59,10 @@ const SavedReadiness: React.FC<{
           const payload = (await response.json()) as { replay_readiness?: SavedVerdict[] };
           if (signal.aborted) { return; }
           const readiness = payload.replay_readiness?.[0];
-          const value = readiness?.status_display || readiness?.verdict;
-          setResult(value ? { status: 'ready', value } : { status: 'empty' });
+          const verdict = readiness?.verdict;
+          const value = readiness?.status_display || verdict;
+          const firstBlocker = verdict === 'BLOCKED' ? readiness?.blockers?.split(', ', 1)[0] : undefined;
+          setResult(value ? { status: 'ready', value, verdict, firstBlocker } : { status: 'empty' });
         })
         .catch(() => {
           if (!signal.aborted) { setResult({ status: 'error' }); }
@@ -81,15 +86,27 @@ const SavedReadiness: React.FC<{
     return <output style={messageStyle}>Loading saved readiness</output>;
   }
   if (result.status === 'error') {
-    return <div role="alert" style={messageStyle}>Saved readiness unavailable</div>;
+    return (
+      <div role="alert" style={messageStyle}>
+        <strong>{result.timedOut ? 'SOURCE TIMEOUT' : 'SOURCE ERROR'}</strong>
+        <span>{nextActions?.['QUERY ERROR'] ?? 'Saved readiness unavailable'}</span>
+      </div>
+    );
   }
   if (result.status === 'empty') {
     return <output style={messageStyle}>Unknown · no saved readiness</output>;
   }
+  const action = nextActions?.[result.verdict ?? result.value];
+  const firstBlocker = result.firstBlocker;
   return (
     <div style={messageStyle}>
       <output><strong>{result.value}</strong></output>
-      <a href={checksHref}>View replay checks</a>
+      {firstBlocker && firstBlocker !== '—' && <span>First blocker: {firstBlocker.replaceAll('_', ' ')}</span>}
+      {result.verdict === 'QUERY ERROR' ? (
+        <span>{action}</span>
+      ) : (
+        <a href={checksHref}>{action ?? 'View replay checks'}</a>
+      )}
     </div>
   );
 };
@@ -99,7 +116,11 @@ export const ReplayVerdict: React.FC<VerdictProps> = ({ eventBus, options, repla
   if (!replay) { return <div role="alert" style={messageStyle}>Saved readiness unavailable</div>; }
   const runId = replaceVariables('${run_id}');
   if (!runId || runId === '-' || runId === '${run_id}') {
-    return <div style={messageStyle}><a href={replaceVariables(replay.catalogHref)}>Select run</a></div>;
+    return (
+      <div style={messageStyle}>
+        <a href={replaceVariables(replay.catalogHref)}>{replay.nextActions?.['SELECT RUN'] ?? 'Select run'}</a>
+      </div>
+    );
   }
   const requestHref = replaceVariables(replay.requestHref);
   return (
@@ -108,6 +129,7 @@ export const ReplayVerdict: React.FC<VerdictProps> = ({ eventBus, options, repla
       requestHref={requestHref}
       checksHref={replaceVariables(replay.checksHref)}
       eventBus={eventBus}
+      nextActions={replay.nextActions}
     />
   );
 };

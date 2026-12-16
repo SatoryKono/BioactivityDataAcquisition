@@ -3,6 +3,17 @@
 from copy import deepcopy
 
 
+REPLAY_SELECT_RUN = "SELECT RUN"
+REPLAY_NEXT_ACTION = {
+    REPLAY_SELECT_RUN: "Choose a Run ID in Run Explorer",
+    "READY": "Review the passed checks before replay",
+    "BLOCKED": "Resolve failed checks before replay",
+    "INSUFFICIENT": "Review unverified checks and recover missing evidence",
+    "UNSUPPORTED": "Review the supported replay modes",
+    "QUERY ERROR": "Retry the evidence query",
+}
+
+
 def _map_replay_values(panel: dict, field: str, values: dict[str, str]) -> None:
     """Add display mappings while preserving the donor values and sort order."""
     overrides = panel["fieldConfig"]["overrides"]
@@ -32,6 +43,8 @@ def stamp_exact_replay_queries(payload: dict) -> None:
         return
     from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import _CP_DONOR
 
+    select_run_action = REPLAY_NEXT_ACTION[REPLAY_SELECT_RUN]
+
     panels = {panel["id"]: panel for panel in payload["panels"]}
     checks = panels[9423]
     # Fixed-height rows keep blockers visible. Pagination retains every check.
@@ -43,7 +56,11 @@ def stamp_exact_replay_queries(payload: dict) -> None:
         checks,
         "Reason",
         {
-            "exact_run_required": "Choose a Run ID in Run Explorer",
+            "exact_run_required": select_run_action,
+            "deadline_exceeded": "Source timeout · retry the evidence query",
+            "capacity_exhausted": "Source busy · retry the evidence query",
+            "shutting_down": "Source busy · retry the evidence query",
+            "request_failed": "Source error · retry the evidence query",
             "source_run_not_a_replay": "Source run is not a replay (source_run_not_a_replay)",
         },
     )
@@ -55,33 +72,35 @@ def stamp_exact_replay_queries(payload: dict) -> None:
         "anchor evidence. P0 is critical where applicable. Parent Run and Manifest IDs "
         "apply to replay runs; composite identity applies to composite runs. "
         "Not applicable means the run does not require that anchor. "
-        "A valid empty response (no required anchors returned) is not "
-        "verification. QUERY ERROR means the source reported a query failure or Grafana "
-        "could not complete the query; inspect the query for details. Exact Replay "
+        "A valid empty response shows No anchor evidence returned. "
+        "A query error shows SOURCE TIMEOUT or SOURCE ERROR. Retry the evidence query. "
+        "Exact Replay "
         "Checks determines readiness. Inspect a value to copy it in full. Exact Run ID "
         "selects evidence; the Workflow filter only narrows the run catalog. Catalog "
         "freshness does not establish evidence freshness."
     )
-    evidence["fieldConfig"]["defaults"]["noValue"] = "No result · inspect this query"
+    evidence["fieldConfig"]["defaults"]["noValue"] = "—"
     evidence_target = evidence["targets"][0]
     evidence_target.update(
         parser="backend",
         root_selector=(
-            "(status = 'scope_resolve_timeout' or status = 'evidence_build_timeout' "
-            "or status = 'QUERY ERROR' or summary.overall_status = 'QUERY ERROR') ? "
-            "[{'status':'QUERY ERROR','label':'Run selection',"
-            "'value_full':'Exact-run evidence unavailable','present':false}] : "
-            "(summary.overall_status = 'SELECT RUN' ? "
-            "[{'status':'SELECT RUN','label':'Run selection','present':false,"
-            "'value_full':'Choose a Run ID in Run Explorer','why':'Exact run required'}] : "
+            "(status = 'scope_resolve_timeout' or status = 'evidence_build_timeout') ? "
+            "[{'status':'SOURCE TIMEOUT','label':'Identity anchors',"
+            "'value_full':'Retry the evidence query','present':null}] : "
+            "(status = 'QUERY ERROR' or summary.overall_status = 'QUERY ERROR') ? "
+            "[{'status':'SOURCE ERROR','label':'Identity anchors',"
+            "'value_full':'Retry the evidence query','present':null}] : "
+            "(status = 'SELECT RUN' or summary.overall_status = 'SELECT RUN') ? "
+            "[{'status':'SELECT RUN','label':'Run selection','present':null,"
+            f"'value_full':'{select_run_action}','why':'Exact run required'}}] : "
             "($count(rows) > 0 ? [$map(rows^(present ? 1 : 0, priority, name), "
             "function($row){$merge([$row, {'why': $row.status = 'N/A' ? "
             "($row.name in ['replay_of_run_id','replay_of_manifest_id'] ? "
             "'Applies only to replay runs' : "
             "($row.name in ['composite_run_identity','component_run_ids','cross_validation_rule_ids'] ? "
             "'Applies only to composite runs' : $row.why)) : $row.why}])})] : "
-            "[{'status':'UNKNOWN','label':'Run selection',"
-            "'value_full':'No anchor evidence returned','present':false}]))"
+            "[{'status':'UNKNOWN','label':'Identity anchors',"
+            "'value_full':'No anchor evidence returned','present':null}])"
         ),
     )
     evidence_target.pop("uql", None)
@@ -205,7 +224,7 @@ def apply_replay_readiness_design(payload: dict) -> None:
         "BLOCKED": "red",
         "INSUFFICIENT": "orange",
         "UNSUPPORTED": "gray",
-        "SELECT RUN": "gray",
+        REPLAY_SELECT_RUN: "gray",
         "QUERY ERROR": "red",
         "UNKNOWN": "gray",
         "INCOMPLETE": "gray",
