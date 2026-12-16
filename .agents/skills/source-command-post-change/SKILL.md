@@ -1,11 +1,12 @@
 ---
 name: "source-command-post-change"
-description: "Чеклист post-change по skill bioetl-post-change"
+description: "Явный вызов /post-change. Не выбирай по вопросу, что проверить после правки: для этого есть bioetl-post-change."
+disable-model-invocation: true
 ---
 
 # source-command-post-change
 
-Use this skill when the user asks to run the migrated source command `post-change`.
+Use this skill only when the user explicitly invokes `/post-change`. A general request about checks after a change selects `bioetl-post-change` instead.
 
 ## Command Template
 
