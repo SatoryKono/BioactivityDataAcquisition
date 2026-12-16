@@ -10,10 +10,7 @@ import pyarrow as pa
 
 from bioetl.infrastructure.schemas.silver_chembl_core import CHEMBL_TARGET_SCHEMA
 from iuphar_target_class.bioetl_input import project_target_fields
-from iuphar_target_class.identity_channels import (
-    _classifier_owned_field,
-    candidate_business_fields,
-)
+from iuphar_target_class.identity_channels import candidate_business_fields
 from iuphar_target_class.stage0.io import (
     canonical_csv_bytes,
     canonical_json_bytes,
@@ -22,13 +19,13 @@ from iuphar_target_class.stage0.io import (
 
 from .cohort_contract import (
     _CANONICAL_COLUMNS,
-    _CLASSIFIER_OWNED,
     _EXTENDED_IDENTITY_COLUMNS,
     CANONICAL_FORMAT_V1,
     KERNEL_EXTENDED_V1,
     CohortConversionError,
     CohortExportRequest,
     _direct_identity,
+    _validate_direct_column,
     _validate_request,
     _validate_source_row,
     columns_for_input_contract,
@@ -191,16 +188,20 @@ def _extended_canonical_fields(
     return result
 
 
-def _validate_direct_column(direct_column: str, input_contract: str) -> None:
-    if input_contract == KERNEL_EXTENDED_V1 and any(
-        _classifier_owned_field(direct_column)
-        or part in _CLASSIFIER_OWNED
-        or part in {"target_id", "target_chembl_id", "entity_id"}
-        for part in re.split(r"\.|__", direct_column)
-    ):
-        raise ValueError(
-            "classifier-owned or ChEMBL identity cannot be selected as direct IUPHAR identity"
-        )
+def _project_classification_fields(
+    data: dict[str, object], request: CohortExportRequest, source_record: int
+) -> dict[str, str | None]:
+    taxon = str(data["taxonomy_id"])
+    if request.standalone_ec_matching_policy is not None:
+        data = prepare_ec_input(data, joined=False, component_identity_only=True)
+    return project_target_fields(
+        data,
+        taxon,
+        input_contract_version=request.input_contract_version,
+        source_record=str(source_record),
+        source_hash=request.source_sha256,
+        matching_policy_version=request.standalone_ec_matching_policy,
+    )
 
 
 def _canonical_row(
@@ -223,17 +224,7 @@ def _canonical_row(
         _validate_direct_column(direct_column, request.input_contract_version)
         direct_id = _direct_identity(typed, direct_column)
         data["iuphar_target_id"] = direct_id
-    taxon = str(data["taxonomy_id"])
-    if request.standalone_ec_matching_policy is not None:
-        data = prepare_ec_input(data, joined=False, component_identity_only=True)
-    fields = project_target_fields(
-        data,
-        taxon,
-        input_contract_version=request.input_contract_version,
-        source_record=str(source_record),
-        source_hash=request.source_sha256,
-        matching_policy_version=request.standalone_ec_matching_policy,
-    )
+    fields = _project_classification_fields(data, request, source_record)
     if (
         direct_column is not None
         and request.input_contract_version == KERNEL_EXTENDED_V1

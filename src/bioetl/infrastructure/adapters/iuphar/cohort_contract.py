@@ -14,6 +14,7 @@ from bioetl.infrastructure.config.target_classification_profile import (
 from iuphar_target_class.identifier_roles import EC_EFFECTIVE_POLICIES
 from iuphar_target_class.identity_channels import (
     CLASSIFIER_OWNED_INPUT_FIELDS,
+    _classifier_owned_field,
     candidate_replay_enabled,
 )
 
@@ -186,6 +187,18 @@ def _direct_identity(row: Mapping[str, object], column: str) -> str | None:
     if re.fullmatch(r"[1-9]\d*", str(value), flags=re.ASCII) is None:
         raise ValueError("direct IUPHAR identity must be explicit positive ASCII text")
     return str(value)
+
+
+def _validate_direct_column(direct_column: str, input_contract: str) -> None:
+    if input_contract == KERNEL_EXTENDED_V1 and any(
+        _classifier_owned_field(direct_column)
+        or part in _CLASSIFIER_OWNED
+        or part in {"target_id", "target_chembl_id", "entity_id"}
+        for part in re.split(r"\.|__", direct_column)
+    ):
+        raise ValueError(
+            "classifier-owned or ChEMBL identity cannot be selected as direct IUPHAR identity"
+        )
 
 
 def _validate_request(
