@@ -37,6 +37,7 @@ ambiguous or mismatched record stops new operational writes.
 | Shadow | Use the shadow profile checks. |
 | Dry run | Check profile dependencies and applicable contracts without requesting write admission. |
 | Isolated exact replay or V36 qualification | Use the verified replay binding or the exact isolated V36 destination pair. |
+| Isolated V37 and V4 qualification | Require an executed, profile-bound RF-008 receipt and a writer bound to its exact local Silver/Gold pair. Verify the corresponding Composite Gold contract before writing. |
 | EX-013 acceptance qualification | Load the pinned qualification envelope with `require_acceptance=True`. |
 
 The schema-2 receipt validates the declared bounded scientific scope and

@@ -36,6 +36,14 @@ from bioetl.infrastructure.schemas.target_classification_config import (
     TargetClassificationYamlConfig,
 )
 
+from bioetl.infrastructure.storage.target_classification_guard import (
+    assert_composite_target_table_compatibility,
+    assert_target_table_compatibility,
+)
+from bioetl.infrastructure.storage.target_v40_qualification import (
+    isolated_target_qualification_destinations,
+)
+
 pytestmark = pytest.mark.unit
 
 
@@ -273,6 +281,71 @@ def test_operational_v37_admits_pinned_incumbent(rollout, tmp_path, entry):
     else:
         target_classification_runtime.validate_target_runtime_dependency(config)
     assert not (tmp_path / "data" / "output").exists()
+
+
+def test_v37_qualification_requires_exact_local_pairs_and_profile_receipt(
+    rollout, tmp_path
+):
+    config = load_pipeline_config("chembl_target")
+    profile = storage.load_target_runtime_profile(config)
+    root = tmp_path / "reports/local/rf006"
+    root.mkdir(parents=True)
+    standalone = (root / "silver/chembl/target", root / "gold/chembl/target")
+    composite = (root / "silver/composite/target", root / "gold/composite/target")
+    rollout.unlink()
+
+    with isolated_target_qualification_destinations(
+        workspace=tmp_path,
+        rehearsal_root=root,
+        standalone=standalone,
+        composite=composite,
+        table_contract="3.7.0",
+    ):
+        config_access.validate_target_write_admission(config, profile)
+        config_access.validate_target_write_admission(
+            config,
+            profile,
+            composite=("composite/target", "composite/target"),
+            composite_contract="1.7.0",
+        )
+        with pytest.raises(ValueError, match="verified IUPHAR profile receipt"):
+            config_access.validate_target_write_admission(
+                config, replace(profile, acceptance_sha256=None)
+            )
+        with pytest.raises(ValueError, match="Composite contract differs"):
+            config_access.validate_target_write_admission(
+                config,
+                profile,
+                composite=("composite/target", "composite/target"),
+                composite_contract="2.0.0",
+            )
+        assert_target_table_compatibility(
+            silver_path=standalone[0],
+            gold_path=standalone[1],
+            mode="enrich",
+            table_contract="3.7.0",
+        )
+        assert_composite_target_table_compatibility(
+            silver_path=composite[0],
+            gold_path=composite[1],
+            gold_contract_version="1.7.0",
+        )
+        with pytest.raises(ValueError, match="bound pair"):
+            assert_target_table_compatibility(
+                silver_path=standalone[0],
+                gold_path=composite[1],
+                mode="enrich",
+                table_contract="3.7.0",
+            )
+        with pytest.raises(ValueError, match="bound pair"):
+            assert_composite_target_table_compatibility(
+                silver_path=composite[0],
+                gold_path=tmp_path / "outside",
+                gold_contract_version="1.7.0",
+            )
+
+    with pytest.raises(ValueError, match="cannot read IUPHAR operational admission"):
+        config_access.validate_target_write_admission(config, profile)
 
 
 @pytest.mark.parametrize(
