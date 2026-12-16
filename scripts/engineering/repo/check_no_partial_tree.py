@@ -1,4 +1,4 @@
-"""Fail-closed guard against partial-tree commits in shared history.
+﻿"""Fail-closed guard against partial-tree commits in shared history.
 
 A reports-only snapshot built on an empty index breaks three-point diffs.
 Check local sparse state independently, then inspect every candidate commit
@@ -585,3 +585,4 @@ def _run_checks(repo: str, base: str, tip: str, *, check_index: bool) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
