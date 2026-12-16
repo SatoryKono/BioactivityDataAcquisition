@@ -1221,20 +1221,26 @@ def _run_subclass_qualification(kind: str, root: Path, bronze_date: date) -> int
     from bioetl.interfaces.cli.main import cli
 
     from bioetl.infrastructure.storage.target_v40_qualification import (
-        isolated_target_v40_destinations,
+        isolated_target_qualification_destinations,
     )
 
-    qualification = (
-        isolated_target_v40_destinations
-        if physical == "4.0.0"
-        else isolated_target_v36_destinations
-    )
-    with qualification(
-        workspace=REPO_ROOT,
-        rehearsal_root=root,
-        standalone=destinations["chembl"],
-        composite=destinations["composite"] if kind == "composite" else None,
-    ):
+    composite = destinations["composite"] if kind == "composite" else None
+    if physical == "3.6.0":
+        qualification = isolated_target_v36_destinations(
+            workspace=REPO_ROOT,
+            rehearsal_root=root,
+            standalone=destinations["chembl"],
+            composite=composite,
+        )
+    else:
+        qualification = isolated_target_qualification_destinations(
+            workspace=REPO_ROOT,
+            rehearsal_root=root,
+            standalone=destinations["chembl"],
+            composite=composite,
+            table_contract=physical,
+        )
+    with qualification:
         return int(cli.main(args=command, standalone_mode=False) or 0)
 
 

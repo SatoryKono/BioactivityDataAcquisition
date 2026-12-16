@@ -11,7 +11,7 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     reviewed_working_subclass,
 )
 from bioetl.domain.types import JsonDict
-from iuphar_target_class.effective_policy import WORKING_SUBCLASS_REVIEW_RULES_VERSION
+from iuphar_target_class.effective_policy import WORKING_SUBCLASS_REVIEW_RULES_VERSIONS
 from iuphar_target_class.gtopdb_2026_3_1 import FAMILY_ROWS, TYPE_SUBCLASS_PAIRS
 from iuphar_target_class.pipeline import RowResult
 from iuphar_target_class.primary_component import primary_component_form
@@ -126,7 +126,8 @@ def reviewed_working_membership(
     """Project a confirmed subclass while retaining the stored official fields."""
     if (
         row is None
-        or row.result.provenance.rules_version != WORKING_SUBCLASS_REVIEW_RULES_VERSION
+        or row.result.provenance.rules_version
+        not in WORKING_SUBCLASS_REVIEW_RULES_VERSIONS
         or row.result.decision_status != "resolved"
         or status != "unassigned"
         or evidence.get("release") != "2026.3.1"

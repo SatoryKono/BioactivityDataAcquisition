@@ -10,7 +10,10 @@ from shutil import copytree
 
 import pytest
 
-from iuphar_target_class.effective_policy import WORKING_SUBCLASS_REVIEW_RULES_VERSION
+from iuphar_target_class.effective_policy import (
+    RF006_RELEASE_RULES_VERSION,
+    WORKING_SUBCLASS_REVIEW_RULES_VERSION,
+)
 
 from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
@@ -31,6 +34,14 @@ from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.config.composite_config_api import load_composite_config
 from bioetl.infrastructure.schemas.target_classification_config import (
     TargetClassificationYamlConfig,
+)
+
+from bioetl.infrastructure.storage.target_classification_guard import (
+    assert_composite_target_table_compatibility,
+    assert_target_table_compatibility,
+)
+from bioetl.infrastructure.storage.target_v40_qualification import (
+    isolated_target_qualification_destinations,
 )
 
 pytestmark = pytest.mark.unit
@@ -61,16 +72,26 @@ def test_shipped_profile_loads_from_only_versioned_configuration(tmp_path):
     assert len(profile.snapshot.snapshot.gold_family_approvals) == 324
 
 
-def test_candidate_shadow_runs_v37_projection_without_publishing_it(tmp_path):
+@pytest.mark.parametrize(
+    ("rules_version", "enrich_error"),
+    [
+        (
+            WORKING_SUBCLASS_REVIEW_RULES_VERSION,
+            "candidate requires an unadmitted profile",
+        ),
+        (RF006_RELEASE_RULES_VERSION, "requires executed IUPHAR reference acceptance"),
+    ],
+)
+def test_review_shadow_runs_v37_projection_without_publishing_it(
+    tmp_path, rules_version, enrich_error
+):
     current = load_pipeline_config("chembl_target")
     source = resolve_repo_relative_path(current.target_classification.snapshot_manifest)
     candidate = tmp_path / "candidate"
     copytree(source.parent, candidate)
     document = json.loads(source.read_bytes())
-    document.update(
-        rules_version=WORKING_SUBCLASS_REVIEW_RULES_VERSION, acceptance=None
-    )
-    pinned = candidate / "profile-rf005-shadow.json"
+    document.update(rules_version=rules_version, acceptance=None)
+    pinned = candidate / "profile-review-shadow.json"
     payload = json.dumps(document).encode()
     pinned.write_bytes(payload)
     classification = TargetClassificationYamlConfig(
@@ -103,9 +124,33 @@ def test_candidate_shadow_runs_v37_projection_without_publishing_it(tmp_path):
     enrich = classification.model_copy(
         update={"mode": "enrich", "table_contract": "3.7.0"}
     )
-    with pytest.raises(ValueError, match="candidate requires an unadmitted profile"):
+    with pytest.raises(ValueError, match=enrich_error):
         storage.load_target_runtime_profile(
             config.model_copy(update={"target_classification": enrich})
+        )
+
+
+def test_release_rejects_receipt_from_a_different_qualification_profile(tmp_path):
+    config = load_pipeline_config("chembl_target")
+    selected = config.target_classification
+    source = resolve_repo_relative_path(selected.snapshot_manifest)
+    isolated = tmp_path / "release"
+    copytree(source.parent, isolated)
+    document = json.loads(source.read_bytes())
+    document["rules_version"] = RF006_RELEASE_RULES_VERSION
+    profile = isolated / "profile-rf006.json"
+    payload = json.dumps(document).encode()
+    profile.write_bytes(payload)
+    selected = selected.model_copy(
+        update={
+            "snapshot_manifest": str(profile),
+            "snapshot_manifest_sha256": hashlib.sha256(payload).hexdigest(),
+        }
+    )
+
+    with pytest.raises(ValueError, match="different Gold qualification profile"):
+        storage.load_target_runtime_profile(
+            config.model_copy(update={"target_classification": selected})
         )
 
 
@@ -236,6 +281,71 @@ def test_operational_v37_admits_pinned_incumbent(rollout, tmp_path, entry):
     else:
         target_classification_runtime.validate_target_runtime_dependency(config)
     assert not (tmp_path / "data" / "output").exists()
+
+
+def test_v37_qualification_requires_exact_local_pairs_and_profile_receipt(
+    rollout, tmp_path
+):
+    config = load_pipeline_config("chembl_target")
+    profile = storage.load_target_runtime_profile(config)
+    root = tmp_path / "reports/local/rf006"
+    root.mkdir(parents=True)
+    standalone = (root / "silver/chembl/target", root / "gold/chembl/target")
+    composite = (root / "silver/composite/target", root / "gold/composite/target")
+    rollout.unlink()
+
+    with isolated_target_qualification_destinations(
+        workspace=tmp_path,
+        rehearsal_root=root,
+        standalone=standalone,
+        composite=composite,
+        table_contract="3.7.0",
+    ):
+        config_access.validate_target_write_admission(config, profile)
+        config_access.validate_target_write_admission(
+            config,
+            profile,
+            composite=("composite/target", "composite/target"),
+            composite_contract="1.7.0",
+        )
+        with pytest.raises(ValueError, match="verified IUPHAR profile receipt"):
+            config_access.validate_target_write_admission(
+                config, replace(profile, acceptance_sha256=None)
+            )
+        with pytest.raises(ValueError, match="Composite contract differs"):
+            config_access.validate_target_write_admission(
+                config,
+                profile,
+                composite=("composite/target", "composite/target"),
+                composite_contract="2.0.0",
+            )
+        assert_target_table_compatibility(
+            silver_path=standalone[0],
+            gold_path=standalone[1],
+            mode="enrich",
+            table_contract="3.7.0",
+        )
+        assert_composite_target_table_compatibility(
+            silver_path=composite[0],
+            gold_path=composite[1],
+            gold_contract_version="1.7.0",
+        )
+        with pytest.raises(ValueError, match="bound pair"):
+            assert_target_table_compatibility(
+                silver_path=standalone[0],
+                gold_path=composite[1],
+                mode="enrich",
+                table_contract="3.7.0",
+            )
+        with pytest.raises(ValueError, match="bound pair"):
+            assert_composite_target_table_compatibility(
+                silver_path=composite[0],
+                gold_path=tmp_path / "outside",
+                gold_contract_version="1.7.0",
+            )
+
+    with pytest.raises(ValueError, match="cannot read IUPHAR operational admission"):
+        config_access.validate_target_write_admission(config, profile)
 
 
 @pytest.mark.parametrize(

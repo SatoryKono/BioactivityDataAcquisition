@@ -30,7 +30,7 @@ from bioetl.infrastructure.storage.target_classification_guard import (
     isolated_target_v36_source_root,
 )
 from bioetl.infrastructure.storage.target_v40_qualification import (
-    target_v40_qualification_active,
+    target_qualification_active,
 )
 
 if TYPE_CHECKING:
@@ -337,12 +337,20 @@ def validate_target_write_admission(
         # Its physical writer guard separately verifies the exact isolated pair.
         isolated_target_v36_source_root()
         return
-    if table_contract == "4.0.0" and target_v40_qualification_active(
-        composite=composite is not None
+    if table_contract in {"3.7.0", "4.0.0"} and target_qualification_active(
+        table_contract=table_contract, composite=composite is not None
     ):
         if profile.acceptance_sha256 is None:
             raise ValueError(
-                "V4 qualification requires a verified IUPHAR profile receipt"
+                "Target qualification requires a verified IUPHAR profile receipt"
+            )
+        if (
+            composite is not None
+            and composite_contract
+            != {"3.7.0": "1.7.0", "4.0.0": "2.0.0"}[table_contract]
+        ):
+            raise ValueError(
+                "Composite contract differs from the qualification contract"
             )
         return
     if composite is None:

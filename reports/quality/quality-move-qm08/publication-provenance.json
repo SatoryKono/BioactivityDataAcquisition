@@ -6075,6 +6075,29 @@
       "trust_statement": "GitHub PR #14440 published the catalog source. The source is reachable from the published head and the head and squash trees match.",
       "verification_mode": "live_github",
       "merged_tree": "9ea98bef9e78e0b5a68fb296595c0a030356a65b"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "65378cf9dbbcb9daeabfa219be62d3308915a0a6"
+        },
+        "merge_commit_sha": "3f08de823c417502c993ddd53a0e34621059f098",
+        "merged": true,
+        "number": 14447
+      },
+      "retrieved_at_utc": "2026-12-16T12:15:23.646215+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14447",
+      "reviewed_source_commits": [
+        "83da9bf6e37a1b6a48976c43fd9e212f5b9321e5"
+      ],
+      "schema_version": 1,
+      "trust_statement": "Reviewed live GitHub publication mapping; not a signature or CI execution receipt.",
+      "verification_mode": "live_github"
     }
   ],
   "schema_version": 1,

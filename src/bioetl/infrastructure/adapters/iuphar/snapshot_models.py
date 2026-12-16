@@ -9,7 +9,11 @@ from types import MappingProxyType
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
 )
-from iuphar_target_class.effective_policy import EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
+from iuphar_target_class.effective_policy import (
+    EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
+    RF006_RELEASE_RULES_VERSION,
+    WORKING_SUBCLASS_REVIEW_RULES_VERSION,
+)
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EXTENDED_POLICY_CAPABILITIES,
@@ -56,7 +60,16 @@ REVIEW_CANDIDATE_PROFILE_VERSIONS = frozenset(
         CLASSIFICATION_SCHEMA_VERSION,
         GOLD_FAMILY_POLICY_VERSION,
     )
-    for version in EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
+    for version in (
+        EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
+        WORKING_SUBCLASS_REVIEW_RULES_VERSION,
+    )
+)
+RF006_RELEASE_PROFILE_VERSIONS = (
+    NORMALIZATION_VERSION,
+    RF006_RELEASE_RULES_VERSION,
+    CLASSIFICATION_SCHEMA_VERSION,
+    GOLD_FAMILY_POLICY_VERSION,
 )
 
 
@@ -126,6 +139,7 @@ ACCEPTANCE_CONTRACTS = MappingProxyType(
             for versions in PROFILE_VERSIONS
         },
         (2, *EXTENDED_PROFILE_VERSIONS): _EXTENDED_CONTRACT,
+        (2, *RF006_RELEASE_PROFILE_VERSIONS): _HISTORICAL_CONTRACT,
     }
 )
 
@@ -175,63 +189,6 @@ class LoadedIupharProfile:
         object.__setattr__(
             self, "reference_uris", MappingProxyType(dict(self.reference_uris))
         )
-
-
-def validate_adapter_compatibility(
-    profile: LoadedIupharProfile, *, table_contract: str
-) -> None:
-    """Check profile and table compatibility for shadow, replay and enrich.
-
-    The loader and composition enforce live admission independently.
-    """
-    if table_contract not in {
-        "3.0.0",
-        "3.1.0",
-        "3.2.0",
-        "3.3.0",
-        "3.4.0",
-        "3.5.0",
-        "3.6.0",
-        "3.7.0",
-        "4.0.0",
-    }:
-        raise ValueError("unknown or unsupported target table contract")
-    if profile.extended_reference is not None and table_contract not in {
-        "3.3.0",
-        "3.4.0",
-        "3.5.0",
-        "3.6.0",
-        "3.7.0",
-        "4.0.0",
-    }:
-        raise ValueError("extended reference requires the V33 table contract")
-    if (
-        profile.extended_reference is not None
-        and profile.extended_reference.snapshot_id
-        != profile.snapshot.snapshot.snapshot_id
-    ):
-        raise ValueError("exact-scope reference belongs to a different IUPHAR snapshot")
-    versions = (
-        profile.normalization_version,
-        profile.rules_version,
-        profile.classification_schema_version,
-        profile.matching_policy_version,
-    )
-    if versions in REVIEW_CANDIDATE_PROFILE_VERSIONS:
-        if table_contract != "3.7.0" or profile.acceptance_sha256 is not None:
-            raise ValueError("effective-class candidate requires unadmitted V37")
-        return
-    if versions == EXTENDED_PROFILE_VERSIONS:
-        if (
-            table_contract not in {"3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0", "4.0.0"}
-            or profile.extended_reference is None
-        ):
-            raise ValueError("unsupported IUPHAR computational profile tuple")
-        return
-    try:
-        acceptance_contract(1, versions)
-    except ValueError as exc:
-        raise ValueError("unsupported IUPHAR computational profile tuple") from exc
 
 
 def request_classification_identities(
