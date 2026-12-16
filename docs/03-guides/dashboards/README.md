@@ -350,7 +350,7 @@ wrapping and `16px` text. Run Explorer uses `Inspect Run Selection & Evidence`
 | Run Overview | What happened in the selected run? | Ops HTTP saved assessment 9002, verdict 9604, identity 9300; domain links open Replay Readiness, DQ or local Provider Evidence 9480. |
 | Data Quality | What entered and left each processing stage? | Saved accounting 9403: count in, count out, percentage; missing denominator is N/A, skipped stages are omitted, recorded zeros remain visible. |
 | Incident Workspace | What is wrong now and where should I investigate? | CURRENT scope status 9401; GLOBAL ranked suspects/alerts; range and fleet diagnostics stay collapsed. |
-| Run Explorer | Which saved run should I inspect? | Latest ten disk-indexed runs 3010, independent of time range; row links preserve the full Run ID and open saved evidence. |
+| Run Explorer | Which saved run should I inspect? | Latest 20 disk-indexed runs 3010, independent of time range; row links preserve the full Run ID and open saved evidence. |
 
 CURRENT Prometheus telemetry is distinct from saved Ops HTTP run evidence.
 `run_id` is never a Prometheus label. Processing result, presentation trust and

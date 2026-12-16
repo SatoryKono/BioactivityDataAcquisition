@@ -3493,7 +3493,7 @@ dashboards:
         - full_light
         - zoom_200
       '3010':
-        title: Inspect Recent Runs (last 20)
+        title: Inspect Recent Runs (last 20) · independent of time range
         role: forensic_table
         tier: 1
         scope: global
