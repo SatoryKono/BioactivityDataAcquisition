@@ -61,6 +61,22 @@ def read_selected_run_id(
     return selected_run_id
 
 
+def unavailable_selector_context(
+    host: _ControlPlaneScopeHost, query: dict[str, str], *, reason: str
+) -> dict[str, object]:
+    """Preserve the requested scope without claiming that it was verified."""
+    return {
+        "state": "unavailable",
+        "reason": reason,
+        "selected": {},
+        "requested": {
+            "pipeline": ",".join(host._read_scope_csv_param(query, "pipeline"))
+            or "All",
+            "run_id": read_selected_run_id(host, query) or "-",
+        },
+    }
+
+
 def _identity_scope(
     *,
     requested_pipeline: str,
