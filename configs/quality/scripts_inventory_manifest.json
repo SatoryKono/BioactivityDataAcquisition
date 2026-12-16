@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-16T19:25:07.086394+00:00",
+  "generated_at": "2026-12-16T19:37:28.590912+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -12,7 +12,7 @@
       "agents": 13,
       "build": 18,
       "ci": 80,
-      "docs": 316,
+      "docs": 318,
       "other": 22,
       "scripts": 699,
       "skills": 13,
@@ -910,25 +910,25 @@
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 286,
+          "line": 314,
           "source_group": "docs",
           "text": "**Layer 1: Codex WSL bootstrap** (`scripts/ai/codex/helper/setup-wsl.sh`)"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 299,
+          "line": 327,
           "source_group": "docs",
           "text": "bash \"$BIOETL_DIR/scripts/ai/codex/helper/setup-wsl.sh\""
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 326,
+          "line": 354,
           "source_group": "docs",
           "text": "bash \"$BIOETL_DIR/scripts/ai/codex/helper/setup-wsl.sh\" 2>/dev/null"
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 383,
+          "line": 411,
           "source_group": "docs",
           "text": "bash \"$BIOETL_DIR/scripts/ai/codex/helper/setup-wsl.sh\""
         },
@@ -1549,13 +1549,19 @@
       "agent_usage": [
         "README"
       ],
-      "reference_count": 11,
+      "reference_count": 12,
       "references": [
         {
           "path": ".codex/agents/README.md",
           "line": 34,
           "source_group": "agents",
           "text": "`scripts/ai/codex/native_runtime_contract.py`; do not maintain a separate"
+        },
+        {
+          "path": "docs/03-guides/development/codex-wsl2-setup.md",
+          "line": 197,
+          "source_group": "docs",
+          "text": "`scripts/ai/codex/native_runtime_contract.py` accepts only `agents.max_threads"
         },
         {
           "path": "scripts/ai/codex/doctor.py",
@@ -1592,12 +1598,6 @@
           "line": 46,
           "source_group": "tests",
           "text": "assert \"native_runtime_contract.py\" in text"
-        },
-        {
-          "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 486,
-          "source_group": "tests",
-          "text": "from scripts.ai.codex.native_runtime_contract import ("
         }
       ],
       "owner": "@bioetl-platform",
@@ -1680,8 +1680,26 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 4,
+      "reference_count": 7,
       "references": [
+        {
+          "path": "docs/03-guides/development/codex-wsl2-setup.md",
+          "line": 231,
+          "source_group": "docs",
+          "text": "python -m scripts.ai.codex.profile_config audit"
+        },
+        {
+          "path": "docs/03-guides/development/codex-wsl2-setup.md",
+          "line": 232,
+          "source_group": "docs",
+          "text": "python -m scripts.ai.codex.profile_config apply --backup-dir ~/.codex/backups/<empty-dir> --confirm"
+        },
+        {
+          "path": "docs/03-guides/development/codex-wsl2-setup.md",
+          "line": 437,
+          "source_group": "docs",
+          "text": "python -m scripts.ai.codex.profile_config audit"
+        },
         {
           "path": "scripts/ai/codex/README.md",
           "line": 154,
@@ -1798,7 +1816,7 @@
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 260,
+          "line": 288,
           "source_group": "docs",
           "text": "new Codex session. `bash scripts/ai/codex/run-codex.sh`,"
         },
@@ -13343,7 +13361,7 @@
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 232,
+          "line": 260,
           "source_group": "docs",
           "text": "The generated workspace config from `python -m scripts.engineering.dev setup-mcp`"
         },
@@ -13400,13 +13418,13 @@
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 307,
+          "line": 335,
           "source_group": "docs",
           "text": "environment variables (set by `scripts/engineering/dev/bash/.wsl_proxy_env.sh`)."
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 330,
+          "line": 358,
           "source_group": "docs",
           "text": "source \"$BIOETL_DIR/scripts/engineering/dev/bash/.wsl_proxy_env.sh\" 2>/dev/null"
         },
@@ -25293,7 +25311,7 @@
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 262,
+          "line": 290,
           "source_group": "docs",
           "text": "`scripts/ops/launchers/codex/codex-exec.sh` verify the persisted workspace"
         },
@@ -25464,7 +25482,7 @@
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 261,
+          "line": 289,
           "source_group": "docs",
           "text": "`scripts/ops/launchers/codex/codex.sh`, and"
         },
@@ -26207,7 +26225,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3127,
+          "line": 3165,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26354,7 +26372,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3127,
+          "line": 3165,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26558,7 +26576,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3127,
+          "line": 3165,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26750,7 +26768,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3127,
+          "line": 3165,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26807,7 +26825,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3127,
+          "line": 3165,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -27263,7 +27281,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3127,
+          "line": 3165,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -30831,7 +30849,7 @@
         },
         {
           "path": "docs/03-guides/development/codex-wsl2-setup.md",
-          "line": 302,
+          "line": 330,
           "source_group": "docs",
           "text": "**Layer 2: Proxy** (`scripts/ops/runtime/wsl/wsl_proxy.py`)"
         },
