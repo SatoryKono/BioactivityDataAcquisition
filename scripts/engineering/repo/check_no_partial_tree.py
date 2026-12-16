@@ -37,7 +37,6 @@ DIRECTORY_ANCHORS = frozenset(
         "docs",
         ".github",
         ".codex",
-        ".junie",
         ".devin",
     }
 )
