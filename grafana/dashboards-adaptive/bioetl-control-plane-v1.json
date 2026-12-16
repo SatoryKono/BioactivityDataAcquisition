@@ -994,7 +994,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "bioetl-ops-http"
       },
-      "description": "SELECTED RUN · Identity anchors, missing first. Presence is not verification. SELECT RUN requests an explicit Run ID; UNKNOWN means the reply lacks required anchor evidence. P0 is critical where applicable. Parent Run and Manifest IDs apply to replay runs; composite identity applies to composite runs. Not applicable means the run does not require that anchor. No anchor evidence returned means the saved response lacked anchors. SOURCE TIMEOUT and SOURCE ERROR indicate a failed evidence request. Exact Replay Checks determines readiness. Inspect a value to copy it in full. Exact Run ID selects evidence; the Workflow filter only narrows the run catalog. Catalog freshness does not establish evidence freshness.",
+      "description": "SELECTED RUN · Identity anchors, missing first. Presence is not verification. SELECT RUN requests an explicit Run ID; UNKNOWN means the reply lacks required anchor evidence. P0 is critical where applicable. Parent Run and Manifest IDs apply to replay runs; composite identity applies to composite runs. Not applicable means the run does not require that anchor. A valid empty response shows No anchor evidence returned. A query error shows SOURCE TIMEOUT or SOURCE ERROR. Retry the evidence query. Exact Replay Checks determines readiness. Inspect a value to copy it in full. Exact Run ID selects evidence; the Workflow filter only narrows the run catalog. Catalog freshness does not establish evidence freshness.",
       "fieldConfig": {
         "defaults": {
           "noValue": "—",

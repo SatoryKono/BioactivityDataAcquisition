@@ -20,7 +20,7 @@
     "round_trip_test": "src/kernel/contracts.test.ts"
   },
   "dashboard_sha256": {
-    "bioetl-control-plane-v1": "c51d8eedd5e29ac343181a71d8951d564d244236dd143b8b21762a8a22a1c39b",
+    "bioetl-control-plane-v1": "81be37f8faf1fbcf4a457b2cbf15b3e8deab3c1d9a09f9c32a2bf64dbf463199",
     "bioetl-dq-v2": "9321f06bed07709a09ff8d2226d04d2c58f9132bb5057a9e134405a9ee83a869",
     "bioetl-incident-v1": "c61aaa2a3eeff454e3c797d8f9c0f3edcfa12ad674a4973b9d33f51d029d014f",
     "bioetl-overview-v2": "63a7a596920fc1be50a6d25645fec86c15eb34b23d8f1d2629c79dc48823722a",
