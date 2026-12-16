@@ -12,7 +12,9 @@ from bioetl.infrastructure.adapters.iuphar.snapshot_models import acceptance_con
 from iuphar_target_class.effective_policy import (
     CLASS_REVIEW_CANDIDATE_VERSION,
     EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
+    WORKING_SUBCLASS_REVIEW_RULES_VERSION,
 )
+from iuphar_target_class.reviewed_classes import ReviewedClass
 from tests.unit.iuphar_target_class.class_review_helpers import (
     classify_rows,
     load_review_profile,
@@ -169,6 +171,43 @@ def test_channel_candidate_without_go(name):
     assert "ambiguous_match" in row.result.conflict_codes
     assert row.result.candidate_target_ids == ("748",)
     assert row.result.iuphar_class is None
+
+
+def test_rf005_review_replaces_rejected_keyword_without_changing_official_match():
+    data = _protein("CHEMBL4745", "Ryanodine receptor 2", "E9Q401", 5789, 10090)
+    data["target_protein_synonyms"] = "RyR2"
+    profile = load_review_profile()
+    snapshot = profile.snapshot.snapshot
+    review = ReviewedClass(
+        "CHEMBL4745", "10090", "E9Q401", "Ion Channel", "manual_review", "review:case"
+    )
+    reviewed_profile = replace(
+        profile,
+        snapshot=replace(
+            profile.snapshot,
+            snapshot=replace(
+                snapshot,
+                reviewed_classes={**snapshot.reviewed_classes, review.key: review},
+            ),
+        ),
+    )
+
+    (before,) = classify_rows(profile, [data], WORKING_SUBCLASS_REVIEW_RULES_VERSION)
+    (after,) = classify_rows(
+        reviewed_profile, [data], WORKING_SUBCLASS_REVIEW_RULES_VERSION
+    )
+    (rf004,) = classify_rows(
+        reviewed_profile, [data], EFFECTIVE_CLASS_REVIEW_RULES_VERSION
+    )
+
+    assert before.result.effective_class is rf004.result.effective_class is None
+    assert after.result.effective_class == "Ion Channel"
+    assert after.result.effective_source == "local_rule"
+    assert after.result.match_status == before.result.match_status == "ambiguous"
+    assert after.result.iuphar_class is before.result.iuphar_class is None
+    assert after.result.candidate_target_ids == before.result.candidate_target_ids
+    assert "ambiguous_match" in after.result.conflict_codes
+    assert any("review:case" in evidence.content for evidence in after.evidence.records)
 
 
 def test_unbound_component_go_cannot_veto_a_keyword():

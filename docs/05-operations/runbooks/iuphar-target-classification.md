@@ -131,12 +131,12 @@ reference profile and recalculate its digest. The loader admits this candidate
 only for an unadmitted V37 replay. Use the prior profile and dictionary from
 the same capture together when testing rollback.
 
-RF-005 uses the same effective-class decision as RF-004. It fills a working
-subclass only for a resolved parent and a reviewed target, primary component,
-accession and taxon. The fallback applies when the official source supplied no
-bound target. Identity conflicts, existing working assignments and protected
-rows retain their earlier results. The working assignment carries the
-reviewed sources and its candidate status.
+RF-005 uses the RF-004 class decision and can resolve a rejected name inference
+with an exact review when the official class is absent. A working subclass needs
+a resolved parent and a reviewed target, primary component, accession and taxon.
+The fallback applies when the official source supplied no bound target.
+Identity conflicts, existing working assignments and protected rows retain their
+earlier results. The working assignment records its sources and candidate status.
 
 The bovine CHEMBL3041 record P79350 is a G protein-coupled receptor.
 The exact-protein functional study supports that classification when GO
