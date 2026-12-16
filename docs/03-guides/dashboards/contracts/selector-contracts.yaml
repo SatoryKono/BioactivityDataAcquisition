@@ -682,6 +682,7 @@ control_plane_selector_context_contract:
     concurrency: 4
     pool: independent_of_forensic_evidence_panels
     catalog_scan: one_in_flight_per_health_server
+    selector_context_projection: one_in_flight_per_request_scope
     catalog_ttl_seconds: 5
     report_index_scan: one_in_flight_per_pipeline_scope
     report_index_cached_scopes: 1

@@ -320,12 +320,7 @@ async def _selector_context_bounded_payload(
     host: _HealthRoutingHost,
     query: dict[str, str],
 ) -> dict[str, object]:
-    """Build selector-context under the caller's forensic deadline.
-
-    The manifest and workflow catalogs come from the shared selector catalog.
-    A populated data root makes one catalog scan expensive. Concurrent
-    filter-options and selector-context requests can reuse that scan.
-    """
+    """Resolve context using the shared manifest and workflow catalogs."""
     assert host._run_manifest_port is not None
     manifests, workflow_manifests = await host._selector_catalog.read(
         host._run_manifest_port,
@@ -352,12 +347,17 @@ async def handle_control_plane_selector_context(
     that read ``selected.run_id`` stay in sync with the status panel.
     """
     try:
-        payload = await run_bounded_forensic_operation(
-            limiter=host._selector_endpoint_limiter,
-            operation_factory=lambda: _selector_context_bounded_payload(host, query),
-            timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
-            queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
-            endpoint=_SELECTOR_CONTEXT_ENDPOINT,
+        payload = await host._selector_catalog.read_context(
+            query,
+            lambda: run_bounded_forensic_operation(
+                limiter=host._selector_endpoint_limiter,
+                operation_factory=lambda: _selector_context_bounded_payload(
+                    host, query
+                ),
+                timeout_seconds=_FILTER_OPTIONS_TIMEOUT_SECONDS,
+                queue_timeout_seconds=SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS,
+                endpoint=_SELECTOR_CONTEXT_ENDPOINT,
+            ),
         )
     except ForensicEndpointUnavailable as exc:
         if not _read_truthy_query_param(query, "dashboard_snapshot"):

@@ -290,6 +290,106 @@ async def test_selector_context_admission_failure_returns_opt_in_snapshot(
 
 
 @pytest.mark.asyncio
+async def test_matching_contexts_share_admission_before_the_queue_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    host = HealthServer()
+    host._selector_endpoint_limiter = asyncio.Semaphore(1)
+    host._send_payload_response = AsyncMock()
+    entered = asyncio.Event()
+    release = asyncio.Event()
+    calls: list[str] = []
+    run_id = "d9d95353-b3e0-5ff7-b55f-08eca2633ead"
+    params = {"pipeline": "chembl_publication", "run_id": run_id}
+    expected = {"selected": params}
+    monkeypatch.setattr(routing, "SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS", 0.02)
+
+    async def load(_host, query):
+        calls.append(query["run_id"])
+        entered.set()
+        await release.wait()
+        return expected
+
+    monkeypatch.setattr(routing, "_selector_context_bounded_payload", load)
+
+    async def request(query):
+        writer = object()
+        await routing.handle_control_plane_selector_context(host, writer, query)
+        return next(
+            call.args[1:]
+            for call in host._send_payload_response.await_args_list
+            if call.args[0] is writer
+        )
+
+    first = asyncio.create_task(request(params))
+    followers = []
+    try:
+        await asyncio.wait_for(entered.wait(), 1)
+        followers = [
+            asyncio.create_task(request({**params, "dashboard_snapshot": "1"}))
+            for _ in range(3)
+        ]
+        status, error = await request({**params, "run_id": "-"})
+        assert status == 503
+        assert error["reason"] == "capacity_exhausted"
+        assert not any(task.done() for task in followers)
+        assert calls == [run_id]
+    finally:
+        release.set()
+        results = await asyncio.gather(first, *followers)
+    assert results == [(200, expected)] * 4
+    assert await request(params) == (200, expected)
+    assert calls == [run_id, run_id]
+
+
+@pytest.mark.asyncio
+async def test_context_cancelled_waiter_leaves_its_shared_operation_running() -> None:
+    catalog = SelectorCatalog()
+    entered = asyncio.Event()
+    release = asyncio.Event()
+    loader = AsyncMock()
+
+    async def load():
+        entered.set()
+        await release.wait()
+        return {"requested": {"run_id": "-"}}
+
+    loader.side_effect = load
+    params = {"run_id": "-"}
+    first = asyncio.create_task(catalog.read_context(params, loader))
+    await asyncio.wait_for(entered.wait(), 1)
+    second = asyncio.create_task(catalog.read_context(params, loader))
+    first.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await first
+    release.set()
+    assert await second == {"requested": {"run_id": "-"}}
+    loader.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_context_close_cancels_pending_operation_and_rejects_new_requests() -> (
+    None
+):
+    catalog = SelectorCatalog()
+    entered = asyncio.Event()
+
+    async def load():
+        entered.set()
+        await asyncio.Event().wait()
+        return {}
+
+    pending = asyncio.create_task(catalog.read_context({}, load))
+    await asyncio.wait_for(entered.wait(), 1)
+    await catalog.close()
+    with pytest.raises(asyncio.CancelledError):
+        await pending
+    with pytest.raises(routing.ForensicEndpointUnavailable) as error:
+        await catalog.read_context({}, load)
+    assert error.value.reason == "shutting_down"
+
+
+@pytest.mark.asyncio
 async def test_catalog_reads_emit_request_bound_stages():
     """Manifest, workflow, and report catalog reads report request-bound stages."""
     from bioetl.application.observability.control_plane_evidence.timing import (
