@@ -2,8 +2,9 @@
 # Authentication, model selection, providers, and user MCP credentials remain
 # user-scoped and MUST NOT be committed here.
 #
-# `max_threads` is the portable project default. Validated for Codex CLI 0.146.1.
-# Versioned compatibility check confirmed support for current key semantics.
+# `max_threads` is the portable project default. Key semantics were validated
+# for Codex CLI 0.146.1. The profile benchmark that selected the local default
+# used Codex CLI 0.147.0. Neither note authorizes extra keys in this file.
 # User model, auth, provider, and MCP configuration stay user-local.
 
 # Dotted key keeps the root table open so a --profile overlay cannot

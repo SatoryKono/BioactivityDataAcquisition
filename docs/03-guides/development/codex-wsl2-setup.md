@@ -68,8 +68,8 @@ ______________________________________________________________________
 | `codex-exec.bat`       | `scripts/ops/`             | Launch full-auto Codex from Windows      |
 | `setup-wsl.sh` | `scripts/ai/codex/helper/` | Codex WSL bootstrap (deps + env); dual-OS venv: `setup_env_wsl.sh` |
 | `.wsl_proxy_env.sh`    | `scripts/engineering/dev/bash/` | Auto-configure proxy env vars            |
-| `.codex/config.toml`   | repo root                  | Project-level Codex config               |
-| `~/.codex/config.toml` | WSL home                   | Global Codex config (MCP servers)        |
+| `.codex/config.toml`   | repo root                  | Portable project baseline (`agents.max_threads` only) |
+| `~/.codex/config.toml` | WSL home                   | User Codex config (model, trust, MCP)    |
 | `~/.bashrc`            | WSL home                   | Sources DNS + proxy scripts              |
 
 ______________________________________________________________________
@@ -191,29 +191,57 @@ ______________________________________________________________________
 
 ### Project config (`.codex/config.toml`)
 
+The tracked file is the portable trusted-project baseline. Authentication,
+model selection, providers, sandbox, approval policy, and MCP credentials stay
+in the user Codex home and **MUST NOT** be committed here.
+`scripts/ai/codex/native_runtime_contract.py` accepts only `agents.max_threads
+= 3` and rejects every other top-level key, secret-bearing assignment, and
+workstation path.
+
 ```toml
-model = "gpt-5.4"
-approval_policy = "on-request"
-sandbox_mode = "workspace-write"
-model_reasoning_effort = "high"
-web_search = "cached"
-
-[sandbox_workspace_write]
-network_access = true
-
-[features]
-experimental_windows_sandbox = true
-shell_snapshot = true
+# Dotted key keeps the root table open so a --profile overlay cannot
+# accidentally bind `model = "..."` under [agents].
+agents.max_threads = 3
 ```
 
-### Global config (`~/.codex/config.toml`)
+`agents.max_threads` is the legacy alias of
+`agents.max_concurrent_threads_per_session`. Keep both the alias and the value
+`3`. Changing either requires a versioned Codex CLI compatibility check and
+new concurrency evidence. Key semantics were validated for Codex CLI 0.146.1.
+The profile benchmark that selected the local default used Codex CLI 0.147.0.
+Neither note authorizes extra keys in this file.
 
-Key settings:
+Do not copy `model`, `approval_policy`, `sandbox_mode`, `[features]`, or
+`[sandbox_workspace_write]` into `.codex/config.toml`.
+
+### Local model profiles (`~/.codex/`)
+
+Benchmark-selected model profiles live only in the user Codex home. They are
+not a repository setting.
+
+| Profile | File | Model | Reasoning effort | Use |
+| --- | --- | --- | --- | --- |
+| fast | `fast.config.toml` | `gpt-5.6-luna` | `low` | explicit opt-in |
+| balanced (default) | `config.toml`, `balanced.config.toml` | `gpt-5.6-sol` | `high` | focused implementation and review |
+| deep | `deep.config.toml` | `gpt-5.6-sol` | `max` | V4 architecture and difficult diagnosis |
+
+Audit without writing, then apply only with a backup under `~/.codex/backups/`:
+
+```bash
+python -m scripts.ai.codex.profile_config audit
+python -m scripts.ai.codex.profile_config apply --backup-dir ~/.codex/backups/<empty-dir> --confirm
+```
+
+`apply` rewrites top-level `model` and `model_reasoning_effort` to the frozen
+benchmark, even when the local model is newer. Audit first and do not apply a
+downgrade without a new benchmark. The command does not change
+`agents.max_threads` and does not read or write `.env`.
+
+Illustrative user-local keys, which must stay out of the repository file:
 
 ```toml
-model = "gpt-5.4"
-model_provider = "openai"
-personality = "pragmatic"
+model = "gpt-5.6-sol"
+model_reasoning_effort = "high"
 
 [projects.'BioactivityDataAcquisition']
 trust_level = "trusted"
@@ -401,11 +429,12 @@ codex login --device-auth
 
 ### Model mismatch
 
-Project config overrides global. Check both:
+The tracked project config does not select a model. `grep model` on
+`.codex/config.toml` is expected to print nothing. Compare the user profile
+with the benchmark:
 
 ```bash
-cat "$BIOETL_DIR/.codex/config.toml" | grep model
-cat ~/.codex/config.toml | grep model
+python -m scripts.ai.codex.profile_config audit
 ```
 
 ### VPN is off, proxy not needed
