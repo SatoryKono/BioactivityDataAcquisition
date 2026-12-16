@@ -71,6 +71,26 @@ configs/entities/
 - semanticscholar/  # SemanticScholar configs
 ```
 
+## Transport defaults (read 2026-12-16; SSOT stays in `configs/providers/*.yaml`)
+
+Domain retry policy (`src/bioetl/domain/resilience.py`): `max_attempts=3`,
+backoff `2.0x`, base `1.0s`, max `60s`, MD5 jitter, retryable
+`{429, 500, 502, 503, 504}`. Per-provider `client.max_retries` overrides the
+attempt count; `with_api_key` tiers apply when the key env var is set.
+
+| Provider | auth | timeout | max_retries | circuit breaker | rate limit (base / with key) |
+| --- | --- | --- | ---: | --- | --- |
+| ChEMBL | public | 120s | 8 | 3 / 3000s | 0.1 rps, burst 1 |
+| PubChem | public | 30s | 3 | 5 / 300s | 5.0 rps, burst 10 |
+| UniProt | public (+key) | 30s | 3 | 5 / 300s | 10.0/20 → 100/200 rps |
+| PubMed | api_key | 60s | 3 | 5 / 300s | 3.0/5 → 10/20 rps |
+| CrossRef | email | 30s | 3 | 5 / 300s | 50 rps, burst 100 |
+| OpenAlex | api_key | 30s | 3 | 5 / 300s | 10 rps, burst 20 |
+| SemanticScholar | api_key | 60s | 2 | 10 / 600s | 0.01/1 → 1.0/5 rps |
+
+IUPHAR has no transport row: its adapter (`src/bioetl/infrastructure/adapters/iuphar/`)
+is offline by design (local snapshot classification, no HTTP, no VCR family).
+
 ## Related Documentation
 
 - [RULES.md](../../00-project/RULES.md) Appendix A - Provider rate limits and libraries

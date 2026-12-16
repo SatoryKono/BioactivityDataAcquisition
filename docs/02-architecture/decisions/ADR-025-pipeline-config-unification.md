@@ -266,6 +266,12 @@ pipeline-name: chembl_activity
 
 ## Compliance
 
+> Historical snapshot frozen at 2026-02 (pre–ADR-039). The table below is not
+> re-verified against the current tree: canonical layout is
+> `base/providers/entities/composites/workflows` (ADR-039), secrets use
+> `api_key_env` indirection with no `${ENV-VAR}` interpolation in tracked
+> runtime YAML (ADR-057). Do not use this table for operator guidance.
+
 | Requirement                 | Status  | Notes                                                              |
 | --------------------------- | ------- | ------------------------------------------------------------------ |
 | `sink.silver.format: delta` | ✅ PASS | All configs inherit from `_base.yaml`                              |
@@ -309,6 +315,7 @@ pipeline-name: chembl_activity
 | 2026-02-17 | Claude Code | Fixed: Removed `_schema.json` reference (validation via Pydantic schemas)                                                                                                                                                |
 | 2026-02-17 | Claude Code | Fixed: Composite directory listing (activity, assay, molecule, publication, target)                                                                                                                                      |
 | 2026-02-24 | Claude Code | Superseded (partially): Entity configs consolidated into unified format (see ADR-039). Config path `configs/entities/{p}/{e}.yaml` replaced by `configs/entities/{p}/{e}.yaml`. Legacy directories removed (RF-CFG-035). |
+| 2026-12-16 | Muse Code | Noted: Compliance table is a frozen 2026-02 snapshot; `${ENV-VAR}` row superseded by ADR-057 no-interpolation ban (#14470). |
 
 ## Rollout
 

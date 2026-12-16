@@ -39,6 +39,10 @@ test_lanes:
       policy: blocking
       hard_gate_threshold_percent: 85
     historical_evidence:
+      # Local advisory artifact, generated on demand by
+      # scripts/engineering/qa/test_health.py into gitignored
+      # reports/quality/test-runs/ (see /reports/* in .gitignore).
+      # It is never committed; absence in a fresh checkout is expected (#14475).
       - reports/quality/test-runs/rollup.md
     dirty_tree_policy: >
       Committed coverage inventory source-tree hashes are authoritative only for

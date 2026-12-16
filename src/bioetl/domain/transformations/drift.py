@@ -2,6 +2,14 @@
 
 Implements RULES.md §2.2 — Schema Drift Detection.
 REQ-SCHEMA-001..004.
+
+Layering note (closes #14473): the coarse two-level vocabulary here
+(`DriftLevel` INFO/CRITICAL) is intentional. This function is a pure,
+portable gate usable before any storage exists. The finer Silver-layer
+vocabulary (`info`/`warn`/`critical` plus type-change detection raising
+`SchemaEvolutionError` in
+`infrastructure/storage/silver/schema_drift_operations.py`) is a separate,
+storage-bound enforcement step, not a competing definition.
 """
 
 from __future__ import annotations
