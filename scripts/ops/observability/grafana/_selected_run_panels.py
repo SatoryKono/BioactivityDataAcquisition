@@ -1040,6 +1040,7 @@ SELECTOR_ROWS = (
 RUN_CATALOG_STATUS_VARIABLE = "run_catalog_status"
 CATALOG_AVAILABILITY_VARIABLE = "selector_catalog_availability"
 SELECTED_CONTEXT_VARIABLE = "selected_context_snapshot"
+_DASHBOARD_SNAPSHOT_FLAG = "dashboard_snapshot=1"
 SCOPE_CATALOG_VARIABLES = {
     "workflow": "workflow_catalog_snapshot",
     "pipeline": "pipeline_catalog_snapshot",
@@ -1138,8 +1139,8 @@ def render_run_catalog_badge(*, retry_href: str) -> str:
 def _catalog_snapshot_variable(selector: dict, query: dict, *, name: str) -> dict:
     """Read the status and options for one selector from the same response."""
     infinity = query["infinityQuery"]
-    if "dashboard_snapshot=1" not in infinity["url"]:
-        infinity["url"] += "&dashboard_snapshot=1"
+    if _DASHBOARD_SNAPSHOT_FLAG not in infinity["url"]:
+        infinity["url"] += "&" + _DASHBOARD_SNAPSHOT_FLAG
     infinity["root_selector"] = RUN_CATALOG_SNAPSHOT_ROWS
     current = {"selected": True, "text": "N/A", "value": _RUN_CATALOG_EMPTY}
     return {
@@ -1261,8 +1262,8 @@ def _stamp_selected_context(variables: list[dict], by_name: dict[str, dict]) -> 
     url = infinity.get("url", "").replace("&allow_stale=1", "")
     if not url.startswith("/ops/control-plane/selector-context?"):
         return False
-    if "&dashboard_snapshot=1" not in url:
-        url += "&dashboard_snapshot=1"
+    if _DASHBOARD_SNAPSHOT_FLAG not in url:
+        url += "&" + _DASHBOARD_SNAPSHOT_FLAG
     infinity.update(url=url, root_selector=_SELECTED_CONTEXT_ROWS)
     current = {"selected": True, "text": "Selection", "value": _SELECTED_CONTEXT_EMPTY}
     snapshot.update(
