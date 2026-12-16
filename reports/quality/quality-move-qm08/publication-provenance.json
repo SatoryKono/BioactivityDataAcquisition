@@ -6109,17 +6109,41 @@
         "head": {
           "sha": "6b1750eba92b2e670ddbb26a58f798e09a258d55"
         },
-        "merge_commit_sha": "8686082cda9aa40700dfbcb4774803cccc87a6a7",
         "merged": true,
-        "number": 14454
+        "number": 14454,
+        "merge_commit_sha": "8686082cda9aa40700dfbcb4774803cccc87a6a7",
+        "merged_at": "2026-12-16T16:50:16Z"
       },
-      "retrieved_at_utc": "2026-12-16T19:23:54.402154+00:00",
+      "retrieved_at_utc": "2026-12-16T19:18:32.546596+00:00",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14454",
       "reviewed_source_commits": [
         "889504e993a9c925dbf6d1cd9901351de3057d5d"
       ],
       "schema_version": 1,
-      "trust_statement": "GitHub PR #14454 published the source for the RF-006 catalog. The reviewed commit is an ancestor of its head and the published and merged trees match.",
+      "trust_statement": "GitHub published the reviewed catalog source. It is an ancestor of the published head, and the head and squash trees match.",
+      "verification_mode": "live_github",
+      "merged_tree": "ff2758ec17da18fcf0b3d3658e33ecc305d09ce4"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "fb0b267f344f681347f67fc0aed753b3972c38c7"
+        },
+        "merged": false,
+        "number": 14463
+      },
+      "retrieved_at_utc": "2026-12-16T20:02:01.082509+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14463",
+      "reviewed_source_commits": [
+        "fb0b267f344f681347f67fc0aed753b3972c38c7"
+      ],
+      "schema_version": 1,
+      "trust_statement": "The source is pinned and is an ancestor of the current PR head. The verifier checks the final GitHub squash mapping, source ancestry, and matching trees after publication.",
       "verification_mode": "live_github"
     },
     {
@@ -6132,18 +6156,20 @@
         "head": {
           "sha": "8576791ae49e8395728900876671fd1c9cf6bd52"
         },
-        "merge_commit_sha": "3397f947afc0b3307ae15dd4ec23097da824d661",
         "merged": true,
-        "number": 14464
+        "number": 14464,
+        "merge_commit_sha": "3397f947afc0b3307ae15dd4ec23097da824d661",
+        "merged_at": "2026-12-16T19:55:16Z"
       },
-      "retrieved_at_utc": "2026-12-16T20:01:24.610322+00:00",
+      "retrieved_at_utc": "2026-12-16T20:00:41.672432+00:00",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14464",
       "reviewed_source_commits": [
         "8874b9069018515412d4a0ecdee4dde032db6364"
       ],
       "schema_version": 1,
-      "trust_statement": "GitHub PR #14464 published the source for the HTTP selector catalog. The reviewed commit is an ancestor of its head and the published and merged trees match.",
-      "verification_mode": "live_github"
+      "trust_statement": "GitHub published the reviewed selector catalog source. The source is an ancestor of the PR head and the published head and squash trees match.",
+      "verification_mode": "live_github",
+      "merged_tree": "05baeb90e065eab9adae14a49162fc69e69bb91c"
     }
   ],
   "schema_version": 1,
