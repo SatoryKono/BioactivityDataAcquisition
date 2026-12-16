@@ -193,7 +193,10 @@ check, and do **not** dismiss #1294 as a false green.
 | GHSA-2v37, 337j, wrjc, jjmj, 5c6j, qj8w, w5hq | Grafana npm | `grafana/plugins/*` | Plugin locks use Router 7.18.7 bridge, uuid 11.1.1 in scenes, nested glob 14.0.6 and cross-spawn 7.1.2; host acceptance remains unqualified | Optional monitoring (ADR-010); not BioETL runtime |
 | GHSA-fc5q-39xc-vjpf | `picomatch` | `grafana/plugins/*`, `.github/tooling/jscpd` | Remediated via local backport `4.0.8-bioetl.17` (`.github/tooling/picomatch-backport`: #194 + fail-closed ASCII-word repeated-extglob + compile-time nest bound + outer quantifier guard); **no** OSV-gate allowlist (#13180/#13181) | CI tooling / optional monitoring; not BioETL runtime |
 
-Expiry (mermaid/Grafana/#9853 family): **2026-12-15**. Owner: BioETL Team. Verified 2026-12-10 for #14096 — residual still bounded, `pip-audit --strict` clean, overrides active.
+Expiry (mermaid/Grafana/#9853 family): **2027-01-05**. Owner: BioETL Team.
+On 2026-12-16, #14441 renewed the existing scope after the 2026-12-15
+deadline. Lockfile and vendored patch checks cover CI diagram tooling and
+optional Grafana plugins only. Reassess both surfaces before expiry.
 The bounded #13605 extension replaces the 2026-11-30 deadline: npm registry
 `extract-zip` latest is 2.0.1, while the local 2.0.2 carries a symlink patch;
 Mermaid CLI 10.6.1 remains pinned for golden diagrams. A full Mermaid migration
@@ -666,7 +669,7 @@ Dependabot creates update PRs; repository-level **Dependabot alerts + security u
 - Updating a pinned Action: bump the workflow SHA **and** add the new SHA to `ALLOWED_USES` (keep the ` # vX.Y.Z` comment). `ALLOWED_USES` stays the SHA-pin SSOT. If `pr-required.yml` uses that action, set the same SHA in `configs/quality/reusable_action_pins.yaml`; the fast-governance pin check rejects a registry path or SHA that is not in `ALLOWED_USES`. Then run `python -m scripts.engineering.repo check-actions-runtime-policy` and `pytest tests/architecture/test_github_actions_runtime_policy.py`. zizmor (`zizmor.yml`) runs as high-confidence gate on workflow/action changes.
 - Trivy records CRITICAL, HIGH, MEDIUM, and UNKNOWN findings and blocks the
   Docker image on CRITICAL, HIGH, or MEDIUM vulnerabilities
-  - Residual Mermaid/Grafana qualification exception #9853/#9859 extended under #13605 until **2026-12-15**; see §2.3.2 for the local `extract-zip` patch and pending migration/host qualification. `PYSEC-2026-3721` / `CVE-2026-3219` is remediated at `pip==26.2.1` (no `--ignore-vuln`). Scorecard Vulnerabilities #1294 stays **undismissed**; CI fail-closed `tests/architecture/test_residual_osv_9853.py::test_residual_osv_exception_has_not_expired`; do **not** add `osv-scanner.toml` and do **not** dismiss #1294.
+  - Residual Mermaid/Grafana qualification exception #9853/#9859 extended under #14441 until **2027-01-05**; see §2.3.2 for the local `extract-zip` patch and pending migration/host qualification. `PYSEC-2026-3721` / `CVE-2026-3219` is remediated at `pip==26.2.1` (no `--ignore-vuln`). Scorecard Vulnerabilities #1294 stays **undismissed**; CI fail-closed `tests/architecture/test_residual_osv_9853.py::test_residual_osv_exception_has_not_expired`; do **not** add `osv-scanner.toml` and do **not** dismiss #1294.
 - `pip-audit --strict` checks all Python dependencies
 - `detect-secrets` prevents credential leaks in commits
 
@@ -1105,7 +1108,7 @@ Merge-block proof: `PUT /repos/SatoryKono/BioactivityDataAcquisition/pulls/9895/
 ### Migration notes (1.2.5)
 
 - #9853 closeout: residual OSV exception was accepted. Re-triage moved to #9859.
-  The original 2026-11-30 deadline was extended to 2026-12-15 under #13605; CI fails closed after the new deadline
+  The original 2026-11-30 deadline was extended to 2026-12-15 under #13605 and to 2027-01-05 under #14441. CI fails closed after the new deadline
   (`test_residual_osv_exception_has_not_expired`). Scorecard #1294 remains
   undismissed.
 
@@ -1114,7 +1117,7 @@ Merge-block proof: `PUT /repos/SatoryKono/BioactivityDataAcquisition/pulls/9895/
 - #9859 re-triage: `pip==26.2.1` remediates `PYSEC-2026-3721` / `CVE-2026-3219`;
   `pip-audit --strict` no longer uses `--ignore-vuln`. Mermaid-cli 10.6.1
   vendored `extract-zip` 2.0.2 and Grafana qualification require re-triage by
-  2026-12-15 under #13605. Scorecard #1294 stays undismissed.
+  2027-01-05 under #14441. Scorecard #1294 stays undismissed.
 
 ### Migration notes (1.2.7)
 

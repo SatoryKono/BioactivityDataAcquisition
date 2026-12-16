@@ -28,7 +28,7 @@ from bioetl.infrastructure.adapters.crossref.client_builders import (
 from bioetl.infrastructure.adapters.crossref.fallback import (
     CrossRefTitleFallbackHandler,
 )
-from bioetl.infrastructure.adapters.crossref.query_builder import CrossRefQueryPlanner
+from bioetl.infrastructure.adapters.crossref.query_planner import CrossRefQueryPlanner
 from bioetl.infrastructure.adapters.crossref.response_mapper import (
     CrossRefResponseMapper,
 )
