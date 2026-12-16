@@ -52,7 +52,7 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     target_v37_schema_hash,
     target_v40_schema_hash,
 )
-from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
+from bioetl.infrastructure.adapters.iuphar._receipt_validation import (
     validate_adapter_compatibility,
 )
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig

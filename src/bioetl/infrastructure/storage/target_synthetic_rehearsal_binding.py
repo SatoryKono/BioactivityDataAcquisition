@@ -10,10 +10,12 @@ from typing import cast
 
 import yaml
 
+from bioetl.infrastructure.adapters.iuphar._receipt_validation import (
+    validate_adapter_compatibility,
+)
 from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
 from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
     LoadedIupharProfile,
-    validate_adapter_compatibility,
 )
 from bioetl.infrastructure.config.composite_config_api import load_composite_config
 from bioetl.infrastructure.config.config_root import (
