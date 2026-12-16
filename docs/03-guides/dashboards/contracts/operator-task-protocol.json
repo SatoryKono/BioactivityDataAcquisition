@@ -960,7 +960,7 @@
       "target_panels": [
         {
           "panel_id": 3010,
-          "title": "Inspect Recent Runs (last 20)"
+          "title": "Inspect Recent Runs (last 20) · independent of time range"
         }
       ],
       "initial_context": {
@@ -1042,21 +1042,21 @@
         },
         {
           "panel_id": 3010,
-          "title": "Inspect Recent Runs (last 20)"
+          "title": "Inspect Recent Runs (last 20) · independent of time range"
         },
         {
           "panel_id": 3022,
           "title": "Inspect Run Identity",
           "status": "not_applicable",
           "replacement_panel_id": 3010,
-          "replacement_title": "Inspect Recent Runs (last 20)"
+          "replacement_title": "Inspect Recent Runs (last 20) · independent of time range"
         },
         {
           "panel_id": 3013,
           "title": "Inspect Run Artifacts",
           "status": "not_applicable",
           "replacement_panel_id": 3010,
-          "replacement_title": "Inspect Recent Runs (last 20)"
+          "replacement_title": "Inspect Recent Runs (last 20) · independent of time range"
         }
       ],
       "initial_context": {

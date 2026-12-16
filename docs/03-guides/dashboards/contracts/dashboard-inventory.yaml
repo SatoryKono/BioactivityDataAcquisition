@@ -179,7 +179,7 @@ dashboards:
     panel_count: 3
     key_panels:
       - id: 3010
-        title: Inspect Recent Runs (last 20)
+        title: Inspect Recent Runs (last 20) · independent of time range
         type: table
         description: Twenty recent launches with row-scoped report links and explicit missing-report state
     selector_variables:
