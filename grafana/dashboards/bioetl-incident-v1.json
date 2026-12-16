@@ -3892,12 +3892,6 @@
           ],
           "links": [
             {
-              "title": "Open Run Explorer",
-              "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-              "targetBlank": false,
-              "includeVars": false
-            },
-            {
               "title": "Return to selected run",
               "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9002&${__url_time_range}",
               "includeVars": false,
