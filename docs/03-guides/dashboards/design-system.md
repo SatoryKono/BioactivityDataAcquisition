@@ -233,16 +233,18 @@ colors never override this ordering.
 
 The approved 2026-10-02 cutover ships five dashboards. The first screen answers
 its owner's question from the appropriate evidence scope. Saved assessments never
-borrow a CURRENT or TIME RANGE verdict. First-window height remains 18 grid units;
-all existing numeric layout, typography and coverage budgets remain unchanged.
+borrow a CURRENT or TIME RANGE verdict. The first window ends at grid row 16
+so its key panels fit at 1366 × 768 with 100% browser zoom. The query budget
+still uses its separate first-load window. The existing Run Explorer page-scroll
+exception remains limited to its 20-row catalog.
 
 | Dashboard | First-screen responsibility | Data source | Lower evidence |
 | --- | --- | --- | --- |
 | `bioetl-run-explorer-v1` | Browse the last 20 launches and select a full Run ID | Ops HTTP disk-backed index, independent of dashboard time range | Row passports, Report, and exact-run handoffs |
-| `bioetl-overview-v2` | Saved overall/domain assessment, processing, Trust, and identity | One selected-run-status response, reused by summary and headline | Saved Provider Evidence, stages, and DQ canvas |
-| `bioetl-control-plane-v1` | Exact replay readiness and all checks for selected Run ID | Ops HTTP replay_readiness / replay_checks | All identity anchors, Trust reasons, manifest, lineage, retention and checkpoint |
+| `bioetl-overview-v2` | Saved overall/domain assessment, processing, and Trust | One selected-run-status response, reused by summary and headline | Run identity, saved Provider Evidence, stages, and DQ canvas |
+| `bioetl-control-plane-v1` | Exact replay readiness and all checks for selected Run ID | Ops HTTP replay_readiness / replay_checks | Replay Evidence, identity anchors, Trust reasons, manifest, lineage, retention and checkpoint |
 | `bioetl-dq-v2` | Saved DQ assessment and run identity | Ops HTTP selected-run-status / identity-table | Full-width saved stage/outcome accounting and saved validation |
-| `bioetl-incident-v1` | CURRENT scoped workflow verdict plus GLOBAL ranked suspects and alerts | Prometheus typed workflow and incident rules | Collapsed runtime, provider and control-plane fleet/range evidence |
+| `bioetl-incident-v1` | CURRENT scoped workflow verdict, GLOBAL ranked suspects, and the triage action | Prometheus typed workflow and incident rules | Global alerts, then collapsed runtime, provider and control-plane fleet/range evidence |
 
 `bioetl-runtime` and `bioetl-provider-health-v2` are retired standalone UIDs.
 Provider Evidence uses the selected Run ID on Overview; live provider suspects
@@ -531,7 +533,7 @@ Implementation guardrails:
 Navigation panel 1000 uses five destinations on all five operator dashboards.
 In Native and Adaptive, reserve all 24 columns and two grid rows for the bus.
 Start at y=0 above the Explorer catalog or directly after the primary answer
-on the four detail dashboards (y=3 or y=4). Keep the first-window (y<18)
+on the four detail dashboards (y=3 or y=4). Keep the first-window (y<16)
 and first-load (y<28) budgets separate. Use the numbered destination order
 for keyboard traversal and skip the current dashboard.
 The current dashboard is a non-interactive label. The catalog state, its UTC

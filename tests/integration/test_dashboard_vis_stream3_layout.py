@@ -100,15 +100,16 @@ def test_overview_and_dq_lower_handoffs_are_explicit_links() -> None:
     assert "<a " in nav["options"]["content"] and "href=" in nav["options"]["content"]
 
 
-def test_incident_current_alerts_share_first_window_with_runbook() -> None:
-    """#10254 I1: active alerts + runbook on the first Incident screen."""
+def test_incident_current_alerts_and_runbook_follow_first_window() -> None:
+    """Keep the bounded global alert summary and its runbook one scroll away."""
     dashboard = load_dashboard(_INCIDENT)
     assert 2005 in _root_ids(dashboard)
     alert = _panel(dashboard, 2005)
     suspects = _panel(dashboard, 2010)
     grid = alert.get("gridPos") or {}
-    assert int(grid.get("y") or 99) < FIRST_WINDOW_Y
-    assert int(grid.get("y") or 0) + int(grid.get("h") or 0) <= FIRST_WINDOW_Y
+    assert grid["y"] == FIRST_WINDOW_Y
+    actions = _panel(dashboard, 2001)["gridPos"]
+    assert actions["y"] + actions["h"] == grid["y"]
     expected = root_panel_geometry("canonical")[_INCIDENT.name]
     assert grid == expected[2005]
     assert suspects["gridPos"] == expected[2010]
@@ -116,7 +117,7 @@ def test_incident_current_alerts_share_first_window_with_runbook() -> None:
     links = ((alert.get("fieldConfig") or {}).get("defaults") or {}).get("links") or []
     assert any("runbook" in str(item.get("title", "")).lower() for item in links)
     assert any(_RUNBOOK in str(item.get("url", "")) for item in links)
-    # First-window alerts stay bounded to three rows (layout-budgets bind=limit).
+    # The global alert summary stays bounded to three rows.
     assert alert["transformations"][-1] == {
         "id": "limit",
         "options": {"limitField": 3},

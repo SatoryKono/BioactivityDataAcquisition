@@ -419,9 +419,8 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
         2010: ["Action", "Scope / object", "Signal"],
         2005: ["Alert", "State", "Pipeline / provider"],
     }
-    # Approved incident cascade (owner-decisions p.330): the scope card keeps
-    # h=3, the ranked suspects pack at h=6 and the alerts table at h=7, so the
-    # first window still ends at row 18 and no panel straddles the fold.
+    # Keep the three-row capacity in both tables. Under #14480, the alerts
+    # table starts below the first-window triage action.
     approved_heights = {2010: 6, 2005: 7}
     for panel_id, fields in compact_fields.items():
         panel = after[panel_id]
@@ -468,7 +467,9 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     assert status["x"] == scope["w"] and status["x"] + status["w"] == 24
     assert nav["y"] == scope["y"] + scope["h"]
     assert ranked["gridPos"]["y"] == nav["y"] + nav["h"]
-    assert alerts["gridPos"]["y"] == ranked["gridPos"]["y"] + ranked["gridPos"]["h"]
+    action = after[2001]["gridPos"]
+    assert action["y"] == ranked["gridPos"]["y"] + ranked["gridPos"]["h"]
+    assert alerts["gridPos"]["y"] == action["y"] + action["h"]
     for panel in (ranked, alerts):
         assert panel["gridPos"]["w"] == 24
 

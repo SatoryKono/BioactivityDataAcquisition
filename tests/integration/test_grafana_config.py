@@ -25,7 +25,10 @@ import re
 
 import pytest
 import yaml
-from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
+from tests.integration._dashboard_layout_budgets import (
+    FIRST_WINDOW_Y,
+    ROOT_PANEL_GEOMETRY,
+)
 from tests.integration._grafana_test_support import (
     panel_title_without_clock,
     _PROMQL_METRIC_SELECTOR_RE,
@@ -1203,13 +1206,23 @@ def test_control_plane_dashboard_has_primary_question() -> None:
 
 def test_control_plane_first_window_panel_ids_types_and_bounds() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
-    first = {p["id"]: p for p in dashboard["panels"] if p["gridPos"]["y"] < 18}
-    assert set(first) == {1000, 9400, 9408, 9422, 9423}
-    assert first[9408]["type"] == "table"
-    assert first[9422]["type"] == "stat"
-    assert first[9423]["type"] == "table"
-    assert all(p["gridPos"]["y"] + p["gridPos"]["h"] <= 18 for p in first.values())
-    assert "Unknown is not a pass" in first[9423]["description"]
+    panels = {panel["id"]: panel for panel in dashboard["panels"]}
+    first = {
+        panel_id
+        for panel_id, panel in panels.items()
+        if panel["gridPos"]["y"] < FIRST_WINDOW_Y
+    }
+    assert first == {1000, 9400, 9422, 9423}
+    assert panels[9408]["type"] == "table"
+    assert panels[9408]["gridPos"]["y"] == FIRST_WINDOW_Y
+    assert panels[9422]["type"] == "stat"
+    assert panels[9423]["type"] == "table"
+    assert all(
+        panels[panel_id]["gridPos"]["y"] + panels[panel_id]["gridPos"]["h"]
+        <= FIRST_WINDOW_Y
+        for panel_id in first
+    )
+    assert "Unknown is not a pass" in panels[9423]["description"]
 
 
 def test_control_plane_l1_has_single_next_step_panel_with_expected_target() -> None:
@@ -1424,12 +1437,12 @@ def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-overview-v2.json"))
     panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
     assert panels[9002]["options"]["cellHeight"] == "sm"
-    # Phase 4.3 / rev7 §4.3 / F-30: h in 7–8 with limitField=6. Subtitle is
-    # nav-bus chrome (nav h=3), so domains keep table_h=7 and max(y+h)≤18.
+    # Domains remain on the first screen; the full identity is immediately below.
     assert (
         panels[9002]["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9002]
     )
-    assert panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"] <= 18
+    domains = panels[9002]["gridPos"]
+    assert panels[9300]["gridPos"]["y"] == domains["y"] + domains["h"]
     assert 215 not in panels
     explorer = load_dashboard(Path("grafana/dashboards/bioetl-run-explorer-v1.json"))
     assert {p["id"] for p in get_dashboard_panels(explorer)} == {1000, 1, 3010}

@@ -392,11 +392,11 @@ const {
 const panels = [
   { id: 1, type: "text", gridPos: { x: 0, y: 0, w: 24, h: 4 } },
   { id: 2, type: "row", gridPos: { x: 0, y: 8, w: 24, h: 1 } },
-  { id: 3, type: "table", gridPos: { x: 0, y: 11, w: 24, h: 7 } },
-  { id: 4, type: "table", gridPos: { x: 0, y: 18, w: 24, h: 5 } },
+  { id: 3, type: "table", gridPos: { x: 0, y: 10, w: 24, h: 6 } },
+  { id: 4, type: "table", gridPos: { x: 0, y: 16, w: 24, h: 5 } },
 ];
 const selected = selectFirstWindowPanels(panels);
-if (FIRST_WINDOW_Y !== 18) throw new Error(String(FIRST_WINDOW_Y));
+if (FIRST_WINDOW_Y !== 16) throw new Error(String(FIRST_WINDOW_Y));
 if (selected.map((p) => p.id).join(",") !== "1,3") {
   throw new Error(JSON.stringify(selected.map((p) => p.id)));
 }
@@ -504,7 +504,7 @@ def test_containment_manifest_schema_rejects_incomplete_panels() -> None:
 const { validateContainmentManifest } = require(process.argv[1]);
 const valid = {
   status: "ok",
-  firstWindowY: 18,
+  firstWindowY: 16,
   tolerancePx: 2,
   overflowCount: 0,
   panels: [{
