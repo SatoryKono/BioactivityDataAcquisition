@@ -25,6 +25,7 @@ from .effective_policy import (
     KEYWORD_CLASS_RULE,
     REVIEWED_CLASS_RULE,
     TRANSCRIPTION_FACTOR_CLASS,
+    WORKING_SUBCLASS_REVIEW_RULES_VERSION,
     activity_name_objection,
     allows_catalytic_name_fallback,
     class_review_objection,
@@ -1667,7 +1668,30 @@ def _effective_policy(
             return outcome, None
         selected, content = fallback
     objection = _candidate_objection(row, snapshot, match, selected, reviewed, hits)
+    if objection is not None and selected.rule_id == KEYWORD_CLASS_RULE:
+        replacement = _reviewed_keyword_replacement(row, outcome, reviewed)
+        if replacement is not None:
+            return replacement
     return _policy_result(row, outcome, selected, content, objection)
+
+
+def _reviewed_keyword_replacement(
+    row: ValidatedInput, outcome: Resolution, reviewed: ReviewedClass | None
+) -> tuple[Resolution, EvidenceDraft] | None:
+    """Recover a rejected name inference with a scoped RF-005 review."""
+    if (
+        reviewed is None
+        or outcome.iuphar_class is not None
+        or row.provenance.rules_version != WORKING_SUBCLASS_REVIEW_RULES_VERSION
+    ):
+        return None
+    selected = select_reviewed_class(outcome, reviewed.effective_class)
+    if (
+        class_review_objection(row, selected, reviewed, _source_business(row))
+        is not None
+    ):
+        return None
+    return _policy_result(row, outcome, selected, _review_content(reviewed), None)
 
 
 def _candidate_objection(
