@@ -265,7 +265,10 @@ def test_pfill_12_workflow_browser_is_not_panel_3010() -> None:
     assert 3010 in panels
     assert 3020 not in panels
     browse = panels[3010]
-    assert browse.get("title") == "Inspect Recent Runs (last 20)"
+    assert (
+        browse.get("title")
+        == "Inspect Recent Runs (last 20) · independent of time range"
+    )
     browse_url = ((browse.get("targets") or [])[0]).get("url")
     assert "pipeline-run-reports" in str(browse_url)
     assert "workflow-run-reports" not in str(browse_url)

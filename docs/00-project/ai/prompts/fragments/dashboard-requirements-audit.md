@@ -91,7 +91,7 @@ HTML copy roles (`DASH-COPY-008`): `<b>` numbered dashboard name, `<em>` panel t
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 1000 | 0 | first-window | text | (empty in JSON) |  | chrome |
-| 3010 | 2 | first-window | table | Inspect Recent Runs (last 20) | BioETL Ops HTTP | data |
+| 3010 | 2 | first-window | table | Inspect Recent Runs (last 20) · independent of time range | BioETL Ops HTTP | data |
 
 ### 1. Trust `bioetl-control-plane-v1`
 - Question: Can the selected run be exactly replayed from saved inputs?

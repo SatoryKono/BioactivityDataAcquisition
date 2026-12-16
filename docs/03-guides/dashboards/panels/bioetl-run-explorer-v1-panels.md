@@ -100,6 +100,6 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 
 | ID | Title | Type |
 | --- | --- | --- |
-| 3010 | Inspect Recent Runs (last 20) | table |
+| 3010 | Inspect Recent Runs (last 20) · independent of time range | table |
 | 1 | Understand Run Scope | text |
 <!-- END SHIPPED PANEL INVENTORY -->

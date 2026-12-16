@@ -58,6 +58,12 @@ it('forwards twenty runs to the wide grid without forcing pagination and retains
   expect(screen.getByText('20 / 20')).toBeInTheDocument();
   expect(screen.getByText('Workflow-19')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Next run' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+  const dialog = within(screen.getByRole('dialog', { name: 'Run details' }));
+  expect(dialog.getByText('run_id-19')).toBeInTheDocument();
+  fireEvent.click(dialog.getByRole('button', { name: 'Close' }));
+  expect(screen.getByText('20 / 20')).toBeInTheDocument();
+  expect(screen.getByText('Workflow-19')).toBeInTheDocument();
 });
 
 it('compares twenty recent runs at the audit width with exact row actions', () => {
