@@ -478,6 +478,70 @@
         "allValue": null,
         "current": {
           "selected": true,
+          "text": "Selection",
+          "value": "{\"state\":\"pending\",\"requested\":{\"pipeline\":\"All\",\"run_id\":\"-\"}}"
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "bioetl-ops-http"
+        },
+        "definition": "/ops/control-plane/selector-context?workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&run_id=${run_id}&timezone=${__timezone}&dashboard_snapshot=1",
+        "description": "Both identity variables and their availability use this response.",
+        "hide": 2,
+        "includeAll": false,
+        "label": "Selected Run Context",
+        "multi": false,
+        "name": "selected_context_snapshot",
+        "options": [
+          {
+            "selected": true,
+            "text": "Selection",
+            "value": "{\"state\":\"pending\",\"requested\":{\"pipeline\":\"All\",\"run_id\":\"-\"}}"
+          }
+        ],
+        "query": {
+          "queryType": "infinity",
+          "refId": "variable",
+          "infinityQuery": {
+            "format": "table",
+            "parser": "backend",
+            "root_selector": "($snapshot := {\"selected\":selected,\"requested\":requested,\"state\":state,\"reason\":reason}; [{\"text\":\"Selection\",\"value\":$string($snapshot)}])",
+            "type": "json",
+            "source": "url",
+            "url_options": {
+              "method": "GET",
+              "data": ""
+            },
+            "url": "/ops/control-plane/selector-context?workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&run_id=${run_id}&timezone=${__timezone}&dashboard_snapshot=1",
+            "columns": [
+              {
+                "selector": "text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "value",
+                "text": "__value",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "refresh": 2,
+        "regex": "",
+        "skipUrlSync": true,
+        "sort": 0,
+        "tagValuesQuery": "",
+        "tags": [],
+        "tagsQuery": "",
+        "type": "query",
+        "useTags": false,
+        "allowCustomValue": false
+      },
+      {
+        "allValue": null,
+        "current": {
+          "selected": true,
           "text": "-",
           "value": "-"
         },
@@ -485,8 +549,8 @@
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "/ops/control-plane/selector-context?workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&run_id=${run_id}&timezone=${__timezone}&allow_stale=1",
-        "description": "Resolved saved-run identity when available; otherwise retain the original request for missing-run diagnostics, without claiming evidence.",
+        "definition": "${selected_context_snapshot:raw}",
+        "description": "Resolved saved-run identity from the shared snapshot. When unavailable, use the original request without claiming evidence.",
         "hide": 2,
         "includeAll": false,
         "label": "Selected Run ID",
@@ -507,12 +571,8 @@
             "parser": "backend",
             "root_selector": "($v := selected.run_id; $id := $exists($v) and $v != \"\" and $v != \"-\" ? $v : requested.run_id; [{\"text\":$string($id),\"value\":$string($id)}])",
             "type": "json",
-            "source": "url",
-            "url_options": {
-              "method": "GET",
-              "data": ""
-            },
-            "url": "/ops/control-plane/selector-context?workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&run_id=${run_id}&timezone=${__timezone}&allow_stale=1",
+            "source": "inline",
+            "url": "",
             "columns": [
               {
                 "selector": "text",
@@ -524,7 +584,8 @@
                 "text": "__value",
                 "type": "string"
               }
-            ]
+            ],
+            "data": "${selected_context_snapshot:raw}"
           }
         },
         "refresh": 2,
@@ -548,8 +609,8 @@
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "/ops/control-plane/selector-context?workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&run_id=${run_id}&timezone=${__timezone}&allow_stale=1",
-        "description": "Resolved saved-run identity when available; otherwise retain the original request for missing-run diagnostics, without claiming evidence.",
+        "definition": "${selected_context_snapshot:raw}",
+        "description": "Resolved saved-run identity from the shared snapshot. When unavailable, use the original request without claiming evidence.",
         "hide": 2,
         "includeAll": false,
         "label": "Selected Pipeline",
@@ -570,12 +631,8 @@
             "parser": "backend",
             "root_selector": "($v := selected.pipeline; $id := $exists($v) and $v != \"\" and $v != \"unknown\" and $not($lowercase($string($v)) in [\"all\", \"$__all\", \".*\", \"-\"]) ? $v : requested.pipeline; [{\"text\":$string($id),\"value\":$string($id)}])",
             "type": "json",
-            "source": "url",
-            "url_options": {
-              "method": "GET",
-              "data": ""
-            },
-            "url": "/ops/control-plane/selector-context?workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&run_id=${run_id}&timezone=${__timezone}&allow_stale=1",
+            "source": "inline",
+            "url": "",
             "columns": [
               {
                 "selector": "text",
@@ -587,7 +644,8 @@
                 "text": "__value",
                 "type": "string"
               }
-            ]
+            ],
+            "data": "${selected_context_snapshot:raw}"
           }
         },
         "refresh": 2,
@@ -607,7 +665,7 @@
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "{\"snapshots\":[${workflow_catalog_snapshot:raw},${pipeline_catalog_snapshot:raw},${run_type_catalog_snapshot:raw},${run_catalog_status:raw}]}",
+        "definition": "{\"snapshots\":[${workflow_catalog_snapshot:raw},${pipeline_catalog_snapshot:raw},${run_type_catalog_snapshot:raw},${run_catalog_status:raw}],\"selection\":${selected_context_snapshot:raw}}",
         "description": "Combined availability of the visible catalog selectors.",
         "query": {
           "queryType": "infinity",
@@ -615,7 +673,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "($unavailable := snapshots[state = \"unavailable\"]; $stale := snapshots[state = \"stale\"]; $seen := $exists($unavailable) ? $unavailable[0].observed_at : $exists($stale) ? $stale[0].observed_at : null; $label := $exists($unavailable) ? \"UNAVAILABLE\" : $exists($stale) ? \"STALE\" : $exists(snapshots[state = \"empty\"]) ? \"EMPTY\" : $count(snapshots[state = \"fresh\"]) = $count(snapshots) ? \"FRESH\" : \"N/A\"; $status := $label = \"UNAVAILABLE\" ? \"Catalog unavailable\" : $label = \"EMPTY\" ? \"No runs for the selected scope\" : $label = \"STALE\" ? \"Stale catalog\" : $label = \"FRESH\" ? \"Fresh catalog\" : \"Catalog status pending\"; $time := $seen ? $replace($substring($seen, 0, 16), \"T\", \" \") & \" UTC\"; $detail := $time ? $status & \" · last read \" & $time : $status; $display := $label = \"STALE\" and $time ? $label & \" · \" & $time : $label; [{\"text\":$display,\"value\":$detail}])",
+            "root_selector": "($unavailable := snapshots[state = \"unavailable\"]; $stale := snapshots[state = \"stale\"]; $seen := $exists($unavailable) ? $unavailable[0].observed_at : $exists($stale) ? $stale[0].observed_at : null; $label := $exists($unavailable) ? \"UNAVAILABLE\" : $exists($stale) ? \"STALE\" : $exists(snapshots[state = \"empty\"]) ? \"EMPTY\" : $count(snapshots[state = \"fresh\"]) = $count(snapshots) ? \"FRESH\" : \"N/A\"; $status := $label = \"UNAVAILABLE\" ? \"Catalog unavailable\" : $label = \"EMPTY\" ? \"No runs for the selected scope\" : $label = \"STALE\" ? \"Stale catalog\" : $label = \"FRESH\" ? \"Fresh catalog\" : \"Catalog status pending\"; $time := $seen ? $replace($substring($seen, 0, 16), \"T\", \" \") & \" UTC\"; $detail := $time ? $status & \" · last read \" & $time : $status; $display := $label = \"STALE\" and $time ? $label & \" · \" & $time : $label; $failed := selection.state = \"unavailable\"; $reason := \"Selection check unavailable (\" & selection.reason & \") · \" & $detail; [{\"text\":$failed ? \"CHECK UNAVAILABLE\" : $display,\"value\":$failed ? $reason : $detail}])",
             "type": "json",
             "source": "inline",
             "url": "",
@@ -631,7 +689,7 @@
                 "type": "string"
               }
             ],
-            "data": "{\"snapshots\":[${workflow_catalog_snapshot:raw},${pipeline_catalog_snapshot:raw},${run_type_catalog_snapshot:raw},${run_catalog_status:raw}]}"
+            "data": "{\"snapshots\":[${workflow_catalog_snapshot:raw},${pipeline_catalog_snapshot:raw},${run_type_catalog_snapshot:raw},${run_catalog_status:raw}],\"selection\":${selected_context_snapshot:raw}}"
           }
         },
         "refresh": 1,
