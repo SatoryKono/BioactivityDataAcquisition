@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "3397f947afc0b3307ae15dd4ec23097da824d661",
+  "source_ref": "fb0b267f344f681347f67fc0aed753b3972c38c7",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_health_server_routing_support.py": "The dashboard snapshot opt-in responds with an unverified selector state through the existing HTTP writer. The existing bounded work and thread-backed resource acquisitions and cleanup retain their owners.",
+    "src/bioetl/interfaces/http/_health_server_control_plane_scope.py": "The fallback normalizes the original pipeline and run ID and returns a data-only response without acquiring a resource or changing cleanup."
+  }
+}
