@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "b9a9f8452134ac4a9e65a9697f8ab1edd4f04c24",
+  "source_ref": "83da9bf6e37a1b6a48976c43fd9e212f5b9321e5",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": "Selects component-only EC preparation and passes the matching policy into the existing pure projection, with no resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_contract.py": "Validates the optional EC matching policy and houses the existing direct-column guard, with no resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py": "Records the optional EC policy in the existing conversion ledger. File paths, acquisition calls, ownership and cleanup are unchanged."
+  }
+}

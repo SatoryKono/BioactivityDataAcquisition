@@ -555,6 +555,40 @@ def test_raw_and_canonical_hashes_are_distinct_and_source_unchanged(tmp_path: Pa
     assert parsed["target_id"] == "" and parsed["target_chembl_id"] == "CHEMBL1"
 
 
+def test_export_can_bind_standalone_shadow_ec_preparation(tmp_path: Path):
+    from bioetl.infrastructure.adapters.iuphar.canonical_target_rows import (
+        _restore_normalized_silver_types,
+    )
+    from bioetl.infrastructure.adapters.iuphar.ec_projection import prepare_ec_input
+    from iuphar_target_class.identifier_roles import GOLD_FAMILY_POLICY_VERSION
+
+    historical, request, row = _export(tmp_path)
+    prepared = export_canonical_cohort(
+        replace(request, standalone_ec_matching_policy=GOLD_FAMILY_POLICY_VERSION),
+        output_dir=tmp_path / "prepared",
+    )
+
+    expected = prepare_ec_input(
+        _restore_normalized_silver_types(row),
+        joined=False,
+        component_identity_only=True,
+    )
+    projected = project_target_fields(
+        expected, "9606", matching_policy_version=GOLD_FAMILY_POLICY_VERSION
+    )
+    fields = next(csv.DictReader(io.StringIO(prepared.canonical_path.read_text())))
+    assert {name: fields[name] for name in projected} == {
+        name: value or "" for name, value in projected.items()
+    }
+    assert prepared.raw_sha256 == historical.raw_sha256 == request.source_sha256
+    assert prepared.raw_copy_path.read_bytes() == request.source_path.read_bytes()
+    assert prepared.canonical_sha256 != historical.canonical_sha256
+    ledger = json.loads(prepared.conversion_ledger_path.read_bytes())
+    assert ledger["standalone_ec_preparation"] == "component_identity_only"
+    assert ledger["matching_policy_version"] == GOLD_FAMILY_POLICY_VERSION
+    _verify_conversion_rows(prepared.canonical_path.read_bytes(), ledger)
+
+
 def test_csv_and_arrow_sources_share_typed_source_business_data(tmp_path: Path):
     source, row = _source(
         tmp_path,

@@ -11,8 +11,10 @@ from typing import Final, Literal
 from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
+from iuphar_target_class.identifier_roles import EC_EFFECTIVE_POLICIES
 from iuphar_target_class.identity_channels import (
     CLASSIFIER_OWNED_INPUT_FIELDS,
+    _classifier_owned_field,
     candidate_replay_enabled,
 )
 
@@ -128,6 +130,7 @@ class CohortExportRequest:
         "chembl_target_kernel_v1", "chembl_target_kernel_extended_v1"
     ] = KERNEL_V1
     canonical_format_version: CanonicalFormatVersion = CANONICAL_FORMAT_V1
+    standalone_ec_matching_policy: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -186,6 +189,18 @@ def _direct_identity(row: Mapping[str, object], column: str) -> str | None:
     return str(value)
 
 
+def _validate_direct_column(direct_column: str, input_contract: str) -> None:
+    if input_contract == KERNEL_EXTENDED_V1 and any(
+        _classifier_owned_field(direct_column)
+        or part in _CLASSIFIER_OWNED
+        or part in {"target_id", "target_chembl_id", "entity_id"}
+        for part in re.split(r"\.|__", direct_column)
+    ):
+        raise ValueError(
+            "classifier-owned or ChEMBL identity cannot be selected as direct IUPHAR identity"
+        )
+
+
 def _validate_request(
     request: CohortExportRequest, *, replay_version: str | None = None
 ) -> None:
@@ -211,6 +226,11 @@ def _validate_request(
         )
     if re.fullmatch(r"[0-9a-f]{64}", request.source_sha256) is None:
         raise ValueError("expected pinned normalized source SHA-256")
+    if (
+        request.standalone_ec_matching_policy is not None
+        and request.standalone_ec_matching_policy not in EC_EFFECTIVE_POLICIES
+    ):
+        raise ValueError("standalone EC preparation requires an EC matching policy")
     if request.input_contract_version not in {KERNEL_V1, KERNEL_EXTENDED_V1}:
         raise ValueError("unsupported canonical input contract version")
     if request.direct_iuphar_id_column in {

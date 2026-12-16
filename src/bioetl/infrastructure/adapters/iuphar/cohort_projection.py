@@ -77,6 +77,14 @@ def export_canonical_cohort(
             "target_kind": request.target_kind,
             "direct_iuphar_id_column": request.direct_iuphar_id_column,
             **(
+                {
+                    "standalone_ec_preparation": "component_identity_only",
+                    "matching_policy_version": request.standalone_ec_matching_policy,
+                }
+                if request.standalone_ec_matching_policy is not None
+                else {}
+            ),
+            **(
                 {"input_contract_version": request.input_contract_version}
                 if request.canonical_format_version == CANONICAL_FORMAT_V1
                 or request.input_contract_version == KERNEL_EXTENDED_V1
