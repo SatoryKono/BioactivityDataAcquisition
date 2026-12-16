@@ -25,6 +25,7 @@ from .effective_policy import (
     KEYWORD_CLASS_RULE,
     REVIEWED_CLASS_RULE,
     TRANSCRIPTION_FACTOR_CLASS,
+    WORKING_SUBCLASS_REVIEW_RULES_VERSION,
     activity_name_objection,
     allows_catalytic_name_fallback,
     class_review_objection,
@@ -1667,7 +1668,26 @@ def _effective_policy(
             return outcome, None
         selected, content = fallback
     objection = _candidate_objection(row, snapshot, match, selected, reviewed, hits)
-    return _policy_result(row, outcome, selected, content, objection)
+    return _policy_result(row, outcome, selected, content, objection, reviewed=reviewed)
+
+
+def _reviewed_keyword_replacement(
+    row: ValidatedInput, outcome: Resolution, reviewed: ReviewedClass | None
+) -> tuple[Resolution, str] | None:
+    """Recover a rejected name inference with a scoped RF-005 review."""
+    if (
+        reviewed is None
+        or outcome.iuphar_class is not None
+        or row.provenance.rules_version != WORKING_SUBCLASS_REVIEW_RULES_VERSION
+    ):
+        return None
+    selected = select_reviewed_class(outcome, reviewed.effective_class)
+    if (
+        class_review_objection(row, selected, reviewed, _source_business(row))
+        is not None
+    ):
+        return None
+    return selected, _review_content(reviewed)
 
 
 def _candidate_objection(
@@ -1707,8 +1727,15 @@ def _policy_result(
     selected: Resolution,
     content: str,
     objection: tuple[str, str] | None,
+    *,
+    reviewed: ReviewedClass | None,
 ) -> tuple[Resolution, EvidenceDraft]:
-    """Keep rejected assertions in evidence without promoting the local class."""
+    """Resolve a rejected assertion or record the objection with its evidence."""
+    if objection is not None and selected.rule_id == KEYWORD_CLASS_RULE:
+        replacement = _reviewed_keyword_replacement(row, outcome, reviewed)
+        if replacement is not None:
+            selected, content = replacement
+            objection = None
     if objection is not None:
         reason, detail = objection
         return replace(
