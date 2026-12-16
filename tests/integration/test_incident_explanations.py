@@ -192,11 +192,9 @@ def test_triage_points_at_the_fleet_row_on_this_page() -> None:
     assert "Stage metrics" in content
     assert "viewPanel=22011" in content
     assert "Open Pipeline Diagnostics" not in content
-    assert "Fleet blockers" in panels[2001]["description"]
-    assert (
-        "Fleet run accounting and stage progress on this page"
-        in panels[2001]["description"]
-    )
+    assert "Open Telemetry Coverage" in content
+    assert "viewPanel=9491" in content
+    assert "Runtime blocker diagnostics" in panels[2001]["description"]
     for panel_id in (2020, 32010, 32005, 9700):
         assert panels[panel_id]["description"]
 

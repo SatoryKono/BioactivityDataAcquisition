@@ -450,19 +450,25 @@ def test_f05_canvas_halves_do_not_overlap() -> None:
     assert status["top"] + status["height"] <= detail["top"]
 
 
-def test_f30_domains_panel_heights_are_compact() -> None:
-    """F-30 / §4.3: domains tables use h in 7–8 at limitField 6."""
+def test_f30_domains_panel_heights_match_their_layout() -> None:
+    """Show six domains in the Overview answer band or a compact collapsed section."""
     cases = (
-        ("grafana/dashboards/bioetl-overview-v2.json", 9002),
-        ("grafana/dashboards/bioetl-dq-v2.json", 9451),
-        ("grafana/dashboards/bioetl-incident-v1.json", 9451),
+        # Overview 9002 shares the height of the context and identity cards.
+        ("bioetl-overview-v2", 9002, (11,)),
+        ("bioetl-dq-v2", 9451, (7, 8)),
+        ("bioetl-incident-v1", 9451, (7, 8)),
     )
-    for path, panel_id in cases:
-        panel = _panel_by_id(
-            json.loads(Path(path).read_text(encoding="utf-8")), panel_id
-        )
+    for uid, panel_id, heights in cases:
+        path = Path(f"grafana/dashboards/{uid}.json")
+        panel = _panel_by_id(json.loads(path.read_text(encoding="utf-8")), panel_id)
         height = int(panel["gridPos"]["h"])
-        assert 7 <= height <= 8, f"{path}:{panel_id} h={height}"
+        assert height in heights, f"{uid}:{panel_id} h={height}, expected {heights}"
+        limits = [
+            item["options"]["limitField"]
+            for item in panel.get("transformations", [])
+            if item.get("id") == "limit"
+        ]
+        assert limits == [6], f"{uid}:{panel_id} limits={limits}"
 
 
 def test_seed_dc6_pipeline_run_report_writes_matching_identity(

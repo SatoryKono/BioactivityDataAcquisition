@@ -1249,8 +1249,49 @@ def _shift_panel_tree(panel: dict[str, Any], *, delta: int) -> None:
             grid["y"] = int(grid["y"]) + delta
 
 
-_INCIDENT_TAIL_ROW_ORDER = (8809, 8808, 8811, 8812, 32010, 32005, 9450, 9700)
-_INCIDENT_TAIL_CARD_IDS = frozenset({9460, 9452})
+_INCIDENT_TAIL_ROW_ORDER = (
+    8809,
+    32010,
+    32005,
+    2020,
+    2099,
+    2100,
+    9450,
+    9700,
+    8817,
+    8808,
+    8813,
+    8811,
+    8814,
+    8812,
+    8815,
+    8816,
+)
+_INCIDENT_SAVED_RUN_ACTION_IDS = (9460, 9452)
+
+
+def _group_incident_saved_run_actions(panels: list[dict[str, Any]]) -> None:
+    """Keep the stage and identity actions in the saved-run evidence row."""
+    row = next((panel for panel in panels if panel.get("id") == 9450), None)
+    if row is None:
+        return
+    children = row.get("panels", [])
+    actions = {
+        panel["id"]: panel
+        for panel in [*children, *panels]
+        if panel.get("id") in _INCIDENT_SAVED_RUN_ACTION_IDS
+    }
+    evidence = [child for child in children if child.get("id") not in actions]
+    y = max(
+        (child["gridPos"]["y"] + child["gridPos"]["h"] for child in evidence),
+        default=row["gridPos"]["y"] + 1,
+    )
+    for x, panel_id in enumerate(_INCIDENT_SAVED_RUN_ACTION_IDS):
+        if action := actions.get(panel_id):
+            action["gridPos"].update(x=x * 12, y=y, w=12, h=3)
+            evidence.append(action)
+    row["panels"] = evidence
+    panels[:] = [panel for panel in panels if panel.get("id") not in actions]
 
 
 def _incident_tail_cursor(panels: list[dict[str, Any]], tail_ids: set[int]) -> int:
@@ -1258,8 +1299,6 @@ def _incident_tail_cursor(panels: list[dict[str, Any]], tail_ids: set[int]) -> i
     cursor = 0
     for panel in panels:
         if not isinstance(panel, dict) or id(panel) in tail_ids:
-            continue
-        if panel.get("id") in _INCIDENT_TAIL_CARD_IDS:
             continue
         for descendant in _walk_panels([panel]):
             geometry = _panel_geometry(descendant)
@@ -1274,6 +1313,7 @@ def _pack_incident_tail_rows(payload: dict[str, Any]) -> None:
     if payload.get("uid") != "bioetl-incident-v1":
         return
     panels = payload.get("panels") or []
+    _group_incident_saved_run_actions(panels)
     tail = [
         panel
         for panel in panels
@@ -1289,12 +1329,9 @@ def _pack_incident_tail_rows(payload: dict[str, Any]) -> None:
         if not isinstance(grid, dict) or not isinstance(grid.get("y"), int):
             continue
         _shift_panel_tree(row, delta=cursor - int(grid["y"]))
+        if row.get("id") == 2099:
+            _pack_fleet_children(row)
         cursor += int(grid.get("h") or 1)
-    # These two half-width cards share the band immediately after the rows.
-    # Excluding them from the initial cursor avoids retaining their old gap.
-    for panel in panels:
-        if panel.get("id") in _INCIDENT_TAIL_CARD_IDS:
-            _shift_panel_tree(panel, delta=cursor - panel["gridPos"]["y"])
 
 
 def _pack_control_plane_rows(root: list[dict[str, Any]]) -> None:
@@ -2568,7 +2605,15 @@ _FLEET_CARD_WIDTHS = {
     1: 12,
     3: 12,
     104: 24,
+    133: 12,
+    121: 12,
+    102: 12,
+    103: 12,
 }
+
+# Stage Progress needs space for several entries per page.
+_FLEET_CARD_MIN_HEIGHTS = {2460: 7}
+_FLEET_CARD_FIXED_HEIGHTS = {205: 3}
 
 
 def _pack_fleet_children(row: dict[str, Any]) -> None:
@@ -2593,9 +2638,10 @@ def _pack_fleet_children(row: dict[str, Any]) -> None:
         width = _FLEET_CARD_WIDTHS.get(
             child["id"], min(24, max(1, int(grid.get("w") or 24)))
         )
-        # Stage Progress must fit multiple rows per page in a full render.
-        min_height = 7 if child.get("id") == 2460 else 1
-        height = max(min_height, int(grid.get("h") or 4))
+        min_height = _FLEET_CARD_MIN_HEIGHTS.get(child["id"], 1)
+        height = _FLEET_CARD_FIXED_HEIGHTS.get(
+            child["id"], max(min_height, int(grid.get("h") or 4))
+        )
         if x and x + width > 24:
             y += row_height
             x = 0
@@ -3192,7 +3238,6 @@ def apply_to_dashboard(
                 continue
             _pack_fleet_children(fleet)
             reflow_fleet_row(fleet, description=theme.description)
-        _pack_incident_tail_rows(payload)
     if current_uid == "bioetl-overview-v2":
         from scripts.ops.observability.grafana._overview_global_alerts import (
             embed_global_alerts,
@@ -3236,6 +3281,10 @@ def apply_to_dashboard(
         )
 
         align_native_incident_fold(payload)
+        _pack_incident_tail_rows(payload)
+        payload["panels"].sort(
+            key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"])
+        )
     if current_uid == "bioetl-overview-v2":
         panels = payload["panels"]
         _apply_first_window_geometry(panels, _OVERVIEW_ANSWER_GEOMETRY, uid=current_uid)
@@ -3340,8 +3389,8 @@ def _apply_phase25_srs_prr_budget(payload: dict[str, Any], *, current_uid: str) 
     _rewrite_links_in_obj(payload)
     _named_f13_rule(payload)
     if current_uid == "bioetl-incident-v1":
-        # Phase 4.2/4.3: keep 8808 band widths and domains 9451 h=8 after layout
-        # builders that still stamp h=12 for domain tables.
+        # Preserve full fleet bands and the saved-run domain table height
+        # after the dashboard layout builders have run.
         from scripts.ops.observability.grafana.apply_phase4_reflow import (
             apply_incident as apply_phase4_incident_reflow,
         )

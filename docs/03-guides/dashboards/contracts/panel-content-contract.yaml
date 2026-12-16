@@ -2500,7 +2500,7 @@ dashboards:
         render_profiles:
         - desktop_dark
       '8808':
-        title: Fleet run accounting and stage progress
+        title: Fleet run outcomes and accounting
         role: row_group
         tier: 4
         scope: current
@@ -2549,7 +2549,7 @@ dashboards:
         - not_applicable
         render_profiles: *id006
       '8811':
-        title: 'Fleet evidence chain: manifest, lineage, replay, ledger'
+        title: Fleet manifests and lineage
         role: row_group
         tier: 4
         scope: current
@@ -2567,7 +2567,82 @@ dashboards:
         - full_light
         - zoom_200
       '8812':
-        title: Fleet platform and provider signals
+        title: Fleet provider and quality alerts
+        role: row_group
+        tier: 4
+        scope: current
+        scope_class: current
+        evidence_source: grafana_builtin
+        empty_state_class: unsupported
+        state_model:
+        - N/A
+        required_copy:
+        - operator_guidance
+        fixture_cases:
+        - not_applicable
+        render_profiles: *id007
+      '8813':
+        title: Fleet stages and runtime errors
+        role: row_group
+        tier: 4
+        scope: current
+        scope_class: current
+        evidence_source: grafana_builtin
+        empty_state_class: unsupported
+        state_model:
+        - N/A
+        required_copy:
+        - operator_guidance
+        fixture_cases:
+        - not_applicable
+        render_profiles: *id007
+      '8814':
+        title: Fleet replay, checkpoints and ledger
+        role: row_group
+        tier: 4
+        scope: current
+        scope_class: current
+        evidence_source: grafana_builtin
+        empty_state_class: unsupported
+        state_model:
+        - N/A
+        required_copy:
+        - operator_guidance
+        fixture_cases:
+        - not_applicable
+        render_profiles: *id007
+      '8815':
+        title: Fleet storage and process signals
+        role: row_group
+        tier: 4
+        scope: current
+        scope_class: current
+        evidence_source: grafana_builtin
+        empty_state_class: unsupported
+        state_model:
+        - N/A
+        required_copy:
+        - operator_guidance
+        fixture_cases:
+        - not_applicable
+        render_profiles: *id007
+      '8816':
+        title: Fleet audit storage
+        role: row_group
+        tier: 4
+        scope: current
+        scope_class: current
+        evidence_source: grafana_builtin
+        empty_state_class: unsupported
+        state_model:
+        - N/A
+        required_copy:
+        - operator_guidance
+        fixture_cases:
+        - not_applicable
+        render_profiles: *id007
+      '8817':
+        title: Runtime blocker diagnostics
         role: row_group
         tier: 4
         scope: current

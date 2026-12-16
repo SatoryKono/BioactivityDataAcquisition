@@ -164,8 +164,10 @@ def test_runtime_detect_row_stays_below_first_window_tables() -> None:
 
 def test_runtime_redundant_guidance_panels_stay_out_of_root_layout() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
-    row = next(p for p in dashboard["panels"] if p["id"] == 8812)
-    detail = next(p for p in row["panels"] if p["id"] == 242)
+    row = next(p for p in dashboard["panels"] if p["id"] == 8817)
+    (detail,) = row["panels"]
+    assert detail["id"] == 242
+    assert len(detail["targets"]) == 10
     assert row["collapsed"] is True
     assert detail["title"] == "Inspect Active Runtime Blocker Detail"
     assert detail["gridPos"]["y"] > row["gridPos"]["y"]
@@ -206,14 +208,14 @@ def test_incident_observability_row_and_legend_are_separate_from_fleet() -> None
     root = dashboard["panels"]
     row = next(p for p in root if p["id"] == 8809)
     fleet = next(p for p in root if p["id"] == 8808)
-    assert root.index(row) + 1 == root.index(fleet)
+    assert root.index(row) == root.index(next(p for p in root if p["id"] == 2001)) + 1
     assert row["title"] == "Observability Signals"
     assert row["collapsed"] is True
     assert (
         "Collapsed header states: OK, WARN, CRIT/FIRING, UNKNOWN" in row["description"]
     )
     assert "A blank cell is not a measured zero." in row["description"]
-    assert row["gridPos"]["y"] + 1 == fleet["gridPos"]["y"]
+    assert row["gridPos"]["y"] < fleet["gridPos"]["y"]
     assert {p["id"] for p in row["panels"]} == {8810, 9102, 907, 894, 9491}
     _assert_panels_stay_in_grid_without_overlap(row["panels"], context="Observability")
     legend_panel = next(p for p in row["panels"] if p["id"] == 8810)

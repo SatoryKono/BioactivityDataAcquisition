@@ -12,7 +12,6 @@ from scripts.ops.observability.grafana._incident_fleet_rows import FLEET_ROW_THE
 from scripts.ops.observability.grafana.apply_phase4_reflow import (
     DOMAINS_HEIGHT,
     DOMAINS_PANEL_ID,
-    FLEET_ROW_ID,
     apply_incident,
     incomplete_bands,
 )
@@ -23,19 +22,12 @@ pytestmark = pytest.mark.unit
 INCIDENT = Path("grafana/dashboards/bioetl-incident-v1.json")
 
 
-def test_incident_fleet_bands_sum_to_24() -> None:
-    data = json.loads(INCIDENT.read_text(encoding="utf-8"))
-    assert incomplete_bands(data) == []
-    row = next(p for p in data["panels"] if p.get("id") == FLEET_ROW_ID)
-    assert "sum to 24" in (row.get("description") or "")
-
-
 def test_every_themed_fleet_row_keeps_the_width_fill_rule() -> None:
     """The shelf is split into themed rows (#14307); each keeps the F-24 rule."""
     data = json.loads(INCIDENT.read_text(encoding="utf-8"))
     for theme in FLEET_ROW_THEMES:
         row = next(p for p in data["panels"] if p.get("id") == theme.row_id)
-        assert "sum to 24" in (row.get("description") or ""), theme.row_id
+        assert row["description"] == theme.description, theme.row_id
         bands: dict[int, int] = defaultdict(int)
         for child in row.get("panels") or []:
             grid = child.get("gridPos") or {}
@@ -60,8 +52,18 @@ def test_incident_domains_height_matches_limit_field_budget() -> None:
 
 def test_reflow_is_idempotent() -> None:
     data = json.loads(INCIDENT.read_text(encoding="utf-8"))
+    row = next(p for p in data["panels"] if p["id"] == 8817)
+    blocker = row["panels"][0]
+    assert blocker["id"] == 242
+    band_y = blocker["gridPos"]["y"]
+    blocker["gridPos"]["w"] = 12
+    assert incomplete_bands(data) == [(8817, band_y, 12)]
+
     first = apply_incident(data)
-    second = apply_incident(data)
     assert incomplete_bands(data) == []
+    assert first["fleet_bands_adjusted"] == 1
     assert first["domains_height_after"] == DOMAINS_HEIGHT
-    assert second["fleet_bands_adjusted"] == 0
+    assert row["description"] == next(
+        theme.description for theme in FLEET_ROW_THEMES if theme.row_id == 8817
+    )
+    assert apply_incident(data)["fleet_bands_adjusted"] == 0

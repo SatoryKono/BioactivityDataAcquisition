@@ -163,7 +163,7 @@ Below-fold: walk the shipped JSON, not this fragment.
 - Next action token: Open domain diagnostics
 - Basis tokens: TIME RANGE; VALID EMPTY
 - Data: Suspects are GLOBAL. VALID_EMPTY is not a healthy fleet. Scope status palette is OK/WARN/CRIT/UNKNOWN. CRIT is rule urgency, not confirmed cause.
-- Snapshot panels: 105. Refresh `60s`, timezone `browser`.
+- Snapshot panels: 110. Refresh `60s`, timezone `browser`.
 
 | id | y | band | type | title | datasource | role |
 | ---: | ---: | --- | --- | --- | --- | --- |
@@ -173,11 +173,24 @@ Below-fold: walk the shipped JSON, not this fragment.
 | 2010 | 5 | first-window | table | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 | 2005 | 11 | first-window | table | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 | 2001 | 18 | first-load | text | (empty in JSON) |  | chrome |
-| 2020 | 20 | first-load | row | Review Alert Evidence |  | chrome |
-| 2006 | 21 | first-load | state-timeline | Track ${alert_history_caption} | prometheus | data |
-| 2099 | 21 | first-load | row | Domain Suspect Details · GLOBAL / CURRENT |  | chrome |
-| 2002 | 22 | first-load | table | Inspect Runtime Suspects | prometheus | data |
-| 2100 | 22 | first-load | row | Inspect Selected Run Summary |  | chrome |
-| 2101 | 23 | first-load | table | Review Selected Run Verdict | BioETL Ops HTTP | data |
+| 8809 | 20 | first-load | row | Observability Signals |  | chrome |
+| 8810 | 21 | first-load | text | Review Observability States |  | chrome |
+| 32010 | 21 | first-load | row | Browse Global Suspects |  | chrome |
+| 894 | 21 | first-load | text | Review Coverage Limits |  | chrome |
+| 22010 | 22 | first-load | table | Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | -- Dashboard -- | data |
+| 32005 | 22 | first-load | row | Browse Global Alerts |  | chrome |
+| 2020 | 23 | first-load | row | Review Alert Evidence |  | chrome |
+| 9102 | 23 | first-load | stat | Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 22005 | 23 | first-load | table | Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | -- Dashboard -- | data |
+| 907 | 23 | first-load | stat | Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 9491 | 23 | first-load | stat | Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 2006 | 24 | first-load | state-timeline | Track ${alert_history_caption} | prometheus | data |
+| 2099 | 24 | first-load | row | Domain Suspect Details · GLOBAL / CURRENT |  | chrome |
+| 2002 | 25 | first-load | table | Inspect Runtime Suspects | prometheus | data |
+| 2100 | 25 | first-load | row | Inspect Selected Run Summary |  | chrome |
+| 2101 | 26 | first-load | table | Review Selected Run Verdict | BioETL Ops HTTP | data |
+| 9450 | 26 | first-load | row | Inspect Saved Run Evidence · Data Quality |  | chrome |
+| 9451 | 27 | first-load | table | Inspect Selected Run Domains · Data Quality | -- Dashboard -- | data |
+| 9700 | 27 | first-load | row | Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h |  | chrome |
 
 Below-fold: walk the shipped JSON, not this fragment.
