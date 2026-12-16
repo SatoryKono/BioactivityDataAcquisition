@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "0789dbb9a46e0fcd1d451e789f8109c81f4b2afe",
+  "source_ref": "748e6608812d88afbff966086ece214fd98b8298",
+  "source_reviews": {
+    "src/bioetl/composition/factories/datasource/_crossref_support.py": "Only the CrossRefQueryPlanner module import path changed. No change to external resource acquisition or cleanup.",
+    "src/bioetl/infrastructure/adapters/crossref/_client_ops.py": "Only the CrossRefQueryPlanner module import path changed. No change to external resource acquisition or cleanup.",
+    "src/bioetl/infrastructure/adapters/crossref/_client_port_surface.py": "Only the CrossRefQueryPlanner module import path changed. No change to external resource acquisition or cleanup.",
+    "src/bioetl/infrastructure/adapters/crossref/client.py": "Only the CrossRefQueryPlanner module import path changed. No change to external resource acquisition or cleanup.",
+    "src/bioetl/infrastructure/adapters/crossref/client_builders.py": "Only the CrossRefQueryPlanner module import path changed. No change to external resource acquisition or cleanup.",
+    "src/bioetl/infrastructure/adapters/crossref/client_observability_helpers.py": "Only the CrossRefQueryPlanner module import path changed. No change to external resource acquisition or cleanup.",
+    "src/bioetl/infrastructure/adapters/crossref/client_runtime_helpers.py": "Only the CrossRefQueryPlanner module import path changed. No change to external resource acquisition or cleanup.",
+    "src/bioetl/infrastructure/adapters/crossref/fetch_flow.py": "Only the CrossRefQueryPlanner module import path changed. No change to external resource acquisition or cleanup.",
+    "src/bioetl/infrastructure/adapters/crossref/query_builder.py": "Unmodified CrossRefQueryPlanner source moved from query_builder.py to query_planner.py. No change to external resource acquisition or cleanup.",
+    "src/bioetl/infrastructure/adapters/crossref/query_planner.py": "Unmodified CrossRefQueryPlanner source moved from query_builder.py to query_planner.py. No change to external resource acquisition or cleanup."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

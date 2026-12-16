@@ -29,7 +29,7 @@ if TYPE_CHECKING:
         APIRequestCollector,
     )
     from bioetl.infrastructure.adapters.crossref.fetch_flow import CrossRefFetchFlow
-    from bioetl.infrastructure.adapters.crossref.query_builder import (
+    from bioetl.infrastructure.adapters.crossref.query_planner import (
         CrossRefQueryPlanner,
     )
     from bioetl.infrastructure.adapters.crossref.response_mapper import (
