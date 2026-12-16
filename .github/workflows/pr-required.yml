@@ -579,21 +579,6 @@ jobs:
           python-version: "3.12"
           uv-extras: "dev"
 
-      - name: Ruff check
-        id: ruff
-        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['lint-arch'] == 'required'
-        run: uv run --frozen --no-build ruff check src tests scripts --output-format=github
-
-      - name: Ruff format
-        id: ruff-format
-        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['lint-arch'] == 'required'
-        run: uv run --frozen --no-build ruff format --check src tests scripts
-
-      - name: Ruff isort
-        id: ruff-isort
-        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['lint-arch'] == 'required'
-        run: uv run --frozen --no-build ruff check --select I src tests scripts --output-format=github
-
       - name: Check generated schema artifacts
         id: schema-artifacts
         if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['generated-artifacts'] == 'required'
@@ -622,6 +607,21 @@ jobs:
           path: reports/quality/physical-schema-parity.xml
           if-no-files-found: error
           retention-days: 1
+
+      - name: Ruff check
+        id: ruff
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['lint-arch'] == 'required'
+        run: uv run --frozen --no-build ruff check src tests scripts --output-format=github
+
+      - name: Ruff format
+        id: ruff-format
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['lint-arch'] == 'required'
+        run: uv run --frozen --no-build ruff format --check src tests scripts
+
+      - name: Ruff isort
+        id: ruff-isort
+        if: matrix.shard != 'security-duplication' && needs['classify-changes'].outputs['lint-arch'] == 'required'
+        run: uv run --frozen --no-build ruff check --select I src tests scripts --output-format=github
 
       - name: C901 governance
         id: c901
