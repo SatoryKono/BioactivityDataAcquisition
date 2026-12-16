@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from bioetl.domain.types import BronzeRecord
-from bioetl.infrastructure.adapters.crossref.query_builder import (
+from bioetl.infrastructure.adapters.crossref.query_planner import (
     resolve_filter_field,
     validate_crossref_entity_type,
 )

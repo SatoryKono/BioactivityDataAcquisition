@@ -10,36 +10,6 @@ rationale: 'Complexity exemptions are temporary reviewable debt. Every retained 
 
   '
 path_entries:
-- path: src/bioetl/application/composite/
-  scopes:
-  - xenon
-  - critical_check
-  owner: '@bioetl-composite'
-  expiry: '2026-12-15'
-  removal_step: Continue splitting merge/checkpoint collaborators out of orchestration
-    services.
-  progress_note: '2026-09-18 stagger review (#10527): orchestration split still
-    ongoing, no removal completed; retained until 2026-12-15.'
-  rationale: Composite orchestration still carries wide branching and dependency surfaces.
-- path: src/bioetl/application/pipelines/
-  scopes:
-  - critical_check
-  owner: '@bioetl-application'
-  expiry: '2026-12-15'
-  removal_step: Move extractor parsing branches into dedicated parsing helpers.
-  progress_note: '2026-09-18 stagger review (#10527): extractor branches still above
-    the strict CC guard, no removal completed; retained until 2026-12-15.'
-  rationale: Pipeline-specific extractors still exceed the strict CC guard in isolated
-    spots.
-- path: src/bioetl/application/pipelines/*/extractors/*
-  scopes:
-  - xenon
-  owner: '@bioetl-application'
-  expiry: '2026-12-15'
-  removal_step: Break extraction/parsing flows into bounded parsing policies.
-  progress_note: '2026-09-18 stagger review (#10527): extractor modules still broader
-    than baseline, no removal completed; retained until 2026-12-15.'
-  rationale: Extractor modules remain broader than the global xenon baseline allows.
 - path: src/bioetl/interfaces/cli/
   scopes:
   - xenon
@@ -186,16 +156,6 @@ path_entries:
   progress_note: '2026-12-14: temporary exemption for Nightly drift, needs refactoring till 2027-03-15.'
   rationale: Engineering toolchain modules exceed xenon baseline.
 function_entries:
-- name: _request_with_retry
-  scopes:
-  - critical_check
-  max_complexity: 20
-  owner: '@bioetl-platform'
-  expiry: '2026-12-15'
-  removal_step: Extract retry/circuit-breaker branches into retry policies.
-  progress_note: '2026-09-18 stagger review (#10527): retry wrapper still a shared
-    choke point, no removal completed; retained until 2026-12-15.'
-  rationale: Retry wrappers remain shared infrastructure choke points.
 - name: fetch_batch
   scopes:
   - critical_check

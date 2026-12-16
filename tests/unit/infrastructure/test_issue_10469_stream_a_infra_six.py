@@ -29,7 +29,7 @@ from bioetl.infrastructure.adapters.crossref._client_port_surface import (
     _CrossRefPortSurfaceMixin,
 )
 from bioetl.infrastructure.adapters.crossref import CrossRefAdapter
-from bioetl.infrastructure.adapters.crossref.query_builder import (
+from bioetl.infrastructure.adapters.crossref.query_planner import (
     validate_crossref_entity_type,
 )
 from bioetl.infrastructure.adapters.http.client_retry_policy import (
