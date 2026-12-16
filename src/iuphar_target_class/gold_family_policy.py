@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 
 from .gold_cohort_rules import match_rules
 from .primary_component import PrimaryComponentFeatures
+from .proteasome_candidates import proteasome_candidate
 from .stage0.io import canonical_json_bytes, sha256_bytes
 
 
@@ -95,7 +96,8 @@ def decide_gold_family(
         "target_ec_numbers": ec_numbers,
     }
     candidates = match_rules(row)
-    if not candidates:
+    extension = proteasome_candidate(pref_name, features, ec_numbers=ec_numbers)
+    if not candidates and extension is None:
         return None
     fingerprint = gold_family_input_sha256(
         target_id, pref_name, features, ec_numbers=ec_numbers
@@ -107,6 +109,11 @@ def decide_gold_family(
         if a.input_sha256 == fingerprint
         and (a.target_id, a.taxon, a.accession, a.component_id) == identity
     )
+    # Unapproved research candidates must not alter legacy evidence or conflicts.
+    if extension and any(a.rule_id == extension["rule_id"] for a in bound):
+        candidates.append(extension)
+    if not candidates:
+        return None
     proposals = {(item["rule_id"], item["proposed_class"]) for item in candidates}
     supported = [a for a in bound if (a.rule_id, a.proposed_class) in proposals]
     conflict = (

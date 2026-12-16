@@ -1416,6 +1416,19 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "src/iuphar_target_class/proteasome_candidates.py",
+            "configs/reference/iuphar/v37-offline/evidence.json",
+            "configs/reference/iuphar/v37-offline/gold-family-approvals-v3.1.json",
+            "configs/reference/iuphar/v37-offline/profile-offline.template.json",
+            "configs/reference/iuphar/v37-offline/reviewed-inputs.json",
+        ),
+        (
+            "tests/unit/infrastructure/adapters/iuphar/test_proteasome_candidates.py",
+            "tests/unit/infrastructure/adapters/iuphar/test_v37_offline_profile.py",
+        ),
+    ),
+    **dict.fromkeys(
+        (
             "src/iuphar_target_class/gold_family_policy.py",
             "src/iuphar_target_class/primary_component.py",
         ),
@@ -2121,6 +2134,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_rf006_shadow_review.json",
             "configs/quality/external_resource_inventory_rf006_stage0_ec_review.json",
             "configs/quality/external_resource_inventory_rf006_release_review.json",
+            "configs/quality/external_resource_inventory_iuphar_v37_offline_review.json",
             "configs/quality/external_resource_inventory_crossref_planner_review.json",
             "configs/quality/external_resource_inventory_issue14417_review.json",
             "configs/quality/external_resource_inventory_issue14416_review.json",

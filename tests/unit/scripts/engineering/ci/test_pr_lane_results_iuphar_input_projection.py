@@ -199,3 +199,22 @@ def test_species_review_selects_reproducible_build_and_identity_checks(
         "test_official_species_projection.py",
         "test_gold_family_snapshot_build.py",
     }
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "src/iuphar_target_class/proteasome_candidates.py",
+        "configs/reference/iuphar/v37-offline/evidence.json",
+        "configs/reference/iuphar/v37-offline/gold-family-approvals-v3.1.json",
+        "configs/reference/iuphar/v37-offline/profile-offline.template.json",
+        "configs/reference/iuphar/v37-offline/reviewed-inputs.json",
+    ],
+)
+def test_offline_profile_selects_evidence_and_candidate_checks(path: str) -> None:
+    report = build_shadow_compare([path], repo_root=Path(__file__).resolve().parents[5])
+    assert {
+        "tests/unit/infrastructure/adapters/iuphar/test_proteasome_candidates.py",
+        "tests/unit/infrastructure/adapters/iuphar/test_v37_offline_profile.py",
+    }.issubset(report["selected"])
+    assert report["covers_full_suite"] is False
