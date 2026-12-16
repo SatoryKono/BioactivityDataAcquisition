@@ -33,6 +33,7 @@ from .cohort_contract import (
     _validate_source_row,
     columns_for_input_contract,
 )
+from .ec_projection import prepare_ec_input
 
 _TRUE_TOKENS = frozenset({"true", "1", "yes"})
 _FALSE_TOKENS = frozenset({"false", "0", "no"})
@@ -223,12 +224,15 @@ def _canonical_row(
         direct_id = _direct_identity(typed, direct_column)
         data["iuphar_target_id"] = direct_id
     taxon = str(data["taxonomy_id"])
+    if request.standalone_ec_matching_policy is not None:
+        data = prepare_ec_input(data, joined=False, component_identity_only=True)
     fields = project_target_fields(
         data,
         taxon,
         input_contract_version=request.input_contract_version,
         source_record=str(source_record),
         source_hash=request.source_sha256,
+        matching_policy_version=request.standalone_ec_matching_policy,
     )
     if (
         direct_column is not None
