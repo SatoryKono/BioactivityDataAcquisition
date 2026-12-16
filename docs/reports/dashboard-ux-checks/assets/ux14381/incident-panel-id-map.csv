@@ -1,0 +1,106 @@
+previous_id,target_id,previous_title,target_title,previous_row_id,target_row_id,target_address
+1,1,Track Manifest Failures,Track Manifest Failures,8811,8811,viewPanel=1
+2,2,Track Ledger Failures,Track Ledger Failures,8811,8814,viewPanel=2
+3,3,Track Incompatibilities,Track Incompatibilities,8811,8811,viewPanel=3
+4,4,Inspect DQ Alert Conditions,Inspect DQ Alert Conditions,8812,8812,viewPanel=4
+5,5,Inspect Control Plane Alerts,Inspect Control Plane Alerts,8812,8812,viewPanel=5
+6,6,Inspect Provider Alerts,Inspect Provider Alerts,8812,8812,viewPanel=6
+7,7,Inspect Entities Stale Over 24h,Inspect Entities Stale Over 24h,8812,8815,viewPanel=7
+16,16,Monitor Active Blocker Count · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Monitor Active Blocker Count · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},8808,8813,viewPanel=16
+21,21,Monitor Memory Pressure,Monitor Memory Pressure,8808,8813,viewPanel=21
+101,101,Track Load Failures,Track Load Failures,8812,8815,viewPanel=101
+102,102,Track Save Failures,Track Save Failures,8812,8815,viewPanel=102
+103,103,Track Global Admin Failures,Track Global Admin Failures,8812,8815,viewPanel=103
+104,104,Track Unreconstructable,Track Unreconstructable,8811,8811,viewPanel=104
+105,105,Track Checkpoint Save Latency,Track Checkpoint Save Latency,8811,8814,viewPanel=105
+106,106,Track Global Checkpoint Admin Latency,Track Global Checkpoint Admin Latency,8811,8814,viewPanel=106
+107,107,Compare Global Audit Write Outcomes,Compare Global Audit Write Outcomes,8812,8816,viewPanel=107
+108,108,Compare Global Audit Query Outcomes,Compare Global Audit Query Outcomes,8812,8816,viewPanel=108
+109,109,Track Global Audit Write Latency,Track Global Audit Write Latency,8812,8816,viewPanel=109
+110,110,Track Global Audit Query Latency,Track Global Audit Query Latency,8812,8816,viewPanel=110
+111,111,Track Global Read Latency,Track Global Read Latency,8812,8815,viewPanel=111
+112,112,Compare Lineage Persistence Outcomes,Compare Lineage Persistence Outcomes,8811,8811,viewPanel=112
+120,120,Track Replay Drift,Track Replay Drift,8811,8811,viewPanel=120
+121,121,Track Peak Replay Lag,Track Peak Replay Lag,8811,8814,viewPanel=121
+122,122,Track Missing Lineage,Track Missing Lineage,8811,8811,viewPanel=122
+130,130,Track Replay Blockers,Track Replay Blockers,8811,8814,viewPanel=130
+131,131,Track Observed Manifest Write Increments,Track Observed Manifest Write Increments,8811,8811,viewPanel=131
+132,132,Monitor Manifest (30m),Monitor Manifest (30m),8811,8811,viewPanel=132
+133,133,Monitor Ledger (30m),Monitor Ledger (30m),8811,8814,viewPanel=133
+134,134,Track Replay Drift by Type,Track Replay Drift by Type,8811,8814,viewPanel=134
+135,135,Track Replay Lag,Track Replay Lag,8811,8814,viewPanel=135
+136,136,Monitor Global Read Failures (30m),Monitor Global Read Failures (30m),8812,8815,viewPanel=136
+137,137,Track Lineage Failures,Track Lineage Failures,8811,8811,viewPanel=137
+138,138,Review Missing Lineage by Layer,Review Missing Lineage by Layer,8811,8811,viewPanel=138
+205,205,Monitor Failed Runs,Monitor Failed Runs,8808,8808,viewPanel=205
+207,207,Track Phase Duration,Track Phase Duration,8808,8808,viewPanel=207
+209,209,Track Global Shutdown Starts,Track Global Shutdown Starts,8812,8815,viewPanel=209
+210,210,Track Global Shutdown Completions,Track Global Shutdown Completions,8812,8815,viewPanel=210
+220,220,Monitor Runtime Error Rate,Monitor Runtime Error Rate,8808,8813,viewPanel=220
+230,230,Monitor Pipeline Alerts,Monitor Pipeline Alerts,8808,8808,viewPanel=230
+236,236,Monitor Groups Without Records,Monitor Groups Without Records,8808,8808,viewPanel=236
+237,237,Monitor Worst Stage Lag,Monitor Worst Stage Lag,8808,8813,viewPanel=237
+238,238,Track Stage Backlog Trend,Track Stage Backlog Trend,8808,8813,viewPanel=238
+239,239,Track Pipeline Duration,Track Pipeline Duration,8808,8808,viewPanel=239
+240,240,Track Records by Stage / Interval,Track Records by Stage / Interval,8808,8808,viewPanel=240
+241,241,Compare Records by Stage & Run Type,Compare Records by Stage & Run Type,8808,8808,viewPanel=241
+242,242,Inspect Active Runtime Blocker Detail,Inspect Active Runtime Blocker Detail,8812,8817,viewPanel=242
+243,243,Inspect Stage Expectedness,Inspect Stage Expectedness,8808,8813,viewPanel=243
+256,256,Review Errors by Stage & Code,Review Errors by Stage & Code,8808,8813,viewPanel=256
+259,259,Inspect Global Provider Alert Conditions,Inspect Global Provider Alert Conditions,8812,8812,viewPanel=259
+891,891,Monitor Replay · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Monitor Replay · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},8811,8814,viewPanel=891
+892,892,Track Checkpoint · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Track Checkpoint · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},8811,8814,viewPanel=892
+893,893,Monitor Ledger · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Monitor Ledger · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},8811,8814,viewPanel=893
+894,894,Review Coverage Limits,Review Coverage Limits,8809,8809,viewPanel=894
+907,907,Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},8809,8809,viewPanel=907
+908,908,Review Observed Terminal Counters,Review Observed Terminal Counters,8812,8812,viewPanel=908
+1000,1000,,,,,viewPanel=1000
+2001,2001,,,,,viewPanel=2001
+2002,2002,Inspect Runtime Suspects,Inspect Runtime Suspects,2099,2099,viewPanel=2002
+2003,2003,Inspect Provider Suspects,Inspect Provider Suspects,2099,2099,viewPanel=2003
+2004,2004,Inspect DQ Suspects,Inspect DQ Suspects,2099,2099,viewPanel=2004
+2005,2005,Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},,,viewPanel=2005
+2006,2006,Track ${alert_history_caption},Track ${alert_history_caption},2020,2020,viewPanel=2006
+2007,2007,Assess Impact & Confidence,Assess Impact & Confidence,2020,2020,viewPanel=2007
+2010,2010,Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},,,viewPanel=2010
+2020,2020,Review Alert Evidence,Review Alert Evidence,,,collapsed row
+2099,2099,Domain Suspect Details · GLOBAL / CURRENT,Domain Suspect Details · GLOBAL / CURRENT,,,collapsed row
+2100,2100,Inspect Selected Run Summary,Inspect Selected Run Summary,,,collapsed row
+2101,2101,Review Selected Run Verdict,Review Selected Run Verdict,2100,2100,viewPanel=2101
+2460,2460,Review Stage Progress · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Review Stage Progress · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},8808,8813,viewPanel=2460
+2461,2461,Inspect Snapshot Missing Stage Signals · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Inspect Snapshot Missing Stage Signals · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},8812,8815,viewPanel=2461
+2541,2541,Review Runtime Escalation,Review Runtime Escalation,8808,8813,viewPanel=2541
+2542,2542,Review Cross-Domain Handoffs,Review Cross-Domain Handoffs,8808,8808,viewPanel=2542
+2543,2543,Review Global Process Signals,Review Global Process Signals,8812,8815,viewPanel=2543
+8804,8804,Track Global Read Failures,Track Global Read Failures,8812,8815,viewPanel=8804
+8805,8805,Compare Checkpoint Outcomes,Compare Checkpoint Outcomes,8811,8814,viewPanel=8805
+8806,8806,Compare Global Reads by Store,Compare Global Reads by Store,8812,8815,viewPanel=8806
+8807,8807,Compare Ledger Appends by Type & Status,Compare Ledger Appends by Type & Status,8811,8814,viewPanel=8807
+8808,8808,Fleet run accounting and stage progress,Fleet run outcomes and accounting,,,collapsed row
+8809,8809,Observability Signals,Observability Signals,,,collapsed row
+8810,8810,Review Observability States,Review Observability States,8809,8809,viewPanel=8810
+8811,8811,"Fleet evidence chain: manifest, lineage, replay, ledger",Fleet manifests and lineage,,,collapsed row
+8812,8812,Fleet platform and provider signals,Fleet provider and quality alerts,,,collapsed row
+9101,9101,Review Runtime Blockers · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Review Runtime Blockers · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},8808,8808,viewPanel=9101
+9102,9102,Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},8809,8809,viewPanel=9102
+9105,9105,Track Stage Lag,Track Stage Lag,8808,8813,viewPanel=9105
+9400,9400,,,,,viewPanel=9400
+9401,9401,Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},,,viewPanel=9401
+9450,9450,Inspect Saved Run Evidence · Data Quality,Inspect Saved Run Evidence · Data Quality,,,collapsed row
+9451,9451,Inspect Selected Run Domains · Data Quality,Inspect Selected Run Domains · Data Quality,9450,9450,viewPanel=9451
+9452,9452,Inspect Selected Run Identity · Run Overview,Inspect Selected Run Identity · Run Overview,,9450,viewPanel=9452
+9460,9460,Inspect Selected Run Stages · Data Quality,Inspect Selected Run Stages · Data Quality,,9450,viewPanel=9460
+9463,9463,Review Total Run Duration,Review Total Run Duration,8808,8808,viewPanel=9463
+9491,9491,Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},8809,8809,viewPanel=9491
+9700,9700,Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h,Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h,,,collapsed row
+9701,9701,Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},9700,9700,viewPanel=9701
+9991,9991,,,8808,8808,viewPanel=9991
+9996,9996,Track Failed Workflow Runs,Track Failed Workflow Runs,8808,8808,viewPanel=9996
+9997,9997,Track Failed Workflow Steps,Track Failed Workflow Steps,8808,8808,viewPanel=9997
+18940,18940,Monitor Pipeline Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Monitor Pipeline Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},8808,8808,viewPanel=18940
+22005,22005,Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},32005,32005,viewPanel=22005
+22010,22010,Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},32010,32010,viewPanel=22010
+22011,22011,Inspect Global Signal Measurements · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Inspect Global Signal Measurements · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},2099,2099,viewPanel=22011
+22012,22012,Inspect Stage Snapshot Clocks · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},Inspect Stage Snapshot Clocks · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z},2099,2099,viewPanel=22012
+32005,32005,Browse Global Alerts,Browse Global Alerts,,,collapsed row
+32010,32010,Browse Global Suspects,Browse Global Suspects,,,collapsed row

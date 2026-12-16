@@ -59,16 +59,19 @@ def explain_incident(panels: dict[int, dict], override) -> None:
     )
     panels[2001]["description"] = (
         "The ranked suspect is the first answer. Cause is not confirmed. "
-        "PENDING has not fired. Fleet blockers and time-range charts are in "
-        "Fleet run accounting and stage progress on this page, not on "
-        "Pipeline Diagnostics."
+        "PENDING has not fired. Check telemetry coverage before interpreting gaps. "
+        "Open Runtime blocker diagnostics for fleet blockers. The first collapsed "
+        "rows lead to coverage and the full global lists."
+    )
+    incident = "/d/bioetl-incident-v1/5-incident-workspace"
+    context = (
+        "&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
+        "&${run_id:queryparam}&${__url_time_range}"
     )
     panels[2001]["options"]["content"] = (
         '<div style="font-size:16px;line-height:1.2">Inspect ranked suspects. '
-        '<a href="/d/bioetl-incident-v1/5-incident-workspace?viewPanel=22011'
-        "&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
-        '&${run_id:queryparam}&${__url_time_range}">'
-        "Stage metrics</a>.</div>"
+        f'<a href="{incident}?viewPanel=9491{context}">Open Telemetry Coverage</a> · '
+        f'<a href="{incident}?viewPanel=22011{context}">Stage metrics</a>.</div>'
     )
     for panel_id, description in (
         (
