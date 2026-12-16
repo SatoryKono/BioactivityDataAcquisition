@@ -112,6 +112,13 @@ def test_prometheus_only_profile_preserves_uids_without_query_targets() -> None:
 
     assert fallback_dashboards.keys() == full_dashboards.keys()
     assert len(fallback_dashboards) == 5
+    unavailable = {
+        "bioetl-run-explorer-v1": "recent run catalog",
+        "bioetl-control-plane-v1": "Replay checks",
+        "bioetl-overview-v2": "Run identity",
+        "bioetl-dq-v2": "processed record counts",
+        "bioetl-incident-v1": "Incident signals",
+    }
     for name, fallback in fallback_dashboards.items():
         full = full_dashboards[name]
         assert fallback["uid"] == full["uid"]
@@ -125,6 +132,8 @@ def test_prometheus_only_profile_preserves_uids_without_query_targets() -> None:
         panel = fallback["panels"][0]
         assert panel["type"] == "text"
         content = panel["options"]["content"]
+        assert unavailable[full["uid"]] in content
+        assert "does not report a healthy state" in content
         assert "Ops HTTP not provisioned" in content
         assert "dashboard_profile=full" in content
         assert "No retention, replay, identity, or run verdict" in content

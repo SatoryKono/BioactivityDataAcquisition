@@ -2474,7 +2474,7 @@
       }
     }
   ],
-  "route_contract_sha256": "477cf727ea234c265e4ac617423abf8a9127b1b1d8db09701aa19e6d8fde25bc",
+  "route_contract_sha256": "41065c02abfa967c48273d5f1d65a3cfa2e81bfa42a896c7b7e5a3aa250473a8",
   "schema_version": "bioetl-scenes-parity-v1",
   "summary": {
     "dashboard_uid_count": 5,
