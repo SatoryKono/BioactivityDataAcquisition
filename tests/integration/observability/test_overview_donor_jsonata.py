@@ -317,13 +317,37 @@ def test_replay_evidence_collapses_unselected_anchors_without_inventing_a_pass(p
         {"summary": {"overall_status": "SELECT RUN"}, "rows": anchors * 44}, expression
     )
     assert len(rows) == 1
-    assert rows[0]["status"] == "SELECT RUN" and rows[0]["present"] is False
+    assert rows[0]["status"] == "SELECT RUN" and rows[0]["present"] is None
+    assert rows[0]["value_full"] == "Choose a Run ID in Run Explorer"
     selected = evaluate_donor(
         {"summary": {"overall_status": "OK"}, "rows": anchors}, expression
     )
     assert [row["name"] for row in selected] == ["alpha", "zeta", "later", "present"]
-    error = evaluate_donor({"status": "scope_resolve_timeout"}, expression)
-    assert len(error) == 1 and error[0]["status"] == "QUERY ERROR"
+    missing = evaluate_donor(
+        {"summary": {"overall_status": "OK"}, "rows": []}, expression
+    )
+    assert len(missing) == 1 and missing[0]["status"] == "UNKNOWN"
+    assert missing[0]["value_full"] == "No anchor evidence returned"
+    assert missing[0]["present"] is None
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize(
+    ("payload", "state"),
+    [
+        ({"status": "scope_resolve_timeout"}, "SOURCE TIMEOUT"),
+        ({"status": "evidence_build_timeout"}, "SOURCE TIMEOUT"),
+        ({"summary": {"overall_status": "QUERY ERROR"}}, "SOURCE ERROR"),
+    ],
+)
+def test_replay_evidence_source_failure_is_not_empty_selection(profile, payload, state):
+    path = Path("grafana") / profile / "bioetl-control-plane-v1.json"
+    panels = json.loads(path.read_bytes())["panels"]
+    target = next(p for p in panels if p["id"] == 9408)["targets"][0]
+    rows = evaluate_donor(payload, target["root_selector"])
+    assert len(rows) == 1 and rows[0]["status"] == state
+    assert rows[0]["value_full"] == "Retry the evidence query"
+    assert rows[0]["present"] is None
 
 
 @pytest.mark.parametrize(
@@ -352,12 +376,93 @@ def test_full_replay_donor_preserves_gap_and_error_frames_with_null_reason_count
     trust = next(row for row in rows if row["_bioetl_frame"] == "trust")
     assert readiness["verdict"] == state
     assert trust["trust_status"] == display
-    assert trust["trust_action_note"] == "Not assessed"
+    if state == "SELECT RUN":
+        action = "Choose a Run ID in Run Explorer"
+        assert readiness["explanation"] == action
+        assert trust["trust_action_note"] == action
+        checks_panel = next(p for p in dashboard["panels"] if p["id"] == 9423)
+        reason_override = next(
+            item
+            for item in checks_panel["fieldConfig"]["overrides"]
+            if item["matcher"]["options"] == "Reason"
+        )
+        mappings = next(
+            item["value"]
+            for item in reason_override["properties"]
+            if item["id"] == "mappings"
+        )
+        assert mappings[0]["options"][reason]["text"] == action
+    else:
+        assert trust["trust_action_note"] == "Not assessed"
+    if state == "QUERY ERROR":
+        assert readiness["explanation"] == "Retry the evidence query"
     checks = [row for row in rows if row["_bioetl_frame"] == "replay_checks"]
     assert len(checks) == 1
     assert checks[0]["code"] == "selection"
     assert checks[0]["result"] == "n/a"
     assert checks[0]["reason"] == reason
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize(
+    ("status", "all_verified", "family_supported", "verdict", "action"),
+    [
+        ("success", True, True, "READY", "Review the passed checks before replay"),
+        ("running", True, True, "BLOCKED", "First blocker: terminal status"),
+        ("success", False, True, "INSUFFICIENT", "Review unverified checks"),
+        ("success", True, False, "UNSUPPORTED", "Review the supported replay modes"),
+    ],
+)
+def test_replay_actions_keep_every_standard_check(
+    profile, status, all_verified, family_supported, verdict, action
+):
+    from bioetl.application.services.control_plane.manifest.diagnostics.selected_run_replay_readiness import (
+        project_selected_run_replay_readiness,
+    )
+    from bioetl.interfaces.http._selected_run_presentation import _readiness_fields
+
+    path = Path("grafana") / profile / "bioetl-control-plane-v1.json"
+    donor = next(p for p in json.loads(path.read_bytes())["panels"] if p["id"] == 9418)
+    hashes = {
+        "effective_config_hash": "config",
+        "dependency_lock_hash": "dependencies",
+        "input_snapshot_fingerprint": "inputs",
+    }
+    probes = [
+        {"code": "pipeline_run_report_json", "result": "pass"},
+        {"code": "pipeline_run_report_md", "result": "pass"},
+    ]
+    snapshot = project_selected_run_replay_readiness(
+        identity={"status": status, "run_type": "full", "run_id": "run-fixture"},
+        manifest={
+            **hashes,
+            "replay_capability": "exact_replay_supported",
+            "exact_replay_supported": family_supported,
+            "objects": dict.fromkeys(hashes, True) if all_verified else {},
+        },
+        inventory_present=True,
+        artifact_probes=probes,
+    )
+    assert snapshot["verdict"] == verdict
+    rows = evaluate_donor(
+        {
+            **_readiness_fields(snapshot),
+            "presentation_trust": [{"trust_status": "WARN", "reasons_count": 1}],
+        },
+        donor["targets"][0]["root_selector"],
+    )
+    readiness = next(row for row in rows if row["_bioetl_frame"] == "replay_readiness")
+    trust = next(row for row in rows if row["_bioetl_frame"] == "trust")
+    checks = [row for row in rows if row["_bioetl_frame"] == "replay_checks"]
+    assert readiness["verdict"] == verdict
+    assert readiness["explanation"].startswith(action)
+    assert trust["trust_status"] == "WARN"
+    assert len(checks) == len(snapshot["checks"]) == 9
+    assert {row["code"] for row in checks} == {
+        check["code"] for check in snapshot["checks"]
+    }
+    if verdict == "BLOCKED":
+        assert checks[0]["code"] == "terminal_status"
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])

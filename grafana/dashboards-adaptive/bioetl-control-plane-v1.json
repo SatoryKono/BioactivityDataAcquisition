@@ -565,6 +565,14 @@
       "options": {
         "viewMode": "replay-verdict",
         "replayVerdict": {
+          "nextActions": {
+            "SELECT RUN": "Choose a Run ID in Run Explorer",
+            "READY": "Review the passed checks before replay",
+            "BLOCKED": "Resolve failed checks before replay",
+            "INSUFFICIENT": "Review unverified checks and recover missing evidence",
+            "UNSUPPORTED": "Review the supported replay modes",
+            "QUERY ERROR": "Retry the evidence query"
+          },
           "requestHref": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/selected-run-status?pipeline=${pipeline:percentencode}&run_id=${run_id:percentencode}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
           "checksHref": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9423&${__url_time_range}",
           "catalogHref": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&var-run_id=-&${__url_time_range}"
@@ -949,6 +957,18 @@
                       "exact_run_required": {
                         "text": "Choose a Run ID in Run Explorer"
                       },
+                      "deadline_exceeded": {
+                        "text": "Source timeout · retry the evidence query"
+                      },
+                      "capacity_exhausted": {
+                        "text": "Source busy · retry the evidence query"
+                      },
+                      "shutting_down": {
+                        "text": "Source busy · retry the evidence query"
+                      },
+                      "request_failed": {
+                        "text": "Source error · retry the evidence query"
+                      },
                       "source_run_not_a_replay": {
                         "text": "Source run is not a replay (source_run_not_a_replay)"
                       }
@@ -974,10 +994,10 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "bioetl-ops-http"
       },
-      "description": "SELECTED RUN · Identity anchors, missing first. Presence is not verification. SELECT RUN requests an explicit Run ID; UNKNOWN means the reply lacks required anchor evidence. P0 is critical where applicable. Parent Run and Manifest IDs apply to replay runs; composite identity applies to composite runs. Not applicable means the run does not require that anchor. A valid empty response (no required anchors returned) is not verification. QUERY ERROR means the source reported a query failure or Grafana could not complete the query; inspect the query for details. Exact Replay Checks determines readiness. Inspect a value to copy it in full. Exact Run ID selects evidence; the Workflow filter only narrows the run catalog. Catalog freshness does not establish evidence freshness.",
+      "description": "SELECTED RUN · Identity anchors, missing first. Presence is not verification. SELECT RUN requests an explicit Run ID; UNKNOWN means the reply lacks required anchor evidence. P0 is critical where applicable. Parent Run and Manifest IDs apply to replay runs; composite identity applies to composite runs. Not applicable means the run does not require that anchor. A valid empty response shows No anchor evidence returned. A query error shows SOURCE TIMEOUT or SOURCE ERROR. Retry the evidence query. Exact Replay Checks determines readiness. Inspect a value to copy it in full. Exact Run ID selects evidence; the Workflow filter only narrows the run catalog. Catalog freshness does not establish evidence freshness.",
       "fieldConfig": {
         "defaults": {
-          "noValue": "No result · inspect this query",
+          "noValue": "—",
           "custom": {
             "inspect": true,
             "wrapText": false,
@@ -1061,7 +1081,7 @@
           "format": "table",
           "parser": "backend",
           "refId": "A",
-          "root_selector": "(status = 'scope_resolve_timeout' or status = 'evidence_build_timeout' or status = 'QUERY ERROR' or summary.overall_status = 'QUERY ERROR') ? [{'status':'QUERY ERROR','label':'Run selection','value_full':'Exact-run evidence unavailable','present':false}] : (summary.overall_status = 'SELECT RUN' ? [{'status':'SELECT RUN','label':'Run selection','present':false,'value_full':'Choose a Run ID in Run Explorer','why':'Exact run required'}] : ($count(rows) > 0 ? [$map(rows^(present ? 1 : 0, priority, name), function($row){$merge([$row, {'why': $row.status = 'N/A' ? ($row.name in ['replay_of_run_id','replay_of_manifest_id'] ? 'Applies only to replay runs' : ($row.name in ['composite_run_identity','component_run_ids','cross_validation_rule_ids'] ? 'Applies only to composite runs' : $row.why)) : $row.why}])})] : [{'status':'UNKNOWN','label':'Run selection','value_full':'No anchor evidence returned','present':false}]))",
+          "root_selector": "(status = 'scope_resolve_timeout' or status = 'evidence_build_timeout') ? [{'status':'SOURCE TIMEOUT','label':'Identity anchors','value_full':'Retry the evidence query','present':null}] : (status = 'QUERY ERROR' or summary.overall_status = 'QUERY ERROR') ? [{'status':'SOURCE ERROR','label':'Identity anchors','value_full':'Retry the evidence query','present':null}] : (status = 'SELECT RUN' or summary.overall_status = 'SELECT RUN') ? [{'status':'SELECT RUN','label':'Run selection','present':null,'value_full':'Choose a Run ID in Run Explorer','why':'Exact run required'}] : ($count(rows) > 0 ? [$map(rows^(present ? 1 : 0, priority, name), function($row){$merge([$row, {'why': $row.status = 'N/A' ? ($row.name in ['replay_of_run_id','replay_of_manifest_id'] ? 'Applies only to replay runs' : ($row.name in ['composite_run_identity','component_run_ids','cross_validation_rule_ids'] ? 'Applies only to composite runs' : $row.why)) : $row.why}])})] : [{'status':'UNKNOWN','label':'Identity anchors','value_full':'No anchor evidence returned','present':null}])",
           "source": "url",
           "type": "json",
           "url": "/ops/control-plane/identity-evidence?pipeline=${pipeline:csv}&run_type=${run_type:csv}&run_id=${run_id}&view=anchors",
@@ -1525,7 +1545,7 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "root_selector": "($schema := {'_bioetl_frame': null, 'domain': null, 'verdict': null, 'status': null, 'detail': null, 'reason': null, 'reason_display': null, 'domain_reason_brief': null, 'run_reason_brief': null, 'status_display': null, 'run_execution': null, 'run_verdict': null, 'saved_trust': null, 'run_reason': null, 'parameter': null, 'value': null, 'provider': null, 'data_source': null, 'check_performed': null, 'check_result': null, 'check_result_display': null, 'provider_check_note': null, 'evidence': null, 'observed_at': null, 'observed_display': null, 'report_label': null, 'stage_id': null, 'stage_name': null, 'tracking': null, 'records_in': null, 'records_out': null, 'removals': null, 'execution_state': null, 'workflow': null, 'pipeline': null, 'run_type': null, 'run_id': null, 'started_at': null, 'completed_at': null, 'reasons_count': null, 'reasons_display': null, 'trust_status': null, 'trust_reasons_action': null, 'trust_action_note': null, 'result': null, 'step_id': null, 'mode': null, 'scope': null, 'pins': null, 'limit': null, 'meaning': null, 'check_id': null, 'replay_ready': null, 'readiness': null, 'Run duration': null, 'trust': null}; $map($append($append([presentation_trust.($base := $sift($, function($v,$k){$k != 'trust_reasons_action'}); $merge([$base, ($type(reasons_count)='number' ? reasons_count > 0 : false) ? {'trust_reasons_action':'View trust reasons'} : {'trust_action_note': reasons_count = 0 ? 'No trust issues' : 'Not assessed'}, {'_bioetl_frame': 'trust'}]))], [$map(replay_readiness, function($row) {($first := $split($row.blockers ? $row.blockers : '', ', ')[0]; $explanation := $row.verdict = 'SELECT RUN' ? 'Choose a Run ID in Run Explorer' : ($row.verdict = 'BLOCKED' and $first and $first != '—' ? 'First blocker: ' & $replace($first, '_', ' ') : $row.explanation); $merge([$row, {'explanation': $explanation, 'detail': $row.verdict = 'SELECT RUN' ? 'Choose a Run ID in Run Explorer' : ($row.verdict = 'READY' ? 'Required replay checks passed' : ($explanation ? $explanation : 'Open replay checks for details')), '_bioetl_frame': 'replay_readiness'}]))})]), $map($map(replay_checks, function($check,$index){{'check':$check,'ordinal':$index}})^(check.result='fail' ? 0 : check.result='unknown' ? 1 : check.result='pass' ? 2 : 3, ordinal).check, function($row){$merge([$row, {'_bioetl_frame': 'replay_checks'}])})), function($row){$merge([$schema, $row])}))",
+          "root_selector": "($schema := {'_bioetl_frame': null, 'domain': null, 'verdict': null, 'status': null, 'detail': null, 'reason': null, 'reason_display': null, 'domain_reason_brief': null, 'run_reason_brief': null, 'status_display': null, 'run_execution': null, 'run_verdict': null, 'saved_trust': null, 'run_reason': null, 'parameter': null, 'value': null, 'provider': null, 'data_source': null, 'check_performed': null, 'check_result': null, 'check_result_display': null, 'provider_check_note': null, 'evidence': null, 'observed_at': null, 'observed_display': null, 'report_label': null, 'stage_id': null, 'stage_name': null, 'tracking': null, 'records_in': null, 'records_out': null, 'removals': null, 'execution_state': null, 'workflow': null, 'pipeline': null, 'run_type': null, 'run_id': null, 'started_at': null, 'completed_at': null, 'reasons_count': null, 'reasons_display': null, 'trust_status': null, 'trust_reasons_action': null, 'trust_action_note': null, 'result': null, 'step_id': null, 'mode': null, 'scope': null, 'pins': null, 'limit': null, 'meaning': null, 'check_id': null, 'replay_ready': null, 'readiness': null, 'Run duration': null, 'trust': null}; $map($append($append([presentation_trust.($base := $sift($, function($v,$k){$k != 'trust_reasons_action'}); $merge([$base, ($type(reasons_count)='number' ? reasons_count > 0 : false) ? {'trust_reasons_action':'View trust reasons'} : {'trust_action_note': trust_status = 'SELECT RUN' ? 'Choose a Run ID in Run Explorer' : (reasons_count = 0 ? 'No trust issues' : 'Not assessed')}, {'_bioetl_frame': 'trust'}]))], [$map(replay_readiness, function($row) {($first := $split($row.blockers ? $row.blockers : '', ', ')[0]; $actions := {\"SELECT RUN\": \"Choose a Run ID in Run Explorer\", \"READY\": \"Review the passed checks before replay\", \"BLOCKED\": \"Resolve failed checks before replay\", \"INSUFFICIENT\": \"Review unverified checks and recover missing evidence\", \"UNSUPPORTED\": \"Review the supported replay modes\", \"QUERY ERROR\": \"Retry the evidence query\"}; $action := $lookup($actions, $row.verdict); $explanation := $row.verdict = 'BLOCKED' and $first and $first != '—' ? 'First blocker: ' & $replace($first, '_', ' ') & ' · ' & $action : ($action ? $action : $row.explanation); $merge([$row, {'explanation': $explanation, 'detail': $explanation ? $explanation : 'Open replay checks for details', '_bioetl_frame': 'replay_readiness'}]))})]), $map($map(replay_checks, function($check,$index){{'check':$check,'ordinal':$index}})^(check.result='fail' ? 0 : check.result='unknown' ? 1 : check.result='pass' ? 2 : 3, ordinal).check, function($row){$merge([$row, {'_bioetl_frame': 'replay_checks'}])})), function($row){$merge([$schema, $row])}))",
           "url": "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
           "url_options": {
             "method": "GET",

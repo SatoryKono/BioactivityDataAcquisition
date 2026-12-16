@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { DataFrame, Field, PanelProps } from '@grafana/data';
-import { Button, Modal } from '@grafana/ui';
+import { Button, Modal, useTheme2 } from '@grafana/ui';
 import { TableNG as Table } from '@grafana/ui/unstable';
 import { css } from '@emotion/css';
 
@@ -163,6 +163,20 @@ function Value({ field, row, preview = false, allLinks = false, wrapPipeline = f
   </>;
 }
 
+function RunStatus({ field, row }: Readonly<{ field?: Field; row: number }>) {
+  const theme = useTheme2();
+  const raw = field?.values[row];
+  const color = raw == null ? undefined : field?.display?.(raw)?.color;
+  return (
+    <span style={{ color: theme.colors.text.primary }}>
+      {color && <span aria-hidden="true" style={{
+        display: 'inline-block', width: 8, height: 8, marginRight: 4, borderRadius: '50%', backgroundColor: color,
+      }} />}
+      {field ? valueText(field, row) : 'UNKNOWN'}
+    </span>
+  );
+}
+
 function OverviewAction({ field, row }: Readonly<{ field?: Field; row: number }>) {
   const link = field?.getLinks?.({ valueRowIndex: row })?.[0];
   return link ? <a href={link.href} target={link.target} rel="noopener noreferrer">Open Overview</a> : null;
@@ -199,7 +213,7 @@ function CompactRows({fields, row, isRuns, isPaged, title, currentPage, rowCount
                   <button className={more} aria-label="Open full details" title="Full details" onClick={() => onDetails(row)}>⋯</button>
                 ) : null}</th>
                 <td>{isRuns && label(field) === 'Overview'
-                  ? <div className={compactResult}><span>{valueText(field, row)}</span><OverviewAction field={field} row={row} /></div>
+                  ? <div className={compactResult}><RunStatus field={field} row={row} /><OverviewAction field={field} row={row} /></div>
                   : <Value field={field} row={row} preview={!isRuns} wrapPipeline={isRuns && label(field) === 'Pipeline'} />}</td>
               </tr>
             ))}</tbody>
@@ -240,14 +254,13 @@ function RunComparison({ frame, rows, onDetails }: Readonly<{
         </tr>
       </thead>
       <tbody>{rows.map((row) => {
-        const resultColor = overview?.display?.(overview.values[row])?.color;
         const runLabel = display(id, row);
         return (
           <tr key={row}>
             <td>{display(started, row)}</td>
             <td>{pipelineText(display(pipeline, row))}</td>
             <td className={runToken}>{id ? <Value field={id} row={row} /> : runLabel}</td>
-            <td className={runToken} style={{ color: resultColor }}>{display(overview, row)}</td>
+            <td className={runToken}><RunStatus field={overview} row={row} /></td>
             <td><OverviewAction field={overview} row={row} /></td>
             <td><Button size="sm" variant="secondary" aria-label={`Details for ${runLabel}`} onClick={() => onDetails(row)}>Details</Button></td>
           </tr>

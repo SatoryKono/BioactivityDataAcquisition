@@ -12,6 +12,7 @@ jest.mock('@grafana/ui', () => {
     { ButtonRow: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }
   );
   return {
+    useTheme2: () => ({ colors: { text: { primary: 'rebeccapurple' } } }),
     Table: ({ data }: { data: { fields: Array<{ name: string }> } }) => <div data-testid="native-table">{data.fields.map((f) => f.name).join(',')}</div>,
     Modal,
     Button: ({ children, onClick, disabled, 'aria-label': label }: React.ButtonHTMLAttributes<HTMLButtonElement>) =>
@@ -35,6 +36,21 @@ function viewport(width: number) {
 }
 
 beforeEach(() => viewport(584));
+
+it.each([468, 1100])('uses theme text and a separate status marker at width %i', (width) => {
+  viewport(1366);
+  const panel = props();
+  const status = panel.data.series[0].fields.find(field => field.name === 'Overview')!;
+  status.values = ['success', 'failed', 'pending'];
+  status.display = (value) => ({ text: String(value), numeric: NaN, color: value === 'success' ? 'green' : 'orange' });
+  render(<AdaptiveTable {...panel} width={width} />);
+  const text = screen.getByText('success');
+  expect(text.style.color).toBe('rebeccapurple');
+  expect(text.querySelector<HTMLElement>('[aria-hidden="true"]')?.style.backgroundColor).toBe('green');
+  if (width === 468) { fireEvent.click(screen.getByRole('button', { name: 'Next run' })); }
+  expect(screen.getByText('failed').style.color).toBe('rebeccapurple');
+  expect(status.values).toEqual(['success', 'failed', 'pending']);
+});
 
 it('forwards twenty runs to the wide grid without forcing pagination and retains compact access', () => {
   const panelProps = props();
