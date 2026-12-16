@@ -436,6 +436,11 @@ def _rename_clock_actions(value: object, *, period_end: bool) -> None:
             (2005, "Inspect current alert evidence", "Inspect alerts at period end"),
             (
                 9701,
+                "Expand current workflow evidence",
+                "Expand workflow evidence at period end",
+            ),
+            (
+                9701,
                 "Inspect Current Workflow Evidence",
                 "Inspect workflow evidence at period end",
             ),
