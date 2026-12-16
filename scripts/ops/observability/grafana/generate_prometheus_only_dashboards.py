@@ -9,8 +9,18 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[4]
 
 
+_UNAVAILABLE = {
+    "bioetl-run-explorer-v1": "The recent run catalog and run selection are unavailable.",
+    "bioetl-control-plane-v1": "Replay checks and checkpoint evidence are unavailable.",
+    "bioetl-overview-v2": "Run identity, domain verdicts and provider checks are unavailable.",
+    "bioetl-dq-v2": "The quality verdict and processed record counts are unavailable.",
+    "bioetl-incident-v1": "Incident signals, alerts and run diagnostics are unavailable.",
+}
+
+
 def build_notice(dashboard: dict[str, Any]) -> dict[str, Any]:
     """Copy identity only; never inherit query or datasource-bearing objects."""
+    detail = _UNAVAILABLE.get(dashboard["uid"], "Dashboard evidence is unavailable.")
     return {
         "id": None,
         "uid": dashboard["uid"],
@@ -37,6 +47,7 @@ def build_notice(dashboard: dict[str, Any]) -> dict[str, Any]:
                         "## Ops HTTP not provisioned\n\n"
                         "This static dashboard is the fail-closed prometheus_only profile. "
                         "No retention, replay, identity, or run verdict can be inferred.\n\n"
+                        f"{detail}\n\n"
                         "Verify managed runtime identity, Ops HTTP readiness and the Infinity "
                         "dependency before selecting dashboard_profile=full. "
                         "This notice performs no queries and does not report a healthy state."
@@ -48,7 +59,7 @@ def build_notice(dashboard: dict[str, Any]) -> dict[str, Any]:
 
 
 def render_notices(root: Path = ROOT, *, check: bool = False) -> bool:
-    """Write or verify the six notices without modifying the full profile."""
+    """Write or verify the five notices without modifying the full profile."""
     sources = sorted((root / "grafana/dashboards").glob("*.json"))
     if len(sources) != 5:
         raise ValueError("Expected exactly five full dashboard sources")

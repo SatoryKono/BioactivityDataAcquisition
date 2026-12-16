@@ -19,7 +19,7 @@ The shipped portfolio contains **five dashboards**, with the ownership and
 navigation contract in [the dashboard index](README.md) and
 [ADR-053](../../02-architecture/decisions/ADR-053-optional-grafana-scenes-app-shell.md).
 
-1. Browse the latest ten saved runs in Run Explorer and select the full Run ID.
+1. Browse the recent run catalog in Run Explorer (panel 3010) and select the full Run ID.
 2. Open Run Overview for the saved verdict, domain assessment, identity and
    Provider Evidence (panel 9480). Saved provider checks do not prove live health.
 3. Open Replay Readiness for the selected run's replay checks; UNKNOWN is not a pass.
