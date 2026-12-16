@@ -1,11 +1,11 @@
 ---
 name: "source-command-pre-commit"
-description: "Локальные гейты перед коммитом"
+description: "Локальные гейты перед коммитом. Выбирай, когда просят проверить изменения перед коммитом или выполнить /pre-commit. Не используй вместо post-change или verify-architecture."
 ---
 
 # source-command-pre-commit
 
-Use this skill when the user asks to run the migrated source command `pre-commit`.
+Use this skill when the user asks to run the migrated source command `pre-commit` or asks for the local gates before a commit.
 
 ## Command Template
 

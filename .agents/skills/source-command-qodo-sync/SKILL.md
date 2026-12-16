@@ -1,11 +1,11 @@
 ---
 name: "source-command-qodo-sync"
-description: "Сверка AI-правил с индексом Qodo"
+description: "Сверка AI-правил с индексом Qodo. Выбирай, когда просят сверить AI-правила с Qodo или выполнить /qodo-sync. Не используй для ревью diff или post-change."
 ---
 
 # source-command-qodo-sync
 
-Use this skill when the user asks to run the migrated source command `qodo-sync`.
+Use this skill when the user asks to run the migrated source command `qodo-sync` or asks to compare AI rules with the Qodo index.
 
 ## Command Template
 
