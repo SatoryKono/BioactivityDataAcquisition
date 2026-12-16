@@ -317,7 +317,7 @@ def _promote_exclusions(
 def _apply_exclusion_moves(
     payload: dict[str, Any], review: dict[str, Any], new: Snapshot
 ) -> None:
-    """Rewrite reviewed exclusion sites that moved to a different source file."""
+    """Move reviewed exclusions or retire them when their source file is deleted."""
     exclusions = payload.get("delegations_and_exclusions", [])
     if not isinstance(exclusions, list):
         raise ValueError("Catalog exclusions must be a list")
@@ -341,9 +341,20 @@ def _apply_exclusion_moves(
         ]
         if len(matches) != 1:
             raise ValueError("Reviewed exclusion move was missing or ambiguous")
-        target = _locate(new, move["to"])
-        target["scope"] = move["to"]["scope"]
-        target["reason"] = move["to"]["reason"]
+        destination = move["to"]
+        if destination is None:
+            if (
+                set(source) != {"file", "line", "expression"}
+                or source["file"] in new.sources
+            ):
+                raise ValueError(
+                    "Exclusion retirement requires an exact deleted source"
+                )
+            del exclusions[matches[0]]
+            continue
+        target = _locate(new, destination)
+        target["scope"] = destination["scope"]
+        target["reason"] = destination["reason"]
         exclusions[matches[0]] = target
 
 

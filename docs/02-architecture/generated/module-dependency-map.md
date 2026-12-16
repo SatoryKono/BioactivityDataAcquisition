@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2836`
-- Internal import edges (raw): `9796`
+- Scanned modules: `2835`
+- Internal import edges (raw): `9795`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -28,7 +28,7 @@ flowchart LR
     composition -->|348 OK| domain
     composition -->|404 OK| infrastructure
     domain -->|1455 OK| domain
-    infrastructure -->|943 OK| domain
+    infrastructure -->|942 OK| domain
     infrastructure -->|1921 OK| infrastructure
     interfaces -->|88 OK| application
     interfaces -->|64 OK| composition
@@ -47,7 +47,7 @@ flowchart LR
 | `composition`    | `domain`         |     348 | allowed |
 | `composition`    | `infrastructure` |     404 | allowed |
 | `domain`         | `domain`         |    1455 | allowed |
-| `infrastructure` | `domain`         |     943 | allowed |
+| `infrastructure` | `domain`         |     942 | allowed |
 | `infrastructure` | `infrastructure` |    1921 | allowed |
 | `interfaces`     | `application`    |      88 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
@@ -90,9 +90,9 @@ flowchart LR
 | `composition.factories`        | `infrastructure.adapters`      |      30 |
 | `infrastructure.adapters`      | `domain.exceptions`            |      29 |
 | `application.core`             | `domain.normalization`         |      28 |
-| `infrastructure.config`        | `domain.types`                 |      27 |
 | `composition.runtime_builders` | `infrastructure.config`        |      26 |
 | `infrastructure.adapters`      | `domain.ports`                 |      26 |
+| `infrastructure.config`        | `domain.types`                 |      26 |
 | `application.core`             | `domain.exceptions`            |      25 |
 | `application.services`         | `domain.exceptions`            |      25 |
 | `application.services`         | `domain.value_objects`         |      25 |
