@@ -634,6 +634,10 @@ def _adapt_incident(dashboard: dict) -> None:
 
 
 def _adapt_replay_verdict(dashboard: dict) -> None:
+    from scripts.ops.observability.grafana._replay_readiness_design import (
+        REPLAY_NEXT_ACTION,
+    )
+
     panels = {panel["id"]: panel for panel in dashboard["panels"]}
     verdict = panels[9422]
     verdict["type"] = "bioetl-selectorshell-panel"
@@ -645,6 +649,7 @@ def _adapt_replay_verdict(dashboard: dict) -> None:
     verdict["options"] = {
         "viewMode": "replay-verdict",
         "replayVerdict": {
+            "nextActions": dict(REPLAY_NEXT_ACTION),
             "requestHref": (
                 "/api/datasources/proxy/uid/bioetl-ops-http"
                 + panels[9418]["targets"][0]["url"].replace(
