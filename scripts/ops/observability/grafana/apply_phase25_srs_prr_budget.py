@@ -30,6 +30,7 @@ from scripts.ops.observability.grafana._gr_db_corrections import (
 )
 from scripts.ops.observability.grafana._replay_readiness_design import (
     REPLAY_NEXT_ACTION,
+    REPLAY_SELECT_RUN,
 )
 from scripts.ops.observability.grafana._run_selection_context import (
     RUN_SELECTION_CONTEXT,
@@ -709,7 +710,7 @@ _CP_TRUST = (
     "{$k != 'trust_reasons_action'}); $merge([$base, "
     "($type(reasons_count)='number' ? reasons_count > 0 : false) ? {'trust_reasons_action':'View trust reasons'} : "
     "{'trust_action_note': trust_status = 'SELECT RUN' "
-    f"? '{REPLAY_NEXT_ACTION['SELECT RUN']}' "
+    f"? '{REPLAY_NEXT_ACTION[REPLAY_SELECT_RUN]}' "
     ": (reasons_count = 0 ? 'No trust issues' : 'Not assessed')}"
     f", {{'{FRAME}': 'trust'}}]))]"
 )

@@ -3,8 +3,9 @@
 from copy import deepcopy
 
 
+REPLAY_SELECT_RUN = "SELECT RUN"
 REPLAY_NEXT_ACTION = {
-    "SELECT RUN": "Choose a Run ID in Run Explorer",
+    REPLAY_SELECT_RUN: "Choose a Run ID in Run Explorer",
     "READY": "Review the passed checks before replay",
     "BLOCKED": "Resolve failed checks before replay",
     "INSUFFICIENT": "Review unverified checks and recover missing evidence",
@@ -42,7 +43,7 @@ def stamp_exact_replay_queries(payload: dict) -> None:
         return
     from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import _CP_DONOR
 
-    select_run_action = REPLAY_NEXT_ACTION["SELECT RUN"]
+    select_run_action = REPLAY_NEXT_ACTION[REPLAY_SELECT_RUN]
 
     panels = {panel["id"]: panel for panel in payload["panels"]}
     checks = panels[9423]
@@ -223,7 +224,7 @@ def apply_replay_readiness_design(payload: dict) -> None:
         "BLOCKED": "red",
         "INSUFFICIENT": "orange",
         "UNSUPPORTED": "gray",
-        "SELECT RUN": "gray",
+        REPLAY_SELECT_RUN: "gray",
         "QUERY ERROR": "red",
         "UNKNOWN": "gray",
         "INCOMPLETE": "gray",
