@@ -65,9 +65,9 @@ def test_explicit_slash_aliases_do_not_compete_with_canonical_entrypoints() -> N
     review = (DELTA_SKILLS / "source-command-review" / "SKILL.md").read_text(
         encoding="utf-8"
     )
-    post_change = (
-        DELTA_SKILLS / "source-command-post-change" / "SKILL.md"
-    ).read_text(encoding="utf-8")
+    post_change = (DELTA_SKILLS / "source-command-post-change" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
     assert "disable-model-invocation: true" in review
     assert "disable-model-invocation: true" in post_change
     assert "посмотри текущие изменения" not in review
