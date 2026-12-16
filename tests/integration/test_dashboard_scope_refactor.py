@@ -274,8 +274,10 @@ def test_provider_reason_and_causes_share_empty_state() -> None:
     """Live provider causes are global; saved Provider Evidence is exact-run HTTP."""
     incident = _load(DASHBOARD_DIR / "bioetl-incident-v1.json")
     causes = next(p for p in _iter_panels(incident["panels"]) if p["id"] == 2003)
-    assert "GLOBAL" in causes["description"] and "CURRENT" in causes["description"]
-    assert "VALID EMPTY" in causes["description"]
+    assert "GLOBAL signals at the selected period end" in causes["description"]
+    assert (
+        "Empty signals require telemetry coverage verification" in causes["description"]
+    )
     expr = causes["targets"][0]["expr"]
     assert "bioetl_provider_current_cause" in expr
     assert "run_id" not in expr

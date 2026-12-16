@@ -250,6 +250,9 @@ def test_provider_health_descriptions_separate_global_and_selected_scope() -> No
         assert url.startswith("/ops/observability/selected-run-status?")
         assert "run_id=${run_id}" in url
     assert "not live fleet health" in saved[9481]["description"]
-    assert current[2003]["description"].startswith("GLOBAL")
-    assert "pipeline and run selectors do not filter" in current[2003]["description"]
-    assert "VALID EMPTY is not TELEMETRY MISSING" in current[2003]["description"]
+    description = current[2003]["description"]
+    assert description.startswith(
+        "TIME RANGE · GLOBAL signals at the selected period end."
+    )
+    assert "The selected pipeline and Run ID do not filter these rows." in description
+    assert "Empty signals require telemetry coverage verification." in description
