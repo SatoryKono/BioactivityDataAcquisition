@@ -2611,6 +2611,10 @@ _FLEET_CARD_WIDTHS = {
     103: 12,
 }
 
+# Stage Progress needs space for several entries per page.
+_FLEET_CARD_MIN_HEIGHTS = {2460: 7}
+_FLEET_CARD_FIXED_HEIGHTS = {205: 3}
+
 
 def _pack_fleet_children(row: dict[str, Any]) -> None:
     """Place fleet children on a shelf so expanded rows do not hide charts."""
@@ -2634,9 +2638,10 @@ def _pack_fleet_children(row: dict[str, Any]) -> None:
         width = _FLEET_CARD_WIDTHS.get(
             child["id"], min(24, max(1, int(grid.get("w") or 24)))
         )
-        # Stage Progress must fit multiple rows per page in a full render.
-        min_height = 7 if child.get("id") == 2460 else 1
-        height = 3 if child["id"] == 205 else max(min_height, int(grid.get("h") or 4))
+        min_height = _FLEET_CARD_MIN_HEIGHTS.get(child["id"], 1)
+        height = _FLEET_CARD_FIXED_HEIGHTS.get(
+            child["id"], max(min_height, int(grid.get("h") or 4))
+        )
         if x and x + width > 24:
             y += row_height
             x = 0
