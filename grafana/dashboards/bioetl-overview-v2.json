@@ -684,7 +684,7 @@
         "x": 0,
         "y": 0,
         "w": 16,
-        "h": 4
+        "h": 5
       },
       "datasource": {
         "type": "datasource",
@@ -1131,7 +1131,7 @@
         "x": 16,
         "y": 0,
         "w": 8,
-        "h": 3
+        "h": 5
       },
       "datasource": {
         "type": "datasource",
@@ -1314,7 +1314,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 4
+        "y": 5
       },
       "id": 1000,
       "options": {
@@ -1377,151 +1377,14 @@
       ]
     },
     {
-      "id": 9605,
-      "type": "stat",
-      "title": "Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "gridPos": {
-        "x": 0,
-        "y": 6,
-        "w": 10,
-        "h": 3
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "FIRING",
-          "expr": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        },
-        {
-          "refId": "B",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "PENDING",
-          "expr": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ],
-      "transformations": [],
-      "description": "TIME RANGE SNAPSHOT · Global FIRING and PENDING counts at the selected period end. Independent of Run ID and other selectors. A verified zero means no active alerts at that time. Missing Prometheus telemetry is UNKNOWN. The managed adaptive profile evaluates its fleet card at Global Now.",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "noValue": "UNKNOWN",
-          "mappings": [
-            {
-              "type": "special",
-              "options": {
-                "match": "null",
-                "result": {
-                  "text": "UNKNOWN",
-                  "color": "text"
-                }
-              }
-            }
-          ],
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "FIRING"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "thresholds"
-                }
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "value": null,
-                      "color": "text"
-                    },
-                    {
-                      "value": 1,
-                      "color": "red"
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value_and_name",
-        "orientation": "horizontal",
-        "text": {
-          "valueSize": 24,
-          "titleSize": 14
-        },
-        "reduceOptions": {
-          "calcs": [
-            "last"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "bioetlCurrentPresentation": {
-          "title": "Review Fleet Alerts · Global Now",
-          "description": "GLOBAL / CURRENT · Counts of BioETL FIRING and PENDING alerts, independent of Selected Run and all selectors. FIRING has satisfied the rule's for duration; PENDING has not. A saved SUCCESS/OK never clears these counts. A valid zero means no active alerts, not verified pipeline health. Missing Prometheus scrape or request failure is UNKNOWN/source unavailable. Zero fallback is valid only for this active-alert count, guarded by up{job=prometheus}=1. Refreshes every 30s."
-        }
-      },
-      "links": [
-        {
-          "title": "Inspect alerts at period end",
-          "url": "/d/bioetl-overview-v2/3-run-overview?viewPanel=2005&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "includeVars": false,
-          "targetBlank": false
-        }
-      ]
-    },
-    {
       "id": 99,
       "title": "Review Run Context",
       "type": "table",
       "gridPos": {
-        "x": 10,
-        "y": 6,
-        "w": 14,
-        "h": 4
+        "x": 0,
+        "y": 7,
+        "w": 10,
+        "h": 5
       },
       "datasource": {
         "type": "datasource",
@@ -1744,239 +1607,14 @@
       ]
     },
     {
-      "id": 9606,
-      "type": "stat",
-      "title": "Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "gridPos": {
-        "x": 0,
-        "y": 9,
-        "w": 10,
-        "h": 3
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "instant": true,
-          "format": "time_series",
-          "legendFormat": "Oldest observed success",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "(max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0) / 3600) or vector(-1)"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "calculateField",
-          "options": {
-            "mode": "binary",
-            "alias": "Threshold",
-            "binary": {
-              "left": "Oldest observed success",
-              "operator": "+",
-              "right": "0"
-            }
-          }
-        },
-        {
-          "id": "calculateField",
-          "options": {
-            "mode": "binary",
-            "alias": "Evaluated at",
-            "binary": {
-              "left": "Time",
-              "operator": "+",
-              "right": "0"
-            }
-          }
-        },
-        {
-          "id": "calculateField",
-          "options": {
-            "mode": "binary",
-            "alias": "Telemetry Coverage",
-            "binary": {
-              "left": "1",
-              "operator": "+",
-              "right": "0"
-            }
-          }
-        }
-      ],
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Open Telemetry Coverage for missing entities. Evaluation time is the query clock.",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "suffix: h",
-          "decimals": 1,
-          "noValue": "UNKNOWN",
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "-1": {
-                  "text": "—",
-                  "color": "text"
-                }
-              }
-            }
-          ],
-          "color": {
-            "mode": "thresholds",
-            "fixedColor": "text"
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Threshold"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "none"
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "-1": {
-                        "text": "UNKNOWN",
-                        "color": "text"
-                      }
-                    }
-                  },
-                  {
-                    "type": "range",
-                    "options": {
-                      "from": 0,
-                      "to": 24,
-                      "result": {
-                        "text": "≤24h",
-                        "color": "text"
-                      }
-                    }
-                  },
-                  {
-                    "type": "range",
-                    "options": {
-                      "from": 24,
-                      "to": 72,
-                      "result": {
-                        "text": "WARN",
-                        "color": "orange"
-                      }
-                    }
-                  },
-                  {
-                    "type": "range",
-                    "options": {
-                      "from": 72,
-                      "to": null,
-                      "result": {
-                        "text": "CRIT",
-                        "color": "red"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Evaluated at"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "text"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Telemetry Coverage"
-            },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "1": {
-                        "text": "Open",
-                        "color": "text"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "links",
-                "value": [
-                  {
-                    "title": "Open Telemetry Coverage",
-                    "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-                    "includeVars": false,
-                    "targetBlank": false
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "orientation": "vertical",
-        "wideLayout": true,
-        "textMode": "value_and_name",
-        "text": {
-          "valueSize": 16,
-          "titleSize": 14
-        },
-        "reduceOptions": {
-          "calcs": [
-            "last"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "bioetlCurrentPresentation": {
-          "title": "Track Processing Start Age",
-          "description": "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Open Telemetry Coverage for missing entities. Evaluation time is the query clock."
-        }
-      },
-      "links": []
-    },
-    {
       "id": 9002,
       "type": "table",
       "title": "Review Run Domains",
       "gridPos": {
         "x": 10,
-        "y": 10,
+        "y": 7,
         "w": 14,
-        "h": 8
+        "h": 11
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -2417,13 +2055,375 @@
       ]
     },
     {
+      "id": 9605,
+      "type": "stat",
+      "title": "Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "format": "time_series",
+          "legendFormat": "FIRING",
+          "expr": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "instant": true,
+          "format": "time_series",
+          "legendFormat": "PENDING",
+          "expr": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "transformations": [],
+      "description": "TIME RANGE SNAPSHOT · Global FIRING and PENDING counts at the selected period end. Independent of Run ID and other selectors. A verified zero means no active alerts at that time. Missing Prometheus telemetry is UNKNOWN. The managed adaptive profile evaluates its fleet card at Global Now.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "UNKNOWN",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "UNKNOWN",
+                  "color": "text"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FIRING"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "text"
+                    },
+                    {
+                      "value": 1,
+                      "color": "red"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "orientation": "horizontal",
+        "text": {
+          "valueSize": 24,
+          "titleSize": 14
+        },
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "bioetlCurrentPresentation": {
+          "title": "Review Fleet Alerts · Global Now",
+          "description": "GLOBAL / CURRENT · Counts of BioETL FIRING and PENDING alerts, independent of Selected Run and all selectors. FIRING has satisfied the rule's for duration; PENDING has not. A saved SUCCESS/OK never clears these counts. A valid zero means no active alerts, not verified pipeline health. Missing Prometheus scrape or request failure is UNKNOWN/source unavailable. Zero fallback is valid only for this active-alert count, guarded by up{job=prometheus}=1. Refreshes every 30s."
+        }
+      },
+      "links": [
+        {
+          "title": "Inspect alerts at period end",
+          "url": "/d/bioetl-overview-v2/3-run-overview?viewPanel=2005&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+          "includeVars": false,
+          "targetBlank": false
+        }
+      ]
+    },
+    {
+      "id": 9606,
+      "type": "stat",
+      "title": "Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "format": "time_series",
+          "legendFormat": "Oldest observed success",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0) / 3600) or vector(-1)"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "Threshold",
+            "binary": {
+              "left": "Oldest observed success",
+              "operator": "+",
+              "right": "0"
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "Evaluated at",
+            "binary": {
+              "left": "Time",
+              "operator": "+",
+              "right": "0"
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "Telemetry Coverage",
+            "binary": {
+              "left": "1",
+              "operator": "+",
+              "right": "0"
+            }
+          }
+        }
+      ],
+      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Open Telemetry Coverage for missing entities. Evaluation time is the query clock.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: h",
+          "decimals": 1,
+          "noValue": "UNKNOWN",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "—",
+                  "color": "text"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Threshold"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "UNKNOWN",
+                        "color": "text"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 0,
+                      "to": 24,
+                      "result": {
+                        "text": "≤24h",
+                        "color": "text"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 24,
+                      "to": 72,
+                      "result": {
+                        "text": "WARN",
+                        "color": "orange"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 72,
+                      "to": null,
+                      "result": {
+                        "text": "CRIT",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Evaluated at"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Telemetry Coverage"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "Open",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open Telemetry Coverage",
+                    "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+                    "includeVars": false,
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "vertical",
+        "wideLayout": true,
+        "textMode": "value_and_name",
+        "text": {
+          "valueSize": 16,
+          "titleSize": 14
+        },
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "bioetlCurrentPresentation": {
+          "title": "Track Processing Start Age",
+          "description": "CURRENT · Visible Pipeline filter; independent of Run ID, Workflow, Run Type and the historical range. Elapsed time since the oldest observed start of successful processing, read from bioetl_data_freshness_seconds. This measures processing start. Source-data freshness and provider check time are separate signals. Per-entity duplicate sources use max timestamp, matching the alert rules. WARN above 24h and CRIT above 72h match BioETLDataFreshnessLagHigh/Critical; both alerts additionally require 15m pending. Freshness among observed entities does not imply full coverage. Entities with missing/invalid/future timestamps are unverified. Open Telemetry Coverage for missing entities. Evaluation time is the query clock."
+        }
+      },
+      "links": []
+    },
+    {
       "id": 2005,
       "type": "table",
       "title": "Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state.",
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 23,
         "w": 24,
         "h": 7
       },
@@ -2807,7 +2807,7 @@
       "title": "Review Provider Evidence",
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 30,
         "w": 15,
         "h": 5
       },
@@ -3014,7 +3014,7 @@
       "title": "Review Provider Check",
       "gridPos": {
         "x": 15,
-        "y": 25,
+        "y": 30,
         "w": 9,
         "h": 5
       },
@@ -3277,7 +3277,7 @@
       "title": "Review Selected Run Stages",
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 35,
         "w": 15,
         "h": 6
       },
@@ -3757,7 +3757,7 @@
       "title": "Review Contract Exclusions",
       "gridPos": {
         "x": 15,
-        "y": 30,
+        "y": 35,
         "w": 9,
         "h": 6
       },
@@ -3970,7 +3970,7 @@
       "description": "SELECTED RUN · Persisted FK comparison in the exact parent workflow. selected-snapshot means absence only inside the pinned reference, not absence from the complete provider. Expiry can affect all selected rows while execution succeeds; remaining rows and scope stay explicit. Missing evidence is UNKNOWN and failed requests remain QUERY ERROR. Saved Evidence and Replay Readiness retain their independent checks. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. An empty comparison is not a blank table: N/A means no Run ID is selected, NO RECORDS means no runs are in scope, NO DATA means FK comparison rows were not returned.",
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 41,
         "w": 24,
         "h": 6
       },

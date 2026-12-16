@@ -64,7 +64,7 @@ def test_required_inbound_paths_match_overview_first_action_mirror() -> None:
         "source_uid": "bioetl-overview-v2",
         "source_panel_id": 9002,
         "source_panel_title": "Review Run Domains",
-        "source_status_row_panel_title_matcher": "^Review Run Context$",
+        "source_status_row_panel_title_matcher": "^Review Selected Run Status$",
     }
     assert contract["required_discoverable_inbound_paths"] == {
         "L1": {"bioetl-control-plane-v1": [route]},
@@ -75,7 +75,7 @@ def test_required_inbound_paths_match_overview_first_action_mirror() -> None:
     for target_uid in target_uids:
         expected_row = (
             f"| `{target_uid}` | `bioetl-overview-v2` | `9002` | "
-            "`Review Run Domains` | `^Review Run Context$` |"
+            "`Review Run Domains` | `^Review Selected Run Status$` |"
         )
         assert expected_row in narrative
 
@@ -202,13 +202,11 @@ def test_run_id_menu_uses_clicked_row(profile: str) -> None:
 
 def _in_navigation_zone(uid: str, grid: dict, contract: dict) -> bool:
     zone = contract["visual_bus_zone"]
-    explorer = contract["global_explorer_reset"]["target_uid"]
-    allowed = [zone["explorer_y"]] if uid == explorer else zone["details_y"]
     return (
         grid["x"] == 0
         and grid["w"] == zone["width"]
         and grid["h"] == zone["height"]
-        and grid["y"] in allowed
+        and grid["y"] == zone["y_by_uid"][uid]
     )
 
 
@@ -224,7 +222,7 @@ def test_navigation_zone_and_destination_order(profile: str) -> None:
         (bus,) = [p for p in model["panels"] if p["id"] == 1000]
         grid = bus["gridPos"]
         assert _in_navigation_zone(uid, grid, contract), path
-        assert not _in_navigation_zone(uid, {**grid, "y": 5}, contract)
+        assert not _in_navigation_zone(uid, {**grid, "y": grid["y"] + 1}, contract)
         expected = [
             title for key, title in zip(uids, titles, strict=True) if key != uid
         ]
