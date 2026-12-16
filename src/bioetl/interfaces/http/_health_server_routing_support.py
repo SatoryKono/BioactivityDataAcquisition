@@ -308,10 +308,18 @@ async def _selector_context_bounded_payload(
     host: _HealthRoutingHost,
     query: dict[str, str],
 ) -> dict[str, object]:
-    """Build selector-context under the caller's forensic deadline."""
+    """Build selector-context under the caller's forensic deadline.
+
+    The manifest and workflow catalogs come from the shared selector catalog.
+    A populated data root makes one catalog scan expensive, and two dashboard
+    variables resolve the same selector context, so a shared scan keeps the
+    forensic deadline reachable instead of spending it on duplicate work.
+    """
     assert host._run_manifest_port is not None
-    manifests = await asyncio.to_thread(host._run_manifest_port.list_all)
-    workflow_manifests = await _list_workflow_manifests(host)
+    manifests, workflow_manifests = await host._selector_catalog.read(
+        host._run_manifest_port,
+        host._workflow_manifest_port,
+    )
     return await asyncio.to_thread(
         _selector_context_payload_with_a2,
         host,
@@ -351,15 +359,6 @@ async def handle_control_plane_selector_context(
         )
         return
     await host._send_payload_response(writer, 200, payload)
-
-
-async def _list_workflow_manifests(
-    host: _HealthRoutingHost,
-) -> tuple[WorkflowManifest, ...]:
-    workflow_manifest_port = getattr(host, "_workflow_manifest_port", None)
-    if workflow_manifest_port is None:
-        return ()
-    return await asyncio.to_thread(workflow_manifest_port.list_all)
 
 
 __all__ = [
