@@ -56773,13 +56773,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-<<<<<<< HEAD
-  "source_tree_sha256": "b0f18ea9952e7924f463dbc99d4db5c5611e644ec48eb0113e7042bcceeaebef",
-||||||| d6503b03407
-  "source_tree_sha256": "cccb64036dc4ff3ed65b095425d103aec2dcbc60155c19cd5a4e9677d013510c",
-=======
-  "source_tree_sha256": "7287ce6c6fd7f49612bd4c18f8b0000dab6ec7df9ab881130769f11bd70b7142",
->>>>>>> origin/main
+  "source_tree_sha256": "63bf31262ea66148434ef29a4a9abf0321fcc70bf06f506807054cc569978e35",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

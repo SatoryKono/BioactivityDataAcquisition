@@ -299,7 +299,7 @@ class HealthServer(
 
     async def stop(self) -> None:
         """Stop the health server gracefully."""
-        await self._selector_catalog.options.close()
+        await self._selector_catalog.close()
         await self._selected_run_status_cache.close()
         if self._selector_prewarm_task is not None:
             self._selector_prewarm_task.cancel()

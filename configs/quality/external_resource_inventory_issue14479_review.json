@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "8abc7a5d5d8f6b3ff6342743bb982513729155d4",
+  "source_ref": "e77bb238fd51b7aabbeb58fcb5dad5c8c7f3dedd",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_selector_catalog.py": "SelectorCatalog groups identical in-flight context projections by request scope. It releases the scope on completion and cancels and drains queued projections on shutdown. This is a source review of one added asyncio task site; existing manifest and report scan ownership is retained.",
+    "src/bioetl/interfaces/http/_health_server_routing_support.py": "Selector-context joins an in-flight projection before the existing bounded operation admits a new load. Existing semaphore, queue deadline, operation deadline, and error responses retain their policies.",
+    "src/bioetl/interfaces/http/health_server.py": "HealthServer.stop closes the SelectorCatalog, which closes its options cache and cancels and drains outstanding context projections."
+  },
+  "resource_updates": {
+    "interfaces.http._selector_catalog.SelectorCatalog.read.task": {
+      "shutdown_contract": "The shared manifest scan is shielded. Its completion callback clears the task and retains the catalog snapshot. The context projection shutdown path leaves this scan under its existing completion boundary.",
+      "scenarios": {
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The shared manifest scan is shielded. Its completion callback clears the task and retains the catalog snapshot. The context projection shutdown path leaves this scan under its existing completion boundary.",
+          "observation": "At acquisition and owning return/exit: resource identity, open/close events, physical handles/threads/tasks remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "Preserve original failure while executing the documented cleanup boundary; record partial construction separately.",
+          "observation": "Inject before allocation, after allocation, during use and during close; inspect actual cleanup and retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "applicable at owning async operation",
+          "expected": "Propagate cancellation after documented cleanup/drain; do not infer stopped native work from a cancelled future.",
+          "observation": "Cancel owner before/use/close barriers and observe physical completion, retained process-scope resources and caller outcome.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "configured owner/request deadline where present",
+          "expected": "Apply the source-defined deadline; record any deliberately surviving process/global resources or blocking worker. Timeout is not a shutdown receipt.",
+          "observation": "Observe deadline, close/drain completion and remaining resources separately. If no intrinsic deadline exists, inject at outer owner boundary.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; primitive does not imply an internal retry loop",
+          "expected": "Record retained owner versus fresh allocation and close failed-attempt resources; do not infer idempotent append/commit.",
+          "observation": "Barrier before retry; compare opened/closed/remaining IDs per attempt and shared owner lifetime.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  },
+  "new_resources": [
+    {
+      "identity": "interfaces.http._selector_catalog.SelectorCatalog.read_context.task",
+      "type": "task",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "lifetime": "owner/operation",
+      "creator": [
+        "SelectorCatalog.read_context"
+      ],
+      "owner": "SelectorCatalog._context_tasks",
+      "closer": "SelectorCatalog._resolve_context or SelectorCatalog.close",
+      "shutdown_contract": "Remove completed projections on return or error. The catalog cancels and drains remaining projections on shutdown. Bounded forensic work may finish after the projection is cancelled.",
+      "production_entrypoint": "BioETL HealthServer selector-context endpoint",
+      "call_path": [
+        "HealthServer route -> handle_control_plane_selector_context -> SelectorCatalog.read_context"
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The owner's resolution removes the in-flight key on success.",
+          "observation": "Observe matching waiters, allocation count and key removal.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable",
+          "expected": "The owner removes the in-flight key and propagates the error to waiters.",
+          "observation": "Observe provider failure and completion without a cached error.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "applicable",
+          "expected": "One cancelled waiter leaves the shared task running. Server shutdown cancels and awaits remaining projections.",
+          "observation": "Observe waiter cancellation separately from task shutdown and worker completion.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "applicable",
+          "expected": "Forensic admission and operation retain their existing timeouts. A timeout does not imply worker completion.",
+          "observation": "Observe where the deadline occurs and when the physical worker frees its slot.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "applicable",
+          "expected": "A later request opens a fresh projection after the prior outcome.",
+          "observation": "Observe a new acquisition after success or failure.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "site_selectors": [
+        {
+          "file": "src/bioetl/interfaces/http/_selector_catalog.py",
+          "scope": "SelectorCatalog.read_context",
+          "call": "asyncio.create_task"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/interfaces/http/_selector_catalog.py",
+          "scope": "SelectorCatalog.read_context",
+          "call": "asyncio.create_task"
+        },
+        {
+          "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+          "scope": "handle_control_plane_selector_context",
+          "call": "host._selector_catalog.read_context"
+        }
+      ],
+      "cleanup_selectors": [
+        {
+          "file": "src/bioetl/interfaces/http/_selector_catalog.py",
+          "scope": "SelectorCatalog._resolve_context",
+          "call": "self._context_tasks.pop"
+        },
+        {
+          "file": "src/bioetl/interfaces/http/_selector_catalog.py",
+          "scope": "SelectorCatalog.close",
+          "call": "asyncio.gather"
+        },
+        {
+          "file": "src/bioetl/interfaces/http/health_server.py",
+          "scope": "HealthServer.stop",
+          "call": "self._selector_catalog.close"
+        }
+      ]
+    }
+  ],
+  "expression_updates": {
+    "src/bioetl/interfaces/http/health_server.py": {
+      "self._selector_catalog.options.close()": "self._selector_catalog.close()"
+    }
+  },
+  "segment_updates": {
+    "src/bioetl/interfaces/http/health_server.py": {
+      "await self._selector_catalog.options.close()": "await self._selector_catalog.close()"
+    }
+  },
+  "line_updates": {
+    "src/bioetl/interfaces/http/health_server.py": {
+      "272": 272,
+      "268": 268,
+      "267": 267
+    }
+  }
+}

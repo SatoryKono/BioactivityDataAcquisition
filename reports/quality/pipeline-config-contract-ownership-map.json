@@ -467,11 +467,5 @@
       "registry_status": "active"
     }
   ],
-<<<<<<< HEAD
-  "snapshot_date": "2026-12-15"
-||||||| parent of 83a99d11bad (fix: regenerate drift artifacts for nightly)
-  "snapshot_date": "2026-10-09"
-=======
-  "snapshot_date": "2026-12-14"
->>>>>>> 83a99d11bad (fix: regenerate drift artifacts for nightly)
+  "snapshot_date": "2026-12-17"
 }

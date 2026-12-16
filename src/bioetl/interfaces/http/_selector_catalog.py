@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable, Mapping
 from time import monotonic
 
 from bioetl.application.observability.control_plane_evidence.timing import (
@@ -12,12 +12,16 @@ from bioetl.application.observability.control_plane_evidence.timing import (
 from bioetl.application.services.run_reports.query import ReportIndexEntry
 from bioetl.domain.control_plane import RunManifest, WorkflowManifest
 from bioetl.domain.ports import RunManifestPort, WorkflowManifestPort
+from bioetl.interfaces.http._forensic_request_budget import ForensicEndpointUnavailable
 from bioetl.interfaces.http._selector_options_cache import SelectorOptionsCache
 
 SelectorCatalogSnapshot = tuple[tuple[RunManifest, ...], tuple[WorkflowManifest, ...]]
 SELECTOR_ENDPOINT_CONCURRENCY = 4
 SELECTOR_CATALOG_TTL_SECONDS = 5.0
 SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS = 2.0
+
+SelectorContextKey = tuple[tuple[str, str], ...]
+SelectorContextLoader = Callable[[], Awaitable[dict[str, object]]]
 
 
 class SelectorCatalog:
@@ -29,6 +33,10 @@ class SelectorCatalog:
 
     def __init__(self) -> None:
         self.options = SelectorOptionsCache()
+        self._context_tasks: dict[
+            SelectorContextKey, asyncio.Task[dict[str, object]]
+        ] = {}
+        self._context_closed = False
         self._task: asyncio.Task[SelectorCatalogSnapshot] | None = None
         self._snapshot: SelectorCatalogSnapshot | None = None
         self._expires_at = 0.0
@@ -38,6 +46,50 @@ class SelectorCatalog:
         self._report_snapshots: dict[
             tuple[str, ...], tuple[list[ReportIndexEntry], float]
         ] = {}
+
+    async def read_context(
+        self, query: Mapping[str, str], loader: SelectorContextLoader
+    ) -> dict[str, object]:
+        """Join one in-flight selector projection before admission to the limiter."""
+        if self._context_closed:
+            raise ForensicEndpointUnavailable(reason="shutting_down", status_code=503)
+        key = tuple(
+            sorted(
+                (name, value)
+                for name, value in query.items()
+                if name not in {"allow_stale", "dashboard_snapshot"}
+            )
+        )
+        task = self._context_tasks.get(key)
+        if task is None:
+            task = asyncio.create_task(self._resolve_context(key, loader))
+            self._context_tasks[key] = task
+            task.add_done_callback(self._observe_context_completion)
+        return await asyncio.shield(task)
+
+    async def _resolve_context(
+        self, key: SelectorContextKey, loader: SelectorContextLoader
+    ) -> dict[str, object]:
+        try:
+            return await loader()
+        finally:
+            self._context_tasks.pop(key)
+
+    @staticmethod
+    def _observe_context_completion(task: asyncio.Task[dict[str, object]]) -> None:
+        # Drain unobserved exceptions when all waiting clients disconnected.
+        if not task.cancelled():
+            task.exception()
+
+    async def close(self) -> None:
+        """Close options and cancel queued context projections on shutdown."""
+        self._context_closed = True
+        pending = tuple(self._context_tasks.values())
+        for task in pending:
+            task.cancel()
+        await asyncio.gather(*pending, return_exceptions=True)
+        await self.options.close()
+        self._context_tasks.clear()
 
     async def read_reports(
         self,
