@@ -12,19 +12,22 @@ In the first window, **Review Exact Replay Readiness** (`9422`) displays the
 saved exact-replay assessment for the selected Run ID. Adaptive shows
 **Loading saved readiness** while it reads the assessment, then offers
 **View replay checks**. Native uses the Grafana query indicator. **Select run** opens Run Explorer when there is no Run ID. A
-completed response without an assessment shows unknown. Source failures remain
-visible as unavailable.
+completed response without an assessment shows unknown. Source errors, timeouts
+and capacity failures prompt the operator to retry. READY points to the passed
+checks, BLOCKED leads with the first failed check, INSUFFICIENT points to
+unverified evidence, and UNSUPPORTED points to supported replay modes.
 
 The text panel **Inspect Scope & Evidence** (`9400`) shows the selected pipeline
 and Run ID and points to **Review Exact Replay Checks** (`9423`) in the first
-window. That table lists the saved checks in order of failed, unknown, passed,
-and not applicable. The table displays no check for an empty Run ID. A failed
-check blocks replay.
+window. The table lists the saved checks in order of failed, unknown, passed,
+and not applicable. An empty Run ID shows the selection prompt in place of check
+results.
 
-Below the first window, **Review Replay Evidence** (`9408`) distinguishes
-inapplicable replay and composite anchors from missing evidence. A source run
-needs no parent replay ID. **Review Selected-Run Trust** (`9418`) keeps the saved
-ETL outcome and historical Trust assessment visible as separate values. Expand
+Below the first window, **Review Replay Evidence** (`9408`) distinguishes a
+missing selection, a failed request, a valid response without anchors and
+inapplicable anchors. A source run needs no parent replay ID.
+**Review Selected-Run Trust** (`9418`) keeps the saved ETL outcome and historical
+Trust assessment visible as separate values. Expand
 **Inspect Manifest / Lineage / Retention** (`9430`) to open **Review Retention
 Compliance** (`9416`).
 

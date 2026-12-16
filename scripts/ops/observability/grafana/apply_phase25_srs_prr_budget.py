@@ -701,24 +701,33 @@ _INC_DONOR = _normalized_donor(_INC_STATUS, _INC_DOMAINS, _INC_DURATION)
 
 # --- Control Plane donor --------------------------------------------------
 
+REPLAY_SELECT_RUN_ACTION = "Choose a Run ID in Run Explorer"
+
 _CP_TRUST = (
     "[presentation_trust.($base := $sift($, function($v,$k)"
     "{$k != 'trust_reasons_action'}); $merge([$base, "
     "($type(reasons_count)='number' ? reasons_count > 0 : false) ? {'trust_reasons_action':'View trust reasons'} : "
-    "{'trust_action_note': reasons_count = 0 ? 'No trust issues' : 'Not assessed'}"
+    "{'trust_action_note': trust_status = 'SELECT RUN' "
+    f"? '{REPLAY_SELECT_RUN_ACTION}' "
+    ": (reasons_count = 0 ? 'No trust issues' : 'Not assessed')}"
     f", {{'{FRAME}': 'trust'}}]))]"
 )
 _CP_REPLAY_READY = (
     "[$map(replay_readiness, function($row) {"
     "($first := $split($row.blockers ? $row.blockers : '', ', ')[0]; "
-    "$explanation := $row.verdict = 'SELECT RUN' "
-    "? 'Choose a Run ID in Run Explorer' : "
-    "($row.verdict = 'BLOCKED' and $first and $first != '—' "
-    "? 'First blocker: ' & $replace($first, '_', ' ') : $row.explanation); "
+    "$actions := {"
+    f"'SELECT RUN': '{REPLAY_SELECT_RUN_ACTION}', "
+    "'READY': 'Review the passed checks before replay', "
+    "'BLOCKED': 'Resolve failed checks before replay', "
+    "'INSUFFICIENT': 'Review unverified checks and recover missing evidence', "
+    "'UNSUPPORTED': 'Review the supported replay modes', "
+    "'QUERY ERROR': 'Retry the evidence query'}; "
+    "$action := $lookup($actions, $row.verdict); "
+    "$explanation := $row.verdict = 'BLOCKED' and $first and $first != '—' "
+    "? 'First blocker: ' & $replace($first, '_', ' ') & ' · ' & $action "
+    ": ($action ? $action : $row.explanation); "
     "$merge([$row, {'explanation': $explanation, "
-    "'detail': $row.verdict = 'SELECT RUN' ? 'Choose a Run ID in Run Explorer' : "
-    "($row.verdict = 'READY' ? 'Required replay checks passed' : "
-    "($explanation ? $explanation : 'Open replay checks for details')), "
+    "'detail': $explanation ? $explanation : 'Open replay checks for details', "
     f"'{FRAME}': 'replay_readiness'"
     "}]))})]"
 )
