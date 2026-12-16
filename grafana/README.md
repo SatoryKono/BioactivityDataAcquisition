@@ -3064,7 +3064,7 @@ models.
 
 ### Prometheus Stats Dashboard (UID: rpfmFFz7z) - No Data Incident (LA-08)
 *   **Ownership:** Grafana 13.2.3 reported `grafana.app/managedBy=plugin` and `grafana.app/managerId=prometheus` for the historical import in General. The live model is stored in the Grafana instance database. The [reference JSON](service-dashboards/prometheus-stats.json) has status `not_provisioned` in BioETL.
-*   **Instance updates:** The legacy `POST /api/dashboards/db` rejects the save. Read and save the current model with the native dashboard API, preserve its ownership annotations and `resourceVersion`, and validate the update with `dryRun=All` before using `PUT /apis/dashboard.grafana.app/v1/namespaces/default/dashboards/rpfmFFz7z`. The evidence and version are recorded in [#13928](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13928).
+*   **Instance updates:** The legacy `POST /api/dashboards/db` rejects the save. Read and save the current model with the native dashboard API, preserve its ownership annotations and `resourceVersion`, and validate the update with `dryRun=All` before using `PUT /apis/dashboard.grafana.app/v1/namespaces/default/dashboards/rpfmFFz7z`. The evidence and version are recorded in [#13928](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13928). The [archive comparison procedure](#verify-the-prometheus-stats-archive) includes the current metrics, links and restore instructions.
 *   **Diagnosis:** The legacy sample queries Prometheus 1.x local-storage metrics. These four series are absent on the observed Prometheus instance. The affected panels show `UNSUPPORTED`.
 *   **Live check (2026-11-11, `http://127.0.0.1:9090/api/v1/query`):**
 
@@ -3075,7 +3075,7 @@ models.
 | Samples ingested (rate-5m) | `rate(prometheus_local_storage_ingested_samples_total[5m])` | 0 | `rate(prometheus_tsdb_head_samples_appended_total[5m])` (2 series) |
 | Rule Eval Duration | `prometheus_evaluator_duration_seconds` | 0 | `prometheus_rule_group_last_duration_seconds` (13 series) |
 
-*   **Operator path:** Select **Open Prometheus 2.0 Stats** to open `UDdpyzz7z` with the selected time range. The live dashboard link was checked on 2026-12-08 at 1280 × 720 and 640 × 360 CSS pixels. Explore can also use the current queries above.
+*   **Operator path:** Select **Open Prometheus 2.0 Stats** to open `UDdpyzz7z` with the selected time range. The archived dashboard was checked at 1280 × 720 and 640 × 360 CSS pixels after saving generation 9 on 2026-12-16 UTC.
 
 *   **Historical notes:** Expand **Historical notes** below the metric panels to read the legacy explanations. The row starts collapsed. The affected storage metrics show **UNSUPPORTED** in their panel titles. Apply `collapse_historical_notes` to the current dashboard specification. Supply `metadata.name` as `uid` when the specification omits it, and preserve the native resource shape when saving.
 
@@ -3141,3 +3141,67 @@ Isolated 100000 stays legacy / «не использовать». It is not a pr
 *   Panel `111` `Track Global Read Latency` keeps unit `s` with auto-scaling (Grafana may display sub-second samples as `ms`); fixed axis and legend labels in `seconds` are removed.
 *   Replay Readiness JSON has no read-latency panel. The Isolated replay copy is not in the repository.
 *   **Live remainder `NOT_VERIFIABLE`:** Replay Isolated and the live Incident board were not rendered.
+
+## Verify the Prometheus Stats archive
+
+The observability owners archived this dashboard under #14112. In Grafana 13.2.3 the
+historical import belongs to `plugin/prometheus` and is stored in the instance
+database. BioETL keeps the reference outside provisioning. Use **Open Prometheus
+2.0 Stats** to open `UDdpyzz7z` with the same time range. [Archive decision](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/14112) · [Reference JSON](service-dashboards/prometheus-stats.json)
+
+On 2026-12-15 UTC, the archived dashboard at generation 8 differed from Git in
+panels 9, 12 and 40 and in the dashboard links. The panel 9 target without an
+expression is a text-panel placeholder. The `prometheus_evaluator_duration_seconds`
+query returned no series. The reference query uses
+`prometheus_rule_group_duration_seconds`, which returned five series with a
+`quantile` label before panel filters. Panel 12 displays duration in seconds.
+`prometheus_rule_group_last_duration_seconds` measures the most recent duration by
+rule group and is a separate diagnostic in Explore. Storage panels 3, 6 and 7
+retain their `UNSUPPORTED` labels. Historical notes remain collapsed.
+
+On 2026-12-16 UTC, Grafana accepted the update with `dryRun=All` and saved generation 9.
+The exported queries, units, links and text matched the reference for all
+13 panels. In the live browser, panel 12 returned three series and the link
+in panel 40 opened `UDdpyzz7z` with both time bounds at 1280 × 720 and
+640 × 360 CSS pixels.
+
+Save the Native API GET response from
+`/apis/dashboard.grafana.app/v1/namespaces/default/dashboards/rpfmFFz7z` as
+`reports/local/grafana-legacy-review/api.json`. The comparison below accepts
+the Native API envelope, the older `/api/dashboards/uid` envelope and a plain
+Git model. It compares panel IDs, executable PromQL, units and overrides, links, text,
+and the unsupported storage panels’ labels.
+
+```bash
+review=reports/local/grafana-legacy-review
+reference=grafana/service-dashboards/prometheus-stats.json
+filter='(.spec // .dashboard // .) |
+{
+  links: [.links[]? | {url, keepTime: (.keepTime == true)}],
+  panels: ([.. | objects | select(has("id") and has("gridPos")) |
+    {id, type, unit: .fieldConfig.defaults.unit,
+     unitOverrides: [.fieldConfig.overrides[]? |
+       {matcher, units: [.properties[]? | select(.id == "unit") | .value]} |
+       select(.units | length > 0)],
+     unsupported: (if .id == 3 or .id == 6 or .id == 7 then
+       {title, description, noValue: .fieldConfig.defaults.noValue} else null end),
+     queries: [.targets[]? | select((.expr | type) == "string" and .expr != "")
+       | {refId, expr, legendFormat}],
+     links: [.links[]?.url, .fieldConfig.defaults.links[]?.url,
+       .fieldConfig.overrides[]?.properties[]?
+       | if type == "object" then select(.id == "links") | .value[]?.url else . end],
+     text: (if .type == "text" then .options.content else null end)}] | sort_by(.id))
+}'
+jq -S "$filter" "$review/api.json" > "$review/api-comparison.json"
+jq -S "$filter" "$reference" > "$review/git-comparison.json"
+git diff --no-index -- "$review/git-comparison.json" "$review/api-comparison.json"
+```
+
+Before an approved update, keep the original export, including the ownership
+annotations, and apply the candidate through the Native API with the current
+`resourceVersion`. Validate the candidate with `dryRun=All` before saving.
+After saving, compare the new export, verify the displayed duration and click
+the link from panel 40 with explicit `from` and `to` values. To restore the
+prior version, read the current resource and combine its metadata and
+`resourceVersion` with the original `spec`. Validate the restore with
+`dryRun=All` before saving. [Instance update procedure](https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13928)
