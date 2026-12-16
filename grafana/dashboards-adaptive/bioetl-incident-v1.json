@@ -7595,7 +7595,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "",
+                "axisLabel": "Phase duration p50",
                 "drawStyle": "line",
                 "fillOpacity": 0,
                 "lineInterpolation": "linear",
@@ -7699,7 +7699,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "",
+                "axisLabel": "Pipeline duration p50",
                 "drawStyle": "line",
                 "fillOpacity": 0,
                 "lineInterpolation": "linear",
@@ -8488,7 +8488,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "",
+                "axisLabel": "Records / $__interval",
                 "drawStyle": "line",
                 "fillOpacity": 0,
                 "lineInterpolation": "linear",
@@ -8947,7 +8947,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "",
+                "axisLabel": "Backlog records",
                 "drawStyle": "line",
                 "fillOpacity": 0,
                 "lineInterpolation": "linear",
@@ -11179,6 +11179,7 @@
               "min": 0,
               "decimals": 0,
               "custom": {
+                "axisLabel": "Manifest writes / $__rate_interval",
                 "axisSoftMax": 1,
                 "showPoints": "always"
               }
@@ -11230,6 +11231,9 @@
           "description": "TIME RANGE · Shows lineage-fragment writes by layer and status during the selected range. Run Type does not affect this panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
           "fieldConfig": {
             "defaults": {
+              "custom": {
+                "axisLabel": "Fragments / $__rate_interval"
+              },
               "color": {
                 "mode": "palette-classic"
               },
@@ -12096,6 +12100,9 @@
           "description": "TIME RANGE · Shows replay-drift events grouped by capability, drift type, and status. No data means either no events occurred or drift telemetry is unavailable. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
           "fieldConfig": {
             "defaults": {
+              "custom": {
+                "axisLabel": "Drift events / $__rate_interval"
+              },
               "color": {
                 "mode": "palette-classic"
               },
@@ -12167,6 +12174,9 @@
           "description": "TIME RANGE · Checkpoint compatibility decisions by outcome. An absent series is TELEMETRY MISSING and remains UNKNOWN. Run Type does not affect this panel. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
           "fieldConfig": {
             "defaults": {
+              "custom": {
+                "axisLabel": "Checkpoint events / $__rate_interval"
+              },
               "color": {
                 "mode": "palette-classic"
               },
@@ -12225,6 +12235,9 @@
           "description": "TIME RANGE · Shows replay lag over time by replay capability and status. No data means replay-lag telemetry is unavailable. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
           "fieldConfig": {
             "defaults": {
+              "custom": {
+                "axisLabel": "Replay lag"
+              },
               "color": {
                 "mode": "palette-classic"
               },
@@ -12300,6 +12313,9 @@
           "description": "TIME RANGE · Shows ledger appends over time by event type and status. This is historical evidence. Run Type does not affect this panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
           "fieldConfig": {
             "defaults": {
+              "custom": {
+                "axisLabel": "Ledger appends / $__rate_interval"
+              },
               "color": {
                 "mode": "palette-classic"
               },
@@ -12393,6 +12409,7 @@
               "unit": "s",
               "noValue": "UNKNOWN",
               "custom": {
+                "axisLabel": "Checkpoint save p50",
                 "showPoints": "always"
               }
             },
@@ -12490,6 +12507,7 @@
               "unit": "s",
               "noValue": "UNKNOWN",
               "custom": {
+                "axisLabel": "Checkpoint admin p50",
                 "showPoints": "always"
               }
             },
@@ -13689,7 +13707,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "",
+                "axisLabel": "Shutdown starts / $__rate_interval",
                 "drawStyle": "line",
                 "fillOpacity": 0,
                 "lineInterpolation": "linear",
@@ -13881,7 +13899,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "",
+                "axisLabel": "Shutdown completions / $__rate_interval",
                 "drawStyle": "line",
                 "fillOpacity": 0,
                 "lineInterpolation": "linear",
@@ -14190,6 +14208,7 @@
               "decimals": 3,
               "noValue": "NO OBSERVATIONS — no usable histogram increments",
               "custom": {
+                "axisLabel": "Read latency",
                 "showPoints": "always"
               }
             },
@@ -14257,6 +14276,9 @@
           "description": "TIME RANGE · Shows audit-write outcomes across all pipelines. Dashboard filters do not apply. This is supporting evidence, not the replay verdict. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
           "fieldConfig": {
             "defaults": {
+              "custom": {
+                "axisLabel": "Audit writes / $__rate_interval"
+              },
               "color": {
                 "mode": "palette-classic"
               },
@@ -14315,6 +14337,9 @@
           "description": "TIME RANGE · Shows audit-query outcomes across all pipelines. Dashboard filters do not apply. This is supporting evidence, not the replay verdict. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
           "fieldConfig": {
             "defaults": {
+              "custom": {
+                "axisLabel": "Audit queries / $__rate_interval"
+              },
               "color": {
                 "mode": "palette-classic"
               },
@@ -14404,6 +14429,7 @@
               "unit": "s",
               "noValue": "UNKNOWN",
               "custom": {
+                "axisLabel": "Audit write p50",
                 "showPoints": "always"
               }
             },
@@ -14500,6 +14526,7 @@
               "unit": "s",
               "noValue": "UNKNOWN",
               "custom": {
+                "axisLabel": "Audit query p50",
                 "showPoints": "always"
               }
             },

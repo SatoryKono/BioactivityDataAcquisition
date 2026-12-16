@@ -118,6 +118,42 @@ def test_read_latency_defaults_to_p95_table_legend() -> None:
     assert "reads / $__interval" in str(axis)
 
 
+def test_incident_timeseries_have_explicit_axis_labels() -> None:
+    """#14385 UX-17: every Incident time series names its quantity on the axis."""
+    expected = {
+        207: "Phase duration p50",
+        239: "Pipeline duration p50",
+        240: "Records / $__interval",
+        238: "Backlog records",
+        131: "Manifest writes / $__rate_interval",
+        112: "Fragments / $__rate_interval",
+        134: "Drift events / $__rate_interval",
+        8805: "Checkpoint events / $__rate_interval",
+        135: "Replay lag",
+        8807: "Ledger appends / $__rate_interval",
+        105: "Checkpoint save p50",
+        106: "Checkpoint admin p50",
+        209: "Shutdown starts / $__rate_interval",
+        210: "Shutdown completions / $__rate_interval",
+        111: "Read latency",
+        107: "Audit writes / $__rate_interval",
+        108: "Audit queries / $__rate_interval",
+        109: "Audit write p50",
+        110: "Audit query p50",
+    }
+    for profile in ("dashboards", "dashboards-adaptive"):
+        dashboard = load_dashboard(
+            Path(f"grafana/{profile}/bioetl-incident-v1.json")
+        )
+        for panel_id, label in expected.items():
+            panel = _panel(dashboard, panel_id)
+            assert panel["type"] == "timeseries"
+            assert (
+                panel["fieldConfig"]["defaults"]["custom"]["axisLabel"]
+                == label
+            )
+
+
 def test_provider_severity_column_has_min_width_and_narrower_provider() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-overview-v2.json"))
     panel = _panel(dashboard, 9480)
