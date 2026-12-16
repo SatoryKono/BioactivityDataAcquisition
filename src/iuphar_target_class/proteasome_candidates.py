@@ -11,6 +11,7 @@ from __future__ import annotations
 from .gold_cohort_rules import RuleMatch
 from .primary_component import PrimaryComponentFeatures
 
+_PROTEIN_BINDING = "GO:0005515"
 _MOTOR = "proteasome_psmc_v1"
 _LID = "proteasome_psmd_v1"
 _RING = "proteasome_psma_v1"
@@ -50,7 +51,7 @@ _ALLOWED_MF = {
     _MOTOR: {
         "GO:0003723",
         "GO:0005102",
-        "GO:0005515",
+        _PROTEIN_BINDING,
         "GO:0005524",
         "GO:0008134",
         "GO:0016887",
@@ -60,8 +61,8 @@ _ALLOWED_MF = {
         "GO:0140296",
         "GO:0140297",
     },
-    _LID: {"GO:0005515", "GO:0005198", "GO:0030234"},
-    _RING: {"GO:0005515", "GO:0001530", "GO:0031625", "GO:0042802"},
+    _LID: {_PROTEIN_BINDING, "GO:0005198", "GO:0030234"},
+    _RING: {_PROTEIN_BINDING, "GO:0001530", "GO:0031625", "GO:0042802"},
 }
 
 
