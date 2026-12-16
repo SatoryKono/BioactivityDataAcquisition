@@ -8,17 +8,19 @@ from pathlib import Path
 
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
-    EXTENDED_POLICY_VERSION,
-    REVIEWED_CLASS_POLICIES,
 )
 from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_bytes
 
 from ._manifest import checked_document, header, referenced_path, require_sha256, text
 from ._receipt_validation import (
+    require_reviewed_inputs,
+    validate_profile_snapshot,
+)
+from ._receipt_validation import (
     validate_acceptance_receipt as validate_acceptance_receipt,
 )
 from ._receipt_validation import (
-    validate_profile_snapshot,
+    validate_adapter_compatibility as validate_adapter_compatibility,
 )
 from .gold_family_approvals import (
     GOLD_FAMILY_ROLE,
@@ -29,6 +31,7 @@ from .snapshot_loader import load_reference_bundle, load_snapshot_manifest
 from .snapshot_models import (
     EXTENDED_PROFILE_VERSIONS,
     REVIEW_CANDIDATE_PROFILE_VERSIONS,
+    RF006_RELEASE_PROFILE_VERSIONS,
     LoadedIupharProfile,
     LoadedIupharSnapshot,
 )
@@ -90,26 +93,6 @@ def _load_acceptance(
     return digest, path.as_uri(), versions
 
 
-def _require_reviewed_inputs(
-    snapshot: LoadedIupharSnapshot,
-    matching_policy: str,
-    *,
-    require_acceptance: bool,
-) -> None:
-    has_reviewed_inputs = "reviewed_inputs" in snapshot.manifest
-    if has_reviewed_inputs and matching_policy not in {
-        *REVIEWED_CLASS_POLICIES,
-        EXTENDED_POLICY_VERSION,
-    }:
-        raise ValueError("reviewed inputs require the reviewed matching policy")
-    if (
-        require_acceptance
-        and matching_policy in REVIEWED_CLASS_POLICIES
-        and not has_reviewed_inputs
-    ):
-        raise ValueError("reviewed enrich requires pinned reviewed inputs")
-
-
 def _validate_profile_fields(document: Mapping[str, object], is_extended: bool) -> None:
     if "reference_catalog" in document:
         raise ValueError("reference bundle is unsupported in legacy catalog fields")
@@ -135,7 +118,12 @@ def shadow_adapter_contract(profile: LoadedIupharProfile) -> str:
         profile.classification_schema_version,
         profile.matching_policy_version,
     )
-    return "3.7.0" if versions in REVIEW_CANDIDATE_PROFILE_VERSIONS else "3.0.0"
+    if (
+        versions in REVIEW_CANDIDATE_PROFILE_VERSIONS
+        or versions == RF006_RELEASE_PROFILE_VERSIONS
+    ):
+        return "3.7.0"
+    return "3.0.0"
 
 
 def _validate_candidate_admission(
@@ -198,7 +186,7 @@ def load_profile(
     loaded_acceptance = _load_acceptance(
         document, path.parent, snapshot, require_acceptance, pins
     )
-    _require_reviewed_inputs(
+    require_reviewed_inputs(
         snapshot, versions[-1], require_acceptance=require_acceptance
     )
     if (
@@ -212,6 +200,7 @@ def load_profile(
         versions not in _ADMITTED_PROFILE_VERSIONS
         and not is_extended
         and not is_effective_class_candidate
+        and versions != RF006_RELEASE_PROFILE_VERSIONS
     ):
         raise ValueError("IUPHAR profile versions differ from the executing adapter")
     acceptance_hash = None

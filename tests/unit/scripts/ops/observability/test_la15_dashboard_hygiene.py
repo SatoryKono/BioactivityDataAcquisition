@@ -43,7 +43,8 @@ def test_empty_states_name_a_reason() -> None:
     assert "checkpoint comparison returned no rows" in _CHECKPOINT_EMPTY_ROWS
     assert "Limits unavailable; check config" in _OV_EXCL
     assert "Accounting incomplete; inspect stages" in _OV_EXCL
-    assert "contract_exclusions_soft_limit = null" in _OV_EXCL
+    assert "$type(contract_exclusions_soft_limit) = 'number'" in _OV_EXCL
+    assert "$type(contract_exclusions_hard_limit) = 'number'" in _OV_EXCL
     assert "FK comparison rows were not returned" in _OV_RECON
 
 

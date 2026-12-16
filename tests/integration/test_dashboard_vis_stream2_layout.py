@@ -73,12 +73,12 @@ def test_identity_values_and_gaps_use_short_values_and_compact_height() -> None:
     dashboard = load_dashboard(_CONTROL)
     panel = _panel(dashboard, 9408)
     assert _organize(panel)["renameByName"]["value_full"] == "Value"
-    value = next(
-        o
-        for o in panel["fieldConfig"]["overrides"]
-        if o["matcher"].get("options") == "Value"
-    )
-    props = {p["id"]: p["value"] for p in value["properties"]}
+    props = {
+        prop["id"]: prop["value"]
+        for override in panel["fieldConfig"]["overrides"]
+        if override["matcher"].get("options") == "Value"
+        for prop in override["properties"]
+    }
     assert (
         props.get(
             "custom.inspect", panel["fieldConfig"]["defaults"]["custom"]["inspect"]
@@ -115,7 +115,9 @@ def test_read_latency_defaults_to_p95_table_legend() -> None:
         .get("custom", {})
         .get("axisLabel")
     )
-    assert "reads / $__interval" in str(axis)
+    assert axis == "Reads per rate window"
+    assert "Prometheus rate interval" in reads["description"]
+    assert "$__rate_interval" in reads["targets"][0]["expr"]
 
 
 def test_provider_severity_column_has_min_width_and_narrower_provider() -> None:

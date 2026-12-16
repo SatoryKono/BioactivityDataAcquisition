@@ -3091,6 +3091,8 @@ if (require.main === module) {
 }
 
 module.exports = {
+  collectPanelTerminalStates,
+  createAuthenticatedApiContext,
   disableDashboardAutoRefresh,
   applyRequestedKioskUi,
   dashboardDir,

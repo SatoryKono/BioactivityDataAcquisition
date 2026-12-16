@@ -594,3 +594,35 @@ tests:
       - expr: sum(ALERTS{alertstate="pending"})
         eval_time: 3m
         exp_samples: []
+  - name: service-scrape-pool-size-and-observed-up
+    interval: 1m
+    input_series:
+      - series: prometheus_target_scrape_pool_targets{job="prometheus",scrape_job="web"}
+        values: '3 3'
+      - series: prometheus_target_scrape_pool_targets{job="prometheus",scrape_job="down"}
+        values: '1 1'
+      - series: prometheus_target_scrape_pool_targets{job="prometheus",scrape_job="unobserved"}
+        values: '2 2'
+      - series: up{job="web",instance="healthy"}
+        values: '1 1'
+      - series: up{job="web",instance="unhealthy"}
+        values: '0 0'
+      - series: up{job="down",instance="unhealthy"}
+        values: '0 0'
+    promql_expr_test:
+      - expr: sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))
+        eval_time: 1m
+        exp_samples:
+          - labels: '{job="down"}'
+            value: 1
+          - labels: '{job="unobserved"}'
+            value: 2
+          - labels: '{job="web"}'
+            value: 3
+      - expr: sum by (job) (up)
+        eval_time: 1m
+        exp_samples:
+          - labels: '{job="down"}'
+            value: 0
+          - labels: '{job="web"}'
+            value: 1

@@ -64,10 +64,10 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 22012 | Inspect Stage Snapshot Clocks · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 2100 | Inspect Selected Run Summary |
 | bioetl-incident-v1.json | 2101 | Review Selected Run Verdict |
+| bioetl-incident-v1.json | 9452 | Inspect Selected Run Identity · Run Overview |
 | bioetl-incident-v1.json | 9450 | Inspect Saved Run Evidence · Data Quality |
 | bioetl-incident-v1.json | 9451 | Inspect Selected Run Domains · Data Quality |
 | bioetl-incident-v1.json | 9460 | Inspect Selected Run Stages · Data Quality |
-| bioetl-incident-v1.json | 9452 | Inspect Selected Run Identity · Run Overview |
 | bioetl-incident-v1.json | 9700 | Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h |
 | bioetl-incident-v1.json | 9701 | Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 8817 | Runtime blocker diagnostics |

@@ -29,7 +29,7 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_rehearsal_paths,
 )
 from bioetl.infrastructure.storage.target_v40_qualification import (
-    assert_target_v40_qualification_pair,
+    assert_target_qualification_pair,
 )
 
 _StoredProfile = Literal["V30", "V31", "V32", "V33", "V34", "V35", "V36", "V37", "V40"]
@@ -260,8 +260,10 @@ def assert_target_table_compatibility(
     paths = (silver_path, gold_path)
     if contract == "3.6.0":
         _assert_isolated_v36_pair(paths)
-    if contract == "4.0.0":
-        assert_target_v40_qualification_pair(paths, composite=False)
+    if contract in {"3.7.0", "4.0.0"}:
+        assert_target_qualification_pair(
+            paths, table_contract=contract, composite=False
+        )
     for path in paths:
         table = open_target_table(path)
         if table is not None:
@@ -280,8 +282,12 @@ def assert_composite_target_table_compatibility(
     """Validate both real merged outputs before a target pair can be written."""
     if gold_contract_version == "1.6.0":
         _assert_isolated_v36_pair((silver_path, gold_path), composite=True)
-    if gold_contract_version == "2.0.0":
-        assert_target_v40_qualification_pair((silver_path, gold_path), composite=True)
+    if gold_contract_version in {"1.7.0", "2.0.0"}:
+        assert_target_qualification_pair(
+            (silver_path, gold_path),
+            table_contract="3.7.0" if gold_contract_version == "1.7.0" else "4.0.0",
+            composite=True,
+        )
     validate_unlogged_paths = gold_contract_version in {"1.6.0", "1.7.0", "2.0.0"}
     existing_layers: list[str] = []
     for layer, path in (("Silver", silver_path), ("Gold", gold_path)):

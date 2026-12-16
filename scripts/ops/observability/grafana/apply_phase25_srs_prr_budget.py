@@ -365,6 +365,8 @@ _OV_PROVIDER = (
     "$merge([$p, {'data_source': $source, 'check_performed': $performed, "
     "'check_result_display': $result, 'reason': $reason, "
     "'observed_display': $observed, 'report_label': $label, "
+    "'provider_check_scope': $p.provider and $p.provider != '—' ? "
+    "'First provider: ' & $string($p.provider) : 'Provider not recorded', "
     "'provider_check_note': $cached ? 'Cached Bronze; API not called. Probe time: N/A (not performed).' : "
     "($reason ? $reason & '. ' : '') & 'Probe time: ' & "
     "($p.evidence = 'PRESENT' and $p.observed_at ? $string($p.observed_at) : 'Not recorded')"
@@ -416,16 +418,23 @@ _OV_RECON = (
     "'_bioetl_frame': 'reconciliation'}])"
 )
 _OV_EXCL = (
+    "($hasLimits := $type(contract_exclusions_soft_limit) = 'number' "
+    "and $type(contract_exclusions_hard_limit) = 'number'; "
+    "$bronzeOut := quality_evidence.funnel[stage_id='bronze'][0].records_out; "
     f"[{{'status': (verdict='{_SELECT_RUN}' or verdict='{_NO_RUNS}') ? verdict : "
     f"($exists(contract_exclusions_status) and contract_exclusions_status != '' "
     f"? contract_exclusions_status : 'NO DATA'), "
-    f"'detail': contract_exclusions_rate != null ? "
-    f"'excluded ' & $string($round(contract_exclusions_rate*100,2)) & '%' : "
+    f"'detail': $type(contract_exclusions_rate) = 'number' ? "
+    f"($bronzeOut = 0 and contract_exclusions_rate = 0 ? '0% · empty Bronze output' : "
+    f"$string($round(contract_exclusions_rate*100,6)) & '% of Bronze output') : "
     f"(verdict='{_SELECT_RUN}' ? 'N/A — Choose a run' : "
     f"(verdict='{_NO_RUNS}' ? 'NO RECORDS — No runs in scope' : "
-    f"(contract_exclusions_soft_limit = null or contract_exclusions_hard_limit = null "
-    f"? 'Limits unavailable; check config' : 'Accounting incomplete; inspect stages'))), "
-    f"'{FRAME}': 'exclusions'}}]"
+    f"($hasLimits ? 'Accounting incomplete; inspect stages' : 'Limits unavailable; check config'))), "
+    f"'limits': $hasLimits ? "
+    f"'Config: WARN ≥ ' & $string($round(contract_exclusions_soft_limit*100,6)) "
+    f"& '% · CRIT ≥ ' & $string($round(contract_exclusions_hard_limit*100,6)) "
+    f"& '%' : '', "
+    f"'{FRAME}': 'exclusions'}}])"
 )
 # Zero checkpoint rows are a successful empty frame. Grafana then draws a blank
 # table, which cannot be told apart from a broken query. Keep comparison rows
@@ -562,7 +571,12 @@ _OV_DONOR = _normalized_donor(
     _OV_RECON,
     _OV_EXCL,
     selection_context=True,
-    extra_fields=("run_parent_workflow", "run_parent_reason"),
+    extra_fields=(
+        "run_parent_workflow",
+        "run_parent_reason",
+        "provider_check_scope",
+        "limits",
+    ),
 )
 
 # --- DQ donor -------------------------------------------------------------
