@@ -43,7 +43,12 @@ const runComparison = css`
   & th { font-weight: 600; }
   & tbody tr { height: 42px; }
 `;
-const comparisonWidths = [27, 25, 11, 10, 16, 11];
+// Let the pipeline column use the remaining width and wrap at its word breaks.
+const comparisonWidths = ['23%', 'auto', '110px', '128px', '132px', '85px'];
+const runToken = css`
+  white-space: nowrap;
+  overflow-wrap: normal;
+`;
 const RUN_COMPARISON_MIN_WIDTH = 800;
 
 const compactResult = css`display: flex; flex-wrap: wrap; gap: 0 6px;`;
@@ -223,13 +228,13 @@ function RunComparison({ frame, rows, onDetails }: Readonly<{
 
   return (
     <table aria-label="Compare recent runs">
-      <colgroup>{comparisonWidths.map((width, index) => <col key={index} style={{ width: `${width}%` }} />)}</colgroup>
+      <colgroup>{comparisonWidths.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>
       <thead>
         <tr>
           <th scope="col">{started ? label(started) : 'Started'}</th>
           <th scope="col">Pipeline</th>
-          <th scope="col">Run ID</th>
-          <th scope="col">Processing</th>
+          <th scope="col" className={runToken}>Run ID</th>
+          <th scope="col" className={runToken}>Processing</th>
           <th scope="col">Overview</th>
           <th scope="col">Details</th>
         </tr>
@@ -241,8 +246,8 @@ function RunComparison({ frame, rows, onDetails }: Readonly<{
           <tr key={row}>
             <td>{display(started, row)}</td>
             <td>{pipelineText(display(pipeline, row))}</td>
-            <td>{id ? <Value field={id} row={row} /> : runLabel}</td>
-            <td style={{ color: resultColor }}>{display(overview, row)}</td>
+            <td className={runToken}>{id ? <Value field={id} row={row} /> : runLabel}</td>
+            <td className={runToken} style={{ color: resultColor }}>{display(overview, row)}</td>
             <td><OverviewAction field={overview} row={row} /></td>
             <td><Button size="sm" variant="secondary" aria-label={`Details for ${runLabel}`} onClick={() => onDetails(row)}>Details</Button></td>
           </tr>

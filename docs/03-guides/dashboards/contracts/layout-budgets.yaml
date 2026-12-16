@@ -210,7 +210,7 @@ answer_panels:
     title: Inspect Ranked Suspects
   bioetl-run-explorer-v1.json:
   - id: 3010
-    title: Inspect Recent Runs (last 20)
+    title: Inspect Recent Runs (last 20) · independent of time range
 trust_gate_panels: []
 # DASH-IA-001: information architecture budget for collapsed rows (#14307).
 # A row may not hide more panels or more grid rows than the operator can scan
