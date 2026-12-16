@@ -2044,6 +2044,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "configs/quality/external_resource_inventory_crossref_planner_review.json",
             "configs/quality/external_resource_inventory_chembl_rf002_review.json",
             "configs/quality/external_resource_inventory_chembl_target_13737_13740_review.json",
             "configs/quality/external_resource_inventory_security_aud003_review.json",
@@ -3606,6 +3607,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             ".github/actions/setup-mermaid/package.json",
             ".github/actions/setup-mermaid/package-lock.json",
+            ".github/actions/setup-mermaid/vendor/extract-zip/LICENSE",
+            ".github/actions/setup-mermaid/vendor/extract-zip/index.d.ts",
+            ".github/actions/setup-mermaid/vendor/extract-zip/index.js",
+            ".github/actions/setup-mermaid/vendor/extract-zip/package.json",
         ),
         (GITHUB_ACTIONS_RUNTIME_POLICY_TEST, RESIDUAL_OSV_TEST),
     ),

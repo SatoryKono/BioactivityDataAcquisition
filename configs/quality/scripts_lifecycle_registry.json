@@ -947,7 +947,7 @@
       "decision": "temporary_diagnostic",
       "next_step": "Keep only to reproduce and archive the Stage 0 closure report. The local tests verified exact LF bytes, SHA-256, size and rejection of incomplete evidence; remote cache acceptance remains open.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-15"
+      "review_by": "2027-01-15"
     },
     "scripts/engineering/ci/duplicate_run_coverage.py": {
       "decision": "legacy_manual_utility",
@@ -959,7 +959,7 @@
       "decision": "temporary_diagnostic",
       "next_step": "Keep only for the Stage 0 evidence pair documented in the closure report. A substituted cold/warm execution verified the isolated cache lifecycle and common diagnostics digest; remote restore was not measured.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-15"
+      "review_by": "2027-01-15"
     },
     "scripts/engineering/ci/generated_artifact_checks.py": {
       "decision": "shared_helper_module",
