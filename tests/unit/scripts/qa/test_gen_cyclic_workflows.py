@@ -12,7 +12,7 @@ pytestmark = pytest.mark.unit
 
 EXPECTED_CARD_COUNT = 26
 EXPECTED_RENDER_DIGEST = (
-    "2d2761ee0c7bd807e043a388d0633e29cdbc4dd4a27ca0eb18e01c438423af91"
+    "a953f157f70da9cd0d913986dc747c6d61ab8b578abc290ed143f5b86b824109"
 )
 
 

@@ -48,7 +48,6 @@ EXCLUDED_PATHS = [
     "configs/",  # Configuration files with validation patterns
     ".devin/",  # Devin configuration
     ".codex/",  # Codex configuration
-    ".junie/",  # Junie configuration
 ]
 
 # Specific files to exclude from TEMPORAL marker check

@@ -66,7 +66,7 @@ CARDS: list[tuple[str, str, str, dict[str, str]]] = [
         "Cyclic audit of AGENTS.md, runtime trees, and src/memory",
         {
             "N": "10",
-            "SCOPE": "AGENTS.md .codex/ .junie/ .devin/ docs/00-project/ai/ scripts/ai/ src/memory/ scripts/memory/",
+            "SCOPE": "AGENTS.md .codex/ .devin/ docs/00-project/ai/ scripts/ai/ src/memory/ scripts/memory/",
             "MODE": "full",
             "LANGUAGE": "ru",
             "AUDIT_MODE": "full",

@@ -116,8 +116,8 @@ MCP wrapper scripts should use kebab-case with `mcp-` prefix:
 
 AI runtime scripts should follow their respective conventions:
 
-- Python: `check_junie_mirror.py`
-- Shell: `check-junie-mirror.sh`
+- Python: `doctor.py`
+- Shell: `check-skills-layout.sh`
 
 ## Current State Analysis
 

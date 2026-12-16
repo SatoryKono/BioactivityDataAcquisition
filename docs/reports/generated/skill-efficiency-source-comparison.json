@@ -493,7 +493,7 @@
       "path": "src/memory/DAILY_WORKFLOW.md"
     }
   ],
-  "generator_sha256_lf": "0b29cc3fb95506a3c33b7d7b04774d578bae9141801e91fc668952ebab866ee4",
+  "generator_sha256_lf": "6e9a4d6a87e8d3794be0e853f42b7cd76b2e7cb1031dcd34af1e42330855add2",
   "policy": {
     "agents_or_probes_started": false,
     "interpretation": "selected source metadata; not loaded context, tokens, usage frequency or savings",

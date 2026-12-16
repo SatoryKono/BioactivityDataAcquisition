@@ -114,22 +114,18 @@ def test_runtime_guides_start_at_agents_and_runtime_maps() -> None:
         prefix = text[: agents_at + 20]
         assert "AGENTS.md" in prefix
         assert "CODEX-RUNTIME.md" in text, rel
-        assert "JUNIE-RUNTIME.md" in text, rel
+        assert "JUNIE-RUNTIME.md" not in text, rel
 
 
-def test_junie_runtime_and_all_agent_language_contracts() -> None:
-    junie = (ROOT / ".junie" / "agents" / "JUNIE-RUNTIME.md").read_text(
-        encoding="utf-8"
-    )
+def test_codex_runtime_and_all_agent_language_contracts() -> None:
     codex = (ROOT / ".codex" / "agents" / "CODEX-RUNTIME.md").read_text(
         encoding="utf-8"
     )
     needle = "${BIOETL_WSL_VENV_DIR:-$HOME/.venvs/bioetl}/bin/python"
-    assert needle in junie
     assert needle in codex
     review_surfaces = (
-        "AGENTS.md .codex/agents/CODEX-RUNTIME.md .junie/guidelines.md "
-        ".junie/agents/JUNIE-RUNTIME.md .devin/agents/DEVIN-RUNTIME.md "
+        "AGENTS.md .codex/agents/CODEX-RUNTIME.md "
+        ".devin/agents/DEVIN-RUNTIME.md "
         ".devin/workflows/review.md .github/copilot-instructions.md "
         "docs/00-project/ai/rules/cursor/05-agent-workflow.mdc "
         "docs/00-project/ai/rules/windsurf/rules/05-agent-workflow.md "
@@ -146,5 +142,3 @@ def test_junie_runtime_and_all_agent_language_contracts() -> None:
         for anchor in review_anchors:
             text = " ".join(text.split())
             assert anchor in text, f"{relative_path}: missing {anchor}"
-    assert "byte-compared" in junie
-    assert "junie-mirror-contract.json" in junie

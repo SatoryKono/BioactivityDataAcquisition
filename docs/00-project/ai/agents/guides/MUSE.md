@@ -7,7 +7,7 @@
 Read first, in this order:
 
 1. `AGENTS.md`
-1. `.codex/agents/CODEX-RUNTIME.md` and `.junie/agents/JUNIE-RUNTIME.md` (equal peers; plus `.junie/guidelines.md`)
+1. `.codex/agents/CODEX-RUNTIME.md` (Codex). Devin sessions use `.devin/agents/DEVIN-RUNTIME.md`.
 1. `docs/00-project/NORMATIVE_SOURCES.md`
 
 This guide is a navigation mirror. It does not override those contracts and
@@ -119,7 +119,6 @@ reasons, mirror-sync status, and debt outcome. Useful entry points:
 
 ```bash
 python scripts/ai/codex/doctor.py static --no-write
-bash scripts/ai/junie/check_junie_mirror.sh --check
 ```
 
 ## Related files

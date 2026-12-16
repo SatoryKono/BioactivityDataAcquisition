@@ -28,10 +28,7 @@ ______________________________________________________________________
   (`spawn_agent` roles в Codex, runtime-specific agent tools/registries в других
   средах).
 - Edit local runtime behavior in the matching tracked tree first
-  (`.codex/**` / `.junie/**` equal peers; `.devin/**` for Devin). After
-  `.codex/agents/**`, `.codex/skills/**`, `.junie/agents/**`, or
-  `.junie/skills/**` changes, run
-  `bash scripts/ai/junie/check_junie_mirror.sh --check`. Use this docs
+  (`.codex/**` and `.devin/**`). JetBrains Junie is retired. Use this docs
   surface for published mirrors, navigation, and contributor guidance.
 
 Ownership and sync rules are fixed in
@@ -40,7 +37,7 @@ Ownership and sync rules are fixed in
 ## BioETL Core (6 управляемых профилей)
 
 The tracked logical profile set is exactly the six `py-*` profiles in
-`.codex/agents/` (Junie/Devin peers). This catalog does not prove native
+`.codex/agents/` (Devin keeps its own adaptations). This catalog does not prove native
 registration, loading or execution. Retired names `py-test-swarm` and
 `py-review-orchestrator` are historical only; their duties live as `py-test-bot`
 campaigns and `py-audit-bot` modes `review`/`debt`.

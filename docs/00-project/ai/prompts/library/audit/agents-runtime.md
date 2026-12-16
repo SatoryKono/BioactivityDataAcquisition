@@ -27,10 +27,9 @@ related_ssot:
 - docs/00-project/ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md
 - docs/00-project/ai/prompts/README.md
 - .codex/agents
-- .junie/agents
 anti_patterns:
 - Treating prompts as runtime SSOT
-- Ignoring .codex/.junie/.devin discovery
+- Ignoring .codex/.devin discovery
 - Auto-running destructive agent scripts
 tags:
 - audit
@@ -47,8 +46,8 @@ max_body_lines: 150
 Audit repository instructions and scripts for AI coding/review agents.
 Criteria: correct project context, least privilege, reproducible
 bootstrap/build/test, no conflicting instructions, safe shell/tool use.
-Prompts library is **operator aid only** — runtime SSOT is `.codex/**`,
-`.junie/**`, `.devin/**` (+ governance stack).
+Prompts library is **operator aid only** — runtime SSOT is `.codex/**`
+and `.devin/**` (+ governance stack). JetBrains Junie is retired.
 
 
 **Machine outputs:** always pair `report.md` + `findings.json` under `reports/audit/agents/`. For multi-iteration loops use `prompt.audit.orchestrator` and `reports/audit-runs/<run_id>/`.
@@ -69,7 +68,6 @@ Must include when present:
 
 - `AGENTS.md`, `Agents.md`
 - `.codex/agents/**`, `.codex/skills/**`
-- `.junie/agents/**`, `.junie/skills/**`
 - `.devin/agents/**`, `.devin/skills/**`, `.devin/prompts/**`
 - `docs/00-project/ai/**` (mirrors/guides — not behavior SSOT alone)
 - `docs/00-project/ai/prompts/**` (library)
@@ -93,7 +91,7 @@ write vs read-only roles).
    read-only; `reports/audit/**` is written by the parent synthesizer, not by
    widening py-audit-bot to workspace-write.
 5. Mirror parity: if `.codex` or `.junie` changed in remediation path, note
-   `scripts/ai/junie/check_junie_mirror.sh --check`.
+   the Codex–Devin skill parity check. Junie is retired.
 
 ## Surface score (this domain)
 
