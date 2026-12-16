@@ -173,7 +173,7 @@ def test_legacy_notes_preserve_live_target_queries_and_the_existing_link():
     assert visible[6]["fieldConfig"] == storage["fieldConfig"]
     assert visible[6]["gridPos"] == {"x": 8, "y": 6, "w": 8, "h": 2}
     assert storage["title"] == "Local Storage Memory Series"
-    assert visible[6]["title"] == "UNSUPPORTED · Local Storage Memory Series"
+    assert visible[6]["title"] == "UNSUPPORTED · Storage series"
 
     row = result["panels"][-1]
     assert row["title"] == "Historical notes"

@@ -181,6 +181,50 @@ def test_provisioned_service_models_match_across_full_profiles(
     assert json.loads(adaptive.read_bytes()) == model
 
 
+def test_grafana_http_diagnostics_precede_inventory() -> None:
+    model = json.loads(
+        Path("grafana/dashboards/service/grafana-metrics.json").read_bytes()
+    )
+    panels = {panel["id"]: panel for panel in model["panels"]}
+    inventory = panels[42]
+    assert inventory["collapsed"] is True
+    assert {panel["id"] for panel in inventory["panels"]} == {4, 8, 9, 10, 17}
+    assert not {4, 8, 9, 10, 17}.intersection(panels)
+    for panel_id in (15, 11, 12):
+        assert panels[panel_id]["gridPos"]["y"] < inventory["gridPos"]["y"]
+    assert panels[15]["gridPos"]["y"] == panels[40]["gridPos"]["h"]
+    assert panels[11]["fieldConfig"]["defaults"]["unit"] == "suffix: req/s"
+    assert all("${__url_time_range}" in link["url"] for link in panels[40]["links"])
+
+
+def test_prometheus_scrape_health_keeps_inventory_and_observed_availability_separate() -> (
+    None
+):
+    model = json.loads(
+        Path("grafana/dashboards/service/prometheus-2-0-stats.json").read_bytes()
+    )
+    panels = {panel["id"]: panel for panel in model["panels"]}
+    health, timeout, inventory = (panels[panel_id] for panel_id in (40, 14, 41))
+    assert health["gridPos"]["y"] == timeout["gridPos"]["y"] == 0
+    assert inventory["gridPos"]["x"] == health["gridPos"]["x"]
+    assert inventory["gridPos"]["y"] == health["gridPos"]["h"]
+    source = {query["refId"]: query for query in health["targets"]}
+    assert "prometheus_target_scrape_pool_targets" in source["B"]["expr"]
+    assert source["E"]["expr"] == "sum by (job) (up)"
+    assert source["B"]["instant"] is source["E"]["instant"] is True
+    transform = next(
+        item for item in health["transformations"] if item["id"] == "organize"
+    )
+    headings = transform["options"]["renameByName"]
+    assert headings["Value #B"] == "Targets"
+    assert headings["Value #E"] == "Up"
+    assert "viewPanel=41&${__url_time_range}" in health["links"][0]["url"]
+    assert "viewPanel=40&${__url_time_range}" in inventory["links"][0]["url"]
+    assert timeout["fieldConfig"]["defaults"]["unit"] == "suffix: s"
+    assert panels[3]["fieldConfig"]["defaults"]["unit"] == "suffix: samples/s"
+    assert panels[38]["fieldConfig"]["defaults"]["unit"] == "s"
+
+
 def test_grafana_active_alerts_preserve_gauge_and_replica_identity() -> None:
     """Keep stable levels, replica labels and gaps intact through rendering."""
     source = Path("grafana/dashboards/service/grafana-metrics.json")
