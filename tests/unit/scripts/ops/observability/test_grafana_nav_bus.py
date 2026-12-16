@@ -33,20 +33,35 @@ def test_incident_unbounded_evidence_tables_keep_all_rows_accessible(
 def test_incident_tail_packs_cards_with_rows_without_gaps_or_drift() -> None:
     from copy import deepcopy
 
-    fixed = _panel(
-        2020, "row", y=17, height=1, nested=[_panel(2007, "text", y=18, height=29)]
+    triage = _panel(2001, "text", y=18, height=2)
+    history = _panel(
+        2020, "row", y=20, height=1, nested=[_panel(2007, "text", y=21, height=29)]
     )
     visibility = _panel(8809, "row", y=56, height=1, nested=[])
     fleet = _panel(8808, "row", y=57, height=1, nested=[])
-    cards = [_panel(pid, "text", y=53, height=3) for pid in (9460, 9452)]
-    for x, panel in zip((0, 12), cards, strict=True):
-        panel["gridPos"].update(x=x, w=12)
+    saved = _panel(
+        9450, "row", y=58, height=1, nested=[_panel(9451, "table", y=59, height=8)]
+    )
+    cards = [_panel(pid, "text", y=73, height=3) for pid in (9460, 9452)]
     payload = {
         "uid": "bioetl-incident-v1",
-        "panels": [fixed, visibility, fleet, *cards],
+        "panels": [triage, history, visibility, fleet, saved, *cards],
     }
     nav_bus._pack_incident_tail_rows(payload)
-    assert [p["gridPos"]["y"] for p in (visibility, fleet, *cards)] == [47, 48, 49, 49]
+    assert [p["gridPos"]["y"] for p in (visibility, history, saved, fleet, *cards)] == [
+        20,
+        21,
+        22,
+        23,
+        31,
+        31,
+    ]
+    assert saved["panels"][1:] == cards
+    assert not any(card in payload["panels"] for card in cards)
+    assert [(p["gridPos"]["x"], p["gridPos"]["w"]) for p in cards] == [
+        (0, 12),
+        (12, 12),
+    ]
     before = deepcopy(payload)
     nav_bus._pack_incident_tail_rows(payload)
     assert payload == before

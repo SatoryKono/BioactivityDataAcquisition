@@ -24,6 +24,13 @@ declares its reducer, so the Grafana 12.2.5 footer migration cannot raise a
 footer of the fleet, so no shipped panel is left exposed; and bounded lists
 nested in a row are checked like root panels.
 
+## Incident diagnostic paths, 2026-12-16
+
+Coverage and the complete global lists now precede alert history, domain
+suspects, and saved-run evidence. Each fleet topic opens separately. The runtime
+blocker table retains its ten query targets in a dedicated row. The 105-ID
+compatibility map and browser trace are recorded with the 16 December UX checks.
+
 ## Incident fleet information architecture, 2026-12-15
 
 The collapsed fleet shelf of Incident Workspace is split into three themed

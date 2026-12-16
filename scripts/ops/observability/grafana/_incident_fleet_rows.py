@@ -1,14 +1,8 @@
 #!/usr/bin/env python3
-"""Thematic grouping of the Incident fleet shelf (#14307, DES-011).
+"""Question-driven Incident detail groups with stable panel IDs.
 
-One collapsed row used to hold 69 child panels behind a single header, so
-expanding it moved the operator across roughly 300 grid rows with no
-question-driven grouping. The fleet shelf is therefore split into three
-thematic rows.
-
-The panel set is unchanged: every child that the generator owns is listed in
-exactly one theme below, and the generator refuses to render a shelf whose
-children are not all classified.
+The generator assigns every fleet panel to exactly one collapsed topic.
+Each topic can load independently of the other fleet panels.
 """
 
 from __future__ import annotations
@@ -32,108 +26,66 @@ class FleetRowTheme:
 FLEET_ROW_THEMES: tuple[FleetRowTheme, ...] = (
     FleetRowTheme(
         row_id=8808,
-        title="Fleet run accounting and stage progress",
-        description=(
-            "CURRENT and TIME RANGE fleet signals about run accounting and stage "
-            "progress — not this Run ID. Expand for run status, stage progress, "
-            "durations, blockers, errors, records, and workflow outcomes. Each "
-            "expanded band's gridPos widths sum to 24 (rev7 §4.2 / F-24)."
-        ),
+        title="Fleet run outcomes and accounting",
+        description="Fleet run and workflow outcomes, durations, and records across the selected scope.",
         panel_ids=(
             18940,
             9101,
-            2460,
             9463,
-            238,
             207,
             239,
-            2541,
-            237,
-            16,
             205,
             230,
             9996,
             236,
             9997,
-            21,
-            256,
             241,
             2542,
             240,
             9991,
-            9105,
-            243,
-            220,
         ),
+    ),
+    FleetRowTheme(
+        row_id=8813,
+        title="Fleet stages and runtime errors",
+        description="Stage progress, backlog, expectedness, and runtime errors across the selected scope.",
+        panel_ids=(2460, 238, 2541, 237, 16, 21, 256, 9105, 243, 220),
     ),
     FleetRowTheme(
         row_id=8811,
-        title="Fleet evidence chain: manifest, lineage, replay, ledger",
-        description=(
-            "CURRENT and TIME RANGE evidence chain across manifest, lineage, "
-            "replay, checkpoint, and ledger — not this Run ID. Expand to see why "
-            "a run cannot be reconstructed or resumed. Each expanded band's "
-            "gridPos widths sum to 24 (rev7 §4.2 / F-24)."
-        ),
-        panel_ids=(
-            891,
-            892,
-            893,
-            120,
-            130,
-            2,
-            133,
-            121,
-            134,
-            135,
-            8805,
-            8807,
-            105,
-            106,
-            1,
-            3,
-            104,
-            132,
-            122,
-            137,
-            138,
-            112,
-            131,
-        ),
+        title="Fleet manifests and lineage",
+        description="Verify manifest persistence, compatibility, and lineage for the fleet.",
+        panel_ids=(122, 137, 1, 3, 104, 138, 120, 132, 131, 112),
+    ),
+    FleetRowTheme(
+        row_id=8814,
+        title="Fleet replay, checkpoints and ledger",
+        description="Inspect replay blockers, checkpoint outcomes, and ledger signals for the fleet.",
+        panel_ids=(891, 892, 893, 2, 130, 133, 121, 134, 135, 8805, 8807, 105, 106),
     ),
     FleetRowTheme(
         row_id=8812,
-        title="Fleet platform and provider signals",
-        description=(
-            "CURRENT and TIME RANGE platform and provider signals — not this Run "
-            "ID. Expand for provider, control-plane, storage, and audit health "
-            "across the whole fleet. Each expanded band's gridPos widths sum to "
-            "24 (rev7 §4.2 / F-24)."
-        ),
-        panel_ids=(
-            4,
-            5,
-            6,
-            259,
-            908,
-            7,
-            8804,
-            136,
-            242,
-            2461,
-            8806,
-            209,
-            210,
-            101,
-            102,
-            103,
-            111,
-            107,
-            108,
-            109,
-            110,
-            2543,
-        ),
+        title="Fleet provider and quality alerts",
+        description="Review provider, data-quality and control-plane alert conditions across the fleet.",
+        panel_ids=(4, 5, 6, 259, 908),
+    ),
+    FleetRowTheme(
+        row_id=8815,
+        title="Fleet storage and process signals",
+        description="Review data age, storage operations, and process signals across the fleet.",
+        panel_ids=(7, 8804, 136, 2461, 2543, 8806, 209, 101, 210, 102, 103, 111),
+    ),
+    FleetRowTheme(
+        row_id=8816,
+        title="Fleet audit storage",
+        description="Compare fleet audit writes and reads by outcome and latency.",
+        panel_ids=(107, 108, 109, 110),
+    ),
+    FleetRowTheme(
+        row_id=8817,
+        title="Runtime blocker diagnostics",
+        description="Load the ten runtime blocker checks for the fleet on demand.",
+        panel_ids=(242,),
     ),
 )
 
