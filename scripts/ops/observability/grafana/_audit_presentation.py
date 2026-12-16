@@ -439,6 +439,11 @@ def _rename_clock_actions(value: object, *, period_end: bool) -> None:
                 "Inspect Current Workflow Evidence",
                 "Inspect workflow evidence at period end",
             ),
+            (
+                9701,
+                "Focus current workflow evidence",
+                "Focus workflow evidence at period end",
+            ),
         ):
             source, destination = (
                 (current_title, snapshot_title)

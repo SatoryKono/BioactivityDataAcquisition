@@ -17,16 +17,7 @@ pytestmark = pytest.mark.integration
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 def test_missing_sample_mapping_and_bounded_comparisons_survive_both_profiles(profile):
-    dashboard = json.loads(
-        Path(f"grafana/{profile}/bioetl-incident-v1.json").read_text(encoding="utf-8")
-    )
-
-    def walk(items):
-        return [
-            panel for item in items for panel in [item, *walk(item.get("panels", []))]
-        ]
-
-    panels = {p["id"]: p for p in walk(dashboard["panels"])}
+    panels = _panels(profile)
     scope = panels[9400]
     content = scope["options"]["content"]
     assert "GLOBAL ·" in content
@@ -93,9 +84,9 @@ def test_missing_sample_mapping_and_bounded_comparisons_survive_both_profiles(pr
         assert _properties(full_suspects, field)["custom.hidden"] is False
 
 
-def _panels():
+def _panels(profile="dashboards"):
     dashboard = json.loads(
-        Path("grafana/dashboards/bioetl-incident-v1.json").read_text(encoding="utf-8")
+        Path(f"grafana/{profile}/bioetl-incident-v1.json").read_text(encoding="utf-8")
     )
 
     def walk(items):
@@ -113,6 +104,49 @@ def _properties(panel, name):
         if rule["matcher"] == {"id": "byName", "options": name}
         for prop in rule["properties"]
     }
+
+
+@pytest.mark.parametrize(
+    ("profile", "workflow_focus"),
+    [
+        ("dashboards", "Focus workflow evidence at period end"),
+        ("dashboards-adaptive", "Focus current workflow evidence"),
+    ],
+)
+def test_incident_focus_links_preserve_selectors_and_menu_context(
+    profile, workflow_focus
+):
+    panels = _panels(profile)
+    (disclosure,) = panels[2005]["links"]
+    assert disclosure["title"] == "Open all global alerts (no row truncation)"
+    assert parse_qs(urlsplit(disclosure["url"]).query)["viewPanel"] == ["22005"]
+
+    for panel_id, title in (
+        (22005, "Focus full global alerts"),
+        (9701, workflow_focus),
+    ):
+        (focus,) = panels[panel_id]["links"]
+        path, _, query = focus["url"].partition("?")
+        assert path == "/d/bioetl-incident-v1/5-incident-workspace"
+        assert focus["title"] == title
+        assert focus["targetBlank"] is False
+        assert focus["includeVars"] is False
+        assert parse_qs(query)["viewPanel"] == [str(panel_id)]
+        assert {
+            f"${{{name}:queryparam}}"
+            for name in ("workflow", "pipeline", "run_type", "run_id", "provider")
+        } <= set(query.split("&"))
+        assert "${__url_time_range}" in query
+
+    for panel_id in (2005, 22005):
+        assert any(
+            link["url"].endswith("/incident-response.md")
+            for link in panels[panel_id]["fieldConfig"]["defaults"]["links"]
+        )
+        assert any(
+            "/${__data.fields.alert_runbook}.md" in link["url"]
+            for link in _properties(panels[panel_id], "next_step")["links"]
+        )
 
 
 def test_global_context_and_row_action_do_not_inherit_selected_history():

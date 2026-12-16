@@ -2250,12 +2250,6 @@
           "title": "Open all global alerts (no row truncation)",
           "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=22005&${__url_time_range}",
           "targetBlank": false
-        },
-        {
-          "includeVars": false,
-          "title": "Open all global alerts (no row truncation)",
-          "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=22005&${__url_time_range}",
-          "targetBlank": false
         }
       ]
     },
@@ -4345,10 +4339,10 @@
           "transformations": [],
           "links": [
             {
-              "includeVars": false,
-              "title": "Open all global alerts (no row truncation)",
-              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=22005&${__url_time_range}",
-              "targetBlank": false
+              "title": "Focus full global alerts",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=22005&${provider:queryparam}&${__url_time_range}",
+              "targetBlank": false,
+              "includeVars": false
             }
           ]
         }
@@ -6591,8 +6585,8 @@
           },
           "links": [
             {
-              "title": "Inspect Current Workflow Evidence",
-              "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${__url_time_range}",
+              "title": "Focus current workflow evidence",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9701&${provider:queryparam}&${__url_time_range}",
               "targetBlank": false,
               "includeVars": false
             }

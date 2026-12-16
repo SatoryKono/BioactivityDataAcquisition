@@ -920,6 +920,10 @@ _INCIDENT_VIEW_TITLES = {
     "9701": "Inspect Current Workflow Evidence",
     "22005": "Open all global alerts (no row truncation)",
 }
+_INCIDENT_FOCUS_TITLES = {
+    9701: "Focus current workflow evidence",
+    22005: "Focus full global alerts",
+}
 _WORKSPACE_TARGETS = ("bioetl-control-plane-v1", "bioetl-overview-v2", "bioetl-dq-v2")
 
 
@@ -966,9 +970,21 @@ def _align_panel_links(panel: dict) -> None:
         defaults.get("links", []),
         panel.get("options", {}).get("dataLinks", []),
     ):
+        unique = {}
         for link in links:
-            if title := _incident_link_title(link.get("url", "")):
-                link["title"] = title
+            url = link.get("url", "")
+            if title := _incident_link_title(url):
+                focus_id = str(panel.get("id"))
+                same_panel = parse_qs(url.partition("?")[2]).get("viewPanel") == [
+                    focus_id
+                ]
+                link["title"] = (
+                    _INCIDENT_FOCUS_TITLES.get(panel.get("id"), title)
+                    if same_panel
+                    else title
+                )
+            unique.setdefault((link.get("title"), url), link)
+        links[:] = unique.values()
 
 
 def align_incident_link_titles(panels: list[dict]) -> None:
@@ -1058,11 +1074,18 @@ def _configure_incident_detail_rows(rows: list[dict]) -> None:
         for child in row.get("panels", []):
             if child["id"] in {22005, 22010}:
                 preserve_evidence_rows(child)
-            if child["id"] == 9701:
+            if child["id"] in _INCIDENT_FOCUS_TITLES:
                 child["links"] = [
                     {
-                        "title": "Inspect Current Workflow Evidence",
-                        "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${__url_time_range}",
+                        "title": _INCIDENT_FOCUS_TITLES[child["id"]],
+                        "url": build_handoff_url(
+                            "bioetl-incident-v1",
+                            source_uid="bioetl-incident-v1",
+                            extras={
+                                "viewPanel": str(child["id"]),
+                                "provider": "$provider",
+                            },
+                        ),
                         "targetBlank": False,
                         "includeVars": False,
                     }
