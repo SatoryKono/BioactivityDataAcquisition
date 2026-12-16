@@ -10,9 +10,10 @@ present in that JSON.
 
 In the first window, **Review Exact Replay Readiness** (`9422`) displays the
 saved exact-replay assessment for the selected Run ID. Adaptive shows
-**Loading saved readiness** while it reads the assessment, then offers
-**View replay checks**. Native uses the Grafana query indicator. **Select run** opens Run Explorer when there is no Run ID. A
-completed response without an assessment shows unknown. Source errors, timeouts
+**Loading saved readiness** while it reads the assessment, then links the
+verdict's next action to the checks. Native uses the Grafana query indicator.
+**Choose a Run ID in Run Explorer** takes the operator to the run catalog.
+A completed response without an assessment shows unknown. Source errors, timeouts
 and capacity failures prompt the operator to retry. READY points to the passed
 checks, BLOCKED leads with the first failed check, INSUFFICIENT points to
 unverified evidence, and UNSUPPORTED points to supported replay modes.

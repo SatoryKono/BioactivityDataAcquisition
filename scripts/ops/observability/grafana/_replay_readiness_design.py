@@ -3,6 +3,16 @@
 from copy import deepcopy
 
 
+REPLAY_NEXT_ACTION = {
+    "SELECT RUN": "Choose a Run ID in Run Explorer",
+    "READY": "Review the passed checks before replay",
+    "BLOCKED": "Resolve failed checks before replay",
+    "INSUFFICIENT": "Review unverified checks and recover missing evidence",
+    "UNSUPPORTED": "Review the supported replay modes",
+    "QUERY ERROR": "Retry the evidence query",
+}
+
+
 def _map_replay_values(panel: dict, field: str, values: dict[str, str]) -> None:
     """Add display mappings while preserving the donor values and sort order."""
     overrides = panel["fieldConfig"]["overrides"]
@@ -30,10 +40,9 @@ def stamp_exact_replay_queries(payload: dict) -> None:
     """Retain approved backend exact-run guards after legacy layout passes."""
     if payload.get("uid") != "bioetl-control-plane-v1":
         return
-    from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import (
-        _CP_DONOR,
-        REPLAY_SELECT_RUN_ACTION,
-    )
+    from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import _CP_DONOR
+
+    select_run_action = REPLAY_NEXT_ACTION["SELECT RUN"]
 
     panels = {panel["id"]: panel for panel in payload["panels"]}
     checks = panels[9423]
@@ -46,7 +55,7 @@ def stamp_exact_replay_queries(payload: dict) -> None:
         checks,
         "Reason",
         {
-            "exact_run_required": REPLAY_SELECT_RUN_ACTION,
+            "exact_run_required": select_run_action,
             "deadline_exceeded": "Source timeout · retry the evidence query",
             "capacity_exhausted": "Source busy · retry the evidence query",
             "shutting_down": "Source busy · retry the evidence query",
@@ -82,7 +91,7 @@ def stamp_exact_replay_queries(payload: dict) -> None:
             "'value_full':'Retry the evidence query','present':null}] : "
             "(status = 'SELECT RUN' or summary.overall_status = 'SELECT RUN') ? "
             "[{'status':'SELECT RUN','label':'Run selection','present':null,"
-            f"'value_full':'{REPLAY_SELECT_RUN_ACTION}','why':'Exact run required'}}] : "
+            f"'value_full':'{select_run_action}','why':'Exact run required'}}] : "
             "($count(rows) > 0 ? [$map(rows^(present ? 1 : 0, priority, name), "
             "function($row){$merge([$row, {'why': $row.status = 'N/A' ? "
             "($row.name in ['replay_of_run_id','replay_of_manifest_id'] ? "

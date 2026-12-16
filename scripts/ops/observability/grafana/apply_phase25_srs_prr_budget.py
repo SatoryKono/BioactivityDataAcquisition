@@ -28,6 +28,9 @@ from scripts.ops.observability.grafana._gr_db_corrections import (
     _DQ_ACCOUNTING_INPUTS,
     _override,
 )
+from scripts.ops.observability.grafana._replay_readiness_design import (
+    REPLAY_NEXT_ACTION,
+)
 from scripts.ops.observability.grafana._run_selection_context import (
     RUN_SELECTION_CONTEXT,
     _TIMESTAMP_SECONDS,
@@ -701,27 +704,19 @@ _INC_DONOR = _normalized_donor(_INC_STATUS, _INC_DOMAINS, _INC_DURATION)
 
 # --- Control Plane donor --------------------------------------------------
 
-REPLAY_SELECT_RUN_ACTION = "Choose a Run ID in Run Explorer"
-
 _CP_TRUST = (
     "[presentation_trust.($base := $sift($, function($v,$k)"
     "{$k != 'trust_reasons_action'}); $merge([$base, "
     "($type(reasons_count)='number' ? reasons_count > 0 : false) ? {'trust_reasons_action':'View trust reasons'} : "
     "{'trust_action_note': trust_status = 'SELECT RUN' "
-    f"? '{REPLAY_SELECT_RUN_ACTION}' "
+    f"? '{REPLAY_NEXT_ACTION['SELECT RUN']}' "
     ": (reasons_count = 0 ? 'No trust issues' : 'Not assessed')}"
     f", {{'{FRAME}': 'trust'}}]))]"
 )
 _CP_REPLAY_READY = (
     "[$map(replay_readiness, function($row) {"
     "($first := $split($row.blockers ? $row.blockers : '', ', ')[0]; "
-    "$actions := {"
-    f"'SELECT RUN': '{REPLAY_SELECT_RUN_ACTION}', "
-    "'READY': 'Review the passed checks before replay', "
-    "'BLOCKED': 'Resolve failed checks before replay', "
-    "'INSUFFICIENT': 'Review unverified checks and recover missing evidence', "
-    "'UNSUPPORTED': 'Review the supported replay modes', "
-    "'QUERY ERROR': 'Retry the evidence query'}; "
+    f"$actions := {json.dumps(REPLAY_NEXT_ACTION)}; "
     "$action := $lookup($actions, $row.verdict); "
     "$explanation := $row.verdict = 'BLOCKED' and $first and $first != '—' "
     "? 'First blocker: ' & $replace($first, '_', ' ') & ' · ' & $action "

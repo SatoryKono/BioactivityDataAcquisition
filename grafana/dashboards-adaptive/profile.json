@@ -3,7 +3,7 @@
   "selection": "explicit_local_only",
   "native_fallback": "grafana/dashboards",
   "canonical_sha256": {
-    "bioetl-control-plane-v1.json": "a93efda39c0c94f86dd60771028239f3604d0f2133e714d1881a792f3499a032",
+    "bioetl-control-plane-v1.json": "c51d8eedd5e29ac343181a71d8951d564d244236dd143b8b21762a8a22a1c39b",
     "bioetl-dq-v2.json": "9321f06bed07709a09ff8d2226d04d2c58f9132bb5057a9e134405a9ee83a869",
     "bioetl-incident-v1.json": "c61aaa2a3eeff454e3c797d8f9c0f3edcfa12ad674a4973b9d33f51d029d014f",
     "bioetl-overview-v2.json": "63a7a596920fc1be50a6d25645fec86c15eb34b23d8f1d2629c79dc48823722a",
@@ -12,5 +12,5 @@
     "service/prometheus-2-0-stats.json": "8a7a891cd34cd59440480ed3aee5da44774ed1b8b8a232ddbd4ddff7a60edf87"
   },
   "plugin_version": "1.1.10",
-  "module_sha256": "4b36fb8d250dcba0c2beca35bcf1ada7219d82be95cf8a94bfcc399a0cf1a755"
+  "module_sha256": "47a4ff0401c81ae680533f61114b560ef7a22528e690388c8180f26795a23eca"
 }
