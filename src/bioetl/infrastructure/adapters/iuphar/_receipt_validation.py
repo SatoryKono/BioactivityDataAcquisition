@@ -4,12 +4,19 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from iuphar_target_class.identifier_roles import GOLD_FAMILY_POLICY_VERSION
+from iuphar_target_class.identifier_roles import (
+    EXTENDED_POLICY_VERSION,
+    GOLD_FAMILY_POLICY_VERSION,
+    REVIEWED_CLASS_POLICIES,
+)
 
 from ._artifact_fields import header, require_sha256, text
 from .snapshot_models import (
     EXTENDED_PROFILE_VERSIONS,
+    REVIEW_CANDIDATE_PROFILE_VERSIONS,
+    RF006_RELEASE_PROFILE_VERSIONS,
     AcceptanceContract,
+    LoadedIupharProfile,
     LoadedIupharSnapshot,
     acceptance_contract,
 )
@@ -130,3 +137,97 @@ def _bound_acceptance_outputs(
         raise ValueError("acceptance does not bind all six classification outputs")
     for digest in outputs.values():
         require_sha256(digest)
+
+
+def require_reviewed_inputs(
+    snapshot: LoadedIupharSnapshot,
+    matching_policy: str,
+    *,
+    require_acceptance: bool,
+) -> None:
+    has_reviewed_inputs = "reviewed_inputs" in snapshot.manifest
+    if has_reviewed_inputs and matching_policy not in {
+        *REVIEWED_CLASS_POLICIES,
+        EXTENDED_POLICY_VERSION,
+    }:
+        raise ValueError("reviewed inputs require the reviewed matching policy")
+    if (
+        require_acceptance
+        and matching_policy in REVIEWED_CLASS_POLICIES
+        and not has_reviewed_inputs
+    ):
+        raise ValueError("reviewed enrich requires pinned reviewed inputs")
+
+
+def validate_adapter_compatibility(
+    profile: LoadedIupharProfile, *, table_contract: str
+) -> None:
+    """Check profile and table compatibility for shadow, replay and enrich.
+
+    The loader and composition enforce live admission independently.
+    """
+    if table_contract not in {
+        "3.0.0",
+        "3.1.0",
+        "3.2.0",
+        "3.3.0",
+        "3.4.0",
+        "3.5.0",
+        "3.6.0",
+        "3.7.0",
+        "4.0.0",
+    }:
+        raise ValueError("unknown or unsupported target table contract")
+    if profile.extended_reference is not None and table_contract not in {
+        "3.3.0",
+        "3.4.0",
+        "3.5.0",
+        "3.6.0",
+        "3.7.0",
+        "4.0.0",
+    }:
+        raise ValueError("extended reference requires the V33 table contract")
+    if (
+        profile.extended_reference is not None
+        and profile.extended_reference.snapshot_id
+        != profile.snapshot.snapshot.snapshot_id
+    ):
+        raise ValueError("exact-scope reference belongs to a different IUPHAR snapshot")
+    versions = (
+        profile.normalization_version,
+        profile.rules_version,
+        profile.classification_schema_version,
+        profile.matching_policy_version,
+    )
+    if _validate_review_table_contract(
+        versions, table_contract, profile.acceptance_sha256
+    ):
+        return
+    if versions == EXTENDED_PROFILE_VERSIONS:
+        if (
+            table_contract not in {"3.3.0", "3.4.0", "3.5.0", "3.6.0", "3.7.0", "4.0.0"}
+            or profile.extended_reference is None
+        ):
+            raise ValueError("unsupported IUPHAR computational profile tuple")
+        return
+    try:
+        acceptance_contract(1, versions)
+    except ValueError as exc:
+        raise ValueError("unsupported IUPHAR computational profile tuple") from exc
+
+
+def _validate_review_table_contract(
+    versions: tuple[str, str, str, str],
+    table_contract: str,
+    acceptance_sha256: str | None,
+) -> bool:
+    """Apply the V37-only rules for reviewed candidate and release profiles."""
+    if versions == RF006_RELEASE_PROFILE_VERSIONS:
+        if table_contract != "3.7.0":
+            raise ValueError("RF-006 release profile requires V37")
+        return True
+    if versions not in REVIEW_CANDIDATE_PROFILE_VERSIONS:
+        return False
+    if table_contract != "3.7.0" or acceptance_sha256 is not None:
+        raise ValueError("effective-class candidate requires unadmitted V37")
+    return True
