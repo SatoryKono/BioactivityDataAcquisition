@@ -1,11 +1,12 @@
 ---
 name: "source-command-review"
-description: "Ревью текущего diff через skill py-audit-bot"
+description: "Явный вызов /review. Не выбирай по просьбе посмотреть изменения или проверить diff: для этого есть py-audit-bot."
+disable-model-invocation: true
 ---
 
 # source-command-review
 
-Use this skill when the user asks to run the migrated source command `review`.
+Use this skill only when the user explicitly invokes `/review`. A general request to inspect the current diff selects `py-audit-bot` instead.
 
 ## Command Template
 

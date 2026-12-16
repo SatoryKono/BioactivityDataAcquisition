@@ -1,5 +1,5 @@
 ---
-description: Чеклист post-change по skill bioetl-post-change
+description: Чеклист post-change по bioetl-post-change и POST_CHANGE_VALIDATION, без второго чеклиста. Выбирай после правок, перед PR или когда спрашивают, что проверить после изменения, включая зеркала и инвентари. Не используй для локальных гейтов перед коммитом.
 ---
 
 Канон:
