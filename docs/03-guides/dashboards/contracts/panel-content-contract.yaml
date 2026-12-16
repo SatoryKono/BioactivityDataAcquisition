@@ -2503,8 +2503,8 @@ dashboards:
         title: Fleet run outcomes and accounting
         role: row_group
         tier: 4
-        scope: current
-        scope_class: current
+        scope: global
+        scope_class: global
         evidence_source: grafana_builtin
         empty_state_class: unsupported
         state_model:
@@ -2552,8 +2552,8 @@ dashboards:
         title: Fleet manifests and lineage
         role: row_group
         tier: 4
-        scope: current
-        scope_class: current
+        scope: global
+        scope_class: global
         evidence_source: grafana_builtin
         empty_state_class: unsupported
         state_model:
@@ -2570,8 +2570,8 @@ dashboards:
         title: Fleet provider and quality alerts
         role: row_group
         tier: 4
-        scope: current
-        scope_class: current
+        scope: global
+        scope_class: global
         evidence_source: grafana_builtin
         empty_state_class: unsupported
         state_model:
@@ -2585,8 +2585,8 @@ dashboards:
         title: Fleet stages and runtime errors
         role: row_group
         tier: 4
-        scope: current
-        scope_class: current
+        scope: global
+        scope_class: global
         evidence_source: grafana_builtin
         empty_state_class: unsupported
         state_model:
@@ -2600,8 +2600,8 @@ dashboards:
         title: Fleet replay, checkpoints and ledger
         role: row_group
         tier: 4
-        scope: current
-        scope_class: current
+        scope: global
+        scope_class: global
         evidence_source: grafana_builtin
         empty_state_class: unsupported
         state_model:
@@ -2615,8 +2615,8 @@ dashboards:
         title: Fleet storage and process signals
         role: row_group
         tier: 4
-        scope: current
-        scope_class: current
+        scope: global
+        scope_class: global
         evidence_source: grafana_builtin
         empty_state_class: unsupported
         state_model:
@@ -2630,8 +2630,8 @@ dashboards:
         title: Fleet audit storage
         role: row_group
         tier: 4
-        scope: current
-        scope_class: current
+        scope: global
+        scope_class: global
         evidence_source: grafana_builtin
         empty_state_class: unsupported
         state_model:
@@ -2645,8 +2645,8 @@ dashboards:
         title: Runtime blocker diagnostics
         role: row_group
         tier: 4
-        scope: current
-        scope_class: current
+        scope: global
+        scope_class: global
         evidence_source: grafana_builtin
         empty_state_class: unsupported
         state_model:

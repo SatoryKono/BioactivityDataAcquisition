@@ -67,6 +67,52 @@ def test_incident_tail_packs_cards_with_rows_without_gaps_or_drift() -> None:
     assert payload == before
 
 
+def test_incident_identity_action_joins_the_selected_run_summary_row() -> None:
+    """REQ-DASH-001: the identity handoff belongs to the run-summary row.
+
+    Every additional row keeps one data panel next to one canonical handoff, so
+    the count-density floor stays satisfied without an allowlist entry: the
+    saved-run row hosts the domains table and the stages handoff, the
+    run-summary row hosts the summary table and the identity handoff.
+    """
+    from copy import deepcopy
+
+    triage = _panel(2001, "text", y=18, height=2)
+    history = _panel(
+        2020, "row", y=20, height=1, nested=[_panel(2007, "text", y=21, height=29)]
+    )
+    visibility = _panel(8809, "row", y=56, height=1, nested=[])
+    fleet = _panel(8808, "row", y=57, height=1, nested=[])
+    summary = _panel(
+        2100, "row", y=58, height=1, nested=[_panel(2101, "table", y=59, height=5)]
+    )
+    saved = _panel(
+        9450, "row", y=59, height=1, nested=[_panel(9451, "table", y=60, height=8)]
+    )
+    cards = [_panel(pid, "text", y=73, height=3) for pid in (9460, 9452)]
+    payload = {
+        "uid": "bioetl-incident-v1",
+        "panels": [triage, history, visibility, fleet, summary, saved, *cards],
+    }
+    nav_bus._pack_incident_tail_rows(payload)
+
+    summary_children = {child["id"]: child for child in summary["panels"]}
+    saved_children = {child["id"]: child for child in saved["panels"]}
+    assert set(summary_children) == {2101, 9452}
+    assert set(saved_children) == {9451, 9460}
+    assert summary_children[9452]["gridPos"] == {"x": 0, "y": 28, "w": 12, "h": 3}
+    assert saved_children[9460]["gridPos"] == {"x": 0, "y": 32, "w": 12, "h": 3}
+    # Each row keeps one data panel plus one handoff without a vertical gap.
+    for row, data_id in ((summary, 2101), (saved, 9451)):
+        data = summary_children[data_id] if row is summary else saved_children[data_id]
+        handoff = next(child for child in row["panels"] if child["id"] != data_id)
+        assert handoff["gridPos"]["y"] == data["gridPos"]["y"] + data["gridPos"]["h"]
+    assert not any(panel["id"] in {9460, 9452} for panel in payload["panels"])
+    before = deepcopy(payload)
+    nav_bus._pack_incident_tail_rows(payload)
+    assert payload == before
+
+
 def test_incident_observability_check_is_read_only_and_detects_drift(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
