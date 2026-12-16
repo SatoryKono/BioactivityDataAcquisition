@@ -15,6 +15,10 @@ _HISTORICAL_NOTES_TITLE = "Historical notes"
 _HISTORICAL_NOTE_IDS = frozenset({8, 9, 11, 15})
 _UNSUPPORTED_STORAGE_IDS = frozenset({3, 6, 7})
 _UNSUPPORTED_PREFIX = "UNSUPPORTED · "
+_COMPACT_STORAGE_TITLES = {
+    "Local Storage Memory Series": "Storage series",
+    "Internal Storage Queue Length": "Index queue",
+}
 _MODERN_DASHBOARD_LINK = (
     "**Legacy** · [Open Prometheus 2.0 Stats]"
     "(/d/UDdpyzz7z/prometheus-2-0-stats?from=${__from}&to=${__to})"
@@ -85,7 +89,8 @@ def _prepare_visible_panels(visible: list[dict[str, Any]]) -> None:
             panel["gridPos"].update(x=(panel_id - 5) * 8, w=8)
         if panel_id in _UNSUPPORTED_STORAGE_IDS:
             title = panel["title"].removeprefix(_UNSUPPORTED_PREFIX)
-            panel["title"] = f"{_UNSUPPORTED_PREFIX}{title}"
+            label = _COMPACT_STORAGE_TITLES.get(title, title)
+            panel["title"] = f"{_UNSUPPORTED_PREFIX}{label}"
 
 
 def _prepend_modern_dashboard_link(panels: list[dict[str, Any]]) -> None:
