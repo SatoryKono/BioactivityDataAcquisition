@@ -19,6 +19,7 @@ from bioetl.interfaces.http._health_server_control_plane_evidence_routing import
 )
 from bioetl.interfaces.http._health_server_control_plane_scope import (
     read_selected_run_id,
+    unavailable_selector_context,
 )
 from bioetl.interfaces.http._health_server_filter_options_payload import (
     FILTER_OPTIONS_ENDPOINT,
@@ -88,6 +89,17 @@ async def dispatch_control_plane_request(
                 200,
                 unavailable_dashboard_snapshot(
                     host, query, reason="manifest_port_unavailable", status_code=503
+                ),
+            )
+            return
+        if path == _SELECTOR_CONTEXT_ENDPOINT and _read_truthy_query_param(
+            query, "dashboard_snapshot"
+        ):
+            await host._send_payload_response(
+                writer,
+                200,
+                unavailable_selector_context(
+                    host, query, reason="manifest_port_unavailable"
                 ),
             )
             return
@@ -308,21 +320,12 @@ async def _selector_context_bounded_payload(
     host: _HealthRoutingHost,
     query: dict[str, str],
 ) -> dict[str, object]:
-<<<<<<< HEAD
     """Resolve context using the shared manifest and workflow catalogs."""
-||||||| 154b9d19d80
-    """Build selector-context under the caller's forensic deadline.
-
-    The manifest and workflow catalogs come from the shared selector catalog.
-    A populated data root makes one catalog scan expensive. Concurrent
-    filter-options and selector-context requests can reuse that scan.
-    """
-=======
-    """Build selector-context under the caller's forensic deadline."""
->>>>>>> origin/main
     assert host._run_manifest_port is not None
-    manifests = await asyncio.to_thread(host._run_manifest_port.list_all)
-    workflow_manifests = await _list_workflow_manifests(host)
+    manifests, workflow_manifests = await host._selector_catalog.read(
+        host._run_manifest_port,
+        host._workflow_manifest_port,
+    )
     return await asyncio.to_thread(
         _selector_context_payload_with_a2,
         host,
@@ -357,25 +360,18 @@ async def handle_control_plane_selector_context(
             ),
         )
     except ForensicEndpointUnavailable as exc:
-        await host._send_payload_response(
-            writer,
-            exc.status_code,
-            forensic_unavailable_payload(
-                endpoint=_SELECTOR_CONTEXT_ENDPOINT,
-                reason=exc.reason,
-            ),
-        )
-        return
+        if not _read_truthy_query_param(query, "dashboard_snapshot"):
+            await host._send_payload_response(
+                writer,
+                exc.status_code,
+                forensic_unavailable_payload(
+                    endpoint=_SELECTOR_CONTEXT_ENDPOINT,
+                    reason=exc.reason,
+                ),
+            )
+            return
+        payload = unavailable_selector_context(host, query, reason=exc.reason)
     await host._send_payload_response(writer, 200, payload)
-
-
-async def _list_workflow_manifests(
-    host: _HealthRoutingHost,
-) -> tuple[WorkflowManifest, ...]:
-    workflow_manifest_port = getattr(host, "_workflow_manifest_port", None)
-    if workflow_manifest_port is None:
-        return ()
-    return await asyncio.to_thread(workflow_manifest_port.list_all)
 
 
 __all__ = [

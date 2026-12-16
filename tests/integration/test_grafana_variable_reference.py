@@ -98,6 +98,7 @@ def test_variable_defaults_follow_repo_aligned_contract() -> None:
         "run_type",
         "run_id",
         # Phase-1 A2 detail resolve from selector-context.
+        "selected_context_snapshot",
         "selected_pipeline",
         "selected_run_id",
         "run_catalog_status",

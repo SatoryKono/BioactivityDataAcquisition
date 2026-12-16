@@ -448,6 +448,7 @@ shipped_selector_registry:
     - run_type_catalog_snapshot
     - selector_catalog_availability
     - run_catalog_status
+    - selected_context_snapshot
     - selected_run_id
     - selected_pipeline
     top_bar_order:
@@ -465,8 +466,9 @@ shipped_selector_registry:
       pipeline_catalog_snapshot: control_plane_filter_options_api
       run_type_catalog_snapshot: control_plane_filter_options_api
       selector_catalog_availability: control_plane_filter_options_snapshot_projection
-      selected_run_id: control_plane_selector_context_api
-      selected_pipeline: control_plane_selector_context_api
+      selected_context_snapshot: control_plane_selector_context_api
+      selected_run_id: control_plane_selector_context_snapshot_projection
+      selected_pipeline: control_plane_selector_context_snapshot_projection
   bioetl-dq-v2:
     family: pipeline_summary
     visible_selectors: &id004
@@ -491,8 +493,9 @@ shipped_selector_registry:
       pipeline_catalog_snapshot: control_plane_filter_options_api
       run_type_catalog_snapshot: control_plane_filter_options_api
       selector_catalog_availability: control_plane_filter_options_snapshot_projection
-      selected_run_id: control_plane_selector_context_api
-      selected_pipeline: control_plane_selector_context_api
+      selected_context_snapshot: control_plane_selector_context_api
+      selected_run_id: control_plane_selector_context_snapshot_projection
+      selected_pipeline: control_plane_selector_context_snapshot_projection
   bioetl-incident-v1:
     family: incident_workspace
     visible_selectors: *id001
@@ -583,6 +586,7 @@ hidden_handoff_contract:
   - run_type_catalog_snapshot
   - selector_catalog_availability
   - run_catalog_status
+  - selected_context_snapshot
   - selected_run_id
   - selected_pipeline
   - workflow_evidence_freshness
@@ -606,6 +610,8 @@ hidden_handoff_contract:
     Overview + DQ selected-run report/artifact URLs; Replay Readiness, Incident Workspace, and
     Run Explorer do not ship the pair (Phase 4.5 / R1-12 issue 14107) and keep visible $pipeline /
     $run_id only. Handoffs never pass var-selected_*.
+  - Both identity variables project one selected_context_snapshot response. An unavailable snapshot
+    retains the requested pipeline and Run ID and reports CHECK UNAVAILABLE in the catalog badge.
   - For require_exact_run=1 status requests, submit the visible pipeline scope and exact Run ID together.
     A concrete pipeline must match the saved identity. All permits an exact lookup across pipelines.
 default_selection_policy:
@@ -671,6 +677,7 @@ control_plane_selector_context_contract:
   status: shipped
   endpoint: /ops/control-plane/selector-context
   filter_options_endpoint: /ops/control-plane/filter-options
+  dashboard_snapshot: 'dashboard_snapshot=1 returns an unavailable state with requested scope and empty selected identity on source failure'
   availability:
     concurrency: 4
     pool: independent_of_forensic_evidence_panels

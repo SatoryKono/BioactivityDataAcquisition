@@ -1039,6 +1039,8 @@ SELECTOR_ROWS = (
 
 RUN_CATALOG_STATUS_VARIABLE = "run_catalog_status"
 CATALOG_AVAILABILITY_VARIABLE = "selector_catalog_availability"
+SELECTED_CONTEXT_VARIABLE = "selected_context_snapshot"
+_DASHBOARD_SNAPSHOT_FLAG = "dashboard_snapshot=1"
 SCOPE_CATALOG_VARIABLES = {
     "workflow": "workflow_catalog_snapshot",
     "pipeline": "pipeline_catalog_snapshot",
@@ -1070,7 +1072,7 @@ RUN_EXPLORER_OPTIONS_ROWS = (
     '$distinct([items.{"text": text, "value": value}]))'
 )
 _RUN_CATALOG_EMPTY = '{"items":[{"text":"Catalog unavailable","value":"-"}]}'
-_CATALOG_AVAILABILITY_ROWS = (
+_CATALOG_AVAILABILITY_FIELDS = (
     '($unavailable := snapshots[state = "unavailable"]; '
     '$stale := snapshots[state = "stale"]; '
     "$seen := $exists($unavailable) ? $unavailable[0].observed_at : "
@@ -1085,7 +1087,22 @@ _CATALOG_AVAILABILITY_ROWS = (
     '$time := $seen ? $replace($substring($seen, 0, 16), "T", " ") & " UTC"; '
     '$detail := $time ? $status & " · last read " & $time : $status; '
     '$display := $label = "STALE" and $time ? $label & " · " & $time : $label; '
+)
+_CATALOG_AVAILABILITY_ROWS = _CATALOG_AVAILABILITY_FIELDS + (
     '[{"text":$display,"value":$detail}])'
+)
+_SELECTION_CATALOG_AVAILABILITY_ROWS = _CATALOG_AVAILABILITY_FIELDS + (
+    '$failed := selection.state = "unavailable"; '
+    '$reason := "Selection check unavailable (" & selection.reason & ") · " & $detail; '
+    '[{"text":$failed ? "CHECK UNAVAILABLE" : $display,'
+    '"value":$failed ? $reason : $detail}])'
+)
+_SELECTED_CONTEXT_ROWS = (
+    '($snapshot := {"selected":selected,"requested":requested,"state":state,"reason":reason}; '
+    '[{"text":"Selection","value":$string($snapshot)}])'
+)
+_SELECTED_CONTEXT_EMPTY = (
+    '{"state":"pending","requested":{"pipeline":"All","run_id":"-"}}'
 )
 SELECTOR_COLUMNS = [
     {"selector": field, "text": f"__{field}", "type": "string"}
@@ -1122,8 +1139,8 @@ def render_run_catalog_badge(*, retry_href: str) -> str:
 def _catalog_snapshot_variable(selector: dict, query: dict, *, name: str) -> dict:
     """Read the status and options for one selector from the same response."""
     infinity = query["infinityQuery"]
-    if "dashboard_snapshot=1" not in infinity["url"]:
-        infinity["url"] += "&dashboard_snapshot=1"
+    if _DASHBOARD_SNAPSHOT_FLAG not in infinity["url"]:
+        infinity["url"] += "&" + _DASHBOARD_SNAPSHOT_FLAG
     infinity["root_selector"] = RUN_CATALOG_SNAPSHOT_ROWS
     current = {"selected": True, "text": "N/A", "value": _RUN_CATALOG_EMPTY}
     return {
@@ -1177,16 +1194,23 @@ def _stamp_catalog_snapshot(
     return snapshot
 
 
-def _catalog_availability(snapshots: list[dict]) -> dict:
+def _catalog_availability(snapshots: list[dict], *, selected_context: bool) -> dict:
     """Summarize selector responses without reading the catalog again."""
     status = deepcopy(snapshots[0])
-    data = ",".join("${" + snapshot["name"] + ":raw}" for snapshot in snapshots)
+    catalog_data = ",".join("${" + snapshot["name"] + ":raw}" for snapshot in snapshots)
+    data = '{"snapshots":[' + catalog_data + "]"
+    if selected_context:
+        data += ',"selection":${selected_context_snapshot:raw}'
     infinity = status["query"]["infinityQuery"]
     infinity.update(
         source="inline",
         url="",
-        data='{"snapshots":[' + data + "]}",
-        root_selector=_CATALOG_AVAILABILITY_ROWS,
+        data=data + "}",
+        root_selector=(
+            _SELECTION_CATALOG_AVAILABILITY_ROWS
+            if selected_context
+            else _CATALOG_AVAILABILITY_ROWS
+        ),
     )
     infinity.pop("url_options", None)
     current = {"selected": True, "text": "N/A", "value": "Catalog status pending"}
@@ -1200,25 +1224,61 @@ def _catalog_availability(snapshots: list[dict]) -> dict:
     return status
 
 
-def _stamp_requested_identity_variable(variable: dict[str, object]) -> None:
-    """Preserve requested selector identity without claiming saved evidence."""
-    if variable.get("name") in {"selected_pipeline", "selected_run_id"}:
-        field = "pipeline" if variable["name"] == "selected_pipeline" else "run_id"
-        empty = "unknown" if field == "pipeline" else "-"
-        variable["description"] = (
-            "Resolved saved-run identity when available; otherwise retain the "
-            "original request for missing-run diagnostics, without claiming evidence."
-        )
-        usable = f'$exists($v) and $v != "" and $v != "{empty}"'
-        if field == "pipeline":
-            usable += (
-                ' and $not($lowercase($string($v)) in ["all", "$__all", ".*", "-"])'
-            )
-        variable["query"]["infinityQuery"]["root_selector"] = (
+def _stamp_requested_identity_variable(variable: dict) -> None:
+    """Project one identity field from the same selection snapshot as its sibling."""
+    field = "pipeline" if variable["name"] == "selected_pipeline" else "run_id"
+    empty = "unknown" if field == "pipeline" else "-"
+    usable = f'$exists($v) and $v != "" and $v != "{empty}"'
+    if field == "pipeline":
+        usable += ' and $not($lowercase($string($v)) in ["all", "$__all", ".*", "-"])'
+    data = "${selected_context_snapshot:raw}"
+    infinity = variable["query"]["infinityQuery"]
+    infinity.update(
+        source="inline",
+        url="",
+        data=data,
+        root_selector=(
             f"($v := selected.{field}; $id := {usable} "
             f"? $v : requested.{field}; "
             '[{"text":$string($id),"value":$string($id)}])'
-        )
+        ),
+    )
+    infinity.pop("url_options", None)
+    variable.update(
+        definition=data,
+        description=(
+            "Resolved saved-run identity from the shared snapshot. "
+            "When unavailable, use the original request without claiming evidence."
+        ),
+    )
+
+
+def _stamp_selected_context(variables: list[dict], by_name: dict[str, dict]) -> bool:
+    if not {"selected_pipeline", "selected_run_id"} <= by_name.keys():
+        return False
+    run_id = by_name["selected_run_id"]
+    snapshot = deepcopy(by_name.get(SELECTED_CONTEXT_VARIABLE, run_id))
+    infinity = snapshot["query"]["infinityQuery"]
+    url = infinity.get("url", "").replace("&allow_stale=1", "")
+    if not url.startswith("/ops/control-plane/selector-context?"):
+        return False
+    if _DASHBOARD_SNAPSHOT_FLAG not in url:
+        url += "&" + _DASHBOARD_SNAPSHOT_FLAG
+    infinity.update(url=url, root_selector=_SELECTED_CONTEXT_ROWS)
+    current = {"selected": True, "text": "Selection", "value": _SELECTED_CONTEXT_EMPTY}
+    snapshot.update(
+        name=SELECTED_CONTEXT_VARIABLE,
+        label="Selected Run Context",
+        allowCustomValue=False,
+        definition=url,
+        description="Both identity variables and their availability use this response.",
+        current=current,
+        options=[dict(current)],
+    )
+    variables.insert(variables.index(run_id), snapshot)
+    _stamp_requested_identity_variable(run_id)
+    _stamp_requested_identity_variable(by_name["selected_pipeline"])
+    return True
 
 
 def _stamp_http_selector_columns(variable: dict) -> None:
@@ -1254,13 +1314,17 @@ def stamp_selector_columns(payload: dict[str, object]) -> None:
     """Keep Infinity variable frames typed even when the catalog is empty."""
     variables = payload.get("templating", {}).get("list", [])
     by_name = {variable["name"]: variable for variable in variables}
-    generated = {*SCOPE_CATALOG_VARIABLES.values(), CATALOG_AVAILABILITY_VARIABLE}
+    generated = {
+        *SCOPE_CATALOG_VARIABLES.values(),
+        CATALOG_AVAILABILITY_VARIABLE,
+        SELECTED_CONTEXT_VARIABLE,
+    }
     variables[:] = [
         variable for variable in variables if variable["name"] not in generated
     ]
     for variable in variables:
-        _stamp_requested_identity_variable(variable)
         _stamp_http_selector_columns(variable)
+    selected_context = _stamp_selected_context(variables, by_name)
 
     snapshots = []
     for selector, name in SCOPE_CATALOG_VARIABLES.items():
@@ -1280,4 +1344,6 @@ def stamp_selector_columns(payload: dict[str, object]) -> None:
             if snapshot is not None:
                 snapshots.append(snapshot)
     if snapshots:
-        variables.append(_catalog_availability(snapshots))
+        variables.append(
+            _catalog_availability(snapshots, selected_context=selected_context)
+        )
