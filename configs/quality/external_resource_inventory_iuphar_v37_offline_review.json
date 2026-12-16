@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "01c91d887ded4e47c5bcb0c6714408208d984792",
+  "source_ref": "f15727bf737a83c694446198233558477d839b10",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/gold_family_approvals.py": "Registers the proteasome rule identifiers and permitted classes in the existing in-memory validation map. The manifest and approval readers, resource acquisition and cleanup are unchanged."
+  }
+}

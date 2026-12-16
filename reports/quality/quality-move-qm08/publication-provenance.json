@@ -6098,6 +6098,29 @@
       "schema_version": 1,
       "trust_statement": "Reviewed live GitHub publication mapping; not a signature or CI execution receipt.",
       "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "6b1750eba92b2e670ddbb26a58f798e09a258d55"
+        },
+        "merge_commit_sha": "8686082cda9aa40700dfbcb4774803cccc87a6a7",
+        "merged": true,
+        "number": 14454
+      },
+      "retrieved_at_utc": "2026-12-16T19:23:54.402154+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14454",
+      "reviewed_source_commits": [
+        "889504e993a9c925dbf6d1cd9901351de3057d5d"
+      ],
+      "schema_version": 1,
+      "trust_statement": "GitHub PR #14454 published the source for the RF-006 catalog. The reviewed commit is an ancestor of its head and the published and merged trees match.",
+      "verification_mode": "live_github"
     }
   ],
   "schema_version": 1,
