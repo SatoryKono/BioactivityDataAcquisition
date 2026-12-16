@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "0789dbb9a46e0fcd1d451e789f8109c81f4b2afe",
+  "source_ref": "e29cdfc11dada8561a642991121ce403edbdb4d5",
+  "source_reviews": {
+    "src/bioetl/composition/factories/datasource/_crossref_support.py": "Updates the import path to the same CrossRef query planner. Calls and resource ownership are identical.",
+    "src/bioetl/infrastructure/adapters/crossref/_client_ops.py": "Updates the import path to the same CrossRef query planner. Calls and resource ownership are identical.",
+    "src/bioetl/infrastructure/adapters/crossref/_client_port_surface.py": "Updates the import path to the same CrossRef query planner. Calls and resource ownership are identical.",
+    "src/bioetl/infrastructure/adapters/crossref/client.py": "Updates the import path to the same CrossRef query planner. Calls and resource ownership are identical.",
+    "src/bioetl/infrastructure/adapters/crossref/client_builders.py": "Updates the import path to the same CrossRef query planner. Calls and resource ownership are identical.",
+    "src/bioetl/infrastructure/adapters/crossref/client_observability_helpers.py": "Updates the import path to the same CrossRef query planner. Calls and resource ownership are identical.",
+    "src/bioetl/infrastructure/adapters/crossref/client_runtime_helpers.py": "Updates the import path to the same CrossRef query planner. Calls and resource ownership are identical.",
+    "src/bioetl/infrastructure/adapters/crossref/fetch_flow.py": "Updates the import path to the same CrossRef query planner. Calls and resource ownership are identical.",
+    "src/bioetl/infrastructure/adapters/crossref/query_builder.py": "Retires the old module path. The Git blob is identical at query_planner.py.",
+    "src/bioetl/infrastructure/adapters/crossref/query_planner.py": "Moves the existing query planning implementation byte for byte. No new acquisition or cleanup sites."
+  },
+  "reference_moves": []
+}
