@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass
@@ -110,18 +109,22 @@ def _edge_groups_with_text(edge_groups: list[ET.Element]) -> int:
     return sum(1 for group in edge_groups if _group_has_readable_text(group))
 
 
+def _has_dark_label_color(declarations: str) -> bool:
+    for declaration in declarations.split(";"):
+        name, _, value = declaration.partition(":")
+        if name.strip().lower() in {"color", "fill"}:
+            color = "".join(value.lower().split()).removesuffix("!important")
+            if color in {"#111827", "rgb(17,24,39)"}:
+                return True
+    return False
+
+
 def _has_required_label_color_css(style_text: str) -> tuple[bool, bool]:
-    dark_label_color = re.compile(
-        r"(?:^|;)\s*(?:color|fill)\s*:\s*"
-        r"(?:#111827|rgb\(\s*17\s*,\s*24\s*,\s*39\s*\))"
-        r"\s*(?:!important\s*)?(?:;|$)",
-        re.IGNORECASE,
-    )
-    matching_selectors = [
-        selector
-        for selector, declarations in re.findall(r"([^{}]+)\{([^{}]*)\}", style_text)
-        if dark_label_color.search(declarations)
-    ]
+    matching_selectors = []
+    for rule in style_text.split("}"):
+        selector, _, declarations = rule.rpartition("{")
+        if selector and _has_dark_label_color(declarations):
+            matching_selectors.append(selector)
     return (
         any(".edgeLabel span" in selector for selector in matching_selectors),
         any("text.fo-fallback" in selector for selector in matching_selectors),
