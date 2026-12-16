@@ -22,7 +22,7 @@
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "81be37f8faf1fbcf4a457b2cbf15b3e8deab3c1d9a09f9c32a2bf64dbf463199",
     "bioetl-dq-v2": "9321f06bed07709a09ff8d2226d04d2c58f9132bb5057a9e134405a9ee83a869",
-    "bioetl-incident-v1": "6c5168e486fe74e7c3e1b9fcfaab2c943d19472dec03acf9331d1973d2381c8a",
+    "bioetl-incident-v1": "1e6580cd12de8e6bc92382ce46986911c0c396ae8909d8de4d23b445bd69b54b",
     "bioetl-overview-v2": "d4ee1cfba257560ea657daf30bc74d93e1e6b7a88377960cb4fc5293fbba2eb8",
     "bioetl-run-explorer-v1": "00a6b4ebdcf0b8fb601b609293f6e5a5ad685695432b20b8044e41bfd7fd79cc"
   },
@@ -780,6 +780,23 @@
       "basis": "preserved-from-json",
       "component": "JSON fallback",
       "dashboard_uid": "bioetl-incident-v1",
+      "disposition": "fallback-only",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1",
+      "panel_id": 9452,
+      "panel_title": "Inspect Selected Run Identity · Run Overview",
+      "route": "incident-console",
+      "source": {
+        "datasource_type": null,
+        "datasource_uid": null,
+        "expressions": [],
+        "target_count": 0
+      }
+    },
+    {
+      "basis": "preserved-from-json",
+      "component": "JSON fallback",
+      "dashboard_uid": "bioetl-incident-v1",
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
@@ -802,23 +819,6 @@
       "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 9460,
       "panel_title": "Inspect Selected Run Stages · Data Quality",
-      "route": "incident-console",
-      "source": {
-        "datasource_type": null,
-        "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
-    },
-    {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
-      "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
-      "panel_id": 9452,
-      "panel_title": "Inspect Selected Run Identity · Run Overview",
       "route": "incident-console",
       "source": {
         "datasource_type": null,
