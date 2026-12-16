@@ -78,17 +78,7 @@ def _to_jsonable(value: object) -> object:
 
 _VOLATILE_SECTION_HASH_KEYS = frozenset({"timestamp", "config_hash", "effective_hash"})
 
-# Marker substituted for secret-holding values (pydantic SecretStr/SecretBytes
-# and duck-typed equivalents exposing get_secret_value). Effective-config
-# artifacts must never persist secret material (ADR-057 item 4/6); redaction
-# here is defense in depth at the serialization boundary.
-_REDACTED_SECRET_VALUE = "[REDACTED]"
-
-
-def _is_secret_holding(value: object) -> bool:
-    """Detect secret wrappers without importing pydantic in domain code."""
-    redactor = getattr(value, "get_secret_value", None)
-    return callable(redactor)
+_REDACTED_VALUE = "[REDACTED]"
 
 
 def _without_volatile_dict_fields(value: dict[object, object]) -> dict[str, object]:
@@ -281,8 +271,9 @@ class EffectiveConfigSerializer:
         return normalized
 
     def _normalize_value(self, value: object) -> object:
-        if _is_secret_holding(value):
-            return _REDACTED_SECRET_VALUE
+        # ADR-057: mask secret wrappers before visiting nested values.
+        if callable(getattr(value, "get_secret_value", None)):
+            return _REDACTED_VALUE
         if isinstance(value, (dict, list, tuple)):
             return self._normalize_collection(value)
         if isinstance(value, DQDisposition):
