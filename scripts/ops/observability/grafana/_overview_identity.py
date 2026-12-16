@@ -622,9 +622,9 @@ def _provider_card(panels):
     provider["options"] = deepcopy(panels[9482]["options"])
     elements = provider["options"]["root"]["elements"]
     for element, field, top, height, size in (
-        (elements[0], "check_result_display", 25, 37, 24),
-        (elements[1], "provider_check_note", 66, 64, 14),
-        (elements[2], "provider_check_scope", 2, 22, 14),
+        (elements[0], "check_result_display", 45, 36, 24),
+        (elements[1], "provider_check_note", 84, 65, 14),
+        (elements[2], "provider_check_scope", 2, 40, 14),
     ):
         element["name"] = field
         element["config"]["text"]["field"] = field
