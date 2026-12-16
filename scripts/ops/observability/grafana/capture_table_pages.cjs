@@ -10,6 +10,17 @@ const RUN_EXPLORER_PANEL_ID = 3010;
 const sequential = (items, action) => items.reduce(
   (pending, item) => pending.then(() => action(item)), Promise.resolve());
 
+// Grafana 13 renders the TableNG count reducer as a grid row. It is chrome,
+// not a catalog record, so it must never be bound to a pinned run identity.
+const FOOTER_TESTID = '[data-testid*="footer"]';
+
+function isFooterCell(cell) {
+  const row = cell.closest('[role="row"]');
+  return Boolean(
+    cell.querySelector(FOOTER_TESTID) || (row && row.querySelector(FOOTER_TESTID))
+  );
+}
+
 function tableEvidence(el) {
   const rect = node => {const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
   const comparison = el.querySelector('[data-bioetl-adaptive-table="comparison"] table');
@@ -27,6 +38,7 @@ function tableEvidence(el) {
       row:comparison ? String(cell.parentElement.rowIndex + 1) : cell.closest('[role="row"]')?.getAttribute('aria-rowindex'),
       column:comparison ? String(cell.cellIndex + 1) : cell.getAttribute('aria-colindex'),
       ...(cell.querySelector('[aria-haspopup="menu"]') ? {catalogMenu:true} : {}),
+      ...(isFooterCell(cell) ? {footer:true} : {}),
       clipped:cell.scrollWidth>cell.clientWidth+2 || cell.scrollHeight>cell.clientHeight+2,
       links:[...cell.querySelectorAll('a[href]')].map(a=>({text:a.textContent,href:a.href,title:a.title,tabIndex:a.tabIndex})),
     })),
@@ -820,6 +832,7 @@ async function addNativeCatalogMenuLinks(page, root, evidence, timeout) {
 function recordNativeCatalogRows(evidence, positions) {
   const runIdColumns = nativeRunIdColumns(evidence);
   for (const cell of evidence.cells) {
+    if (cell.footer) continue;
     const index = Number(cell.row);
     if (cell.role === 'columnheader' || !Number.isInteger(index) || index < 1) continue;
     const row = positions.get(index) || { links: new Set(), labels: new Set() };
@@ -893,4 +906,5 @@ module.exports={
   pinRunCatalog,
   nativeCatalogRunIds,
   requireEmptyNativeCatalog,
+  isFooterCell,
 };

@@ -40,6 +40,32 @@ assert.throws(() => requireEmptyNativeCatalog(evidence('f27b61c2…')), /still c
     subprocess.run([node, "-e", code], check=True, timeout=15, capture_output=True)
 
 
+def test_native_catalog_ignores_the_table_footer_row():
+    """Grafana 13 renders the table count reducer as a grid row (#14400)."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node is required for the native catalog evidence contract")
+    code = r"""
+const assert = require('node:assert/strict');
+const {nativeCatalogRunIds,isFooterCell} =
+  require('./scripts/ops/observability/grafana/capture_table_pages.cjs');
+const expected='f27b61c2-1234-1234-1234-123456789abc';
+const link={href:'https://grafana.test/d/run?var-run_id='+expected};
+const cells=[
+  {role:'columnheader', column:'2', text:'Run ID'},
+  {role:'gridcell', row:'2', column:'2', text:'f27b61c2…', links:[link]},
+  {role:'gridcell', row:'3', column:'1', text:'Count', footer:true},
+  {role:'gridcell', row:'3', column:'2', text:'20', footer:true},
+];
+assert.deepEqual(nativeCatalogRunIds([{cells}],[expected]),[expected]);
+const marker=(selector)=>selector.includes('footer')?{}:null;
+assert.equal(isFooterCell({querySelector:marker,closest:()=>null}),true);
+assert.equal(isFooterCell({querySelector:()=>null,closest:()=>null}),false);
+assert.equal(isFooterCell({querySelector:()=>null,closest:()=>({querySelector:marker})}),true);
+"""
+    subprocess.run([node, "-e", code], check=True, timeout=15, capture_output=True)
+
+
 @pytest.mark.parametrize(
     "positions,passes",
     [
