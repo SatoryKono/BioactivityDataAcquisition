@@ -903,6 +903,12 @@ classification output fields.
   --output-dir 'NEW_CONVERSION_DIRECTORY'
 ```
 
+For the standalone RF-005 shadow profile, pass
+`--standalone-ec-matching-policy hgnc-uniprot-reviewed-target-class-v3`
+to the cohort export. The converter applies the same component-identity-only EC
+preparation and matching policy as that profile. The conversion ledger records
+both choices for replay.
+
 Use `chembl_target_silver_arrow_ipc_v1` for a frozen Arrow IPC stream. A
 separately confirmed provider-ID column can be declared with
 `--direct-iuphar-id-column`; a ChEMBL target ID must never be passed as that

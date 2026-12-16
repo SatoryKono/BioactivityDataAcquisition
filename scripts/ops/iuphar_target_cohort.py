@@ -40,6 +40,11 @@ def main(argv: list[str] | None = None) -> int:
     export.add_argument("--mapping-approval-reference", required=True)
     export.add_argument("--environment", required=True)
     export.add_argument("--direct-iuphar-id-column")
+    export.add_argument(
+        "--standalone-ec-matching-policy",
+        help="Prepare standalone EC inputs with component identity only and the "
+        "selected shadow matching policy",
+    )
     export.add_argument("--output-dir", type=Path, required=True)
     stage = actions.add_parser(
         "stage0", help="Publish a new V2 cohort/evidence occurrence"
@@ -58,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.mapping_approval_reference,
                 args.environment,
                 direct_iuphar_id_column=args.direct_iuphar_id_column,
+                standalone_ec_matching_policy=args.standalone_ec_matching_policy,
             ),
             output_dir=args.output_dir,
         )
