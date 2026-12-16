@@ -31,6 +31,26 @@ def commit_source(root: Path, content: str) -> str:
     return git(root, "rev-parse", "HEAD")
 
 
+@pytest.mark.parametrize("deleted", [False, True])
+def test_exclusion_retirement_requires_deleted_source(
+    candidate: tuple, deleted: bool
+) -> None:
+    root, review, _ = candidate
+    snapshot = producer._snapshot(root, review["source_ref"])
+    path = "src/bioetl/retired.py" if deleted else SOURCE
+    ref = {"file": path, "line": 2, "expression": "open('fixture')"}
+    payload = {"delegations_and_exclusions": [dict(ref)]}
+    change = {"exclusion_moves": [{"from": ref, "to": None}]}
+
+    if deleted:
+        producer._apply_exclusion_moves(payload, change, snapshot)
+        assert payload["delegations_and_exclusions"] == []
+    else:
+        with pytest.raises(ValueError, match="exact deleted source"):
+            producer._apply_exclusion_moves(payload, change, snapshot)
+        assert payload["delegations_and_exclusions"] == [ref]
+
+
 def test_reviewed_anchor_move_keeps_the_binding_edge(candidate: tuple) -> None:
     root, review, _ = candidate
     snapshot = producer._snapshot(root, review["source_ref"])
