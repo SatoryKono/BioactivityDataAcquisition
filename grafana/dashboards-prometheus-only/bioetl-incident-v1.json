@@ -36,7 +36,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "## Ops HTTP not provisioned\n\nThis static dashboard is the fail-closed prometheus_only profile. No retention, replay, identity, or run verdict can be inferred.\n\nVerify managed runtime identity, Ops HTTP readiness and the Infinity dependency before selecting dashboard_profile=full. This notice performs no queries and does not report a healthy state."
+        "content": "## Ops HTTP not provisioned\n\nThis static dashboard is the fail-closed prometheus_only profile. No retention, replay, identity, or run verdict can be inferred.\n\nIncident signals, alerts and run diagnostics are unavailable.\n\nVerify managed runtime identity, Ops HTTP readiness and the Infinity dependency before selecting dashboard_profile=full. This notice performs no queries and does not report a healthy state."
       }
     }
   ]
