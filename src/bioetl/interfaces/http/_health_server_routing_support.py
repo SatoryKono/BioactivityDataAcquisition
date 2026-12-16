@@ -91,6 +91,17 @@ async def dispatch_control_plane_request(
                 ),
             )
             return
+        if path == _SELECTOR_CONTEXT_ENDPOINT and _read_truthy_query_param(
+            query, "dashboard_snapshot"
+        ):
+            await host._send_payload_response(
+                writer,
+                200,
+                _unavailable_selector_context(
+                    host, query, reason="manifest_port_unavailable"
+                ),
+            )
+            return
         await host._send_response(
             writer,
             503,
@@ -321,6 +332,22 @@ async def _selector_context_bounded_payload(
     )
 
 
+def _unavailable_selector_context(
+    host: _HealthRoutingHost, query: dict[str, str], *, reason: str
+) -> dict[str, object]:
+    """Preserve the requested scope without claiming that it was verified."""
+    return {
+        "state": "unavailable",
+        "reason": reason,
+        "selected": {},
+        "requested": {
+            "pipeline": ",".join(host._read_scope_csv_param(query, "pipeline"))
+            or "All",
+            "run_id": read_selected_run_id(host, query) or "-",
+        },
+    }
+
+
 async def handle_control_plane_selector_context(
     host: _HealthRoutingHost,
     writer: asyncio.StreamWriter,
@@ -341,15 +368,17 @@ async def handle_control_plane_selector_context(
             endpoint=_SELECTOR_CONTEXT_ENDPOINT,
         )
     except ForensicEndpointUnavailable as exc:
-        await host._send_payload_response(
-            writer,
-            exc.status_code,
-            forensic_unavailable_payload(
-                endpoint=_SELECTOR_CONTEXT_ENDPOINT,
-                reason=exc.reason,
-            ),
-        )
-        return
+        if not _read_truthy_query_param(query, "dashboard_snapshot"):
+            await host._send_payload_response(
+                writer,
+                exc.status_code,
+                forensic_unavailable_payload(
+                    endpoint=_SELECTOR_CONTEXT_ENDPOINT,
+                    reason=exc.reason,
+                ),
+            )
+            return
+        payload = _unavailable_selector_context(host, query, reason=exc.reason)
     await host._send_payload_response(writer, 200, payload)
 
 
