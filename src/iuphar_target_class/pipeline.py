@@ -25,7 +25,7 @@ from .effective_policy import (
     KEYWORD_CLASS_RULE,
     REVIEWED_CLASS_RULE,
     TRANSCRIPTION_FACTOR_CLASS,
-    WORKING_SUBCLASS_REVIEW_RULES_VERSION,
+    WORKING_SUBCLASS_REVIEW_RULES_VERSIONS,
     activity_name_objection,
     allows_catalytic_name_fallback,
     class_review_objection,
@@ -1678,7 +1678,7 @@ def _reviewed_keyword_replacement(
     if (
         reviewed is None
         or outcome.iuphar_class is not None
-        or row.provenance.rules_version != WORKING_SUBCLASS_REVIEW_RULES_VERSION
+        or row.provenance.rules_version not in WORKING_SUBCLASS_REVIEW_RULES_VERSIONS
     ):
         return None
     selected = select_reviewed_class(outcome, reviewed.effective_class)

@@ -989,12 +989,15 @@ approval for production use.
    using that same snapshot.
    Preserve its completed evidence manifest and successful run report. A
    standalone kernel invocation does not prove pipeline integration.
-   For RF-006, rehearse the RF-004 or RF-005 review profile. Keep the shadow
-   physical table at `3.0.0`. The adapter computes the `3.7.0` projection for
-   the evidence store while shadow writes only the legacy business fields.
-   Use a fresh local data root and the profile's pinned SHA-256. This run
-   gives native evidence for the exact offline profile. Operational enrich
-   still requires an admitted profile, including its own accepted receipt.
+   For RF-006 release qualification, set the shadow profile rules to
+   `local-rules-2026.12.16-rf006` and use its pinned SHA-256. This version
+   uses the RF-005 computation. Keep the physical shadow table at `3.0.0`
+   in fresh local destinations. The adapter computes the `3.7.0` projection
+   for the evidence store. The shadow writer persists the legacy business fields.
+   RF-004 and RF-005 candidate profiles support shadow execution only.
+   The RF-006 release profile supports `enrich` on `3.7.0` after
+   its own schema-2 acceptance receipt passes validation against the exact
+   qualification profile, snapshot and Gold family registry.
 5. Run the following command after replacing every uppercase placeholder with
    an approved value. Choose a new output directory; acceptance does not
    overwrite an earlier occurrence.

@@ -10,7 +10,10 @@ from shutil import copytree
 
 import pytest
 
-from iuphar_target_class.effective_policy import WORKING_SUBCLASS_REVIEW_RULES_VERSION
+from iuphar_target_class.effective_policy import (
+    RF006_RELEASE_RULES_VERSION,
+    WORKING_SUBCLASS_REVIEW_RULES_VERSION,
+)
 
 from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
@@ -61,16 +64,26 @@ def test_shipped_profile_loads_from_only_versioned_configuration(tmp_path):
     assert len(profile.snapshot.snapshot.gold_family_approvals) == 324
 
 
-def test_candidate_shadow_runs_v37_projection_without_publishing_it(tmp_path):
+@pytest.mark.parametrize(
+    ("rules_version", "enrich_error"),
+    [
+        (
+            WORKING_SUBCLASS_REVIEW_RULES_VERSION,
+            "candidate requires an unadmitted profile",
+        ),
+        (RF006_RELEASE_RULES_VERSION, "requires executed IUPHAR reference acceptance"),
+    ],
+)
+def test_review_shadow_runs_v37_projection_without_publishing_it(
+    tmp_path, rules_version, enrich_error
+):
     current = load_pipeline_config("chembl_target")
     source = resolve_repo_relative_path(current.target_classification.snapshot_manifest)
     candidate = tmp_path / "candidate"
     copytree(source.parent, candidate)
     document = json.loads(source.read_bytes())
-    document.update(
-        rules_version=WORKING_SUBCLASS_REVIEW_RULES_VERSION, acceptance=None
-    )
-    pinned = candidate / "profile-rf005-shadow.json"
+    document.update(rules_version=rules_version, acceptance=None)
+    pinned = candidate / "profile-review-shadow.json"
     payload = json.dumps(document).encode()
     pinned.write_bytes(payload)
     classification = TargetClassificationYamlConfig(
@@ -103,9 +116,33 @@ def test_candidate_shadow_runs_v37_projection_without_publishing_it(tmp_path):
     enrich = classification.model_copy(
         update={"mode": "enrich", "table_contract": "3.7.0"}
     )
-    with pytest.raises(ValueError, match="candidate requires an unadmitted profile"):
+    with pytest.raises(ValueError, match=enrich_error):
         storage.load_target_runtime_profile(
             config.model_copy(update={"target_classification": enrich})
+        )
+
+
+def test_release_rejects_receipt_from_a_different_qualification_profile(tmp_path):
+    config = load_pipeline_config("chembl_target")
+    selected = config.target_classification
+    source = resolve_repo_relative_path(selected.snapshot_manifest)
+    isolated = tmp_path / "release"
+    copytree(source.parent, isolated)
+    document = json.loads(source.read_bytes())
+    document["rules_version"] = RF006_RELEASE_RULES_VERSION
+    profile = isolated / "profile-rf006.json"
+    payload = json.dumps(document).encode()
+    profile.write_bytes(payload)
+    selected = selected.model_copy(
+        update={
+            "snapshot_manifest": str(profile),
+            "snapshot_manifest_sha256": hashlib.sha256(payload).hexdigest(),
+        }
+    )
+
+    with pytest.raises(ValueError, match="different Gold qualification profile"):
+        storage.load_target_runtime_profile(
+            config.model_copy(update={"target_classification": selected})
         )
 
 

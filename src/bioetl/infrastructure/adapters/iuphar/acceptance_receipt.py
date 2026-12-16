@@ -29,6 +29,7 @@ from .snapshot_loader import load_reference_bundle, load_snapshot_manifest
 from .snapshot_models import (
     EXTENDED_PROFILE_VERSIONS,
     REVIEW_CANDIDATE_PROFILE_VERSIONS,
+    RF006_RELEASE_PROFILE_VERSIONS,
     LoadedIupharProfile,
     LoadedIupharSnapshot,
 )
@@ -135,7 +136,12 @@ def shadow_adapter_contract(profile: LoadedIupharProfile) -> str:
         profile.classification_schema_version,
         profile.matching_policy_version,
     )
-    return "3.7.0" if versions in REVIEW_CANDIDATE_PROFILE_VERSIONS else "3.0.0"
+    if (
+        versions in REVIEW_CANDIDATE_PROFILE_VERSIONS
+        or versions == RF006_RELEASE_PROFILE_VERSIONS
+    ):
+        return "3.7.0"
+    return "3.0.0"
 
 
 def _validate_candidate_admission(
@@ -212,6 +218,7 @@ def load_profile(
         versions not in _ADMITTED_PROFILE_VERSIONS
         and not is_extended
         and not is_effective_class_candidate
+        and versions != RF006_RELEASE_PROFILE_VERSIONS
     ):
         raise ValueError("IUPHAR profile versions differ from the executing adapter")
     acceptance_hash = None

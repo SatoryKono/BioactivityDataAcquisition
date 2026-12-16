@@ -9,7 +9,11 @@ from types import MappingProxyType
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
 )
-from iuphar_target_class.effective_policy import EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
+from iuphar_target_class.effective_policy import (
+    EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
+    RF006_RELEASE_RULES_VERSION,
+    WORKING_SUBCLASS_REVIEW_RULES_VERSION,
+)
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EXTENDED_POLICY_CAPABILITIES,
@@ -56,7 +60,16 @@ REVIEW_CANDIDATE_PROFILE_VERSIONS = frozenset(
         CLASSIFICATION_SCHEMA_VERSION,
         GOLD_FAMILY_POLICY_VERSION,
     )
-    for version in EFFECTIVE_CLASS_REVIEW_RULES_VERSIONS
+    for version in (
+        EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
+        WORKING_SUBCLASS_REVIEW_RULES_VERSION,
+    )
+)
+RF006_RELEASE_PROFILE_VERSIONS = (
+    NORMALIZATION_VERSION,
+    RF006_RELEASE_RULES_VERSION,
+    CLASSIFICATION_SCHEMA_VERSION,
+    GOLD_FAMILY_POLICY_VERSION,
 )
 
 
@@ -126,6 +139,7 @@ ACCEPTANCE_CONTRACTS = MappingProxyType(
             for versions in PROFILE_VERSIONS
         },
         (2, *EXTENDED_PROFILE_VERSIONS): _EXTENDED_CONTRACT,
+        (2, *RF006_RELEASE_PROFILE_VERSIONS): _HISTORICAL_CONTRACT,
     }
 )
 
@@ -220,6 +234,10 @@ def validate_adapter_compatibility(
     if versions in REVIEW_CANDIDATE_PROFILE_VERSIONS:
         if table_contract != "3.7.0" or profile.acceptance_sha256 is not None:
             raise ValueError("effective-class candidate requires unadmitted V37")
+        return
+    if versions == RF006_RELEASE_PROFILE_VERSIONS:
+        if table_contract != "3.7.0":
+            raise ValueError("RF-006 release profile requires V37")
         return
     if versions == EXTENDED_PROFILE_VERSIONS:
         if (
