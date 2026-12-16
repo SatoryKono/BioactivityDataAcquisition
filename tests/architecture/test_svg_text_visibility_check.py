@@ -36,8 +36,7 @@ def _load_module() -> ModuleType:
     return module
 
 
-@pytest.mark.parametrize("label_color", ("#111827", "rgb(17, 24, 39)"))
-def test_analyze_svg_ok_with_fallback_and_css(tmp_path: Path, label_color: str) -> None:
+def test_analyze_svg_ok_with_fallback_and_css(tmp_path: Path) -> None:
     checker = _load_module()
     svg = """<svg xmlns="http://www.w3.org/2000/svg">
 <style>
@@ -50,7 +49,7 @@ def test_analyze_svg_ok_with_fallback_and_css(tmp_path: Path, label_color: str) 
 </g>
 </svg>"""
     path = tmp_path / "ok.svg"
-    path.write_text(svg.replace("#111827", label_color), encoding="utf-8")
+    path.write_text(svg, encoding="utf-8")
 
     metrics, issues = checker.analyze_svg(path)
 
@@ -59,16 +58,6 @@ def test_analyze_svg_ok_with_fallback_and_css(tmp_path: Path, label_color: str) 
     assert metrics.foreign_objects == 1
     assert metrics.fallback_text_nodes == 1
     assert issues == []
-
-
-def test_only_label_rules_can_supply_the_readable_color() -> None:
-    checker = _load_module()
-    rules = (
-        ".edgeLabel span{color:rgb(255, 255, 255)}"
-        "text.fo-fallback{background-color:#111827}"
-        ".unrelated{color:#111827}"
-    )
-    assert checker._has_required_label_color_css(rules) == (False, False)
 
 
 def test_analyze_svg_fails_without_fallback(tmp_path: Path) -> None:

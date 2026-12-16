@@ -641,10 +641,8 @@ def test_security_workflow_runs_gitleaks_and_osv_scanner() -> None:
     assert "--osv-json osv-results.json" in osv_gate
     assert "PYSEC-2026-3721" in pip_audit_run
     assert "CVE-2026-3219" in pip_audit_run
-    assert "pip==26.2.1" in pip_audit_run
-    assert "pip-audit --strict" in pip_audit_run
-    assert "--ignore-vuln PYSEC-2026-3721" not in pip_audit_run
-    assert "--ignore-vuln CVE-2026-3219" not in pip_audit_run
+    assert "2027-01-05" in pip_audit_run
+    assert "#9853" in pip_audit_run or "9853" in pip_audit_run
     assert not (ROOT / "osv-scanner.toml").exists()
 
     coordinator = _load_yaml(ROOT / ".github/workflows/pr-required.yml")

@@ -1,6 +1,6 @@
 {
-  "additive_coverage_xml_path": "reports/local/grafana-prs/main-governance-20261216/query-planner-coverage.xml",
-  "additive_coverage_xml_sha256": "0970d3fc1e3d9317d09f2815b1cbd7f6f53a51a543861a6364570126cc39616f",
+  "additive_coverage_xml_path": "reports/coverage/coverage.xml",
+  "additive_coverage_xml_sha256": "02b6cbbc0eab308fcfd8e5a9c21d91cda5aff8c65765699fa06a783145e2fa48",
   "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",

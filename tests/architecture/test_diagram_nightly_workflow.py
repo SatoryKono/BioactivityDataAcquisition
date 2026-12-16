@@ -46,9 +46,8 @@ def test_nightly_workflow_includes_mermaid_canary_matrix() -> None:
     sources = workflow + (
         composite.read_text(encoding="utf-8") if composite.exists() else ""
     )
-    assert "node node_modules/puppeteer/install.mjs" in sources
-    assert "await puppeteer.executablePath()" in sources
-    assert "MMDC_REQUIRED_VERSION=${MERMAID_VERSION}" in sources
+    assert "node node_modules/puppeteer/install.js" in sources
+    assert 'require("puppeteer").executablePath()' in sources
     assert "puppeteer" in sources
 
 

@@ -645,8 +645,8 @@ this launch does not establish acceptance.
 The diagram event candidate restores the three active retained docs checks:
 syntax with embedded diagrams and owned lint, targeted ChEMBL rendering with
 artifact/visibility checks, and PR source-to-SVG byte drift. Canonical commands
-use the setup-mermaid lockfile for Mermaid CLI 12.2.0 and Puppeteer 25.19.0.
-The local historical renderer retains its digest-pinned image. Tool installation is outside the artifact directory. Full-corpus nightly
+and the Mermaid10.6.1 lockfile are retained; Node20 uses a digest-pinned browser
+image. Tool installation is outside the artifact directory. Full-corpus nightly
 rendering remains disabled by its existing policy. All three jobs gate PRs,
 with path-based early exits; drift runs only for pull requests. Remote acceptance
 is pending.
