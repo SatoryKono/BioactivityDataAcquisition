@@ -2999,10 +2999,14 @@ availability, and historical manifests must not be rewritten for a green UI.
 
 ### Grafana metrics dashboard (UID: isFoa0z7k)
 
-The three first-screen indicators use five-minute traffic and keep the 5xx ratio
-scoped to completed HTTP statuses 100–599. In panel 15, HTTP status classes and
-`WebSocket (-1)` are separate request rates. The panel link opens the original
-response labels in panel 41.
+The first screen starts with Grafana health. The instance count reflects the
+latest scrape, and the HTTP request rate and 5xx ratio use a five-minute window.
+The denominator covers completed statuses 100–599. Panels 15 and 11 show
+traffic below the health summary. Panel 15 keeps HTTP status classes and
+`WebSocket (-1)` as separate request rates. The panel link opens the original
+response labels in panel 41 with the selected time range. Expand **Grafana
+inventory** to inspect the software build and instance, dashboard, user and
+playlist counts.
 
 Panel 12 ranks handlers by completed request increase over the selected range.
 Prometheus computes increases per counter before summing by handler, which
@@ -3025,8 +3029,11 @@ model with `GET /api/dashboards/uid/isFoa0z7k` after deploying a Git revision.
 
 ### Prometheus 2.0 Stats dashboard (UID: UDdpyzz7z)
 
-The scrape table gives priority to DOWN, MISSING DATA and SLOW. SLOW begins at
-80% of the job's own timeout. The history shows job p95 in seconds with one
+The scrape table gives priority to DOWN, MISSING DATA and SLOW. **Targets**
+counts pool membership and **Up** counts successful latest scrapes among
+observed samples. Missing scrape samples can make the Up count incomplete.
+The target inventory below the table links back to scrape health in the same
+time range. SLOW begins at 80% of the job's own timeout. The history shows job p95 in seconds with one
 common line when all observed limits agree. If known limits differ, it shows
 each job's percentage of its limit and the 80% reference. A missing limit
 does not produce a reference line. The WAL panel keeps measured zero and
