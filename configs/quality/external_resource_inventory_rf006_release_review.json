@@ -1,12 +1,13 @@
 {
   "schema_version": 1,
   "catalog_ref": "5e0711e3575767a83093439b03e59bae97151866",
-  "source_ref": "38fb136f5e2c18333cc21c319c8c55857df265c9",
+  "source_ref": "2f560d1f4c33eec6a928ae31147b5fedd3e3b492",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "Recognizes the release tuple while reusing the pinned profile, snapshot and receipt readers. No acquisition or resource lifetime changes.",
     "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Declares the schema-2 V37 compatibility tuple. No file or external resource access.",
     "src/bioetl/infrastructure/config/pipeline_config_api.py": "Checks the isolated qualification context and contracts before the existing deployment authorization read. No new read, lifecycle or resource owner.",
     "src/bioetl/infrastructure/storage/target_classification_guard.py": "Fences the exact V37 Silver/Gold paths before the existing Delta inspection. Opens no additional Delta handles and introduces no cleanup.",
-    "src/bioetl/infrastructure/storage/target_v40_qualification.py": "Scopes the in-process context to the named physical contract and uses the existing path checks. No additional resource acquisition or release logic."
+    "src/bioetl/infrastructure/storage/target_v40_qualification.py": "Scopes the in-process context to the named physical contract and uses the existing path checks. No additional resource acquisition or release logic.",
+    "src/bioetl/infrastructure/storage/composite_target_replay_destinations.py": "Selects the existing exact local replay context for Composite Gold 1.7.0. No new acquisition, resource or cleanup."
   }
 }
