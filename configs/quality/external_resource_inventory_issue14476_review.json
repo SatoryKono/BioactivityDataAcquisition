@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "e31ee370d3cf9946f178932330619eed2ede0eff",
+  "source_ref": "4323286c28589395fba16999bd894b9a3b5fabb6",
+  "source_reviews": {
+    "src/bioetl/domain/config/effective_config_serializer.py": "Preserve deterministic key order, recursive normalization and secret-wrapper redaction. Classifying wrappers before collection recursion is unchanged. Split collection dispatch to retain the domain complexity limit; no external handle is allocated.",
+    "src/bioetl/domain/transformations/drift.py": "Clarify the existing schema-drift ownership in a docstring. Execution and resource lifetimes are unchanged.",
+    "src/bioetl/infrastructure/adapters/iuphar/__init__.py": "Clarify the existing offline adapter and standalone package boundary in a docstring. No transport or other resource is introduced.",
+    "src/bioetl/infrastructure/config/_yaml_settings_source.py": "Remove the unused legacy settings source as already merged. Its per-call file read was scoped by a with block and no inventory binding points to the removed class."
+  },
+  "exclusion_moves": [
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/config/_yaml_settings_source.py",
+        "line": 25,
+        "expression": "Path('config.yaml').open(encoding=encoding)"
+      },
+      "to": null
+    }
+  ]
+}
