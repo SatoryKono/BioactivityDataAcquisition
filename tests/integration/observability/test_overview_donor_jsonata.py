@@ -572,6 +572,29 @@ def test_unknown_exclusions_explain_the_gap_instead_of_inventing_zero(limits, ex
     assert exclusions["detail"] == expected
 
 
+def test_provider_scope_and_exclusion_thresholds_share_the_saved_run_frame():
+    payload = donor_payload(None, None)
+    payload["provider_checks"] = [
+        {"provider": "chembl", "evidence": "PRESENT", "check_result": "OK"},
+        {"provider": "uniprot", "evidence": "PRESENT", "check_result": "WARN"},
+    ]
+    payload.update(
+        contract_exclusions_status="WARN",
+        contract_exclusions_rate=0.05,
+        contract_exclusions_soft_limit=0.05,
+        contract_exclusions_hard_limit=0.10,
+    )
+    rows = evaluate_donor(payload)
+    providers = [row for row in rows if row["_bioetl_frame"] == "provider"]
+    assert [row["provider"] for row in providers] == ["chembl", "uniprot"]
+    assert providers[0]["provider_check_scope"] == "First provider: chembl"
+    assert providers[0]["check_result_display"] == "OK"
+    exclusions = next(row for row in rows if row["_bioetl_frame"] == "exclusions")
+    assert exclusions["status"] == "WARN"
+    assert exclusions["detail"] == "5% of Bronze output"
+    assert exclusions["limits"] == "Config: WARN ≥ 5% · CRIT ≥ 10%"
+
+
 def test_long_reason_shows_complete_operator_facing_text():
     """F-06: visible Reason cells keep the full explanation (no $preview cut)."""
     payload = donor_payload(None, None)

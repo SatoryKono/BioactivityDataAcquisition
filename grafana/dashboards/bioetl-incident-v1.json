@@ -7513,7 +7513,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Duration quantiles require observed histogram increments within the rate interval. An empty chart is UNKNOWN, not zero duration or a failed run. NaN quantiles are omitted; isolated valid observations are shown as points. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Duration quantiles require observed histogram increments within the rate interval. An empty chart is UNKNOWN, not zero duration or a failed run. NaN quantiles are omitted; isolated valid observations are shown as points. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7617,7 +7617,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Duration quantiles require observed histogram increments within the rate interval. An empty chart is UNKNOWN, not zero duration or a failed run. NaN quantiles are omitted; isolated valid observations are shown as points. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Duration quantiles require observed histogram increments within the rate interval. An empty chart is UNKNOWN, not zero duration or a failed run. NaN quantiles are omitted; isolated valid observations are shown as points. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -8416,7 +8416,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "",
+                "axisLabel": "Records",
                 "drawStyle": "line",
                 "fillOpacity": 0,
                 "lineInterpolation": "linear",
@@ -8870,7 +8870,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "",
+                "axisLabel": "Records",
                 "drawStyle": "line",
                 "fillOpacity": 0,
                 "lineInterpolation": "linear",
@@ -11077,7 +11077,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Sampled counter increase per interval, by run type and status. Pipeline and Run Type apply; Run ID does not. Zero means no increase between available samples, not no manifest writes. An event already included in the first sample cannot be counted by increase(). Inspect persisted run evidence for exact-run outcomes. Empty chart is UNKNOWN telemetry, not a healthy zero. TELEMETRY MISSING is not a zero.",
+          "description": "TIME RANGE · Sampled counter increase per interval, by run type and status. Pipeline and Run Type apply; Run ID does not. Zero means no increase between available samples, not no manifest writes. An event already included in the first sample cannot be counted by increase(). Inspect persisted run evidence for exact-run outcomes. Empty chart is UNKNOWN telemetry, not a healthy zero. TELEMETRY MISSING is not a zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11097,7 +11097,8 @@
               "decimals": 0,
               "custom": {
                 "axisSoftMax": 1,
-                "showPoints": "always"
+                "showPoints": "always",
+                "axisLabel": "Writes per rate window"
               }
             },
             "overrides": []
@@ -11144,7 +11145,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows lineage-fragment writes by layer and status during the selected range. Run Type does not affect this panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Shows lineage-fragment writes by layer and status during the selected range. Run Type does not affect this panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11159,7 +11160,10 @@
               ],
               "mappings": [],
               "unit": "short",
-              "noValue": "UNKNOWN"
+              "noValue": "UNKNOWN",
+              "custom": {
+                "axisLabel": "Fragments per rate window"
+              }
             },
             "overrides": []
           },
@@ -11993,7 +11997,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows replay-drift events grouped by capability, drift type, and status. No data means either no events occurred or drift telemetry is unavailable. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Shows replay-drift events grouped by capability, drift type, and status. No data means either no events occurred or drift telemetry is unavailable. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12021,7 +12025,10 @@
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "custom": {
+                "axisLabel": "Events per rate window"
+              }
             },
             "overrides": []
           },
@@ -12064,7 +12071,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Checkpoint compatibility decisions by outcome. An absent series is TELEMETRY MISSING and remains UNKNOWN. Run Type does not affect this panel. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Checkpoint compatibility decisions by outcome. An absent series is TELEMETRY MISSING and remains UNKNOWN. Run Type does not affect this panel. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12079,7 +12086,10 @@
               ],
               "mappings": [],
               "unit": "short",
-              "noValue": "UNKNOWN"
+              "noValue": "UNKNOWN",
+              "custom": {
+                "axisLabel": "Decisions per rate window"
+              }
             },
             "overrides": []
           },
@@ -12197,7 +12207,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows ledger appends over time by event type and status. This is historical evidence. Run Type does not affect this panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Shows ledger appends over time by event type and status. This is historical evidence. Run Type does not affect this panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12212,7 +12222,10 @@
               ],
               "mappings": [],
               "unit": "short",
-              "noValue": "UNKNOWN"
+              "noValue": "UNKNOWN",
+              "custom": {
+                "axisLabel": "Appends per rate window"
+              }
             },
             "overrides": []
           },
@@ -12259,7 +12272,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows p50, p95, and p99 checkpoint-save latency for the selected range. No data means no latency samples were recorded, not zero latency. Run Type does not affect this panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Shows p50, p95, and p99 checkpoint-save latency for the selected range. No data means no latency samples were recorded, not zero latency. Run Type does not affect this panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12356,7 +12369,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows p50, p95, and p99 administration latency across all pipelines during the selected range. Filters do not affect this panel. No data is expected when no administration operations occurred in the selected range. TELEMETRY MISSING is not a zero and not VALID EMPTY. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Shows p50, p95, and p99 administration latency across all pipelines during the selected range. Filters do not affect this panel. No data is expected when no administration operations occurred in the selected range. TELEMETRY MISSING is not a zero and not VALID EMPTY. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -13478,7 +13491,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows read operations by store, operation, and status across all pipelines. Dashboard filters do not apply. TELEMETRY MISSING is not a zero and not VALID EMPTY. Axis: reads per Grafana interval ($__interval); K is thousands of reads.",
+          "description": "TIME RANGE · Shows read operations by store, operation, and status across all pipelines. Dashboard filters do not apply. TELEMETRY MISSING is not a zero and not VALID EMPTY. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -13495,7 +13508,7 @@
               "unit": "short",
               "noValue": "TELEMETRY MISSING — series not emitted for this selector (not a zero)",
               "custom": {
-                "axisLabel": "reads / $__interval"
+                "axisLabel": "Reads per rate window"
               }
             },
             "overrides": [
@@ -13574,7 +13587,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows global graceful-shutdown starts grouped by reason over the selected range. Pipeline and Run Type filters do not affect this panel. An empty chart can mean no starts or unavailable telemetry; compare with completions without treating it as an alert verdict TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Shows global graceful-shutdown starts grouped by reason over the selected range. Pipeline and Run Type filters do not affect this panel. An empty chart can mean no starts or unavailable telemetry; compare with completions without treating it as an alert verdict TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -13584,7 +13597,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "",
+                "axisLabel": "Starts per rate window",
                 "drawStyle": "line",
                 "fillOpacity": 0,
                 "lineInterpolation": "linear",
@@ -13766,7 +13779,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows global graceful-shutdown completions grouped by reason over the selected range. Pipeline and Run Type filters do not affect this panel. An empty chart can mean no completions or unavailable telemetry; compare with starts for incomplete shutdown context TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Shows global graceful-shutdown completions grouped by reason over the selected range. Pipeline and Run Type filters do not affect this panel. An empty chart can mean no completions or unavailable telemetry; compare with starts for incomplete shutdown context TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -13776,7 +13789,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "",
+                "axisLabel": "Completions per rate window",
                 "drawStyle": "line",
                 "fillOpacity": 0,
                 "lineInterpolation": "linear",
@@ -14058,7 +14071,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "Values are seconds (Grafana may show sub-second samples as ms). Read latency quantile p95 = 0.95 selects the histogram quantile; it is not the latency reading. TIME RANGE · Default p95 read latency by store and operation; change Read latency to p50 or p99. Excludes failed reads (status!=\"failed\"). Filters do not apply. Values are seconds; the axis auto-scales (milliseconds display as ms). No data means no latency samples were recorded in the selected range. TELEMETRY MISSING is not a zero and not VALID EMPTY. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency.",
+          "description": "Values are seconds (Grafana may show sub-second samples as ms). Read latency quantile p95 = 0.95 selects the histogram quantile; it is not the latency reading. TIME RANGE · Default p95 read latency by store and operation; change Read latency to p50 or p99. Excludes failed reads (status!=\"failed\"). Filters do not apply. Values are seconds; the axis auto-scales (milliseconds display as ms). No data means no latency samples were recorded in the selected range. TELEMETRY MISSING is not a zero and not VALID EMPTY. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -14149,7 +14162,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows audit-write outcomes across all pipelines. Dashboard filters do not apply. This is supporting evidence, not the replay verdict. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Shows audit-write outcomes across all pipelines. Dashboard filters do not apply. This is supporting evidence, not the replay verdict. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -14164,7 +14177,10 @@
               ],
               "mappings": [],
               "unit": "short",
-              "noValue": "UNKNOWN"
+              "noValue": "UNKNOWN",
+              "custom": {
+                "axisLabel": "Writes per rate window"
+              }
             },
             "overrides": []
           },
@@ -14207,7 +14223,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows audit-query outcomes across all pipelines. Dashboard filters do not apply. This is supporting evidence, not the replay verdict. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Shows audit-query outcomes across all pipelines. Dashboard filters do not apply. This is supporting evidence, not the replay verdict. TELEMETRY MISSING is not a zero and not VALID EMPTY. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -14222,7 +14238,10 @@
               ],
               "mappings": [],
               "unit": "short",
-              "noValue": "UNKNOWN"
+              "noValue": "UNKNOWN",
+              "custom": {
+                "axisLabel": "Queries per rate window"
+              }
             },
             "overrides": []
           },
@@ -14265,7 +14284,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows p50, p95, and p99 audit-write latency across all pipelines during the selected range. No data means no latency samples were recorded in the selected range. TELEMETRY MISSING is not a zero and not VALID EMPTY. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Shows p50, p95, and p99 audit-write latency across all pipelines during the selected range. No data means no latency samples were recorded in the selected range. TELEMETRY MISSING is not a zero and not VALID EMPTY. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -14361,7 +14380,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows p50, p95, and p99 audit-query latency across all pipelines during the selected range. No data means no latency samples were recorded in the selected range. TELEMETRY MISSING is not a zero and not VALID EMPTY. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero.",
+          "description": "TIME RANGE · Shows p50, p95, and p99 audit-query latency across all pipelines during the selected range. No data means no latency samples were recorded in the selected range. TELEMETRY MISSING is not a zero and not VALID EMPTY. Histogram generation guard: windows with a changed producer creation timestamp are omitted for the whole aggregate. A repeated batch snapshot is not a continuous counter; narrow the window to one stable generation. Omitted values do not mean zero latency. Empty result: UNKNOWN until producer availability, observed scope and event-family coverage are verified. Check Monitor Metrics Coverage, the selector and time window. NO OBSERVATIONS requires those witnesses; TELEMETRY MISSING requires a confirmed coverage gap. Only an actual sample can establish a measured zero. Each point uses the Prometheus rate interval, which depends on chart resolution and the scrape interval.",
           "fieldConfig": {
             "defaults": {
               "color": {

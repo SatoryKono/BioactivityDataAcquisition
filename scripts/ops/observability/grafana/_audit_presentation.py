@@ -565,6 +565,46 @@ def _adapt_dq(dashboard: dict) -> None:
             )
 
 
+_INCIDENT_COUNT_AXES = {
+    107: "Writes per rate window",
+    108: "Queries per rate window",
+    112: "Fragments per rate window",
+    131: "Writes per rate window",
+    134: "Events per rate window",
+    209: "Starts per rate window",
+    210: "Completions per rate window",
+    238: "Records",
+    240: "Records",
+    8805: "Decisions per rate window",
+    8806: "Reads per rate window",
+    8807: "Appends per rate window",
+}
+_INCIDENT_RATE_WINDOW_NOTE = (
+    " Each point uses the Prometheus rate interval, which depends on chart resolution "
+    "and the scrape interval."
+)
+
+
+def _clarify_incident_chart_axes(dashboard: dict) -> None:
+    for panel in _walk_panels(dashboard["panels"]):
+        if panel["type"] != "timeseries":
+            continue
+        if label := _INCIDENT_COUNT_AXES.get(panel["id"]):
+            custom = panel["fieldConfig"]["defaults"].setdefault("custom", {})
+            custom["axisLabel"] = label
+        description = panel.get("description", "").replace(
+            " Axis: reads per Grafana interval ($__interval); K is thousands of reads.",
+            "",
+        )
+        has_rate_window = any(
+            "$__rate_interval" in target.get("expr", "")
+            for target in panel.get("targets", [])
+        )
+        if has_rate_window and _INCIDENT_RATE_WINDOW_NOTE not in description:
+            description += _INCIDENT_RATE_WINDOW_NOTE
+        panel["description"] = description
+
+
 def align_native_incident_fold(dashboard: dict) -> None:
     """Keep the scope above the bounded incident comparisons."""
     from scripts.ops.observability.grafana._evidence_readability import _table
@@ -606,6 +646,7 @@ def align_native_incident_fold(dashboard: dict) -> None:
     panels[2001]["gridPos"].update(x=0, y=18, w=24, h=2)
     apply_alert_history(dashboard, {panel["id"]: panel for panel in _walk_panels(root)})
     align_incident_link_titles(root)
+    _clarify_incident_chart_axes(dashboard)
     root.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))
 
 
