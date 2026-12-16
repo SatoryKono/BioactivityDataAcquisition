@@ -272,13 +272,13 @@ required_discoverable_inbound_paths:
     - source_uid: bioetl-overview-v2
       source_panel_id: 9002
       source_panel_title: Review Run Domains
-      source_status_row_panel_title_matcher: ^Review Run Context$
+      source_status_row_panel_title_matcher: ^Review Selected Run Status$
   L2:
     bioetl-dq-v2:
     - source_uid: bioetl-overview-v2
       source_panel_id: 9002
       source_panel_title: Review Run Domains
-      source_status_row_panel_title_matcher: ^Review Run Context$
+      source_status_row_panel_title_matcher: ^Review Selected Run Status$
 required_panel_links_by_uid:
   bioetl-overview-v2:
   - panel_id: 9002
@@ -502,8 +502,12 @@ navigation_transition_contract:
       canonical_uid: bioetl-incident-v1
       mirror_panels: []
 visual_bus_zone:
-  explorer_y: 0
-  details_y: [3, 4]
+  y_by_uid:
+    bioetl-run-explorer-v1: 0
+    bioetl-control-plane-v1: 3
+    bioetl-overview-v2: 5
+    bioetl-dq-v2: 3
+    bioetl-incident-v1: 3
   width: 24
   height: 2
 visual_bus_titles_ordered:

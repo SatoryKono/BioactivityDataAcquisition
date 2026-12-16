@@ -23,6 +23,7 @@ import yaml
 
 from scripts.ops.observability.grafana._incident_fleet_rows import FLEET_ROW_IDS
 from tests.integration._dashboard_layout_budgets import (
+    FIRST_LOAD_Y_MAX,
     FIRST_WINDOW_Y,
     LAYOUT_PROFILES,
     ROOT_PANEL_GEOMETRY,
@@ -429,12 +430,12 @@ def test_provider_and_dq_range_evidence_panels_are_below_first_screen() -> None:
             if p["type"] != "row" and p["gridPos"]["y"] < FIRST_WINDOW_Y
         ]
         assert first
-        saved = [p for p in first if p["id"] not in {9605, 9606}]
-        assert all("expr" not in t for p in saved for t in p.get("targets", []))
+        assert all("expr" not in t for p in first for t in p.get("targets", []))
         if filename == "bioetl-overview-v2.json":
-            current = [p for p in first if p["id"] in {9605, 9606}]
+            current = [p for p in dashboard["panels"] if p["id"] in {9605, 9606}]
             assert len(current) == 2
             for panel in current:
+                assert FIRST_WINDOW_Y <= panel["gridPos"]["y"] < FIRST_LOAD_Y_MAX
                 assert panel["description"].startswith("TIME RANGE SNAPSHOT")
                 presentation = panel["options"]["bioetlCurrentPresentation"]
                 assert "CURRENT" in presentation["description"]

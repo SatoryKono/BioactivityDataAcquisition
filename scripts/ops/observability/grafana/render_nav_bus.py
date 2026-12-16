@@ -390,16 +390,22 @@ _OVERVIEW_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     9002: (12, 5, 12, 8),
     9300: (0, 12, 24, 7),
 }
-# Render the saved reason before the fleet signal when Grafana stacks columns.
+# Keep the saved-run answer and evidence together above the fleet signals.
 _OVERVIEW_ANSWER_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
-    9603: (0, 0, 16, 4),
-    9604: (16, 0, 8, 3),
-    1000: (0, 4, 24, 2),
-    9605: (0, 6, 10, 3),
-    99: (10, 6, 14, 4),
-    9606: (0, 9, 10, 3),
+    9603: (0, 0, 16, 5),
+    9604: (16, 0, 8, 5),
+    1000: (0, 5, 24, 2),
+    99: (0, 7, 10, 5),
+    9002: (10, 7, 14, 11),
     9300: (0, 12, 10, 6),
-    9002: (10, 10, 14, 8),
+    9605: (0, 18, 12, 5),
+    9606: (12, 18, 12, 5),
+    2005: (0, 23, 24, 7),
+    9480: (0, 30, 15, 5),
+    9481: (15, 30, 9, 5),
+    9460: (0, 35, 15, 6),
+    9482: (15, 35, 9, 6),
+    9483: (0, 41, 24, 6),
 }
 _DQ_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     9400: (0, 2, 24, 3),
