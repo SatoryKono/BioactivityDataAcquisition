@@ -9,7 +9,7 @@ import pytest
 
 from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
 from bioetl.infrastructure.adapters.iuphar._manifest import sha256
-from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
+from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import validate_adapter_compatibility
 from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
     EXTENDED_PROFILE_VERSIONS,
     acceptance_contract,

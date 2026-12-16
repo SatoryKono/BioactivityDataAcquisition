@@ -19,6 +19,9 @@ from ._receipt_validation import (
 from ._receipt_validation import (
     validate_acceptance_receipt as validate_acceptance_receipt,
 )
+from ._receipt_validation import (
+    validate_adapter_compatibility as validate_adapter_compatibility,
+)
 from .gold_family_approvals import (
     GOLD_FAMILY_ROLE,
     load_gold_family_approvals,
