@@ -3384,8 +3384,8 @@ def _apply_phase25_srs_prr_budget(payload: dict[str, Any], *, current_uid: str) 
     _rewrite_links_in_obj(payload)
     _named_f13_rule(payload)
     if current_uid == "bioetl-incident-v1":
-        # Phase 4.2/4.3: keep 8808 band widths and domains 9451 h=8 after layout
-        # builders that still stamp h=12 for domain tables.
+        # Preserve full fleet bands and the saved-run domain table height
+        # after the dashboard layout builders have run.
         from scripts.ops.observability.grafana.apply_phase4_reflow import (
             apply_incident as apply_phase4_incident_reflow,
         )

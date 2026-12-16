@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Apply Grafana Phase 4.2–4.3 layout reflow (rev7 §4.2 / §4.3).
 
-- Incident collapsed row 8808: fill each y-band so panel widths sum to 24
-  (F-24). Keeps existing 1–3 panel groupings; expands widths in place.
-- Incident panel 9451: height 12 → 8 at limitField 6 (F-30 / residual №10).
-- Documents the width-fill rule on the 8808 row description.
+- Incident collapsed fleet rows: fill each y-band so panel widths sum to 24
+  (F-24), preserving the groupings and operator-facing descriptions.
+- Incident panel 9451: use height 8 at limitField 6 (F-30 / residual №10).
 
 Does not start Docker, touch ``.env``, or inflate tech-debt budgets.
 """
@@ -16,20 +15,14 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from scripts.ops.observability.grafana._incident_fleet_rows import FLEET_ROW_IDS
+
 ROOT = Path(__file__).resolve().parents[4]
 DASH = ROOT / "grafana" / "dashboards"
 INCIDENT = DASH / "bioetl-incident-v1.json"
-FLEET_ROW_ID = 8808
 DOMAINS_PANEL_ID = 9451
 TARGET_WIDTH = 24
 DOMAINS_HEIGHT = 8
-
-_ROW_DESCRIPTION = (
-    "Pipeline fleet and range diagnostics (not this Run ID). "
-    "Collapsed forensic shell: panels keep 1–3 per y-band; each band's "
-    "gridPos widths sum to 24 (rev7 §4.2 / F-24). Domain table 9451 uses "
-    f"h={DOMAINS_HEIGHT} at limitField 6 (rev7 §4.3)."
-)
 
 
 def _walk(panels: list[Any] | None):
@@ -110,22 +103,28 @@ def reflow_fleet_row(row: dict[str, Any], *, description: str | None = None) -> 
     for y in sorted(by_y):
         if _redistribute_widths(by_y[y]):
             adjusted += 1
-    row["description"] = description or _ROW_DESCRIPTION
+    if description is not None:
+        row["description"] = description
     return adjusted
+
+
+def _fleet_rows(data: dict[str, Any]) -> list[dict[str, Any]]:
+    return [panel for panel in data["panels"] if panel.get("id") in FLEET_ROW_IDS]
 
 
 def apply_incident(data: dict[str, Any]) -> dict[str, int]:
     saved = _by_id(data, 9450)
-    children = {panel["id"]: panel for panel in saved["panels"]}
-    expected = {DOMAINS_PANEL_ID}
-    if children.keys() != expected or len(saved["panels"]) != len(expected):
-        raise ValueError(
-            f"row 9450 children mismatch: expected {sorted(expected)}, "
-            f"got {sorted(panel['id'] for panel in saved['panels'])}"
-        )
-    row = _by_id(data, FLEET_ROW_ID)
-    bands = reflow_fleet_row(row)
-    domains = _by_id(data, DOMAINS_PANEL_ID)
+    domains = next(
+        (
+            panel
+            for panel in saved.get("panels", [])
+            if panel.get("id") == DOMAINS_PANEL_ID
+        ),
+        None,
+    )
+    if domains is None:
+        raise ValueError(f"panel {DOMAINS_PANEL_ID} missing from row 9450")
+    bands = sum(reflow_fleet_row(row) for row in _fleet_rows(data))
     height_before = int((domains.get("gridPos") or {}).get("h") or 0)
     domains.setdefault("gridPos", {})["h"] = DOMAINS_HEIGHT
     return {
@@ -135,18 +134,20 @@ def apply_incident(data: dict[str, Any]) -> dict[str, int]:
     }
 
 
-def incomplete_bands(data: dict[str, Any]) -> list[tuple[int, int]]:
-    row = _by_id(data, FLEET_ROW_ID)
-    by_y: dict[int, list[dict[str, Any]]] = defaultdict(list)
-    for panel in row.get("panels") or []:
-        if isinstance(panel, dict):
-            y = int((panel.get("gridPos") or {}).get("y") or 0)
-            by_y[y].append(panel)
-    out: list[tuple[int, int]] = []
-    for y in sorted(by_y):
-        width = sum(int((p.get("gridPos") or {}).get("w") or 0) for p in by_y[y])
-        if width != TARGET_WIDTH:
-            out.append((y, width))
+def incomplete_bands(data: dict[str, Any]) -> list[tuple[int, int, int]]:
+    """Return row IDs, y coordinates, and widths for underfilled or overfilled bands."""
+    out: list[tuple[int, int, int]] = []
+    for row in _fleet_rows(data):
+        widths_by_y: dict[int, int] = defaultdict(int)
+        for panel in row.get("panels") or []:
+            if isinstance(panel, dict):
+                grid = panel.get("gridPos") or {}
+                widths_by_y[int(grid.get("y") or 0)] += int(grid.get("w") or 0)
+        out.extend(
+            (row["id"], y, width)
+            for y, width in sorted(widths_by_y.items())
+            if width != TARGET_WIDTH
+        )
     return out
 
 
