@@ -418,17 +418,56 @@ def test_xdist_waits_for_slow_worker_receipt_finalization(
         tmp_path / "slow_worker_receipt.py",
         """
 import time
+from pathlib import Path
+from types import SimpleNamespace
+
 import pytest
 from scripts.engineering.ci import pytest_receipts
+
+ROOT = Path(__file__).parent
+SLOW_WORKER_SECONDS = 12
+
+def marker_for(worker):
+    return ROOT / f"receipt-polled-{worker}"
+
+@pytest.hookimpl(hookwrapper=True, tryfirst=True)
+def pytest_testnodedown(node, error):
+    clock = pytest_receipts.time
+    elapsed = 0
+
+    def sleep(seconds):
+        nonlocal elapsed
+        if elapsed:
+            marker_for(node.gateway.id).touch()
+        else:
+            # Workers remain blocked until the controller polls after the
+            # former 12-second slow point on the receipt clock.
+            elapsed = SLOW_WORKER_SECONDS
+        time.sleep(seconds)
+
+    pytest_receipts.time = SimpleNamespace(
+        monotonic=lambda: time.monotonic() + elapsed, sleep=sleep
+    )
+    try:
+        yield
+    finally:
+        pytest_receipts.time = clock
 
 @pytest.hookimpl(trylast=True)
 def pytest_configure(config):
     if not hasattr(config, 'workerinput'):
         return
     original = pytest_receipts.write_receipt_file
+    marker = marker_for(config.workerinput["workerid"])
+
     def delayed_write(directory, payload):
-        time.sleep(12)
+        deadline = time.monotonic() + 8
+        while not marker.exists():
+            if time.monotonic() >= deadline:
+                raise AssertionError("controller did not wait for the worker receipt")
+            time.sleep(0.01)
         return original(directory, payload)
+
     pytest_receipts.write_receipt_file = delayed_write
 """,
     )
@@ -454,6 +493,9 @@ def pytest_configure(config):
     assert all(item["role"] == "worker" for item in payloads)
     assert all(item["worker"] != "master" for item in payloads)
     assert all(item["completeness"] == "complete" for item in payloads)
+    assert {marker.name for marker in tmp_path.glob("receipt-polled-*")} == {
+        f"receipt-polled-{item['worker']}" for item in payloads
+    }
     nodeids = [nodeid for item in payloads for nodeid in item["results"]]
     assert len(nodeids) == len(set(nodeids)) == 1
 
