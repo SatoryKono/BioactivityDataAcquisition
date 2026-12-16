@@ -403,6 +403,18 @@ def test_shadow_compare_rejects_unmapped_runtime_guide() -> None:
             ["tests/architecture/test_github_actions_runtime_policy.py"],
         ),
         (
+            ".github/labeler.yml",
+            ["tests/architecture/test_github_actions_runtime_policy.py"],
+        ),
+        (
+            "reports/governance/github-labels-20261216.csv",
+            ["tests/architecture/test_github_governance_review.py"],
+        ),
+        (
+            "reports/governance/github-settings-readback-20261216.json",
+            ["tests/architecture/test_github_governance_review.py"],
+        ),
+        (
             "configs/quality/github_governance_policy.json",
             ["tests/architecture/test_github_governance_review.py"],
         ),
