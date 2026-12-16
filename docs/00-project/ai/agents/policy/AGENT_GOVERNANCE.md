@@ -15,7 +15,7 @@ ______________________________________________________________________
 
 *Статус: active | Single source for agent policy after Wave 7. Replaces 4 docs-only files: `AGENT_CONSOLIDATION_MATRIX_2026-03-08.md`, `AGENT_NAMING_POLICY_AND_RENAME_PLAN_2026-03-08.md`, `CONSOLIDATION_VALIDATION.md`, `SPECIALIST_PROFILE_TEMPLATE.md` (now archived to `docs/99-archive/` — see deprecation notice below).*
 
-> **Canonical runtime SSOT:** `.codex/agents/` (6 `py-*` + `ORCHESTRATION.md` + `CODEX-RUNTIME.md`) and equal peer `.junie/agents/` (parity via `scripts/ai/junie/check_junie_mirror.sh`). This doc is governance mirror, not runtime SSOT. See `docs/00-project/ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md`.
+> **Canonical runtime SSOT:** `.codex/agents/` (6 `py-*` + `ORCHESTRATION.md` + `CODEX-RUNTIME.md`). JetBrains Junie is retired. This doc is governance mirror, not runtime SSOT. See `docs/00-project/ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md`.
 
 ## 1. Naming Policy (from AGENT_NAMING_POLICY 2026-03-08)
 
@@ -158,4 +158,4 @@ Update links: `AGENT_GOVERNANCE.md` is the single entry point. See `AI_RUNTIME_M
 
 ## Related
 
-- `AGENTS.md`, `docs/00-project/NORMATIVE_SOURCES.md`, `.codex/agents/ORCHESTRATION.md`, `scripts/ai/junie/check_junie_mirror.sh`
+- `AGENTS.md`, `docs/00-project/NORMATIVE_SOURCES.md`, `.codex/agents/ORCHESTRATION.md`

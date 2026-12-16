@@ -7,8 +7,7 @@ Use this file as a strict operating profile for code suggestions in this reposit
 Runtime-source-first (same order as `AGENTS.md`):
 
 - `AGENTS.md` (assistant workflow constraints and AI runtime precedence)
-- matching runtime maps: `.codex/agents/CODEX-RUNTIME.md`,
-  `.junie/agents/JUNIE-RUNTIME.md` (with `.junie/guidelines.md`); Devin maps
+- matching runtime maps: `.codex/agents/CODEX-RUNTIME.md`; Devin maps
   under `.devin/agents/**` only in Devin sessions
 - `docs/00-project/NORMATIVE_SOURCES.md` (normative stack index)
 - `docs/00-project/RULES.md` (project constitution, RFC2119 requirements)
@@ -27,8 +26,8 @@ below.
 
 ## AI Runtime Notes
 
-- `.codex/**` and `.junie/**` are equal-peer tracked runtime sources on `main`;
-  changes covered by their parity contract must update both surfaces.
+- `.codex/**` is the tracked Codex runtime source on `main`. JetBrains Junie
+  is retired; do not add `.junie/**`.
 - `.devin/agents/**` and `.devin/skills/**` are the tracked Devin-specific
   runtime sources.
 - `.gemini/settings.json` may exist as a machine-local config surface, but a

@@ -181,9 +181,10 @@ def test_issue_5847_root_baseline_is_reduced_without_new_root_directory() -> Non
     # approved_roots); counting it would silently inflate the closeout baseline.
     # `.cursor` is the curated editor hooks/rules surface (catalog approved_roots);
     # tracking `.cursor/hooks/**` must not inflate the closeout baseline.
+    # Retiring `.junie` may lower the count; the recorded budget must not rise.
     assert (
         len(root_dirs - governed_roots)
-        == payload["outcomes"]["5847"]["tracked_root_dirs_after"]
+        <= payload["outcomes"]["5847"]["tracked_root_dirs_after"]
     )
     assert {path for path in tracked if path.startswith(".gemini/")} == {
         ".gemini/config.yaml"

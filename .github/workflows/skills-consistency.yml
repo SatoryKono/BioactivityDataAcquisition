@@ -11,7 +11,6 @@ on:
     paths:
       - "AGENTS.md"
       - ".codex/**"
-      - ".junie/**"
       - ".devin/**"
       - ".opencode/**"
       - ".mcp.json"
@@ -32,7 +31,6 @@ on:
     paths:
       - "AGENTS.md"
       - ".codex/**"
-      - ".junie/**"
       - ".devin/**"
       - ".opencode/**"
       - ".mcp.json"
@@ -57,7 +55,7 @@ on:
         default: ""
         type: string
       approve_runtime_sync:
-        description: "Approve one-way Codex to Junie/Devin skill synchronization"
+        description: "Approve one-way Codex to Devin skill synchronization"
         required: true
         default: false
         type: boolean
@@ -290,18 +288,6 @@ jobs:
             reports/ai/runtime-skill-sync.json
             runtime-skill-sync.patch
           retention-days: 3
-
-  verify-codex-junie-runtime-parity:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Verify Codex–Junie runtime parity
-        run: bash scripts/ai/junie/check_junie_mirror.sh --check
 
   verify-local-skills-mirror:
     runs-on: ubuntu-latest

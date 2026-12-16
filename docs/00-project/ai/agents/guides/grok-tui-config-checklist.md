@@ -102,6 +102,6 @@ Child agents: see [../../grok/agents/](../../grok/agents/). Install with
 - [ ] `/config-agents` lists `implementer` and `obs-dashboard`; `/personas` has overlays
 - [ ] `python scripts/ai/codex/doctor.py static --no-write`
 - [ ] `python scripts/ai/codex/setup_mcp.py --check`
-- [ ] `bash scripts/ai/junie/check_junie_mirror.sh --check` after `.codex`/`.junie` edits
+- [ ] Codex static doctor after `.codex` edits. Do not recreate retired `.junie/`.
 - [ ] Spot-check: permission prompt appears for risky bash
 - [ ] `~/.grok/config.toml` still untracked

@@ -28,12 +28,11 @@ DEFAULT_RUNS = 3
 DEFAULT_TIMEOUT_SECONDS = 60.0
 INSTRUCTION_PREFIXES = tuple(
     f".{runtime}/{surface}/"
-    for runtime in ("codex", "junie", "devin")
+    for runtime in ("codex", "devin")
     for surface in ("agents", "skills")
 )
 SHARED_INSTRUCTIONS = (
     "AGENTS.md",
-    ".junie/guidelines.md",
     "docs/00-project/NORMATIVE_SOURCES.md",
     "docs/00-project/ai/agents/policy/POST_CHANGE_VALIDATION.md",
     "docs/00-project/ai/agents/guides/MEMORY_USAGE.md",
@@ -146,8 +145,7 @@ def instruction_snapshot(root: Path, commit: str) -> dict[str, Any]:
         )
     )
     groups = {
-        g: {"files": 0, "bytes_lf": 0, "lines": 0}
-        for g in ("codex", "junie", "devin", "shared")
+        g: {"files": 0, "bytes_lf": 0, "lines": 0} for g in ("codex", "devin", "shared")
     }
     files = {}
     for (path, _, group), blob in zip(

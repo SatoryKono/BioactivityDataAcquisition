@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Detect and reconcile Codex, Junie, and Devin runtime skill drift.
+"""Detect and reconcile Codex and Devin runtime skill drift.
 
-Codex is the propagation source for this operation. Junie remains an equal-peer
-runtime governed by its own mirror contract. Devin adaptations listed in
+Codex is the propagation source for this operation. Devin adaptations listed in
 ``skills-mirror-contract.json`` are preserved: existing variant files are never
 overwritten automatically, while required-identical files are synchronized.
 """
@@ -14,7 +13,6 @@ import fnmatch
 import json
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 from datetime import UTC, datetime
@@ -98,16 +96,6 @@ def _sync_devin(root: Path, contract: dict[str, object]) -> list[str]:
     return synchronized
 
 
-def _run_junie(root: Path, mode: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        ["bash", "scripts/ai/junie/check_junie_mirror.sh", mode],
-        cwd=root,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-
-
 def _write_report(
     path: Path,
     payload: dict[str, object],
@@ -145,12 +133,9 @@ def main(argv: list[str] | None = None) -> int:
 
     before, contract = _devin_drift(root)
     synced: list[str] = []
-    junie_mode = "--check"
     if args.mode == "sync":
-        junie_mode = "--sync"
         synced = _sync_devin(root, contract)
         sync_ai_governance.sync_skill_mirrors(root, check_only=False)
-    junie = _run_junie(root, junie_mode)
     after, _ = _devin_drift(root)
     validation = sync_ai_governance._validate_codex_devin_parity(
         sync_ai_governance._contract_paths(root, contract), contract
@@ -163,15 +148,10 @@ def main(argv: list[str] | None = None) -> int:
         "drift_before": before,
         "synchronized_devin_paths": synced,
         "drift_after": after,
-        "junie": {
-            "returncode": junie.returncode,
-            "stdout": junie.stdout.strip(),
-            "stderr": junie.stderr.strip(),
-        },
         "devin_validation_issues": validation,
     }
     report_path = _write_report(args.report, payload, root=root)
-    ok = junie.returncode == 0 and not validation and not after
+    ok = not validation and not after
     print(f"Runtime skill sync report: {report_path}")
     if not ok:
         print("Runtime skill parity FAILED", file=sys.stderr)

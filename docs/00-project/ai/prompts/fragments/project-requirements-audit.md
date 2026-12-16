@@ -41,7 +41,7 @@ outcome. Close as DONE only vs `origin/main` (or operator-accepted PR-head).
 | --- | --- | --- |
 | `cycle.docs` | documentation / DOC-GOV-09 | `python -m scripts.docs verify` / `check-drift` / `check-links` |
 | `cycle.diagrams` | architecture docs; ADR-040 | `python -m scripts.diagrams lint` + `lint-budget` + `check-artifacts` |
-| `cycle.agents-memory` | runtime mirrors; not Prompt Library | `bash scripts/ai/junie/check_junie_mirror.sh --check`; `python -m memory.tooling.workflow smoke` |
+| `cycle.agents-memory` | runtime mirrors; not Prompt Library | Codex–Devin skill parity; `python -m memory.tooling.workflow smoke` |
 | `cycle.configs` | `REQ-CONTRACT-*`, ADR-057 | schema validate `configs/_schema`; compatibility registry; no `.env` edits |
 | `cycle.tests` | `REQ-TEST-*`, `REQ-GOV-*` | `configs/quality/test_matrix.yaml`; focused LANE; no skip/xfail budget raise |
 | `cycle.tech-debt` | `REQ-GOV-*` non-growth | `configs/quality/debt_scorecard.yaml`; residual snapshot; architecture residual tests |
@@ -68,7 +68,7 @@ is a named test, run that test (or record `NOT_PROVEN` + blocker).
 
 ### Post-change (after a fix)
 
-- `.codex/**` / `.junie/**` → `bash scripts/ai/junie/check_junie_mirror.sh --check`
+- `.codex/skills/**` / `.devin/skills/**` → Codex–Devin skill parity. Junie is retired.
 - `src/bioetl/**/*.py` → refresh `reports/quality/module-coverage-inventory.json`
 - Docs/prompts → `python -m scripts.ai.prompts check` when `docs/00-project/ai/prompts/**` changed
 - Never raise tech-debt / skip / xfail / hotspot budgets

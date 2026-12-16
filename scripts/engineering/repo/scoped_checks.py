@@ -129,11 +129,8 @@ def dashboard_input(path: str) -> bool:
 
 
 def _runtime_input(path: str) -> bool:
-    return path.startswith(
-        (".codex/", ".junie/", ".devin/", "scripts/ai/junie/", "scripts/ai/codex/")
-    ) or path in {
+    return path.startswith((".codex/", ".devin/", "scripts/ai/codex/")) or path in {
         "AGENTS.md",
-        "scripts/ai/junie/junie-mirror-contract.json",
     }
 
 
@@ -162,13 +159,6 @@ def _first_window_input(path: str) -> bool:
 
 def _check_rules() -> list[tuple[Callable[[str], bool], Check]]:
     return [
-        (
-            _runtime_input,
-            Check(
-                "runtime-parity",
-                _python("scripts/ai/junie/check_junie_mirror.py", "--check"),
-            ),
-        ),
         (
             _runtime_input,
             Check(
@@ -297,7 +287,6 @@ def build_plan(root: Path, base: str) -> dict[str, Any]:
         "configs/",
         WORKFLOW_PREFIX,
         ".codex/",
-        ".junie/",
         ".devin/",
         ".opencode/",
         DASHBOARD_PREFIX,

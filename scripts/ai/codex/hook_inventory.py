@@ -22,11 +22,6 @@ RUNTIMES = {
         ".codex/hooks.json",
         "https://developers.openai.com/codex/hooks",
     ),
-    "junie": (
-        ".junie/config.json",
-        ".junie/config.json",
-        "https://junie.jetbrains.com/docs/junie-cli-hooks.html",
-    ),
     "devin": (
         ".devin/config.json",
         ".devin/hooks.v1.json",
@@ -234,7 +229,6 @@ def _populate_configuration(root: Path, name: str, result: dict[str, Any]) -> No
     if name == "opencode":
         _merge_opencode_evidence(result)
     result["discovery_note"] = {
-        "junie": "project hooks require explicit --config-location; EAP capability must be verified",
         "opencode": "subordinate surface; plugin APIs must match installed major version",
     }.get(
         name,

@@ -2047,17 +2047,9 @@ jobs:
           log="reports/quality/proof-or-stop/${PROOF_OR_STOP_RUN_ID}/upstream/docs-runtime.log"
           uv run --frozen --no-build python -m scripts.docs verify --skip-build --defer-generated-artifacts > "$log" 2>&1
           verify_rc=$?
-          bash scripts/ai/junie/check_junie_mirror.sh --check >> "$log" 2>&1
-          mirror_rc=$?
           set -e
-          rc=0
-          if [[ "$verify_rc" != "0" ]]; then
-            rc="$verify_rc"
-          elif [[ "$mirror_rc" != "0" ]]; then
-            rc="$mirror_rc"
-          fi
-          echo "rc=$rc" >> "$GITHUB_OUTPUT"
-          exit "$rc"
+          echo "rc=$verify_rc" >> "$GITHUB_OUTPUT"
+          exit "$verify_rc"
 
       - name: Run adversarial Proof-or-Stop pilot
         run: >-

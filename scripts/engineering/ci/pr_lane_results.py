@@ -275,7 +275,6 @@ GHA_DISABLED_MAP_TEST = "tests/architecture/test_gha_disabled_map_10263.py"
 EXPLICIT_SCRIPT_FALLBACK_PATHS = frozenset(
     {
         "scripts/ai/codex/native_runtime_contract.py",
-        "scripts/ai/junie/check_junie_mirror.py",
         "scripts/ai/mcp/support/public_fetch_stdio.py",
         "scripts/ai/mcp/support/public_fetch_transport.py",
         "scripts/ai/mcp/support/public_fetch_runtime.py",
@@ -1006,8 +1005,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_runtime_agent_docs_drift.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
-    "scripts/ai/junie/check_junie_mirror.py": (JUNIE_RUNTIME_CI_TEST,),
-    "scripts/ai/junie/junie-mirror-contract.json": (JUNIE_RUNTIME_CI_TEST,),
     "scripts/engineering/repo/process_supervisor.py": (
         "tests/unit/scripts/repo/test_process_deadline.py",
         HOOK_INSTALLATION_TEST,
@@ -1708,7 +1705,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(
         (
             ".codex/agents/CODEX-RUNTIME.md",
-            ".junie/agents/JUNIE-RUNTIME.md",
             ".devin/agents/DEVIN-RUNTIME.md",
             "docs/05-operations/runbooks/ai-hook-compatibility.md",
         ),
@@ -1886,8 +1882,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             ".devin/agent-metrics.json",
             ".devin/scripts/collect_agent_metrics.py",
             ".devin/skills/py-audit-bot/references/wrapper-contract.md",
-            ".junie/guidelines.md",
-            ".junie/skills/py-audit-bot/references/wrapper-contract.md",
             ".mcp.json",
             ".opencode/agent/review.md",
             "docs/00-project/ai/agents/guides/MEMORY_USAGE.md",
@@ -2959,7 +2953,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external-resource-requalification-pr13626.json",
             "configs/quality/external-resource-requalification-pr13643.json",
             "configs/quality/external-resource-requalification-pr14222.json",
-            "configs/quality/external_resource_inventory_issue14387_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
@@ -3714,6 +3707,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
 # file mapping would need hundreds of entries. Each prefix still maps to real
 # governing tests; fail-closed semantics are unchanged for unmapped paths.
 AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
+    ".junie/": (JUNIE_RUNTIME_CI_TEST,),
+    "scripts/ai/junie/": (JUNIE_RUNTIME_CI_TEST,),
+    ".devin/prompts/": (JUNIE_RUNTIME_CI_TEST,),
     "tests/fixtures/iuphar/target-classification-rf001/": IUPHAR_CLASS_REVIEW_TESTS,
     "tests/fixtures/iuphar/target-classification-rf002/": IUPHAR_DECISION_TESTS,
     "tests/fixtures/iuphar/target-classification-rf003/": (
@@ -3761,6 +3757,35 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/integration/ide/test_zed_portability.py",
         ZED_WORKSPACE_CONFIG_TEST,
     ),
+    **dict.fromkeys(
+        (
+            "docs/00-project/ai/README.md",
+            "docs/00-project/ai/agents/guides/AGENT.md",
+            "docs/00-project/ai/agents/guides/CLAUDE.md",
+            "docs/00-project/ai/agents/guides/CODEX.md",
+            "docs/00-project/ai/agents/guides/GEMINI.md",
+            "docs/00-project/ai/agents/guides/KIMI.md",
+            "docs/00-project/ai/agents/guides/grok-tui-config-checklist.md",
+            "docs/00-project/ai/agents/policy/AGENT_GOVERNANCE.md",
+            "docs/00-project/ai/memory/README.md",
+            "docs/00-project/ai/prompts/library/audit/agents-runtime.md",
+            "docs/00-project/ai/prompts/library/audit/sequential-run.md",
+        ),
+        (
+            JUNIE_RUNTIME_CI_TEST,
+            *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+        ),
+    ),
+    ".github/copilot-instructions.md": (
+        JUNIE_RUNTIME_CI_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "configs/quality/proof_or_stop_policy.yaml": (JUNIE_RUNTIME_CI_TEST,),
+    "docs/00-project/governance/script-naming-conventions.md": (
+        JUNIE_RUNTIME_CI_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "scripts/engineering/repo/README.md": (JUNIE_RUNTIME_CI_TEST,),
     ".github/tooling/picomatch-backport/": (PICOMATCH_BACKPORT_TEST, RESIDUAL_OSV_TEST),
     ".github/tooling/jscpd/": (
         BRACES_BACKPORT_TEST,
@@ -3800,8 +3825,11 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(
         (
             ".codex/agents/",
-            ".junie/agents/",
+            ".junie/",
+            "scripts/ai/junie/",
             ".devin/agents/",
+            ".devin/prompts/",
+            "docs/00-project/ai/",
             "docs/00-project/ai/agents/agents/",
         ),
         (
@@ -3826,7 +3854,6 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         (
             ".codex/skills/",
             ".devin/skills/",
-            ".junie/skills/",
             "docs/00-project/ai/grok/skills/",
             "docs/00-project/ai/skills/local/",
         ),

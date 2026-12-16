@@ -30,7 +30,7 @@ def test_deep_json_preserves_complete_runtime_diagnostic(
         inventory, "git_inventory", lambda root: {"status": "NOT_PROVEN"}
     )
     report = inventory.collect(tmp_path)
-    assert len(report["runtimes"]) == 4
+    assert len(report["runtimes"]) == 3
     opencode = next(
         item for item in report["runtimes"] if item["runtime"] == "opencode"
     )
@@ -71,10 +71,10 @@ def test_configured_hook_is_not_execution_proof(tmp_path: Path) -> None:
 
 def test_invalid_config_is_error_without_contents(tmp_path: Path) -> None:
     """Parser failures must not expose secret-bearing input contents."""
-    config = tmp_path / ".junie/config.json"
+    config = tmp_path / ".devin/config.json"
     config.parent.mkdir()
     config.write_text("secret-invalid-content")
-    result = inventory.runtime_inventory(tmp_path, "junie", None)
+    result = inventory.runtime_inventory(tmp_path, "devin", None)
     assert result["config_status"] == "ERROR"
     assert "secret-invalid-content" not in json.dumps(result)
 
@@ -104,7 +104,7 @@ def test_collect_never_executes_runtime(
     monkeypatch.setattr(inventory.subprocess, "run", forbidden)
     result = inventory.collect(tmp_path)
     assert result["status"] == "NOT_PROVEN"
-    assert len(result["runtimes"]) == 4
+    assert len(result["runtimes"]) == 3
 
 
 def test_effective_git_directory_is_used(

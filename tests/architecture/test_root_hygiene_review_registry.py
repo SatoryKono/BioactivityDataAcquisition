@@ -319,8 +319,8 @@ def test_root_hygiene_review_registry_keeps_junie_as_equal_peer_runtime() -> Non
         for candidate in tooling_lane["candidates"]
         if isinstance(candidate, dict) and isinstance(candidate.get("path"), str)
     }
-    assert by_path[".junie"]["current_live_state"] == "present_curated_root_surface"
-    assert by_path[".junie"]["disposition"] == "must_stay_root"
+    assert by_path[".junie"]["current_live_state"] == "absent_from_root_baseline"
+    assert by_path[".junie"]["disposition"] == "must_not_return"
 
 
 def test_root_hygiene_review_registry_tracks_absent_root_logs_and_test_print() -> None:

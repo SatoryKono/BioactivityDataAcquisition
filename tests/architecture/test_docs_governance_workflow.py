@@ -121,7 +121,7 @@ def test_docs_workflow_runs_lightweight_docs_governance_profile() -> None:
     docs_gate = catalog.rsplit("- id: docs-governance", maxsplit=1)[1]
     assert "grafana/README.md" in docs_gate
     assert ".codex/**" in docs_gate
-    assert ".junie/**" in docs_gate
+    assert ".junie/**" not in docs_gate
 
 
 def test_docs_workflow_path_filters_include_github_workflows_glob() -> None:

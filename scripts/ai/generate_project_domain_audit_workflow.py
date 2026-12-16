@@ -161,7 +161,7 @@ let all_scopes = [
     "src/ configs/quality/",
     ".",
     "grafana/dashboards/ docs/01-requirements/DASHBOARD_REQUIREMENTS.md",
-    "AGENTS.md .codex/ .junie/ .devin/ docs/00-project/ai/ scripts/",
+    "AGENTS.md .codex/ .devin/ docs/00-project/ai/ scripts/",
     "docs/ scripts/",
     "mkdocs.yml scripts/ docs/",
     "src/bioetl docs/02-architecture/",

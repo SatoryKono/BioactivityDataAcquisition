@@ -418,22 +418,8 @@ reports/quality/coderabbit/**/auth.*
 # (see docs/00-project/ai/agents/guides/KIMI.md and
 # docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md).
 .kimi-code/
-# .junie/ â€” JetBrains Junie runtime surface. Tracked as equal-peer runtime to
-# `.codex/**` (see AGENTS.md, .junie/guidelines.md). Selective un-ignore below
-# keeps machine-local state (history/state/cache) out of git while allowing
-# runtime tree (guidelines.md, agents/, skills/) and mirror-check artifacts.
-.junie/*
-!.junie/guidelines.md
-!.junie/agents/
-!.junie/agents/**
-!.junie/skills/
-!.junie/skills/**
-!.junie/plans/
-!.junie/plans/**
-# Machine-local Junie state MUST NOT be tracked.
-.junie/history/
-.junie/state/
-.junie/cache/
+# JetBrains Junie is retired. Do not reintroduce a tracked .junie tree.
+.junie/
 .qodo/*
 !.qodo/
 !.qodo/README.md
