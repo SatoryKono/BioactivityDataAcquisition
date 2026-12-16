@@ -3079,6 +3079,12 @@ query returned no series. The reference query uses
 rule group and is a separate diagnostic in Explore. Storage panels 3, 6 and 7
 retain their `UNSUPPORTED` labels. Historical notes remain collapsed.
 
+Grafana accepted the update with `dryRun=All` and saved generation 9.
+The exported queries, units, links and text matched the reference for all
+13 panels. In the live browser, panel 12 returned three series and the link
+in panel 40 opened `UDdpyzz7z` with both time bounds at 1280 × 720 and
+640 × 360 CSS pixels.
+
 Save the Native API GET response from
 `/apis/dashboard.grafana.app/v1/namespaces/default/dashboards/rpfmFFz7z` as
 `reports/local/grafana-legacy-review/api.json`. The comparison below accepts
