@@ -11,7 +11,7 @@ from bioetl.infrastructure.storage.composite_target_replay_destinations import (
 from bioetl.infrastructure.storage.target_v40_qualification import (
     assert_target_qualification_pair,
     isolated_target_qualification_destinations,
-    isolated_target_v40_replay_destinations,
+    isolated_target_qualification_replay_destinations,
     target_qualification_active,
 )
 
@@ -80,7 +80,12 @@ def test_v4_qualification_rejects_relative_or_dotdot_before_nesting(tmp_path):
         pytest.fail("a '..' destination was admitted")
 
 
-def test_v4_replay_is_bound_only_inside_parent_qualification(tmp_path):
+@pytest.mark.parametrize(
+    ("physical", "gold_contract"), [("3.7.0", "1.7.0"), ("4.0.0", "2.0.0")]
+)
+def test_replay_is_bound_only_inside_parent_qualification(
+    tmp_path, physical, gold_contract
+):
     root = tmp_path / "reports/local/v4"
     root.mkdir(parents=True)
     standalone = (root / "silver/chembl/target", root / "gold/chembl/target")
@@ -92,26 +97,27 @@ def test_v4_replay_is_bound_only_inside_parent_qualification(tmp_path):
         rehearsal_root=root,
         standalone=standalone,
         composite=composite,
+        table_contract=physical,
     ):
         assert_target_qualification_pair(
-            composite, table_contract="4.0.0", composite=True
+            composite, table_contract=physical, composite=True
         )
         with ExitStack() as scope:
             bind_target_replay_destinations(
-                scope, root, destination, "2.0.0", replay, {}
+                scope, root, destination, gold_contract, replay, {}
             )
             assert_target_qualification_pair(
-                replay, table_contract="4.0.0", composite=True
+                replay, table_contract=physical, composite=True
             )
             assert_target_qualification_pair(
-                standalone, table_contract="4.0.0", composite=False
+                standalone, table_contract=physical, composite=False
             )
             with pytest.raises(ValueError, match="bound pair"):
                 assert_target_qualification_pair(
-                    composite, table_contract="4.0.0", composite=True
+                    composite, table_contract=physical, composite=True
                 )
         assert_target_qualification_pair(
-            composite, table_contract="4.0.0", composite=True
+            composite, table_contract=physical, composite=True
         )
         with pytest.raises(ValueError, match="inside the rehearsal root"):
             escaped = tmp_path / "escape"
@@ -119,7 +125,7 @@ def test_v4_replay_is_bound_only_inside_parent_qualification(tmp_path):
                 escaped / "output/silver/target",
                 escaped / "output/gold/target",
             )
-            with isolated_target_v40_replay_destinations(
-                *isolated, destination=escaped
+            with isolated_target_qualification_replay_destinations(
+                *isolated, destination=escaped, table_contract=physical
             ):
                 pytest.fail("an outside replay pair was admitted")

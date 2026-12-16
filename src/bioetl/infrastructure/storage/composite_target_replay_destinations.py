@@ -10,7 +10,7 @@ from bioetl.infrastructure.storage.target_classification_guard import (
     isolated_target_v36_replay_destinations,
 )
 from bioetl.infrastructure.storage.target_v40_qualification import (
-    isolated_target_v40_replay_destinations,
+    isolated_target_qualification_replay_destinations,
 )
 from iuphar_target_class.reviewed_enzyme_evidence import REVIEWED_ENZYME_SOURCE_FILES
 
@@ -24,13 +24,16 @@ def bind_target_replay_destinations(
     objects: JsonDict,
 ) -> None:
     """Register the known local candidate pair for a target replay."""
-    if version not in {"1.6.0", "2.0.0"}:
+    if version not in {"1.6.0", "1.7.0", "2.0.0"}:
         return
     silver, gold = targets
-    if version == "2.0.0":
+    if version in {"1.7.0", "2.0.0"}:
         scope.enter_context(
-            isolated_target_v40_replay_destinations(
-                silver, gold, destination=destination
+            isolated_target_qualification_replay_destinations(
+                silver,
+                gold,
+                destination=destination,
+                table_contract="3.7.0" if version == "1.7.0" else "4.0.0",
             )
         )
         return

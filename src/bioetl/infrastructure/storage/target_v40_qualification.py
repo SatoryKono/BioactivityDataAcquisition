@@ -83,22 +83,23 @@ def isolated_target_qualification_destinations(
 
 
 @contextmanager
-def isolated_target_v40_replay_destinations(
-    silver_path: Path, gold_path: Path, *, destination: Path
+def isolated_target_qualification_replay_destinations(
+    silver_path: Path, gold_path: Path, *, destination: Path, table_contract: str
 ) -> Iterator[None]:
-    """Rebind only the verified replay outputs inside a local V4 occurrence."""
+    """Rebind only the verified replay outputs inside the qualification root."""
     binding = _binding.get()
-    if binding is None or binding.table_contract != "4.0.0":
+    if binding is None:
         yield
         return
+    _verify_contract(binding, table_contract)
     composite = binding.composite
     if composite is None or binding.replay_composite is not None:
-        raise ValueError("V4 replay requires a parent Composite qualification pair")
+        raise ValueError("Target replay requires a parent Composite qualification pair")
     replay = (silver_path, gold_path)
     for layer, path in zip(("silver", "gold"), replay, strict=True):
         layer_root = destination / "output" / layer
         if path == layer_root or not path.is_relative_to(layer_root):
-            raise ValueError("V4 replay writer must stay under its output layer")
+            raise ValueError("Target replay writer must stay under its output layer")
     replacement: _Qualification = _Qualification(
         binding.workspace,
         binding.root,

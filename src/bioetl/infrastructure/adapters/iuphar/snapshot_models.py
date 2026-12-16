@@ -231,13 +231,15 @@ def validate_adapter_compatibility(
         profile.classification_schema_version,
         profile.matching_policy_version,
     )
-    if versions in REVIEW_CANDIDATE_PROFILE_VERSIONS:
-        if table_contract != "3.7.0" or profile.acceptance_sha256 is not None:
-            raise ValueError("effective-class candidate requires unadmitted V37")
-        return
-    if versions == RF006_RELEASE_PROFILE_VERSIONS:
-        if table_contract != "3.7.0":
-            raise ValueError("RF-006 release profile requires V37")
+    is_review_candidate = versions in REVIEW_CANDIDATE_PROFILE_VERSIONS
+    if is_review_candidate and (
+        table_contract != "3.7.0" or profile.acceptance_sha256 is not None
+    ):
+        raise ValueError("effective-class candidate requires unadmitted V37")
+    is_rf006_release = versions == RF006_RELEASE_PROFILE_VERSIONS
+    if is_rf006_release and table_contract != "3.7.0":
+        raise ValueError("RF-006 release profile requires V37")
+    if is_review_candidate or is_rf006_release:
         return
     if versions == EXTENDED_PROFILE_VERSIONS:
         if (
