@@ -32,7 +32,7 @@ SELECTOR_PKG = (
 SELECTOR_LOCK = (
     ROOT / "grafana" / "plugins" / "bioetl-selectorshell-panel" / "package-lock.json"
 )
-EXPIRY = "2026-12-15"
+EXPIRY = "2027-01-05"
 
 
 def _json(path: Path) -> dict[str, Any]:
@@ -86,6 +86,7 @@ def test_policy_documents_residual_osv_exception() -> None:
     assert "ADR-010" in text
     assert "#9859" in text
     assert "#13605" in text
+    assert "#14441" in text
     assert "golden diagrams" in text
     assert "host acceptance have not yet been qualified" in text
     # Picomatch is remediated by local backport (#13180/#13181), not an OSV-gate
@@ -98,8 +99,8 @@ def test_policy_documents_residual_osv_exception() -> None:
 def test_residual_osv_exception_has_not_expired() -> None:
     """Keep the residual OSV exception pinned to the documented #9859 expiry."""
     deadline = date.fromisoformat(EXPIRY)
-    assert deadline == date(2026, 12, 15)
-    assert EXPIRY == "2026-12-15"
+    assert deadline == date(2027, 1, 5)
+    assert EXPIRY == "2027-01-05"
     assert current_utc_time().date() <= deadline, (
         f"residual OSV exception expired on {EXPIRY}; upgrade mermaid/Grafana "
         "or renew the exception with a new dated issue"
