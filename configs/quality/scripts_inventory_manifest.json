@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-16T08:52:54.344011+00:00",
+  "generated_at": "2026-12-16T09:01:07.219850+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -19018,7 +19018,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
-          "line": 693,
+          "line": 712,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
         },

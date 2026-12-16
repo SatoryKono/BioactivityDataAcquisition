@@ -188,7 +188,6 @@ def test_row_headers_are_single_grid_unit(profile: str) -> None:
 
 @pytest.mark.parametrize("profile", LAYOUT_PROFILES)
 def test_panels_meet_type_aware_minimum_height(profile: str) -> None:
-    geometry = root_panel_geometry(profile)
     summary_heights = {
         (item["dashboard"], item["id"]): item["min_height"]
         for item in first_window_summary_tables()
@@ -208,10 +207,6 @@ def test_panels_meet_type_aware_minimum_height(profile: str) -> None:
             key = (dashboard_path.name, panel.get("id"))
             if panel_type == "table" and not nested and is_first_window_panel(panel):
                 minimum = summary_heights.get(key, minimum)
-            if panel_type == "stat" and not nested:
-                slot = geometry.get(dashboard_path.name, {}).get(panel.get("id"))
-                if slot is not None:
-                    minimum = slot["h"]
             if key in MIN_HEIGHT_ALLOWLIST:
                 continue
             height = _grid(panel).get("h")
@@ -225,6 +220,30 @@ def test_panels_meet_type_aware_minimum_height(profile: str) -> None:
     assert not violations, "type-aware minimum height failures:\n" + "\n".join(
         violations
     )
+
+
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_matching_slot_cannot_lower_stat_minimum(
+    profile: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A matching two-row slot passes geometry but must fail DASH-LAYOUT-004."""
+    path = next(
+        path
+        for path in layout_dashboard_files(profile)
+        if path.name == "bioetl-dq-v2.json"
+    )
+    slot = {"x": 0, "y": 0, "w": 16, "h": 2}
+    panel = {"id": 9400, "type": "stat", "title": "Status", "gridPos": slot}
+    monkeypatch.setattr(f"{__name__}.layout_dashboard_files", lambda _: [path])
+    monkeypatch.setattr(
+        f"{__name__}.load_layout_dashboard", lambda _: {"panels": [panel]}
+    )
+    monkeypatch.setattr(
+        f"{__name__}.root_panel_geometry", lambda _: {path.name: {9400: slot}}
+    )
+    test_contracted_root_panel_geometry(profile)
+    with pytest.raises(AssertionError, match=r"id=9400, type=stat, root.*h=2 < 3"):
+        test_panels_meet_type_aware_minimum_height(profile)
 
 
 # --- DASH-COPY-005a: unique panel titles within a dashboard -----------------
