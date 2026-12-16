@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-15T22:22:50.683766+00:00",
+  "generated_at": "2026-12-16T08:18:49.205483+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -7903,7 +7903,7 @@
         },
         {
           "path": ".github/workflows/diagram-nightly.yml",
-          "line": 240,
+          "line": 239,
           "source_group": "ci",
           "text": "python3 scripts/diagrams/check/check_svg_text_visibility.py --manifest \"$manifest_tmp\""
         },
@@ -8826,7 +8826,7 @@
         },
         {
           "path": "tests/architecture/test_diagram_regression_workflow.py",
-          "line": 291,
+          "line": 292,
           "source_group": "tests",
           "text": "wrapper = Path(\"scripts/diagrams/render.ps1\")"
         }
@@ -9454,7 +9454,7 @@
         },
         {
           "path": ".github/workflows/diagram-nightly.yml",
-          "line": 216,
+          "line": 215,
           "source_group": "ci",
           "text": "bash scripts/diagrams/validate_mermaid_syntax.sh \\"
         },
@@ -18750,7 +18750,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 4,
+      "reference_count": 5,
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
@@ -18768,11 +18768,17 @@
           "path": "tests/architecture/test_issue_10596_cast_any_census.py",
           "line": 23,
           "source_group": "tests",
+          "text": "from scripts.engineering.qa import report_cast_any_typing_census as census"
+        },
+        {
+          "path": "tests/architecture/test_issue_10596_cast_any_census.py",
+          "line": 24,
+          "source_group": "tests",
           "text": "from scripts.engineering.qa.report_cast_any_typing_census import ("
         },
         {
           "path": "tests/architecture/test_issue_10596_cast_any_census.py",
-          "line": 35,
+          "line": 36,
           "source_group": "tests",
           "text": "GENERATOR = ROOT / \"scripts\" / \"engineering\" / \"qa\" / \"report_cast_any_typing_census.py\""
         }
@@ -22904,13 +22910,13 @@
         },
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 230,
+          "line": 213,
           "source_group": "docs",
           "text": "| `sha_pinning_required` | `true` | Workflow SHA-pin SSOT: [`check_github_actions_runtime_policy.py`](../../../scripts/engineering/repo/check_github_actions_runtime_policy.py) `ALLOWED_USES` |"
         },
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 663,
+          "line": 646,
           "source_group": "docs",
           "text": "- `scripts/engineering/repo/check_github_actions_runtime_policy.py` enforces the"
         },
@@ -23527,7 +23533,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 231,
+          "line": 214,
           "source_group": "docs",
           "text": "| `allowed_actions` | `selected` | `github_owned_allowed: true`, `verified_allowed: false`. Third-party patterns are `owner/repo@*` plus nested `owner/repo/path@*` from `ALLOWED_USES` (GitHub `*` does"
         },
@@ -25637,7 +25643,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 583,
+          "line": 566,
           "source_group": "docs",
           "text": "`bash scripts/ops/maintenance/github/remove_required_status_check.sh --dry-run`."
         }

@@ -1,17 +1,14 @@
 # pyright: reportArgumentType=false
-"""Residual OSV exception #9853: mermaid/Grafana/PYSEC, Scorecard #1294 stays open."""
+"""Verify the dependency fixes and active scanner controls from #9853."""
 
 from __future__ import annotations
 
 import json
-from datetime import date
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 import yaml
-
-from bioetl.application.runtime_clock import current_utc_time
 
 pytestmark = pytest.mark.architecture
 
@@ -23,7 +20,6 @@ SCORECARD_WORKFLOW = ROOT / ".github" / "workflows" / "scorecard.yml"
 MERMAID_PKG = ROOT / ".github" / "actions" / "setup-mermaid" / "package.json"
 MERMAID_LOCK = ROOT / ".github" / "actions" / "setup-mermaid" / "package-lock.json"
 MERMAID_ACTION = ROOT / ".github" / "actions" / "setup-mermaid" / "action.yml"
-EXTRACT_ZIP = ROOT / ".github" / "actions" / "setup-mermaid" / "vendor" / "extract-zip"
 SCENES_PKG = ROOT / "grafana" / "plugins" / "bioetl-scenes-app" / "package.json"
 SCENES_LOCK = ROOT / "grafana" / "plugins" / "bioetl-scenes-app" / "package-lock.json"
 SELECTOR_PKG = (
@@ -32,7 +28,8 @@ SELECTOR_PKG = (
 SELECTOR_LOCK = (
     ROOT / "grafana" / "plugins" / "bioetl-selectorshell-panel" / "package-lock.json"
 )
-EXPIRY = "2026-12-15"
+MERMAID_VERSION = "12.2.0"
+PUPPETEER_VERSION = "25.19.0"
 
 
 def _json(path: Path) -> dict[str, Any]:
@@ -72,41 +69,24 @@ def test_scorecard_workflow_does_not_ignore_vulnerabilities_check() -> None:
     assert "disable-vulnerabilities" not in lowered
 
 
-def test_policy_documents_residual_osv_exception() -> None:
+def test_policy_documents_the_mermaid_dependency_fix() -> None:
     text = POLICY.read_text(encoding="utf-8")
     assert "### 2.3.2 Residual OSV after RF-009 (#9853)" in text
-    assert "Vulnerabilities" in text
     assert "#1294" in text
-    assert "false green" in text
-    assert EXPIRY in text
     assert "osv-scanner.toml" in text
     assert "PYSEC-2026-3721" in text
     assert "extract-zip" in text
     assert "grafana/plugins" in text
     assert "ADR-010" in text
-    assert "#9859" in text
-    assert "#13605" in text
-    assert "golden diagrams" in text
-    assert "host acceptance have not yet been qualified" in text
-    # Picomatch is remediated by local backport (#13180/#13181), not an OSV-gate
-    # allowlist (AGENTS.md forbids growing exemptions).
+    assert f"Mermaid CLI {MERMAID_VERSION}" in text
+    assert f"Puppeteer {PUPPETEER_VERSION}" in text
+    assert "Managed-host acceptance remains a release criterion" in text
     assert "4.0.8-bioetl.17" in text
     assert "picomatch-backport" in text
     assert "allowlists **only this GHSA id**" not in text
 
 
-def test_residual_osv_exception_has_not_expired() -> None:
-    """Keep the residual OSV exception pinned to the documented #9859 expiry."""
-    deadline = date.fromisoformat(EXPIRY)
-    assert deadline == date(2026, 12, 15)
-    assert EXPIRY == "2026-12-15"
-    assert current_utc_time().date() <= deadline, (
-        f"residual OSV exception expired on {EXPIRY}; upgrade mermaid/Grafana "
-        "or renew the exception with a new dated issue"
-    )
-
-
-def test_security_md_and_pip_audit_ignore_are_timeboxed() -> None:
+def test_pip_audit_keeps_the_patched_pip_without_ignores() -> None:
     security_md = SECURITY_MD.read_text(encoding="utf-8")
     workflow = SECURITY_WORKFLOW.read_text(encoding="utf-8")
     pip_block = next(
@@ -115,49 +95,50 @@ def test_security_md_and_pip_audit_ignore_are_timeboxed() -> None:
         if 'name = "pip"' in block
     )
     assert "PYSEC-2026-3721" in security_md
-    assert EXPIRY in security_md
     assert "#1294" in security_md
     assert "osv-scanner.toml" in security_md
     assert "26.2.1" in security_md
     assert "--ignore-vuln CVE-2026-3219" not in workflow
     assert "--ignore-vuln PYSEC-2026-3721" not in workflow
-    assert EXPIRY in workflow
-    assert "#9853" in workflow
+    assert "pip-audit --strict" in workflow
     assert 'version = "26.2.1"' in pip_block
 
 
-def test_mermaid_lockfile_keeps_patched_overrides() -> None:
+def test_mermaid_lockfile_replaces_the_legacy_extraction_graph() -> None:
     pkg = _json(MERMAID_PKG)
-    overrides = pkg["overrides"]
-    assert overrides["svgo"] == "3.3.5"
-    assert overrides["css-what"] == "8.1.0"
-    assert overrides["tar-fs"] == "2.1.5"
-    assert overrides["ws"] == "8.23.1"
-    assert overrides["js-yaml"] == "4.3.2"
-    assert overrides["extract-zip"] == "$extract-zip"
+    assert pkg["dependencies"]["@mermaid-js/mermaid-cli"] == MERMAID_VERSION
+    assert pkg["dependencies"]["puppeteer"] == PUPPETEER_VERSION
+    assert "extract-zip" not in pkg["dependencies"]
+    assert "extract-zip" not in pkg["overrides"]
 
     packages = _lock_packages(MERMAID_LOCK)
-    extract = packages["vendor/extract-zip"]
-    assert extract["version"] == "2.0.2"
-    assert packages["node_modules/svgo"]["version"] == "3.3.5"
+    expected = {
+        "@mermaid-js/mermaid-cli": MERMAID_VERSION,
+        "puppeteer": PUPPETEER_VERSION,
+        "puppeteer-core": PUPPETEER_VERSION,
+        "svgo": "3.3.5",
+        "css-what": "8.1.0",
+        "ws": "8.23.1",
+    }
+    for name, version in expected.items():
+        installed = {
+            entry["version"]
+            for path, entry in packages.items()
+            if path.endswith(f"node_modules/{name}")
+        }
+        assert installed == {version}, name
+    for obsolete in ("extract-zip", "tar-fs", "js-yaml"):
+        assert not any(path.endswith(f"/{obsolete}") for path in packages), obsolete
 
-    assert {
-        package["version"]
-        for path, package in packages.items()
-        if path.endswith("node_modules/css-what")
-    } == {"8.1.0"}
-    assert packages["node_modules/tar-fs"]["version"] == "2.1.5"
-    assert packages["node_modules/ws"]["version"] == "8.23.1"
-    assert packages["node_modules/js-yaml"]["version"] == "4.3.2"
 
-
-def test_vendored_extract_zip_validates_symlink_targets() -> None:
-    index = (EXTRACT_ZIP / "index.js").read_text(encoding="utf-8")
+def test_mermaid_action_uses_the_locked_browser_installer() -> None:
     action = MERMAID_ACTION.read_text(encoding="utf-8")
-    assert "CVE-2026-56876" in index
-    assert "assertPathInsideRoot" in index
-    assert "symlink" in index
-    assert 'cp -R "${ACTION_DIR}/vendor/." "${TOOL_DIR}/vendor/"' in action
+    manifest = yaml.safe_load(action)
+    assert manifest["inputs"]["mermaid-version"]["default"] == MERMAID_VERSION
+    assert "npm ci --ignore-scripts" in action
+    assert "node node_modules/puppeteer/install.mjs" in action
+    assert "await puppeteer.executablePath()" in action
+    assert "vendor/extract-zip" not in action
 
 
 def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:

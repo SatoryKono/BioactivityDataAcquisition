@@ -883,7 +883,7 @@ jobs:
         id: pip-audit
         if: matrix.shard != 'core' && needs['classify-changes'].outputs['security'] == 'required'
         run: |
-          # Residual OSV #9853/#9859/#13605 (expiry 2026-12-15): Mermaid/Grafana qualification.
+          # Mermaid CLI and Puppeteer are pinned in the audited setup-mermaid lockfile.
           # picomatch GHSA-fc5q-39xc-vjpf is remediated via
           # .github/tooling/picomatch-backport (4.0.8-bioetl.17); no gate allowlist.
           # ws/minimatch/websocket-driver (2026-12-01 GHSAs) remediated via npm

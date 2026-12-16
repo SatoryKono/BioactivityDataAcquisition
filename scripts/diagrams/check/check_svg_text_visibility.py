@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass
@@ -110,9 +111,20 @@ def _edge_groups_with_text(edge_groups: list[ET.Element]) -> int:
 
 
 def _has_required_label_color_css(style_text: str) -> tuple[bool, bool]:
+    dark_label_color = re.compile(
+        r"(?:^|;)\s*(?:color|fill)\s*:\s*"
+        r"(?:#111827|rgb\(\s*17\s*,\s*24\s*,\s*39\s*\))"
+        r"\s*(?:!important\s*)?(?:;|$)",
+        re.IGNORECASE,
+    )
+    matching_selectors = [
+        selector
+        for selector, declarations in re.findall(r"([^{}]+)\{([^{}]*)\}", style_text)
+        if dark_label_color.search(declarations)
+    ]
     return (
-        ".edgeLabel span" in style_text and "#111827" in style_text,
-        "text.fo-fallback" in style_text and "#111827" in style_text,
+        any(".edgeLabel span" in selector for selector in matching_selectors),
+        any("text.fo-fallback" in selector for selector in matching_selectors),
     )
 
 

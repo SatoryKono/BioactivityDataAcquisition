@@ -186,10 +186,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 11.x canary stays deferred until setup-mermaid has a lockfile-backed
-        # pin. Unpinned npm installs are refused (Sonar S8543).
+        # The nightly renderer uses the setup-mermaid lockfile pin.
         include:
-          - mermaid_version: '10.6.1'
+          - mermaid_version: '12.2.0'
             label: stable
             allow_failure: false
     continue-on-error: ${{ matrix.allow_failure }}

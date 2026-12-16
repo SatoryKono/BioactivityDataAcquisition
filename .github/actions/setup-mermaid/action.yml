@@ -8,7 +8,7 @@ inputs:
   mermaid-version:
     description: Mermaid CLI version to install
     required: false
-    default: "10.6.1"
+    default: "12.2.0"
   install-librsvg:
     description: Install librsvg2-bin and svgo for SVG optimization
     required: false
@@ -31,17 +31,13 @@ runs:
       run: |
         set -euo pipefail
         # Lockfile-backed install from the action's package-lock.json (Sonar S8543).
-        # Default mermaid-version is 10.6.1 and must match package.json/package-lock.json.
+        # Default mermaid-version is 12.2.0 and must match package.json/package-lock.json.
         TOOL_DIR="${RUNNER_TEMP}/mermaid-cli"
         mkdir -p "${TOOL_DIR}"
         cp "${ACTION_DIR}/package.json" "${ACTION_DIR}/package-lock.json" "${TOOL_DIR}/"
-        # Vendored extract-zip (CVE-2026-56876) is a file: override; copy it
-        # next to package.json so npm ci in RUNNER_TEMP can resolve it.
-        mkdir -p "${TOOL_DIR}/vendor"
-        cp -R "${ACTION_DIR}/vendor/." "${TOOL_DIR}/vendor/"
         cd "${TOOL_DIR}"
-        if [ "${MERMAID_VERSION}" != "10.6.1" ]; then
-          echo "setup-mermaid currently pins @mermaid-js/mermaid-cli@10.6.1 via package-lock.json" >&2
+        if [ "${MERMAID_VERSION}" != "12.2.0" ]; then
+          echo "setup-mermaid currently pins @mermaid-js/mermaid-cli@12.2.0 via package-lock.json" >&2
           echo "requested mermaid-version=${MERMAID_VERSION}; refusing unlocked install" >&2
           exit 1
         fi
@@ -52,14 +48,15 @@ runs:
         # `--ignore-scripts` deliberately suppresses lifecycle hooks. Run the
         # pinned CLI's own Puppeteer installer explicitly, then fail closed if
         # its exact browser revision is unavailable.
-        node node_modules/puppeteer/install.js
+        node node_modules/puppeteer/install.mjs
         PUPPETEER_EXECUTABLE="$(
-          node -e 'process.stdout.write(require("puppeteer").executablePath())'
+          node --input-type=module -e 'import puppeteer from "puppeteer"; process.stdout.write(await puppeteer.executablePath())'
         )"
         test -x "${PUPPETEER_EXECUTABLE}"
         # Export so validate_mermaid_syntax.sh resolve_chrome_headless_shell and
         # prepare_puppeteer_cfg can inject executablePath + --no-sandbox args.
         echo "PUPPETEER_EXECUTABLE_PATH=${PUPPETEER_EXECUTABLE}" >> "$GITHUB_ENV"
+        echo "MMDC_REQUIRED_VERSION=${MERMAID_VERSION}" >> "$GITHUB_ENV"
         if [ "$INSTALL_LIBRSVG" = "true" ]; then
           # svgo is already present via the locked package.json dependencies.
           # Do not use the runner's own apt sources for this install. Hosted
