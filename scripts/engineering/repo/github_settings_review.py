@@ -11,7 +11,7 @@ import subprocess
 import sys
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -835,7 +835,7 @@ def _control_codeowners(
 
 
 def _control_squash_only(
-    snapshot: dict[str, Any], _policy: dict[str, Any]
+    snapshot: dict[str, Any], policy: dict[str, Any]
 ) -> ControlResult:
     settings = snapshot["settings"]
     value = (
@@ -848,7 +848,24 @@ def _control_squash_only(
         f"merge_commit={settings['allow_merge_commit']}; "
         f"rebase={settings['allow_rebase_merge']}"
     )
-    return value, evidence
+    if not value:
+        return False, evidence
+    rules, reason = _default_branch_rules(snapshot)
+    if rules is None:
+        return None, f"{evidence}; {reason}"
+    ruleset_id = policy["default_branch_required_checks"]["ruleset_id"]
+    pr_rules = [
+        rule
+        for rule in rules
+        if rule.get("type") == "pull_request" and rule.get("ruleset_id") == ruleset_id
+    ]
+    if len(pr_rules) != 1:
+        return False, f"{evidence}; ruleset {ruleset_id}: {len(pr_rules)} PR rules"
+    parameters = pr_rules[0].get("parameters")
+    if not isinstance(parameters, dict) or "allowed_merge_methods" not in parameters:
+        return None, f"{evidence}; ruleset {ruleset_id}: merge methods unavailable"
+    methods = parameters["allowed_merge_methods"]
+    return methods == ["squash"], f"{evidence}; ruleset {ruleset_id}: {methods}"
 
 
 def _control_wiki_disabled(
@@ -945,8 +962,27 @@ def evaluate_snapshot(
             (reviewed_at + timedelta(days=control["due_days"])).date().isoformat()
         )
         known_issue = control.get("known_issue")
+        exception = control.get("accepted_exception")
+        repository = snapshot.get("repository", {})
         if status == "pass":
             decision = "No action required."
+        elif (
+            status == "drift"
+            and control["id"] == "GH-SECRET-002"
+            and exception
+            and known_issue
+            and repository.get("name_with_owner") == exception["repository"]
+            and repository.get("visibility") == "public"
+            and snapshot["settings"]["secret_scanning_validity_checks"] == "disabled"
+            and reviewed_at.date() < date.fromisoformat(exception["review_on"])
+        ):
+            status = "accepted_exception"
+            due_date = exception["review_on"]
+            decision = f"{exception['reason']} (#{known_issue}). Recheck eligibility."
+        elif status == "unavailable":
+            decision = "Repeat the read with sufficient access; no result verified."
+        elif exception:
+            decision = f"Reassess exception #{known_issue}; it does not cover this observation."
         elif known_issue:
             decision = f"Track remediation in existing issue #{known_issue}."
         else:
@@ -965,10 +1001,13 @@ def evaluate_snapshot(
             }
         )
     counts = Counter(item["status"] for item in results)
+    overall = "conformant"
+    if counts["drift"] or counts["unavailable"]:
+        overall = "drift"
+    elif counts["accepted_exception"]:
+        overall = "accepted_exception"
     return {
-        "overall": "conformant"
-        if counts.get("drift", 0) == 0 and counts.get("unavailable", 0) == 0
-        else "drift",
+        "overall": overall,
         "counts": dict(sorted(counts.items())),
         "controls": results,
         "automation_mutated_github": False,

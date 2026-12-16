@@ -1,28 +1,22 @@
 ## Summary
 
-<!-- Brief description of changes (1-3 sentences) -->
+<!-- What changed, why, and which issues does this close? -->
 
-## Changes
+## Validation
 
--
+<!-- Commands, results, and any checks skipped with reasons. -->
 
-## Type
+## Risk and rollback
 
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Refactoring (no functional changes)
-- [ ] Config / pipeline change
-- [ ] Documentation
-- [ ] CI / infrastructure
+<!-- Compatibility, affected layers, and how to revert. -->
 
-## Affected layers
+## Before merge
 
-- [ ] Domain
-- [ ] Application
-- [ ] Infrastructure
-- [ ] Composition
-- [ ] Interfaces
-- [ ] Configs
+- [ ] Link successful `pr-gate-complete` and `bioetl/no-partial-tree` on the current PR head SHA.
+- [ ] Check the applicable requirements below and record evidence for architecture, debt, gate or refactor changes.
+
+<details>
+<summary>Code, tests and documentation checklist</summary>
 
 ## Test plan
 
@@ -30,12 +24,17 @@
 - [ ] Architecture tests pass (`pytest tests/architecture/`)
 - [ ] Type check passes (`mypy --strict src/bioetl/`)
 - [ ] Manual verification (describe below if applicable)
+- [ ] No new import boundary violations (ARCH-001) or hardcoded secrets (AP-005)
+- [ ] Public functions have type annotations (TYPE-001); new code has tests (TEST-002)
+- [ ] Docs: update `Last verified` where re-verified, regenerate affected surfaces
+      (`generate-cleanup-inventory --update` plus family commands), and verify `--check`.
+
+</details>
+
+<details>
+<summary>Required for architecture, debt, gate or refactor changes</summary>
 
 ## Architecture verification evidence
-
-<!-- Required for architecture/debt/gate/refactor changes. -->
-
-<!-- Record concrete before/after values and the exact gates you ran. -->
 
 - Before metrics:
 - After metrics:
@@ -54,20 +53,8 @@ Keep twin / transition / expired compatibility metrics at zero:
 - [ ] No debt budget / threshold / exemption growth (shrink-only scorecard)
 - [ ] Permanent public CLI/composition entrypoints stay inventory-listed (not “dead code”)
 
-## Checklist
+</details>
 
-- [ ] No new import boundary violations (ARCH-001)
-- [ ] No hardcoded secrets (AP-005)
-- [ ] Type annotations on all public functions (TYPE-001)
-- [ ] Tests added/updated for new code (TEST-002)
-- [ ] If docs changed: `Last verified` updated where claims were re-verified,
-      and generated surfaces regenerated (`generate-cleanup-inventory --update`
-      plus family regen commands) with `--check` clean
-- [ ] I verified `pr-gate-complete` and `bioetl/no-partial-tree` on the current PR head SHA
-
-<!-- Link the pr-gate-complete check run and the bioetl/no-partial-tree commit
-     status details. If the aggregator fails, open the first failing lane in
-     that run. If the full-tree status fails or is missing, inspect the
-     No partial-tree commits workflow for the current head. -->
-
-- [ ] If many jobs fail quickly, I inspected `dependency-preflight` first (`reports/ci/dependency-preflight.log`)
+<!-- For widespread early failures inspect dependency-preflight first
+     (reports/ci/dependency-preflight.log); otherwise inspect the first failing
+     lane or No partial-tree commits for the current head. -->

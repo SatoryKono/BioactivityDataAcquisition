@@ -14,7 +14,7 @@ on:
         required: true
         type: number
       apply:
-        description: Add the matching pilot labels to the verified pull request
+        description: Add only ci/cd, documentation and config matches (not preview-only suggestions)
         type: boolean
         default: false
 
@@ -76,11 +76,23 @@ jobs:
 
           prefixes = {"ci/cd": ".github/", "documentation": "docs/", "config": "configs/"}
           labels = [label for label, prefix in prefixes.items() if any(p.startswith(prefix) for p in paths)]
+          # Suggestions never enter the output consumed by the write job.
+          preview_only = {
+              "testing": "tests/",
+              "layer:domain": "src/bioetl/domain/",
+              "layer:application": "src/bioetl/application/",
+              "layer:infrastructure": "src/bioetl/infrastructure/",
+              "layer:composition": "src/bioetl/composition/",
+              "layer:interfaces": "src/bioetl/interfaces/",
+          }
+          suggestions = [label for label, prefix in preview_only.items() if any(p.startswith(prefix) for p in paths)]
           with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
               output.write(f"head_sha={head}\nlabels={json.dumps(labels)}\n")
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
               summary.write(
-                  f"PR #{number} at {head}: {', '.join(labels) or 'no pilot labels'}\n"
+                  f"PR #{number} at {head}\n\n"
+                  f"- Eligible for manual apply: {', '.join(labels) or 'none'}\n"
+                  f"- Preview only: {', '.join(suggestions) or 'none'}\n"
               )
 
   apply:

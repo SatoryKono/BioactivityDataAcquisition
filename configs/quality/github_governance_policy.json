@@ -125,6 +125,12 @@
       "ci/cd",
       "documentation",
       "config",
+      "testing",
+      "layer:domain",
+      "layer:application",
+      "layer:infrastructure",
+      "layer:composition",
+      "layer:interfaces",
       "contract-failure",
       "api-change",
       "automated",
@@ -221,6 +227,11 @@
       "owner": "Security lane",
       "risk": "high",
       "known_issue": 10310,
+      "accepted_exception": {
+        "repository": "SatoryKono/BioactivityDataAcquisition",
+        "review_on": "2026-12-30",
+        "reason": "Validity checks unavailable on the current public personal repository plan"
+      },
       "due_days": 14
     },
     {
