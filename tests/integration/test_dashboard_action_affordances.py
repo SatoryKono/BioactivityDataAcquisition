@@ -20,11 +20,13 @@ from typing import Any
 
 import pytest
 import yaml
+from bs4 import BeautifulSoup, Tag
 
 from scripts.ops.observability.grafana._action_affordances import (
     board_link_url,
     load_action_affordances,
 )
+from scripts.ops.observability.grafana.dashboard_context_links import PATH_BY_UID
 from tests.integration._dashboard_layout_budgets import (
     LAYOUT_PROFILES,
     layout_dashboard_files,
@@ -104,6 +106,70 @@ def _is_bounded_list(panel: dict[str, Any]) -> bool:
 
 def _has_visible_link(panel: dict[str, Any]) -> bool:
     return any(str(link.get("title") or "").strip() for link in panel_links(panel))
+
+
+_BOARD_TARGETS = frozenset(board_link_url(uid) for uid in PATH_BY_UID)
+_HIDDEN_STYLE = re.compile(
+    r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)"
+    r"|opacity\s*:\s*0(?:\.0+)?|font-size\s*:\s*0(?:px|rem|em)?)"
+    r"\s*(?:!important\s*)?(?:;|$)",
+    re.IGNORECASE,
+)
+
+
+def _hidden_content(tag: Tag) -> bool:
+    return (
+        tag.name in {"script", "style", "template", "noscript"}
+        or tag.has_attr("hidden")
+        or tag.has_attr("inert")
+        or str(tag.get("aria-hidden")).lower() == "true"
+        or bool(_HIDDEN_STYLE.search(str(tag.get("style", ""))))
+    )
+
+
+def _has_html_action(panel: dict[str, Any]) -> bool:
+    """DASH-CTA-002 only. Count readable, keyboard-reachable scope links."""
+    options = panel.get("options") or {}
+    if panel.get("type") != "text" or options.get("mode") != "html":
+        return False
+    markup = BeautifulSoup(options.get("content") or "", "html.parser")
+    for node in markup.find_all(_hidden_content):
+        node.extract()
+    return any(
+        anchor.get("href") in _BOARD_TARGETS
+        and not str(anchor.get("tabindex", "")).strip().startswith("-")
+        and anchor.get_text(strip=True).strip("\u200b\ufeff")
+        for anchor in markup.find_all("a", href=True)
+    )
+
+
+@pytest.mark.parametrize(
+    ("markup", "expected"),
+    [
+        ('<a href="{url}"><b>Data Quality</b></a>', True),
+        ('<a hidden href="{url}">Hidden</a><a href="{url}">Open</a>', True),
+        ("No action", False),
+        ('<a href="{url}">&nbsp;</a>', False),
+        ('<a href="{url}"><b hidden>Open</b></a>', False),
+        ('<div style="display: none"><a href="{url}">Open</a></div>', False),
+        ('<a style="visibility:hidden" href="{url}">Open</a>', False),
+        ('<a aria-hidden="true" href="{url}">Open</a>', False),
+        ('<a tabindex="-1" href="{url}">Open</a>', False),
+        ('<a href="#">Open</a>', False),
+        ('<a href="javascript:void(0)">Open</a>', False),
+        ('<a href="/d/unknown/unknown">Open</a>', False),
+    ],
+)
+def test_html_action_requires_a_visible_scoped_destination(
+    markup: str, expected: bool
+) -> None:
+    url = board_link_url("bioetl-dq-v2").replace("&", "&amp;")
+    options = {"mode": "html", "content": markup.format(url=url)}
+    panel = {"type": "text", "options": options}
+    assert _has_html_action(panel) is expected
+    assert not _has_visible_link(panel)
+    options["mode"] = "code"
+    assert not _has_html_action(panel)
 
 
 def _panel_level_links(panel: dict[str, Any]) -> list[dict[str, Any]]:
@@ -231,7 +297,7 @@ def test_long_description_panels_expose_a_visible_next_step(
             if len(_description(panel)) <= budget:
                 continue
             key = (path.name, int(panel.get("id") or -1))
-            if _has_visible_link(panel):
+            if _has_visible_link(panel) or _has_html_action(panel):
                 if key in allowlist:
                     stale.append(f"{path.name}:id={panel.get('id')}")
                 continue

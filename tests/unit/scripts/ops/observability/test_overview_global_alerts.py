@@ -60,7 +60,7 @@ def test_global_alerts_retain_donor_query_and_complete_list() -> None:
     assert "Since" not in columns["options"].get("renameByName", {}).values()
     assert all(t["id"] != "limit" for t in summary["transformations"])
     assert summary["options"]["footer"]["enablePagination"] is True
-    assert summary["gridPos"] == {"x": 0, "y": 18, "w": 24, "h": 7}
+    assert summary["gridPos"] == {"x": 0, "y": 23, "w": 24, "h": 7}
     assert "repeat" not in summary
     assert 32005 not in panels and 22005 not in panels
     assert (
