@@ -42,7 +42,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "DOWN takes priority. MISSING DATA marks an incomplete observation. SLOW means p95 reaches 80% of that job's timeout over 5 minutes. An absent timeout is distinct from a measured zero target count.",
+      "description": "DOWN takes priority. MISSING DATA marks an incomplete observation. SLOW means p95 reaches 80% of that job's timeout over 5 minutes. An absent timeout is distinct from a measured zero target count. Targets is the configured pool size. Up counts targets with a successful latest scrape among observed samples. Missing samples can make Up incomplete. Open the target inventory for per-pool counts.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -102,6 +102,22 @@
               {
                 "id": "custom.width",
                 "value": 55
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Up"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 48
               }
             ]
           },
@@ -204,9 +220,21 @@
           "legendFormat": "{{job}} timeout",
           "range": false,
           "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (job) (up)",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "{{job}}",
+          "range": false,
+          "refId": "E"
         }
       ],
-      "title": "Scrape targets by job · 5m",
+      "title": "Scrape health · 5m",
       "transformations": [
         {
           "id": "joinByField",
@@ -223,21 +251,24 @@
               "Time 1": true,
               "Time 2": true,
               "Time 3": true,
-              "Time 4": true
+              "Time 4": true,
+              "Time 5": true
             },
             "indexByName": {
               "Value #A": 1,
               "Value #B": 2,
-              "Value #C": 3,
-              "Value #D": 4,
-              "job": 0
+              "Value #C": 4,
+              "Value #D": 5,
+              "job": 0,
+              "Value #E": 3
             },
             "renameByName": {
               "Value #A": "State",
               "Value #B": "Targets",
               "Value #C": "p95 (s)",
               "Value #D": "Timeout (s)",
-              "job": "Job"
+              "job": "Job",
+              "Value #E": "Up"
             }
           }
         },
@@ -253,21 +284,28 @@
           }
         }
       ],
-      "type": "table"
+      "type": "table",
+      "links": [
+        {
+          "targetBlank": false,
+          "title": "Open target inventory",
+          "url": "/d/UDdpyzz7z/prometheus-2-0-stats?viewPanel=41&${__url_time_range}"
+        }
+      ]
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Maximum per-target p95 by job. Equal, known timeouts appear as one reference in seconds. When known limits differ, the graph shows each job's percentage of its own timeout, with an 80% reference. Unknown limits do not produce a reference. Verified config values expire on reload.",
+      "description": "Maximum five-minute per-target p95 by job. Equal, known timeouts appear as one reference in seconds. When known limits differ, the graph shows each job's percentage of its own timeout, with an 80% reference. Unknown limits do not produce a reference. Verified config values expire on reload.",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "palette-classic"
           },
           "custom": {
-            "axisLabel": "",
+            "axisLabel": "Time (s)",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
@@ -324,6 +362,10 @@
               {
                 "id": "custom.axisPlacement",
                 "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Timeout used (%)"
               }
             ]
           },
@@ -415,8 +457,140 @@
           "refId": "D"
         }
       ],
-      "title": "Scrape p95 and timeout · 5m",
+      "title": "Scrape p95 and timeout",
       "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Measured Prometheus pool membership. Zero is an empty group; missing inventory has no series. View scrape health for the count with successful latest scrapes.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "noValue": "No telemetry",
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 14,
+        "x": 0,
+        "y": 8
+      },
+      "id": 41,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"}, \"job\", \"$1\", \"scrape_job\", \"(.+)\"))",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "{{job}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Targets by scrape pool",
+      "type": "stat",
+      "links": [
+        {
+          "targetBlank": false,
+          "title": "Inspect scrape health and Up",
+          "url": "/d/UDdpyzz7z/prometheus-2-0-stats?viewPanel=40&${__url_time_range}"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "prometheus_tsdb_wal_corruptions_total{job=\"prometheus\"}. Zero is measured; no matching series is METRIC ABSENT. A datasource/query error retains the panel error. The value is a cumulative count.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "mappings": [
+            {
+              "options": {
+                "match": "nan",
+                "result": {
+                  "text": "METRIC ABSENT"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "noValue": "METRIC ABSENT",
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 10,
+        "x": 14,
+        "y": 8
+      },
+      "id": 37,
+      "maxDataPoints": 100,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "text": {},
+        "textMode": "auto"
+      },
+      "pluginVersion": "8.1.0-pre",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "prometheus_tsdb_wal_corruptions_total{job=\"prometheus\"} or on() vector(NaN)",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "WAL corruptions",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "WAL corruptions",
+      "type": "stat"
     },
     {
       "datasource": {
@@ -429,7 +603,7 @@
             "mode": "palette-classic"
           },
           "custom": {
-            "axisLabel": "",
+            "axisLabel": "Samples/s",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
@@ -471,7 +645,7 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "suffix: samples/s"
         },
         "overrides": [
           {
@@ -508,9 +682,9 @@
       },
       "gridPos": {
         "h": 6,
-        "w": 6,
+        "w": 12,
         "x": 0,
-        "y": 8
+        "y": 14
       },
       "id": 3,
       "options": {
@@ -542,68 +716,8 @@
           "step": 20
         }
       ],
-      "title": "Samples Appended",
+      "title": "Samples appended",
       "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "Measured Prometheus pool membership. Zero is an empty group; missing inventory has no series.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "fixedColor": "text",
-            "mode": "fixed"
-          },
-          "mappings": [],
-          "noValue": "No telemetry",
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 8
-      },
-      "id": 41,
-      "options": {
-        "colorMode": "none",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "values": false
-        },
-        "text": {
-          "titleSize": 12,
-          "valueSize": 20
-        },
-        "textMode": "value_and_name",
-        "wideLayout": true
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job=\"prometheus\"}, \"job\", \"$1\", \"scrape_job\", \"(.+)\"))",
-          "format": "time_series",
-          "instant": true,
-          "legendFormat": "{{job}}",
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "Targets in each scrape pool",
-      "type": "stat"
     },
     {
       "datasource": {
@@ -665,9 +779,9 @@
       },
       "gridPos": {
         "h": 6,
-        "w": 6,
+        "w": 12,
         "x": 12,
-        "y": 8
+        "y": 14
       },
       "id": 16,
       "options": {
@@ -713,71 +827,6 @@
       ],
       "title": "Memory Profile",
       "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "prometheus_tsdb_wal_corruptions_total{job=\"prometheus\"}. Zero is measured; no matching series is METRIC ABSENT. A datasource/query error retains the panel error.",
-      "fieldConfig": {
-        "defaults": {
-          "decimals": 0,
-          "mappings": [
-            {
-              "options": {
-                "match": "nan",
-                "result": {
-                  "text": "METRIC ABSENT"
-                }
-              },
-              "type": "special"
-            }
-          ],
-          "noValue": "METRIC ABSENT",
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 18,
-        "y": 8
-      },
-      "id": 37,
-      "maxDataPoints": 100,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "values": false
-        },
-        "text": {},
-        "textMode": "auto"
-      },
-      "pluginVersion": "8.1.0-pre",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "prometheus_tsdb_wal_corruptions_total{job=\"prometheus\"} or on() vector(NaN)",
-          "format": "time_series",
-          "instant": true,
-          "legendFormat": "WAL corruptions",
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "WAL corruptions · count",
-      "type": "stat"
     },
     {
       "datasource": {
@@ -839,7 +888,7 @@
         "h": 6,
         "w": 6,
         "x": 0,
-        "y": 14
+        "y": 20
       },
       "id": 29,
       "options": {
@@ -977,7 +1026,7 @@
         "h": 6,
         "w": 6,
         "x": 6,
-        "y": 14
+        "y": 20
       },
       "id": 2,
       "options": {
@@ -1070,7 +1119,7 @@
         "h": 6,
         "w": 6,
         "x": 12,
-        "y": 14
+        "y": 20
       },
       "id": 33,
       "options": {
@@ -1114,8 +1163,8 @@
             "mode": "palette-classic"
           },
           "custom": {
-            "axisLabel": "",
-            "axisPlacement": "auto",
+            "axisLabel": "Collections/s",
+            "axisPlacement": "left",
             "barAlignment": 0,
             "drawStyle": "line",
             "fillOpacity": 10,
@@ -1156,7 +1205,7 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "suffix: collections/s"
         },
         "overrides": [
           {
@@ -1168,6 +1217,14 @@
               {
                 "id": "unit",
                 "value": "s"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Duration"
               }
             ]
           }
@@ -1177,7 +1234,7 @@
         "h": 6,
         "w": 6,
         "x": 18,
-        "y": 14
+        "y": 20
       },
       "id": 36,
       "options": {
@@ -1233,8 +1290,8 @@
             "mode": "palette-classic"
           },
           "custom": {
-            "axisLabel": "",
-            "axisPlacement": "auto",
+            "axisLabel": "Compactions/s",
+            "axisPlacement": "left",
             "barAlignment": 0,
             "drawStyle": "line",
             "fillOpacity": 0,
@@ -1275,18 +1332,26 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "suffix: compactions/s"
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "duration-p99"
+              "options": "Duration p99"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "s"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Duration"
               }
             ]
           }
@@ -1296,7 +1361,7 @@
         "h": 6,
         "w": 8,
         "x": 0,
-        "y": 20
+        "y": 26
       },
       "id": 20,
       "options": {
@@ -1322,7 +1387,7 @@
           "hide": false,
           "interval": "",
           "intervalFactor": 2,
-          "legendFormat": "duration-{{p99}}",
+          "legendFormat": "Duration p99",
           "refId": "A",
           "step": 20
         },
@@ -1377,7 +1442,7 @@
             "mode": "palette-classic"
           },
           "custom": {
-            "axisLabel": "",
+            "axisLabel": "Reloads/s",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
@@ -1418,7 +1483,7 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "suffix: reloads/s"
         },
         "overrides": []
       },
@@ -1426,7 +1491,7 @@
         "h": 6,
         "w": 8,
         "x": 8,
-        "y": 20
+        "y": 26
       },
       "id": 32,
       "options": {
@@ -1468,7 +1533,7 @@
           "step": 20
         }
       ],
-      "title": "Reload Count",
+      "title": "TSDB reload rate",
       "type": "timeseries"
     },
     {
@@ -1482,7 +1547,7 @@
             "mode": "palette-classic"
           },
           "custom": {
-            "axisLabel": "",
+            "axisLabel": "Duration",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
@@ -1523,7 +1588,7 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "s"
         },
         "overrides": []
       },
@@ -1531,7 +1596,7 @@
         "h": 6,
         "w": 8,
         "x": 16,
-        "y": 20
+        "y": 26
       },
       "id": 38,
       "options": {
@@ -1560,7 +1625,7 @@
           "step": 20
         }
       ],
-      "title": "Query Durations",
+      "title": "Query duration p99",
       "type": "timeseries"
     },
     {
@@ -1574,7 +1639,7 @@
             "mode": "palette-classic"
           },
           "custom": {
-            "axisLabel": "",
+            "axisLabel": "Duration",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
@@ -1623,7 +1688,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 26
+        "y": 32
       },
       "id": 35,
       "options": {
@@ -1653,7 +1718,7 @@
           "step": 10
         }
       ],
-      "title": "Rule Group Eval Duration",
+      "title": "Rule evaluation time",
       "type": "timeseries"
     },
     {
@@ -1667,7 +1732,7 @@
             "mode": "palette-classic"
           },
           "custom": {
-            "axisLabel": "",
+            "axisLabel": "Evaluations/s",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
@@ -1708,7 +1773,7 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "suffix: evaluations/s"
         },
         "overrides": []
       },
@@ -1716,7 +1781,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 26
+        "y": 32
       },
       "id": 39,
       "options": {
@@ -1757,7 +1822,7 @@
           "step": 10
         }
       ],
-      "title": "Rule Group Eval Activity",
+      "title": "Rule evaluations",
       "type": "timeseries"
     }
   ],

@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 import uuid
 from dataclasses import asdict, dataclass, replace
@@ -60,6 +61,7 @@ LOCAL_PLAYWRIGHT_LIB_DIR = Path(
     ".cache/grafana-screenshot-runtime/root/usr/lib/x86_64-linux-gnu"
 )
 EXIT_CREDENTIALS = 9
+EXIT_CAPTURE_LOCKED = 13
 
 
 @dataclass(frozen=True)
@@ -93,6 +95,7 @@ class RenderConfig:
     range_from: str = ""
     range_to: str = ""
     dashboard_profile: str = "native"
+    allow_concurrent_capture: bool = False
 
 
 @dataclass(frozen=True)
@@ -301,6 +304,99 @@ def _write_exclusive_text(path: Path, text: str) -> None:
         except OSError:
             pass
         raise
+
+
+class CaptureLockedError(RuntimeError):
+    """Raised when another capture already targets the same Grafana base URL."""
+
+
+def _capture_lock_path(base_url: str, lock_dir: Path | None = None) -> Path:
+    """Return the machine-local lock path serializing captures per Grafana URL."""
+    normalized = base_url.strip().rstrip("/").lower()
+    digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
+    parent = lock_dir if lock_dir is not None else Path(tempfile.gettempdir())
+    return parent / f"bioetl-grafana-capture-{digest}.lock"
+
+
+def _capture_holder_is_alive(pid: object) -> bool:
+    """Return True unless the recorded holder PID is provably gone."""
+    if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return True
+    return True
+
+
+def acquire_capture_lock(base_url: str, lock_dir: Path | None = None) -> Path:
+    """Claim the per-URL capture lock or raise CaptureLockedError.
+
+    Parallel captures against one Grafana overloaded its SQLite store
+    (HTTP 503, SQLITE_BUSY and handler timeouts at ~95% of 2 GiB, UX-18),
+    while a sequential rerun passed without a restart. Concurrent captures
+    therefore fail fast here instead of degrading the shared instance.
+    Stale locks left by dead processes are taken over; same-process
+    re-entry is allowed.
+    """
+    path = _capture_lock_path(base_url, lock_dir)
+    payload = json.dumps(
+        {
+            "pid": os.getpid(),
+            "started_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "base_url": base_url.strip().rstrip("/"),
+        }
+    )
+    for _ in range(2):
+        try:
+            descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        except FileExistsError:
+            try:
+                holder = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                holder = {}
+            if not isinstance(holder, dict):
+                holder = {}
+            holder_pid = holder.get("pid")
+            if holder_pid == os.getpid():
+                return path
+            if _capture_holder_is_alive(holder_pid):
+                raise CaptureLockedError(
+                    "another Grafana capture already targets "
+                    f"{base_url.strip().rstrip('/')}: locked by pid "
+                    f"{holder_pid} since {holder.get('started_at', 'unknown time')} "
+                    f"({path}); wait for it to finish or re-run with "
+                    "--allow-concurrent-capture only on an isolated instance "
+                    "after coordination"
+                ) from None
+            try:
+                path.unlink()
+            except OSError:
+                pass
+            continue
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+        return path
+    raise CaptureLockedError(
+        f"could not claim capture lock {path} after stale-holder retry"
+    )
+
+
+def release_capture_lock(path: Path) -> None:
+    """Release a lock previously claimed by this process; never touch others'."""
+    try:
+        holder = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if isinstance(holder, dict) and holder.get("pid") == os.getpid():
+        try:
+            path.unlink()
+        except OSError:
+            pass
 
 
 def _finalize_manifest(config: RenderConfig, manifest: dict[str, Any]) -> None:
@@ -703,6 +799,16 @@ def _build_render_parser() -> argparse.ArgumentParser:
             "optional datasource availability."
         ),
     )
+    parser.add_argument(
+        "--allow-concurrent-capture",
+        action="store_true",
+        help=(
+            "Bypass the per-URL capture lock. Only use on an isolated "
+            "instance after coordination: parallel captures against one "
+            "Grafana overloaded its SQLite store (HTTP 503, SQLITE_BUSY, "
+            "handler timeouts, UX-18)."
+        ),
+    )
     return parser
 
 
@@ -792,6 +898,7 @@ def _parse_args(argv: list[str] | None) -> RenderConfig:
         fixture_case=fixture_case,
         range_from=args.range_from,
         range_to=args.range_to,
+        allow_concurrent_capture=bool(args.allow_concurrent_capture),
     )
 
 
@@ -1814,6 +1921,18 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
 
+    if config.allow_concurrent_capture:
+        lock_path = None
+    else:
+        try:
+            lock_path = acquire_capture_lock(config.base_url)
+        except CaptureLockedError as exc:
+            print(str(exc))
+            return EXIT_CAPTURE_LOCKED
+        except OSError as exc:
+            print(f"capture lock unavailable: {exc}")
+            return 1
+
     try:
         if config.fallback == "playwright":
             return _run_playwright_fallback(config)
@@ -1843,6 +1962,9 @@ def main(argv: list[str] | None = None) -> int:
     except RuntimeError as exc:
         print(str(exc))
         return 1
+    finally:
+        if lock_path is not None:
+            release_capture_lock(lock_path)
 
     print("Done.")
     return 0

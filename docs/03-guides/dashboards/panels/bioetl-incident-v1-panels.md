@@ -216,10 +216,10 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 22012 | Inspect Stage Snapshot Clocks · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 2100 | Inspect Selected Run Summary | row |
 | 2101 | Review Selected Run Verdict | table |
+| 9452 | Inspect Selected Run Identity · Run Overview | text |
 | 9450 | Inspect Saved Run Evidence · Data Quality | row |
 | 9451 | Inspect Selected Run Domains · Data Quality | table |
 | 9460 | Inspect Selected Run Stages · Data Quality | text |
-| 9452 | Inspect Selected Run Identity · Run Overview | text |
 | 9700 | Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h | row |
 | 9701 | Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 8817 | Runtime blocker diagnostics | row |

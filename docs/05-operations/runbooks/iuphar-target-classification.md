@@ -37,6 +37,7 @@ ambiguous or mismatched record stops new operational writes.
 | Shadow | Use the shadow profile checks. |
 | Dry run | Check profile dependencies and applicable contracts without requesting write admission. |
 | Isolated exact replay or V36 qualification | Use the verified replay binding or the exact isolated V36 destination pair. |
+| Isolated V37 and V4 qualification | Require an executed, profile-bound RF-008 receipt and a writer bound to its exact local Silver/Gold pair. Verify the corresponding Composite Gold contract before writing. |
 | EX-013 acceptance qualification | Load the pinned qualification envelope with `require_acceptance=True`. |
 
 The schema-2 receipt validates the declared bounded scientific scope and
@@ -989,12 +990,20 @@ approval for production use.
    using that same snapshot.
    Preserve its completed evidence manifest and successful run report. A
    standalone kernel invocation does not prove pipeline integration.
-   For RF-006, rehearse the RF-004 or RF-005 review profile. Keep the shadow
-   physical table at `3.0.0`. The adapter computes the `3.7.0` projection for
-   the evidence store while shadow writes only the legacy business fields.
-   Use a fresh local data root and the profile's pinned SHA-256. This run
-   gives native evidence for the exact offline profile. Operational enrich
-   still requires an admitted profile, including its own accepted receipt.
+   For RF-006 release qualification, set the shadow profile rules to
+   `local-rules-2026.12.16-rf006` and use its pinned SHA-256. This version
+   uses the RF-005 computation. Keep the physical shadow table at `3.0.0`
+   in fresh local destinations. The adapter computes the `3.7.0` projection
+   for the evidence store. The shadow writer persists the legacy business fields.
+   RF-004 and RF-005 candidate profiles support shadow execution only.
+   The RF-006 release profile supports `enrich` on `3.7.0` after
+   its own schema-2 acceptance receipt passes validation against the exact
+   qualification profile, snapshot and Gold family registry.
+   Build the release snapshot from the official acquisition and coverage review.
+   The RF-003 species projection stays offline. Add individually approved
+   species and accession anchors through the reviewed supplemental records.
+   Preserve the source evidence for each such record and re-run RF-008 after
+   any change to the profile, snapshot or reference bindings.
 5. Run the following command after replacing every uppercase placeholder with
    an approved value. Choose a new output directory; acceptance does not
    overwrite an earlier occurrence.

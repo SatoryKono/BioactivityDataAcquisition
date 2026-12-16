@@ -426,8 +426,8 @@ def _place_stages_and_quality(payload: dict, row: dict, stages: dict) -> None:
         gridPos={"x": 15, "y": y, "w": 9, "h": 6},
         description=(
             "SELECTED RUN · Excluded-by-contract records summed across Bronze, Silver and Gold. "
-            "Exclusion rate uses Bronze records out: below soft limit OK, at soft limit WARN, at hard limit CRIT. "
-            "Limits come from pipeline configuration at dashboard generation, not historical run overrides. "
+            "The denominator is Bronze records out. Fully tracked empty Bronze output is shown as zero percent. The rate is OK below the soft limit, WARN from the soft limit, and CRIT from the hard limit. "
+            "The selected-run API reads the limits from the pipeline's current DQ configuration. "
             "UNKNOWN means incomplete tracking or invalid counters; SELECT RUN requires a Run ID. "
             "Failed requests remain QUERY ERROR. Quarantined, filtered and deduplicated records "
             "are separate outcomes and are not included."
@@ -507,10 +507,14 @@ def _place_stages_and_quality(payload: dict, row: dict, stages: dict) -> None:
                     },
                     # F-05 / §1.3: top/bottom halves — no overlapping ±center offsets.
                     "constraint": {"horizontal": "leftright", "vertical": "top"},
-                    "placement": {"left": 8, "right": 8, "top": top, "height": 70},
+                    "placement": {"left": 8, "right": 8, "top": top, "height": height},
                     "background": {"color": {"fixed": "transparent"}},
                 }
-                for field, size, top in (("status", 40, 8), ("detail", 16, 88))
+                for field, size, top, height in (
+                    ("status", 28, 4, 42),
+                    ("detail", 15, 50, 50),
+                    ("limits", 14, 104, 50),
+                )
             ],
         },
     }
@@ -618,9 +622,11 @@ def _provider_card(panels):
     provider["options"] = deepcopy(panels[9482]["options"])
     elements = provider["options"]["root"]["elements"]
     for element, field, top, height, size in (
-        (elements[0], "check_result_display", 4, 46, 28),
-        (elements[1], "provider_check_note", 54, 78, 16),
+        (elements[0], "check_result_display", 45, 36, 24),
+        (elements[1], "provider_check_note", 84, 65, 14),
+        (elements[2], "provider_check_scope", 2, 40, 14),
     ):
+        element["name"] = field
         element["config"]["text"]["field"] = field
         element["config"]["color"]["field"] = "check_result_display"
         element["config"]["size"] = size
@@ -633,12 +639,18 @@ def _provider_card(panels):
         {
             "id": "filterFieldsByName",
             "options": {
-                "include": {"names": ["check_result_display", "provider_check_note"]}
+                "include": {
+                    "names": [
+                        "check_result_display",
+                        "provider_check_note",
+                        "provider_check_scope",
+                    ]
+                }
             },
         }
     ]
     provider["description"] += (
-        " The visible note distinguishes a deliberately skipped provider probe from absent evidence; only the recorded provider observation is labelled Probe time. Run completion is not probe time."
+        " This card shows the first provider returned for the selected run. Open Provider Evidence to review every provider. The visible note distinguishes a deliberately skipped provider probe from absent evidence; only the recorded provider observation is labelled Probe time. Run completion is not probe time."
     )
 
 

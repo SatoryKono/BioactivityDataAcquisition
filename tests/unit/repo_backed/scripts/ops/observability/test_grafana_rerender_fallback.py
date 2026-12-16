@@ -1,6 +1,9 @@
 """Repo-backed tests for Grafana rerender fallback behavior."""
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 from urllib.error import URLError
@@ -28,7 +31,13 @@ def test_rerender_falls_back_to_playwright_on_render_failure(
     monkeypatch.setattr(rerender_subject, "_run_playwright_fallback", lambda *_: 0)
 
     result = rerender_subject.main(
-        ["--output-dir", str(tmp_path), "--fallback", "auto"]
+        [
+            "--output-dir",
+            str(tmp_path),
+            "--fallback",
+            "auto",
+            "--allow-concurrent-capture",
+        ]
     )
     assert result == 0
 
@@ -50,7 +59,13 @@ def test_rerender_auto_fallback_skips_frontend_probe_on_render_failure(
 
     monkeypatch.setattr(rerender_subject, "_request_json", fail_if_probed)
     result = rerender_subject.main(
-        ["--output-dir", str(tmp_path), "--fallback", "auto"]
+        [
+            "--output-dir",
+            str(tmp_path),
+            "--fallback",
+            "auto",
+            "--allow-concurrent-capture",
+        ]
     )
     assert result == 0
 
@@ -177,3 +192,75 @@ def test_rerender_resolves_node_from_repo_local_bin(
     monkeypatch.setattr(rerender_subject, "_repo_root", lambda: tmp_path)
 
     assert rerender_subject._resolve_node_executable() == str(node_path)
+
+
+def test_capture_lock_roundtrip_acquires_and_releases(tmp_path: Path) -> None:
+    path = rerender_subject.acquire_capture_lock(
+        "http://localhost:3000", lock_dir=tmp_path
+    )
+    assert path.is_file()
+    holder = json.loads(path.read_text(encoding="utf-8"))
+    assert holder["pid"] == os.getpid()
+    rerender_subject.release_capture_lock(path)
+    assert not path.exists()
+    rerender_subject.release_capture_lock(path)
+
+
+def test_capture_lock_is_reentrant_for_same_process(tmp_path: Path) -> None:
+    first = rerender_subject.acquire_capture_lock(
+        "http://localhost:3000", lock_dir=tmp_path
+    )
+    second = rerender_subject.acquire_capture_lock(
+        "http://localhost:3000", lock_dir=tmp_path
+    )
+    assert first == second
+    rerender_subject.release_capture_lock(first)
+    assert not first.exists()
+
+
+def test_capture_lock_takes_over_dead_holder(tmp_path: Path) -> None:
+    proc = subprocess.Popen([sys.executable, "-c", "pass"])
+    proc.wait()
+    stale = rerender_subject._capture_lock_path(
+        "http://localhost:3000", lock_dir=tmp_path
+    )
+    stale.write_text(
+        json.dumps({"pid": proc.pid, "started_at": "stale"}),
+        encoding="utf-8",
+    )
+    path = rerender_subject.acquire_capture_lock(
+        "http://localhost:3000", lock_dir=tmp_path
+    )
+    assert json.loads(path.read_text(encoding="utf-8"))["pid"] == os.getpid()
+    rerender_subject.release_capture_lock(path)
+
+
+def test_capture_lock_refuses_live_holder(tmp_path: Path, monkeypatch: Any) -> None:
+    holder_path = rerender_subject._capture_lock_path(
+        "http://localhost:3000", lock_dir=tmp_path
+    )
+    holder_path.write_text(
+        json.dumps({"pid": 424242, "started_at": "2026-12-16T00:00:00"}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(rerender_subject, "_capture_holder_is_alive", lambda _pid: True)
+    with pytest.raises(rerender_subject.CaptureLockedError, match="already targets"):
+        rerender_subject.acquire_capture_lock(
+            "http://localhost:3000", lock_dir=tmp_path
+        )
+
+
+def test_main_returns_locked_exit_when_capture_busy(
+    tmp_path: Path, monkeypatch: Any, capsys: Any
+) -> None:
+    monkeypatch.setenv("GF_SECURITY_ADMIN_PASSWORD", "changeme")
+    monkeypatch.setattr(
+        rerender_subject,
+        "acquire_capture_lock",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            rerender_subject.CaptureLockedError("busy")
+        ),
+    )
+    result = rerender_subject.main(["--output-dir", str(tmp_path / "shots")])
+    assert result == rerender_subject.EXIT_CAPTURE_LOCKED
+    assert "busy" in capsys.readouterr().out
