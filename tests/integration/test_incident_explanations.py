@@ -391,3 +391,57 @@ def test_global_suspects_route_to_row_scope_without_reusing_a_saved_run(profile)
         selected = panel["transformations"][0]["options"]["filters"][0]
         assert selected["fieldName"] == "_bioetl_frame"
         assert selected["config"]["options"]["value"] == frame
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_incident_actions_keep_menu_boundaries_and_focus_context(profile):
+    from tests.integration._grafana_test_support import (
+        get_dashboard_panels,
+        load_dashboard,
+    )
+
+    def check_menus(item):
+        if isinstance(item, dict):
+            for value in item.values():
+                check_menus(value)
+        elif isinstance(item, list):
+            actions = [
+                (link["title"], link["url"])
+                for link in item
+                if isinstance(link, dict) and "url" in link and "title" in link
+            ]
+            assert len(actions) == len(set(actions)), actions
+            for child in item:
+                check_menus(child)
+
+    model = load_dashboard(Path("grafana", profile, "bioetl-incident-v1.json"))
+    check_menus(model["panels"])
+    panels = {panel["id"]: panel for panel in get_dashboard_panels(model)}
+    assert panels[2005]["links"] == panels[22005]["links"]
+    assert (
+        "incident-response.md"
+        in panels[2005]["fieldConfig"]["defaults"]["links"][0]["url"]
+    )
+    for panel_id in (22005, 9701):
+        (action,) = panels[panel_id]["links"]
+        assert action["title"].startswith("Expand ")
+        assert action["targetBlank"] is False
+        url = urlsplit(action["url"])
+        assert url.path == "/d/bioetl-incident-v1/5-incident-workspace"
+        assert parse_qs(url.query)["viewPanel"] == [str(panel_id)]
+        for key in ("workflow", "pipeline", "run_type", "run_id"):
+            assert "${" + key + ":queryparam}" in url.query
+        assert "${__url_time_range}" in url.query
+
+    # Both cards must work in isolation, even when the fleet row is collapsed.
+    def queries(panel):
+        if profile == "dashboards-adaptive":
+            return panel["options"]["currentView"]["queries"]
+        return panel["targets"]
+
+    assert queries(panels[9401]) == queries(panels[18940])
+    for panel_id in (9401, 18940):
+        assert panels[panel_id]["datasource"]["type"] == "prometheus"
+        (query,) = queries(panels[panel_id])
+        assert query["instant"] is True
+        assert "bioetl_workflow_scope_priority_by_input" in query["expr"]

@@ -717,7 +717,7 @@
           "decimals": 0,
           "links": [
             {
-              "title": "Inspect workflow evidence at period end",
+              "title": "Expand workflow evidence at period end",
               "url": "/d/bioetl-incident-v1/?viewPanel=9701&var-workflow=${__field.labels.workflow:percentencode}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
               "targetBlank": false,
               "includeVars": false
@@ -2240,13 +2240,7 @@
       "links": [
         {
           "includeVars": false,
-          "title": "Open all global alerts (no row truncation)",
-          "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=22005&${__url_time_range}",
-          "targetBlank": false
-        },
-        {
-          "includeVars": false,
-          "title": "Open all global alerts (no row truncation)",
+          "title": "Expand all global alerts (no row truncation)",
           "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=22005&${__url_time_range}",
           "targetBlank": false
         }
@@ -4300,7 +4294,7 @@
           "links": [
             {
               "includeVars": false,
-              "title": "Open all global alerts (no row truncation)",
+              "title": "Expand all global alerts (no row truncation)",
               "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=22005&${__url_time_range}",
               "targetBlank": false
             }
@@ -6530,8 +6524,8 @@
           },
           "links": [
             {
-              "title": "Inspect workflow evidence at period end",
-              "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${__url_time_range}",
+              "title": "Expand workflow evidence at period end",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
               "targetBlank": false,
               "includeVars": false
             }
@@ -6917,7 +6911,7 @@
                 {
                   "includeVars": false,
                   "targetBlank": false,
-                  "title": "Inspect workflow evidence at period end",
+                  "title": "Expand workflow evidence at period end",
                   "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&var-workflow=${__field.labels.workflow:percentencode}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}"
                 }
               ]

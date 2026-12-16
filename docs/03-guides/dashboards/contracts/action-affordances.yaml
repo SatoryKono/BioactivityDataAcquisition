@@ -342,7 +342,7 @@ list_completeness:
     mode: limited
     limit: 3
     disclosure: link
-    disclosure_label: Open all global alerts (no row truncation)
+    disclosure_label: Expand all global alerts (no row truncation)
   - dashboard: bioetl-incident-v1.json
     id: 22005
     mode: paginated

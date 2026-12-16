@@ -917,8 +917,8 @@ _INCIDENT_RUNBOOK_TITLES = {
 _INCIDENT_VIEW_TITLES = {
     "242": "Inspect active blocker",
     "9101": "Inspect top blockers",
-    "9701": "Inspect Current Workflow Evidence",
-    "22005": "Open all global alerts (no row truncation)",
+    "9701": "Expand current workflow evidence",
+    "22005": "Expand all global alerts (no row truncation)",
 }
 _WORKSPACE_TARGETS = ("bioetl-control-plane-v1", "bioetl-overview-v2", "bioetl-dq-v2")
 
@@ -966,9 +966,15 @@ def _align_panel_links(panel: dict) -> None:
         defaults.get("links", []),
         panel.get("options", {}).get("dataLinks", []),
     ):
+        unique = []
         for link in links:
             if title := _incident_link_title(link.get("url", "")):
                 link["title"] = title
+            # Different authoring labels can converge on the same action.
+            # Keep each menu independent of other fields and the panel.
+            if link not in unique:
+                unique.append(link)
+        links[:] = unique
 
 
 def align_incident_link_titles(panels: list[dict]) -> None:
@@ -1062,7 +1068,7 @@ def _configure_incident_detail_rows(rows: list[dict]) -> None:
                 child["links"] = [
                     {
                         "title": "Inspect Current Workflow Evidence",
-                        "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${__url_time_range}",
+                        "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
                         "targetBlank": False,
                         "includeVars": False,
                     }
