@@ -317,7 +317,6 @@ def test_non_composition_builder_suffix_policy_is_exception_free() -> None:
     assert {item.path for item in rule.allowed_modules} == {
         "src/bioetl/domain/value_objects/dq_report_builder.py",
         "src/bioetl/infrastructure/adapters/crossref/client_builders.py",
-        "src/bioetl/infrastructure/adapters/crossref/query_builder.py",
     }
 
 

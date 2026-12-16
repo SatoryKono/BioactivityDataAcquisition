@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from bioetl.infrastructure.adapters.common.api_request_collector import (
         APIRequestCollector,
     )
-    from bioetl.infrastructure.adapters.crossref.query_builder import (
+    from bioetl.infrastructure.adapters.crossref.query_planner import (
         CrossRefQueryPlanner,
     )
     from bioetl.infrastructure.adapters.crossref.response_mapper import (
