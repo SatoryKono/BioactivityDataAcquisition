@@ -625,6 +625,38 @@ The auditor's interval and rate-interval macro substitutions remain fixed at fiv
 minutes; changing the range step changes evaluation spacing only. Record these
 settings and inspect the rendered panel before claiming browser parity.
 
+### 6e. Sequential capture rule and timeout triage (UX-18)
+
+Parallel screenshot captures against one Grafana overloaded its SQLite
+store: HTTP 503, `SQLITE_BUSY` and handler timeouts at 1.908 GiB of a
+2 GiB container with `oom_kill` at zero. A sequential rerun passed without
+a restart, so the failure was transient contention, not a leak or a dead
+endpoint. Do not raise memory, timeout or budget limits to work around it.
+
+`python -m scripts.ops rerender-grafana` serializes captures per Grafana
+base URL with a machine-local lock and fails fast with exit 13 when
+another capture already targets the same instance. Re-run with
+`--allow-concurrent-capture` only on an isolated instance after explicit
+coordination. A lock left by a dead process is taken over automatically;
+a lock held by a live process is never stolen.
+
+Reproduce the 15.12.2026 signature on an authorized stand only, never on
+the working instance without approval. Start with one sequential control
+pass over the eight UIDs, then compare against the incident:
+
+- `python -m scripts.ops check-grafana-audit-preflight`
+- `python -m scripts.ops rerender-grafana` with one UID at a time
+- Record per UID: Grafana version, range, selection, time to first useful
+  row, request durations and queue, plus every 5xx, timeout and
+  incomplete render with its network response and interface state.
+- A successful health check and a correct URL alone do not prove a panel
+  rendered. Match container logs and counters against the panel evidence.
+
+Missing data still needed to close the loop: the per-UID 5xx/timeout
+table from the authorized stand, cold-open versus repeated measurements,
+and the request that tipped the SQLite store over. Keep admission and
+timeout budgets unchanged.
+
 ### 7. Operator Sign-off
 
 - [ ] Metrics endpoint is reachable
