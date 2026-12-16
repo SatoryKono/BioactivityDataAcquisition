@@ -76,13 +76,19 @@ def test_provider_status_uses_filtered_vectors_in_severity_order():
     assert panel["type"] == "canvas"
     assert {
         e["config"]["text"]["field"] for e in panel["options"]["root"]["elements"]
-    } == {"check_result_display", "provider_check_note"}
+    } == {"check_result_display", "provider_check_note", "provider_check_scope"}
     assert any(
         t.get("id") == "filterFieldsByName"
         and t.get("options", {}).get("include", {}).get("names")
-        == ["check_result_display", "provider_check_note"]
+        == ["check_result_display", "provider_check_note", "provider_check_scope"]
         for t in panel.get("transformations") or []
     )
+    assert "first provider returned" in description
+    assert any(
+        transform["id"] == "limit" and transform["options"]["limitField"] == 1
+        for transform in panel["transformations"]
+    )
+    assert "viewPanel=9480" in panel["links"][0]["url"]
     assert "NOT PROBED" in json.dumps(
         panel["fieldConfig"]["defaults"]["mappings"], ensure_ascii=False
     )
