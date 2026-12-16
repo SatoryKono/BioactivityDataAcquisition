@@ -729,7 +729,7 @@ def test_ambiguous_cells_and_any_subunit_row_fail_closed(tmp_path, monkeypatch):
         {"Target id": "2351", "Subunit id": "3", "Human SwissProt": "P07711"}
     )
     path = tmp_path / "raw.csv"
-    path.write_text(output.getvalue(), encoding="utf-8")
+    path.write_text(output.getvalue(), encoding="utf-8", newline="")
     monkeypatch.setattr(
         _raw_candidate_qualification,
         "RAW_SHA256",
@@ -770,7 +770,7 @@ def test_v2_text_scopes_require_same_row_species_witness(tmp_path, monkeypatch):
         }
     )
     path = tmp_path / "raw.csv"
-    path.write_text(output.getvalue(), encoding="utf-8")
+    path.write_text(output.getvalue(), encoding="utf-8", newline="")
     monkeypatch.setattr(
         _raw_candidate_qualification,
         "RAW_SHA256",
@@ -832,7 +832,7 @@ def test_v2_scalar_text_keeps_backslashes_but_synonyms_decode(tmp_path, monkeypa
         }
     )
     path = tmp_path / "raw.csv"
-    path.write_text(output.getvalue(), encoding="utf-8")
+    path.write_text(output.getvalue(), encoding="utf-8", newline="")
     monkeypatch.setattr(
         _raw_candidate_qualification,
         "RAW_SHA256",

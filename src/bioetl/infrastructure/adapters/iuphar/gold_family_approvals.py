@@ -17,6 +17,7 @@ from iuphar_target_class.gold_cohort_catalog import (
 from iuphar_target_class.gold_family_policy import GoldFamilyApproval
 from iuphar_target_class.identifier_normalization import parse_uniprot_isoform
 from iuphar_target_class.identifier_roles import GOLD_FAMILY_POLICY_VERSION
+from iuphar_target_class.proteasome_candidates import PROTEASOME_CLASSES
 
 from ._manifest import (
     checked_bytes,
@@ -34,6 +35,7 @@ _RULE_CLASSES = {
     rule.rule_id: rule.proposed_class
     for rule in (*GO_FAMILIES, *SPECIFIC_FAMILIES, *GENE_FAMILIES, GEF, *RNA_FAMILIES)
 }
+_RULE_CLASSES.update(PROTEASOME_CLASSES)
 _KEYS = {field.name for field in fields(GoldFamilyApproval)}
 
 
