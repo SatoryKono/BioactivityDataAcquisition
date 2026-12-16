@@ -11,13 +11,21 @@ const RUN = '8a7c8000-396c-5244-9436-27ff1ccbd95f';
 const requestHref = '/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/selected-run-status?run_id=${run_id}';
 const catalogHref = '/d/bioetl-run-explorer-v1/1-run-explorer?var-run_id=-';
 const checksHref = '/d/bioetl-control-plane-v1/2-replay-readiness?var-run_id=${run_id}&viewPanel=9423';
+const nextActions = {
+  'SELECT RUN': 'Choose a Run ID in Run Explorer',
+  READY: 'Review the passed checks before replay',
+  BLOCKED: 'Resolve failed checks before replay',
+  INSUFFICIENT: 'Review unverified checks and recover missing evidence',
+  UNSUPPORTED: 'Review the supported replay modes',
+  'QUERY ERROR': 'Retry the evidence query',
+};
 const originalFetch = globalThis.fetch;
 const request = jest.fn();
 const refreshes = new Subject<void>();
 const eventBus = { getStream: () => refreshes };
 const props = (runId: string): PanelProps<AdaptiveTableOptions> => ({
   eventBus,
-  options: { replayVerdict: { requestHref, catalogHref, checksHref } },
+  options: { replayVerdict: { requestHref, catalogHref, checksHref, nextActions } },
   replaceVariables: (value: string) => value.replace('${run_id}', runId),
 }) as unknown as PanelProps<AdaptiveTableOptions>;
 
@@ -29,7 +37,7 @@ afterEach(() => { globalThis.fetch = originalFetch; });
 
 it('directs a missing selection to the catalog without reading run evidence', () => {
   render(<ReplayVerdict {...props('-')} />);
-  expect(screen.getByRole('link', { name: 'Select run' })).toHaveAttribute('href', catalogHref);
+  expect(screen.getByRole('link', { name: nextActions['SELECT RUN'] })).toHaveAttribute('href', catalogHref);
   expect(request).not.toHaveBeenCalled();
 });
 
@@ -40,7 +48,7 @@ it('shows loading until the exact run has returned its saved assessment', async 
   render(<ReplayVerdict {...props(RUN)} />);
   expect(screen.getByRole('status')).toHaveTextContent('Loading saved readiness');
   expect(await screen.findByText('READY')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'View replay checks' }))
+  expect(screen.getByRole('link', { name: nextActions.READY }))
     .toHaveAttribute('href', checksHref.replace('${run_id}', RUN));
 });
 
@@ -61,7 +69,7 @@ it('keeps source failure distinct from a successful response without an assessme
     ok: true, json: async () => ({ replay_readiness: [] }),
   });
   const view = render(<ReplayVerdict {...props(RUN)} />);
-  expect(await screen.findByRole('alert')).toHaveTextContent('Saved readiness unavailable');
+  expect(await screen.findByRole('alert')).toHaveTextContent(nextActions['QUERY ERROR']);
   view.rerender(<ReplayVerdict {...props('other-run')} />);
   expect(await screen.findByText('Unknown · no saved readiness')).toBeInTheDocument();
 });
@@ -71,7 +79,7 @@ it('refreshes the same Run ID after a source failure', async () => {
     ok: true, json: async () => ({ replay_readiness: [{ verdict: 'READY' }] }),
   });
   render(<ReplayVerdict {...props(RUN)} />);
-  expect(await screen.findByRole('alert')).toHaveTextContent('Saved readiness unavailable');
+  expect(await screen.findByRole('alert')).toHaveTextContent(nextActions['QUERY ERROR']);
   act(() => {
     refreshes.next();
     refreshes.next();
@@ -79,4 +87,36 @@ it('refreshes the same Run ID after a source failure', async () => {
   expect(await screen.findByText('READY')).toBeInTheDocument();
   expect(request).toHaveBeenCalledTimes(2);
   expect(request.mock.calls[0][0]).toBe(request.mock.calls[1][0]);
+});
+
+it.each(['READY', 'BLOCKED', 'INSUFFICIENT', 'UNSUPPORTED'] as const)(
+  'shows the configured action for %s without changing the verdict',
+  async (verdict) => {
+    request.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        replay_readiness: [{ verdict, blockers: 'terminal_status, another_check' }],
+      }),
+    });
+    render(<ReplayVerdict {...props(RUN)} />);
+    expect(await screen.findByText(verdict)).toBeInTheDocument();
+    expect(screen.getByText(nextActions[verdict])).toBeInTheDocument();
+    if (verdict === 'BLOCKED') {
+      const blocker = screen.getByText('First blocker: terminal status');
+      expect(blocker.nextElementSibling?.textContent).toBe(nextActions.BLOCKED);
+    } else {
+      expect(screen.queryByText(/First blocker:/)).not.toBeInTheDocument();
+    }
+  }
+);
+
+it('shows the source label and retry action returned for a failed assessment', async () => {
+  request.mockResolvedValue({
+    ok: true,
+    json: async () => ({ replay_readiness: [{ verdict: 'QUERY ERROR', status_display: 'SOURCE QUEUE' }] }),
+  });
+  render(<ReplayVerdict {...props(RUN)} />);
+  expect(await screen.findByText('SOURCE QUEUE')).toBeInTheDocument();
+  expect(screen.getByText(nextActions['QUERY ERROR'])).toBeInTheDocument();
+  expect(screen.queryByRole('link')).not.toBeInTheDocument();
 });
