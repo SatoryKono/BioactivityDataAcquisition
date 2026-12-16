@@ -6145,6 +6145,31 @@
       "schema_version": 1,
       "trust_statement": "The source is pinned and is an ancestor of the current PR head. The verifier checks the final GitHub squash mapping, source ancestry, and matching trees after publication.",
       "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "8576791ae49e8395728900876671fd1c9cf6bd52"
+        },
+        "merged": true,
+        "number": 14464,
+        "merge_commit_sha": "3397f947afc0b3307ae15dd4ec23097da824d661",
+        "merged_at": "2026-12-16T19:55:16Z"
+      },
+      "retrieved_at_utc": "2026-12-16T20:00:41.672432+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/14464",
+      "reviewed_source_commits": [
+        "8874b9069018515412d4a0ecdee4dde032db6364"
+      ],
+      "schema_version": 1,
+      "trust_statement": "GitHub published the reviewed selector catalog source. The source is an ancestor of the PR head and the published head and squash trees match.",
+      "verification_mode": "live_github",
+      "merged_tree": "05baeb90e065eab9adae14a49162fc69e69bb91c"
     }
   ],
   "schema_version": 1,

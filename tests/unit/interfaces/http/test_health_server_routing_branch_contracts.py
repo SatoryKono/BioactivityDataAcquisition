@@ -15,10 +15,12 @@ from bioetl.interfaces.http import _health_server_records_table as records_table
 from bioetl.interfaces.http import (
     _health_server_filter_options_payload as filter_payload,
 )
+from bioetl.domain.ports import RunManifestPort, WorkflowManifestPort
 from bioetl.interfaces.http import _health_server_routing_support as routing_support
 from bioetl.interfaces.http._forensic_request_budget import (
     ForensicEndpointUnavailable,
 )
+from bioetl.interfaces.http._selector_catalog import SelectorCatalog
 
 
 pytestmark = pytest.mark.unit
@@ -82,6 +84,7 @@ class _RoutingHost(_ObservabilityHost):
         self._checkpoint_port: object | None = object()
         self._run_manifest_port: object | None = _ListPort()
         self._workflow_manifest_port: object | None = None
+        self._selector_catalog = SelectorCatalog()
         self._data_root: str | None = None
         self._runtime_source_id: str | None = None
 
@@ -829,9 +832,12 @@ async def test_routing_helpers_cover_non_list_and_workflow_port_paths(
     host._workflow_manifest_port = workflow_port
     monkeypatch.setattr(routing_support.asyncio, "to_thread", _inline_to_thread)
 
-    manifests = await routing_support._list_workflow_manifests(host)
+    _, workflows = await host._selector_catalog.read(
+        cast(RunManifestPort, host._run_manifest_port),
+        cast(WorkflowManifestPort, host._workflow_manifest_port),
+    )
 
-    assert manifests == ("workflow-a", "workflow-b")
+    assert workflows == ("workflow-a", "workflow-b")
     assert workflow_port.calls == 1
 
 
