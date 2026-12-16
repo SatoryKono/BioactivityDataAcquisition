@@ -94,19 +94,4 @@ allowlists:
     rationale: 'The trust addressee carries three inherited labels for one panel. Every label points
       at the same trust-reasons table, so the drift is a naming defect and not two destinations.'
     retire_when: 'One label wins for the trust addressee on the Replay Readiness board.'
-  first_window_cell_gaps:
-  - dashboard: bioetl-overview-v2.json
-    profiles:
-    - canonical
-    - adaptive
-    row: 3
-    columns:
-    - 16
-    - 24
-    owner: '@bioetl-observability'
-    rationale: 'The Overview answer band pairs the 16-column status table 9603 (h=4) with the
-      8-column stat card 9604 (h=3), so the fourth row of the band carries only the table half.
-      The first window holds exactly eight panels, the documented first_screen_max_panels ceiling,
-      so no extra panel may be added to fill the free columns.'
-    retire_when: 'The Overview answer band is re-laid out without an unfilled cell, or the operator
-      records a new first-screen panel ceiling.'
+  first_window_cell_gaps: []
