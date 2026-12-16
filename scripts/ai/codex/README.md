@@ -244,14 +244,13 @@ the MCP ensure helper; setup does not impose a smaller outer timeout.
 | `.codex/agents/*.toml` | Codex-only native discovery metadata |
 | `.codex/agents/*.md`, `.codex/skills/**` | canonical Codex discovery and behavior |
 | `~/.codex/config.toml` | user-owned preferences and generated local MCP block |
-| `.junie/**` | equal-peer Junie runtime under the mirror contract |
+| `.junie/**` | retired; do not reintroduce |
 | `.devin/**` | Devin-owned runtime behavior and tracked projections |
 
 После изменений runtime surfaces выполнить:
 
 ```bash
 bash scripts/ai/codex/setup_skills.sh --check
-bash scripts/ai/junie/check_junie_mirror.sh --check
 ```
 
 ## Retired Root Shim Verification

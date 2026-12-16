@@ -10,7 +10,7 @@ is not a runtime source and does not configure the OpenCode Meta Model surface.
 Read first, in this order:
 
 1. `AGENTS.md`
-1. `.codex/agents/CODEX-RUNTIME.md` and `.junie/agents/JUNIE-RUNTIME.md` (equal peers; plus `.junie/guidelines.md`)
+1. `.codex/agents/CODEX-RUNTIME.md` (Codex). Devin sessions use `.devin/agents/DEVIN-RUNTIME.md`.
 1. `.devin/agents/DEVIN-RUNTIME.md` for Devin sessions
 1. `docs/00-project/NORMATIVE_SOURCES.md`
 

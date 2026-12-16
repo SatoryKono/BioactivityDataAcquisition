@@ -23,7 +23,7 @@ ______________________________________________________________________
 | Surface | Primary role | Source-of-truth status | Editable for behavior | Expected content |
 | ----------------------- | --------------------------------- | ---------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `.codex/**` | Codex runtime surface | Canonical for tracked runtime behavior on `main` | Yes | portable `.codex/config.toml`, native `.codex/agents/*.toml`, behavioral `.codex/agents/*.md`, skills, and Codex orchestration |
-| `.junie/**` | JetBrains Junie runtime surface | Canonical for tracked runtime behavior on `main` (equal peer to `.codex/**`) | Yes, keeping parity with `.codex/**` | `.junie/guidelines.md` (root contract), `.junie/agents/**` (JUNIE-RUNTIME + 6 py-* profiles + README/ORCHESTRATION mirrors), `.junie/skills/**` (mirror of `.codex/skills/**`), `.junie/plans/**` |
+| `.junie/**` | Retired JetBrains Junie tree | Absent. MUST NOT return | No | Codex owns the former shared profiles and skills |
 | `.devin/agents/**`, `.devin/skills/**` | Devin runtime surface | Canonical for tracked Devin-specific runtime behavior | Yes, subject to Codex–Devin skill parity contracts | `DEVIN-RUNTIME`, custom profile entrypoints, orchestration, and Devin skill adaptations |
 | `.gemini/config.yaml` | Gemini Code Assist on GitHub | Tracked repository review config; not a BioETL runtime and not the OpenCode Meta Model surface | Yes, for that app's review settings only | `have_fun`, `memory_config`, `code_review`, `ignore_patterns` |
 | `.gemini/settings.json` | Gemini local config surface | Local-only runtime config; not a tracked behavior tree on `main` | Yes, for machine-local settings only | optional local checkout settings with machine-specific paths |
@@ -39,19 +39,10 @@ ______________________________________________________________________
 
 ## Source-of-Truth Rules
 
-1. `.codex/**` is the authoritative source for tracked Codex runtime behavior.
-   Project TOML config and native agent descriptors are Codex-only runtime
-   files declared in `junie-mirror-contract.json`; they are not copied into
-   Junie. `.codex/skills/**` is the canonical project-scoped skill behavioral
-   source. Native discovery and body injection require separate client evidence.
-1. `.junie/**` is the authoritative source for tracked JetBrains Junie runtime
-   behavior and is an **equal peer** to `.codex/**`. Parity between the two
-   runtime trees is a governance contract enforced by
-   `scripts/ai/junie/check_junie_mirror.sh` (contract file:
-   `scripts/ai/junie/junie-mirror-contract.json`). Automated sync propagates
-   in one direction (`.codex/** → .junie/**`); the reverse direction is
-   allowed only via a reviewed change that also updates the Codex side in the
-   same commit.
+1. `.codex/**` is the authoritative source for tracked Codex runtime behavior
+   and for shared `py-*` profiles and project skills. Native discovery and body
+   injection require separate client evidence. JetBrains Junie is retired:
+   `.junie/**` and `scripts/ai/junie/**` MUST NOT return.
 1. `.devin/agents/**` and `.devin/skills/**` are authoritative for tracked
    Devin-specific runtime behavior. Shared skill structure remains governed by
    the Codex–Devin mirror contract; Devin-native profile and invocation details
@@ -88,12 +79,10 @@ or a documentation-only change cannot activate a new project runtime.
 
 Default sync direction is:
 
-1. runtime tree changes first (`.codex/**` and `.junie/**` as equal peers;
-   `.devin/agents/**` and `.devin/skills/**` for Devin adaptations)
-1. runtime-mirror parity check: `bash scripts/ai/junie/check_junie_mirror.sh
-   --check` (or `--sync` when the mirror side needs regeneration from
-   `.codex/**`) whenever `.codex/agents/**`, `.codex/skills/**`,
-   `.junie/agents/**`, or `.junie/skills/**` were touched
+1. runtime tree changes first (`.codex/**`, plus `.devin/agents/**` and
+   `.devin/skills/**` for Devin adaptations)
+1. Codex–Devin skill parity check whenever `.codex/skills/**` or
+   `.devin/skills/**` were touched
 1. published/internal mirror refresh next (`docs/00-project/ai/**`)
 1. validation third
 1. governance/index refresh fourth, if the mirror contract changed
@@ -135,8 +124,7 @@ The following divergence is intentional and not a bug by itself:
   purposes instead of reproducing every runtime file verbatim
 - local-only Gemini config may exist without a tracked Gemini agent/skill tree
   on `main`
-- Codex-only `.codex/config.toml` and `.codex/agents/*.toml` intentionally have
-  no Junie counterpart; their exact inventory is declared as runtime-only
+- `.codex/config.toml` and `.codex/agents/*.toml` stay Codex-only
 
 The following divergence is not acceptable:
 
@@ -145,7 +133,7 @@ The following divergence is not acceptable:
   on `main`
 - contributor guidance tells users to edit a docs mirror instead of the runtime
   source for behavior changes
-- active Codex/Junie/Devin runtime surfaces depend on `.claude/**` as a canonical
+- active Codex or Devin runtime surfaces depend on `.claude/**` as a canonical
   behavior source
 - runtime config docs claim portability while a checked-in portable config
   depends on machine-local absolute paths
@@ -153,9 +141,8 @@ The following divergence is not acceptable:
 ## Edit Rules
 
 - Change runtime behavior:
-  edit the matching tracked runtime tree first (`.codex/**` or `.junie/**` —
-  they are equal peers and MUST stay in parity via
-  `scripts/ai/junie/check_junie_mirror.sh`; Devin adaptations in `.devin/agents/**` and `.devin/skills/**`).
+  edit the matching tracked runtime tree first (`.codex/**`, or Devin
+  adaptations in `.devin/agents/**` and `.devin/skills/**`).
 - Change published navigation or contributor guidance:
   edit `docs/00-project/ai/**`.
 - Change Gemini local-config classification:
@@ -163,40 +150,18 @@ The following divergence is not acceptable:
 - Change project-wide rules:
   edit governance/RULES/ADR surfaces, not AI mirrors.
 
-## Junie Ownership
+## Junie retirement
 
-- Owner: BioETL Team (same as `.codex/**`).
-- Runtime source of truth: `.junie/guidelines.md` (root contract) +
-  `.junie/agents/JUNIE-RUNTIME.md` (runtime map).
-- Tracked subtrees: `.junie/guidelines.md`, `.junie/agents/**`,
-  `.junie/skills/**`, `.junie/plans/**`. Selective un-ignore is declared in
-  `.gitignore`.
-- Machine-local subtrees (MUST remain untracked): `.junie/history/`,
-  `.junie/state/`, `.junie/cache/`.
-- Mirror contract: `scripts/ai/junie/junie-mirror-contract.json` (parity of
-  py-* agent profiles by filename + SHA-256, byte-identical shared agent docs
-  `README.md`/`ORCHESTRATION.md`, byte-identical `SKILLS-CATALOG.md`, and
-  full byte-identical `.codex/skills/**` ↔ `.junie/skills/**` tree; runtime-
-  only files are declared per side, `py-code-bot` is a documented exclusion).
-- Enforcement: `bash scripts/ai/junie/check_junie_mirror.sh --check` (read-
-  only, exit 1 on drift) and `--sync` (one-way `.codex/** → .junie/**`; never
-  writes into `.codex/**`).
-- Divergence policy: **not tolerated** for content covered by the contract.
-  Any behavior change MUST land in `.codex/**` first, then be propagated via
-  `--sync` (or, for coupled cross-runtime changes, in the same commit).
-  Reverse-direction fixes require a reviewed change that also updates the
-  Codex source in the same commit.
+JetBrains Junie is not a BioETL runtime. `.junie/**` and `scripts/ai/junie/**`
+are absent and MUST NOT be reintroduced. Shared profiles and skills live in
+`.codex/**`. Devin keeps its own tree.
 
 ## Practical Routing
 
 - Agent orchestration behavior for Codex -> `.codex/agents/**`
-- Agent orchestration behavior for Junie -> `.junie/agents/**` (equal peer;
-  parity with `.codex/agents/**` enforced by `check_junie_mirror.sh`)
 - Gemini agent behavior trees -> prohibited by `AGENTS.md`; documentation
   references do not authorize creation or activation.
 - Skill trigger/runtime behavior for Codex -> `.codex/skills/**`
-- Skill trigger/runtime behavior for Junie -> `.junie/skills/**` (equal peer;
-  parity with `.codex/skills/**` enforced by `check_junie_mirror.sh`)
 - Gemini skill behavior trees -> prohibited by `AGENTS.md`.
 - Gemini local config classification -> `MCP_LOCAL_RUNTIME_CONFIG.md`
 - **Devin orchestration context** -> use `.devin/agents/DEVIN-RUNTIME.md`,
@@ -235,11 +200,10 @@ The following divergence is not acceptable:
 
 ## Bounded guardrail semantic checks
 
-`scripts/ai/junie/junie-mirror-contract.json` owns the explicit
-`guardrail_obligations` used by the existing Junie checker and connected CI gate.
-It checks unique sections and complete required clauses for root/Junie entry
-contracts, all three runtime maps, precedence indexes, memory, and delegated
-validation. This includes env mutations/read policy, active user worktree scope,
+JetBrains Junie and its mirror checker are retired. Remaining guardrail
+checks cover the root contract, Codex and Devin runtime maps, precedence
+indexes, memory, and delegated validation. This includes env mutations/read
+policy, active user worktree scope,
 debt/full-tree restrictions, root hygiene/local-only behavior, runtime identity,
 context/memory triggers, authority, validation,
 Proof-or-Stop and subordinate disabled OpenCode. The tracked worktree placement/helper contract is checked textually; actual
@@ -262,8 +226,8 @@ tests; this is not a general natural-language contradiction detector.
 
 `--check` neither syncs files nor runs agents/services. A semantic failure in a
 root/runtime-only source requires a reviewed owner edit; one-way sync cannot
-repair that authority decision. Existing Codex–Junie content checks and
-Codex–Devin variant/reference checks remain required. CI wiring stays in the
+repair that authority decision. Codex–Devin variant/reference checks remain
+required. CI wiring stays in the
 existing parity job; no parallel gate or native rules format is introduced.
 Output separates content parity, bounded semantics and native loading/execution
 (NOT_PROVEN by this check). Expected effect is detection of the enumerated

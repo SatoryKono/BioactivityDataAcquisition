@@ -324,7 +324,7 @@ DES-014, DES-015, DES-017 — они описаны в §3 и должны бы�
 | W4 (панели) | 18 dashboard-интеграционных модулей + 6 QA-гейтов из §1.1 + свежий UX-отчёт + `check-dashboard-first-window-noscroll` |
 
 Изменения `grafana/dashboards/**` обязаны проходить
-`bash scripts/ai/junie/check_junie_mirror.sh --check` только если затронуты
+Codex–Devin skill parity только если затронуты
 runtime-зеркала; сами дашборды в зеркала не входят, но их правки обязаны
 проходить `pytest tests/integration/test_dashboard_operator_readability.py`
 и `pytest tests/integration/test_dashboard_first_window_noscroll.py`.

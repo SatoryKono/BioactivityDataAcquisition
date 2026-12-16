@@ -78,7 +78,6 @@ dashboards:
       - run_type
       - selected_run_id
       - selected_pipeline
-      - selected_context_snapshot
       - run_catalog_status
       - workflow_catalog_snapshot
       - pipeline_catalog_snapshot
@@ -120,7 +119,6 @@ dashboards:
       - run_type
       - selected_run_id
       - selected_pipeline
-      - selected_context_snapshot
       - run_catalog_status
       - workflow_catalog_snapshot
       - pipeline_catalog_snapshot

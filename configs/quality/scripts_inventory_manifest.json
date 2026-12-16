@@ -1,22 +1,42 @@
 {
   "schema_version": "1.0",
+<<<<<<< HEAD
   "generated_at": "2026-12-16T21:23:11.764134+00:00",
+||||||| 154b9d19d80
+  "generated_at": "2026-12-16T20:21:53.778320+00:00",
+=======
+<<<<<<< HEAD
+  "generated_at": "2026-12-16T20:22:51.904139+00:00",
+||||||| d6503b03407
+  "generated_at": "2026-12-16T19:22:09.398677+00:00",
+=======
+  "generated_at": "2026-12-16T20:21:53.778320+00:00",
+>>>>>>> origin/main
+>>>>>>> origin/main
   "summary": {
-    "total_scripts": 809,
+    "total_scripts": 807,
     "status_counts": {
-      "active": 335,
-      "supporting": 472,
+      "active": 334,
+      "supporting": 471,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
-      "agents": 13,
+      "agents": 11,
       "build": 18,
+<<<<<<< HEAD
+      "ci": 79,
+      "docs": 316,
+||||||| d6503b03407
+      "ci": 80,
+      "docs": 316,
+=======
       "ci": 80,
       "docs": 318,
+>>>>>>> origin/main
       "other": 22,
-      "scripts": 699,
+      "scripts": 697,
       "skills": 13,
-      "tests": 622
+      "tests": 619
     }
   },
   "scripts": [
@@ -302,7 +322,7 @@
       "agent_usage": [
         "CODEX-RUNTIME"
       ],
-      "reference_count": 37,
+      "reference_count": 38,
       "references": [
         {
           "path": ".codex/agents/CODEX-RUNTIME.md",
@@ -336,7 +356,7 @@
         },
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 155,
+          "line": 153,
           "source_group": "ci",
           "text": "run: python3 scripts/ai/codex/doctor.py static --no-write"
         },
@@ -423,7 +443,7 @@
         },
         {
           "path": "scripts/ai/codex/efficiency_baseline.py",
-          "line": 236,
+          "line": 234,
           "source_group": "scripts",
           "text": "headless = root / \"scripts\" / \"ai\" / \"codex\" / \"headless.sh\""
         },
@@ -699,7 +719,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1892,
+||||||| d6503b03407
+          "line": 1898,
+=======
           "line": 1911,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/helper/ensure-mcp.sh\","
         }
@@ -853,7 +879,7 @@
         },
         {
           "path": "scripts/ai/codex/README.md",
-          "line": 268,
+          "line": 267,
           "source_group": "scripts",
           "text": "- `scripts/ai/codex/helper/setup-wsl-complete.sh` for Bash setup;"
         },
@@ -1159,7 +1185,7 @@
       "references": [
         {
           "path": "scripts/ai/codex/native_runtime_contract.py",
-          "line": 421,
+          "line": 411,
           "source_group": "scripts",
           "text": "from scripts.ai.codex.local_mcp_routes import apply_local_routes"
         },
@@ -1583,7 +1609,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1680,
+||||||| d6503b03407
+          "line": 1683,
+=======
           "line": 1696,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/native_runtime_contract.py\": ("
         },
@@ -1855,7 +1887,7 @@
         },
         {
           "path": "scripts/ai/codex/README.md",
-          "line": 267,
+          "line": 266,
           "source_group": "scripts",
           "text": "- `scripts/ai/codex/setup-codex-wsl.bat` for Windows setup;"
         },
@@ -1972,7 +2004,13 @@
         },
         {
           "path": "tests/architecture/test_tech_debt_issues_5847_5852_closeout.py",
+<<<<<<< HEAD
+          "line": 280,
+||||||| d6503b03407
+          "line": 261,
+=======
           "line": 279,
+>>>>>>> origin/main
           "source_group": "tests",
           "text": "\"setup-codex-wsl.ps1\": \"scripts/ai/codex/setup.ps1\","
         }
@@ -2159,13 +2197,13 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md",
-          "line": 209,
+          "line": 174,
           "source_group": "docs",
           "text": "- **Cursor onboarding** -> after clone run `bash scripts/ai/cursor/setup_cursor.sh`"
         },
         {
           "path": "docs/00-project/ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md",
-          "line": 216,
+          "line": 181,
           "source_group": "docs",
           "text": "`.cursor/commands/`. `setup_cursor.sh` does not install rules or commands."
         },
@@ -2216,7 +2254,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1934,
+||||||| d6503b03407
+          "line": 1940,
+=======
           "line": 1953,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/cursor/setup_skills.sh\","
         },
@@ -3004,7 +3048,7 @@
       "references": [
         {
           "path": "docs/00-project/ai/README.md",
-          "line": 105,
+          "line": 103,
           "source_group": "docs",
           "text": "- Install skills: `.\\scripts\\ai\\grok\\install_skills.ps1`"
         },
@@ -3057,124 +3101,6 @@
       "next_step": "Retain as an optional personal/project installer for the tracked Grok skill sources; keep the docs tree authoritative and do not treat this machine-local copy helper as an active runtime surface."
     },
     {
-      "path": "scripts/ai/junie/check_junie_mirror.py",
-      "type": "py",
-      "status": "supporting",
-      "agent_usage": [],
-      "reference_count": 13,
-      "references": [
-        {
-          "path": "AGENTS.md",
-          "line": 157,
-          "source_group": "agents",
-          "text": "`.\\.venv-win\\Scripts\\python.exe scripts/ai/junie/check_junie_mirror.py --check`."
-        },
-        {
-          "path": "docs/00-project/ai/agents/policy/POST_CHANGE_VALIDATION.md",
-          "line": 65,
-          "source_group": "docs",
-          "text": "`.\\.venv-win\\Scripts\\python.exe scripts/ai/junie/check_junie_mirror.py --check`."
-        },
-        {
-          "path": "docs/00-project/governance/script-naming-conventions.md",
-          "line": 119,
-          "source_group": "docs",
-          "text": "- Python: `check_junie_mirror.py`"
-        },
-        {
-          "path": "scripts/ai/junie/check_junie_mirror.sh",
-          "line": 43,
-          "source_group": "scripts",
-          "text": "exec \"$PYTHON_BIN\" \"$SCRIPT_DIR/check_junie_mirror.py\" \"$MODE\""
-        },
-        {
-          "path": "scripts/ai/junie/junie-mirror-contract.json",
-          "line": 177,
-          "source_group": "scripts",
-          "text": "\"`scripts/ai/junie/check_junie_mirror.py --check`\","
-        },
-        {
-          "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 278,
-          "source_group": "scripts",
-          "text": "\"scripts/ai/junie/check_junie_mirror.py\","
-        },
-        {
-          "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1009,
-          "source_group": "scripts",
-          "text": "\"scripts/ai/junie/check_junie_mirror.py\": (JUNIE_RUNTIME_CI_TEST,),"
-        },
-        {
-          "path": "scripts/engineering/repo/scoped_checks.py",
-          "line": 169,
-          "source_group": "scripts",
-          "text": "_python(\"scripts/ai/junie/check_junie_mirror.py\", \"--check\"),"
-        }
-      ],
-      "owner": "@bioetl-platform",
-      "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Python implementation behind the canonical check_junie_mirror.sh entrypoint; keep direct contributor usage routed through the shell wrapper."
-    },
-    {
-      "path": "scripts/ai/junie/check_junie_mirror.sh",
-      "type": "sh",
-      "status": "active",
-      "agent_usage": [],
-      "reference_count": 30,
-      "references": [
-        {
-          "path": ".github/workflows/skills-consistency.yml",
-          "line": 304,
-          "source_group": "ci",
-          "text": "run: bash scripts/ai/junie/check_junie_mirror.sh --check"
-        },
-        {
-          "path": ".github/workflows/tests.yml",
-          "line": 2050,
-          "source_group": "ci",
-          "text": "bash scripts/ai/junie/check_junie_mirror.sh --check >> \"$log\" 2>&1"
-        },
-        {
-          "path": "AGENTS.md",
-          "line": 155,
-          "source_group": "agents",
-          "text": "`bash scripts/ai/junie/check_junie_mirror.sh --check` and report the"
-        },
-        {
-          "path": "docs/00-project/NORMATIVE_SOURCES.md",
-          "line": 126,
-          "source_group": "docs",
-          "text": "- `../../scripts/ai/junie/check_junie_mirror.sh` — `.codex/**` ↔ `.junie/**` parity check"
-        },
-        {
-          "path": "docs/00-project/ai/README.md",
-          "line": 37,
-          "source_group": "docs",
-          "text": "(parity: `bash scripts/ai/junie/check_junie_mirror.sh --check`)."
-        },
-        {
-          "path": "docs/00-project/ai/agents/README.md",
-          "line": 34,
-          "source_group": "docs",
-          "text": "`bash scripts/ai/junie/check_junie_mirror.sh --check`. Use this docs"
-        },
-        {
-          "path": "docs/00-project/ai/agents/agents/README.md",
-          "line": 26,
-          "source_group": "docs",
-          "text": "(parity via `scripts/ai/junie/check_junie_mirror.sh`). Devin uses"
-        },
-        {
-          "path": "docs/00-project/ai/agents/guides/MUSE.md",
-          "line": 122,
-          "source_group": "docs",
-          "text": "bash scripts/ai/junie/check_junie_mirror.sh --check"
-        }
-      ]
-    },
-    {
       "path": "scripts/ai/mcp/__main__.py",
       "type": "py",
       "status": "active",
@@ -3183,7 +3109,7 @@
       "references": [
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 158,
+          "line": 156,
           "source_group": "ci",
           "text": "run: python3 -m scripts.ai.mcp wrappers check"
         },
@@ -3308,7 +3234,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 717,
+          "line": 716,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/amp_memory_wrapper.sh\": ("
         },
@@ -3320,7 +3246,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1848,
+          "line": 1843,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/amp_memory_wrapper.sh\"], repo_root=root"
         }
@@ -3381,7 +3307,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3466,
+||||||| 154b9d19d80
+          "line": 3465,
+=======
+<<<<<<< HEAD
+          "line": 3444,
+||||||| d6503b03407
+          "line": 3451,
+=======
+          "line": 3465,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -3574,7 +3512,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1918,
+||||||| d6503b03407
+          "line": 1924,
+=======
           "line": 1937,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/github-mcp-wrapper.ps1\","
         },
@@ -3643,7 +3587,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1919,
+||||||| d6503b03407
+          "line": 1925,
+=======
           "line": 1938,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/github-mcp-wrapper.sh\","
         },
@@ -3713,7 +3663,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1894,
+||||||| d6503b03407
+          "line": 1900,
+=======
           "line": 1913,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_adr_analysis_wrapper.sh\","
         },
@@ -3738,7 +3694,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1941,
+||||||| d6503b03407
+          "line": 1947,
+=======
           "line": 1960,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.ps1\","
         },
@@ -3781,7 +3743,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1962,
+||||||| d6503b03407
+          "line": 1968,
+=======
           "line": 1981,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.sh\","
         },
@@ -3818,7 +3786,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1942,
+||||||| d6503b03407
+          "line": 1948,
+=======
           "line": 1961,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.ps1\","
         },
@@ -3879,7 +3853,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1943,
+||||||| d6503b03407
+          "line": 1949,
+=======
           "line": 1962,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.sh\","
         },
@@ -3961,7 +3941,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1895,
+||||||| d6503b03407
+          "line": 1901,
+=======
           "line": 1914,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_code_analyzer_wrapper.sh\","
         }
@@ -4018,7 +4004,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1944,
+||||||| d6503b03407
+          "line": 1950,
+=======
           "line": 1963,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_context7_wrapper.ps1\","
         },
@@ -4061,7 +4053,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1963,
+||||||| d6503b03407
+          "line": 1969,
+=======
           "line": 1982,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_context7_wrapper.sh\","
         },
@@ -4106,13 +4104,25 @@
         },
         {
           "path": "scripts/ai/codex/native_runtime_contract.py",
-          "line": 392,
+          "line": 382,
           "source_group": "scripts",
           "text": "str(repo_root / \"scripts/ai/mcp/mcp_deja_wrapper.ps1\"),"
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3418,
+||||||| 154b9d19d80
+          "line": 3417,
+=======
+<<<<<<< HEAD
+          "line": 3396,
+||||||| d6503b03407
+          "line": 3403,
+=======
+          "line": 3417,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.ps1\": ("
         },
@@ -4136,7 +4146,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1193,
+          "line": 1192,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/mcp_deja_wrapper.ps1\"], repo_root=repo_root"
         },
@@ -4173,7 +4183,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1896,
+||||||| d6503b03407
+          "line": 1902,
+=======
           "line": 1915,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.sh\","
         }
@@ -4299,7 +4315,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3424,
+||||||| 154b9d19d80
+          "line": 3423,
+=======
+<<<<<<< HEAD
+          "line": 3402,
+||||||| d6503b03407
+          "line": 3409,
+=======
+          "line": 3423,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         },
@@ -4335,7 +4363,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1172,
+          "line": 1171,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         }
@@ -4372,7 +4400,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3421,
+||||||| 154b9d19d80
+          "line": 3420,
+=======
+<<<<<<< HEAD
+          "line": 3399,
+||||||| d6503b03407
+          "line": 3406,
+=======
+          "line": 3420,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4384,7 +4424,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1174,
+          "line": 1173,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\","
         }
@@ -4405,7 +4445,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3417,
+||||||| 154b9d19d80
+          "line": 3416,
+=======
+<<<<<<< HEAD
+          "line": 3395,
+||||||| d6503b03407
+          "line": 3402,
+=======
+          "line": 3416,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4460,7 +4512,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3416,
+||||||| 154b9d19d80
+          "line": 3415,
+=======
+<<<<<<< HEAD
+          "line": 3394,
+||||||| d6503b03407
+          "line": 3401,
+=======
+          "line": 3415,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -4536,7 +4600,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1897,
+||||||| d6503b03407
+          "line": 1903,
+=======
           "line": 1916,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_github_actions_wrapper.sh\","
         },
@@ -4567,7 +4637,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1900,
+||||||| d6503b03407
+          "line": 1906,
+=======
           "line": 1919,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_memory_wrapper.ps1\","
         },
@@ -4624,7 +4700,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1901,
+||||||| d6503b03407
+          "line": 1907,
+=======
           "line": 1920,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_memory_wrapper.sh\","
         },
@@ -4788,7 +4870,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1902,
+||||||| d6503b03407
+          "line": 1908,
+=======
           "line": 1921,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.ps1\","
         },
@@ -4831,7 +4919,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1903,
+||||||| d6503b03407
+          "line": 1909,
+=======
           "line": 1922,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.sh\","
         },
@@ -4864,7 +4958,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1904,
+||||||| d6503b03407
+          "line": 1910,
+=======
           "line": 1923,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_memory_wrapper.ps1\","
         },
@@ -5148,13 +5248,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 723,
+          "line": 722,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1874,
+          "line": 1869,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
         }
@@ -5320,7 +5420,7 @@
       "references": [
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 98,
+          "line": 96,
           "source_group": "ci",
           "text": "bash scripts/ai/mcp/setup_public_fetch.sh"
         },
@@ -5332,13 +5432,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 724,
+          "line": 723,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1875,
+          "line": 1870,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
         }
@@ -5469,7 +5569,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3462,
+||||||| 154b9d19d80
+          "line": 3461,
+=======
+<<<<<<< HEAD
+          "line": 3440,
+||||||| d6503b03407
+          "line": 3447,
+=======
+          "line": 3461,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5481,7 +5593,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1175,
+          "line": 1174,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\","
         }
@@ -5518,7 +5630,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1920,
+||||||| d6503b03407
+          "line": 1926,
+=======
           "line": 1939,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/github_project_transport.mjs\","
         },
@@ -5555,7 +5673,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1945,
+||||||| d6503b03407
+          "line": 1951,
+=======
           "line": 1964,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/host_transport.mjs\","
         },
@@ -5604,7 +5728,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1946,
+||||||| d6503b03407
+          "line": 1952,
+=======
           "line": 1965,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/invoke_host_transport.ps1\","
         },
@@ -5665,7 +5795,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1947,
+||||||| d6503b03407
+          "line": 1953,
+=======
           "line": 1966,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/invoke_host_transport.sh\","
         },
@@ -5876,7 +6012,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3425,
+||||||| 154b9d19d80
+          "line": 3424,
+=======
+<<<<<<< HEAD
+          "line": 3403,
+||||||| d6503b03407
+          "line": 3410,
+=======
+          "line": 3424,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/protected_mcp_python.ps1\","
         },
@@ -5888,7 +6036,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1173,
+          "line": 1172,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/protected_mcp_python.ps1\","
         }
@@ -5907,13 +6055,13 @@
       "references": [
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 102,
+          "line": 100,
           "source_group": "ci",
           "text": "\"$runtime\" -I -S -B scripts/ai/mcp/support/public_fetch_runtime.py \\"
         },
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 109,
+          "line": 107,
           "source_group": "ci",
           "text": "scripts/ai/mcp/support/public_fetch_runtime.py \\"
         },
@@ -5925,13 +6073,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 281,
+          "line": 280,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 727,
+          "line": 726,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         },
@@ -5943,7 +6091,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1878,
+          "line": 1873,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         }
@@ -5962,7 +6110,7 @@
       "references": [
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 107,
+          "line": 105,
           "source_group": "ci",
           "text": "scripts/ai/mcp/support/public_fetch_stdio.py \\"
         },
@@ -5980,13 +6128,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 279,
+          "line": 278,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 725,
+          "line": 724,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         },
@@ -5998,7 +6146,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1876,
+          "line": 1871,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         }
@@ -6017,25 +6165,25 @@
       "references": [
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 108,
+          "line": 106,
           "source_group": "ci",
           "text": "scripts/ai/mcp/support/public_fetch_transport.py \\"
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 280,
+          "line": 279,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 726,
+          "line": 725,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1877,
+          "line": 1872,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         }
@@ -6072,7 +6220,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3458,
+||||||| 154b9d19d80
+          "line": 3457,
+=======
+<<<<<<< HEAD
+          "line": 3436,
+||||||| d6503b03407
+          "line": 3443,
+=======
+          "line": 3457,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6084,7 +6244,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1176,
+          "line": 1175,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\","
         },
@@ -6235,7 +6395,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3457,
+||||||| 154b9d19d80
+          "line": 3456,
+=======
+<<<<<<< HEAD
+          "line": 3435,
+||||||| d6503b03407
+          "line": 3442,
+=======
+          "line": 3456,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -6351,7 +6523,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1899,
+||||||| d6503b03407
+          "line": 1905,
+=======
           "line": 1918,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/test_env_loading.sh\","
         },
@@ -6434,13 +6612,13 @@
       "references": [
         {
           "path": "docs/00-project/ai/README.md",
-          "line": 99,
+          "line": 97,
           "source_group": "docs",
           "text": "- Ten-domain compile: `python -m scripts.ai.prompts compile --domain docs --profile audit-readonly`"
         },
         {
           "path": "docs/00-project/ai/README.md",
-          "line": 106,
+          "line": 104,
           "source_group": "docs",
           "text": "- CLI: `python -m scripts.ai.prompts list|render|check`"
         },
@@ -6851,7 +7029,7 @@
         },
         {
           "path": "docs/00-project/ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md",
-          "line": 215,
+          "line": 180,
           "source_group": "docs",
           "text": "`python -m scripts.ai.sync.cursor --deploy` into gitignored"
         },
@@ -6906,7 +7084,7 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md",
-          "line": 122,
+          "line": 111,
           "source_group": "docs",
           "text": "governance anchors, use `scripts/ai/sync/governance.py --check` before"
         },
@@ -6963,7 +7141,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 6,
+      "reference_count": 5,
       "references": [
         {
           "path": ".codex/skills/SKILLS-CATALOG.md",
@@ -6973,13 +7151,13 @@
         },
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 253,
+          "line": 251,
           "source_group": "ci",
           "text": "python -m scripts.ai.sync.runtime_skills"
         },
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 277,
+          "line": 275,
           "source_group": "ci",
           "text": "python -m scripts.ai.sync.runtime_skills"
         },
@@ -6988,12 +7166,6 @@
           "line": 23,
           "source_group": "docs",
           "text": "reconciliation uses `python -m scripts.ai.sync.runtime_skills --mode sync"
-        },
-        {
-          "path": "tests/architecture/test_junie_runtime_ci_contract.py",
-          "line": 50,
-          "source_group": "tests",
-          "text": "\"python -m scripts.ai.sync.runtime_skills\","
         },
         {
           "path": "tests/unit/scripts/test_runtime_skill_sync.py",
@@ -7244,7 +7416,7 @@
         },
         {
           "path": "scripts/ai/codex/native_runtime_contract.py",
-          "line": 191,
+          "line": 181,
           "source_group": "scripts",
           "text": "\"scripts/ai/vibe/launch.ps1\","
         },
@@ -7295,7 +7467,7 @@
         },
         {
           "path": "scripts/ai/codex/native_runtime_contract.py",
-          "line": 190,
+          "line": 180,
           "source_group": "scripts",
           "text": "\"scripts/ai/vibe/launch.sh\","
         },
@@ -9584,7 +9756,7 @@
         "ORCHESTRATION",
         "py-doc-bot"
       ],
-      "reference_count": 216,
+      "reference_count": 214,
       "references": [
         {
           "path": ".codex/agents/ORCHESTRATION.md",
@@ -9834,7 +10006,7 @@
       "agent_usage": [
         "py-doc-bot"
       ],
-      "reference_count": 42,
+      "reference_count": 41,
       "references": [
         {
           "path": ".codex/skills/py-doc-bot/SKILL.md",
@@ -9850,7 +10022,7 @@
         },
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 224,
+          "line": 222,
           "source_group": "ci",
           "text": "capture docs docs_runtime_checks docs_runtime python -m scripts.docs check-links"
         },
@@ -9874,7 +10046,7 @@
         },
         {
           "path": "docs/00-project/ai/agents/policy/POST_CHANGE_VALIDATION.md",
-          "line": 76,
+          "line": 70,
           "source_group": "docs",
           "text": "- run `python -m scripts.docs check-links` (full suite; the `--links --specs --configs` subset is insufficient — DOCS-PIPE-006, #11858)"
         },
@@ -12012,7 +12184,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3406,
+||||||| 154b9d19d80
+          "line": 3405,
+=======
+<<<<<<< HEAD
+          "line": 3384,
+||||||| d6503b03407
+          "line": 3391,
+=======
+          "line": 3405,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -12208,7 +12392,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3263,
+||||||| 154b9d19d80
+          "line": 3262,
+=======
+<<<<<<< HEAD
+          "line": 3241,
+||||||| d6503b03407
+          "line": 3248,
+=======
+          "line": 3262,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/presubmit_gate.py\": ("
         },
@@ -12251,7 +12447,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3485,
+||||||| 154b9d19d80
+          "line": 3484,
+=======
+<<<<<<< HEAD
+          "line": 3463,
+||||||| d6503b03407
+          "line": 3470,
+=======
+          "line": 3484,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -12454,7 +12662,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2142,
+          "line": 2134,
           "source_group": "ci",
           "text": "\"python -m scripts.engineering.ci.quality_integral_gate\" \\"
         },
@@ -13157,7 +13365,7 @@
       "references": [
         {
           "path": "scripts/ai/codex/efficiency_baseline.py",
-          "line": 328,
+          "line": 326,
           "source_group": "scripts",
           "text": "\"python\": platform.python_version(),"
         },
@@ -13601,7 +13809,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 866,
+          "line": 865,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/pretest_guardrails.ps1\": (SCOPED_CHECKS_TEST,),"
         },
@@ -13632,13 +13840,13 @@
       "references": [
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 221,
+          "line": 219,
           "source_group": "ci",
           "text": "capture governance pretest_guardrails governance bash scripts/engineering/dev/pretest_guardrails.sh \\"
         },
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2128,
+          "line": 2120,
           "source_group": "ci",
           "text": "\"bash scripts/engineering/dev/pretest_guardrails.sh\" \\"
         },
@@ -13656,7 +13864,7 @@
         },
         {
           "path": "scripts/ai/codex/hook_inventory.py",
-          "line": 260,
+          "line": 254,
           "source_group": "scripts",
           "text": "root / \"scripts/engineering/dev/pretest_guardrails.sh\""
         },
@@ -14324,7 +14532,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 871,
+          "line": 870,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/setup_bioetl_wsl.ps1\": ("
         },
@@ -14336,7 +14544,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1990,
+          "line": 1989,
           "source_group": "tests",
           "text": "[\"scripts/engineering/dev/setup_bioetl_wsl.ps1\"], repo_root=root"
         },
@@ -14692,7 +14900,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 2776,
+||||||| d6503b03407
+          "line": 2782,
+=======
           "line": 2796,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/zed_mypy.py\","
         },
@@ -15449,7 +15663,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 384,
+      "reference_count": 383,
       "references": [
         {
           "path": ".github/workflows/contract-governance-fast-check.yml",
@@ -15554,7 +15768,7 @@
       "references": [
         {
           "path": "scripts/ai/codex/native_runtime_contract.py",
-          "line": 371,
+          "line": 361,
           "source_group": "scripts",
           "text": "from scripts.engineering.qa._tracked_glob import git_discovery_environment"
         },
@@ -17435,7 +17649,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 2748,
+||||||| d6503b03407
+          "line": 2754,
+=======
           "line": 2768,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/generate_dashboard_audit_roster.py\","
         },
@@ -17934,7 +18154,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1354,
+          "line": 1351,
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/iuphar_target_acceptance.py\","
         },
@@ -18402,7 +18622,7 @@
       "references": [
         {
           "path": "AGENTS.md",
-          "line": 104,
+          "line": 102,
           "source_group": "agents",
           "text": "`python -m scripts.engineering.qa.refresh_governance_artifacts` for"
         },
@@ -19731,7 +19951,7 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/POST_CHANGE_VALIDATION.md",
-          "line": 109,
+          "line": 103,
           "source_group": "docs",
           "text": "generator from `scripts/engineering/qa/report_module_coverage_inventory.py`"
         },
@@ -20468,7 +20688,7 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/POST_CHANGE_VALIDATION.md",
-          "line": 108,
+          "line": 102,
           "source_group": "docs",
           "text": "`python -m scripts.engineering.qa.run_local_coverage_verify`, then run the"
         },
@@ -20594,13 +20814,25 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1726,
+||||||| d6503b03407
+          "line": 1730,
+=======
           "line": 1743,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/runtime_acceptance_12553.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1728,
+||||||| d6503b03407
+          "line": 1732,
+=======
           "line": 1745,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"tests/helpers/runtime_acceptance_12553.py\","
         },
@@ -20643,7 +20875,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1727,
+||||||| d6503b03407
+          "line": 1731,
+=======
           "line": 1744,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/runtime_acceptance_12553_coverage.py\","
         },
@@ -22840,7 +23078,7 @@
         },
         {
           "path": "scripts/engineering/repo/scoped_checks.py",
-          "line": 356,
+          "line": 345,
           "source_group": "scripts",
           "text": "str(Path(__file__).with_name(\"budget_guard.py\")),"
         },
@@ -22946,7 +23184,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3662,
+||||||| 154b9d19d80
+          "line": 3661,
+=======
+<<<<<<< HEAD
+          "line": 3640,
+||||||| d6503b03407
+          "line": 3647,
+=======
+          "line": 3661,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -22957,7 +23207,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 25,
+      "reference_count": 22,
       "references": [
         {
           "path": ".github/workflows/no-partial-tree-commits.yml",
@@ -22979,13 +23229,13 @@
         },
         {
           "path": "AGENTS.md",
-          "line": 212,
+          "line": 206,
           "source_group": "agents",
           "text": "`python scripts/engineering/repo/check_no_partial_tree.py --base origin/main --tip HEAD`."
         },
         {
           "path": "AGENTS.md",
-          "line": 281,
+          "line": 273,
           "source_group": "agents",
           "text": "commit gate (`check_no_partial_tree.py`) and every other root guardrail"
         },
@@ -23002,10 +23252,10 @@
           "text": "python -B scripts/engineering/repo/check_no_partial_tree.py --base origin/main --tip HEAD"
         },
         {
-          "path": "scripts/ai/junie/junie-mirror-contract.json",
-          "line": 147,
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 1034,
           "source_group": "scripts",
-          "text": "\"`python scripts/engineering/repo/check_no_partial_tree.py --base origin/main --tip HEAD`\","
+          "text": "\"scripts/engineering/repo/check_no_partial_tree.py\": ("
         }
       ]
     },
@@ -23297,7 +23547,7 @@
       "references": [
         {
           "path": "AGENTS.md",
-          "line": 182,
+          "line": 178,
           "source_group": "agents",
           "text": "`scripts/engineering/repo/cleanup_root_local_clutter.py`. See"
         },
@@ -23339,7 +23589,13 @@
         },
         {
           "path": "tests/architecture/test_tech_debt_issues_5847_5852_closeout.py",
+<<<<<<< HEAD
+          "line": 246,
+||||||| d6503b03407
+          "line": 227,
+=======
           "line": 245,
+>>>>>>> origin/main
           "source_group": "tests",
           "text": "ROOT / \"scripts\" / \"engineering\" / \"repo\" / \"cleanup_root_local_clutter.py\""
         }
@@ -23459,11 +23715,11 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 8,
+      "reference_count": 7,
       "references": [
         {
           "path": "AGENTS.md",
-          "line": 225,
+          "line": 219,
           "source_group": "agents",
           "text": "The tracked implementation is `scripts/engineering/repo/create_worktree.py`;"
         },
@@ -23478,12 +23734,6 @@
           "line": 117,
           "source_group": "docs",
           "text": "[create_worktree.py](../../../scripts/engineering/repo/create_worktree.py)."
-        },
-        {
-          "path": "scripts/ai/junie/junie-mirror-contract.json",
-          "line": 396,
-          "source_group": "scripts",
-          "text": "\"`scripts/engineering/repo/create_worktree.py`\","
         },
         {
           "path": "scripts/engineering/repo/__main__.py",
@@ -23975,13 +24225,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 282,
+          "line": 281,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/process_supervisor.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1011,
+          "line": 1008,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/process_supervisor.py\": ("
         },
@@ -23993,7 +24243,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1972,
+          "line": 1971,
           "source_group": "tests",
           "text": "\"scripts/engineering/repo/process_supervisor.py\","
         },
@@ -24018,7 +24268,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 861,
+          "line": 860,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/scoped_checks.py\": ("
         },
@@ -24324,7 +24574,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1279,
+          "line": 1276,
           "source_group": "scripts",
           "text": "\"scripts/memory/run_workflow.sh\": ("
         },
@@ -24354,7 +24604,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1726,
+          "line": 1725,
           "source_group": "tests",
           "text": "\"scripts/memory/run_workflow.sh\","
         }
@@ -24555,7 +24805,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1383,
+          "line": 1380,
           "source_group": "scripts",
           "text": "\"scripts/ops/_dry_create_v37_data.py\","
         },
@@ -25198,7 +25448,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1371,
+          "line": 1368,
           "source_group": "scripts",
           "text": "\"scripts/ops/iuphar_gold_rehearsal.py\","
         },
@@ -25557,7 +25807,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1028,
+          "line": 1025,
           "source_group": "scripts",
           "text": "\"scripts/ops/launchers/codex/setup_plugins.sh\": ("
         },
@@ -26182,7 +26432,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 833,
+          "line": 832,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/_audit_presentation.py\","
         },
@@ -26460,7 +26710,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 834,
+          "line": 833,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/_incident_explanations.py\","
         },
@@ -26607,7 +26857,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 835,
+          "line": 834,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/_overview_global_alerts.py\","
         },
@@ -26644,7 +26894,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 836,
+          "line": 835,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/_overview_identity.py\","
         },
@@ -27398,7 +27648,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1768,
+||||||| d6503b03407
+          "line": 1772,
+=======
           "line": 1785,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/audit_live_grafana_panels.py\": ("
         },
@@ -27516,7 +27772,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 3975,
+||||||| 154b9d19d80
+          "line": 3974,
+=======
+<<<<<<< HEAD
+          "line": 3987,
+||||||| d6503b03407
+          "line": 3960,
+=======
+          "line": 3974,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -27690,7 +27958,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1771,
+||||||| d6503b03407
+          "line": 1775,
+=======
           "line": 1788,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/dashboard_context_links.py\": ("
         },
@@ -28093,7 +28367,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1798,
+||||||| d6503b03407
+          "line": 1802,
+=======
           "line": 1815,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1\": ("
         },
@@ -29146,7 +29426,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1384,
+          "line": 1381,
           "source_group": "scripts",
           "text": "\"scripts/ops/run_v37_dry_rehearsal.ps1\","
         },
@@ -29247,7 +29527,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
           "line": 4002,
+||||||| 154b9d19d80
+          "line": 4001,
+=======
+<<<<<<< HEAD
+          "line": 4014,
+||||||| d6503b03407
+          "line": 3987,
+=======
+          "line": 4001,
+>>>>>>> origin/main
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -29892,7 +30184,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
+<<<<<<< HEAD
+          "line": 1956,
+||||||| d6503b03407
+          "line": 1962,
+=======
           "line": 1975,
+>>>>>>> origin/main
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/mcp/apply-shared-to-devin.py\","
         },
@@ -30153,7 +30451,7 @@
       "references": [
         {
           "path": "scripts/ai/codex/native_runtime_contract.py",
-          "line": 422,
+          "line": 412,
           "source_group": "scripts",
           "text": "from scripts.ops.runtime.mcp.shared_deja_owner import validate_deja_owner_route"
         },
@@ -30876,13 +31174,13 @@
       "references": [
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 20,
+          "line": 19,
           "source_group": "ci",
           "text": "- \"scripts/ops/support/load_repo_env.sh\""
         },
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 41,
+          "line": 39,
           "source_group": "ci",
           "text": "- \"scripts/ops/support/load_repo_env.sh\""
         },
@@ -30990,11 +31288,11 @@
       "type": "sh",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 3,
+      "reference_count": 2,
       "references": [
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 319,
+          "line": 305,
           "source_group": "ci",
           "text": "run: bash scripts/ops/support/skills/check_ai_skills_layout.sh"
         },
@@ -31003,12 +31301,6 @@
           "line": 176,
           "source_group": "scripts",
           "text": "\"check-skills\": \"support/skills/check_ai_skills_layout.sh\","
-        },
-        {
-          "path": "tests/architecture/test_junie_runtime_ci_contract.py",
-          "line": 49,
-          "source_group": "tests",
-          "text": "\"bash scripts/ops/support/skills/check_ai_skills_layout.sh\","
         }
       ],
       "owner": "@bioetl-platform",
@@ -31021,11 +31313,11 @@
       "type": "sh",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 4,
+      "reference_count": 3,
       "references": [
         {
           "path": ".github/workflows/skills-consistency.yml",
-          "line": 316,
+          "line": 302,
           "source_group": "ci",
           "text": "run: bash scripts/ops/support/skills/check_skills_mirror.sh --check"
         },
@@ -31034,12 +31326,6 @@
           "line": 132,
           "source_group": "docs",
           "text": "bash scripts/ops/support/skills/check_skills_mirror.sh --check"
-        },
-        {
-          "path": "tests/architecture/test_junie_runtime_ci_contract.py",
-          "line": 48,
-          "source_group": "tests",
-          "text": "\"bash scripts/ops/support/skills/check_skills_mirror.sh --check\","
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_agent_audit_regressions.py",

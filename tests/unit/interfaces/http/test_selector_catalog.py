@@ -251,6 +251,7 @@ async def test_selector_timeout_retains_slot_until_operation_finishes(monkeypatc
 
 
 @pytest.mark.asyncio
+<<<<<<< HEAD
 @pytest.mark.parametrize(
     ("pipeline", "run_id", "expected_pipeline"),
     [
@@ -390,6 +391,48 @@ async def test_context_close_cancels_pending_operation_and_rejects_new_requests(
 
 
 @pytest.mark.asyncio
+||||||| 154b9d19d80
+@pytest.mark.parametrize(
+    ("pipeline", "run_id", "expected_pipeline"),
+    [
+        (
+            "chembl_publication",
+            "d9d95353-b3e0-5ff7-b55f-08eca2633ead",
+            "chembl_publication",
+        ),
+        (".*", "-", "All"),
+    ],
+)
+async def test_selector_context_admission_failure_returns_opt_in_snapshot(
+    monkeypatch, pipeline, run_id, expected_pipeline
+):
+    host = HealthServer()
+    host._selector_endpoint_limiter = asyncio.Semaphore(0)
+    host._send_payload_response = AsyncMock()
+    monkeypatch.setattr(routing, "SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS", 0.01)
+    query = {"pipeline": pipeline, "run_id": run_id}
+
+    await routing.handle_control_plane_selector_context(host, None, query)
+    _, status, body = host._send_payload_response.await_args.args
+    assert status == 503
+    assert body["reason"] == "capacity_exhausted"
+
+    await routing.handle_control_plane_selector_context(
+        host, None, {**query, "dashboard_snapshot": "1"}
+    )
+    _, status, body = host._send_payload_response.await_args.args
+    assert status == 200
+    assert body == {
+        "state": "unavailable",
+        "reason": "capacity_exhausted",
+        "selected": {},
+        "requested": {"pipeline": expected_pipeline, "run_id": run_id},
+    }
+
+
+@pytest.mark.asyncio
+=======
+>>>>>>> origin/main
 async def test_catalog_reads_emit_request_bound_stages():
     """Manifest, workflow, and report catalog reads report request-bound stages."""
     from bioetl.application.observability.control_plane_evidence.timing import (

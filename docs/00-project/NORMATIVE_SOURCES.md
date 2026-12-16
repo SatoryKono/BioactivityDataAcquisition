@@ -52,18 +52,17 @@ BioETL не использует один монолитный файл «все
 
 Канонический порядок разрешения конфликтов живёт только в
 [AGENTS.md](../../AGENTS.md), секция `Canonical Precedence`. Корневые
-защитные ограничения обязательны для Codex, Junie и Devin; matching runtime
+защитные ограничения обязательны для Codex и Devin; matching runtime
 profiles/skills не могут их ослаблять. Область и условия подключения заданы
 там же в `Instruction Scope` и `Required AI Context`.
 
 Этот индекс выбирает нормативные источники по теме и не ведёт
 параллельный нумерованный список precedence.
 
-Навигация: `.codex/agents/CODEX-RUNTIME.md`,
-`.junie/agents/JUNIE-RUNTIME.md`, `.devin/agents/DEVIN-RUNTIME.md`.
+Навигация: `.codex/agents/CODEX-RUNTIME.md`, `.devin/agents/DEVIN-RUNTIME.md`.
 matching runtime profiles/skills выбираются только для активного runtime:
-`.codex/agents/py-*.md`, `.codex/skills/**`, `.junie/agents/py-*.md`,
-`.junie/skills/**`, `.devin/agents/*/AGENT.md`, `.devin/skills/**`.
+`.codex/agents/py-*.md`, `.codex/skills/**`, `.devin/agents/*/AGENT.md`,
+`.devin/skills/**`. JetBrains Junie retired: do not reintroduce `.junie/**`.
 Runtime-зеркала обязательны в пределах их контрактов; справочные docs mirrors
 не определяют новое поведение.
 
@@ -107,7 +106,7 @@ Runtime-зеркала обязательны в пределах их конт�
 | `docs/05-engineering/**` | docs | stub | archive only; no new SSOT |
 | `docs/plans/**` | planning | non-normative | one active backlog; archive rest |
 | `docs/reports/**` | quality/docs | non-normative thin | bulk → `reports/docs-evidence/` |
-| `docs/00-project/ai/**` | AI runtime mirrors | mirror | drift vs matching Codex, Junie, and Devin runtime sources; no behavior SSOT |
+| `docs/00-project/ai/**` | AI runtime mirrors | mirror | drift vs matching Codex and Devin runtime sources; no behavior SSOT |
 | `docs/99-archive/**` | docs | archive | retain for history |
 | `docs/02-architecture/diagrams/**/*.mmd` | diagram governance | source | ADR-040 lint |
 | Diagram `**/png/**` | diagram governance | render artifact | CI/local only (DOC-GOV-02) |
@@ -119,11 +118,9 @@ New docs PRs SHOULD declare owner + type + retirement criterion (see
 
 ## Related AI surfaces
 
-- [AGENTS.md](../../AGENTS.md) — root AI runtime contract (Codex/Junie/Devin equal peers)
-- `../../.junie/guidelines.md` — JetBrains Junie root contract (equal peer to `AGENTS.md`)
-- `../../.codex/agents/CODEX-RUNTIME.md` and `../../.junie/agents/JUNIE-RUNTIME.md` — active runtime maps
+- [AGENTS.md](../../AGENTS.md) — root AI runtime contract (Codex and Devin)
+- `../../.codex/agents/CODEX-RUNTIME.md` — Codex runtime map
 - `../../.devin/agents/DEVIN-RUNTIME.md` — Devin runtime map; profiles: `../../.devin/agents/*/AGENT.md`, skills: `../../.devin/skills/**`
-- `../../scripts/ai/junie/check_junie_mirror.sh` — `.codex/**` ↔ `.junie/**` parity check
 - [MEMORY_USAGE.md](ai/agents/guides/MEMORY_USAGE.md) — memory workflow
 - [POST_CHANGE_VALIDATION.md](ai/agents/policy/POST_CHANGE_VALIDATION.md) — post-change protocol
 - [AI_RUNTIME_MIRROR_OWNERSHIP.md](ai/agents/policy/AI_RUNTIME_MIRROR_OWNERSHIP.md) — runtime vs mirror ownership

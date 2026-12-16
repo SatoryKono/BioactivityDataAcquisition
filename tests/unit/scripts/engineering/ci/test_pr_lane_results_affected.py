@@ -316,7 +316,6 @@ def test_runtime_hook_docs_have_bounded_routes_without_accepting_unknown_docs() 
     repo_root = Path(__file__).resolve().parents[5]
     paths = [
         ".codex/agents/CODEX-RUNTIME.md",
-        ".junie/agents/JUNIE-RUNTIME.md",
         ".devin/agents/DEVIN-RUNTIME.md",
         "docs/05-operations/runbooks/ai-hook-compatibility.md",
     ]

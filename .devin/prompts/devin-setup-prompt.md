@@ -58,7 +58,7 @@ catalog -> graph -> rag -> source
 
 1. **Active runtime source** (equal peers):
    - `.codex/agents/CODEX-RUNTIME.md` + `.codex/agents/py-*.md` + `.codex/skills/**`
-   - `.junie/agents/JUNIE-RUNTIME.md` + `.junie/guidelines.md` + `.junie/agents/py-*.md` + `.junie/skills/**`
+   - Codex profiles and skills stay in `.codex/**`. JetBrains Junie is retired.
    - `.devin/agents/**` + `.devin/skills/**` (для Devin sessions)
 2. `docs/00-project/NORMATIVE_SOURCES.md`
 3. `docs/00-project/RULES.md`
@@ -150,10 +150,7 @@ src/bioetl/
 1. **Re-scan** затронутые и связанные surfaces
 2. **Repo search + memory/evidence anchors** для поиска related tests, docs, contracts
 3. **Edit runtime source first**, затем sync docs mirrors
-4. **Runtime mirror parity:** после изменений `.codex/**` или `.junie/**`:
-   ```bash
-   bash scripts/ai/junie/check_junie_mirror.sh --check
-   ```
+4. **Codex–Devin skill parity:** после изменений `.codex/skills/**` или `.devin/skills/**`. JetBrains Junie retired; не запускать удалённый mirror checker.
 5. **Module coverage inventory hash** после изменений `src/bioetl/**/*.py`:
    ```bash
    python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
@@ -255,7 +252,6 @@ python -m memory.tooling.workflow post-task ...
 
 # Architecture checks
 python -m scripts.engineering.qa report-module-coverage
-bash scripts/ai/junie/check_junie_mirror.sh --check
 ```
 
 ## Навигация по Репозиторию

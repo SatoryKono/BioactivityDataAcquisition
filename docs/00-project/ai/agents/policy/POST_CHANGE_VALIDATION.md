@@ -31,10 +31,9 @@ Verify changes against the current normative stack:
 - configs
 - docs and diagrams
 - prompts
-- runtime AI files in `.codex/**` and `.junie/**` (equal-peer tracked runtime
-  trees), `.devin/agents/**` and `.devin/skills/**` (tracked Devin runtime),
-  any tracked `.gemini/**` tree that exists in the current checkout,
-  `AGENTS.md`, and `.junie/guidelines.md`
+- runtime AI files in `.codex/**`, `.devin/agents/**` and `.devin/skills/**`
+  (tracked Devin runtime), any tracked `.gemini/**` tree that exists in the
+  current checkout, and `AGENTS.md`. JetBrains Junie is retired.
 
 ## Required Protocol
 
@@ -56,16 +55,11 @@ On native Windows, invoke `python -m …` as
 
 - verify canonical links and stale-path cleanup
 - verify runtime-source-first precedence language remains aligned across
-  `AGENTS.md`, `.junie/guidelines.md`, runtime maps
-  (`.codex/agents/CODEX-RUNTIME.md`, `.junie/agents/JUNIE-RUNTIME.md`), and
-  memory policy
-- **MUST** run `bash scripts/ai/junie/check_junie_mirror.sh --check` after any
-  change under `.codex/agents/**`, `.codex/skills/**`, `.junie/agents/**`, or
-  `.junie/skills/**`; on native Windows equivalently
-  `.\.venv-win\Scripts\python.exe scripts/ai/junie/check_junie_mirror.py --check`.
-  Report exit code and, on drift, either resolve via
-  `--sync` (`.codex/** → .junie/**`) or land a coupled Codex-side change in
-  the same commit before submit
+  `AGENTS.md`, runtime maps (`.codex/agents/CODEX-RUNTIME.md`,
+  `.devin/agents/DEVIN-RUNTIME.md`), and memory policy
+- **MUST** run the Codex–Devin skill parity check after any change under
+  `.codex/skills/**` or `.devin/skills/**`. JetBrains Junie is retired:
+  do not recreate `.junie/**` or `scripts/ai/junie/**`.
 - run `python -m scripts.docs check-drift --runtime-mirrors --freshness`
 - run the AI-surface drift check when available in `scripts.docs check-drift`
 
@@ -139,9 +133,8 @@ The closeout MUST include:
 1. command outcomes
 1. skipped checks with reason and the exact command to run later
 1. mirror-sync status when AI runtime files or docs mirrors changed,
-   including `scripts/ai/junie/check_junie_mirror.sh --check` exit code for
-   any touched `.codex/agents/**`, `.codex/skills/**`, `.junie/agents/**`, or
-   `.junie/skills/**`
+   including the Codex–Devin skill parity result for any touched
+   `.codex/skills/**` or `.devin/skills/**`
 1. explicit callout if any stale guidance remains for follow-up
 
 ## Env File Guardrail

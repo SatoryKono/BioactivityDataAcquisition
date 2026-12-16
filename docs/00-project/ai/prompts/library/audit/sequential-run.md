@@ -63,7 +63,7 @@ max_body_lines: 280
 
 Не runtime SSOT: эта библиотека prompt не переопределяет runtime maps.
 Precedence: активные runtime maps (`.codex/agents/CODEX-RUNTIME.md`,
-`.junie/agents/JUNIE-RUNTIME.md`, `.devin/agents/DEVIN-RUNTIME.md` для Devin)
+`.devin/agents/DEVIN-RUNTIME.md` для Devin). JetBrains Junie retired.
 → профили и skills своего дерева → `docs/00-project/NORMATIVE_SOURCES.md`
 → `docs/00-project/RULES.md` → `docs/01-requirements/REQUIREMENTS.md`
 → accepted ADR → mirrors `docs/00-project/ai/**`
@@ -177,7 +177,7 @@ STOP.
 
 Ветка `{{WORK_BRANCH}}` (или `fix/<issue>-<slug>`), не `{{BASE_BRANCH}}`.
 Минимальный fix до acceptance. POST_CHANGE_VALIDATION.
-После `.codex/**` / `.junie/**`: `bash scripts/ai/junie/check_junie_mirror.sh --check`.
+После `.codex/skills/**` / `.devin/skills/**`: Codex–Devin skill parity. Junie retired.
 После `src/bioetl/**/*.py`: refresh
 `reports/quality/module-coverage-inventory.json`.
 `ALLOW_PUSH={{ALLOW_PUSH}}`: PR допустим. `ALLOW_MERGE={{ALLOW_MERGE}}`.

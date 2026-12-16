@@ -101,7 +101,6 @@ def test_overview_uses_shipped_selector_order() -> None:
         "run_type",
         "run_catalog_status",
         "run_id",
-        "selected_context_snapshot",
         "selected_run_id",
         "selected_pipeline",
         "selector_catalog_availability",

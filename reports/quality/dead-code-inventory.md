@@ -1,9 +1,9 @@
 # Dead Code Inventory
 
-- snapshot_date: 2026-12-15
+- snapshot_date: 2026-09-11
 - linked_issue: #4541
-- last_reviewed: 2026-12-15
-- next_review_by: 2027-03-15
+- last_reviewed: 2026-09-11
+- next_review_by: 2026-12-10
 - review_cycle_days: 90
 - triaged_entry_count: 17
 - repo_wide_zero_import_candidate_count: 1

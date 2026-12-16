@@ -9,16 +9,14 @@ Within repository instructions, use this priority for AI runtime behavior
 and workflow conflicts (higher-level platform and explicit user instructions
 still apply):
 
-1. repository-wide root contract: `AGENTS.md`, with the aligned Junie entry
-   contract `.junie/guidelines.md`; their permanent guardrails cannot be
+1. repository-wide root contract: `AGENTS.md`; its permanent guardrails cannot be
    weakened by a runtime, profile, skill, memory sheet, or helper document
-1. active runtime source for the current agent or skill — equal peers:
+1. active runtime source for the current agent or skill:
    - `.codex/agents/CODEX-RUNTIME.md`
-   - `.junie/agents/JUNIE-RUNTIME.md`
    - `.devin/agents/DEVIN-RUNTIME.md` for Devin sessions
 1. runtime profiles and skills in the matching runtime tree
-   (`.codex/agents/py-*.md`, `.codex/skills/**`, `.junie/agents/py-*.md`,
-   `.junie/skills/**`, `.devin/agents/*/AGENT.md`, `.devin/skills/**`)
+   (`.codex/agents/py-*.md`, `.codex/skills/**`, `.devin/agents/*/AGENT.md`,
+   `.devin/skills/**`)
 1. `docs/00-project/NORMATIVE_SOURCES.md` (normative stack index)
 1. `docs/00-project/RULES.md`
 1. `docs/01-requirements/REQUIREMENTS.md`
@@ -150,12 +148,10 @@ Minimum expectation:
    contracts, configs, and workflows.
 1. Edit runtime source first, then sync docs mirrors when behavior or
    contributor guidance changed.
-1. **Runtime mirror parity:** after changes under `.codex/agents/**`,
-   `.codex/skills/**`, `.junie/agents/**`, or `.junie/skills/**`, run
-   `bash scripts/ai/junie/check_junie_mirror.sh --check` and report the
-   result. On native Windows equivalently:
-   `.\.venv-win\Scripts\python.exe scripts/ai/junie/check_junie_mirror.py --check`.
-   Divergences MUST be resolved before submit.
+1. **Runtime skill parity:** after changes under `.codex/skills/**` or
+   `.devin/skills/**`, run the Codex–Devin skill parity check and report the
+   result. Divergences MUST be resolved before submit. JetBrains Junie is
+   retired and `.junie/**` MUST NOT be reintroduced.
 1. After changes under `src/bioetl/**/*.py`, refresh
    `reports/quality/module-coverage-inventory.json` field `source_tree_sha256`
    via `python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml`
@@ -183,11 +179,9 @@ Minimum expectation:
   `docs/00-project/governance/root-local-clutter-cleanup.md`.
 - BioETL remains local-only by default; do not introduce Docker, Redis, or
   external orchestration requirements unless the task explicitly requires them.
-- `.codex/**` is the canonical Codex runtime source.
-- `.junie/**` is the canonical JetBrains Junie runtime source and an equal peer
-  to `.codex/**`. Tracked runtime subtrees MUST remain covered by the
-  Codex–Junie parity contract; machine-local Junie history/state/cache remains
-  untracked.
+- `.codex/**` is the canonical Codex runtime source and the source for shared
+  `py-*` profiles and project skills. JetBrains Junie is retired; do not add
+  `.junie/**`.
 - `.devin/agents/**` and `.devin/skills/**` are the canonical tracked Devin
   runtime sources. Devin-specific behavior starts there and remains subordinate
   to the repository-wide governance stack; it MUST NOT be silently replaced by
@@ -198,7 +192,7 @@ Minimum expectation:
   not configure the OpenCode Meta Model surface (`opencode.json`,
   `.opencode/**`). Every other `.gemini/` file stays machine-local and is not
   a BioETL source of truth.
-- `.claude/**` is not an active runtime source for Codex/Junie behavior in
+- `.claude/**` is not an active runtime source for Codex behavior in
   this change program and is treated as unavailable until a local checkout
   proves otherwise.
 - `docs/00-project/ai/memory/mcp-memory.json` and
@@ -237,11 +231,9 @@ does not relax the env guardrail or the full-tree commit gate.
 - For BioETL Grafana screenshot refresh, render preflight, panel-audit,
   render-blocker diagnosis, dashboard JSON, query, variable, navigation, or
   operator-facing UX work, agents **SHOULD** use the matching runtime skill:
-  `.codex/skills/observability-dashboard/` or the equal-peer
-  `.junie/skills/observability-dashboard/`.
+  `.codex/skills/observability-dashboard/`.
 - For Prometheus alert or recording-rule edits, tests, or query diagnosis,
-  agents **SHOULD** use `.codex/skills/observability-prometheus/` or
-  `.junie/skills/observability-prometheus/`.
+  agents **SHOULD** use `.codex/skills/observability-prometheus/`.
 - Route operator-requested pipeline and workflow campaigns through
   `python -m scripts.ops run-report-campaign`. The default publishes and
   verifies the reports in Run Explorer. If preflight fails, stop and report
@@ -327,8 +319,8 @@ configuration, data, and external actions. Read-only investigation may begin
 while clarification or confirmation is pending.
 
 Read the skill from the active runtime's project tree
-(`.codex/skills/grilling/SKILL.md`, `.junie/skills/grilling/SKILL.md`, or
-`.devin/skills/grilling/SKILL.md`). If the runtime has no project skill tree,
+(`.codex/skills/grilling/SKILL.md` or `.devin/skills/grilling/SKILL.md`).
+If the runtime has no project skill tree,
 read the Codex file as the shared procedure. Use the project file directly
 when the client cannot invoke it natively or lists a same-named personal
 skill. Treat an explicit `$grill-me` request as an alias for `$grilling`.

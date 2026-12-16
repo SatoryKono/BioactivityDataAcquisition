@@ -110,54 +110,6 @@ async def test_completed_snapshot_failure_is_not_suppressed_during_shutdown():
 
 
 @pytest.mark.asyncio
-async def test_selector_context_reuses_one_shared_manifest_scan(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Two dashboard variables resolve the same selector context.
-
-    The selector-context endpoint is forensic and bounded by a deadline; on a
-    populated data root one manifest scan is expensive. Two variables must
-    share one scan, otherwise the duplicate work exhausts the deadline and the
-    dashboard reports the variable query as a failed request (#14387).
-    """
-    scans = 0
-
-    class _ManifestPort:
-        def list_all(self) -> tuple[str, ...]:
-            nonlocal scans
-            scans += 1
-            return ("manifest",)
-
-    def _payload(
-        host: object,
-        *,
-        manifests: tuple[str, ...],
-        workflow_manifests: tuple[str, ...],
-        query: dict[str, str],
-    ) -> dict[str, object]:
-        del host, query
-        return {"manifests": manifests, "workflows": workflow_manifests}
-
-    monkeypatch.setattr(routing, "_selector_context_payload_with_a2", _payload)
-
-    host = SimpleNamespace(
-        _run_manifest_port=_ManifestPort(),
-        _workflow_manifest_port=None,
-        _selector_catalog=SelectorCatalog(),
-    )
-    results = await asyncio.gather(
-        routing._selector_context_bounded_payload(host, {"workflow": "All"}),
-        routing._selector_context_bounded_payload(host, {"workflow": "All"}),
-    )
-
-    assert scans == 1, "selector variables must share one manifest scan"
-    assert results == [
-        {"manifests": ("manifest",), "workflows": ()},
-        {"manifests": ("manifest",), "workflows": ()},
-    ]
-
-
-@pytest.mark.asyncio
 async def test_prewarm_failure_does_not_prevent_health_server_startup():
     host = SimpleNamespace(
         _selector_catalog=SimpleNamespace(

@@ -52,15 +52,6 @@ RULE_SOURCE_PATTERNS = {
         (RULE_SELECTED_PROFILE, ".codex/agents/py-*.md"),
         (RULE_SELECTED_SKILL, ".codex/skills/*/SKILL.md"),
     ),
-    "junie": (
-        (RULE_NATIVE_CANDIDATE, ".junie/AGENTS.md"),
-        (RULE_NATIVE_CANDIDATE, ROOT_CONTRACT_FILE),
-        ("legacy_candidate", ".junie/guidelines.md"),
-        (RULE_CONFIGURATION, ".junie/config.json"),
-        (RULE_INSTRUCTION_DRIVEN, ".junie/agents/JUNIE-RUNTIME.md"),
-        (RULE_SELECTED_PROFILE, ".junie/agents/py-*.md"),
-        (RULE_SELECTED_SKILL, ".junie/skills/*/SKILL.md"),
-    ),
     "devin": (
         (RULE_NATIVE_CANDIDATE, ROOT_CONTRACT_FILE),
         (RULE_CONFIGURATION, DEVIN_CONFIG_FILE),
@@ -180,7 +171,6 @@ ACTIVE_RUNTIME_TEXT_PATHS = (
     *tuple(f".codex/agents/{name}.md" for name in AGENT_NAMES),
     *tuple(f".codex/agents/{name}.toml" for name in AGENT_NAMES),
     *tuple(f".codex/skills/{name}/SKILL.md" for name in AGENT_NAMES),
-    ".junie/agents/JUNIE-RUNTIME.md",
     DEVIN_RUNTIME_FILE,
     ".devin/agents/ORCHESTRATION.md",
     "docs/00-project/ai/memory/agent-memory.md",
@@ -654,7 +644,7 @@ def validate_canonical_skills(repo_root: Path = REPO_ROOT) -> list[Finding]:
 def validate_skill_routes(repo_root: Path = REPO_ROOT) -> list[Finding]:
     """Resolve explicit agent skill allowlists within their own runtime tree."""
     findings: list[Finding] = []
-    for runtime in (".codex", ".junie", ".devin"):
+    for runtime in (".codex", ".devin"):
         agents = repo_root / runtime / "agents"
         paths = [
             *agents.glob("py-*.md"),
