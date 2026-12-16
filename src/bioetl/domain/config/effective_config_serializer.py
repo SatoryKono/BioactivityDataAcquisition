@@ -283,13 +283,18 @@ class EffectiveConfigSerializer:
     def _normalize_value(self, value: object) -> object:
         if _is_secret_holding(value):
             return _REDACTED_SECRET_VALUE
-        if isinstance(value, dict):
-            return self._normalize_config_data(value)
-        if isinstance(value, (list, tuple)):
-            return [self._normalize_value(item) for item in value]
+        if isinstance(value, (dict, list, tuple)):
+            return self._normalize_collection(value)
         if isinstance(value, DQDisposition):
             return value.value
         return value
+
+    def _normalize_collection(
+        self, value: JsonDict | list[object] | tuple[object, ...]
+    ) -> object:
+        if isinstance(value, dict):
+            return self._normalize_config_data(value)
+        return [self._normalize_value(item) for item in value]
 
     def _normalize_section(self, section: object) -> JsonDict:
         dataclass_value = _dataclass_to_dict(section)
