@@ -359,14 +359,8 @@ def test_overview_215_9002_fit_first_window_without_raising_fold() -> None:
     assert 214 not in panels
     assert 215 not in panels
     domains = panels[9002]["gridPos"]
-    above = [panels[pid]["gridPos"] for pid in (99, 9603, 9606)]
-    adjoining = [
-        grid
-        for grid in above
-        if grid["x"] < domains["x"] + domains["w"]
-        and domains["x"] < grid["x"] + grid["w"]
-    ]
-    assert domains["y"] == max(grid["y"] + grid["h"] for grid in adjoining)
+    nav = panels[1000]["gridPos"]
+    assert domains["y"] == nav["y"] + nav["h"]
     assert 1001 not in panels
     assert "bioetl-nav-subtitle" not in panels[1000]["options"]["content"]
     assert panels[1000]["gridPos"]["h"] == 2

@@ -128,15 +128,13 @@ Below-fold: walk the shipped JSON, not this fragment.
 | ---: | ---: | --- | --- | --- | --- | --- |
 | 9603 | 0 | first-window | table | Review Selected Run Status | -- Dashboard -- | data |
 | 9604 | 0 | first-window | stat | Inspect Run Details | -- Dashboard -- | data |
-| 1000 | 4 | first-window | text | (empty in JSON) |  | chrome |
-| 9605 | 6 | first-window | stat | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 99 | 6 | first-window | table | Review Run Context | -- Dashboard -- | data |
-| 9606 | 9 | first-window | stat | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 9002 | 10 | first-window | table | Review Run Domains | BioETL Ops HTTP | data |
+| 1000 | 5 | first-window | text | (empty in JSON) |  | chrome |
+| 99 | 7 | first-window | table | Review Run Context | -- Dashboard -- | data |
+| 9002 | 7 | first-window | table | Review Run Domains | BioETL Ops HTTP | data |
 | 9300 | 12 | first-window | table | Review Run Identity | -- Dashboard -- | data |
-| 2005 | 18 | first-load | table | Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 9480 | 25 | first-load | table | Review Provider Evidence | -- Dashboard -- | data |
-| 9481 | 25 | first-load | canvas | Review Provider Check | -- Dashboard -- | data |
+| 9605 | 18 | first-load | stat | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 9606 | 18 | first-load | stat | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 2005 | 23 | first-load | table | Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 
 ### 5. Data Quality `bioetl-dq-v2`
 - Question: What is the DQ assessment of the selected Run ID?

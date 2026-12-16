@@ -15,7 +15,11 @@ The native card shows **Review Fleet Alerts · Period End**, evaluated at period
 end. The Adaptive card shows **Review Fleet Alerts · Global Now** with an independent
 UTC clock. Both count fleet alerts independently of the selected Run ID.
 
-Panel `2005` is an always-expanded root table at `y=18`, copied by
+The first window contains the selected-run summary, actions, context, identity
+and domains. Fleet alerts and processing-start age sit together below the
+selected-run evidence. The geometry is the same in Native and Adaptive.
+
+Panel `2005` is the always-expanded alert table below those cards, copied by
 `render_nav_bus` from Incident Workspace's global alert donor. It reads the
 existing `bioetl_incident_global_alerts` recording rule, which evaluates the
 same expression as the donor. Its query does not
@@ -139,11 +143,11 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | --- | --- | --- |
 | 9603 | Review Selected Run Status | table |
 | 9604 | Inspect Run Details | stat |
-| 9605 | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
 | 99 | Review Run Context | table |
-| 9606 | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
 | 9002 | Review Run Domains | table |
 | 9300 | Review Run Identity | table |
+| 9605 | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
+| 9606 | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | stat |
 | 2005 | Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | table |
 | 9480 | Review Provider Evidence | table |
 | 9481 | Review Provider Check | canvas |
