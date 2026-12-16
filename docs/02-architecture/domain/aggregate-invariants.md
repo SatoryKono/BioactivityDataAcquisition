@@ -29,7 +29,7 @@ BioETL uses Domain-Driven Design (DDD) with three core aggregates:
 stateDiagram-v2
     [*] --> OPEN
     OPEN --> SEALED: seal()
-    SEALED --> WRITING: write()
+    SEALED --> WRITING: mark_writing()
     WRITING --> COMMITTED: success
     WRITING --> FAILED: error
     COMMITTED --> [*]

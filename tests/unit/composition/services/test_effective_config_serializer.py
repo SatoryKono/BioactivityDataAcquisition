@@ -35,6 +35,8 @@ import json
 from datetime import datetime
 from typing import Any
 
+from pydantic import SecretStr
+
 
 from bioetl.composition.services.effective_config_serializer import (
     EffectiveConfigSerializer,
@@ -793,3 +795,61 @@ class TestHashDeterminism:
         assert self.serializer._compute_section_hash(base) == (
             self.serializer._compute_section_hash(changed)
         )
+
+
+class TestSecretRedaction:
+    """Secrets must never persist in effective-config artifacts (ADR-057 4/6)."""
+
+    def setup_method(self) -> None:
+        """Set up test fixtures."""
+        self.serializer = create_effective_config_serializer()
+
+    def _secret_artifact(self, secret: str) -> EffectiveConfigArtifact:
+        """Build an artifact carrying a SecretStr in resolved and override data."""
+        return EffectiveConfigArtifact(
+            artifact_id="test_artifact",
+            pipeline_name="test_pipeline",
+            pipeline_kind="standard",
+            source_refs=[],
+            resolution_policy=ConfigResolutionPolicy(),
+            resolved_config=ResolvedConfigSnapshot(
+                config_type="standard",
+                config_data={
+                    "pipeline": {"name": "test_pipeline"},
+                    "pii_salt_current": SecretStr(secret),
+                },
+                config_hash="resolved_hash",
+            ),
+            runtime_overrides=RuntimeOverrideSnapshot(
+                cli_overrides={"pii_salt_next": SecretStr(secret)},
+            ),
+            effective_execution_config=EffectiveExecutionConfig(
+                config_data={"pipeline": {"name": "test_pipeline"}},
+                effective_hash="effective_hash",
+            ),
+            resolved_config_hash="resolved_hash",
+            effective_config_hash="effective_hash",
+            source_fingerprint="source_fingerprint",
+        )
+
+    def test_secret_str_values_are_redacted(self) -> None:
+        """Serialized payload must not contain the secret value."""
+        secret = "s3cr3t-pii-salt-marker"
+        payload = self.serializer.serialize_artifact(self._secret_artifact(secret))
+        assert secret not in payload
+        assert "[REDACTED]" in payload
+        parsed = json.loads(payload)
+        semantic = parsed["semantic_artifact"]
+        assert semantic["resolved_config"]["config_data"]["pii_salt_current"] == (
+            "[REDACTED]"
+        )
+
+    def test_redacted_hashes_ignore_secret_values(self) -> None:
+        """Artifact identity must not depend on secret material (rotation-safe)."""
+        first = self.serializer.compute_artifact_hashes(
+            self._secret_artifact("first-salt-marker")
+        )
+        second = self.serializer.compute_artifact_hashes(
+            self._secret_artifact("second-salt-marker")
+        )
+        assert first.resolved_config_hash == second.resolved_config_hash

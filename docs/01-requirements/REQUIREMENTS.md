@@ -1,11 +1,11 @@
 # BioETL Requirements
 
-Version: 1.12.8
+Version: 1.12.9
 Status: active
 Class: published
 Owner: BioETL Team
 Aligned with: RULES.md v6.1.15 ([source](../00-project/RULES.md); architecture stamp re-check 2026-09-16)
-Last verified: 2026-12-13
+Last verified: 2026-12-16
 
 ## Purpose and authority
 
@@ -24,9 +24,9 @@ runtime or normative source.
 
 ## Machine-readable traceability
 
-The complete catalog contains **192 active requirements**:
+The complete catalog contains **205 active requirements**:
 
-- 167 `MUST`;
+- 180 `MUST`;
 - 16 `MUST NOT`;
 - 8 `SHOULD`;
 - 1 `MAY`.
@@ -51,13 +51,13 @@ row must also identify a verification method or executable surface.
 
 | Normative area | Requirements | Primary `RULES.md` sections | Representative decisions and evidence |
 | --- | ---: | --- | --- |
-| Architecture and layers | 14 | §1 | ADR-005, ADR-048; `tests/architecture/` |
-| Medallion, data, DQ, replay, composites | 60 | §2, §6.1 | ADR-002, ADR-014, ADR-018, ADR-026, ADR-033, ADR-045, ADR-050; `configs/entities/`, `configs/composites/`, `tests/contract/` |
+| Architecture and layers | 17 | §1 | ADR-005, ADR-048, ADR-058, ADR-059, ADR-064; `tests/architecture/` |
+| Medallion, data, DQ, replay, composites | 61 | §2, §6.1 | ADR-002, ADR-014, ADR-018, ADR-026, ADR-033, ADR-045, ADR-050, ADR-062; `configs/entities/`, `configs/composites/`, `tests/contract/` |
 | Errors and observability | 45 | §3 | ADR-006, ADR-007, ADR-016, ADR-017, ADR-019, ADR-053; `src/bioetl/infrastructure/observability/`, `grafana/` |
-| Code and testing | 25 | §4 | ADR-032, ADR-042, ADR-049; `pyproject.toml`, `tests/` |
-| Operations and control plane | 30 | §5, §6.1 | ADR-010, ADR-044, ADR-046, ADR-047; `src/bioetl/domain/control_plane/run_manifest.py`, `src/bioetl/domain/control_plane/run_ledger.py`, `configs/workflows/` |
-| Documentation | 2 | §6 | `scripts/docs/`, documentation CI checks |
-| Contracts and change management | 6 | §8 | ADR-037, ADR-038, ADR-039, ADR-048; `configs/base/contract_registry.yaml`, `reports/quality/contract-coverage-matrix.json` |
+| Code and testing | 27 | §4 | ADR-032, ADR-042, ADR-049, ADR-056, ADR-063; `pyproject.toml`, `tests/` |
+| Operations and control plane | 33 | §5, §6.1 | ADR-010, ADR-044, ADR-046, ADR-047, ADR-055, ADR-057, ADR-061; `src/bioetl/domain/control_plane/run_manifest.py`, `src/bioetl/domain/control_plane/run_ledger.py`, `configs/workflows/` |
+| Documentation | 4 | §6 | ADR-054, ADR-060; `scripts/docs/`, documentation CI checks |
+| Contracts and change management | 8 | §8 | ADR-037, ADR-038, ADR-039, ADR-048, ADR-065, ADR-066; `configs/base/contract_registry.yaml`, `reports/quality/contract-coverage-matrix.json` |
 | Developer experience | 5 | §9 | `Makefile`, `scripts/engineering/dev/` |
 | Dependencies | 2 | Appendix B | `pyproject.toml`, `uv.lock`, dependency audit workflow |
 | Provider health | 3 | §1.1.2, §3.5 | provider adapters and health-check tests |
@@ -85,7 +85,7 @@ MUST сохранять этот label contract; детализация по col
 
 ## ADR coverage
 
-The catalog references the current architecture decision stack through ADR-064
+The catalog references the current architecture decision stack through ADR-066
 (see [ADR Registry](../02-architecture/adr-registry.md)), including:
 
 - ADR-044 — Run Manifest and Run Ledger control plane;
@@ -109,7 +109,9 @@ The catalog references the current architecture decision stack through ADR-064
 - ADR-061 — persisted selected-run assessment;
 - ADR-062 — immutable composite parent merge replay;
 - ADR-063 — exclude generated artifact tests from GitHub Actions;
-- ADR-064 — staged engineering toolkit extraction (status: `Added`).
+- ADR-064 — staged engineering toolkit extraction (status: `Added`);
+- ADR-065 — Target effective subclass projection 1.2 (`effective_subclass_projection_version = 1.2.0`, candidate contracts standalone 4.0.0 / composite 2.0.0);
+- ADR-066 — Target working subclass for multiple EC classes (`effective_class = Enzyme`, `target_working_subclass = Multifunctional`).
 
 ADR presence is not proof of implementation. Use the executable evidence in the
 traceability CSV and inspect the cited code, configuration, and tests.
@@ -131,6 +133,12 @@ increased as a documentation remedy.
 
 ## Version history
 
+- v1.12.9 (2026-12-16): catalogued `REQ-ADR-054..066` for ADR-054…ADR-066
+  (passports, FK reconciliation, proof-or-stop, config authority, port
+  registries, cohesion budgets, prompt kernel, selected-run assessment,
+  assay replay, generated-artifact exclusion, toolkit extraction, target
+  subclass projection); catalog count 192→205. ADR coverage extended through
+  ADR-066 (#14469).
 - v1.12.8 (2026-12-13): replaced the invented `REQ-COMPOSITE-*` family label
   with the existing composite contract (`RULES.md` §2.10, ADR-026); no new
   `REQ-*` IDs (#14209). Catalog counts unchanged.

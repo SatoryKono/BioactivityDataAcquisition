@@ -1,4 +1,12 @@
-"""Offline IUPHAR adapter; loading and artifact publication are explicit."""
+"""Offline IUPHAR adapter; loading and artifact publication are explicit.
+
+The adapter is offline by design (local snapshot classification, no HTTP),
+so it needs no entry in `configs/providers/` transport configs and no VCR
+cassette family. The reusable classification core lives in the standalone
+`src/iuphar_target_class` package (see its `__init__` docstring, TC-14);
+this package is the BioETL-side bridge (Gold contracts 3.7.0/4.0.0,
+ADR-065/ADR-066). Closes #14474.
+"""
 
 from __future__ import annotations
 
