@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-16T19:37:28.590912+00:00",
+  "generated_at": "2026-12-16T19:49:10.906801+00:00",
   "summary": {
     "total_scripts": 809,
     "status_counts": {
@@ -1549,7 +1549,7 @@
       "agent_usage": [
         "README"
       ],
-      "reference_count": 12,
+      "reference_count": 13,
       "references": [
         {
           "path": ".codex/agents/README.md",
@@ -1972,7 +1972,7 @@
         },
         {
           "path": "tests/architecture/test_tech_debt_issues_5847_5852_closeout.py",
-          "line": 261,
+          "line": 279,
           "source_group": "tests",
           "text": "\"setup-codex-wsl.ps1\": \"scripts/ai/codex/setup.ps1\","
         }
@@ -23339,7 +23339,7 @@
         },
         {
           "path": "tests/architecture/test_tech_debt_issues_5847_5852_closeout.py",
-          "line": 227,
+          "line": 245,
           "source_group": "tests",
           "text": "ROOT / \"scripts\" / \"engineering\" / \"repo\" / \"cleanup_root_local_clutter.py\""
         }
