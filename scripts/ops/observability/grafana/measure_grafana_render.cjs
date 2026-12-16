@@ -28,7 +28,7 @@ function requestDescriptor(request, uid) {
     return {stage: "document"};
   }
   if (path.endsWith("/dashboards/" + uid + "/dto")) return {stage: "dashboard_model"};
-  if (/\/api\/ds\/query$/.test(path)) {
+  if (path.endsWith("/api/ds/query")) {
     const queries = request.postDataJSON()?.queries || [];
     const endpoints = [...new Set(queries.flatMap(query =>
       typeof query.url === "string" ? query.url.match(/\/ops\/[a-z0-9/-]+/ig) || [] : [],
@@ -71,7 +71,7 @@ function observeTraffic(page, uid) {
         frame => frame.data?.values?.some(column => Array.isArray(column) && column.length > 0),
       ).length;
       item.source5xx = results.filter(result =>
-        /(?:HTTP|status(?: code)?)\s*:?\s*5\d{2}\b/i.test(result.error || ""),
+        /\b(?:HTTP|status(?: code)?)[\s:]{1,8}5\d{2}\b/i.test(result.error || ""),
       ).length;
       item.backendCapacityErrors = results.filter(result =>
         /capacity_exhausted|source queue|queue is full/i.test(result.error || ""),
@@ -100,7 +100,7 @@ function observeTraffic(page, uid) {
   };
 }
 
-async function openView(page, uid, slug, id, type, phase, params, out) {
+async function openView(page, [uid, slug, id, type], phase, params, out) {
   const sealTraffic = observeTraffic(page, uid);
   const startedAt = new Date().toISOString();
   const started = performance.now();
@@ -116,8 +116,8 @@ async function openView(page, uid, slug, id, type, phase, params, out) {
       if (!["blank", "loading"].includes(state.classification)) break;
       await page.waitForTimeout(250);
     }
-  } catch (failure) {
-    error = failure.name;
+  } catch (error_) {
+    error = error_.name;
   }
   const elapsedMs = Math.round(performance.now() - started);
   const traffic = await sealTraffic();
@@ -178,13 +178,14 @@ async function main() {
   const report = {startedAt: new Date().toISOString(), version, browser: browser.version(), viewport,
     panelDeadlineMs, absoluteRange: {from, to}, runId, pipeline, views: []};
   try {
-    for (const [uid, slug, id, type] of targets) {
+    for (const target of targets) {
+      const [uid] = target;
       const context = await browser.newContext({baseURL, viewport, storageState});
       try {
         const page = await context.newPage();
         const urlParams = uid.startsWith("bioetl-") ? scoped : params;
         for (const phase of ["cold", "repeat"]) {
-          const result = await openView(page, uid, slug, id, type, phase, urlParams, out);
+          const result = await openView(page, target, phase, urlParams, out);
           report.views.push(result);
           await fs.writeFile(join(out, "timing.json"), JSON.stringify(report, null, 2) + "\n");
           console.log(uid, phase, result.classification, result.elapsedMs, "ms", result.http5xx, "HTTP 5xx");
