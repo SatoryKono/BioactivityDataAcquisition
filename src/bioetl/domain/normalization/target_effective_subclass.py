@@ -6,7 +6,7 @@ import json
 from collections.abc import Mapping
 from typing import NamedTuple
 
-from bioetl.domain.normalization._reference_id_support import _parse_json_object
+from bioetl.domain.normalization import target_family_subclass_catalog as families
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
@@ -14,9 +14,7 @@ from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     select_effective_enzyme_subclass,
 )
 from bioetl.domain.normalization.target_effective_subclass_scope import (
-    L2B_PROFILE,
     reviewed_activity,
-    reviewed_other_family,
     row_accessions,
     row_component_id,
     scoped_subclass_review,
@@ -32,10 +30,6 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
     family_subclass,
     scoped_family_subclasses,
 )
-from bioetl.domain.normalization.target_family_subclass_catalog import (
-    OPT_LABELS_SHA256,
-    canonical_other_protein_label,
-)
 from bioetl.domain.normalization.target_subclass_decision import (
     NUCLEAR_RECEPTOR_SUBCLASS,
     matches_effective_projection,
@@ -44,7 +38,6 @@ from bioetl.domain.normalization.target_subclass_decision import (
 )
 from bioetl.domain.normalization.target_subclass_reviews import (
     ENZYME_REVIEWS,
-    OTHER_PROTEIN_REVIEWS,
     TRANSPORTER_ROLE_REVIEWS,
     SubclassReview,
 )
@@ -59,6 +52,7 @@ _TRANSPORTER_GROUPS = frozenset(
     {"ABC", "SLC", "P-type ATPases", "F-type ATPases", "V-type ATPases"}
 )
 _OTHER_TRANSPORTER = "Other Transporter"
+_SUBGROUP_STATUSES = ("official", "local", "fallback")
 EFFECTIVE_SUBCLASS_LABELS = {
     "Enzyme": frozenset(EC_ENZYME_SUBCLASS_LABELS)
     | {review.label for review in ENZYME_REVIEWS.values()}
@@ -265,76 +259,14 @@ def _decision_evidence(
     return decision.label, decision.subgroup, effective
 
 
-_OPT_LEDGER = "da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5"  # pragma: allowlist secret
-_OPT_RULE = "reviewed_other_protein_family_v1"
-
-
-def _project_other_family(row: Mapping[str, object]) -> dict[str, str] | None:
-    """Apply one exact local review after existing working and official decisions."""
-    if row.get("target_class_profile_sha256") != L2B_PROFILE:
-        return None
-    evidence = _parse_json_object(row.get("target_subclass_evidence"))
-    if not evidence:
-        return None
-    review = reviewed_other_family(row, evidence)
-    if not review:
-        return None
-    label = canonical_other_protein_label(review.label)
-    if label is None:
-        return None
-    labels = serialize_json_canonical([label])
-    decision = {
-        "label": label,
-        "kind": "family",
-        "reason": _OPT_RULE,
-        "references": [
-            f"UniProt:{review.accession}",
-            *review.references,
-            f"rf001b-review.csv@sha256:{_OPT_LEDGER}#{row['target_id']}",
-            f"rf001b-vocabulary.csv@sha256:{OPT_LABELS_SHA256}",
-        ],
-        "component_role": None,
-        "subgroup": None,
-    }
-    current = row.get("effective_subclasses")
-    existing = current not in (None, "[]") or "effective_subclass" in evidence
-    if existing and (
-        current != labels or evidence.get("effective_subclass") != decision
-    ):
-        return None
-    evidence["effective_subclass"] = decision
-    return {
-        "effective_subclasses": labels,
-        "target_subclass_evidence": serialize_json_canonical(evidence),
-    }
-
-
-def _orphaned_other_family(row: Mapping[str, object]) -> bool:
-    """Reject a retained L2B decision when its scope can no longer be reproduced."""
-    evidence = _parse_json_object(row.get("target_subclass_evidence")) or {}
-    decision = evidence.get("effective_subclass")
-    if isinstance(decision, dict) and decision.get("reason") == _OPT_RULE:
-        return True
-    if row.get("target_class_profile_sha256") != L2B_PROFILE:
-        return False
-    return str(row.get("target_id")) in OTHER_PROTEIN_REVIEWS and row.get(
-        "effective_subclasses"
-    ) not in (
-        None,
-        "[]",
-    )
-
-
 def project_effective_subclass(
     row: Mapping[str, object], *, projection_version: str = EFFECTIVE_SUBCLASS_VERSION
 ) -> dict[str, str | None]:
     """Keep provenance and the working decision alongside one effective label."""
     output = _projection_markers(projection_version)
     if not projects_effective_subclass(row):
-        if projection_version == EFFECTIVE_SUBCLASS_VERSION and (
-            family := _project_other_family(row)
-        ):
-            output.update(family)
+        if projection_version == EFFECTIVE_SUBCLASS_VERSION:
+            output.update(families.project_other_family(row))
         return output
     evidence = _object(row.get("target_subclass_evidence"))
     label, subgroup, effective = _decision_evidence(
@@ -345,13 +277,8 @@ def project_effective_subclass(
         effective_subclasses=serialize_json_canonical([label]),
         target_subclass_evidence=serialize_json_canonical(evidence),
     )
-    if row.get("effective_class") == "Transporter" and row.get(
-        "target_subclass_status"
-    ) in (
-        "official",
-        "local",
-        "fallback",
-    ):
+    status = row.get("target_subclass_status")
+    if row.get("effective_class") == "Transporter" and status in _SUBGROUP_STATUSES:
         output["target_subgroup"] = subgroup
     return output
 
@@ -369,7 +296,7 @@ def valid_effective_subclasses(
         expected = project_effective_subclass(
             row, projection_version=projection_version
         )
-        if "effective_subclasses" not in expected and _orphaned_other_family(row):
+        if "effective_subclasses" not in expected and families.orphaned_decision(row):
             return False
         return matches_effective_projection(row, expected)
     except (KeyError, ValueError, TypeError):

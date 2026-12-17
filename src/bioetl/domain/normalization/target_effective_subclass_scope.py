@@ -236,52 +236,24 @@ _OPT_SPECIES = {
     "10090": "Mus musculus",
     "10116": "Rattus norvegicus",
 }
-_OPT_PARENT = {
-    "effective_class": "Other Protein Target",
-    "local_class": "Other Protein Target",
-    "effective_source": "local_rule",
-    "local_rule_ids": '["reviewed_target_effective_class"]',
-    "local_status": "supported",
-    "decision_status": "resolved",
-    "iuphar_match_status": "source_unavailable",
-    "conflict_codes": '["source_unavailable"]',
-    "target_subclass_status": "unassigned",
-    "ec_assignment_status": "unassigned",
-    "target_type": _SINGLE_PROTEIN,
-    "target_ec_numbers": "unknown",
-}
-_OPT_EMPTY = (
-    "iuphar_class",
-    "iuphar_target_id",
-    "iuphar_annotation_status",
-    "target_working_subclass",
-    "target_subgroup",
-)
-_OPT_ARRAYS = (
-    "iuphar_subclasses",
-    "iuphar_family_ids",
-    "iuphar_family_paths",
-    "local_subclasses",
-)
 
 
-def _eligible_other_parent(row: _Row) -> bool:
-    return (
-        row.get("species_group_flag") is False
-        and all(row.get(key) == value for key, value in _OPT_PARENT.items())
-        and all(row.get(key) is None for key in _OPT_EMPTY)
-        and all(row.get(key) == "[]" for key in _OPT_ARRAYS)
-        and valid_ec_decision(row)
-    )
+def _matches_columns(row: _Row, columns: _Row) -> bool:
+    return all(row.get(key) == value for key, value in columns.items())
 
 
 def _exact_other_form(row: _Row, review: SubclassReview) -> bool:
     # The ChEMBL component description for rat STAT1 lacks the terminal numeral.
     name = f"{review.form} 1" if review.accession == "Q6P6Q7" else review.form
     return (
-        row.get("pref_name") == name
+        _matches_columns(
+            row,
+            {
+                "pref_name": name,
+                "organism": _OPT_SPECIES[review.taxon],
+            },
+        )
         and target_scope_taxon_id(row) == review.taxon
-        and row.get("organism") == _OPT_SPECIES[review.taxon]
         and _parse_json_array(row.get("component_accessions")) == [review.accession]
         and _component_columns(row, review)
     )
@@ -306,21 +278,20 @@ def _matches_other_source(row: _Row, evidence: _Row, review: SubclassReview) -> 
         "accession": review.accession,
     }
     original = {k: v for k, v in evidence.items() if k != "effective_subclass"}
-    return (
-        original == expected
-        and ec is not None
-        and ec.get("target_id") == target
-        and ec.get("component_form") == review.form
-        and ec.get("accession") == review.accession
-        and ec.get("taxon") == review.taxon
-        and ec.get("component_id") == review.component_id
-    )
+    ec_form = {
+        "target_id": target,
+        "component_form": review.form,
+        "accession": review.accession,
+        "taxon": review.taxon,
+        "component_id": review.component_id,
+    }
+    return original == expected and ec is not None and _matches_columns(ec, ec_form)
 
 
 def reviewed_other_family(row: _Row, evidence: _Row) -> SubclassReview | None:
     """Require a verified parent, exact primary component and unassigned subclass."""
     review = scoped_subclass_review(row, evidence, OTHER_PROTEIN_REVIEWS)
-    if not review or not _eligible_other_parent(row):
+    if not review:
         return None
     if not _exact_other_form(row, review) or not _matches_other_source(
         row, evidence, review
