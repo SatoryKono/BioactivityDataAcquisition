@@ -142,9 +142,17 @@ export function catalog(rows) {
   return [...rows].sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at));
 }
 
+function recordCount(value) {
+  const text = String(value).trim();
+  if (!/^\d+$|^\d{1,3}(?:[ \u00A0\u202F]\d{3})+$/.test(text)) return null;
+  const count = Number(text.replace(/[ \u00A0\u202F]/g, ''));
+  return Number.isSafeInteger(count) ? count : null;
+}
+
 export function difference(out, valid) {
-  const numeric = (n) => /^\d+$/.test(String(n)) && Number.isSafeInteger(Number(n));
-  return numeric(out) && numeric(valid) ? Number(out) - Number(valid) : null;
+  const total = recordCount(out);
+  const expected = recordCount(valid);
+  return total === null || expected === null ? null : total - expected;
 }
 
 export function comparisonProblem(a, b) {
@@ -222,10 +230,12 @@ export function reconcileSilver(stages, balance, selected) {
 }
 
 export function bronzeShare(value, base) {
-  if (difference(base, 0) === null) return 'Unknown';
-  if (Number(base) === 0) return 'N/A';
-  if (!/^\d+(\.\d+)?$/.test(String(value)) || Number(value) > 100) return 'Unknown';
-  return Number(value);
+  const count = recordCount(base);
+  if (count === null) return 'Unknown';
+  if (count === 0) return 'N/A';
+  const percent = String(value).trim().replace(/%$/, '');
+  if (!/^\d+(\.\d+)?$/.test(percent) || Number(percent) > 100) return 'Unknown';
+  return Number(percent);
 }
 
 export function savedAge(input, now) {

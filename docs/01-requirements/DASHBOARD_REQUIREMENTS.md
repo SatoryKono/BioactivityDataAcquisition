@@ -32,7 +32,7 @@ MUST NOT be treated as shipping requirements.
 ## 2. Terms and measurement boundaries
 
 - **First window** (answer fold): top-level, non-row panels whose
-  `gridPos.y < FIRST_WINDOW_Y` (`18`, from
+  `gridPos.y < FIRST_WINDOW_Y` (`16`, from
   [`layout-budgets.yaml`](../03-guides/dashboards/contracts/layout-budgets.yaml)).
   It is the answer-first viewport band where area fills may encode the primary
   verdict.
@@ -252,7 +252,7 @@ Derived from the geometry-grounded proposal
 | --- | --- | --- |
 | `DASH-LAYOUT-003` | Every `type:"row"` header MUST have `gridPos.h == 1`. | enforced |
 | `DASH-LAYOUT-004` | Root data-bearing panels MUST meet a type-aware minimum `gridPos.h`: `table >= 5`; `timeseries`/`heatmap`/`state-timeline >= 5`; `stat`/`gauge`/`bargauge >= 3` (verdict cards SHOULD be `>= 4`); `text >= 2`. Nested children inside additional panel groups use the same floors except `table >= 4` (compact forensic tables). Exceptions live in the governed min-height allowlist. | enforced |
-| `DASH-FIT-001` | First-window root **non-row** panels (`y < FIRST_WINDOW_Y`) MUST have `max(y+h) <= VIEWPORT_ROWS` (`18`, calibrated to the 1366×768 first-viewport / kiosk=tv chrome using Grafana stride 38px). Saved evidence MAY remain in root panels below the fold; canonical answers MUST remain first-window under DASH-FIT-003. Collapsed row headers MAY sit on or below the fold. | enforced |
+| `DASH-FIT-001` | First-window root **non-row** panels (`y < FIRST_WINDOW_Y`) MUST have `max(y+h) <= VIEWPORT_ROWS` (`16`, calibrated to the 1366×768 first-viewport / kiosk=tv chrome using Grafana stride 38px). Saved evidence MAY remain in root panels below the fold; canonical answers MUST remain first-window under DASH-FIT-003. Collapsed row headers MAY sit on or below the fold. | enforced |
 | `DASH-FIT-002` | No always-visible root panel may straddle the fold: `y < FIRST_WINDOW_Y < y+h` is forbidden unless governed-allowlisted. | enforced |
 | `DASH-FIT-003` | The per-dashboard canonical answer panel (§7.1) MUST be a root, non-nested panel with `gridPos.y < FIRST_WINDOW_Y` on every dashboard. | enforced |
 | `DASH-FIT-004` | Every root non-row panel with `gridPos.y < FIRST_WINDOW_Y` MUST have a recorded first-window containment result. First-window `text`, `stat`, and summary-table panels MUST fail closed when `scrollHeight > clientHeight` or `scrollWidth > clientWidth`, with only the documented browser-rounding tolerance. No first-window overflow exception may be added merely to preserve a failing layout. Horizontal scrolling is allowed only for explicitly named below-fold explorer panels. | enforced |
@@ -262,7 +262,7 @@ Derived from the geometry-grounded proposal
 | `DASH-COPY-005` | Non-row content-panel titles MUST be unique within a dashboard and MUST NOT be generic placeholders. | enforced |
 | `DASH-COPY-006` | First-window verdict cards (background `stat` whose mappings encode `OK` plus `WARN`/`CRIT`) MUST state `OK`/`WARN`/`CRIT`/`UNKNOWN` in the description. Documented trust gates (`1. Trust`/`3. Pipeline Diagnostics` `9401`) MUST also state `INCOMPLETE`. Presence/coverage gates without that palette are out of scope. | enforced |
 | `DASH-COPY-007` | Data-typed panels MUST declare ≥1 live target (non-empty PromQL `expr` or Infinity `url`, `hide != true`). | enforced |
-| `DASH-PERF-003` | The answer fold (`FIRST_WINDOW_Y=18`) and the first-load budget window (`FIRST_LOAD_Y_MAX=28`) MUST stay distinct, named constants. | enforced |
+| `DASH-PERF-003` | The answer fold (`FIRST_WINDOW_Y=16`) and the first-load budget window (`FIRST_LOAD_Y_MAX=28`) MUST stay distinct, named constants. | enforced |
 | `DASH-DENSITY-002` | Every additional panel group with ≥1 scalar panel MUST have scalar density (values / `w×h`, `stat`/`gauge`/`bargauge` only) greater than the dashboard's first-screen scalar density (§5.4). | enforced (all 5 uids in scalar_density_enforced_uids) |
 | `DASH-IA-001` | A collapsed row MUST NOT hide more child panels than `layout-budgets.yaml:ia_budget.max_children_per_row` and MUST NOT expand beyond `ia_budget.max_expanded_row_height` grid rows. A row that groups panels by operator question keeps the expansion cost of one theme instead of the whole fleet. Exceptions live in the governed `ia_row_children` / `ia_row_height` allowlists. | enforced |
 
