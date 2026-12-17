@@ -1,0 +1,23 @@
+target_id,accession,taxon,provenance_subclass,reviewed_effective_class,expected_parent,class_status,subclass_match,in_extension_685,human_approval,sources
+CHEMBL1835,P24557,9606,Multifunctional,,Enzyme,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL1835.json
+CHEMBL1950,P01008,9606,Enzyme inhibitor,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL1950.json
+CHEMBL1971,O60706,9606,KATP regulatory subunit,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL1971.json
+CHEMBL2071,Q09428,9606,KATP regulatory subunit,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2071.json
+CHEMBL2117,O43741,9606,Regulatory enzyme subunit,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2117.json
+CHEMBL2172,Q925U2,10116,Lyase,,Enzyme,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2172.json
+CHEMBL2179,P04062,9606,Multifunctional,,Enzyme,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2179.json
+CHEMBL2392,P06746,9606,Multifunctional,,Enzyme,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2392.json
+CHEMBL2393,P54619,9606,Regulatory enzyme subunit,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2393.json
+CHEMBL2453,Q9UGJ0,9606,Regulatory enzyme subunit,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2453.json
+CHEMBL2506,P27986,9606,Regulatory enzyme subunit,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL2506.json
+CHEMBL3143,P00451,9606,Enzyme cofactor,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3143.json
+CHEMBL3256,P54709,9606,Non-catalytic beta subunit,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3256.json
+CHEMBL3313,P81721,7787,SLC,,Transporter,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3313.json
+CHEMBL3847,Q9Y478,9606,Regulatory enzyme subunit,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3847.json
+CHEMBL3860,O43924,9606,Enzyme-associated protein,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3860.json
+CHEMBL4271,Q27963,9913,SLC,Transporter,Transporter,CLASS_MATCH,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4271.json
+CHEMBL4771,P18598,10116,Non-catalytic beta subunit,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4771.json
+CHEMBL4834,Q9UP65,9606,Multifunctional,,Enzyme,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4834.json
+CHEMBL4878,Q16678,9606,Multifunctional,,Enzyme,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4878.json
+CHEMBL4928,P10644,9606,Regulatory enzyme subunit,,,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL4928.json
+CHEMBL5216,P11172,9606,Multifunctional,,Enzyme,NO_REVIEWED_INPUT_CLASS,0,0,,https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL5216.json

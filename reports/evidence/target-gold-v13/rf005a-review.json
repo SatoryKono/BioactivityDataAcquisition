@@ -1,0 +1,147 @@
+{
+  "admission_blockers": [
+    {
+      "code": "EXTENSION_ID_LIST_UNAVAILABLE",
+      "detail": "Cannot reproduce the 685 unique IDs without Gold parquet c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d and the original Gold v11 export distinguished by Delta ID, profile hash and source.",
+      "severity": "blocker"
+    },
+    {
+      "code": "FULL_685_INDEPENDENT_FUNCTION_REVIEW_INCOMPLETE",
+      "detail": "613 resolved and 72 requires_review rows lack a per-ID independent function ledger in this checkout. Circular reuse of development evidence-005 verdicts is forbidden.",
+      "severity": "blocker"
+    },
+    {
+      "code": "HUMAN_APPROVAL_ABSENT",
+      "detail": "No human_approval values are set for extension or subclass-loss cohorts.",
+      "severity": "blocker"
+    },
+    {
+      "code": "SUBCLASS_LOSS_UNRESOLVED",
+      "detail": "CHEMBL2364674 and CHEMBL2364679 lose concrete subclasses versus the operational profile because species_group_flag is true and UniProt taxa are narrower. Artificial transfer is forbidden.",
+      "severity": "blocker"
+    },
+    {
+      "code": "WRITER_ADMISSION_MISMATCH",
+      "detail": {
+        "qualified_chembl_target": "IUPHAR operational admission does not match the target writer",
+        "qualified_composite_target": "IUPHAR operational admission does not match the target writer"
+      },
+      "severity": "blocker"
+    },
+    {
+      "code": "RF008_BOUNDED_ONLY",
+      "detail": "RF-008 PASS covers 22 independent references and 90 class controls only; intersection with the 685 extension is 0.",
+      "severity": "blocker"
+    }
+  ],
+  "applied_to_gold": 0,
+  "artifact": "rf005a_extension_independent_review",
+  "as_of": "2026-12-17",
+  "baseline": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "version": 13
+  },
+  "comparison_frames": {
+    "do_not_sum": true,
+    "frame_a_extension_vs_original_gold_v11": {
+      "added": 685,
+      "id_list_status": "BLOCKED_MISSING_GOLD_PARQUET_AND_ORIGINAL_V11",
+      "intersection_with_rf008_cohort": 0,
+      "requires_review": 72,
+      "resolved": 613,
+      "scope": "AI review / offline qualification only",
+      "source": "reports/evidence/target-gold-v13/qualification.json#extension_vs_original_gold_v11"
+    },
+    "frame_b_vs_operational_profile": {
+      "gold_class_changed": 31,
+      "gold_class_changes_matching_rf006": 31,
+      "gold_class_filled": 690,
+      "gold_concrete_subclass_added": 3,
+      "gold_concrete_subclass_lost": 2,
+      "note": "690 fills and 31 RF-006-matching class changes are a separate comparison from the 685 extension.",
+      "operational_profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+      "source": "reports/evidence/target-gold-v13/qualification.json#comparison_with_operational_profile"
+    },
+    "frame_c_separate_subclass_proposals": {
+      "class_conflicts": 9,
+      "class_conflicts_in_extension": [
+        "CHEMBL3708161"
+      ],
+      "class_matches": 13,
+      "note": "CHEMBL3708161 is recorded in qualification as the sole extension intersection among class conflicts; it is not one of the 22 provenance reviews.",
+      "proposals": 22,
+      "provenance_class_status_counts": {
+        "CLASS_MATCH": 1,
+        "NO_REVIEWED_INPUT_CLASS": 21
+      },
+      "provenance_reviews": 22,
+      "source": "qualification.json#separate_subclass_review + v37-subclass-review-provenance.json",
+      "subclass_matches": 0
+    },
+    "frame_d_evidence005_activity_name_conflicts": {
+      "ambiguous_match_ids": [
+        "CHEMBL1938216",
+        "CHEMBL3708161"
+      ],
+      "count": 9,
+      "ids": [
+        "CHEMBL2111",
+        "CHEMBL3039",
+        "CHEMBL3600278",
+        "CHEMBL4497",
+        "CHEMBL6011",
+        "CHEMBL6066925",
+        "CHEMBL6067015",
+        "CHEMBL6173",
+        "CHEMBL6174"
+      ],
+      "note": "These nine activity-name conflicts are tracked in evidence-005 and must not be summed into frame B or C."
+    }
+  },
+  "extension_vs_original_gold_v11": {
+    "added": 685,
+    "decision_status": {
+      "requires_review": 72,
+      "resolved": 613
+    },
+    "intersection_with_rf008_cohort": 0,
+    "scope": "AI review / offline qualification only"
+  },
+  "id_reproduction": {
+    "protocol": "Select current rows from both Gold exports, sort target_id ascending, join on target_id, keep rows whose classification fields newly appear relative to original Gold v11, emit LF-terminated UTF-8 ID list, SHA-256.",
+    "required": {
+      "baseline_delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "baseline_profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "baseline_version": 13,
+      "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+      "original_gold_v11": "distinct Delta ID / profile hash / source from isolated v11 copy"
+    },
+    "status": "BLOCKED"
+  },
+  "independently_covered_now": {
+    "evidence005_packet_overlap": 41,
+    "evidence005_rows": 41,
+    "evidence005_sorted_target_id_lf_sha256": "889a22f39f318f3448b5e7b8537ae676e50cc489d9f7045913ac71471aebac5d",
+    "extension_conflict_intersection": [
+      "CHEMBL3708161"
+    ],
+    "provenance_proposals": 22,
+    "subclass_losses": 2
+  },
+  "issue": 14536,
+  "ledgers": {
+    "rf005a-control-set.json": "358a404e5f77ae87cbd1de258cae6926dd5828eeb0d2a510201f2fabfe12a4a9",
+    "rf005a-proposals-22.csv": "64b6227751d7f8388fdd771af0a6f1901008434c0cbabe69d25bd85770169fe0",
+    "rf005a-review.csv": "518246fc70055b0f4ef1df6c5bd6b38651f6f21af44f1fcd4341382c4cd87767",
+    "rf005a-subclass-losses.csv": "a400f8604dbac3acad4fb711755758fd92ee148a5e9d8cb129318ffff288af1f"
+  },
+  "new_human_approvals": 0,
+  "production_admitted": false,
+  "production_decision": "NO_GO",
+  "research_only": true,
+  "review_method": "Independent identity and taxon checks against live ChEMBL/UniProt for subclass losses and CHEMBL3708161. Evidence-005 rows are listed with identity presence only; development AI verdicts are not reused as function proof. Full 685-row function review remains blocked without Gold exports. AI review is not human approval.",
+  "summary_sha256": "2f37439540c68b11b607248c997418cd5630e9f6f3b527e78a54ec4f3af30870"
+}

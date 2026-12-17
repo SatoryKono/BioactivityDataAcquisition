@@ -1,0 +1,68 @@
+{
+  "artifact": "rf005a_independent_control_set",
+  "as_of": "2026-12-17",
+  "baseline": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "version": 13
+  },
+  "controls": {
+    "evidence005_sorted_target_id_lf_sha256": "889a22f39f318f3448b5e7b8537ae676e50cc489d9f7045913ac71471aebac5d",
+    "extension_conflict_example": "CHEMBL3708161",
+    "extension_intersection_with_rf008": 0,
+    "provenance_22_sorted_target_id_lf_sha256": "435399ac6cc209431f8ec15a32c697168fa1a9dedd2ebc9ab04dca1afc7de04f",
+    "rf008_cohort": 112,
+    "rf008_independent_references": 22,
+    "rf008_separate_user_class_controls": 90,
+    "subclass_loss_negative_examples": [
+      "CHEMBL2364674",
+      "CHEMBL2364679"
+    ]
+  },
+  "live_checks": {
+    "chembl_3708161": {
+      "organism": "Mus musculus",
+      "species_group_flag": false,
+      "tax_id": 10090
+    },
+    "chembl_species_group": {
+      "CHEMBL2364674": {
+        "organism": "Aspergillus",
+        "pref_name": "1,3-beta-glucan synthase",
+        "species_group_flag": true,
+        "tax_id": 5052
+      },
+      "CHEMBL2364679": {
+        "organism": "Trichophyton",
+        "pref_name": "Squalene monooxygenase",
+        "species_group_flag": true,
+        "tax_id": 5550
+      }
+    },
+    "uniprot_3708161": {
+      "accession": "Q6PAM0",
+      "entry_type": "UniProtKB reviewed (Swiss-Prot)",
+      "scientific_name": "Mus musculus",
+      "taxon_id": 10090
+    },
+    "uniprot_organisms": {
+      "CHEMBL2364674": {
+        "accession": "Q4WLT4",
+        "entry_type": "UniProtKB unreviewed (TrEMBL)",
+        "scientific_name": "Aspergillus fumigatus (strain ATCC MYA-4609 / CBS 101355 / FGSC A1100 / Af293)",
+        "taxon_id": 330879
+      },
+      "CHEMBL2364679": {
+        "accession": "Q4JEY0",
+        "entry_type": "UniProtKB unreviewed (TrEMBL)",
+        "scientific_name": "Trichophyton rubrum",
+        "taxon_id": 5551
+      }
+    }
+  },
+  "production_admitted": false,
+  "research_only": true,
+  "version": "rf005a-2026-12-17.1"
+}
