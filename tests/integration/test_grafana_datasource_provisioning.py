@@ -810,7 +810,22 @@ case "${SCENARIO}" in
 esac
 late_recovery_now() { read -r _time < "${CLOCK_PATH}" || true; printf '%s\n' "${_time}"; }
 late_recovery_alive() { [ "${SCENARIO}" != stopped ]; }
-sleep() { read -r _time < "${CLOCK_PATH}" || true; printf '%s' "$((_time + $1))" > "${CLOCK_PATH}"; }
+sleep() {
+  read -r _time < "${CLOCK_PATH}" || true
+  _next=$((_time + $1))
+  if [ "${SCENARIO}" = cold_start ]; then
+    # Skip identical failed probes on Git Bash. Keep a real interval on
+    # each side of the backoff, readiness and consecutive health boundaries.
+    case "${_time}:$1" in
+      100:5) _next=155 ;;
+      160:30) _next=670 ;;
+      700:30) _next=2050 ;;
+      155:5|670:30|2050:30|2080:5|2085:5) ;;
+      *) echo "unexpected delay $1 at ${_time}" >&2; exit 1 ;;
+    esac
+  fi
+  printf '%s' "${_next}" > "${CLOCK_PATH}"
+}
 kill() { printf '%s %s\n' "$1" "$2" >> "${SIGNALS_PATH}"; [ "${SCENARIO}" != kill_failed ]; }
 wget() {
   case "$*" in
