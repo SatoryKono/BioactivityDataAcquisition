@@ -1048,6 +1048,20 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         ("tests/integration/composite/test_other_protein_group_readback.py",),
     ),
+    **dict.fromkeys(
+        (
+            "src/iuphar_target_class/subclass_review.py",
+            "src/iuphar_target_class/subclass_replay.py",
+            "configs/reference/iuphar/v37-subclasses-offline/enzymes.csv",
+            "configs/reference/iuphar/v37-subclasses-offline/other-proteins.csv",
+            "configs/reference/iuphar/v37-subclasses-offline/proteins.json",
+        ),
+        (
+            "tests/unit/iuphar_target_class/test_subclass_review.py",
+            _TARGET_EC_INTEGRATION_TEST,
+            "tests/integration/composite/test_other_protein_group_readback.py",
+        ),
+    ),
     "src/iuphar_target_class/receptor_groups.py": (
         "tests/unit/iuphar_target_class/test_receptor_groups.py",
         COMPOSITE_TARGET_POST_JOIN_TEST,

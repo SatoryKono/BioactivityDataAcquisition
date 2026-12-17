@@ -82,7 +82,7 @@ def test_candidate_inputs_select_both_writers_and_their_reference(path: str) -> 
     assert report["covers_full_suite"] is False
 
 
-def test_reference_annotations_selects_its_resolution_tests():
+def test_reference_annotations_selects_its_resolution_tests() -> None:
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(
         ["src/iuphar_target_class/reference_annotations.py"], repo_root=root
@@ -97,7 +97,7 @@ def test_reference_annotations_selects_its_resolution_tests():
     assert report["covers_full_suite"] is False
 
 
-def test_projection_move_selects_real_consumers_without_a_kernel_catch_all():
+def test_projection_move_selects_real_consumers_without_a_kernel_catch_all() -> None:
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(
         ["src/iuphar_target_class/bioetl_input.py"],
@@ -117,7 +117,7 @@ def test_projection_move_selects_real_consumers_without_a_kernel_catch_all():
         )
 
 
-def test_identifier_normalizer_selects_its_contract_tests():
+def test_identifier_normalizer_selects_its_contract_tests() -> None:
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(
         ["src/iuphar_target_class/identifier_normalization.py"], repo_root=root
@@ -152,13 +152,13 @@ def test_identifier_normalizer_selects_its_contract_tests():
         ),
     ],
 )
-def test_published_ec_axis_has_bounded_test_routes(path, owners):
+def test_published_ec_axis_has_bounded_test_routes(path: str, owners: set[str]) -> None:
     report = build_shadow_compare([path], repo_root=Path(__file__).resolve().parents[5])
     assert set(report["selected"]) == owners
     assert report["covers_full_suite"] is False
 
 
-def test_pr13902_measured_coverage_has_bounded_owners():
+def test_pr13902_measured_coverage_has_bounded_owners() -> None:
     """Route source-bound evidence without falling back to the full suite."""
     bounds = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(
@@ -171,7 +171,7 @@ def test_pr13902_measured_coverage_has_bounded_owners():
     assert report["covers_full_suite"] is False
 
 
-def test_gpcr_class_evidence_selects_the_receptor_rule_tests():
+def test_gpcr_class_evidence_selects_the_receptor_rule_tests() -> None:
     root = Path(__file__).resolve().parents[5]
     changed = [
         "reports/evidence/13923/family-evidence.tsv",
@@ -221,3 +221,26 @@ def test_offline_profile_selects_evidence_and_candidate_checks(path: str) -> Non
         "tests/unit/infrastructure/adapters/iuphar/test_v37_offline_profile.py",
     }.issubset(report["selected"])
     assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "src/iuphar_target_class/subclass_review.py",
+        "src/iuphar_target_class/subclass_replay.py",
+        "configs/reference/iuphar/v37-subclasses-offline/enzymes.csv",
+        "configs/reference/iuphar/v37-subclasses-offline/other-proteins.csv",
+        "configs/reference/iuphar/v37-subclasses-offline/proteins.json",
+    ],
+)
+def test_shadow_compare_routes_offline_subclass_review(path: str) -> None:
+    """Exercise both readbacks even when only a frozen evidence file changes."""
+    selection = build_shadow_compare(
+        [path], repo_root=Path(__file__).resolve().parents[5]
+    )
+    assert {
+        "tests/unit/iuphar_target_class/test_subclass_review.py",
+        "tests/integration/composite/test_target_ec_axis_readback.py",
+        "tests/integration/composite/test_other_protein_group_readback.py",
+    }.issubset(selection["selected"])
+    assert selection["covers_full_suite"] is False
