@@ -225,6 +225,7 @@ tracked_suite_inventory:
     - tests/integration/test_run_explorer_request_fixtures.py
     - tests/integration/test_runtime_metric_emission_consistency.py
     - tests/integration/test_selected_snapshot_contracts.py
+    - tests/integration/test_target_xlsx_profiles.py
     - tests/integration/test_trust_telemetry_coverage.py
     - tests/integration/test_uniprot_idmapping_pipeline.py
     - tests/integration/test_version_pinned_export.py

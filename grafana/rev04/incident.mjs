@@ -1,7 +1,10 @@
-import { native, query, rank, samples, uid } from './data.mjs';
+import { native, query, rank, reportError, samples, uid } from './data.mjs';
 
 import { button, copyID, el, panel, reports, route, urlLink } from './views.mjs';
 import { services } from './services.mjs';
+
+document.querySelector('#p5').hidden = false;
+document.querySelector('#resource-help').remove();
 
 const root = new URL('../../', location.href);
 const params = new URLSearchParams(location.search);
@@ -104,13 +107,23 @@ function badge(text, color) {
   });
 }
 async function api(path, options) {
-  const response = await fetch(new URL(path, root), {
-    credentials: 'same-origin',
-    signal: AbortSignal.timeout(15000),
-    ...options,
-  });
-  if (!response.ok) throw new Error('HTTP ' + response.status);
-  return response.json();
+  const signal = AbortSignal.timeout(15000);
+  try {
+    const response = await fetch(new URL(path, root), {
+      credentials: 'same-origin',
+      ...options,
+      signal,
+    });
+    if (!response.ok) {
+      const payload = await response.json().catch(() => null);
+      const detail = Object.values(payload?.results ?? {}).map(({ error }) => error).join(' ');
+      throw reportError(response.status, detail);
+    }
+    return await response.json();
+  } catch (error) {
+    if (signal.aborted) throw new Error('Source timed out');
+    throw error;
+  }
 }
 function instant(text, now) {
   if (text === 'now') return now;
@@ -234,6 +247,7 @@ async function show() {
   if (screen <= 4) context.append(el('span', 'line', 'Run ID　', copyID(params.get('var-run_id'))));
   context.append(urlLink('Native dashboard →', native(root, screen, params)));
   const slot = el('section', '', 'Loading…');
+  slot.setAttribute('aria-live', 'polite');
   main.replaceChildren(
     el(
       'div',
@@ -270,7 +284,7 @@ async function show() {
     context.append(button('Refresh', show));
   } catch (error) {
     slot.replaceChildren(
-      panel('Data unavailable', el('div', 'pad', error.message, '　', button('Retry', show))),
+      panel('Data unavailable', el('div', 'pad', el('span', '', error.message), '　', button('Retry', show))),
     );
   }
 }

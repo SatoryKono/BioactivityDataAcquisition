@@ -64,7 +64,8 @@ def test_overview_paired_tables_have_fixed_rows_and_inspectable_reasons():
     )
     assert 9301 not in panels
     assert summary["options"]["footer"]["enablePagination"] is False
-    assert domains["options"]["footer"]["enablePagination"] is True
+    assert domains["options"]["footer"]["enablePagination"] is False
+    assert domains["options"]["enablePagination"] is False
     for panel in (summary, domains):
         assert panel["options"]["cellHeight"] == "sm"
         custom = panel["fieldConfig"]["defaults"]["custom"]
@@ -189,8 +190,7 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
             assert props["custom.cellOptions"]["wrapText"] is (panel is summary)
             assert props["custom.inspect"] is True
             assert panel["options"]["cellHeight"] == "sm"
-            expect_page = panel.get("id") == 9002
-            assert panel["options"]["footer"]["enablePagination"] is expect_page
+            assert panel["options"]["footer"]["enablePagination"] is False
         else:
             assert props["custom.cellOptions"]["wrapText"] is (
                 uid == "bioetl-incident-v1"

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import sys
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict, Unpack, cast
@@ -25,6 +26,9 @@ from bioetl.interfaces.cli.commands.export_support import (
 )
 
 if TYPE_CHECKING:
+    from bioetl.application.services.export_lineage.export_models import (
+        TargetXlsxProfile,
+    )
     from bioetl.application.services.export_lineage.export_service import ExportService
 
 __all__ = ["ExportFormat", "export_command"]
@@ -74,6 +78,7 @@ class ExportCommandArgs(TypedDict):
     output: Path | None
     limit: int | None
     columns: str | None
+    profile: TargetXlsxProfile | None
     table_version: int | None
     manifest_generated_at: str | None
     requester: str | None
@@ -81,6 +86,27 @@ class ExportCommandArgs(TypedDict):
     filters_hash: str | None
     expires_at: str | None
     redaction_profile: str
+
+
+def _resolve_profile(args: ExportCommandArgs) -> TargetXlsxProfile | None:
+    """Scope the compact default to ordinary ChEMBL target workbook exports."""
+    profile = args["profile"]
+    target_xlsx = args["table"] == "chembl.target" and args["output_format"] == "xlsx"
+    if not target_xlsx or args["list_tables"] or args["preview"]:
+        if profile is not None:
+            raise click.UsageError("--profile requires a chembl.target XLSX export")
+        return None
+    if args["columns"] is not None:
+        if profile is not None:
+            raise click.UsageError("Choose either --profile or --columns")
+        if not args["columns"].strip():
+            raise click.UsageError("--columns requires a nonempty column list")
+        return None
+    if not args["manifest_generated_at"]:
+        raise click.UsageError(
+            "Provide --manifest-generated-at for the export manifest"
+        )
+    return profile or "compact"
 
 
 @typed_click_command("export")
@@ -128,6 +154,11 @@ class ExportCommandArgs(TypedDict):
     help="Comma-separated list of columns to include",
 )
 @typed_click_option(
+    "--profile",
+    type=click.Choice(["compact", "full"]),
+    help="chembl.target XLSX only: compact (default, current Gold) or full (all permitted fields and history).",
+)
+@typed_click_option(
     "--table-version",
     type=click.IntRange(min=0),
     help="Exact historical Delta table version to export",
@@ -169,6 +200,7 @@ def export_command(**args: Unpack[ExportCommandArgs]) -> None:
     `table` must use `provider.entity` format (for example `chembl.activity`).
     Use `--list` to display available tables and `--preview` for schema/sample.
     """
+    profile = _resolve_profile(args)
     service = get_export_service()
 
     if args["list_tables"]:
@@ -194,6 +226,8 @@ def export_command(**args: Unpack[ExportCommandArgs]) -> None:
         expires_at=args["expires_at"],
         redaction_profile=args["redaction_profile"],
     )
+    if profile is not None:
+        options = replace(options, target_xlsx_profile=profile)
     _run_export(
         service=service, table=resolved_table, layer=args["layer"], options=options
     )

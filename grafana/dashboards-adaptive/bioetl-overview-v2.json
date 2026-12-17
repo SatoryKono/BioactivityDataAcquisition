@@ -1899,13 +1899,13 @@
         "cellHeight": "sm",
         "footer": {
           "show": true,
-          "enablePagination": true,
+          "enablePagination": false,
           "countRows": true,
           "reducer": [
             "count"
           ]
         },
-        "enablePagination": true
+        "enablePagination": false
       },
       "transformations": [
         {

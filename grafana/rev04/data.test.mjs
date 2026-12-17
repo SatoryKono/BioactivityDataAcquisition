@@ -122,3 +122,41 @@ test('9418 binds to saved trust without relying on an Overview frame', () => {
   assert.throws(() => selectedContext([trust], 2, run.slice(0, -1) + '2'));
   assert.throws(() => selectedContext([], 2, run));
 });
+
+test('resolve target selectors in both the URL and the backend frame expression', () => {
+  const target = {
+    datasource: { uid: 'bioetl-ops-http' },
+    parser: 'backend',
+    url: '/ops/observability/selected-run-status?pipeline=${pipeline:percentencode}',
+    root_selector: '$requested := "${pipeline:percentencode}"; $requested',
+  };
+  const resolved = opsQuery(target, filters);
+  assert.match(resolved.url, /pipeline=chembl\.activity$/);
+  assert.equal(resolved.root_selector, '$requested := "chembl.activity"; $requested');
+  assert.match(target.root_selector, /\$\{pipeline:percentencode\}/);
+});
+
+test('require report data that attests to the selected UUID', () => {
+  const run = 'b523d492-1234-4234-8123-123456781111';
+  const context = { _bioetl_frame: 'selection_context', run_id: run };
+  const row = { _bioetl_frame: 'domains', run_id: run };
+  assert.equal(selectedContext([context, row], 3, run), context);
+  assert.equal(selectedContext([context, row], 4, run), context);
+  assert.throws(() => selectedContext([context], 3, run), /could not be verified/);
+  assert.throws(() => selectedContext([context, { ...row, run_id: null }], 4, run));
+  assert.throws(
+    () => selectedContext([{ ...context, verdict: 'NO RUNS' }], 3, run),
+    /unavailable in this scope/,
+  );
+});
+
+import { reportError, savedAge } from './data.mjs';
+test('separate timed-out requests, HTTP 503, and unknown saved-report age', () => {
+  assert.match(reportError(500, 'client timeout exceeded').message, /timed out/);
+  assert.match(reportError(500, 'error from upstream: 503').message, /HTTP 503/);
+  assert.match(reportError(500, 'internal details').message, /HTTP 500$/);
+  const now = Date.parse('2026-12-16T23:05:00Z');
+  assert.equal(savedAge('2026-12-16T18:43:00Z', now), '4 h 22 min old');
+  assert.equal(savedAge(null, now), 'Age unknown');
+  assert.equal(savedAge('2026-12-16T23:05:01Z', now), 'Age unknown');
+});
