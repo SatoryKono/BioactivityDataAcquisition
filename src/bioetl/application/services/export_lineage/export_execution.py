@@ -17,11 +17,9 @@ from bioetl.application.services.export_lineage.export_models import (
     _SelectableTable,
     build_audit_ref,
     build_audit_ref_payload,
-    extract_snapshot_provenance,
-)
-from bioetl.application.services.export_lineage.target_xlsx import (
     current_gold_rows,
     export_projection,
+    extract_snapshot_provenance,
 )
 
 if TYPE_CHECKING:
