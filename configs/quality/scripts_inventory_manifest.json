@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-17T10:35:27.527172+00:00",
+  "generated_at": "2026-12-17T15:45:28.948842+00:00",
   "summary": {
     "total_scripts": 808,
     "status_counts": {
@@ -14,7 +14,7 @@
       "ci": 79,
       "docs": 316,
       "other": 22,
-      "scripts": 697,
+      "scripts": 698,
       "skills": 13,
       "tests": 620
     }
@@ -17354,7 +17354,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_content_contract.py",
-          "line": 184,
+          "line": 276,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.generate_dashboard_content_contract import ("
         },
@@ -18884,7 +18884,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 8,
+      "reference_count": 10,
       "references": [
         {
           "path": "scripts/engineering/qa/README.md",
@@ -18897,6 +18897,18 @@
           "line": 229,
           "source_group": "scripts",
           "text": "\"report-dashboard-inventory\": \"scripts.engineering.qa.report_dashboard_inventory\","
+        },
+        {
+          "path": "scripts/engineering/qa/generate_dashboard_content_contract.py",
+          "line": 14,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.qa.report_dashboard_inventory import provisioned_service_paths"
+        },
+        {
+          "path": "scripts/engineering/qa/validate_dashboard_content_contract.py",
+          "line": 14,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.qa.report_dashboard_inventory import provisioned_service_paths"
         },
         {
           "path": "scripts/ops/observability/validate_live_observability.py",
@@ -18921,18 +18933,6 @@
           "line": 31,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
-        },
-        {
-          "path": "tests/unit/scripts/ops/observability/test_grafana_render_blank_and_parity.py",
-          "line": 19,
-          "source_group": "tests",
-          "text": "from scripts.engineering.qa import report_dashboard_inventory as inventory"
-        },
-        {
-          "path": "tests/unit/scripts/qa/test_report_dashboard_inventory.py",
-          "line": 22,
-          "source_group": "tests",
-          "text": "from scripts.engineering.qa import report_dashboard_inventory as inventory"
         }
       ]
     },
@@ -20680,13 +20680,19 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 4,
+      "reference_count": 5,
       "references": [
         {
           "path": "docs/03-guides/dashboards/design-system.md",
           "line": 445,
           "source_group": "docs",
           "text": "uv run python -m scripts.engineering.qa.validate_dashboard_content_contract"
+        },
+        {
+          "path": "scripts/engineering/qa/generate_dashboard_content_contract.py",
+          "line": 15,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.qa.validate_dashboard_content_contract import ("
         },
         {
           "path": "tests/integration/test_dashboard_content_contract.py",
@@ -27503,7 +27509,7 @@
       "references": [
         {
           "path": "docs/01-requirements/DASHBOARD_REQUIREMENTS.md",
-          "line": 334,
+          "line": 342,
           "source_group": "docs",
           "text": "| Computed title/body font floors | `scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs` plus `check_grafana_dashboard_audit_preflight.py` and their unit tests |"
         },

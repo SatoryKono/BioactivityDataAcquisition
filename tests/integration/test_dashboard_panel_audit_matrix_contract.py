@@ -11,7 +11,7 @@ from scripts.engineering.qa import report_dashboard_panel_audit_matrix as subjec
 pytestmark = pytest.mark.integration
 
 
-def test_shipped_dashboard_panel_matrix_matches_baseline(tmp_path: Path) -> None:
+def test_operator_dashboard_panel_matrix_matches_baseline(tmp_path: Path) -> None:
     output = tmp_path / "panel-audit.csv"
 
     assert subject.main(["--check", "--output", str(output)]) == 0
@@ -38,7 +38,9 @@ def test_shipped_dashboard_panel_matrix_matches_baseline(tmp_path: Path) -> None
         for uid, dashboard in dashboards.items()
         if isinstance(uid, str) and isinstance(dashboard, dict)
         for panel_id, record in dashboard.get("panels", {}).items()
-        if isinstance(panel_id, str) and isinstance(record, dict)
+        if isinstance(panel_id, str)
+        and isinstance(record, dict)
+        and "service_observation" not in record
     }
     assert content_records
     covered_rows = {

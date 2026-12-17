@@ -26,6 +26,14 @@ Precedence inside this scope:
 4. active dashboard design and operator guides;
 5. archived DUX documents, which are historical evidence only.
 
+Native and Adaptive also deliver service dashboards for Grafana and Prometheus
+self-observation. Their semantic coverage follows the provisioned service JSON,
+using the shared panel-content contract for purpose, evidence source, units,
+query timing, and data-state expectations. The five operator answers, selector
+contracts and first-window budgets retain their operator scope. The static
+Prometheus-only profile follows DASH-STATE-005. The archived Prometheus Stats
+model is outside the shipped service coverage.
+
 The current shipping surface is Dashboard System 2.0. Draft `v3.0` documents
 MUST NOT be treated as shipping requirements.
 
