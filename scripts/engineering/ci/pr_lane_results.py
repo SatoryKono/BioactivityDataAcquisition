@@ -3649,8 +3649,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         ("tests/benchmarks/test_stereochemistry_benchmark.py",),
     ),
-    "configs/quality/github_governance_policy.json": (
-        "tests/architecture/test_github_governance_review.py",
+    ".github/labeler.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
+    **dict.fromkeys(
+        (
+            "configs/quality/github_governance_policy.json",
+            "reports/governance/github-labels-20261216.csv",
+            "reports/governance/github-settings-readback-20261216.json",
+        ),
+        ("tests/architecture/test_github_governance_review.py",),
     ),
     "docs/00-project/governance/github-label-taxonomy.md": (
         DOCUMENTATION_SYNC_TEST,

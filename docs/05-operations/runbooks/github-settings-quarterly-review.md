@@ -74,6 +74,17 @@ state.
    health, CODEOWNERS, Wiki, Issue Forms, and automation labels.
    Copilot coding-agent operator steps:
    [github-copilot-coding-agent.md](github-copilot-coding-agent.md).
+1. `GH-MERGE-001` requires squash only at both repository level and in the
+   effective pull request rule of the governed ruleset. Missing method
+   metadata is not proof of compliance.
+1. Compare the full ruleset's `bypass_actors` with the approved policy
+   separately. The two effective branch checks do not verify bypass actors.
+1. `accepted_exception` is not a pass. For `GH-SECRET-002` it records
+   disabled validity checks on the named public repository until the fixed
+   review date in policy. The Security lane must recheck eligibility then
+   (#10310). Missing observations remain `unavailable`. Drift or unavailable
+   controls take precedence over exceptions; `--fail-on-drift` still rejects
+   every non-conformant report, including an exception alone.
 1. For an existing mapped issue, link the evidence there. For new drift, the
    accountable human creates a governance issue containing control ID,
    evidence, owner, risk, decision, due date, and artifact URL.

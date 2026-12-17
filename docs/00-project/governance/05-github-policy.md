@@ -223,8 +223,9 @@ OSV-gate allowlist: npm `overrides` pin `ws@8.23.1`, `minimatch@11.0.10`, and
 
 ### 2.3.3 GitHub supply-chain settings (#10264)
 
-The table records required values. The 2026-11-30 Actions settings readback
-returned `sha_pinning_required=false` and `allowed_actions=all`. Keep workflow
+The table records required values. The 2026-12-16 Actions settings readback
+returned `sha_pinning_required=true` and `allowed_actions=selected`, with
+read-only defaults and token approval of PR reviews disabled. Keep workflow
 pin checks and CodeQL default setup `not-configured`. Do not weaken gates,
 raise tech-debt budgets, or treat Grafana plugin dependency upgrades as host qualification.
 
@@ -298,21 +299,31 @@ ______________________________________________________________________
 
 ## 3. Status Checks and Ruleset Contract
 
-### Current ruleset readback — 2026-11-30
+### Current ruleset readback — 2026-12-16
 
-The read-only GET of ruleset `13643213` returned `active` on `refs/heads/main`,
-with an empty bypass list. The rule requires `pr-gate-complete` and
+At 23:02 UTC, GET of ruleset `13643213` returned `active` on `refs/heads/main`,
+with no bypass actors. The `RepositoryRole:5` bypass seen at 21:17 UTC was
+already absent before the merge-method update. The effective branch rules
+alone do not show bypass actors. The rule requires `pr-gate-complete` and
 `bioetl/no-partial-tree`, both from GitHub Actions App `15368`, with strict
 up-to-date checks. The PR rule requires conversation resolution and sets the
 required approval count to zero. The repository's manual review checklist is documented in
 `.github/CONTRIBUTING.md`. Re-read the server settings before a change.
+
+The ruleset and repository both permit only squash (`PR_TITLE` + `PR_BODY`).
+The 23:02 UTC update narrowed the ruleset from `merge`, `squash`, and
+`rebase` to `squash`. Full and effective rule readbacks confirmed no other
+policy changes.
+Auto-merge was off; branch updates and automatic head deletion were on.
+Ruleset deletion and non-fast-forward protections were active. Preserve
+all unrelated fields from a fresh GET when changing merge methods.
 
 ### Historical ruleset readback — 2026-11-06
 
 Post-change snapshot: `reports/governance/github-settings-A1-post-change-20261106.json`. The unchanged pre-change receipt is `reports/governance/github-settings-A1-readback-20261106.json`. It is dated evidence, not a live test.
 
 This readback records the ruleset at the end of the A1 change. The
-2026-11-30 readback above supersedes it.
+2026-12-16 readback above supersedes it.
 
 1. **Enforcement.** GET `/rulesets/13643213` at `2026-11-06T16:45:56.783001Z` returned `active`, targeting `refs/heads/main`, with no bypass actors. GET `/rulesets/26429996` returned `disabled` for `refs/tags/v*`. These are settings observations, separate from source commit identity and merge acceptance.
 2. **Stored contexts, including while disabled.** Since the 2026-11-02 settings-audit phase 0, `13643213` stores the GitHub Actions context `pr-gate-complete`; before that read it stored `ci/circleci: pr-gate-complete`, and the deleted `15730586` had stored `ci/circleci: pr-gate-complete` and `ci/circleci: root-hygiene`. The current active rule requires `pr-gate-complete`; the earlier disabled snapshot remains historical below.
@@ -716,11 +727,10 @@ for escalation and evidence requirements.
 
 File: `.github/pull_request_template.md`
 
-Every PR auto-populates with:
-
-- Summary section
-- Changes list
-- Checklist (lint, test, secrets, arch, docs, conventional commits)
+Record the summary, validation, risk, rollback and links to both required
+checks on the current head. Expand the applicable checklists. Architecture,
+debt, gate and refactor changes still require before/after evidence and TD-10
+verification; collapsing the checklist does not waive these requirements.
 
 ______________________________________________________________________
 

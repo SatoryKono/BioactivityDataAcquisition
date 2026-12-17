@@ -194,12 +194,18 @@ jobs:
           fi
 
       - name: Publish decision matrix summary
-        if: always()
+        if: always() && steps.decide.outcome == 'success'
+        shell: python
         run: |
-          echo "## PR Gate decision matrix" >> "$GITHUB_STEP_SUMMARY"
-          echo "| gate | result | reason |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|------|--------|--------|" >> "$GITHUB_STEP_SUMMARY"
-          jq -r '.gates[] | "| \(.id) | \(.result) | \(.reason) |"' reports/quality/pr-gate-decisions.json >> "$GITHUB_STEP_SUMMARY" || cat reports/quality/pr-gate-decisions.json >> "$GITHUB_STEP_SUMMARY"
+          import json
+          import os
+          from pathlib import Path
+
+          matrix = json.loads(Path("reports/quality/pr-gate-decisions.json").read_text(encoding="utf-8"))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## PR Gate decision matrix\n\n| Gate | Decision | Reason |\n|---|---|---|\n")
+              for gate, row in matrix["decisions"].items():
+                  summary.write(f"| `{gate}` | {row['decision']} | {row['reason']} |\n")
 
       - name: Upload decision matrix
         if: ${{ failure() && !cancelled() }}
@@ -1180,6 +1186,40 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
           ref: ${{ github.event.pull_request.base.sha || github.sha }}
+
+      # A failed PR dependency cannot produce a passing gate. Report all
+      # failures before uv setup; leave skipped-lane validation to the guards.
+      - name: Report blocked PR lanes
+        if: github.event_name == 'pull_request'
+        shell: python
+        env:
+          CLASSIFY: ${{ needs.classify-changes.result }}
+          FAST: ${{ needs.fast-governance.result }}
+          ARCH: ${{ needs.architecture-lane.result }}
+          EX012: ${{ needs.ex012-evidence.result }}
+          CLASS: ${{ needs.class-lane.result }}
+          DOCS: ${{ needs.docs-lane.result }}
+          DOCKER: ${{ needs.docker-lane.result }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          import os
+
+          lanes = {
+              "CLASSIFY": "Classify changes", "FAST": "Fast governance",
+              "ARCH": "Architecture tests", "EX012": "EX-012 evidence",
+              "CLASS": "Class lane", "DOCS": "Docs lane", "DOCKER": "Docker lane",
+          }
+          blocked = [(name, os.environ[key]) for key, name in lanes.items()
+                     if os.environ[key] in {"failure", "cancelled"}]
+          if not blocked:
+              raise SystemExit(0)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write(f"## PR gate blocked at `{os.environ['HEAD_SHA']}`\n\n")
+              for name, result in blocked:
+                  summary.write(f"- **{name}**: {result}\n")
+                  print(f"::error::{name}: {result}")
+              summary.write("\nInspect the first failing step in each failed job, not the aggregate result.\n")
+          raise SystemExit(1)
 
       - name: Set up Python + uv
         uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d # PR #12425

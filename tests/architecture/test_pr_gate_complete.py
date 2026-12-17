@@ -175,6 +175,67 @@ def test_coordinator_has_classify_and_aggregate_jobs() -> None:
     assert int(classify.get("timeout-minutes", 0)) >= 15
 
 
+def test_decision_summary_renders_matrix_without_changed_paths(tmp_path: Path) -> None:
+    steps = _load_yaml(COORDINATOR)["jobs"]["classify-changes"]["steps"]
+    step = next(s for s in steps if s["name"] == "Publish decision matrix summary")
+    matrix = tmp_path / "reports/quality/pr-gate-decisions.json"
+    matrix.parent.mkdir(parents=True)
+    matrix.write_text(
+        json.dumps(
+            {
+                "decisions": {
+                    "tests": {"decision": "required", "reason": "path_match"},
+                },
+                "changed_files": ["private-path"],
+            }
+        ),
+        encoding="utf-8",
+    )
+    summary = tmp_path / "summary.md"
+    subprocess.run(
+        [sys.executable, "-c", step["run"]],
+        cwd=tmp_path,
+        env={"GITHUB_STEP_SUMMARY": str(summary)},
+        check=True,
+    )
+    text = summary.read_text(encoding="utf-8")
+    assert "| `tests` | required | path_match |" in text
+    assert "private-path" not in text
+
+
+@pytest.mark.parametrize("blocked", [True, False])
+def test_blocked_pr_summary_fails_before_setup_only_for_blocked_lanes(
+    tmp_path: Path, *, blocked: bool
+) -> None:
+    job = _load_yaml(COORDINATOR)["jobs"]["pr-gate-complete"]
+    steps = job["steps"]
+    step = next(s for s in steps if s["name"] == "Report blocked PR lanes")
+    assert step["if"] == "github.event_name == 'pull_request'"
+    assert steps[steps.index(step) + 1]["name"] == "Set up Python + uv"
+    results = {f"${{{{ needs.{name}.result }}}}": "success" for name in job["needs"]}
+    assert set(results) == set(step["env"].values()) - {step["env"]["HEAD_SHA"]}
+    results["${{ needs.docker-lane.result }}"] = "skipped"
+    if blocked:
+        results["${{ needs.architecture-lane.result }}"] = "failure"
+        results["${{ needs.class-lane.result }}"] = "cancelled"
+    summary = tmp_path / "summary.md"
+    env = {k: results.get(v, "a" * 40) for k, v in step["env"].items()}
+    run = subprocess.run(
+        [sys.executable, "-c", step["run"]],
+        env={**env, "GITHUB_STEP_SUMMARY": str(summary)},
+        check=False,
+    )
+    if blocked:
+        assert run.returncode == 1
+        text = summary.read_text(encoding="utf-8")
+        assert "**Architecture tests**: failure" in text
+        assert "**Class lane**: cancelled" in text
+        assert "Docker" not in text
+    else:
+        assert run.returncode == 0
+        assert not summary.exists()
+
+
 def test_architecture_runs_in_parallel_on_the_ci_sha() -> None:
     jobs = _load_yaml(COORDINATOR)["jobs"]
     architecture = jobs["architecture-lane"]

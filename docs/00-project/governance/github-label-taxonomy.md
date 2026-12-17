@@ -101,14 +101,20 @@ Absence from local search is not, by itself, deletion approval.
 
 ## Automation consumers
 
-The manual Labeler pilot previews only ci/cd, documentation, and config for an
-open PR targeting main. Dispatch it from main with the PR number and leave
-`apply` off to inspect the preview. An explicit apply dispatch adds the pilot
-labels after checking the current PR head again. Existing labels are preserved.
+Dispatch the manual Labeler pilot from main for an open PR targeting main.
+Leave `apply` off to inspect both groups in the job summary. Only ci/cd,
+documentation and config are eligible for explicit manual application after
+a second head check. Testing and the five layer labels are suggestions only,
+even with `apply` enabled. Existing labels are preserved. Provider globs
+belong to the disabled legacy job, not the pilot.
+
+The 2026-12-16 workflow GET returned `active` for manual dispatch, unlike the
+historical disabled-map snapshot. The automatic job remains disabled; this
+does not authorize automatic writes or a `pull_request_target` trigger.
 
 | Consumer | Required label posture |
 | --- | --- |
-| .github/labeler.yml | Canonical layer:*, provider:*, ci/cd, documentation, and config |
+| .github/labeler.yml | Canonical layer:*, provider:*, testing, ci/cd, documentation, and config |
 | .github/dependabot.yml | dependencies and ci/cd |
 | .github/workflows/contract-tests.yml | contract-failure, api-change, and automated |
 | .github/workflows/stale.yml | stale; exemptions remain operational configuration |

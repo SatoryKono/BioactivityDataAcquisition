@@ -1,0 +1,99 @@
+{
+  "observed_at": "2026-12-16T21:17:35Z",
+  "repository": "SatoryKono/BioactivityDataAcquisition",
+  "source": "Read-only GitHub REST API; selected settings, not a replacement PUT payload",
+  "merge_settings": {
+    "allow_squash_merge": true,
+    "allow_merge_commit": false,
+    "allow_rebase_merge": false,
+    "squash_merge_commit_title": "PR_TITLE",
+    "squash_merge_commit_message": "PR_BODY",
+    "allow_auto_merge": false,
+    "allow_update_branch": true,
+    "delete_branch_on_merge": true
+  },
+  "main_ruleset": {
+    "id": 13643213,
+    "updated_at": "2026-12-17T00:08:34.839+03:00",
+    "enforcement": "active",
+    "bypass_actors": [
+      {"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}
+    ],
+    "allowed_merge_methods": ["merge", "squash", "rebase"],
+    "required_approving_review_count": 0,
+    "required_review_thread_resolution": true,
+    "strict_required_status_checks_policy": true,
+    "required_status_checks": [
+      {"context": "pr-gate-complete", "integration_id": 15368},
+      {"context": "bioetl/no-partial-tree", "integration_id": 15368}
+    ]
+  },
+  "rf003_update": {
+    "id": 13643213,
+    "before_updated_at": "2026-12-17T00:38:26.133+03:00",
+    "after_updated_at": "2026-12-17T02:02:00.552+03:00",
+    "before_allowed_merge_methods": ["merge", "squash", "rebase"],
+    "after_allowed_merge_methods": ["squash"],
+    "before_bypass_actors": [],
+    "after_bypass_actors": [],
+    "verification": "Fresh GET of editable fields and effective main rules matched the pre-update values except allowed_merge_methods. Do not restore the earlier 21:17 UTC bypass."
+  },
+  "actions": {
+    "allowed_actions": "selected",
+    "sha_pinning_required": true,
+    "default_workflow_permissions": "read",
+    "can_approve_pull_request_reviews": false
+  },
+  "labels": {
+    "file": "github-labels-20261216.csv",
+    "source": "Paginated REST labels and open issues (including PRs), joined by name with GraphQL Label.issues and Label.pullRequests totalCount across all states.",
+    "open_issues": 4,
+    "open_prs": 2,
+    "counts": {"canonical": 34, "deprecated": 43, "retained": 170},
+    "open_items_with_deprecated_labels": 0,
+    "deprecated_assignments": {"issues": 4300, "prs": 54},
+    "migration": "No open replacements required at observation. Preserve historical assignments. Only __probe__ has no issue or PR references among deprecated labels. Recheck live use, integrations and saved searches before any removal; no deletion authorized."
+  },
+  "ci_baseline": {
+    "workflow": "pr-required.yml",
+    "event": "pull_request",
+    "created_utc_inclusive": ["2026-12-02", "2026-12-15"],
+    "method": "Paginated daily GETs; unique run IDs, latest attempt only. Elapsed seconds from created_at to updated_at include queue and possible retries, not runner billing. P90 uses nearest rank.",
+    "unique_runs": 2952,
+    "runs_with_retries": 11,
+    "conclusions": {
+      "cancelled": 1513,
+      "success": 938,
+      "failure": 498,
+      "startup_failure": 1,
+      "null": 2
+    },
+    "elapsed_seconds": {
+      "success": {"median": 769.5, "p90": 1083},
+      "failure": {"median": 805, "p90": 1149},
+      "cancelled": {"median": 481, "p90": 896}
+    },
+    "job_sample": {
+      "selection": "Same UTC dates, up to three runs per conclusion per day from the first 100 returned by the daily API query. Diagnostic sample, not a frequency estimate.",
+      "runs": {"success": 42, "failure": 42, "cancelled": 39},
+      "timing": "Non-skipped jobs, started_at to completed_at. Concurrent jobs overlap; sums are neither wall time nor billed minutes.",
+      "success_job_medians_seconds": {
+        "Architecture tests": {"n": 35, "median": 595},
+        "Class lane": {"n": 35, "median": 386},
+        "Docs lane / validate-mermaid": {"n": 16, "median": 633.5}
+      },
+      "cancelled_run_job_seconds": {
+        "all": 52894,
+        "Architecture tests": 12843,
+        "Class lane": 11030
+      },
+      "failed_runs_with_failed_job": {
+        "Architecture tests": 26,
+        "Class lane": 23,
+        "Docs lane / validate-mkdocs": 7,
+        "Fast governance": 5
+      },
+      "interpretation": "Counts overlap. Inspect Architecture pytest slice (26), Affected pytest (10) and Shadow compare impact selection (9) first. These are failed steps, not proven root causes. The aggregator failed on 37 cancelled runs too; filter on workflow conclusion before counting failures."
+    }
+  }
+}
