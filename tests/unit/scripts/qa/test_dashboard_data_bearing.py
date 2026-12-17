@@ -238,3 +238,26 @@ def test_resolvable_donor_is_data_bearing() -> None:
     ]
     donor["targets"][0]["hide"] = True
     assert not is_data_bearing(consumer, panels_by_id=panels)
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"viewMode": []},
+        {
+            "viewMode": "current",
+            "currentView": {"pluginId": {}, "queries": [{"expr": "up"}]},
+        },
+        {
+            "viewMode": "current",
+            "currentView": {
+                "pluginId": "stat",
+                "clockScope": [],
+                "queries": [{"expr": "up"}],
+            },
+        },
+    ],
+)
+def test_malformed_selector_options_fail_closed(options: dict) -> None:
+    panel = {"type": "bioetl-selectorshell-panel", "options": options}
+    assert not is_data_bearing(panel)

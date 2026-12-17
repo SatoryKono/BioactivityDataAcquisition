@@ -281,9 +281,9 @@ def _donor_failure_reason(donor_bindings: Sequence[QueryBinding]) -> str:
     return donor_bindings[0].reason or REASON_DONOR_NO_VALID_QUERY
 
 
-_CURRENT_VIEW_PLUGIN_IDS = frozenset({"stat", "table", "timeseries"})
-_CURRENT_VIEW_CLOCK_SCOPES = frozenset({"selected", "global"})
-_SELECTOR_HOST_TARGET_MODES = frozenset({"runs", "record", "rows"})
+_CURRENT_VIEW_PLUGIN_IDS = ("stat", "table", "timeseries")
+_CURRENT_VIEW_CLOCK_SCOPES = ("selected", "global")
+_SELECTOR_HOST_TARGET_MODES = ("runs", "record", "rows")
 
 
 def _current_view_is_supported(view: Mapping[str, Any]) -> bool:
