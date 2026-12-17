@@ -281,32 +281,49 @@ def _donor_failure_reason(donor_bindings: Sequence[QueryBinding]) -> str:
     return donor_bindings[0].reason or REASON_DONOR_NO_VALID_QUERY
 
 
+_CURRENT_VIEW_PLUGIN_IDS = frozenset({"stat", "table", "timeseries"})
+_CURRENT_VIEW_CLOCK_SCOPES = frozenset({"selected", "global"})
+_SELECTOR_HOST_TARGET_MODES = frozenset({"runs", "record", "rows"})
+
+
+def _current_view_is_supported(view: Mapping[str, Any]) -> bool:
+    return (
+        view.get("pluginId") in _CURRENT_VIEW_PLUGIN_IDS
+        and view.get("clockScope", "selected") in _CURRENT_VIEW_CLOCK_SCOPES
+    )
+
+
+def _iter_current_view_targets(
+    options: Mapping[str, Any],
+) -> Iterator[tuple[Mechanism, dict[str, Any]]]:
+    view = options.get("currentView")
+    if isinstance(view, dict) and _current_view_is_supported(view):
+        for target in _enabled_targets(view.get("queries")):
+            yield MECHANISM_CURRENT_VIEW_QUERIES, target
+
+
 def iter_enabled_target_dicts(
     panel: Mapping[str, Any],
 ) -> Iterator[tuple[Mechanism, dict[str, Any] | None]]:
     """Select the active query surface before checking individual bindings."""
-    if panel.get("type") in ("row", "text"):
+    panel_type = panel.get("type")
+    if panel_type in ("row", "text"):
         return
-    if panel.get("type") == _SELECTOR:
+
+    if panel_type == _SELECTOR:
         options = panel.get("options")
         if not isinstance(options, dict):
             return
         mode = options.get("viewMode")
         if mode == "current":
-            view = options.get("currentView")
-            if (
-                isinstance(view, dict)
-                and view.get("pluginId") in ("stat", "table", "timeseries")
-                and view.get("clockScope", "selected") in ("selected", "global")
-            ):
-                for target in _enabled_targets(view.get("queries")):
-                    yield MECHANISM_CURRENT_VIEW_QUERIES, target
+            yield from _iter_current_view_targets(options)
             return
         if mode == "replay-verdict":
             yield MECHANISM_REPLAY_REQUEST_HREF, None
             return
-        if mode not in ("runs", "record", "rows"):
+        if mode not in _SELECTOR_HOST_TARGET_MODES:
             return
+
     for target in _enabled_targets(panel.get("targets")):
         yield MECHANISM_TARGETS, target
 
