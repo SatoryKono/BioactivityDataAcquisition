@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "82041e0d0c671b58ccfe52fa3cf0a0ea72b2829a",
+  "source_ref": "1ca906ec3f18c0b1cbd7775ed0e10035eb234785",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_effective_subclass_scope.py": "The two activity and family checks use only mappings and JSON supplied by the caller. L2C reuses scoped decisions without any new resource acquisition.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "Rechecked #14567 and #14570. Enzymes and local family projections use in-memory evidence only. No resource lifetime or external I/O changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Includes a rules version in the candidate set only. No network client, resource acquisition or lifetime changed.",
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "Includes #14568 and #14570. A frozen vocabulary and scope-specific family projector also validate L2B and L2C on readback. Public digests are literals and no file is opened.",
+    "src/bioetl/domain/normalization/target_subclass_reviews.py": "Five exact family decisions introduced in #14570 are pure records. No network calls or additional resources."
+  }
+}
