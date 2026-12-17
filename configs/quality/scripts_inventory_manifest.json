@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-17T15:26:53.322253+00:00",
+  "generated_at": "2026-12-17T15:45:28.948842+00:00",
   "summary": {
     "total_scripts": 808,
     "status_counts": {
@@ -17348,13 +17348,13 @@
         },
         {
           "path": "tests/integration/test_dashboard_content_contract.py",
-          "line": 11,
+          "line": 9,
           "source_group": "tests",
           "text": "from scripts.engineering.qa import ("
         },
         {
           "path": "tests/integration/test_dashboard_content_contract.py",
-          "line": 324,
+          "line": 276,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.generate_dashboard_content_contract import ("
         },
@@ -20696,7 +20696,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_content_contract.py",
-          "line": 14,
+          "line": 12,
           "source_group": "tests",
           "text": "from scripts.engineering.qa import validate_dashboard_content_contract as subject"
         },

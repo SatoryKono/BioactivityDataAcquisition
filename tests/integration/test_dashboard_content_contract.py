@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -93,81 +91,35 @@ def _service_expression(root: Path, name: str, panel_id: int, ref: str) -> str:
     return next(target["expr"] for target in panel["targets"] if target["refId"] == ref)
 
 
-def _promql_case(
-    series: dict[str, str], expression: str, expected: dict[str, int | float]
-) -> dict[str, object]:
-    return {
-        "interval": "1m",
-        "input_series": [
-            {"series": name, "values": values} for name, values in series.items()
-        ],
-        "promql_expr_test": [
-            {
-                "expr": expression,
-                "eval_time": "5m",
-                "exp_samples": [
-                    {"labels": labels, "value": value}
-                    for labels, value in expected.items()
-                ],
-            }
-        ],
-    }
-
-
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
-def test_service_promql_against_independent_samples(
-    tmp_path: Path, profile: str
-) -> None:
-    promtool = shutil.which("promtool")
-    if promtool is None:
-        pytest.skip("promtool is required for offline service panel query evaluation")
+def test_service_promql_fixtures_bind_to_shipped_expressions(profile: str) -> None:
     root = subject.DASHBOARD_DIR.with_name(profile)
     errors = _service_expression(root, "grafana-metrics.json", 40, "C")
-    healthy = (
-        'grafana_http_request_duration_seconds_count{job="grafana",status_code="200"}'
-    )
-    failed = (
-        'grafana_http_request_duration_seconds_count{job="grafana",status_code="500"}'
-    )
-    websocket = (
-        'grafana_http_request_duration_seconds_count{job="grafana",status_code="-1"}'
-    )
-    scrape_health = _service_expression(root, "prometheus-2-0-stats.json", 40, "A")
-    common_timeout = _service_expression(root, "prometheus-2-0-stats.json", 14, "B")
-    p95 = _service_expression(root, "prometheus-2-0-stats.json", 14, "A")
-    observations = {
-        'prometheus_target_scrape_pool_targets{job="prometheus",scrape_job="grafana"}': "2x6",
-        'up{job="grafana",instance="first"}': "1x6",
-        'scrape_duration_seconds{job="grafana",instance="first"}': "0.5x6",
+    expected = {
+        "http-5xx-share": f"round(({errors}), 0.000001)",
+        "http-zero-denominator": f"({errors}) != bool ({errors})",
+        "missing-scrape-target": _service_expression(
+            root, "prometheus-2-0-stats.json", 40, "A"
+        ),
+        "p95-without-timeout": _service_expression(
+            root, "prometheus-2-0-stats.json", 14, "A"
+        ),
+        "missing-timeout-reference": _service_expression(
+            root, "prometheus-2-0-stats.json", 14, "B"
+        ),
     }
-    timeout = 'scrape_timeout_seconds{job="grafana",instance="first"}'
-    cases = [
-        # One 5xx for 100 completed requests/min. WebSocket observations are outside the denominator.
-        _promql_case(
-            {healthy: "0+99x6", failed: "0+1x6", websocket: "0+20x6"},
-            f"round(({errors}), 0.000001)",
-            {"{}": 1},
-        ),
-        # NaN is the intended output for a measured zero denominator.
-        _promql_case({healthy: "0x6"}, f"({errors}) != bool ({errors})", {"{}": 1}),
-        # A healthy observed target is insufficient to attest a two-target pool.
-        _promql_case(
-            {**observations, timeout: "10x6"}, scrape_health, {'{job="grafana"}': 3}
-        ),
-        # A p95 measurement is meaningful with no timeout reference.
-        _promql_case(observations, p95, {'{job="grafana"}': 0.5}),
-        _promql_case(observations, common_timeout, {}),
-    ]
-    case_path = tmp_path / "service-promql.yml"
-    _write_yaml(case_path, {"evaluation_interval": "1m", "tests": cases})
-    result = subprocess.run(
-        [promtool, "test", "rules", str(case_path)],
-        capture_output=True,
-        text=True,
-        timeout=45,
-        check=False,
+    fixture = (
+        subject.ROOT / "grafana/prometheus-rules/tests/bioetl_observability.test.yml"
     )
-    assert result.returncode == 0, result.stdout + result.stderr
+    cases = yaml.safe_load(fixture.read_text(encoding="utf-8"))["tests"]
+    found = {
+        case["name"].removeprefix("service-dashboard-"): case["promql_expr_test"][0][
+            "expr"
+        ]
+        for case in cases
+        if case["name"].startswith("service-dashboard-")
+    }
+    assert found == expected
 
 
 def test_shipped_dashboard_content_contract_is_generator_current() -> None:
