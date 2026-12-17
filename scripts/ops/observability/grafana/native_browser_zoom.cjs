@@ -21,7 +21,9 @@ async function createNativeZoomContext(chromium, launchOptions = {}) {
   const worker = context.serviceWorkers()[0] ||
     await context.waitForEvent('serviceworker', {timeout: 15000});
   async function setZoom(page, viewport, percent) {
-    if (![100, 200].includes(percent)) throw new Error('Only 100% and 200% are supported');
+    if (![100, 125, 150, 200].includes(percent)) {
+      throw new Error('Native zoom must be 100%, 125%, 150% or 200%');
+    }
     const tabId = await worker.evaluate(async url => {
       const matches = (await chrome.tabs.query({})).filter(tab => tab.url === url);
       if (matches.length !== 1) throw new Error('Native zoom requires one matching tab');
@@ -41,6 +43,11 @@ async function createNativeZoomContext(chromium, launchOptions = {}) {
       }});
       await page.waitForTimeout(150);
     }
+    const calibrated = await page.evaluate(() => ({width: innerWidth, height: innerHeight}));
+    if (calibrated.width !== viewport.width || calibrated.height !== viewport.height) {
+      await cdp.detach();
+      throw new Error('Could not calibrate the physical content viewport at 100%');
+    }
     await worker.evaluate(async ({id, scale}) => chrome.tabs.setZoom(id, scale),
       {id: tabId, scale: percent / 100});
     await page.waitForTimeout(300);
@@ -48,8 +55,12 @@ async function createNativeZoomContext(chromium, launchOptions = {}) {
     const actual = await page.evaluate(() => ({innerWidth, innerHeight, outerWidth,
       outerHeight, devicePixelRatio, cssZoom: getComputedStyle(document.documentElement).zoom}));
     await cdp.detach();
-    const expected = {width: Math.floor(viewport.width / factor), height: Math.floor(viewport.height / factor)};
-    if (factor !== percent / 100 || actual.innerWidth !== expected.width || actual.innerHeight !== expected.height ||
+    const expected = {width: viewport.width / factor, height: viewport.height / factor};
+    // Chromium quantizes the CSS viewport to whole pixels after native zoom.
+    const matchesViewport =
+      Math.abs(actual.innerWidth - expected.width) < 1 &&
+      Math.abs(actual.innerHeight - expected.height) < 1;
+    if (factor !== percent / 100 || !matchesViewport ||
         actual.devicePixelRatio !== factor || !['1', 'normal'].includes(actual.cssZoom)) {
       throw new Error(`Native browser zoom mismatch: ${JSON.stringify({factor, expected, actual})}`);
     }
@@ -76,9 +87,13 @@ async function capturePageScreenshot(page, options) {
     // CDP clip coordinates are device-independent screen pixels, while DOM
     // rectangles shrink in CSS pixels under native browser zoom. Keep scale=1:
     // rescaling a CSS-sized crop would magnify only a fraction of the viewport.
-    const clip = options.clip || await page.evaluate(() => ({x:0,y:0,width:innerWidth,height:innerHeight}));
-    const factor = page.nativeZoomEvidence.actualFactor;
-    parameters.clip = Object.fromEntries(Object.entries(clip).map(([key, value]) => [key, value * factor]));
+    const {actualFactor: factor, physicalContentViewport} = page.nativeZoomEvidence;
+    if (!options.clip && physicalContentViewport) {
+      parameters.clip = {x: 0, y: 0, ...physicalContentViewport};
+    } else {
+      const clip = options.clip || await page.evaluate(() => ({x:0,y:0,width:innerWidth,height:innerHeight}));
+      parameters.clip = Object.fromEntries(Object.entries(clip).map(([key, value]) => [key, value * factor]));
+    }
     parameters.clip.scale = 1;
     const {data} = await cdp.send('Page.captureScreenshot', parameters);
     const bytes = Buffer.from(data, 'base64');

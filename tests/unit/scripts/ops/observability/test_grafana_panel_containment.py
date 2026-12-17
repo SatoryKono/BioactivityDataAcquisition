@@ -329,10 +329,13 @@ const page = {nativeZoomEvidence:{actualFactor:2},
 (async()=>{
   await capturePageScreenshot(page,{});
   await capturePageScreenshot(page,{clip:{x:10,y:20,width:100,height:50}});
+  page.nativeZoomEvidence={actualFactor:1.25,physicalContentViewport:{width:1366,height:768}};
+  page.evaluate=async()=>({x:0,y:0,width:1093,height:614});
+  await capturePageScreenshot(page,{});
   console.log(JSON.stringify(calls));
 })();
 """)
-    viewport, panel = json.loads(output)
+    viewport, panel, fractional = json.loads(output)
     assert viewport["params"]["captureBeyondViewport"] is False
     assert viewport["params"]["clip"] == {
         "x": 0,
@@ -341,6 +344,7 @@ const page = {nativeZoomEvidence:{actualFactor:2},
         "height": 768,
         "scale": 1,
     }
+    assert fractional["params"]["clip"] == viewport["params"]["clip"]
     assert panel["params"]["clip"] == {
         "x": 20,
         "y": 40,
