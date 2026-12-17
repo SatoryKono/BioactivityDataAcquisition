@@ -14,7 +14,10 @@ from bioetl.domain.normalization.target_effective_subclass import (
     project_effective_subclass,
     valid_effective_subclasses,
 )
-from bioetl.domain.normalization.target_effective_subclass_scope import L2B_PROFILE
+from bioetl.domain.normalization.target_effective_subclass_scope import (
+    L2B_PROFILE,
+    L2C_PROFILE,
+)
 from bioetl.infrastructure.adapters.iuphar import load_profile
 from bioetl.infrastructure.adapters.iuphar.adapter import (
     IupharTargetClassificationAdapter,
@@ -56,24 +59,31 @@ def bundle(tmp_path_factory: pytest.TempPathFactory) -> Path:
         (_BASE, "base.json"),
         (_CONFIG / "v37-offline-l2a", "l2a.json"),
         (_CONFIG / "v37-offline-l2b", "l2b.json"),
+        (_CONFIG / "v37-offline-l2c", "l2c.json"),
     ):
         shutil.copyfile(folder / "profile-offline.template.json", sink / file)
     return sink
 
 
-@pytest.fixture(scope="module")
-def candidate(bundle):
-    profile = load_profile(bundle / "l2b.json", L2B_PROFILE, require_acceptance=False)
+@pytest.fixture(
+    scope="module", params=[("l2b.json", L2B_PROFILE), ("l2c.json", L2C_PROFILE)]
+)
+def candidate(bundle, request):
+    filename, digest = request.param
+    profile = load_profile(bundle / filename, digest, require_acceptance=False)
     return IupharTargetClassificationAdapter(profile, table_contract="3.7.0")
 
 
-def test_l2b_is_research_only(bundle):
-    path = bundle / "l2b.json"
+@pytest.mark.parametrize(
+    ("filename", "digest"), [("l2b.json", L2B_PROFILE), ("l2c.json", L2C_PROFILE)]
+)
+def test_family_profiles_are_research_only(bundle, filename, digest):
+    path = bundle / filename
     with pytest.raises(
         ValueError, match="effective-class candidate requires an unadmitted profile"
     ):
-        load_profile(path, L2B_PROFILE, require_acceptance=True)
-    profile = load_profile(path, L2B_PROFILE, require_acceptance=False)
+        load_profile(path, digest, require_acceptance=True)
+    profile = load_profile(path, digest, require_acceptance=False)
     assert profile.acceptance_sha256 is None
     with pytest.raises(ValueError, match="unadmitted V37"):
         IupharTargetClassificationAdapter(profile, table_contract="4.0.0")
@@ -280,3 +290,99 @@ def test_no_inference_from_a_related_form(candidate, target, field, value):
     item, _ = _input(target)
     projected = _classify(candidate, item)
     assert not valid_effective_subclasses({**projected, field: value})
+
+
+@pytest.mark.parametrize(
+    ("target", "peer"),
+    [
+        ("CHEMBL1250348", "CHEMBL1250349"),
+        ("CHEMBL4105894", "CHEMBL1250349"),
+        ("CHEMBL1667670", "CHEMBL5045"),
+        ("CHEMBL1795085", "CHEMBL4630804"),
+        ("CHEMBL2311236", "CHEMBL2311237"),
+        ("CHEMBL4295828", "CHEMBL4680035"),
+    ],
+)
+def test_same_name_other_species_retains_official_membership(candidate, target, peer):
+    item, proposal = _input(target)
+    approved, label = _input(peer)
+    assert not proposal and label
+    assert item["pref_name"] == approved["pref_name"]
+    assert item["taxonomy_id"] != approved["taxonomy_id"]
+    assert item["component_accessions"] != approved["component_accessions"]
+    row = _classify(candidate, item)
+    with _LEDGER.open(encoding="utf-8-sig", newline="") as stream:
+        source = next(r for r in csv.DictReader(stream) if r["target_id"] == target)
+    assert str(row["iuphar_target_id"]) == source["raw_target"]
+    assert json.loads(row["iuphar_family_ids"]) == [source["raw_node"]]
+    assert row["target_subclass_status"] == "official"
+    assert row["target_working_subclass"] == "Other protein targets"
+    assert row["effective_subclasses"] == '["Other protein targets"]'
+    assert valid_effective_subclasses(row)
+    assert not valid_effective_subclasses(
+        {**row, "effective_subclasses": json.dumps([label])}
+    )
+    assert not valid_effective_subclasses({**row, "effective_subclasses": "[]"})
+
+
+@pytest.mark.parametrize(
+    ("target", "label"),
+    [
+        ("CHEMBL1075142", "Basic helix-loop-helix (BHLH) TFs"),
+        ("CHEMBL6196076", "Annexins"),
+        ("CHEMBL6103", "Zinc finger TFs"),
+    ],
+)
+def test_unreviewed_row_cannot_acquire_a_label_without_a_decision(
+    candidate, target, label
+):
+    item, proposal = _input(target)
+    assert not proposal
+    row = _classify(candidate, item)
+    assert row["effective_class"] == "Other Protein Target"
+    assert row["target_subclass_status"] == "unassigned"
+    assert row["effective_subclasses"] == "[]"
+    assert valid_effective_subclasses(row)
+    assert not valid_effective_subclasses(
+        {**row, "effective_subclasses": json.dumps([label])}
+    )
+
+
+def test_joint_candidate_preserves_separate_control_panel(bundle):
+    """Use RF-002 controls only for stability of the already fixed decisions."""
+    fixture = _ROOT / "tests/fixtures/iuphar/target-classification-rf002/business.jsonl"
+    rows = [
+        json.loads(line) for line in fixture.read_text(encoding="utf-8").splitlines()
+    ]
+    ids = {row["target_id"] for row in rows}
+    assert len(rows) == len(ids) > 0
+    with _LEDGER.open(encoding="utf-8-sig", newline="") as stream:
+        reviewed = {
+            r["target_id"] for r in csv.DictReader(stream) if r["prior_user_proposal"]
+        }
+    assert ids.isdisjoint(reviewed | {"CHEMBL4105913"})
+    batch = tuple(TargetClassificationInput(r["target_id"], r) for r in rows)
+    baseline = bundle / "base.json"
+    previous = _control_projection(
+        baseline, sha256(baseline.read_bytes()).hexdigest(), batch
+    )
+    assert previous.keys() == ids
+    assert _control_projection(bundle / "l2c.json", L2C_PROFILE, batch) == previous
+
+
+def _control_projection(path, digest, batch):
+    profile = load_profile(path, digest, require_acceptance=False)
+    adapter = IupharTargetClassificationAdapter(profile, table_contract="3.7.0")
+    result = adapter.classify_batch(batch, run_id="controls", run_started_at=_WHEN)
+    observed = {}
+    for item, row in zip(batch, result.results, strict=True):
+        assert item.input_row_id == row.input_row_id
+        fields = dict(row.projection)
+        evidence = json.loads(fields.pop("target_subclass_evidence"))
+        assert (
+            fields.pop("target_class_profile_sha256")
+            == evidence.pop("profile_sha256")
+            == digest
+        )
+        observed[row.input_row_id] = (fields, evidence)
+    return observed

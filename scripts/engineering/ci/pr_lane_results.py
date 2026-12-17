@@ -38,6 +38,7 @@ _TARGET_EC_INTEGRATION_TEST = (
 _TARGET_CLASSIFICATION_RUNTIME_TEST = (
     "tests/unit/composition/test_target_classification_runtime.py"
 )
+_TARGET_EFFECTIVE_SUBCLASS_TEST = "tests/contract/test_target_effective_subclass.py"
 _TARGET_EC_CONTRACT_TEST = "tests/contract/test_target_ec_axis.py"
 
 SUCCESS = "success"
@@ -1158,7 +1159,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (
             GOLD_SCHEMA_CONTRACTS_TEST,
-            "tests/contract/test_target_effective_subclass.py",
+            _TARGET_EFFECTIVE_SUBCLASS_TEST,
             _TARGET_EC_INTEGRATION_TEST,
         ),
     ),
@@ -1433,12 +1434,25 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "configs/reference/iuphar/v37-offline-l2c/profile-offline.template.json",
+            "reports/evidence/target-gold-v13/rf004c-regression.json",
+        ),
+        (
+            "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py",
+            "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py",
+            "tests/contract/test_target_candidate_decision.py",
+            _TARGET_EFFECTIVE_SUBCLASS_TEST,
+            *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+        ),
+    ),
+    **dict.fromkeys(
+        (
             "configs/reference/iuphar/v37-offline-l2a/profile-offline.template.json",
             "reports/evidence/target-gold-v13/rf004a-replay.json",
         ),
         (
             "tests/unit/infrastructure/adapters/iuphar/test_v37_l2a.py",
-            "tests/contract/test_target_effective_subclass.py",
+            _TARGET_EFFECTIVE_SUBCLASS_TEST,
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
         ),
     ),
@@ -2185,6 +2199,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr14509_review.json",
             "configs/quality/external_resource_inventory_pr14513_review.json",
             "configs/quality/external_resource_inventory_pr14567_review.json",
+            "configs/quality/external_resource_inventory_issue14535_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,

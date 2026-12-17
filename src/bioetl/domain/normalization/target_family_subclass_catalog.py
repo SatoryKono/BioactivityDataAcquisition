@@ -9,6 +9,7 @@ from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_effective_subclass_scope import (
     L2B_PROFILE,
+    L2C_PROFILE,
     reviewed_other_family,
 )
 from bioetl.domain.normalization.target_subclass_reviews import (
@@ -166,6 +167,7 @@ _OPT_LEDGER = "da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5"
 _OPT_RULE = "reviewed_other_protein_family_v1"
 
 
+_FAMILY_PROFILES = (L2B_PROFILE, L2C_PROFILE)
 _OPT_PARENT = {
     "effective_class": "Other Protein Target",
     "local_class": "Other Protein Target",
@@ -235,7 +237,7 @@ def _compatible_family(row: _Row, evidence: _Row, labels: str, decision: _Row) -
 
 def project_other_family(row: _Row) -> dict[str, str]:
     """Apply the local family rule only after an exact unassigned decision."""
-    if row.get("target_class_profile_sha256") != L2B_PROFILE:
+    if row.get("target_class_profile_sha256") not in _FAMILY_PROFILES:
         return {}
     if not _eligible_other_parent(row):
         return {}
@@ -274,8 +276,15 @@ def orphaned_decision(row: _Row) -> bool:
 
 
 def _has_unverified_family(row: _Row) -> bool:
-    return (
-        row.get("target_class_profile_sha256") == L2B_PROFILE
-        and str(row.get("target_id")) in OTHER_PROTEIN_REVIEWS
-        and row.get("effective_subclasses") not in (None, "[]")
-    )
+    """Unprojected rows may keep only their original official membership."""
+    if row.get("target_class_profile_sha256") not in _FAMILY_PROFILES:
+        return False
+    current = row.get("effective_subclasses")
+    if row.get("effective_class") != _OPT_PARENT["effective_class"]:
+        return str(row.get("target_id")) in OTHER_PROTEIN_REVIEWS and current not in (
+            None,
+            "[]",
+        )
+    if row.get("target_subclass_status") == "official":
+        return current != row.get("iuphar_subclasses")
+    return current != "[]"

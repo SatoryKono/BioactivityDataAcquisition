@@ -1,0 +1,240 @@
+{
+  "issue": 14535,
+  "scope": "V37 research adapter, isolated Parquet readback. No operational admission or Delta writes.",
+  "base_commit": "4e549223cdba74d56c89ec9d9da0c2e864212fab",
+  "checked_utc": "2026-12-17T21:38:30.887668+00:00",
+  "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+  "source": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "denominator": 9142,
+    "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "silver_delta_version": 24,
+    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958"
+  },
+  "git_inputs": {
+    "src/bioetl/domain/normalization/target_effective_subclass_scope.py": "eee3971b2418eef73a6faf3d9a52c2ee17614e291f8a778b2fd250046ce012dc",
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "d4c2a0e8a7f0a0b5acd1871a03d5c1e8464a94badd7a2e6216dcef790f21f2c6",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "a055c60d91d91e0c4b185dc342d0a7bb58b628d02de432e3dffec47f7e708985",
+    "src/iuphar_target_class/effective_policy.py": "027d3a94ce2330889be5b8e5be6a53831a76c433086d9bd4b65732459db69d6d"
+  },
+  "silver_keys": 10714,
+  "gold_keys": 9142,
+  "gold_historical_rows_at_source": 0,
+  "input_fields": [
+    "target_id",
+    "target_type",
+    "pref_name",
+    "taxonomy_id",
+    "organism",
+    "organism_class",
+    "species_group_flag",
+    "target_protein_synonyms",
+    "target_gene_synonyms",
+    "target_ec_numbers",
+    "target_xref_pdb_ids",
+    "target_xref_go_component",
+    "target_xref_go_function",
+    "target_xref_go_process",
+    "target_xref_hgnc_ids",
+    "target_xref_reactome_ids",
+    "target_xref_uniprot_ids",
+    "primary_component_id",
+    "component_accessions",
+    "component_descriptions",
+    "component_ids",
+    "component_types",
+    "component_relationships",
+    "target_components",
+    "cross_references",
+    "target_component_synonyms"
+  ],
+  "compared_fields": [
+    "target_id",
+    "iuphar_target_id",
+    "iuphar_class",
+    "iuphar_match_status",
+    "iuphar_annotation_status",
+    "local_class",
+    "effective_class",
+    "effective_source",
+    "decision_status",
+    "target_class_profile_sha256",
+    "iuphar_type_raw",
+    "iuphar_source_completeness",
+    "iuphar_family_ids",
+    "iuphar_subclasses",
+    "iuphar_family_paths",
+    "local_status",
+    "local_subclasses",
+    "local_rule_ids",
+    "effective_subclasses",
+    "conflict_codes",
+    "classification_evidence_refs",
+    "iuphar_family_name",
+    "iuphar_family_id",
+    "iuphar_type_name",
+    "iuphar_type_index",
+    "target_working_subclass",
+    "target_subgroup",
+    "target_subclass_status",
+    "target_subclass_evidence",
+    "ec_top_level_categories",
+    "ec_assignment_status",
+    "ec_evidence",
+    "effective_subclass_projection_version"
+  ],
+  "technical_fields": [
+    "target_class_profile_sha256",
+    "target_subclass_evidence.profile_sha256"
+  ],
+  "profiles": {
+    "previous": {
+      "profile": "base",
+      "sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "parquet_sha256": "b9a50d38c620674c31e3e2d8ace7cd0e228c0618a3d20cbe6fc613b7c62589c7",
+      "counts": {
+        "empty": 2867,
+        "specific": 5525,
+        "generic": 272,
+        "unresolved": 478
+      },
+      "new_specific": [],
+      "sealed_candidate_rejections": [
+        "CHEMBL3879864",
+        "CHEMBL4523281",
+        "CHEMBL6066961"
+      ],
+      "new_rows_not_reproducible_from_composite_columns": []
+    },
+    "enzyme": {
+      "profile": "l2a",
+      "sha256": "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4",
+      "parquet_sha256": "d8c98852ef37e3f6b76a70c94fad3df051586076af6d8a386a4ccd6c5735906c",
+      "counts": {
+        "empty": 2867,
+        "specific": 5526,
+        "generic": 272,
+        "unresolved": 477
+      },
+      "new_specific": [
+        "CHEMBL4105913"
+      ],
+      "sealed_candidate_rejections": [
+        "CHEMBL3879864",
+        "CHEMBL4523281",
+        "CHEMBL6066961"
+      ],
+      "new_rows_not_reproducible_from_composite_columns": [
+        "CHEMBL4105913"
+      ]
+    },
+    "family": {
+      "profile": "l2b",
+      "sha256": "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44",
+      "parquet_sha256": "5e651513df6d77cbdcbaaf6e99ff7cfd0eb53109df9ca6f313ad7600f336f94b",
+      "counts": {
+        "empty": 2862,
+        "specific": 5530,
+        "generic": 272,
+        "unresolved": 478
+      },
+      "new_specific": [
+        "CHEMBL1250349",
+        "CHEMBL2311237",
+        "CHEMBL4630804",
+        "CHEMBL4680035",
+        "CHEMBL5045"
+      ],
+      "sealed_candidate_rejections": [
+        "CHEMBL3879864",
+        "CHEMBL4523281",
+        "CHEMBL6066961"
+      ],
+      "new_rows_not_reproducible_from_composite_columns": [
+        "CHEMBL1250349",
+        "CHEMBL2311237",
+        "CHEMBL4630804",
+        "CHEMBL4680035",
+        "CHEMBL5045"
+      ]
+    },
+    "joint1": {
+      "profile": "l2c",
+      "sha256": "a9c5167b082a0f9abcd92226be06cd2b619e5a7a2bfab36c5fb2cdf90db05bc2",
+      "parquet_sha256": "5a451e2acb66308e4c32bcb63156fa1e72f88dc095af9db8b5a9db62ce7161d7",
+      "counts": {
+        "empty": 2862,
+        "specific": 5531,
+        "generic": 272,
+        "unresolved": 477
+      },
+      "new_specific": [
+        "CHEMBL1250349",
+        "CHEMBL2311237",
+        "CHEMBL4105913",
+        "CHEMBL4630804",
+        "CHEMBL4680035",
+        "CHEMBL5045"
+      ],
+      "sealed_candidate_rejections": [
+        "CHEMBL3879864",
+        "CHEMBL4523281",
+        "CHEMBL6066961"
+      ],
+      "new_rows_not_reproducible_from_composite_columns": [
+        "CHEMBL1250349",
+        "CHEMBL2311237",
+        "CHEMBL4105913",
+        "CHEMBL4630804",
+        "CHEMBL4680035",
+        "CHEMBL5045"
+      ]
+    }
+  },
+  "repeated_l2c_parquet_sha256": "5a451e2acb66308e4c32bcb63156fa1e72f88dc095af9db8b5a9db62ce7161d7",
+  "l2a_l2b_overlap": [],
+  "l2c_additions_relative_to_l2a": [
+    "CHEMBL1250349",
+    "CHEMBL2311237",
+    "CHEMBL4630804",
+    "CHEMBL4680035",
+    "CHEMBL5045"
+  ],
+  "l2c_additions_relative_to_l2b": [
+    "CHEMBL4105913"
+  ],
+  "previous_specific_lost": 0,
+  "previous_specific_changed": 0,
+  "changed_parents": 0,
+  "changed_official_fields": 0,
+  "changed_conflicts": 0,
+  "changed_working_labels": 0,
+  "changed_subgroups": 0,
+  "identical_name_controls": [
+    "CHEMBL1250348",
+    "CHEMBL1667670",
+    "CHEMBL1795085",
+    "CHEMBL2311236",
+    "CHEMBL4105894",
+    "CHEMBL4295828"
+  ],
+  "challenged_per_family_profile": {
+    "altered_labels": 7929,
+    "lost_official": 272,
+    "tampered_evidence": 20
+  },
+  "invalid_mutations_accepted": 0,
+  "standalone_schema": {
+    "version": "3.7.0",
+    "silver": 9142,
+    "gold": 9142,
+    "scope": "In-memory contract check on the 9142 shared IDs. Gold writer inputs use Silver _index, DQ and target_description. Silver validation uses run_id and run_type from the source YAML with started_at_utc as a test timestamp."
+  },
+  "qualification": "NO-GO",
+  "limitations": [
+    "Strict candidate schema also rejects three pre-existing EC decisions with missing component in working evidence on 005, L2A, L2B and L2C.",
+    "Composite 1.7.0 projected columns alone lack original component fields required by the six new decisions. This is a shape check, not a Composite workflow run."
+  ]
+}
