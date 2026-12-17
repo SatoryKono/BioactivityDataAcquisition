@@ -16,7 +16,9 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[3]
-SCENARIO_DIR = ROOT / "tests" / "fixtures" / "grafana" / "dashboard_states" / "scenarios"
+SCENARIO_DIR = (
+    ROOT / "tests" / "fixtures" / "grafana" / "dashboard_states" / "scenarios"
+)
 CLOCK_PATH = SCENARIO_DIR.parent / "clock.json"
 INDEX_PATH = SCENARIO_DIR / "INDEX.json"
 UUID_RE = re.compile(
@@ -59,9 +61,7 @@ def catalog_state(age_seconds: float | None, *, fresh: float, maximum: float) ->
     return "unavailable"
 
 
-def report_age_seconds(
-    view_utc: datetime, saved_utc: datetime | None
-) -> float | None:
+def report_age_seconds(view_utc: datetime, saved_utc: datetime | None) -> float | None:
     if saved_utc is None:
         return None
     return max(0.0, (view_utc - saved_utc).total_seconds())
