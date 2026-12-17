@@ -1,0 +1,96 @@
+{
+  "issue": 14521,
+  "review_type": "AI review + independent AI review",
+  "as_of": "2026-12-17",
+  "research_only": true,
+  "production_admitted": false,
+  "applied_to_gold": 0,
+  "baseline": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+  },
+  "sources": {
+    "packet": "gold13-l2-20261217-1215",
+    "archive_sha256": "2a29a551fde5d7ec8aa1611cc5c3908c31ff17105e2051f8ba9e1769d53f4d2a",
+    "uniprot_release": "2026_04",
+    "primary_sources_as_of": "2026-12-17",
+    "gtopdb": {
+      "release": "2026.3.1",
+      "source": "https://www.guidetopharmacology.org/DATA/targets_and_families.csv",
+      "attribution": "IUPHAR/BPS Guide to PHARMACOLOGY, https://www.guidetopharmacology.org/",
+      "database_license": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "provider_contents_license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "raw_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "reviewed_family_sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+      "reviewed_target_sha256": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440",
+      "closure_sha256": "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef"
+    },
+    "documents": {
+      "review-sheet.csv": "ac75ee251036ba124e943f7011d4a4c590d976a1a8156eb635c0b793d4213a4d",
+      "registry-3617.csv": "e8260ac2066df63a9cd200756e8d769a86ef1a5bff5588f24230ec5f11b1f043",
+      "review-owner.csv": "7b394facc7349acef3b3345cc495559e4aab93b10f8562b7e837b765a5c25d6b",
+      "proposed-vocabulary.csv": "827a610b30f0ae6570590dd41a3031d53e03b88018f31cd164f30310988ec6dc",
+      "evidence-inventory.csv": "d16bd444c115eff08af6ef9df681a46881aa6a489e3a21eadcd2d99a5d949ce6",
+      "review-opt.csv": "233e7d3c8ffca73fd614efa37c051281c05dbd07456e9644f32a9921118d3e25",
+      "review-tf.csv": "2d3e4605598b4e95780ee90e2b4d5778e33fee1faf82a25bd799a9a3e48a2a58",
+      "review-ribosomal.csv": "71a1ab4f03253d47ec43a3feb58816252282b1e8ffc0ff654234573a63768a29",
+      "review-rrm.csv": "feeec45d5bd71dc15d8773079b03d6af5ef4e1ff97a8577aa8218f24010372dc",
+      "review-cytokines.csv": "6fe1077e3359ae513e540941e18a3d76d78c408396a22726ef611943169fb810",
+      "review-structural.csv": "08f9062fa4657563410fc78abe8cfc91a2ee054de28fd1b5de3cd8b4dfaf8b3c",
+      "review-focus-final.csv": "80ac0cb836e88ab2d3830d22603b1933cc2c1c4a20b2421468dee087b4d4b81b"
+    }
+  },
+  "selector": {
+    "file": "review-sheet.csv",
+    "already_used_under_parent": false,
+    "parent": "Other Protein Target"
+  },
+  "ledger": "rf001b-review.csv",
+  "ledger_sha256": "da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5",
+  "sorted_target_id_lf_sha256": "4c251cd1bd2a29303021cae7f8366b4d22222b6ddf588f7052794550b7f00e39",
+  "unique_candidates": 380,
+  "overlap_with_remaining": 0,
+  "overlap_with_rf001a": 0,
+  "prior_user_proposals": [
+    "CHEMBL1250349",
+    "CHEMBL2311237",
+    "CHEMBL4630804",
+    "CHEMBL4680035",
+    "CHEMBL5045"
+  ],
+  "outcomes": {
+    "MEMBERSHIP_ONLY": 108,
+    "LOCAL_PROPOSAL": 249,
+    "HOLD_CATALOG": 11,
+    "CHECK_PROJECTION": 6,
+    "HOLD_CONFLICT": 3,
+    "HOLD_CATEGORY": 2,
+    "HOLD_ROLE": 1
+  },
+  "negative_go_targets": 7,
+  "reviewed_auxiliary_targets": {
+    "MATCH": 110,
+    "ABSENT": 11,
+    "CONFLICT": 3
+  },
+  "direct_membership": {
+    "rows": 124,
+    "leaves": 44,
+    "with_family_catalog_key": 114,
+    "official_generic_labels": 124
+  },
+  "vocabulary": {
+    "file": "rf001b-vocabulary.csv",
+    "sha256": "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab",
+    "input_labels": 59,
+    "labels_matching_gtopdb_name_only_or_by_membership": 49,
+    "proposed_names_with_alias_resolved": 58,
+    "recommended_for_review": 57,
+    "category_on_hold": "Other immune checkpoint proteins",
+    "dictionary_changes": 0,
+    "approval": "PENDING"
+  },
+  "new_human_assignments": 0
+}
