@@ -40,6 +40,43 @@ assert.throws(() => requireEmptyNativeCatalog(evidence('f27b61c2…')), /still c
     subprocess.run([node, "-e", code], check=True, timeout=15, capture_output=True)
 
 
+def test_native_catalog_ignores_the_table_footer_row():
+    """Grafana 13 renders the table count reducer as a grid row (#14400)."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node is required for the native catalog evidence contract")
+    code = r"""
+const assert = require('node:assert/strict');
+const {nativeCatalogRunIds,tableEvidence} =
+  require('./scripts/ops/observability/grafana/capture_table_pages.cjs');
+const expected='f27b61c2-1234-1234-1234-123456789abc';
+const link={href:'https://grafana.test/d/run?var-run_id='+expected};
+const cells=[
+  {role:'columnheader', column:'2', text:'Run ID'},
+  {role:'gridcell', row:'2', column:'2', text:'f27b61c2…', links:[link]},
+  {role:'gridcell', row:'3', column:'1', text:'Count', footer:true},
+  {role:'gridcell', row:'3', column:'2', text:'20', footer:true},
+];
+assert.deepEqual(nativeCatalogRunIds([{cells}],[expected]),[expected]);
+const capture = require('node:vm').runInNewContext('('+tableEvidence.toString()+')');
+const marker=selector=>selector.includes('tableng footer')?{}:null;
+const cell=(querySelector,closest)=>({
+  querySelector,closest,getAttribute:()=>null,getBoundingClientRect:()=>({}),
+  querySelectorAll:()=>[],
+});
+const observed=capture({
+  querySelector:()=>null,
+  querySelectorAll:selector=>selector.includes('gridcell') ? [
+    cell(marker,()=>null),
+    cell(()=>null,()=>null),
+    cell(()=>null,()=>({querySelector:marker,getAttribute:()=>null})),
+  ] : [],
+});
+assert.deepEqual(Array.from(observed.cells,c=>Boolean(c.footer)),[true,false,true]);
+"""
+    subprocess.run([node, "-e", code], check=True, timeout=15, capture_output=True)
+
+
 @pytest.mark.parametrize(
     "positions,passes",
     [
@@ -534,7 +571,9 @@ const page={
   },
   waitForURL:async matches=>{
     assert.equal(matches(new URL('https://example.test/?kiosk=1&refresh=1m')),false);
+    assert.equal(matches(new URL('https://example.test/?kiosk=1&refresh=30s')),false);
     assert.ok(matches(new URL('https://example.test/?kiosk=1')));
+    assert.ok(matches(new URL('https://example.test/?kiosk=1&refresh=off')));
   },
 };
 (async()=>{
