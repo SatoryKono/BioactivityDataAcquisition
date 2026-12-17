@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import re
-import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -163,26 +162,23 @@ class ControlDataClient:
         )
 
     def _resolve_selected_id(self, selection: str, scenario: dict[str, Any]) -> str:
-        selected = str(self.clock["selected_run_id"])
-        lookup = str(self.clock["lookup_run_id_when_all"])
-        incompatible = str(self.clock["incompatible_run_id"])
         if selection == "selected":
+            selected = str(self.clock["selected_run_id"])
             if not UUID_RE.fullmatch(selected):
                 raise ValueError("selected run must be a UUID")
             return selected
-        if selection == "all":
-            if not UUID_RE.fullmatch(lookup):
-                raise ValueError("All selection must retain a valid lookup UUID")
-            # Never substitute an incompatible value for the retained lookup.
-            if incompatible == lookup or not UUID_RE.fullmatch(incompatible):
-                uuid.UUID(lookup)
-            rows = scenario.get("rows")
-            if isinstance(rows, list) and rows:
-                row = rows[0]
-                if isinstance(row, dict) and row.get("run_id") == "-":
-                    return str(row.get("lookup_run_id") or lookup)
-            return lookup
-        raise ValueError(f"unknown selection mode: {selection}")
+        if selection != "all":
+            raise ValueError(f"unknown selection mode: {selection}")
+
+        lookup = str(self.clock["lookup_run_id_when_all"])
+        if not UUID_RE.fullmatch(lookup):
+            raise ValueError("All selection must retain a valid lookup UUID")
+        rows = scenario.get("rows")
+        row = rows[0] if isinstance(rows, list) and rows else None
+        if isinstance(row, dict) and row.get("run_id") == "-":
+            if row.get("lookup_run_id") not in (None, "", lookup):
+                raise ValueError("Scenario replaced the retained lookup UUID")
+        return lookup
 
 
 def run_t01_protocol(client: ControlDataClient | None = None) -> list[dict[str, Any]]:

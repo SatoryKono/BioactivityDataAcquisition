@@ -184,6 +184,22 @@ def test_t01_incompatible_selection_is_not_substituted() -> None:
     assert UUID_RE.fullmatch(record.selected_id)
 
 
+@pytest.mark.parametrize(
+    "replacement", ["not-a-uuid", "00000000-0000-4000-8000-000000000001"]
+)
+def test_all_rejects_substitution_of_retained_lookup(
+    monkeypatch: pytest.MonkeyPatch, replacement: str
+) -> None:
+    client = harness.ControlDataClient(harness.load_clock())
+    scenario = harness.load_scenario("unselected_ok")
+    scenario["rows"][0]["lookup_run_id"] = replacement
+    monkeypatch.setattr(harness, "load_scenario", lambda _: scenario)
+    with pytest.raises(ValueError, match="lookup UUID"):
+        client.open_panel(
+            screen="bioetl-overview-v2", panel_id=9002, selection="all", elapsed_ms=1
+        )
+
+
 def test_t01_separate_503_path() -> None:
     client = harness.ControlDataClient(harness.load_clock())
     client.force("http_503")
