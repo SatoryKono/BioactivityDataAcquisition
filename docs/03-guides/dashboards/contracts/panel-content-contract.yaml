@@ -3595,3 +3595,1556 @@ dashboards:
         render_profiles:
         - first_window_dark
         - first_window_light
+  isFoa0z7k:
+    panels:
+      '4':
+        title: Target availability by instance
+        role: indicator
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - INCOMPLETE
+        - ERROR
+        - VALID_EMPTY
+        - TELEMETRY_ABSENT
+        required_copy:
+        - evidence_scope
+        - no_data
+        - next_action
+        fixture_cases:
+        - ok
+        - warn
+        - crit
+        - telemetry_absent
+        - backend_error
+        render_profiles: &id013
+        - full_dark
+        - full_light
+        - zoom_200
+        service_observation:
+          purpose: Last reported up value for each Grafana instance. Missing series are unknown. The adjacent health panel sums reported values.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: none
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '6':
+        title: Grafana active alerts
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Active alerts per Grafana instance. Replicas may hold the same alerts. Compare lines separately. Gaps indicate missing telemetry, not zero.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: none
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '7':
+        title: Goroutines (left) and resident memory (right)
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Aggregated over all Grafana nodes.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: short
+          override_units:
+          - matcher:
+              id: byName
+              options: memory usage
+            unit: decbytes
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '8':
+        title: Dashboard count
+        role: indicator
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - INCOMPLETE
+        - ERROR
+        - VALID_EMPTY
+        - TELEMETRY_ABSENT
+        required_copy:
+        - evidence_scope
+        - no_data
+        - next_action
+        fixture_cases:
+        - ok
+        - warn
+        - crit
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Dashboard count
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: none
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '9':
+        title: User count
+        role: indicator
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - INCOMPLETE
+        - ERROR
+        - VALID_EMPTY
+        - TELEMETRY_ABSENT
+        required_copy:
+        - evidence_scope
+        - no_data
+        - next_action
+        fixture_cases:
+        - ok
+        - warn
+        - crit
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: User count
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: none
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '10':
+        title: Playlist count
+        role: indicator
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - INCOMPLETE
+        - ERROR
+        - VALID_EMPTY
+        - TELEMETRY_ABSENT
+        required_copy:
+        - evidence_scope
+        - no_data
+        - next_action
+        fixture_cases:
+        - ok
+        - warn
+        - crit
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Playlist count
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: none
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '11':
+        title: Monitor Requests by Channel
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: 'Requests per second for job="grafana". Each line sums irate over a 5-minute window for one response counter: api (API), proxy (proxy), web (page).'
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: 'suffix: req/s'
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          - ref: C
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '12':
+        title: Top HTTP handlers
+        role: evidence_table
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - VALID_EMPTY
+        - UNKNOWN
+        - ERROR
+        - TELEMETRY_ABSENT
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Total over the selected period. Estimated completed requests over the selected range, excluding WebSocket upgrades. Counter increases are calculated per series before summing by handler, so instance restarts do not subtract traffic.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: short
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks:
+            - $__range
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '15':
+        title: HTTP and WebSocket
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Completed HTTP codes 100–599 grouped by class. WebSocket (-1) is the live upgrade endpoint and is outside the HTTP denominator. All series show requests per second over 5 minutes.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: 'suffix: req/s'
+          override_units: []
+          query_timing:
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          - ref: WS
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '17':
+        title: Grafana build
+        role: evidence_table
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - VALID_EMPTY
+        - UNKNOWN
+        - ERROR
+        - TELEMETRY_ABSENT
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Grafana build
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: none
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '18':
+        title: Prometheus alerts
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Counts active Prometheus alert instances by state over the selected range. FIRING uses a solid line and PENDING uses a dashed line. Missing samples leave gaps. No data means neither state reported a sample or Prometheus is unavailable. Check the datasource before concluding there are no alerts.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: short
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '40':
+        title: Manual refresh · Grafana health · HTTP window 5m
+        role: indicator
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - INCOMPLETE
+        - ERROR
+        - VALID_EMPTY
+        - TELEMETRY_ABSENT
+        required_copy:
+        - evidence_scope
+        - no_data
+        - next_action
+        fixture_cases:
+        - ok
+        - warn
+        - crit
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Use Refresh to request a new snapshot. The 5m window applies to HTTP rates only. Completed HTTP codes 100–599 for job=grafana. 5xx is a percentage of the same requests. No telemetry includes an undefined ratio with zero traffic. The raw -1 label is outside the HTTP denominator.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: none
+          override_units:
+          - matcher:
+              id: byName
+              options: HTTP requests/s
+            unit: reqps
+          - matcher:
+              id: byName
+              options: HTTP 5xx
+            unit: percent
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks: []
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks:
+            - 5m
+          - ref: C
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks:
+            - 5m
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '41':
+        title: HTTP status labels
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Raw status_code labels for Grafana requests. The -1 label is observed on GET /api/live/ws and is outside the HTTP denominator.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: 'suffix: req/s'
+          override_units: []
+          query_timing:
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '42':
+        title: Grafana inventory
+        role: row_group
+        tier: 4
+        scope: global
+        scope_class: global
+        evidence_source: grafana_builtin
+        empty_state_class: unsupported
+        state_model:
+        - N/A
+        required_copy:
+        - operator_guidance
+        fixture_cases:
+        - not_applicable
+        render_profiles: *id013
+        service_observation:
+          purpose: Expand for dashboards, users, playlists and the software build.
+          datasource: null
+          default_unit: none
+          override_units: []
+          query_timing: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: not_applicable
+  UDdpyzz7z:
+    panels:
+      '2':
+        title: Blocks Loaded
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Blocks Loaded
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: short
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '3':
+        title: Samples appended
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Samples appended
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: 'suffix: samples/s'
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '14':
+        title: Scrape p95 and timeout
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Maximum five-minute per-target p95 by job. Equal, known timeouts appear as one reference in seconds. When known limits differ, the graph shows each job's percentage of its own timeout, with an 80% reference. Unknown limits do not produce a reference. Verified config values expire on reload.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: 'suffix: s'
+          override_units:
+          - matcher:
+              id: byRegexp
+              options: /(% of timeout|Slow at 80%)/
+            unit: percent
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          - ref: C
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          - ref: D
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '16':
+        title: Memory Profile
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Memory Profile
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: bytes
+          override_units: []
+          query_timing:
+          - ref: D
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          - ref: C
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '20':
+        title: Compaction Activity
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Compaction Activity
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: 'suffix: compactions/s'
+          override_units:
+          - matcher:
+              id: byName
+              options: Duration p99
+            unit: s
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          - ref: C
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          - ref: D
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '29':
+        title: Active Appenders
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Active appenders summed across Prometheus instances.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: short
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '32':
+        title: TSDB reload rate
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: TSDB reload rate
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: 'suffix: reloads/s'
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '33':
+        title: Head Chunks
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Head Chunks
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: short
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '35':
+        title: Rule evaluation time
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Rule evaluation time
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: s
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '36':
+        title: Head Block GC Activity
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Head Block GC Activity
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: 'suffix: collections/s'
+          override_units:
+          - matcher:
+              id: byName
+              options: duration-p99
+            unit: s
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '37':
+        title: WAL corruptions
+        role: indicator
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - INCOMPLETE
+        - ERROR
+        - VALID_EMPTY
+        - TELEMETRY_ABSENT
+        required_copy:
+        - evidence_scope
+        - no_data
+        - next_action
+        fixture_cases:
+        - ok
+        - warn
+        - crit
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: prometheus_tsdb_wal_corruptions_total{job="prometheus"}. Zero is measured; no matching series is METRIC ABSENT. A datasource/query error retains the panel error. The value is a cumulative count.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: none
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '38':
+        title: Query duration p99
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Query duration p99
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: s
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '39':
+        title: Rule evaluations
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Rule evaluations
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: 'suffix: evaluations/s'
+          override_units: []
+          query_timing:
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks:
+            - 5m
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '40':
+        title: Scrape health · 5m
+        role: evidence_table
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - VALID_EMPTY
+        - UNKNOWN
+        - ERROR
+        - TELEMETRY_ABSENT
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: DOWN takes priority. MISSING DATA marks an incomplete observation. SLOW means p95 reaches 80% of that job's timeout over 5 minutes. An absent timeout is distinct from a measured zero target count. Targets is the configured pool size. Up counts targets with a successful latest scrape among observed samples. Missing samples can make Up incomplete. Open the target inventory for per-pool counts.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: none
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks:
+            - 5m
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks: []
+          - ref: C
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks:
+            - 5m
+          - ref: D
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks: []
+          - ref: E
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '41':
+        title: Targets by scrape pool
+        role: indicator
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - INCOMPLETE
+        - ERROR
+        - VALID_EMPTY
+        - TELEMETRY_ABSENT
+        required_copy:
+        - evidence_scope
+        - no_data
+        - next_action
+        fixture_cases:
+        - ok
+        - warn
+        - crit
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Measured Prometheus pool membership. Zero is an empty group; missing inventory has no series. View scrape health for the count with successful latest scrapes.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: none
+          override_units: []
+          query_timing:
+          - ref: A
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: true
+            range: false
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure
+      '42':
+        title: Open file descriptors
+        role: trend
+        tier: 3
+        scope: time_range
+        scope_class: time_range
+        evidence_source: prometheus
+        empty_state_class: telemetry_missing
+        state_model:
+        - OK
+        - WARN
+        - CRIT
+        - UNKNOWN
+        - ERROR
+        - VALID_EMPTY
+        required_copy:
+        - evidence_scope
+        - no_data
+        fixture_cases:
+        - populated
+        - valid_empty
+        - telemetry_absent
+        - backend_error
+        render_profiles: *id013
+        service_observation:
+          purpose: Open file descriptors summed across Prometheus instances.
+          datasource:
+            type: prometheus
+            uid: prometheus
+          default_unit: short
+          override_units: []
+          query_timing:
+          - ref: B
+            datasource:
+              type: prometheus
+              uid: prometheus
+            instant: false
+            range: true
+            lookbacks: []
+          time_from: null
+          time_shift: null
+          state_expectation:
+            missing: preserve_absence
+            partial: show_available_evidence_without_inferring_health
+            error: show_source_failure

@@ -30,6 +30,98 @@ def test_shipped_dashboard_content_contract_covers_every_shipped_panel() -> None
     assert set(contract_records) == set(dashboard_records)
 
 
+def test_service_contract_is_bound_to_both_providers() -> None:
+    path = subject.CONTENT_CONTRACT_PATH
+    contract = yaml.safe_load(path.read_text(encoding="utf-8"))
+    records, errors = subject._contract_panel_records(contract)
+    assert not errors
+    service_models = {
+        (uid, panel_id): record["service_observation"]
+        for (uid, panel_id), record in records.items()
+        if "service_observation" in record
+    }
+    assert sum(uid == "isFoa0z7k" for uid, _ in service_models) == 14
+    assert sum(uid == "UDdpyzz7z" for uid, _ in service_models) == 16
+    assert all(uid != "rpfmFFz7z" for uid, _ in records)
+    assert subject._service_profile_errors(records) == []
+    assert service_models["isFoa0z7k", "40"]["query_timing"][2]["lookbacks"] == ["5m"]
+
+
+def test_service_gate_rejects_missing_panel_and_excludes_unprovisioned_json(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    native_root = tmp_path / "dashboards"
+    for name in ("dashboards", "dashboards-adaptive"):
+        provider_dir = tmp_path / "provisioning" / name
+        provider_dir.mkdir(parents=True)
+        _write_yaml(
+            provider_dir / "bioetl.yaml",
+            {
+                "providers": [
+                    {
+                        "options": {
+                            "path": f"/var/lib/grafana/{name}/service/active.json"
+                        }
+                    }
+                ]
+            },
+        )
+        service = tmp_path / name / "service"
+        service.mkdir(parents=True)
+        (service / "archive.json").write_text("ignored", encoding="utf-8")
+        panels = (
+            [{"id": 1, "title": "Active", "type": "stat"}]
+            if name == "dashboards"
+            else []
+        )
+        (service / "active.json").write_text(
+            json.dumps({"uid": "service", "panels": panels}), encoding="utf-8"
+        )
+    monkeypatch.setattr(subject, "DASHBOARD_DIR", native_root)
+    assert subject._service_profile_errors({}) == [
+        "service provisioning mismatch across profiles: service:1",
+        "native service observation contract mismatch: service:1",
+    ]
+
+
+def _service_expression(root: Path, name: str, panel_id: int, ref: str) -> str:
+    path = root / "service" / name
+    model = json.loads(path.read_text(encoding="utf-8"))
+    panel = next(panel for panel in model["panels"] if panel["id"] == panel_id)
+    return next(target["expr"] for target in panel["targets"] if target["refId"] == ref)
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_service_promql_fixtures_bind_to_shipped_expressions(profile: str) -> None:
+    root = subject.DASHBOARD_DIR.with_name(profile)
+    errors = _service_expression(root, "grafana-metrics.json", 40, "C")
+    expected = {
+        "http-5xx-share": f"round(({errors}), 0.000001)",
+        "http-zero-denominator": f"({errors}) != bool ({errors})",
+        "missing-scrape-target": _service_expression(
+            root, "prometheus-2-0-stats.json", 40, "A"
+        ),
+        "p95-without-timeout": _service_expression(
+            root, "prometheus-2-0-stats.json", 14, "A"
+        ),
+        "missing-timeout-reference": _service_expression(
+            root, "prometheus-2-0-stats.json", 14, "B"
+        ),
+    }
+    fixture = (
+        subject.ROOT / "grafana/prometheus-rules/tests/bioetl_observability.test.yml"
+    )
+    cases = yaml.safe_load(fixture.read_text(encoding="utf-8"))["tests"]
+    found = {
+        case["name"].removeprefix("service-dashboard-"): case["promql_expr_test"][0][
+            "expr"
+        ]
+        for case in cases
+        if case["name"].startswith("service-dashboard-")
+    }
+    assert found == expected
+
+
 def test_shipped_dashboard_content_contract_is_generator_current() -> None:
     assert generator.main(["--check"]) == 0
 
