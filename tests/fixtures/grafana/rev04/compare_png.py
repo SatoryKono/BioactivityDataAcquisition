@@ -2,14 +2,15 @@
 
 import argparse
 import json
+import sys
 from hashlib import sha256
 from pathlib import Path
-
-from PIL import Image, ImageChops
 
 
 def check(reference: Path, candidate: Path) -> dict[str, object]:
     """Return the differing pixel count and bounding box, including alpha."""
+    from PIL import Image, ImageChops
+
     if not candidate.is_file():
         return {"status": "MISSING"}
     with Image.open(reference) as expected, Image.open(candidate) as actual:
@@ -20,7 +21,11 @@ def check(reference: Path, candidate: Path) -> dict[str, object]:
     for channel in range(1, 4):
         mask = ImageChops.lighter(mask, delta.getchannel(channel))
     count = delta.width * delta.height - mask.histogram()[0]
-    return {"status": "FAIL" if count else "PASS", "pixels": count, "bbox": mask.getbbox()}
+    return {
+        "status": "FAIL" if count else "PASS",
+        "pixels": count,
+        "bbox": mask.getbbox(),
+    }
 
 
 def main() -> int:
@@ -40,8 +45,10 @@ def main() -> int:
     for path in args.candidate.glob("*.png"):
         if path.name not in spec:
             results[path.name] = {"status": "EXTRA"}
-    print(json.dumps(results, indent=2))
-    return int(len(results) != 38 or any(row["status"] != "PASS" for row in results.values()))
+    json.dump(results, sys.stdout, indent=2)
+    return int(
+        len(results) != 38 or any(row["status"] != "PASS" for row in results.values())
+    )
 
 
 if __name__ == "__main__":

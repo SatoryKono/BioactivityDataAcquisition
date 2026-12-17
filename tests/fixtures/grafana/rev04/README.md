@@ -20,3 +20,10 @@ captures. Require 38 PASS results per run with zero RGBA differences.
 A self-comparison only checks the harness. Verify live selection, permissions,
 navigation and error recovery independently. The native dashboards remain
 the rollback path. No plugin or provisioner loads this directory.
+
+Reproduction note: use one fresh browser per complete run. In manifest order,
+navigate the same tab via about:blank before every viewport frame. Wait for
+fonts before selecting the theme and again before capture. Take each full
+page immediately after its matching dark viewport, without reloading.
+A browser restart per individual image changes glyph rasterization in this
+Chromium build. Run three independent browser sessions and retain failures.
