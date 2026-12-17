@@ -1421,6 +1421,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/reference/iuphar/v37-offline/gold-family-approvals-v3.1.json",
             "configs/reference/iuphar/v37-offline/profile-offline.template.json",
             "configs/reference/iuphar/v37-offline/reviewed-inputs.json",
+            "configs/reference/iuphar/v37-offline-005/evidence-005.json",
+            "configs/reference/iuphar/v37-offline-005/profile-offline.template.json",
+            "configs/reference/iuphar/v37-offline-005/reviewed-inputs.json",
         ),
         (
             "tests/unit/infrastructure/adapters/iuphar/test_proteasome_candidates.py",
@@ -2969,6 +2972,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external-resource-requalification-pr14222.json",
             "configs/quality/external_resource_inventory_issue14387_review.json",
             "configs/quality/external_resource_inventory_issue14479_review.json",
+            "configs/quality/external_resource_inventory_issue14476_review.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
@@ -3645,8 +3649,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         ("tests/benchmarks/test_stereochemistry_benchmark.py",),
     ),
-    "configs/quality/github_governance_policy.json": (
-        "tests/architecture/test_github_governance_review.py",
+    ".github/labeler.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
+    **dict.fromkeys(
+        (
+            "configs/quality/github_governance_policy.json",
+            "reports/governance/github-labels-20261216.csv",
+            "reports/governance/github-settings-readback-20261216.json",
+        ),
+        ("tests/architecture/test_github_governance_review.py",),
     ),
     "docs/00-project/governance/github-label-taxonomy.md": (
         DOCUMENTATION_SYNC_TEST,
@@ -3845,7 +3855,6 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
             "scripts/ai/junie/",
             ".devin/agents/",
             ".devin/prompts/",
-            "docs/00-project/ai/",
             "docs/00-project/ai/agents/agents/",
         ),
         (
