@@ -147,7 +147,12 @@ export async function services({ api, model, screen, start, end }) {
       plot('HTTP response codes', Object.values(codes).flat(), 'req/s'),
     ];
   }
-  const [health, latency, resources] = await Promise.all([read(40, true), read(14), read(29)]);
+  const [health, latency, resources, files] = await Promise.all([
+    read(40, true),
+    read(14),
+    read(29),
+    panels.some((p) => p.id === 42) ? read(42) : null,
+  ]);
   const jobs = [
     ...new Set(
       Object.values(health)
@@ -181,7 +186,7 @@ export async function services({ api, model, screen, start, end }) {
     ),
     grid(
       plot('Active appenders', resources.A, 'count'),
-      plot('Open file descriptors', resources.B, 'count'),
+      plot('Open file descriptors', (files || resources).B, 'count'),
     ),
     plot('Scrape duration relative to timeout', [...latency.C, ...latency.D], '%'),
   ];

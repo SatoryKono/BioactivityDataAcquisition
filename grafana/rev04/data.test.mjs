@@ -112,3 +112,13 @@ test('separate saved Silver counts and suppress ambiguous differences', () => {
   assert.equal(bronzeShare(0, null), 'Unknown');
   assert.equal(bronzeShare(null, 1000), 'Unknown');
 });
+
+import { selectedContext } from './data.mjs';
+test('9418 binds to saved trust without relying on an Overview frame', () => {
+  const run = 'b523d492-1234-4234-8123-123456781111';
+  const trust = { _bioetl_frame: 'trust', run_id: run, trust_status: 'OK' };
+  assert.equal(selectedContext([trust], 2, run).trust_status, 'OK');
+  assert.throws(() => selectedContext([trust], 3, run));
+  assert.throws(() => selectedContext([trust], 2, run.slice(0, -1) + '2'));
+  assert.throws(() => selectedContext([], 2, run));
+});

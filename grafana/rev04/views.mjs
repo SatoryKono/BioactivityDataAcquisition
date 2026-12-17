@@ -9,6 +9,7 @@ import {
   opsQuery,
   records,
   reportClock,
+  selectedContext,
 } from './data.mjs';
 
 export function el(tag, cls, ...children) {
@@ -93,7 +94,7 @@ function pick(row, params) {
   const selection = new URLSearchParams(params);
   selection.delete('var-lookup_run_id');
   for (const [key, value] of Object.entries({
-    workflow: row.workflow_id,
+    workflow: row.workflow_id === 'N/A' ? null : row.workflow_id,
     pipeline: row.pipeline,
     run_type: row.run_type,
     run_id: row.run_id,
@@ -238,18 +239,16 @@ export async function reports({ api, model, screen, params, root }) {
     return [panel('Choose a run', el('div', 'pad', urlLink('Open catalog', route(1, params))))];
   const rows = await read({ 2: 9418, 3: 9002, 4: 9406 }[screen]);
   const part = (name) => rows.filter((x) => x._bioetl_frame === name);
-  const context = part('selection_context')[0];
-  if (!context || context.run_id !== selected)
-    throw new Error('Selected report identity could not be verified');
+  const context = selectedContext(rows, screen, selected);
   const domains = part('domains');
   const first = domains[0] || {};
-  const trust = first.saved_trust;
+  const trust = first.saved_trust || context.trust_status;
   const verdict = first.run_verdict;
-  const processing = first.run_execution || context.execution_state;
+  const processing = first.run_execution || context.execution_state || context.processing_status;
   const stages = part('stages');
   const identity = panel(
     'Run identity',
-    el('div', 'note', state + ' · Saved ' + instantText(context.saved_assessment_at)),
+    el('div', 'note', state + ' · Saved ' + instantText(context.saved_assessment_at || context.evidence_observed_at)),
     table(
       ['Field', 'Value'],
       [['Run ID', copyID(selected)], ...part('identity').map((r) => [r.parameter, r.value])],
@@ -293,7 +292,7 @@ export async function reports({ api, model, screen, params, root }) {
           el(
             'div',
             'pad',
-            readiness?.status_display || 'Unverified',
+            readiness?.status_display || readiness?.verdict || 'Unverified',
             ' · ',
             readiness?.explanation || 'No verified manifest or checkpoint',
           ),
@@ -312,7 +311,7 @@ export async function reports({ api, model, screen, params, root }) {
         'Exact replay checks',
         table(
           ['Check', 'Result', 'Reason', 'Reference'],
-          checks.map((r) => [r.code, r.result, r.reason, r.evidence_ref]),
+          checks.map((r) => [r.code || r.check_id || r.step_id, r.result, r.reason, r.evidence_ref]),
         ),
       ),
       identity,
@@ -382,6 +381,6 @@ export async function reports({ api, model, screen, params, root }) {
       }),
     ),
     evidence,
-    el('div', 'note', state + ' · Saved ' + instantText(context.saved_assessment_at)),
+    el('div', 'note', state + ' · Saved ' + instantText(context.saved_assessment_at || context.evidence_observed_at)),
   ];
 }

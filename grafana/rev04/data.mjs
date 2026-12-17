@@ -194,3 +194,13 @@ export function bronzeShare(value, base) {
   if (!/^\d+(\.\d+)?$/.test(String(value)) || Number(value) > 100) return 'Unknown';
   return Number(value);
 }
+
+export function selectedContext(rows, screen, selected) {
+  const trust = screen === 2 && rows.find((row) => row._bioetl_frame === 'trust');
+  const context = rows.find((row) => row._bioetl_frame === 'selection_context');
+  if (trust && trust.run_id !== selected) throw new Error('Trust report identity mismatch');
+  const record = context || trust;
+  if (!record || record.run_id !== selected || !identities.test(selected))
+    throw new Error('Selected report identity could not be verified');
+  return record;
+}
