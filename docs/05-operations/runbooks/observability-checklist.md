@@ -141,8 +141,10 @@ Panel 3010 filters the full ranked catalog before selecting up to 20 rows.
 A successful background refresh replaces the per-server index and its cache
 of up to 128 row assessments. Filtered requests check the report root and
 source identity. They use up to four readers and recheck report file metadata
-before reusing a row. The index expires after 30 seconds. A failed refresh,
-a missing match or a larger page falls back to live reads. Exact
+before reusing a row. Each completed index expires after one minute, matching
+the dashboard refresh interval. New launches can take until the next scan to
+appear. A failed refresh, a missing match or a larger page falls back to live
+reads. Exact
 `lookup_run_id` and concrete selections always use live reads.
 
 Measure the first filtered request and a repeat separately. Compare row IDs

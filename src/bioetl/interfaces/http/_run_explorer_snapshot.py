@@ -50,7 +50,9 @@ class _SnapshotSource(Protocol):
     def _evidence_location_resolver(self) -> EvidenceLocationResolver | None: ...
 
 
-_SCOPED_MAX_AGE_SECONDS = 30.0
+# A Docker bind-mounted catalog scan can exceed 30s. Retain the last
+# completed generation for at most one Run Explorer refresh interval.
+_SCOPED_MAX_AGE_SECONDS = 60.0
 _SCOPED_WORKERS = 4
 type _Row = dict[str, object]
 

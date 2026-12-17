@@ -730,6 +730,9 @@ async def test_scoped_pages_fail_closed_and_keep_exact_lookup_live(
         _run_ledger_port=None,
         _run_report_store=create_run_report_store(),
     )
+    # Simulate a long Docker scan without changing the event loop clock.
+    clock = SimpleNamespace(monotonic=Mock(return_value=100.0))
+    monkeypatch.setattr(snapshots, "time", clock)
     cache = snapshots.RunExplorerSnapshotCache()
     await cache.refresh_once(host)
     scope = {
@@ -761,7 +764,11 @@ async def test_scoped_pages_fail_closed_and_keep_exact_lookup_live(
             },
         )
         assert await cache.read_scoped(**scope) is None
-    cache._scoped._deadline = 0
+    clock.monotonic.return_value = 138.0
+    assert await cache.read_scoped(**scope) is not None
+    clock.monotonic.return_value = 159.99
+    assert await cache.read_scoped(**scope) is not None
+    clock.monotonic.return_value = 160.0
     assert await cache.read_scoped(**scope) is None
     await cache.refresh_once(host)
     manifests.list_all.side_effect = OSError("catalog unavailable")
