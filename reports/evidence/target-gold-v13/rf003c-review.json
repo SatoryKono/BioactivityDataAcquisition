@@ -1,0 +1,490 @@
+{
+  "applied_to_gold": 0,
+  "as_of": "2026-12-17",
+  "audit": {
+    "baseline_export": {
+      "delta_differences": 0,
+      "fields": 64,
+      "rows": 9142,
+      "sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d"
+    },
+    "conditional_only": {
+      "CHEMBL4296006": "RNA-binding proteins (RBPs)",
+      "CHEMBL5069367": "BTB (POZ) domain containing TFs",
+      "CHEMBL5291557": "Basic leucine zipper domain TFs",
+      "CHEMBL6066418": "Zinc finger TFs",
+      "CHEMBL6066916": "Ribosomal proteins"
+    },
+    "independent_cases": 45,
+    "isolated_results": [
+      {
+        "changed_l2_arrays": 2,
+        "missing_l1": 28,
+        "new_parent_statuses": {
+          "resolved": 15
+        },
+        "parents_added": 15,
+        "profile_sha256": "519d1bf006e0d2aad91c00fecb088eae4d01f3c00a45b3981436b995b2034aa2",
+        "sha256": "ba39ea213b8f9ebdfc927081f1e90ac1bb427fb7fd5cca5e0fd48716088da69e",
+        "specific_l2": 5525
+      },
+      {
+        "changed_l2_arrays": 8,
+        "missing_l1": 22,
+        "new_parent_statuses": {
+          "requires_review": 4,
+          "resolved": 17
+        },
+        "parents_added": 21,
+        "profile_sha256": "1bb28531e970d438852c20f909e07a13b7c8fcedd751c9ec6878786b4eb11eae",
+        "sha256": "368a892771b5a04b2d8b68ad5f5246a584f3c96a8a0ef784c713211cad544a89",
+        "specific_l2": 5525
+      }
+    ],
+    "mitochondrial": [
+      "CHEMBL1250404",
+      "CHEMBL2112",
+      "CHEMBL4498",
+      "CHEMBL4499",
+      "CHEMBL6066946"
+    ],
+    "parent_candidates": {
+      "Enzyme": 8,
+      "Other Protein Target": 14
+    },
+    "parent_decisions": {
+      "BASELINE_REVIEW": 4,
+      "COMPLEX_IV_HOLD": 1,
+      "CORE_ROLE_ONLY": 4,
+      "HOLD": 20,
+      "NATIVE_TARGET_ONLY": 2,
+      "PARENT_PROPOSAL": 10,
+      "RECONCILE_PARENT": 2
+    },
+    "pdb": {
+      "1T2K_P15336": {
+        "contiguous_segments": {},
+        "full_match": [],
+        "mismatch_positions": {},
+        "partial_alignment": "1T2K_5 residues 1-61 aligned to P15336 354-414, C369S",
+        "sha256": "45bad22806ef7b0213dc12853b2c44c3f225c0a54c09dc4a5a47e3aa21a9eb71",
+        "url": "https://www.rcsb.org/fasta/entry/1T2K"
+      },
+      "5J4Z_O78750": {
+        "contiguous_segments": {
+          "5J4Z_63": [
+            1,
+            227
+          ]
+        },
+        "full_match": [
+          "5J4Z_63"
+        ],
+        "mismatch_positions": {
+          "5J4Z_63": []
+        },
+        "sha256": "9cf099ec6ac128ca41237ed4d2f8171312838549d91b9a2f8ffb5491f5d8ffe0",
+        "url": "https://www.rcsb.org/fasta/entry/5J4Z"
+      },
+      "5LDW_P03892": {
+        "contiguous_segments": {
+          "5LDW_14": [
+            1,
+            347
+          ]
+        },
+        "full_match": [
+          "5LDW_14"
+        ],
+        "mismatch_positions": {
+          "5LDW_14": []
+        },
+        "sha256": "a19529b502e226465bc4176a8d7be4e796c7d538c08bb00966b82e8c48113025",
+        "url": "https://www.rcsb.org/fasta/entry/5LDW"
+      },
+      "5LDW_P03898": {
+        "contiguous_segments": {
+          "5LDW_1": [
+            1,
+            115
+          ]
+        },
+        "full_match": [
+          "5LDW_1"
+        ],
+        "mismatch_positions": {
+          "5LDW_1": []
+        },
+        "sha256": "a19529b502e226465bc4176a8d7be4e796c7d538c08bb00966b82e8c48113025",
+        "url": "https://www.rcsb.org/fasta/entry/5LDW"
+      },
+      "5XTD_P03905": {
+        "contiguous_segments": {},
+        "full_match": [],
+        "mismatch_positions": {
+          "5XTD_40": [
+            54,
+            101
+          ]
+        },
+        "sha256": "f7bb05a814b7420c4236b9bac62616274f4414e196a00e81f4d8037e9e692b07",
+        "url": "https://www.rcsb.org/fasta/entry/5XTD"
+      },
+      "5XTD_P19404": {
+        "contiguous_segments": {
+          "5XTD_14": [
+            36,
+            247
+          ]
+        },
+        "full_match": [],
+        "mismatch_positions": {},
+        "sha256": "f7bb05a814b7420c4236b9bac62616274f4414e196a00e81f4d8037e9e692b07",
+        "url": "https://www.rcsb.org/fasta/entry/5XTD"
+      },
+      "9I4I_P03905": {
+        "contiguous_segments": {
+          "9I4I_25": [
+            1,
+            459
+          ]
+        },
+        "full_match": [
+          "9I4I_25"
+        ],
+        "mismatch_positions": {
+          "9I4I_25": []
+        },
+        "sha256": "07765b3206a329968a2b68a40eca95dcb2ed2ccbacb2d6eb913fb4ab05b41b76",
+        "url": "https://www.rcsb.org/fasta/entry/9I4I"
+      },
+      "9VXN_P32969": {
+        "contiguous_segments": {
+          "9VXN_11": [
+            1,
+            192
+          ]
+        },
+        "full_match": [
+          "9VXN_11"
+        ],
+        "mismatch_positions": {
+          "9VXN_11": []
+        },
+        "sha256": "7f6ba943162b2d3434db9e7f30df28ec08009dab1690e8cbb8d5634a6153f597",
+        "url": "https://www.rcsb.org/fasta/entry/9VXN"
+      }
+    },
+    "primary_supplement": {
+      "records": {
+        "G3524": {
+          "aa": 90,
+          "accession": "A4QPH2",
+          "exact": false,
+          "kb_length": 592,
+          "longest_identical": 4
+        },
+        "G3794": {
+          "aa": 248,
+          "accession": "A6NCN2",
+          "exact": false,
+          "kb_length": 255,
+          "longest_identical": 248
+        },
+        "G5419": {
+          "aa": 250,
+          "accession": "Q58FF8",
+          "exact": false,
+          "kb_length": 381,
+          "longest_identical": 204
+        },
+        "G64": {
+          "aa": 92,
+          "accession": "Q8NC38",
+          "exact": false,
+          "kb_length": 126,
+          "longest_identical": 3
+        },
+        "G6868": {
+          "aa": 77,
+          "accession": "Q58FF8",
+          "exact": false,
+          "kb_length": 381,
+          "longest_identical": 3
+        },
+        "G8575": {
+          "aa": 171,
+          "accession": "Q58FF8",
+          "exact": false,
+          "kb_length": 381,
+          "longest_identical": 137
+        }
+      },
+      "sha256": "b4408668b9dac8934a22f196c021a60e34a6caae5dc3eaec8a4c110477e6a37e",
+      "sheet": "S2",
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11909191.1/41422_2024_1059_MOESM10_ESM.xlsx"
+    },
+    "prior_conditional_count": 10,
+    "prior_parent_count": 21,
+    "priority": [
+      "CHEMBL4105857",
+      "CHEMBL5291557",
+      "CHEMBL6066211",
+      "CHEMBL6066916",
+      "CHEMBL6067278"
+    ],
+    "research_only_profiles": {
+      "v37-offline-0025-enzyme/evidence-enzymes.json": "aa200bfc32326ef36f179fdae4988982843d3ccbfe573e7014ecf03f707cb6d5",
+      "v37-offline-0025/evidence-0025.json": "d2dfded6c5cf35371c4b9298f105abe5b34a5247c0be9d1762423a1bd3c4913c"
+    },
+    "review_method": "AI case review of the 43 missing parent classes. Archives from #14561 are separate isolated outputs. No independent parent admission. Conditional hypotheses are excluded from marginal L2 gain. Two reviewers disagree on L2 scope of JAK1 and HSD11B1 fragments. No transfer of complex activity. Bibliography does not imply full-text availability.",
+    "review_parent_sha256": "026017db0b8f2a60b02467fa06a86df3490446ed3870c511f110050fadbf3d97",
+    "source_comparison": {
+      "AGREEMENT": 11,
+      "CONFLICT": 2,
+      "NO_INPUT": 14,
+      "PRIOR_ONLY": 8,
+      "PROFILE_ONLY": 8
+    },
+    "source_facts_sha256": "3c435e910d2097847ceb85a89e8a05345a360c817ac2a6f84039aeddd72839a2",
+    "vocabulary_opt": {
+      "alias": {
+        "Cyclins (CCN)": "Cyclins"
+      },
+      "approved_local_labels": 57,
+      "date": "2026-12-17",
+      "decision": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/14521",
+      "file": "rf001b-vocabulary.csv",
+      "held_category": "949",
+      "scope": "Local labels only. No target assignment, profile activation or production admission.",
+      "sha256": "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab"
+    }
+  },
+  "baseline": {
+    "additional_needed": 2703,
+    "decision": "ACCEPTED_RESEARCH_BASELINE",
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "denominator": 9142,
+    "effective_class": {
+      "filled": 9099,
+      "missing": 43
+    },
+    "effective_subclasses": {
+      "empty": 2867,
+      "generic": 272,
+      "specific": 5525,
+      "unresolved": 478
+    },
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "missing_concrete": 3617,
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "silver_delta_version": 24,
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "source_git": "ef3a5a0b0fea8b7eb123c5a489e3737fbabf364d",
+    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958",
+    "subgroup_required": false,
+    "target_coverage": 0.9,
+    "version": 13
+  },
+  "issue": 14532,
+  "ledger": "rf003c-review.csv",
+  "ledger_sha256": "58fdfcf448804e9580adb2fd7bcffd3b3795f8ba3501d4c40289f632f1470503",
+  "new_human_assignments": 0,
+  "no_overlap_with": [
+    "rf001a",
+    "rf001b",
+    "rf002a",
+    "rf002b",
+    "rf002c",
+    "rf002d",
+    "rf002e",
+    "rf002f",
+    "rf002g",
+    "rf002h",
+    "rf003a",
+    "rf003b"
+  ],
+  "outcomes": {
+    "CONDITIONAL_ONLY": 5,
+    "NO_ELIGIBLE_SUBCLASS": 32,
+    "PRIOR_HYPOTHESIS_HELD": 6
+  },
+  "production_admitted": false,
+  "proposals": {},
+  "proposed_ids_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "proposed_unique": 0,
+  "research_only": true,
+  "review_depth": {
+    "AI_CASE_REVIEW": 43
+  },
+  "selector": "Missing effective_class in Gold v13, remaining-if-accepted.csv",
+  "sorted_target_id_lf_sha256": "b34dcf0ef995cc278db47935422f58ea089379d2240e9cfeda703689d7b220d7",
+  "source_git_sha": "9cb04d82f3dcf0b7f28e5dd915202d7cc2453e8c",
+  "sources": {
+    "archive_sha256": "2a29a551fde5d7ec8aa1611cc5c3908c31ff17105e2051f8ba9e1769d53f4d2a",
+    "attribution": "UniProt Consortium, Swiss-Prot and TrEMBL, first FUNCTION sentence for context, references separated from text.",
+    "gtopdb": {
+      "attribution": "IUPHAR/BPS Guide to PHARMACOLOGY, https://www.guidetopharmacology.org/",
+      "closure_sha256": "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+      "database_license": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "provider_contents_license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "raw_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "release": "2026.3.1",
+      "reviewed_family_sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+      "reviewed_target_sha256": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440",
+      "source": "https://www.guidetopharmacology.org/DATA/targets_and_families.csv"
+    },
+    "interpro": {
+      "accessed": "2026-12-17T14:49:44.768363+00:00",
+      "modified": "Wed, 04 Nov 2026 19:17:01 GMT",
+      "sha256": "5b01a29076944d7f56565951e27c70a15c8d623b67b5c21c5d10d70d9e5b70a0",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/interpro/current_release/entry.list"
+    },
+    "packet_hashes": {
+      "evidence-inventory.csv": "d16bd444c115eff08af6ef9df681a46881aa6a489e3a21eadcd2d99a5d949ce6",
+      "go-negative.csv": "659ec70ff38d555b39b34b24bca0213de5c8997032bf56b88186f20038a53801",
+      "remaining-if-accepted.csv": "e302b5bec678ccadcfcf95424059e45aa0558bc240b5d3f7cf4edb1634cc2012"
+    },
+    "pubmed_snapshots": {
+      "extra1.xml": "cbba41b8e5b6a782312d0d6ebc5229199b8bfc0af6ba76d8d4720b1851d47f5a",
+      "extra2.xml": "d65d78ca6c9b9fb1ea56ef2f07cc3d2d281b85a84efd2462325e65e7fa2bc69e",
+      "extra3.xml": "37d4c8ed7fdc465570231e64c67ec30417dc01109f04976de9020e495ecf9ecd",
+      "extra4.xml": "42b766a68195a0f91607f7393c56b654dc18dfe371c226d06e5732e0f0cf1db4",
+      "extra5.xml": "4ed515f965e3b23c37e768ffe5d5e08b15271c7e50b977881928b539a5a20641",
+      "extra6.xml": "c30acba9fe60f5d2c135348ecf1d9799fbea8a20e1408c279dbc51c1b042e441",
+      "extra7.xml": "a305ba906441f64cb1c8f6af1191455d92b1d7c02cd426e439fe3d309d3e44fc",
+      "pm-0000.xml": "c36f2adf5c2ab444f2cc1b3f2addcaa99bbb6a60034b4f84e63fb875ba15d272",
+      "pm-0095.xml": "40a591455b8d4266ee6df245b92f37ff7d1f29ec6fc1d095326f08d0f3e9a883"
+    },
+    "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
+    "quickgo": "https://www.ebi.ac.uk/QuickGO/annotations",
+    "quickgo_batches": {
+      "q0020-1.json": "8fe9b9ffc7e70b0388f7f0f980246e877d0ed26a7d3403eb60d42be5d76b756a",
+      "q0180-2.json": "5e53308bc0ce763fa40bce791b5d0f605f8f9fb851c352b69e582ddb855f3af4",
+      "q0440-1.json": "74af5ccf61e98dbbb75891844b6368bcaf9540cde5b80b33f9e03f19d182cedc",
+      "q0620-1.json": "191f7603833486dadcaae2805a9e31c08edd0a6b6538847de1ba9d5b7d69ff04",
+      "q0640-2.json": "2d5a83544324345d09233b7a7668f3abdd1507b487caa4c94f221d7206861ae4",
+      "q0640-3.json": "ac74f8ad06f1b9c15fdd08fc3d58cde9a29e7bdc3eea9a3cefee7c1e226324de",
+      "q0640-4.json": "dcdd04888b93ffbcc94b7990102233c429fef1c20c40296e8435cebc9f824d2b",
+      "q0640-5.json": "50c4066b8b20a7cd63cbbe5e1a3ef4d74ec85096594482aeca2b75ab39cc167e",
+      "q0780-3.json": "cbcffe3ee2959a1d62bede8a84c9ef61dc98d7a42f8c7e5596286fc2ff3bce15",
+      "q0900-2.json": "0f973c1283d9bdb40d1e3b989d66ed132c031b46c238fda1794ea497944ce6ca",
+      "q0900-3.json": "2dba6a2bed6c642e3dcb7cde8cc49b3aa37a778ffa5776a3e4b39bac4614d54f",
+      "q0940-2.json": "2cc8f82b16503146058373bf95bb669d926b128aaf507e3ff985f58518680ca0",
+      "q1000-1.json": "2b8187f4566f85b6174643178acb175dfd22bd279ccfa9d6b56e301b480ea512",
+      "q1200-4.json": "20ae54b2ad305b2821e2440cdd3e61c985405efb00b8c48a1e6e5b4dee20f0d9",
+      "q1600-4.json": "633e325ffc1ddd3a83b7d13a00e28c0274f458f7dfec51b42aae7c2a7fce747c",
+      "q1620-1.json": "2a6cfebd58b090f3cf359aa6939f1857f3a541c73bc4607c17666933ebe1712b",
+      "q1700-7.json": "33db18d9e56f64d8fd6636c061fd02961ebf4cecd5687de738e66cc940d97b29",
+      "q2140-1.json": "278e6ec880edc361305113badddb58578a76c1f2df08340516a95fe3a6cf4b2a",
+      "q2240-1.json": "a60ffa483a357ec935653578aac39dfc286f9eaa1579b1ebd70f25bdb6e98286",
+      "q2280-1.json": "e9c6c122e5cd029c60092a789eccdcf52c86b7618eabd85a91322df375efcd63",
+      "q2340-1.json": "1ad00e812b54f7f9913ef46972b9d35af567be9d9a5faf435a6a9f8a64b7169b",
+      "q2380-1.json": "f38e344488904a503a0fb69aeaf36f8180e9abf0405be5721a9c401eab935d0e",
+      "q2400-1.json": "cea13f393dd2e49c10d705621a94e9d7bfdc4785fdb45b194d00e2b9c884c061",
+      "q2440-1.json": "26999561b624ba31922ca6b9409d1dec7181547bee93447cf98aa96d4b7b8e2b",
+      "q2560-1.json": "375abaf7a9556b7438a40d1b65d423fc951ad07ca5ad5f5804862fe610ec60b3",
+      "q2640-1.json": "17c2d542dc2d815442600b5a4ec351aa69b3575e70f4ce84832a50fbdad0d7eb",
+      "q2700-1.json": "7321bfb82d1f5dd8b688dc085047439295027671f22aa8e00098d95cfbdfe680",
+      "q2840-2.json": "d67bbc1c4e8388e684ea10eaf6b0493dc2b228e146b4110670d11f3e60656892",
+      "q2960-1.json": "56e9933a87972a3b79e75088c07afee4a1326438d7af442fc34640ff66798e29",
+      "q2960-2.json": "be44df659cefe791d25e7c00dbcc48107967cf5fa618952c526e94fab0fc694f",
+      "q3040-1.json": "42d92d68e99c9c9d271c4d7966711b8cdd1f9b7a76d053ccb3c77d5374120f55",
+      "q3060-1.json": "fbcee6c1cdc368c0b30dba99cba132ae1b8d5577aeefe7d019585fcd6228991c",
+      "q3080-1.json": "948e1c9380a1e371c78eb22812f31fa6fb70c72c8116054419c9a6708525f1f2"
+    },
+    "uniprot_license": "https://creativecommons.org/licenses/by/4.0/",
+    "uniprot_release": "2026_04",
+    "uniprot_sha256": {
+      "full-0000.json": "ce5431da913b021f759cc6298c1bbb9aa80cd68ec6bf5f23444888c09c91fb2c"
+    },
+    "uniprot_url": "https://www.uniprot.org/uniprotkb/{accession}/entry",
+    "unique_pubmed_records": 198,
+    "without_abstract": 2
+  },
+  "unique_ids": 43,
+  "vocabulary": [
+    "14-3-3 proteins",
+    "ABC",
+    "Absent in melanoma (AIM)-like receptors (ALRs)",
+    "Acylated lysine reader proteins",
+    "Annexins",
+    "Ataxin proteins",
+    "Autophagy receptors",
+    "B-cell lymphoma 2 (Bcl-2) protein family",
+    "BTB (POZ) domain containing TFs",
+    "Basic helix-loop-helix (BHLH) TFs",
+    "Basic leucine zipper domain TFs",
+    "Butyrophilin and butyrophilin-like proteins",
+    "C-type lectin-like receptors (CLRs)",
+    "CD33-related SIGLECs",
+    "CDK5 regulatory proteins",
+    "Catalytic receptors",
+    "Chemokines",
+    "Chitinase-like proteins",
+    "Circadian clock proteins",
+    "Claudins",
+    "Cyclins",
+    "Cytokines",
+    "Cytolytic pore-forming proteins",
+    "Enzyme cofactor",
+    "Enzyme inhibitor",
+    "Enzyme-associated protein",
+    "F-type ATPases",
+    "Fatty acid-binding proteins",
+    "Forkhead box TFs",
+    "G protein-coupled receptors",
+    "Gasdermins (GSDM)",
+    "Growth factor-binding proteins",
+    "Growth factors",
+    "Heat shock proteins",
+    "High Mobility Group (HMG) proteins",
+    "Homeobox TFs",
+    "Hydrolase",
+    "Hypoxia-inducible factors",
+    "Inhibitors of NF-kappaB (IκB) family proteins",
+    "Inhibitors of apoptosis (IAP) protein family",
+    "Intermediate filament proteins",
+    "Isomerase",
+    "Ligand-gated ion channels",
+    "Ligase",
+    "Lipid binding chaperones",
+    "Lipid transfer/lipopolysaccharide binding proteins",
+    "Lyase",
+    "Methyllysine reader proteins",
+    "Multifunctional",
+    "N6-methyladenosine readers",
+    "NF-kappa B TF proteins",
+    "Nuclear receptor",
+    "Other ion channels",
+    "Oxidoreductase",
+    "P-type ATPases",
+    "R12 family",
+    "R4 family",
+    "RNA-binding proteins (RBPs)",
+    "RZ family",
+    "Regulatory enzyme subunit",
+    "Repulsive guidance molecules",
+    "Rho GEFs",
+    "Ribosomal proteins",
+    "S100 proteins",
+    "SIGLECs (conserved)",
+    "SLC",
+    "STAT transcription factors",
+    "Serum pentraxins",
+    "Sigma receptors",
+    "Synuclein proteins",
+    "T-box transcription factors",
+    "TEAD (transcriptional enhanced associate domain) transcription factors",
+    "Transferase",
+    "Translocase",
+    "Transthyretin",
+    "Tubulins",
+    "V-type ATPases",
+    "Voltage-gated ion channels",
+    "Zinc finger TFs",
+    "β-catenin destruction complex proteins"
+  ]
+}
