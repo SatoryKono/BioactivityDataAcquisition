@@ -100,7 +100,7 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 24,
+        "w": 16,
         "x": 0,
         "y": 0
       },
@@ -180,6 +180,107 @@
           "url": "/d/isFoa0z7k/grafana-metrics?viewPanel=17&${__url_time_range}"
         }
       ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Unknown",
+                  "color": "gray",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "none",
+          "noValue": "Unknown"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "id": 4,
+      "maxDataPoints": 100,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {},
+        "textMode": "value_and_name"
+      },
+      "pluginVersion": "8.1.0-pre",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "up{job=\"grafana\"}",
+          "format": "time_series",
+          "instant": true,
+          "intervalFactor": 2,
+          "refId": "A",
+          "step": 60,
+          "legendFormat": "{{instance}}",
+          "range": false
+        }
+      ],
+      "title": "Target availability by instance",
+      "type": "stat",
+      "description": "Last reported up value for each Grafana instance. Missing series are unknown. The adjacent health panel sums reported values."
     },
     {
       "datasource": {
@@ -400,13 +501,13 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "400"
+              "options": "api"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "#447EBC",
+                  "fixedColor": "blue",
                   "mode": "fixed"
                 }
               }
@@ -415,13 +516,28 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "500"
+              "options": "proxy"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "#BF1B00",
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "web"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
                   "mode": "fixed"
                 }
               }
@@ -486,7 +602,7 @@
           "step": 20
         }
       ],
-      "title": "Requests by route",
+      "title": "Monitor Requests by Channel",
       "type": "timeseries"
     },
     {
@@ -1093,7 +1209,7 @@
       "id": 42,
       "type": "row",
       "title": "Grafana inventory",
-      "description": "Expand to review instance, dashboard, user and playlist counts and the software build.",
+      "description": "Expand for dashboards, users, playlists and the software build.",
       "collapsed": true,
       "gridPos": {
         "h": 1,
@@ -1102,88 +1218,6 @@
         "y": 36
       },
       "panels": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "decimals": 0,
-              "mappings": [
-                {
-                  "options": {
-                    "0": {
-                      "text": ":("
-                    }
-                  },
-                  "type": "value"
-                }
-              ],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "rgba(222, 3, 3, 0.9)"
-                  },
-                  {
-                    "color": "rgb(234, 245, 234)",
-                    "value": 1
-                  },
-                  {
-                    "color": "rgb(235, 244, 235)",
-                    "value": 10000
-                  }
-                ]
-              },
-              "unit": "none"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 5,
-            "w": 4,
-            "x": 0,
-            "y": 37
-          },
-          "id": 4,
-          "maxDataPoints": 100,
-          "options": {
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "horizontal",
-            "reduceOptions": {
-              "calcs": [
-                "mean"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "text": {},
-            "textMode": "auto"
-          },
-          "pluginVersion": "8.1.0-pre",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "up{job=\"grafana\"}",
-              "format": "time_series",
-              "instant": true,
-              "intervalFactor": 2,
-              "refId": "A",
-              "step": 60
-            }
-          ],
-          "title": "Active instances",
-          "type": "stat"
-        },
         {
           "datasource": {
             "type": "prometheus",
@@ -1224,7 +1258,7 @@
           "gridPos": {
             "h": 5,
             "w": 4,
-            "x": 4,
+            "x": 0,
             "y": 37
           },
           "id": 8,
@@ -1302,7 +1336,7 @@
           "gridPos": {
             "h": 5,
             "w": 4,
-            "x": 8,
+            "x": 4,
             "y": 37
           },
           "id": 9,
@@ -1380,7 +1414,7 @@
           "gridPos": {
             "h": 5,
             "w": 4,
-            "x": 12,
+            "x": 8,
             "y": 37
           },
           "id": 10,
@@ -1428,8 +1462,8 @@
           "fontSize": "100%",
           "gridPos": {
             "h": 5,
-            "w": 8,
-            "x": 16,
+            "w": 12,
+            "x": 12,
             "y": 37
           },
           "id": 17,
@@ -1515,6 +1549,6 @@
   "timezone": "browser",
   "title": "Grafana metrics",
   "uid": "isFoa0z7k",
-  "version": 6,
+  "version": 7,
   "weekStart": ""
 }

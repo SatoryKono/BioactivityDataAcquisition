@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta content="width=device-width,initial-scale=1" name="viewport" /><title>
+    BioETL · Incident Workspace</title
+  ><link href="workspace.css" rel="stylesheet" />
+  <body>
+    <header>
+      <svg viewbox="0 0 24 24">
+        <path
+          d="M2 4v16h20M6 15l4-5 4 3 7-9"
+          fill="none"
+          stroke="var(--ora)"
+          stroke-width="2.5"
+        ></path></svg
+      ><b>BioETL</b><span class="muted">/　 Observability</span><span class="pill warn">PILOT</span
+      ><select aria-label="Dashboard" class="mobile">
+        <option value="1">Run Explorer</option>
+        <option value="2">Replay Readiness</option>
+        <option value="3">Run Overview</option>
+        <option value="4">Data Quality</option>
+        <option selected="" value="5">Incident Workspace</option>
+        <option value="6">Grafana Metrics</option>
+        <option value="7">Prometheus Stats</option></select
+      ><span class="right small">Read only　 ·　 rev.04</span
+      ><button class="btn" id="theme">☼　Light</button>
+    </header>
+    <nav>
+      <label>Operations</label><a class="" data-route="1"><em>01</em>Run Explorer</a
+      ><a class="" data-route="2"><em>02</em>Replay Readiness</a
+      ><a class="" data-route="3"><em>03</em>Run Overview</a
+      ><a class="" data-route="4"><em>04</em>Data Quality</a
+      ><a class="on" data-route="5"><em>05</em>Incident Workspace</a>
+      <hr />
+      <label>Infrastructure</label><a class="" data-route="6"><em>06</em>Grafana Metrics</a
+      ><a class="" data-route="7"><em>07</em>Prometheus Stats</a>
+      <hr />
+    </nav>
+    <main>
+      <article class="on" id="p5">
+        <div class="space headline">
+          <div class="line">
+            <h1>Incident Workspace</h1>
+            <span class="pill blue">GLOBAL</span>
+          </div>
+          <span class="muted">Loading…</span>
+        </div>
+        <div class="context space"></div>
+        <div class="grid" style="grid-template-columns: 0.75fr 1.25fr">
+          <div class="panel">
+            <div class="pad">
+              <div class="cap">Global scope · period end</div>
+              <div style="margin-top: 8px">All pipelines　·　Run ID ignored</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="pad">
+              <div class="space">
+                <div>
+                  <div class="cap">Diagnostic status</div>
+                  <b id="scope" style="font-size: 19px">Checking scope…</b>
+                </div>
+                <strong class="muted" id="status" style="font-size: 23px">Unknown</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="space head">
+            <h2>Ranked suspects</h2>
+            <small>Cause not confirmed</small>
+          </div>
+          <div id="ranking">
+            <div class="scroll" tabindex="0">
+              <table class="">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Scope / object</th>
+                    <th>Signal</th>
+                    <th>Verification</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="space head">
+            <h2>Active alerts</h2>
+            <small>Severity is independent of diagnostic status</small>
+          </div>
+          <div class="scroll" tabindex="0">
+            <table class="">
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>State</th>
+                  <th>Alert</th>
+                  <th>Pipeline</th>
+                  <th>Since · UTC</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="pad">
+            <div class="line">
+              <a class="btn" data-route="5/signals">All signals ↓</a
+              ><a class="btn" data-route="5/allalerts">All alerts ↓</a
+              ><a class="btn" data-route="5/history">Alert history ↓</a
+              ><a class="btn" data-route="5/selected">Selected run ↓</a
+              ><a class="btn" data-route="4">Data Quality →</a
+              ><span class="right muted">Open native dashboard →</span>
+            </div>
+          </div>
+        </div>
+        <details id="signals">
+          <summary>All signals · 22010</summary>
+          <div>
+            <div id="allrank">
+              <div class="scroll" tabindex="0">
+                <table class="">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Scope / object</th>
+                      <th>Signal</th>
+                      <th>Verification</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </details>
+        <details id="allalerts">
+          <summary>All alerts · 22005</summary>
+          <div>
+            <div class="scroll" tabindex="0">
+              <table class="">
+                <thead>
+                  <tr>
+                    <th>Severity</th>
+                    <th>State</th>
+                    <th>Alert</th>
+                    <th>Pipeline</th>
+                    <th>Since · UTC</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </article>
+    </main>
+    <script type="module" src="incident.mjs"></script>
+  </body>
+</html>
