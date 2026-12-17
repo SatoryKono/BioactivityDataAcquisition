@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "82041e0d0c671b58ccfe52fa3cf0a0ea72b2829a",
-  "source_ref": "c8f3689362b416d1f4648ed565164f08148d36cf",
+  "source_ref": "79a944d1ed47f4ea068e2a98378e592b1518b3ea",
   "source_reviews": {
     "src/bioetl/domain/normalization/target_effective_subclass_scope.py": "In-memory component and evidence matching compares rat SPPL2A identifiers and parsed JSON columns. It acquires no external resources.",
     "src/bioetl/domain/normalization/target_effective_subclass.py": "The enzyme projection consults an in-memory activity review only on abstention, with no I/O or new ownership.",
