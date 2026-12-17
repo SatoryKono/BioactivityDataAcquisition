@@ -1,0 +1,23 @@
+target_id,name,accession,taxonomy_id,user_class,user_subclass,gold_class,gold_subclasses,class_delta,subclass_match,in_extension,in_l2c,production_admitted
+CHEMBL1075323,Endoplasmin,P14625,9606,Enzyme,Hydrolase,Other Protein Target,"[""Other protein targets""]",CONFLICT,0,0,0,0
+CHEMBL1250349,Myc proto-oncogene protein,P01109,9031,Other Protein Target,Basic helix-loop-helix (BHLH) TFs,Other Protein Target,[],MATCH,0,1,1,0
+CHEMBL1275223,Heat shock cognate 71 kDa protein,P11142,9606,Enzyme,Hydrolase,Other Protein Target,"[""Other protein targets""]",CONFLICT,0,0,0,0
+CHEMBL2311237,High mobility group protein B1,P63158,10090,Other Protein Target,High Mobility Group (HMG) proteins,Other Protein Target,[],MATCH,0,1,1,0
+CHEMBL2730,Protein-glutamine gamma-glutamyltransferase,P21980,9606,Enzyme,Transferase,Enzyme,"[""Unresolved enzyme subclass""]",MATCH,0,0,0,0
+CHEMBL2980,Arachidonate 5-lipoxygenase,Q9BEG3,9913,Enzyme,Oxidoreductase,Enzyme,"[""Unresolved enzyme subclass""]",MATCH,0,0,0,0
+CHEMBL3425396,Endoplasmin,P08113,10090,Enzyme,Hydrolase,Other Protein Target,"[""Other protein targets""]",CONFLICT,0,0,0,0
+CHEMBL3588733,Sterol carrier protein 2,Q86PR3,7159,Enzyme,Transferase,Other Protein Target,[],CONFLICT,0,0,0,0
+CHEMBL3708161,5'-AMP-activated protein kinase subunit beta-2,Q6PAM0,10090,Enzyme,Regulatory enzyme subunit,Other Protein Target,[],CONFLICT,0,1,0,0
+CHEMBL3832956,Spermidine synthase,Q6QA75,9823,Enzyme,Transferase,Enzyme,"[""Unresolved enzyme subclass""]",MATCH,0,0,0,0
+CHEMBL3988612,Gonadotropin-releasing hormone receptor,G7P5Q7,9541,Enzyme,Ligase,Receptor,[],CONFLICT,0,0,0,0
+CHEMBL4105913,Signal peptide peptidase-like 2A,D3ZNG3,10116,Enzyme,Hydrolase,Enzyme,"[""Unresolved enzyme subclass""]",MATCH,0,1,1,0
+CHEMBL4523497,Chromodomain Y-like protein,Q9WTK2,10090,Enzyme,Lyase,Enzyme,"[""Unresolved enzyme subclass""]",MATCH,0,0,0,0
+CHEMBL4612,Glutamine synthetase,P15104,9606,Enzyme,Ligase,Enzyme,"[""Unresolved enzyme subclass""]",MATCH,0,0,0,0
+CHEMBL4630804,Ataxin-2,O70305,10090,Other Protein Target,Ataxin proteins,Other Protein Target,[],MATCH,0,1,1,0
+CHEMBL4680035,Transcriptional enhancer factor TEF-3,Q62296,10090,Other Protein Target,TEAD (transcriptional enhanced associate domain) transcription factors,Other Protein Target,[],MATCH,0,1,1,0
+CHEMBL5045,Signal transducer and activator of transcription 1,Q6P6Q7,10116,Other Protein Target,STAT transcription factors,Other Protein Target,[],MATCH,0,1,1,0
+CHEMBL5169139,Heat shock cognate 71 kDa protein,P63017,10090,Enzyme,Hydrolase,Other Protein Target,"[""Other protein targets""]",CONFLICT,0,0,0,0
+CHEMBL5280,Alpha-glucosidase,Q9LGC6,39947,Enzyme,Hydrolase,Enzyme,"[""Unresolved enzyme subclass""]",MATCH,0,0,0,0
+CHEMBL5303550,Gonadotropin-releasing hormone receptor,Q9MZI6,9615,Enzyme,Ligase,Receptor,[],CONFLICT,0,0,0,0
+CHEMBL5647,Gonadotropin-releasing hormone receptor,Q8SPZ1,9544,Enzyme,Ligase,Receptor,[],CONFLICT,0,0,0,0
+CHEMBL6039,DNA polymerase alpha catalytic subunit,P26019,7227,Enzyme,Transferase,Enzyme,"[""Unresolved enzyme subclass""]",MATCH,0,0,0,0

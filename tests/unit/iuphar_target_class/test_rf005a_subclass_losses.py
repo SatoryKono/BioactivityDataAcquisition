@@ -139,3 +139,100 @@ def test_rf005a_loss_ledger_matches_qualification_reasons() -> None:
         assert row["verdict"] == "LOSS_CONFIRMED_DO_NOT_TRANSFER"
         assert row["human_approval"] == ""
         assert row["uniprot_taxon"] != row["gold_taxon"]
+
+
+EVIDENCE = QUAL.parent
+EXTENSION = EVIDENCE / "rf005a-independent.json"
+
+
+def _ledger(name: str) -> dict[str, dict[str, str]]:
+    import csv
+    import hashlib
+
+    audit = json.loads(EXTENSION.read_bytes())
+    path = EVIDENCE / f"rf005a-{name}.csv"
+    data = path.read_bytes().replace(b"\r\n", b"\n")
+    assert hashlib.sha256(data).hexdigest() == audit["files"][path.name]
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    by_id = {row["target_id"]: row for row in rows}
+    assert len(by_id) == len(rows)
+    return by_id
+
+
+def test_original_v11_is_distinct_from_v11_qualification_copy() -> None:
+    from collections import Counter
+    import hashlib
+
+    audit = json.loads(EXTENSION.read_bytes())
+    tables = audit["snapshots"]
+    original = tables["original"]
+    isolated = tables["isolated"]
+    assert original["version"] == isolated["version"] == 11
+    assert original["delta_id"] == tables["research"]["delta_id"]
+    assert isolated["delta_id"] != original["delta_id"]
+    assert isolated["profile_sha256"] != original["profile_sha256"]
+    assert original["missing"] == 728
+    assert isolated["missing"] == tables["research"]["missing"] == 43
+    rows = _ledger("independent")
+    key_bytes = "".join(key + "\n" for key in sorted(rows)).encode()
+    assert hashlib.sha256(key_bytes).hexdigest() == (
+        "2f8b6da5beaece8e121cd3849793141fc6fefc9278c37de11650c8366097387e"
+    )
+    assert len(rows) == 685
+    assert Counter(r["step"] for r in rows.values()) == {"v12": 644, "v13": 41}
+    assert Counter(r["gold_decision"] for r in rows.values()) == {
+        "resolved": 613,
+        "requires_review": 72,
+    }
+    assert Counter(r["verdict"] for r in rows.values()) == audit["verdicts"]
+    assert audit["production_decision"] == "NO-GO"
+    assert audit["applied_to_gold"] == 0
+
+
+def test_independent_review_never_grants_approval() -> None:
+    rows = _ledger("independent")
+    for row in rows.values():
+        assert row["reviewer"] == "AI review"
+        assert not row["extension_human_approval"]
+        assert all(
+            row[key].strip()
+            for key in (
+                "identity",
+                "accession",
+                "taxonomy_id",
+                "source",
+                "version",
+                "function",
+                "counterargument",
+                "verdict",
+            )
+        )
+        if row["verdict"] == "SUPPORTED":
+            assert row["suggested_parent"] == row["gold_parent"]
+    assert rows["CHEMBL4105913"]["verdict"] == "HOLD"
+
+
+def test_rf005a_comparisons_preserve_distinct_populations() -> None:
+    extension = _ledger("independent")
+    operational = _ledger("operational")
+    proposals = _ledger("user22")
+    fills = {i for i, r in operational.items() if r["class_delta"] == "FILL"}
+    changes = {i for i, r in operational.items() if r["class_delta"] == "RF006_CHANGE"}
+    assert len(fills) == 690
+    assert extension.keys() < fills
+    assert len(changes) == 31
+    assert not changes.intersection(extension)
+    assert all(i in operational[i]["ref"] for i in changes)
+    assert {i for i, r in operational.items() if r["concrete_delta"] == "LOSS"} == {
+        "CHEMBL2364674",
+        "CHEMBL2364679",
+    }
+    assert len(proposals) == 22
+    conflicts = {i for i, r in proposals.items() if r["class_delta"] == "CONFLICT"}
+    assert len(conflicts) == 9
+    assert conflicts.intersection(extension) == {"CHEMBL3708161"}
+    assert all(r["subclass_match"] == "0" for r in proposals.values())
+    joint = {i for i, r in extension.items() if r["in_l2c"] == "1"}
+    assert len(joint) == 6
+    assert proposals.keys() & extension.keys() == joint | {"CHEMBL3708161"}
