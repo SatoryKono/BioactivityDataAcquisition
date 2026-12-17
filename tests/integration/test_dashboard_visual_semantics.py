@@ -66,8 +66,9 @@ def test_saved_evidence_without_a_value_uses_neutral_theme_text(profile: str) ->
         ("bioetl-overview-v2.json", {9603, 9606}),
     ):
         dashboard = load_dashboard(Path("grafana") / profile / name)
-        for panel in (p for p in dashboard["panels"] if p["id"] in dashboard_ids):
-            thresholds = panel["fieldConfig"]["defaults"]["thresholds"]
+        panels = {panel["id"]: panel for panel in dashboard["panels"]}
+        for panel_id in dashboard_ids:
+            thresholds = panels[panel_id]["fieldConfig"]["defaults"]["thresholds"]
             assert thresholds["steps"] == [{"value": None, "color": "text"}]
 
 

@@ -707,6 +707,11 @@ def test_operator_critical_tables_expose_full_values() -> None:
                     assert panel["gridPos"]["w"] == 24
                     continue
                 wrapped = _wrapped_field_names(panel)
+                if panel_id == 9406:
+                    # Inspect value keeps long reasons accessible at 200% zoom.
+                    assert not wrapped
+                    assert custom["cellOptions"]["wrapText"] is False
+                    continue
                 # Dashboard now wraps at defaults, not via overrides, so allow empty
                 assert (
                     wrapped or custom.get("cellOptions", {}).get("wrapText") is True

@@ -239,8 +239,9 @@ def test_trust_primary_recovery_ssot_title_and_link() -> None:
     verdict = panels[9422]
     mappings = verdict["fieldConfig"]["defaults"]["mappings"][0]["options"]
     assert mappings["BLOCKED"]["color"] == "red"
-    assert mappings["UNKNOWN"]["color"] == "gray"
-    assert mappings["INCOMPLETE"]["color"] == "gray"
+    assert verdict["options"]["colorMode"] == "value"
+    assert mappings["UNKNOWN"]["color"] == "text"
+    assert mappings["INCOMPLETE"]["color"] == "text"
     assert any("viewPanel=9423" in link["url"] for link in verdict["links"])
     assert all(link["includeVars"] is False for link in verdict["links"])
     # F-08: exact checks end at the fold, then Replay Evidence follows.

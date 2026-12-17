@@ -218,6 +218,15 @@ def test_capture_lock_is_reentrant_for_same_process(tmp_path: Path) -> None:
     assert not first.exists()
 
 
+def test_capture_holder_liveness_probe_preserves_a_running_process() -> None:
+    with subprocess.Popen(
+        [sys.executable, "-c", "import sys; sys.stdin.read()"],
+        stdin=subprocess.PIPE,
+    ) as proc:
+        assert rerender_subject._capture_holder_is_alive(proc.pid) is True
+        assert proc.poll() is None
+
+
 def test_capture_lock_takes_over_dead_holder(tmp_path: Path) -> None:
     proc = subprocess.Popen([sys.executable, "-c", "pass"])
     proc.wait()
