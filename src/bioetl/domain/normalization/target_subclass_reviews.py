@@ -25,6 +25,50 @@ class SubclassReview(NamedTuple):
         )
 
 
+# Previously agreed RF-001b proposals. These identities are not provider IDs.
+OTHER_PROTEIN_REVIEWS = {
+    "CHEMBL1250349": SubclassReview(
+        "P01109",
+        "5176",
+        "9031",
+        "Basic helix-loop-helix (BHLH) TFs",
+        ("InterPro:IPR050433", "InterPro:IPR011598", "PMID:29786076"),
+        form="Myc proto-oncogene protein",
+    ),
+    "CHEMBL2311237": SubclassReview(
+        "P63158",
+        "7223",
+        "10090",
+        "High Mobility Group (HMG) proteins",
+        ("GeneID:15289", "InterPro:IPR009071"),
+        form="High mobility group protein B1",
+    ),
+    "CHEMBL4630804": SubclassReview(
+        "O70305",
+        "19419",
+        "10090",
+        "Ataxin proteins",
+        ("GeneID:20239", "InterPro:IPR045117"),
+        form="Ataxin-2",
+    ),
+    "CHEMBL4680035": SubclassReview(
+        "Q62296",
+        "19627",
+        "10090",
+        "TEAD (transcriptional enhanced associate domain) transcription factors",
+        ("GeneID:21679", "InterPro:IPR000818"),
+        form="Transcriptional enhancer factor TEF-3",
+    ),
+    "CHEMBL5045": SubclassReview(
+        "Q6P6Q7",
+        "3356",
+        "10116",
+        "STAT transcription factors",
+        ("GeneID:25124", "InterPro:IPR001217", "InterPro:IPR035859"),
+        form="Signal transducer and activator of transcription",
+    ),
+}
+
 _REGULATORY = "Regulatory enzyme subunit"
 _MULTI = "Multifunctional"
 

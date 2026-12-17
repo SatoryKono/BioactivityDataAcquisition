@@ -11,6 +11,7 @@ from bioetl.domain.entities.target_classification_boundary import (
 )
 from iuphar_target_class.effective_policy import (
     EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
+    L2B_CANDIDATE_RULES_VERSION,
     RF006_RELEASE_RULES_VERSION,
     WORKING_SUBCLASS_REVIEW_RULES_VERSION,
 )
@@ -63,6 +64,7 @@ REVIEW_CANDIDATE_PROFILE_VERSIONS = frozenset(
     for version in (
         EFFECTIVE_CLASS_REVIEW_RULES_VERSION,
         WORKING_SUBCLASS_REVIEW_RULES_VERSION,
+        L2B_CANDIDATE_RULES_VERSION,
     )
 )
 RF006_RELEASE_PROFILE_VERSIONS = (
