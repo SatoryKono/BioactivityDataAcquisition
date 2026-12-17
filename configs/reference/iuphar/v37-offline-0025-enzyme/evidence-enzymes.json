@@ -1,0 +1,259 @@
+[
+  {
+    "accession": "P03892",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Enzyme",
+    "assessment": "AI review",
+    "chain": "N",
+    "chembl_classes": [
+      10
+    ],
+    "classification_basis": "conserved enzyme core membership only",
+    "complex_ec": "7.1.1.2",
+    "component_id": "454",
+    "evidence_id": "V37-CI-CORE-v1-CHEMBL2112",
+    "gene": "MT-ND2",
+    "independent": "AI review / independent_complex",
+    "independent_structure": "9SMF",
+    "limitation": "GO по сходству. Степень участия в переносе протонов не установлена. Анализы CHEMBL3060410/11 описывают комплекс II и исключены как доказательства.",
+    "organism": "Bos taurus",
+    "origin": "manual_review",
+    "pdb": "5LDW",
+    "pref_name": "NADH-ubiquinone oxidoreductase chain 2",
+    "reason": "ND2 входит в мембранное ядро бычьего комплекса I. Структура и аннотация подтверждают принадлежность к ферменту.",
+    "reassess": "On change to identity, evidence, EC, GO, function or release",
+    "release": "ChEMBL_37 / UniProtKB 2026_04 / IUPHAR 2026.3.1",
+    "review_date": "2026-12-17",
+    "rule": "V37-CI-CORE-v1",
+    "sequence_sha256": "170e3b082a5eee631c564e1ce88df3ea7982d48cf27074df66979e6fd9d1e716",
+    "source": [
+      "https://www.uniprot.org/uniprotkb/P03892/entry",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/454.json",
+      "https://enzyme.expasy.org/EC/7.1.1.2",
+      "https://www.rcsb.org/structure/5LDW",
+      "https://www.rcsb.org/structure/9SMF",
+      "https://www.ebi.ac.uk/chembl/api/data/assay.json?target_chembl_id=CHEMBL2112&limit=100"
+    ],
+    "target_id": "CHEMBL2112",
+    "taxon": "9913",
+    "uniprot_entry_version": 140,
+    "uniprot_segment": [
+      1,
+      347
+    ],
+    "verdict": "CONFIRMED"
+  },
+  {
+    "accession": "Q3ZCQ8",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Enzyme",
+    "assay_go": [
+      "GO:0004722",
+      "GO:0004725"
+    ],
+    "assessment": "AI review",
+    "chembl_classes": [
+      601
+    ],
+    "classification_basis": "measured activity of the human protein in vitro, GO derived from same experiment",
+    "competing_role_pmid": "38828998",
+    "component_id": "18261",
+    "evidence_id": "V37-CATALYSIS-IDA-v1-CHEMBL4295842",
+    "gene": "TIMM50",
+    "independent": "AI review / independent_tf",
+    "limitation": "Роль в импорте в составе TIM23 установлена. Физиологическое значение гидролиза остаётся неясным. Активность отдельного переносчика не установлена.",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "pmid": "15044455",
+    "pref_name": "Mitochondrial import inner membrane translocase subunit TIM50",
+    "reason": "Человеческий TIM50 проявляет собственную фосфатазную активность in vitro. В локальном профиле этому прямому наблюдению отдан приоритет перед общей категорией прочих белков.",
+    "reassess": "On change to identity, evidence, EC, GO, function or release",
+    "release": "ChEMBL_37 / UniProtKB 2026_04 / IUPHAR 2026.3.1",
+    "review_date": "2026-12-17",
+    "rule": "V37-CATALYSIS-IDA-v1",
+    "sequence_sha256": "3de7d0a3ad82c90ebe658098fd5e8270fcb6739a944fab05616219a9e62bc828",
+    "source": [
+      "https://www.uniprot.org/uniprotkb/Q3ZCQ8/entry",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/18261.json",
+      "https://pubmed.ncbi.nlm.nih.gov/15044455/",
+      "https://pubmed.ncbi.nlm.nih.gov/38828998/"
+    ],
+    "target_id": "CHEMBL4295842",
+    "taxon": "9606",
+    "uniprot_entry_version": 181,
+    "verdict": "CONFIRMED"
+  },
+  {
+    "accession": "P03898",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Enzyme",
+    "assessment": "AI review",
+    "chain": "A",
+    "chembl_classes": [
+      10
+    ],
+    "classification_basis": "conserved enzyme core membership only",
+    "complex_ec": "7.1.1.2",
+    "component_id": "2815",
+    "evidence_id": "V37-CI-CORE-v1-CHEMBL4498",
+    "gene": "MT-ND3",
+    "independent": "AI review / independent_complex",
+    "independent_structure": "7QSK",
+    "limitation": "Регуляция активного состояния не доказывает самостоятельной редукции Q. GO по сходству. Анализы CHEMBL3060408/09 описывают комплекс III и исключены.",
+    "organism": "Bos taurus",
+    "origin": "manual_review",
+    "pdb": "5LDW",
+    "pref_name": "NADH-ubiquinone oxidoreductase chain 3",
+    "reason": "ND3 входит в мембранное ядро бычьего комплекса I у участка Q. Аннотация указывает на роль в функционировании фермента.",
+    "reassess": "On change to identity, evidence, EC, GO, function or release",
+    "release": "ChEMBL_37 / UniProtKB 2026_04 / IUPHAR 2026.3.1",
+    "review_date": "2026-12-17",
+    "rule": "V37-CI-CORE-v1",
+    "sequence_sha256": "309a7c763598385515f3ffef2d8b66550e0689443eb38bbfc780a42b05473098",
+    "source": [
+      "https://www.uniprot.org/uniprotkb/P03898/entry",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/2815.json",
+      "https://enzyme.expasy.org/EC/7.1.1.2",
+      "https://www.rcsb.org/structure/5LDW",
+      "https://www.rcsb.org/structure/7QSK",
+      "https://www.ebi.ac.uk/chembl/api/data/assay.json?target_chembl_id=CHEMBL4498&limit=100"
+    ],
+    "target_id": "CHEMBL4498",
+    "taxon": "9913",
+    "uniprot_entry_version": 147,
+    "uniprot_segment": [
+      1,
+      115
+    ],
+    "verdict": "CONFIRMED"
+  },
+  {
+    "accession": "P03905",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Enzyme",
+    "assessment": "AI review",
+    "chain": "r",
+    "chembl_classes": [
+      10
+    ],
+    "classification_basis": "conserved enzyme core membership only",
+    "complex_ec": "7.1.1.2",
+    "component_id": "2816",
+    "evidence_id": "V37-CI-CORE-v1-CHEMBL4499",
+    "gene": "MT-ND4",
+    "independent": "AI review / independent_complex",
+    "independent_structure": "9I4I",
+    "limitation": "Самостоятельная помпа для человеческой цепи не подтверждена. Результат для бактериального Nqo13 не переносится.",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "pdb": "5XTD",
+    "pref_name": "NADH-ubiquinone oxidoreductase chain 4",
+    "reason": "ND4 принадлежит мембранному ядру человеческого комплекса I. Аннотация и структура согласуются с ролью в сопряжении переноса электронов и протонов.",
+    "reassess": "On change to identity, evidence, EC, GO, function or release",
+    "release": "ChEMBL_37 / UniProtKB 2026_04 / IUPHAR 2026.3.1",
+    "review_date": "2026-12-17",
+    "rule": "V37-CI-CORE-v1",
+    "sequence_sha256": "3450ea0300d20c853308ce5eb4abcc9b5d9f3512f838ded60457240c8808b169",
+    "source": [
+      "https://www.uniprot.org/uniprotkb/P03905/entry",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/2816.json",
+      "https://enzyme.expasy.org/EC/7.1.1.2",
+      "https://www.rcsb.org/structure/5XTD",
+      "https://www.rcsb.org/structure/9I4I",
+      "https://www.ebi.ac.uk/chembl/api/data/assay.json?target_chembl_id=CHEMBL4499&limit=100&only=assay_chembl_id,assay_type,description,confidence_score,target_chembl_id,document_chembl_id"
+    ],
+    "target_id": "CHEMBL4499",
+    "taxon": "9606",
+    "uniprot_entry_version": 218,
+    "uniprot_segment": [
+      1,
+      459
+    ],
+    "verdict": "CONFIRMED"
+  },
+  {
+    "accession": "P17096",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Enzyme",
+    "assay_go": [
+      "GO:0051575",
+      "GO:0003906"
+    ],
+    "assessment": "AI review",
+    "chembl_classes": [
+      601
+    ],
+    "classification_basis": "measured activity of the human protein in vitro, GO derived from same experiment",
+    "competing_role_pmid": "22156211",
+    "component_id": "23069",
+    "evidence_id": "V37-CATALYSIS-IDA-v1-CHEMBL5724678",
+    "gene": "HMGA1",
+    "independent": "AI review / independent_tf",
+    "limitation": "Архитектурная и транскрипционная функции сохраняются. Результаты клеточных опытов с HMGA2 на HMGA1 не перенесены.",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "pmid": "19465398",
+    "pref_name": "High mobility group protein HMG-I/HMG-Y",
+    "reason": "Для HMGA1a и HMGA1b показаны расщепление AP-субстрата и захват ковалентного интермедиата (рис. 1C и 2). Приоритет отдан измеренной лиазной активности.",
+    "reassess": "On change to identity, evidence, EC, GO, function or release",
+    "release": "ChEMBL_37 / UniProtKB 2026_04 / IUPHAR 2026.3.1",
+    "review_date": "2026-12-17",
+    "rule": "V37-CATALYSIS-IDA-v1",
+    "sequence_sha256": "247d2ae354a8e0ec0ea1d65d001d5d2aa23090ea9ad47842ca44bce9dceb0d32",
+    "source": [
+      "https://www.uniprot.org/uniprotkb/P17096/entry",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/23069.json",
+      "https://pubmed.ncbi.nlm.nih.gov/19465398/",
+      "https://pubmed.ncbi.nlm.nih.gov/22156211/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC2715238/"
+    ],
+    "target_id": "CHEMBL5724678",
+    "taxon": "9606",
+    "uniprot_entry_version": 256,
+    "verdict": "CONFIRMED"
+  },
+  {
+    "accession": "P19404",
+    "approval": "research_only_no_human_approval",
+    "approved_class": "Enzyme",
+    "assessment": "AI review",
+    "chain": "O",
+    "chembl_classes": [
+      10
+    ],
+    "classification_basis": "conserved enzyme core membership only",
+    "complex_ec": "7.1.1.2",
+    "component_id": "7404",
+    "evidence_id": "V37-CI-CORE-v1-CHEMBL6066946",
+    "gene": "NDUFV2",
+    "independent": "AI review / independent_complex",
+    "independent_structure": "9I4I",
+    "limitation": "Кластер N1a расположен вне основного пути переноса электронов. Изолированному белку не приписано окисление NADH.",
+    "organism": "Homo sapiens",
+    "origin": "manual_review",
+    "pdb": "5XTD",
+    "pref_name": "NADH dehydrogenase [ubiquinone] flavoprotein 2, mitochondrial",
+    "reason": "NDUFV2 входит в периферическое ядро N-модуля человеческого комплекса I. Экспериментальная структура содержит зрелую часть цепи.",
+    "reassess": "On change to identity, evidence, EC, GO, function or release",
+    "release": "ChEMBL_37 / UniProtKB 2026_04 / IUPHAR 2026.3.1",
+    "review_date": "2026-12-17",
+    "rule": "V37-CI-CORE-v1",
+    "sequence_sha256": "5c20c649fa48f13b1a5b622ef57749220698c792b5f97dc4e6ac1fc63db68ba7",
+    "source": [
+      "https://www.uniprot.org/uniprotkb/P19404/entry",
+      "https://www.ebi.ac.uk/chembl/api/data/target_component/7404.json",
+      "https://enzyme.expasy.org/EC/7.1.1.2",
+      "https://www.rcsb.org/structure/5XTD",
+      "https://www.rcsb.org/structure/9I4I",
+      "https://www.ebi.ac.uk/chembl/api/data/assay.json?target_chembl_id=CHEMBL6066946&limit=100&only=assay_chembl_id,assay_type,description,confidence_score,target_chembl_id,document_chembl_id"
+    ],
+    "target_id": "CHEMBL6066946",
+    "taxon": "9606",
+    "uniprot_entry_version": 245,
+    "uniprot_segment": [
+      36,
+      247
+    ],
+    "verdict": "CONFIRMED"
+  }
+]
