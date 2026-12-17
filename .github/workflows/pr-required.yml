@@ -322,13 +322,37 @@ jobs:
             exit 1
           fi
 
+      # JS action, not a Docker Hub image. wagoid/commitlint-github-action
+      # publishes a container that GitHub pulls before any step runs, and that
+      # pull fails the whole job when Docker Hub returns 429 or requires auth.
+      - name: Install Node.js for commitlint
+        id: setup-node-commitlint
+        if: needs['classify-changes'].outputs['commit-governance'] == 'required'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+          cache: npm
+
       - name: Lint commit messages
         id: commitlint
         if: needs['classify-changes'].outputs['commit-governance'] == 'required'
-        uses: wagoid/commitlint-github-action@b948419dd99f3fd78a6548d48f94e3df7f6bf3ed # v6
-        with:
-          configFile: commitlint.config.mjs
-          helpURL: https://www.conventionalcommits.org/
+        env:
+          BASE_SHA: ${{ needs.classify-changes.outputs.base_sha }}
+          HEAD_SHA: ${{ needs.classify-changes.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          : "${BASE_SHA:?missing base commit}" "${HEAD_SHA:?missing head commit}"
+          # Fast governance starts shallow. Only commitlint needs the history.
+          if [[ "$(git rev-parse --is-shallow-repository)" == true ]]; then
+            git fetch --no-tags --unshallow --filter=blob:none origin "$BASE_SHA" "$HEAD_SHA"
+          fi
+          count="$(git rev-list --count "$BASE_SHA..$HEAD_SHA")"
+          if [[ "$count" == 0 ]]; then
+            echo "::error::No commits to lint in the selected range"
+            exit 1
+          fi
+          npm ci --ignore-scripts --no-fund --no-audit
+          ./node_modules/.bin/commitlint --config commitlint.config.mjs --from "$BASE_SHA" --to "$HEAD_SHA"
 
       - name: Run zizmor
         id: zizmor
