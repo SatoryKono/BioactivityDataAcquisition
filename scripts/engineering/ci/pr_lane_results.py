@@ -3839,6 +3839,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "grafana/rev04/": ("tests/unit/grafana/test_rev04_workspace.py",),
     "tests/fixtures/grafana/rev04/": ("tests/unit/grafana/test_rev04_references.py",),
+    "tests/fixtures/grafana/dashboard_states/": (
+        "tests/unit/grafana/test_rev04_v06_control_data.py",
+        "tests/integration/test_dashboard_state_fixture_contract.py",
+    ),
     "tests/fixtures/grafana/run_explorer/": (
         "tests/integration/test_run_explorer_request_fixtures.py",
         "tests/integration/test_run_explorer_http_catalog.py",

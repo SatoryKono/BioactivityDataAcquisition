@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 SCENARIO_DIR = (
     ROOT / "tests" / "fixtures" / "grafana" / "dashboard_states" / "scenarios"
 )

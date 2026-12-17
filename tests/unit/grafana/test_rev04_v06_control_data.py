@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from tests.unit.grafana import _rev04_v06_harness as harness
+from scripts.ops.observability.grafana import rev04_v06_control_data as harness
 
 pytestmark = pytest.mark.unit
 
