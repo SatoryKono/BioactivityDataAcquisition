@@ -57,3 +57,7 @@
 "config":
   - changed-files:
       - any-glob-to-any-file: "configs/**"
+
+"testing":
+  - changed-files:
+      - any-glob-to-any-file: "tests/**"

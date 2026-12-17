@@ -75,7 +75,12 @@ def _passing_snapshot() -> dict:
                             },
                         ],
                     },
-                }
+                },
+                {
+                    "type": "pull_request",
+                    "ruleset_id": 13643213,
+                    "parameters": {"allowed_merge_methods": ["squash"]},
+                },
             ],
         },
         "actions_permissions": {
@@ -298,6 +303,21 @@ def test_required_checks_report_drift_from_effective_branch_rules(defect: str) -
     assert by_id["GH-RULESET-002"]["status"] == "drift"
 
 
+@pytest.mark.parametrize(
+    ("methods", "expected"),
+    [(["merge", "squash", "rebase"], "drift"), ([], "drift"), (None, "unavailable")],
+)
+def test_squash_only_checks_effective_pr_rule(
+    methods: list[str] | None, expected: str
+) -> None:
+    snapshot = _passing_snapshot()
+    rule = snapshot["default_branch_rules"]["payload"][1]
+    rule["parameters"] = {} if methods is None else {"allowed_merge_methods": methods}
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    control = next(c for c in result["controls"] if c["id"] == "GH-MERGE-001")
+    assert control["status"] == expected
+
+
 def test_required_checks_report_unavailable_for_historical_snapshot() -> None:
     snapshot = _passing_snapshot()
     del snapshot["default_branch_rules"]
@@ -305,6 +325,7 @@ def test_required_checks_report_unavailable_for_historical_snapshot() -> None:
     by_id = {item["id"]: item for item in result["controls"]}
     assert by_id["GH-RULESET-001"]["status"] == "unavailable"
     assert by_id["GH-RULESET-002"]["status"] == "unavailable"
+    assert by_id["GH-MERGE-001"]["status"] == "unavailable"
 
 
 def test_passing_snapshot_is_conformant_and_default_setup_drift_is_detected() -> None:
@@ -329,6 +350,38 @@ def test_passing_snapshot_is_conformant_and_default_setup_drift_is_detected() ->
     assert drifted["overall"] == "drift"
     assert by_id["GH-CODEQL-002"]["status"] == "drift"
     assert "state=configured" in by_id["GH-CODEQL-002"]["evidence"]
+
+
+@pytest.mark.parametrize(
+    ("day", "visibility", "value", "expected"),
+    [
+        (29, "public", "disabled", "accepted_exception"),
+        (30, "public", "disabled", "drift"),
+        (29, "private", "disabled", "drift"),
+        (29, "public", None, "unavailable"),
+        (29, "public", "enabled", "pass"),
+    ],
+)
+def test_validity_exception_has_bounded_scope(
+    day: int, visibility: str, value: str | None, expected: str
+) -> None:
+    snapshot = _passing_snapshot()
+    snapshot["repository"] = {
+        "name_with_owner": "SatoryKono/BioactivityDataAcquisition",
+        "visibility": visibility,
+    }
+    snapshot["settings"]["secret_scanning_validity_checks"] = value
+    now = datetime(2026, 12, day, tzinfo=UTC)
+    result = TOOL.evaluate_snapshot(snapshot, _policy(), now=now)
+    item = next(c for c in result["controls"] if c["id"] == "GH-SECRET-002")
+    assert item["status"] == expected
+    if expected == "accepted_exception":
+        assert item["due_date"] == "2026-12-30"
+        assert "disabled" in item["evidence"]
+        assert result["overall"] == "accepted_exception"
+        snapshot["settings"]["has_wiki"] = True
+        mixed = TOOL.evaluate_snapshot(snapshot, _policy(), now=now)
+        assert mixed["overall"] == "drift"
 
 
 def test_supply_chain_controls_detect_validity_and_allowlist_drift() -> None:

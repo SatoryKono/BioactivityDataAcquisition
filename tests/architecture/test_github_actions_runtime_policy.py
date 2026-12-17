@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import ast
 from collections.abc import Iterator
 from copy import deepcopy
 from functools import lru_cache
@@ -1076,6 +1077,33 @@ def test_labeler_pilot_is_manual_additive_and_read_only_by_default() -> None:
     apply = jobs["apply"]["steps"][0]["run"]
     assert '"$current" != "$EXPECTED_HEAD"' in apply
     assert "--method POST" in apply and "--method PUT" not in apply
+
+
+def test_labeler_preview_rules_match_config_and_stay_out_of_apply() -> None:
+    workflow = _load_yaml(ROOT / ".github/workflows/labeler.yml")
+    preview = workflow["jobs"]["preview"]["steps"][0]["run"]
+    config = _load_yaml(ROOT / ".github/labeler.yml")
+    governance = _load_yaml(ROOT / "configs/quality/github_governance_policy.json")
+    required = set(governance["labels"]["automation_required"])
+    groups = {
+        node.targets[0].id: ast.literal_eval(node.value)
+        for node in ast.parse(preview).body
+        if isinstance(node, ast.Assign)
+        and isinstance(node.targets[0], ast.Name)
+        and node.targets[0].id in {"prefixes", "preview_only"}
+    }
+    assert set(groups["prefixes"]) == {"ci/cd", "documentation", "config"}
+    assert set(groups["preview_only"]) == {
+        "testing",
+        *(name for name in config if name.startswith("layer:")),
+    }
+    for group in groups.values():
+        assert group.keys() <= required
+        for name, prefix in group.items():
+            pattern = config[name][0]["changed-files"][0]["any-glob-to-any-file"]
+            assert pattern == f"{prefix}**"
+    assert "json.dumps(labels)" in preview
+    assert "json.dumps(suggestions)" not in preview
 
 
 def test_osv_high_critical_gate_ignores_medium_and_fails_high() -> None:
