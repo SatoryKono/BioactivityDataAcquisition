@@ -1,0 +1,541 @@
+{
+  "issue": 14536,
+  "version": "RF-005a.2",
+  "base_commit": "198679eaa5502737c4304de02349e7cbda0644af",
+  "as_of": "2026-12-18",
+  "files": {
+    "rf005a-independent.csv": "c43c977e70f3076d43259996355fff4a6466ff731be23f8e7fad560efe6ebf2c",
+    "rf005a-operational.csv": "dbb9e1ea644ff794389e9e345a4d6532edab2aae59416c3d98da6afc4f062ac0",
+    "rf005a-user22.csv": "684ba9892002f89ab02d056198f3165accb0d84639d2c720aa216461d0ead679"
+  },
+  "ledger": "rf005a-independent.csv",
+  "ledger_sha256": "c43c977e70f3076d43259996355fff4a6466ff731be23f8e7fad560efe6ebf2c",
+  "supersedes": [
+    "rf005a-review.json: extension availability and pending independent review",
+    "rf005a-proposals-22.csv: provenance controls only, not the user list"
+  ],
+  "snapshots": {
+    "original": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "version": 11,
+      "log_sha256": "1b96788d11640c4227709e535565a229422287f1fff1febe0631c0bd85030b47",
+      "profile_sha256": "a60c4b7da1baf42828ff7a50a4ad478cb53f3e09537eca02c085f77fcaf0cfab",
+      "current": 9142,
+      "physical": 9142,
+      "missing": 728,
+      "target_ids": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+    },
+    "intermediate": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "version": 12,
+      "log_sha256": "26e46ed47fc1b2ab76dd5f504123a74ac56372a2a223d7b6aec772ae7be627b7",
+      "profile_sha256": "2d8c773179eba5db2d44f7c88056a4c599bfa7ea92ca2e0ebbef550434b94e58",
+      "current": 9142,
+      "physical": 9142,
+      "missing": 84,
+      "target_ids": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+    },
+    "research": {
+      "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+      "version": 13,
+      "log_sha256": "b723db94cc672c55cbed0fd30b2d7676b91d216db49f15a9f39227ede627cc60",
+      "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+      "current": 9142,
+      "physical": 9142,
+      "missing": 43,
+      "target_ids": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+    },
+    "isolated": {
+      "delta_id": "f1d7a3cc-8211-41b2-b21f-62c3b977f372",
+      "version": 11,
+      "log_sha256": "b7a1801ea56f649e1622320a195451a26db7329886f9d98ee2cd932ceb5439df",
+      "profile_sha256": "fb2d4de886e32e380b21094ef878686a0c99b521186d68c019d9d93e2a9168cb",
+      "current": 9142,
+      "physical": 9142,
+      "missing": 43,
+      "target_ids": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+    }
+  },
+  "source_history": "i005-a2/full, gold/chembl/target",
+  "isolated_history": "v13q-897083/full, gold/chembl/target",
+  "isolated_vs_research": {
+    "current_keys": 9142,
+    "changed_class": 0,
+    "changed_subclasses": 0,
+    "profile_changes": 9142
+  },
+  "baseline": {
+    "decision": "ACCEPTED_RESEARCH_BASELINE",
+    "source_git": "ef3a5a0b0fea8b7eb123c5a489e3737fbabf364d",
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "denominator": 9142,
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "silver_delta_version": 24,
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958",
+    "effective_class": {
+      "filled": 9099,
+      "missing": 43
+    },
+    "effective_subclasses": {
+      "empty": 2867,
+      "specific": 5525,
+      "unresolved": 478,
+      "generic": 272
+    },
+    "missing_concrete": 3617,
+    "target_coverage": 0.9,
+    "additional_needed": 2703,
+    "subgroup_required": false
+  },
+  "inputs": [
+    {
+      "source": "gold-v13.parquet",
+      "sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d"
+    },
+    {
+      "source": "offline-additions.csv",
+      "sha256": "8046fbb8a4611ff03574cef628c6b450daeb9952c75ff1ac58d5d1123fac376d"
+    },
+    {
+      "source": "active.parquet",
+      "sha256": "e55bb049e90da289f9a33448838ac9a6570087f84e48652e1ffb9a713bbad16a"
+    },
+    {
+      "source": "owner22.csv",
+      "sha256": "c8958fc3152e123d517430e1870fe4f6c2bb6014a282bdd9a97fbc2da4244a00"
+    },
+    {
+      "source": "full-reference22.csv",
+      "sha256": "4c8b7ca5c2465d66da2256563f681afc3bfbd68f325c438101e477509f20d835"
+    },
+    {
+      "source": "reviewed-inputs.json",
+      "sha256": "991552b6d753127a50e5a8d9283b110d8b03a62b617a9af4a5353fd96e1b52b2"
+    },
+    {
+      "source": "evidence.json",
+      "sha256": "ad4e669d259d531674feea5459cd04c68e6b16b62e4f616375ad1681baa34b1d"
+    },
+    {
+      "source": "evidence-005.json",
+      "sha256": "4416cd705c2f4eee8b0cb2358b368e24e2531f172eacaf6fd45351497427e241"
+    },
+    {
+      "source": "rf004c-regression.json",
+      "sha256": "82ce77e72e578526285775e53cb575ffa0e58f7ab4b2fa5ecf5fb41067c12521"
+    },
+    {
+      "source": "qualification.json",
+      "sha256": "c9395bfed6d0c41710471056f71e681643e2d91f2988a802c35e5dbe8ce9611f"
+    }
+  ],
+  "extension_ids_sha256": "2f8b6da5beaece8e121cd3849793141fc6fefc9278c37de11650c8366097387e",
+  "extension_vs_original": {
+    "added": 685,
+    "scope": "AI review / offline qualification only",
+    "intersection_with_rf008_cohort": 0,
+    "decision_status": {
+      "requires_review": 72,
+      "resolved": 613
+    }
+  },
+  "operational_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+  "versus_operational": {
+    "source_rows": 10714,
+    "gold_keys": 9142,
+    "fill": 690,
+    "fill_outside_extension": [
+      "CHEMBL2401606",
+      "CHEMBL3879864",
+      "CHEMBL4523281",
+      "CHEMBL6066933",
+      "CHEMBL6066961"
+    ],
+    "changed_confirmed_rf006": 31,
+    "transition": {
+      "Receptor -> Other Protein Target": 5,
+      "Receptor -> Ion Channel": 15,
+      "Enzyme -> Other Protein Target": 8,
+      "Ion Channel -> Other Protein Target": 3
+    },
+    "specific_losses": [
+      "CHEMBL2364674",
+      "CHEMBL2364679"
+    ],
+    "specific_gains": [
+      "CHEMBL3879864",
+      "CHEMBL4523281",
+      "CHEMBL6066961"
+    ]
+  },
+  "owner": {
+    "count": 22,
+    "conflicting_parent": [
+      "CHEMBL1075323",
+      "CHEMBL1275223",
+      "CHEMBL3425396",
+      "CHEMBL3588733",
+      "CHEMBL3708161",
+      "CHEMBL3988612",
+      "CHEMBL5169139",
+      "CHEMBL5303550",
+      "CHEMBL5647"
+    ],
+    "subclass_matches": 0,
+    "extension_intersection": [
+      "CHEMBL1250349",
+      "CHEMBL2311237",
+      "CHEMBL3708161",
+      "CHEMBL4105913",
+      "CHEMBL4630804",
+      "CHEMBL4680035",
+      "CHEMBL5045"
+    ],
+    "conflicting_intersection": [
+      "CHEMBL3708161"
+    ],
+    "matched_l2c": [
+      "CHEMBL1250349",
+      "CHEMBL2311237",
+      "CHEMBL4105913",
+      "CHEMBL4630804",
+      "CHEMBL4680035",
+      "CHEMBL5045"
+    ],
+    "provenance_control_overlap": []
+  },
+  "rf008_overlap": [],
+  "extension_inside_l2_gap": 685,
+  "packet_overlap": {
+    "rf002d": 85,
+    "rf002g": 50,
+    "rf002a": 203,
+    "rf001b": 72,
+    "rf002h": 35,
+    "rf002e": 70,
+    "rf002c": 45,
+    "rf002f": 30,
+    "rf003b": 7,
+    "rf003a": 83,
+    "rf001a": 5
+  },
+  "initial_dissent": [
+    "CHEMBL3831205",
+    "CHEMBL3831207",
+    "CHEMBL3831208",
+    "CHEMBL3831210",
+    "CHEMBL3831211",
+    "CHEMBL3831213",
+    "CHEMBL3831217"
+  ],
+  "verdicts": {
+    "HOLD": 461,
+    "SUPPORTED": 223,
+    "CONFLICT": 1
+  },
+  "by_status": {
+    "resolved": {
+      "HOLD": 446,
+      "SUPPORTED": 167
+    },
+    "requires_review": {
+      "SUPPORTED": 56,
+      "HOLD": 15,
+      "CONFLICT": 1
+    }
+  },
+  "channels": {
+    "Gene context": 176,
+    "RefSeq": 390,
+    "Gene link check": 9,
+    "masked special-check": 41,
+    "masked scope-check": 19,
+    "masked enzyme-check": 49,
+    "PDB": 1
+  },
+  "interpretation": {
+    "SUPPORTED": "Independent context supports a role consistent with the parent. No assignment, proof of exhaustiveness or promotion.",
+    "HOLD": "Unresolved identity, independence, functional specificity or subunit contribution. No inference from absence.",
+    "CONFLICT": "A competing parent was supported. Preserve Gold and escalate."
+  },
+  "independent_method": [
+    "Compare current Delta keys, component, accession and taxon before reviewing the function. Training evidence used only for provenance and exclusion, never as corroboration.",
+    "576 main reviews. Exact NCBI Gene taxon plus Swiss-Prot where present. RefSeq support restricted to reviewed roles with affirmative functional descriptions. GOA, Alliance and predicted annotations are context only, never independent votes. Gene IDs without exact accession or conclusive role stay on hold.",
+    "Three other AI reviewers received identifiers and prior citation exclusions without Gold parents. Preserve initial verdict separately from comparison and subunit holds. No human approval of the 685 or inferred transfer from the 22 user suggestions.",
+    "One role can be supported without establishing uniqueness among project parents. Source overlap at the level of publications underlying curated summaries cannot be excluded. Do not estimate accuracy or promote from these findings."
+  ],
+  "reviewer_inputs": [
+    {
+      "packet": "enzyme-input",
+      "rows": 49,
+      "sha256": "9c96993a55f66b569680c1f061f36534eb46bf5779cc5b0b3db64dd99e0aafea",
+      "output_sha256": "0c24caf04beab7f0effd54dea84a33f6c846e20023515abebe415151d27e81b4"
+    },
+    {
+      "packet": "scope-input",
+      "rows": 19,
+      "sha256": "95ada8bc46ff3ccd9d70ec7d5e53e0d49eba4981fba38f1bf7a05df9ae96c510",
+      "output_sha256": "55d8f4f062900dff0bff1e53a80afcbe7d2ae8961e2fde8141f16300b26fd4e4"
+    },
+    {
+      "packet": "special-input",
+      "rows": 41,
+      "sha256": "ed251fda18862db6299ce7de92f08e112f6a0aa1da29568b9b119f17f31b9325",
+      "output_sha256": "9a4e13d367afa0b29f6309cb28e664a974c1733bc8f9ded6353282728fb32418"
+    }
+  ],
+  "gene_reports": [
+    {
+      "id": "10090-0",
+      "request": "gene/symbol/Mitf,Hes1,Runx2,Gata4,Sdc4,Ddit3,Cdh11,Sox5,Atf2,Pacsin2,Onecut1,Dlst,Hmgb1,Ppp2r1a,Cebpa,Srebf1,Prkab2,Irf3,Nkx2-5,Fos,Tp53,Klf10,Stat5b,Sox18,Atxn2,Srebf2,Tead4,Pja1,Hoxa9,Nedd4/taxon/10090/dataset_report",
+      "sha256": "6569014f9dc952f93442069ea32959a3db5b8ceba45b92d9cab1b7b4319d6a69",
+      "date": "2026-12-17T22:23:07.274016+00:00"
+    },
+    {
+      "id": "10090-30",
+      "request": "gene/symbol/Sec31a,Phldb1,Washc2,Eloa,Bclaf1,Arhgap35,Ppp6r3,Gli1,Maff,Hsf1,Jun,Nfatc1,Hif1a/taxon/10090/dataset_report",
+      "sha256": "77577d8d733653b687034e91792c271d8a40876b6f023ded00e74b07ba563e9d",
+      "date": "2026-12-17T22:23:08.404165+00:00"
+    },
+    {
+      "id": "10116-0",
+      "request": "gene/symbol/Syngap1,Jun,Xbp1,Orm1,Ddit3,Atf6,Gata4,Sppl2a,Nkx2-5,Hes1,Stat1,Ppp1r12a,Irf1/taxon/10116/dataset_report",
+      "sha256": "3696d9215da3370b17b2dd5218424ccab7e3e13cf419550d439d397fd932df74",
+      "date": "2026-12-17T22:23:09.309076+00:00"
+    },
+    {
+      "id": "3702-0",
+      "request": "gene/symbol/ATH1,PDF2/taxon/3702/dataset_report",
+      "sha256": "acb4ef64f38dfd4efa0d11cc306f26580577364fbabb76d5ce4584c595dfb075",
+      "date": "2026-12-17T22:23:13.547030+00:00"
+    },
+    {
+      "id": "4530-0",
+      "request": "gene/symbol/PPO/taxon/4530/dataset_report",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "date": "2026-12-17T22:23:15.228948+00:00"
+    },
+    {
+      "id": "5503-0",
+      "request": "gene/symbol/17HSDcl/taxon/5503/dataset_report",
+      "sha256": "31428e7e7a2499647683cd0d89ba07709fdd212da92e1bf874c97fec5fc72c62",
+      "date": "2026-12-17T22:23:17.550613+00:00"
+    },
+    {
+      "id": "6239-0",
+      "request": "gene/symbol/mex-5,skn-1/taxon/6239/dataset_report",
+      "sha256": "25dd932f1e9cb6e9a45d6a1130854319fd5136625aa82de2dfbea2ccbf651007",
+      "date": "2026-12-17T22:23:11.934048+00:00"
+    },
+    {
+      "id": "7227-0",
+      "request": "gene/symbol/Klp61F/taxon/7227/dataset_report",
+      "sha256": "f11c30726d302ad4eddca0498bed0449af43b93479e053e806ba591ae8efeaca",
+      "date": "2026-12-17T22:23:14.313499+00:00"
+    },
+    {
+      "id": "7955-0",
+      "request": "gene/symbol/mybl2b/taxon/7955/dataset_report",
+      "sha256": "f2db9cd513bcad4863ba8c8f8c3e15564bbfa336b10ba4ce5f0fe958a5abd945",
+      "date": "2026-12-17T22:23:16.007085+00:00"
+    },
+    {
+      "id": "8355-0",
+      "request": "gene/symbol/uhrf1/taxon/8355/dataset_report",
+      "sha256": "84081e5455f72d4f0186ea2805b377eccff2f048fcf6c2d9bf9f4703c808d8e7",
+      "date": "2026-12-17T22:23:20.304889+00:00"
+    },
+    {
+      "id": "9031-0",
+      "request": "gene/symbol/JUN,MYC,MYB/taxon/9031/dataset_report",
+      "sha256": "2566b9b21d642af397b4f0e6f4efbdfd1e0d67a7ad6d411c76d79e7570498405",
+      "date": "2026-12-17T22:23:11.169212+00:00"
+    },
+    {
+      "id": "9541-0",
+      "request": "gene/symbol/CYP17A1/taxon/9541/dataset_report",
+      "sha256": "3cf88aac25ca2529857744a37ca5ddafea8a6bdaac4ea229768cdcb7fc39e08e",
+      "date": "2026-12-17T22:23:16.752349+00:00"
+    },
+    {
+      "id": "9606-0",
+      "request": "gene/symbol/ID1,KIFC3,KIF3C,MAX,ERG,KLF5,RUNX1,CD1D,LGALS4,UQCRB,GATA4,TBX5,CDH2,MITF,XBP1,ELK3,KPNA2,KPNB1,S100A10,PHF13,PDCD4,KHSRP,SREBF2,TUBB1,CNKSR2,ETV1,KIF7,KIF20B,KIF20A,MLX/taxon/9606/dataset_report",
+      "sha256": "744d0e068c2bf16fa28f09e0ea8d8c56d590631f255de82d41344792e920957f",
+      "date": "2026-12-17T22:22:45.479325+00:00"
+    },
+    {
+      "id": "9606-120",
+      "request": "gene/symbol/CNOT3,ANKRD44,PPP6R3,PPP6R1,NDUFA13,DOCK2,DCUN1D1,GEMIN7,SIGLEC9,EIF5A,CNOT10,HLA-DQA1,SMC2,CNOT1,CNOT2,ANKRD28,ANKRD52,CNOT11,PPP6R2,CNOT9,TFDP2,PDCD6,POU3F2,HIF1A,PPP2R2A,ORM1,IPO5,BACH1,SEC16A,DNAJA2/taxon/9606/dataset_report",
+      "sha256": "7cffdf20180bbe2ba75ef50dd94f17c8c7527dd256a2fb28628d34e078425607",
+      "date": "2026-12-17T22:22:49.522403+00:00"
+    },
+    {
+      "id": "9606-150",
+      "request": "gene/symbol/DNAJB6,RPN1,SRP19,YBX3,TFE3,EEF1B2,EEF1G,EEF1D,GCLM,TMED10,SSR4,TPM4,AKAP12,PSME1,PMPCA,SEC23A,LRRFIP1,UBR4,DCUN1D2,HUWE1,DCUN1D3,ALDH16A1,TAB3,LRRC15,DCUN1D4,FUBP1,ITCH,MAGI1,DCUN1D5,GLOD4/taxon/9606/dataset_report",
+      "sha256": "72cf51979de4e34c39f9a85dc889ddb30de73da1385d88cd02c3bc55020ed183",
+      "date": "2026-12-17T22:22:50.654876+00:00"
+    },
+    {
+      "id": "9606-180",
+      "request": "gene/symbol/EIF2B3,TAB2,SPRR3,PSME2,TEX264,RFC5,HNRNPU,COPS8,PSME3,CNKSR1,S100A2,S100A5,S100A9,NDUFB5,E2F1,ELK1,TBKBP1,PEX14,MYCN,DLAT,SRF,ERCC3,GATA2,HIVEP2,SOX18,SOX9,CTCF,STAT2,SIGLEC14,CDC20/taxon/9606/dataset_report",
+      "sha256": "b6ef0ba25aacafa46780ce20adba878a56e9fb15a29412ee33b562a652894448",
+      "date": "2026-12-17T22:22:51.691128+00:00"
+    },
+    {
+      "id": "9606-210",
+      "request": "gene/symbol/CUL4B,DOCK1,TFDP1,IRF3,STAT4,TAF11,NFE2,TAF3,ANGPTL8,OSR1,SOX17,SMURF2,TRAF3IP2,CFH,PPP1R15A,SREBF1,FOSB,SIX1,PPP1R15B,WT1,IKZF1,FGF14,ZFP91,IKZF3,ZCWPW1,PPP2R5A,MEIS1,GABARAP,PSMA1,PRRX1/taxon/9606/dataset_report",
+      "sha256": "a478c8e8913bf03fa08d36de6b98521c7132b365f64525bbb18e31fc5bf20e56",
+      "date": "2026-12-17T22:22:52.707287+00:00"
+    },
+    {
+      "id": "9606-240",
+      "request": "gene/symbol/GABARAPL2,MAP1LC3C,MAP1LC3B,GABARAPL1,MAP1LC3A,C3,JUN,FOS,MNAT1,MYNN,BACH2,ZBTB48,ZBTB21,ZBTB33,ZBTB40,TSLIG1,ZBTB35,GLI2,GATD3,MYB,HSPA4,GEMIN4,HSPA14,MED25,CXXC5,KIF21A,RNF168,CXXC4,CXXC1,RNF114/taxon/9606/dataset_report",
+      "sha256": "79a407b794a35e53d14122fd6568a9d510862702622257e8e11824c9b49b8f8a",
+      "date": "2026-12-17T22:22:53.700084+00:00"
+    },
+    {
+      "id": "9606-270",
+      "request": "gene/symbol/MAGI3,PRDM12,PRDM10,POU3F3,BCL6B,NOXO1,UBXN11,RNF4,CUL5,SERPING1,GLI1,IKZF2,MAFG,SNX3,HSPA4L,FLI1,PAX2,PHF19,ZNF280D,PHF6,TRIM58,COP1,SMARCD2,RNF5,RNF31,TAF6,KIF22,LGALS9,BCL11A,KIF3A/taxon/9606/dataset_report",
+      "sha256": "1344ebe4a426f2de4279d6527c38fa23db823c40e7d4f86439665b3625d4a1d3",
+      "date": "2026-12-17T22:22:54.705138+00:00"
+    },
+    {
+      "id": "9606-30",
+      "request": "gene/symbol/NDUFA10,MT-ND1,RACGAP1,SRCIN1,FANCF,FANCD2,DNAJA1,NDUFB6,VPS35,COXFA4,CDH1,KIF9,MYT1,PSMD10,MAFK,NDUFB7,S100A4,PAX8,VAMP2,C5,UQCR10,PHF23,UHRF1,HLA-A,POLD2,PHKA2,HIVEP1,NDUFS2,PPP1R12A,LEF1/taxon/9606/dataset_report",
+      "sha256": "0ac6c7de061c8123133227a6756c8d93b843986094236207c92b0476ecc385af",
+      "date": "2026-12-17T22:22:46.516822+00:00"
+    },
+    {
+      "id": "9606-300",
+      "request": "gene/symbol/KIF14,CDK2AP1,CREB1,TAB1,COPS7B,NONO,MED12,MED1,MED16,LEO1,LRRC40,MAP4,KPNA1,KPNA6,INTS8,INTS6,INTS9,IPO4,GEMIN5,GTF2I,AMMECR1,AFF4,AFF2,AFF1,PPP2R1A,BCLAF1,CTR9,COPS4,CBLC,CGGBP1/taxon/9606/dataset_report",
+      "sha256": "18b6088757d43e862f3888f2a697cbf35c82d3bdfaeea31343f6e24896ac9a0c",
+      "date": "2026-12-17T22:22:55.912679+00:00"
+    },
+    {
+      "id": "9606-330",
+      "request": "gene/symbol/CWC22,CHMP1A,DNAJC9,DNAJC7,ELL,ACTR5,ARID2,ACTR8,ATXN10,SATB2,RACK1,ZC3HC1,ZFX,UBR7,ZNF618,UBTF,SMARCB1,ZBED4,ZRANB2,GTF3C1,TAF9,SRP14,SRP9,SERPINB8,SMARCD1,SMC4,SERPINB12,SERPINB10,SMARCE1,SMAD4/taxon/9606/dataset_report",
+      "sha256": "e4c67bf0a20fc872f8ddd18d50694d52b4bc3df6075b29b6e2a64c2a1ae58028",
+      "date": "2026-12-17T22:22:56.926542+00:00"
+    },
+    {
+      "id": "9606-360",
+      "request": "gene/symbol/SMC3,EIF2B5,EXOSC4,RTF1,RFC1,RHOXF2,RPN2,RFC2,RFC3,RFC4,KIF2A,RBM22,RAD18,PRR12,PPP1R10,PDCD2L,PPIL2,PIAS4,PAF1,NFATC3,EXOSC9,GFI1,BCL2L11,STAT5B,HSF1,KIF23,AURKAIP1,ORM2,KIF2C,LGALS2/taxon/9606/dataset_report",
+      "sha256": "2707dfc852eacbede7ab03e1c4b6f1e8a7859b7b39a82e2cb2301de10982f5fe",
+      "date": "2026-12-17T22:22:57.908084+00:00"
+    },
+    {
+      "id": "9606-390",
+      "request": "gene/symbol/BCL2L10,CDK2AP2,SSR1,ARID1A,TAF5,KIF18B,KLHL3,PELI1,RANBP1,PHF20L1,UBR1,COPS3,PDCD10,ANXA11,SEC23B,TIMM13,PSMD9,COX4I1,TMED2,GTF3C3,VAMP7,UBXN4,VAMP8,POLR2E,PPP1R7,TMED9,PURB,SEPTIN2,CDC16,DNAJB12/taxon/9606/dataset_report",
+      "sha256": "55ea304b3a390ee35ae590f9e3542b54fbc727e787d225b94681aae38f3cb092",
+      "date": "2026-12-17T22:22:58.879232+00:00"
+    },
+    {
+      "id": "9606-420",
+      "request": "gene/symbol/TIMM44,CBL,AKAP8L,COX6C,FASTKD5,CKS2,COX6B1,FASTKD1,EXOSC5,PPP4R3A,POLR2H,GPS1,KLHL6,SNX9,PDCD5,ZFP3,MRPS27,HLA-B,PACSIN2,TEX13A,TIMM9,COX5A,IDH3B,HNF1A,ARPC5L,SPCS3,BRIX1,TTLL12,FIBP,LITAF/taxon/9606/dataset_report",
+      "sha256": "c349044d764ed5490858601df85288fe09ba89e1b9e265de86d28244bf38c1a2",
+      "date": "2026-12-17T22:22:59.982753+00:00"
+    },
+    {
+      "id": "9606-450",
+      "request": "gene/symbol/SHPRH,SEC24C,NDUFV1,RANBP2,ARCN1,BAG6,DLST,SDC2,UQCRC1,NDUFS1,PSMA5,S100P,PSMA3,PSMA2,UQCRC2,BTF3,ANXA7,ANXA3,COX6A1,COX5B,HLA-C,S100A6,MT-CO3,CLPTM1,NDUFB10,NDUFB8,UFL1,LTN1,BCAS2,MYCBP2/taxon/9606/dataset_report",
+      "sha256": "0f31e41ee21ee4372d88f0309de6a3b07fe1523c6ee403adb22489ead880ade9",
+      "date": "2026-12-17T22:23:00.983331+00:00"
+    },
+    {
+      "id": "9606-480",
+      "request": "gene/symbol/NDUFS3,VPS26A,NDUFS6,NDUFS7,DNAJC13,SNX2,GPAA1,IPO8,EIF3H,HMGB3,PSMA7,KPNA4,PDHX,PSMD5,SEPTIN7,BRI3BP,BCL2L13,ATXN2L,COPS6,PSME4,KRTCAP2,MKRN3,PROX1,TCF12,UBE3A,UBXN1,IPO9,VPS26B,ZNF277,WDR12/taxon/9606/dataset_report",
+      "sha256": "c33763c4889677859466c2cac1e06a6533dd336895602c5e6c5617e48e683eeb",
+      "date": "2026-12-17T22:23:02.079062+00:00"
+    },
+    {
+      "id": "9606-510",
+      "request": "gene/symbol/SSR3,SYVN1,TFAM,TMEM205,IRF2BP2,GTF3C2,VPS28,CEBPZ,DNAJB11,COPS2,MRPL38,SEPTIN8,IPO11,SPCS2,DOCK11,TBRG4,DNAJA3,TEX10,RPAP1,TMEM94,FUBP3,RNF213,MAPRE1,RNF10,VPS51,STRAP,PPP2R5D,ZFR,PIGT,WASHC5/taxon/9606/dataset_report",
+      "sha256": "e8bf1d5aa684fbe4f050f3918447d0ee03c78db4b6ba56c767b955b06aee2063",
+      "date": "2026-12-17T22:23:03.287754+00:00"
+    },
+    {
+      "id": "9606-540",
+      "request": "gene/symbol/PTCD3,SS18L2,PAIP1,TMED7,ZCCHC8,CDC23,TRIM4,PIGS,SEPTIN6,NFXL1,DAD1,GTF3C5,FANCI,TIMM10,GAPVD1,DNAJC5,SNX1,COX14,ZNF787,UBE3C,PXMP4,WASHC4,PPP1R1B,MRPS28,JUND,KLHL20,SALL4,TOX4,NDUFB9,NDUFAF4/taxon/9606/dataset_report",
+      "sha256": "45bcaa5944bdd31feb5e3ff4e9d9cf50304e8dd3ac60b3db1440d76bd796d7b2",
+      "date": "2026-12-17T22:23:04.285957+00:00"
+    },
+    {
+      "id": "9606-570",
+      "request": "gene/symbol/TUBB2B,NDUFAF2,CUL2,CUL3,NDUFA5,RBX1,PSMA6,PHF20,TFEB,ATF4,SP1,KIF3B,MT-CO1,MT-CO2,POLR2L,KLHL41,PHF1,KLHL2,ANXA9,ANXA8,ANXA13,IRF4,KLHL40,KLHL26,KLHL17,KLHL7,KLHDC4,KLHL11,KLHL14,KLHL21/taxon/9606/dataset_report",
+      "sha256": "e4dbc78ea5ecf93be9b195eb2de543fecb475846ba0a72223e853d0686ae8b88",
+      "date": "2026-12-17T22:23:05.414364+00:00"
+    },
+    {
+      "id": "9606-60",
+      "request": "gene/symbol/LMO2,CBX4,TIAM1,ATF1,ELOB,ELOC,KIF6,KIFC1,DDIT3,KLF10,KLF1,HLA-DRB3,POU2F2,POU2F1,MUC16,MUC1,POU5F1,NANOG,SIGLEC7,CCND1,EGR1,CCNE1,NEDD4,PEAK1,KIF15,CKS1B,ARID4A,ANGPTL3,SDC1,HES1/taxon/9606/dataset_report",
+      "sha256": "4ce47afce4d0406ed2ba2c87cdb2d522c17ada82a7ca5590f708c954f24df6ca",
+      "date": "2026-12-17T22:22:47.529436+00:00"
+    },
+    {
+      "id": "9606-600",
+      "request": "gene/symbol/ANXA10/taxon/9606/dataset_report",
+      "sha256": "5e01282193781dbda7ac77cfe7e98a0743fb47cbfa0e14666b396f792db66e39",
+      "date": "2026-12-17T22:23:06.185146+00:00"
+    },
+    {
+      "id": "9606-90",
+      "request": "gene/symbol/AHCYL1,CUL1,PEX16,TUBB2A,TPM3,PSMC2,PSMC1,PSMC4,PSMC6,PSMC3,PSMC5,PSMD2,PSMD3,PSMD12,PSMD6,PSMD7,PSMD13,PSMD8,HLA-DRB1,POLE3,PHKB,NFATC1,KIF24,SMURF1,KIF27,CDH3,RBPJ,PPP4R3B,MYH10,SMC1A/taxon/9606/dataset_report",
+      "sha256": "c21756113caf1a8968e9c2da0e67c67fc104f07c9b30db80d559bfb0f4f9f241",
+      "date": "2026-12-17T22:22:48.517952+00:00"
+    },
+    {
+      "id": "9615-0",
+      "request": "gene/symbol/MDM2,IL31/taxon/9615/dataset_report",
+      "sha256": "b17fe0c1cb8f1b428a12cd95ade5c0bf4b348b3c7fd9aa8427ac6e6c4bdca33c",
+      "date": "2026-12-17T22:23:12.752080+00:00"
+    },
+    {
+      "id": "9823-0",
+      "request": "gene/symbol/MYH7/taxon/9823/dataset_report",
+      "sha256": "05afe61b7882885bca30e3a96f503bd05bbefb768449d0a04a2f27010dd7ec78",
+      "date": "2026-12-17T22:23:18.359191+00:00"
+    },
+    {
+      "id": "9913-0",
+      "request": "gene/symbol/NDUFA11,ANXA1,ANXA4,MAPT,MT-ND1,PIK3R3,POLA2,NDUFV1/taxon/9913/dataset_report",
+      "sha256": "7094c958a0127fd218f22be482526d26bfe668f00b5f97e3caae6f8779f1196c",
+      "date": "2026-12-17T22:23:10.337664+00:00"
+    },
+    {
+      "id": "9940-0",
+      "request": "gene/symbol/MT-CO1/taxon/9940/dataset_report",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "date": "2026-12-17T22:23:21.060830+00:00"
+    },
+    {
+      "id": "9986-0",
+      "request": "gene/symbol/MYH4/taxon/9986/dataset_report",
+      "sha256": "be3c076d0a37d2b116e5d7dcbe766aa99bc6bcac6247a993e581774ff8b234c7",
+      "date": "2026-12-17T22:23:19.404829+00:00"
+    },
+    {
+      "id": "manual",
+      "request": "gene/id/431043,732747/dataset_report",
+      "sha256": "abd6b18b1a42eb71476a5e1616e8a76685716d1d7d2f909867ee3af9c4eff09e",
+      "date": "2026-12-17T22:27:33.252630+00:00"
+    }
+  ],
+  "gene_endpoint": "https://api.ncbi.nlm.nih.gov/datasets/v2/",
+  "gene_page_size": 100,
+  "admission_blockers": [
+    "No independent human release sign-off",
+    "Unresolved or conflicting class evidence",
+    "Gold loses two specific assignments versus active and Silver loses sixteen",
+    "Both operational writer admissions rejected in the baseline qualification",
+    "RF-008 control sets do not cover the 685"
+  ],
+  "production_decision": "NO-GO",
+  "applied_to_gold": 0,
+  "production_writes": 0,
+  "new_human_approvals": 0
+}
