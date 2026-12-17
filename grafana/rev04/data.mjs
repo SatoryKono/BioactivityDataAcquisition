@@ -1,0 +1,176 @@
+export const uid = 'bioetl-incident-v1';
+const dashboards = [
+  'bioetl-run-explorer-v1',
+  'bioetl-control-plane-v1',
+  'bioetl-overview-v2',
+  'bioetl-dq-v2',
+  uid,
+  'isFoa0z7k',
+  'UDdpyzz7z',
+];
+
+export function native(root, page, search, panel) {
+  const path = new URL('d/' + dashboards[page - 1] + '/', root);
+  for (const key of [
+    'from',
+    'to',
+    'timezone',
+    'var-workflow',
+    'var-pipeline',
+    'var-run_type',
+    'var-run_id',
+    'var-alert_history',
+    'var-provider',
+    'var-lookup_run_id',
+  ]) {
+    if (search.has(key)) path.searchParams.set(key, search.get(key));
+  }
+  if (panel) path.searchParams.set('viewPanel', String(panel));
+  return path;
+}
+
+export function query(target, selection) {
+  if (target.datasource?.uid !== 'prometheus' || !target.instant) {
+    throw new Error('Unsupported source');
+  }
+  // Substitute only three label matchers. Never interpolate run_id or user-supplied regex.
+  const expr = target.expr
+    .replace(/\$(workflow|pipeline|run_type)\b/g, (_, key) => {
+      const value = selection.get('var-' + key);
+      if (!value || ['$__all', '__all', '.*'].includes(value)) return '.*';
+      if (!/^[a-zA-Z0-9_.-]+$/.test(value)) throw new Error('Unsupported filter');
+      return value.replaceAll('.', '[.]');
+    })
+    .replaceAll('$$__all', '$__all');
+  return {
+    refId: target.refId,
+    datasource: target.datasource,
+    expr,
+    instant: true,
+    range: false,
+    format: 'time_series',
+    intervalMs: 15000,
+    maxDataPoints: 1,
+  };
+}
+
+export function samples(result) {
+  if (!result || result.error || result.status >= 400 || !Array.isArray(result.frames)) {
+    throw new Error('Query failed');
+  }
+  return result.frames.flatMap(({ schema, data }) => {
+    const index = schema.fields.findIndex((field) => field.type === 'number');
+    if (index < 0 || !data.values[index]?.length) return [];
+    const value = data.values[index].at(-1);
+    if (!Number.isFinite(value)) return [];
+    return [{ ...schema.fields[index].labels, value }];
+  });
+}
+
+export function rank(rows) {
+  return rows
+    .filter((row) => row.value > 0 || row.signal === 'telemetry_gap')
+    .sort(
+      (a, b) =>
+        b.value - a.value ||
+        String(a.object).localeCompare(String(b.object)) ||
+        String(a.signal).localeCompare(String(b.signal)) ||
+        String(a.domain).localeCompare(String(b.domain)),
+    );
+}
+
+export const identities = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+
+export function opsQuery(target, selection) {
+  if (
+    target.datasource?.uid !== 'bioetl-ops-http' ||
+    target.parser !== 'backend' ||
+    !(
+      target.url.startsWith('/ops/observability/') ||
+      target.url.startsWith('/ops/control-plane/filter-options?dimension=run_id&')
+    )
+  )
+    throw new Error('Unsupported report source');
+  const url = target.url.replace(/\$\{([a-z_]+)(?::[a-z]+)?\}/g, (_, key) => {
+    if (key === '__timezone') return 'UTC';
+    if (!['run_type', 'pipeline', 'workflow', 'run_id', 'lookup_run_id'].includes(key))
+      throw new Error('Unexpected selector');
+    const v = selection.get('var-' + key) ?? { run_id: '-', lookup_run_id: '' }[key] ?? '.*';
+    if (['$__all', '__all', '.*'].includes(v) && !key.endsWith('_id')) return '.*';
+    if (key.endsWith('_id')) {
+      if (v !== (key === 'run_id' ? '-' : '') && !identities.test(v))
+        throw new Error('Invalid run identifier');
+    } else if (!/^[a-zA-Z0-9_.-]+(?:,[a-zA-Z0-9_.-]+)*$/.test(v)) throw new Error('Malformed filter');
+    return encodeURIComponent(v);
+  });
+  if (url.includes('$')) throw new Error('Unbound selector');
+  return { ...target, url };
+}
+
+export function records(result) {
+  if (!result?.frames || result.error || result.status >= 400) throw new Error('Report unavailable');
+  return result.frames.flatMap(({ schema, data }) => {
+    const names = schema.fields.map((f) => f.name);
+    if (new Set(names).size !== names.length || names.length !== data.values.length)
+      throw new Error('Inconsistent frame');
+    const size = data.values[0]?.length ?? 0;
+    if (!data.values.every((c) => c.length === size)) throw new Error('Unequal column lengths');
+    return Array.from({ length: size }, (_, index) =>
+      Object.fromEntries(names.map((key, i) => [key, data.values[i][index]])),
+    );
+  });
+}
+
+export function catalog(rows) {
+  if (rows.length === 1 && rows[0].pipeline_label === 'VALID EMPTY') return [];
+  if (rows.some((r) => !identities.test(r.run_id))) throw new Error('Catalog identity unavailable');
+  if (rows.length > 20 || new Set(rows.map((r) => r.run_id)).size !== rows.length)
+    throw new Error('Catalog length or identity violation');
+  return [...rows].sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at));
+}
+
+export function difference(out, valid) {
+  const numeric = (n) => /^\d+$/.test(String(n)) && Number.isSafeInteger(Number(n));
+  return numeric(out) && numeric(valid) ? Number(out) - Number(valid) : null;
+}
+
+export function comparable(a, b) {
+  return Boolean(
+    a &&
+    b &&
+    a.run_id !== b.run_id &&
+    ['pipeline', 'schema_version', 'interval', 'unit'].every((key) => a[key] && a[key] === b[key]),
+  );
+}
+
+export function reportClock(input, zone = 'UTC') {
+  if (!input || !Number.isFinite(Date.parse(input))) return 'Unknown';
+  const time = new Date(input);
+  const fields = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZoneName: 'longOffset',
+    })
+      .formatToParts(time)
+      .map(({ type, value }) => [type, value]),
+  );
+  return (
+    fields.year +
+    '-' +
+    fields.month +
+    '-' +
+    fields.day +
+    ' ' +
+    fields.hour +
+    ':' +
+    fields.minute +
+    ' ' +
+    fields.timeZoneName.replace('GMT', 'UTC').replace('UTC+00:00', 'UTC')
+  );
+}
