@@ -11,6 +11,10 @@ const sequential = (items, action) => items.reduce(
   (pending, item) => pending.then(() => action(item)), Promise.resolve());
 
 function tableEvidence(el) {
+  // Playwright serializes only this callback. Keep TableNG detection in it.
+  const footer = '[data-testid*="tableng footer"]';
+  const isFooterCell = cell => cell.querySelector(footer)
+    || cell.closest('[role="row"]')?.querySelector(footer);
   const rect = node => {const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
   const comparison = el.querySelector('[data-bioetl-adaptive-table="comparison"] table');
   const grids = [...el.querySelectorAll('[role="grid"],[data-bioetl-adaptive-table="comparison"]')];
@@ -27,6 +31,7 @@ function tableEvidence(el) {
       row:comparison ? String(cell.parentElement.rowIndex + 1) : cell.closest('[role="row"]')?.getAttribute('aria-rowindex'),
       column:comparison ? String(cell.cellIndex + 1) : cell.getAttribute('aria-colindex'),
       ...(cell.querySelector('[aria-haspopup="menu"]') ? {catalogMenu:true} : {}),
+      ...(isFooterCell(cell) ? {footer:true} : {}),
       clipped:cell.scrollWidth>cell.clientWidth+2 || cell.scrollHeight>cell.clientHeight+2,
       links:[...cell.querySelectorAll('a[href]')].map(a=>({text:a.textContent,href:a.href,title:a.title,tabIndex:a.tabIndex})),
     })),
@@ -820,6 +825,7 @@ async function addNativeCatalogMenuLinks(page, root, evidence, timeout) {
 function recordNativeCatalogRows(evidence, positions) {
   const runIdColumns = nativeRunIdColumns(evidence);
   for (const cell of evidence.cells) {
+    if (cell.footer) continue;
     const index = Number(cell.row);
     if (cell.role === 'columnheader' || !Number.isInteger(index) || index < 1) continue;
     const row = positions.get(index) || { links: new Set(), labels: new Set() };
@@ -893,4 +899,5 @@ module.exports={
   pinRunCatalog,
   nativeCatalogRunIds,
   requireEmptyNativeCatalog,
+  tableEvidence,
 };
