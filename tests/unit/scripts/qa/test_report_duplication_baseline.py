@@ -216,6 +216,59 @@ def test_report_duplication_baseline_main_accepts_dispatcher_argv(
     ]
 
 
+def test_parallel_scans_preserve_reports_and_zero_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from threading import Event
+
+    second_started = Event()
+    written: dict[str, str] = {}
+
+    def scan(target: str, **kwargs: object) -> TargetDuplicationReport:
+        assert kwargs["timeout_seconds"] == 120
+        if target == "first":
+            assert second_started.wait(timeout=5)
+        else:
+            second_started.set()
+        count = int(target == "second")
+        return TargetDuplicationReport(target, 8 if count else 0, count, ())
+
+    def capture(path: Path, content: str, *, root: Path) -> None:
+        written[path.suffix] = content
+
+    monkeypatch.setattr(report, "_scan_target", scan)
+    monkeypatch.setattr(report, "_write_text", capture)
+    args = [
+        "--targets",
+        "first",
+        "second",
+        "--timeout-seconds",
+        "120",
+        "--max-duplicate-clusters",
+        "0",
+    ]
+    assert report.main([*args, "--jobs", "2"]) == 1
+    parallel = written.copy()
+    assert set(parallel) == {".json", ".md"}
+    written.clear()
+    assert report.main(args) == 1
+    assert written == parallel
+
+
+def test_parallel_scan_failure_does_not_publish_partial_reports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def scan(target: str, **kwargs: object) -> TargetDuplicationReport:
+        if target == "broken":
+            raise RuntimeError("scan failed")
+        return TargetDuplicationReport(target, 0, 0, ())
+
+    monkeypatch.setattr(report, "_scan_target", scan)
+    monkeypatch.setattr(report, "_write_text", lambda *a, **kw: pytest.fail("write"))
+    with pytest.raises(RuntimeError, match="scan failed"):
+        report.main(["--targets", "clean", "broken", "--jobs", "2"])
+
+
 def test_parse_pylint_duplicate_output_extracts_clusters() -> None:
     stdout = """
 ************* Module bioetl.application.foo
