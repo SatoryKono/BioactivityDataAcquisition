@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "c11cd46b69fb827dafa566fce61d54bd4dc31aa0",
+  "source_ref": "47ce8d11036f502ed6e56568672f1994ea186e1a",
+  "source_reviews": {
+    "src/bioetl/application/services/export_lineage/export_execution.py": "Both latest and version-pinned reads still delegate to the injected Delta reader. The selected columns and limit change, the compact Gold filter runs in memory and the same writer owns the profile output directory.",
+    "src/bioetl/application/services/export_lineage/export_manifest_identity.py": "Export audit identifiers now incorporate the selected profile. The relocated helpers hash the in-memory payload and leave clock and resource ownership unchanged.",
+    "src/bioetl/application/services/export_lineage/export_models.py": "The immutable options and projection resolve the reader columns and limit. Compact Gold filters the in-memory result without acquiring another resource.",
+    "src/bioetl/interfaces/cli/commands/export.py": "Click validates the profile and forwards it to the existing export service. Resource ownership and lifecycle stay with the existing ports."
+  }
+}

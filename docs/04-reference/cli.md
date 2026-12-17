@@ -937,6 +937,7 @@ bioetl export [TABLE] [OPTIONS]
 | `--output`, `-o`  | path   | `data/exports` | Директория для экспорта              |
 | `--limit`         | int    | None           | Максимальное количество строк        |
 | `--columns`, `-c` | str    | None           | Колонки для экспорта (через запятую) |
+| `--profile` | choice | `compact` для XLSX `chembl.target` | `compact` или `full`. Несовместим с `--columns` |
 | `--table-version` | int    | None           | Точная версия Delta для экспорта |
 | `--manifest-generated-at` | str | None      | Время ISO-8601 для детерминированного manifest |
 | `--requester`     | str    | None           | Requester identity for governed export audit metadata |
@@ -970,6 +971,26 @@ bioetl export chembl.activity
 
 # Экспорт в Excel
 bioetl export chembl.activity --format xlsx
+```
+
+Для `chembl.target` в формате XLSX CLI по умолчанию выбирает `compact`.
+Профиль включает 30 полей идентификации, таксономии, компонентов, EC,
+классификации и подклассов, включая статусы и SHA-256 профиля классификатора.
+В Gold отбор `_is_current = true` выполняется до `--limit`. В Silver
+сохраняются все строки выбранного снимка в пределах заданного лимита.
+Для старых схем без обязательных полей используйте `--profile full`.
+Этот профиль сохраняет историю и все разрешённые для роли колонки.
+Оба профиля требуют явного `--manifest-generated-at`.
+
+Каждый профиль создаёт подкаталог `compact/` или `full/` внутри `--output`.
+Для нового запуска выбирайте отдельный каталог. Явный `--columns` без
+`--profile` сохраняет прежний режим экспорта выбранных колонок без фильтра
+актуальности и без подкаталога профиля. CSV, TSV и другие таблицы
+экспортируются по прежним правилам.
+
+```bash
+bioetl export chembl.target --format xlsx --layer gold --table-version 0 --manifest-generated-at 2026-01-01T00:00:00Z --output exports/run-01
+bioetl export chembl.target --format xlsx --layer gold --profile full --table-version 0 --manifest-generated-at 2026-01-01T00:00:00Z --output exports/run-01
 ```
 
 Текст длиннее 32767 символов в XLSX режется на части. Первая часть остаётся в исходной колонке, следующие называются `<колонка>__bioetl_part_0002` и далее. Лист `_bioetl_export_manifest` (`xlsx-text-parts-v1`) хранит карту частей, пустые строки, числовые типы и связь с run, профилем и версией таблицы. Чтение только исходной колонки не возвращает хвост длинного значения.

@@ -17,6 +17,8 @@ from bioetl.application.services.export_lineage.export_models import (
     _SelectableTable,
     build_audit_ref,
     build_audit_ref_payload,
+    current_gold_rows,
+    export_projection,
     extract_snapshot_provenance,
 )
 
@@ -63,19 +65,22 @@ async def export_existing_table(
     table_path_str = (
         table_path if isinstance(table_path, str) else table_path.as_posix()
     )
+    columns, limit = export_projection(options, table_name, layer)
     if options.table_version is None:
         table_payload = await reader.read_table(
-            table_path_str, columns=options.columns, limit=options.limit
+            table_path_str, columns=columns, limit=limit
         )
     else:
         table_payload = await reader.read_table_at_version(
             table_path_str,
             options.table_version,
-            columns=options.columns,
-            limit=options.limit,
+            columns=columns,
+            limit=limit,
         )
     if not isinstance(table_payload, _SelectableTable):
         raise TypeError("Delta reader returned a table without export capabilities")
+    if options.target_xlsx_profile == "compact" and layer == "gold":
+        table_payload = current_gold_rows(table_payload, limit=options.limit)
     snapshot_provenance = extract_snapshot_provenance(
         table_payload,
         requested_version=options.table_version,
@@ -125,13 +130,16 @@ def _materialize_governed_export(
     raw_table = cast(
         Any, export_table
     )  # Any: export port accepts Arrow/table duck-type
+    output_dir = options.output_path or export_path
+    if options.target_xlsx_profile is not None:
+        output_dir /= options.target_xlsx_profile
     output_path = Path(
         writer.write_export(
             table=raw_table,
             table_name=table_name,
             layer=layer,
             fmt=options.format,
-            output_dir=str(options.output_path or export_path),
+            output_dir=str(output_dir),
         )
     )
     manifest_paths = write_export_manifests_if_enabled(

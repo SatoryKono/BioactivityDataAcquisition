@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol, runtime_checkable
 
+from bioetl.application.services.export_lineage.export_manifest_identity import (
+    build_audit_ref,
+    build_audit_ref_payload,
+)
 from bioetl.domain.types import JsonDict
 
 ExportFormat = Literal["csv", "xlsx", "tsv"]
+TargetXlsxProfile = Literal["compact", "full"]
 ExportRole = Literal["viewer", "investigator", "exporter", "admin"]
 ExportRedactionProfile = Literal["default", "none"]
 TableVersionProvenanceStatus = Literal[
@@ -33,6 +36,41 @@ _TABLE_VERSION_METADATA_KEY = b"bioetl.table_version"
 _SCHEMA_VERSION_METADATA_KEY = b"bioetl.schema_version"
 _TARGET_CLASS_PROFILE_COLUMN = "target_class_profile_sha256"
 _SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+
+
+# Stable workbook order for both ChEMBL target layers.
+COMPACT_TARGET_COLUMNS = (
+    "target_id",
+    "entity_id",
+    "pref_name",
+    "target_type",
+    "organism",
+    "taxonomy_id",
+    "organism_class",
+    "species_group_flag",
+    "primary_component_id",
+    "component_ids",
+    "component_accessions",
+    "target_gene_synonyms",
+    "target_ec_numbers",
+    "ec_assignment_status",
+    "effective_class",
+    "effective_source",
+    "decision_status",
+    "conflict_codes",
+    "iuphar_target_id",
+    "iuphar_match_status",
+    "iuphar_annotation_status",
+    "iuphar_source_completeness",
+    "iuphar_class",
+    "local_class",
+    "local_status",
+    "effective_subclasses",
+    "target_working_subclass",
+    "target_subgroup",
+    "target_subclass_status",
+    "target_class_profile_sha256",
+)
 
 
 class _SchemaField(Protocol):
@@ -110,6 +148,7 @@ class ExportOptions:
     filters_hash: str | None = None
     expires_at: str | None = None
     redaction_profile: ExportRedactionProfile = "default"
+    target_xlsx_profile: TargetXlsxProfile | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,71 +188,43 @@ class ExportResult:
         return self.error is None
 
 
-def build_audit_ref(
-    *,
-    table_name: str,
-    layer: str,
-    options: ExportOptions,
-    row_count: int,
-    output_columns: tuple[str, ...],
-    redacted_columns: tuple[str, ...],
-    resolved_table_version: int | None = None,
-) -> str:
-    """Return a stable audit reference without writing from application code."""
-    payload = build_audit_ref_payload(
-        table_name=table_name,
-        layer=layer,
-        options=options,
-        row_count=row_count,
-        output_columns=output_columns,
-        redacted_columns=redacted_columns,
-        resolved_table_version=resolved_table_version,
-    )
-    digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
-    return f"export-audit:{digest[:24]}"
+def export_projection(
+    options: ExportOptions, table_name: str, layer: str
+) -> tuple[list[str] | None, int | None]:
+    """Push column selection down to the reader, deferring Gold limits."""
+    profile = options.target_xlsx_profile
+    if profile is None:
+        return options.columns, options.limit
+    if table_name != "chembl.target" or options.format != "xlsx":
+        raise ValueError("Target profiles require chembl.target in XLSX format")
+    if options.columns is not None:
+        raise ValueError("A target profile cannot be combined with custom columns")
+    if profile == "full":
+        return None, options.limit
+    if profile != "compact":
+        raise ValueError("Unknown target XLSX profile")
+    if layer == "gold":
+        return [*COMPACT_TARGET_COLUMNS, "_is_current"], None
+    return list(COMPACT_TARGET_COLUMNS), options.limit
 
 
-def build_audit_ref_payload(
-    *,
-    table_name: str,
-    layer: str,
-    options: ExportOptions,
-    row_count: int,
-    output_columns: tuple[str, ...],
-    redacted_columns: tuple[str, ...],
-    resolved_table_version: int | None = None,
-) -> dict[str, object]:
-    """Build canonical audit identity material for one export."""
-    payload: dict[str, object] = {
-        "table_name": table_name,
-        "layer": layer,
-        "format": options.format,
-        "row_count": row_count,
-        "columns": output_columns,
-        "redacted_columns": redacted_columns,
-        "requester": options.requester,
-        "role": options.role,
-        "filters_hash": options.filters_hash,
-        "expires_at": options.expires_at,
-        "redaction_profile": options.redaction_profile,
-        "run_ids": options.run_ids,
-        "code_revision": options.code_revision,
-    }
-    if options.table_version is not None:
-        if (
-            resolved_table_version is not None
-            and resolved_table_version != options.table_version
-        ):
-            raise ValueError(
-                "Resolved Delta table version does not match requested table_version"
-            )
-        payload["table_version"] = options.table_version
-    elif resolved_table_version is not None:
-        if resolved_table_version < 0:
-            raise ValueError("Resolved Delta table version must be non-negative")
-        payload["audit_ref_payload_version"] = 2
-        payload["resolved_table_version"] = resolved_table_version
-    return payload
+@runtime_checkable
+class _GoldTable(_SelectableTable, Protocol):
+    def column(self, name: str) -> object: ...
+
+    def filter(self, mask: object) -> _GoldTable: ...
+
+    def slice(self, offset: int, length: int) -> _GoldTable: ...
+
+
+def current_gold_rows(table: _SelectableTable, limit: int | None) -> _SelectableTable:
+    """Select live rows in the same Delta read, before applying the row limit."""
+    if not isinstance(table, _GoldTable):
+        raise TypeError("Compact Gold export requires a filterable table")
+    current = table.filter(table.column("_is_current"))
+    if limit is not None:
+        current = current.slice(0, limit)
+    return current.select(list(COMPACT_TARGET_COLUMNS))
 
 
 def _read_schema_metadata(table: object) -> dict[object, object]:
@@ -370,7 +381,10 @@ __all__ = [
     "TablePreview",
     "TableVersionProvenanceStatus",
     "TargetClassProfileProvenanceStatus",
+    "TargetXlsxProfile",
     "build_audit_ref",
     "build_audit_ref_payload",
+    "current_gold_rows",
+    "export_projection",
     "extract_snapshot_provenance",
 ]
