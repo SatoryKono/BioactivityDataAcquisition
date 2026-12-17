@@ -107,7 +107,9 @@ async function main() {
   assert.equal(sha256(fs.readFileSync(html)), spec.sha256, 'Immutable design reference');
   const gitDirectory = process.env.BIOETL_REV04_GIT_DIR;
   const gitArgs = gitDirectory ? ['--git-dir', gitDirectory] : [];
-  const commit = sourceCommit ?? execFileSync('git', [...gitArgs, 'rev-parse', 'HEAD'], {
+  // Do not search the caller's PATH when resolving the repository revision.
+  const git = process.platform === 'win32' ? 'C:/Program Files/Git/cmd/git.exe' : '/usr/bin/git';
+  const commit = sourceCommit ?? execFileSync(git, [...gitArgs, 'rev-parse', 'HEAD'], {
     cwd: __dirname, encoding: 'utf8', timeout: 15000,
   }).trim();
   assert.match(commit, /^[a-f0-9]{40}$/);

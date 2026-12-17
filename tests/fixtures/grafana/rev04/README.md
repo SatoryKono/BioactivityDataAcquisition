@@ -31,7 +31,11 @@ Chromium build. Run three independent browser sessions and retain failures.
 
 Use Node with Playwright and the pinned Chromium headless shell. Run
 `node capture_triplet.cjs BROWSER NEW_CAPTURE_DIR` from this directory.
-In a read-only container without Git, first run `git diff --exit-code HEAD -- tests/fixtures/grafana/rev04` on the host and pass the full `git rev-parse HEAD`
+The launcher reads the commit with `/usr/bin/git` on Unix or
+`C:/Program Files/Git/cmd/git.exe` on Windows. For a custom Git installation
+or a container without Git, first run
+`git diff --exit-code HEAD -- tests/fixtures/grafana/rev04`
+on the host and pass the full `git rev-parse HEAD`
 value as the third argument. Mount the verified fixtures read-only. The receipt
 records whether the host supplied the commit. The Linux reference uses DejaVu
 Sans Mono alongside embedded Inter. Keep scrollbars hidden and GPU rendering
