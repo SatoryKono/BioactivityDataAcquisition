@@ -47,7 +47,7 @@ test('keep telemetry gaps and rank positive evidence without treating null as he
   );
 });
 
-import { catalog, opsQuery, records, difference, comparable } from './data.mjs';
+import { catalog, opsQuery, records, difference, comparisonProblem, comparisonReport } from './data.mjs';
 
 test('0, 1 and 20 launches are valid; reject duplicates and 21 records', () => {
   const rows = Array.from({ length: 21 }, (_, i) => ({
@@ -85,9 +85,9 @@ test('do not infer losses or compare missing schema, interval or unit', () => {
     assert.equal(difference(1000, n), null);
   const a = { pipeline: 'p', run_id: 'a', interval: '5m', schema_version: '1', unit: 'record' };
   const b = { ...a, run_id: 'b' };
-  assert.equal(comparable(a, b), true);
+  assert.equal(comparisonProblem(a, b), null);
   for (const key of ['pipeline', 'unit', 'interval', 'schema_version'])
-    assert.equal(comparable(a, { ...b, [key]: null }), false);
+    assert.match(comparisonProblem(a, { ...b, [key]: null }), /unavailable$/);
 });
 
 import { reportClock } from './data.mjs';
@@ -159,4 +159,23 @@ test('separate timed-out requests, HTTP 503, and unknown saved-report age', () =
   assert.equal(savedAge('2026-12-16T18:43:00Z', now), '4 h 22 min old');
   assert.equal(savedAge(null, now), 'Age unknown');
   assert.equal(savedAge('2026-12-16T23:05:01Z', now), 'Age unknown');
+});
+
+
+test('compare counts only from two verified reports with the same schema and run interval', () => {
+  const row = {
+    run_id: 'run-a', pipeline: 'pipeline-a', schema_version: 'pipeline_run_report_v2',
+    started_at: '2026-12-16T18:39:00Z', completed_at: '2026-12-16T18:42:00Z',
+    run_type: 'backfill', unit: 'records', stages: '[{"stage_id":"silver","records_out":0}]',
+  };
+  const a = comparisonReport(row, 'run-a', 'pipeline-a');
+  const b = comparisonReport({ ...row, run_id: 'run-b' }, 'run-b', 'pipeline-a');
+  assert.equal(a.stages[0].records_out, 0);
+  assert.equal(comparisonProblem(a, b), null);
+  assert.equal(comparisonProblem(a, { ...b, schema_version: 'pipeline_run_report_v1' }), 'Report schema differs');
+  assert.equal(comparisonProblem(a, { ...b, interval: 'other duration' }), 'Run interval differs');
+  assert.equal(comparisonProblem(a, { ...b, unit: 'bytes' }), 'Unit differs');
+  assert.equal(comparisonProblem(a, { ...b, pipeline: 'another pipeline' }), 'Pipeline differs');
+  assert.throws(() => comparisonReport(row, 'run-b', 'pipeline-a'), /identity mismatch/);
+  assert.throws(() => comparisonReport(null, 'run-a', 'pipeline-a'), /missing/);
 });
