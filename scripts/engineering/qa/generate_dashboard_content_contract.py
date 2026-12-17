@@ -11,6 +11,11 @@ from typing import Any
 
 import yaml
 
+from scripts.engineering.qa.report_dashboard_inventory import provisioned_service_paths
+from scripts.engineering.qa.validate_dashboard_content_contract import (
+    service_observation,
+)
+
 ROOT = Path(__file__).resolve().parents[3]
 DASHBOARD_DIR = ROOT / "grafana" / "dashboards"
 CONTRACT_PATH = (
@@ -380,6 +385,7 @@ def _dashboard_panel_contracts(
     payload: dict[str, object],
     uid: str,
     existing_dashboards: dict[object, object],
+    service: bool = False,
 ) -> dict[str, object]:
     previous_panels = _previous_panel_contracts(
         uid=uid, existing_dashboards=existing_dashboards
@@ -398,9 +404,14 @@ def _dashboard_panel_contracts(
         generated["empty_state_class"] = _empty_state_class(
             panel, generated["role"], generated["evidence_source"]
         )
-        panels[str(panel_id)] = _merge_panel_contract(
+        record = _merge_panel_contract(
             generated=generated, previous=previous_panels.get(str(panel_id))
         )
+        if service:
+            record["service_observation"] = service_observation(panel)
+            if record["evidence_source"] == "prometheus":
+                record["empty_state_class"] = "telemetry_missing"
+        panels[str(panel_id)] = record
     return dict(sorted(panels.items(), key=lambda item: int(item[0])))
 
 
@@ -409,7 +420,8 @@ def _full_contract(existing: dict[str, object]) -> dict[str, object]:
     if not isinstance(existing_dashboards, dict):
         raise ValueError("panel-content-contract.yaml: dashboards must be a mapping")
     dashboards: dict[str, object] = {}
-    for dashboard_path in sorted(DASHBOARD_DIR.glob("*.json")):
+    service_paths = set(provisioned_service_paths(DASHBOARD_DIR))
+    for dashboard_path in sorted(DASHBOARD_DIR.glob("*.json")) + sorted(service_paths):
         payload = json.loads(dashboard_path.read_text(encoding="utf-8"))
         if not isinstance(payload, dict):
             raise ValueError(f"{dashboard_path}: expected JSON object")
@@ -421,6 +433,7 @@ def _full_contract(existing: dict[str, object]) -> dict[str, object]:
                 payload=payload,
                 uid=uid,
                 existing_dashboards=existing_dashboards,
+                service=dashboard_path in service_paths,
             )
         }
     return {

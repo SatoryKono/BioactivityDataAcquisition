@@ -5,10 +5,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+from scripts.engineering.qa.report_dashboard_inventory import provisioned_service_paths
 
 ROOT = Path(__file__).resolve().parents[3]
 DASHBOARD_DIR = ROOT / "grafana" / "dashboards"
@@ -167,9 +170,16 @@ def _add_contract_panels(
 def _dashboard_panel_records() -> tuple[
     dict[tuple[str, str], dict[str, object]], list[str]
 ]:
+    paths = sorted(DASHBOARD_DIR.glob("*.json"))
+    return _load_panel_records([*paths, *provisioned_service_paths(DASHBOARD_DIR)])
+
+
+def _load_panel_records(
+    paths: list[Path],
+) -> tuple[dict[tuple[str, str], dict[str, object]], list[str]]:
     records: dict[tuple[str, str], dict[str, object]] = {}
     errors: list[str] = []
-    for dashboard_path in sorted(DASHBOARD_DIR.glob("*.json")):
+    for dashboard_path in paths:
         loaded, error = _load_dashboard_payload(dashboard_path)
         if error is not None:
             errors.append(error)
@@ -441,6 +451,75 @@ def _shipped_panel_contract_errors(
     return errors
 
 
+def _service_target_timing(target: dict[str, Any]) -> dict[str, object]:
+    expression = re.sub(r'"(?:\\.|[^"\\])*"', '""', target.get("expr") or "")
+    return {
+        "ref": target.get("refId"),
+        "datasource": target.get("datasource"),
+        "instant": target.get("instant", False),
+        "range": target.get("range", not target.get("instant", False)),
+        "lookbacks": sorted(set(re.findall(r"\[([^\[\]]+)\]", expression))),
+    }
+
+
+def service_observation(panel: dict[str, Any]) -> dict[str, object]:
+    """Record the presentation and evaluation basis of a service panel."""
+    targets = [
+        target for target in panel.get("targets", []) if not target.get("hide", False)
+    ]
+    field_config = panel.get("fieldConfig", {})
+    override_units = [
+        {"matcher": override["matcher"], "unit": prop["value"]}
+        for override in field_config.get("overrides", [])
+        for prop in override["properties"]
+        if prop["id"] == "unit"
+    ]
+    return {
+        "purpose": panel.get("description") or panel["title"],
+        "datasource": panel.get("datasource"),
+        "default_unit": field_config.get("defaults", {}).get("unit", "none"),
+        "override_units": override_units,
+        "query_timing": [_service_target_timing(target) for target in targets],
+        "time_from": panel.get("timeFrom"),
+        "time_shift": panel.get("timeShift"),
+        "state_expectation": (
+            {
+                "missing": "preserve_absence",
+                "partial": "show_available_evidence_without_inferring_health",
+                "error": "show_source_failure",
+            }
+            if targets
+            else {"missing": "not_applicable"}
+        ),
+    }
+
+
+def _service_profile_errors(
+    contracts: dict[tuple[str, str], dict[str, object]],
+) -> list[str]:
+    """Both full profiles share service contracts. Validate each delivered model."""
+    native, errors = _load_panel_records(provisioned_service_paths(DASHBOARD_DIR))
+    adaptive_dir = DASHBOARD_DIR.with_name(DASHBOARD_DIR.name + "-adaptive")
+    adaptive, adaptive_errors = _load_panel_records(
+        provisioned_service_paths(adaptive_dir)
+    )
+    errors.extend(adaptive_errors)
+    for uid, panel_id in sorted(set(native) ^ set(adaptive)):
+        errors.append(
+            f"service provisioning mismatch across profiles: {uid}:{panel_id}"
+        )
+    for profile, panels in (("native", native), ("adaptive", adaptive)):
+        for (uid, panel_id), panel in sorted(panels.items()):
+            record = contracts.get((uid, panel_id), {})
+            if record.get("title") != panel.get("title") or record.get(
+                "service_observation"
+            ) != service_observation(panel):
+                errors.append(
+                    f"{profile} service observation contract mismatch: {uid}:{panel_id}"
+                )
+    return errors
+
+
 def _unshipped_contract_errors(
     contract_records: dict[tuple[str, str], dict[str, object]],
     dashboard_records: dict[tuple[str, str], dict[str, object]],
@@ -485,6 +564,7 @@ def validate_content_contract(
         )
     )
     errors.extend(_unshipped_contract_errors(contract_records, dashboard_records))
+    errors.extend(_service_profile_errors(contract_records))
     return errors
 
 
