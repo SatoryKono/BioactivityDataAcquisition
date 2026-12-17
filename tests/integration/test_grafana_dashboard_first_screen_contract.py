@@ -241,12 +241,7 @@ def test_overview_and_control_plane_first_screens_use_role_appropriate_queries()
             assert panel is not None, (
                 f"{dashboard_name} must expose first-screen panel {panel_title!r}"
             )
-            # Overview answer cards sit at y<=11. Trust keeps Prom KPI cards on
-            # the first window (y<18) below the named Review* tables at y=8.
-            max_answer_y = (
-                15 if dashboard_name == "bioetl-control-plane-v1.json" else 12
-            )
-            assert panel.get("gridPos", {}).get("y", 999) <= max_answer_y, (
+            assert panel.get("gridPos", {}).get("y", 999) < FIRST_WINDOW_Y, (
                 f"{dashboard_name}:{panel_title} must stay in the answer/evidence band"
             )
             expressions = [
@@ -591,7 +586,7 @@ def test_incident_domain_suspect_row_is_collapsed() -> None:
 
 
 def test_incident_alert_evidence_is_collapsed_below_the_fold() -> None:
-    """#10254: alerts stay on the first screen; history/impact stay collapsed."""
+    """#14480: the triage action precedes alerts; history stays collapsed."""
     dashboard = load_dashboard(_DASHBOARD_DIR / "bioetl-incident-v1.json")
     root = [panel for panel in dashboard.get("panels", []) if isinstance(panel, dict)]
     root_ids = {panel.get("id") for panel in root}
@@ -599,7 +594,7 @@ def test_incident_alert_evidence_is_collapsed_below_the_fold() -> None:
     assert 2006 not in root_ids
     assert 2007 not in root_ids
     alerts = next(panel for panel in root if panel.get("id") == 2005)
-    assert alerts["gridPos"]["y"] + alerts["gridPos"]["h"] <= FIRST_WINDOW_Y
+    assert alerts["gridPos"]["y"] == FIRST_WINDOW_Y
     row = next(panel for panel in root if panel.get("id") == 2020)
     assert row.get("type") == "row"
     assert row.get("collapsed") is True
@@ -607,8 +602,8 @@ def test_incident_alert_evidence_is_collapsed_below_the_fold() -> None:
     scope_status = next(panel for panel in root if panel.get("id") == 9401)
     assert scope_status["gridPos"]["y"] == 0
     actions = next(panel["gridPos"] for panel in root if panel["id"] == 2001)
-    assert actions["y"] == alerts["gridPos"]["y"] + alerts["gridPos"]["h"]
-    first_diagnosis = actions["y"] + actions["h"]
+    assert actions["y"] + actions["h"] == alerts["gridPos"]["y"]
+    first_diagnosis = alerts["gridPos"]["y"] + alerts["gridPos"]["h"]
     early_rows = [
         (p["id"], p["gridPos"]["y"])
         for p in dashboard["panels"]

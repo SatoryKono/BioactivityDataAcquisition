@@ -453,8 +453,8 @@ def test_f05_canvas_halves_do_not_overlap() -> None:
 def test_f30_domains_panel_heights_match_their_layout() -> None:
     """Show six domains in the Overview answer band or a compact collapsed section."""
     cases = (
-        # Overview 9002 shares the height of the context and identity cards.
-        ("bioetl-overview-v2", 9002, (11,)),
+        # Overview 9002 shares the remaining first-window band with context.
+        ("bioetl-overview-v2", 9002, (9,)),
         ("bioetl-dq-v2", 9451, (7, 8)),
         ("bioetl-incident-v1", 9451, (7, 8)),
     )

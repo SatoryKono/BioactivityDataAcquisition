@@ -210,6 +210,16 @@ def test_page_scroll_catalog_still_rejects_internal_overflow() -> None:
     )
 
 
+@pytest.mark.parametrize("profile", ("dashboards", "dashboards-adaptive"))
+def test_service_dashboard_rows_fit_the_first_window(profile: str) -> None:
+    for name in ("grafana-metrics.json", "prometheus-2-0-stats.json"):
+        path = Path("grafana") / profile / "service" / name
+        dashboard = load_dashboard(path)
+        for panel in select_first_window_panels(_root_panels(dashboard)):
+            grid = panel["gridPos"]
+            assert grid["y"] + grid["h"] <= FIRST_WINDOW_Y, (name, panel["id"])
+
+
 def test_twenty_row_catalog_has_native_row_capacity_without_pagination() -> None:
     """36px Grafana small rows need actual panel space, not just a limit=20 URL."""
     from tests.integration._dashboard_layout_budgets import panel_declared_row_cap

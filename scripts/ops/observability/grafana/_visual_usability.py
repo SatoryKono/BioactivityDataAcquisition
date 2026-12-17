@@ -491,10 +491,12 @@ def _dq(p: dict[int, dict]) -> None:
 
 
 def _incident(p: dict[int, dict]) -> None:
-    # The fleet evidence is below fold, so severity remains text-only.
-    fleet = p.get(9101)
-    if fleet is not None:
-        for field in fleet["fieldConfig"].get("overrides", []):
+    # Global alerts and fleet evidence below the fold use text severity.
+    for panel_id in (2005, 9101):
+        panel = p.get(panel_id)
+        if panel is None:
+            continue
+        for field in panel["fieldConfig"].get("overrides", []):
             for prop in field.get("properties", []):
                 if (
                     prop.get("id") == _CELL

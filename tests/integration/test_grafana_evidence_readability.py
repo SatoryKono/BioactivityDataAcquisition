@@ -57,9 +57,10 @@ def test_overview_paired_tables_have_fixed_rows_and_inspectable_reasons():
     assert domains["gridPos"]["x"] == 10
     assert domains["gridPos"]["w"] == 14
     assert summary["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9603]
-    assert domains["gridPos"]["h"] == 11
-    assert domains["gridPos"]["y"] + domains["gridPos"]["h"] == (
-        panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"]
+    assert domains["gridPos"]["h"] == 9
+    assert (
+        domains["gridPos"]["y"] + domains["gridPos"]["h"]
+        == (panels[9300]["gridPos"]["y"])
     )
     assert 9301 not in panels
     assert summary["options"]["footer"]["enablePagination"] is False

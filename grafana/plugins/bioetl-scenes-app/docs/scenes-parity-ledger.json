@@ -20,10 +20,10 @@
     "round_trip_test": "src/kernel/contracts.test.ts"
   },
   "dashboard_sha256": {
-    "bioetl-control-plane-v1": "81be37f8faf1fbcf4a457b2cbf15b3e8deab3c1d9a09f9c32a2bf64dbf463199",
-    "bioetl-dq-v2": "253aa3578c7532ac0e50c4509531ed03e6870ddacc30ea63392b26b8e2efb206",
-    "bioetl-incident-v1": "1e6580cd12de8e6bc92382ce46986911c0c396ae8909d8de4d23b445bd69b54b",
-    "bioetl-overview-v2": "11575e7a4a3b06efd084db539e8d6ab722700765e9f25a8dd90c708d6b7e5cef",
+    "bioetl-control-plane-v1": "b2f255bf4c85357c463458b974533bf66099112eea0474efb08abf682a999c9f",
+    "bioetl-dq-v2": "977611acb885875e33adce8534448f1b34e5da5da5b032c252ad1e86c9847c74",
+    "bioetl-incident-v1": "44963c6823c13ef58b6aa0a60d970fe9bb234b9664c67fb382eb1364f004e865",
+    "bioetl-overview-v2": "3896a35762e886038e72810a95773c155ac0c0c014c1c53a6ac6c6e56e84d0cf",
     "bioetl-run-explorer-v1": "00a6b4ebdcf0b8fb601b609293f6e5a5ad685695432b20b8044e41bfd7fd79cc"
   },
   "panels": [
@@ -464,6 +464,23 @@
       "disposition": "route-primary",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-incident-v1",
+      "panel_id": 2001,
+      "panel_title": "Start Incident Triage",
+      "route": "incident-console",
+      "source": {
+        "datasource_type": null,
+        "datasource_uid": null,
+        "expressions": [],
+        "target_count": 0
+      }
+    },
+    {
+      "basis": "preserved-from-json",
+      "component": "Context Bar",
+      "dashboard_uid": "bioetl-incident-v1",
+      "disposition": "route-primary",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-incident-v1",
       "panel_id": 2005,
       "panel_title": "Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "route": "incident-console",
@@ -475,23 +492,6 @@
           "((1000 * min by (alert_clock_key) (label_join(label_join((ALERTS * ignoring(alertstate) group_left() ALERTS_FOR_STATE),\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\"))) and on (alert_clock_key) label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) or on (alert_clock_key) (group by (alert_clock_key) (label_join(label_join(bioetl_incident_alert_priority,\"history_key\",\";\",\"alertname\",\"pipeline\",\"provider\",\"instance\",\"job\",\"severity\"),\"alert_clock_key\",\";\",\"history_key\",\"alertstate\")) * 0)"
         ],
         "target_count": 2
-      }
-    },
-    {
-      "basis": "preserved-from-json",
-      "component": "Context Bar",
-      "dashboard_uid": "bioetl-incident-v1",
-      "disposition": "route-primary",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-incident-v1",
-      "panel_id": 2001,
-      "panel_title": "Start Incident Triage",
-      "route": "incident-console",
-      "source": {
-        "datasource_type": null,
-        "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
       }
     },
     {
