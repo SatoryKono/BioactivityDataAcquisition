@@ -981,10 +981,10 @@ def _overview_selected_run_layout(p: dict[int, dict], summary: dict) -> None:
     _override(summary, _COL_TRUST, "displayName", _COL_TRUST)
     _override(summary, _COL_TRUST, _WIDTH, 150)
     # GD-27: single-line first-window rows; full reasons stay inspectable.
-    # Domains paginate so six exact-run rows stay inside table_h=7.
+    # Keep all six capped domain rows visible without spending height on a pager.
     summary["options"].setdefault("footer", {})["enablePagination"] = False
-    p[9002]["options"].setdefault("footer", {})["enablePagination"] = True
-    p[9002]["options"]["enablePagination"] = True
+    p[9002]["options"].setdefault("footer", {})["enablePagination"] = False
+    p[9002]["options"]["enablePagination"] = False
     for panel in (summary, p[9002]):
         panel["options"]["cellHeight"] = "sm"
         custom = panel["fieldConfig"]["defaults"]["custom"]
