@@ -20,8 +20,10 @@ import subprocess
 import sys
 from collections import Counter
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from datetime import date
+from functools import partial
 from pathlib import Path
 from typing import TypedDict, cast
 
@@ -1011,6 +1013,13 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Path for markdown summary output.",
     )
     parser.add_argument(
+        "--jobs",
+        type=int,
+        choices=range(1, 5),
+        default=1,
+        help="Maximum concurrent pylint target scans (default: 1).",
+    )
+    parser.add_argument(
         "--timeout-seconds",
         type=int,
         default=90,
@@ -1062,18 +1071,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parse_args(argv)
     root = REPO_ROOT
     snapshot_date = args.snapshot_date or date.today().isoformat()
-    exclude_module_patterns = _compile_patterns(args.exclude_module_pattern)
-    reports = [
-        _scan_target(
-            target,
-            timeout_seconds=args.timeout_seconds,
-            exclude_module_patterns=exclude_module_patterns,
-            exclude_actionability_categories=frozenset(
-                str(category) for category in args.exclude_actionability_category
-            ),
-        )
-        for target in args.targets
-    ]
+    scan = partial(
+        _scan_target,
+        timeout_seconds=args.timeout_seconds,
+        exclude_module_patterns=_compile_patterns(args.exclude_module_pattern),
+        exclude_actionability_categories=frozenset(args.exclude_actionability_category),
+    )
+    if args.jobs == 1:
+        reports = [scan(target) for target in args.targets]
+    else:
+        # Each scan runs its own pylint process. Collect in CLI order before
+        # writing any reports so a worker failure cannot publish partial data.
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            reports = list(pool.map(scan, args.targets))
     target_rows: list[dict[str, object]] = [
         {
             "target": report.target,
