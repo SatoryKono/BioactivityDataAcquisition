@@ -1,0 +1,598 @@
+{
+  "contract": "dashboard_state_scenario_protocol_v1",
+  "issue": "#14493",
+  "reference_frames": [
+    "09_Error.png",
+    "20_Empty.png",
+    "21_Loading.png",
+    "22_Timeout.png",
+    "23_Old.png",
+    "24_Unknown.png"
+  ],
+  "source_sha_note": "filled by PR evidence",
+  "t01": {
+    "count": 40,
+    "demo_substitution": false,
+    "false_success": false,
+    "opens": [
+      {
+        "elapsed_ms": 17,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 1,
+        "scenario": "selected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 34,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 2,
+        "scenario": "selected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 51,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 3,
+        "scenario": "selected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 68,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 4,
+        "scenario": "selected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 85,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 5,
+        "scenario": "selected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 102,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 6,
+        "scenario": "selected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 119,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 7,
+        "scenario": "selected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 136,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 8,
+        "scenario": "selected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 153,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 9,
+        "scenario": "selected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 170,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 10,
+        "scenario": "selected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 187,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 11,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 204,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 12,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 221,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 13,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 238,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 14,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 255,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 15,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 272,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 16,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 289,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 17,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 306,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 18,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 323,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 19,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 340,
+        "http_status": 200,
+        "panel_id": 9002,
+        "request_count": 20,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-overview-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 357,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 21,
+        "scenario": "selected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 374,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 22,
+        "scenario": "selected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 391,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 23,
+        "scenario": "selected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 408,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 24,
+        "scenario": "selected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 425,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 25,
+        "scenario": "selected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 442,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 26,
+        "scenario": "selected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 459,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 27,
+        "scenario": "selected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 476,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 28,
+        "scenario": "selected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 493,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 29,
+        "scenario": "selected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 510,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 30,
+        "scenario": "selected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 527,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 31,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 544,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 32,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 561,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 33,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 578,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 34,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 595,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 35,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 612,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 36,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 629,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 37,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 646,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 38,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 663,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 39,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      },
+      {
+        "elapsed_ms": 680,
+        "http_status": 200,
+        "panel_id": 9406,
+        "request_count": 40,
+        "scenario": "unselected_ok",
+        "screen": "bioetl-dq-v2",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "all"
+      }
+    ],
+    "unexplained_400": 0
+  },
+  "t19": {
+    "failure": {
+      "elapsed_ms": 230,
+      "http_status": 503,
+      "panel_id": 0,
+      "request_count": 10,
+      "scenario": "replay_resource_failure",
+      "screen": "bioetl-control-plane-v1",
+      "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "selection": "selected"
+    },
+    "navigation_failures": 0,
+    "opens": [
+      {
+        "elapsed_ms": 23,
+        "http_status": 200,
+        "panel_id": 0,
+        "request_count": 1,
+        "scenario": "selected_ok",
+        "screen": "bioetl-control-plane-v1",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 46,
+        "http_status": 200,
+        "panel_id": 0,
+        "request_count": 2,
+        "scenario": "selected_ok",
+        "screen": "bioetl-control-plane-v1",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 69,
+        "http_status": 200,
+        "panel_id": 0,
+        "request_count": 3,
+        "scenario": "selected_ok",
+        "screen": "bioetl-control-plane-v1",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 92,
+        "http_status": 200,
+        "panel_id": 0,
+        "request_count": 4,
+        "scenario": "selected_ok",
+        "screen": "bioetl-control-plane-v1",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 115,
+        "http_status": 200,
+        "panel_id": 0,
+        "request_count": 5,
+        "scenario": "selected_ok",
+        "screen": "bioetl-control-plane-v1",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 138,
+        "http_status": 200,
+        "panel_id": 0,
+        "request_count": 6,
+        "scenario": "selected_ok",
+        "screen": "bioetl-control-plane-v1",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 161,
+        "http_status": 200,
+        "panel_id": 0,
+        "request_count": 7,
+        "scenario": "selected_ok",
+        "screen": "bioetl-control-plane-v1",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 184,
+        "http_status": 200,
+        "panel_id": 0,
+        "request_count": 8,
+        "scenario": "selected_ok",
+        "screen": "bioetl-control-plane-v1",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 207,
+        "http_status": 200,
+        "panel_id": 0,
+        "request_count": 9,
+        "scenario": "selected_ok",
+        "screen": "bioetl-control-plane-v1",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      },
+      {
+        "elapsed_ms": 230,
+        "http_status": 503,
+        "panel_id": 0,
+        "request_count": 10,
+        "scenario": "replay_resource_failure",
+        "screen": "bioetl-control-plane-v1",
+        "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "selection": "selected"
+      }
+    ],
+    "recovery": {
+      "elapsed_ms": 231,
+      "http_status": 200,
+      "panel_id": 0,
+      "request_count": 11,
+      "scenario": "selected_ok",
+      "screen": "bioetl-control-plane-v1",
+      "selected_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "selection": "selected"
+    },
+    "retry_reissued": true
+  },
+  "t21": {
+    "boundaries": {
+      "0": "fresh",
+      "119": "stale",
+      "120": "unavailable",
+      "29": "fresh",
+      "30": "stale",
+      "480": "unavailable"
+    },
+    "dual_timezone": [
+      {
+        "catalog_age_seconds": 480.0,
+        "catalog_local": "2026-12-16T22:57:00+00:00",
+        "catalog_state": "unavailable",
+        "clocks_independent": true,
+        "report_age_display": "15720s",
+        "report_age_seconds": 15720.0,
+        "saved_local": "2026-12-16T18:43:00+00:00",
+        "timezone": "UTC",
+        "view_local": "2026-12-16T23:05:00+00:00"
+      },
+      {
+        "catalog_age_seconds": 480.0,
+        "catalog_local": "2026-12-17T01:57:00+03:00",
+        "catalog_state": "unavailable",
+        "clocks_independent": true,
+        "report_age_display": "15720s",
+        "report_age_seconds": 15720.0,
+        "saved_local": "2026-12-16T21:43:00+03:00",
+        "timezone": "Asia/Baghdad",
+        "view_local": "2026-12-17T02:05:00+03:00"
+      }
+    ],
+    "missing_saved_timestamp": {
+      "catalog_age_seconds": 480.0,
+      "catalog_local": "2026-12-16T22:57:00+00:00",
+      "catalog_state": "unavailable",
+      "clocks_independent": true,
+      "report_age_display": "Not verified",
+      "report_age_seconds": null,
+      "saved_local": null,
+      "timezone": "UTC",
+      "view_local": "2026-12-16T23:05:00+00:00"
+    },
+    "report_independent_of_catalog": true,
+    "thresholds": {
+      "bounds": "exclusive",
+      "fresh_seconds": 30.0,
+      "maximum_snapshot_age_seconds": 120.0
+    }
+  }
+}

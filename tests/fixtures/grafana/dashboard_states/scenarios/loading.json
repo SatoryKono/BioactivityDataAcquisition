@@ -1,0 +1,14 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "scenario": "loading",
+  "classification": "LOADING",
+  "http_status": 202,
+  "panel_ids": [9002, 9406],
+  "reference_frame": "21_Loading.png",
+  "rows": [],
+  "measured_zero": false,
+  "message": "Catalog or panel query is still in flight.",
+  "operator_visible_reason": "Loading catalog…",
+  "retry_reissues_request": false,
+  "next_action": "Wait for completion; do not render empty or error copy while loading."
+}

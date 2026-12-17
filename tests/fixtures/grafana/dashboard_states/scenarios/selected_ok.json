@@ -1,0 +1,20 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "scenario": "selected_ok",
+  "classification": "SELECTED_OK",
+  "http_status": 200,
+  "panel_ids": [9002, 9406],
+  "reference_frame": null,
+  "rows": [
+    {
+      "run_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "domain": "processing",
+      "status_display": "SUCCESS"
+    }
+  ],
+  "measured_zero": false,
+  "message": "Selected-run donor panels return the exact Run ID.",
+  "operator_visible_reason": "Selected run",
+  "retry_reissues_request": false,
+  "next_action": "Confirm the selected ID matches the request; do not rewrite incompatible selections."
+}

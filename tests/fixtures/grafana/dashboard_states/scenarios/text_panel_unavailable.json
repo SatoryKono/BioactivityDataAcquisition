@@ -1,0 +1,15 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "scenario": "text_panel_unavailable",
+  "classification": "TEXT_PANEL_UNAVAILABLE",
+  "http_status": 200,
+  "panel_ids": [9002, 9406],
+  "reference_frame": "24_Unknown.png",
+  "rows": [],
+  "measured_zero": false,
+  "message": "Text panel content cannot be resolved; status remains UNKNOWN.",
+  "operator_visible_reason": "Text panel unavailable",
+  "retry_reissues_request": true,
+  "retry_label": "Retry",
+  "next_action": "Keep UNKNOWN distinct from empty success; Retry reloads the panel query."
+}

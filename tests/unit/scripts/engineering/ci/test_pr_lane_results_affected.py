@@ -1839,6 +1839,14 @@ def test_shadow_compare_routes_codex_launchers_and_guidance(changed_file: str) -
             "tests/fixtures/grafana/not-reviewed-catalog/example.json",
         ),
         (
+            "tests/fixtures/grafana/dashboard_states/scenarios/http_503.json",
+            {
+                "tests/unit/grafana/test_rev04_v06_control_data.py",
+                "tests/integration/test_dashboard_state_fixture_contract.py",
+            },
+            "tests/fixtures/grafana/not-reviewed-dashboard-states/example.json",
+        ),
+        (
             "grafana/dashboards-adaptive/profile.json",
             {
                 "tests/unit/scripts/test_adaptive_dashboard_profile.py",

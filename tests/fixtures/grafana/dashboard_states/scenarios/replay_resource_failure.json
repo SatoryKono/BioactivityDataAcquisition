@@ -1,0 +1,16 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "scenario": "replay_resource_failure",
+  "classification": "REPLAY_RESOURCE_FAILURE",
+  "http_status": 503,
+  "panel_ids": [],
+  "dashboard_uids": ["bioetl-control-plane-v1"],
+  "reference_frame": "09_Error.png",
+  "rows": [],
+  "measured_zero": false,
+  "message": "Replay readiness resources failed to load.",
+  "operator_visible_reason": "Replay resources unavailable",
+  "retry_reissues_request": true,
+  "retry_label": "Retry",
+  "next_action": "Show the resource failure and Retry; after recovery expose readiness data again."
+}

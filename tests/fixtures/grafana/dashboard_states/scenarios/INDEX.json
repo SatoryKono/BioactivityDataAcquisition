@@ -1,0 +1,86 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "issue": "#14493",
+  "description": "Control-data scenarios for selection, retry and failure states (rev.04 V06).",
+  "clock": "tests/fixtures/grafana/dashboard_states/clock.json",
+  "production_mount": false,
+  "disjoint_from": "dashboard_state_fixture_v1",
+  "donor_panels": {
+    "bioetl-overview-v2": 9002,
+    "bioetl-dq-v2": 9406
+  },
+  "acceptance": {
+    "t01_opens": 40,
+    "t19_replay_opens": 10,
+    "reference_frames": [
+      "09_Error.png",
+      "20_Empty.png",
+      "21_Loading.png",
+      "22_Timeout.png",
+      "23_Old.png",
+      "24_Unknown.png"
+    ]
+  },
+  "scenarios": {
+    "empty": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/empty.json",
+      "classification": "EMPTY",
+      "http_status": 200,
+      "reference_frame": "20_Empty.png"
+    },
+    "zero": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/zero.json",
+      "classification": "ZERO",
+      "http_status": 200,
+      "reference_frame": null
+    },
+    "loading": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/loading.json",
+      "classification": "LOADING",
+      "http_status": 202,
+      "reference_frame": "21_Loading.png"
+    },
+    "http_503": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/http_503.json",
+      "classification": "SERVICE_UNAVAILABLE",
+      "http_status": 503,
+      "reference_frame": "09_Error.png"
+    },
+    "timeout": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/timeout.json",
+      "classification": "TIMEOUT",
+      "http_status": 504,
+      "reference_frame": "22_Timeout.png"
+    },
+    "text_panel_unavailable": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/text_panel_unavailable.json",
+      "classification": "TEXT_PANEL_UNAVAILABLE",
+      "http_status": 200,
+      "reference_frame": "24_Unknown.png"
+    },
+    "replay_resource_failure": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/replay_resource_failure.json",
+      "classification": "REPLAY_RESOURCE_FAILURE",
+      "http_status": 503,
+      "reference_frame": "09_Error.png"
+    },
+    "selected_ok": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/selected_ok.json",
+      "classification": "SELECTED_OK",
+      "http_status": 200,
+      "reference_frame": null
+    },
+    "unselected_ok": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/unselected_ok.json",
+      "classification": "UNSELECTED_OK",
+      "http_status": 200,
+      "reference_frame": null
+    },
+    "catalog_stale": {
+      "path": "tests/fixtures/grafana/dashboard_states/scenarios/catalog_stale.json",
+      "classification": "CATALOG_STALE",
+      "http_status": 200,
+      "reference_frame": "23_Old.png"
+    }
+  }
+}
