@@ -991,7 +991,7 @@ def test_dq_score_chart_keeps_readable_height_with_semantic_legend() -> None:
     donor = next(p for p in overview["panels"] if p["id"] == 9002)
     assert "run_id=${run_id}" in donor["targets"][0]["url"]
     assert "UNKNOWN" in quality["description"]
-    assert "historical run overrides" in quality["description"]
+    assert "pipeline's current DQ configuration" in quality["description"]
     assert "quarantined" in quality["description"].lower()
 
 

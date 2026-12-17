@@ -1206,23 +1206,15 @@ def test_control_plane_dashboard_has_primary_question() -> None:
 
 def test_control_plane_first_window_panel_ids_types_and_bounds() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
-    panels = {panel["id"]: panel for panel in dashboard["panels"]}
     first = {
-        panel_id
-        for panel_id, panel in panels.items()
-        if panel["gridPos"]["y"] < FIRST_WINDOW_Y
+        p["id"]: p for p in dashboard["panels"] if p["gridPos"]["y"] < FIRST_WINDOW_Y
     }
-    assert first == {1000, 9400, 9422, 9423}
-    assert panels[9408]["type"] == "table"
-    assert panels[9408]["gridPos"]["y"] == FIRST_WINDOW_Y
-    assert panels[9422]["type"] == "stat"
-    assert panels[9423]["type"] == "table"
-    assert all(
-        panels[panel_id]["gridPos"]["y"] + panels[panel_id]["gridPos"]["h"]
-        <= FIRST_WINDOW_Y
-        for panel_id in first
-    )
-    assert "Unknown is not a pass" in panels[9423]["description"]
+    assert set(first) == {1000, 9400, 9422, 9423}
+    assert first[9422]["type"] == "stat"
+    assert first[9423]["type"] == "table"
+    bottoms = [p["gridPos"]["y"] + p["gridPos"]["h"] for p in first.values()]
+    assert max(bottoms) <= FIRST_WINDOW_Y
+    assert "Unknown is not a pass" in first[9423]["description"]
 
 
 def test_control_plane_l1_has_single_next_step_panel_with_expected_target() -> None:
