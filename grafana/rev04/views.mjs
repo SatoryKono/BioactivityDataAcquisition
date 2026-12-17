@@ -60,7 +60,7 @@ export function route(page, search) {
   return url;
 }
 
-function copyID(id) {
+export function copyID(id) {
   if (!identities.test(id)) return 'Not selected';
   return button(id.slice(0, 8) + '…' + id.slice(-4), () => {
     const field = Object.assign(el('input', ''), { readOnly: true, value: id, size: 38 });
@@ -106,7 +106,20 @@ function instantText(value) {
   return reportClock(value, zone === 'Asia/Baghdad' ? 'Asia/Baghdad' : 'UTC');
 }
 
-function explorer(rows, params) {
+function statusBadge(value) {
+  const state = String(value ?? 'Unknown');
+  const color = {
+    ok: 'ok',
+    success: 'ok',
+    warn: 'warn',
+    failed: 'bad',
+    incomplete: 'warn',
+    blocked: 'bad',
+  }[state.toLowerCase()];
+  return el('span', 'pill ' + (color || 'muted'), state);
+}
+
+function explorer(rows, params, state) {
   const data = catalog(rows);
   const list = data.map((row) => {
     const choice = pick(row, params);
@@ -120,17 +133,22 @@ function explorer(rows, params) {
       row.pipeline,
       copyID(row.run_id),
       instantText(row.started_at),
-      row.status,
-      row.replay_readiness_status,
+      statusBadge(row.status),
+      statusBadge(row.replay_readiness_status),
       actions,
     ];
   });
-  return panel(
+  const content = panel(
     'Latest 20 launches',
     table(['Pipeline', 'Run ID', 'Started ↓', 'Processing', 'Replay', 'Open'], list),
     el('div', 'note', list.length + ' launches · ' + (list.length ? 'Most recent first' : 'No matches')),
     el('div', 'pad', urlLink('Reset selection', route(1, new URLSearchParams()))),
   );
+  content.querySelector('.head').classList.add('space');
+  content.querySelector('.head').append(el('small', 'muted', state));
+  const selected = data.findIndex((r) => r.run_id === params.get('var-run_id'));
+  if (selected >= 0) content.querySelectorAll('tbody tr')[selected].classList.add('selected');
+  return content;
 }
 
 function comparison(first, read, params) {
@@ -212,7 +230,7 @@ export async function reports({ api, model, screen, params, root }) {
     return records(response.results[query.refId]);
   };
   const state = await catalogState(model, api, params);
-  if (screen === 1) return [el('div', 'note', state), explorer(await read(3010), params)];
+  if (screen === 1) return [explorer(await read(3010), params, state)];
   const selected = params.get('var-run_id');
   if (!identities.test(selected))
     return [panel('Choose a run', el('div', 'pad', urlLink('Open catalog', route(1, params))))];
@@ -319,7 +337,13 @@ export async function reports({ api, model, screen, params, root }) {
   const output = balance.map((row) => {
     const layer = String(row.parameter).replace(/^\d+ /, '');
     const stage = stages.find((s) => s.stage_id?.toLowerCase() === layer.toLowerCase());
-    return [layer, stage?.records_in, stage?.records_out, row.value, row.quarantined, row.percentage];
+    let share = row.percentage;
+    if (typeof share === 'number' && share >= 0 && share <= 100 && Number(balance[0]?.value) > 0) {
+      const bar = el('i', layer === 'Silver' ? 'low' : '');
+      bar.style.width = share + '%';
+      share = el('span', '', el('span', 'bar', bar), share.toFixed(1) + '%');
+    } else if (Number(balance[0]?.value) === 0) share = 'N/A';
+    return [layer, stage?.records_in, stage?.records_out, row.value, row.quarantined, share];
   });
   const silver = output.find((row) => row[0] === 'Silver');
   const delta = difference(silver?.[2], silver?.[3]);
@@ -336,7 +360,6 @@ export async function reports({ api, model, screen, params, root }) {
     ),
     panel(
       'Processed records',
-      el('div', 'note', state + ' · Saved ' + instantText(context.saved_assessment_at)),
       table(
         ['Layer', 'Stage in', 'Stage out', 'Ledger output', 'Quarantined', 'Share of Bronze'],
         output,
@@ -344,13 +367,19 @@ export async function reports({ api, model, screen, params, root }) {
     ),
     el(
       'div',
-      'notice',
+      'notice space',
       delta === null
         ? 'Silver comparison unavailable'
         : 'Silver · stage out − ledger valid = ' +
             delta +
             ' · reconcile populations before inferring loss.',
+      button('View evidence ↓', () => {
+        evidence.open = true;
+        evidence.querySelector('summary').focus();
+        evidence.scrollIntoView();
+      }),
     ),
     evidence,
+    el('div', 'note', state + ' · Saved ' + instantText(context.saved_assessment_at)),
   ];
 }

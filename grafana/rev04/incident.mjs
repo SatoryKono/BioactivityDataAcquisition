@@ -1,6 +1,6 @@
 import { native, query, rank, samples, uid } from './data.mjs';
 
-import { button, el, panel, reports, route, urlLink } from './views.mjs';
+import { button, copyID, el, panel, reports, route, urlLink } from './views.mjs';
 import { services } from './services.mjs';
 
 const root = new URL('../../', location.href);
@@ -44,7 +44,7 @@ for (const a of document.querySelectorAll('[data-route]')) {
 }
 document.addEventListener('click', (event) => {
   const anchor = event.target.closest('a');
-  if (anchor && anchor.pathname !== location.pathname) back();
+  if (anchor && (anchor.pathname !== location.pathname || anchor.search !== location.search)) back();
 });
 $('select').onchange = (event) => location.assign(route(event.target.value, params));
 $('.right.muted').replaceWith(
@@ -206,19 +206,26 @@ async function show() {
   const title = $('select').selectedOptions[0].textContent;
   document.title = 'BioETL · ' + title;
   const main = $('article');
-  const context = el(
-    'div',
-    'context space',
-    el('span', '', params.get('var-pipeline') || 'All pipelines'),
-    el(
-      'span',
-      '',
-      screen > 5
-        ? params.get('from') + ' → ' + params.get('to')
-        : params.get('var-run_id') || 'No selection',
-    ),
-    urlLink('Native dashboard →', native(root, screen, params)),
-  );
+  const filter = (key) => {
+    const value = params.get('var-' + key);
+    return !value || ['.*', '$__all', '__all'].includes(value) ? 'All' : value;
+  };
+  const scope =
+    screen > 5
+      ? el('span', '', 'Window　', params.get('from'), ' → ', params.get('to'))
+      : el(
+          'span',
+          '',
+          'Workflow　',
+          el('b', '', filter('workflow')),
+          '　 Pipeline　',
+          el('b', '', filter('pipeline')),
+          '　 Run type　',
+          el('b', '', filter('run_type')),
+        );
+  const context = el('div', 'context space', scope);
+  if (screen <= 4) context.append(el('span', 'line', 'Run ID　', copyID(params.get('var-run_id'))));
+  context.append(urlLink('Native dashboard →', native(root, screen, params)));
   const slot = el('section', '', 'Loading…');
   main.replaceChildren(
     el(
