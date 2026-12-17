@@ -30,6 +30,7 @@ async function main() {
     locale: fixture.locale,
   });
   const evidence = { browser: browser.version(), profile: process.argv[3], openings: [], scenarios: {} };
+  const comparisonResponses = [];
   try {
     const login = await context.request.post(new URL('/login', grafana).href, {
       data: { user: process.env.V02_GRAFANA_USER, password: process.env.V02_GRAFANA_PASSWORD },
@@ -45,6 +46,8 @@ async function main() {
       if (new URL(response.url()).pathname === '/api/ds/query') {
         const targets = response.request().postDataJSON().queries;
         queries.push({ http: response.status(), urls: targets.map((target) => target.url) });
+        if (targets.some(({ url }) => url?.startsWith('/ops/observability/pipeline-run-report?')))
+          comparisonResponses.push(response.json().catch(() => ({})));
       }
     });
 
@@ -190,8 +193,97 @@ async function main() {
     await ready('Exact replay');
     assert.equal(selectedEvents(await control('events'))[0].query.run_id, run.run_id);
     evidence.scenarios.assetFailure = '404 module, retry loaded Replay and sent the donor query';
+
+    const screenshot = (name) => page.screenshot({ path: path.join(directory, name) });
+    async function compareWith(id, pipeline = run.pipeline) {
+      await page.getByRole('textbox', { name: 'Second run UUID' }).fill(id);
+      await page.getByRole('textbox', { name: 'Pipeline for run B' }).fill(pipeline);
+      await page.getByRole('button', { name: 'Compare', exact: true }).click();
+    }
+
+    await start('healthy', 2);
+    await ready('Exact replay');
+    await text(/READY ·/).waitFor();
+    await text('Catalog verdict').waitFor();
+    await screenshot('02_Replay_Readiness_Dark.png');
+
+    await start('blocked', 2);
+    await text(/BLOCKED · First blocker: checkpoint missing/).waitFor();
+    await screenshot('14_Blocked.png');
+    await page.getByRole('link', { name: 'Inspect Trust ↓' }).click();
+    assert.equal(await page.locator('#trust').evaluate((el) => document.activeElement === el), true);
+    const trust = page.locator('#trust');
+    assert.match(await trust.innerText(), /Processing\s+SUCCESS[\s\S]+Trust\s+OK[\s\S]+Run verdict\s+WARN/i);
+    await screenshot('18_Trust.png');
+    const replayEvents = await control('events');
+    assert.equal(selectedEvents(replayEvents).length, 1);
+    assert.ok(replayEvents.some(({ query, path }) =>
+      path.endsWith('/pipeline-run-reports') && query.lookup_run_id === run.run_id));
+    assert.ok(replayEvents.every(({ path }) => !path.includes('start-replay')));
+
+    await start('healthy', 3);
+    await ready('Selected run');
+    await screenshot('03_Run_Overview_Dark.png');
+    const aUrl = page.url();
+    const links = await page.locator('a[href*="viewPanel="]').evaluateAll((nodes) => nodes.map((a) => a.href));
+    const byPanel = new Map(links.map((href) => {
+      const url = new URL(href);
+      return [url.searchParams.get('viewPanel'), url];
+    }));
+    for (const id of ['9605', '9606', '2005']) {
+      const destination = byPanel.get(id);
+      assert.equal(destination.searchParams.get('var-run_id'), null);
+      assert.equal(destination.searchParams.get('timezone'), 'Asia/Baghdad');
+    }
+    for (const id of ['9002', '9480', '9481', '9482', '9483'])
+      assert.equal(byPanel.get(id).searchParams.get('var-run_id'), run.run_id);
+
+    await page.getByText('Compare A / B', { exact: true }).click();
+    const comparison = fixture.comparison;
+    await compareWith(comparison.run_b);
+    const delta = String(comparison.out_a - comparison.out_b);
+    await page.getByRole('cell', { name: delta, exact: true }).waitFor();
+    await screenshot('15_Compare.png');
+    const outcomes = {};
+    for (const [id, pipeline, message] of [
+      [comparison.schema_mismatch, run.pipeline, 'Comparison unavailable · Report schema differs'],
+      [comparison.interval_mismatch, run.pipeline, 'Comparison unavailable · Run interval differs'],
+      [comparison.pipeline_mismatch, 'chembl_activity', 'Comparison unavailable · Pipeline differs'],
+      [comparison.missing, run.pipeline, 'Run B · Saved report missing'],
+    ]) {
+      await compareWith(id, pipeline);
+      await text(message).waitFor();
+      assert.equal(await page.getByRole('cell', { name: delta, exact: true }).count(), 0);
+      assert.equal(page.url(), aUrl);
+      outcomes[id] = message;
+    }
+    const comparisonEvents = (await control('events')).filter(({ path }) => path.endsWith('/pipeline-run-report'));
+    assert.equal(comparisonEvents.length, 10);
+    assert.equal(comparisonEvents.filter(({ query }) => query.run_id === run.run_id).length, 5);
+    await page.getByText('Compare A / B', { exact: true }).click();
+    await ready('Selected run');
+    assert.equal(page.url(), aUrl);
+    assert.equal(await page.getByRole('textbox', { name: 'Second run UUID' }).isVisible(), false);
+    await page.getByText('Compare A / B', { exact: true }).click();
+    assert.equal(await page.getByRole('textbox', { name: 'Second run UUID' }).inputValue(), '');
+
+    const prom = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === '/api/ds/query' &&
+      (response.request().postDataJSON()?.queries ?? []).some(({ datasource, expr }) =>
+        datasource?.uid === 'prometheus' && expr?.includes('BioETL.*') && expr.includes('ALERTS')),
+      { timeout: 30000 },
+    );
+    await page.getByRole('link', { name: 'Review Fleet Alerts', exact: true }).click();
+    const actual = await prom;
+    assert.ok(actual.ok());
+    const fleet = actual.request().postDataJSON().queries.filter(({ datasource }) => datasource?.uid === 'prometheus');
+    assert.ok(fleet.every(({ expr }) => !/run_id/.test(expr) && !expr.includes(run.run_id)));
+    evidence.scenarios.replay = { replayEvents, outcomes, comparisonEvents, fleet: fleet.map(({ expr }) => expr) };
+
   } catch (error) {
     evidence.error = error.stack;
+    evidence.comparisonResponses = await Promise.all(comparisonResponses);
+    evidence.ops = await control('events');
     const page = context.pages().at(-1);
     if (page) {
       evidence.page = await page.locator('body').innerText().catch(() => null);
