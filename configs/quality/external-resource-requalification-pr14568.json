@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "82041e0d0c671b58ccfe52fa3cf0a0ea72b2829a",
+  "source_ref": "dce4ea3cbbecf355668f9c1896c418f22ed3f980",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "Add only a frozen local name set, a public vocabulary digest and exact alias lookup. No I/O, acquired resources or changes to the official family ID map."
+  }
+}
