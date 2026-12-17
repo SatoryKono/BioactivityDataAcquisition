@@ -42,6 +42,13 @@ for (const a of document.querySelectorAll('[data-route]')) {
     if (panel) a.textContent = a.textContent.replace('↓', '→');
   }
 }
+if (screen === 5) {
+  const selectedRun = copyID(params.get('var-run_id'));
+  if (selectedRun instanceof HTMLButtonElement) {
+    selectedRun.setAttribute('aria-label', 'Copy selected run ID');
+    $('[data-route="5/selected"]').after(selectedRun);
+  }
+}
 document.addEventListener('click', (event) => {
   const anchor = event.target.closest('a');
   if (anchor && (anchor.pathname !== location.pathname || anchor.search !== location.search)) back();
