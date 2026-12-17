@@ -68,15 +68,20 @@ async function capture(browserPath, directory, source) {
       assert.equal(url.search + url.hash, frame.route, name);
       const actual = await page.evaluate((id) => {
         const target = id && document.getElementById(id);
-        const bounds = target?.getBoundingClientRect();
+        let expanded = null;
+        if (target?.matches('details')) {
+          expanded = target.open;
+        } else if (target) {
+          const bounds = target.getBoundingClientRect();
+          expanded = bounds.height > 0 && bounds.top >= 0 && bounds.top < innerHeight;
+        }
         return {
           width: innerWidth,
           height: innerHeight,
           dpr: devicePixelRatio,
           zoom: visualViewport.scale,
           light: document.body.classList.contains('light'),
-          expanded: target?.matches('details') ? target.open
-            : bounds ? bounds.height > 0 && bounds.top >= 0 && bounds.top < innerHeight : null,
+          expanded,
         };
       }, frame.expanded);
       assert.deepEqual(actual, {
