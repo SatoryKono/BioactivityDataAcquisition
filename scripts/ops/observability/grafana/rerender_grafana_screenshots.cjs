@@ -1653,7 +1653,16 @@ async function disableDashboardAutoRefresh(page, timeout) {
     await page.getByRole("menu").getByText("Off", { exact: true }).click({ timeout });
   }
   await offPicker.waitFor({ state: "visible", timeout });
-  await page.waitForURL(url => !url.searchParams.has("refresh"), { timeout });
+  // Grafana keeps `refresh=off` in the URL when the saved interval is empty
+  // (service dashboards such as Grafana Metrics); an explicit "off" already
+  // states that auto-refresh is disabled, so the parameter may stay.
+  await page.waitForURL(
+    url => {
+      const refresh = url.searchParams.get("refresh");
+      return !refresh || refresh === "off";
+    },
+    { timeout },
+  );
   return "off";
 }
 
