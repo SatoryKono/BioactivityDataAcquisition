@@ -33,6 +33,17 @@ from typing import Any
 
 import pytest
 
+from scripts.engineering.qa.dashboard_data_bearing import (
+    datasource_uid,
+    extract_query_bindings,
+    index_panels_by_id,
+    iter_enabled_target_dicts,
+)
+from tests.integration._dashboard_layout_budgets import (
+    LAYOUT_PROFILES,
+    layout_dashboard_files,
+    service_files,
+)
 from tests.integration._grafana_dashboard_links_support import (
     _RANKED_ACTION_LINK,
     _ranked_action_routes,
@@ -64,15 +75,6 @@ ALLOWED_PANEL_TYPES = frozenset(
         "state-timeline",
         "heatmap",
     }
-)
-
-# Datasource identities the suite is allowed to reference. Loki/Tempo and any
-# other datasource families are rejected (ADR-010 monitoring-surface reduction).
-ALLOWED_DATASOURCE_STRINGS = frozenset(
-    {"Prometheus", "BioETL Ops HTTP", "-- Grafana --", "Grafana"}
-)
-ALLOWED_DATASOURCE_TYPES = frozenset(
-    {"prometheus", "grafana", "datasource", "yesoreyeram-infinity-datasource"}
 )
 
 # Deterministic single/aggregate reducers permitted for stat/gauge panels.
@@ -149,11 +151,11 @@ _GRID_COLUMNS = 24
 
 
 def _panel_datasources(panel: dict[str, Any]):
-    """Yield the panel-level datasource and every target-level datasource."""
+    """Yield panel/target datasources including Adaptive currentView queries."""
     if "datasource" in panel:
         yield panel.get("datasource")
-    for target in panel.get("targets", []) or []:
-        if isinstance(target, dict) and "datasource" in target:
+    for _, target in iter_enabled_target_dicts(panel):
+        if target is not None and "datasource" in target:
             yield target.get("datasource")
 
 
@@ -239,31 +241,20 @@ def test_panels_fit_within_grid_columns() -> None:
 # --- 4. Datasource allowlist ------------------------------------------------
 
 
-def test_panel_datasources_use_allowed_identities() -> None:
-    """Every panel/target datasource must be a known shipped datasource."""
-    for dashboard_path in get_dashboard_files():
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_panel_datasources_use_allowed_identities(profile: str) -> None:
+    """Check every active binding, including invalid siblings of a valid one."""
+    for dashboard_path in (*layout_dashboard_files(profile), *service_files(profile)):
         dashboard = load_dashboard(dashboard_path)
-        for panel in get_dashboard_panels(dashboard):
-            for datasource in _panel_datasources(panel):
-                ident = (
-                    f"{dashboard_path.name}:id={panel.get('id')} "
-                    f"{panel.get('title')!r} datasource={datasource!r}"
+        panels = index_panels_by_id(dashboard["panels"])
+        for panel in panels.values():
+            ident = f"{profile}:{dashboard_path.name}:id={panel['id']}"
+            for source in _panel_datasources(panel):
+                assert datasource_uid(source) is not None, (
+                    f"{ident} unknown datasource {source!r}"
                 )
-                if datasource is None:
-                    continue
-                if isinstance(datasource, str):
-                    assert datasource in ALLOWED_DATASOURCE_STRINGS, (
-                        f"{ident} uses an unknown datasource string"
-                    )
-                elif isinstance(datasource, dict):
-                    ds_type = str(datasource.get("type") or "")
-                    ds_uid = str(datasource.get("uid") or "")
-                    assert ds_type in ALLOWED_DATASOURCE_TYPES or ds_uid in {
-                        "prometheus",
-                        "grafana",
-                    }, f"{ident} uses an unknown datasource identity"
-                else:
-                    pytest.fail(f"{ident} has a malformed datasource reference")
+            for binding in extract_query_bindings(panel, panels_by_id=panels):
+                assert binding.valid, f"{ident} {binding}"
 
 
 # --- 5. Removed Loki/Tempo/quarantine-explorer datasources stay gone --------

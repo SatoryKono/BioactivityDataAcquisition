@@ -39,11 +39,14 @@ def _by_uid(*uids: str) -> dict[str, dict[str, object]]:
     return {uid: {"uid": uid} for uid in uids}
 
 
-def test_shipped_dashboards_meet_performance_budgets() -> None:
+@pytest.mark.parametrize(
+    "directory", ["grafana/dashboards", "grafana/dashboards-adaptive"]
+)
+def test_shipped_dashboards_meet_performance_budgets(directory: str) -> None:
     budgets_path = Path("docs/03-guides/dashboards/contracts/performance-budgets.yaml")
     violations, warnings, report = evaluate(
         budgets_path,
-        Path("grafana/dashboards"),
+        Path(directory),
     )
     assert not violations, "\n".join(violations)
     assert report["measurements"], "expected measurements for shipped dashboards"

@@ -29,17 +29,12 @@ def _load_allowlist() -> tuple[frozenset[str], frozenset[str]]:
 
 
 def _panel_queries(panel: dict[str, object]) -> list[tuple[str, str]]:
+    from scripts.engineering.qa.dashboard_data_bearing import iter_promql_expressions
+
     title = str(panel.get("title", ""))
-    rows: list[tuple[str, str]] = []
-    raw_targets = panel.get("targets", [])
-    if not isinstance(raw_targets, list):
-        raw_targets = []
-    for target in raw_targets:
-        if not isinstance(target, dict):
-            continue
-        expr = target.get("expr", "")
-        if isinstance(expr, str) and expr.strip():
-            rows.append((title, expr))
+    rows: list[tuple[str, str]] = [
+        (title, expr) for _mechanism, expr in iter_promql_expressions(panel)
+    ]
     if panel.get("type") == "row":
         nested_panels = panel.get("panels", [])
         if not isinstance(nested_panels, list):

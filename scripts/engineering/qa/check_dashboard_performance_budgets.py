@@ -32,32 +32,16 @@ def _iter_root_first_screen(
 
 
 def _panel_exprs(panel: dict[str, Any]) -> list[str]:
-    exprs: list[str] = []
-    for target in panel.get("targets") or []:
-        if not isinstance(target, dict):
-            continue
-        expr = target.get("expr")
-        if isinstance(expr, str) and expr.strip():
-            exprs.append(expr)
-    return exprs
+    from scripts.engineering.qa.dashboard_data_bearing import iter_promql_expressions
+
+    return [expr for _mechanism, expr in iter_promql_expressions(panel)]
 
 
 def _is_ops_http_panel(panel: dict[str, Any]) -> bool:
-    title = str(panel.get("title") or "").strip().lower()
-    if title in {"id", "processed records"}:
-        return True
-    for target in panel.get("targets") or []:
-        if not isinstance(target, dict):
-            continue
-        url = str(target.get("url") or "")
-        if "/ops/" in url or "processed-records" in url or "run-identity" in url:
-            return True
-        ds = target.get("datasource")
-        if isinstance(ds, dict) and str(ds.get("type") or "").startswith(
-            "yesoreyeram-infinity"
-        ):
-            return True
-    return False
+    from scripts.engineering.qa.dashboard_data_bearing import extract_query_bindings
+
+    # Reused dashboard results do not issue another HTTP request.
+    return any(binding.ops_http for binding in extract_query_bindings(panel))
 
 
 def _expr_has_range_ref(expr: str) -> bool:
