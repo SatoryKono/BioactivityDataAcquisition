@@ -3,7 +3,13 @@
 **Версия документа:** 2.4.0
 **Дата обновления:** 2026-07-28
 **Статус:** Opt-in local adjunct (ADR-010) — not part of the default release bundle
-**Совместимость:** BioETL v6.x (current main), Grafana 12, Prometheus 3.x
+**Совместимость:** BioETL v6.x (current main), Prometheus 3.x
+
+[Compose для мониторинга](../docker-compose.monitoring.yml) поставляет Grafana **13.2.3**.
+Для проверки сопоставьте `services.grafana.image` с полем `image` в
+[манифесте образа](tooling/router-v7-bridge/managed-image.json).
+Поле `grafana_version` указывает версию этого образа. Диапазон совместимых
+версий Grafana здесь не определён.
 
 > **Removed 2026-07-23:** Loki, Promtail, Tempo, Quarantine Explorer UI
 > (`bioetl quarantine serve` / Infinity “Quarantine Explorer” / Silver Reject Explorer dashboard).
@@ -2823,18 +2829,26 @@ ______________________________________________________________________
 
 ### 28.1 Ограничение доступа к Grafana
 
-По умолчанию Grafana доступна без аутентификации (`GF_AUTH_ANONYMOUS_ENABLED=true`). Это подходит для локальной разработки, но в production необходимо включить аутентификацию:
+Штатный Compose публикует порт Grafana только на loopback хоста
+(`127.0.0.1:3000`). Он отключает самостоятельную регистрацию и не задаёт
+`GF_AUTH_ANONYMOUS_ENABLED`. Привязка порта ограничивает сетевой доступ.
+Чтобы узнать, разрешён ли анонимный просмотр и какие права есть у посетителей,
+проверьте настройки аутентификации и ролей конкретного экземпляра Grafana,
+а также настройки прокси, если он используется.
+
+Для запуска Compose требуется непустая переменная `GF_SECURITY_ADMIN_PASSWORD`.
+Grafana использует её при первой инициализации. Изменение переменной не
+сбрасывает пароль администратора на существующем томе.
+
+Фрагмент настроек сервиса `grafana` из `docker-compose.monitoring.yml`
 
 ```yaml
-# docker-compose.monitoring.yml — production конфигурация
+ports:
+  - "127.0.0.1:3000:3000"
 environment:
-  GF_AUTH_ANONYMOUS_ENABLED: "false"
-  GF_SECURITY_ADMIN_USER: "admin"
-  GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD}"  # Из .env файла
-  GF_USERS_ALLOW_SIGN_UP: "false"
+  - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:?GF_SECURITY_ADMIN_PASSWORD is required}
+  - GF_USERS_ALLOW_SIGN_UP=false
 ```
-
-Для организаций с SSO рекомендуется настроить OAuth2-интеграцию (поддерживаются Google, GitHub, LDAP, SAML).
 
 ### 28.2 Защита metrics endpoint
 
