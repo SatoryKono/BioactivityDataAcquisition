@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import yaml
 
 FIXTURE = json.loads(Path(__file__).with_name("rev04.json").read_text(encoding="utf-8"))
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[5]
 CONTRACT = yaml.safe_load(
     (ROOT / "docs/03-guides/dashboards/contracts/selector-contracts.yaml").read_text(
         encoding="utf-8"

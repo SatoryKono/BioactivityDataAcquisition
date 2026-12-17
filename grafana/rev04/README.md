@@ -39,7 +39,7 @@ with `python ../../tests/fixtures/grafana/rev04/routes.py ../dashboards ../dashb
 and compare stdout with routes.csv. Do not replace a reference automatically.
 
 For the repeatability and failure-state review, the fixture in
-`tests/fixtures/grafana/dashboard_states/rev04.json` fixes the browser clock,
+`tests/fixtures/grafana/rev04/scenarios/rev04.json` fixes the browser clock,
 the locale, the selected ID and the report timestamp. Run `rev04_ops.py PORT`
 from that directory and bind the disposable Infinity datasource to
 `http://127.0.0.1:PORT`. Use the installed Native or Adaptive dashboard
