@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const {
@@ -20,12 +21,11 @@ const screens = [
 ];
 const viewportModes = [[1366, 768], [1440, 900], [1920, 1080], [2560, 1440]];
 const zoomModes = [100, 125, 150, 200];
-const output = process.argv[2];
-const profile = process.argv[3];
-const mode = process.argv[4];
+const profile = process.argv[2];
+const mode = process.argv[3];
 const smoke = mode === 'smoke';
-assert.ok(output, 'Output directory is required');
-assert.ok([undefined, 'smoke', 'rollback'].includes(mode), 'Unsupported acceptance mode');
+assert.ok(process.argv.length <= 4 && [undefined, 'smoke', 'rollback'].includes(mode),
+  'Use PROFILE [smoke|rollback]');
 const sources = candidateSources(path.resolve(__dirname, '../../../../..'), profile, screens.map(([uid]) => uid));
 const grafana = new URL(process.env.V02_GRAFANA_URL);
 assert.equal(grafana.hostname, '127.0.0.1', 'Use a disposable Grafana instance');
@@ -49,7 +49,8 @@ function pilotURL(screen, theme) {
 
 
 async function main() {
-  fs.mkdirSync(output, { recursive: true });
+  const output = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'bioetl-rev04-'));
+  console.log('V09 evidence directory: ' + output);
   const render = await createNativeZoomContext(chromium, {
     executablePath: process.env.V02_CHROMIUM, locale: 'en-US', timezoneId: 'Asia/Baghdad',
   });

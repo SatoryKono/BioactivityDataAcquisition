@@ -30,7 +30,8 @@ function candidateSources(repo, profile, uids) {
   const selected = profile?.toLowerCase();
   assert.ok(['native', 'canonical', 'adaptive'].includes(selected), 'Expected Native or Adaptive profile');
   const directory = selected === 'adaptive' ? 'dashboards-adaptive' : 'dashboards';
-  const git = (args) => execFileSync('git', ['-C', repo, ...args], { maxBuffer: 4 * 1024 * 1024 });
+  const executable = process.platform === 'win32' ? 'C:/Program Files/Git/cmd/git.exe' : '/usr/bin/git';
+  const git = (args) => execFileSync(executable, ['-C', repo, ...args], { maxBuffer: 4 * 1024 * 1024 });
   const commit = git(['rev-parse', 'HEAD']).toString().trim();
   const read = (file) => git(['show', commit + ':' + file]);
   return {
