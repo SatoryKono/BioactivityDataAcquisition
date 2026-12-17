@@ -34,6 +34,13 @@ test('bind profiles and pilot assets to immutable objects in the candidate commi
   assert.throws(() => candidateSources(repo, 'fallback', [uid]), /Expected Native or Adaptive/);
 });
 
+test('hash reordered keys identically without folding distinct Unicode keys', () => {
+  const expected = { panels: [{ A: 1, a: 2, 'e\u0301': 3, '\u00e9': 4 }] };
+  const reordered = { panels: [{ '\u00e9': 4, 'e\u0301': 3, a: 2, A: 1 }] };
+  assert.equal(dashboardHash(reordered), hash(JSON.stringify(expected)));
+  assert.equal(dashboardHash(expected), dashboardHash(reordered));
+});
+
 test('ignore only revision and database identity at the dashboard root', () => {
   const reordered = { panels: [{ targets: [{ expr: 'up' }], id: 40 }], version: 500, id: 2, uid };
   assert.equal(dashboardHash(reordered), dashboardHash(model));

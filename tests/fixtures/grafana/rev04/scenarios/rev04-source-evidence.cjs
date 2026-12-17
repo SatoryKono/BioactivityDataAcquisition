@@ -13,10 +13,16 @@ const modelFiles = {
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
+// Preserve the original UTF-16 ordering even for keys that collate as equal.
+function compareKeys(a, b) {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 function sortedJSON(value) {
   if (Array.isArray(value)) return value.map(sortedJSON);
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, sortedJSON(value[key])]));
+    return Object.fromEntries(Object.keys(value).sort(compareKeys).map((key) => [key, sortedJSON(value[key])]));
   }
   return value;
 }
