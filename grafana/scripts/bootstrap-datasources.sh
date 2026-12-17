@@ -72,6 +72,9 @@ LATE_RECOVERY_STATE="disabled"
 LATE_RECOVERY_INSTANCE=""
 LATE_RECOVERY_DEADLINE=0
 LATE_RECOVERY_STARTED=0
+# A cold Docker Desktop boot can delay both HTTP servers by more than 30m.
+# Keep the UI non-blocking and bound this watcher to the current process.
+LATE_RECOVERY_WINDOW=2700
 LATE_RECOVERY_HEALTHY_SINCE=""
 LATE_RECOVERY_FOREGROUND=$$
 
@@ -448,7 +451,9 @@ late_recovery_watch() {
   trap 'late_recovery_release' 0
   trap 'exit 0' HUP INT TERM
   _late_attempt=0
-  while [ "${_late_attempt}" -lt 60 ]; do
+  # The monotonic deadline also bounds slow probes. Keep a second bound
+  # for a stalled clock without exhausting attempts on fast refusals.
+  while [ "${_late_attempt}" -lt "$((LATE_RECOVERY_WINDOW / 5))" ]; do
     late_recovery_alive || { late_recovery_finish stopped; return; }
     _late_now="$(late_recovery_now)" || { late_recovery_finish "${LATE_RECOVERY_STATE_FAILED}"; return; }
     [ "${_late_now}" -lt "${LATE_RECOVERY_DEADLINE}" ] || break
@@ -514,7 +519,14 @@ late_recovery_watch() {
     _late_now="$(late_recovery_now)" || { late_recovery_finish "${LATE_RECOVERY_STATE_FAILED}"; return; }
     _late_remaining=$((LATE_RECOVERY_DEADLINE - _late_now))
     [ "${_late_remaining}" -gt 0 ] || break
-    [ "${_late_remaining}" -ge 5 ] && _late_remaining=5
+    _late_pause=5
+    # Back off after a minute of cold start. Once both probes pass, take
+    # consecutive samples at the normal cadence before claiming a restart.
+    if [ -z "${LATE_RECOVERY_HEALTHY_SINCE}" ] &&
+      [ "$((_late_now - LATE_RECOVERY_STARTED))" -ge 60 ]; then
+      _late_pause=30
+    fi
+    [ "${_late_remaining}" -le "${_late_pause}" ] || _late_remaining=${_late_pause}
     sleep "${_late_remaining}"
   done
   late_recovery_finish expired
@@ -544,7 +556,7 @@ start_late_recovery() {
     *) ;;
   esac
   [ -n "${LATE_RECOVERY_BOOT_ID}" ] || { LATE_RECOVERY_STATE="${LATE_RECOVERY_STATE_FAILED}"; return 0; }
-  LATE_RECOVERY_DEADLINE=$((LATE_RECOVERY_STARTED + 480))
+  LATE_RECOVERY_DEADLINE=$((LATE_RECOVERY_STARTED + LATE_RECOVERY_WINDOW))
   LATE_RECOVERY_INSTANCE="${LATE_RECOVERY_FOREGROUND}:${LATE_RECOVERY_PROCESS_START}:${LATE_RECOVERY_BOOT_ID}"
   LATE_RECOVERY_LEASE_VALUE="${LATE_RECOVERY_FOREGROUND} ${LATE_RECOVERY_PROCESS_START} ${LATE_RECOVERY_BOOT_ID} ${LATE_RECOVERY_DEADLINE}"
   if ! mkdir -p "${LATE_RECOVERY_ROOT}" 2>/dev/null ||

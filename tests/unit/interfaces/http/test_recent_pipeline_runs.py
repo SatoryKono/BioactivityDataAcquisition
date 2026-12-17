@@ -21,14 +21,17 @@ NOW = datetime(2026, 9, 13, tzinfo=UTC)
 
 @pytest.fixture(autouse=True)
 def healthy_report_root(monkeypatch):
-    monkeypatch.setattr(
-        "bioetl.interfaces.http.run_report_ops.report_root_readiness_check",
-        lambda **kw: {
+    def healthy(**kwargs):
+        return {
             "layout_status": "healthy",
             "source_identity_state": "aligned",
             "source_identity_status": "healthy",
-        },
-    )
+        }
+
+    for module in ("run_report_ops", "_run_explorer_snapshot"):
+        monkeypatch.setattr(
+            f"bioetl.interfaces.http.{module}.report_root_readiness_check", healthy
+        )
 
 
 def _report(root: Path, pipeline: str, index: int, *, started: str | None, mtime: int):
@@ -614,3 +617,163 @@ def test_short_run_label_preserves_full_identity_and_report_target(tmp_path):
     assert row["run_id"] == run_id
     assert row["selected"] == 1
     assert parse_qs(urlsplit(row["report_url"]).query)["run_id"] == [run_id]
+
+
+@pytest.mark.asyncio
+async def test_scoped_http_reuses_full_ordering_before_limit(tmp_path, monkeypatch):
+    """Records outside the global page remain reachable, with fresh request clocks."""
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from bioetl.interfaces.http import _health_server_observability_routing as routing
+    from bioetl.interfaces.http import _run_explorer_snapshot as snapshots
+    from bioetl.interfaces.http import run_report_ops
+
+    monkeypatch.setattr(run_report_ops, "_effective_root", lambda root: tmp_path)
+    for i in range(1, 26):
+        _report(
+            tmp_path,
+            "chembl_activity" if i > 4 else "chembl_assay",
+            i,
+            started=(NOW + timedelta(minutes=i)).isoformat(),
+            mtime=100 - i,
+        )
+    cache = snapshots.RunExplorerSnapshotCache()
+    manifests = Mock()
+    manifests.list_all.return_value = ()
+    manifests.get_by_run_id.return_value = None
+    host = SimpleNamespace(
+        _read_optional_param=lambda query, key: query.get(key),
+        _run_manifest_port=manifests,
+        _run_ledger_port=None,
+        _run_report_store=create_run_report_store(),
+        _run_explorer_snapshot=cache,
+        _send_payload_response=AsyncMock(),
+    )
+    await cache.refresh_once(host)
+    assert {row["pipeline"] for row in cache.materialize()["items"]} == {
+        "chembl_activity"
+    }
+    scan = Mock(side_effect=AssertionError("unexpected live scan"))
+    monkeypatch.setattr(routing, "list_recent_pipeline_runs", scan)
+    present = Mock(wraps=snapshots._present_page)
+    monkeypatch.setattr(snapshots, "_present_page", present)
+    query = {
+        "view": "recent",
+        "pipeline": "chembl_assay",
+        "limit": "2",
+        "workflow": "daily",
+        "run_type": "backfill",
+        "run_id": "-",
+    }
+
+    async def request():
+        await routing.handle_pipeline_run_reports_list(host, None, query)
+
+    await asyncio.gather(request(), request())
+    payload = host._send_payload_response.await_args.args[2]
+    assert payload["count"] == 2
+    assert [row["run_id"] for row in payload["items"]] == [
+        str(UUID(int=i)) for i in (4, 3)
+    ]
+    assert present.call_count == 2
+    manifests.list_all.assert_called_once()
+    payload["items"][0]["status"] = "corrupted"
+    await request()
+    assert (
+        host._send_payload_response.await_args.args[2]["items"][0]["status"]
+        == "success"
+    )
+    assert present.call_count == 2
+    path = (
+        tmp_path
+        / "pipeline"
+        / "chembl_assay"
+        / str(UUID(int=4))
+        / "pipeline-run-report.json"
+    )
+    path.write_bytes(path.read_bytes() + b" ")
+    await request()
+    assert present.call_count == 3
+
+    # A different generation must never reuse the previous projection.
+    await cache.refresh_once(host)
+    await request()
+    assert present.call_count == 5
+    # A previously cached link must disappear if path validation later fails.
+    from bioetl.interfaces.http import recent_pipeline_runs
+
+    rejected = Mock(side_effect=ValueError("outside the configured report root"))
+    for module in (run_report_ops, recent_pipeline_runs):
+        monkeypatch.setattr(module, "_validated_artifact_paths", rejected)
+    await request()
+    row = host._send_payload_response.await_args.args[2]["items"][0]
+    assert row["report_state"] == "REPORT MISSING"
+    assert row["report_url"] == ""
+    scan.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_scoped_pages_fail_closed_and_keep_exact_lookup_live(
+    tmp_path, monkeypatch
+):
+    from types import SimpleNamespace
+
+    from bioetl.interfaces.http import _run_explorer_snapshot as snapshots
+    from bioetl.interfaces.http import run_report_ops
+
+    monkeypatch.setattr(run_report_ops, "_effective_root", lambda root: tmp_path)
+    (tmp_path / "pipeline").mkdir()
+    manifests = Mock()
+    manifests.list_all.return_value = (_manifest(1),)
+    manifests.get_by_run_id.return_value = None
+    host = SimpleNamespace(
+        _run_manifest_port=manifests,
+        _run_ledger_port=None,
+        _run_report_store=create_run_report_store(),
+    )
+    # Simulate a long Docker scan without changing the event loop clock.
+    clock = SimpleNamespace(monotonic=Mock(return_value=100.0))
+    monkeypatch.setattr(snapshots, "time", clock)
+    cache = snapshots.RunExplorerSnapshotCache()
+    await cache.refresh_once(host)
+    scope = {
+        "pipeline": "chembl_assay",
+        "workflow": "daily",
+        "run_type": "backfill",
+        "run_id": "-",
+        "lookup_run_id": None,
+        "limit": 20,
+    }
+    page = await cache.read_scoped(**scope)
+    assert page["items"][0]["report_state"] == "REPORT MISSING"
+    for overrides in (
+        {"lookup_run_id": str(UUID(int=1))},
+        {"run_id": str(UUID(int=1))},
+        {"limit": 21},
+        {"workflow": "other"},
+        {"run_type": "incremental"},
+        {"pipeline": "chembl_activity"},
+    ):
+        assert await cache.read_scoped(**(scope | overrides)) is None
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            snapshots,
+            "report_root_readiness_check",
+            lambda **kwargs: {
+                "layout_status": "healthy",
+                "source_identity_status": "unhealthy",
+            },
+        )
+        assert await cache.read_scoped(**scope) is None
+    clock.monotonic.return_value = 138.0
+    assert await cache.read_scoped(**scope) is not None
+    clock.monotonic.return_value = 159.99
+    assert await cache.read_scoped(**scope) is not None
+    clock.monotonic.return_value = 160.0
+    assert await cache.read_scoped(**scope) is None
+    await cache.refresh_once(host)
+    manifests.list_all.side_effect = OSError("catalog unavailable")
+    await cache.refresh_once(host)
+    assert await cache.read_scoped(**scope) is None

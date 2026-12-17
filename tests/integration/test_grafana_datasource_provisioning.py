@@ -785,9 +785,9 @@ LATE_RECOVERY_FOREGROUND=424242
 LATE_RECOVERY_PROCESS_START=123
 LATE_RECOVERY_INSTANCE="424242:123:test-boot"
 LATE_RECOVERY_STARTED=100
-LATE_RECOVERY_DEADLINE=580
+LATE_RECOVERY_DEADLINE=$((LATE_RECOVERY_STARTED + LATE_RECOVERY_WINDOW))
 case "${SCENARIO}" in unreachable|full_unhealthy|http_failed) LATE_RECOVERY_DEADLINE=130 ;; esac
-LATE_RECOVERY_LEASE_VALUE="424242 123 test-boot 580"
+LATE_RECOVERY_LEASE_VALUE="424242 123 test-boot ${LATE_RECOVERY_DEADLINE}"
 LATE_RECOVERY_STATE=waiting
 IDENTITY_VALID=1
 OPS_HTTP_STATE=deferred
@@ -810,7 +810,22 @@ case "${SCENARIO}" in
 esac
 late_recovery_now() { read -r _time < "${CLOCK_PATH}" || true; printf '%s\n' "${_time}"; }
 late_recovery_alive() { [ "${SCENARIO}" != stopped ]; }
-sleep() { read -r _time < "${CLOCK_PATH}" || true; printf '%s' "$((_time + $1))" > "${CLOCK_PATH}"; }
+sleep() {
+  read -r _time < "${CLOCK_PATH}" || true
+  _next=$((_time + $1))
+  if [ "${SCENARIO}" = cold_start ]; then
+    # Skip identical failed probes on Git Bash. Keep a real interval on
+    # each side of the backoff, readiness and consecutive health boundaries.
+    case "${_time}:$1" in
+      100:5) _next=155 ;;
+      160:30) _next=670 ;;
+      700:30) _next=2050 ;;
+      155:5|670:30|2050:30|2080:5|2085:5) ;;
+      *) echo "unexpected delay $1 at ${_time}" >&2; exit 1 ;;
+    esac
+  fi
+  printf '%s' "${_next}" > "${CLOCK_PATH}"
+}
 kill() { printf '%s %s\n' "$1" "$2" >> "${SIGNALS_PATH}"; [ "${SCENARIO}" != kill_failed ]; }
 wget() {
   case "$*" in
@@ -818,6 +833,7 @@ wget() {
       [ "${SCENARIO}" != full_unhealthy ] || return 1
       read -r _time < "${CLOCK_PATH}" || true
       case "${SCENARIO}" in
+        cold_start) [ "${_time}" -ge 2080 ] || return 1 ;;
         health_delayed|full_health_delayed) [ "${_time}" -ge 120 ] || return 1 ;;
         health_flaps) [ "${_time}" -ne 105 ] || return 1 ;;
         health_flap|full_health_flap) [ "${_time}" -ge 110 ] && [ "${_time}" -ne 115 ] || return 1 ;;
@@ -835,7 +851,8 @@ wget() {
         mismatch) printf '%s' '{"runtime_source_id":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}'; return ;;
         changed) if [ "${_count}" -ge 4 ]; then printf '%s' '{"runtime_source_id":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}'; return; fi ;;
         delayed) [ "${_time}" -ge 110 ] || return 1 ;;
-        deadline) printf '580' > "${CLOCK_PATH}" ;;
+        cold_start) [ "${_time}" -ge 700 ] || return 1 ;;
+        deadline) printf '%s' "${LATE_RECOVERY_DEADLINE}" > "${CLOCK_PATH}" ;;
       esac
       printf '{"runtime_source_id":"%s"}' "${BIOETL_EXPECTED_RUNTIME_SOURCE_ID}"
       [ "${SCENARIO}" != http_failed ] || return 1
@@ -892,6 +909,16 @@ def test_late_recovery_waits_for_ten_seconds_of_consecutive_health(
         assert result["status"]["late_recovery_state"] == "restart_requested"
         assert result["signals"] == ["-TERM 424242"]
         assert result["claim_exists"]
+
+
+def test_late_recovery_survives_slow_docker_desktop_boot(tmp_path: Path) -> None:
+    """Ops is ready after 10m, Grafana after 33m, then verify ten healthy seconds."""
+    result = _run_late_recovery_case(tmp_path, "cold_start")
+    assert result["finished_at"] == 2090
+    assert result["signals"] == ["-TERM 424242"]
+    assert result["status"]["late_recovery_state"] == "restart_requested"
+    assert result["claim_exists"]
+    assert not result["lease_exists"]
 
 
 def test_late_recovery_restarts_saved_foreground_once_after_delayed_match(

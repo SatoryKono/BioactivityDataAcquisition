@@ -1736,13 +1736,39 @@ groups:
           runbook: "docs/05-operations/runbooks/observability-checklist.md"
 
       - alert: BioETLStageBacklogActive
-        expr: max by (pipeline, run_type, stage) (max_over_time(bioetl_stage_backlog_records[15m])) > 0
+        # Match the reporting instance before grouping. Pushgateway can
+        # expose the same terminal snapshot indefinitely after a run ends.
+        expr: |
+          max by (pipeline, run_type, stage) (
+            (max_over_time(bioetl_stage_backlog_records[15m]) > 0)
+            and (
+              ((bioetl_stage_snapshot_observed_timestamp_seconds > 0) > time() - 900)
+              <= time()
+            )
+          )
         for: 5m
         labels:
           severity: warning
         annotations:
           summary: "Stage backlog remains active"
           description: "bioetl_stage_backlog_records is above zero for pipeline={{ $labels.pipeline }} run_type={{ $labels.run_type }} stage={{ $labels.stage }}."
+          runbook: "docs/05-operations/runbooks/observability-checklist.md"
+
+      - alert: BioETLStageBacklogObservationStale
+        expr: |
+          max by (pipeline, run_type, stage) (
+            (bioetl_stage_backlog_records > 0)
+            unless (
+              ((bioetl_stage_snapshot_observed_timestamp_seconds > 0) > time() - 900)
+              <= time()
+            )
+          )
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Stage backlog observation needs verification"
+          description: "Positive backlog has no valid observation in the last 15m for pipeline={{ $labels.pipeline }} run_type={{ $labels.run_type }} stage={{ $labels.stage }}."
           runbook: "docs/05-operations/runbooks/observability-checklist.md"
 
       - alert: BioETLStageLagHigh

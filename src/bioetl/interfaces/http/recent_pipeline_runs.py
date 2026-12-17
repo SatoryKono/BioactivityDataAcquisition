@@ -212,6 +212,7 @@ def list_recent_pipeline_runs(
     now: datetime | None = None,
     store: RunReportStorePort | None = None,
     resolver: EvidenceLocationResolver | None = None,
+    ranked_rows: list[dict[str, object]] | None = None,
 ) -> dict[str, object]:
     """Look up one run or rank recent identities before taking a bounded page.
 
@@ -272,7 +273,11 @@ def list_recent_pipeline_runs(
         ),
         reverse=True,
     )
-    items = items[:limit]
+    if ranked_rows is not None:
+        # Only the fleet refresh requests the complete ordering. Keep raw rows
+        # separate from the mutable presentation of the first page.
+        ranked_rows.extend(items)
+    items = [dict(row) for row in items[:limit]]
     observed_at = now or current_utc_time()
     _present_page(items, root, manifest_port, observed_at, selected_run_id, resolver)
     return {

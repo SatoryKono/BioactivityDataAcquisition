@@ -1816,7 +1816,12 @@ tests:
     input_series:
       - series: 'bioetl_stage_backlog_records{pipeline="chembl",run_type="incremental",stage="ingestion"}'
         values: "1+0x20"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="chembl",run_type="incremental",stage="ingestion"}'
+        values: "0+60x20"
     alert_rule_test:
+      - eval_time: 20m
+        alertname: BioETLStageBacklogObservationStale
+        exp_alerts: []
       - eval_time: 20m
         alertname: BioETLStageBacklogActive
         exp_alerts:
@@ -1828,6 +1833,62 @@ tests:
             exp_annotations:
               summary: Stage backlog remains active
               description: bioetl_stage_backlog_records is above zero for pipeline=chembl run_type=incremental stage=ingestion.
+              runbook: docs/05-operations/runbooks/observability-checklist.md
+
+  - name: persisted-backlog-ages-out
+    interval: 1m
+    input_series:
+      - series: 'bioetl_stage_backlog_records{pipeline="example",run_type="incremental",stage="output",instance="old"}'
+        values: "41+0x25"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="example",run_type="incremental",stage="output",instance="old"}'
+        values: "60+0x25"
+      # A different producer must not lend freshness to the stale sample.
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="example",run_type="incremental",stage="output",instance="other"}'
+        values: "0+60x25"
+      - series: 'bioetl_stage_backlog_records{pipeline="empty",run_type="incremental",stage="output"}'
+        values: "0+0x25"
+    alert_rule_test:
+      - eval_time: 16m
+        alertname: BioETLStageBacklogActive
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: BioETLStageBacklogObservationStale
+        exp_alerts: []
+      - eval_time: 21m
+        alertname: BioETLStageBacklogObservationStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              pipeline: example
+              run_type: incremental
+              stage: output
+            exp_annotations:
+              summary: Stage backlog observation needs verification
+              description: Positive backlog has no valid observation in the last 15m for pipeline=example run_type=incremental stage=output.
+              runbook: docs/05-operations/runbooks/observability-checklist.md
+
+  - name: backlog-invalid-clock
+    interval: 1m
+    input_series:
+      - series: 'bioetl_stage_backlog_records{pipeline="example",run_type="incremental",stage="output"}'
+        values: "5+0x10"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="example",run_type="incremental",stage="output"}'
+        values: "_ _ 0 0 9999+0x6"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: BioETLStageBacklogActive
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: BioETLStageBacklogObservationStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              pipeline: example
+              run_type: incremental
+              stage: output
+            exp_annotations:
+              summary: Stage backlog observation needs verification
+              description: Positive backlog has no valid observation in the last 15m for pipeline=example run_type=incremental stage=output.
               runbook: docs/05-operations/runbooks/observability-checklist.md
 
   - name: lineage-refs-missing
