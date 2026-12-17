@@ -41,8 +41,8 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 9401 | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 1000 | Navigate Dashboards |
 | bioetl-incident-v1.json | 2010 | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
-| bioetl-incident-v1.json | 2005 | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 2001 | Start Incident Triage |
+| bioetl-incident-v1.json | 2005 | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} |
 | bioetl-incident-v1.json | 8809 | Observability Signals |
 | bioetl-incident-v1.json | 8810 | Review Observability States |
 | bioetl-incident-v1.json | 894 | Review Coverage Limits |

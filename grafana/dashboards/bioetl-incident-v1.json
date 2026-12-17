@@ -831,7 +831,7 @@
       "title": "Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
       "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters. Shows the three highest-ranked suspects. Open Browse Global Suspects for the complete list. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp.",
       "gridPos": {
-        "h": 6,
+        "h": 9,
         "w": 24,
         "x": 0,
         "y": 5
@@ -1662,6 +1662,31 @@
       ]
     },
     {
+      "id": 2001,
+      "type": "text",
+      "title": "",
+      "description": "The ranked suspect is the first answer. Cause is not confirmed. PENDING has not fired. Check telemetry coverage before interpreting gaps. Open Runtime blocker diagnostics for fleet blockers. The first collapsed rows lead to coverage and the full global lists.",
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "options": {
+        "mode": "html",
+        "bioetlDisplayTitle": "Start Incident Triage",
+        "content": "<div style=\"font-size:16px;line-height:1.2\">Inspect ranked suspects. <a href=\"/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&amp;${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Open Telemetry Coverage</a> · <a href=\"/d/bioetl-incident-v1/5-incident-workspace?viewPanel=22011&amp;${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Stage metrics</a>.</div>"
+      },
+      "links": [
+        {
+          "title": "Inspect ranked suspects",
+          "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=2010&${__url_time_range}",
+          "targetBlank": false,
+          "includeVars": false
+        }
+      ]
+    },
+    {
       "id": 2005,
       "type": "table",
       "title": "Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
@@ -1670,7 +1695,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 11
+        "y": 16
       },
       "datasource": {
         "type": "prometheus",
@@ -1753,7 +1778,7 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "color-background",
+                  "type": "color-text",
                   "wrapText": false
                 }
               },
@@ -2247,31 +2272,6 @@
       ]
     },
     {
-      "id": 2001,
-      "type": "text",
-      "title": "",
-      "description": "The ranked suspect is the first answer. Cause is not confirmed. PENDING has not fired. Check telemetry coverage before interpreting gaps. Open Runtime blocker diagnostics for fleet blockers. The first collapsed rows lead to coverage and the full global lists.",
-      "gridPos": {
-        "h": 2,
-        "w": 24,
-        "x": 0,
-        "y": 18
-      },
-      "options": {
-        "mode": "html",
-        "bioetlDisplayTitle": "Start Incident Triage",
-        "content": "<div style=\"font-size:16px;line-height:1.2\">Inspect ranked suspects. <a href=\"/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9491&amp;${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Open Telemetry Coverage</a> · <a href=\"/d/bioetl-incident-v1/5-incident-workspace?viewPanel=22011&amp;${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Stage metrics</a>.</div>"
-      },
-      "links": [
-        {
-          "title": "Inspect ranked suspects",
-          "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=2010&${__url_time_range}",
-          "targetBlank": false,
-          "includeVars": false
-        }
-      ]
-    },
-    {
       "id": 8809,
       "type": "row",
       "panels": [
@@ -2281,7 +2281,7 @@
           "title": "Review Observability States",
           "gridPos": {
             "x": 0,
-            "y": 21,
+            "y": 24,
             "w": 12,
             "h": 2
           },
@@ -2301,7 +2301,7 @@
         {
           "gridPos": {
             "x": 12,
-            "y": 21,
+            "y": 24,
             "w": 8,
             "h": 2
           },
@@ -2514,7 +2514,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 23,
+            "y": 26,
             "w": 8,
             "h": 8
           },
@@ -2660,7 +2660,7 @@
           },
           "gridPos": {
             "x": 8,
-            "y": 23,
+            "y": 26,
             "w": 7,
             "h": 3
           },
@@ -2767,7 +2767,7 @@
           },
           "gridPos": {
             "x": 15,
-            "y": 23,
+            "y": 26,
             "w": 9,
             "h": 8
           },
@@ -2871,7 +2871,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 23,
         "w": 24,
         "h": 1
       },
@@ -2886,7 +2886,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 21,
+        "y": 24,
         "w": 24,
         "h": 1
       },
@@ -2898,7 +2898,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Choose run opens the catalog for the signal pipeline. The ranked metrics do not identify a run. For exact run evidence, use Inspect Selected Run. Inspect signals opens global measurements when no pipeline is identified. Browser Back restores the previous Incident filters.",
           "gridPos": {
             "x": 0,
-            "y": 22,
+            "y": 25,
             "w": 24,
             "h": 12
           },
@@ -3730,7 +3730,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 25,
         "w": 24,
         "h": 1
       },
@@ -3742,7 +3742,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Provider preserves the alert label or uses an unambiguous configured pipeline mapping. Not provided means missing or ambiguous attribution, not unknown provider health. N/A — Infrastructure is not a provider. Pipeline: N/A — Docker infrastructure for the Docker probe alert without a pipeline label; Not provided for other alerts without that label. FIRING and PENDING retain their original alert state. Select an alert name to open its history with the same raw alert scope and period. Since shows the earliest active start in the matching state bucket using the dashboard timezone (browser time). Source start time can be Unknown.",
           "gridPos": {
             "x": 0,
-            "y": 23,
+            "y": 26,
             "w": 24,
             "h": 6
           },
@@ -4311,7 +4311,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 23
+        "y": 26
       },
       "collapsed": true,
       "panels": [
@@ -4324,7 +4324,7 @@
             "h": 14,
             "w": 24,
             "x": 0,
-            "y": 24
+            "y": 27
           },
           "datasource": {
             "type": "prometheus",
@@ -4460,7 +4460,7 @@
             "h": 4,
             "w": 24,
             "x": 0,
-            "y": 38
+            "y": 41
           },
           "options": {
             "mode": "html",
@@ -4478,7 +4478,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 24
+        "y": 27
       },
       "collapsed": true,
       "description": "Selected pipeline may differ from row pipeline (blast radius)",
@@ -4492,7 +4492,7 @@
             "h": 7,
             "w": 24,
             "x": 0,
-            "y": 25
+            "y": 28
           },
           "datasource": {
             "type": "prometheus",
@@ -4725,7 +4725,7 @@
             "h": 4,
             "w": 24,
             "x": 0,
-            "y": 32
+            "y": 35
           },
           "datasource": {
             "type": "prometheus",
@@ -4930,7 +4930,7 @@
             "h": 7,
             "w": 24,
             "x": 0,
-            "y": 36
+            "y": 39
           },
           "datasource": {
             "type": "prometheus",
@@ -5160,7 +5160,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · Exact runtime rule operands at the same query evaluation time. Lag uses a 15m maximum; backlog uses the latest non-validation sample. Validation backlog is a separate signal, validation_backlog; this table does not represent the BioETLStageBacklogActive alert window. Lag is elapsed run time sampled when backlog is nonzero, not input-record event age. Inspect Stage Snapshot Clocks for application observation and Pushgateway publication; legacy observation and source-event times remain UNKNOWN. Persisted gauges can outlive a finished run or exporter restart. Evaluation time is not observation time. Empty successful result means no matching threshold crossings; query failures are errors.",
           "gridPos": {
             "x": 0,
-            "y": 43,
+            "y": 46,
             "w": 24,
             "h": 10
           },
@@ -5432,7 +5432,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · Same threshold-crossing pipeline / run type / stage scope as Signal Measurements. Stage lag is elapsed run time sampled when backlog is nonzero, not the age of the oldest source record; retained lag does not keep increasing. Latest stage projection is the application's latest snapshot clock, only when emitted; it does not date the selected 15m maximum, which may belong to an earlier projection. Gateway publication is the retained job=bioetl push time, not event, scrape or run-start time. Input-record event time is not instrumented. Missing, zero or future clocks remain UNKNOWN; a recent publication never fills a missing observation. Do not associate a newer backfill or an entity-level processing anchor with an old incremental stage snapshot. Dates use dashboard timezone. Legacy snapshots cannot establish their producing run or input-event freshness. Cause verification remains separate.",
           "gridPos": {
             "x": 0,
-            "y": 53,
+            "y": 56,
             "w": 24,
             "h": 10
           },
@@ -5609,7 +5609,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 25
+        "y": 28
       },
       "description": "SELECTED RUN · Compact pipeline_run_report_v1 projection. Expand after selecting an exact Run ID. Missing run is SELECT RUN / VALID EMPTY, not OK.",
       "panels": [
@@ -5619,7 +5619,7 @@
           "title": "Review Selected Run Verdict",
           "gridPos": {
             "x": 0,
-            "y": 26,
+            "y": 29,
             "w": 24,
             "h": 5
           },
@@ -5932,7 +5932,7 @@
           "description": "SELECTED RUN · Canonical identity is Overview 9300 (rev7 §2.4).",
           "gridPos": {
             "x": 0,
-            "y": 31,
+            "y": 34,
             "w": 12,
             "h": 3
           },
@@ -5952,7 +5952,7 @@
       "description": "Expand for saved domain trust reasons for the selected Run ID.",
       "gridPos": {
         "x": 0,
-        "y": 26,
+        "y": 29,
         "w": 24,
         "h": 1
       },
@@ -5963,7 +5963,7 @@
           "title": "Inspect Selected Run Domains · Data Quality",
           "gridPos": {
             "x": 0,
-            "y": 27,
+            "y": 30,
             "w": 24,
             "h": 8
           },
@@ -6225,7 +6225,7 @@
           "description": "SELECTED RUN · Canonical stage table is DQ panel 9460 (rev7 §2.4).",
           "gridPos": {
             "x": 0,
-            "y": 35,
+            "y": 38,
             "w": 12,
             "h": 3
           },
@@ -6244,7 +6244,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 27,
+        "y": 30,
         "w": 24,
         "h": 1
       },
@@ -6256,7 +6256,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Same Workflow/Pipeline/Run Type filters as Workflow above the dashboard and Pipeline/Run Type in the Dashboard controls; independent of Selected Run. Published at is the gateway publication clock, not the Prometheus evaluation clock. Retained publications do not expire after 15 minutes. Reason unavailable means no diagnostic cause is exposed by this metric. Publication age is measured at query evaluation. Display threshold: 24h (86400 seconds); STALE means age > threshold, not workflow failure. Within threshold does not prove health. Missing/invalid publication time is Not verified. The heading uses the oldest scoped publication; any known stale row takes precedence over missing coverage. Retention and health status are unchanged. Refresh the dashboard to re-evaluate.",
           "gridPos": {
             "x": 0,
-            "y": 28,
+            "y": 31,
             "w": 24,
             "h": 9
           },
@@ -6541,7 +6541,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 31,
         "w": 24,
         "h": 1
       },
@@ -6619,7 +6619,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 29,
+            "y": 32,
             "w": 24,
             "h": 9
           },
@@ -6828,7 +6828,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 32,
         "w": 24,
         "h": 1
       },
@@ -6842,7 +6842,7 @@
             "h": 3,
             "w": 8,
             "x": 0,
-            "y": 30
+            "y": 33
           },
           "datasource": {
             "type": "prometheus",
@@ -7346,7 +7346,7 @@
             "h": 7,
             "w": 16,
             "x": 8,
-            "y": 30
+            "y": 33
           },
           "id": 9101,
           "options": {
@@ -7424,7 +7424,7 @@
           "description": "SELECTED RUN · Completed at minus started at, as in Run Explorer. This is the entire run, not individual stage timing. No selection stays SELECT RUN; missing timestamps stay UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
           "gridPos": {
             "x": 0,
-            "y": 37,
+            "y": 40,
             "w": 24,
             "h": 3
           },
@@ -7553,7 +7553,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 40,
+            "y": 43,
             "w": 12,
             "h": 6
           },
@@ -7657,7 +7657,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 40,
+            "y": 43,
             "w": 12,
             "h": 6
           },
@@ -7764,7 +7764,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 46,
+            "y": 49,
             "w": 24,
             "h": 3
           },
@@ -7864,7 +7864,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 49,
+            "y": 52,
             "w": 10,
             "h": 4
           },
@@ -7979,7 +7979,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 49,
+            "y": 52,
             "w": 14,
             "h": 4
           },
@@ -8072,7 +8072,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 53,
+            "y": 56,
             "w": 10,
             "h": 4
           },
@@ -8187,7 +8187,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 53,
+            "y": 56,
             "w": 14,
             "h": 4
           },
@@ -8321,7 +8321,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 57,
+            "y": 60,
             "w": 24,
             "h": 6
           },
@@ -8390,7 +8390,7 @@
           "title": "Review Cross-Domain Handoffs",
           "gridPos": {
             "x": 0,
-            "y": 63,
+            "y": 66,
             "w": 24,
             "h": 3
           },
@@ -8508,7 +8508,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 66,
+            "y": 69,
             "w": 24,
             "h": 10
           },
@@ -8561,7 +8561,7 @@
             "h": 2,
             "w": 24,
             "x": 0,
-            "y": 76
+            "y": 79
           },
           "options": {
             "mode": "html",
@@ -8606,7 +8606,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 33,
         "w": 24,
         "h": 1
       },
@@ -8793,7 +8793,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 31,
+            "y": 34,
             "w": 24,
             "h": 7
           },
@@ -8962,7 +8962,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 38,
+            "y": 41,
             "w": 24,
             "h": 10
           },
@@ -9012,7 +9012,7 @@
           "title": "Review Runtime Escalation",
           "gridPos": {
             "x": 0,
-            "y": 48,
+            "y": 51,
             "w": 24,
             "h": 3
           },
@@ -9079,7 +9079,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 51,
+            "y": 54,
             "w": 12,
             "h": 4
           },
@@ -9191,7 +9191,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 51,
+            "y": 54,
             "w": 12,
             "h": 4
           },
@@ -9310,7 +9310,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 55,
+            "y": 58,
             "w": 10,
             "h": 4
           },
@@ -9488,7 +9488,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 55,
+            "y": 58,
             "w": 14,
             "h": 6
           },
@@ -9567,7 +9567,7 @@
           "description": "TIME RANGE · Shows selected-range stage lag in seconds for Pipeline, Run Type, and Stage. No data means no emitted lag samples or unavailable telemetry, never zero lag. Use Worst Stage Lag and current blockers for severity",
           "gridPos": {
             "x": 0,
-            "y": 61,
+            "y": 64,
             "w": 24,
             "h": 10
           },
@@ -9978,7 +9978,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 71,
+            "y": 74,
             "w": 24,
             "h": 9
           },
@@ -10122,7 +10122,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 80,
+            "y": 83,
             "w": 24,
             "h": 3
           },
@@ -10177,7 +10177,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 31,
+        "y": 34,
         "w": 24,
         "h": 1
       },
@@ -10239,7 +10239,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 32,
+            "y": 35,
             "w": 13,
             "h": 3
           },
@@ -10339,7 +10339,7 @@
           },
           "gridPos": {
             "x": 13,
-            "y": 32,
+            "y": 35,
             "w": 11,
             "h": 3
           },
@@ -10439,7 +10439,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 35,
+            "y": 38,
             "w": 12,
             "h": 3
           },
@@ -10540,7 +10540,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 35,
+            "y": 38,
             "w": 12,
             "h": 3
           },
@@ -10640,7 +10640,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 38,
+            "y": 41,
             "w": 24,
             "h": 3
           },
@@ -10803,7 +10803,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 41,
+            "y": 44,
             "w": 24,
             "h": 6
           },
@@ -10910,7 +10910,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 47,
+            "y": 50,
             "w": 12,
             "h": 3
           },
@@ -11027,7 +11027,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 47,
+            "y": 50,
             "w": 12,
             "h": 3
           },
@@ -11105,7 +11105,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 50,
+            "y": 53,
             "w": 24,
             "h": 9
           },
@@ -11169,7 +11169,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 59,
+            "y": 62,
             "w": 24,
             "h": 6
           },
@@ -11210,7 +11210,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 32,
+        "y": 35,
         "w": 24,
         "h": 1
       },
@@ -11283,7 +11283,7 @@
             "h": 4,
             "w": 12,
             "x": 0,
-            "y": 33
+            "y": 36
           },
           "id": 891,
           "options": {
@@ -11388,7 +11388,7 @@
             "h": 4,
             "w": 12,
             "x": 12,
-            "y": 33
+            "y": 36
           },
           "id": 892,
           "options": {
@@ -11520,7 +11520,7 @@
             "h": 4,
             "w": 24,
             "x": 0,
-            "y": 37
+            "y": 40
           },
           "id": 893,
           "options": {
@@ -11630,7 +11630,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 41,
+            "y": 44,
             "w": 12,
             "h": 3
           },
@@ -11723,7 +11723,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 41,
+            "y": 44,
             "w": 12,
             "h": 3
           },
@@ -11847,7 +11847,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 44,
+            "y": 47,
             "w": 12,
             "h": 3
           },
@@ -11947,7 +11947,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 44,
+            "y": 47,
             "w": 12,
             "h": 3
           },
@@ -12034,7 +12034,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 47,
+            "y": 50,
             "w": 24,
             "h": 6
           },
@@ -12095,7 +12095,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 53,
+            "y": 56,
             "w": 24,
             "h": 6
           },
@@ -12170,7 +12170,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 59,
+            "y": 62,
             "w": 24,
             "h": 6
           },
@@ -12231,7 +12231,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 65,
+            "y": 68,
             "w": 24,
             "h": 12
           },
@@ -12313,7 +12313,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 77,
+            "y": 80,
             "w": 24,
             "h": 7
           },
@@ -12410,7 +12410,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 84,
+            "y": 87,
             "w": 24,
             "h": 7
           },
@@ -12470,7 +12470,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 33,
+        "y": 36,
         "w": 24,
         "h": 1
       },
@@ -12524,7 +12524,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 34,
+            "y": 37,
             "w": 12,
             "h": 4
           },
@@ -12628,7 +12628,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 34,
+            "y": 37,
             "w": 12,
             "h": 4
           },
@@ -12726,7 +12726,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 38,
+            "y": 41,
             "w": 12,
             "h": 4
           },
@@ -12831,7 +12831,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 38,
+            "y": 41,
             "w": 12,
             "h": 4
           },
@@ -12925,7 +12925,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 42,
+            "y": 45,
             "w": 24,
             "h": 4
           },
@@ -12991,7 +12991,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 37,
         "w": 24,
         "h": 1
       },
@@ -13046,7 +13046,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 35,
+            "y": 38,
             "w": 12,
             "h": 4
           },
@@ -13159,7 +13159,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 35,
+            "y": 38,
             "w": 12,
             "h": 3
           },
@@ -13276,7 +13276,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 39,
+            "y": 42,
             "w": 24,
             "h": 3
           },
@@ -13328,7 +13328,7 @@
           "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. CURRENT · Expected stage coverage for Pipeline / Run Type. Missing lag/backlog signals are listed individually. Undefined expected stages are UNKNOWN. VALID EMPTY requires a recorded complete stage catalog and every expected signal. Query failures are QUERY ERROR.",
           "gridPos": {
             "x": 0,
-            "y": 42,
+            "y": 45,
             "w": 24,
             "h": 14
           },
@@ -13475,7 +13475,7 @@
           "title": "Review Global Process Signals",
           "gridPos": {
             "x": 0,
-            "y": 56,
+            "y": 59,
             "w": 24,
             "h": 3
           },
@@ -13546,7 +13546,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 59,
+            "y": 62,
             "w": 24,
             "h": 6
           },
@@ -13627,7 +13627,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 65,
+            "y": 68,
             "w": 14,
             "h": 6
           },
@@ -13729,7 +13729,7 @@
           },
           "gridPos": {
             "x": 14,
-            "y": 65,
+            "y": 68,
             "w": 10,
             "h": 3
           },
@@ -13819,7 +13819,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 71,
+            "y": 74,
             "w": 24,
             "h": 6
           },
@@ -13921,7 +13921,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 77,
+            "y": 80,
             "w": 12,
             "h": 3
           },
@@ -14021,7 +14021,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 77,
+            "y": 80,
             "w": 12,
             "h": 3
           },
@@ -14105,7 +14105,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 80,
+            "y": 83,
             "w": 24,
             "h": 10
           },
@@ -14151,7 +14151,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 38,
         "w": 24,
         "h": 1
       },
@@ -14186,7 +14186,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 36,
+            "y": 39,
             "w": 24,
             "h": 7
           },
@@ -14247,7 +14247,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 43,
+            "y": 46,
             "w": 24,
             "h": 7
           },
@@ -14325,7 +14325,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 50,
+            "y": 53,
             "w": 24,
             "h": 7
           },
@@ -14421,7 +14421,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 57,
+            "y": 60,
             "w": 24,
             "h": 7
           },

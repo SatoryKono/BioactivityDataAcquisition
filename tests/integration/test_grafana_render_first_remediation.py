@@ -527,7 +527,7 @@ def test_audit_followup_action_first_layout_contracts() -> None:
     overview = _load("bioetl-overview-v2.json")
     present = {p["id"] for p in _iter_panels(overview["panels"])}
     assert {9013, 9021, 9602, 9450}.isdisjoint(present)
-    assert _panel(overview, 9300)["gridPos"]["y"] < FIRST_WINDOW_Y
+    assert _panel(overview, 9300)["gridPos"]["y"] == FIRST_WINDOW_Y
     assert _panel(overview, 9480)["gridPos"]["y"] >= FIRST_WINDOW_Y
     dq = _load("bioetl-dq-v2.json")
     rows = [p for p in dq["panels"] if p["type"] == "row"]
@@ -833,18 +833,16 @@ def test_incident_scope_precedes_ranked_signals_when_stacked() -> None:
             9401,
             1000,
             2010,
-            2005,
             2001,
+            2005,
         ]
         assert "Unverified signals" in ordered[0]["options"]["content"]
         if folder == "dashboards-adaptive":
-            view = ordered[3]["options"]["currentView"]
-            assert view["pluginId"] == "table"
-            assert view["compactFields"][0] == "Action"
-            assert (
-                "history_key"
-                in ordered[4]["options"]["currentView"]["options"]["hiddenDetailFields"]
-            )
+            ranked_view = _panel({"panels": panels}, 2010)["options"]["currentView"]
+            alerts_view = _panel({"panels": panels}, 2005)["options"]["currentView"]
+            assert ranked_view["pluginId"] == "table"
+            assert ranked_view["compactFields"][0] == "Action"
+            assert "history_key" in alerts_view["options"]["hiddenDetailFields"]
 
 
 def test_incident_ranked_suspects_comparison_preserves_rank_and_full_list() -> None:

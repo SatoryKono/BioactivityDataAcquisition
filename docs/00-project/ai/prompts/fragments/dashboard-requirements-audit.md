@@ -107,12 +107,9 @@ HTML copy roles (`DASH-COPY-008`): `<b>` numbered dashboard name, `<em>` panel t
 | 9400 | 0 | first-window | text | (empty in JSON) |  | chrome |
 | 1000 | 3 | first-window | text | (empty in JSON) |  | chrome |
 | 9423 | 5 | first-window | table | Review Exact Replay Checks | -- Dashboard -- | data |
-| 9408 | 12 | first-window | table | Review Replay Evidence | BioETL Ops HTTP | data |
-| 9418 | 18 | first-load | table | Review Selected-Run Trust | BioETL Ops HTTP | data |
-| 9430 | 23 | first-load | row | Inspect Manifest / Lineage / Retention |  | chrome |
-| 9414 | 24 | first-load | table | Review Manifest Validation | BioETL Ops HTTP | data |
-| 9431 | 24 | first-load | row | Inspect Resume / Checkpoint |  | chrome |
-| 9413 | 25 | first-load | table | Review Checkpoint Validation | BioETL Ops HTTP | data |
+| 9408 | 16 | first-load | table | Review Replay Evidence | BioETL Ops HTTP | data |
+| 9418 | 22 | first-load | table | Review Selected-Run Trust | BioETL Ops HTTP | data |
+| 9430 | 27 | first-load | row | Inspect Manifest / Lineage / Retention |  | chrome |
 
 Below-fold: walk the shipped JSON, not this fragment.
 
@@ -131,10 +128,10 @@ Below-fold: walk the shipped JSON, not this fragment.
 | 1000 | 5 | first-window | text | (empty in JSON) |  | chrome |
 | 99 | 7 | first-window | table | Review Run Context | -- Dashboard -- | data |
 | 9002 | 7 | first-window | table | Review Run Domains | BioETL Ops HTTP | data |
-| 9300 | 12 | first-window | table | Review Run Identity | -- Dashboard -- | data |
-| 9605 | 18 | first-load | stat | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 9606 | 18 | first-load | stat | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 2005 | 23 | first-load | table | Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 9300 | 16 | first-load | table | Review Run Identity | -- Dashboard -- | data |
+| 9605 | 22 | first-load | stat | Review Fleet Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 9606 | 22 | first-load | stat | Track Processing Start Age · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 2005 | 27 | first-load | table | Monitor Global Alert Snapshot · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 
 ### 5. Data Quality `bioetl-dq-v2`
 - Question: What is the DQ assessment of the selected Run ID?
@@ -150,10 +147,10 @@ Below-fold: walk the shipped JSON, not this fragment.
 | 9402 | 0 | first-window | stat | Inspect Run Identity | -- Dashboard -- | data |
 | 1000 | 3 | first-window | text | (empty in JSON) |  | chrome |
 | 9406 | 5 | first-window | table | Review Selected Run Quality | BioETL Ops HTTP | data |
-| 9403 | 11 | first-window | table | Inspect Processed Records | BioETL Ops HTTP | data |
-| 9450 | 18 | first-load | row | Inspect Saved Run Evidence |  | chrome |
-| 9460 | 19 | first-load | table | Inspect Selected Run Stages | -- Dashboard -- | data |
-| 9451 | 27 | first-load | table | Inspect Selected Run Domains | -- Dashboard -- | data |
+| 9403 | 10 | first-window | table | Inspect Processed Records | BioETL Ops HTTP | data |
+| 9450 | 16 | first-load | row | Inspect Saved Run Evidence |  | chrome |
+| 9460 | 17 | first-load | table | Inspect Selected Run Stages | -- Dashboard -- | data |
+| 9451 | 25 | first-load | table | Inspect Selected Run Domains | -- Dashboard -- | data |
 
 Below-fold: walk the shipped JSON, not this fragment.
 
@@ -171,26 +168,20 @@ Below-fold: walk the shipped JSON, not this fragment.
 | 9401 | 0 | first-window | stat | Monitor Scope Status · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
 | 1000 | 3 | first-window | text | (empty in JSON) |  | chrome |
 | 2010 | 5 | first-window | table | Inspect Ranked Suspects · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 2005 | 11 | first-window | table | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 2001 | 18 | first-load | text | (empty in JSON) |  | chrome |
-| 8809 | 20 | first-load | row | Observability Signals |  | chrome |
-| 8810 | 21 | first-load | text | Review Observability States |  | chrome |
-| 32010 | 21 | first-load | row | Browse Global Suspects |  | chrome |
-| 894 | 21 | first-load | text | Review Coverage Limits |  | chrome |
-| 22010 | 22 | first-load | table | Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | -- Dashboard -- | data |
-| 32005 | 22 | first-load | row | Browse Global Alerts |  | chrome |
-| 2020 | 23 | first-load | row | Review Alert Evidence |  | chrome |
-| 9102 | 23 | first-load | stat | Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 22005 | 23 | first-load | table | Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | -- Dashboard -- | data |
-| 907 | 23 | first-load | stat | Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 9491 | 23 | first-load | stat | Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
-| 2006 | 24 | first-load | state-timeline | Track ${alert_history_caption} | prometheus | data |
-| 2099 | 24 | first-load | row | Domain Suspect Details · GLOBAL / CURRENT |  | chrome |
-| 2002 | 25 | first-load | table | Inspect Runtime Suspects | prometheus | data |
-| 2100 | 25 | first-load | row | Inspect Selected Run Summary |  | chrome |
-| 2101 | 26 | first-load | table | Review Selected Run Verdict | BioETL Ops HTTP | data |
-| 9450 | 26 | first-load | row | Inspect Saved Run Evidence · Data Quality |  | chrome |
-| 9451 | 27 | first-load | table | Inspect Selected Run Domains · Data Quality | -- Dashboard -- | data |
-| 9700 | 27 | first-load | row | Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h |  | chrome |
+| 2001 | 14 | first-window | text | (empty in JSON) |  | chrome |
+| 2005 | 16 | first-load | table | Monitor Global Alerts · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 8809 | 23 | first-load | row | Observability Signals |  | chrome |
+| 8810 | 24 | first-load | text | Review Observability States |  | chrome |
+| 32010 | 24 | first-load | row | Browse Global Suspects |  | chrome |
+| 894 | 24 | first-load | text | Review Coverage Limits |  | chrome |
+| 22010 | 25 | first-load | table | Inspect Global Suspects (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | -- Dashboard -- | data |
+| 32005 | 25 | first-load | row | Browse Global Alerts |  | chrome |
+| 2020 | 26 | first-load | row | Review Alert Evidence |  | chrome |
+| 9102 | 26 | first-load | stat | Monitor Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 22005 | 26 | first-load | table | Monitor Global Alerts (Full) · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | -- Dashboard -- | data |
+| 907 | 26 | first-load | stat | Monitor Telemetry · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 9491 | 26 | first-load | stat | Inspect Telemetry Coverage · Period End · ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z} | prometheus | data |
+| 2006 | 27 | first-load | state-timeline | Track ${alert_history_caption} | prometheus | data |
+| 2099 | 27 | first-load | row | Domain Suspect Details · GLOBAL / CURRENT |  | chrome |
 
 Below-fold: walk the shipped JSON, not this fragment.

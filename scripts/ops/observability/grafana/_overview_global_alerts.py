@@ -59,13 +59,9 @@ def _apply_overview_alert_handoff(panel: dict[str, Any]) -> None:
                 prop["value"]["type"] = "color-text"
 
 
-def _reserve_alert_band(panels: list[dict[str, Any]], bottom: int) -> None:
+def _reserve_alert_band(panels: list[dict[str, Any]], top: int, bottom: int) -> None:
     """Translate lower saved-run evidence past the alert band as one block."""
-    lower = [
-        panel
-        for panel in panels
-        if panel["id"] not in {9605, 9606} and panel["gridPos"]["y"] >= 18
-    ]
+    lower = [panel for panel in panels if panel["gridPos"]["y"] >= top]
     if not lower:
         return
     delta = max(0, bottom - min(panel["gridPos"]["y"] for panel in lower))
@@ -115,7 +111,12 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
     panels = overview["panels"]
     _ensure_alert_subtitle(panels)
     panels[:] = [panel for panel in panels if panel["id"] not in {2005, 32005}]
-    summary["gridPos"] = {"x": 0, "y": 23, "w": 24, "h": 7}
+    alert_top = max(
+        panel["gridPos"]["y"] + panel["gridPos"]["h"]
+        for panel in panels
+        if panel["id"] in {9300, 9605, 9606}
+    )
+    summary["gridPos"] = {"x": 0, "y": alert_top, "w": 24, "h": 7}
     # This existing recording rule evaluates the Incident donor expression.
     # Reuse its samples instead of recomputing the long expression on first load.
     target = summary["targets"][0]
@@ -190,7 +191,7 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
         "Workspace or Browse Global Alerts for all rows."
     )
     _reserve_alert_band(
-        panels, bottom=summary["gridPos"]["y"] + summary["gridPos"]["h"]
+        panels, top=alert_top, bottom=alert_top + summary["gridPos"]["h"]
     )
     panels.append(summary)
     panels.sort(key=lambda panel: (panel["gridPos"]["y"], panel["gridPos"]["x"]))

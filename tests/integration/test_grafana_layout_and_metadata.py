@@ -208,7 +208,7 @@ def test_incident_observability_row_and_legend_are_separate_from_fleet() -> None
     root = dashboard["panels"]
     row = next(p for p in root if p["id"] == 8809)
     fleet = next(p for p in root if p["id"] == 8808)
-    assert root.index(row) == root.index(next(p for p in root if p["id"] == 2001)) + 1
+    assert root.index(row) == root.index(next(p for p in root if p["id"] == 2005)) + 1
     assert row["title"] == "Observability Signals"
     assert row["collapsed"] is True
     assert (
@@ -338,7 +338,7 @@ def test_control_plane_first_evidence_panel_stays_close_to_answer_row() -> None:
     assert checks["gridPos"]["y"] == nav["y"] + nav["h"]
     checks_bottom = checks["gridPos"]["y"] + checks["gridPos"]["h"]
     assert checks_bottom == evidence["gridPos"]["y"]
-    assert checks_bottom + evidence["gridPos"]["h"] == FIRST_WINDOW_Y
+    assert checks_bottom == FIRST_WINDOW_Y
     for panel in (checks, evidence):
         assert panel["options"]["footer"]["enablePagination"] is True
         assert all(t["id"] != "limit" for t in panel["transformations"])
@@ -991,7 +991,7 @@ def test_dq_score_chart_keeps_readable_height_with_semantic_legend() -> None:
     donor = next(p for p in overview["panels"] if p["id"] == 9002)
     assert "run_id=${run_id}" in donor["targets"][0]["url"]
     assert "UNKNOWN" in quality["description"]
-    assert "historical run overrides" in quality["description"]
+    assert "pipeline's current DQ configuration" in quality["description"]
     assert "quarantined" in quality["description"].lower()
 
 

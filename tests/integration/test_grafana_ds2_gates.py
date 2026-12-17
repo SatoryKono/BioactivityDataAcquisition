@@ -243,7 +243,7 @@ def test_trust_primary_recovery_ssot_title_and_link() -> None:
     assert mappings["INCOMPLETE"]["color"] == "gray"
     assert any("viewPanel=9423" in link["url"] for link in verdict["links"])
     assert all(link["includeVars"] is False for link in verdict["links"])
-    # F-08: exact checks end at FIRST_WINDOW_Y (18).
+    # F-08: exact checks end at the fold, then Replay Evidence follows.
     from tests.integration._dashboard_layout_budgets import FIRST_WINDOW_Y
 
     assert panels[9423]["gridPos"]["y"] + panels[9423]["gridPos"]["h"] <= FIRST_WINDOW_Y

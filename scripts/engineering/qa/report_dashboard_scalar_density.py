@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any
 
 SCALAR_TYPES = frozenset({"stat", "gauge", "bargauge"})
-FIRST_WINDOW_Y = 18
+FIRST_WINDOW_Y = 16
 DEFAULT_DASHBOARD_DIR = Path("grafana/dashboards")
 DEFAULT_OUT_JSON = Path("reports/quality/dashboard-scalar-density.json")
 DEFAULT_OUT_MD = Path("reports/quality/dashboard-scalar-density.md")

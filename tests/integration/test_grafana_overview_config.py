@@ -23,7 +23,10 @@ from scripts.ops.observability.grafana._selected_run_panels import (
 
 import pytest
 
-from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
+from tests.integration._dashboard_layout_budgets import (
+    FIRST_WINDOW_Y,
+    ROOT_PANEL_GEOMETRY,
+)
 from tests.integration._grafana_test_support import (
     get_dashboard_panels,
     get_panel_expressions,
@@ -197,7 +200,6 @@ def test_run_id_selector_is_control_plane_backed_table_query() -> None:
 def test_first_screen_layout_matches_reviewed_progressive_disclosure_baseline() -> None:
     """Epic #6570/#6573/DRM-R: Status/First Action/Inputs on first path; shell lazy."""
     panels = _panels_by_title()
-    # Compact navigation gives the first screen one extra grid row.
     assert panels["Review Run Context"].get("id") == 99
     assert "Monitor Scope Health" not in panels
     assert "Review First Action" not in panels
@@ -215,8 +217,8 @@ def test_first_screen_layout_matches_reviewed_progressive_disclosure_baseline() 
     assert panels["Review Run Domains"].get("gridPos", {}).get("w", 0) >= 8
     identity = panels["Review Run Identity"]
     assert identity["id"] == 9300
-    assert identity["gridPos"]["y"] < 18
-    assert identity["gridPos"]["y"] + identity["gridPos"]["h"] <= 18
+    assert identity["gridPos"]["y"] == FIRST_WINDOW_Y
+    assert identity["gridPos"]["w"] == 24
     # Provider and stage evidence remain accessible below the primary verdict.
     assert panels["Review Provider Evidence"]["id"] == 9480
     assert panels["Review Selected Run Stages"]["id"] == 9460
@@ -431,7 +433,7 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     assert context["y"] == domains["y"] == nav["y"] + nav["h"]
     assert identity["y"] == context["y"] + context["h"]
     assert alerts["y"] == anchor["y"] == identity["y"] + identity["h"]
-    assert alerts["y"] == domains["y"] + domains["h"]
+    assert identity["y"] == domains["y"] + domains["h"]
     assert (alerts["x"], alerts["w"], alerts["h"]) == (0, 12, 5)
     assert (anchor["x"], anchor["w"], anchor["h"]) == (12, 12, 5)
     assert global_snapshot["y"] == alerts["y"] + alerts["h"]

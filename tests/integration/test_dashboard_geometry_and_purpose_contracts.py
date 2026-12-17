@@ -571,7 +571,7 @@ def test_content_panel_titles_use_canonical_action_verbs() -> None:
 
 
 def test_fold_constants_are_distinct_and_named() -> None:
-    assert FIRST_WINDOW_Y == 18
+    assert FIRST_WINDOW_Y == 16
     assert FIRST_LOAD_Y_MAX == 28
     assert FIRST_WINDOW_Y != FIRST_LOAD_Y_MAX, (
         "answer fold (FIRST_WINDOW_Y) and PromQL/HTTP budget window "
@@ -582,7 +582,7 @@ def test_fold_constants_are_distinct_and_named() -> None:
         "layout-budgets.yaml:first_load_y_max must equal "
         "performance-budgets.yaml:first_screen_y_max"
     )
-    assert VIEWPORT_ROWS == 18
+    assert VIEWPORT_ROWS == FIRST_WINDOW_Y
     assert 1 <= VIEWPORT_ROWS <= FIRST_LOAD_Y_MAX
     assert FIRST_SCREEN_MAX_PANELS == 8
     assert FIRST_SCREEN_SHELL_PANELS, "first_screen_shell_panels must stay explicit"
