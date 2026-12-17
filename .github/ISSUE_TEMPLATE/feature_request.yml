@@ -1,28 +1,29 @@
 name: Feature Request
-description: Suggest a new feature or improvement
+description: Describe a problem and how to tell when it is solved
 labels: ["enhancement"]
 body:
   - type: textarea
     id: problem
     attributes:
       label: Problem
-      description: What problem does this solve?
-      placeholder: I'm frustrated when...
+      description: What are you trying to do, and where do you get stuck?
+      placeholder: I have to open each CI job to find out which checks failed.
     validations:
       required: true
 
   - type: textarea
-    id: solution
+    id: outcome
     attributes:
-      label: Proposed solution
-      description: How should this work?
+      label: Expected outcome
+      description: Give a concrete example that someone could use to verify the improvement.
+      placeholder: When two checks fail, the PR summary lists both checks and links to their logs.
     validations:
       required: true
 
   - type: dropdown
     id: scope
     attributes:
-      label: Scope
+      label: Scope (optional)
       options:
         - New pipeline / provider
         - Existing pipeline enhancement
@@ -31,11 +32,9 @@ body:
         - Performance
         - Infrastructure / DevOps
         - Documentation
-    validations:
-      required: true
 
   - type: textarea
-    id: alternatives
+    id: solution
     attributes:
-      label: Alternatives considered
-      description: Any other approaches you considered?
+      label: Proposed solution or alternatives (optional)
+      description: Include any constraints, current workaround or related issues. No implementation plan is required.
