@@ -276,7 +276,7 @@ Normative rules:
 
 Each owner shows scope and selection; panel IDs are local to that dashboard.
 Overview uses `99`, Replay Readiness/DQ/Incident use `9400`; Run Explorer uses `1`.
-Incident `9401` is CURRENT; Overview `9604` reuses saved domain response `9002`.
+Incident `9401` uses Period End in Native and CURRENT in Adaptive. Overview `9604` reuses saved domains `9002`.
 DQ `9406` separates the saved Data Quality domain and its reason from the aggregate
 Run verdict. There is no mandatory duplicate Status/ID/Records
 shell on every dashboard.
@@ -750,7 +750,7 @@ Grafana toolbar even when the status is short.
 
 | Role | Visible form | HTML | Example |
 | --- | --- | --- | --- |
-| Dashboard | numbered title, bold | `<b>1. Trust</b>` | `1. Trust`, `Run Explorer` |
+| Dashboard | numbered title, bold | `<b>1. Run Explorer</b>` | `1. Run Explorer` (historically `<b>1. Trust</b>`) |
 | Panel | Title Case, italic, not bold | `<em>Review Selected-Run Trust</em>` | first-screen and rail references |
 | Status / scope | CAPS, not bold | plain `INCOMPLETE` | `OK`, `WARN`, `CRIT`, `UNKNOWN`, `INCOMPLETE`, `CURRENT`, `SELECTED RUN`, `TIME RANGE` |
 | Field / API token | monospace, `16px` | `<code style="font-size:16px">trust_status</code>` | `run_id`, `processing_status` |
