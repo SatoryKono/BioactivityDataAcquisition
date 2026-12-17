@@ -17,7 +17,9 @@ from iuphar_target_class.primary_component import project_primary_component
 pytestmark = pytest.mark.unit
 
 ROOT = Path(__file__).resolve().parents[3]
-LOSSES = ROOT / "reports" / "evidence" / "target-gold-v13" / "rf005a-subclass-losses.csv"
+LOSSES = (
+    ROOT / "reports" / "evidence" / "target-gold-v13" / "rf005a-subclass-losses.csv"
+)
 QUAL = ROOT / "reports" / "evidence" / "target-gold-v13" / "qualification.json"
 
 
@@ -75,7 +77,9 @@ def test_genus_species_group_blocks_primary_component(
         organism=organism,
         species_group_flag=True,
     )
-    result = project_primary_component(data, taxon=str(taxon), include_annotations=False)
+    result = project_primary_component(
+        data, taxon=str(taxon), include_annotations=False
+    )
     assert result.features is None
     assert result.reason == "target_taxon_not_specific"
 
@@ -107,7 +111,9 @@ def test_same_ids_without_species_group_bind_identity(
         organism=organism,
         species_group_flag=False,
     )
-    result = project_primary_component(data, taxon=str(taxon), include_annotations=False)
+    result = project_primary_component(
+        data, taxon=str(taxon), include_annotations=False
+    )
     assert result.reason is None
     assert result.features is not None
     assert result.features.accession == accession
@@ -116,7 +122,9 @@ def test_same_ids_without_species_group_bind_identity(
 
 def test_rf005a_loss_ledger_matches_qualification_reasons() -> None:
     qualification = json.loads(QUAL.read_text(encoding="utf-8"))
-    expected = qualification["comparison_with_operational_profile"]["gold_subclass_losses"]
+    expected = qualification["comparison_with_operational_profile"][
+        "gold_subclass_losses"
+    ]
     assert set(expected) == {"CHEMBL2364674", "CHEMBL2364679"}
     assert all(reason == "target_taxon_not_specific" for reason in expected.values())
 

@@ -1362,6 +1362,27 @@ def test_shadow_compare_routes_rf005_coverage_matrix(path: str) -> None:
     assert selection["covers_full_suite"] is False
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        "reports/evidence/target-gold-v13/rf005a-control-set.json",
+        "reports/evidence/target-gold-v13/rf005a-proposals-22.csv",
+        "reports/evidence/target-gold-v13/rf005a-review.csv",
+        "reports/evidence/target-gold-v13/rf005a-review.json",
+        "reports/evidence/target-gold-v13/rf005a-subclass-losses.csv",
+    ],
+)
+def test_shadow_compare_routes_rf005a_gold_v13_evidence(path: str) -> None:
+    """RF-005a Gold v13 evidence packs keep an explicit Class-lane shadow route."""
+    repo_root = Path(__file__).resolve().parents[5]
+    selection = build_shadow_compare([path], repo_root=repo_root)
+    assert (
+        "tests/unit/iuphar_target_class/test_rf005a_subclass_losses.py"
+        in selection["selected"]
+    )
+    assert selection["covers_full_suite"] is False
+
+
 def test_shadow_compare_routes_uv_resolver_to_wrapper_contracts() -> None:
     repo_root = Path(__file__).resolve().parents[5]
     selection = build_shadow_compare(

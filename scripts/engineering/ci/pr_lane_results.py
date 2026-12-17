@@ -367,6 +367,9 @@ IUPHAR_BATCH_PIPELINE_TESTS = (
 )
 IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST = "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py"
 IUPHAR_HIERARCHY_TEST = "tests/unit/iuphar_target_class/test_hierarchy.py"
+IUPHAR_RF005A_SUBCLASS_LOSSES_TEST = (
+    "tests/unit/iuphar_target_class/test_rf005a_subclass_losses.py"
+)
 AI_MEMORY_PROGRAM_TEST = "tests/architecture/test_ai_memory_program_contracts.py"
 CODEX_TASK_ROUTING_TEST = "tests/architecture/test_codex_task_routing.py"
 MEMORY_BASELINE_TEST_TARGETS: tuple[str, ...] = (
@@ -4026,6 +4029,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "reports/evidence/13923/": (
         "tests/unit/iuphar_target_class/test_receptor_groups.py",
+    ),
+    "reports/evidence/target-gold-v13/": (
+        IUPHAR_RF005A_SUBCLASS_LOSSES_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "reports/evidence/12461/": (
         "tests/architecture/test_provider_contract_interoperability_governance.py",
