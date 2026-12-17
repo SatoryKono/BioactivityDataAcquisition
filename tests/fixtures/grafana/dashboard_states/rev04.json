@@ -1,0 +1,24 @@
+{
+  "locale": "en-US",
+  "now": "2026-12-16T23:05:00Z",
+  "zones": ["UTC", "Asia/Baghdad"],
+  "run": {
+    "run_id": "d9d95353-b3e0-5ff7-b55f-08eca2633ead",
+    "pipeline": "chembl_publication",
+    "workflow": "chemical_publication_workflow",
+    "run_type": "backfill",
+    "started_at": "2026-12-16T18:39:00Z",
+    "completed_at": "2026-12-16T18:42:00Z",
+    "evaluation_at": "2026-12-16T18:43:00Z"
+  },
+  "observed_at": "2026-12-16T22:57:00Z",
+  "catalog_ages_seconds": [29, 30, 119, 120],
+  "reference_states": {
+    "backend_error": "09_Error.png",
+    "empty": "20_Empty.png",
+    "loading": "21_Loading.png",
+    "timeout": "22_Timeout.png",
+    "old": "23_Old.png",
+    "unknown": "24_Unknown.png"
+  }
+}

@@ -166,7 +166,7 @@ main {
 article {
   display: none;
 }
-article.on {
+article.on:not([hidden]) {
   display: block;
 }
 .headline {

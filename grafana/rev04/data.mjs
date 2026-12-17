@@ -91,7 +91,7 @@ export function opsQuery(target, selection) {
     )
   )
     throw new Error('Unsupported report source');
-  const url = target.url.replace(/\$\{([a-z_]+)(?::[a-z]+)?\}/g, (_, key) => {
+  const interpolate = (value) => value.replace(/\$\{([a-z_]+)(?::[a-z]+)?\}/g, (_, key) => {
     if (key === '__timezone') return 'UTC';
     if (!['run_type', 'pipeline', 'workflow', 'run_id', 'lookup_run_id'].includes(key))
       throw new Error('Unexpected selector');
@@ -103,12 +103,25 @@ export function opsQuery(target, selection) {
     } else if (!/^[a-zA-Z0-9_.-]+(?:,[a-zA-Z0-9_.-]+)*$/.test(v)) throw new Error('Malformed filter');
     return encodeURIComponent(v);
   });
+  const url = interpolate(target.url);
   if (url.includes('$')) throw new Error('Unbound selector');
-  return { ...target, url };
+  const rootSelector = target.root_selector;
+  return rootSelector
+    ? { ...target, url, root_selector: interpolate(rootSelector) }
+    : { ...target, url };
+}
+
+export function reportError(status, detail) {
+  const message = String(detail ?? '');
+  if (status === 504 || /timeout|timed out|deadline exceeded/i.test(message))
+    return new Error('Source timed out');
+  if (status === 503 || /\b503\b/.test(message)) return new Error('Source unavailable · HTTP 503');
+  return new Error(status >= 400 ? 'Report unavailable · HTTP ' + status : 'Report unavailable');
 }
 
 export function records(result) {
-  if (!result?.frames || result.error || result.status >= 400) throw new Error('Report unavailable');
+  if (result?.error || result?.status >= 400) throw reportError(result.status, result.error);
+  if (!Array.isArray(result?.frames)) throw new Error('Report response unavailable');
   return result.frames.flatMap(({ schema, data }) => {
     const names = schema.fields.map((f) => f.name);
     if (new Set(names).size !== names.length || names.length !== data.values.length)
@@ -195,12 +208,25 @@ export function bronzeShare(value, base) {
   return Number(value);
 }
 
+export function savedAge(input, now) {
+  const elapsed = Math.floor((now - Date.parse(input)) / 60000);
+  if (!Number.isFinite(elapsed) || elapsed < 0) return 'Age unknown';
+  const hours = Math.floor(elapsed / 60);
+  return hours ? hours + ' h ' + (elapsed % 60) + ' min old' : elapsed + ' min old';
+}
+
 export function selectedContext(rows, screen, selected) {
   const trust = screen === 2 && rows.find((row) => row._bioetl_frame === 'trust');
   const context = rows.find((row) => row._bioetl_frame === 'selection_context');
   if (trust && trust.run_id !== selected) throw new Error('Trust report identity mismatch');
   const record = context || trust;
   if (!record || record.run_id !== selected || !identities.test(selected))
+    throw new Error('Selected report identity could not be verified');
+  if (['SELECT RUN', 'NO RUNS'].includes(record.verdict || record.trust_status))
+    throw new Error('Selected run unavailable in this scope');
+  // The selection context can echo the requested UUID. Require report evidence as well.
+  const evidence = screen === 2 ? [trust] : rows.filter((row) => row._bioetl_frame === 'domains');
+  if (!evidence.length || !evidence.every((row) => row?.run_id === selected))
     throw new Error('Selected report identity could not be verified');
   return record;
 }

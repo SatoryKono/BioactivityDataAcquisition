@@ -38,6 +38,19 @@ Run `node --test data.test.mjs` with Node 24. Regenerate the routing manifest
 with `python ../../tests/fixtures/grafana/rev04/routes.py ../dashboards ../dashboards-adaptive` from this directory
 and compare stdout with routes.csv. Do not replace a reference automatically.
 
+For the repeatability and failure-state review, the fixture in
+`tests/fixtures/grafana/dashboard_states/rev04.json` fixes the browser clock,
+the locale, the selected ID and the report timestamp. Run `rev04_ops.py PORT`
+from that directory and bind the disposable Infinity datasource to
+`http://127.0.0.1:PORT`. Use the installed Native or Adaptive dashboard
+models and a Viewer account. Run `node rev04-browser.cjs OUTPUT PROFILE`
+with Playwright available and `V02_GRAFANA_URL`, `V02_GRAFANA_USER`,
+`V02_GRAFANA_PASSWORD`, `V02_CHROMIUM` and `V06_FIXTURE_URL` set only
+for that session. Set the two URLs to separate loopback ports. The browser
+checks save screenshots and a JSON receipt containing statuses, timings and
+the query count. Repeat for each profile. Mount the pilot files from step 2
+only. The fixture HTTP server and browser checks remain in the test tree.
+
 The pilot is an independent implementation. It has no offline fallback. Never
 use the prototype or serve tests/fixtures from this mount. Report comparisons
 are deliberately unavailable without matching schema, interval and units.
