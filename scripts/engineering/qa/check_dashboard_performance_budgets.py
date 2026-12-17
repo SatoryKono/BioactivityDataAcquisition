@@ -32,21 +32,20 @@ def _iter_root_first_screen(
 
 
 def _panel_exprs(panel: dict[str, Any]) -> list[str]:
-    exprs: list[str] = []
-    for target in panel.get("targets") or []:
-        if not isinstance(target, dict):
-            continue
-        expr = target.get("expr")
-        if isinstance(expr, str) and expr.strip():
-            exprs.append(expr)
-    return exprs
+    from scripts.engineering.qa.dashboard_data_bearing import iter_promql_expressions
+
+    return [expr for _mechanism, expr in iter_promql_expressions(panel)]
 
 
 def _is_ops_http_panel(panel: dict[str, Any]) -> bool:
+    from scripts.engineering.qa.dashboard_data_bearing import iter_enabled_target_dicts
+
     title = str(panel.get("title") or "").strip().lower()
     if title in {"id", "processed records"}:
         return True
-    for target in panel.get("targets") or []:
+    for mechanism, target in iter_enabled_target_dicts(panel):
+        if mechanism == "replayVerdict.requestHref":
+            return True
         if not isinstance(target, dict):
             continue
         url = str(target.get("url") or "")

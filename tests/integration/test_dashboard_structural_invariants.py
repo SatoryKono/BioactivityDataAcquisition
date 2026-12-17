@@ -149,11 +149,15 @@ _GRID_COLUMNS = 24
 
 
 def _panel_datasources(panel: dict[str, Any]):
-    """Yield the panel-level datasource and every target-level datasource."""
+    """Yield panel/target datasources including Adaptive currentView queries."""
+    from scripts.engineering.qa.dashboard_data_bearing import iter_enabled_target_dicts
+
     if "datasource" in panel:
         yield panel.get("datasource")
-    for target in panel.get("targets", []) or []:
-        if isinstance(target, dict) and "datasource" in target:
+    for mechanism, target in iter_enabled_target_dicts(panel):
+        if mechanism == "replayVerdict.requestHref" or not isinstance(target, dict):
+            continue
+        if "datasource" in target:
             yield target.get("datasource")
 
 

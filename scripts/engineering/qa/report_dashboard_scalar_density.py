@@ -44,17 +44,13 @@ def panel_area(panel: dict[str, Any]) -> int:
 
 
 def panel_value_count(panel: dict[str, Any]) -> int:
-    """One value per reduced scalar; multi-value scalars count non-hidden targets."""
+    """One value per reduced scalar; multi-value scalars count enabled queries."""
+    from scripts.engineering.qa.dashboard_data_bearing import enabled_query_count
+
     options = panel.get("options")
     reduce_options = options.get("reduceOptions") if isinstance(options, dict) else None
     if isinstance(reduce_options, dict) and reduce_options.get("values") is True:
-        targets = panel.get("targets") or []
-        live = [
-            target
-            for target in targets
-            if isinstance(target, dict) and target.get("hide") is not True
-        ]
-        return max(len(live), 1)
+        return max(enabled_query_count(panel), 1)
     return 1
 
 

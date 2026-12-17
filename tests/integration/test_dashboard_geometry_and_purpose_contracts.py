@@ -71,6 +71,11 @@ from tests.integration._grafana_test_support import (
 )
 
 from scripts.engineering.qa import report_dashboard_scalar_density as scalar_report
+from scripts.engineering.qa.dashboard_data_bearing import (
+    classify_data_bearing,
+    index_panels_by_id,
+    is_data_bearing,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -128,21 +133,13 @@ def _grid(panel: dict[str, Any]) -> dict[str, Any]:
     return grid if isinstance(grid, dict) else {}
 
 
-def _has_live_target(panel: dict[str, Any]) -> bool:
-    for target in panel.get("targets", []) or []:
-        if not isinstance(target, dict) or target.get("hide") is True:
-            continue
-        if (
-            isinstance(panel.get("datasource"), dict)
-            and panel["datasource"].get("uid") == "-- Dashboard --"
-            and isinstance(target.get("panelId"), int)
-        ):
-            return True
-        for key in ("expr", "url", "rawSql"):
-            value = target.get(key)
-            if isinstance(value, str) and value.strip():
-                return True
-    return False
+def _has_live_target(
+    panel: dict[str, Any],
+    *,
+    panels_by_id: dict[int, dict[str, Any]] | None = None,
+) -> bool:
+    """DASH-COPY-007 live source via the shared effective-source extractor."""
+    return is_data_bearing(panel, panels_by_id=panels_by_id)
 
 
 def _walk_with_parent(panels: list[Any], parent: dict[str, Any] | None = None):
@@ -290,17 +287,27 @@ def test_content_panels_have_meaningful_titles() -> None:
 # --- DASH-COPY-007: data-typed panels must carry a live target --------------
 
 
-def test_data_panels_declare_a_live_target() -> None:
-    for dashboard_path in get_dashboard_files():
-        dashboard = load_dashboard(dashboard_path)
-        panel_map = {p["id"]: p for p in get_dashboard_panels(dashboard)}
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_data_panels_declare_a_live_target(profile: str) -> None:
+    for dashboard_path in layout_dashboard_files(profile):
+        dashboard = load_layout_dashboard(dashboard_path)
+        panel_map = index_panels_by_id(dashboard.get("panels"))
         for panel in get_dashboard_panels(dashboard):
-            if panel.get("type") not in DATA_PANEL_TYPES:
+            panel_type = panel.get("type")
+            if panel_type == "bioetl-selectorshell-panel":
+                verdict = classify_data_bearing(panel, panels_by_id=panel_map)
+                assert verdict.data_bearing, (
+                    f"{profile}:{dashboard_path.name}: {panel.get('title')!r} "
+                    f"(id={panel.get('id')}) SelectorShell must expose a valid "
+                    "currentView.queries or replayVerdict.requestHref source"
+                )
                 continue
-            assert _has_live_target(panel), (
-                f"{dashboard_path.name}: {panel.get('title')!r} (id={panel.get('id')}, "
-                f"type={panel.get('type')}) must declare >=1 live target "
-                "(non-empty expr or Infinity url, hide != true)"
+            if panel_type not in DATA_PANEL_TYPES:
+                continue
+            assert _has_live_target(panel, panels_by_id=panel_map), (
+                f"{profile}:{dashboard_path.name}: {panel.get('title')!r} "
+                f"(id={panel.get('id')}, type={panel_type}) must declare >=1 "
+                "live effective source"
             )
             if (
                 isinstance(panel.get("datasource"), dict)
@@ -309,7 +316,7 @@ def test_data_panels_declare_a_live_target() -> None:
                 source_id = panel["targets"][0]["panelId"]
                 assert source_id != panel["id"]
                 assert source_id in panel_map
-                assert _has_live_target(panel_map[source_id])
+                assert _has_live_target(panel_map[source_id], panels_by_id=panel_map)
                 assert panel_map[source_id].get("datasource") != panel["datasource"]
 
 

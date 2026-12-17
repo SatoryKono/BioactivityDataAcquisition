@@ -7,7 +7,7 @@ import argparse
 import json
 import re
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -152,12 +152,18 @@ def _panel_query_uses_for_dashboard(
     dashboard_path: Path,
     panels: list[dict[str, Any]],
 ) -> list[QueryUse]:
+    from scripts.engineering.qa.dashboard_data_bearing import iter_enabled_target_dicts
+
     query_uses: list[QueryUse] = []
     for panel in panels:
         title = panel.get("title")
         if not isinstance(title, str):
             continue
-        for index, target in enumerate(panel.get("targets", []), start=1):
+        index = 0
+        for mechanism, target in iter_enabled_target_dicts(panel):
+            if target is None:
+                continue
+            index += 1
             use = _query_use_from_target(
                 dashboard_name=dashboard_path.name,
                 title=title.removesuffix(PERIOD_END_TITLE_SUFFIX),
@@ -165,7 +171,13 @@ def _panel_query_uses_for_dashboard(
                 target=target,
             )
             if use is not None:
-                query_uses.append(use)
+                # Preserve mechanism in the ref so Adaptive CURRENT queries are
+                # distinguishable from host targets without duplicating extractors.
+                query_uses.append(
+                    use
+                    if mechanism == "targets"
+                    else replace(use, target_ref=f"{mechanism}[{index}]")
+                )
     return query_uses
 
 

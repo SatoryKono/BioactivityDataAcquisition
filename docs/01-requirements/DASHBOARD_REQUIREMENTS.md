@@ -4,7 +4,7 @@ Version: 1.0.0
 Status: active
 Class: normative
 Owner: BioETL Team
-Last verified: 2026-12-15
+Last verified: 2026-12-17
 
 ______________________________________________________________________
 
@@ -13,7 +13,8 @@ ______________________________________________________________________
 ## 1. Authority and scope
 
 This document is the scoped normative contract for the five shipped Grafana
-dashboards in `grafana/dashboards/*.json`. It expands `RULES.md` §3.2.3 into
+dashboards in `grafana/dashboards/*.json` and their Adaptive profile under
+`grafana/dashboards-adaptive/*.json`. It expands `RULES.md` §3.2.3 into
 testable presentation requirements without replacing `RULES.md`, accepted ADRs,
 or the dashboard JSON source of truth.
 
@@ -43,9 +44,21 @@ MUST NOT be treated as shipping requirements.
   only. It is not the visual fold and MUST stay distinct from `FIRST_WINDOW_Y`.
 - **Additional panel group**: a Grafana `row` and its child panels, whether the
   row is shipped collapsed or materialized for audit.
-- **Data-bearing panel**: a non-row panel with at least one enabled query target
-  (`targets[]`, where `hide != true`). Text, navigation, and empty containers do
-  not count as data-bearing.
+- **Data-bearing panel**: a non-row panel with at least one **valid effective
+  query source**. The shared extractor
+  (`scripts/engineering/qa/dashboard_data_bearing.py`) resolves, in order:
+  1. enabled Grafana `targets[]` (`hide != true`) with a live payload
+     (`expr` / Infinity `url` / `rawSql`) or a resolvable `-- Dashboard --`
+     `panelId` donor (no missing or cyclic donors);
+  2. Adaptive SelectorShell `options.currentView.queries` with the same
+     enabled/live rules (canonical CURRENT projection empties host `targets`);
+  3. Adaptive replay verdict `options.replayVerdict.requestHref` when it is a
+     same-origin `/api/datasources/proxy/uid/bioetl-ops-http/ops/…` path.
+  Unknown datasource identities, empty or fully hidden query lists, missing or
+  cyclic donors, and malformed `requestHref` values do **not** count. A custom
+  panel type alone is never data-bearing. Text, navigation, and empty
+  containers do not count. The definition is profile-aware and identical for
+  canonical `grafana/dashboards/` and Adaptive `grafana/dashboards-adaptive/`.
 - **Area fill**: background severity (`colorMode=background` or
   `backgroundSolid`), stat sparkline `graphMode=area`, table-cell
   `color-background`, chart/state `fillOpacity > 0`, a non-`none` default or
@@ -261,7 +274,7 @@ Derived from the geometry-grounded proposal
 | `DASH-COPY-004` | First-window `Monitor*` panels MUST NOT use `$__range` (`Inspect + $__range` forensic panels remain allowed; `$__interval`/fixed windows are not range). | enforced |
 | `DASH-COPY-005` | Non-row content-panel titles MUST be unique within a dashboard and MUST NOT be generic placeholders. | enforced |
 | `DASH-COPY-006` | First-window verdict cards (background `stat` whose mappings encode `OK` plus `WARN`/`CRIT`) MUST state `OK`/`WARN`/`CRIT`/`UNKNOWN` in the description. Documented trust gates (`1. Trust`/`3. Pipeline Diagnostics` `9401`) MUST also state `INCOMPLETE`. Presence/coverage gates without that palette are out of scope. | enforced |
-| `DASH-COPY-007` | Data-typed panels MUST declare ≥1 live target (non-empty PromQL `expr` or Infinity `url`, `hide != true`). | enforced |
+| `DASH-COPY-007` | Data-typed panels MUST declare ≥1 live effective source (enabled `targets[]` with non-empty PromQL `expr` / Infinity `url` / `rawSql` or a resolvable dashboard donor; Adaptive MAY use `currentView.queries` or a valid `replayVerdict.requestHref` instead). | enforced |
 | `DASH-PERF-003` | The answer fold (`FIRST_WINDOW_Y=16`) and the first-load budget window (`FIRST_LOAD_Y_MAX=28`) MUST stay distinct, named constants. | enforced |
 | `DASH-DENSITY-002` | Every additional panel group with ≥1 scalar panel MUST have scalar density (values / `w×h`, `stat`/`gauge`/`bargauge` only) greater than the dashboard's first-screen scalar density (§5.4). | enforced (all 5 uids in scalar_density_enforced_uids) |
 | `DASH-IA-001` | A collapsed row MUST NOT hide more child panels than `layout-budgets.yaml:ia_budget.max_children_per_row` and MUST NOT expand beyond `ia_budget.max_expanded_row_height` grid rows. A row that groups panels by operator question keeps the expansion cost of one theme instead of the whole fleet. Exceptions live in the governed `ia_row_children` / `ia_row_height` allowlists. | enforced |
@@ -330,7 +343,7 @@ Allowlist/operator-question contract: [requirement-gates.yaml](../03-guides/dash
 
 | Requirement | Executable evidence |
 | --- | --- |
-| Density, typography, and fill policy | `tests/integration/test_dashboard_presentation_requirements.py` |
+| Density, typography, and fill policy | `tests/integration/test_dashboard_presentation_requirements.py` + profile-aware extractor `scripts/engineering/qa/dashboard_data_bearing.py` + `tests/integration/test_dashboard_data_bearing_profiles.py` / `tests/unit/scripts/qa/test_dashboard_data_bearing.py` |
 | Computed title/body font floors | `scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs` plus `check_grafana_dashboard_audit_preflight.py` and their unit tests |
 | State/threshold palette | `python -m scripts.engineering.qa check-dashboard-visual-semantics` |
 | Color mechanism and reachable steps (`DASH-COLOR-002`) | `python -m scripts.engineering.qa check-dashboard-visual-semantics` + `tests/integration/test_dashboard_visual_semantics.py` |

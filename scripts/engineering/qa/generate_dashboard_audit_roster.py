@@ -79,14 +79,14 @@ def _is_dashboard_datasource(value: Any) -> bool:
     return _datasource_name(value) == "-- Dashboard --"
 
 
-def _has_enabled_target(panel: dict[str, Any]) -> bool:
-    targets = panel.get("targets")
-    if not isinstance(targets, list):
-        return False
-    return any(
-        isinstance(target, dict) and target.get("hide") is not True
-        for target in targets
-    )
+def _has_enabled_target(
+    panel: dict[str, Any],
+    *,
+    panels_by_id: dict[int, dict[str, Any]] | None = None,
+) -> bool:
+    from scripts.engineering.qa.dashboard_data_bearing import is_data_bearing
+
+    return is_data_bearing(panel, panels_by_id=panels_by_id)
 
 
 def _collect_row_children(panel: dict[str, Any]) -> list[dict[str, Any]]:
@@ -120,21 +120,29 @@ def _panel_band(y: int) -> str:
     return "first-window" if y < FIRST_WINDOW_Y else "first-load"
 
 
-def _panel_role(panel: dict[str, Any]) -> str:
-    if _has_enabled_target(panel):
+def _panel_role(
+    panel: dict[str, Any],
+    *,
+    panels_by_id: dict[int, dict[str, Any]] | None = None,
+) -> str:
+    if _has_enabled_target(panel, panels_by_id=panels_by_id):
         return "data"
     if _is_dashboard_datasource(panel.get("datasource")):
         return "data"
     return "chrome"
 
 
-def _panel_row(panel: dict[str, Any]) -> str:
+def _panel_row(
+    panel: dict[str, Any],
+    *,
+    panels_by_id: dict[int, dict[str, Any]] | None = None,
+) -> str:
     y = _grid_coordinate(panel, "y")
     band = _panel_band(y)
     title = panel.get("title")
     title = str(title) if title else EMPTY_TITLE
     datasource = _datasource_name(panel.get("datasource"))
-    role = _panel_role(panel)
+    role = _panel_role(panel, panels_by_id=panels_by_id)
     panel_type = panel.get("type")
     panel_type = str(panel_type) if panel_type else ""
     return f"| {panel.get('id')} | {y} | {band} | {panel_type} | {title} | {datasource} | {role} |"
@@ -165,8 +173,11 @@ def _dashboard_payload(uid: str) -> dict[str, Any]:
 
 
 def _roster_for(uid: str) -> tuple[int, list[str]]:
+    from scripts.engineering.qa.dashboard_data_bearing import index_panels_by_id
+
     payload = _dashboard_payload(uid)
     panels = _collect_panels(payload.get("panels"))
+    panels_by_id = index_panels_by_id(payload.get("panels"))
     total = len(panels)
     selected: list[tuple[int, int, int, str]] = []
     for panel in panels:
@@ -180,7 +191,9 @@ def _roster_for(uid: str) -> tuple[int, list[str]]:
         x = int(x) if isinstance(x, int) else 0
         panel_id = panel.get("id")
         panel_id = int(panel_id) if isinstance(panel_id, int) else 0
-        selected.append((y, x, panel_id, _panel_row(panel)))
+        selected.append(
+            (y, x, panel_id, _panel_row(panel, panels_by_id=panels_by_id))
+        )
     selected.sort(key=lambda item: item[:3])
     return total, [row for _, _, _, row in selected]
 
