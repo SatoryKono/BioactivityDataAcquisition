@@ -188,8 +188,18 @@ def test_grafana_http_diagnostics_precede_inventory() -> None:
     panels = {panel["id"]: panel for panel in model["panels"]}
     inventory = panels[42]
     assert inventory["collapsed"] is True
-    assert {panel["id"] for panel in inventory["panels"]} == {4, 8, 9, 10, 17}
-    assert not {4, 8, 9, 10, 17}.intersection(panels)
+    assert {panel["id"] for panel in inventory["panels"]} == {8, 9, 10, 17}
+    assert not {8, 9, 10, 17}.intersection(panels)
+    targets = panels[4]
+    assert targets["gridPos"]["y"] == 0
+    assert targets["targets"][0]["legendFormat"] == "{{instance}}"
+    assert targets["targets"][0]["expr"] == 'up{job="grafana"}'
+    mapping = targets["fieldConfig"]["defaults"]["mappings"][0]["options"]
+    assert [mapping[key]["text"] for key in ("0", "1")] == ["DOWN", "UP"]
+    assert panels[11]["title"] == "Monitor Requests by Channel"
+    channels = panels[11]["targets"]
+    assert [t["legendFormat"] for t in channels] == ["api", "proxy", "web"]
+    assert all("irate(" in t["expr"] for t in channels)
     for panel_id in (15, 11, 12):
         assert panels[panel_id]["gridPos"]["y"] < inventory["gridPos"]["y"]
     assert panels[15]["gridPos"]["y"] == panels[40]["gridPos"]["h"]
@@ -207,7 +217,17 @@ def test_prometheus_scrape_health_keeps_inventory_and_observed_availability_sepa
     health, timeout, inventory = (panels[panel_id] for panel_id in (40, 14, 41))
     assert health["gridPos"]["y"] == timeout["gridPos"]["y"] == 0
     assert inventory["gridPos"]["x"] == health["gridPos"]["x"]
-    assert inventory["gridPos"]["y"] == health["gridPos"]["h"]
+    for panel_id, metric in (
+        (29, "prometheus_tsdb_head_active_appenders"),
+        (42, "process_open_fds"),
+    ):
+        resource = panels[panel_id]
+        (query,) = resource["targets"]
+        assert query["expr"] == f'sum({metric}{{job="prometheus"}})'
+        assert resource["gridPos"]["y"] == health["gridPos"]["h"]
+        assert inventory["gridPos"]["y"] == (
+            resource["gridPos"]["y"] + resource["gridPos"]["h"]
+        )
     source = {query["refId"]: query for query in health["targets"]}
     assert "prometheus_target_scrape_pool_targets" in source["B"]["expr"]
     assert source["E"]["expr"] == "sum by (job) (up)"
