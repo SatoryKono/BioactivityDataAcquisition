@@ -27,3 +27,9 @@ fonts before selecting the theme and again before capture. Take each full
 page immediately after its matching dark viewport, without reloading.
 A browser restart per individual image changes glyph rasterization in this
 Chromium build. Run three independent browser sessions and retain failures.
+
+For the final gate use three independently recorded candidate directories.
+Run `python verify_triplet.py capture1 capture2 capture3 --output evidence --commit SHA --profile PROFILE`
+with a new output directory. Save the input images and the per-frame JSON
+reports. The caller must verify build provenance, data, role and independent
+sessions separately. A matching prototype capture does not certify the app.
