@@ -13,6 +13,7 @@ from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     select_effective_enzyme_subclass,
 )
 from bioetl.domain.normalization.target_effective_subclass_scope import (
+    reviewed_activity,
     row_accessions,
     row_component_id,
     scoped_subclass_review,
@@ -128,6 +129,10 @@ def _enzyme_decision(
     )
     if label is not None:
         return _Decision(label, "catalytic", reason)
+    if activity := reviewed_activity(row, evidence, ec):
+        return _Decision(
+            activity.label, "catalytic", "reviewed_proteolysis_v1", activity.references
+        )
     return _Decision(_UNRESOLVED["Enzyme"], "unresolved", reason)
 
 

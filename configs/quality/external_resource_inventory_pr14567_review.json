@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "82041e0d0c671b58ccfe52fa3cf0a0ea72b2829a",
+  "source_ref": "f248e883a30098fb1a7b3205f5759a439172ab28",
+  "source_reviews": {
+    "src/bioetl/domain/normalization/target_effective_subclass_scope.py": "In-memory component and evidence matching compares rat SPPL2A identifiers and parsed JSON columns. It acquires no external resources.",
+    "src/bioetl/domain/normalization/target_effective_subclass.py": "The enzyme projection consults an in-memory activity review only on abstention, with no I/O or new ownership.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Includes a rules version in the candidate set only. No network client, resource acquisition or lifetime changed.",
+    "src/bioetl/domain/normalization/target_family_subclass_catalog.py": "Rechecked #14568 from the shared catalog base. The frozen 57-name list, digest and one alias use only in-memory membership. No external resource lifecycle or acquisition changed."
+  }
+}

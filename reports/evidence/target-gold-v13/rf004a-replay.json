@@ -1,0 +1,136 @@
+{
+  "issue": 14533,
+  "scope": "Isolated 3.7.0 adapter replay from Gold v13 business fields. Parquet readback only. No operational admission.",
+  "base_commit": "82041e0d0c671b58ccfe52fa3cf0a0ea72b2829a",
+  "gold_v13": {
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "denominator": 9142
+  },
+  "rule_id": "reviewed_proteolysis_v1",
+  "input_columns": [
+    "target_id",
+    "target_type",
+    "pref_name",
+    "taxonomy_id",
+    "organism",
+    "organism_class",
+    "species_group_flag",
+    "target_protein_synonyms",
+    "target_gene_synonyms",
+    "target_ec_numbers",
+    "target_xref_pdb_ids",
+    "target_xref_go_component",
+    "target_xref_go_function",
+    "target_xref_go_process",
+    "target_xref_hgnc_ids",
+    "target_xref_reactome_ids",
+    "target_xref_uniprot_ids",
+    "primary_component_id",
+    "component_accessions",
+    "component_descriptions",
+    "component_ids",
+    "component_types",
+    "component_relationships",
+    "target_components",
+    "cross_references",
+    "target_component_synonyms"
+  ],
+  "adapter_columns_compared": [
+    "target_id",
+    "iuphar_target_id",
+    "iuphar_class",
+    "iuphar_match_status",
+    "iuphar_annotation_status",
+    "local_class",
+    "effective_class",
+    "effective_source",
+    "decision_status",
+    "target_class_profile_sha256",
+    "iuphar_type_raw",
+    "iuphar_source_completeness",
+    "iuphar_family_ids",
+    "iuphar_subclasses",
+    "iuphar_family_paths",
+    "local_status",
+    "local_subclasses",
+    "local_rule_ids",
+    "effective_subclasses",
+    "conflict_codes",
+    "classification_evidence_refs",
+    "iuphar_family_name",
+    "iuphar_family_id",
+    "iuphar_type_name",
+    "iuphar_type_index",
+    "target_working_subclass",
+    "target_subgroup",
+    "target_subclass_status",
+    "target_subclass_evidence",
+    "ec_top_level_categories",
+    "ec_assignment_status",
+    "ec_evidence",
+    "effective_subclass_projection_version"
+  ],
+  "previous_profile_replay_vs_frozen_projection": 0,
+  "profile_sha256": "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4",
+  "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+  "replay_parquet_sha256": [
+    "b9a50d38c620674c31e3e2d8ace7cd0e228c0618a3d20cbe6fc613b7c62589c7",
+    "d8c98852ef37e3f6b76a70c94fad3df051586076af6d8a386a4ccd6c5735906c",
+    "d8c98852ef37e3f6b76a70c94fad3df051586076af6d8a386a4ccd6c5735906c"
+  ],
+  "technical_deltas": [
+    "target_class_profile_sha256",
+    "target_subclass_evidence.profile_sha256"
+  ],
+  "semantic_deltas": {
+    "CHEMBL4105913": [
+      "effective_subclasses",
+      "target_subclass_evidence"
+    ]
+  },
+  "before": {
+    "empty": 2867,
+    "specific": 5525,
+    "generic": 272,
+    "unresolved": 478
+  },
+  "after": {
+    "empty": 2867,
+    "specific": 5526,
+    "generic": 272,
+    "unresolved": 477
+  },
+  "evidence": {
+    "accession": "D3ZNG3",
+    "component_id": "17765",
+    "effective_subclass": {
+      "component_role": null,
+      "kind": "catalytic",
+      "label": "Hydrolase",
+      "reason": "reviewed_proteolysis_v1",
+      "references": [
+        "UniProt:D3ZNG3",
+        "RefSeq:NP_001101240.1",
+        "PMID:29359565",
+        "rf001a-review.csv@sha256:569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8#CHEMBL4105913"
+      ],
+      "subgroup": null
+    },
+    "entity": "SINGLE PROTEIN",
+    "profile_sha256": "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4",
+    "provider_target_id": null,
+    "reason": "source_unavailable",
+    "release": "2026.3.1",
+    "rule_version": "target-subclass-1.0.0",
+    "scope": "target",
+    "snapshot_id": "gtopdb:2026.3.1:ee3a416be9f9484a90db32576a9887b8e5cfb4794604abaddd3d383f72e0c926",
+    "source": null,
+    "target_id": "CHEMBL4105913",
+    "taxon": "10116"
+  },
+  "overlap_with_specific_baseline": 0,
+  "second_pass_differences": 0,
+  "unapproved_rows_enabled": 0
+}
