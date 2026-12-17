@@ -17,12 +17,13 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     valid_reviewed_working_subclass,
 )
 
+_SPPL2A = "CHEMBL4105913"
 _SINGLE_PROTEIN = "SINGLE PROTEIN"
 # Public SHA-256 of v37-offline-l2a/profile-offline.template.json.
 L2A_PROFILE = "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4"  # pragma: allowlist secret
 _LEDGER = "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8"  # pragma: allowlist secret
 _ACTIVITY = {
-    "CHEMBL4105913": SubclassReview(
+    _SPPL2A: SubclassReview(
         "D3ZNG3",
         "17765",
         "10116",
@@ -45,6 +46,17 @@ _PARENT = {
     "conflict_codes": '["source_unavailable"]',
     "target_subclass_status": "unassigned",
     "ec_assignment_status": "unassigned",
+    "iuphar_class": None,
+    "iuphar_target_id": None,
+    "target_working_subclass": None,
+    "iuphar_subclasses": "[]",
+    "local_subclasses": "[]",
+    "target_class_profile_sha256": L2A_PROFILE,
+}
+_ACTIVITY_EVIDENCE = {
+    "profile_sha256": L2A_PROFILE,
+    "reason": "source_unavailable",
+    "provider_target_id": None,
 }
 type _Row = Mapping[str, object]
 
@@ -149,29 +161,18 @@ def verified_transporter_review(
 def _unassigned(row: _Row, evidence: _Row) -> bool:
     return (
         all(row.get(k) == v for k, v in _PARENT.items())
+        and all(evidence.get(k) == v for k, v in _ACTIVITY_EVIDENCE.items())
         and row.get("effective_subclasses")
         in (None, "[]", '["Unresolved enzyme subclass"]', '["Hydrolase"]')
-        and row.get("iuphar_class") is None
-        and row.get("iuphar_target_id") is None
-        and row.get("target_working_subclass") is None
-        and evidence.get("profile_sha256") == L2A_PROFILE
-        and evidence.get("reason") == "source_unavailable"
-        and evidence.get("provider_target_id") is None
-        and row.get("iuphar_subclasses") == "[]"
-        and row.get("local_subclasses") == "[]"
     )
 
 
 def reviewed_activity(row: _Row, evidence: _Row, ec: _Row) -> SubclassReview | None:
     """Only supplement an abstention within the pinned component and form."""
-    if row.get("target_class_profile_sha256") != L2A_PROFILE:
-        return None
-    if not _unassigned(row, evidence):
-        return None
     review = scoped_subclass_review(row, evidence, _ACTIVITY)
-    if not review or not _matches_form(row, ec, review):
+    if review is None or not _unassigned(row, evidence):
         return None
-    if not _component_columns(row, review) or not valid_ec_decision(row):
+    if not _matches_form(row, ec, review) or not _component_columns(row, review):
         return None
     return review
 
@@ -199,13 +200,26 @@ def _component_columns(row: _Row, review: SubclassReview) -> bool:
 
 
 def _matches_form(row: _Row, ec: _Row, review: SubclassReview) -> bool:
+    expected = {
+        "target_id": _SPPL2A,
+        "entity": _SINGLE_PROTEIN,
+        "taxon": review.taxon,
+        "accession": review.accession,
+        "component_id": review.component_id,
+        "component_form": review.form,
+        "component_codes": [],
+    }
     return (
-        row.get("target_id") == ec.get("target_id") == "CHEMBL4105913"
-        and row.get("target_type") == ec.get("entity") == _SINGLE_PROTEIN
+        _target_matches(row, review)
+        and all(ec.get(k) == v for k, v in expected.items())
+        and valid_ec_decision(row)
+    )
+
+
+def _target_matches(row: _Row, review: SubclassReview) -> bool:
+    return (
+        row.get("target_id") == _SPPL2A
+        and row.get("target_type") == _SINGLE_PROTEIN
         and row.get("species_group_flag") is False
-        and target_scope_taxon_id(row) == ec.get("taxon") == review.taxon
-        and ec.get("accession") == review.accession
-        and ec.get("component_id") == review.component_id
-        and ec.get("component_form") == review.form
-        and ec.get("component_codes") == []
+        and target_scope_taxon_id(row) == review.taxon
     )
