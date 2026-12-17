@@ -20,25 +20,19 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: "20"
+          node-version: "24"
           cache: npm
       - name: Lint commit messages
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          if [[ -z "${PR_NUMBER}" ]]; then
-            echo "::error::commitlint requires a pull request number"
+          : "${BASE_SHA:?missing base commit}" "${HEAD_SHA:?missing head commit}"
+          count="$(git rev-list --count "$BASE_SHA..$HEAD_SHA")"
+          if [[ "$count" == 0 ]]; then
+            echo "::error::No commits to lint in the selected range"
             exit 1
           fi
           npm ci --ignore-scripts --no-fund --no-audit
-          commits="$(mktemp)"
-          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/commits" --jq '.[].sha' > "${commits}"
-          if [[ ! -s "${commits}" ]]; then
-            echo "::error::pull request has no commits to lint"
-            exit 1
-          fi
-          while IFS= read -r sha; do
-            git fetch --no-tags --depth=1 origin "${sha}"
-            git log -1 --format=%B "${sha}" | ./node_modules/.bin/commitlint --config commitlint.config.mjs
-          done < "${commits}"
+          ./node_modules/.bin/commitlint --config commitlint.config.mjs --from "$BASE_SHA" --to "$HEAD_SHA"
