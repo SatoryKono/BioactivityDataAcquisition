@@ -1,0 +1,149 @@
+{
+  "artifact": "chembl_target_gold_v13_qualification_summary",
+  "as_of_utc": "2026-12-17T11:10:11.834322+00:00",
+  "qualification_git": "4fe34126f58b45c87c339a16c93bbd3ad6d3891a",
+  "production_decision": "NO_GO",
+  "production_writes": 0,
+  "live_cutover": "NOT_RUN",
+  "baseline": {
+    "decision": "ACCEPTED_RESEARCH_BASELINE",
+    "source_git": "ef3a5a0b0fea8b7eb123c5a489e3737fbabf364d",
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "denominator": 9142,
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "silver_delta_version": 24,
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958",
+    "effective_class": {
+      "filled": 9099,
+      "missing": 43
+    },
+    "effective_subclasses": {
+      "empty": 2867,
+      "specific": 5525,
+      "unresolved": 478,
+      "generic": 272
+    },
+    "missing_concrete": 3617,
+    "target_coverage": 0.9,
+    "additional_needed": 2703,
+    "subgroup_required": false
+  },
+  "qualification": {
+    "profile_sha256": "fb2d4de886e32e380b21094ef878686a0c99b521186d68c019d9d93e2a9168cb",
+    "receipt_sha256": "bcaaa20d16892fd560e869c080a8f888fd086ad80f49eee04250ea898d217785",
+    "rf008": {
+      "status": "PASS",
+      "run_id": "99aa6e33-c849-48c0-a666-7d149322ad78",
+      "checks": {
+        "evidence_integrity": "PASS",
+        "pipeline_integration": "PASS",
+        "reference_cases": "PASS",
+        "semantic_determinism": "PASS",
+        "stage0_admission": "PASS"
+      },
+      "scope": "offline_target_integration",
+      "scientific_status": "bounded_reference_cases_only",
+      "biological_accuracy_accepted": false,
+      "cohort": 112,
+      "independent_references": 22,
+      "separate_user_class_controls": 90
+    },
+    "mode": "PASS_ISOLATED",
+    "workflow_id": "0a6378fc-7ada-58eb-97de-11c5733b6a31",
+    "pipeline_run_id": "41af1daa-d54b-5f78-a227-f9c29a97a318",
+    "bronze_rows": 11055,
+    "quarantined": 341,
+    "gold_exclusions": {
+      "column_filter_mismatch:organism_class": 1571,
+      "list_length_filter_mismatch:component_accessions": 1
+    },
+    "silver": {
+      "table_id": "d07a222c-ec64-4c49-9499-227b39a5f73b",
+      "delta_version": 22,
+      "rows": 10714,
+      "target_ids_sha256": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "raw_differences": {
+        "target_class_profile_sha256": 10714,
+        "target_subclass_evidence": 10714
+      },
+      "owner_approved_matches": 90
+    },
+    "gold": {
+      "table_id": "f1d7a3cc-8211-41b2-b21f-62c3b977f372",
+      "delta_version": 11,
+      "rows": 9142,
+      "target_ids_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "raw_differences": {
+        "target_class_profile_sha256": 9142,
+        "target_subclass_evidence": 9142
+      },
+      "owner_approved_matches": 70
+    },
+    "classification_fields": 32,
+    "normalized_classification_differences": 0,
+    "physical_files_verified": 74998,
+    "composite": {
+      "run_id": "e16fb952-b24f-5ee3-9424-6329585a6eeb",
+      "silver": {
+        "source_id": "0a7d9425-b6ce-4bbf-887c-3b1e8ba80ee0",
+        "replay_id": "0f16b62a-952a-472c-a4d2-62e3f9ad7fc8",
+        "rows": 1000,
+        "fields": 220,
+        "identical": true
+      },
+      "gold": {
+        "source_id": "dd4c1dfa-2e3a-4124-9980-2b0ba51dc7bb",
+        "replay_id": "661b02ee-b47c-41aa-a959-7d50fa9617f1",
+        "rows": 1000,
+        "fields": 66,
+        "identical": true
+      },
+      "verified_objects": 8027
+    },
+    "isolated_rollback": "PASS"
+  },
+  "comparison_with_operational_profile": {
+    "profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+    "gold_class": {
+      "filled": 690,
+      "changed": 31
+    },
+    "gold_concrete_subclass": {
+      "lost": 2,
+      "added": 3
+    },
+    "gold_class_changes_matching_rf006": 31,
+    "gold_subclass_losses": {
+      "CHEMBL2364674": "target_taxon_not_specific",
+      "CHEMBL2364679": "target_taxon_not_specific"
+    },
+    "silver_concrete_subclass_losses": 16,
+    "candidate_writer_admission": {
+      "qualified_chembl_target": "IUPHAR operational admission does not match the target writer",
+      "qualified_composite_target": "IUPHAR operational admission does not match the target writer"
+    }
+  },
+  "extension_vs_original_gold_v11": {
+    "added": 685,
+    "scope": "AI review / offline qualification only",
+    "intersection_with_rf008_cohort": 0,
+    "decision_status": {
+      "requires_review": 72,
+      "resolved": 613
+    }
+  },
+  "separate_subclass_review": {
+    "proposals": 22,
+    "class_matches": 13,
+    "class_conflicts": 9,
+    "subclass_matches": 0,
+    "class_conflicts_in_extension": [
+      "CHEMBL3708161"
+    ]
+  }
+}
