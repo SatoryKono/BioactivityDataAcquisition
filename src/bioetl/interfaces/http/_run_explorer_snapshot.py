@@ -29,6 +29,7 @@ from bioetl.interfaces.http.recent_pipeline_runs import (
     list_recent_pipeline_runs,
     refresh_recent_timing,
 )
+from bioetl.interfaces.http.report_root_config import report_root_readiness_check
 from bioetl.interfaces.http.run_report_index import _concrete_run_id
 
 DEFAULT_RECENT_LIMIT = 20
@@ -127,7 +128,7 @@ class _ScopedPages:
         root = run_report_ops._effective_root(None)
         if root.as_posix() != self._meta.get("report_root"):
             return None
-        health = run_report_ops.report_root_readiness_check(root=root)
+        health = report_root_readiness_check(root=root)
         if (
             health.get("layout_status") != "healthy"
             or health.get("source_identity_status") != "healthy"

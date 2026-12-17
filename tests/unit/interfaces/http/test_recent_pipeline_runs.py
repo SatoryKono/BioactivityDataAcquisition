@@ -21,14 +21,17 @@ NOW = datetime(2026, 9, 13, tzinfo=UTC)
 
 @pytest.fixture(autouse=True)
 def healthy_report_root(monkeypatch):
-    monkeypatch.setattr(
-        "bioetl.interfaces.http.run_report_ops.report_root_readiness_check",
-        lambda **kw: {
+    def healthy(**kwargs):
+        return {
             "layout_status": "healthy",
             "source_identity_state": "aligned",
             "source_identity_status": "healthy",
-        },
-    )
+        }
+
+    for module in ("run_report_ops", "_run_explorer_snapshot"):
+        monkeypatch.setattr(
+            f"bioetl.interfaces.http.{module}.report_root_readiness_check", healthy
+        )
 
 
 def _report(root: Path, pipeline: str, index: int, *, started: str | None, mtime: int):
@@ -756,7 +759,7 @@ async def test_scoped_pages_fail_closed_and_keep_exact_lookup_live(
         assert await cache.read_scoped(**(scope | overrides)) is None
     with monkeypatch.context() as patch:
         patch.setattr(
-            run_report_ops,
+            snapshots,
             "report_root_readiness_check",
             lambda **kwargs: {
                 "layout_status": "healthy",
