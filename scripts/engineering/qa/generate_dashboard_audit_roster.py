@@ -191,9 +191,7 @@ def _roster_for(uid: str) -> tuple[int, list[str]]:
         x = int(x) if isinstance(x, int) else 0
         panel_id = panel.get("id")
         panel_id = int(panel_id) if isinstance(panel_id, int) else 0
-        selected.append(
-            (y, x, panel_id, _panel_row(panel, panels_by_id=panels_by_id))
-        )
+        selected.append((y, x, panel_id, _panel_row(panel, panels_by_id=panels_by_id)))
     selected.sort(key=lambda item: item[:3])
     return total, [row for _, _, _, row in selected]
 

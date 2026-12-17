@@ -14,7 +14,13 @@ def test_enabled_target_with_expr_is_data_bearing() -> None:
     panel = {
         "id": 1,
         "type": "stat",
-        "targets": [{"refId": "A", "expr": "up", "datasource": {"type": "prometheus", "uid": "prometheus"}}],
+        "targets": [
+            {
+                "refId": "A",
+                "expr": "up",
+                "datasource": {"type": "prometheus", "uid": "prometheus"},
+            }
+        ],
     }
     verdict = classify_data_bearing(panel)
     assert verdict.data_bearing is True
@@ -38,7 +44,11 @@ def test_hidden_or_empty_query_is_not_data_bearing() -> None:
         "id": 3,
         "type": "stat",
         "targets": [
-            {"refId": "A", "expr": "  ", "datasource": {"type": "prometheus", "uid": "prometheus"}}
+            {
+                "refId": "A",
+                "expr": "  ",
+                "datasource": {"type": "prometheus", "uid": "prometheus"},
+            }
         ],
     }
     assert is_data_bearing(hidden) is False

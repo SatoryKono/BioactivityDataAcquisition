@@ -153,9 +153,7 @@ def test_density_group_report_lists_all_operator_groups() -> None:
                 total_area = sum(_panel_area(panel) for panel in children)
                 data_area = sum(_panel_area(panel) for panel in data_children)
                 area = data_area / total_area if total_area else 0.0
-                count = (
-                    len(data_children) / len(children) if children else 0.0
-                )
+                count = len(data_children) / len(children) if children else 0.0
                 report_lines.append(
                     f"{profile}\t{path.name}\t{row.get('id')}\t{row.get('title')}\t"
                     f"{area:.3f}\t{count:.3f}\t{len(data_children)}\t{len(children)}"
