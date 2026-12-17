@@ -1064,6 +1064,7 @@ jobs:
             --json-out reports/quality/hotspot-duplication-baseline.json \
             --md-out reports/quality/hotspot-duplication-baseline.md \
             --max-duplicate-clusters 0 \
+            --jobs 3 \
             --timeout-seconds 120
 
       - name: Upload hotspot duplication report
