@@ -1,0 +1,17 @@
+{
+  "acceptance": null,
+  "artifact": "bioetl_iuphar_profile",
+  "classification_schema_version": "3.1.0",
+  "gold_family_approvals": {
+    "path": "gold-family-approvals-v3.1.json",
+    "sha256": "516f38b34f1817cc513a90ffa87f60cc2f2d15fbcac4e712cb638723bfa836ce"
+  },
+  "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v3",
+  "normalization_version": "bioetl-iuphar-input-v1",
+  "rules_version": "local-rules-2026.12.16-rf006",
+  "schema_version": 2,
+  "snapshot": {
+    "path": "snapshot.json",
+    "sha256": "f4fdcbcdb37bf03cef8779c2073c8ce09eebd935c42024f085bbeea2674f183b"
+  }
+}
