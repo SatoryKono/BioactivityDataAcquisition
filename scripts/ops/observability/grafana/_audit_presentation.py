@@ -821,6 +821,11 @@ _GUIDANCE_INCIDENT_EXACT = (
 _OV_NOVALUE_PANEL_IDS = frozenset({99, 9300, 9480, 9481, 9482, 9483, 9603, 9604})
 _OV_GUIDANCE_PANEL_IDS = frozenset({99, 9300, 9603, 9604})
 _DQ_NOVALUE_PANEL_IDS = frozenset({9451, 9460})
+_NEUTRAL_NO_VALUE_PANELS = {
+    ("bioetl-dq-v2", 9400),
+    ("bioetl-overview-v2", 9603),
+    ("bioetl-overview-v2", 9606),
+}
 
 
 def _set_panel_no_value(panel: dict, text: str) -> None:
@@ -883,6 +888,11 @@ def stamp_overview_query_diagnostics(dashboard: dict) -> None:
         panel = pending.pop()
         pending.extend(panel.get("panels", []))
         panel_id = panel.get("id")
+        if (uid, panel_id) in _NEUTRAL_NO_VALUE_PANELS:
+            panel["fieldConfig"]["defaults"]["thresholds"] = {
+                "mode": "absolute",
+                "steps": [{"value": None, "color": "text"}],
+            }
         if uid == "bioetl-incident-v1":
             _stamp_incident_query_diagnostics(panel, panel_id)
             continue

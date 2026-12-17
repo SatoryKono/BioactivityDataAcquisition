@@ -859,6 +859,15 @@
           },
           "color": {
             "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "text"
+              }
+            ]
           }
         },
         "overrides": [
@@ -1122,7 +1131,7 @@
                       },
                       "NO RUNS": {
                         "text": "NO RUNS",
-                        "color": "gray"
+                        "color": "text"
                       }
                     }
                   }
@@ -1156,7 +1165,7 @@
                       },
                       "NO RUNS": {
                         "text": "NO RUNS",
-                        "color": "gray"
+                        "color": "text"
                       }
                     }
                   }
@@ -1201,19 +1210,19 @@
                       },
                       "INCOMPLETE": {
                         "text": "INCOMPLETE",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "UNKNOWN": {
                         "text": "UNKNOWN",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "N/A": {
                         "text": "N/A",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "SELECT RUN": {
                         "text": "SELECT RUN",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "SOURCE TIMEOUT": {
                         "text": "SOURCE TIMEOUT",
@@ -1237,7 +1246,7 @@
                       },
                       "NO RUNS": {
                         "text": "NO RUNS",
-                        "color": "gray"
+                        "color": "text"
                       }
                     }
                   }
@@ -1290,15 +1299,15 @@
                       },
                       "INCOMPLETE": {
                         "text": "INCOMPLETE",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "UNKNOWN": {
                         "text": "UNKNOWN",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "N/A": {
                         "text": "N/A",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "SELECT RUN": {
                         "text": "—",
@@ -1326,7 +1335,7 @@
                       },
                       "NO RUNS": {
                         "text": "NO RUNS",
-                        "color": "gray"
+                        "color": "text"
                       }
                     }
                   }
@@ -1344,12 +1353,12 @@
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "auto",
-                  "wrapText": true
+                  "wrapText": false
                 }
               },
               {
                 "id": "custom.wrapText",
-                "value": true
+                "value": false
               },
               {
                 "id": "custom.inspect",
@@ -1402,12 +1411,12 @@
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "auto",
-                  "wrapText": true
+                  "wrapText": false
                 }
               },
               {
                 "id": "custom.wrapText",
-                "value": true
+                "value": false
               },
               {
                 "id": "custom.inspect",

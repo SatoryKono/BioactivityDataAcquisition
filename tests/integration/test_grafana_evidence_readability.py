@@ -192,9 +192,12 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
             expect_page = panel.get("id") == 9002
             assert panel["options"]["footer"]["enablePagination"] is expect_page
         else:
-            assert props["custom.cellOptions"]["wrapText"] is True
+            assert props["custom.cellOptions"]["wrapText"] is (
+                uid == "bioetl-incident-v1"
+            )
         if uid == "bioetl-dq-v2":
-            assert props["custom.wrapText"] is True
+            assert props["custom.wrapText"] is False
+            assert props["custom.inspect"] is True
             assert props["mappings"][0]["options"][
                 "Provider: run_preflight_provider_observation"
             ] == {"text": "Provider preflight check"}

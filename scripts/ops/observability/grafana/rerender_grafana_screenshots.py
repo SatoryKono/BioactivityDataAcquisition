@@ -22,6 +22,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+import psutil
 import yaml
 
 from bioetl.infrastructure.storage.support.atomic_ops import (
@@ -323,14 +324,9 @@ def _capture_holder_is_alive(pid: object) -> bool:
     if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
         return False
     try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
+        return psutil.pid_exists(pid)
+    except (OSError, OverflowError, psutil.Error):
         return True
-    except OSError:
-        return True
-    return True
 
 
 def acquire_capture_lock(base_url: str, lock_dir: Path | None = None) -> Path:

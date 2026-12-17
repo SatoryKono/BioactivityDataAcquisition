@@ -1572,8 +1572,9 @@ def _dq_status_overrides(panel: dict[str, Any]) -> None:
             },
         ),
     ):
-        _override(panel, field, _CELL_OPTIONS, {"type": "auto", "wrapText": True})
-        _override(panel, field, "custom.wrapText", True)
+        # A long reason must not push the entire verdict row out of a narrow table.
+        _override(panel, field, _CELL_OPTIONS, {"type": "auto", "wrapText": False})
+        _override(panel, field, "custom.wrapText", False)
         _override(panel, field, "custom.inspect", True)
         _override(panel, field, "mappings", [{"type": "value", "options": mappings}])
         _override(panel, field, "links", [])

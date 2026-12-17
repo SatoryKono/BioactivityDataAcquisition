@@ -256,8 +256,9 @@ def test_dq_selected_status_leaves_remaining_width_for_reason(directory: str) ->
         assert "custom.width" not in overrides[field]
         assert overrides[field]["custom.cellOptions"] == {
             "type": "auto",
-            "wrapText": True,
+            "wrapText": False,
         }
+        assert overrides[field]["custom.wrapText"] is False
         assert overrides[field]["custom.inspect"] is True
 
 
@@ -706,6 +707,11 @@ def test_operator_critical_tables_expose_full_values() -> None:
                     assert panel["gridPos"]["w"] == 24
                     continue
                 wrapped = _wrapped_field_names(panel)
+                if panel_id == 9406:
+                    # Inspect value keeps long reasons accessible at 200% zoom.
+                    assert not wrapped
+                    assert custom["cellOptions"]["wrapText"] is False
+                    continue
                 # Dashboard now wraps at defaults, not via overrides, so allow empty
                 assert (
                     wrapped or custom.get("cellOptions", {}).get("wrapText") is True

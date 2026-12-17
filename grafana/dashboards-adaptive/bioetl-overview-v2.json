@@ -776,7 +776,16 @@
               "url": "/api/datasources/proxy/uid/bioetl-ops-http/health/live",
               "targetBlank": true
             }
-          ]
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "text"
+              }
+            ]
+          }
         },
         "overrides": [
           {
@@ -2290,6 +2299,15 @@
           "color": {
             "mode": "thresholds",
             "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "text"
+              }
+            ]
           }
         },
         "overrides": [
