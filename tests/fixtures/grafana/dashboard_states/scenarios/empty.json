@@ -1,0 +1,14 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "scenario": "empty",
+  "classification": "EMPTY",
+  "http_status": 200,
+  "panel_ids": [9002, 9406],
+  "reference_frame": "20_Empty.png",
+  "rows": [],
+  "measured_zero": false,
+  "message": "No launches match the selected scope.",
+  "operator_visible_reason": "Empty set",
+  "retry_reissues_request": false,
+  "next_action": "Widen scope or wait for a new launch; do not treat empty as success."
+}
