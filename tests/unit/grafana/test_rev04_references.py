@@ -120,3 +120,50 @@ def test_fixture_scripts_import_without_site_packages(script: str) -> None:
         check=True,
         timeout=30,
     )
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "reason"),
+    [
+        ("frames", [], "frame inventory differs"),
+        ("frames", {"image.png": None}, "capture settings must be an object"),
+        ("session", 123, "session must be a UUID string"),
+        ("fontconfigSha256", "0" * 64, "unexpected fontconfigSha256"),
+        ("fixedFontSha256", "0" * 64, "unexpected fixedFontSha256"),
+    ],
+)
+def test_linux_capture_rejects_invalid_provenance(
+    tmp_path: Path, key: str, value: object, reason: str
+) -> None:
+    """Block invalid receipts before comparing any images."""
+    validate = runpy.run_path(str(ROOT / "verify_triplet.py"))["capture_receipt"]
+    spec = json.loads((ROOT / "capture.json").read_bytes())
+    spec["frames"] = {"image.png": {}}
+    receipt = {
+        "commit": "a" * 40,
+        "profile": "offline-reference",
+        "fixtureSha256": spec["sha256"],
+        "browser": spec["chromium"],
+        "locale": spec["locale"],
+        "timezone": spec["timezone"],
+        "clock": "2026-12-16T23:05:00Z",
+        "intendedRole": "Viewer",
+        "authenticatedRole": None,
+        "platform": "linux",
+        "osRelease": "test",
+        "architecture": "x64",
+        "assets": "test",
+        "session": "24fe9a61-64ef-425a-b790-837bc3afceca",
+        "browserSha256": "a" * 64,
+        "fixedFont": "DejaVu Sans Mono",
+        "fixedFontSha256": "54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8",
+        "fontconfigSha256": sha256(
+            (ROOT / "fontconfig-rev04.conf").read_bytes()
+        ).hexdigest(),
+    }
+    receipt[key] = value
+    (tmp_path / "capture-receipt.json").write_text(json.dumps(receipt), encoding="utf8")
+    with pytest.raises(ValueError, match=reason):
+        validate(
+            tmp_path, spec, receipt["commit"], receipt["profile"], receipt["clock"]
+        )

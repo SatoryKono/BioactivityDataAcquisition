@@ -1,7 +1,5 @@
 """Check three independently acquired rev.04 builds, preserving each diff report."""
 
-from __future__ import annotations
-
 import argparse
 import json
 import re
@@ -11,14 +9,12 @@ from uuid import UUID
 
 
 def capture_receipt(
-    folder: Path,
-    spec: dict[str, object],
-    commit: str,
-    profile: str,
-    clock: str,
+    folder: Path, spec: dict[str, object], commit: str, profile: str, clock: str
 ) -> dict[str, object]:
     """Validate the recorded build, environment and digests of the captured frames."""
     receipt = json.loads((folder / "capture-receipt.json").read_text("utf-8"))
+    if not isinstance(receipt, dict):
+        raise ValueError("capture receipt must be an object")
     role = None if profile == "offline-reference" else "Viewer"
     expected = {
         "commit": commit,
@@ -31,6 +27,14 @@ def capture_receipt(
         "intendedRole": "Viewer",
         "authenticatedRole": role,
     }
+    if profile == "offline-reference":
+        expected["fixedFont"] = "DejaVu Sans Mono"
+        if receipt.get("platform") == "linux":
+            config = Path(__file__).with_name("fontconfig-rev04.conf")
+            expected["fontconfigSha256"] = sha256(config.read_bytes()).hexdigest()
+            expected["fixedFontSha256"] = (
+                "54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8"
+            )
     for key, value in expected.items():
         if key not in receipt or receipt[key] != value:
             raise ValueError(f"capture receipt has unexpected {key}")
@@ -44,18 +48,28 @@ def capture_receipt(
     ):
         if not receipt.get(key):
             raise ValueError(f"capture receipt has no {key}")
-    if not re.fullmatch("[a-f0-9]{64}", str(receipt["browserSha256"])):
+    if not re.fullmatch("[a-f0-9]{64}", receipt["browserSha256"]):
         raise ValueError("capture receipt browser SHA-256 is invalid")
-    receipt["session"] = str(UUID(str(receipt["session"])))
-    frames = receipt["frames"]
-    if not isinstance(frames, dict) or frames.keys() != spec["frames"].keys():
-        raise ValueError("capture receipt frame inventory differs")
+    if not isinstance(receipt["session"], str):
+        raise ValueError("capture session must be a UUID string")
+    receipt["session"] = str(UUID(receipt["session"]))
+    _validate_frames(folder, spec, receipt["frames"])
+    return receipt
+
+
+def _validate_frames(folder: Path, spec: dict[str, object], frames: object) -> None:
+    """Validate the frame inventory before reading any image data."""
     frame_spec = spec["frames"]
-    assert isinstance(frame_spec, dict)
+    if (
+        not isinstance(frame_spec, dict)
+        or not isinstance(frames, dict)
+        or frames.keys() != frame_spec.keys()
+    ):
+        raise ValueError("capture receipt frame inventory differs")
     for name, frame in frames.items():
+        if not isinstance(frame, dict):
+            raise ValueError(f"{name}: capture settings must be an object")
         expected_frame = frame_spec[name]
-        assert isinstance(expected_frame, dict)
-        assert isinstance(frame, dict)
         if (
             frame["route"] != expected_frame["route"]
             or frame["light"] != (expected_frame["theme"] == "light")
@@ -67,7 +81,6 @@ def capture_receipt(
             raise ValueError(f"{name}: capture settings differ")
         if sha256((folder / name).read_bytes()).hexdigest() != frame["sha256"]:
             raise ValueError(f"{name}: candidate SHA-256 differs from receipt")
-    return receipt
 
 
 def main() -> int:
@@ -79,9 +92,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--commit", required=True)
     parser.add_argument(
-        "--profile",
-        choices=("offline-reference", "native", "adaptive"),
-        required=True,
+        "--profile", choices=("offline-reference", "native", "adaptive"), required=True
     )
     args = parser.parse_args()
     if not re.fullmatch("[a-f0-9]{40}", args.commit):
@@ -103,11 +114,11 @@ def main() -> int:
         name: frame["sha256"] for name, frame in spec["frames"].items()
     }:
         parser.error("The reference inventory conflicts with capture.json")
-    runs: list[dict[str, object]] = []
+    runs = []
     sessions: set[str] = set()
-    environment: tuple[object, ...] | None = None
+    environment = None
     for index, path in enumerate(args.candidates, 1):
-        problems: list[str] = []
+        problems = []
         try:
             receipt = capture_receipt(
                 path, spec, args.commit, args.profile, scenario["now"]
@@ -159,8 +170,8 @@ def main() -> int:
         "commit": args.commit,
         "profile": args.profile,
         "runs": runs,
-        "comparisons": sum(int(run["frames"]) for run in runs),
-        "passed": sum(int(run["passed"]) for run in runs),
+        "comparisons": sum(run["frames"] for run in runs),
+        "passed": sum(run["passed"] for run in runs),
         "status": "PASS" if passed else "BLOCKED_OR_DIFFERENT",
     }
     (args.output / "summary.json").write_text(
