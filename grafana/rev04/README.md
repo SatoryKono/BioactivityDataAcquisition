@@ -35,7 +35,7 @@ with the normal dashboard provider. Do not edit a running deployment.
 ## Tests and limitations
 
 Run `node --test data.test.mjs` with Node 24. Regenerate the routing manifest
-with `python routes.py ../dashboards ../dashboards-adaptive` from this directory
+with `python ../../tests/fixtures/grafana/rev04/routes.py ../dashboards ../dashboards-adaptive` from this directory
 and compare stdout with routes.csv. Do not replace a reference automatically.
 
 The pilot is an independent implementation. It has no offline fallback. Never
