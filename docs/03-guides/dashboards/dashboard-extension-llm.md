@@ -18,8 +18,7 @@ ______________________________________________________________________
 
 
 
-Дата сверки: **2026-07-13**
-Источник истины: `grafana/dashboards/*.json`
+Сверяй модели в `grafana/dashboards/` и `grafana/dashboards-adaptive/`.
 
 Короткий playbook для LLM/AI-агента, который меняет или расширяет shipped
 Grafana dashboards в BioETL.
@@ -38,13 +37,11 @@ Grafana dashboards в BioETL.
 
 ## 2. Текущая модель shipped dashboards
 
-- `1. Trust`, `2. Overview`, `3. Pipeline Diagnostics`, `4. Provider Health`, `5. Data Quality`, `6. Incident Workspace`, `Run Explorer` — единая top-level
-  шина.
-- На каждой из пяти shipped страниц navigation panel `id=1000` визуально
-  показывает полный bus `0..6`; текущий dashboard рендерится как disabled
-  theme-safe item, а machine-readable `panel.links` сохраняют omit-self
-  contract. Навигация MUST оставаться читаемой в dark/light themes и
-  переноситься без обрезки на viewport `1024px`.
+- Верхнее меню включает `1. Run Explorer`, `2. Replay Readiness`, `3. Run Overview`,
+  `4. Data Quality` и `5. Incident Workspace`.
+- На каждой странице панель `id=1000` показывает все пять пунктов.
+  Текущий пункт виден и неактивен. В `panel.links` остаются четыре перехода
+  на другие дашборды. Проверь переносы при ширине `1024px` в обеих темах.
 - Каноническая surface этой шины — navigation panel `id=1000`. Root
   `dashboard.links[]` MAY be empty, если те же handoff already shipped через
   panel `id=1000` и header row рядом с Grafana variables не должен дублировать
@@ -53,7 +50,7 @@ Grafana dashboards в BioETL.
   dashboard запрещены, если только machine-readable contract в
   `contracts/navigation-links.yaml` явно не требует repeated panel-level CTAs
   для critical surfaces.
-- Во всех shipped navigation panels `id=1000` bus `0..6` only.
+- Сохраняй порядок пяти пунктов операторского меню.
   Do **not** reintroduce `Silver Reject Explorer`, `Explore Logs`, or
   `Explore Traces` (removed 2026-07-23). Current dashboard item MUST stay
   visible and disabled instead of disappearing from the visual bus.
@@ -65,35 +62,17 @@ Grafana dashboards в BioETL.
   below fold. Tier 4 row groups ship collapsed by default; full render/audit
   paths MAY expand them explicitly when secondary or noisy detail must be
   reviewed.
-- Primary dashboards `0..5` expose the shared operator context shell:
-  `$workflow`, `$pipeline`, `$run_type`, `$run_id`, plus role-specific
-  extensions. `run_id` remains HTTP-backed identity context for the `ID` panel,
-  is preserved on scoped links between primary dashboards, and MUST NOT leak into Prometheus
-  queries or Silver forensic selectors.
-- `2. Overview` intentionally ships with `Workflow=All`, `Pipeline=All`,
-  `Run Type=All`, and `Run ID=-` as its default entry scope.
-- Во всех остальных pipeline/provider dashboards `$pipeline` и `$provider`
-  остаются single-select where they are primary selectors; explicit fallback
-  для неизвестного контекста — `unknown`.
-- `$run_type` всегда использует include-all fallback; cross-dashboard links MUST
-  default missing run-type context to `All`, not `unknown`.
-- Переходы в `4. Provider Health` из pipeline-scoped dashboards сохраняют
-  hidden `pipeline_context=$pipeline` для обратного перехода и fail-close'ятся
-  к `provider=unknown`, если source dashboard не может доказать валидный
-  provider value для target contract.
-- Shared `Inspect Scope & Evidence` / `Status` / `ID` / `Processed Records` panels use ids
-  `9400..9403` on primary dashboards outside Overview. `Status` is
-  role-specific; `Processed Records` is current compact Bronze/Silver/Gold
-  stage/outcome accounting evidence from `/ops/observability/processed-records`.
-  When `$run_id` is selected, the HTTP endpoint resolves exact-run rows from
-  RunLedger artifact/metrics evidence; otherwise it falls back to
-  `bioetl_processed_records_*` recording rules with `value` and formatted
-  canonical `percentage` fields. Every `Inspect`/`Review Processed Records`
-  panel displays `parameter`, `value`, and `percentage`; both numeric evidence
-  columns are right-aligned. All variants include zero-valued outcome rows,
-  hide internal `row_status`, and intentionally omit status, accounted
-  subtotal, and delta rows; they never introduce `run_id` Prometheus labels or
-  replace the dashboard-specific `Status` / `First Action` decision path.
+- Проверяй ID в пределах UID конкретного дашборда по `library-panels-inventory.md`
+  и `contracts/panel-content-contract.yaml`. У одинаковых ID бывают разные роли.
+- В Run Explorer каталог (3010) показывает 20 последних запусков. Для оценки
+  выбранного запуска Run Overview использует сохранённые данные Ops HTTP.
+  Домены (9002) служат источником для статуса (9603), контекста (99) и сведений
+  о провайдере (9480). Баланс обработанных записей принадлежит Data Quality (9403).
+- Уточняй фильтры и момент оценки по `metrics-readiness-matrix.md`.
+  Для показателей инцидентов и карточек парка различай конец выбранного
+  периода в Native и CURRENT в Adaptive. Не передавай Run ID в PromQL.
+- Сохраняй `workflow`, `pipeline`, `run_type` и `run_id` по правилам целевой
+  страницы в `contracts/navigation-links.yaml`.
 
 Если правка меняет эту модель, синхронизируй docs в том же change set.
 
