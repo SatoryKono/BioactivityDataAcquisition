@@ -90,6 +90,7 @@ def test_cli_exports_historical_version_with_redaction_and_readback(
             "chembl.target",
             "--format",
             fmt,
+            *(["--profile", "full"] if fmt == "xlsx" else []),
             "--output",
             str(out),
             "--table-version",
@@ -99,6 +100,8 @@ def test_cli_exports_historical_version_with_redaction_and_readback(
         ],
     )
     assert result.exit_code == 0, (result.output, result.exception)
+    if fmt == "xlsx":
+        out = out / "full"
     path = out / f"silver_chembl_target.{fmt}"
     evidence = json.loads(
         (out / "silver_chembl_target.provenance-manifest.json").read_text()
