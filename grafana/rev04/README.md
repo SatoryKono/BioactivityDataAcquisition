@@ -78,9 +78,13 @@ reviewed fixtures. Release approval is separate.
 Use a disposable Grafana installation for each full profile. Bind its Ops HTTP
 and Prometheus datasources to reachable read-only sources for the seven-screen
 matrix. Use the fixture server for fault, timeout and recovery scenarios.
-Record the candidate SHA, server version and normalized provisioned models
-with the Viewer proof. Keep the current Native and Adaptive models available
-at their original UIDs.
+Check out the candidate commit before collecting Viewer evidence. The receipt
+records the commit, Grafana version, and expected and observed SHA-256 values
+for every provisioned model and each pilot asset. It checks them before and
+after the viewport or rollback run. Dashboard normalization discards only root
+database `id` and provisioning `version`. A model or asset mismatch fails
+the command. Keep the Native and Adaptive models available at their original
+UIDs.
 
 Run `rev04-acceptance.cjs OUTPUT PROFILE` from the fixture directory with the
 pilot URL and Viewer settings described above. Pass `V09_RUN_ID`,
@@ -92,8 +96,7 @@ heights, physical PNG dimensions, response codes and image SHA-256.
 A third argument of `smoke` limits the same test to the smallest viewport at 100%.
 
 For rollback, remove the disposable static mount and run the same command
-with `rollback` as the third argument. Require 404 on the external pilot
-route and a successful Viewer navigation to each of the seven original
-dashboards. Restore the mount on the disposable stack and verify that the
+with `rollback` as the third argument. Require 404 for every pilot asset and
+a successful Viewer navigation to each of the seven original dashboards. Restore the mount on the disposable stack and verify that the
 pilot opens again. This procedure uses a staged candidate. The owner
 records a separate publication decision after reviewing the evidence.
