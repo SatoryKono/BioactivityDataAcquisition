@@ -19,6 +19,7 @@ from tests.integration._grafana_test_support import (
     get_dashboard_files,
     get_dashboard_panels,
     load_dashboard,
+    panel_title_without_clock,
 )
 
 
@@ -86,8 +87,8 @@ def test_exact_duplicate_promql_groups_are_only_explicitly_justified_reuse() -> 
     for dashboard_path in get_dashboard_files():
         dashboard = load_dashboard(dashboard_path)
         for panel in get_dashboard_panels(dashboard):
-            title = panel.get("title")
-            if not isinstance(title, str):
+            title = panel_title_without_clock(panel)
+            if not title:
                 continue
             for target in panel.get("targets", []):
                 expr = target.get("expr")

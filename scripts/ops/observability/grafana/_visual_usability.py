@@ -607,11 +607,23 @@ def _adjust_status_colors(value: object, palette: dict[str, str]) -> None:
             _adjust_status_colors(child, palette)
 
 
+_ACCESSIBLE_STATUS_PANELS = {
+    "bioetl-incident-v1": None,
+    "bioetl-overview-v2": None,
+    "bioetl-control-plane-v1": {9418, 9422},
+    "bioetl-dq-v2": {9406},
+}
+
+
 def apply_accessible_status_colors(payload: dict) -> None:
-    """Preserve state hues while meeting text contrast on the shipped dark theme."""
-    if payload.get("uid") not in {"bioetl-incident-v1", "bioetl-overview-v2"}:
+    """Use theme text for neutral states while preserving semantic colors."""
+    uid = payload.get("uid")
+    if uid not in _ACCESSIBLE_STATUS_PANELS:
         return
+    panel_ids = _ACCESSIBLE_STATUS_PANELS[uid]
     for panel in walk(payload["panels"]):
+        if panel_ids is not None and panel["id"] not in panel_ids:
+            continue
         background = panel.get("options", {}).get("colorMode") in {
             "background",
             "backgroundSolid",

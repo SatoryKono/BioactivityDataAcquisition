@@ -164,6 +164,7 @@ def configure_replay_verdict_display(card: dict) -> None:
     """Pass one named verdict field to Stat, retaining its recorded explanation."""
     card["options"].update(
         textMode="value_and_name",
+        colorMode="value",
         reduceOptions={"values": False, "calcs": ["lastNotNull"], "fields": "/.*/"},
     )
     card["fieldConfig"]["overrides"] = []
@@ -201,7 +202,7 @@ def apply_replay_readiness_design(payload: dict) -> None:
     card["description"] = (
         "SELECTED RUN · Saved exact-replay assessment, not CURRENT health. "
         "OK/WARN/CRIT palette: READY=OK, INSUFFICIENT=WARN, BLOCKED=CRIT. "
-        "UNSUPPORTED/UNKNOWN/INCOMPLETE are gray. SELECT RUN means no Run ID is "
+        "UNSUPPORTED/UNKNOWN/INCOMPLETE use neutral text. SELECT RUN means no Run ID is "
         "selected. "
         + SOURCE_FAILURE_COPY
         + " UNKNOWN means no assessed value, never READY. Open replay checks for basis."
@@ -214,7 +215,7 @@ def apply_replay_readiness_design(payload: dict) -> None:
     card["options"] = {
         "orientation": "horizontal",
         "textMode": "value_and_name",
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {"valueSize": 22, "titleSize": 12},

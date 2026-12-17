@@ -256,8 +256,9 @@ def test_dq_selected_status_leaves_remaining_width_for_reason(directory: str) ->
         assert "custom.width" not in overrides[field]
         assert overrides[field]["custom.cellOptions"] == {
             "type": "auto",
-            "wrapText": True,
+            "wrapText": False,
         }
+        assert overrides[field]["custom.wrapText"] is False
         assert overrides[field]["custom.inspect"] is True
 
 

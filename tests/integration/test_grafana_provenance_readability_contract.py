@@ -36,7 +36,7 @@ _SPECS = {
         (
             "PERIOD END SNAPSHOT",
             "GLOBAL",
-            "Run ID does not filter",
+            "Independent of Run ID",
         ),
     ),
     "bioetl-run-explorer-v1.json": (

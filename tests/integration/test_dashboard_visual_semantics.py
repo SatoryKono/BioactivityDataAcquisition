@@ -39,7 +39,7 @@ def test_dq_canvas_uses_saved_exclusions_frame_without_inventing_rates() -> None
     query = by_id[9002]["targets"][0]
     assert "run_id=${run_id}" in query["url"]
     assert "contract_exclusions_status" in query["root_selector"]
-    assert "contract_exclusions_rate != null" in query["root_selector"]
+    assert "$type(contract_exclusions_rate) = 'number'" in query["root_selector"]
     assert "Limits unavailable; check config" in query["root_selector"]
     assert "Accounting incomplete; inspect stages" in query["root_selector"]
     frame = quality["transformations"][0]
@@ -57,6 +57,18 @@ def test_dq_canvas_uses_saved_exclusions_frame_without_inventing_rates() -> None
             load_dashboard(Path("grafana/dashboards/bioetl-dq-v2.json"))
         )
     )
+
+
+@pytest.mark.parametrize("profile", ("dashboards", "dashboards-adaptive"))
+def test_saved_evidence_without_a_value_uses_neutral_theme_text(profile: str) -> None:
+    for name, dashboard_ids in (
+        ("bioetl-dq-v2.json", {9400}),
+        ("bioetl-overview-v2.json", {9603, 9606}),
+    ):
+        dashboard = load_dashboard(Path("grafana") / profile / name)
+        for panel in (p for p in dashboard["panels"] if p["id"] in dashboard_ids):
+            thresholds = panel["fieldConfig"]["defaults"]["thresholds"]
+            assert thresholds["steps"] == [{"value": None, "color": "text"}]
 
 
 def test_status_panels_have_correct_value_mapping():

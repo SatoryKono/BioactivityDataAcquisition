@@ -561,7 +561,7 @@
         "w": 11,
         "h": 3
       },
-      "description": "SELECTED RUN · Saved exact-replay assessment, not CURRENT health. OK/WARN/CRIT palette: READY=OK, INSUFFICIENT=WARN, BLOCKED=CRIT. UNSUPPORTED/UNKNOWN/INCOMPLETE are gray. SELECT RUN means no Run ID is selected. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. UNKNOWN means no assessed value, never READY. Open replay checks for basis. Occurrence-only versus semantic drift still requires exact-run evidence; current write-risk telemetry is not proof for this run. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
+      "description": "SELECTED RUN · Saved exact-replay assessment, not CURRENT health. OK/WARN/CRIT palette: READY=OK, INSUFFICIENT=WARN, BLOCKED=CRIT. UNSUPPORTED/UNKNOWN/INCOMPLETE use neutral text. SELECT RUN means no Run ID is selected. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. UNKNOWN means no assessed value, never READY. Open replay checks for basis. Occurrence-only versus semantic drift still requires exact-run evidence; current write-risk telemetry is not proof for this run. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
       "options": {
         "viewMode": "replay-verdict",
         "replayVerdict": {
@@ -600,11 +600,11 @@
                 },
                 "UNSUPPORTED": {
                   "text": "UNSUPPORTED",
-                  "color": "gray"
+                  "color": "text"
                 },
                 "SELECT RUN": {
                   "text": "SELECT RUN",
-                  "color": "gray"
+                  "color": "text"
                 },
                 "QUERY ERROR": {
                   "text": "SOURCE ERROR",
@@ -612,11 +612,11 @@
                 },
                 "UNKNOWN": {
                   "text": "UNKNOWN",
-                  "color": "gray"
+                  "color": "text"
                 },
                 "INCOMPLETE": {
                   "text": "INCOMPLETE",
-                  "color": "gray"
+                  "color": "text"
                 },
                 "SOURCE TIMEOUT": {
                   "text": "SOURCE TIMEOUT",
@@ -636,7 +636,7 @@
                 },
                 "NO RUNS": {
                   "text": "NO RUNS",
-                  "color": "gray"
+                  "color": "text"
                 }
               }
             },
@@ -646,7 +646,7 @@
                 "match": "null",
                 "result": {
                   "text": "UNKNOWN",
-                  "color": "gray"
+                  "color": "text"
                 }
               }
             }
@@ -658,7 +658,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "gray",
+                "color": "text",
                 "value": null
               }
             ]
@@ -1306,19 +1306,19 @@
                   {
                     "options": {
                       "NO RUNS": {
-                        "color": "gray",
+                        "color": "text",
                         "text": "NO RUNS"
                       },
                       "SELECT RUN": {
                         "text": "SELECT RUN",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "UNFINISHED": {
                         "text": "UNFINISHED",
-                        "color": "gray"
+                        "color": "text"
                       },
                       "UNKNOWN": {
-                        "color": "gray",
+                        "color": "text",
                         "text": "UNKNOWN"
                       },
                       "failed": {
@@ -1334,11 +1334,11 @@
                         "text": "success"
                       },
                       "unknown": {
-                        "color": "gray",
+                        "color": "text",
                         "text": "unknown"
                       },
                       "НЕТ ЗАПУСКОВ": {
-                        "color": "gray",
+                        "color": "text",
                         "text": "NO RUNS"
                       }
                     },
@@ -1383,15 +1383,15 @@
                         "text": "ERROR"
                       },
                       "INCOMPLETE": {
-                        "color": "gray",
+                        "color": "text",
                         "text": "INCOMPLETE"
                       },
                       "N/A": {
-                        "color": "gray",
+                        "color": "text",
                         "text": "N/A"
                       },
                       "NO RUNS": {
-                        "color": "gray",
+                        "color": "text",
                         "text": "NO RUNS"
                       },
                       "OK": {
@@ -1403,11 +1403,11 @@
                         "text": "QUERY ERROR"
                       },
                       "SELECT RUN": {
-                        "color": "gray",
+                        "color": "text",
                         "text": "SELECT RUN"
                       },
                       "UNKNOWN": {
-                        "color": "gray",
+                        "color": "text",
                         "text": "UNKNOWN"
                       },
                       "WARN": {
@@ -1419,7 +1419,7 @@
                         "text": "WARN"
                       },
                       "НЕТ ЗАПУСКОВ": {
-                        "color": "gray",
+                        "color": "text",
                         "text": "NO RUNS"
                       }
                     },
