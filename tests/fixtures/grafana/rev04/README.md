@@ -6,9 +6,10 @@ The Viewer role in capture.json is the target role for Grafana. The offline
 sample itself does not authenticate. Keep DEMO and Offline in fixture mode.
 A production view with different labels requires a separately reviewed baseline.
 
-Use capture.json for navigation. Start each frame from a clean context with
-100% zoom. Append the route to the HTML filename, toggle Light once for light
-frames, wait for document.fonts.ready and stable content, move the cursor to
+Use capture.json for navigation. Start each pass in a fresh context at
+100% zoom. Append the route to the HTML filename. For light frames, activate
+the theme control without scrolling away from the routed section. Wait for
+document.fonts.ready and stable content, move the cursor to
 (0, 0), and disable animation. Capture the entire viewport or full page as
 specified. Never crop or mask differences. The 14 default frames, 17 states
 and seven long pages have immutable hashes in manifest.json. Review any
@@ -30,6 +31,12 @@ Chromium build. Run three independent browser sessions and retain failures.
 
 Use Node with Playwright and the pinned Chromium headless shell. Run
 `node capture_triplet.cjs BROWSER NEW_CAPTURE_DIR` from this directory.
+In a read-only container without Git, first run `git diff --exit-code HEAD -- tests/fixtures/grafana/rev04` on the host and pass the full `git rev-parse HEAD`
+value as the third argument. Mount the verified fixtures read-only. The receipt
+records whether the host supplied the commit. The Linux reference uses DejaVu
+Sans Mono alongside embedded Inter. Keep scrollbars hidden and GPU rendering
+disabled for the reference replay.
+
 The runner renders each of the three passes from a fresh browser process,
 with the fixed fixture clock, 1366×768 viewport, DPR 1 and 100% zoom.
 Each capture receipt records the Git SHA, browser version and binary hash,

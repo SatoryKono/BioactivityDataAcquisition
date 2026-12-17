@@ -13,6 +13,8 @@ const html = path.join(__dirname, spec.html);
 const fixtureURL = pathToFileURL(html).href;
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 
+const chromiumArgs = ['--force-color-profile=srgb', '--hide-scrollbars', '--disable-gpu'];
+
 async function settled(page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -25,7 +27,7 @@ async function capture(browserPath, directory, source) {
   const browser = await chromium.launch({
     executablePath: browserPath,
     headless: true,
-    args: ['--force-color-profile=srgb'],
+    args: chromiumArgs,
   });
   try {
     assert.equal(browser.version(), spec.chromium, 'Pinned screenshot browser');
@@ -41,6 +43,7 @@ async function capture(browserPath, directory, source) {
     // This render uses the vendored HTML and its embedded fonts exclusively.
     await context.route(/^https?:/, (route) => route.abort());
     const page = await context.newPage();
+    page.setDefaultTimeout(60000);
     await page.clock.setFixedTime(new Date(scenario.now));
     let previous = null;
     const frames = {};
@@ -52,9 +55,17 @@ async function capture(browserPath, directory, source) {
         await page.goto(fixtureURL + frame.route, { waitUntil: 'load' });
         await settled(page);
         const light = await page.evaluate(() => document.body.classList.contains('light'));
-        if (light !== (frame.theme === 'light')) await page.locator('#theme').click();
+        if (light !== (frame.theme === 'light')) {
+          // A pointer click would scroll the header into view, leaving the evidence panel.
+          const scrollY = await page.evaluate(() => window.scrollY);
+          await page.locator('#theme').evaluate(button => button.click());
+          await settled(page);
+          assert.equal(await page.evaluate(() => window.scrollY), scrollY, name);
+        }
       }
       await settled(page);
+      const url = new URL(page.url());
+      assert.equal(url.search + url.hash, frame.route, name);
       const actual = await page.evaluate((id) => {
         const target = id && document.getElementById(id);
         const bounds = target?.getBoundingClientRect();
@@ -90,17 +101,20 @@ async function capture(browserPath, directory, source) {
 }
 
 async function main() {
-  const [binary, output] = process.argv.slice(2);
-  assert.ok(binary && output, 'Usage: node capture_triplet.cjs CHROMIUM NEW_OUTPUT_DIR');
+  const [binary, output, sourceCommit] = process.argv.slice(2);
+  assert.ok(binary && output, 'Usage: node capture_triplet.cjs CHROMIUM NEW_OUTPUT_DIR [SOURCE_COMMIT]');
   const browserPath = path.resolve(binary);
   assert.equal(sha256(fs.readFileSync(html)), spec.sha256, 'Immutable design reference');
   const gitDirectory = process.env.BIOETL_REV04_GIT_DIR;
   const gitArgs = gitDirectory ? ['--git-dir', gitDirectory] : [];
-  const commit = execFileSync('git', [...gitArgs, 'rev-parse', 'HEAD'], {
+  const commit = sourceCommit ?? execFileSync('git', [...gitArgs, 'rev-parse', 'HEAD'], {
     cwd: __dirname, encoding: 'utf8', timeout: 15000,
   }).trim();
+  assert.match(commit, /^[a-f0-9]{40}$/);
   const source = {
     commit,
+    commitSource: sourceCommit ? 'host' : 'git',
+    chromiumArgs,
     profile: 'offline-reference',
     fixtureSha256: spec.sha256,
     clock: scenario.now,
@@ -112,7 +126,7 @@ async function main() {
     osRelease: os.release(),
     architecture: process.arch,
     browserSha256: sha256(fs.readFileSync(browserPath)),
-    assets: 'fonts embedded in fixture',
+    assets: 'Embedded Inter and system monospace',
   };
   fs.mkdirSync(output);
   for (let i = 1; i <= 3; i++)

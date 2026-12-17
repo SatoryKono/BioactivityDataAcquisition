@@ -6,8 +6,6 @@ import sys
 from hashlib import sha256
 from pathlib import Path
 
-from PIL import Image, ImageChops, UnidentifiedImageError
-
 
 def check(
     reference: Path, candidate: Path, diff_file: Path | None = None
@@ -15,6 +13,8 @@ def check(
     """Return the differing pixel count and half-open bounding box, including alpha."""
     if not candidate.is_file():
         return {"status": "MISSING"}
+    from PIL import Image, ImageChops, UnidentifiedImageError
+
     try:
         with Image.open(reference) as expected, Image.open(candidate) as actual:
             if expected.size != actual.size:

@@ -7,8 +7,6 @@ from hashlib import sha256
 from pathlib import Path
 from uuid import UUID
 
-from compare_png import compare
-
 
 def capture_receipt(folder, spec, commit, profile, clock):
     """Validate the recorded build, environment and digests of the captured frames."""
@@ -62,6 +60,8 @@ def capture_receipt(folder, spec, commit, profile, clock):
 
 def main() -> int:
     """Collect full-frame reports without changing reference or candidate images."""
+    from compare_png import compare
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidates", nargs=3, type=Path)
     parser.add_argument("--output", type=Path, required=True)
@@ -106,6 +106,7 @@ def main() -> int:
                 receipt[key]
                 for key in (
                     "browserSha256",
+                    "chromiumArgs",
                     "platform",
                     "osRelease",
                     "architecture",

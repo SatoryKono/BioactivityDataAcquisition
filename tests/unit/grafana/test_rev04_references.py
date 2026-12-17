@@ -3,6 +3,8 @@
 import json
 import runpy
 import struct
+import subprocess
+import sys
 from hashlib import sha256
 from pathlib import Path
 
@@ -101,3 +103,20 @@ def test_compare_detects_inventory_dimensions_and_hash_errors(tmp_path: Path) ->
         "absent.png": {"status": "BLOCKED", "reason": "reference missing"},
         "extra.png": {"status": "EXTRA"},
     }
+
+
+@pytest.mark.parametrize("script", ["compare_png.py", "verify_triplet.py"])
+def test_fixture_collection_without_site_packages(script: str) -> None:
+    """Import the fixture as the CI collector does, without Pillow or sibling imports."""
+    subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-S",
+            "-c",
+            "import runpy, sys; runpy.run_path(sys.argv[1])",
+            str(ROOT / script),
+        ],
+        check=True,
+        timeout=30,
+    )
