@@ -1,0 +1,15 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "scenario": "http_503",
+  "classification": "SERVICE_UNAVAILABLE",
+  "http_status": 503,
+  "panel_ids": [9002, 9406],
+  "reference_frame": "09_Error.png",
+  "rows": [],
+  "measured_zero": false,
+  "message": "Datasource or Ops HTTP returned HTTP 503; no business verdict.",
+  "operator_visible_reason": "Catalog unavailable · HTTP 503",
+  "retry_reissues_request": true,
+  "retry_label": "Retry",
+  "next_action": "Show the failure reason and Retry; Retry must issue a new request."
+}

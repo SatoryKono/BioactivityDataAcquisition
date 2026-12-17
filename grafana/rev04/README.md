@@ -51,8 +51,19 @@ checks save screenshots and a JSON receipt containing statuses, timings and
 the query count. Repeat for each profile. Mount the pilot files from step 2
 only. The fixture HTTP server and browser checks remain in the test tree.
 
-The pilot is an independent implementation. It has no offline fallback. Never
-use the prototype or serve tests/fixtures from this mount. Report comparisons
-are deliberately unavailable without matching schema, interval and units.
-Production content, state labels, navigation and graphs require separate visual
-acceptance against the reviewed fixtures. The pilot is not release approval.
+On Replay Readiness, the catalog assessment comes from the exact-ID lookup in
+Run Explorer. The saved processing status, Trust and Run verdict come from the
+selected-run response that supplies the exact replay checks. A missed checkpoint
+can block replay while Trust remains OK. Inspect Trust focuses the saved
+assessment and leaves the run selected.
+
+In Run Overview, A is the selected run, and the comparison controls request B
+independently. Compare only verified saved reports for the same pipeline,
+report schema, run type and completed-run duration. The comparison uses
+stage output counts in records. It matches stage IDs and displays a delta
+only for a stage with both counts. Closing the comparison clears B and leaves
+A selected. The global alert links carry the period without the selected UUID.
+
+Use installed Grafana data sources for the pilot. Production content, state
+labels, navigation and graphs require separate visual acceptance against the
+reviewed fixtures. Release approval is separate.

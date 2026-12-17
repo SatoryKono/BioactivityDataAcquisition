@@ -147,13 +147,33 @@ export function difference(out, valid) {
   return numeric(out) && numeric(valid) ? Number(out) - Number(valid) : null;
 }
 
-export function comparable(a, b) {
-  return Boolean(
-    a &&
-    b &&
-    a.run_id !== b.run_id &&
-    ['pipeline', 'schema_version', 'interval', 'unit'].every((key) => a[key] && a[key] === b[key]),
-  );
+export function comparisonProblem(a, b) {
+  if (!a || !b || !a.run_id || !b.run_id) return 'A saved report is unavailable';
+  if (a.run_id === b.run_id) return 'Choose a different run for B';
+  for (const [key, label] of [
+    ['pipeline', 'Pipeline'],
+    ['schema_version', 'Report schema'],
+    ['interval', 'Run interval'],
+    ['unit', 'Unit'],
+  ]) {
+    if (a[key] == null || b[key] == null || a[key] === '' || b[key] === '')
+      return label + ' unavailable';
+    if (a[key] !== b[key]) return label + ' differs';
+  }
+  return null;
+}
+
+export function comparisonReport(row, id, pipeline) {
+  if (!row?.run_id) throw new Error('Saved report missing');
+  if (row.run_id !== id || row.pipeline !== pipeline)
+    throw new Error('Saved report identity mismatch');
+  const duration = Date.parse(row.completed_at) - Date.parse(row.started_at);
+  const interval = row.run_type && duration > 0 ? row.run_type + ' · ' + duration + ' ms' : null;
+  const stages = row.stages ? JSON.parse(row.stages) : [];
+  if (!Array.isArray(stages) || stages.some((stage) => !stage.stage_id) ||
+      new Set(stages.map((stage) => stage.stage_id)).size !== stages.length)
+    throw new Error('Saved report stage IDs unavailable or duplicated');
+  return { ...row, interval, stages };
 }
 
 export function reportClock(input, zone = 'UTC') {
