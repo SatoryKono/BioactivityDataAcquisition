@@ -1,4 +1,4 @@
-"""Family subclass vocabulary pinned to the reviewed GtoPdb family CSV."""
+"""Official family IDs and a separate local Other Protein Target vocabulary."""
 
 from __future__ import annotations
 
@@ -72,3 +72,75 @@ FAMILY_SUBCLASS_BY_ID = {
     for label, identifiers in _FAMILY_IDS_BY_LABEL.items()
     for family_id in identifiers.split()
 }
+
+# RF-001b (#14521). The pinned rows own inclusion criteria, exclusions and
+# original node names. A label alone authorizes no taxon, form or assignment.
+OPT_LABELS_SHA256 = "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab"  # pragma: allowlist secret
+LOCAL_OTHER_PROTEIN_LABELS = frozenset(
+    {
+        "14-3-3 proteins",
+        "Absent in melanoma (AIM)-like receptors (ALRs)",
+        "Acylated lysine reader proteins",
+        "Annexins",
+        "Ataxin proteins",
+        "Autophagy receptors",
+        "B-cell lymphoma 2 (Bcl-2) protein family",
+        "BTB (POZ) domain containing TFs",
+        "Basic helix-loop-helix (BHLH) TFs",
+        "Basic leucine zipper domain TFs",
+        "Butyrophilin and butyrophilin-like proteins",
+        "C-type lectin-like receptors (CLRs)",
+        "CD33-related SIGLECs",
+        "CDK5 regulatory proteins",
+        "Chemokines",
+        "Chitinase-like proteins",
+        "Circadian clock proteins",
+        "Claudins",
+        "Cyclins",
+        "Cytokines",
+        "Cytolytic pore-forming proteins",
+        "Fatty acid-binding proteins",
+        "Forkhead box TFs",
+        "Gasdermins (GSDM)",
+        "Growth factor-binding proteins",
+        "Growth factors",
+        "Heat shock proteins",
+        "High Mobility Group (HMG) proteins",
+        "Homeobox TFs",
+        "Hypoxia-inducible factors",
+        "Inhibitors of NF-kappaB (IκB) family proteins",
+        "Inhibitors of apoptosis (IAP) protein family",
+        "Intermediate filament proteins",
+        "Lipid binding chaperones",
+        "Lipid transfer/lipopolysaccharide binding proteins",
+        "Methyllysine reader proteins",
+        "N6-methyladenosine readers",
+        "NF-kappa B TF proteins",
+        "R12 family",
+        "R4 family",
+        "RNA-binding proteins (RBPs)",
+        "RZ family",
+        "Repulsive guidance molecules",
+        "Rho GEFs",
+        "Ribosomal proteins",
+        "S100 proteins",
+        "SIGLECs (conserved)",
+        "STAT transcription factors",
+        "Serum pentraxins",
+        "Sigma receptors",
+        "Synuclein proteins",
+        "T-box transcription factors",
+        "TEAD (transcriptional enhanced associate domain) transcription factors",
+        "Transthyretin",
+        "Tubulins",
+        "Zinc finger TFs",
+        "β-catenin destruction complex proteins",
+    }
+)
+
+
+def canonical_other_protein_label(label: str | None) -> str | None:
+    """Resolve a reviewed local name only. Never interpret protein names or IDs."""
+    if label == "Cyclins (CCN)":
+        return "Cyclins"
+    return label if label in LOCAL_OTHER_PROTEIN_LABELS else None
