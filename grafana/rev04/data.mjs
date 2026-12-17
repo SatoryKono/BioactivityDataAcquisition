@@ -222,9 +222,11 @@ export function reconcileSilver(stages, balance, selected) {
   if (reports.length !== 1 || ledger.length !== 1 || !identities.test(selected)) return null;
   const [a] = reports;
   const [b] = ledger;
-  if ([a, b].some((r) => r.run_id != null && r.run_id !== selected)) return null;
+  if (a.run_id !== selected || b.run_id !== selected) return null;
   for (const key of ['pipeline', 'interval', 'unit', 'population']) {
-    if ((a[key] ?? null) !== (b[key] ?? null)) return null;
+    const value = a[key];
+    if (typeof value !== 'string' || !value.trim() || value !== b[key] ||
+        /^(?:UNKNOWN(?:\s*·.*)?|N\/A|-)$/i.test(value.trim())) return null;
   }
   return difference(a.records_out, b.value);
 }

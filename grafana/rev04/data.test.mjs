@@ -98,15 +98,29 @@ test('the same instant crosses midnight at UTC+03', () => {
 });
 
 import { bronzeShare, reconcileSilver } from './data.mjs';
-test('separate saved Silver counts and suppress ambiguous differences', () => {
+test('compare Silver only when both sources identify the same record scope', () => {
   const run = 'b523d492-1234-4234-8123-123456781111';
-  const a = { stage_id: 'silver', records_out: 1000, run_id: run };
-  const b = { parameter: '02 Silver', value: '860' };
+  const scope = { run_id: run, pipeline: 'chembl_activity', unit: 'records',
+    population: 'retained Silver rows', interval: 'whole run' };
+  const stage = { stage_id: 'silver', records_out: 1000 };
+  const ledger = { parameter: '02 Silver', value: '860' };
+  const a = { ...stage, ...scope };
+  const b = { ...ledger, ...scope };
   assert.equal(reconcileSilver([a], [b], run), 140);
-  for (const key of ['run_id', 'pipeline', 'unit', 'population', 'interval'])
-    assert.equal(reconcileSilver([a], [{ ...b, [key]: 'other' }], run), null);
+  assert.equal(reconcileSilver([stage], [ledger], run), null);
+  for (const key of Object.keys(scope)) {
+    assert.equal(reconcileSilver([a], [{ ...b, [key]: 'other' }], run), null, key);
+    assert.equal(reconcileSilver([a], [{ ...b, [key]: undefined }], run), null, key);
+    assert.equal(reconcileSilver([{ ...a, [key]: '' }], [{ ...b, [key]: '' }], run), null, key);
+  }
+  assert.equal(reconcileSilver([{ ...a, population: 'UNKNOWN' }], [{ ...b, population: 'UNKNOWN' }], run), null);
   assert.equal(reconcileSilver([a, a], [b], run), null);
+  assert.equal(reconcileSilver([a], [b, b], run), null);
   assert.equal(reconcileSilver([a], [{ ...b, value: null }], run), null);
+  assert.equal(reconcileSilver([{ ...a, records_out: 860 }], [b], run), 0);
+});
+
+test('distinguish a zero Bronze denominator from missing accounting values', () => {
   assert.equal(bronzeShare('86.0', '1000'), 86);
   assert.equal(bronzeShare(0, '0'), 'N/A');
   assert.equal(bronzeShare(0, null), 'Unknown');
