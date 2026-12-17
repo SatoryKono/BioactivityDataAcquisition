@@ -16,9 +16,18 @@ from collections import Counter
 import json
 from pathlib import Path
 import re
+from typing import Any
 
 import pytest
-from tests.integration._grafana_test_support import panel_display_title
+import yaml
+
+from tests.integration._dashboard_layout_budgets import (
+    LAYOUT_PROFILES,
+    layout_dashboard_files,
+    select_first_window_panels,
+    service_files,
+)
+from tests.integration._grafana_test_support import load_dashboard, panel_display_title
 
 pytestmark = pytest.mark.integration
 
@@ -354,3 +363,182 @@ def test_overview_identity_docs_match_selected_run_status_contract() -> None:
 )
 def test_retired_dashboard_json_stays_absent(dashboard_name: str) -> None:
     assert not (DASHBOARD_DIR / f"{dashboard_name}.json").exists()
+
+
+_GUIDES = PANEL_DOCS_DIR.parent
+_LIBRARY = "library-panels-inventory.md"
+_READINESS = "metrics-readiness-matrix.md"
+
+
+def _active_rows(text: str) -> dict[tuple[str, int], list[str]]:
+    """Read the two active guides, excluding only the historical appendix."""
+    rows = {}
+    historical = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            historical = line == "## Historical references"
+        if historical or not line.lstrip().startswith("|"):
+            continue
+        cells = [cell.strip().strip("`") for cell in line.strip().strip("|").split("|")]
+        if cells[0] in {"Dashboard UID", "---"}:
+            continue
+        assert len(cells) == 7 and cells[1].isdigit(), line
+        key = cells[0], int(cells[1])
+        assert key not in rows, f"Duplicate reference {key}"
+        rows[key] = cells[2:]
+    assert rows, "Missing active reference table"
+    return rows
+
+
+def _check_binding(
+    binding: str, source: str, panel: dict[str, Any], panels: dict[int, dict[str, Any]]
+) -> None:
+    """Check the actual datasource, including shared results and Adaptive queries."""
+    targets = panel.get("targets", [])
+    datasource = (panel.get("datasource") or {}).get("uid")
+    if source == "grafana_builtin":
+        assert binding == "—" and not targets
+    elif source == "ops_http":
+        if panel.get("options", {}).get("viewMode") == "replay-verdict":
+            href = panel["options"]["replayVerdict"]["requestHref"]
+            assert (
+                href.split("?", 1)[0]
+                == f"/api/datasources/proxy/uid/bioetl-ops-http{binding}"
+            )
+            assert "require_exact_run=1" in href
+        elif datasource == "-- Dashboard --":
+            donor = targets[0]["panelId"]
+            assert binding == f"panel {donor}"
+            assert panels[donor]["datasource"]["uid"] == "bioetl-ops-http"
+        else:
+            assert datasource == "bioetl-ops-http"
+            assert targets[0]["url"].split("?", 1)[0] == binding
+    else:
+        assert source == "prometheus" and datasource == "prometheus"
+        if panel["type"] == "bioetl-selectorshell-panel":
+            assert panel["options"]["viewMode"] == "current"
+            targets = panel["options"]["currentView"]["queries"]
+        assert any(
+            re.search(rf"\b{re.escape(binding)}\b", t["expr"]) for t in targets
+        ), binding
+
+
+def _profile_value(value: str, profile: str) -> str:
+    parts = value.split(" → ")
+    assert len(parts) <= 2, value
+    return parts[0] if profile == "canonical" else parts[-1]
+
+
+def _check_references(
+    rows: dict[tuple[str, int], list[str]],
+    models: dict[str, dict[int, dict[str, Any]]],
+    contracts: dict[str, Any],
+    profile: str,
+) -> None:
+    for (uid, panel_id), cells in rows.items():
+        assert panel_id in models.get(uid, {}), (
+            f"{profile}: unknown panel {uid}/{panel_id}"
+        )
+        panel = models[uid][panel_id]
+        contract = contracts[uid]["panels"][str(panel_id)]
+        title, role, scope, source, binding = cells
+        expected = _profile_value(title, profile)
+        binding = _profile_value(binding, profile)
+        assert expected == panel_display_title(panel).split(" · ${__to:", 1)[0], (
+            uid,
+            panel_id,
+        )
+        assert (role, scope, source) == (
+            contract["role"],
+            contract["scope"],
+            contract["evidence_source"],
+        ), (uid, panel_id)
+        _check_binding(binding, source, panel, models[uid])
+
+
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_active_panel_references_match_provisioned_profiles(profile: str) -> None:
+    """Check all current tables against both full profiles, including service models."""
+    contracts = yaml.safe_load(
+        (_GUIDES / "contracts/panel-content-contract.yaml").read_text(encoding="utf-8")
+    )["dashboards"]
+    inventory = yaml.safe_load(
+        (_GUIDES / "contracts/dashboard-inventory.yaml").read_text(encoding="utf-8")
+    )["dashboards"]
+    sizes = {board["uid"]: board["panel_count"] for board in inventory}
+    operators = layout_dashboard_files(profile)
+    models = {}
+    first_window = set()
+    for path in (*operators, *service_files(profile)):
+        board = load_dashboard(path)
+        uid = board["uid"]
+        panels = _iter_dashboard_panels(board["panels"])
+        assert uid not in models
+        models[uid] = {p["id"]: p for p in panels}
+        assert len(models[uid]) == len(panels)
+        assert not any("libraryPanel" in panel for panel in panels), uid
+        assert set(map(str, models[uid])) == set(contracts[uid]["panels"]), uid
+        if path in operators:
+            assert sizes[uid] == len(panels)
+        first_window.update(
+            (uid, p["id"]) for p in select_first_window_panels(board["panels"])
+        )
+    assert set(models) == set(contracts)
+    assert len(operators) == len(sizes) == 5
+    assert sum(sizes.values()) == 150
+    assert {uid: len(model) for uid, model in models.items() if uid not in sizes} == {
+        "isFoa0z7k": 14,
+        "UDdpyzz7z": 16,
+    }
+    for guide in (_LIBRARY, _READINESS):
+        rows = _active_rows((_GUIDES / guide).read_text(encoding="utf-8"))
+        _check_references(rows, models, contracts, profile)
+        expected = set()
+        for uid, panel_id in first_window:
+            source = contracts[uid]["panels"][str(panel_id)]["evidence_source"]
+            owner = _LIBRARY if source == "grafana_builtin" else _READINESS
+            if guide == owner:
+                expected.add((uid, panel_id))
+        assert expected <= rows.keys(), (guide, expected - rows.keys())
+
+
+def test_published_inventory_ids_match_native_display_titles() -> None:
+    """Keep active IDs paired with titles, even when dashboard titles repeat."""
+    catalog = (_GUIDES / "panel-title-inventory.md").read_text(encoding="utf-8")
+    listed = re.findall(r"^\| ([\w-]+)\.json \| (\d+) \| (.+) \|$", catalog, re.M)
+    expected = []
+    for path in layout_dashboard_files("canonical"):
+        board = load_dashboard(path)
+        uid = board["uid"]
+        current = [
+            (str(p["id"]), panel_display_title(p))
+            for p in _iter_dashboard_panels(board["panels"])
+        ]
+        expected.extend((uid, i, title) for i, title in current)
+        # Only the generated block is the inventory. Older examples can refer
+        # to other dashboards. The per-board lists deliberately omit navigation.
+        text = (PANEL_DOCS_DIR / f"{uid}-panels.md").read_text(encoding="utf-8")
+        section = text.split("<!-- BEGIN SHIPPED PANEL INVENTORY -->")[1].split(
+            "<!-- END SHIPPED PANEL INVENTORY -->"
+        )[0]
+        documented = re.findall(r"^\| (\d+) \| (.+?) \| [^|]+ \|$", section, re.M)
+        assert sorted(documented) == sorted(
+            row for row in current if row[0] != "1000"
+        ), uid
+    assert sorted(listed) == sorted(expected)
+
+
+def test_active_references_reject_retired_run_explorer_panel() -> None:
+    uid = "bioetl-run-explorer-v1"
+    board = load_dashboard(DASHBOARD_DIR / f"{uid}.json")
+    models = {uid: {p["id"]: p for p in board["panels"]}}
+    text = (_GUIDES / _READINESS).read_text(encoding="utf-8")
+    row = next(line for line in text.splitlines() if f"`{uid}` | 3010 |" in line)
+    stale = row.replace("3010", "3023")
+    with pytest.raises(
+        AssertionError, match="unknown panel bioetl-run-explorer-v1/3023"
+    ):
+        _check_references(_active_rows(stale), models, {}, "canonical")
+    assert _active_rows(f"{row}\n## Historical references\n{stale}") == _active_rows(
+        row
+    )
