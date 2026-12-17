@@ -10,7 +10,7 @@ ______________________________________________________________________
 
 # Operator UX v2 (Dashboard System 2.0)
 
-Source of truth for layout: `grafana/dashboards/*.json`.
+Check both `grafana/dashboards/` and `grafana/dashboards-adaptive/` for layout.
 Normative design track for epic #6800 (DUX). See also
 [verdict-ontology.md](verdict-ontology.md), [migration-map-v2.md](migration-map-v2.md),
 [library-panels-inventory.md](library-panels-inventory.md),
@@ -18,7 +18,7 @@ Normative design track for epic #6800 (DUX). See also
 
 ## Goals
 
-1. **Evidence first** — live status, suspects, and matrices before multi-paragraph prose.
+1. **Evidence first** — saved run assessments or time-scoped incident signals before multi-paragraph prose.
 2. **Explicable verdicts** — every non-OK state exposes basis + confidence + next action.
 3. **Context-preserving handoffs** — inter-dashboard links keep `${__url_time_range}` and key vars.
 4. **≤7 first-class workspaces** — Fleet / Incident / Pipeline / Provider / Data Trust / Control Plane / Run.
@@ -29,7 +29,7 @@ Normative design track for epic #6800 (DUX). See also
 | Zone | Purpose | Budget |
 | --- | --- | --- |
 | **Nav bus** | Numbered five-dashboard switcher `1–5` (Run Explorer…Incident Workspace), including Data Quality and Run Explorer | Shared link-only `h=2` on all five dashboards (DASH-FIT-004 / `layout-budgets.yaml`; shipped nav id=1000); slugs are Grafana title slugs; wrap at 1024px; owned by `render_nav_bus.py` |
-| **Status strip** | Current verdict + provenance | Provenance + Status shell (ids stable where contracted) |
+| **Evidence scope** | Saved run, period end or CURRENT | Use the dashboard-specific panels in the readiness matrix |
 | **Evidence** | Population / matrix / blockers / reasons | Above fold (typically `y` ≤ 17) |
 | **Actions** | ≤4 CTA links or compact route table | Not a multi-screen narrative |
 | **Confidence** | Missing telemetry / INCOMPLETE basis | Explicit copy or card, never silent green |
@@ -54,8 +54,8 @@ Before shipping a dashboard edit:
 ## Variable-secondary rule
 
 Selectors (`pipeline`, `run_type`, `provider`, …) are **filters**, not the primary
-UX. Population-first boards (Provider Fleet, Overview Inputs) must answer without
-requiring a precise provider selection.
+UX. Run Overview shows saved provider evidence. Incident Workspace exposes fleet
+signals independently of the selected Run ID.
 
 ## Empty-state taxonomy
 
@@ -66,7 +66,9 @@ requiring a precise provider selection.
 | `INCOMPLETE` | Trust gate: evidence gap | Fix missing evidence before resume |
 | Backend error | HTTP/Prom failure | Check Ops HTTP / Prometheus |
 
-## DSA residual grammar (2026-07-28)
+## Historical DSA layout (2026-07-28, superseded)
+
+The following layout and panel assignments are historical. Use the active panel inventory and readiness matrix above for both shipped profiles.
 
 - First-screen cell = `state × confidence × basis × next_action` ([verdict-ontology.md](verdict-ontology.md)).
 - **Operations Home** (`bioetl-overview-v2`): Status + Inputs + First Action; domain tables stay collapsed matrix detail.
