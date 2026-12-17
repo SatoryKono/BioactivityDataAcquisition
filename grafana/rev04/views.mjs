@@ -9,6 +9,7 @@ import {
   opsQuery,
   records,
   reportClock,
+  savedAge,
   selectedContext,
 } from './data.mjs';
 
@@ -207,12 +208,15 @@ async function catalogState(model, api, params) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ queries: [target], from: String(now - 300000), to: String(now) }),
     });
-    const data = JSON.parse(records(response.results.A)[0].value);
+    const row = records(response.results.A)[0];
+    const data = JSON.parse(row.__value ?? row.value);
+    const observed = instantText(data.observed_at);
+    const state = observed === 'Unknown' ? (data.state === 'unavailable' ? 'unavailable' : 'unknown') : data.state;
     return (
       'Catalog · ' +
-      String(data.state || 'unknown').toUpperCase() +
+      String(state || 'unknown').toUpperCase() +
       ' · ' +
-      instantText(data.observed_at)
+      observed
     );
   } catch {
     return 'Catalog · UNAVAILABLE';
@@ -221,7 +225,8 @@ async function catalogState(model, api, params) {
 
 export async function reports({ api, model, screen, params, root }) {
   const read = async (id, selection = params) => {
-    const target = model.panels.find((p) => p.id === id)?.targets?.[0];
+    const definition = model.panels.find((p) => p.id === id);
+    const target = definition?.targets?.[0] ?? definition?.options?.currentView?.queries?.[0];
     if (!target) throw new Error('Missing report model');
     const query = opsQuery(target, selection);
     const now = Date.now();
@@ -232,12 +237,15 @@ export async function reports({ api, model, screen, params, root }) {
     });
     return records(response.results[query.refId]);
   };
-  const state = await catalogState(model, api, params);
-  if (screen === 1) return [explorer(await read(3010), params, state)];
+  const catalogStatus = catalogState(model, api, params);
+  if (screen === 1) {
+    const [rows, state] = await Promise.all([read(3010), catalogStatus]);
+    return [explorer(rows, params, state)];
+  }
   const selected = params.get('var-run_id');
   if (!identities.test(selected))
     return [panel('Choose a run', el('div', 'pad', urlLink('Open catalog', route(1, params))))];
-  const rows = await read({ 2: 9418, 3: 9002, 4: 9406 }[screen]);
+  const [rows, state] = await Promise.all([read({ 2: 9418, 3: 9002, 4: 9406 }[screen]), catalogStatus]);
   const part = (name) => rows.filter((x) => x._bioetl_frame === name);
   const context = selectedContext(rows, screen, selected);
   const domains = part('domains');
@@ -246,9 +254,14 @@ export async function reports({ api, model, screen, params, root }) {
   const verdict = first.run_verdict;
   const processing = first.run_execution || context.execution_state || context.processing_status;
   const stages = part('stages');
+  const savedAt = context.saved_assessment_at || context.evidence_observed_at;
+  const provenance = () => el(
+    'div', 'note', el('span', '', state),
+    el('div', '', 'Saved report · ' + instantText(savedAt) + ' · ' + savedAge(savedAt, Date.now())),
+  );
   const identity = panel(
     'Run identity',
-    el('div', 'note', state + ' · Saved ' + instantText(context.saved_assessment_at || context.evidence_observed_at)),
+    provenance(),
     table(
       ['Field', 'Value'],
       [['Run ID', copyID(selected)], ...part('identity').map((r) => [r.parameter, r.value])],
@@ -381,6 +394,6 @@ export async function reports({ api, model, screen, params, root }) {
       }),
     ),
     evidence,
-    el('div', 'note', state + ' · Saved ' + instantText(context.saved_assessment_at || context.evidence_observed_at)),
+    provenance(),
   ];
 }
