@@ -198,6 +198,8 @@ ALLOWED_USES: dict[str, set[str]] = {
     "softprops/action-gh-release": {
         "efb35369e0ad2afab669f228072c1b0d510eae64",  # v3.0.3
     },
+    # Kept so the live selected-actions pattern stays an exact match.
+    # Workflows no longer use this Docker Hub image; commitlint runs from package.json.
     "wagoid/commitlint-github-action": {
         "f133a0d95090ef2609192b4a21f54e20af819ea9",  # v6
         "b948419dd99f3fd78a6548d48f94e3df7f6bf3ed",  # v6

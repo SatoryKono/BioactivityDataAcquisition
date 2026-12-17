@@ -1588,3 +1588,46 @@ def test_pr_required_fetch_depth_keeps_class_lane_history() -> None:
         step for step in jobs["class-lane"]["steps"] if step.get("id") == "setup-node"
     )
     assert "cache" not in (setup_node.get("with") or {})
+
+
+def test_commitlint_uses_pinned_git_range_without_github_cli() -> None:
+    """Both commit gates must work without PR API credentials or Docker Hub."""
+    for workflow, job, base, head in (
+        (
+            "pr-required",
+            "fast-governance",
+            "needs.classify-changes.outputs.base_sha",
+            "needs.classify-changes.outputs.head_sha",
+        ),
+        (
+            "commit-lint",
+            "commit-lint",
+            "github.event.pull_request.base.sha || github.event.before",
+            "github.event.pull_request.head.sha || github.sha",
+        ),
+    ):
+        jobs = _load_yaml(ROOT / f".github/workflows/{workflow}.yml")["jobs"]
+        steps = jobs[job]["steps"]
+        assert not any("wagoid/" in step.get("uses", "") for step in steps)
+        lint = next(
+            step for step in steps if step.get("name") == "Lint commit messages"
+        )
+        setup_node = steps[steps.index(lint) - 1]
+        assert setup_node["uses"].startswith("actions/setup-node@")
+        assert setup_node["with"]["node-version"] == "24"
+        assert lint["env"] == {
+            "BASE_SHA": "${{ " + base + " }}",
+            "HEAD_SHA": "${{ " + head + " }}",
+        }
+        run = lint["run"]
+        assert "gh api" not in run
+        assert "npm ci --ignore-scripts" in run
+        assert 'git rev-list --count "$BASE_SHA..$HEAD_SHA"' in run
+        assert (
+            'commitlint --config commitlint.config.mjs --from "$BASE_SHA" --to "$HEAD_SHA"'
+            in run
+        )
+        if job == "fast-governance":
+            assert run.index("--unshallow") < run.index("git rev-list")
+        else:
+            assert int(steps[0]["with"]["fetch-depth"]) == 0
