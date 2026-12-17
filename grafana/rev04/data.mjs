@@ -174,3 +174,23 @@ export function reportClock(input, zone = 'UTC') {
     fields.timeZoneName.replace('GMT', 'UTC').replace('UTC+00:00', 'UTC')
   );
 }
+
+export function reconcileSilver(stages, balance, selected) {
+  const reports = stages.filter((s) => s.stage_id?.toLowerCase() === 'silver');
+  const ledger = balance.filter((row) => row.parameter === '02 Silver');
+  if (reports.length !== 1 || ledger.length !== 1 || !identities.test(selected)) return null;
+  const [a] = reports;
+  const [b] = ledger;
+  if ([a, b].some((r) => r.run_id != null && r.run_id !== selected)) return null;
+  for (const key of ['pipeline', 'interval', 'unit', 'population']) {
+    if ((a[key] ?? null) !== (b[key] ?? null)) return null;
+  }
+  return difference(a.records_out, b.value);
+}
+
+export function bronzeShare(value, base) {
+  if (difference(base, 0) === null) return 'Unknown';
+  if (Number(base) === 0) return 'N/A';
+  if (!/^\d+(\.\d+)?$/.test(String(value)) || Number(value) > 100) return 'Unknown';
+  return Number(value);
+}

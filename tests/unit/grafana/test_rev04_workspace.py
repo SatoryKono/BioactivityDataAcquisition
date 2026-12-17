@@ -15,7 +15,10 @@ def test_native_destinations() -> None:
         ("Native", "dashboards"),
         ("Adaptive", "dashboards-adaptive"),
     ):
-        for path in (ROOT / folder).rglob("*.json"):
+        source = ROOT / folder
+        paths = [*source.glob("bioetl-*.json"), *(source / "service").glob("*.json")]
+        assert len(paths) == 7
+        for path in paths:
             dashboard = json.loads(path.read_text(encoding="utf-8"))
             uid = dashboard["uid"]
             for parent in dashboard["panels"]:

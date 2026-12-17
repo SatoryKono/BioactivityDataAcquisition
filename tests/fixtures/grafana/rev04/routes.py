@@ -10,7 +10,8 @@ from pathlib import Path
 def inventory(source: Path, profile: str) -> list[list[str]]:
     """Identify rows and panels by their UID plus numeric ID, including collapsed rows."""
     rows = []
-    for path in sorted(source.rglob("*.json")):
+    paths = [*source.glob("bioetl-*.json"), *(source / "service").glob("*.json")]
+    for path in sorted(paths):
         document = json.loads(path.read_text(encoding="utf-8"))
         uid = document["uid"]
         for panel in document["panels"]:

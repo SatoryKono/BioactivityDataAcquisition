@@ -96,3 +96,19 @@ test('the same instant crosses midnight at UTC+03', () => {
   assert.equal(reportClock('2026-12-16T22:05:00Z', 'Asia/Baghdad'), '2026-12-17 01:05 UTC+03:00');
   assert.equal(reportClock(null), 'Unknown');
 });
+
+import { bronzeShare, reconcileSilver } from './data.mjs';
+test('separate saved Silver counts and suppress ambiguous differences', () => {
+  const run = 'b523d492-1234-4234-8123-123456781111';
+  const a = { stage_id: 'silver', records_out: 1000, run_id: run };
+  const b = { parameter: '02 Silver', value: '860' };
+  assert.equal(reconcileSilver([a], [b], run), 140);
+  for (const key of ['run_id', 'pipeline', 'unit', 'population', 'interval'])
+    assert.equal(reconcileSilver([a], [{ ...b, [key]: 'other' }], run), null);
+  assert.equal(reconcileSilver([a, a], [b], run), null);
+  assert.equal(reconcileSilver([a], [{ ...b, value: null }], run), null);
+  assert.equal(bronzeShare('86.0', '1000'), 86);
+  assert.equal(bronzeShare(0, '0'), 'N/A');
+  assert.equal(bronzeShare(0, null), 'Unknown');
+  assert.equal(bronzeShare(null, 1000), 'Unknown');
+});

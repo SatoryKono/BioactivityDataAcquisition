@@ -1,5 +1,7 @@
 import {
+  bronzeShare,
   catalog,
+  reconcileSilver,
   comparable,
   difference,
   identities,
@@ -334,19 +336,19 @@ export async function reports({ api, model, screen, params, root }) {
     ];
   }
   const balance = await read(9403);
+  const bronze = balance.find((row) => row.parameter === '01 Bronze');
   const output = balance.map((row) => {
     const layer = String(row.parameter).replace(/^\d+ /, '');
     const stage = stages.find((s) => s.stage_id?.toLowerCase() === layer.toLowerCase());
-    let share = row.percentage;
-    if (typeof share === 'number' && share >= 0 && share <= 100 && Number(balance[0]?.value) > 0) {
+    let share = bronzeShare(row.percentage, bronze?.value);
+    if (typeof share === 'number') {
       const bar = el('i', layer === 'Silver' ? 'low' : '');
       bar.style.width = share + '%';
       share = el('span', '', el('span', 'bar', bar), share.toFixed(1) + '%');
-    } else if (Number(balance[0]?.value) === 0) share = 'N/A';
+    }
     return [layer, stage?.records_in, stage?.records_out, row.value, row.quarantined, share];
   });
-  const silver = output.find((row) => row[0] === 'Silver');
-  const delta = difference(silver?.[2], silver?.[3]);
+  const delta = reconcileSilver(stages, balance, selected);
   const quality = domains.find((r) => /data quality/i.test(r.domain));
   return [
     panel(
