@@ -118,3 +118,23 @@ and dated closeout. Confirm check/main readiness, source identity, report bind,
 expected Prometheus targets, original variable/error/narrow-width scenarios and
 expanded lower groups. Query health is not historical telemetry completeness.
 Do not reimplement closed children; repair only reproduced residual defects.
+
+## Rev.04 viewport and row acceptance
+
+Use the original rev.04 HTML and manifest under `tests/fixtures/grafana/rev04/`
+for the application's physical layout. At 1366×768 and 100%, the Incident
+Workspace sidebar is 203 px wide, the content begins at (221, 164), and the
+ranked suspects and active alerts end at y=427 and y=619 respectively.
+Record the compact navigation, single-column grid, and context wrapping
+around 1170 px, 1050 px, and 880 px, including the pixel on either side.
+
+Measure 1366×768, 1440×900, 1920×1080 and 2560×1440 in both themes at native
+Chromium zoom of 100%, 125%, 150%, and 200%. Observe the actual content
+viewport and browser zoom factor. Full viewport PNGs retain physical screen
+dimensions. In the layout receipt identify which tests used populated
+synthetic frames and which also verified live datasource responses.
+
+Verify the provisioned Native layout against `contracts/layout-budgets.yaml`.
+At 1366×768 and 100%, Overview panel 9002 displays all six domain rows in the
+first window. Scroll to the lower Overview panel 9300 to verify its five
+identity rows. The row limit and the first-window geometry stay separate.
