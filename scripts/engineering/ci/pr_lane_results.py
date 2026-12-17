@@ -3666,6 +3666,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ".github/labeler.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     **dict.fromkeys(
         (
+            ".github/ISSUE_TEMPLATE/bug_report.yml",
+            ".github/ISSUE_TEMPLATE/feature_request.yml",
+            ".github/ISSUE_TEMPLATE/retention_sensitive_cleanup.yml",
+            ".github/ISSUE_TEMPLATE/config.yml",
             "configs/quality/github_governance_policy.json",
             "reports/governance/github-labels-20261216.csv",
             "reports/governance/github-settings-readback-20261216.json",

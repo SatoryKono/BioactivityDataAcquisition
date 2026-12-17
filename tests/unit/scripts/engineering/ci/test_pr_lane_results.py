@@ -406,6 +406,18 @@ def test_shadow_compare_rejects_unmapped_runtime_guide() -> None:
             ".github/labeler.yml",
             ["tests/architecture/test_github_actions_runtime_policy.py"],
         ),
+        *[
+            (
+                f".github/ISSUE_TEMPLATE/{name}.yml",
+                ["tests/architecture/test_github_governance_review.py"],
+            )
+            for name in (
+                "bug_report",
+                "feature_request",
+                "retention_sensitive_cleanup",
+                "config",
+            )
+        ],
         (
             "reports/governance/github-labels-20261216.csv",
             ["tests/architecture/test_github_governance_review.py"],

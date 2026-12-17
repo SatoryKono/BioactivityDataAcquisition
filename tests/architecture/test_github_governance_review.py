@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 import pytest
+import yaml
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -463,7 +464,29 @@ def test_issue_forms_and_automation_use_canonical_labels() -> None:
         if path.name != "config.yml"
     }
     assert form_names == set(intake["primary_forms"] + intake["specialized_forms"])
-    assert (ROOT / ".github" / "ISSUE_TEMPLATE" / "config.yml").is_file()
+    directory = ROOT / ".github" / "ISSUE_TEMPLATE"
+    chooser = yaml.safe_load((directory / intake["chooser_config"]).read_text("utf-8"))
+    assert chooser["blank_issues_enabled"] is False
+    private_url = "https://github.com/SatoryKono/BioactivityDataAcquisition/security/advisories/new"
+    assert private_url in {link["url"] for link in chooser["contact_links"]}
+    canonical = set(policy["labels"]["canonical"])
+    for name in form_names:
+        form = yaml.safe_load((directory / name).read_text("utf-8"))
+        assert form["labels"] and set(form["labels"]) <= canonical
+        fields = [field for field in form["body"] if field["type"] != "markdown"]
+        assert len({field["id"] for field in fields}) == len(fields)
+        required = {
+            field["id"]
+            for field in fields
+            if field.get("validations", {}).get("required")
+        }
+        if name == "bug_report.yml":
+            assert form["labels"] == ["bug"]
+            assert private_url in form["body"][0]["attributes"]["value"]
+            assert required == {"description", "steps", "expected"}
+        elif name == "feature_request.yml":
+            assert form["labels"] == ["enhancement"]
+            assert required == {"problem", "outcome"}
 
     dependabot = (ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
     assert '- "ci"' not in dependabot
