@@ -17,12 +17,26 @@ from dataclasses import dataclass
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
+MECHANISM_TARGETS: Literal["targets"] = "targets"
+MECHANISM_CURRENT_VIEW_QUERIES: Literal["currentView.queries"] = "currentView.queries"
+MECHANISM_REPLAY_REQUEST_HREF: Literal["replayVerdict.requestHref"] = (
+    "replayVerdict.requestHref"
+)
+MECHANISM_DASHBOARD_DONOR: Literal["dashboard_donor"] = "dashboard_donor"
+
 Mechanism = Literal[
     "targets",
     "currentView.queries",
     "replayVerdict.requestHref",
     "dashboard_donor",
 ]
+
+REASON_CYCLIC_DONOR = "cyclic donor"
+REASON_MISSING_DONOR = "missing donor"
+REASON_EMPTY_QUERY = "empty query payload"
+REASON_UNKNOWN_DATASOURCE = "unknown datasource"
+REASON_DONOR_INDEX_UNAVAILABLE = "donor index unavailable"
+REASON_DONOR_NO_VALID_QUERY = "donor has no valid query"
 
 ALLOWED_DATASOURCE_STRINGS = frozenset(
     {"Prometheus", "BioETL Ops HTTP", "-- Grafana --", "Grafana", "prometheus"}
@@ -42,6 +56,9 @@ ALLOWED_DATASOURCE_UIDS = frozenset(
 
 _OPS_HTTP_PROXY_PREFIX = "/api/datasources/proxy/uid/bioetl-ops-http/"
 _LIVE_QUERY_KEYS = ("expr", "url", "rawSql")
+_ADAPTIVE_ONLY_MECHANISMS = frozenset(
+    {MECHANISM_CURRENT_VIEW_QUERIES, MECHANISM_REPLAY_REQUEST_HREF}
+)
 
 
 @dataclass(frozen=True)
@@ -159,15 +176,18 @@ def _binding_from_target(
         return QueryBinding(
             mechanism=mechanism,
             valid=False,
-            reason="unknown datasource",
+            reason=REASON_UNKNOWN_DATASOURCE,
             ref_id=ref,
         )
 
     donor_id = target.get("panelId")
     if isinstance(donor_id, int):
+        donor_mechanism: Mechanism = (
+            MECHANISM_DASHBOARD_DONOR if mechanism == MECHANISM_TARGETS else mechanism
+        )
         return _resolve_donor_binding(
             donor_id,
-            mechanism="dashboard_donor" if mechanism == "targets" else mechanism,
+            mechanism=donor_mechanism,
             panels_by_id=panels_by_id,
             stack=stack,
             ref_id=ref,
@@ -177,7 +197,7 @@ def _binding_from_target(
         return QueryBinding(
             mechanism=mechanism,
             valid=False,
-            reason="empty query payload",
+            reason=REASON_EMPTY_QUERY,
             ref_id=ref,
         )
     return QueryBinding(mechanism=mechanism, valid=True, ref_id=ref)
@@ -195,7 +215,7 @@ def _resolve_donor_binding(
         return QueryBinding(
             mechanism=mechanism,
             valid=False,
-            reason="donor index unavailable",
+            reason=REASON_DONOR_INDEX_UNAVAILABLE,
             ref_id=ref_id,
             donor_panel_id=donor_id,
         )
@@ -203,7 +223,7 @@ def _resolve_donor_binding(
         return QueryBinding(
             mechanism=mechanism,
             valid=False,
-            reason="cyclic donor",
+            reason=REASON_CYCLIC_DONOR,
             ref_id=ref_id,
             donor_panel_id=donor_id,
         )
@@ -212,7 +232,7 @@ def _resolve_donor_binding(
         return QueryBinding(
             mechanism=mechanism,
             valid=False,
-            reason="missing donor",
+            reason=REASON_MISSING_DONOR,
             ref_id=ref_id,
             donor_panel_id=donor_id,
         )
@@ -232,19 +252,91 @@ def _resolve_donor_binding(
             ref_id=ref_id,
             donor_panel_id=donor_id,
         )
-    if any(binding.reason == "cyclic donor" for binding in donor_bindings):
-        reason = "cyclic donor"
-    elif not donor_bindings:
-        reason = "donor has no valid query"
-    else:
-        reason = donor_bindings[0].reason or "donor has no valid query"
     return QueryBinding(
         mechanism=mechanism,
         valid=False,
-        reason=reason,
+        reason=_donor_failure_reason(donor_bindings),
         ref_id=ref_id,
         donor_panel_id=donor_id,
     )
+
+
+def _donor_failure_reason(donor_bindings: Sequence[QueryBinding]) -> str:
+    if any(binding.reason == REASON_CYCLIC_DONOR for binding in donor_bindings):
+        return REASON_CYCLIC_DONOR
+    if not donor_bindings:
+        return REASON_DONOR_NO_VALID_QUERY
+    return donor_bindings[0].reason or REASON_DONOR_NO_VALID_QUERY
+
+
+def _append_target_bindings(
+    bindings: list[QueryBinding],
+    *,
+    targets: Any,
+    mechanism: Mechanism,
+    panel: Mapping[str, Any],
+    panels_by_id: Mapping[int, dict[str, Any]] | None,
+    stack: tuple[int, ...],
+) -> None:
+    for target in _enabled_targets(targets):
+        bindings.append(
+            _binding_from_target(
+                target,
+                mechanism=mechanism,
+                panel=panel,
+                panels_by_id=panels_by_id,
+                stack=stack,
+            )
+        )
+
+
+def _append_option_bindings(
+    bindings: list[QueryBinding],
+    *,
+    panel: Mapping[str, Any],
+    panels_by_id: Mapping[int, dict[str, Any]] | None,
+    stack: tuple[int, ...],
+) -> None:
+    options = panel.get("options")
+    if not isinstance(options, dict):
+        return
+    current_view = options.get("currentView")
+    if isinstance(current_view, dict):
+        _append_target_bindings(
+            bindings,
+            targets=current_view.get("queries"),
+            mechanism=MECHANISM_CURRENT_VIEW_QUERIES,
+            panel=panel,
+            panels_by_id=panels_by_id,
+            stack=stack,
+        )
+    replay = options.get("replayVerdict")
+    if isinstance(replay, dict) and "requestHref" in replay:
+        ok, reason = _request_href_is_valid(replay.get("requestHref"))
+        bindings.append(
+            QueryBinding(
+                mechanism=MECHANISM_REPLAY_REQUEST_HREF,
+                valid=ok,
+                reason=None if ok else reason,
+            )
+        )
+
+
+def _cycle_guard(
+    panel_id: Any, stack: tuple[int, ...]
+) -> tuple[tuple[int, ...], list[QueryBinding] | None]:
+    if not isinstance(panel_id, int):
+        return stack, None
+    if panel_id in stack:
+        return stack, [
+            QueryBinding(
+                mechanism=MECHANISM_TARGETS,
+                valid=False,
+                reason=REASON_CYCLIC_DONOR,
+                donor_panel_id=panel_id,
+            )
+        ]
+    return (*stack, panel_id), None
 
 
 def extract_query_bindings(
@@ -254,59 +346,25 @@ def extract_query_bindings(
     stack: tuple[int, ...] = (),
 ) -> list[QueryBinding]:
     """Extract enabled query bindings from every supported panel surface."""
-    panel_id = panel.get("id")
-    local_stack = stack
-    if isinstance(panel_id, int):
-        if panel_id in stack:
-            return [
-                QueryBinding(
-                    mechanism="targets",
-                    valid=False,
-                    reason="cyclic donor",
-                    donor_panel_id=panel_id,
-                )
-            ]
-        local_stack = (*stack, panel_id)
+    local_stack, cycle = _cycle_guard(panel.get("id"), stack)
+    if cycle is not None:
+        return cycle
 
     bindings: list[QueryBinding] = []
-
-    for target in _enabled_targets(panel.get("targets")):
-        bindings.append(
-            _binding_from_target(
-                target,
-                mechanism="targets",
-                panel=panel,
-                panels_by_id=panels_by_id,
-                stack=local_stack,
-            )
-        )
-
-    options = panel.get("options")
-    if isinstance(options, dict):
-        current_view = options.get("currentView")
-        if isinstance(current_view, dict):
-            for target in _enabled_targets(current_view.get("queries")):
-                bindings.append(
-                    _binding_from_target(
-                        target,
-                        mechanism="currentView.queries",
-                        panel=panel,
-                        panels_by_id=panels_by_id,
-                        stack=local_stack,
-                    )
-                )
-
-        replay = options.get("replayVerdict")
-        if isinstance(replay, dict) and "requestHref" in replay:
-            ok, reason = _request_href_is_valid(replay.get("requestHref"))
-            bindings.append(
-                QueryBinding(
-                    mechanism="replayVerdict.requestHref",
-                    valid=ok,
-                    reason=None if ok else reason,
-                )
-            )
-
+    _append_target_bindings(
+        bindings,
+        targets=panel.get("targets"),
+        mechanism=MECHANISM_TARGETS,
+        panel=panel,
+        panels_by_id=panels_by_id,
+        stack=local_stack,
+    )
+    _append_option_bindings(
+        bindings,
+        panel=panel,
+        panels_by_id=panels_by_id,
+        stack=local_stack,
+    )
     return bindings
 
 
@@ -344,7 +402,7 @@ def iter_promql_expressions(
 ) -> Iterator[tuple[str, str]]:
     """Yield ``(mechanism, expr)`` for enabled PromQL bindings."""
     for mechanism, target in iter_enabled_target_dicts(panel):
-        if mechanism == "replayVerdict.requestHref":
+        if mechanism == MECHANISM_REPLAY_REQUEST_HREF:
             continue
         if not isinstance(target, dict) or target.get("hide") is True:
             continue
@@ -364,17 +422,17 @@ def iter_enabled_target_dicts(
 ) -> Iterator[tuple[Mechanism, dict[str, Any] | None]]:
     """Yield raw enabled target dicts (and a sentinel for requestHref)."""
     for target in _enabled_targets(panel.get("targets")):
-        yield "targets", target
+        yield MECHANISM_TARGETS, target
     options = panel.get("options")
     if not isinstance(options, dict):
         return
     current_view = options.get("currentView")
     if isinstance(current_view, dict):
         for target in _enabled_targets(current_view.get("queries")):
-            yield "currentView.queries", target
+            yield MECHANISM_CURRENT_VIEW_QUERIES, target
     replay = options.get("replayVerdict")
     if isinstance(replay, dict) and "requestHref" in replay:
-        yield "replayVerdict.requestHref", None
+        yield MECHANISM_REPLAY_REQUEST_HREF, None
 
 
 def enabled_query_count(
@@ -401,7 +459,7 @@ def nonstandard_mechanisms(
         verdict = classify_data_bearing(panel, panels_by_id=panels_by_id)
         if not verdict.data_bearing:
             continue
-        if "targets" in verdict.mechanisms or "dashboard_donor" in verdict.mechanisms:
+        if set(verdict.mechanisms) - _ADAPTIVE_ONLY_MECHANISMS:
             continue
         rows.append((panel, verdict.mechanisms))
     return rows
