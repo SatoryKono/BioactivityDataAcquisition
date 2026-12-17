@@ -24,6 +24,11 @@ from typing import Any, TypedDict, cast
 import yaml
 
 from scripts.engineering.common.repo_paths import REPO_ROOT
+from scripts.engineering.qa.dashboard_data_bearing import (
+    index_panels_by_id,
+    is_data_bearing,
+    iter_panels,
+)
 
 DASHBOARDS_DIR = Path("grafana/dashboards")
 VARIABLES_GUIDE = Path("docs/03-guides/dashboards/variables-guide.md")
@@ -110,6 +115,7 @@ class ProfileInventoryItem(TypedDict):
     status: str
     rationale: str | None
     panel_count: int
+    data_bearing_count: int
     data_sources: list[str]
 
 
@@ -148,17 +154,7 @@ class DashboardHealthSummary(TypedDict):
 
 
 def _iter_panels(payload: dict[str, Any]) -> list[dict[str, Any]]:
-    panels: list[dict[str, Any]] = []
-    stack = list(payload.get("panels", []))
-    while stack:
-        panel = stack.pop(0)
-        if not isinstance(panel, dict):
-            continue
-        panels.append(panel)
-        nested = panel.get("panels", [])
-        if isinstance(nested, list):
-            stack[0:0] = [item for item in nested if isinstance(item, dict)]
-    return panels
+    return list(iter_panels(payload.get("panels")))
 
 
 def _extract_variables(payload: dict[str, Any]) -> list[str]:
@@ -558,6 +554,8 @@ def _load_all_profile_inventory() -> tuple[
     for profile, path in _discover_profile_dashboard_paths():
         rel = _posix_relpath(path)
         payload = cast(dict[str, Any], json.loads(path.read_text(encoding="utf-8")))
+        panels = _iter_panels(payload)
+        panels_by_id = index_panels_by_id(payload.get("panels"))
         declared = file_entries.get((rel, profile))
         if declared is not None:
             status = str(declared["status"])
@@ -573,7 +571,11 @@ def _load_all_profile_inventory() -> tuple[
                 "title": payload.get("title"),
                 "status": status,
                 "rationale": rationale,
-                "panel_count": len(_iter_panels(payload)),
+                "panel_count": len(panels),
+                "data_bearing_count": sum(
+                    is_data_bearing(panel, panels_by_id=panels_by_id)
+                    for panel in panels
+                ),
                 "data_sources": _extract_datasources(payload),
             }
         )
@@ -675,6 +677,7 @@ def _render_profile_inventory(rows: list[ProfileInventoryItem]) -> str:
         rationale = f" rationale={item['rationale']!r}" if item["rationale"] else ""
         lines.append(
             f"{item['profile']}:{item['path']}: uid={item['uid']} "
+            f"data_bearing={item['data_bearing_count']}/{item['panel_count']} "
             f"title={item['title']!r} status={item['status']}{rationale}"
         )
     return "\n".join(lines)

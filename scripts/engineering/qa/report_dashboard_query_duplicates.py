@@ -128,44 +128,28 @@ def _panel_refs(uses: tuple[QueryUse, ...]) -> tuple[str, ...]:
     return tuple(sorted({f"{use.dashboard} :: {use.panel_title}" for use in uses}))
 
 
-def _query_use_from_target(
-    *,
-    dashboard_name: str,
-    title: str,
-    index: int,
-    target: object,
-) -> QueryUse | None:
-    if not isinstance(target, dict):
-        return None
-    expr = target.get("expr")
-    if not isinstance(expr, str) or not expr.strip():
-        return None
-    return QueryUse(
-        dashboard=dashboard_name,
-        panel_title=title,
-        target_ref=f"target[{index}]",
-        expression=_normalize_expression(expr),
-    )
-
-
 def _panel_query_uses_for_dashboard(
     dashboard_path: Path,
     panels: list[dict[str, Any]],
 ) -> list[QueryUse]:
+    from scripts.engineering.qa.dashboard_data_bearing import extract_query_bindings
+
     query_uses: list[QueryUse] = []
     for panel in panels:
         title = panel.get("title")
         if not isinstance(title, str):
             continue
-        for index, target in enumerate(panel.get("targets", []), start=1):
-            use = _query_use_from_target(
-                dashboard_name=dashboard_path.name,
-                title=title.removesuffix(PERIOD_END_TITLE_SUFFIX),
-                index=index,
-                target=target,
-            )
-            if use is not None:
-                query_uses.append(use)
+        for index, binding in enumerate(extract_query_bindings(panel), 1):
+            kind = "target" if binding.mechanism == "targets" else binding.mechanism
+            for expr in binding.expressions:
+                query_uses.append(
+                    QueryUse(
+                        dashboard=dashboard_path.name,
+                        panel_title=title.removesuffix(PERIOD_END_TITLE_SUFFIX),
+                        target_ref=f"{kind}[{index}]",
+                        expression=_normalize_expression(expr),
+                    )
+                )
     return query_uses
 
 

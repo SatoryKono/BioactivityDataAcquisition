@@ -12,11 +12,19 @@ import pytest
 from scripts.engineering.qa.check_dashboard_visual_semantics import (
     BACKGROUND_SEVERITY_STAT_PANELS,
 )
-from tests.integration._dashboard_layout_budgets import FIRST_WINDOW_Y
+from scripts.engineering.qa.dashboard_data_bearing import (
+    index_panels_by_id,
+    is_data_bearing,
+    iter_panels,
+)
+from tests.integration._dashboard_layout_budgets import (
+    FIRST_WINDOW_Y,
+    LAYOUT_PROFILES,
+    layout_dashboard_files,
+)
 
 pytestmark = pytest.mark.integration
 
-DASHBOARD_DIR = Path("grafana/dashboards")
 REQUIREMENTS_PATH = Path("docs/01-requirements/DASHBOARD_REQUIREMENTS.md")
 RULES_PATH = Path("docs/00-project/RULES.md")
 REQUIREMENTS_INDEX_PATH = Path("docs/01-requirements/REQUIREMENTS.md")
@@ -27,6 +35,7 @@ MIN_DATA_AREA_DENSITY = 0.60
 MIN_DATA_COUNT_DENSITY = 0.50
 MIN_BODY_FONT_PX = 16.0
 MIN_PANEL_TITLE_FONT_PX = 14.0 * 4.0 / 3.0
+OPERATOR_GROUPS_PER_PROFILE = 19
 
 _FONT_SIZE_DECLARATION = re.compile(
     r"font-size\s*:\s*(?P<value>\d+(?:\.\d+)?)\s*(?P<unit>px|pt|rem)\b",
@@ -52,10 +61,11 @@ def _is_background_severity_stat(dashboard_name: str, panel: dict[str, Any]) -> 
     )
 
 
-def _load_dashboards() -> list[tuple[Path, dict[str, Any]]]:
+def _load_profile_dashboards(profile: str) -> list[tuple[Path, dict[str, Any]]]:
     return [
         (path, json.loads(path.read_text(encoding="utf-8")))
-        for path in sorted(DASHBOARD_DIR.glob("*.json"))
+        for path in layout_dashboard_files(profile)
+        if path.name.startswith("bioetl-")
     ]
 
 
@@ -70,17 +80,11 @@ def _panel_area(panel: dict[str, Any]) -> int:
     return width * height
 
 
-def _is_data_bearing(panel: dict[str, Any]) -> bool:
-    targets = panel.get("targets")
-    if not isinstance(targets, list):
-        return False
-    return any(
-        isinstance(target, dict) and target.get("hide") is not True
-        for target in targets
-    )
-
-
-def _row_density(row: dict[str, Any]) -> tuple[float, float]:
+def _row_density(
+    row: dict[str, Any],
+    *,
+    panels_by_id: dict[int, dict[str, Any]] | None = None,
+) -> tuple[float, float]:
     children = [
         panel
         for panel in row.get("panels", [])
@@ -92,7 +96,9 @@ def _row_density(row: dict[str, Any]) -> tuple[float, float]:
     total_area = sum(areas)
     if total_area <= 0 or any(area <= 0 for area in areas):
         return 0.0, 0.0
-    data_panels = [panel for panel in children if _is_data_bearing(panel)]
+    data_panels = [
+        panel for panel in children if is_data_bearing(panel, panels_by_id=panels_by_id)
+    ]
     data_area = sum(_panel_area(panel) for panel in data_panels)
     return data_area / total_area, len(data_panels) / len(children)
 
@@ -203,6 +209,10 @@ def test_dashboard_requirements_are_normatively_routed() -> None:
         "14pt = 18.6667px",
         "FIRST_WINDOW_Y",
         "FIRST_LOAD_Y_MAX",
+        "currentView.queries",
+        "replayVerdict.requestHref",
+        "dashboard_data_bearing.py",
+        "same-origin",
     ):
         assert token in requirements
     for routed_doc in (rules, requirements_index, dashboard_index):
@@ -213,25 +223,30 @@ def test_dashboard_requirements_are_normatively_routed() -> None:
 
 
 def test_additional_panel_groups_meet_data_density_floor() -> None:
-    observed_rows = 0
+    assert (MIN_DATA_AREA_DENSITY, MIN_DATA_COUNT_DENSITY) == (0.60, 0.50)
     violations: list[str] = []
-    for path, dashboard in _load_dashboards():
-        root_panels = dashboard.get("panels")
-        assert isinstance(root_panels, list), f"{path.name}: panels must be a list"
-        for row in root_panels:
-            if not isinstance(row, dict) or row.get("type") != "row":
-                continue
-            observed_rows += 1
-            area_density, count_density = _row_density(row)
-            if (
-                area_density < MIN_DATA_AREA_DENSITY
-                or count_density < MIN_DATA_COUNT_DENSITY
-            ):
-                violations.append(
-                    f"{path.name}:{row.get('title')} "
-                    f"area={area_density:.3f} count={count_density:.3f}"
+    for profile in LAYOUT_PROFILES:
+        observed_rows = 0
+        for path, dashboard in _load_profile_dashboards(profile):
+            root_panels = dashboard.get("panels")
+            assert isinstance(root_panels, list), f"{path.name}: panels must be a list"
+            panels_by_id = index_panels_by_id(root_panels)
+            for row in iter_panels(root_panels):
+                if row.get("type") != "row":
+                    continue
+                observed_rows += 1
+                area_density, count_density = _row_density(
+                    row, panels_by_id=panels_by_id
                 )
-    assert observed_rows > 0
+                if (
+                    area_density < MIN_DATA_AREA_DENSITY
+                    or count_density < MIN_DATA_COUNT_DENSITY
+                ):
+                    violations.append(
+                        f"{profile}:{path.name}:{row.get('id')}:{row.get('title')} "
+                        f"area={area_density:.3f} count={count_density:.3f}"
+                    )
+        assert observed_rows == OPERATOR_GROUPS_PER_PROFILE, (profile, observed_rows)
     assert not violations, "additional panel groups are too sparse:\n" + "\n".join(
         violations
     )
@@ -239,26 +254,28 @@ def test_additional_panel_groups_meet_data_density_floor() -> None:
 
 def test_authored_text_font_sizes_meet_body_floor() -> None:
     violations: list[str] = []
-    for path, dashboard in _load_dashboards():
-        stack = list(dashboard.get("panels", []))
-        while stack:
-            panel = stack.pop()
-            if not isinstance(panel, dict):
-                continue
-            nested = panel.get("panels")
-            if isinstance(nested, list):
-                stack.extend(nested)
-            if panel.get("type") != "text":
-                continue
-            options = panel.get("options")
-            content = options.get("content") if isinstance(options, dict) else None
-            if not isinstance(content, str):
-                continue
-            for size in _authored_font_sizes_px(content):
-                if size + 1e-9 < MIN_BODY_FONT_PX:
-                    violations.append(
-                        f"{path.name}:{panel.get('id')}:{panel.get('title')}={size:g}px"
-                    )
+    for profile in LAYOUT_PROFILES:
+        for path, dashboard in _load_profile_dashboards(profile):
+            stack = list(dashboard.get("panels", []))
+            while stack:
+                panel = stack.pop()
+                if not isinstance(panel, dict):
+                    continue
+                nested = panel.get("panels")
+                if isinstance(nested, list):
+                    stack.extend(nested)
+                if panel.get("type") != "text":
+                    continue
+                options = panel.get("options")
+                content = options.get("content") if isinstance(options, dict) else None
+                if not isinstance(content, str):
+                    continue
+                for size in _authored_font_sizes_px(content):
+                    if size + 1e-9 < MIN_BODY_FONT_PX:
+                        violations.append(
+                            f"{profile}:{path.name}:{panel.get('id')}:"
+                            f"{panel.get('title')}={size:g}px"
+                        )
     assert not violations, "authored text below 12pt/16px:\n" + "\n".join(violations)
 
 
@@ -276,30 +293,33 @@ def test_area_fill_fails_closed_on_below_fold_background_stat() -> None:
 
 def test_area_fills_are_confined_to_first_window() -> None:
     violations: list[str] = []
-    for path, dashboard in _load_dashboards():
-        root_panels = dashboard.get("panels")
-        assert isinstance(root_panels, list)
-        for panel in root_panels:
-            if not isinstance(panel, dict):
-                continue
-            if panel.get("type") == "row":
-                for child in panel.get("panels", []):
-                    if not isinstance(child, dict):
-                        continue
-                    for violation in _area_fill_violations(
-                        child, dashboard_name=path.name
-                    ):
-                        violations.append(
-                            f"{path.name}:{panel.get('title')}:{child.get('id')} "
-                            f"{violation}"
-                        )
-                continue
-            grid = panel.get("gridPos")
-            y = grid.get("y") if isinstance(grid, dict) else None
-            if not isinstance(y, int) or y < FIRST_WINDOW_Y_EXCLUSIVE:
-                continue
-            for violation in _area_fill_violations(panel, dashboard_name=path.name):
-                violations.append(f"{path.name}:{panel.get('id')} {violation}")
+    for profile in LAYOUT_PROFILES:
+        for path, dashboard in _load_profile_dashboards(profile):
+            root_panels = dashboard.get("panels")
+            assert isinstance(root_panels, list)
+            for panel in root_panels:
+                if not isinstance(panel, dict):
+                    continue
+                if panel.get("type") == "row":
+                    for child in panel.get("panels", []):
+                        if not isinstance(child, dict):
+                            continue
+                        for violation in _area_fill_violations(
+                            child, dashboard_name=path.name
+                        ):
+                            violations.append(
+                                f"{profile}:{path.name}:{panel.get('title')}:"
+                                f"{child.get('id')} {violation}"
+                            )
+                    continue
+                grid = panel.get("gridPos")
+                y = grid.get("y") if isinstance(grid, dict) else None
+                if not isinstance(y, int) or y < FIRST_WINDOW_Y_EXCLUSIVE:
+                    continue
+                for violation in _area_fill_violations(panel, dashboard_name=path.name):
+                    violations.append(
+                        f"{profile}:{path.name}:{panel.get('id')} {violation}"
+                    )
     assert not violations, "area fills outside first window:\n" + "\n".join(violations)
 
 

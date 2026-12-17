@@ -1309,6 +1309,12 @@
       "owner": "@bioetl-architecture",
       "review_by": "2026-09-30"
     },
+    "scripts/engineering/qa/dashboard_data_bearing.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep this import-only classifier shared by dashboard inventory, audit, performance and density checks. Review new SelectorShell source modes with the dashboard owners under DASH-DENSITY-001.",
+      "owner": "@bioetl-observability",
+      "review_by": "2027-01-14"
+    },
     "scripts/engineering/qa/debt_governance_gate_evaluators.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain as the policy-evaluator module behind report_debt_governance_gates.py; keep the routed report-debt-governance-gates command as the active entrypoint.",
