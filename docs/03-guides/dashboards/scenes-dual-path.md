@@ -59,3 +59,13 @@ ADR-053 records the approved five-dashboard cutover on 2026-10-02. Standalone
 Runtime and Provider Health are retired; rollback of the optional app keeps the
 five current JSON dashboards. Historical seven-UID parity ledgers are evidence
 for their original capture only and do not establish current fallback parity.
+
+## Incident Workspace pilot
+
+The separate rev.04 review page can be mounted from `grafana/rev04/` on an
+isolated Grafana instance. The page reads the installed Incident Workspace
+query definitions as Viewer and keeps native drill-downs for alert history
+and the selected run. API queries use the existing Grafana data sources.
+Removing the optional static directory leaves the native routes available.
+Use the approved frames and capture protocol in
+`tests/fixtures/grafana/rev04/` for the later visual comparison.
