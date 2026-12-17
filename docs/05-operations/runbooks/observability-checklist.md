@@ -76,8 +76,10 @@ The full profile requires `ops_http=ready`, `reason=identity_matched`,
 still be static notices saying `Ops HTTP not provisioned`.
 
 After a soft startup timeout, Grafana checks for late main readiness in the
-background: at most 60 attempts, five-second pauses, three-second HTTP timeouts
-and a 480-second deadline. Once the expected source identity matches again and
+background for up to 45 minutes. Each HTTP probe has a three-second timeout.
+The watcher waits five seconds between probes during the first minute and
+30 seconds while either service remains unavailable after that. When both
+probes pass it resumes five-second checks. Once the expected source identity matches again and
 Grafana's health endpoint stays ok for ten continuous seconds, recovery requests
 one Grafana restart. Strict audit/render mode retains its fail-closed startup behavior.
 Foreign identity never triggers recovery. An unavailable backend retains the
@@ -120,6 +122,34 @@ working Ops HTTP datasource access and full dashboard model parity. Its
 sentinel expression check does not compare every rule expression. Preserve
 warnings about stale data or missing observations until their underlying
 evidence is recovered; a full dashboard profile does not resolve those alerts.
+
+### Distinguish stale backlog from current work
+
+Check the stage observation time for the same producer, pipeline, run type and
+stage. Pushgateway may expose a terminal value long after the producer exits.
+A recent scrape alone cannot establish when the producer measured the backlog.
+
+- `BioETLStageBacklogActive` requires a positive 15-minute maximum and a
+  valid stage observation less than 15 minutes old.
+- `BioETLStageBacklogObservationStale` flags positive backlog with a missing,
+  zero, future or expired observation timestamp. Both alerts require five
+  minutes of continuous evaluation. Compare the observation with the
+  matching run report before acting. A newer backfill cannot establish the
+  outcome of an incremental run. Preserve the Pushgateway group for diagnosis.
+
+### Check filtered Run Explorer performance
+
+Panel 3010 filters the full ranked catalog before selecting up to 20 rows.
+A successful background refresh replaces the per-server index and its cache
+of up to 128 row assessments. Filtered requests check the report root and
+source identity. They use up to four readers and recheck report file metadata
+before reusing a row. The index expires after 30 seconds. A failed refresh,
+a missing match or a larger page falls back to live reads. Exact
+`lookup_run_id` and concrete selections always use live reads.
+
+Measure the first filtered request and a repeat separately. Compare row IDs
+and ordering against the live catalog. Verify a known run outside the first
+unfiltered page, then use its exact ID to confirm current evidence.
 
 ### Publish isolated campaign runs to Run Explorer
 
