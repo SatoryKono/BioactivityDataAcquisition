@@ -1,15 +1,9 @@
 # BioETL Мониторинг: Prometheus + Grafana
 
-**Версия документа:** 2.4.0
-**Дата обновления:** 2026-07-28
+**Версия документа** 2.4.0 от 2026-12-17
 **Статус:** Opt-in local adjunct (ADR-010) — not part of the default release bundle
 **Совместимость:** BioETL v6.x (current main), Prometheus 3.x
-
-[Compose для мониторинга](../docker-compose.monitoring.yml) поставляет Grafana **13.2.3**.
-Для проверки сопоставьте `services.grafana.image` с полем `image` в
-[манифесте образа](tooling/router-v7-bridge/managed-image.json).
-Поле `grafana_version` указывает версию этого образа. Диапазон совместимых
-версий Grafana здесь не определён.
+[Compose](../docker-compose.monitoring.yml) поставляет [Grafana 13.2.3](tooling/router-v7-bridge/managed-image.json). Сверьте digest `services.grafana.image` с полем `image` манифеста. Версия сборки не задаёт диапазон совместимости.
 
 > **Removed 2026-07-23:** Loki, Promtail, Tempo, Quarantine Explorer UI
 > (`bioetl quarantine serve` / Infinity “Quarantine Explorer” / Silver Reject Explorer dashboard).
@@ -2829,18 +2823,10 @@ ______________________________________________________________________
 
 ### 28.1 Ограничение доступа к Grafana
 
-Штатный Compose публикует порт Grafana только на loopback хоста
-(`127.0.0.1:3000`). Он отключает самостоятельную регистрацию и не задаёт
-`GF_AUTH_ANONYMOUS_ENABLED`. Привязка порта ограничивает сетевой доступ.
-Чтобы узнать, разрешён ли анонимный просмотр и какие права есть у посетителей,
-проверьте настройки аутентификации и ролей конкретного экземпляра Grafana,
-а также настройки прокси, если он используется.
-
-Для запуска Compose требуется непустая переменная `GF_SECURITY_ADMIN_PASSWORD`.
-Grafana использует её при первой инициализации. Изменение переменной не
-сбрасывает пароль администратора на существующем томе.
-
-Фрагмент настроек сервиса `grafana` из `docker-compose.monitoring.yml`
+Compose публикует порт Grafana только на loopback хоста и отключает самостоятельную регистрацию.
+Параметр `GF_AUTH_ANONYMOUS_ENABLED` в Compose не задан. Анонимный доступ и права пользователей
+проверяйте по настройкам конкретного экземпляра Grafana и прокси, если он используется.
+Compose требует `GF_SECURITY_ADMIN_PASSWORD` при каждом запуске. Пароль задаётся при инициализации нового тома.
 
 ```yaml
 ports:
