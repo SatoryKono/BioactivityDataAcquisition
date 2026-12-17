@@ -37,9 +37,12 @@ or a container without Git, first run
 `git diff --exit-code HEAD -- tests/fixtures/grafana/rev04`
 on the host and pass the full `git rev-parse HEAD`
 value as the third argument. Mount the verified fixtures read-only. The receipt
-records whether the host supplied the commit. The Linux reference uses DejaVu
-Sans Mono alongside embedded Inter. Keep scrollbars hidden and GPU rendering
-disabled for the reference replay.
+records whether the host supplied the commit. Chromium uses DejaVu Sans Mono
+for the generic fixed font alongside embedded Inter. On Linux the runner
+checks and records the font file SHA-256. The qualified environment is Debian
+GNU/Linux 13 (trixie) amd64 with Chrome for Testing 138.0.7204.0 and
+DejaVu Sans Mono 2.37. Keep scrollbars hidden and GPU rendering disabled
+for the reference replay.
 
 The runner renders each of the three passes from a fresh browser process,
 with the fixed fixture clock, 1366×768 viewport, DPR 1 and 100% zoom.

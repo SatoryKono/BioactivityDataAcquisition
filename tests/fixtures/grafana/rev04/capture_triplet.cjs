@@ -13,6 +13,8 @@ const html = path.join(__dirname, spec.html);
 const fixtureURL = pathToFileURL(html).href;
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 
+const fixedFont = 'DejaVu Sans Mono';
+const expectedFontSha256 = '54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8';
 const chromiumArgs = ['--force-color-profile=srgb', '--hide-scrollbars', '--disable-gpu'];
 
 async function settled(page) {
@@ -44,6 +46,8 @@ async function capture(browserPath, directory, source) {
     await context.route(/^https?:/, (route) => route.abort());
     const page = await context.newPage();
     page.setDefaultTimeout(60000);
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Page.setFontFamilies', { fontFamilies: { fixed: fixedFont } });
     await page.clock.setFixedTime(new Date(scenario.now));
     let previous = null;
     const frames = {};
@@ -118,10 +122,20 @@ async function main() {
     cwd: __dirname, encoding: 'utf8', timeout: 15000,
   }).trim();
   assert.match(commit, /^[a-f0-9]{40}$/);
+  let fixedFontSha256 = null;
+  if (process.platform === 'linux') {
+    const filename = execFileSync('/usr/bin/fc-match', ['-f', '%{file}', fixedFont], {
+      encoding: 'utf8', timeout: 15000,
+    }).trim();
+    fixedFontSha256 = sha256(fs.readFileSync(filename));
+    assert.equal(fixedFontSha256, expectedFontSha256, 'Pinned monospace font file');
+  }
   const source = {
     commit,
     commitSource: sourceCommit ? 'host' : 'git',
     chromiumArgs,
+    fixedFont,
+    fixedFontSha256,
     profile: 'offline-reference',
     fixtureSha256: spec.sha256,
     clock: scenario.now,

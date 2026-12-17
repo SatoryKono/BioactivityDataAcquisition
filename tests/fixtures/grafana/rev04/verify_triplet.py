@@ -23,6 +23,12 @@ def capture_receipt(folder, spec, commit, profile, clock):
         "intendedRole": "Viewer",
         "authenticatedRole": role,
     }
+    if profile == "offline-reference":
+        expected["fixedFont"] = "DejaVu Sans Mono"
+        if receipt.get("platform") == "linux":
+            expected["fixedFontSha256"] = (
+                "54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8"
+            )
     for key, value in expected.items():
         if key not in receipt or receipt[key] != value:
             raise ValueError(f"capture receipt has unexpected {key}")
