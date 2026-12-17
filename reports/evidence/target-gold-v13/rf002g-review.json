@@ -1,0 +1,1023 @@
+{
+  "applied_to_gold": 0,
+  "as_of": "2026-12-17",
+  "audit": {
+    "active_isoforms": 114,
+    "candidates": {
+      "1": 70,
+      "2": 10,
+      "3": 1
+    },
+    "canonical_status": {
+      "Fragment": 3,
+      "Inactive": 3,
+      "Precursor": 53,
+      "UniProtKB reviewed (Swiss-Prot)": 142,
+      "UniProtKB unreviewed (TrEMBL)": 15
+    },
+    "forms": {
+      "accessed": "2026-12-17",
+      "records": {
+        "A0A8I3NFK0": {
+          "accession": "A0A8I3NFK0",
+          "chembl_len": 147,
+          "chembl_sha256": "d9ffa9cfa414b4ee48f843b83bcb0daee7ad83df48e071a8827e9633d6bfee83",
+          "kb_len": 147,
+          "kb_sha256": "d9ffa9cfa414b4ee48f843b83bcb0daee7ad83df48e071a8827e9633d6bfee83",
+          "refseq": {
+            "XP_038399533.1": {
+              "n": 147,
+              "same": true,
+              "sha256": "d9ffa9cfa414b4ee48f843b83bcb0daee7ad83df48e071a8827e9633d6bfee83"
+            },
+            "XP_038528336.1": {
+              "n": 147,
+              "same": true,
+              "sha256": "d9ffa9cfa414b4ee48f843b83bcb0daee7ad83df48e071a8827e9633d6bfee83"
+            },
+            "XP_537290.1": {
+              "n": 147,
+              "same": true,
+              "sha256": "d9ffa9cfa414b4ee48f843b83bcb0daee7ad83df48e071a8827e9633d6bfee83"
+            }
+          },
+          "same_chembl": true,
+          "sha256": "29466b6b5ea95961dc6b35bd605e0a04981784d8589512b4b9d738e66a0029b6",
+          "url": "https://www.ebi.ac.uk/chembl/api/data/target_component/17961.json"
+        },
+        "C5ISA2": {
+          "accession": "C5ISA2",
+          "chembl_len": 448,
+          "chembl_sha256": "e0e3f19ee5d0a262954e18d58b2b784c946b986043f82e18744ffc415344b597",
+          "kb_len": 448,
+          "kb_sha256": "e0e3f19ee5d0a262954e18d58b2b784c946b986043f82e18744ffc415344b597",
+          "refseq": {
+            "NP_001156527.1": {
+              "n": 448,
+              "same": true,
+              "sha256": "e0e3f19ee5d0a262954e18d58b2b784c946b986043f82e18744ffc415344b597"
+            }
+          },
+          "same_chembl": true,
+          "sha256": "674d34520c92331be6f60042405b3a09947e4333fb45871bd6cf5f7ef1de94c0",
+          "url": "https://www.ebi.ac.uk/chembl/api/data/target_component/7976.json"
+        },
+        "C7G0W1": {
+          "accession": "C7G0W1",
+          "chembl_len": 159,
+          "chembl_sha256": "cf388267c428e11274c9a0209ec98d881531e3974e7ac93fd2136b4d8a3706e8",
+          "kb_len": 159,
+          "kb_sha256": "cf388267c428e11274c9a0209ec98d881531e3974e7ac93fd2136b4d8a3706e8",
+          "refseq": {},
+          "same_chembl": true,
+          "sha256": "650db2b79401e3827ed853c533580a7d9839c6f943be5531064072e729db5f70",
+          "url": "https://www.ebi.ac.uk/chembl/api/data/target_component/20464.json"
+        },
+        "Q39830": {
+          "accession": "Q39830",
+          "chembl_len": 664,
+          "chembl_sha256": "70dde67403e64a05911d0fab796cc70e3cb1bbe52c9110c8bca7493012a133fe",
+          "kb_len": 664,
+          "kb_sha256": "70dde67403e64a05911d0fab796cc70e3cb1bbe52c9110c8bca7493012a133fe",
+          "refseq": {
+            "NP_001234941.2": {
+              "n": 668,
+              "same": false,
+              "sha256": "f4bf890ec5439bd369c4c41e5668720e1bfbd44b198027ca7063e6ffed3a0e0e"
+            }
+          },
+          "same_chembl": true,
+          "sha256": "23f7029ae87df943ad5dcd3e5e3e185fcb073376c2340f84142cdfa962869441",
+          "url": "https://www.ebi.ac.uk/chembl/api/data/target_component/5361.json"
+        },
+        "Q6MGC4": {
+          "accession": "Q6MGC4",
+          "chembl_len": 127,
+          "chembl_sha256": "05feb66de0d09c33c390b2a080303b918a6996bad4dbb43833af2c664704595d",
+          "kb_len": 127,
+          "kb_sha256": "05feb66de0d09c33c390b2a080303b918a6996bad4dbb43833af2c664704595d",
+          "refseq": {
+            "NP_001158190.1": {
+              "n": 127,
+              "same": true,
+              "sha256": "05feb66de0d09c33c390b2a080303b918a6996bad4dbb43833af2c664704595d"
+            },
+            "NP_997671.1": {
+              "n": 127,
+              "same": true,
+              "sha256": "05feb66de0d09c33c390b2a080303b918a6996bad4dbb43833af2c664704595d"
+            }
+          },
+          "same_chembl": true,
+          "sha256": "a2a5377bf123cfe4c8d2ae396cc626ce40dae2be84200666287a99b957590949",
+          "url": "https://www.ebi.ac.uk/chembl/api/data/target_component/438.json"
+        }
+      },
+      "ref_sha256": "040dca24000332e8072bcfbfe37c00098a9d66e5c5d01bb486cc84b89b13825d",
+      "ref_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=protein&rettype=fasta&retmode=text&id=NP_001234941.2,NP_001156527.1,XP_038399533.1,XP_038528336.1,XP_537290.1,NP_001158190.1,NP_997671.1"
+    },
+    "groups": {
+      "eligibility_hold": {
+        "HOLD_AMBIGUOUS": 81,
+        "HOLD_DELETED": 2,
+        "HOLD_DEMERGED": 1,
+        "HOLD_EVIDENCE": 6,
+        "HOLD_FORM": 4,
+        "HOLD_IDENTITY": 1,
+        "HOLD_PARENT": 2,
+        "HOLD_SCOPE": 4,
+        "PROPOSE": 2
+      },
+      "evidence_gap": {
+        "CHECK_PROJECTION": 2,
+        "HOLD_CASE": 32,
+        "HOLD_EVIDENCE": 43,
+        "HOLD_MF": 27,
+        "PROPOSE": 9
+      }
+    },
+    "identities": {
+      "CHEMBL3713007": {
+        "automatic_return": false,
+        "chimera_review": "Один компонент, полная последовательность совпадает с естественным предшественником IFNA1. Слеш между названиями не доказывает химеру. Гибриды из PMID 6310510, удлинённый продукт PMID 3139861 и мутант в PMID 30920934 не заменяют нативную форму.",
+        "eligibility": "HOLD",
+        "identity": {
+          "accession": "P01562",
+          "annotated_chain": {
+            "length": 166,
+            "sha256": "75b9756e979e63196e155a9fd2764db334f730e8bc952690975d8d62b304cab0"
+          },
+          "annotated_chain_range": [
+            24,
+            189
+          ],
+          "archive_chembl_uniparc_sequences_identical": true,
+          "archive_tax_match": true,
+          "chembl_assays": [],
+          "chembl_protein_classification": [
+            "Secreted protein"
+          ],
+          "component_id": 15161,
+          "current_candidates": [
+            {
+              "accession": "P0DY56",
+              "audit": {
+                "entryVersion": 4,
+                "firstPublicDate": "2026-01-28",
+                "lastAnnotationUpdateDate": "2026-11-04",
+                "lastSequenceUpdateDate": "2026-01-28",
+                "sequenceVersion": 1
+              },
+              "chain": {
+                "length": 166,
+                "sha256": "75b9756e979e63196e155a9fd2764db334f730e8bc952690975d8d62b304cab0"
+              },
+              "entry_type": "UniProtKB reviewed (Swiss-Prot)",
+              "features": [
+                [
+                  "Signal",
+                  "",
+                  1,
+                  23
+                ],
+                [
+                  "Chain",
+                  "Interferon alpha-1",
+                  24,
+                  189
+                ]
+              ],
+              "gene": "IFNA1",
+              "protein_existence": "1: Evidence at protein level",
+              "same_chain": true,
+              "same_precursor": true,
+              "sequence": {
+                "length": 189,
+                "sha256": "f64ccb7c3ea059c6603736f6cf4ddb2d77be13f85a4c26137e277319aba27561"
+              },
+              "source_file": "P0DY56.json",
+              "taxon_id": 9606,
+              "uniparc_id": "UPI000002C6D3",
+              "url": "https://www.uniprot.org/uniprotkb/P0DY56/entry"
+            },
+            {
+              "accession": "A0A087WWS6",
+              "audit": {
+                "entryVersion": 71,
+                "firstPublicDate": "2026-01-28",
+                "lastAnnotationUpdateDate": "2026-11-04",
+                "lastSequenceUpdateDate": "2014-10-29",
+                "sequenceVersion": 1
+              },
+              "chain": {
+                "length": 166,
+                "sha256": "75b9756e979e63196e155a9fd2764db334f730e8bc952690975d8d62b304cab0"
+              },
+              "entry_type": "UniProtKB reviewed (Swiss-Prot)",
+              "features": [
+                [
+                  "Signal",
+                  "",
+                  1,
+                  24
+                ],
+                [
+                  "Chain",
+                  "Interferon alpha-13",
+                  25,
+                  190
+                ]
+              ],
+              "gene": "IFNA13",
+              "protein_existence": "2: Evidence at transcript level",
+              "same_chain": true,
+              "same_precursor": false,
+              "sequence": {
+                "length": 190,
+                "sha256": "055b1f1e4fb7a4ba777cc476a3bd366771862785cd118d3e97c9d24fef8c13d3"
+              },
+              "source_file": "A0A087WWS6.json",
+              "taxon_id": 9606,
+              "uniparc_id": "UPI0000D4C125",
+              "url": "https://www.uniprot.org/uniprotkb/A0A087WWS6/entry"
+            }
+          ],
+          "gold_component_exact_match": true,
+          "gold_content_hash": "46e060dbdca682d38df4bcddc553b1e2c1bda97ab75cff8e17bda64bb0d2ee4c",
+          "gold_gene_synonyms": "IFNA1|IFNA13",
+          "last_active": {
+            "accession": "P01562",
+            "database": "Swiss-Prot",
+            "entryVersion": 223,
+            "firstRelease": "2025_03/2025_03",
+            "firstReleaseDate": "18-Jun-2025",
+            "lastRelease": "2025_04/2025_04",
+            "lastReleaseDate": "08-Oct-2025",
+            "name": "IFNA1_HUMAN",
+            "sequenceVersion": 1
+          },
+          "name": "Interferon alpha-1/13",
+          "organism": "Homo sapiens",
+          "precursor": {
+            "length": 189,
+            "sha256": "f64ccb7c3ea059c6603736f6cf4ddb2d77be13f85a4c26137e277319aba27561"
+          },
+          "reference_tax_match": "False",
+          "reference_taxon_missing": true,
+          "source_target_type": "SINGLE PROTEIN",
+          "status": {
+            "inactiveReasonType": "DEMERGED",
+            "mergeDemergeTo": [
+              "A0A087WWS6",
+              "P0DY56"
+            ]
+          },
+          "target_id": "CHEMBL3713007",
+          "taxonomy_id": 9606,
+          "uniparc_active_kb": [
+            {
+              "accession": "P0DY56",
+              "taxon_id": 9606
+            },
+            {
+              "accession": "L0N195",
+              "taxon_id": 9606
+            }
+          ],
+          "uniparc_id": "UPI000002C6D3",
+          "uniparc_source": "UPI000002C6D3.json",
+          "unisave_source": "P01562-v223.txt"
+        },
+        "return_conditions": "SUPPORT относится только к общей категории продукта. Допустимо вернуть в индивидуальное рассмотрение для локального Cytokines при сохранении исходного P01562, обоих символов и доказательного соответствия цепей. Запретить автоматическую замену accession и вывод о единственном гене по зрелому продукту. При требовании единственного активного accession сохранить HOLD до согласования актуального соответствия на уровне компонента ChEMBL и повторной квалификации."
+      },
+      "CHEMBL3832948": {
+        "automatic_return": false,
+        "chimera_review": "Данных о химерной мишени нет. Автопротеолиз предшественника с образованием α- и β-частей не является слиянием генов. Аннотированное место расщепления 653–654 относится к предсказанной форме A0A9J7K4Y0. Опыты относятся к гликозилированию α-части, а не ко всей функции комплекса.",
+        "eligibility": "HOLD",
+        "identity": {
+          "accession": "G3H8F4",
+          "annotated_chain": {
+            "length": 868,
+            "sha256": "8283957fefecaa184dad492b314a25f11489ade5f68252e02356eae84dbc3756"
+          },
+          "annotated_chain_range": [
+            26,
+            893
+          ],
+          "archive_chembl_uniparc_sequences_identical": true,
+          "archive_tax_match": true,
+          "chembl_assays": [
+            "CHEMBL3744302",
+            "CHEMBL3744309",
+            "CHEMBL3744310",
+            "CHEMBL3744311"
+          ],
+          "chembl_protein_classification": [
+            "Unclassified protein"
+          ],
+          "component_id": 17075,
+          "current_candidates": [
+            {
+              "accession": "A0A9J7K4Y0",
+              "audit": {
+                "entryVersion": 17,
+                "firstPublicDate": "2023-06-28",
+                "lastAnnotationUpdateDate": "2026-11-04",
+                "lastSequenceUpdateDate": "2023-06-28",
+                "sequenceVersion": 1
+              },
+              "chain": {
+                "length": 868,
+                "sha256": "8283957fefecaa184dad492b314a25f11489ade5f68252e02356eae84dbc3756"
+              },
+              "entry_type": "UniProtKB unreviewed (TrEMBL)",
+              "features": [
+                [
+                  "Signal",
+                  "",
+                  1,
+                  27
+                ],
+                [
+                  "Chain",
+                  "Dystroglycan 1",
+                  28,
+                  895
+                ],
+                [
+                  "Site",
+                  "Cleavage; by autolysis",
+                  653,
+                  654
+                ]
+              ],
+              "gene": "Dag1",
+              "protein_existence": "4: Predicted",
+              "same_chain": true,
+              "same_precursor": false,
+              "sequence": {
+                "length": 895,
+                "sha256": "e9f5d33ec7e915180c6ed2531e2b18d07fe081534604d8b3203be8decab95595"
+              },
+              "source_file": "hamster-canonical.json",
+              "taxon_id": 10029,
+              "uniparc_id": "UPI00022F453C",
+              "url": "https://www.uniprot.org/uniprotkb/A0A9J7K4Y0/entry"
+            }
+          ],
+          "gold_component_exact_match": true,
+          "gold_content_hash": "908bb6d307b2a1820072be849d7a86cf078b878da1ed79531be9db82662071b0",
+          "gold_gene_synonyms": "GN|I79_006654",
+          "last_active": {
+            "accession": "G3H8F4",
+            "database": "TrEMBL",
+            "entryVersion": 73,
+            "firstRelease": "2026_01/2026_01",
+            "firstReleaseDate": "28-Jan-2026",
+            "lastRelease": "2026_01/2026_01",
+            "lastReleaseDate": "28-Jan-2026",
+            "name": "G3H8F4_CRIGR",
+            "sequenceVersion": 1
+          },
+          "name": "Dystroglycan",
+          "organism": "Cricetulus griseus",
+          "precursor": {
+            "length": 893,
+            "sha256": "3287332f222845f8c3650cfa792764ea61a81c3041c47daf3b37a47568352df3"
+          },
+          "reference_tax_match": "False",
+          "reference_taxon_missing": true,
+          "source_target_type": "SINGLE PROTEIN",
+          "status": {
+            "deletedReason": "Not part of a reference proteome",
+            "inactiveReasonType": "DELETED"
+          },
+          "target_id": "CHEMBL3832948",
+          "taxonomy_id": 10029,
+          "uniparc_active_kb": [],
+          "uniparc_id": "UPI000228ACBE",
+          "uniparc_source": "UPI000228ACBE.json",
+          "unisave_source": "G3H8F4-v73.txt"
+        },
+        "return_conditions": "Сохранить HOLD. Для уточнения идентичности потребуется курируемое подтверждение связи сборок и различия N-концов с учётом процессинга. Для классификации потребуется отдельно согласованная категория дистрогликанов либо прямые доказательства соответствия разрешённой категории. Не использовать одиночный домен или связь с цитоскелетом."
+      },
+      "CHEMBL5303549": {
+        "automatic_return": false,
+        "chimera_review": "В ChEMBL один компонент, прямая химера не указана. Сегмент 19–241 после удаления сигнала не устанавливает границы зрелого β-NGF. NGF-Fc в PMID 42674193 является химерным препаратом. Измерения этого препарата нельзя переносить на нативный предшественник. Отдельных assay на идентификаторе мишени в ChEMBL 37 не найдено.",
+        "eligibility": "HOLD",
+        "identity": {
+          "accession": "A0A8C0MBJ0",
+          "annotated_chain": {
+            "length": 223,
+            "sha256": "4e8eab07a96051294a1cb799d7a911870bcae2ece171179760b90624a9d9a240"
+          },
+          "annotated_chain_range": [
+            19,
+            241
+          ],
+          "archive_chembl_uniparc_sequences_identical": true,
+          "archive_tax_match": true,
+          "chembl_assays": [],
+          "chembl_protein_classification": [
+            "Secreted protein"
+          ],
+          "component_id": 20460,
+          "current_candidates": [
+            {
+              "accession": "A0A8I3PYI3",
+              "audit": {
+                "entryVersion": 23,
+                "firstPublicDate": "2022-05-25",
+                "lastAnnotationUpdateDate": "2026-11-04",
+                "lastSequenceUpdateDate": "2022-05-25",
+                "sequenceVersion": 1
+              },
+              "chain": {
+                "length": 223,
+                "sha256": "4e8eab07a96051294a1cb799d7a911870bcae2ece171179760b90624a9d9a240"
+              },
+              "entry_type": "UniProtKB unreviewed (TrEMBL)",
+              "features": [
+                [
+                  "Signal",
+                  "",
+                  1,
+                  18
+                ],
+                [
+                  "Chain",
+                  "Beta-nerve growth factor",
+                  19,
+                  241
+                ]
+              ],
+              "gene": "NGF",
+              "protein_existence": "3: Inferred from homology",
+              "same_chain": true,
+              "same_precursor": true,
+              "sequence": {
+                "length": 241,
+                "sha256": "1314d0698dd6d35131a81422cce4ec1187ce0749af69894b3e650eaa5602d83c"
+              },
+              "source_file": "dog-canonical.json",
+              "taxon_id": 9615,
+              "uniparc_id": "UPI0001DF7F52",
+              "url": "https://www.uniprot.org/uniprotkb/A0A8I3PYI3/entry"
+            }
+          ],
+          "gold_component_exact_match": true,
+          "gold_content_hash": "16934d4806016b4f99ee41a488d8fffd9dac14e554edbc6621aa3c82d488365c",
+          "gold_gene_synonyms": "NGF",
+          "last_active": {
+            "accession": "A0A8C0MBJ0",
+            "database": "TrEMBL",
+            "entryVersion": 21,
+            "firstRelease": "2026_01/2026_01",
+            "firstReleaseDate": "28-Jan-2026",
+            "lastRelease": "2026_01/2026_01",
+            "lastReleaseDate": "28-Jan-2026",
+            "name": "A0A8C0MBJ0_CANLF",
+            "sequenceVersion": 1
+          },
+          "name": "Beta-nerve growth factor",
+          "organism": "Canis lupus familiaris",
+          "precursor": {
+            "length": 241,
+            "sha256": "1314d0698dd6d35131a81422cce4ec1187ce0749af69894b3e650eaa5602d83c"
+          },
+          "reference_tax_match": "False",
+          "reference_taxon_missing": true,
+          "source_target_type": "SINGLE PROTEIN",
+          "status": {
+            "deletedReason": "Not part of a reference proteome",
+            "inactiveReasonType": "DELETED"
+          },
+          "target_id": "CHEMBL5303549",
+          "taxonomy_id": 9615,
+          "uniparc_active_kb": [
+            {
+              "accession": "A0A8C0L5D3",
+              "taxon_id": 286419
+            },
+            {
+              "accession": "A0A8I3PYI3",
+              "taxon_id": 9615
+            }
+          ],
+          "uniparc_id": "UPI0001DF7F52",
+          "uniparc_source": "UPI0001DF7F52.json",
+          "unisave_source": "A0A8C0MBJ0-v21.txt"
+        },
+        "return_conditions": "Допустимо указать A0A8I3PYI3 как кандидата эквивалентности последовательности в таксоне 9615 с сохранением исходной записи. Не подменять идентификатор автоматически. Возврат для присвоения подкласса требует устранения конфликта FUNCTION, подтверждения нативного продукта и согласованного расширения словаря на нейротрофины."
+      }
+    },
+    "identity_scope": {
+      "chembl_version": "ChEMBL_37",
+      "issue": 14528,
+      "review_type": "Independent AI review",
+      "sample": "Gold v13, Other Protein Target, packet empty, eligibility_hold, tax_match=False",
+      "sequence_digest": "SHA-256 of uppercase amino-acid text without spaces or final newline. Chain coordinates are 1-based, inclusive.",
+      "timestamp_utc": "2026-12-17T17:24:46.586415+00:00",
+      "uniprot_release": "2026_04"
+    },
+    "identity_sources": {
+      "A0A087WWS6.json": {
+        "retrieved_utc": "2026-12-17T17:19:08.257122+00:00",
+        "sha256": "757f49c77a7460b2b90615d7badad7eac121c4ceb1bc0e491598f17e9a3e1a8d",
+        "url": "https://rest.uniprot.org/uniprotkb/A0A087WWS6.json"
+      },
+      "A0A8C0MBJ0-history.json": {
+        "retrieved_utc": "2026-12-17T17:19:07.111112+00:00",
+        "sha256": "1c1086fb5ae7faf2bf2ae1c6536180a207c4d756442e500564a291daee434709",
+        "url": "https://rest.uniprot.org/unisave/A0A8C0MBJ0?format=json"
+      },
+      "A0A8C0MBJ0-v21.txt": {
+        "retrieved_utc": "2026-12-17T17:19:52.179797+00:00",
+        "sha256": "8fdecd1606b13c6fde75c7c90491bf225c31ce46e7fdc1bfef0fc4ad9c72fcfb",
+        "url": "https://rest.uniprot.org/unisave/A0A8C0MBJ0?format=txt&versions=21"
+      },
+      "CHEMBL3713007.json": {
+        "retrieved_utc": "2026-12-17T17:18:09.203298+00:00",
+        "sha256": "c61bd6686ff99688b668f703175f9c847c41b71121d9aed910ba0269c8f0a3a0",
+        "url": "https://www.ebi.ac.uk/chembl/api/data/target/CHEMBL3713007.json"
+      },
+      "DAG1-10029.json": {
+        "retrieved_utc": "2026-12-17T17:19:12.398550+00:00",
+        "sha256": "e6e6c60ce84be855b79d99052a6653a5a0f0460e9e98825c7283a3d5479ed292",
+        "url": "https://rest.uniprot.org/uniprotkb/search?query=%28gene_exact%3ADAG1%29+AND+%28organism_id%3A10029%29&format=json&size=120"
+      },
+      "G3H8F4-history.json": {
+        "retrieved_utc": "2026-12-17T17:18:39.423168+00:00",
+        "sha256": "fba18d2b485980dab6f71fd977659f1b10cff7edb5beee2b6e0ad4d8fbc6b03e",
+        "url": "https://rest.uniprot.org/unisave/G3H8F4?format=json"
+      },
+      "G3H8F4-v73.txt": {
+        "retrieved_utc": "2026-12-17T17:19:10.500967+00:00",
+        "sha256": "2cb76024d19b8a4e598cb7cbecb745558c59dd02721c7e316c0ec0d5e78c28f6",
+        "url": "https://rest.uniprot.org/unisave/G3H8F4?format=txt&versions=73"
+      },
+      "NGF-9615.json": {
+        "retrieved_utc": "2026-12-17T17:19:13.742142+00:00",
+        "sha256": "55fff8f5fa05737a6428c6ac1b94771235553d5c139e6a31726bae62e70481c9",
+        "url": "https://rest.uniprot.org/uniprotkb/search?query=%28gene_exact%3ANGF%29+AND+%28organism_id%3A9615%29&format=json&size=120"
+      },
+      "P01562-history.json": {
+        "retrieved_utc": "2026-12-17T17:18:11.384618+00:00",
+        "sha256": "7932f9a698e5b2aa3400505b6ca8132bc6150f0f70473ff5d32403a5966196fb",
+        "url": "https://rest.uniprot.org/unisave/P01562?format=json"
+      },
+      "P01562-v223.txt": {
+        "retrieved_utc": "2026-12-17T17:19:10.521770+00:00",
+        "sha256": "baf029c3c619eb1fd19449ae7f72a03484f1c322f9759a252e178f8d6bdd2ca7",
+        "url": "https://rest.uniprot.org/unisave/P01562?format=txt&versions=223"
+      },
+      "P0DY56.json": {
+        "retrieved_utc": "2026-12-17T17:19:10.736488+00:00",
+        "sha256": "6c87d0a6d5e5622dae09eac91e17a00bee422b3af08c455f5b1922f3d3909948",
+        "url": "https://rest.uniprot.org/uniprotkb/P0DY56.json"
+      },
+      "UPI000002C6D3.json": {
+        "retrieved_utc": "2026-12-17T17:18:10.648968+00:00",
+        "sha256": "1b6616d6da31f9e15667910c297cae2bdc7c8cb31929a69c349277cdadf905d3",
+        "url": "https://rest.uniprot.org/uniparc/UPI000002C6D3.json"
+      },
+      "UPI0000D4C125.json": {
+        "retrieved_utc": "2026-12-17T17:19:51.576208+00:00",
+        "sha256": "94dd71901f9653ca2b847f24fdbdcc02c27707eb8fdc048cde2d00d66cb23a01",
+        "url": "https://rest.uniprot.org/uniparc/UPI0000D4C125.json"
+      },
+      "UPI0001DF7F52.json": {
+        "retrieved_utc": "2026-12-17T17:19:05.800539+00:00",
+        "sha256": "e2cdd36fc14edec6ea59f23b2883959f54802ed6ce1d7a72712bf58e5931c730",
+        "url": "https://rest.uniprot.org/uniparc/UPI0001DF7F52.json"
+      },
+      "UPI000228ACBE.json": {
+        "retrieved_utc": "2026-12-17T17:18:38.152828+00:00",
+        "sha256": "60d546c229749330bc371cb2a9ce7e17474b0784dd19bc208f1bc6daf8c6b37c",
+        "url": "https://rest.uniprot.org/uniparc/UPI000228ACBE.json"
+      },
+      "UPI00022F453C.json": {
+        "retrieved_utc": "2026-12-17T17:19:51.889957+00:00",
+        "sha256": "0293a8acf4462e9561234f061ee81dd07c8ae18ccbee27015929408a0b6e592b",
+        "url": "https://rest.uniprot.org/uniparc/UPI00022F453C.json"
+      },
+      "assays-IFNA1.json": {
+        "retrieved_utc": "2026-12-17T17:22:48.245261+00:00",
+        "sha256": "74e044f928ce0a8000fef6f959c9f4f076c53c6230fdce60aea4226e7d814c17",
+        "url": "https://www.ebi.ac.uk/chembl/api/data/assay.json?target_chembl_id=CHEMBL3713007&limit=5"
+      },
+      "assays-NGF.json": {
+        "retrieved_utc": "2026-12-17T17:22:48.200292+00:00",
+        "sha256": "74e044f928ce0a8000fef6f959c9f4f076c53c6230fdce60aea4226e7d814c17",
+        "url": "https://www.ebi.ac.uk/chembl/api/data/assay.json?target_chembl_id=CHEMBL5303549&limit=5"
+      },
+      "assays.json": {
+        "retrieved_utc": "2026-12-17T17:21:51.018980+00:00",
+        "sha256": "be978428b9f69d1cfffe9c50423a3d77e92bd89fd64402fe0f2ec604baa559bd",
+        "url": "https://www.ebi.ac.uk/chembl/api/data/assay.json?target_chembl_id__in=CHEMBL3713007,CHEMBL3832948,CHEMBL5303549&limit=100&only=assay_chembl_id,description,target_chembl_id,document_chembl_id,variant_sequence,assay_organism,assay_tax_id,relationship_type"
+      },
+      "chembl-DAG1-doc.json": {
+        "retrieved_utc": "2026-12-17T17:22:47.021547+00:00",
+        "sha256": "759bf2924c932ca0c8ef53b851087f087e2fc1136927aa4e2546ca13453b65bd",
+        "url": "https://www.ebi.ac.uk/chembl/api/data/document/CHEMBL3739371.json"
+      },
+      "chembl-link.xml": {
+        "retrieved_utc": "2026-12-17T17:23:14.000372+00:00",
+        "sha256": "c2e59c17c2d38f9972cf1463901726ca54255d1a1f2be9823bb20dd14e6a44d2",
+        "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=26652968&retmode=xml"
+      },
+      "chembl-status.json": {
+        "retrieved_utc": "2026-12-17T17:19:42.999433+00:00",
+        "sha256": "29dc1fb09487a8d2962253a4d0d92c4ded0aa0d831effab42445d0c3483d4740",
+        "url": "https://www.ebi.ac.uk/chembl/api/data/status.json"
+      },
+      "dog-canonical.json": {
+        "retrieved_utc": "2026-12-17T17:21:02.785382+00:00",
+        "sha256": "fc720d4b2395002489b95c0bd897029cab4fab3d26d365da43807fb7862d255d",
+        "url": "https://rest.uniprot.org/uniprotkb/A0A8I3PYI3.json"
+      },
+      "functional.xml": {
+        "retrieved_utc": "2026-12-17T17:19:10.427587+00:00",
+        "sha256": "182ac612ec601d91490c9aa70bfd1cba86d023c3f2af43f1ca2b6a561901915a",
+        "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=6479148,25149396,24206926,30049793,21347376,3139861,8811839&retmode=xml"
+      },
+      "hamster-canonical.json": {
+        "retrieved_utc": "2026-12-17T17:21:02.903792+00:00",
+        "sha256": "5e7b4daf6e52b26d51aae4f2094007331af92cf21e2f238984b76b226b9ff968",
+        "url": "https://rest.uniprot.org/uniprotkb/A0A9J7K4Y0.json"
+      },
+      "protein-classes.json": {
+        "retrieved_utc": "2026-12-17T17:22:10.105308+00:00",
+        "sha256": "32065e5e9a92a106f244d1aa61f5177f980b47439d9c83d199f02317d498a122",
+        "url": "https://www.ebi.ac.uk/chembl/api/data/protein_classification.json?protein_class_id__in=3,601"
+      },
+      "target-components.json": {
+        "retrieved_utc": "2026-12-17T17:20:18.468681+00:00",
+        "sha256": "25aae28f8afc2e9b07ea05ea5d2d91249eae108c86d3873078564312e6e6bde0",
+        "url": "https://www.ebi.ac.uk/chembl/api/data/target_component.json?component_id__in=15161,17075,20460"
+      },
+      "targets.json": {
+        "retrieved_utc": "2026-12-17T17:20:14.132533+00:00",
+        "sha256": "90854e1ac0a1c5fc59c0d6d58aef294cabcf50fd44d30527c5bfc50fec41146d",
+        "url": "https://www.ebi.ac.uk/chembl/api/data/target.json?target_chembl_id__in=CHEMBL3713007,CHEMBL3832948,CHEMBL5303549"
+      },
+      "tc-15161.json": {
+        "retrieved_utc": "2026-12-17T17:18:09.203438+00:00",
+        "sha256": "f836dc65c8da7eee3e4a2a93350020a41630d740593e63cfd600765504079229",
+        "url": "https://www.ebi.ac.uk/chembl/api/data/target_component/15161.json"
+      },
+      "verification.xml": {
+        "retrieved_utc": "2026-12-17T17:21:02.692923+00:00",
+        "sha256": "dbacb9871b558152124a777958cfced8e5bf30e3051a266e6365d91b2179f7d3",
+        "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1634550,11032395,9425112,30920934,42674193,29704459,32410221,6310510&retmode=xml"
+      }
+    },
+    "lookup_sources": {
+      "pdb-9uk5": {
+        "retrieved": "2026-12-17",
+        "sha256": "93f0d221e33ea3f262b90c2e8ea42daac07e7d59430e88bbb35c876c69ac6165",
+        "url": "https://www.ebi.ac.uk/pdbe/api/mappings/uniprot/9uk5"
+      },
+      "pdb-9vp0": {
+        "retrieved": "2026-12-17",
+        "sha256": "6b8fc74153f2b242a527c02f40d270618715b6c4186d916a211f4b6d36b42393",
+        "url": "https://www.ebi.ac.uk/pdbe/api/mappings/uniprot/9vp0"
+      },
+      "refseq-summary": {
+        "retrieved": "2026-12-17",
+        "sha256": "04ad308aab16426bcc6dd78973c0d96136f8d55588d11159049420f2aafc3529",
+        "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=protein&retmode=json&id=NP_001234941.2,NP_001156527.1,XP_038399533.1,XP_038528336.1,XP_537290.1,NP_001158190.1,NP_997671.1"
+      }
+    },
+    "method": "Use match_evidence_ids in Gold to look up taxon-specific projection rows. Compare canonical and secondary accessions, never transfer labels on names. Collected 216 single components with one protein relationship each. Preserve eligibility holds on retired identities and conflicts. TrEMBL suggestions require separate qualification. Histories sourced from UniSave and UniParc. PubMed by FUNCTION and experimental same-taxon GO MF plus case studies. Abbreviated UniProtKB extracts and PDB references only provide context.",
+    "projection_key": [
+      "targetId",
+      "taxonId"
+    ],
+    "projection_sha256": "7ae2abf8b7f5fc1047512c112076d08bd3c9c10e94b8e058ba8573e925c0fcb2",
+    "secondary_ids": 833,
+    "secondary_records": 179
+  },
+  "baseline": {
+    "additional_needed": 2703,
+    "decision": "ACCEPTED_RESEARCH_BASELINE",
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "denominator": 9142,
+    "effective_class": {
+      "filled": 9099,
+      "missing": 43
+    },
+    "effective_subclasses": {
+      "empty": 2867,
+      "generic": 272,
+      "specific": 5525,
+      "unresolved": 478
+    },
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "missing_concrete": 3617,
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "silver_delta_version": 24,
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "source_git": "ef3a5a0b0fea8b7eb123c5a489e3737fbabf364d",
+    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958",
+    "subgroup_required": false,
+    "target_coverage": 0.9,
+    "version": 13
+  },
+  "issue": 14528,
+  "ledger": "rf002g-review.csv",
+  "ledger_sha256": "5f777e746c331f677347be4fd3520109246e5bfb5df3c909d5e1a07ae2f9be59",
+  "new_human_assignments": 0,
+  "no_overlap_with": [
+    "rf001a",
+    "rf001b",
+    "rf002a",
+    "rf002b",
+    "rf002c",
+    "rf002d",
+    "rf002e",
+    "rf002f"
+  ],
+  "outcomes": {
+    "CHECK_PROJECTION": 2,
+    "HOLD_AMBIGUOUS": 81,
+    "HOLD_CASE": 32,
+    "HOLD_DELETED": 2,
+    "HOLD_DEMERGED": 1,
+    "HOLD_EVIDENCE": 49,
+    "HOLD_FORM": 4,
+    "HOLD_IDENTITY": 1,
+    "HOLD_MF": 27,
+    "HOLD_PARENT": 2,
+    "HOLD_SCOPE": 4,
+    "PROPOSE": 11
+  },
+  "production_admitted": false,
+  "proposals": {
+    "BTB (POZ) domain containing TFs": 2,
+    "Cytokines": 2,
+    "Methyllysine reader proteins": 2,
+    "RNA-binding proteins (RBPs)": 1,
+    "Rho GEFs": 1,
+    "Transthyretin": 1,
+    "Zinc finger TFs": 2
+  },
+  "proposed_ids_sha256": "ed28b590dcfec422c2ffc15343e727e7f7f8330777984748c2df46c0820702a8",
+  "proposed_unique": 11,
+  "research_only": true,
+  "review_depth": {
+    "AI_CASE_REVIEW": 64,
+    "AI_EVIDENCE_SCREEN": 70,
+    "AI_IDENTITY_SCREEN": 82
+  },
+  "selector": "Other Protein Target, empty packet, eligibility_hold or evidence_gap",
+  "sorted_target_id_lf_sha256": "d0bd1ca073010a1a6c7ab4849a3387d7f21bb6d029859f337acde683f154530c",
+  "source_git_sha": "281a8b7e921966c7fcb479308f065035ab2bfc59",
+  "sources": {
+    "archive_sha256": "2a29a551fde5d7ec8aa1611cc5c3908c31ff17105e2051f8ba9e1769d53f4d2a",
+    "attribution": "UniProt Consortium, Swiss-Prot, first FUNCTION sentence for context, references separated from text.",
+    "gtopdb": {
+      "attribution": "IUPHAR/BPS Guide to PHARMACOLOGY, https://www.guidetopharmacology.org/",
+      "closure_sha256": "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+      "database_license": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "provider_contents_license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "raw_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "release": "2026.3.1",
+      "reviewed_family_sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+      "reviewed_target_sha256": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440",
+      "source": "https://www.guidetopharmacology.org/DATA/targets_and_families.csv"
+    },
+    "interpro": {
+      "accessed": "2026-12-17T14:49:44.768363+00:00",
+      "modified": "Wed, 04 Nov 2026 19:17:01 GMT",
+      "sha256": "5b01a29076944d7f56565951e27c70a15c8d623b67b5c21c5d10d70d9e5b70a0",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/interpro/current_release/entry.list"
+    },
+    "packet_hashes": {
+      "evidence-inventory.csv": "d16bd444c115eff08af6ef9df681a46881aa6a489e3a21eadcd2d99a5d949ce6",
+      "go-negative.csv": "659ec70ff38d555b39b34b24bca0213de5c8997032bf56b88186f20038a53801",
+      "remaining-if-accepted.csv": "e302b5bec678ccadcfcf95424059e45aa0558bc240b5d3f7cf4edb1634cc2012"
+    },
+    "pubmed_snapshots": {
+      "extra-f.xml": "af8b6374faef613fc7a7d8920ff2d07228478a14d9d9c8c1fb68c2922805e34d",
+      "extra-i.xml": "b33bc2e735b42ae4b88d3b822eab0427cf0d5afd504b0cd4dce6f8ac187d45fc",
+      "extra-labels.xml": "3b06d00e2b6cfeec8e94e13fee20cccfaeeba43a65535ce21226fec75fe2dc5f",
+      "extra-r.xml": "8bb5ddc0089df915ad1143db09be63232edb55dc74d88a8d61e55bc64166e410",
+      "extra-r2.xml": "8a0ea6fb5c947b8e9f9034c2bd7aab6197e8f6e8db3ae614fd0676a61b9028b3",
+      "extra-r3.xml": "68480a06456acda262f5b246a3531b96c1317004804dad86785b7e5ce711552a",
+      "pm-0000.xml": "32d4b5012f95546ea6415d65e3adcdebf188d6ba0955849b981aac076c9affbe",
+      "pm-0095.xml": "23d43bfdf41ccc30430266a6218fac9cd22b7c12daef358ea94d10f8062304b8",
+      "pm-0190.xml": "51ebd2ed2c37e3542b5d6441ede1795e8626d472ed63667534bc567fd4de1509",
+      "pm-0285.xml": "832b8ca52c8d5029921b0e2d232ae2886d4a53f54ca0d163e42dc10d0e7ed048",
+      "pm-0380.xml": "e724588f956729b93f37703b0db79cd89d779e93aff9de0ae179dbe4057f0b0e"
+    },
+    "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
+    "quickgo": "https://www.ebi.ac.uk/QuickGO/annotations",
+    "quickgo_batches": {
+      "q0000-1.json": "315786784997b0cf6994f3170600c4a64c77c9a7c3e4bc1377ad92ac22073932",
+      "q0020-1.json": "8fe9b9ffc7e70b0388f7f0f980246e877d0ed26a7d3403eb60d42be5d76b756a",
+      "q0080-1.json": "4f5e95fbe4dccae81b15d36783958fce29bf13c6604d22bc57474c6a09718a11",
+      "q0120-1.json": "086e28020c05db9b2859f707305ee2ba83b67ad461fa34fbb0dadbe9b12032d0",
+      "q0160-3.json": "edcf8878ba0b4712bb1902351c1a3780c8b257af5c2e2dde7a11726cda7f3f7d",
+      "q0160-4.json": "c4081037f635e838665b1f9f42eb3fe9ad0b4a9a3ad4a4fcaab2990f75300656",
+      "q0220-1.json": "9da009c30adeb4d74ef5b4c414c4a7480d21972124af5318092ccfb5ead82e55",
+      "q0260-2.json": "719c4d3b0182833a519431b602bf6bb4835f685e6ada44f7a1a879d70bb65a47",
+      "q0260-3.json": "5ee05c0367564cd7610105d46fc0de0fb599e9c95dc72769577a1145d2e791dd",
+      "q0280-1.json": "fc5fb55fe439f8bcd80a0a9c6f9720c0274319302395a4e40851abe7257753f4",
+      "q0320-1.json": "149b92efa7adf49721797bcfc437119a84d55be3c18a1420b2c76f90722a34ef",
+      "q0340-2.json": "b16bc67243cbfc5490600e208e45b47eb4fbd589ce817c739bd243ec76aefe1b",
+      "q0340-3.json": "f01d5f931e0a6382493e766a29e1392cefab35098511fbf07aa21202df622bce",
+      "q0360-1.json": "09070cff9cd92ca5047cdd6a81398b91c7192ec9a96f7246bdd1213948edbde7",
+      "q0380-1.json": "ddeb95c553435d4082fa89e4285d4aeb7901f9a55dc6ec3ade6993ac6d4134bd",
+      "q0380-2.json": "d517f970e6cb7739ce6c446c87c4dd536a27f63acdf95eac7ff92cadf55413c8",
+      "q0400-2.json": "a4ce8ad56050c42d5662d35f9cca3366d9aff115bd858ac6e51af45db76e670d",
+      "q0400-3.json": "892baf55fa1030383c038447a0eaca68d0f8ea995303893675c52ebaaff927e8",
+      "q0420-1.json": "c2ab07e8e5fa069d4dac932758cea0218c971f0bf87e99b537375088512d8a49",
+      "q0460-3.json": "d0385da415b4bd1fd004f857b96c9e2a9ef6dcc965ce5c7f4c164b9931536e0f",
+      "q0480-2.json": "0b2a97900f5bdd4556ded7a6b1061be8d428bfd396f848c4f3484cf232c634f2",
+      "q0520-1.json": "aaf589317d040c694c79de12dae2ce2abeb8e3aa4e64daf478750938f909afa7",
+      "q0520-3.json": "a03de7f0dc9e5c6cd0484f2b7056f4a5e8aa18c13038e03d919c367093674192",
+      "q0540-1.json": "df423252bc4eec38e0eadd5b03e63fe1347f9330f1f70f637261d984f4c6c283",
+      "q0540-2.json": "268abf1302be2817292e500f7cede702e5fe32d24af1a99e463cb5c23545d33d",
+      "q0560-1.json": "cc37c47fd363f0448ba547b5fcd3bea3890c49d60bdb4fa7200e14c3d1b365e6",
+      "q0580-3.json": "d2aeca111ee595103be426b557c4105bf436c2ff396e3f3b24867d9fd3063098",
+      "q0620-1.json": "191f7603833486dadcaae2805a9e31c08edd0a6b6538847de1ba9d5b7d69ff04",
+      "q0620-2.json": "5359a80bf7a4f5f80835a338c626efa98cb0089ebac6ce6ac6e2366025ecb46f",
+      "q0640-1.json": "e0901de6dfb3b8e169706cbf5f9feadbf6654351bfcbfd58be7fe3fc85d8db32",
+      "q0640-2.json": "2d5a83544324345d09233b7a7668f3abdd1507b487caa4c94f221d7206861ae4",
+      "q0660-4.json": "6224e006d5cb9f57a7b2432dd7fa6bd4f0412d733b045e59f4ae806f51552dab",
+      "q0660-5.json": "0bee83a2bba6b06f6efe36cdae33683f408d816c1b4b46a3f2517793a0fcca73",
+      "q0680-1.json": "43c4539c37dbebe3662a66bfe4b599a96e5a05840f24a3a3bac18be3c86afb4b",
+      "q0680-2.json": "421f1bf2bf6e7e62771f0140c2e5426ab1ca7026d8afddf98ddc3354ec2e59a2",
+      "q0680-3.json": "9cbe82d750bf95ab3fac947f001cdcf04607c4aa4bfc8a0ee11ac618ec25a764",
+      "q0700-3.json": "f36989494133942d01aa0f3e5ef7e6d67d9b9aefadeff946d8eb5969ab259202",
+      "q0720-1.json": "984afae5cc581cd3c67a592c3e04c2303526d31f70b7ab4541e952f5b6dd72e7",
+      "q0720-4.json": "1406cb2472ab5b721b3c9da5d505236d142511bb8da88a404ea5ae8c7236e1e3",
+      "q0740-3.json": "de27283b6d85973110bf3581bd1c54cbd66970d8c0f036c220fd441251d43edc",
+      "q0740-5.json": "ff53276054c85c748f5d411ffa13500c4624d7682c0c901058eb10b2d18aee23",
+      "q0760-2.json": "66ddabe4445cb59ca8acc10a771bb60b07e5cbe530df0eebd262419f18dabf37",
+      "q0780-1.json": "9fe045195044411bd256b36440cf6a8609119c11df8a73d7e2f70584798c3dc1",
+      "q0800-3.json": "2ea339ca09ce22d085c63f81b46cf8c4035164153a49b3f65ee02b685bf48de5",
+      "q0820-1.json": "59f075f9c1a8a50fb682d2bd137abb747e5ef3c75dbdef47ed2058760d4a62e8",
+      "q0820-2.json": "76f559b2bae92ef2092c39a145e6d00bf5be04b41a5aaa259b0a35c041526e51",
+      "q0840-1.json": "9c4b84aa34abf8709d7174b810eb632fe08b5f1a6c962358c9428b762d54b28f",
+      "q0860-1.json": "1ca8162da10db2199deee3d39deaee2978b6ac13461ba0141c57d16cd45c52ae",
+      "q0880-2.json": "ad538ac67715dea3927df53c1c07987e71fc598d3e5f69166757206beba0d853",
+      "q0900-1.json": "cbf8bfdf4300d1b5b0a252f152b9f27616ede716c3de456ac79f1f7568dbb890",
+      "q0900-2.json": "0f973c1283d9bdb40d1e3b989d66ed132c031b46c238fda1794ea497944ce6ca",
+      "q0920-1.json": "d658433b6f3800d8aa389cf3038f76aeb3468ad2aaa8630af517e08c2f4359c2",
+      "q0920-2.json": "aa1acc9914ef29dde714332b48f87fe7581965c87f07f81d4576fc5c64e65d28",
+      "q0960-2.json": "555630c956a8fb2cf946d282ef40e8d43a29f7bb9971cc13f3cf453e7c7df0ba",
+      "q0980-2.json": "261ad3fd9f137f4b7d2972f3f62bd7bb64185155225b21f4b61850507b31d6ca",
+      "q0980-3.json": "3bac60889122ca7d0c8a410bb76c767ca968bc1b72a0b4f708238a2cb5710a3a",
+      "q1020-2.json": "e02d43fbdc5483e247ee68d58371f0264c5e3a5d57613035d176ed18672e3140",
+      "q1040-1.json": "7c6bb2978d90d5a133887eb5d6e457145a9a2b64826d796a69cb13993d122ec9",
+      "q1040-3.json": "6544ad94125abf2b98ff1e740323d6c4e2bea1c20b0b202cd382a4c54f416ae3",
+      "q1100-1.json": "51a4f48fe6b606bd375f4f85bc897dbd65edeb5c7cf7ec84bf139626221e5614",
+      "q1100-5.json": "f9607b7df9b2e4a2c049621c5dcad186dc385fc75abf77a06dbf2c5e3d53122b",
+      "q1120-1.json": "d7be11d3e36927aeb1cbb9b61831e35f5af662b36b33baac5d02da41695cf976",
+      "q1120-2.json": "5e45fc6c0c2ba03d88a1cee69d76ec63d3c8681d0cfa5b2214b035a71ac7e0a7",
+      "q1140-2.json": "7c65ab139426742f981d8131cab4ddbeb9803ff422fba6648a8dcc732489f1c0",
+      "q1160-1.json": "c1bb43d896cf1ad4fad5cf8473d8b17cb5657d6b8875db269087996f12e17f48",
+      "q1200-1.json": "c1eca0e151486a3b3ae13d427cd7f960ec64ab2411120f89d86c06fafc7850e5",
+      "q1220-5.json": "933be4bb63ebd4ad76c6ee5079fb93ea44ee56dc2b9f5ad6acc8da3663b39eff",
+      "q1280-4.json": "372cbe8d7b6591f28b19e62a34576b0482ec4dab21cff8369bd22247441a7937",
+      "q1280-5.json": "83b0e30847d5b432fae3738adbbe5d4c2a19a653a884b112906118424627a1a3",
+      "q1300-3.json": "010cbdcaa2258b662bb1d82f6f889b14270e299a3240d6acfac9a80ecb8afc6e",
+      "q1300-4.json": "d80a9df96a1e8be7431a8404a0436ed2797afbca673aa3bd26d0b6076a876a2e",
+      "q1320-1.json": "264e882a5c408679852e59bd619d858e746e55b2016f4cbb281cc20e89b5dede",
+      "q1340-1.json": "f76ee480156589aef1cf5e5893c631771bb718b7c41140d7c880a4dd53c89a06",
+      "q1340-2.json": "55676463fb626985d05721050473308ba8271fa2856aef5f4908310f0a27dbd8",
+      "q1340-3.json": "9774e6554e26f13e6b37cfb5a37ca80518d5e53704f9af0c5eff13dac55537e6",
+      "q1340-4.json": "8b5fb2f70aa913fd938cdf1da74393cb5b21d35cf22c1138064f3849c8efe979",
+      "q1340-5.json": "b63134bddc254d6b738380ec597fb21a78f55eb6b5aca8baa4fc8075932a53f4",
+      "q1340-6.json": "6330bad8f270da16561f6bb022eb3dad1647e8c51e8107a225ebb56a95c98093",
+      "q1380-3.json": "4dbbbda58734deeaf4da72804a8dffcf5e6e22c5ffc614cad586c2f0ce0f9664",
+      "q1500-1.json": "06741c8cb3b91ca4166651ec454dfbc19a9da17bb0a0da9151cc4936530f6376",
+      "q1520-3.json": "32a91c68b834d2b494ee036f5201831fed29130e9497ae82b193cf942e7d7390",
+      "q1540-1.json": "434df3af87ac3d3e80c02685458809800dd048869acbf18105dee6afa23a0972",
+      "q1560-2.json": "216d0b2813ba9541beed7ab340ae457a07796d78bbd8a544a705a5b188b0b9d8",
+      "q1560-3.json": "7df4771de2cfa26487ced60bbe3baafa0b6ee45cef387165ab6845eb208c5a3e",
+      "q1580-1.json": "a30a8a8edf4fc5e03935e0f610d309150591e3ae183e6de9884da7999277aca0",
+      "q1580-2.json": "15c7a5c416c812734bf00c0f1498ba1d8f51585eb3659526ea979b485ccf27a1",
+      "q1600-3.json": "ae143f8e900933fbf806c6950d152d5f128b1f236252ab44cbc7aed1a82cb411",
+      "q1620-2.json": "e2fa6a180e007902c67b2953dadf2aae98b151cfb98a9df8616dff3e3dc895f9",
+      "q1760-1.json": "78db70c82e0e7ee6746f4655bd2462ec17e5a626aa295f82bf55678f33282e66",
+      "q1780-1.json": "77c573065af726c795fd1bf13b0c587ca6849354a15ea8b0a6d371a12f2f7fd7",
+      "q1780-2.json": "c67539b0434703575fc2691d9db29c7c320395764f7d54bda01a498cf0d3627b",
+      "q1820-1.json": "3d9a841b4f9058a2c019dee86c4207dbc2a19558b2dc5b0797511a4090ebc27e",
+      "q1820-2.json": "5b4f7071ff9ab434452aeddc4bf4585eb6821c25ab7730b980643c219c5f567e",
+      "q1820-3.json": "ce1dd700a281e22cfb1c1516d26de487d9eda121c637ea792957f07a9a6b7a88",
+      "q1820-4.json": "10de1570f19abcb72db36f437a7f88765283bd6750883cb8470d4498282a8195",
+      "q1840-1.json": "47dabc832d76a1666d390513df829a25a8afbcfdddd4fdd0cf1d759f59975201",
+      "q1860-1.json": "79f013766b6cf4a315b54fc5c8ef742cf0a5c701fcd90bfa96f3e4e3e4c8de54",
+      "q1880-7.json": "0e3cfd1f3b1ca7fce508fedf90a673fe59159f02b124ed4d8af5755c12331c3c",
+      "q1900-1.json": "f80da0fc75f60c9c71ac8265c3b2a7e426fb4fd718d0ba6a37e332900a4f4cf6",
+      "q1920-1.json": "60e039e826a86eb75dae48afd5998194b0afdd4ccc6508e19f6c0d506a1ed44b",
+      "q1940-1.json": "186f67d6e68d046428c0ee5c77ad3afd0d5bf0f57a9a729dbca11327c20dc78c",
+      "q1980-4.json": "c9ca03844accf787a8e4b284332bee32c23c0fb1af29ed82ccadf8fcd7e75036",
+      "q2020-1.json": "a5c657c8c16570e551a92de99ea08708f4b7709343b8634dab84bdc0a98c96bd",
+      "q2040-4.json": "ebf483b38a64a4578b6732b9e1121b9974c0f1802c3bec414545fda66c4c5f39",
+      "q2060-1.json": "20cd40f7e14d9a5fc6e0deaa9f813af0f1c85e7196b77c68331bf5bd2e52517a",
+      "q2080-1.json": "d2db8001e6c2024fa474f36d76086f0a9fd89e64bd6e6e2443c5fc37cbaddbd3",
+      "q2080-2.json": "a35217f90fb9d93e34fdc6c35fd4e825548834dc8619992734de1e74c9a4861d",
+      "q2100-2.json": "f4a10a3426be46e946d88649504d3b5aa7faf5b1879d5f1ab6a675a457e167cd",
+      "q2120-1.json": "08d4421e91e58c9f224b7b0ee09545a5b18fb9e4c9863d835b2c74a95d742ed0",
+      "q2140-2.json": "4abd5e09370fb3e653a35233f6fc1764519ba03d84eee17f14164f290b1e8d7b",
+      "q2220-1.json": "c6f98361b5aa91eee9be29241f1198c8ab3033ef790e0fce784f2b35b2cbb254",
+      "q2240-1.json": "a60ffa483a357ec935653578aac39dfc286f9eaa1579b1ebd70f25bdb6e98286",
+      "q2260-1.json": "1d3efba13ccb406a46820a334d377af5e766f2881cb916bd3501689fe2172e7c",
+      "q2280-1.json": "e9c6c122e5cd029c60092a789eccdcf52c86b7618eabd85a91322df375efcd63",
+      "q2300-1.json": "6a041cd5884f0e1407668e46f4dda0f6b92e7de7568aa7076e0da59b5a98d7ac",
+      "q2320-1.json": "e3217b758fa753c522a8e25da4d88d623519e6401f48da9fd5aed5bf9f564321",
+      "q2340-1.json": "1ad00e812b54f7f9913ef46972b9d35af567be9d9a5faf435a6a9f8a64b7169b",
+      "q2400-1.json": "cea13f393dd2e49c10d705621a94e9d7bfdc4785fdb45b194d00e2b9c884c061",
+      "q2420-1.json": "86e04e2788f5280bed1fd662f317bda0d5fd57f4839811bbf6c1a9c1fac29c39",
+      "q2440-1.json": "26999561b624ba31922ca6b9409d1dec7181547bee93447cf98aa96d4b7b8e2b",
+      "q2460-1.json": "2636e4098a12cac8fc8f3121e96ff74a813e3ad7e6d2efb797eee187abe4cb71",
+      "q2480-1.json": "9ccef22093b8154e40563c34fa98a993c298eec4b832fc97fae131a91dfe192f",
+      "q2500-2.json": "40d047b12436de3f3371db3a20680bbf999a5303ead6417df274aeaf72bee8b4",
+      "q2520-1.json": "a7c8786aecbf225b653aedaa12c1f4633b073f379de7c7fb0a28684f767d2653",
+      "q2520-2.json": "8d5299445b4fe4f94d7e8188dcb3de26d30427fa3c7cc6d71cecc960ee049169",
+      "q2540-2.json": "f01ecd2b27e1310fb40459f87d9337ee94aec674b0af774a5e4ca363cdd55c50",
+      "q2600-1.json": "d91b10a455d0df49389f9e43b1af3bf0eaa609e78c75554104bb6bc4c2f2272c",
+      "q2620-2.json": "126fc16b82b2ea1f785684d8c4e546dce24c5e44039560714b30c9566c45b834",
+      "q2640-1.json": "17c2d542dc2d815442600b5a4ec351aa69b3575e70f4ce84832a50fbdad0d7eb",
+      "q2680-1.json": "22114a779f16ffbba58e3fe9dbad7c76d32fefdd82b1c95c5b74fe01b47c39ee",
+      "q2680-2.json": "8e024a3c018fffe11cf1347ef9649886a819c264954a6a765ae43ef97496312d",
+      "q2700-1.json": "7321bfb82d1f5dd8b688dc085047439295027671f22aa8e00098d95cfbdfe680",
+      "q2720-1.json": "561af07b83476c9218454d765b32c9fee892802c5cfc540cf4f25d61a1b46162",
+      "q2720-2.json": "2db9e0f1a8911c2191de4d334f4c417d0d896f3d7ecd144e16971d65764f50c2",
+      "q2720-3.json": "f34d44116c7b65452fd31fd6d51987aab9e594d9a2893e91555e5ba1bdbee433",
+      "q2740-1.json": "92584c484e1236f38850509c1dd98423311d1cb57d6c2516965475fbd1666875",
+      "q2780-2.json": "518112cb1ea7ad38015472083283f79044d8e9bc06a5a904e69ef61e158337d0",
+      "q2780-3.json": "ee9446de822d7b105fccacdd93e1d5031cfbcec0cd33728e787ad2462c5c7f89",
+      "q2820-1.json": "f6257dafdbbf8599ea84b4051ff9f42a0a7f4d115bdf0d2e9a69289aabb4380e",
+      "q2840-1.json": "146b6373afe4854e1b45657f30b84e9c5ce65a9ca394ed032b1a32db9aafea4f",
+      "q2840-2.json": "d67bbc1c4e8388e684ea10eaf6b0493dc2b228e146b4110670d11f3e60656892",
+      "q2860-1.json": "382132c2fa4d8d154143a50b41fc13449e06125a531380a80a5ed5f1cb278317",
+      "q2860-2.json": "f99a6125efac1dccfc33fcc474c7fcb2f8d060eff78078fe868e9a46d2be93e3",
+      "q2880-1.json": "4b6fa35be20c80d0a2ccf609ac9869d25b7c33e9cca46eb5c76ce0550e98f857",
+      "q2900-2.json": "adcd695d67805a4d42e1f4e105172cc115a2f5c59a906824ca97bb4140f6bae5",
+      "q2920-1.json": "c5ea983d796919e74f2c71a5736933d8c86327b00fd43bed36195518578fdf78",
+      "q2920-2.json": "aa2b57b232e8c81a2518d9d1222f5ff33d6efea6962d69ed15a24e36b53cd484",
+      "q2960-3.json": "5baaf5d034cde3894bfe050b69942cf40ca52048635f4b19159b95172a015be4",
+      "q2980-2.json": "b4ca6008f06157ad176537e8fd8b79e135386e7723cf13b14d068bebeab72db0",
+      "q3000-1.json": "2d8f303c7f3067c4984569957204aff539d7c53362367a5e2d94ceced676d2a2",
+      "q3000-2.json": "b4f35841d036517069b56a63e20cbe50140e1bd95eb412163dec9e2968e19af5",
+      "q3020-2.json": "0f5481cdf197a769f24a6079cc80561227b70685df102c0a8c30b03c1efc11c8",
+      "q3040-1.json": "42d92d68e99c9c9d271c4d7966711b8cdd1f9b7a76d053ccb3c77d5374120f55",
+      "q3040-2.json": "d8bea0a5c43afd6e5483b032c1f233b508dff8e94cc72a39eed15a5c790bbe9d",
+      "q3060-2.json": "02bf4b84494678516d2236341bdba6173f0ffd718912b90308796fae20b3837c",
+      "q3140-1.json": "edfef43cdba368b2160c6fa77d7ba5e5e34a5fbd75b3bd2c7d765edda7d08d86",
+      "q3160-1.json": "33c4f1b4e911e4a1128e17f985de7c525cb724b926c924e0ac2b9004f2387467",
+      "q3180-2.json": "017a973d3c77710665082e513dae1dea5c6f2fc68813280ef36017fa7931d09f",
+      "q3180-3.json": "1035956308634a27a05088ef047a6296f2ae9ffc7e1649a8c291b55c0a515442",
+      "q3200-1.json": "af54625987c8866eeca68a0e523164babd0635b12a28b75c0031bd345286384a",
+      "q3200-2.json": "d4a9eab4c037e783340f48470b01a3f85856d7c5d4cd9d54eacef1d0c070b639",
+      "q3220-1.json": "b3bcf76f3b6eb07162fb8623360368170aec0be6ee5ba1593abc9b71d2488661",
+      "q3220-2.json": "ef2b1223ea45e7256a7700bb6adcc1ff5c4c782f1c126f67dc35d33096db8090",
+      "q3240-1.json": "611108421e95b6b52f10076f6b80bcc5b798a617f40f004bee9e7a6af81d334b",
+      "q3260-2.json": "87f29203d71281eba499d4c7f672acc4910366df4d7d10332878a68c23f60121",
+      "q3280-1.json": "9ce8e5bfcd3277a7905cb022059b0b48f3a7cff3e51e136f2622bf0dd8e31f19",
+      "q3280-2.json": "0710d0188e87e1cbb4ade1410268aab596ef838aef4180086b0f571e9d0e347f",
+      "q3300-1.json": "7209c582ddf20b49aa43d444103c9461eb3454960454fb40195e719c102d4557",
+      "q3300-2.json": "f1036e2958ddb63967c73796544f48743bc30cd7e8ff9dc4ddece78fc4c84c5a",
+      "q3360-4.json": "2e1d75fc523d4a1b96a7a836a03e2b5af855c2d78b1c028128436f2dc610c567",
+      "q3360-5.json": "b73aab29ca4398414ef520f33bfde15513452f5bd97cfab51d36f6229107a6cf",
+      "q3440-2.json": "c15e9d0ac2345d79399baec942a2f550f84b7b07e18a1a61cdb44e1abf04f854",
+      "q3440-3.json": "d18c2a5a5be36062076cebee95825c52785a1b2b35fbb3a88993098bb7c38341",
+      "q3500-1.json": "6720ba36265c8b7f901df628cf373514593b99a5b9ecddc42a00f13b844c1d28",
+      "q3540-2.json": "167202e423f5dabc65ec4ad3b3adcbe6f5eb165dc74203479347ecb6ade9b04f",
+      "q3560-1.json": "8e381f2dcaf43c6e985f6dce81d223ba81b1a36e02531fc9e9d5566d666400a9",
+      "q3580-1.json": "fea19d029bd82341640de36c79a554e68be1083720d781724d1a6d5c00c2c194",
+      "q3600-2.json": "cd9e415983ec3589790e4ed8592f55c18b15fce200006b2f88a358f650404da4"
+    },
+    "uniprot_license": "https://creativecommons.org/licenses/by/4.0/",
+    "uniprot_release": "2026_04",
+    "uniprot_sha256": {
+      "full-0000.json": "d9aafcc2c6275f285ed236a0139f6e7631af7a972d3318e1a496876483ac1bf7",
+      "full-0060.json": "f47b8f1530349723c32c68d5222f79f7648c4d46062a30cc3da179cf0e156200",
+      "full-0120.json": "38bada71e9276c61163610b1b15f0aa15d0d825459562834f0d77db15d5b86ad",
+      "full-0180.json": "6db53f014a58f481826a243f4351dc994201071f7f03ca5403c214498ae54e3e"
+    },
+    "uniprot_url": "https://www.uniprot.org/uniprotkb/{accession}/entry",
+    "unique_pubmed_records": 552,
+    "without_abstract": 2
+  },
+  "unique_ids": 216,
+  "vocabulary": {
+    "alias": {
+      "Cyclins (CCN)": "Cyclins"
+    },
+    "approved_local_labels": 57,
+    "date": "2026-12-17",
+    "decision": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/14521",
+    "file": "rf001b-vocabulary.csv",
+    "held_category": "949",
+    "scope": "Local labels only. No target assignment, profile activation or production admission.",
+    "sha256": "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab"
+  }
+}
