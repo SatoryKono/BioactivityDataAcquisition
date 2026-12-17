@@ -131,17 +131,31 @@
     "provenance_proposals": 22,
     "subclass_losses": 2
   },
+  "delivery_mode": "incremental_refs_14536",
   "issue": 14536,
+  "issue_closing": false,
   "ledgers": {
-    "rf005a-control-set.json": "358a404e5f77ae87cbd1de258cae6926dd5828eeb0d2a510201f2fabfe12a4a9",
+    "rf005a-control-set.json": "102ab2ef3208cf9c989666d06e6217208412db77d0c9785fdb6f0fc59c482495",
     "rf005a-proposals-22.csv": "64b6227751d7f8388fdd771af0a6f1901008434c0cbabe69d25bd85770169fe0",
     "rf005a-review.csv": "518246fc70055b0f4ef1df6c5bd6b38651f6f21af44f1fcd4341382c4cd87767",
     "rf005a-subclass-losses.csv": "a400f8604dbac3acad4fb711755758fd92ee148a5e9d8cb129318ffff288af1f"
   },
   "new_human_approvals": 0,
+  "open_residual": {
+    "criterion_1": {
+      "blocks_issue_close": true,
+      "missing_inputs_searched_in_checkout": [
+        "reports/evidence/target-gold-v13/**",
+        "data/iuphar_target_class/**",
+        "**/*.parquet matching gold_parquet_sha256 c7824ef…"
+      ],
+      "status": "OPEN",
+      "summary": "Cannot reproduce 685 unique IDs or independently assess 613 resolved + 72 requires_review without Gold parquet and original Gold v11."
+    }
+  },
   "production_admitted": false,
   "production_decision": "NO_GO",
   "research_only": true,
-  "review_method": "Independent identity and taxon checks against live ChEMBL/UniProt for subclass losses and CHEMBL3708161. Evidence-005 rows are listed with identity presence only; development AI verdicts are not reused as function proof. Full 685-row function review remains blocked without Gold exports. AI review is not human approval.",
-  "summary_sha256": "2f37439540c68b11b607248c997418cd5630e9f6f3b527e78a54ec4f3af30870"
+  "review_method": "Independent identity and taxon checks against live ChEMBL/UniProt for subclass losses and CHEMBL3708161. Evidence-005 rows are listed with identity presence only; development AI verdicts are not reused as function proof. Full 685-row function review remains blocked without Gold exports. AI review is not human approval. This delivery is incremental (Refs #14536); criterion 1 stays open.",
+  "summary_sha256": "940b1cfb50109b69df16e3468c27d23087c538225694d8291cc1edfc0bef559e"
 }

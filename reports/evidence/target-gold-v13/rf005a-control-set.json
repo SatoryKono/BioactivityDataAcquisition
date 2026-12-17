@@ -62,7 +62,18 @@
       }
     }
   },
+  "delivery_mode": "incremental_refs_14536",
+  "open_residual": {
+    "criterion_1_full_685_independent_review": {
+      "missing_inputs": [
+        "Gold parquet sha256 c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+        "original Gold v11 export (distinct Delta ID / profile hash / source)"
+      ],
+      "required": "Reproduce unique-ID diff; independently assess all 613 resolved + 72 requires_review with source, version, taxon, identity, function, counterargument, verdict, affirmation status; no circular reuse of development verdicts.",
+      "status": "OPEN"
+    }
+  },
   "production_admitted": false,
   "research_only": true,
-  "version": "rf005a-2026-12-17.1"
+  "version": "rf005a-2026-12-17.2"
 }
