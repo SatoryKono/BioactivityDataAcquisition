@@ -137,6 +137,7 @@
     "bioetl_stage_backlog_records",
     "bioetl_stage_lag_seconds",
     "bioetl_stage_records_total",
+    "bioetl_stage_snapshot_observed_timestamp_seconds",
     "bioetl_terminal_run_bronze_records",
     "bioetl_terminal_run_error_events",
     "bioetl_terminal_run_exposure_timestamp_seconds",
@@ -3948,6 +3949,9 @@
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
     "bioetl_stage_records_total": [
+      "grafana/prometheus-rules/bioetl_observability.yml"
+    ],
+    "bioetl_stage_snapshot_observed_timestamp_seconds": [
       "grafana/prometheus-rules/bioetl_observability.yml"
     ],
     "bioetl_terminal_run_bronze_records": [

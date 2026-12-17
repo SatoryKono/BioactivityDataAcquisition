@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "4fe34126f58b45c87c339a16c93bbd3ad6d3891a",
+  "source_ref": "5c9078701e615846b4daa92b7effbf21bafc7f3f",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_health_server_observability_routing.py": "The recent reports handler awaits read_scoped after a default snapshot miss. Cache hits return directly. Live fallback and the other existing to_thread sites retain loop ownership.",
+    "src/bioetl/interfaces/http/_run_explorer_snapshot.py": "The refresh task passes a ranked list through the existing loop executor. A filtered read runs in a separate to_thread call. Within that call, a nonempty page owns its own four-worker pool, joined on context exit. Cancelling the await cannot terminate a running synchronous read.",
+    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "Catalog filtering precedes the limit. The optional ranked list contains in-memory rows. Manifest, ledger, store and resolver remain borrowed from the existing caller."
+  },
+  "line_updates": {
+    "src/bioetl/interfaces/http/_health_server_observability_routing.py": {
+      "306": 317
+    }
+  },
+  "expression_updates": {
+    "src/bioetl/interfaces/http/_run_explorer_snapshot.py": {
+      "asyncio.to_thread(list_recent_pipeline_runs, pipeline='.*', workflow='.*', run_type='.*', selected_run_id='-', lookup_run_id=None, limit=DEFAULT_RECENT_LIMIT, manifest_port=manifest_port, ledger_port=source._run_ledger_port, store=source._run_report_store, resolver=bind_runtime_source_id(getattr(source, '_evidence_location_resolver', None), getattr(source, '_runtime_source_id', None)))": "asyncio.to_thread(list_recent_pipeline_runs, pipeline='.*', workflow='.*', run_type='.*', selected_run_id='-', lookup_run_id=None, limit=DEFAULT_RECENT_LIMIT, manifest_port=manifest_port, ledger_port=source._run_ledger_port, store=source._run_report_store, resolver=resolver, ranked_rows=ranked_rows)"
+    }
+  },
+  "additional_sites": {
+    "asyncio.default-executor": [
+      {
+        "site": {
+          "file": "src/bioetl/interfaces/http/_run_explorer_snapshot.py",
+          "scope": "RunExplorerSnapshotCache.read_scoped",
+          "call": "asyncio.to_thread",
+          "expression": "asyncio.to_thread(self._scoped.read, *scope, limit)"
+        },
+        "shutdown": "The event loop owns the executor. A scoped read joins its page workers before returning. Cancellation can release the async lock while an already running read completes."
+      }
+    ]
+  },
+  "new_resources": [
+    {
+      "identity": "interfaces.http.run-explorer.scoped-page.executor",
+      "type": "executor",
+      "creator": [
+        "_ScopedPages._page"
+      ],
+      "owner": "_ScopedPages._page",
+      "closer": "ThreadPoolExecutor context manager",
+      "shutdown_contract": "Exiting the with block waits for submitted presentation work on normal or exceptional exit. There is no forced cancellation of running workers.",
+      "production_entrypoint": "handle_pipeline_run_reports_list",
+      "call_path": [
+        "handle_pipeline_run_reports_list",
+        "RunExplorerSnapshotCache.read_scoped",
+        "_ScopedPages.read",
+        "_ScopedPages._page"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "lifetime": "One nonempty filtered snapshot page, up to four worker threads per invocation.",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/interfaces/http/_run_explorer_snapshot.py",
+          "scope": "_ScopedPages._page",
+          "call": "ThreadPoolExecutor",
+          "expression": "ThreadPoolExecutor(max_workers=_SCOPED_WORKERS)"
+        }
+      ],
+      "cleanup_selectors": [
+        {
+          "file": "src/bioetl/interfaces/http/_run_explorer_snapshot.py",
+          "scope": "_ScopedPages._page",
+          "segment": "with ThreadPoolExecutor(max_workers=_SCOPED_WORKERS) as pool:"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "Nonempty cached page",
+          "expected": "Ordered map completes and context exit joins the pool before the payload is returned.",
+          "observation": "Trace the worker lifetime for a multi-row page through context exit.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "A row presenter raises",
+          "expected": "Context exit waits for outstanding work while propagating the exception.",
+          "observation": "Fail one presenter while another is running and observe shutdown.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "Caller cancelled during a started offload",
+          "expected": "The running read can outlive the await and its lock. It joins its own pool when the work finishes.",
+          "observation": "Cancel a request with a blocked presenter, release the presenter and track worker exit.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "Blocked synchronous presentation",
+          "expected": "No worker deadline is enforced by the snapshot expiry. Shutdown can wait for the blocked operation.",
+          "observation": "Hold an artifact read beyond the cache lifetime and observe join after release.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "A subsequent matching request",
+          "expected": "Each nonempty page creates and closes a separate pool. Cancelled offloads can overlap subsequent reads.",
+          "observation": "Track executor identities on successive reads and after cancellation.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ]
+}

@@ -26,6 +26,7 @@ from bioetl.interfaces.http._pipeline_run_report_table import (
     _unresolved_pipeline_run_report_shell,
 )
 from bioetl.interfaces.http._run_explorer_snapshot import (
+    RunExplorerSnapshotCache,
     take_default_recent_snapshot,
 )
 from bioetl.interfaces.http._selected_run_unavailable import bind_runtime_source_id
@@ -291,8 +292,9 @@ async def handle_pipeline_run_reports_list(
         workflow = host._read_optional_param(query, "workflow")
         run_type = host._read_optional_param(query, "run_type")
         lookup_run_id = host._read_optional_param(query, "lookup_run_id")
+        cache = getattr(host, "_run_explorer_snapshot", None)
         cached = take_default_recent_snapshot(
-            getattr(host, "_run_explorer_snapshot", None),
+            cache,
             view=query.get("view"),
             limit=limit,
             pipeline=pipeline,
@@ -301,6 +303,15 @@ async def handle_pipeline_run_reports_list(
             run_id=selected_run_id,
             lookup_run_id=lookup_run_id,
         )
+        if cached is None and isinstance(cache, RunExplorerSnapshotCache):
+            cached = await cache.read_scoped(
+                pipeline=pipeline,
+                workflow=workflow,
+                run_type=run_type,
+                run_id=selected_run_id,
+                lookup_run_id=lookup_run_id,
+                limit=limit,
+            )
         if cached is not None:
             await host._send_payload_response(writer, 200, cached)
             return
