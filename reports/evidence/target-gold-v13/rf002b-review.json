@@ -1,0 +1,351 @@
+{
+  "applied_to_gold": 0,
+  "as_of": "2026-12-17",
+  "baseline": {
+    "additional_needed": 2703,
+    "decision": "ACCEPTED_RESEARCH_BASELINE",
+    "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "denominator": 9142,
+    "effective_class": {
+      "filled": 9099,
+      "missing": 43
+    },
+    "effective_subclasses": {
+      "empty": 2867,
+      "generic": 272,
+      "specific": 5525,
+      "unresolved": 478
+    },
+    "gold_parquet_sha256": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "missing_concrete": 3617,
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "silver_delta_id": "74b18345-f598-419c-8141-e64b8d434076",
+    "silver_delta_version": 24,
+    "snapshot_sha256": "a476ffffe35a670c311471b3cb132bb241f3f946d9273031d38409ad6e3c43e5",
+    "sorted_target_id_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "source_git": "ef3a5a0b0fea8b7eb123c5a489e3737fbabf364d",
+    "source_run": "905a18e0-c00d-5a04-af9b-6af60a6a8958",
+    "subgroup_required": false,
+    "target_coverage": 0.9,
+    "version": 13
+  },
+  "branch_relation": {
+    "broad_overlap": 11,
+    "priority_unresolved": 5,
+    "single": 125,
+    "specific_and_broad": 3
+  },
+  "identity": {
+    "alias_matches": 0,
+    "aux_target_coverage": {
+      "absent": 7,
+      "exact": 135,
+      "partial": 2
+    },
+    "exact": 142,
+    "historical_intersection": [
+      "CHEMBL3580492",
+      "CHEMBL5139"
+    ],
+    "isoform_ids": 348,
+    "secondary_links": 688,
+    "shared_secondary_ids": {
+      "Q91VA5": [
+        "P61964",
+        "P61965"
+      ],
+      "Q9NWX7": [
+        "P61964",
+        "P61965"
+      ],
+      "Q9UGP9": [
+        "P61964",
+        "P61965"
+      ]
+    },
+    "uniprot_reverse_links": 77
+  },
+  "issue": 14523,
+  "ledger": "rf002b-review.csv",
+  "ledger_sha256": "c634e98dc5da24a7903cc69b744c9d05033efd726ee1fd1f9b37689eded620a9",
+  "new_human_assignments": 0,
+  "node_count": 37,
+  "node_links": 165,
+  "node_summary": {
+    "1000": {
+      "direct_local_proposals": 1,
+      "name": "CD33-related SIGLECs",
+      "target_ids": 1
+    },
+    "1001": {
+      "direct_local_proposals": 0,
+      "name": "Nuclear export proteins",
+      "target_ids": 2
+    },
+    "1021": {
+      "direct_local_proposals": 0,
+      "name": "Abscisic acid receptor complex",
+      "target_ids": 4
+    },
+    "1025": {
+      "direct_local_proposals": 1,
+      "name": "Rho GEFs",
+      "target_ids": 2
+    },
+    "1047": {
+      "direct_local_proposals": 0,
+      "name": "Tetraspanins",
+      "target_ids": 1
+    },
+    "106": {
+      "direct_local_proposals": 0,
+      "name": "Adiponectin receptors",
+      "target_ids": 2
+    },
+    "1066": {
+      "direct_local_proposals": 0,
+      "name": "Human endogenous retrovirus (HERV) proteins",
+      "target_ids": 1
+    },
+    "1094": {
+      "direct_local_proposals": 1,
+      "name": "SIGLECs (conserved)",
+      "target_ids": 1
+    },
+    "1097": {
+      "direct_local_proposals": 1,
+      "name": "Gasdermins (GSDM)",
+      "target_ids": 1
+    },
+    "1099": {
+      "direct_local_proposals": 4,
+      "name": "NF-kappa B TF proteins",
+      "target_ids": 4
+    },
+    "1102": {
+      "direct_local_proposals": 1,
+      "name": "Zinc finger TFs",
+      "target_ids": 1
+    },
+    "1104": {
+      "direct_local_proposals": 0,
+      "name": "Sortilin family proteins",
+      "target_ids": 1
+    },
+    "1122": {
+      "direct_local_proposals": 0,
+      "name": "Spliceosome proteins",
+      "target_ids": 1
+    },
+    "1123": {
+      "direct_local_proposals": 0,
+      "name": "RNA-binding proteins (RBPs)",
+      "target_ids": 3
+    },
+    "1124": {
+      "direct_local_proposals": 0,
+      "name": "Kinetochore proteins",
+      "target_ids": 1
+    },
+    "784": {
+      "direct_local_proposals": 4,
+      "name": "Heat shock proteins",
+      "target_ids": 4
+    },
+    "852": {
+      "direct_local_proposals": 0,
+      "name": "CD molecules",
+      "target_ids": 44
+    },
+    "858": {
+      "direct_local_proposals": 2,
+      "name": "Tubulins",
+      "target_ids": 2
+    },
+    "867": {
+      "direct_local_proposals": 0,
+      "name": "Non-enzymatic BRD containing proteins",
+      "target_ids": 24
+    },
+    "868": {
+      "direct_local_proposals": 0,
+      "name": "Immunoglobulins",
+      "target_ids": 1
+    },
+    "875": {
+      "direct_local_proposals": 0,
+      "name": "Ribosomal factors",
+      "target_ids": 2
+    },
+    "876": {
+      "direct_local_proposals": 0,
+      "name": "Kelch-like proteins",
+      "target_ids": 3
+    },
+    "888": {
+      "direct_local_proposals": 0,
+      "name": "Kinesins",
+      "target_ids": 1
+    },
+    "889": {
+      "direct_local_proposals": 5,
+      "name": "Inhibitors of apoptosis (IAP) protein family",
+      "target_ids": 5
+    },
+    "903": {
+      "direct_local_proposals": 0,
+      "name": "WD repeat-containing proteins",
+      "target_ids": 2
+    },
+    "904": {
+      "direct_local_proposals": 0,
+      "name": "Tumour-associated antigens",
+      "target_ids": 6
+    },
+    "905": {
+      "direct_local_proposals": 0,
+      "name": "Reticulons and associated proteins",
+      "target_ids": 2
+    },
+    "914": {
+      "direct_local_proposals": 0,
+      "name": "Notch receptors",
+      "target_ids": 5
+    },
+    "915": {
+      "direct_local_proposals": 0,
+      "name": "EF-hand domain containing proteins",
+      "target_ids": 3
+    },
+    "919": {
+      "direct_local_proposals": 0,
+      "name": "Mitochondrial-associated proteins",
+      "target_ids": 4
+    },
+    "924": {
+      "direct_local_proposals": 0,
+      "name": "Lymphocyte antigens",
+      "target_ids": 3
+    },
+    "929": {
+      "direct_local_proposals": 0,
+      "name": "Other pattern recognition receptors",
+      "target_ids": 2
+    },
+    "949": {
+      "direct_local_proposals": 0,
+      "name": "Other immune checkpoint proteins",
+      "target_ids": 12
+    },
+    "984": {
+      "direct_local_proposals": 0,
+      "name": "Immunoglobulin like domain containing proteins",
+      "target_ids": 9
+    },
+    "985": {
+      "direct_local_proposals": 0,
+      "name": "Immunoglobulin C1-set domain-containing proteins",
+      "target_ids": 1
+    },
+    "987": {
+      "direct_local_proposals": 0,
+      "name": "Immunoglobulin C2-set domain-containing proteins",
+      "target_ids": 2
+    },
+    "991": {
+      "direct_local_proposals": 0,
+      "name": "Neuropilins and Plexins",
+      "target_ids": 2
+    }
+  },
+  "official_specific_subclass_count": 0,
+  "outcomes": {
+    "HOLD_BROAD": 54,
+    "HOLD_CATALOG": 5,
+    "HOLD_CATEGORY": 10,
+    "HOLD_DIFFERENT_ACCESSION": 1,
+    "HOLD_MISSING_ACCESSION": 1,
+    "HOLD_PRIORITY": 6,
+    "HOLD_ROLE": 25,
+    "HOLD_VOCABULARY": 21,
+    "PROPOSE_LOCAL": 1,
+    "PROPOSE_NODE": 20
+  },
+  "production_admitted": false,
+  "proposals": {
+    "CD33-related SIGLECs": 1,
+    "Gasdermins (GSDM)": 1,
+    "Heat shock proteins": 4,
+    "Inhibitors of apoptosis (IAP) protein family": 5,
+    "NF-kappa B TF proteins": 4,
+    "Rho GEFs": 1,
+    "S100 proteins": 1,
+    "SIGLECs (conserved)": 1,
+    "Tubulins": 2,
+    "Zinc finger TFs": 1
+  },
+  "proposed_ids_sha256": "4f2fd6979e48cde5c65e6445837bbb6512240bdaa930d2493e3732c36b336b97",
+  "proposed_unique": 21,
+  "requested_separate_family_review": {
+    "1047": "Tetraspanins",
+    "106": "Adiponectin receptors",
+    "1066": "Human endogenous retrovirus (HERV) proteins",
+    "1104": "Sortilin family proteins",
+    "868": "Immunoglobulins",
+    "875": "Ribosomal factors",
+    "876": "Kelch-like proteins",
+    "888": "Kinesins",
+    "905": "Reticulons and associated proteins",
+    "914": "Notch receptors",
+    "991": "Neuropilins and Plexins"
+  },
+  "research_only": true,
+  "selector": "Other Protein Target, empty packet, family_864_review",
+  "sorted_target_id_lf_sha256": "4cdea6da0d911d7fa0784cfc60ac7b949182c80bf78c94285236e30392772099",
+  "source_git_sha": "47ed3f29707b079cb7dcb5a8da06a3248e071735",
+  "sources": {
+    "archive_sha256": "2a29a551fde5d7ec8aa1611cc5c3908c31ff17105e2051f8ba9e1769d53f4d2a",
+    "full_uniprot_batches": {
+      "full-0000.json": "49d6b5199f672a9fd4659e0abe064934e1d3c2fe60b05764436693e7e3371def",
+      "full-0060.json": "cc3614cb142eae85acc2b18a27220373d25d1aa5ddf14d1bb555f18a4ea050e6",
+      "full-0120.json": "4d0bf1b508a1a50e00a90af4b43517bf9a39325f5eb995f59e3ed7d222286327"
+    },
+    "gtopdb": {
+      "attribution": "IUPHAR/BPS Guide to PHARMACOLOGY, https://www.guidetopharmacology.org/",
+      "closure_sha256": "eec41b58cc431ffcd49105c6aefbf3a8dccd5b732b51250dad4ed7177860a9ef",
+      "database_license": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "provider_contents_license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "raw_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+      "release": "2026.3.1",
+      "reviewed_family_sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+      "reviewed_target_sha256": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440",
+      "source": "https://www.guidetopharmacology.org/DATA/targets_and_families.csv"
+    },
+    "gtopdb_target_url": "https://www.guidetopharmacology.org/GRAC/ObjectDisplayForward?objectId={gtopdb_target}",
+    "historical_sha256": "46870fd40aed39dac2af0595c9000b53e32b58e6d1198342e3afaec7379470db",
+    "pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
+    "remaining_sha256": "e302b5bec678ccadcfcf95424059e45aa0558bc240b5d3f7cf4edb1634cc2012",
+    "supplementary_pubmed_snapshots": {
+      "pm-000.xml": "f85fd0ad2075d052b80907e6f1e7e8b77da623e45eabce3d1012e5106949f5b6",
+      "pm-095.xml": "bdcdcd7ced2d24e3445e66f6de83e548e538ed5684311b7a8bd2f884f74ec333",
+      "pm-190.xml": "712a0930f30027a859faf6518066164e45d8a6945c30754695d3d8ea0f5b2ae7"
+    },
+    "uniprot_license": "https://creativecommons.org/licenses/by/4.0/",
+    "uniprot_release": "2026_04",
+    "uniprot_url": "https://www.uniprot.org/uniprotkb/{primary_accession}/entry"
+  },
+  "unique_gtopdb_targets": 120,
+  "unique_ids": 144,
+  "vocabulary": {
+    "alias": {
+      "Cyclins (CCN)": "Cyclins"
+    },
+    "approved_local_labels": 57,
+    "date": "2026-12-17",
+    "decision": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/14521",
+    "file": "rf001b-vocabulary.csv",
+    "held_category": "949",
+    "scope": "Local labels only. No target assignment, profile activation or production admission.",
+    "sha256": "6297c4f37918991d4d05eaadcc7b62e25af6a5f712ac295386789f2cc6456cab"
+  }
+}
