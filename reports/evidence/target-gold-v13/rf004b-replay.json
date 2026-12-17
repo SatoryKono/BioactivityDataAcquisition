@@ -1,7 +1,7 @@
 {
   "issue": 14566,
   "scope": "RF-004b / V37 isolated adapter projection and Parquet readback. No operational admission.",
-  "base_commit": "144d59c2ec8aea4b86f81d2beeca99aba18132d8",
+  "base_commit": "abd47b2b3eb5855d1afd9a21e1b17de9b6555738",
   "gold_v13": {
     "delta_id": "1ae0e175-045e-418f-b537-e6623be4aabb",
     "denominator": 9142,

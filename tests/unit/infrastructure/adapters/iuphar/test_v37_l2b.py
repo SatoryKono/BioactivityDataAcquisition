@@ -35,7 +35,7 @@ _WHEN = "2026-12-17T00:00:00Z"
 
 @pytest.fixture(scope="module")
 def bundle(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Reconstruct the shared V37 snapshot and load both immutable profiles."""
+    """Reconstruct the shared V37 snapshot and load the immutable profiles."""
     sink = tmp_path_factory.mktemp("l2b") / "bundle"
     build_snapshot_bundle(
         acquisition=_SOURCES / "acquisition/acquisition.json",
@@ -54,6 +54,7 @@ def bundle(tmp_path_factory: pytest.TempPathFactory) -> Path:
         shutil.copyfile(src, sink / src.name)
     for folder, file in (
         (_BASE, "base.json"),
+        (_CONFIG / "v37-offline-l2a", "l2a.json"),
         (_CONFIG / "v37-offline-l2b", "l2b.json"),
     ):
         shutil.copyfile(folder / "profile-offline.template.json", sink / file)
@@ -122,9 +123,10 @@ def _classify(adapter, item):
     "target",
     ["CHEMBL1250349", "CHEMBL2311237", "CHEMBL4630804", "CHEMBL4680035", "CHEMBL5045"],
 )
-def test_only_scoped_local_proposals_project(bundle, candidate, target):
+@pytest.mark.parametrize("control", ["base.json", "l2a.json"])
+def test_only_scoped_local_proposals_project(bundle, candidate, target, control):
     item, label = _input(target)
-    path = bundle / "base.json"
+    path = bundle / control
     profile = load_profile(
         path, sha256(path.read_bytes()).hexdigest(), require_acceptance=False
     )

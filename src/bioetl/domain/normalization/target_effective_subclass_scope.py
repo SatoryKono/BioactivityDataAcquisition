@@ -18,6 +18,50 @@ from bioetl.domain.normalization.target_subclass_reviews import (
     valid_reviewed_working_subclass,
 )
 
+_SPPL2A = "CHEMBL4105913"
+_SINGLE_PROTEIN = "SINGLE PROTEIN"
+# Public SHA-256 of v37-offline-l2a/profile-offline.template.json.
+L2A_PROFILE = "7a64a7b0b00fd4923d7d845603fc1c58a53cc34cfaf620b3b2b7c0fd6b486db4"  # pragma: allowlist secret
+_LEDGER = "569c0da7f933c81c1823060cfd40ed4ac7a6ac4fb39c80d667d601655cdec6a8"  # pragma: allowlist secret
+_ACTIVITY = {
+    _SPPL2A: SubclassReview(
+        "D3ZNG3",
+        "17765",
+        "10116",
+        "Hydrolase",
+        (
+            "UniProt:D3ZNG3",
+            "RefSeq:NP_001101240.1",
+            "PMID:29359565",
+            f"rf001a-review.csv@sha256:{_LEDGER}#CHEMBL4105913",
+        ),
+        form="Signal peptide peptidase-like 2A",
+    ),
+}
+_PARENT = {
+    "effective_class": "Enzyme",
+    "effective_source": "local_rule",
+    "local_class": "Enzyme",
+    "decision_status": "resolved",
+    "iuphar_match_status": "source_unavailable",
+    "conflict_codes": '["source_unavailable"]',
+    "target_subclass_status": "unassigned",
+    "ec_assignment_status": "unassigned",
+    "iuphar_class": None,
+    "iuphar_target_id": None,
+    "target_working_subclass": None,
+    "iuphar_subclasses": "[]",
+    "local_subclasses": "[]",
+    "target_class_profile_sha256": L2A_PROFILE,
+}
+_ACTIVITY_EVIDENCE = {
+    "profile_sha256": L2A_PROFILE,
+    "reason": "source_unavailable",
+    "provider_target_id": None,
+}
+type _Row = Mapping[str, object]
+
+
 # Reviewed GtoPdb 2026.3.1 family IDs, including narrower subfamilies.
 _TRANSPORTER_SUBGROUPS = {
     "ABC": {"152": "ABCB", "153": "ABCC"},
@@ -88,7 +132,7 @@ def scoped_subclass_review(
     reviews: Mapping[str, SubclassReview],
 ) -> SubclassReview | None:
     review = reviews.get(str(evidence.get("target_id")))
-    if review is None or evidence.get("entity") != "SINGLE PROTEIN":
+    if review is None or evidence.get("entity") != _SINGLE_PROTEIN:
         return None
     scope = (
         evidence.get("accession"),
@@ -113,6 +157,73 @@ def verified_transporter_review(
     } and not valid_reviewed_working_subclass(row, evidence):
         return None
     return scoped_subclass_review(row, evidence, TRANSPORTER_REVIEWS)
+
+
+def _unassigned(row: _Row, evidence: _Row) -> bool:
+    return (
+        all(row.get(k) == v for k, v in _PARENT.items())
+        and all(evidence.get(k) == v for k, v in _ACTIVITY_EVIDENCE.items())
+        and row.get("effective_subclasses")
+        in (None, "[]", '["Unresolved enzyme subclass"]', '["Hydrolase"]')
+    )
+
+
+def reviewed_activity(row: _Row, evidence: _Row, ec: _Row) -> SubclassReview | None:
+    """Only supplement an abstention within the pinned component and form."""
+    review = scoped_subclass_review(row, evidence, _ACTIVITY)
+    if review is None or not _unassigned(row, evidence):
+        return None
+    if not _matches_form(row, ec, review) or not _component_columns(row, review):
+        return None
+    return review
+
+
+def _component_columns(row: _Row, review: SubclassReview) -> bool:
+    component = _parse_json_object(row.get("target_components"))
+    identity = {
+        "accession": review.accession,
+        "component_id": int(review.component_id),
+        "component_description": review.form,
+        "component_type": "PROTEIN",
+        "relationship": _SINGLE_PROTEIN,
+    }
+    if not component or any(component.get(k) != v for k, v in identity.items()):
+        return False
+    expected = {
+        "component_ids": [int(review.component_id)],
+        "component_descriptions": [review.form],
+        "component_types": ["PROTEIN"],
+        "component_relationships": [_SINGLE_PROTEIN],
+    }
+    return all(
+        _parse_json_array(row.get(key)) == values for key, values in expected.items()
+    )
+
+
+def _matches_form(row: _Row, ec: _Row, review: SubclassReview) -> bool:
+    expected: dict[str, object] = {
+        "target_id": _SPPL2A,
+        "entity": _SINGLE_PROTEIN,
+        "taxon": review.taxon,
+        "accession": review.accession,
+        "component_id": review.component_id,
+        "component_form": review.form,
+        "component_codes": [],
+    }
+    return (
+        _target_matches(row, review)
+        and all(ec.get(k) == v for k, v in expected.items())
+        and valid_ec_decision(row)
+    )
+
+
+def _target_matches(row: _Row, review: SubclassReview) -> bool:
+    return (
+        row.get("target_id") == _SPPL2A
+        and row.get("target_type") == _SINGLE_PROTEIN
+        and row.get("species_group_flag") is False
+        and target_scope_taxon_id(row) == review.taxon
+    )
 
 
 # RF-004b. The profile hash is the public V37 L2B template digest.
@@ -152,10 +263,9 @@ _OPT_ARRAYS = (
     "iuphar_family_paths",
     "local_subclasses",
 )
-type _OptRow = Mapping[str, object]
 
 
-def _eligible_other_parent(row: _OptRow) -> bool:
+def _eligible_other_parent(row: _Row) -> bool:
     return (
         row.get("species_group_flag") is False
         and all(row.get(key) == value for key, value in _OPT_PARENT.items())
@@ -165,41 +275,19 @@ def _eligible_other_parent(row: _OptRow) -> bool:
     )
 
 
-def _exact_other_form(row: _OptRow, review: SubclassReview) -> bool:
-    component = _parse_json_object(row.get("target_components"))
-    identity = {
-        "accession": review.accession,
-        "component_id": int(review.component_id),
-        "component_description": review.form,
-        "component_type": "PROTEIN",
-        "relationship": "SINGLE PROTEIN",
-    }
-    if not component or any(
-        component.get(key) != value for key, value in identity.items()
-    ):
-        return False
-    arrays = {
-        "component_accessions": review.accession,
-        "component_ids": int(review.component_id),
-        "component_descriptions": review.form,
-        "component_types": "PROTEIN",
-        "component_relationships": "SINGLE PROTEIN",
-    }
+def _exact_other_form(row: _Row, review: SubclassReview) -> bool:
     # The ChEMBL component description for rat STAT1 lacks the terminal numeral.
     name = f"{review.form} 1" if review.accession == "Q6P6Q7" else review.form
     return (
         row.get("pref_name") == name
         and target_scope_taxon_id(row) == review.taxon
         and row.get("organism") == _OPT_SPECIES[review.taxon]
-        and all(
-            _parse_json_array(row.get(key)) == [value] for key, value in arrays.items()
-        )
+        and _parse_json_array(row.get("component_accessions")) == [review.accession]
+        and _component_columns(row, review)
     )
 
 
-def _matches_other_source(
-    row: _OptRow, evidence: _OptRow, review: SubclassReview
-) -> bool:
+def _matches_other_source(row: _Row, evidence: _Row, review: SubclassReview) -> bool:
     ec = _parse_json_object(row.get("ec_evidence"))
     target = row.get("target_id")
     expected = {
@@ -229,7 +317,7 @@ def _matches_other_source(
     )
 
 
-def reviewed_other_family(row: _OptRow, evidence: _OptRow) -> SubclassReview | None:
+def reviewed_other_family(row: _Row, evidence: _Row) -> SubclassReview | None:
     """Require a verified parent, exact primary component and unassigned subclass."""
     review = scoped_subclass_review(row, evidence, OTHER_PROTEIN_REVIEWS)
     if not review or not _eligible_other_parent(row):
