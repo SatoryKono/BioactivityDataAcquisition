@@ -18,9 +18,9 @@ from .primary_component import primary_component_form, project_primary_component
 V37_PROFILE_SHA256 = "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"  # pragma: allowlist secret
 _REVIEWS = "70e50ef77313216dc2debb6b80894457fd9d385889b177a745d29584c76aba28"  # pragma: allowlist secret
 _OTHER = "Other Protein Target"
-_CODE = re.compile(r"[1-7](?:\.[0-9]+){3}")
+_CODE = re.compile(r"[1-7](?:\.\d+){3}", re.ASCII)
 # ExplorEnz history supersedes the older Swiss-Prot / ENZYME nomenclature.
-_TRANSFERRED = frozenset({"3.6.4.10", "3.6.4.12", "3.6.4.13"})
+_TRANSFERRED = frozenset(f"3.6.4.{serial}" for serial in (10, 12, 13))
 type Row = Mapping[str, object]
 
 
@@ -101,7 +101,13 @@ def review_ec(row: Row, observed: ReactionEvidence) -> str:
         or not all(isinstance(c, str) for c in codes)
     ):
         return "missing_component_ec"
-    reported = frozenset(codes)
+    return _review_reactions(row, observed, evidence, frozenset(codes))
+
+
+def _review_reactions(
+    row: Row, observed: ReactionEvidence, evidence: Row, reported: frozenset[str]
+) -> str:
+    """Compare component EC numbers to the exact protein's reaction evidence."""
     if _TRANSFERRED.intersection(reported | observed.reactions):
         return "transferred_ec"
     full = frozenset(c for c in reported if _CODE.fullmatch(c))

@@ -215,6 +215,7 @@ def test_concordance_preserves_review_and_distinguishes_attribution() -> None:
         (("3.5.1.88", "3.4.-.-"), "incomplete_ec"),
         (("3.5.1.88", "3.5.1.n3"), "incomplete_ec"),
         (("3.5.1.-",), "incomplete_ec"),
+        (("3.5.1.\uff18\uff18",), "incomplete_ec"),
         (("3.5.1.88", "2.7.1.1"), "reaction_disagreement"),
         ((), "missing_component_ec"),
     ],
