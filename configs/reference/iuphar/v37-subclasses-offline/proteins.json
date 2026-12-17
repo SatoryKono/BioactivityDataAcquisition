@@ -1,0 +1,788 @@
+{
+  "CHEMBL1250379": {
+    "accession": "Q15717",
+    "taxon": "9606",
+    "component_id": "5366",
+    "form": "ELAV-like protein 1",
+    "name": "ELAV-like protein 1",
+    "gene": "ELAVL1",
+    "input_sha256": "49eb4622dcfffbea2b2fb269b7bc41d6ad0ebc71ef3207c29da8855a05cfea0e",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "family_function",
+    "pmids": [
+      "23519412",
+      "18285462"
+    ],
+    "reason": "HuR recognition domains bind AU-rich RNA elements.",
+    "limitation": "The proposal concerns RNA recognition, not every interactor affecting transcript stability.",
+    "uniprot_record_sha256": "b1caf5ffcbd873418cca4bccf5c63790b5b55b8951569e3218da0bffda903c19"
+  },
+  "CHEMBL1275217": {
+    "accession": "P13501",
+    "taxon": "9606",
+    "component_id": "5166",
+    "form": "C-C motif chemokine 5",
+    "name": "C-C motif chemokine 5",
+    "gene": "CCL5",
+    "input_sha256": "52c35f66d1b2441b9f529823cddcf76f8d1b99fdd86ab05694611a4f9b3fa37f",
+    "label": "Chemokines",
+    "method": "family_function",
+    "pmids": [
+      "1380064"
+    ],
+    "reason": "Human platelet RANTES mediates eosinophil chemotaxis.",
+    "limitation": "Platelet origin by itself does not establish chemotactic activity.",
+    "uniprot_record_sha256": "0f21b46854654ac425a2125d96c61ea58d00151bb80000f806c79970e835179d"
+  },
+  "CHEMBL1293302": {
+    "accession": "Q17339",
+    "taxon": "6239",
+    "component_id": "5134",
+    "form": "Female germline-specific tumor suppressor gld-1",
+    "name": "Female germline-specific tumor suppressor gld-1",
+    "gene": "gld-1",
+    "input_sha256": "d6c18f17ad534f08fab806aae7a48b02590b7a30e205d66225d152ed2a8d95ec",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "component_function",
+    "pmids": [
+      "20573244"
+    ],
+    "reason": "The C. elegans GLD-1 protein binds defined target RNA motifs.",
+    "limitation": "The experiment also examines mouse Qk-1. Only worm GLD-1 supports this decision.",
+    "uniprot_record_sha256": "6c254fa64998fbe926dc0e1326fa3d3bd0c1dd8aebe0ee86a91268565a133661"
+  },
+  "CHEMBL1293317": {
+    "accession": "Q9NR56",
+    "taxon": "9606",
+    "component_id": "5192",
+    "form": "Muscleblind-like protein 1",
+    "name": "Muscleblind-like protein 1",
+    "gene": "MBNL1",
+    "input_sha256": "9e74002da27a483827acbc34fae15f90bc506118f43d5ba9eecc585bac25d4bc",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "family_function",
+    "pmids": [
+      "19470458"
+    ],
+    "reason": "MBNL1 binds a structured RNA element in the alternative splicing assay.",
+    "limitation": "An effect on exon inclusion alone would not establish direct binding.",
+    "uniprot_record_sha256": "fa4e4d35554660f3efc57d11a1b613641503e40817016819060dc50fa0f8a1f6"
+  },
+  "CHEMBL1293321": {
+    "accession": "O60583",
+    "taxon": "9606",
+    "component_id": "5327",
+    "form": "Cyclin-T2",
+    "name": "Cyclin-T2",
+    "gene": "CCNT2",
+    "input_sha256": "350d3ffc93d71c98051dc4ee2c1dd8f75c6fba78a18654d22b29845b00e5ec94",
+    "label": "Cyclins",
+    "method": "family_function",
+    "pmids": [
+      "15563843",
+      "16331689"
+    ],
+    "reason": "Cyclin T2 provides regulatory and substrate-recognition functions in the CDK9 pair.",
+    "limitation": "Partner observations for T2a do not establish isoform-specific kinetics for T2b.",
+    "uniprot_record_sha256": "f6f393272fb9442ef51be4a57753fa4000ce9d7770fd78bf8d24d468a9019fec"
+  },
+  "CHEMBL1649052": {
+    "accession": "P13500",
+    "taxon": "9606",
+    "component_id": "5099",
+    "form": "C-C motif chemokine 2",
+    "name": "C-C motif chemokine 2",
+    "gene": "CCL2",
+    "input_sha256": "288b9d0e365f4c313f571e1dc7df8af8b715db514db61161020bd58920fe478a",
+    "label": "Chemokines",
+    "method": "family_function",
+    "pmids": [
+      "8195247"
+    ],
+    "reason": "Human MCP-1 has experimentally examined monocyte chemoattractant activity.",
+    "limitation": "The evidence concerns the ligand and does not classify CCR2.",
+    "uniprot_record_sha256": "c1d126f455db1dcacceb71a2b333d93f22dc0d827f9221e57e5dcfb635c42ffc"
+  },
+  "CHEMBL1795190": {
+    "accession": "Q07666",
+    "taxon": "9606",
+    "component_id": "5765",
+    "form": "KH domain-containing, RNA-binding, signal transduction-associated protein 1",
+    "name": "KH domain-containing, RNA-binding, signal transduction-associated protein 1",
+    "gene": "KHDRBS1",
+    "input_sha256": "68377cfd34882ee868d2b0685cf14f4c925c85dcee45b4cbc7fb3013ed3efdd3",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "family_function",
+    "pmids": [
+      "15021911"
+    ],
+    "reason": "Sam68 binds poly(U) RNA with modulation by acetylation.",
+    "limitation": "No inference is made from kinase association or from a KH domain alone.",
+    "uniprot_record_sha256": "e14e6c3ce71c12789b862179b66116a70a93d15e2c581eb08b6178af06d9561c"
+  },
+  "CHEMBL2108": {
+    "accession": "O60563",
+    "taxon": "9606",
+    "component_id": "450",
+    "form": "Cyclin-T1",
+    "name": "Cyclin-T1",
+    "gene": "CCNT1",
+    "input_sha256": "37743334336754e79f1f7a8edb8426257b617854721cefaaf823cf260a818f61",
+    "label": "Cyclins",
+    "method": "working_group",
+    "pmids": [
+      "10329125",
+      "15563843"
+    ],
+    "reason": "Cyclin T1 regulates CDK9 and substrate recognition in P-TEFb.",
+    "limitation": "The kinase activity belongs to CDK9.",
+    "uniprot_record_sha256": "cb291e0233490eccb6ef01d1a5368257f47ef64b1f10204e9154771ef5187329"
+  },
+  "CHEMBL2120": {
+    "accession": "P05230",
+    "taxon": "9606",
+    "component_id": "462",
+    "form": "Fibroblast growth factor 1",
+    "name": "Fibroblast growth factor 1",
+    "gene": "FGF1",
+    "input_sha256": "e6aabbd68b0f455031d6d69ed5f51e6dc32f4e78971bb58ae3c7992c1caa9686",
+    "label": "Growth factors",
+    "method": "working_group",
+    "pmids": [
+      "16597617",
+      "18441324"
+    ],
+    "reason": "FGF1 acts as a ligand in fibroblast growth factor receptor signaling.",
+    "limitation": "Integrin binding alone would not imply growth factor activity.",
+    "uniprot_record_sha256": "837f36befda8ca363f67654b533b8c8f1efa0f92aa8e3662870da9b118c056c9"
+  },
+  "CHEMBL2139": {
+    "accession": "P24592",
+    "taxon": "9606",
+    "component_id": "481",
+    "form": "Insulin-like growth factor-binding protein 6",
+    "name": "Insulin-like growth factor-binding protein 6",
+    "gene": "IGFBP6",
+    "input_sha256": "8ca99801a5ad6d557986f38837c26f6be54f8e958fe4110444b74c63518f96a9",
+    "label": "Growth factor-binding proteins",
+    "method": "working_group",
+    "pmids": [
+      "10407151",
+      "7683532"
+    ],
+    "reason": "The intact human IGFBP6 protein binds IGF ligands directly in comparative studies.",
+    "limitation": "Its IGF-independent interactions do not make this a receptor.",
+    "uniprot_record_sha256": "bf70136f0d95137a9cdfe86f5f4d49c493c31bb630a8f98c4dc62309b4e300e7"
+  },
+  "CHEMBL2157": {
+    "accession": "P10145",
+    "taxon": "9606",
+    "component_id": "499",
+    "form": "Interleukin-8",
+    "name": "Interleukin-8",
+    "gene": "CXCL8",
+    "input_sha256": "2a277889d2c0bb8c325281dd39e425626f7aaec389b0ed05900ba36ba7b1190c",
+    "label": "Chemokines",
+    "method": "working_group",
+    "pmids": [
+      "11971003",
+      "11978786"
+    ],
+    "reason": "Human IL-8 acts on neutrophils as a CXC chemokine.",
+    "limitation": "The reviewed group does not specify a processed isoform.",
+    "uniprot_record_sha256": "21a594643681395382f92deb4e00c24d928b7ab6b6ca4af7d7d3a0b906b38bd0"
+  },
+  "CHEMBL2165": {
+    "accession": "P51946",
+    "taxon": "9606",
+    "component_id": "506",
+    "form": "Cyclin-H",
+    "name": "Cyclin-H",
+    "gene": "CCNH",
+    "input_sha256": "faf33eadd9872a5f65cb1315a67e659e74ec7db420dd5d367a715f5ca21485c3",
+    "label": "Cyclins",
+    "method": "working_group",
+    "pmids": [
+      "7533895",
+      "10024882"
+    ],
+    "reason": "Cyclin H participates in the CDK7 regulatory complex in human TFIIH.",
+    "limitation": "The role of the associated kinase cannot be assigned to its cyclin.",
+    "uniprot_record_sha256": "69e88341262c095e389e36dec19fe8dc9d34f374f5b1977c043a872fdfbe3d06"
+  },
+  "CHEMBL2176808": {
+    "accession": "Q9QX72",
+    "taxon": "10116",
+    "component_id": "7022",
+    "form": "Selenocysteine insertion sequence-binding protein 2",
+    "name": "Selenocysteine insertion sequence-binding protein 2",
+    "gene": "Secisbp2",
+    "input_sha256": "bd15bbe447263f056771b957f46edc7a77f01ab09f18992ff038f6b2dab4c90a",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "component_function",
+    "pmids": [
+      "10464275"
+    ],
+    "reason": "Rat SBP2 recognizes the SECIS region of selenoprotein mRNA.",
+    "limitation": "The decision does not transfer the enzyme function of the encoded product.",
+    "uniprot_record_sha256": "e0aeb679b83317cbf317d6a95497aff0d937259d57b6751f60d692ad116cb3f2"
+  },
+  "CHEMBL2216742": {
+    "accession": "P07910",
+    "taxon": "9606",
+    "component_id": "7137",
+    "form": "Heterogeneous nuclear ribonucleoproteins C1/C2",
+    "name": "Heterogeneous nuclear ribonucleoproteins C1/C2",
+    "gene": "HNRNPC",
+    "input_sha256": "92d4a6d2d69a167964594c9596d80e5f72871f81242a0cffa9cf37b62b06f3e2",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "family_function",
+    "pmids": [
+      "25719671"
+    ],
+    "reason": "Human hnRNP C recognizes RNA sites made accessible by altered RNA structure.",
+    "limitation": "The protein is not assigned the methyltransferase activity.",
+    "uniprot_record_sha256": "3a0e63a7faf5d3023e78eda278f0ee1b13bc3f4575c43445cee56d5d8fa76a09"
+  },
+  "CHEMBL2310": {
+    "accession": "P22692",
+    "taxon": "9606",
+    "component_id": "651",
+    "form": "Insulin-like growth factor-binding protein 4",
+    "name": "Insulin-like growth factor-binding protein 4",
+    "gene": "IGFBP4",
+    "input_sha256": "f36ceb234257b35132a13c66705c085a53c7964cd588e8cb17783c2f799642a3",
+    "label": "Growth factor-binding proteins",
+    "method": "component_function",
+    "pmids": [
+      "10407151",
+      "7683532"
+    ],
+    "reason": "Recombinant human IGFBP4 binds IGF-II in the ligand blot and intact binding panel.",
+    "limitation": "Proteolytic fragments are outside this review.",
+    "uniprot_record_sha256": "215c3ea0cc8cfcb378fb9f1abc804aff0574bf358a799b8d1404d661786ebe99"
+  },
+  "CHEMBL2346490": {
+    "accession": "O75909",
+    "taxon": "9606",
+    "component_id": "7311",
+    "form": "Cyclin-K",
+    "name": "Cyclin-K",
+    "gene": "CCNK",
+    "input_sha256": "a7c3d2324fd6e0a7b5707464e16288a74d1459da21ea12b0ba18cb3b36db245a",
+    "label": "Cyclins",
+    "method": "family_function",
+    "pmids": [
+      "22012619",
+      "10574912"
+    ],
+    "reason": "Cyclin K is the regulatory partner in a human CDK12 complex.",
+    "limitation": "Historic CDK9 work does not restrict the protein to a single partner.",
+    "uniprot_record_sha256": "773e7c603b61c32ac2b479dd396302291b4d01a70d6aaf9ba3c732e35e4cfc86"
+  },
+  "CHEMBL2422": {
+    "accession": "P30281",
+    "taxon": "9606",
+    "component_id": "763",
+    "form": "G1/S-specific cyclin-D3",
+    "name": "G1/S-specific cyclin-D3",
+    "gene": "CCND3",
+    "input_sha256": "6a18843b1cdffd75a23704161c366f968e9336da9712a66af4cda513b161205b",
+    "label": "Cyclins",
+    "method": "family_function",
+    "pmids": [
+      "8114739"
+    ],
+    "reason": "D3 associates with CDK6 as a D-type regulatory cyclin in human cells.",
+    "limitation": "The activity of the kinase is not intrinsic to D3.",
+    "uniprot_record_sha256": "c9fd51a08b4a967ecc296a38296d27aabe11f6f30a76a78e4f2749644da41ae1"
+  },
+  "CHEMBL2582": {
+    "accession": "P20248",
+    "taxon": "9606",
+    "component_id": "918",
+    "form": "Cyclin-A2",
+    "name": "Cyclin-A2",
+    "gene": "CCNA2",
+    "input_sha256": "606c82149bd42e538805511e2dc89c4ac5813f09462816ed868f7ffb12ef4a44",
+    "label": "Cyclins",
+    "method": "working_group",
+    "pmids": [
+      "1312467"
+    ],
+    "reason": "The reviewed A2 protein regulates CDK activity during cell-cycle transitions.",
+    "limitation": "The older study names cyclin A, so the reviewed accession is essential to distinguish A1.",
+    "uniprot_record_sha256": "fa00c5c098bd576a18cbb32f879850ffebe9760b46d338df3768a16162bc8c0e"
+  },
+  "CHEMBL2665": {
+    "accession": "P24593",
+    "taxon": "9606",
+    "component_id": "1001",
+    "form": "Insulin-like growth factor-binding protein 5",
+    "name": "Insulin-like growth factor-binding protein 5",
+    "gene": "IGFBP5",
+    "input_sha256": "d9e6fcb2ecb65e087c614071cea643bf435caf62fbab2c7acd46132bdfd70049",
+    "label": "Growth factor-binding proteins",
+    "method": "component_function",
+    "pmids": [
+      "10407151",
+      "7683690"
+    ],
+    "reason": "Human IGFBP5 binds IGFs and modulates their extracellular availability.",
+    "limitation": "Matrix association can change affinity. The decision covers the intact protein only.",
+    "uniprot_record_sha256": "4224ea498f78045c89b4fa24b2cd2c34064096c40fa7a956a178a16b8ee01711"
+  },
+  "CHEMBL2862": {
+    "accession": "P98174",
+    "taxon": "9606",
+    "component_id": "1192",
+    "form": "FYVE, RhoGEF and PH domain-containing protein 1",
+    "name": "FYVE, RhoGEF and PH domain-containing protein 1",
+    "gene": "FGD1",
+    "input_sha256": "d8a5777828bbaae507ab134e3cf6bd10de26b2c2ab9ada1064ad971b2525d88f",
+    "label": "Rho GEFs",
+    "method": "component_function",
+    "pmids": [
+      "8969170"
+    ],
+    "reason": "FGD1 promotes nucleotide exchange on CDC42 through the DH and PH region.",
+    "limitation": "The substrate is the GTPase. FGD1 is the exchange factor.",
+    "uniprot_record_sha256": "166434aaba132ace6d66ea93d31738ea179b648a8479559934db4c51da59207f"
+  },
+  "CHEMBL3088": {
+    "accession": "P18065",
+    "taxon": "9606",
+    "component_id": "1415",
+    "form": "Insulin-like growth factor-binding protein 2",
+    "name": "Insulin-like growth factor-binding protein 2",
+    "gene": "IGFBP2",
+    "input_sha256": "b6c29971b0ff940748c095b50e458bdf9ace1d277efd717c3ca4e9ed2fdf264f",
+    "label": "Growth factor-binding proteins",
+    "method": "component_function",
+    "pmids": [
+      "10407151",
+      "7683646"
+    ],
+    "reason": "The human IGFBP2 protein binds IGF-I and IGF-II in the comparative kinetic study.",
+    "limitation": "Independent signaling functions do not imply growth factor activity of IGFBP2.",
+    "uniprot_record_sha256": "71cfd44bf0cf70701fe5c289b0b9719daffc6b32f8e26cb30e8acb10d0492519"
+  },
+  "CHEMBL3124741": {
+    "accession": "P22626",
+    "taxon": "9606",
+    "component_id": "8339",
+    "form": "Heterogeneous nuclear ribonucleoproteins A2/B1",
+    "name": "Heterogeneous nuclear ribonucleoproteins A2/B1",
+    "gene": "HNRNPA2B1",
+    "input_sha256": "17cb7f871a585b87241531887a7125d3600570b6bc1f9977547abfdc23409ca1",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "component_function",
+    "pmids": [
+      "24356509"
+    ],
+    "reason": "hnRNPA2B1 recognizes miRNA motifs in exosomal sorting.",
+    "limitation": "Sorting or modification alone would not justify an RNA binding assignment.",
+    "uniprot_record_sha256": "8122402e5663f049ee76e6384680a332f0a14a097021fb269ffc5388eacd6139"
+  },
+  "CHEMBL3217391": {
+    "accession": "P80098",
+    "taxon": "9606",
+    "component_id": "8493",
+    "form": "C-C motif chemokine 7",
+    "name": "C-C motif chemokine 7",
+    "gene": "CCL7",
+    "input_sha256": "818db2e3cfee2bb32c1f44fddaf6d5c0e4c6e9ef368f072abf2d4f6c02e1f8cb",
+    "label": "Chemokines",
+    "method": "family_function",
+    "pmids": [
+      "10072545",
+      "9364936"
+    ],
+    "reason": "MCP-3 participates as a CC chemokine in leukocyte signaling assays.",
+    "limitation": "Binding at a particular receptor need not imply activation of that receptor.",
+    "uniprot_record_sha256": "ecbc3866d7e31d6b0c808f0c58004bdbe717ee5897b508c66b3c22aefa1a3e4b"
+  },
+  "CHEMBL3286074": {
+    "accession": "P48061",
+    "taxon": "9606",
+    "component_id": "8619",
+    "form": "Stromal cell-derived factor 1",
+    "name": "Stromal cell-derived factor 1",
+    "gene": "CXCL12",
+    "input_sha256": "57a0031d075f2afbb9247471db747035d07cd25c7cae35695e1927f79f502b18",
+    "label": "Chemokines",
+    "method": "family_function",
+    "pmids": [
+      "8752281",
+      "16107333"
+    ],
+    "reason": "Human SDF-1 is the CXC ligand tested for chemokine receptor signaling.",
+    "limitation": "No exclusive receptor specificity or isoform preference is assigned.",
+    "uniprot_record_sha256": "4790bfa2f162ee0a275755cc3527a334fcf6fceecd53b3a2345c6c9e9618df2c"
+  },
+  "CHEMBL3286075": {
+    "accession": "P02776",
+    "taxon": "9606",
+    "component_id": "8620",
+    "form": "Platelet factor 4",
+    "name": "Platelet factor 4",
+    "gene": "PF4",
+    "input_sha256": "7e479abf4a87b4a1503cae92d9d483df4106ad84cebc4e5db2d68be4eea2da99",
+    "label": "Chemokines",
+    "method": "family_function",
+    "pmids": [
+      "18174362",
+      "29930254"
+    ],
+    "reason": "Platelet factor 4 is CXCL4 with chemotactic effects in defined cellular contexts.",
+    "limitation": "Activity depends on cell type and does not extend to every CXCR3 splice variant.",
+    "uniprot_record_sha256": "65eb2b31fb761aa2924cef74a92a94fd220b18cbb0646834699f85fbdcbc14e3"
+  },
+  "CHEMBL3286077": {
+    "accession": "P51671",
+    "taxon": "9606",
+    "component_id": "8622",
+    "form": "Eotaxin",
+    "name": "Eotaxin",
+    "gene": "CCL11",
+    "input_sha256": "c644a7fb26096e767185bdb8817a1ffa1487145b6308b9706fdd230535c30dbf",
+    "label": "Chemokines",
+    "method": "family_function",
+    "pmids": [
+      "8597956",
+      "10072545"
+    ],
+    "reason": "Human eotaxin stimulates eosinophil chemotaxis.",
+    "limitation": "The evidence is specific to CCL11 and does not transfer between eotaxins.",
+    "uniprot_record_sha256": "63ddffad972abd8609c8cda26e8ece2a8b9aab0914427cb0cd127236d22fc2e1"
+  },
+  "CHEMBL3712964": {
+    "accession": "P02778",
+    "taxon": "9606",
+    "component_id": "15118",
+    "form": "C-X-C motif chemokine 10",
+    "name": "C-X-C motif chemokine 10",
+    "gene": "CXCL10",
+    "input_sha256": "be07235f54bfea3f3c910d1fb9351e806628067f2a28515ec5bf355d164e8e6d",
+    "label": "Chemokines",
+    "method": "family_function",
+    "pmids": [
+      "12663757",
+      "12782716"
+    ],
+    "reason": "Human CXCL10 participates as a T-cell chemoattractant and CXCR3 ligand.",
+    "limitation": "The label does not infer a uniform effect across receptor variants.",
+    "uniprot_record_sha256": "8e7f0fd632241b494cb86213bb0ab90c4edb51cb2ae4834790f1895f2eb553e6"
+  },
+  "CHEMBL3997": {
+    "accession": "P17936",
+    "taxon": "9606",
+    "component_id": "2316",
+    "form": "Insulin-like growth factor-binding protein 3",
+    "name": "Insulin-like growth factor-binding protein 3",
+    "gene": "IGFBP3",
+    "input_sha256": "2682c49798566330d22050758023f0bda9c1b319ea19e7b723ba556314901334",
+    "label": "Growth factor-binding proteins",
+    "method": "component_function",
+    "pmids": [
+      "10407151",
+      "7679979"
+    ],
+    "reason": "Intact human IGFBP3 binds insulin-like growth factors directly.",
+    "limitation": "Its additional IGF-independent actions cannot establish a receptor class.",
+    "uniprot_record_sha256": "61845e9efa05121be50872eaf5ea4a325a188634fdde8733edffcc1ffa91d95d"
+  },
+  "CHEMBL4178": {
+    "accession": "P08833",
+    "taxon": "9606",
+    "component_id": "2497",
+    "form": "Insulin-like growth factor-binding protein 1",
+    "name": "Insulin-like growth factor-binding protein 1",
+    "gene": "IGFBP1",
+    "input_sha256": "6f2d8c003ad15bd618a415d710903b097163309df555a1ab3d5409e20613b00e",
+    "label": "Growth factor-binding proteins",
+    "method": "component_function",
+    "pmids": [
+      "10407151",
+      "7679979"
+    ],
+    "reason": "The human IGFBP1 component binds IGF ligands in the comparative affinity analysis.",
+    "limitation": "The group does not encode a modification-specific affinity.",
+    "uniprot_record_sha256": "80bafabd9ded8def0e214281a03b350063111f527d466dc26786904fe32dc51c"
+  },
+  "CHEMBL4295673": {
+    "accession": "O75153",
+    "taxon": "9606",
+    "component_id": "18094",
+    "form": "Clustered mitochondria protein homolog",
+    "name": "Clustered mitochondria protein homolog",
+    "gene": "CLUH",
+    "input_sha256": "0f72d01cf51830cd85d350831578a37e7e925f261f0117700f98474bbbbee99c",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "family_function",
+    "pmids": [
+      "25349259"
+    ],
+    "reason": "The CLUH protein associates selectively with mRNAs for mitochondrial proteins.",
+    "limitation": "Mitochondrial proximity alone would not justify RNA binding.",
+    "uniprot_record_sha256": "e4060302176bd42b8e8b1644d645b398f4c95ce7485ab88a17eb3da71eebe8b3"
+  },
+  "CHEMBL4295871": {
+    "accession": "Q6XZF7",
+    "taxon": "9606",
+    "component_id": "18290",
+    "form": "Dynamin-binding protein",
+    "name": "Dynamin-binding protein",
+    "gene": "DNMBP",
+    "input_sha256": "be1c30c2c9a8ffe123cfce085820095133de4d303873beb042877c1cb1ecc764",
+    "label": "Rho GEFs",
+    "method": "component_function",
+    "pmids": [
+      "17015620",
+      "20479467"
+    ],
+    "reason": "The human Tuba protein acts as a CDC42 exchange factor in epithelial organization.",
+    "limitation": "Rescue in heterologous cells supports the tested human protein only.",
+    "uniprot_record_sha256": "63ed5c6f083b6eb3404993d79c41f1b07678ac4e13d4c1ab855ef80bda7cbe44"
+  },
+  "CHEMBL4295915": {
+    "accession": "Q92583",
+    "taxon": "9606",
+    "component_id": "18334",
+    "form": "C-C motif chemokine 17",
+    "name": "C-C motif chemokine 17",
+    "gene": "CCL17",
+    "input_sha256": "2916ce5ae8df8de8b676b87d1b2bca667d2968d0aab6b6f08bda6dd6a321537f",
+    "label": "Chemokines",
+    "method": "family_function",
+    "pmids": [
+      "8702936"
+    ],
+    "reason": "TARC acts as a T-cell-directed CC chemokine.",
+    "limitation": "Tissue expression alone is insufficient. The study evaluates the recombinant ligand.",
+    "uniprot_record_sha256": "9ffe20ea0256f7824a88985c8b4e4958e66a7352b8cb0cc944a7664c6016e252"
+  },
+  "CHEMBL4523238": {
+    "accession": "P52597",
+    "taxon": "9606",
+    "component_id": "18739",
+    "form": "Heterogeneous nuclear ribonucleoprotein F",
+    "name": "Heterogeneous nuclear ribonucleoprotein F",
+    "gene": "HNRNPF",
+    "input_sha256": "a3997731ba5741dbb30c3b61732ee74a5e267fde0e5da30395320e88337f9c4f",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "component_function",
+    "pmids": [
+      "20526337"
+    ],
+    "reason": "Human hnRNP F recognizes G-rich RNA through direct contacts.",
+    "limitation": "A related hnRNP name is insufficient to infer this interaction.",
+    "uniprot_record_sha256": "7773565d56cfcd5ea380ef2765166e24c988790c58923d4facfddcbb0a99a202"
+  },
+  "CHEMBL5465263": {
+    "accession": "Q9NZI8",
+    "taxon": "9606",
+    "component_id": "22800",
+    "form": "Insulin-like growth factor 2 mRNA-binding protein 1",
+    "name": "Insulin-like growth factor 2 mRNA-binding protein 1",
+    "gene": "IGF2BP1",
+    "input_sha256": "96e2e56aba146d5cdf8994671bd8467a48ec5fd4a3e935cb1c4d9857fd2a1b54",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "family_function",
+    "pmids": [
+      "19029303"
+    ],
+    "reason": "IGF2BP1 recognizes and stabilizes c-myc RNA through the instability determinant.",
+    "limitation": "The IGF name refers to a transcript target, not IGF peptide binding.",
+    "uniprot_record_sha256": "11f9829edf5dd7c5b0f0f667167e7ecac7c933cba3c15a227a6c35ddf02ec68b"
+  },
+  "CHEMBL5725018": {
+    "accession": "Q92974",
+    "taxon": "9606",
+    "component_id": "23165",
+    "form": "Rho guanine nucleotide exchange factor 2",
+    "name": "Rho guanine nucleotide exchange factor 2",
+    "gene": "ARHGEF2",
+    "input_sha256": "cf23cd3b5905f39036e8647160e3244f271fdbb943ac7dae72eae47c70f8cc4a",
+    "label": "Rho GEFs",
+    "method": "component_function",
+    "pmids": [
+      "9857026"
+    ],
+    "reason": "GEF-H1 has demonstrated nucleotide exchange activity toward Rho-family proteins.",
+    "limitation": "Microtubule association alone would not justify the group.",
+    "uniprot_record_sha256": "e77d11b8a81b7558d8c159df4d1c04e02053f730edfc4d5ca19e510e141551ae"
+  },
+  "CHEMBL5725147": {
+    "accession": "P38159",
+    "taxon": "9606",
+    "component_id": "23293",
+    "form": "RNA-binding motif protein, X chromosome",
+    "name": "RNA-binding motif protein, X chromosome",
+    "gene": "RBMX",
+    "input_sha256": "3e81644ca3663dd055595bc8ba87e5a7d18bce754858164f0d6efbc733156d14",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "component_function",
+    "pmids": [
+      "21327109"
+    ],
+    "reason": "hnRNP G has an experimentally characterized auxiliary RNA binding region.",
+    "limitation": "Association with a transcription unit does not itself demonstrate binding.",
+    "uniprot_record_sha256": "2b1faa9522bfcbc9d47605c9dbb81e013b4f10e84be8c88a52607a15e1bad5c9"
+  },
+  "CHEMBL5725150": {
+    "accession": "P49756",
+    "taxon": "9606",
+    "component_id": "23296",
+    "form": "RNA-binding protein 25",
+    "name": "RNA-binding protein 25",
+    "gene": "RBM25",
+    "input_sha256": "f9062ab6846d9e8994ef77d4a0e1d5776beaca9a378570aa5aca2b0f7347ecf7",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "component_function",
+    "pmids": [
+      "18663000"
+    ],
+    "reason": "RBM25 recognizes an exonic RNA element in Bcl-x pre-mRNA.",
+    "limitation": "Splicing regulation alone is insufficient and Bcl-x is the transcript target.",
+    "uniprot_record_sha256": "dadb9963f10792e81c2be136c45521587a57a2353edc7259d2e22e8f43b231f9"
+  },
+  "CHEMBL6066528": {
+    "accession": "A1L390",
+    "taxon": "9606",
+    "component_id": "23719",
+    "form": "Pleckstrin homology domain-containing family G member 3",
+    "name": "Pleckstrin homology domain-containing family G member 3",
+    "gene": "PLEKHG3",
+    "input_sha256": "01f028a8cce2d8b6e9c56c3824f412139f7aaad32cce964c3b9124853b475f69",
+    "label": "Rho GEFs",
+    "method": "component_function",
+    "pmids": [
+      "27555588"
+    ],
+    "reason": "PLEKHG3 promotes Rac and CDC42 activation through Rho exchange activity.",
+    "limitation": "Localization to polymerized actin alone would be insufficient.",
+    "uniprot_record_sha256": "db347cdff9de7fb5b015bf1c6c6747d5e0f61aed931429f571d78118adbf5ec9"
+  },
+  "CHEMBL6066968": {
+    "accession": "P10155",
+    "taxon": "9606",
+    "component_id": "23833",
+    "form": "RNA-binding protein RO60",
+    "name": "RNA-binding protein RO60",
+    "gene": "RO60",
+    "input_sha256": "15e66011621acf8398fea1d6aa29174b30d0435f1c48389c9ef7762cd90fd58a",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "family_function",
+    "pmids": [
+      "26382853"
+    ],
+    "reason": "Ro60 binds endogenous retroelement RNAs in human cells.",
+    "limitation": "Antigenicity alone does not establish RNA recognition.",
+    "uniprot_record_sha256": "3a5fcf46eac4f6583c5246695ef71a93445f1debd373b22393de745200341b6a"
+  },
+  "CHEMBL6067173": {
+    "accession": "Q96T37",
+    "taxon": "9606",
+    "component_id": "24030",
+    "form": "RNA-binding protein 15",
+    "name": "RNA-binding protein 15",
+    "gene": "RBM15",
+    "input_sha256": "39923fefcdeee8fb9f19b611510088c921c89ed24784f3f9e2542877661eb75d",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "family_function",
+    "pmids": [
+      "17001072"
+    ],
+    "reason": "RBM15 binds the RNA transport element that recruits the export machinery.",
+    "limitation": "RNA export alone does not imply a transmembrane transporter.",
+    "uniprot_record_sha256": "f88e1e8e91ea5c92067e03efba5173299ef9f18e15641d32f449e38d335e3341"
+  },
+  "CHEMBL6067206": {
+    "accession": "Q8TB72",
+    "taxon": "9606",
+    "component_id": "24063",
+    "form": "Pumilio homolog 2",
+    "name": "Pumilio homolog 2",
+    "gene": "PUM2",
+    "input_sha256": "dd73817e8caf2456ec44ce456034390f0aa80eb460ceab45f8353f02c0d2e675",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "component_function",
+    "pmids": [
+      "21397187",
+      "18776931"
+    ],
+    "reason": "Human PUM2 binds cognate RNA in structural and affinity measurements.",
+    "limitation": "PUM2 was examined directly, independently of inference from PUM1.",
+    "uniprot_record_sha256": "62336ed2fd38597c65910fd10fffa54760d5325b28013ecfb84f9726c8ad22fa"
+  },
+  "CHEMBL6067257": {
+    "accession": "Q14671",
+    "taxon": "9606",
+    "component_id": "24114",
+    "form": "Pumilio homolog 1",
+    "name": "Pumilio homolog 1",
+    "gene": "PUM1",
+    "input_sha256": "b9a86008ed09bdcf01e1509431241f985cf997cabe3e9fc9035ed3ad274e1317",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "component_function",
+    "pmids": [
+      "21397187",
+      "18776931"
+    ],
+    "reason": "Human PUM1 directly recognizes target mRNA sequences in the comparative study.",
+    "limitation": "Recognition of RNA is distinct from a quantitative prediction for PUM2.",
+    "uniprot_record_sha256": "2bce9debb36a8bace76ef628a22584f5bfcd958825a9468d179ed831ded0e57b"
+  },
+  "CHEMBL6067412": {
+    "accession": "Q8NEY8",
+    "taxon": "9606",
+    "component_id": "24269",
+    "form": "Periphilin-1",
+    "name": "Periphilin-1",
+    "gene": "PPHLN1",
+    "input_sha256": "bfc1f5b2ba8970c430e6aba1f3cc21734ab12ed217cbabc993623be2d877e478",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "component_function",
+    "pmids": [
+      "39658355"
+    ],
+    "reason": "Periphilin mediates RNA binding within HUSH in the binding and deletion assays.",
+    "limitation": "The HUSH complex role is not attributed indiscriminately to all subunits.",
+    "uniprot_record_sha256": "1ea5ee04036b2583fce399be46596f4142dd7885a8ff3025c5fa079bf4928760"
+  },
+  "CHEMBL6067442": {
+    "accession": "Q92917",
+    "taxon": "9606",
+    "component_id": "24299",
+    "form": "G-patch domain and KOW motifs-containing protein",
+    "name": "G-patch domain and KOW motifs-containing protein",
+    "gene": "GPKOW",
+    "input_sha256": "bc0f557c7eb1c771ecd650960462a918ed44eb9840026ef7fc5ceea12d23d389",
+    "label": "RNA-binding proteins (RBPs)",
+    "method": "family_function",
+    "pmids": [
+      "21880142"
+    ],
+    "reason": "GPKOW binds RNA in a phosphorylation-sensitive assay.",
+    "limitation": "PKA is the kinase, not GPKOW.",
+    "uniprot_record_sha256": "57d371ff45517e75ab2886a12f20c1ea7e3ff67d144ef95ba7ae92447b3353cf"
+  },
+  "CHEMBL6067576": {
+    "accession": "Q96S94",
+    "taxon": "9606",
+    "component_id": "22949",
+    "form": "Cyclin-L2",
+    "name": "Cyclin-L2",
+    "gene": "CCNL2",
+    "input_sha256": "f8fc178fff8f958bb9dee3e994c3ba9cb945fb412a27f67a5a3aeef29183e701",
+    "label": "Cyclins",
+    "method": "family_function",
+    "pmids": [
+      "18216018"
+    ],
+    "reason": "Cyclin L2 associates functionally with CDK11 during splicing regulation.",
+    "limitation": "The evidence distinguishes a cyclin from a substrate and does not merge the L1 and L2 paralogues.",
+    "uniprot_record_sha256": "21ebcdc4491379fb43f51ec94cbd0a62be37baac4a38562b9bf37949eb62469d"
+  }
+}
