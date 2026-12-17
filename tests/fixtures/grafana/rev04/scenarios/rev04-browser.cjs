@@ -149,6 +149,8 @@ async function main() {
 
     await start('healthy', 4);
     await ready('Processed records');
+    await text('Silver comparison unavailable · Check run, record scope, and source counts.').waitFor();
+    assert.equal(await text('Silver · stage out − ledger valid =').count(), 0);
     const ledger = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Silver', exact: true }) });
     assert.equal(await ledger.getByRole('cell', { name: '0', exact: true }).count(), 1);
     evidence.scenarios.zero = await ledger.innerText();
