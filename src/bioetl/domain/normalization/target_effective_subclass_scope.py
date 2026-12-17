@@ -247,7 +247,7 @@ _OPT_PARENT = {
     "conflict_codes": '["source_unavailable"]',
     "target_subclass_status": "unassigned",
     "ec_assignment_status": "unassigned",
-    "target_type": "SINGLE PROTEIN",
+    "target_type": _SINGLE_PROTEIN,
     "target_ec_numbers": "unknown",
 }
 _OPT_EMPTY = (
@@ -301,7 +301,7 @@ def _matches_other_source(row: _Row, evidence: _Row, review: SubclassReview) -> 
         "snapshot_id": _OPT_SNAPSHOT,
         "rule_version": "target-subclass-1.0.0",
         "taxon": review.taxon,
-        "entity": "SINGLE PROTEIN",
+        "entity": _SINGLE_PROTEIN,
         "component_id": review.component_id,
         "accession": review.accession,
     }
