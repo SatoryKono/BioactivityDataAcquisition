@@ -200,7 +200,7 @@ def _component_columns(row: _Row, review: SubclassReview) -> bool:
 
 
 def _matches_form(row: _Row, ec: _Row, review: SubclassReview) -> bool:
-    expected = {
+    expected: dict[str, object] = {
         "target_id": _SPPL2A,
         "entity": _SINGLE_PROTEIN,
         "taxon": review.taxon,
