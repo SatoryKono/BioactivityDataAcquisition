@@ -1,7 +1,10 @@
 {
   "locale": "en-US",
   "now": "2026-12-16T23:05:00Z",
-  "zones": ["UTC", "Asia/Baghdad"],
+  "zones": [
+    "UTC",
+    "Asia/Baghdad"
+  ],
   "run": {
     "run_id": "d9d95353-b3e0-5ff7-b55f-08eca2633ead",
     "pipeline": "chembl_publication",
@@ -12,7 +15,12 @@
     "evaluation_at": "2026-12-16T18:43:00Z"
   },
   "observed_at": "2026-12-16T22:57:00Z",
-  "catalog_ages_seconds": [29, 30, 119, 120],
+  "catalog_ages_seconds": [
+    29,
+    30,
+    119,
+    120
+  ],
   "reference_states": {
     "backend_error": "09_Error.png",
     "empty": "20_Empty.png",
@@ -20,5 +28,14 @@
     "timeout": "22_Timeout.png",
     "old": "23_Old.png",
     "unknown": "24_Unknown.png"
+  },
+  "comparison": {
+    "run_b": "8ff6e7c8-f0f9-4a78-8227-af7c19cb93f1",
+    "schema_mismatch": "8ff6e7c8-f0f9-4a78-8227-af7c19cb93f2",
+    "interval_mismatch": "8ff6e7c8-f0f9-4a78-8227-af7c19cb93f3",
+    "missing": "8ff6e7c8-f0f9-4a78-8227-af7c19cb93f4",
+    "pipeline_mismatch": "8ff6e7c8-f0f9-4a78-8227-af7c19cb93f5",
+    "out_a": 1000,
+    "out_b": 860
   }
 }

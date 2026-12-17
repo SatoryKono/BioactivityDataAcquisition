@@ -19,6 +19,7 @@ CONTRACT = yaml.safe_load(
     )
 )["catalog_availability"]
 RUN = FIXTURE["run"]
+COMPARISON = FIXTURE["comparison"]
 NOW = datetime.fromisoformat(FIXTURE["now"])
 STATE = {"case": "healthy", "age": 8}
 EVENTS = []
@@ -50,6 +51,11 @@ def selected(query, case):
     }
     if case == "unknown":
         row.pop("evaluation_at")
+    blocked = case == "blocked"
+    if blocked:
+        row.update(
+            verdict="WARN", status_display="WARN", reason="Checkpoint evidence missing"
+        )
     trust = {
         "run_id": run_id,
         "processing_status": "SUCCESS",
@@ -57,13 +63,32 @@ def selected(query, case):
         "reasons_count": 0,
         "evidence_observed_at": row.get("evaluation_at"),
     }
-    readiness = {"run_id": run_id, "verdict": "READY", "status_display": "READY"}
+    result = "BLOCKED" if blocked else "READY"
+    readiness = {
+        "run_id": run_id,
+        "verdict": result,
+        "status_display": result,
+        "blockers": "checkpoint_missing" if blocked else "",
+    }
+    checks = [
+        {
+            "code": "manifest",
+            "result": "pass",
+            "evidence_ref": "#/identity/manifest_id",
+        },
+        {
+            "code": "checkpoint",
+            "result": "fail" if blocked else "pass",
+            "reason": "Checkpoint evidence missing" if blocked else "Verified",
+            "evidence_ref": "#/checkpoint_compare",
+        },
+    ]
     return 200, {
         **row,
         "summary": [row],
         "presentation_summary": [row],
         "presentation_domains": [
-            {**row, "domain": name, "run_verdict": "OK"}
+            {**row, "domain": name, "run_verdict": row["verdict"]}
             for name in (
                 "Workflow",
                 "Pipeline",
@@ -75,9 +100,7 @@ def selected(query, case):
         ],
         "presentation_trust": [trust],
         "replay_readiness": [readiness],
-        "replay_checks": [
-            {"code": "manifest", "result": "pass", "evidence_ref": "test"}
-        ],
+        "replay_checks": checks,
     }
 
 
@@ -108,6 +131,44 @@ def catalog(dimension, case, age):
     }
 
 
+def saved_report(query):
+    run_id = query.get("run_id")
+    pipeline = query.get("pipeline")
+    allowed = {
+        RUN["run_id"]: RUN["pipeline"],
+        COMPARISON["run_b"]: RUN["pipeline"],
+        COMPARISON["schema_mismatch"]: RUN["pipeline"],
+        COMPARISON["interval_mismatch"]: RUN["pipeline"],
+        COMPARISON["pipeline_mismatch"]: "chembl_activity",
+    }
+    if not pipeline or allowed.get(run_id) != pipeline:
+        return 200, {"identity": None, "funnel": []}
+    start = datetime.fromisoformat(RUN["started_at"])
+    if run_id != RUN["run_id"]:
+        start -= timedelta(days=1)
+    duration_minutes = 4 if run_id == COMPARISON["interval_mismatch"] else 3
+    return 200, {
+        "identity": {
+            "pipeline_name": pipeline,
+            "run_id": run_id,
+            "run_type": RUN["run_type"],
+            "started_at": start.isoformat(),
+            "completed_at": (start + timedelta(minutes=duration_minutes)).isoformat(),
+        },
+        "schema_version": "pipeline_run_report_v1"
+        if run_id == COMPARISON["schema_mismatch"]
+        else "pipeline_run_report_v2",
+        "funnel": [
+            {
+                "stage_id": "silver",
+                "records_out": COMPARISON["out_a"]
+                if run_id == RUN["run_id"]
+                else COMPARISON["out_b"],
+            }
+        ],
+    }
+
+
 def response(path, query, case, age):
     if path == "/ops/control-plane/filter-options":
         if case == "catalog_error":
@@ -122,11 +183,24 @@ def response(path, query, case, age):
         return 503, {"message": "Synthetic source unavailable"}
     if path == "/ops/observability/selected-run-status":
         return selected(query, case)
+    if path == "/ops/observability/pipeline-run-report":
+        return saved_report(query)
     if path == "/ops/observability/pipeline-run-reports":
         if case in {"loading", "timeout"}:
             sleep(3 if case == "loading" else 18)
-        if case == "healthy":
-            return 200, {"index_state": "ok", "items": [{**RUN, "status": "SUCCESS"}]}
+        if case in {"healthy", "blocked"}:
+            return 200, {
+                "index_state": "ok",
+                "items": [
+                    {
+                        **RUN,
+                        "status": "SUCCESS",
+                        "replay_readiness_status": "ERROR"
+                        if case == "blocked"
+                        else "OK",
+                    }
+                ],
+            }
         return 200, {"index_state": "valid_empty", "items": []}
     if path == "/ops/observability/processed-records":
         return 200, {

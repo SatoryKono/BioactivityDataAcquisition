@@ -2,7 +2,8 @@ import {
   bronzeShare,
   catalog,
   reconcileSilver,
-  comparable,
+  comparisonProblem,
+  comparisonReport,
   difference,
   identities,
   native,
@@ -144,7 +145,7 @@ function explorer(rows, params, state) {
   });
   const content = panel(
     'Latest 20 launches',
-    table(['Pipeline', 'Run ID', 'Started ↓', 'Processing', 'Replay', 'Open'], list),
+    table(['Pipeline', 'Run ID', 'Started ↓', 'Processing', 'Catalog replay', 'Open'], list),
     el('div', 'note', list.length + ' launches · ' + (list.length ? 'Most recent first' : 'No matches')),
     el('div', 'pad', urlLink('Reset selection', route(1, new URLSearchParams()))),
   );
@@ -155,45 +156,84 @@ function explorer(rows, params, state) {
   return content;
 }
 
-function comparison(first, read, params) {
+function comparison({ selected, pipeline, readSaved }) {
   const input = Object.assign(el('input', ''), { placeholder: 'Second run UUID', size: 38 });
   input.setAttribute('aria-label', 'Second run UUID');
-  const result = el('div', 'pad', 'Choose a different run with the same schema, interval and unit.');
+  const scope = Object.assign(el('input', ''), { value: pipeline, size: 22 });
+  scope.setAttribute('aria-label', 'Pipeline for run B');
+  const result = el('div', 'pad');
+  result.setAttribute('aria-live', 'polite');
+  const prompt = 'Choose a different run with matching evidence.';
+  result.textContent = prompt;
+  let attempt = 0;
   const compare = button('Compare', async () => {
     const id = input.value.trim();
-    if (!identities.test(id) || id === params.get('var-run_id')) {
-      result.textContent = 'Select a distinct valid ID';
+    const otherPipeline = scope.value.trim();
+    if (!identities.test(id) || id === selected || !/^[a-zA-Z0-9_.-]+$/.test(otherPipeline)) {
+      result.textContent = 'Enter a distinct run UUID and a pipeline';
       return;
     }
-    const second = new URLSearchParams(params);
-    second.set('var-run_id', id);
+    const token = ++attempt;
     compare.disabled = true;
+    result.textContent = 'Loading comparison…';
     try {
-      const b = await read(9002, second);
-      const a = first.find((x) => x._bioetl_frame === 'selection_context');
-      const other = b.find((x) => x._bioetl_frame === 'selection_context');
-      if (other?.run_id !== id || !comparable(a, other)) {
-        result.textContent = 'Comparison unavailable · incompatible or incomplete evidence';
+      const [a, b] = await Promise.all([
+        readSaved(selected, pipeline, 'A'),
+        readSaved(id, otherPipeline, 'B'),
+      ]);
+      if (!details.open || token !== attempt) return;
+      const problem = comparisonProblem(a, b);
+      if (problem) {
+        result.textContent = 'Comparison unavailable · ' + problem;
         return;
       }
-      const stages = (rows) => rows.filter((r) => r._bioetl_frame === 'stages');
+      const matching = b.stages.filter((stage) => a.stages.some((item) => item.stage_id === stage.stage_id));
+      if (!matching.length) {
+        result.textContent = 'Comparison unavailable · No matching report stages';
+        return;
+      }
       result.replaceChildren(
+        el('div', 'note', a.pipeline + ' · ' + a.schema_version + ' · ' + a.interval + ' · ' + a.unit),
+        el('div', 'line', 'B', copyID(id), instantText(b.started_at)),
         table(
           ['Stage', 'A out', 'B out', 'A − B'],
-          stages(first).map((s) => {
-            const v = stages(b).find((x) => x.stage_id === s.stage_id)?.records_out;
-            return [s.stage_id, s.records_out, v, difference(s.records_out, v)];
+          a.stages.map((stage) => {
+            const other = matching.find((item) => item.stage_id === stage.stage_id);
+            return [stage.stage_id, stage.records_out, other?.records_out,
+              difference(stage.records_out, other?.records_out)];
           }),
         ),
       );
-    } catch {
-      result.textContent = 'Second report unavailable';
+    } catch (error) {
+      if (details.open && token === attempt) result.textContent = error.message;
     } finally {
-      compare.disabled = false;
+      if (token === attempt) compare.disabled = false;
     }
   });
-  return el('details', '', el('summary', '', 'Compare A / B'), el('div', 'pad', input, compare, result));
+  const details = el(
+    'details', '', el('summary', '', 'Compare A / B'),
+    el('div', 'pad', el('div', 'line', 'A', copyID(selected), pipeline),
+      el('div', 'line', el('label', '', 'Run B ', input), el('label', '', 'B pipeline ', scope), compare),
+      result),
+  );
+  details.addEventListener('toggle', () => {
+    if (details.open) return;
+    attempt += 1;
+    compare.disabled = false;
+    input.value = '';
+    scope.value = pipeline;
+    result.textContent = prompt;
+  });
+  return details;
 }
+
+const savedComparisonFields = `($report := identity; [{
+  "run_id":$report.run_id,"pipeline":$report.pipeline_name,"schema_version":schema_version,
+  "started_at":$report.started_at,"completed_at":$report.completed_at,"run_type":$report.run_type,
+  "unit":"records","stages":$string([$map(funnel, function($row){
+    {"stage_id":$row.stage_id,"records_out":$row.records_out}
+  })])
+}])`;
 
 async function catalogState(model, api, params) {
   const variable = model.templating?.list.find((item) => item.name === 'run_catalog_status');
@@ -224,10 +264,7 @@ async function catalogState(model, api, params) {
 }
 
 export async function reports({ api, model, screen, params, root }) {
-  const read = async (id, selection = params) => {
-    const definition = model.panels.find((p) => p.id === id);
-    const target = definition?.targets?.[0] ?? definition?.options?.currentView?.queries?.[0];
-    if (!target) throw new Error('Missing report model');
+  const execute = async (target, selection) => {
     const query = opsQuery(target, selection);
     const now = Date.now();
     const response = await api('api/ds/query', {
@@ -237,21 +274,65 @@ export async function reports({ api, model, screen, params, root }) {
     });
     return records(response.results[query.refId]);
   };
+  const targetFor = (dashboard, id) => {
+    const definition = dashboard.panels.find((p) => p.id === id);
+    const target = definition?.targets?.[0] ?? definition?.options?.currentView?.queries?.[0];
+    if (!target) throw new Error('Missing report model');
+    return target;
+  };
+  const read = (id) => execute(targetFor(model, id), params);
+  const selectedId = params.get('var-run_id');
+  const lookupCatalogReplay = async () => {
+    try {
+      const { dashboard } = await api('api/dashboards/uid/bioetl-run-explorer-v1');
+      const lookup = new URLSearchParams(params);
+      lookup.set('var-lookup_run_id', selectedId);
+      const data = catalog(await execute(targetFor(dashboard, 3010), lookup));
+      return data.find((row) => row.run_id === selectedId)?.replay_readiness_status;
+    } catch {
+      return 'Unavailable';
+    }
+  };
+  const readSaved = async (id, pipeline, side) => {
+    try {
+      if (!/^[a-zA-Z0-9_.-]+$/.test(pipeline)) throw new Error('Pipeline unavailable');
+      const selection = new URLSearchParams({ 'var-run_id': id, 'var-pipeline': pipeline });
+      const target = {
+        ...targetFor(model, 9002),
+        url: '/ops/observability/pipeline-run-report?pipeline=${pipeline:percentencode}&run_id=${run_id:percentencode}',
+        root_selector: savedComparisonFields,
+      };
+      const [row] = await execute(target, selection);
+      return comparisonReport(row, id, pipeline);
+    } catch (error) {
+      throw new Error('Run ' + side + ' · ' + error.message);
+    }
+  };
   const catalogStatus = catalogState(model, api, params);
   if (screen === 1) {
     const [rows, state] = await Promise.all([read(3010), catalogStatus]);
     return [explorer(rows, params, state)];
   }
-  const selected = params.get('var-run_id');
+  const selected = selectedId;
   if (!identities.test(selected))
     return [panel('Choose a run', el('div', 'pad', urlLink('Open catalog', route(1, params))))];
-  const [rows, state] = await Promise.all([read({ 2: 9418, 3: 9002, 4: 9406 }[screen]), catalogStatus]);
+  const target = targetFor(model, { 2: 9418, 3: 9002, 4: 9406 }[screen]);
+  if (screen === 2) {
+    // Project the saved Run verdict from the same response as Trust and readiness.
+    const projection = "($saved := presentation_summary[0]; $map(" + target.root_selector +
+      ", function($row){$merge([$row, {'run_verdict': $saved.run_id = $row.run_id ? $saved.verdict : null}])}))";
+    const [rows, state, catalogReplay] = await Promise.all([
+      execute({ ...target, root_selector: projection }, params), catalogStatus, lookupCatalogReplay(),
+    ]);
+    return replayReport({ rows, state, catalogReplay, selected, params });
+  }
+  const [rows, state] = await Promise.all([execute(target, params), catalogStatus]);
   const part = (name) => rows.filter((x) => x._bioetl_frame === name);
   const context = selectedContext(rows, screen, selected);
   const domains = part('domains');
   const first = domains[0] || {};
   const trust = first.saved_trust || context.trust_status;
-  const verdict = first.run_verdict;
+  const verdict = first.run_verdict ?? context.verdict;
   const processing = first.run_execution || context.execution_state || context.processing_status;
   const stages = part('stages');
   const savedAt = context.saved_assessment_at || context.evidence_observed_at;
@@ -264,7 +345,8 @@ export async function reports({ api, model, screen, params, root }) {
     provenance(),
     table(
       ['Field', 'Value'],
-      [['Run ID', copyID(selected)], ...part('identity').map((r) => [r.parameter, r.value])],
+      [['Run ID', copyID(selected)], ...part('identity').filter((r) => r.parameter !== 'Run ID')
+        .map((r) => [r.parameter, r.value])],
     ),
   );
   const domainPanel = panel(
@@ -292,58 +374,25 @@ export async function reports({ api, model, screen, params, root }) {
     ['Trust', trust],
     ['Run verdict', verdict],
   ]);
-  if (screen === 2) {
-    const readiness = part('replay_readiness')[0];
-    const checks = part('replay_checks');
-    const anchor = Object.assign(panel('Selected-run trust', summary), { id: 'trust' });
-    return [
-      el(
-        'div',
-        'grid',
-        panel(
-          'Exact replay',
-          el(
-            'div',
-            'pad',
-            readiness?.status_display || readiness?.verdict || 'Unverified',
-            ' · ',
-            readiness?.explanation || 'No verified manifest or checkpoint',
-          ),
-        ),
-        panel(
-          'Replay scope',
-          el(
-            'div',
-            'pad',
-            urlLink('Inspect Trust ↓', '#trust'),
-            urlLink('Run overview →', route(3, params)),
-          ),
-        ),
-      ),
-      panel(
-        'Exact replay checks',
-        table(
-          ['Check', 'Result', 'Reason', 'Reference'],
-          checks.map((r) => [r.code || r.check_id || r.step_id, r.result, r.reason, r.evidence_ref]),
-        ),
-      ),
-      identity,
-      anchor,
-      evidence,
-    ];
-  }
   if (screen === 3) {
-    const links = [9605, 9606, 2005, 9480, 9481, 9482, 9483].map((id) =>
+    const aggregate = new URLSearchParams(params);
+    aggregate.delete('var-run_id');
+    aggregate.delete('var-lookup_run_id');
+    const links = [9605, 9606, 2005, 9002, 9480, 9481, 9482, 9483].map((id) =>
       urlLink(
         model.panels.find((p) => p.id === id)?.title.split(' · ')[0] || String(id),
-        native(root, 3, params, id),
+        native(root, 3, [9605, 9606, 2005].includes(id) ? aggregate : params, id),
       ),
     );
     return [
       panel('Selected run', summary, el('div', 'note', first.run_reason_brief || context.context)),
       el('div', 'grid', identity, domainPanel.cloneNode(true)),
       el('div', 'panel pad line', ...links),
-      comparison(rows, read, params),
+      comparison({
+        selected,
+        pipeline: part('identity').find((row) => row.parameter === 'Pipeline')?.value ?? first.pipeline,
+        readSaved,
+      }),
       evidence,
     ];
   }
@@ -395,5 +444,32 @@ export async function reports({ api, model, screen, params, root }) {
     ),
     evidence,
     provenance(),
+  ];
+}
+
+function replayReport({ rows, state, catalogReplay, selected, params }) {
+  const current = selectedContext(rows, 2, selected);
+  const readiness = rows.find((row) => row._bioetl_frame === 'replay_readiness' && row.run_id === selected);
+  const checks = rows.filter((row) => row._bioetl_frame === 'replay_checks');
+  const trustPanel = panel('Selected-run trust',
+    stats([['Processing', current.processing_status], ['Trust', current.trust_status],
+      ['Run verdict', current.run_verdict]]),
+    el('div', 'note', current.reasons_display || current.trust_action_note),
+  );
+  trustPanel.id = 'trust';
+  trustPanel.tabIndex = -1;
+  const trustLink = urlLink('Inspect Trust ↓', '#trust');
+  trustLink.addEventListener('click', () => trustPanel.focus());
+  return [
+    el('div', 'grid',
+      panel('Catalog replay', stats([['Catalog verdict', catalogReplay]]), el('div', 'note', state)),
+      panel('Exact replay', el('div', 'pad',
+        readiness?.status_display || readiness?.verdict || 'Unverified',
+        ' · ', readiness?.explanation || 'No verified manifest or checkpoint',
+      ), el('div', 'pad line', trustLink, urlLink('Run overview →', route(3, params)))),
+    ),
+    trustPanel,
+    panel('Exact replay checks', table(['Check', 'Result', 'Reason', 'Reference'],
+      checks.map((row) => [row.code || row.check_id || row.step_id, row.result, row.reason, row.evidence_ref]))),
   ];
 }
