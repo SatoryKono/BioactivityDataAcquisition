@@ -433,10 +433,10 @@ export async function reports({ api, model, screen, params, root }) {
       'div',
       'notice space',
       delta === null
-        ? 'Silver comparison unavailable'
+        ? 'Silver comparison unavailable · Check run, record scope, and source counts.'
         : 'Silver · stage out − ledger valid = ' +
             delta +
-            ' · reconcile populations before inferring loss.',
+            ' · verify the cause before inferring loss.',
       button('View evidence ↓', () => {
         evidence.open = true;
         evidence.querySelector('summary').focus();
