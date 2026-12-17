@@ -18,7 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, TypedDict, cast
 
 import yaml
@@ -491,6 +491,32 @@ def _provider_option_paths(payload: object) -> list[str]:
         if isinstance(option_path, str) and option_path:
             paths.append(option_path)
     return paths
+
+
+def provisioned_service_paths(dashboard_root: Path) -> list[Path]:
+    """Resolve the service models selected by one full profile's file providers."""
+    provider_file = (
+        dashboard_root.parent / "provisioning" / dashboard_root.name / "bioetl.yaml"
+    )
+    if not provider_file.is_file():
+        return []
+    provider = yaml.safe_load(provider_file.read_text(encoding="utf-8"))
+    model_root = PurePosixPath(_CONTAINER_GRAFANA_PREFIX) / dashboard_root.name
+    paths: set[Path] = set()
+    for configured in _provider_option_paths(provider):
+        mounted = PurePosixPath(configured)
+        if not mounted.is_relative_to(model_root):
+            continue
+        relative = mounted.relative_to(model_root)
+        if relative == PurePosixPath("service") or not relative.parts:
+            paths.update((dashboard_root / "service").glob(DASHBOARD_JSON_GLOB))
+        elif relative.parts[0] == "service" and mounted.suffix == DASHBOARD_JSON_SUFFIX:
+            if ".." in relative.parts:
+                raise ValueError(
+                    f"invalid service dashboard provider path: {configured}"
+                )
+            paths.add(dashboard_root.joinpath(*relative.parts))
+    return sorted(paths)
 
 
 def _provisioned_dashboard_basenames() -> set[str]:
