@@ -322,13 +322,39 @@ jobs:
             exit 1
           fi
 
+      # JS action, not a Docker Hub image. wagoid/commitlint-github-action
+      # publishes a container that GitHub pulls before any step runs, and that
+      # pull fails the whole job when Docker Hub returns 429 or requires auth.
+      - name: Install Node.js for commitlint
+        id: setup-node-commitlint
+        if: needs['classify-changes'].outputs['commit-governance'] == 'required'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "20"
+          cache: npm
+
       - name: Lint commit messages
         id: commitlint
         if: needs['classify-changes'].outputs['commit-governance'] == 'required'
-        uses: wagoid/commitlint-github-action@b948419dd99f3fd78a6548d48f94e3df7f6bf3ed # v6
-        with:
-          configFile: commitlint.config.mjs
-          helpURL: https://www.conventionalcommits.org/
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${PR_NUMBER}" ]]; then
+            echo "::error::commitlint requires a pull request number"
+            exit 1
+          fi
+          npm ci --ignore-scripts --no-fund --no-audit
+          commits="$(mktemp)"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/commits" --jq '.[].sha' > "${commits}"
+          if [[ ! -s "${commits}" ]]; then
+            echo "::error::pull request has no commits to lint"
+            exit 1
+          fi
+          while IFS= read -r sha; do
+            git fetch --no-tags --depth=1 origin "${sha}"
+            git log -1 --format=%B "${sha}" | ./node_modules/.bin/commitlint --config commitlint.config.mjs
+          done < "${commits}"
 
       - name: Run zizmor
         id: zizmor

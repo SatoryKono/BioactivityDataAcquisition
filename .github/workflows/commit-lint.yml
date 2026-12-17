@@ -18,7 +18,27 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: wagoid/commitlint-github-action@b948419dd99f3fd78a6548d48f94e3df7f6bf3ed # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          configFile: commitlint.config.mjs
-          helpURL: https://www.conventionalcommits.org/
+          node-version: "20"
+          cache: npm
+      - name: Lint commit messages
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${PR_NUMBER}" ]]; then
+            echo "::error::commitlint requires a pull request number"
+            exit 1
+          fi
+          npm ci --ignore-scripts --no-fund --no-audit
+          commits="$(mktemp)"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/commits" --jq '.[].sha' > "${commits}"
+          if [[ ! -s "${commits}" ]]; then
+            echo "::error::pull request has no commits to lint"
+            exit 1
+          fi
+          while IFS= read -r sha; do
+            git fetch --no-tags --depth=1 origin "${sha}"
+            git log -1 --format=%B "${sha}" | ./node_modules/.bin/commitlint --config commitlint.config.mjs
+          done < "${commits}"
