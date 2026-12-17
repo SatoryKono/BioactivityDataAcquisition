@@ -14,6 +14,9 @@ const fixtureURL = pathToFileURL(html).href;
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 
 const fixedFont = 'DejaVu Sans Mono';
+const fontconfig = path.join(__dirname, 'fontconfig-rev04.conf');
+const linux = process.platform === 'linux';
+const browserEnv = linux ? { ...process.env, FONTCONFIG_FILE: fontconfig } : process.env;
 const expectedFontSha256 = '54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8';
 const chromiumArgs = ['--force-color-profile=srgb', '--hide-scrollbars', '--disable-gpu'];
 
@@ -30,6 +33,7 @@ async function capture(browserPath, directory, source) {
     executablePath: browserPath,
     headless: true,
     args: chromiumArgs,
+    env: browserEnv,
   });
   try {
     assert.equal(browser.version(), spec.chromium, 'Pinned screenshot browser');
@@ -123,9 +127,9 @@ async function main() {
   }).trim();
   assert.match(commit, /^[a-f0-9]{40}$/);
   let fixedFontSha256 = null;
-  if (process.platform === 'linux') {
+  if (linux) {
     const filename = execFileSync('/usr/bin/fc-match', ['-f', '%{file}', fixedFont], {
-      encoding: 'utf8', timeout: 15000,
+      encoding: 'utf8', timeout: 15000, env: browserEnv,
     }).trim();
     fixedFontSha256 = sha256(fs.readFileSync(filename));
     assert.equal(fixedFontSha256, expectedFontSha256, 'Pinned monospace font file');
@@ -136,6 +140,7 @@ async function main() {
     chromiumArgs,
     fixedFont,
     fixedFontSha256,
+    fontconfigSha256: linux ? sha256(fs.readFileSync(fontconfig)) : null,
     profile: 'offline-reference',
     fixtureSha256: spec.sha256,
     clock: scenario.now,

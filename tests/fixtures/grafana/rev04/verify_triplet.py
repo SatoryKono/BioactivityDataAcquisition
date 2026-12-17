@@ -8,9 +8,13 @@ from pathlib import Path
 from uuid import UUID
 
 
-def capture_receipt(folder, spec, commit, profile, clock):
+def capture_receipt(
+    folder: Path, spec: dict[str, object], commit: str, profile: str, clock: str
+) -> dict[str, object]:
     """Validate the recorded build, environment and digests of the captured frames."""
     receipt = json.loads((folder / "capture-receipt.json").read_text("utf-8"))
+    if not isinstance(receipt, dict):
+        raise ValueError("capture receipt must be an object")
     role = None if profile == "offline-reference" else "Viewer"
     expected = {
         "commit": commit,
@@ -26,6 +30,8 @@ def capture_receipt(folder, spec, commit, profile, clock):
     if profile == "offline-reference":
         expected["fixedFont"] = "DejaVu Sans Mono"
         if receipt.get("platform") == "linux":
+            config = Path(__file__).with_name("fontconfig-rev04.conf")
+            expected["fontconfigSha256"] = sha256(config.read_bytes()).hexdigest()
             expected["fixedFontSha256"] = (
                 "54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8"
             )
@@ -44,12 +50,26 @@ def capture_receipt(folder, spec, commit, profile, clock):
             raise ValueError(f"capture receipt has no {key}")
     if not re.fullmatch("[a-f0-9]{64}", receipt["browserSha256"]):
         raise ValueError("capture receipt browser SHA-256 is invalid")
+    if not isinstance(receipt["session"], str):
+        raise ValueError("capture session must be a UUID string")
     receipt["session"] = str(UUID(receipt["session"]))
-    frames = receipt["frames"]
-    if frames.keys() != spec["frames"].keys():
+    _validate_frames(folder, spec, receipt["frames"])
+    return receipt
+
+
+def _validate_frames(folder: Path, spec: dict[str, object], frames: object) -> None:
+    """Validate the frame inventory before reading any image data."""
+    frame_spec = spec["frames"]
+    if (
+        not isinstance(frame_spec, dict)
+        or not isinstance(frames, dict)
+        or frames.keys() != frame_spec.keys()
+    ):
         raise ValueError("capture receipt frame inventory differs")
     for name, frame in frames.items():
-        expected_frame = spec["frames"][name]
+        if not isinstance(frame, dict):
+            raise ValueError(f"{name}: capture settings must be an object")
+        expected_frame = frame_spec[name]
         if (
             frame["route"] != expected_frame["route"]
             or frame["light"] != (expected_frame["theme"] == "light")
@@ -61,7 +81,6 @@ def capture_receipt(folder, spec, commit, profile, clock):
             raise ValueError(f"{name}: capture settings differ")
         if sha256((folder / name).read_bytes()).hexdigest() != frame["sha256"]:
             raise ValueError(f"{name}: candidate SHA-256 differs from receipt")
-    return receipt
 
 
 def main() -> int:
@@ -96,7 +115,7 @@ def main() -> int:
     }:
         parser.error("The reference inventory conflicts with capture.json")
     runs = []
-    sessions = set()
+    sessions: set[str] = set()
     environment = None
     for index, path in enumerate(args.candidates, 1):
         problems = []
@@ -104,7 +123,7 @@ def main() -> int:
             receipt = capture_receipt(
                 path, spec, args.commit, args.profile, scenario["now"]
             )
-            session = receipt["session"]
+            session = str(receipt["session"])
             if session in sessions:
                 problems.append("capture session reused")
             sessions.add(session)
@@ -147,7 +166,7 @@ def main() -> int:
         not run["provenanceIssues"] and run["passed"] == run["frames"] == 38
         for run in runs
     )
-    report = {
+    summary = {
         "commit": args.commit,
         "profile": args.profile,
         "runs": runs,
@@ -156,7 +175,7 @@ def main() -> int:
         "status": "PASS" if passed else "BLOCKED_OR_DIFFERENT",
     }
     (args.output / "summary.json").write_text(
-        json.dumps(report, indent=2), encoding="utf-8"
+        json.dumps(summary, indent=2), encoding="utf-8"
     )
     return int(not passed)
 
