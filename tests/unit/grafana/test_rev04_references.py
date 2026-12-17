@@ -51,7 +51,7 @@ def test_reference_bytes_and_dimensions() -> None:
         assert frame["role"] == "Viewer"
 
 
-def test_compare_detects_alpha_only_delta_and_records_coordinates(
+def test_compare_detects_one_changed_pixel_and_records_coordinates(
     tmp_path: Path,
 ) -> None:
     """Keep the entire frame and report the exact one-pixel box."""
@@ -77,7 +77,7 @@ def test_compare_detects_alpha_only_delta_and_records_coordinates(
         assert rendered.getpixel((2, 1)) == 255
 
 
-def test_compare_detects_inventory_dimensions_and_hash_errors(tmp_path: Path) -> None:
+def test_compare_detects_size_missing_extra_and_hash_errors(tmp_path: Path) -> None:
     """Fail closed on missing inputs, unexpected frames or corrupt provenance."""
     Image = pytest.importorskip("PIL.Image")
 
@@ -86,7 +86,7 @@ def test_compare_detects_inventory_dimensions_and_hash_errors(tmp_path: Path) ->
     reference.mkdir()
     candidate.mkdir()
     correct = Image.new("RGBA", (3, 2))
-    manifest = {}
+    manifest: dict[str, str] = {}
     for name in ("size.png", "missing.png", "invalid.png"):
         expected = reference / name
         correct.save(expected)
@@ -106,7 +106,7 @@ def test_compare_detects_inventory_dimensions_and_hash_errors(tmp_path: Path) ->
 
 
 @pytest.mark.parametrize("script", ["compare_png.py", "verify_triplet.py"])
-def test_fixture_collection_without_site_packages(script: str) -> None:
+def test_fixture_scripts_import_without_site_packages(script: str) -> None:
     """Import the fixture as the CI collector does, without Pillow or sibling imports."""
     subprocess.run(
         [
@@ -120,3 +120,50 @@ def test_fixture_collection_without_site_packages(script: str) -> None:
         check=True,
         timeout=30,
     )
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "reason"),
+    [
+        ("frames", [], "frame inventory differs"),
+        ("frames", {"image.png": None}, "capture settings must be an object"),
+        ("session", 123, "session must be a UUID string"),
+        ("fontconfigSha256", "0" * 64, "unexpected fontconfigSha256"),
+        ("fixedFontSha256", "0" * 64, "unexpected fixedFontSha256"),
+    ],
+)
+def test_linux_capture_rejects_invalid_provenance(
+    tmp_path: Path, key: str, value: object, reason: str
+) -> None:
+    """Block invalid receipts before comparing any images."""
+    validate = runpy.run_path(str(ROOT / "verify_triplet.py"))["capture_receipt"]
+    spec = json.loads((ROOT / "capture.json").read_bytes())
+    spec["frames"] = {"image.png": {}}
+    receipt = {
+        "commit": "a" * 40,
+        "profile": "offline-reference",
+        "fixtureSha256": spec["sha256"],
+        "browser": spec["chromium"],
+        "locale": spec["locale"],
+        "timezone": spec["timezone"],
+        "clock": "2026-12-16T23:05:00Z",
+        "intendedRole": "Viewer",
+        "authenticatedRole": None,
+        "platform": "linux",
+        "osRelease": "test",
+        "architecture": "x64",
+        "assets": "test",
+        "session": "24fe9a61-64ef-425a-b790-837bc3afceca",
+        "browserSha256": "a" * 64,
+        "fixedFont": "DejaVu Sans Mono",
+        "fixedFontSha256": "54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8",
+        "fontconfigSha256": sha256(
+            (ROOT / "fontconfig-rev04.conf").read_bytes()
+        ).hexdigest(),
+    }
+    receipt[key] = value
+    (tmp_path / "capture-receipt.json").write_text(json.dumps(receipt), encoding="utf8")
+    with pytest.raises(ValueError, match=reason):
+        validate(
+            tmp_path, spec, receipt["commit"], receipt["profile"], receipt["clock"]
+        )
