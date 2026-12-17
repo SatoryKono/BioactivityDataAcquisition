@@ -288,11 +288,14 @@ the provenance sidecar records the version actually read and exported columns
 after redaction. Supply an explicit timestamp for deterministic manifests:
 
 ```bash
-python -m bioetl export chembl.target --layer silver --format xlsx \
+python -m bioetl export chembl.target --layer silver --format xlsx --profile full \
   --table-version 0 --manifest-generated-at 2026-01-01T00:00:00Z \
   --output PATH_TO_EXPORT_DIRECTORY
 ```
 
+For ChEMBL target XLSX, read the qualification workbook and sidecars from the
+`full/` subdirectory. The default compact workbook omits evidence columns
+and closed Gold rows. Omit the profile for CSV and Composite exports.
 Replace the example version and timestamp with the recorded table version and
 run timestamp. Repeat for both formats, layers and tables, without a row limit.
 Only reopen readers after all post-checks pass.
@@ -2216,6 +2219,8 @@ with a 1,000-target limit, and writes local reports under `run-reports`. Each
 attempt is single-use. Export `chembl.target` and `composite.target` with
 `bioetl export --layer silver|gold --format xlsx --table-version <version>`
 using the corresponding attempt's `BIOETL_DATA_DIR` and `BIOETL_CONFIGS_ROOT`.
+Supply `--manifest-generated-at <timestamp>` for both tables. Add
+`--profile full` only for `chembl.target` and read its workbook from `full/`.
 For a full-fidelity qualification export of authorized copies, specify
 `--requester <id> --role exporter --redaction-profile none`. The default role can omit raw
 provider fields such as `iuphar_type_raw`.
