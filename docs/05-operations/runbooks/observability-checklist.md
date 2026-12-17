@@ -75,15 +75,13 @@ The full profile requires `ops_http=ready`, `reason=identity_matched`,
 `source_id_matched=1` and `dashboard_profile=full`. Five dashboard UIDs can
 still be static notices saying `Ops HTTP not provisioned`.
 
-After a soft startup timeout, Grafana checks for late main readiness in the
-background for up to 45 minutes. Each HTTP probe has a three-second timeout.
-The watcher waits five seconds between probes during the first minute and
-30 seconds while either service remains unavailable after that. When both
-probes pass it resumes five-second checks. Once the expected source identity matches again and
-Grafana's health endpoint stays ok for ten continuous seconds, recovery requests
-one Grafana restart. Strict audit/render mode retains its fail-closed startup behavior.
-Foreign identity never triggers recovery. An unavailable backend retains the
-fallback and an explicit recovery state.
+After a soft startup timeout, Grafana checks readiness in the background for
+up to 45 minutes. HTTP probes time out after three seconds. Checks run five
+seconds apart in the first minute and whenever both probes pass, otherwise
+30 seconds apart. Matching source identity and ten seconds of continuous
+Grafana health trigger one restart. A foreign identity blocks recovery.
+An unavailable backend keeps the fallback and an explicit recovery state.
+Strict audit and render modes still fail closed.
 
 The ten-second interval starts at the first healthy observation and resets
 when health or matching identity is lost. Runtime full-profile waiting also
