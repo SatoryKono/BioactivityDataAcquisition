@@ -179,3 +179,12 @@ test('compare counts only from two verified reports with the same schema and run
   assert.throws(() => comparisonReport(row, 'run-b', 'pipeline-a'), /identity mismatch/);
   assert.throws(() => comparisonReport(null, 'run-a', 'pipeline-a'), /missing/);
 });
+
+test('use grouped counts and percentages returned by the live balance panel', () => {
+  assert.equal(difference('1 000', '  860'), 140);
+  assert.equal(difference('1\u202f000', ' 0 '), 1000);
+  assert.equal(difference('10 00', '860'), null);
+  assert.equal(difference('9 007 199 254 740 992', 1), null);
+  assert.equal(bronzeShare('86.0%', '1 000'), 86);
+  assert.equal(bronzeShare('100.1%', '1 000'), 'Unknown');
+});

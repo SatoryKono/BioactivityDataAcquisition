@@ -331,7 +331,8 @@ export async function reports({ api, model, screen, params, root }) {
   const context = selectedContext(rows, screen, selected);
   const domains = part('domains');
   const first = domains[0] || {};
-  const trust = first.saved_trust || context.trust_status;
+  const qualityStatus = part('status')[0];
+  const trust = first.saved_trust ?? qualityStatus?.saved_trust ?? context.trust_status;
   const verdict = first.run_verdict ?? context.verdict;
   const processing = first.run_execution || context.execution_state || context.processing_status;
   const stages = part('stages');
