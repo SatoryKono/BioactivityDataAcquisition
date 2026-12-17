@@ -62,7 +62,11 @@ independently. Compare only verified saved reports for the same pipeline,
 report schema, run type and completed-run duration. The comparison uses
 stage output counts in records. It matches stage IDs and displays a delta
 only for a stage with both counts. Closing the comparison clears B and leaves
-A selected. The global alert links carry the period without the selected UUID.
+A selected.
+
+In Data Quality, Silver stage output and ledger output remain visible separately.
+The difference is available when both counts identify the selected run and
+match on pipeline, time interval, unit and record population. The global alert links carry the period without the selected UUID.
 
 Use installed Grafana data sources for the pilot. Production content, state
 labels, navigation and graphs require separate visual acceptance against the
