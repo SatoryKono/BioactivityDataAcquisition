@@ -1,0 +1,47 @@
+{
+  "contract": "dashboard_state_scenario_clock_v1",
+  "issue": "#14493",
+  "locale": "en-US",
+  "timezone": "Asia/Baghdad",
+  "timezone_offset": "+03:00",
+  "alternate_timezones": [
+    "UTC",
+    "Asia/Baghdad"
+  ],
+  "view_clock": {
+    "local": "2026-12-17T02:05:00+03:00",
+    "utc": "2026-12-16T23:05:00Z",
+    "display": "17 Dec 2026 · 02:05 UTC+03:00"
+  },
+  "catalog_observed_at": {
+    "local": "2026-12-17T01:57:00+03:00",
+    "utc": "2026-12-16T22:57:00Z",
+    "display": "17 Dec · 01:57"
+  },
+  "saved_assessment_at": {
+    "local": "2026-12-16T21:43:00+03:00",
+    "utc": "2026-12-16T18:43:00Z",
+    "display": "16 Dec · 21:43"
+  },
+  "selected_run_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "lookup_run_id_when_all": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "incompatible_run_id": "not-a-uuid",
+  "catalog_availability_contract": {
+    "source": "docs/03-guides/dashboards/contracts/selector-contracts.yaml#catalog_availability",
+    "fresh_seconds": 30,
+    "maximum_snapshot_age_seconds": 120,
+    "retry_backoff_seconds": 5,
+    "bounds": "exclusive"
+  },
+  "report_age_policy": {
+    "source": "docs/03-guides/dashboards/contracts/observability-states.md",
+    "independent_of_catalog": true,
+    "missing_timestamp": "Not verified",
+    "no_cadence_sla": true
+  },
+  "notes": [
+    "Fixture-only control clock for rev.04 V06 (#14493).",
+    "Catalog freshness and saved assessment age are independent clocks.",
+    "Never provision or serve this payload from a production Grafana build."
+  ]
+}

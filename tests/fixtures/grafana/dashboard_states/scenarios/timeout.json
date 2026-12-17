@@ -1,0 +1,15 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "scenario": "timeout",
+  "classification": "TIMEOUT",
+  "http_status": 504,
+  "panel_ids": [9002, 9406],
+  "reference_frame": "22_Timeout.png",
+  "rows": [],
+  "measured_zero": false,
+  "message": "Catalog or panel query exceeded the bounded wait.",
+  "operator_visible_reason": "Catalog request timed out",
+  "retry_reissues_request": true,
+  "retry_label": "Retry",
+  "next_action": "Surface the timeout reason and Retry; never substitute demo rows."
+}

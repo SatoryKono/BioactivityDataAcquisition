@@ -1,0 +1,17 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "scenario": "catalog_stale",
+  "classification": "CATALOG_STALE",
+  "http_status": 200,
+  "panel_ids": [9002, 9406],
+  "reference_frame": "23_Old.png",
+  "rows": [],
+  "measured_zero": false,
+  "catalog_age_seconds": 45,
+  "catalog_state": "stale",
+  "message": "Catalog snapshot age is within the stale window (30s inclusive lower, 120s exclusive upper).",
+  "operator_visible_reason": "[STALE catalog]",
+  "retry_reissues_request": true,
+  "retry_label": "Retry",
+  "next_action": "Keep report age independent of catalog freshness; Retry reloads the catalog."
+}

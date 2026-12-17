@@ -1,0 +1,21 @@
+{
+  "contract": "dashboard_state_scenario_v1",
+  "scenario": "zero",
+  "classification": "ZERO",
+  "http_status": 200,
+  "panel_ids": [9002, 9406],
+  "reference_frame": null,
+  "rows": [
+    {
+      "metric": "failed_events",
+      "value": 0,
+      "unit": "count",
+      "observed": true
+    }
+  ],
+  "measured_zero": true,
+  "message": "Observed sample reports a measured zero for the selected scope.",
+  "operator_visible_reason": "Measured zero",
+  "retry_reissues_request": false,
+  "next_action": "Treat as a real zero only with unit, scope and window; never as VALID_EMPTY."
+}
