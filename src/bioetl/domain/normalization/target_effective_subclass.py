@@ -6,6 +6,7 @@ import json
 from collections.abc import Mapping
 from typing import NamedTuple
 
+from bioetl.domain.normalization import target_family_subclass_catalog as families
 from bioetl.domain.normalization.json import serialize_json_canonical
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     EC_ENZYME_SUBCLASS_LABELS,
@@ -51,6 +52,7 @@ _TRANSPORTER_GROUPS = frozenset(
     {"ABC", "SLC", "P-type ATPases", "F-type ATPases", "V-type ATPases"}
 )
 _OTHER_TRANSPORTER = "Other Transporter"
+_SUBGROUP_STATUSES = ("official", "local", "fallback")
 EFFECTIVE_SUBCLASS_LABELS = {
     "Enzyme": frozenset(EC_ENZYME_SUBCLASS_LABELS)
     | {review.label for review in ENZYME_REVIEWS.values()}
@@ -263,6 +265,8 @@ def project_effective_subclass(
     """Keep provenance and the working decision alongside one effective label."""
     output = _projection_markers(projection_version)
     if not projects_effective_subclass(row):
+        if projection_version == EFFECTIVE_SUBCLASS_VERSION:
+            output.update(families.project_other_family(row))
         return output
     evidence = _object(row.get("target_subclass_evidence"))
     label, subgroup, effective = _decision_evidence(
@@ -273,13 +277,8 @@ def project_effective_subclass(
         effective_subclasses=serialize_json_canonical([label]),
         target_subclass_evidence=serialize_json_canonical(evidence),
     )
-    if row.get("effective_class") == "Transporter" and row.get(
-        "target_subclass_status"
-    ) in (
-        "official",
-        "local",
-        "fallback",
-    ):
+    status = row.get("target_subclass_status")
+    if row.get("effective_class") == "Transporter" and status in _SUBGROUP_STATUSES:
         output["target_subgroup"] = subgroup
     return output
 
@@ -292,10 +291,13 @@ def valid_effective_subclasses(
 ) -> bool:
     """Reproduce the projected decision before accepting a persisted row."""
     try:
-        return valid_subclass_decision(
-            row, accepted=accepted
-        ) and matches_effective_projection(
-            row, project_effective_subclass(row, projection_version=projection_version)
+        if not valid_subclass_decision(row, accepted=accepted):
+            return False
+        expected = project_effective_subclass(
+            row, projection_version=projection_version
         )
+        if "effective_subclasses" not in expected and families.orphaned_decision(row):
+            return False
+        return matches_effective_projection(row, expected)
     except (KeyError, ValueError, TypeError):
         return False

@@ -55,6 +55,7 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
         "configs/quality/external-resource-requalification-pr13643.json",
         "configs/quality/external-resource-requalification-pr14222.json",
         "configs/quality/external-resource-requalification-pr14568.json",
+        "configs/quality/external_resource_inventory_issue14566_review.json",
     ],
 )
 def test_resource_review_keeps_bounded_source_qualification_routes(review: str) -> None:
@@ -210,3 +211,18 @@ def test_tracked_additive_coverage_xml_routes_to_inventory_freshness(
             ["reports/coverage/untracked-additive-coverage.xml"],
             repo_root=root,
         )
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "configs/reference/iuphar/v37-offline-l2b/profile-offline.template.json",
+        "reports/evidence/target-gold-v13/rf004b-replay.json",
+    ],
+)
+def test_l2b_routes_require_candidate_and_vocabulary_tests(path: str) -> None:
+    report = build_shadow_compare([path], repo_root=Path(__file__).resolve().parents[5])
+    assert {
+        "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py",
+        "tests/contract/test_target_other_protein_vocabulary.py",
+    } <= set(report["selected"])

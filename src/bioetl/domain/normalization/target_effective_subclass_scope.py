@@ -12,6 +12,7 @@ from bioetl.domain.normalization._reference_id_support import (
 from bioetl.domain.normalization.reference_ids import target_scope_taxon_id
 from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 from bioetl.domain.normalization.target_subclass_reviews import (
+    OTHER_PROTEIN_REVIEWS,
     TRANSPORTER_REVIEWS,
     SubclassReview,
     valid_reviewed_working_subclass,
@@ -223,3 +224,77 @@ def _target_matches(row: _Row, review: SubclassReview) -> bool:
         and row.get("species_group_flag") is False
         and target_scope_taxon_id(row) == review.taxon
     )
+
+
+# RF-004b. The profile hash is the public V37 L2B template digest.
+L2B_PROFILE = "e964bae9ccf4c782f94163031183b1195beba013194c13839ce86677a592fd44"  # pragma: allowlist secret
+_OPT_SNAPSHOT = (
+    "gtopdb:2026.3.1:ee3a416be9f9484a90db32576a9887b8e5cfb4794604abaddd3d383f72e0c926"
+)
+_OPT_SPECIES = {
+    "9031": "Gallus gallus",
+    "10090": "Mus musculus",
+    "10116": "Rattus norvegicus",
+}
+
+
+def _matches_columns(row: _Row, columns: _Row) -> bool:
+    return all(row.get(key) == value for key, value in columns.items())
+
+
+def _exact_other_form(row: _Row, review: SubclassReview) -> bool:
+    # The ChEMBL component description for rat STAT1 lacks the terminal numeral.
+    name = f"{review.form} 1" if review.accession == "Q6P6Q7" else review.form
+    return (
+        _matches_columns(
+            row,
+            {
+                "pref_name": name,
+                "organism": _OPT_SPECIES[review.taxon],
+            },
+        )
+        and target_scope_taxon_id(row) == review.taxon
+        and _parse_json_array(row.get("component_accessions")) == [review.accession]
+        and _component_columns(row, review)
+    )
+
+
+def _matches_other_source(row: _Row, evidence: _Row, review: SubclassReview) -> bool:
+    ec = _parse_json_object(row.get("ec_evidence"))
+    target = row.get("target_id")
+    expected = {
+        "profile_sha256": L2B_PROFILE,
+        "scope": "target",
+        "target_id": target,
+        "provider_target_id": None,
+        "source": None,
+        "reason": "source_unavailable",
+        "release": "2026.3.1",
+        "snapshot_id": _OPT_SNAPSHOT,
+        "rule_version": "target-subclass-1.0.0",
+        "taxon": review.taxon,
+        "entity": _SINGLE_PROTEIN,
+        "component_id": review.component_id,
+        "accession": review.accession,
+    }
+    original = {k: v for k, v in evidence.items() if k != "effective_subclass"}
+    ec_form = {
+        "target_id": target,
+        "component_form": review.form,
+        "accession": review.accession,
+        "taxon": review.taxon,
+        "component_id": review.component_id,
+    }
+    return original == expected and ec is not None and _matches_columns(ec, ec_form)
+
+
+def reviewed_other_family(row: _Row, evidence: _Row) -> SubclassReview | None:
+    """Require a verified parent, exact primary component and unassigned subclass."""
+    review = scoped_subclass_review(row, evidence, OTHER_PROTEIN_REVIEWS)
+    if not review:
+        return None
+    if not _exact_other_form(row, review) or not _matches_other_source(
+        row, evidence, review
+    ):
+        return None
+    return review

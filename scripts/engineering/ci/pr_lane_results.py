@@ -1441,6 +1441,17 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "configs/reference/iuphar/v37-offline-l2b/profile-offline.template.json",
+            "reports/evidence/target-gold-v13/rf004b-replay.json",
+        ),
+        (
+            "tests/unit/infrastructure/adapters/iuphar/test_v37_l2b.py",
+            "tests/contract/test_target_other_protein_vocabulary.py",
+            *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+        ),
+    ),
+    **dict.fromkeys(
+        (
             "src/iuphar_target_class/proteasome_candidates.py",
             "configs/reference/iuphar/v37-offline/evidence.json",
             "configs/reference/iuphar/v37-offline/gold-family-approvals-v3.1.json",
@@ -2999,6 +3010,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external-resource-requalification-pr13643.json",
             "configs/quality/external-resource-requalification-pr14222.json",
             "configs/quality/external-resource-requalification-pr14568.json",
+            "configs/quality/external_resource_inventory_issue14566_review.json",
             "configs/quality/external_resource_inventory_issue14387_review.json",
             "configs/quality/external_resource_inventory_issue14479_review.json",
             "configs/quality/external_resource_inventory_issue14476_review.json",

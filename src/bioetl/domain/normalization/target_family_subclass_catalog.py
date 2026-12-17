@@ -2,6 +2,22 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
+from bioetl.domain.normalization._reference_id_support import _parse_json_object
+from bioetl.domain.normalization.json import serialize_json_canonical
+from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
+from bioetl.domain.normalization.target_effective_subclass_scope import (
+    L2B_PROFILE,
+    reviewed_other_family,
+)
+from bioetl.domain.normalization.target_subclass_reviews import (
+    OTHER_PROTEIN_REVIEWS,
+    SubclassReview,
+)
+
+type _Row = Mapping[str, object]
+
 FAMILY_SUBCLASS_SOURCE_SHA256 = (
     "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"
 )
@@ -144,3 +160,122 @@ def canonical_other_protein_label(label: str | None) -> str | None:
     if label == "Cyclins (CCN)":
         return "Cyclins"
     return label if label in LOCAL_OTHER_PROTEIN_LABELS else None
+
+
+_OPT_LEDGER = "da3c3afaaf96ad065a22a4a5372e1f7b9fb51b8d7fa9bd2c787fc45298eb99d5"  # pragma: allowlist secret
+_OPT_RULE = "reviewed_other_protein_family_v1"
+
+
+_OPT_PARENT = {
+    "effective_class": "Other Protein Target",
+    "local_class": "Other Protein Target",
+    "effective_source": "local_rule",
+    "local_rule_ids": '["reviewed_target_effective_class"]',
+    "local_status": "supported",
+    "decision_status": "resolved",
+    "iuphar_match_status": "source_unavailable",
+    "conflict_codes": '["source_unavailable"]',
+    "target_subclass_status": "unassigned",
+    "ec_assignment_status": "unassigned",
+    "target_type": "SINGLE PROTEIN",
+    "target_ec_numbers": "unknown",
+}
+_OPT_EMPTY = (
+    "iuphar_class",
+    "iuphar_target_id",
+    "iuphar_annotation_status",
+    "target_working_subclass",
+    "target_subgroup",
+)
+_OPT_ARRAYS = (
+    "iuphar_subclasses",
+    "iuphar_family_ids",
+    "iuphar_family_paths",
+    "local_subclasses",
+)
+
+
+def _eligible_other_parent(row: _Row) -> bool:
+    required = {
+        **_OPT_PARENT,
+        **dict.fromkeys(_OPT_EMPTY, None),
+        **dict.fromkeys(_OPT_ARRAYS, "[]"),
+    }
+    return (
+        row.get("species_group_flag") is False
+        and all(row.get(key) == value for key, value in required.items())
+        and valid_ec_decision(row)
+    )
+
+
+def _family_evidence(
+    row: _Row, review: SubclassReview, label: str
+) -> dict[str, object]:
+    return {
+        "label": label,
+        "kind": "family",
+        "reason": _OPT_RULE,
+        "references": [
+            f"UniProt:{review.accession}",
+            *review.references,
+            f"rf001b-review.csv@sha256:{_OPT_LEDGER}#{row['target_id']}",
+            f"rf001b-vocabulary.csv@sha256:{OPT_LABELS_SHA256}",
+        ],
+        "component_role": None,
+        "subgroup": None,
+    }
+
+
+def _compatible_family(row: _Row, evidence: _Row, labels: str, decision: _Row) -> bool:
+    current = row.get("effective_subclasses")
+    if current in (None, "[]") and "effective_subclass" not in evidence:
+        return True
+    return current == labels and evidence.get("effective_subclass") == decision
+
+
+def project_other_family(row: _Row) -> dict[str, str]:
+    """Apply the local family rule only after an exact unassigned decision."""
+    if row.get("target_class_profile_sha256") != L2B_PROFILE:
+        return {}
+    if not _eligible_other_parent(row):
+        return {}
+    evidence = _parse_json_object(row.get("target_subclass_evidence")) or {}
+    review = reviewed_other_family(row, evidence)
+    if review is None:
+        return {}
+    return _family_projection(row, evidence, review)
+
+
+def _family_projection(
+    row: _Row, evidence: _Row, review: SubclassReview
+) -> dict[str, str]:
+    label = canonical_other_protein_label(review.label)
+    if label is None:
+        return {}
+    labels = serialize_json_canonical([label])
+    decision = _family_evidence(row, review, label)
+    if not _compatible_family(row, evidence, labels, decision):
+        return {}
+    return {
+        "effective_subclasses": labels,
+        "target_subclass_evidence": serialize_json_canonical(
+            {**evidence, "effective_subclass": decision}
+        ),
+    }
+
+
+def orphaned_decision(row: _Row) -> bool:
+    """Reject a retained L2B decision when its scope cannot be reproduced."""
+    evidence = _parse_json_object(row.get("target_subclass_evidence")) or {}
+    decision = evidence.get("effective_subclass")
+    if isinstance(decision, dict) and decision.get("reason") == _OPT_RULE:
+        return True
+    return _has_unverified_family(row)
+
+
+def _has_unverified_family(row: _Row) -> bool:
+    return (
+        row.get("target_class_profile_sha256") == L2B_PROFILE
+        and str(row.get("target_id")) in OTHER_PROTEIN_REVIEWS
+        and row.get("effective_subclasses") not in (None, "[]")
+    )
